@@ -484,7 +484,7 @@
                 };
                 for (; k < Math.min(todo.length, 12); k++) draw(todo[k], true); // le premier écran tout de suite
                 if (k >= todo.length) return finish();
-                if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && my === gen) draw(e.target, true); }), {rootMargin: '300px 0px'}); todo.slice(k).forEach(el => io.observe(el)); }
+                if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && my === gen) draw(e.target, true); }), {rootMargin: '300px 0px', scrollMargin: '300px 0px'}); todo.slice(k).forEach(el => io.observe(el)); }
                 setTimeout(step);
             };
             const paint0 = () => {

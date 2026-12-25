@@ -179,7 +179,7 @@
         if (!cur?.box) return;
         const waiting = [...cur.box.querySelectorAll(':scope > .mp-sec[data-mp-state="wait"]')].filter(s => !s.hidden);
         if (!('IntersectionObserver' in window)) { waiting.forEach(renderOne); return; }
-        cur.io = cur.io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { cur?.io?.unobserve(e.target); renderOne(e.target); } }), {rootMargin: '400px 0px'});
+        cur.io = cur.io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { cur?.io?.unobserve(e.target); renderOne(e.target); } }), {rootMargin: '400px 0px', scrollMargin: '400px 0px'});
         waiting.forEach(s => { if (!s.dataset.mpObs) { s.dataset.mpObs = '1'; cur.io.observe(s); } });
     }
     /** tout dessiner tout de suite (impression, export) */

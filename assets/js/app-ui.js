@@ -1715,7 +1715,7 @@
     });
 
     /* ═════ Amélioration automatique (comme app-harmony.js) ═════ */
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(en => { if (!en.isIntersecting && !en.boundingClientRect.width) return; const el = en.target; if (enhanceOne(el)) io.unobserve(el); }), {rootMargin: '600px'}) : null;
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(en => { if (!en.isIntersecting && !en.boundingClientRect.width) return; const el = en.target; if (enhanceOne(el)) io.unobserve(el); }), {rootMargin: '600px', scrollMargin: '600px'}) : null;
     function enhanceOne(el) {
         if (!el.isConnected) return true;
         if (el.matches('input[type=color]')) return enhanceColor(el);

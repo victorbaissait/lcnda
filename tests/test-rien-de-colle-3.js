@@ -193,11 +193,12 @@ function detect3(opts) {
         add('bord|' + pathOf(it.el.parentElement) + '|' + describe(it.el) + '|' + sides, {type: 'bord', kind: it.kind, label: it.label, item: describe(it.el), box: pathOf(it.el.parentElement), bad: bad.join(', '), where: hb ? 'en-tête/barre' : band ? 'bandeau ' + describe(band) : 'corps'});
     }
     if (opts.pass === 'bottom') return out;
-    // un champ où l'on ne peut pas écrire : moins de 40 px de large (sur téléphone, une autre colonne de la ligne a pris la place)
+    // un champ où l'on ne peut pas écrire : moins de 40 px de large (sur téléphone, une autre colonne de la ligne a pris la place) ;
+    // le nombre à côté d'un curseur : 30 px, deux ou trois chiffres
     for (const el of W.querySelectorAll('input:not([type=checkbox], [type=radio], [type=color], [type=range], [type=hidden], [type=file], [type=button], [type=submit], [type=image]), select, textarea')) {
         if (!visible(el) || el.closest(SKIP) || cs(el).opacity === '0') continue;
         const large = el.getBoundingClientRect().width;
-        if (large > 0 && large < 40) add('etroit|' + pathOf(el.parentElement) + '|' + describe(el), {type: 'étroit', kind: 'champ', label: (el.getAttribute('aria-label') || el.placeholder || el.name || '').slice(0, 40), item: describe(el), box: pathOf(el.parentElement), bad: `${Math.round(large)} px de large`});
+        if (large > 0 && large < (el.matches('.ui-range .ui-num-input') ? 30 : 40)) add('etroit|' + pathOf(el.parentElement) + '|' + describe(el), {type: 'étroit', kind: 'champ', label: (el.getAttribute('aria-label') || el.placeholder || el.name || '').slice(0, 40), item: describe(el), box: pathOf(el.parentElement), bad: `${Math.round(large)} px de large`});
     }
     // le double padding : plus de 44 px des deux côtés, partout, sans que ce soit centré exprès
     const body = measured.filter(m => !m.hb && m.g.l >= 0 && m.g.r >= 0);

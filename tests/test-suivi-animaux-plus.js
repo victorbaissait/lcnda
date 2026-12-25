@@ -243,7 +243,12 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
         };
         const fiche = async (p, id) => { await p.evaluate(i => window.LCNDA_EXT.openPet(i), id); await p.waitForSelector('[data-pblock="animal"]', { timeout: 10000 }); await p.waitForTimeout(400); };
         const reveal = async (p, key, sel) => { await p.locator(`[data-pblock="${key}"]`).first().evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForSelector(`[data-pblock="${key}"] ${sel}`, { timeout: 10000 }); };
-        const submit = async p => { await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(500); };
+        // enregistrer, puis attendre la fiche redessinée (une machine chargée met plus d'une demi-seconde : on défilait dans l'ancienne)
+        const submit = async p => {
+            await p.evaluate(() => document.querySelector('#workspace > .person-page')?.setAttribute('data-avant', '1'));
+            await p.click('dialog[open] button[type=submit]');
+            await p.waitForFunction(() => document.querySelector('#workspace > .person-page:not([data-avant])'), null, { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(500);
+        };
         const undoLast = p => p.evaluate(() => { const b = [...document.querySelectorAll('.toast button, [data-undo], .ui-toast button')].filter(x => /Annuler/.test(x.textContent)).at(-1); b?.click(); return !!b; });
         const widget = (p, type) => p.evaluate(tp => { const ws = document.querySelector('#workspace'); const box = document.createElement('div'); box.className = 'dashboard-grid sp-test'; box.innerHTML = window.LCNDA_EXT.dashboard[tp].render(0, { id: 'w-' + tp, config: {} }, 'span-12'); ws.prepend(box); }, type);
         try {

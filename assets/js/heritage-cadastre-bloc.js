@@ -283,7 +283,7 @@
     }
     // une image qui ne vient pas (plan absent, tuile sans repli) : rien plutôt qu'un cadre cassé
     document.addEventListener('error', e => { const im = e.target; if (im?.tagName?.toLowerCase() === 'image' && im.closest?.('.cadb-map')) { const was = im.getAttribute('href'); setTimeout(() => { if (im.getAttribute('href') === was) im.remove(); }, 0); } }, true); // app.js met d'abord la tuile hors ligne à la place
-    const see = new IntersectionObserver(L => L.forEach(x => { if (x.isIntersecting) { x.target.cadbSeen = true; fill(x.target); } }), {rootMargin: '200px'});
+    const see = new IntersectionObserver(L => L.forEach(x => { if (x.isIntersecting) { x.target.cadbSeen = true; fill(x.target); } }), {rootMargin: '200px', scrollMargin: '200px'});
     const size = new ResizeObserver(L => L.forEach(x => { const f = x.target.closest('.cadb-m'); if (f?.cadbSeen) requestAnimationFrame(() => fill(f)); }));
     const watch = fig => { if (fig.cadbOn) return; fig.cadbOn = true; see.observe(fig); size.observe(fig.querySelector('.cadb-map')); };
     const scan = r => { if (r.matches?.('.cadb-m')) watch(r); r.querySelectorAll?.('.cadb-m').forEach(watch); };

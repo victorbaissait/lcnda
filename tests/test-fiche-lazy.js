@@ -3,16 +3,21 @@
  *  - les blocs loin de l'écran attendent (en-tête gardé, contenu sorti de la page) ; ceux du premier écran, l'identité et les événements
  *    sont là tout de suite ;
  *  - moins de demandes au serveur à l'ouverture qu'en chargeant tout (LCNDA_SHEET_LAZY_OFF) ;
+ *  - en défilant, les blocs juste sous l'écran sont remplis avant d'y arriver (ordinateur et téléphone) ;
+ *  - un bloc qui arrive à l'écran sans défilement (ceux du dessus se cachent, la fenêtre rétrécit) se remplit aussi ;
  *  - un bloc qui arrive à l'écran revient, et les modules qui le remplissent (ext.afterPerson) le remplissent, lui seul ;
  *  - la fiche redessinée après un enregistrement garde sous les yeux le bloc qu'on regardait (ordinateur et téléphone) ;
+ *  - un bandeau qui arrive alors au-dessus (réponse du serveur) ne fait rien bouger, même une image ;
+ *  - une fiche devenue plus courte après un enregistrement ne laisse pas de vide sous les yeux ;
+ *  - et si l'on défile juste après, un bloc du haut qui se remplit ne pousse pas ce qu'on lit ;
  *  - ⌘F (Ctrl+F) et l'impression ramènent toute la fiche ; une adresse de section (#personnes/1/documents) ramène ses blocs ;
  *  - aucune erreur JavaScript.
- *   node tests/test-fiche-lazy.js */
+ *   node tests/test-fiche-lazy.js          (SEUL='plus courte|bandeau' : seulement ces étapes-là) */
 'use strict';
 const assert = require('assert');
 const {start, sleep} = require('./prendre-depuis-seed.js');
 let fails = 0;
-const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
+const t = async (name, fn) => { if (process.env.SEUL && !new RegExp(process.env.SEUL).test(name)) return; try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
 
 (async () => {
     const B = await start();
@@ -56,6 +61,32 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.ok(await p.$eval(`[data-pblock="${key}"]`, e => e.children.length > 1), 'son contenu est revenu');
             assert.ok(await p.evaluate(() => window.LCNDA_SHEET_LAZY.pending()) < before);
         });
+        for (const [w, h, nom] of [[1440, 900, 'ordinateur'], [390, 800, 'téléphone']]) await t(`en défilant, les blocs juste sous l’écran sont prêts avant d’arriver (${nom})`, async () => {
+            await p.setViewportSize({width: w, height: h}); await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(2500);
+            const defile = d => p.evaluate(d => { const W = document.querySelector('#workspace'); if (d === null) { W.scrollTop = 0; scrollTo(0, 0); } else { W.scrollTop += d; scrollBy(0, d); } }, d);
+            await defile(null); await sleep(600); // (la fiche rouvre où on l'avait laissée)
+            // à chaque arrêt : les blocs qui commencent sous l'écran, à moins de 600 px (l'app s'y prend un écran d'avance)
+            const dessous = () => p.evaluate(() => [...document.querySelectorAll('#workspace [data-pblock]')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= innerHeight && r.top < innerHeight + 600; }).map(e => [e.dataset.pblock, e.classList.contains('is-lazy')]));
+            const vus = new Set();
+            for (let k = 0; k < 9; k++) {
+                await defile(450); let v = null;
+                for (let i = 0; i < 24; i++) { await sleep(250); v = await dessous(); if (v.every(x => !x[1])) break; }
+                v.forEach(x => vus.add(x[0])); assert.deepStrictEqual(v.filter(x => x[1]).map(x => x[0]), [], `encore vides après ${k + 1} pas`);
+            }
+            assert.ok(vus.size >= 3, `des blocs regardés : ${[...vus].join(' ')}`);
+        });
+        await t('un bloc qui arrive à l’écran sans qu’on défile (ceux du dessus se cachent, la fenêtre rétrécit) n’y reste pas vide', async () => {
+            await p.setViewportSize({width: 1440, height: 1100}); await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(2500); await p.evaluate(() => { document.querySelector('#workspace').scrollTop = 0; }); await sleep(600);
+            await p.setViewportSize({width: 1440, height: 700}); await sleep(600);
+            const vide = () => p.evaluate(() => [...document.querySelectorAll('#workspace [data-pblock].is-lazy')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom > 90 && r.top < innerHeight - 10; }).map(e => e.dataset.pblock));
+            const cache = () => p.evaluate(() => { const e = [...document.querySelectorAll('#workspace [data-pblock]:not(.is-lazy)')].find(x => x.getBoundingClientRect().height > 0); if (e) e.style.display = 'none'; return !!e; });
+            for (let k = 0; k < 7; k++) { await cache(); let v = null; for (let i = 0; i < 24; i++) { await sleep(200); v = await vide(); if (!v.length) break; } assert.deepStrictEqual(v, [], `resté vide après ${k + 1} bloc(s) caché(s)`); }
+        });
+        await p.setViewportSize({width: 1440, height: 900});
         await t('⌘F (Ctrl+F) ramène toute la fiche', async () => {
             await p.$eval('#workspace .person-hero', e => e.scrollIntoView());
             await p.keyboard.press('Control+f'); await sleep(300);
@@ -74,12 +105,12 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         await t('une adresse de section ramène ses blocs (#personnes/1/documents)', async () => {
             await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
             await p.evaluate(() => { location.hash = '#personnes/1/documents'; });
-            await p.waitForSelector('.fsec[data-fsec="s_docs"]', {timeout: 15000}); await sleep(1500);
-            assert.strictEqual(await p.$$eval('.fsec[data-fsec="s_docs"] [data-pblock].is-lazy', x => x.length), 0);
+            await p.waitForSelector('.fsec[data-fsec="s_docs"]', {timeout: 15000}); let n = -1; for (let i = 0; i < 40 && n !== 0; i++) { await sleep(250); n = await p.$$eval('.fsec[data-fsec="s_docs"] [data-pblock].is-lazy', x => x.length); }
+            assert.strictEqual(n, 0);
         });
         // 📌 après un enregistrement, la fiche est redessinée : on reste devant le bloc qu'on regardait (avant : 2 à 4 écrans plus loin, et tout en haut sur téléphone)
         const read = async () => { for (let i = 0; i < 70; i++) { const end = await p.evaluate(() => { const w = document.querySelector('#workspace'), a = w.scrollTop + scrollY; w.scrollTop += innerHeight * 0.8; scrollBy(0, innerHeight * 0.8); return w.scrollTop + scrollY === a; }); await sleep(100); if (end) break; } await sleep(1000); };
-        const topOf = k => p.$eval(`#workspace [data-pblock="${k}"]`, e => { const r = e.getBoundingClientRect(); return r.height ? Math.round(r.top) : null; }); // null : caché (un bloc « montré s'il a quelque chose » relit d'abord)
+        const topOf = k => p.$eval(`#workspace [data-pblock="${k}"]`, async e => { await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); /* une image peinte : la place est rendue */ const r = e.getBoundingClientRect(); return r.height ? Math.round(r.top) : null; }); // null : caché (un bloc « montré s'il a quelque chose » relit d'abord)
         for (const [w, h, nom] of [[1440, 900, 'ordinateur'], [390, 800, 'téléphone']]) await t(`après un enregistrement, le bloc regardé reste à sa place (${nom})`, async () => {
             await p.setViewportSize({width: w, height: h});
             await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
@@ -101,6 +132,45 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await p.evaluate(() => { window.LCNDA_EXT.refreshView(); }); await p.waitForFunction(() => document.querySelector('#workspace .person-page [data-pblock]')); await sleep(500);
             const y1 = await p.evaluate(() => { const w = document.querySelector('#workspace'); w.scrollTop = 0; scrollTo(0, 0); return 1; }); assert.ok(y1); await sleep(2500);
             assert.ok(await p.evaluate(() => document.querySelector('#workspace').scrollTop + scrollY) < 60, 'on est resté en haut');
+        });
+        for (const [w, h, nom] of [[1440, 900, 'ordinateur'], [390, 800, 'téléphone']]) await t(`après un enregistrement, un bandeau qui arrive au-dessus ne pousse pas ce qu’on lit (${nom})`, async () => {
+            await p.setViewportSize({width: w, height: h}); await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(3000);
+            await p.evaluate(() => { const L = [...document.querySelectorAll('#workspace [data-pblock]')].filter(e => !e.hidden && e.getBoundingClientRect().height > 40); L[Math.floor(L.length * .5)].scrollIntoView({block: 'center'}); }); await sleep(1500);
+            await p.evaluate(() => { document.querySelector('#workspace .person-page').dataset.avant = '1'; window.LCNDA_EXT.refreshView(); });
+            await p.waitForFunction(() => document.querySelector('#workspace .person-page:not([data-avant]) [data-pblock]')); await sleep(1600);
+            const [a, b] = await p.evaluate(async () => { // deux images après l'arrivée du bandeau, pas une de plus : l'œil ne doit rien voir bouger
+                const image = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))), W = document.querySelector('#workspace .person-page');
+                const e = [...W.querySelectorAll('[data-pblock]:not(.is-lazy)')].find(x => { const r = x.getBoundingClientRect(); return r.height > 40 && r.top > 130 && r.top < innerHeight - 40; }) || [...W.querySelectorAll('[data-pblock]')].find(x => { const r = x.getBoundingClientRect(); return r.height > 40 && r.bottom > 200 && r.top < innerHeight; });
+                [...W.querySelectorAll('[data-pblock]')].filter(x => x.getBoundingClientRect().height > 90).at(-1).style.display = 'none'; // (la fiche est alors plus courte que la hauteur gardée, comme pendant qu'elle se remplit)
+                await image(); const y0 = e.getBoundingClientRect().top, d = document.createElement('div'); d.style.cssText = 'height:64px'; W.prepend(d); await image(); await image(); return [y0, e.getBoundingClientRect().top].map(Math.round); });
+            assert.ok(Math.abs(a - b) <= 4, `le bloc lu a bougé : ${a} → ${b} px`);
+        });
+        for (const [w, h, nom] of [[1440, 900, 'ordinateur'], [390, 800, 'téléphone']]) await t(`une fiche devenue plus courte après un enregistrement ne laisse pas de vide sous les yeux (${nom})`, async () => {
+            await p.setViewportSize({width: w, height: h}); await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(3000);
+            await read(); // (tout en bas)
+            await p.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('#workspace .person-page:not([data-avant]) [data-pblock]:not([data-pblock="identity"], [data-pblock="events"], [data-pblock="web_search"]) { display: none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; window.__court = s; document.querySelector('#workspace .person-page').dataset.avant = '1'; window.LCNDA_EXT.refreshView(); });
+            await p.waitForFunction(() => document.querySelector('#workspace .person-page:not([data-avant]) [data-pblock]')); await sleep(1900);
+            const m = await p.evaluate(() => { const bas = Math.max(...[...document.querySelectorAll('#workspace .person-page > *')].map(e => e.getBoundingClientRect().bottom)); document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== window.__court); return {bas: Math.round(bas), h: innerHeight}; });
+            assert.ok(m.bas > m.h - 260, `le contenu s'arrête à ${m.bas} px, l'écran finit à ${m.h} px`);
+        });
+        /* enregistrer, défiler tout de suite, puis un bloc du haut reçoit sa réponse du serveur : ce qu'on lit ne part pas plus bas
+         * (la fiche n'était plus suivie dès qu'on avait défilé, cliqué ou tapé après un enregistrement) */
+        for (const [w, h, nom] of [[1440, 900, 'ordinateur'], [390, 800, 'téléphone']]) await t(`après un enregistrement puis un défilement, un bloc du haut qui se remplit ne pousse pas ce qu’on lit (${nom})`, async () => {
+            await p.setViewportSize({width: w, height: h}); await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(3000);
+            await p.evaluate(() => { const L = [...document.querySelectorAll('#workspace [data-pblock]')].filter(e => !e.hidden && e.getBoundingClientRect().height > 40); L[Math.floor(L.length * .5)].scrollIntoView({block: 'center'}); }); await sleep(1500);
+            await p.evaluate(() => { const v = document.querySelector('#workspace .person-page'); v.dataset.avant = '1'; window.LCNDA_EXT.refreshView(); });
+            await p.waitForFunction(() => document.querySelector('#workspace .person-page:not([data-avant]) [data-pblock]')); await sleep(300);
+            await p.mouse.move(w / 2, h / 2); await p.mouse.wheel(0, 90); await sleep(3500); // (défiler relâche « on reste devant le bloc » ; les autres blocs ont fini d'arriver)
+            const lu = () => p.evaluate(() => { const e = document.querySelector('[data-lu]') || [...document.querySelectorAll('#workspace [data-pblock]:not(.is-lazy)')].find(x => { const r = x.getBoundingClientRect(); return r.height > 40 && r.top > 130 && r.top < innerHeight - 40; }); if (!e) return null; e.dataset.lu = '1'; return Math.round(e.getBoundingClientRect().top); });
+            const avant = await lu(); assert.ok(avant !== null, 'un bloc commence à l’écran');
+            await p.evaluate(() => { const d = document.createElement('div'); d.style.height = '700px'; document.querySelector('#workspace [data-pblock="identity"]').append(d); }); await sleep(500);
+            const apres = await lu(); assert.ok(Math.abs(apres - avant) <= 4, `le bloc lu a bougé : ${avant} → ${apres} px`);
         });
         await p.setViewportSize({width: 1440, height: 900});
         await t('aucune erreur JavaScript', async () => assert.deepStrictEqual(B.errs, []));

@@ -42,6 +42,7 @@
         }
         if (queue.size) pump();
     }, {capture: true, passive: true});
+    addEventListener('resize', () => { if (queue.size) pump(); }, {passive: true});
     const inView = sec => { const r = sec.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     const within = (sec, m) => { const r = sec.getBoundingClientRect(); return r.bottom > -m && r.top < innerHeight + m && (r.width > 0 || r.height > 0); };
     /* ⏱ défilement rapide (2026-12-10, soir) : pendant qu'on défile, un bloc à l'écran revient tout de suite (son contenu : poser un
@@ -64,7 +65,7 @@
             const ready = x => within(x, m) && (!mv || inView(x));
             while (queue.size && performance.now() - t0 < (mv ? 6 : 10)) {
                 const list = [...queue.keys()].filter(x => {
-                    if (!x.isConnected || !held.has(x) || x.closest('[data-ws-snap]') || !within(x, AHEAD())) { queue.delete(x); return false; } // (dépassé : l'observateur le redonnera s'il revient)
+                    if (!x.isConnected || !held.has(x) || x.closest('[data-ws-snap]')) { queue.delete(x); return false; } // (dépassé : il attend dans la file, l'observateur l'en sort quand il est loin ; l'en sortir ici le perdait pour de bon si la fenêtre avait rétréci)
                     return ready(x); });
                 if (!list.length) break;
                 // le plus proche de ce qu'on regarde d'abord
@@ -143,7 +144,7 @@
     }
     /** l'app vient d'aller quelque part : c'est là qu'on est, rien à rattraper */
     const here = () => { const sc = sheet?.isConnected ? scroller(sheet) : null; if (sc) own = sc.scrollTop; scrolled = true; aim(); };
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => { if (heights.has(e.target)) heights.set(e.target, e.target.getBoundingClientRect().height); }); if (spot) spot.hold(); else settle(); }) : null;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => { if (heights.has(e.target)) heights.set(e.target, e.target.getBoundingClientRect().height); }); if (spot) spot.hold(); else settle(); if (queue.size) pump(); }) : null; // (un bloc du dessus raccourci ou caché : celui qui attendait arrive à l'écran sans qu'on ait défilé)
     const extra = new Set(); // suivis seulement pendant qu'on tient la place (📌 plus bas)
     const watch = (sec, h, forSpot) => { if (!ro || (forSpot && heights.has(sec))) return; if (forSpot) extra.add(sec); else extra.delete(sec); heights.set(sec, h ?? sec.getBoundingClientRect().height); ro.observe(sec); };
 
@@ -158,8 +159,9 @@
     ['pointerdown', 'keydown', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const sec = e.target?.closest?.('#workspace [data-pblock]'); if (sec) lastKey = sec.dataset.pblock; }, {capture: true, passive: true}));
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => leave(), {capture: true, passive: true}));
     const leave = () => {
-        if (!spot) return; const {sc, page} = spot; spot = null;
-        extra.forEach(x => { ro?.unobserve(x); heights.delete(x); }); extra.clear(); sc.style.overflowAnchor = ''; page.style.removeProperty('min-height'); aim();
+        if (!spot) return; const {sc, page, seen} = spot; spot = null; seen?.disconnect();
+        extra.forEach(x => { if (x !== sheet) ro?.unobserve(x); heights.delete(x); }); extra.clear(); // (la fiche elle-même reste suivie : un bloc du haut qui se remplit après coup ne pousse pas ce qu'on lit)
+        sc.style.overflowAnchor = ''; page.style.removeProperty('min-height'); aim();
     };
     const topOf = sc => (isPage(sc) ? lid() : sc.getBoundingClientRect().top);
     function place(id) {
@@ -181,16 +183,18 @@
         // sa hauteur d'avant, le temps de se remplir (lire tout, puis écrire tout : une seule mise en page)
         const secs = [...page.querySelectorAll('[data-pblock]')].map(sec => [sec, sec.getBoundingClientRect().height, where.was.get(sec.dataset.pblock) || 0]);
         secs.forEach(([sec, h, old]) => { if (h && old > h + 1 && !(sec.dataset.pblock === where.ref?.key && where.ref.at >= 0)) keepTall(sec, old); });
-        const end = performance.now() + 9000, ref = where.ref && page.querySelector(`[data-pblock="${CSS.escape(where.ref.key)}"]`);
+        const t0 = performance.now(), end = t0 + 9000, ref = where.ref && page.querySelector(`[data-pblock="${CSS.escape(where.ref.key)}"]`);
         let set = null;
         sc.style.overflowAnchor = 'none'; // (l'ancrage du navigateur bougerait la page en même temps que nous)
         // jamais plus courte qu'avant pendant ce temps : une page qui raccourcit un instant (un bloc vidé, puis rempli) ramène l'écran vers le haut
         page.style.minHeight = `${Math.round(where.h)}px`;
+        // la fiche est devenue plus courte (sections repliées, blocs masqués, lignes supprimées) : sa hauteur d'avant laissait le quadrillage seul sous les yeux
+        const vide = () => { let b = 0; for (const x of page.children) b = Math.max(b, x.getBoundingClientRect().bottom); return b < (isPage(sc) ? innerHeight : topOf(sc) + sc.clientHeight) - 160; };
         const me = spot = {sc, page,
             same: () => set !== null && Math.abs(sc.scrollTop - set) < 1,
             hold() {
                 if (spot !== me) return;
-                if (!page.isConnected || performance.now() > end) { leave(); return; }
+                const now = performance.now(); if (!page.isConnected || now > end || (now - t0 > 650 && vide())) { leave(); return; }
                 const cur = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
                 const off = ref && ref.isConnected && ref.offsetHeight ? ref.getBoundingClientRect().top - topOf(sc) - where.ref.at : where.y - cur;
                 if (Math.abs(off) < 1) { set = cur; return; }
@@ -199,6 +203,8 @@
             },
         };
         me.hold(); [page, ...page.children].forEach(x => watch(x, undefined, true)); secs.forEach(([sec, h]) => watch(sec, h, true)); // (chaque morceau qui grandit prévient)
+        // un bandeau qui arrive au-dessus (réponse du serveur) : la fiche garde sa hauteur d'avant, rien ne « grandit » — il poussait l'écran jusqu'au rappel suivant
+        me.seen = new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(x => { if (x.nodeType === 1) watch(x, undefined, true); })); me.hold(); }); me.seen.observe(page, {childList: true});
         [60, 250, 700, 1500, 3000, 4500, 6000, 7500, 9100].forEach(t => setTimeout(() => me.hold(), t));
     }
     function keepTall(sec, h) {
@@ -283,7 +289,8 @@
         if (page && sheet !== page && !page.closest('.lcd-frame-doc, [data-fsec-live]')) { if (sheet) ro?.unobserve(sheet); sheet = page; anc = null; own = null; ro?.observe(page); } // (jamais un aperçu)
         if (page && where) stay(page, where); // la même fiche : les hauteurs d'avant, et le même bloc sous les yeux
         if (!page || typeof IntersectionObserver !== 'function' || page.closest('.lcd-frame-doc, [data-fsec-live]') || window.LCNDA_SHEET_LAZY_OFF) return;
-        if (!io) io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (!queue.has(e.target)) queue.set(e.target, performance.now()); } else queue.delete(e.target); }); if (queue.size) pump(); }, {rootMargin: `${AHEAD()}px 0px`});
+        // (scrollMargin : sur un ordinateur, c'est #workspace qui défile, et il coupait l'avance de rootMargin — les blocs n'arrivaient qu'une fois à l'écran)
+        if (!io) io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (!queue.has(e.target)) queue.set(e.target, performance.now()); } else queue.delete(e.target); }); if (queue.size) pump(); }, {rootMargin: `${AHEAD()}px 0px`, scrollMargin: `${AHEAD()}px 0px`});
         // ⏱ toutes les places lues d'abord (une seule mise en page), puis les blocs vidés : lire après chaque bloc vidé refaisait la mise en
         // page de toute la fiche 80 fois (≈ 0,25 s avant que la fiche n'apparaisse)
         const secs = [...page.querySelectorAll('[data-pblock]')], rects = secs.map(sec => sec.getBoundingClientRect());

@@ -85,7 +85,7 @@
     function scan() {
         document.querySelectorAll('.apa-slot:not([data-apa-on])').forEach(el => {
             el.dataset.apaOn = '1'; if (!('IntersectionObserver' in window)) { fill(el); return; }
-            io = io || new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }), {rootMargin: '240px 0px'}); io.observe(el);
+            io = io || new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }), {rootMargin: '240px 0px', scrollMargin: '240px 0px'}); io.observe(el);
         });
     }
     function soon() {

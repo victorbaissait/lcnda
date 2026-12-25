@@ -135,7 +135,7 @@
         const grids = [...box.querySelectorAll('[data-epd-grid]')]; if (!grids.length) return;
         const start = g => { if (g._on) return; g._on = true; drawGrid(g, ctx); };
         if (typeof IntersectionObserver === 'undefined') { grids.forEach(start); return; }
-        io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); start(e.target); } }), {rootMargin: '200px'});
+        io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); start(e.target); } }), {rootMargin: '200px', scrollMargin: '200px'});
         grids.forEach(g => { g._ctx = ctx; io.observe(g); });
         if (box._epdInput) return; box._epdInput = true;
         let tm = 0;

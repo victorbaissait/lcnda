@@ -76,7 +76,7 @@
         const draw = el => { el.dataset.lcrDone = '1'; const z = el.dataset.lcr.split(',').map(Number);
             imgOf(el.dataset.lcrSrc || src).then(im => { if (drawCrop(el.querySelector('canvas'), im, z, {filter, width: width || Math.max(160, Math.min(560, (el.clientWidth || 300)))})) el.classList.add('is-drawn'); else el.hidden = true; }).catch(() => { el.hidden = true; }); };
         if (!('IntersectionObserver' in window)) { todo.forEach(draw); return; }
-        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); } }), {rootMargin: '200px'});
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); } }), {rootMargin: '200px', scrollMargin: '200px'});
         todo.forEach(el => io.observe(el));
     }
     /* 🔦 un mot choisi (souligné) dans le texte → son cadre sur le morceau d'image d'à côté, comme dans l'Atelier (≈ d'après la place des lettres) */

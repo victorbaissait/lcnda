@@ -296,7 +296,7 @@
         if (el.matches('input[data-ui-duration]')) { if (isOff(el)) { el.dataset.uiHm = 'off'; return true; } buildFree(el, 'duration'); return true; }
         return enhanceNumber(el);
     }
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(en => { if (!en.isIntersecting && !en.boundingClientRect.width) return; if (enhanceOne(en.target)) io.unobserve(en.target); }), {rootMargin: '600px'}) : null;
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(en => { if (!en.isIntersecting && !en.boundingClientRect.width) return; if (enhanceOne(en.target)) io.unobserve(en.target); }), {rootMargin: '600px', scrollMargin: '600px'}) : null;
     function scan(root) {
         if (!root?.querySelectorAll) return;
         const els = root.matches?.(WANT) ? [root] : [];

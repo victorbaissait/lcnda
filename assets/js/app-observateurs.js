@@ -72,7 +72,7 @@
         var done = false, io = null;
         var go = function () { if (done) return; done = true; if (io) io.disconnect(); if (opts && opts.now) fn(el); else idle(function () { fn(el); }); };
         if (typeof window.IntersectionObserver !== 'function') { go(); return function () {}; }
-        io = new IntersectionObserver(function (es) { for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { go(); return; } }, { rootMargin: (opts && opts.margin) || '200px' });
+        io = new IntersectionObserver(function (es) { for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { go(); return; } }, { rootMargin: (opts && opts.margin) || '200px', scrollMargin: (opts && opts.margin) || '200px' });
         io.observe(el);
         return function () { done = true; io.disconnect(); };
     };
