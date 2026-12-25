@@ -2009,7 +2009,7 @@ def era5_temoin(db, M, miroir, faites, lats, lons, ids, hours_step, cache):
     y = faites[len(faites) // 2]
     ranges = [F.decode(r[0])[1] if (r := db.execute('SELECT blob FROM grid_daily WHERE grid_id=? AND annee=?', (g, y)).fetchone()) else {} for g in ids]
     ici, tout, pires, faux = os.path.join(cache, 'era5-temoin.npz'), 0, {}, []
-    for _, m, got, raison in M.mois_par_mois(miroir, [(y, 1), (y, 7)], lats, lons):
+    for _, m, got, raison in M.mois_par_mois(miroir, [(y, 1), (y, 7)], lats, lons, dit=True):
         if raison:
             say(f'     témoin {y}-{m:02d} : {raison}')
             continue

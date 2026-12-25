@@ -72,7 +72,7 @@ class ADistance(io.RawIOBase):
 
     def __init__(self, url):
         super().__init__()
-        self.url, self.pos, self.blocs = url, 0, collections.OrderedDict()
+        self.url, self.pos, self.blocs, self.lus, self.fois = url, 0, collections.OrderedDict(), 0, 0
         self.taille = int(ouvre(url, methode='HEAD')[0]['Content-Length'])
 
     def readable(self):
@@ -94,6 +94,7 @@ class ADistance(io.RawIOBase):
             return b''
         for _ in range(4):
             corps = ouvre(self.url, {'Range': f'bytes={a}-{b - 1}'})[1]
+            self.lus, self.fois = self.lus + len(corps), self.fois + 1
             if len(corps) == b - a:
                 return corps
         raise ConnectionError(f'morceau incomplet : {self.url.rsplit("/", 1)[-1]}')
@@ -175,10 +176,12 @@ def _lit(v, temps, I, J):
     return a
 
 
-def un_champ(base, dossier, code, y, m, I, J):
-    """toutes les heures d'un mois pour un champ : (heures du mois) × (points) ; NaN quand l'heure n'existe pas"""
+def un_champ(base, dossier, code, y, m, I, J, dit=False):
+    """toutes les heures d'un mois pour un champ : (heures du mois) × (points) ; NaN quand l'heure n'existe pas.
+    <dit> : écrit ce que la lecture a coûté (le rangement des morceaux, les Mo, les demandes, les secondes)"""
     import h5py
     import numpy as np
+    debut, cout, rang = time.time(), [0, 0], None
     nh = calendar.monthrange(y, m)[1] * 24
     t0 = (datetime.date(y, m, 1) - datetime.date(1900, 1, 1)).days * 24
     out = np.full((nh, len(I)), np.nan, dtype='f4')
@@ -191,8 +194,10 @@ def un_champ(base, dossier, code, y, m, I, J):
     if not [n for n in noms if f'/{y}{m:02d}/' in n]:
         raise Manque(f'{code} {y}-{m:02d}')
     for n in noms:
-        with h5py.File(ADistance(f'{base}/{urllib.parse.quote(n)}'), 'r') as f:
+        loin = ADistance(f'{base}/{urllib.parse.quote(n)}')
+        with h5py.File(loin, 'r') as f:
             v = _champ(f)
+            rang = (v.shape, v.chunks)
             if 'forecast_hour' in f:
                 h = (_heures(f['forecast_initial_time'])[:, None] + np.asarray(f['forecast_hour'][...], dtype='i8')[None, :]) - t0
                 utiles = np.nonzero(((h >= 0) & (h < nh)).any(axis=1))[0]
@@ -204,10 +209,13 @@ def un_champ(base, dossier, code, y, m, I, J):
                 a, h = _lit(v, (slice(None),), I, J), (_heures(f['time']) - t0).reshape(-1)
             ok = (h >= 0) & (h < nh)
             out[h[ok]] = a[ok]
+        cout = [cout[0] + loin.lus, cout[1] + loin.fois]
+    if dit:
+        print(f'       {code} {y}-{m:02d} : {len(noms)} fichier(s) {rang[0]}, morceaux {rang[1]}, {cout[0] / 1e6:.0f} Mo en {cout[1]} demandes, {time.time() - debut:.0f} s', flush=True)
     return out
 
 
-def mois_par_mois(base, voulus, lats, lons, ouvriers=8, avance=3):
+def mois_par_mois(base, voulus, lats, lons, ouvriers=16, avance=4, dit=False):
     """les mois voulus, dans l'ordre : (année, mois, {variable: heures × points}, None) ou (année, mois, None, pourquoi) quand un mois manque.
     Chaque champ est lu par un autre ouvrier ; les mois suivants sont déjà en route pendant qu'on range celui-ci"""
     I, J = indices(lats, lons)
@@ -216,7 +224,7 @@ def mois_par_mois(base, voulus, lats, lons, ouvriers=8, avance=3):
 
         def lance(n):
             for y, m in itertools.islice(reste, n):
-                file.append((y, m, {k: [eq.apply_async(un_champ, (base, d, c, y, m, I, J)) for d, c in L] for k, L in CHAMPS.items()}))
+                file.append((y, m, {k: [eq.apply_async(un_champ, (base, d, c, y, m, I, J, dit)) for d, c in L] for k, L in CHAMPS.items()}))
         lance(avance)
         while file:
             y, m, R = file.popleft()
