@@ -206,7 +206,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('Marie LACOMBE : 🎻 conte de Plouaret, ⛪ couvents de Lannion à ses 20 ans, 🕯️ pèlerinages ; Paul DURAND : bloc caché', async () => {
             const [n, , txt] = await into('personInto', 2);
-            assert.ok(n >= 3, txt); assert.match(txt, /Un conte recueilli à Plouaret/); assert.match(txt, /quand elle avait 20 ans \(1860\)/); assert.match(txt, /Les pèlerinages de sa région/);
+            assert.ok(n >= 3, txt); assert.match(txt, /Un conte recueilli sur place, à Plouaret/); assert.match(txt, /l’année de ses 20 ans \(1860\)/); assert.match(txt, /Les pèlerinages de sa région/);
             assert.ok(!/cloche|plaque/.test(txt));
             await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* ce bloc essayé en entier (le chargement à mesure : test-fiche-lazy.js) */ const A = window.LCNDA_APP; A.state.currentPersonId = 3; A.setModule('personnes'); });
             await p.waitForSelector('[data-l10o-person="3"]', {state: 'attached', timeout: 20000}); await sleep(2500);

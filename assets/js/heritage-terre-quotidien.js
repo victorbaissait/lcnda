@@ -290,9 +290,8 @@
     async function meteoritesHtml(life) {
         const M = await tryLoad('meteorites'); const list = meteorites(M, life); if (!list.length) return '';
         const src = link(M.url, T('NASA, Meteorite Landings (The Meteoritical Society)'));
-        const lui = fem(life.gender) ? T('elle') : T('lui');
         const lead = list.length === 1 ? `🌠 ${meteoriteText(list[0], life)}`
-            : T('🌠 Des météorites sont tombées près de chez {lui} : {l}.', {lui, l: list.map(m => T('« {n} » ({y}, à {age})', {n: m.name, y: m.y, age: ageTxt(m.age)})).join(', ')});
+            : T('🌠 Des météorites sont tombées près de son lieu de vie : {l}.', {l: list.map(m => T('« {n} » ({y}, à {age})', {n: m.name, y: m.y, age: ageTxt(m.age)})).join(', ')});
         const items = list.map(m => `<li data-kind="meteorite"><span class="ch-seen-ico" aria-hidden="true">🌠</span><div><strong>${esc(meteoriteText(m, life))}</strong>
             <small class="ch-src">${esc(T('Source :'))} ${src} · ${esc(T('classe {c}', {c: M.rows.find(r => r[0] === m.name)?.[5] || '?'}))} · ${link(`https://www.lpi.usra.edu/meteor/metbull.php?sea=${encodeURIComponent(m.name)}&srt=name&lrec=50&map=ge`, T('Meteoritical Bulletin'))}</small></div></li>`).join('');
         return `<div class="tq-met"><p class="ch-seen-lead">${esc(lead)}</p>${fold1(`<ul class="ch-seen-list">${items}</ul><p class="muted"><small>${esc(T('Chutes observées à moins de 100 km d’un de ses lieux, de son vivant. La base donne l’année, pas le jour.'))}</small></p>`)}</div>`;

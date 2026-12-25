@@ -416,3 +416,27 @@ tournée ¦ turné ¦ turné ¦ turné
 top-view|Dessus ¦ Shora ¦ Ovan ¦ Ovenfor
 street-map|Plan ¦ Plán ¦ Plan ¦ Plan
 startup|Ouverture ¦ Spuštění ¦ Start ¦ Start
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Fotografie místa {c} pořízené za života této osoby: {n}. Nejbližší 20. roku života: „{t}“ ({d}){a}. ¦ Foton av {c} från personens livstid: {n}. Det som ligger närmast 20-årsåldern: ”{t}” ({d}){a}. ¦ Fotos af {c} fra personens levetid: {n}. Det, der ligger tættest på 20-årsalderen: »{t}« ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Bydliště leželo na okraji lesa, který dnes zanikl: ve vzdálenosti {m}{d} ukazuje mapa z roku 1850 les, který už neexistuje. ¦ Hemmet låg i kanten av en skog som nu är borta: {m} bort{d} visar kartan från 1850 en skog som inte längre finns. ¦ Hjemmet lå i kanten af en skov, der nu er væk: {m} væk{d} viser kortet fra 1850 en skov, som ikke længere findes.
+à {k} km {d} ¦ {k} km {d} ¦ {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Z místa bydliště ¦ Från hemmet ¦ Fra hjemmet
+{s}, on voyait : {w}. ¦ {s} bylo vidět: {w}. ¦ {s} såg man: {w}. ¦ {s} så man: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Budovy stojící dodnes do {r} m od bydliště, které existovaly už za života této osoby (před rokem {y}): {n}. Nejstarší: {o}. ¦ Byggnader som fortfarande står inom {r} m från hemmet och som fanns redan under personens livstid (före {y}): {n}. Den äldsta: {o}. ¦ Bygninger, der stadig står inden for {r} m af hjemmet, og som allerede fandtes i personens levetid (før {y}): {n}. Den ældste: {o}.
+Son lieu de vie : {p} ¦ Bydliště: {p} ¦ Hemort: {p} ¦ Bopæl: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Povolání: {job}. Nejbližší známý jarmark: {f}, {k} od místa {p}. ¦ Yrke: {job}. Närmaste kända marknad: {f}, {k} från {p}. ¦ Erhverv: {job}. Nærmeste kendte marked: {f}, {k} fra {p}.
+C’était près de son lieu de vie. ¦ Bylo to blízko bydliště. ¦ Det var nära hemmet. ¦ Det var tæt på hjemmet.
+Naissance le {d} ; ce jour-là : {w}. ¦ Narození: {d}; toho dne: {w}. ¦ Födelse: {d}; den dagen: {w}. ¦ Fødsel: {d}; den dag: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Sňatek: {d}; toho dne: {w}. ¦ Vigsel: {d}; den dagen: {w}. ¦ Vielse: {d}; den dag: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Úmrtí: {d}; toho dne: {w}. ¦ Död: {d}; den dagen: {w}. ¦ Død: {d}; den dag: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Blízko bydliště spadly meteority: {l}. ¦ 🌠 Meteoriter föll nära hemmet: {l}. ¦ 🌠 Der faldt meteoritter tæt på hjemmet: {l}.
+Près de son lieu de vie : {l}. ¦ Blízko bydliště: {l}. ¦ Nära hemmet: {l}. ¦ Tæt på hjemmet: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Za života této osoby, blízko bydliště: {l}. ¦ Under personens livstid, nära hemmet: {l}. ¦ I personens levetid, tæt på hjemmet: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ V roce {y}, {a}, byl blízko bydliště zasazen strom svobody ({p}). ¦ År {y}, {a}, planterades ett frihetsträd nära hemmet, i {p}. ¦ I {y}, {a}, blev der plantet et frihedstræ tæt på hjemmet, i {p}.
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Válka prošla blízko bydliště: {w} — {n}, nejblíže {b} ({d}), {k} od místa {p}. ¦ Ett krig kom nära hemmet: {w} — {n}, närmast {b} ({d}), {k} från {p}. ¦ En krig kom tæt på hjemmet: {w} — {n}, nærmest {b} ({d}), {k} fra {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Vyprávění zapsané přímo na místě, {p}{y}: „{t}“ ({w}). ¦ En berättelse upptecknad på platsen, i {p}{y}: ”{t}” ({w}). ¦ En fortælling indsamlet på stedet, i {p}{y}: »{t}« ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Vyprávění zapsané v místě {p}{y}, {k} od bydliště: „{t}“ ({w}). ¦ En berättelse upptecknad i {p}{y}, {k} från hemmet: ”{t}” ({w}). ¦ En fortælling indsamlet i {p}{y}, {k} fra hjemmet: »{t}« ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Kláštery a opatství do 15 km od bydliště v roce 20. narozenin ({y}): {l}. ¦ Kloster och abbotskloster inom 15 km från hemmet, året för 20-årsdagen ({y}): {l}. ¦ Klostre og abbedier inden for 15 km af hjemmet i året for 20-årsdagen ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Možná tatáž osoba: Wikidata zná {n} (narození {b}{w}), studium: {s}{e}. ¦ Kanske samma person: Wikidata känner till {n} (födelse {b}{w}), studier: {s}{e}. ¦ Måske samme person: Wikidata kender {n} (fødsel {b}{w}), uddannelse: {s}{e}.
+=sommet ¦ vrchol|vrcholy|vrcholů ¦ topp|toppar ¦ bjergtop|bjergtoppe
+=clocher ¦ zvonice|zvonice|zvonic ¦ kyrktorn|kyrktorn ¦ kirketårn|kirketårne
+=logement ¦ byt|byty|bytů ¦ bostad|bostäder ¦ bolig|boliger

@@ -299,7 +299,7 @@
         const when = res.why === 'mariage' ? T('L’année de son mariage ({y})', {y: String(res.y)}) : T('L’année de ses 20 ans ({y})', {y: String(res.y)});
         const lead = T('{when}, création de {k} {n} à {w}', {when, k: T(KIND_W[x.k] || ''), n: `<i>${esc(x.n)}</i>${x.by ? ` (${esc(x.by)})` : ''}`, w: esc(x.city || x.venue || x.country)})
             + (x.d ? ` <span class="muted">(${esc(dateTxt(x.d, x.y))}${x.venue && x.city ? `, ${esc(x.venue)}` : ''})</span>` : '') + '.';
-        const near = res.list[0].km !== null && res.list[0].km <= 15 ? ` <b>${esc(T('C’était tout près de chez {p}.', {p: he(P) === 'elle' ? T('elle') : T('lui')}))}</b>` : '';
+        const near = res.list[0].km !== null && res.list[0].km <= 15 ? ` <b>${esc(T('C’était près de son lieu de vie.'))}</b>` : '';
         const li = res.list.slice(1, 10).map(specLi).join('');
         return row('🎭', `${lead}${near} ${refLinks(x)}`, SRC.spectacles(), more(li ? `<p class="muted">${esc(T('Créés aussi en {y} :', {y: String(res.y)}))}</p><ul class="hist-ul">${li}</ul>` : '', res.list.length > 1 ? res.list.length - 1 : null));
     }
@@ -331,16 +331,16 @@
         if (!list.length) return '';
         const x = list[0], e = x.e, P = life.person;
         const lead = T('{He} avait {a} pendant {n} ({c}{v}).', {He: He(P), a: ageTxt(x.age), n: esc(expoShort(e)), c: esc(e.city), v: e.visitors ? ', ' + esc(visitorsTxt(e.visitors)) : ''})
-            + (x.km !== null && x.km <= 30 ? ` <b>${esc(T('C’était chez {p}.', {p: he(P) === 'elle' ? T('elle') : T('lui')}))}</b>` : '');
+            + (x.km !== null && x.km <= 30 ? ` <b>${esc(T('C’était près de son lieu de vie.'))}</b>` : '');
         const det = `${expoQuote(e)}${list.length > 1 ? `<p class="muted">${esc(T('Les autres Expositions de sa vie :'))}</p><ul class="hist-ul">${list.slice(1).map(y => `<li>${esc(y.e.n)} <small class="muted">${esc([y.e.city, ageTxt(y.age), y.e.visitors ? visitorsTxt(y.e.visitors) : ''].filter(Boolean).join(' · '))}</small> ${srcLink(y.e.url)}</li>`).join('')}</ul>` : ''}`;
         return row('🎡', `${lead} ${srcLink(e.url)}`, SRC.expos(e.url), more(det, list.length > 1 ? list.length - 1 : null));
     }
     const evWhat = x => (x.w === 'debut' ? T('{t} (le début)', {t: x.ev.title}) : x.w === 'fin' ? T('{t} (la fin)', {t: x.ev.title}) : x.ev.title);
     const coincLine = (c, P) => {
         const d = dateTxt(c.x.d), w = esc(evWhat(c.x));
-        if (c.kind === 'naissance') return T('{He} est né{e} le {d} ; ce jour-là : {w}.', {He: He(P), e: P?.gender === 'female' ? 'e' : '', d, w: `<b>${w}</b>`});
-        if (c.kind === 'mariage') return T('{He} s’est marié{e} le {d} ; ce jour-là : {w}.', {He: He(P), e: P?.gender === 'female' ? 'e' : '', d, w: `<b>${w}</b>`});
-        if (c.kind === 'deces') return T('{He} est mort{e} le {d} ; ce jour-là : {w}.', {He: He(P), e: P?.gender === 'female' ? 'e' : '', d, w: `<b>${w}</b>`});
+        if (c.kind === 'naissance') return T('Naissance le {d} ; ce jour-là : {w}.', {d, w: `<b>${w}</b>`});
+        if (c.kind === 'mariage') return T('Mariage le {d} ; ce jour-là : {w}.', {d, w: `<b>${w}</b>`});
+        if (c.kind === 'deces') return T('Décès le {d} ; ce jour-là : {w}.', {d, w: `<b>${w}</b>`});
         return T('{He} a eu {n} le {d} : {w}.', {He: He(P), n: ageTxt(c.n), d, w: `<b>${w}</b>`});
     };
     const coincSrc = x => `${link(x.ev.url, T('↗ Wikipédia'))} ${link(wdUrl(x.q), T('↗ Wikidata'))}`;
@@ -372,7 +372,7 @@
     function fairsHtml(res, life) {
         if (!res) return '';
         const P = life.person, x = res.list[0];
-        const lead = T('{He} était {job} ; la foire connue la plus proche de chez {lui} : {f}, à {k} de {p}.', {He: He(P), job: `<b>${esc(res.job)}</b>`, lui: P?.gender === 'female' ? T('elle') : T('lui'), f: `<b>${esc(x.f.n)}</b>`, k: kmTxt(x.km), p: esc(x.place)});
+        const lead = T('Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}.', {job: `<b>${esc(res.job)}</b>`, f: `<b>${esc(x.f.n)}</b>`, k: kmTxt(x.km), p: esc(x.place)});
         return row('🐄', `${lead} ${refLinks(x.f)}`, SRC.foires(), more(`<ul class="hist-ul">${res.list.slice(0, 15).map(fairLi).join('')}</ul>`, res.list.length > 1 ? res.list.length : null));
     }
     const clubLi = c => `<li><b>${esc(c.n)}</b> <small class="muted">${esc([T('fondé en {y}', {y: String(c.y)}), c.sp, c.end ? T('disparu en {y}', {y: String(c.end)}) : ''].filter(Boolean).join(' · '))}</small> ${refLinks(c)}</li>`;

@@ -416,3 +416,27 @@ tournée ¦ tónleikaferð
 top-view|Dessus ¦ Ofan
 street-map|Plan ¦ Kort
 startup|Ouverture ¦ Ræsing
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Ljósmyndir af {c} teknar á æviskeiðinu: {n}. Sú sem er næst tvítugsaldri: „{t}“ ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Heimilið var í jaðri skógar sem nú er horfinn: í {m} fjarlægð{d} sýnir kortið frá 1850 skóg sem er ekki lengur til.
+à {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Frá heimilinu
+{s}, on voyait : {w}. ¦ {s} sást: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Hús sem enn standa innan {r} m frá heimilinu og voru þegar til á æviskeiðinu (fyrir {y}): {n}. Það elsta: {o}.
+Son lieu de vie : {p} ¦ Heimili: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Starf: {job}. Næsti þekkti markaður: {f}, {k} frá {p}.
+C’était près de son lieu de vie. ¦ Það var nálægt heimilinu.
+Naissance le {d} ; ce jour-là : {w}. ¦ Fæðing: {d}; þann dag: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Hjónaband: {d}; þann dag: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Andlát: {d}; þann dag: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Loftsteinar féllu nálægt heimilinu: {l}.
+Près de son lieu de vie : {l}. ¦ Nálægt heimilinu: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Á æviskeiðinu, nálægt heimilinu: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ Árið {y}, {a}, var frelsistré gróðursett nálægt heimilinu, í {p}.
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Stríð fór nálægt heimilinu: {w} — {n}, næst {b} ({d}), {k} frá {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Saga skráð á staðnum, í {p}{y}: „{t}“ ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Saga skráð í {p}{y}, {k} frá heimilinu: „{t}“ ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Klaustur innan 15 km frá heimilinu á tvítugsafmælisárinu ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Kannski sama manneskja: Wikidata þekkir {n} (fæðing {b}{w}), nám: {s}{e}.
+=sommet ¦ tindur|tindar
+=clocher ¦ kirkjuturn|kirkjuturnar
+=logement ¦ íbúð|íbúðir

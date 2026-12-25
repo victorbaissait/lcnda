@@ -357,7 +357,7 @@
     function warsHtml(list, life) {
         if (!list.length) return '';
         const P = life.person, x = list[0], nb = x.list.length;
-        const lead = T('Une guerre est passée près de chez {he} : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}.', {w: warName(x.w), he: esc(T(P?.gender === 'female' ? 'elle' : 'lui')),
+        const lead = T('Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}.', {w: warName(x.w),
             n: esc(nb > 1 ? T('{n} batailles ou sièges à moins de 50 km', {n: String(nb)}) : T('une bataille ou un siège à moins de 50 km')), b: battleName(x.near.b), d: battleDate(x.near.b), k: kmTxt(x.near.km), p: esc(x.near.place)})
             + (x.age !== null && x.age >= 0 ? ` ${T('{he} avait {a} au début.', {he: he(P), a: ageTxt(x.age)})}` : '');
         const others = list.length > 1 ? ` <span class="muted">${esc(T('({n} guerres en tout pendant sa vie)', {n: String(list.length)}))}</span>` : '';

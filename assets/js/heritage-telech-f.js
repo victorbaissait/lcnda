@@ -240,11 +240,11 @@
             return bridgesHtml(list, `${bridgeSentence(list[0])} ${esc(T('Près de {p}, pendant sa vie.', {p: list[0].place}))}`); },
         forges: async life => { const L = await merged('forges'); const {job, list} = worksFor(L, life, 'forges'); if (!list.length) return '';
             const lead = job ? T('Son métier touchait au fer : {l} près de ses lieux.', {l: list.slice(0, 2).map(x => `<b>${esc(x.r.n || T(WORK_WORD[x.r.k]))}</b> (${esc(kmTxt(x.km))})`).join(', ')})
-                : T('Près de chez {e} : {l}.', {e: esc(he(life.person) === T('elle') ? T('elle') : T('lui')), l: list.slice(0, 2).map(x => `<b>${esc(x.r.n || T(WORK_WORD[x.r.k]))}</b> (${esc(kmTxt(x.km))})`).join(', ')});
+                : T('Près de son lieu de vie : {l}.', {l: list.slice(0, 2).map(x => `<b>${esc(x.r.n || T(WORK_WORD[x.r.k]))}</b> (${esc(kmTxt(x.km))})`).join(', ')});
             return worksHtml('forges', list, lead); },
         salines: async life => { const L = await merged('salines'); const {job, list} = worksFor(L, life, 'salines'); if (!list.length) return '';
             const lead = job ? T('Son métier touchait au sel : {l} près de ses lieux.', {l: list.slice(0, 2).map(x => `<b>${esc(x.r.n || T(WORK_WORD[x.r.k]))}</b> (${esc(kmTxt(x.km))})`).join(', ')})
-                : T('Près de chez {e} : {l}.', {e: esc(he(life.person) === T('elle') ? T('elle') : T('lui')), l: list.slice(0, 2).map(x => `<b>${esc(x.r.n || T(WORK_WORD[x.r.k]))}</b> (${esc(kmTxt(x.km))})`).join(', ')});
+                : T('Près de son lieu de vie : {l}.', {l: list.slice(0, 2).map(x => `<b>${esc(x.r.n || T(WORK_WORD[x.r.k]))}</b> (${esc(kmTxt(x.km))})`).join(', ')});
             return worksHtml('salines', list, lead); },
         potager: async life => { const D = await quiet(load('potager')); if (!D) return ''; rowsMeta.potager = D.meta; const list = veggiesFor(D.rows, life); if (!list.length) return '';
             return veggiesHtml(list, T('Au potager de 1883, Vilmorin décrit {l}, du nom d’une commune proche de {p}.', {l: list.slice(0, 2).map(x => `<b>« ${esc(x.r.v)} »</b>`).join(T(' et ')), p: esc(list[0].place)})); },

@@ -416,3 +416,27 @@ tournée ¦ turne
 top-view|Dessus ¦ Üst
 street-map|Plan ¦ Plan
 startup|Ouverture ¦ Açılış
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ O yaşarken çekilmiş fotoğraflar ({c}): {n}. 20 yaşına en yakın olanı: “{t}” ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Yaşadığı yer, bugün yok olmuş bir ormanın kenarındaydı: {m} uzakta{d}, 1850 haritası artık var olmayan bir orman gösteriyor.
+à {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Yaşadığı yerden
+{s}, on voyait : {w}. ¦ {s} şunlar görünüyordu: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Yaşadığı yere en çok {r} m uzaklıkta, o yaşarken de var olan ({y} öncesi) ve hâlâ ayakta duran binalar: {n}. En eskisi: {o}.
+Son lieu de vie : {p} ¦ Yaşadığı yer: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Meslek: {job}. Bilinen en yakın panayır: {f} (uzaklık: {k}, {p}).
+C’était près de son lieu de vie. ¦ Yaşadığı yere yakındı.
+Naissance le {d} ; ce jour-là : {w}. ¦ Doğum: {d}; o gün: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Evlilik: {d}; o gün: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Ölüm: {d}; o gün: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Yaşadığı yerin yakınına göktaşları düştü: {l}.
+Près de son lieu de vie : {l}. ¦ Yaşadığı yerin yakınında: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ O yaşarken, yaşadığı yerin yakınında: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ {y} yılında, {a}, yaşadığı yerin yakınına bir özgürlük ağacı dikildi ({p}).
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Bir savaş yaşadığı yerin yakınından geçti: {w} — {n}, en yakını {b} ({d}), uzaklık: {k}, {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Tam orada derlenmiş bir anlatı, {p}{y}: “{t}” ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Derlenmiş bir anlatı, {p}{y}, yaşadığı yere uzaklık: {k}: “{t}” ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ 20 yaşına girdiği yıl ({y}) yaşadığı yere en çok 15 km uzaklıktaki manastırlar: {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Belki aynı kişi: Wikidata’da {n} var (doğum: {b}{w}), öğrenim: {s}{e}.
+=sommet ¦ dağ zirvesi|dağ zirvesi
+=clocher ¦ çan kulesi|çan kulesi
+=logement ¦ konut|konut

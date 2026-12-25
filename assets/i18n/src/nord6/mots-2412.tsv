@@ -416,3 +416,27 @@ tournée ¦ turas ¦ turneja ¦ turnee
 top-view|Dessus ¦ Virš ¦ Virs ¦ Ülalt
 street-map|Plan ¦ Planas ¦ Plāns ¦ Plaan
 startup|Ouverture ¦ Paleidimas ¦ Palaišana ¦ Käivitus
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Nuotraukos, kuriose {c}, darytos šiam žmogui gyvam esant: {n}. Artimiausia 20 metų amžiui: „{t}“ ({d}){a}. ¦ Šīs personas dzīves laikā uzņemtās fotogrāfijas ({c}): {n}. Vistuvāk 20 gadu vecumam: „{t}“ ({d}){a}. ¦ Selle inimese eluajal tehtud fotod ({c}): {n}. Lähim 20. eluaastale: „{t}“ ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Gyvenamoji vieta buvo prie dabar jau išnykusio miško pakraščio: už {m}{d} 1850 m. žemėlapis rodo mišką, kurio nebėra. ¦ Dzīvesvieta atradās tagad izzuduša meža malā: {m} attālumā{d} 1850. gada karte rāda mežu, kura vairs nav. ¦ Elukoht oli nüüdseks kadunud metsa servas: {m} kaugusel{d} näitab 1850. aasta kaart metsa, mida enam ei ole.
+à {k} km {d} ¦ {k} km {d} ¦ {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Iš gyvenamosios vietos ¦ No dzīvesvietas ¦ Elukohast
+{s}, on voyait : {w}. ¦ {s} matėsi: {w}. ¦ {s} bija redzams: {w}. ¦ {s} oli näha: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Iki šiol stovintys pastatai ne toliau kaip {r} m nuo gyvenamosios vietos, kurie jau buvo šiam žmogui gyvam esant (iki {y} m.): {n}. Seniausias: {o}. ¦ Ēkas, kas joprojām stāv ne tālāk kā {r} m no dzīvesvietas un pastāvēja jau šīs personas dzīves laikā (pirms {y}. gada): {n}. Vecākā: {o}. ¦ Siiani püsivad hooned kuni {r} m kaugusel elukohast, mis olid olemas juba selle inimese eluajal (enne {y}. aastat): {n}. Vanim: {o}.
+Son lieu de vie : {p} ¦ Gyvenamoji vieta: {p} ¦ Dzīvesvieta: {p} ¦ Elukoht: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Amatas: {job}. Artimiausia žinoma mugė: {f}, {k} nuo vietos {p}. ¦ Arods: {job}. Tuvākais zināmais gadatirgus: {f}, {k} no vietas {p}. ¦ Amet: {job}. Lähim teadaolev laat: {f}, {k} paigast {p}.
+C’était près de son lieu de vie. ¦ Tai buvo netoli gyvenamosios vietos. ¦ Tas bija netālu no dzīvesvietas. ¦ See oli elukoha lähedal.
+Naissance le {d} ; ce jour-là : {w}. ¦ Gimimas: {d}; tą dieną: {w}. ¦ Dzimšana: {d}; tajā dienā: {w}. ¦ Sünd: {d}; sel päeval: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Santuoka: {d}; tą dieną: {w}. ¦ Laulība: {d}; tajā dienā: {w}. ¦ Abielu: {d}; sel päeval: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Mirtis: {d}; tą dieną: {w}. ¦ Nāve: {d}; tajā dienā: {w}. ¦ Surm: {d}; sel päeval: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Netoli gyvenamosios vietos nukrito meteoritų: {l}. ¦ 🌠 Netālu no dzīvesvietas nokrita meteorīti: {l}. ¦ 🌠 Elukoha lähedale langes meteoriite: {l}.
+Près de son lieu de vie : {l}. ¦ Netoli gyvenamosios vietos: {l}. ¦ Netālu no dzīvesvietas: {l}. ¦ Elukoha lähedal: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Šiam žmogui gyvam esant, netoli gyvenamosios vietos: {l}. ¦ Šīs personas dzīves laikā, netālu no dzīvesvietas: {l}. ¦ Selle inimese eluajal, elukoha lähedal: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ {y} m., {a}, netoli gyvenamosios vietos pasodintas laisvės medis ({p}). ¦ {y}. gadā, {a}, netālu no dzīvesvietas iestādīja brīvības koku ({p}). ¦ {y}. aastal, {a}, istutati elukoha lähedale vabaduspuu ({p}).
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Karas praėjo netoli gyvenamosios vietos: {w} — {n}, arčiausiai {b} ({d}), {k} nuo vietos {p}. ¦ Karš pagāja garām netālu no dzīvesvietas: {w} — {n}, vistuvāk {b} ({d}), {k} no vietas {p}. ¦ Sõda käis elukoha lähedalt läbi: {w} — {n}, lähim {b} ({d}), {k} paigast {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Vietoje užrašytas pasakojimas, {p}{y}: „{t}“ ({w}). ¦ Uz vietas pierakstīts stāsts, {p}{y}: „{t}“ ({w}). ¦ Kohapeal üles kirjutatud lugu, {p}{y}: „{t}“ ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Užrašytas pasakojimas, {p}{y}, {k} nuo gyvenamosios vietos: „{t}“ ({w}). ¦ Pierakstīts stāsts, {p}{y}, {k} no dzīvesvietas: „{t}“ ({w}). ¦ Üles kirjutatud lugu, {p}{y}, {k} elukohast: „{t}“ ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Vienuolynai ir abatijos iki 15 km nuo gyvenamosios vietos 20-ojo gimtadienio metais ({y}): {l}. ¦ Klosteri un abatijas līdz 15 km no dzīvesvietas 20. dzimšanas dienas gadā ({y}): {l}. ¦ Kloostrid ja abtkonnad kuni 15 km kaugusel elukohast 20. sünnipäeva aastal ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Galbūt tas pats žmogus: Wikidata žino {n} (gimimas {b}{w}), mokslai: {s}{e}. ¦ Varbūt tā pati persona: Wikidata zina {n} (dzimšana {b}{w}), mācības: {s}{e}. ¦ Võib-olla sama inimene: Wikidata tunneb nime {n} (sünd {b}{w}), õpingud: {s}{e}.
+=sommet ¦ viršūnė|viršūnės|viršūnių ¦ virsotņu|virsotne|virsotnes ¦ tipp|tippu
+=clocher ¦ varpinė|varpinės|varpinių ¦ zvanu torņu|zvanu tornis|zvanu torņi ¦ kellatorn|kellatorni
+=logement ¦ būstas|būstai|būstų ¦ mājokļu|mājoklis|mājokļi ¦ eluruum|eluruumi

@@ -369,7 +369,7 @@
             if (!L.birth || L.birth > 1960) return '';
             const E = await data('ecoles'), m = ecolesMatch(E, L.first, L.last, L.birth); if (!m.length) return '';
             const x = m[0];
-            return row('🎓', T('Peut-être {p} : Wikidata connaît {n}, né(e) en {b}{w}, ancien(ne) élève de {s}{e}.', {p: he(P).toLowerCase() === 'il' ? T('lui') : he(P).toLowerCase() === 'elle' ? T('elle') : T('cette personne'), n: `<b>${esc(x.name)}</b>`, b: x.birth, w: x.birthplace ? ` ${T('à {l}', {l: esc(x.birthplace)})}` : '', s: esc(x.school.n || ''), e: x.start ? ` ${T('(entré en {y})', {y: x.start})}` : ''}),
+            return row('🎓', T('Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}.', {n: `<b>${esc(x.name)}</b>`, b: x.birth, w: x.birthplace ? ` ${T('à {l}', {l: esc(x.birthplace)})}` : '', s: esc(x.school.n || ''), e: x.start ? ` ${T('(entré en {y})', {y: x.start})}` : ''}),
                 T('Wikidata (CC0) — même nom, même prénom, né(e) à un an près : compare avec tes actes'), WD(x.q));
         });
         await safe(async () => { // 📜

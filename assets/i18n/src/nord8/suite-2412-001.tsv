@@ -1647,7 +1647,7 @@ Qwen (avec Unsloth) ¦ Qwen (Unsloth ile)
 Apprend au modèle de vision (lecture approfondie) les images de lignes et leur texte corrigé ; export pour Ollama ou Unsloth. Carte graphique de 8 Go ou plus conseillée. ¦ Görüntü modeline (derin okuma) satır görüntülerini ve düzeltilmiş metinlerini öğretir; Ollama ya da Unsloth için dışa aktarma. 8 GB ya da daha büyük ekran kartı önerilir.
 Essayer quand même sur ce Mac (pas garanti) ¦ Yine de bu Mac’te dene (garanti değil)
 Télécharger une fois le modèle de départ de Qwen (environ 3 Go, depuis Hugging Face) ¦ Qwen temel modelini bir kez indir (yaklaşık 3 GB, Hugging Face’ten)
-1 ligne sur 10 est mise de côté et jamais montrée pendant l’entraînement : elle mesure la lecture avant et après. ¦ Satırların 1’de 10’u ayrılır ve eğitim sırasında hiç gösterilmez: okumayı önce ve sonra ölçer.
+1 ligne sur 10 est mise de côté et jamais montrée pendant l’entraînement : elle mesure la lecture avant et après. ¦ Her 10 satırdan 1’i ayrılır ve eğitim sırasında hiç gösterilmez: okumayı önce ve sonra ölçer.
 Durée sur cet ordinateur : environ {a} à {b}. ¦ Bu bilgisayarda süre: yaklaşık {a} ile {b} arası.
 On peut essayer dès {min} lignes ; {adv} sont conseillées. ¦ {min} satırdan denenebilir; {adv} önerilir.
 Entraîner ¦ Eğit

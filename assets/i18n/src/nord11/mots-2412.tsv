@@ -416,3 +416,27 @@ tournée ¦ chuyến lưu diễn ¦ tur
 top-view|Dessus ¦ Trên ¦ Atas
 street-map|Plan ¦ Sơ đồ ¦ Denah
 startup|Ouverture ¦ Khởi động ¦ Mulai
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Ảnh chụp {c} khi người này còn sống: {n}. Ảnh gần nhất với tuổi 20: “{t}” ({d}){a}. ¦ Foto {c} yang diambil semasa hidupnya: {n}. Yang paling dekat dengan usia 20 tahun: “{t}” ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Nơi ở nằm ven một khu rừng nay đã biến mất: cách {m}{d}, bản đồ năm 1850 cho thấy một khu rừng không còn tồn tại. ¦ Tempat tinggalnya berada di tepi hutan yang kini telah hilang: {m} jauhnya{d}, peta tahun 1850 menunjukkan hutan yang sudah tidak ada.
+à {k} km {d} ¦ cách {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Từ nơi ở ¦ Dari tempat tinggalnya
+{s}, on voyait : {w}. ¦ {s}, có thể nhìn thấy: {w}. ¦ {s}, terlihat: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Các tòa nhà vẫn còn đứng trong vòng {r} m quanh nơi ở, đã có từ khi người này còn sống (trước năm {y}): {n}. Cũ nhất: {o}. ¦ Bangunan yang masih berdiri dalam jarak {r} m dari tempat tinggalnya dan sudah ada semasa hidupnya (sebelum {y}): {n}. Yang tertua: {o}.
+Son lieu de vie : {p} ¦ Nơi ở: {p} ¦ Tempat tinggal: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Nghề: {job}. Hội chợ gần nhất được biết đến: {f}, cách {p} {k}. ¦ Pekerjaan: {job}. Pekan raya terdekat yang diketahui: {f}, {k} dari {p}.
+C’était près de son lieu de vie. ¦ Nơi đó gần chỗ ở của người này. ¦ Itu dekat dengan tempat tinggalnya.
+Naissance le {d} ; ce jour-là : {w}. ¦ Sinh: {d}; hôm đó: {w}. ¦ Kelahiran: {d}; pada hari itu: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Kết hôn: {d}; hôm đó: {w}. ¦ Pernikahan: {d}; pada hari itu: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Mất: {d}; hôm đó: {w}. ¦ Kematian: {d}; pada hari itu: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Thiên thạch đã rơi gần nơi ở: {l}. ¦ 🌠 Meteorit jatuh di dekat tempat tinggalnya: {l}.
+Près de son lieu de vie : {l}. ¦ Gần nơi ở: {l}. ¦ Di dekat tempat tinggalnya: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Khi người này còn sống, gần nơi ở: {l}. ¦ Semasa hidupnya, di dekat tempat tinggalnya: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ Năm {y}, {a}, một cây Tự do được trồng gần nơi ở, tại {p}. ¦ Pada {y}, {a}, sebuah pohon Kebebasan ditanam di dekat tempat tinggalnya, di {p}.
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Một cuộc chiến đã đi qua gần nơi ở: {w} — {n}, gần nhất là {b} ({d}), cách {p} {k}. ¦ Sebuah perang melintas di dekat tempat tinggalnya: {w} — {n}, yang terdekat {b} ({d}), {k} dari {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Một truyện kể được ghi lại ngay tại đó, ở {p}{y}: “{t}” ({w}). ¦ Sebuah cerita yang dikumpulkan di tempat itu juga, di {p}{y}: “{t}” ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Một truyện kể được ghi lại ở {p}{y}, cách nơi ở {k}: “{t}” ({w}). ¦ Sebuah cerita yang dikumpulkan di {p}{y}, {k} dari tempat tinggalnya: “{t}” ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Các tu viện và đan viện trong vòng 15 km quanh nơi ở, vào năm người này tròn 20 tuổi ({y}): {l}. ¦ Biara dan keabasan dalam jarak 15 km dari tempat tinggalnya, pada tahun ulang tahun ke-20 ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Có thể là cùng một người: Wikidata có {n} (sinh năm {b}{w}), học tại: {s}{e}. ¦ Mungkin orang yang sama: Wikidata mengenal {n} (kelahiran {b}{w}), pendidikan: {s}{e}.
+=sommet ¦ đỉnh núi ¦ puncak gunung
+=clocher ¦ tháp chuông ¦ menara lonceng
+=logement ¦ căn hộ ¦ hunian

@@ -34,6 +34,13 @@ const phpPath = findPhp([devBundledPhp()]) || 'php';
         assert.strictEqual(H.homeOf(L).name, 'Honfleur');
         assert.strictEqual(H.homeOf(life({birth: 1900}, [{id: 3, name: 'Londres', country: 'Royaume-Uni', lat: 51.5, lon: -0.12}])), null, 'hors de France : rien');
     });
+    await t('🧭 « à l’est », jamais « au est » : chaque direction du serveur a sa tournure, traduite dans les 31 autres langues', async () => {
+        const dirs = [.../L10V_DIRS = \[([^\]]+)\]/.exec(fs.readFileSync(path.join(root, 'lib/lot10_voir_village.php'), 'utf8'))[1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+        assert.strictEqual(dirs.length, 8); assert.deepStrictEqual(Object.keys(H.AU), dirs);
+        for (const d of dirs) assert.strictEqual(H.AU[d], /^(est|ouest)$/.test(d) ? `à l’${d}` : `au ${d}`);
+        const langs = fs.readdirSync(path.join(root, 'assets/i18n')).filter(f => /^[a-z]{2}\.json$/.test(f)); assert.ok(langs.length >= 31, String(langs.length));
+        for (const f of langs) { const D = JSON.parse(fs.readFileSync(path.join(root, 'assets/i18n', f), 'utf8')); for (const x of ['à {k} km {d}', '{s}, on voyait : {w}.', ...Object.values(H.AU)]) assert.ok(typeof D[x] === 'string' && D[x], `${f} : ${x}`); }
+    });
     await t('🖼️ tableaux de son vivant (±5 ans), le plus proche de ses 25 ans d’abord ; un « 19e siècle » trop vague est écarté', async () => {
         const it = [{title: 'a', from: 1800, to: 1899}, {title: 'b', from: 1830, to: 1830}, {title: 'c', from: 1866, to: 1866}, {title: 'd', from: 1912, to: 1912}, {title: 'e', from: 1930, to: 1930}];
         assert.deepStrictEqual(H.paintingsForLife(it, life({birth: 1840, death: 1915})).map(x => x.title), ['c', 'd']);
@@ -158,8 +165,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* ce bloc essayé en entier (le chargement à mesure : test-fiche-lazy.js) */ const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
             await p.waitForSelector('[data-l10v-person="1"] .l10v-row', {timeout: 30000});
             const txt = await p.textContent('[data-l10v-person="1"]');
-            assert.match(txt, /Chez lui : Honfleur/); assert.match(txt, /Honfleur peint de son vivant : .+ — il avait \d+ ans/);
-            assert.match(txt, /photos? de Honfleur prises? de son vivant ; la plus proche de ses 20 ans/); assert.match(txt, /Vers 1850, .+ de bois à moins de 1,2 km/);
+            assert.match(txt, /Son lieu de vie : Honfleur/); assert.match(txt, /Honfleur peint de son vivant : .+ — il avait \d+ ans/);
+            assert.match(txt, /Photos de Honfleur prises de son vivant : \d+\. La plus proche de ses 20 ans/); assert.match(txt, /Vers 1850, .+ de bois à moins de 1,2 km/);
             assert.ok(!/vu d’avion/.test(txt)); assert.match(txt, /À la demande/); assert.match(txt, /▸ plus/);
             const a = await p.$$eval('[data-l10v-person="1"] a', l => l.map(x => [x.href, x.target, x.rel]));
             assert.ok(a.length && a.every(([h, tg, rel]) => /^https:\/\//.test(h) && tg === '_blank' && /noopener/.test(rel)));
@@ -169,10 +176,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('🔭 à la demande : 🏔 les clochers qu’il voyait, 🏠 les maisons de son temps (avant 1915), 🔍 le relief laser (tuiles LiDAR de l’IGN)', async () => {
             await p.click('[data-l10v-person="1"] [data-l10v-run="vue"]');
             await p.waitForSelector('[data-l10v-person="1"] [data-l10v-part="vue"]', {timeout: 15000});
-            assert.match(await p.textContent('[data-l10v-person="1"] [data-l10v-part="vue"]'), /Depuis chez lui, on voyait \d+ clochers?, dont celui de .+ \(à [\d,]+ km au [a-z-]+\)/);
+            assert.match(await p.textContent('[data-l10v-person="1"] [data-l10v-part="vue"]'), /Depuis son lieu de vie, on voyait : \d+ clochers? \(.+, à [\d,]+ km (au (nord|sud)(-est|-ouest)?|à l’(est|ouest))…?\)\./);
             await p.click('[data-l10v-person="1"] [data-l10v-run="maisons"]');
             await p.waitForSelector('[data-l10v-person="1"] [data-l10v-part="maisons"]', {timeout: 15000});
-            assert.match(await p.textContent('[data-l10v-person="1"] [data-l10v-part="maisons"]'), /existaient déjà de son vivant \(avant 1915\) et sont encore debout ; le plus ancien : 14\d\d/);
+            assert.match(await p.textContent('[data-l10v-person="1"] [data-l10v-part="maisons"]'), /Bâtiments encore debout à moins de \d+ m de son lieu de vie, déjà là de son vivant \(avant 1915\) : \d+\. Le plus ancien : 14\d\d/);
             const t0 = tiles.length;
             await p.click('[data-l10v-person="1"] [data-l10v-run="lidar"]');
             await p.waitForSelector('[data-l10v-person="1"] [data-l10v-part="lidar"] .l10v-map img', {state: 'attached', timeout: 15000}); await sleep(500);

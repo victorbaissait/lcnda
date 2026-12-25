@@ -1035,8 +1035,8 @@ presque exactement vers le vrai nord ¦ gotovo točno prema pravom sjeveru ¦ sk
 à {lieu} ¦ u {lieu} ¦ v {lieu}
 En {y} {where}, l’aiguille de la boussole pointait presque exactement vers le vrai nord. ¦ U {y} {where} igla kompasa pokazivala je gotovo točno prema pravom sjeveru. ¦ Leta {y} {where} je igla kompasa kazala skoraj točno proti pravemu severu.
 En {y} {where}, l’aiguille de la boussole pointait à {n}° {dir} du vrai nord. ¦ U {y} {where} igla kompasa pokazivala je {n}° {dir} od pravog sjevera. ¦ Leta {y} {where} je igla kompasa kazala {n}° {dir} od pravega severa.
-à l’ouest ¦ zapad ¦ proti zahodu
-à l’est ¦ istok ¦ proti vzhodu
+à l’ouest ¦ zapadno ¦ proti zahodu
+à l’est ¦ istočno ¦ proti vzhodu
 Calcul fait ici avec le modèle gufm1 (Jackson, Jonkers et Walker, 2000 : bâti sur les relevés des marins et des observatoires — plus de 83 000 mesures rien qu’avant 1800 —, 1590-1990) puis l’IGRF-14 (depuis 1900). Précision : environ un demi-degré à un degré avant 1800. ¦ Izračun napravljen ovdje modelom gufm1 (Jackson, Jonkers i Walker, 2000: temeljen na očitanjima pomoraca i opservatorija — više od 83 000 mjerenja samo prije 1800. —, 1590.–1990.), zatim IGRF-14 (od 1900.). Preciznost: otprilike pola stupnja do jedan stupanj prije 1800. ¦ Izračun je tu narejen z modelom gufm1 (Jackson, Jonkers in Walker, 2000: temelji na zapisih pomorščakov in observatorijev — več kot 83.000 meritev samo pred letom 1800 —, 1590–1990), nato IGRF-14 (od leta 1900). Natančnost: približno pol do ene stopinje pred letom 1800.
 gufm1 ↗ ¦ gufm1 ↗ ¦ gufm1 ↗
 IGRF ↗ ¦ IGRF ↗ ¦ IGRF ↗

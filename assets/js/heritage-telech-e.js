@@ -403,7 +403,7 @@
         const D = await rowsOf('libertes'); if (!D.rows.length) return '';
         const list = libertyLife(D.rows, life); if (!list.length) return '';
         const f = list[0];
-        const lead = T('En {y}, {a}, on planta un arbre de la Liberté près de chez {e}, à {p}.', {y: String(f.r.y), a: ageTxt(f.age), e: T(life.person?.gender === 'female' ? 'elle' : 'lui'), p: f.r.commune || f.place});
+        const lead = T('En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}.', {y: String(f.r.y), a: ageTxt(f.age), p: f.r.commune || f.place});
         return row('🌳', `${esc(lead)} ${srcLink(f.r.src === 'wd' ? wd(f.r.id) : osmUrl(f.r.id))}`, SRC.lib(list.some(x => x.r.src === 'osm')), more(`<ul class="hist-ul te-ul">${list.map(libLi).join('')}</ul>`, list.length));
     }
     const KIND_REL = {guerres: 'guerres de Religion', dragonnades: 'dragonnades', camisards: 'guerre des Camisards'};
@@ -412,7 +412,7 @@
     async function religionForPerson(life) {
         const D = await rowsOf('religion'); if (!D.rows.length) return '';
         const list = religionLife(D.rows, life); if (!list.length) return '';
-        const lead = T('De son vivant, près de chez {e} : {l}.', {e: T(life.person?.gender === 'female' ? 'elle' : 'lui'), l: list.slice(0, 2).map(x => `${x.r.n} (${x.r.y}, ${ageTxt(x.age)}, ${kmTxt(x.km)})`).join(', ')});
+        const lead = T('De son vivant, près de son lieu de vie : {l}.', {l: list.slice(0, 2).map(x => `${x.r.n} (${x.r.y}, ${ageTxt(x.age)}, ${kmTxt(x.km)})`).join(', ')});
         return row('⚔️', `${esc(lead)} ${srcLink(wd(list[0].r.q))}`, SRC.rel(), more(`<ul class="hist-ul te-ul">${list.map(relLi).join('')}</ul>${hyp(T('Des lieux et des dates (Wikidata) : les registres protestants, les listes de nouveaux convertis et les dossiers de la Régie des biens des religionnaires sont aux Archives départementales et à la Société de l’histoire du protestantisme français.'))}`, list.length));
     }
     function farcyHtml(life, priv) {

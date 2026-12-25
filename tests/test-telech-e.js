@@ -157,7 +157,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.strictEqual(await p.evaluate(() => navigator.clipboard.readText()), 'LACOMBE Marie');
             assert.ok(outside.slice(n0).every(u => !/LACOMBE|Marie/i.test(decodeURIComponent(u))), 'le nom ne part pas');
             await p.evaluate(() => document.getElementById('te-farcy-test')?.remove());
-            const [, , paul] = await into('personInto', 3); assert.match(paul, /De son vivant, près de chez lui : .*(Michelade|michelade)/i);
+            const [, , paul] = await into('personInto', 3); assert.match(paul, /De son vivant, près de son lieu de vie : .*(Michelade|michelade)/i);
         });
         await t('fiche vivante (Pierre) ou confidentielle (Luc), et mode consultation : pas de ⚖️ Farcy ; rien ne part sur Internet', async () => {
             const n0 = outside.length;

@@ -1424,7 +1424,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=3"></script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=323"></script>
+<script src="assets/js/app-i18n.js?v=324"></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond-degrade.js?v=2" defer></script><!-- 🌈 le moteur commun des dégradés (fond des pages, design des arbres) et l’éditeur « Dégradé derrière le motif » -->
 <script src="assets/js/app-fond.js?v=19" defer></script>
@@ -2184,11 +2184,11 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-histoire.js?v=7" defer></script>
 <script src="assets/js/heritage-monde-contexte.js?v=3" defer></script>
 <script src="assets/js/heritage-prix-europe.js?v=3" defer></script>
-<script src="assets/js/heritage-terre-quotidien.js?v=6" defer></script>
+<script src="assets/js/heritage-terre-quotidien.js?v=7" defer></script>
 <script src="assets/js/heritage-commune-plus.js?v=6" defer></script>
 <script src="assets/js/heritage-lieux-patrimoine.js?v=6" defer></script>
 <script src="assets/js/heritage-metiers-rivieres.js?v=9" defer></script>
-<script src="assets/js/heritage-histoire-autour.js?v=10" defer></script>
+<script src="assets/js/heritage-histoire-autour.js?v=11" defer></script>
 <script src="assets/js/heritage-guerres-temps.js?v=2" defer></script><!-- ▶ Dans le temps : les batailles sur la carte, année après année, autour de nos lieux -->
 <script src="assets/js/heritage-commune-culture.js?v=6" defer></script>
 <script src="assets/js/heritage-boussole-rues.js?v=5" defer></script>
@@ -2234,7 +2234,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-recit.js?v=4" defer></script><!-- 📖 récit défilant avec des diagrammes (lecture commune avec la Carte-récit : ext.storyKit) -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>
 <script src="assets/js/heritage-brevets-annuaires.js?v=5" defer></script>
-<script src="assets/js/heritage-pays-memoire.js?v=7" defer></script>
+<script src="assets/js/heritage-pays-memoire.js?v=8" defer></script>
 <script src="assets/js/heritage-lot8-ciel-metier.js?v=6" defer></script>
 <script src="assets/js/heritage-epoque-travail.js?v=5" defer></script>
 <script src="assets/js/heritage-lot9-monde-coutumes.js?v=5" defer></script>
@@ -2274,16 +2274,16 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-territoires.js?v=3" defer></script>
 <script src="assets/js/heritage-carto-donnees.js?v=4" defer></script>
 <script src="assets/js/heritage-chateaux-territoires.js?v=5" defer></script>
-<script src="assets/js/heritage-lot8-monde-village.js?v=9" defer></script>
-<script src="assets/js/heritage-lot10-voir-village.js?v=6" defer></script>
+<script src="assets/js/heritage-lot8-monde-village.js?v=10" defer></script>
+<script src="assets/js/heritage-lot10-voir-village.js?v=7" defer></script>
 <script src="assets/js/heritage-telech-a.js?v=9" defer></script>
-<script src="assets/js/heritage-lot10-objets-traces.js?v=5" defer></script>
+<script src="assets/js/heritage-lot10-objets-traces.js?v=6" defer></script>
 <script src="assets/js/heritage-telech-d.js?v=5" defer></script>
 <script src="assets/js/heritage-telech-d-traduire.js?v=6" defer></script>
 <script src="assets/js/heritage-telech-c.js?v=4" defer></script>
 <script src="assets/js/heritage-telech-b-village.js?v=3" defer></script>
-<script src="assets/js/heritage-telech-e.js?v=8" defer></script>
-<script src="assets/js/heritage-telech-f.js?v=7" defer></script>
+<script src="assets/js/heritage-telech-e.js?v=9" defer></script>
+<script src="assets/js/heritage-telech-f.js?v=8" defer></script>
 <script src="assets/js/heritage-telech-h.js?v=4" defer></script>
 <script src="assets/js/heritage-telech-g.js?v=6" defer></script>
 <script src="assets/js/heritage-telech-i.js?v=4" defer></script>

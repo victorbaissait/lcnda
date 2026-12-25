@@ -411,7 +411,9 @@ async function browserPart(base) {
                 await p.fill('[data-p7-paste]', 'lieu;1950s;1960s;1970s\nTulle;12;5;8\nLimoges;3;9;1\nZzzville;1;1;1\nNaves 45.31, 1.75;2;2;6');
                 await p.click('[data-p7-import]'); await p.waitForFunction(() => /^✓|⚠️/.test(document.querySelector('[data-p7-msg]')?.textContent || ''), null, {timeout: 20000});
                 const msg = await p.textContent('[data-p7-msg]'); assert.match(msg, /^✓ 12 valeurs, 3 catégories \(format large\)/, msg); assert.match(msg, /1 lieux? introuvables?/, msg);
-                await p.waitForFunction(() => document.querySelectorAll('[data-dg-preview] .p7-mini').length >= 3, null, {timeout: 20000});
+                // (l'exemple a déjà plus de trois petits graphiques : c'est la carte redessinée avec MES lieux qu'on attend)
+                await p.waitForFunction(() => { const v = document.querySelector('[data-dg-preview]'); return v.querySelectorAll('.p7-mini').length >= 3 && v.innerHTML.includes('Zzzville'); }, null, {timeout: 20000}).catch(() => {});
+                assert.ok(await p.$$eval('[data-dg-preview] .p7-mini', l => l.length) >= 3);
                 assert.match(await p.$eval('[data-dg-preview]', e => e.innerHTML), /Lieux introuvables \(1\) : Zzzville/);
                 if (!narrow) { // glisser à la souris : à 390 px, l’aperçu est sous le panneau (le même code est essayé sans navigateur plus haut)
                 // le graphique sous la souris (deux villages voisins peuvent se toucher : on suit celui qu'on attrape vraiment)

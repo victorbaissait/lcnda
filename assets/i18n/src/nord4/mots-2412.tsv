@@ -416,3 +416,27 @@ tournée ¦ kiertue ¦ turné
 top-view|Dessus ¦ Ylhäältä ¦ Felül
 street-map|Plan ¦ Kartta ¦ Térkép
 startup|Ouverture ¦ Käynnistys ¦ Indítás
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Hänen elinaikanaan otettuja valokuvia, paikka {c}: {n}. Lähimpänä 20 vuoden ikää: ”{t}” ({d}){a}. ¦ Életében készült fényképek erről a helyről ({c}): {n}. A 20 éves korához legközelebbi: „{t}” ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Asuinpaikka oli nyt kadonneen metsän reunassa: {m} päässä{d} vuoden 1850 kartta näyttää metsän, jota ei enää ole. ¦ A lakóhelye egy ma már eltűnt erdő szélén volt: {m} távolságra{d} az 1850-es térkép egy már nem létező erdőt mutat.
+à {k} km {d} ¦ {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Asuinpaikalta ¦ A lakóhelyéről
+{s}, on voyait : {w}. ¦ {s} näkyi: {w}. ¦ {s} ez látszott: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Yhä pystyssä olevat rakennukset alle {r} m asuinpaikasta, jo hänen elinaikanaan olemassa olleet (ennen vuotta {y}): {n}. Vanhin: {o}. ¦ A lakóhelyétől {r} m-en belül ma is álló épületek, amelyek már életében is megvoltak ({y} előtt): {n}. A legrégebbi: {o}.
+Son lieu de vie : {p} ¦ Asuinpaikka: {p} ¦ Lakóhelye: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Ammatti: {job}. Lähimmät tunnetut markkinat: {f}, {k} paikasta {p}. ¦ Foglalkozás: {job}. A legközelebbi ismert vásár: {f}, {k} távolságra innen: {p}.
+C’était près de son lieu de vie. ¦ Se oli lähellä asuinpaikkaa. ¦ Ez a lakóhelye közelében volt.
+Naissance le {d} ; ce jour-là : {w}. ¦ Syntymä: {d}; samana päivänä: {w}. ¦ Születés: {d}; azon a napon: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Avioliitto: {d}; samana päivänä: {w}. ¦ Házasság: {d}; azon a napon: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Kuolema: {d}; samana päivänä: {w}. ¦ Halál: {d}; azon a napon: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Meteoriitteja putosi lähelle asuinpaikkaa: {l}. ¦ 🌠 Meteoritok hullottak a lakóhelye közelében: {l}.
+Près de son lieu de vie : {l}. ¦ Lähellä asuinpaikkaa: {l}. ¦ A lakóhelye közelében: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Hänen elinaikanaan, lähellä asuinpaikkaa: {l}. ¦ Életében, a lakóhelye közelében: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ Vuonna {y}, {a}, istutettiin vapaudenpuu lähelle asuinpaikkaa ({p}). ¦ {y}, {a}: szabadságfát ültettek a lakóhelye közelében ({p}).
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Sota kulki läheltä asuinpaikkaa: {w} — {n}, lähimpänä {b} ({d}), {k} paikasta {p}. ¦ Háború zajlott a lakóhelye közelében: {w} — {n}, a legközelebbi: {b} ({d}), {k} távolságra innen: {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Paikan päällä muistiin merkitty tarina, {p}{y}: ”{t}” ({w}). ¦ Helyben gyűjtött elbeszélés, {p}{y}: „{t}” ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Muistiin merkitty tarina, {p}{y}, {k} asuinpaikasta: ”{t}” ({w}). ¦ Gyűjtött elbeszélés, {p}{y}, {k} távolságra a lakóhelyétől: „{t}” ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Luostarit ja apottiluostarit alle 15 km asuinpaikasta 20-vuotissyntymäpäivän vuonna ({y}): {l}. ¦ Kolostorok és apátságok a lakóhelye 15 km-es körzetében, a 20. születésnapja évében ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Ehkä sama henkilö: Wikidata tuntee nimen {n} (syntymä {b}{w}), opinnot: {s}{e}. ¦ Talán ugyanaz a személy: a Wikidata ismeri: {n} (születés: {b}{w}), tanulmányok: {s}{e}.
+=sommet ¦ huippu|huippua ¦ csúcs|csúcs
+=clocher ¦ kirkontorni|kirkontornia ¦ harangtorony|harangtorony
+=logement ¦ asunto|asuntoa ¦ lakás|lakás

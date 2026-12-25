@@ -312,7 +312,7 @@
         const tellHtml = tell.length ? `<p>${T('Un conteur de son nom, tout près : {q}', {q: `« ${esc(tell[0].r.q)} » — ${link(tell[0].r.url, tell[0].r.t)}`})} ${hyp(T('Peut-être un parent : le nom seul ne suffit pas.'))}</p>` : '';
         if (near.length) {
             const f = near[0], W = workOf(D, f.r.w);
-            const lead = T('Un conte recueilli à {p} ({k} de chez {h}){y} : « {t} » ({w}).', {p: esc(f.r.p), k: esc(kmTxt(f.km)), h: T(life.person?.gender === 'female' ? 'elle' : 'lui'), y: f.r.y ? T(' en {y}', {y: String(f.r.y)}) : '', t: esc(f.r.t), w: esc(W.who)});
+            const lead = T(f.km < 1 ? 'Un conte recueilli sur place, à {p}{y} : « {t} » ({w}).' : 'Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}).', {p: esc(f.r.p), k: esc(kmTxt(f.km)), y: f.r.y ? T(' en {y}', {y: String(f.r.y)}) : '', t: esc(f.r.t), w: esc(W.who)});
             return row('🎻', `${lead} ${srcLink(f.r.url)}`, SRC.wikisource(), (f.r.q ? `<blockquote class="l10o-quote">« ${esc(f.r.q)} »</blockquote>` : '') + more(`${tellHtml}<ul class="hist-ul l10o-ul">${near.slice(1, 30).map(x => taleLi(D, x)).join('')}</ul>`, near.length - 1 || null));
         }
         const reg = regionalWorks(D.rows, D.meta.works || [], places, span);
@@ -326,7 +326,7 @@
         const rows = await institutions().catch(() => null); if (!rows) return '';
         const c = conventsFor(rows, life); if (!c) return '';
         const P = life.person;
-        const lead = T('Les couvents et abbayes à moins de 15 km de chez {h} quand {e} avait 20 ans ({y}) : {l}.', {h: T(P.gender === 'female' ? 'elle' : 'lui'), e: he(P), y: String(c.year), l: c.list.slice(0, 3).map(x => `<b>${esc(x.i.n)}</b> (${esc(kmTxt(x.km))})`).join(', ')});
+        const lead = T('Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}.', {y: String(c.year), l: c.list.slice(0, 3).map(x => `<b>${esc(x.i.n)}</b> (${esc(kmTxt(x.km))})`).join(', ')});
         return row('⛪', `${lead} ${srcLink(wd(c.list[0].i.q))}`, SRC.inst(), more(`<ul class="hist-ul l10o-ul">${c.list.slice(0, 15).map(instLi).join('')}</ul>${hyp(c.rel ? T('Sa fiche parle de vie religieuse : les registres de prise d’habit et de profession sont souvent aux Archives départementales (série H) ou au couvent.') : T('Une piste seulement : si elle est entrée en religion, c’est souvent dans un couvent proche ; les registres de profession sont aux Archives départementales (série H).'))}`, c.list.length));
     }
     async function pilgrimagesForPerson(life, places) {

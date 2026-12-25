@@ -416,3 +416,27 @@ tournée ¦ turneja ¦ turneja
 top-view|Dessus ¦ Odozgo ¦ Zgoraj
 street-map|Plan ¦ Plan ¦ Načrt
 startup|Ouverture ¦ Pokretanje ¦ Zagon
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Fotografije mjesta {c} snimljene za života te osobe: {n}. Najbliža dobi od 20 godina: „{t}” ({d}){a}. ¦ Fotografije kraja {c}, posnete v času življenja te osebe: {n}. Najbližja starosti 20 let: »{t}« ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Mjesto stanovanja bilo je na rubu šume koje danas više nema: na {m}{d} karta iz 1850. pokazuje šumu koja više ne postoji. ¦ Kraj bivanja je bil na robu gozda, ki ga danes ni več: {m} stran{d} zemljevid iz leta 1850 kaže gozd, ki ne obstaja več.
+à {k} km {d} ¦ {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ S mjesta stanovanja ¦ Iz kraja bivanja
+{s}, on voyait : {w}. ¦ {s} vidjelo se: {w}. ¦ {s} se je videlo: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Zgrade koje još stoje unutar {r} m od mjesta stanovanja, a postojale su već za života te osobe (prije {y}.): {n}. Najstarija: {o}. ¦ Stavbe, ki še stojijo do {r} m od kraja bivanja in so obstajale že v času življenja te osebe (pred letom {y}): {n}. Najstarejša: {o}.
+Son lieu de vie : {p} ¦ Mjesto stanovanja: {p} ¦ Kraj bivanja: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Zanimanje: {job}. Najbliži poznati sajam: {f}, {k} od mjesta {p}. ¦ Poklic: {job}. Najbližji znani sejem: {f}, {k} od kraja {p}.
+C’était près de son lieu de vie. ¦ Bilo je to blizu mjesta stanovanja. ¦ To je bilo blizu kraja bivanja.
+Naissance le {d} ; ce jour-là : {w}. ¦ Rođenje: {d}; toga dana: {w}. ¦ Rojstvo: {d}; tistega dne: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Vjenčanje: {d}; toga dana: {w}. ¦ Poroka: {d}; tistega dne: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Smrt: {d}; toga dana: {w}. ¦ Smrt: {d}; tistega dne: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Blizu mjesta stanovanja pali su meteoriti: {l}. ¦ 🌠 Blizu kraja bivanja so padli meteoriti: {l}.
+Près de son lieu de vie : {l}. ¦ Blizu mjesta stanovanja: {l}. ¦ Blizu kraja bivanja: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Za života te osobe, blizu mjesta stanovanja: {l}. ¦ V času življenja te osebe, blizu kraja bivanja: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ {y}., {a}, blizu mjesta stanovanja posađeno je stablo slobode ({p}). ¦ Leta {y}, {a}, so blizu kraja bivanja posadili drevo svobode ({p}).
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Rat je prošao blizu mjesta stanovanja: {w} — {n}, najbliže {b} ({d}), {k} od mjesta {p}. ¦ Vojna je šla blizu kraja bivanja: {w} — {n}, najbližje {b} ({d}), {k} od kraja {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Priča zapisana na samome mjestu, {p}{y}: „{t}” ({w}). ¦ Pripoved, zapisana na kraju samem, {p}{y}: »{t}« ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Priča zapisana u mjestu {p}{y}, {k} od mjesta stanovanja: „{t}” ({w}). ¦ Pripoved, zapisana v kraju {p}{y}, {k} od kraja bivanja: »{t}« ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Samostani i opatije unutar 15 km od mjesta stanovanja u godini 20. rođendana ({y}.): {l}. ¦ Samostani in opatije do 15 km od kraja bivanja v letu 20. rojstnega dne ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Možda ista osoba: Wikidata poznaje {n} (rođenje {b}{w}), školovanje: {s}{e}. ¦ Morda ista oseba: Wikidata pozna {n} (rojstvo {b}{w}), šolanje: {s}{e}.
+=sommet ¦ vrh|vrha|vrhova ¦ vrh|vrhova|vrhovi|vrhov
+=clocher ¦ zvonik|zvonika|zvonika ¦ zvonik|zvonika|zvoniki|zvonikov
+=logement ¦ stan|stana|stanova ¦ stanovanje|stanovanji|stanovanja|stanovanj

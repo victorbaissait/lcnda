@@ -196,7 +196,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const txt = await p.textContent('[data-ha-person="1"]');
             assert.match(txt, /(Le|En) [^,]+, bataille [^.]+ à \d+(,\d)? km de Gorze\. Il avait \d+ ans\./); assert.match(txt, /Source : ↗ Wikidata/);
             assert.match(txt, /16 août 1870 : bataille de Mars-la-Tour, à 11 km de Gorze \(Pierre a 8 ans\)/);
-            assert.match(txt, /Une guerre est passée près de chez lui : [^—]+\(\d{4}(–\d{4})?\) — (\d+ batailles ou sièges|une bataille ou un siège) à moins de 50 km/);
+            assert.match(txt, /Une guerre est passée près de son lieu de vie : [^—]+\(\d{4}(–\d{4})?\) — (\d+ batailles ou sièges|une bataille ou un siège) à moins de 50 km/);
             assert.match(txt, /Guerre franco-allemande de 1870 \(1870–1871\) — \d+ batailles ou sièges à moins de 50 km \(Pierre a 8 ans\)/i);
             assert.strictEqual(await p.evaluate(() => document.querySelector('[data-ha-person="1"]').closest('section.card').hidden), false);
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 3; A.setModule('personnes'); });

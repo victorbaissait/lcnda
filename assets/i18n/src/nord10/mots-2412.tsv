@@ -416,3 +416,27 @@ tournée ¦ turne ¦ tour
 top-view|Dessus ¦ Sipër ¦ Fuq
 street-map|Plan ¦ Plani ¦ Pjan
 startup|Ouverture ¦ Nisja ¦ Bidu
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Fotografi të vendit {c} të bëra gjatë jetës së këtij personi: {n}. Më e afërta me moshën 20 vjeç: «{t}» ({d}){a}. ¦ Ritratti ta’ {c} meħudin matul il-ħajja ta’ din il-persuna: {n}. L-eqreb lejn l-età ta’ 20 sena: “{t}” ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Vendbanimi ishte buzë një pylli që sot është zhdukur: {m} larg{d}, harta e vitit 1850 tregon një pyll që nuk ekziston më. ¦ Id-dar kienet fit-tarf ta’ bosk li llum għeb: {m} ’il bogħod{d}, il-mappa tal-1850 turi bosk li m’għadux jeżisti.
+à {k} km {d} ¦ {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Nga vendbanimi ¦ Mid-dar
+{s}, on voyait : {w}. ¦ {s} shihej: {w}. ¦ {s} kont tara: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Ndërtesa ende në këmbë më pak se {r} m nga vendbanimi, që ekzistonin që gjatë jetës së këtij personi (para vitit {y}): {n}. Më e vjetra: {o}. ¦ Bini li għadu wieqaf inqas minn {r} m mid-dar u li kien diġà hemm matul il-ħajja ta’ din il-persuna (qabel {y}): {n}. L-eqdem: {o}.
+Son lieu de vie : {p} ¦ Vendbanimi: {p} ¦ Id-dar: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Profesioni: {job}. Panairi më i afërt i njohur: {f}, {k} nga {p}. ¦ Xogħol: {job}. L-eqreb fiera magħrufa: {f}, {k} minn {p}.
+C’était près de son lieu de vie. ¦ Ishte pranë vendbanimit. ¦ Kien qrib id-dar.
+Naissance le {d} ; ce jour-là : {w}. ¦ Lindja: {d}; atë ditë: {w}. ¦ Twelid: {d}; dakinhar: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Martesa: {d}; atë ditë: {w}. ¦ Żwieġ: {d}; dakinhar: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Vdekja: {d}; atë ditë: {w}. ¦ Mewt: {d}; dakinhar: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Pranë vendbanimit ranë meteoritë: {l}. ¦ 🌠 Waqgħu meteoriti qrib id-dar: {l}.
+Près de son lieu de vie : {l}. ¦ Pranë vendbanimit: {l}. ¦ Qrib id-dar: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Gjatë jetës së këtij personi, pranë vendbanimit: {l}. ¦ Matul il-ħajja ta’ din il-persuna, qrib id-dar: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ Në {y}, {a}, u mboll një pemë e Lirisë pranë vendbanimit, në {p}. ¦ Fl-{y}, {a}, tħawlet siġra tal-Libertà qrib id-dar, f’{p}.
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Një luftë kaloi pranë vendbanimit: {w} — {n}, më e afërta {b} ({d}), {k} nga {p}. ¦ Gwerra għaddiet qrib id-dar: {w} — {n}, l-eqreb {b} ({d}), {k} minn {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Një rrëfenjë e mbledhur pikërisht aty, në {p}{y}: «{t}» ({w}). ¦ Ħrafa miġbura hemmhekk stess, f’{p}{y}: “{t}” ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Një rrëfenjë e mbledhur në {p}{y}, {k} nga vendbanimi: «{t}» ({w}). ¦ Ħrafa miġbura f’{p}{y}, {k} mid-dar: “{t}” ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Kuvendet dhe abacitë më pak se 15 km nga vendbanimi, në vitin e 20-vjetorit ({y}): {l}. ¦ Il-kunventi u l-abbaziji inqas minn 15 km mid-dar, fis-sena tal-20 sena ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Ndoshta i njëjti person: Wikidata njeh {n} (lindja në {b}{w}), studime: {s}{e}. ¦ Forsi l-istess persuna: Wikidata tagħraf lil {n} (twelid fl-{b}{w}), studji: {s}{e}.
+=sommet ¦ majë|maja ¦ quċċata|quċċati|quċċati|quċċata|quċċata
+=clocher ¦ kambanore|kambanore ¦ kampnar|kampnari|kampnari|kampnar|kampnar
+=logement ¦ banesë|banesa ¦ residenza|residenzi|residenzi|residenza|residenza

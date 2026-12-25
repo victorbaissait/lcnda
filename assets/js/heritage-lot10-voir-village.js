@@ -24,6 +24,9 @@
     const cutOff = e => e?.name === 'AbortError' || e?.network === true || (e instanceof TypeError && /fetch|network|load failed/i.test(String(e.message || '')));
     const report = e => { if (!cutOff(e)) console.error(e); };
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
+    const plural = (n, one, many) => (root.LCNDA_I18N?.plural ? root.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
+    // d'où : « au nord », « à l’est »… (le mot entier : « au est » n'existe pas, et chaque langue a sa tournure)
+    const AU = {nord: 'au nord', 'nord-est': 'au nord-est', est: 'à l’est', 'sud-est': 'au sud-est', sud: 'au sud', 'sud-ouest': 'au sud-ouest', ouest: 'à l’ouest', 'nord-ouest': 'au nord-ouest'};
 
     /* ═════════════ le calcul (sans écran : aussi pour Node) ═════════════ */
     const num = v => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
@@ -112,7 +115,7 @@
     const DIRS = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
     const dirOf = b => DIRS[Math.round(((b % 360) + 360) % 360 / 45) % 8];
 
-    const core = {num, fold, llOf, isFrance, inFrance, neighbourOf, lifeSpan, homeOf, paintingsForLife, photosForLife, aerialFits, forestFits, forestStory, housesForLife, tileXY, mosaic, wmts, wmtsTemplate, LAYERS, dirOf};
+    const core = {AU, num, fold, llOf, isFrance, inFrance, neighbourOf, lifeSpan, homeOf, paintingsForLife, photosForLife, aerialFits, forestFits, forestStory, housesForLife, tileXY, mosaic, wmts, wmtsTemplate, LAYERS, dirOf};
     if (typeof module === 'object' && module.exports) { module.exports = core; return; }
 
     /* ═════════════ l'écran ═════════════ */
@@ -208,7 +211,7 @@
         if (life) {
             const L = photosForLife(all, life); if (!L.length) return '';
             const x = L[0], a = ageAt(life, x.from), P = life.person;
-            const lead = T('{n} photo{s} de {c} prise{s} de son vivant ; la plus proche de ses 20 ans : « {t} » ({d}){a}.', {n: String(L.length), s: L.length > 1 ? 's' : '', c: esc(name), t: esc(x.title), d: esc(x.date),
+            const lead = T('Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}.', {n: String(L.length), c: esc(name), t: esc(x.title), d: esc(x.date),
                 a: a !== null && a <= 110 ? ` — ${esc(T('{he} avait {n}', {he: he(P), n: ageTxt(a)}))}` : ''});
             return row('📷', `${lead} ${srcLink(x.url, T('↗ notice'))}`, SRC.photos(), more(`<ul class="hist-ul">${L.slice(1, 40).map(photoLi).join('')}</ul>${srcLink(R.search, T('↗ chercher sur POP'))}${hint}`, L.length > 1 ? L.length - 1 : null), ' data-l10v-part="photos"');
         }
@@ -251,9 +254,9 @@
     }
     function foretsHtml(F, ll, life = null) {
         const s = forestStory(F); if (!s.kind || !ll) return '';
-        const P = life?.person, dirT = d => (d ? T(' (au {d})', {d}) : '');
+        const P = life?.person, dirT = d => (d ? ` (${T(AU[d] || d)})` : '');
         let lead;
-        if (s.kind === 'lisiere') lead = life ? T('{He} vivait en lisière d’un bois aujourd’hui disparu : à {m}{d} de chez {lui}, la carte de 1850 montre un bois qui n’existe plus.', {He: He(P), m: mTxt(s.m), d: dirT(s.dir), lui: P?.gender === 'female' ? T('elle') : T('lui')})
+        if (s.kind === 'lisiere') lead = life ? T('Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus.', {m: mTxt(s.m), d: dirT(s.dir)})
             : T('Un bois disparu à {m}{d} : il est sur la carte de 1850 mais n’existe plus.', {m: mTxt(s.m), d: dirT(s.dir)});
         else if (s.kind === 'ancien') lead = life ? T('Le bois à {m}{d} existait déjà vers 1850 : {he} l’a connu.', {m: mTxt(s.m), d: dirT(s.dir), he: he(P)}) : T('Le bois à {m}{d} existait déjà vers 1850 (forêt ancienne).', {m: mTxt(s.m), d: dirT(s.dir)});
         else if (s.kind === 'recul') lead = T('Vers 1850, {a} de bois à moins de 1,2 km ; aujourd’hui {b} : les bois ont reculé.', {a: haTxt(s.was), b: haTxt(s.now)});
@@ -265,31 +268,33 @@
     }
 
     /* ─────────── 🏔 ce qu'il voyait ─────────── */
-    const vueLi = x => `<li>${x.kind === 'pic' ? '⛰' : '⛪'} <b>${esc(x.name)}</b> <small class="muted">${esc([x.kind === 'pic' && x.elev ? T('{n} m', {n: nf(x.elev)}) : '', T('à {k} km au {d}', {k: String(x.km).replace('.', ','), d: x.dir})].filter(Boolean).join(' · '))}</small> ${srcLink(x.url, T('↗ Wikidata'))}</li>`;
+    const loin = x => T('à {k} km {d}', {k: String(x.km).replace('.', ','), d: T(AU[x.dir] || x.dir)});
+    const vueLi = x => `<li>${x.kind === 'pic' ? '⛰' : '⛪'} <b>${esc(x.name)}</b> <small class="muted">${esc([x.kind === 'pic' && x.elev ? T('{n} m', {n: nf(x.elev)}) : '', loin(x)].filter(Boolean).join(' · '))}</small> ${srcLink(x.url, T('↗ Wikidata'))}</li>`;
     function vueHtml(R, life = null) {
         if (!R?.ok || R.notcached || R.nopoint) return '';
-        const P = life?.person, pk = (R.items || []).filter(x => x.kind === 'pic'), tw = (R.items || []).filter(x => x.kind === 'clocher');
-        const subj = life ? T('Depuis chez {lui}', {lui: P?.gender === 'female' ? T('elle') : T('lui')}) : T('Depuis le centre du lieu');
+        const pk = (R.items || []).filter(x => x.kind === 'pic'), tw = (R.items || []).filter(x => x.kind === 'clocher');
+        const subj = life ? T('Depuis son lieu de vie') : T('Depuis le centre du lieu');
+        // « 3 sommets (Puy de Sancy, 1 885 m, à 40 km au nord…) » : le premier est nommé, « … » s'il y en a d'autres (la liste est dessous)
+        const vus = (l, un, des) => `${esc(plural(l.length, un, des))} (<b>${esc(l[0].name)}</b>, ${esc([l[0].kind === 'pic' && l[0].elev ? T('{n} m', {n: nf(l[0].elev)}) : '', loin(l[0])].filter(Boolean).join(', '))}${l.length > 1 ? '…' : ''})`;
         let lead;
         if (!pk.length && !tw.length) lead = T('{s}, aucun sommet ni clocher connu de Wikidata n’est visible (le relief les cache).', {s: subj});
-        else lead = [pk.length ? T('{s}, on voyait {n} sommet{x}, dont {p} ({e}, à {k} km au {d})', {s: subj, n: String(pk.length), x: pk.length > 1 ? 's' : '', p: `<b>${esc(pk[0].name)}</b>`, e: T('{n} m', {n: nf(pk[0].elev)}), k: String(pk[0].km).replace('.', ','), d: pk[0].dir}) : '',
-            tw.length ? (pk.length ? T(' et {n} clocher{x}', {n: String(tw.length), x: tw.length > 1 ? 's' : ''}) : T('{s}, on voyait {n} clocher{x}, dont celui de {p} (à {k} km au {d})', {s: subj, n: String(tw.length), x: tw.length > 1 ? 's' : '', p: `<b>${esc(tw[0].name)}</b>`, k: String(tw[0].km).replace('.', ','), d: tw[0].dir})) : ''].join('') + '.';
+        else lead = T('{s}, on voyait : {w}.', {s: subj, w: [pk.length ? vus(pk, 'sommet', 'sommets') : '', tw.length ? vus(tw, 'clocher', 'clochers') : ''].filter(Boolean).join(', ')});
         const top = pk[0] || tw[0];
         return row('🏔', `${lead} ${top ? srcLink(top.url, T('↗ Wikidata')) : ''}`, SRC.vue(), more(`${pk.length || tw.length ? `<ul class="hist-ul">${[...pk, ...tw].map(vueLi).join('')}</ul>` : ''}${hyp(T('Calcul de l’app : {n} sommets et clochers de Wikidata ({a} km et {b} km autour) testés avec le relief de l’IGN, la courbure de la Terre et un œil à 1,70 m ; un clocher compte 25 m. Les arbres, les maisons et la brume ne sont pas comptés.', {n: String(R.tested || 0), a: String(R.radius?.pic || 60), b: String(R.radius?.clocher || 12)}))}`, pk.length + tw.length || null), ' data-l10v-part="vue"');
     }
 
     /* ─────────── 🏠 les maisons ─────────── */
     const NAT = n => (/^indiff/i.test(n || '') ? '' : n);
-    const houseLi = x => `<li><b>${esc(x.year)}</b> — ${esc([NAT(x.nature), x.usage && !/^indiff/i.test(x.usage) ? x.usage.toLowerCase() : '', x.logements ? T('{n} logement{s}', {n: String(x.logements), s: x.logements > 1 ? 's' : ''}) : ''].filter(Boolean).join(', ') || T('bâtiment'))} <small class="muted">${esc(T('à {m}', {m: mTxt(x.m)}))}</small> ${srcLink(x.map, T('↗ carte'))}${x.rnb ? ` <small class="muted">RNB ${esc(x.rnb)}</small>` : ''}</li>`;
+    const houseLi = x => `<li><b>${esc(x.year)}</b> — ${esc([NAT(x.nature), x.usage && !/^indiff/i.test(x.usage) ? x.usage.toLowerCase() : '', x.logements ? plural(x.logements, 'logement', 'logements') : ''].filter(Boolean).join(', ') || T('bâtiment'))} <small class="muted">${esc(T('à {m}', {m: mTxt(x.m)}))}</small> ${srcLink(x.map, T('↗ carte'))}${x.rnb ? ` <small class="muted">RNB ${esc(x.rnb)}</small>` : ''}</li>`;
     function maisonsHtml(R, life = null) {
         if (!R?.ok || R.notcached || R.nopoint) return '';
-        const P = life?.person, end = life ? (lifeSpan(life).to ?? null) : null;
+        const end = life ? (lifeSpan(life).to ?? null) : null;
         const L = life ? housesForLife(R.items || [], life, end) : (R.items || []);
         const by = R.by || {};
         let lead;
         if (life) {
             if (!L.length) lead = T('Aucune maison datée d’avant {y} à moins de {r} m (la date manque pour {n} bâtiments sur {a}).', {y: String(end ?? ''), r: String(R.r), n: String((R.all || 0) - (R.dated || 0)), a: String(R.all || 0)});
-            else lead = T('{n} bâtiment{s} à moins de {r} m de chez {lui} existaient déjà de son vivant (avant {y}) et sont encore debout ; le plus ancien : {o}.', {n: String(L.length), s: L.length > 1 ? 's' : '', r: String(R.r), lui: P?.gender === 'female' ? T('elle') : T('lui'), y: String(end), o: `<b>${esc(L[0].year)}</b>`});
+            else lead = T('Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}.', {n: String(L.length), r: String(R.r), y: String(end), o: `<b>${esc(L[0].year)}</b>`});
         } else {
             const old = (by['avant 1800'] || 0) + (by['1800–1849'] || 0) + (by['1850–1899'] || 0) + (by['1900–1949'] || 0);
             if (!old) return '';
@@ -338,7 +343,7 @@
         const dem = demandRow(ll, id, ['vue', 'maisons', 'lidar'].filter(k => !(k === 'vue' && !Vu.notcached) && !(k === 'maisons' && Ma?.ok && !Ma.notcached)));
         if (!host.isConnected && !opts.detached) return 0;
         // rien à montrer : pas de bloc (l'offre « à la demande » seule ne suffit pas ; elle reste dans le registre des données)
-        host.innerHTML = html.length ? `<p class="muted l10v-where">${esc(T('Chez {lui} : {p}', {lui: life.person?.gender === 'female' ? T('elle') : T('lui'), p: home.name}))}${home.from !== null && home.to !== null ? ` <small>(${esc(home.from === home.to ? String(home.from) : `${home.from}–${home.to}`)})</small>` : ''}</p><div class="hist-life l10v-life" data-l10v-life="${Number(id)}">${html.join('')}${dem}</div>` : '';
+        host.innerHTML = html.length ? `<p class="muted l10v-where">${esc(T('Son lieu de vie : {p}', {p: home.name}))}${home.from !== null && home.to !== null ? ` <small>(${esc(home.from === home.to ? String(home.from) : `${home.from}–${home.to}`)})</small>` : ''}</p><div class="hist-life l10v-life" data-l10v-life="${Number(id)}">${html.join('')}${dem}</div>` : '';
         host.dataset.l10vPid = String(id);
         return html.length;
     }

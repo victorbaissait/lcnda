@@ -416,3 +416,27 @@ tournée ¦ turné ¦ turné
 top-view|Dessus ¦ Hore ¦ Over
 street-map|Plan ¦ Plán ¦ Plan
 startup|Ouverture ¦ Spustenie ¦ Oppstart
+Photos de {c} prises de son vivant : {n}. La plus proche de ses 20 ans : « {t} » ({d}){a}. ¦ Fotografie miesta {c} zhotovené za života tejto osoby: {n}. Najbližšia k 20. roku života: „{t}“ ({d}){a}. ¦ Bilder av {c} fra personens levetid: {n}. Det som ligger nærmest 20-årsalderen: «{t}» ({d}){a}.
+Son lieu de vie était en lisière d’un bois aujourd’hui disparu : à {m}{d}, la carte de 1850 montre un bois qui n’existe plus. ¦ Bydlisko ležalo na okraji lesa, ktorý dnes zanikol: vo vzdialenosti {m}{d} ukazuje mapa z roku 1850 les, ktorý už neexistuje. ¦ Hjemmet lå i kanten av en skog som nå er borte: {m} unna{d} viser kartet fra 1850 en skog som ikke lenger finnes.
+à {k} km {d} ¦ {k} km {d} ¦ {k} km {d}
+Depuis son lieu de vie ¦ Z miesta bydliska ¦ Fra hjemmet
+{s}, on voyait : {w}. ¦ {s} bolo vidieť: {w}. ¦ {s} så man: {w}.
+Bâtiments encore debout à moins de {r} m de son lieu de vie, déjà là de son vivant (avant {y}) : {n}. Le plus ancien : {o}. ¦ Budovy stojace dodnes do {r} m od bydliska, ktoré existovali už za života tejto osoby (pred rokom {y}): {n}. Najstaršia: {o}. ¦ Bygninger som fortsatt står innen {r} m fra hjemmet, og som fantes allerede i personens levetid (før {y}): {n}. Den eldste: {o}.
+Son lieu de vie : {p} ¦ Bydlisko: {p} ¦ Bosted: {p}
+Métier : {job}. La foire connue la plus proche : {f}, à {k} de {p}. ¦ Povolanie: {job}. Najbližší známy jarmok: {f}, {k} od miesta {p}. ¦ Yrke: {job}. Nærmeste kjente marked: {f}, {k} fra {p}.
+C’était près de son lieu de vie. ¦ Bolo to blízko bydliska. ¦ Det var nær hjemmet.
+Naissance le {d} ; ce jour-là : {w}. ¦ Narodenie: {d}; v ten deň: {w}. ¦ Fødsel: {d}; den dagen: {w}.
+Mariage le {d} ; ce jour-là : {w}. ¦ Sobáš: {d}; v ten deň: {w}. ¦ Vielse: {d}; den dagen: {w}.
+Décès le {d} ; ce jour-là : {w}. ¦ Úmrtie: {d}; v ten deň: {w}. ¦ Død: {d}; den dagen: {w}.
+🌠 Des météorites sont tombées près de son lieu de vie : {l}. ¦ 🌠 Blízko bydliska spadli meteority: {l}. ¦ 🌠 Det falt meteoritter nær hjemmet: {l}.
+Près de son lieu de vie : {l}. ¦ Blízko bydliska: {l}. ¦ Nær hjemmet: {l}.
+De son vivant, près de son lieu de vie : {l}. ¦ Za života tejto osoby, blízko bydliska: {l}. ¦ I personens levetid, nær hjemmet: {l}.
+En {y}, {a}, on planta un arbre de la Liberté près de son lieu de vie, à {p}. ¦ V roku {y}, {a}, bol blízko bydliska zasadený strom slobody ({p}). ¦ I {y}, {a}, ble det plantet et frihetstre nær hjemmet, i {p}.
+Une guerre est passée près de son lieu de vie : {w} — {n}, la plus proche {b} ({d}) à {k} de {p}. ¦ Vojna prešla blízko bydliska: {w} — {n}, najbližšie {b} ({d}), {k} od miesta {p}. ¦ En krig kom nær hjemmet: {w} — {n}, nærmest {b} ({d}), {k} fra {p}.
+Un conte recueilli sur place, à {p}{y} : « {t} » ({w}). ¦ Rozprávanie zapísané priamo na mieste, {p}{y}: „{t}“ ({w}). ¦ En fortelling samlet inn på stedet, i {p}{y}: «{t}» ({w}).
+Un conte recueilli à {p}{y}, à {k} de son lieu de vie : « {t} » ({w}). ¦ Rozprávanie zapísané v mieste {p}{y}, {k} od bydliska: „{t}“ ({w}). ¦ En fortelling samlet inn i {p}{y}, {k} fra hjemmet: «{t}» ({w}).
+Les couvents et abbayes à moins de 15 km de son lieu de vie, l’année de ses 20 ans ({y}) : {l}. ¦ Kláštory a opátstva do 15 km od bydliska v roku 20. narodenín ({y}): {l}. ¦ Klostre og abbedier innen 15 km fra hjemmet i året for 20-årsdagen ({y}): {l}.
+Peut-être la même personne : Wikidata connaît {n} (naissance en {b}{w}), élève de {s}{e}. ¦ Možno tá istá osoba: Wikidata pozná {n} (narodenie {b}{w}), štúdium: {s}{e}. ¦ Kanskje samme person: Wikidata kjenner {n} (fødsel {b}{w}), utdannelse: {s}{e}.
+=sommet ¦ vrchol|vrcholy|vrcholov ¦ fjelltopp|fjelltopper
+=clocher ¦ zvonica|zvonice|zvoníc ¦ kirketårn|kirketårn
+=logement ¦ byt|byty|bytov ¦ bolig|boliger
