@@ -52,6 +52,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
     const st = (pg = p) => pg.evaluate(() => { const b = document.querySelector('.topbar').getBoundingClientRect(), w = document.getElementById('workspace').getBoundingClientRect();
         return {...window.LCNDA_EXT.menuCache.state(), top: Math.round(b.top), bottom: Math.round(b.bottom), wsTop: Math.round(w.top), on: document.documentElement.classList.contains('mc-on'),
             pos: getComputedStyle(document.querySelector('.topbar')).position, rows: getComputedStyle(document.getElementById('app')).gridTemplateRows}; });
+    /** la barre revenue, une fois sa glissade finie (elle dure plus longtemps sur une machine chargée) : 3 s au plus, puis l'état tel qu'il est */
+    const posee = async (pg = p) => { let s = await st(pg); for (let i = 0; i < 60 && (s.hidden || s.top + 0 !== 0); i++) { await pg.waitForTimeout(50); s = await st(pg); } return s; };
     const openMenus = async (pg = p) => { await pg.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'nav_menus'; A.setModule('maintenance'); });
         await pg.waitForFunction(() => { const b = document.getElementById('lc-mcache-host'); return b && b.checkVisibility(); }, null, {timeout: 20000}); await pg.waitForTimeout(300); };
     const lastToast = (pg = p) => pg.evaluate(() => [...document.querySelectorAll('.toast')].map(t => t.textContent.trim()).pop() || '');
@@ -230,8 +232,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         s = await st();
         assert.strictEqual(s.hidden, true, 'partie en descendant'); assert.match(s.rows, /^0px /, 'la page reprend la place : ' + s.rows);
         await p.mouse.wheel(0, -150); await p.waitForTimeout(450);
-        s = await st();
-        assert.strictEqual(s.hidden, false, 'revenue en remontant'); assert.strictEqual(s.top, 0);
+        s = await posee();
+        assert.strictEqual(s.hidden, false, 'revenue en remontant'); assert.strictEqual(s.top + 0, 0, 'barre en haut : ' + s.top);
         await p.evaluate(() => document.getElementById('mc-long').remove());
         await pickMode('auto');
         noError();
@@ -246,7 +248,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         let s = await st(m);
         assert.strictEqual(s.hidden, true); assert.ok(s.bottom <= 0, 'partie : ' + s.bottom);
         await m.touchscreen.tap(60, 4); await m.waitForTimeout(200);
-        s = await st(m);
+        s = await posee(m);
         assert.strictEqual(s.hidden, false, 'revenue au doigt'); assert.strictEqual(s.top + 0, 0, "barre en haut : " + s.top); // -0 et 0 : même position
         await m.touchscreen.tap(200, 700); await m.waitForTimeout(1200);
         assert.strictEqual((await st(m)).hidden, true, 'repartie');

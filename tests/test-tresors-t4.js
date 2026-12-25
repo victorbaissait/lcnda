@@ -123,7 +123,9 @@ const T0 = Date.now(); const t = async (name, fn) => { try { await fn(); count++
         });
 
         await t('📌 épingler un tableau au tableau de bord, puis ↶ Annuler', async () => {
-            const before = await page.evaluate(() => localStorage.getItem('genealogie-dashboard-blocks') || '');
+            // ce que montre le tableau de bord : un tableau jamais réglé est d'abord écrit tel quel (app.js keepDashboardStart), pour que « ↶ Annuler » ne reprenne que ce geste
+            const blocs = () => page.evaluate(() => { const A = window.LCNDA_APP; return A.dashboardSpaceDo('', () => A.dashboardBlockSettings().widgets.map(w => [w.type, w.width, JSON.stringify(w.config || {})].join(' '))); });
+            const before = await blocs();
             await page.evaluate(async () => { const tg = window.LCNDA_EXT.sendTargets.find(x => x.key === 'tr-dashboard'); await tg.run('rows', { rows: [['Nom', 'Année'], ['DURAND', '1850']], name: 'Essai T4' }, { title: 'Essai T4' }); });
             const after = await page.evaluate(() => localStorage.getItem('genealogie-dashboard-blocks') || '');
             assert.ok(/pin_outil/.test(after) && /Essai T4/.test(after), after.slice(0, 300));
@@ -132,7 +134,8 @@ const T0 = Date.now(); const t = async (name, fn) => { try { await fn(); count++
             const undo = page.locator('.toast-region button:has-text("Annuler"), .ui-toast-btn:has-text("Annuler")').last();
             await undo.click({ timeout: 5000 });
             await page.waitForTimeout(300);
-            assert.equal(await page.evaluate(() => localStorage.getItem('genealogie-dashboard-blocks') || ''), before);
+            assert.deepEqual(await blocs(), before);
+            assert.doesNotMatch(await page.evaluate(() => localStorage.getItem('genealogie-dashboard-blocks') || ''), /Essai T4/);
         });
 
         await t('🎲 un quiz depuis un tableau à deux colonnes', async () => {
