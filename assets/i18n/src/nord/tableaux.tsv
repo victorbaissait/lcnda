@@ -249,7 +249,7 @@ enquêtes ¦ pátrání ¦ undersökningar ¦ undersøgelser
 TABLEAU ¦ TABULE ¦ TAVLA ¦ TAVLE
 TABLEAUX ¦ TABULE ¦ TAVLOR ¦ TAVLER
 Ranger le tableau ¦ Uložit tabuli do ¦ Placera tavlan ¦ Placér tavlen
-Ranger ¦ Uložit do ¦ Placera ¦ Placér
+Ranger ¦ Zařadit do ¦ Arkivera ¦ Arkivér
 Laquelle ¦ Které ¦ Vilken ¦ Hvilken
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (nepovinné: chceš-li více tabulí, „Stopa 1“, „Svědci“…) ¦ (valfritt: för att ha flera tavlor, ”Spår 1”, ”Vittnena”…) ¦ (valgfrit: for at have flere tavler, »Spor 1«, »Vidnerne«…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (nepovinné: stopa 1, svědci, otcovská větev…) ¦ (valfritt: spår 1, vittnena, fädernet…) ¦ (valgfrit: spor 1, vidnerne, den fædrene gren…)
@@ -438,7 +438,7 @@ Répartir ¦ Rozmístit ¦ Fördela ¦ Fordel
 Dégrouper ¦ Zrušit seskupení ¦ Dela upp grupp ¦ Opløs gruppe
 Faire de ce dessin une forme à toi (réutilisable) ¦ Udělat z této kresby vlastní tvar (opakovaně použitelný) ¦ Gör teckningen till en egen form (återanvändbar) ¦ Gør tegningen til din egen form (genbrugelig)
 ✏️ En faire une forme ¦ ✏️ Udělat z toho tvar ¦ ✏️ Gör den till en form ¦ ✏️ Gør den til en form
-Devant ¦ Dopředu ¦ Fram ¦ Forrest
+Devant ¦ Vpředu ¦ Framsida ¦ Forgrund
 Derrière ¦ Dozadu ¦ Bak ¦ Bagerst
 Image du web ¦ Obrázek z webu ¦ Bild från webben ¦ Billede fra nettet
 Lien web ¦ Webový odkaz ¦ Webblänk ¦ Weblink
@@ -632,7 +632,7 @@ Maison et objets ¦ Dům a předměty ¦ Hem och föremål ¦ Hjem og genstande
 Vêtements et parures ¦ Oblečení a ozdoby ¦ Kläder och smycken ¦ Tøj og smykker
 Métiers et outils ¦ Řemesla a nástroje ¦ Yrken och verktyg ¦ Erhverv og værktøj
 Transports et voyages ¦ Doprava a cestování ¦ Transport och resor ¦ Transport og rejser
-Nature ¦ Příroda ¦ Natur ¦ Natur
+Nature ¦ Druh ¦ Typ ¦ Type
 Météo et ciel ¦ Počasí a obloha ¦ Väder och himmel ¦ Vejr og himmel
 Cuisine et repas ¦ Vaření a jídlo ¦ Matlagning och måltider ¦ Madlavning og måltider
 Musique, jeux et sport ¦ Hudba, hry a sport ¦ Musik, spel och sport ¦ Musik, spil og sport
@@ -664,7 +664,7 @@ Légendes des traits : bord du cadre ¦ Popisky čar: okraj rámečku ¦ Linjeet
 Bord / contour ¦ Okraj / obrys ¦ Kant / kontur ¦ Kant / kontur
 Couleur du texte ou du trait ¦ Barva textu nebo čáry ¦ Färg på text eller linje ¦ Farve på tekst eller streg
 Épaisseur et style du trait ¦ Tloušťka a styl čáry ¦ Linjens tjocklek och stil ¦ Stregens tykkelse og stil
-Arrondi ¦ Zaoblení ¦ Rundning ¦ Afrunding
+Arrondi ¦ Zaoblení ¦ Avrundning ¦ Afrunding
 Taille et style du texte ¦ Velikost a styl textu ¦ Textens storlek och stil ¦ Tekstens størrelse og stil
 Pointes des flèches ¦ Hroty šipek ¦ Pilspetsar ¦ Pilespidser
 Forme du trait et légende ¦ Tvar čáry a popisek ¦ Linjens form och etikett ¦ Stregens form og tekst
@@ -704,7 +704,7 @@ pointe|□ carré vide ¦ □ prázdný čtverec ¦ □ tom fyrkant ¦ □ tom f
 pointe|◆ losange ¦ ◆ kosočtverec ¦ ◆ romb ¦ ◆ rombe
 pointe|◇ losange vide ¦ ◇ prázdný kosočtverec ¦ ◇ tom romb ¦ ◇ tom rombe
 pointe|| barre ¦ | příčka ¦ | streck ¦ | streg
-pointe|⋔ patte d’oie ¦ ⋔ husí stopa ¦ ⋔ kråkfot ¦ ⋔ kragefod
+pointe|⋔ patte d’oie ¦ ⋔ vraní noha ¦ ⋔ kråkfot ¦ ⋔ kragefod
 pointe|» plumes ¦ » peří ¦ » fjädrar ¦ » fjer
 pointe|▷ triangle vide ¦ ▷ prázdný trojúhelník ¦ ▷ tom triangel ¦ ▷ tom trekant
 pointe|⟶ flèche longue ¦ ⟶ dlouhá šipka ¦ ⟶ lång pil ¦ ⟶ lang pil
@@ -737,7 +737,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Hledat tvar (šipka, srdce, h
 ⬠ À partir d’une forme ¦ ⬠ Z tvaru ¦ ⬠ Utifrån en form ¦ ⬠ Ud fra en form
 ✒️ Tracée à la plume ¦ ✒️ Nakreslený perem ¦ ✒️ Ritad med pennan ¦ ✒️ Tegnet med pennen
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Nakresli hrot otočený doprava (→): klik pro roh, klik a tažení pro oblouk, klik na první bod pro uzavření. ¦ Rita pilspetsen riktad åt höger (→): klicka för ett hörn, klicka och dra för en kurva, klicka på första punkten för att stänga. ¦ Tegn pilespidsen pegende mod højre (→): klik for et hjørne, klik og træk for en kurve, klik på det første punkt for at lukke.
-Accrochée ¦ Uchycený ¦ Fäst ¦ Fastgjort
+Accrochée ¦ Zavěšená ¦ Upphängd ¦ Ophængt
 par la pointe (au bout du trait) ¦ za špičku (na konci čáry) ¦ i spetsen (i linjens ände) ¦ ved spidsen (for enden af stregen)
 presque au bout ¦ skoro na konci ¦ nästan i änden ¦ næsten for enden
 par le milieu ¦ uprostřed ¦ i mitten ¦ i midten
@@ -791,7 +791,7 @@ Imposer une couleur ¦ Vynutit barvu ¦ Tvinga en färg ¦ Gennemtving en farve
 plein ¦ plná ¦ heldragen ¦ fuld
 tirets ¦ čárkovaná ¦ streckad ¦ stiplet
 longs tirets ¦ dlouhé čárky ¦ långa streck ¦ lange streger
-points ¦ tečkovaná ¦ prickad ¦ prikket
+points ¦ body ¦ poäng ¦ point
 tiret-point ¦ čerchovaná ¦ streck-punkt ¦ streg-punkt
 ＋ Nouveau pinceau ¦ ＋ Nový štětec ¦ ＋ Ny pensel ¦ ＋ Ny pensel
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Umístění každé části, pak pořadí všeho, co je na tabuli vidět; zrušením zaškrtnutí skryješ. Přetáhni řádky nebo ↑ ↓. ¦ Varje dels placering, sedan ordningen på allt som syns i en tavla; avmarkera för att dölja. Dra raderna, eller ↑ ↓. ¦ Hver dels placering, derefter rækkefølgen af alt, hvad man ser i en tavle; fjern afkrydsningen for at skjule. Træk rækkerne, eller ↑ ↓.
@@ -803,7 +803,7 @@ cachés (plus de place) ¦ skryté (víc místa) ¦ dolda (mer plats) ¦ skjult 
 Taille des boutons ¦ Velikost tlačítek ¦ Knapparnas storlek ¦ Knappernes størrelse
 petits ¦ malá ¦ små ¦ små
 normaux ¦ normální ¦ normala ¦ normale
-grands ¦ velká ¦ stora ¦ store
+grands ¦ velké ¦ stora ¦ store
 En-tête (titre, propriétaire, état) ¦ Záhlaví (název, vlastník, stav) ¦ Rubrik (titel, ägare, status) ¦ Overskrift (titel, ejer, status)
 complet ¦ úplné ¦ fullständig ¦ fuld
 compact (une ligne) ¦ kompaktní (jeden řádek) ¦ kompakt (en rad) ¦ kompakt (én linje)
@@ -1220,7 +1220,7 @@ Couleur d’accent du thème ¦ Zvýrazňující barva motivu ¦ Temats accentf�
 Texte dans la forme ¦ Text v tvaru ¦ Text i formen ¦ Tekst i formen
 Couleur (fond et bordure) ¦ Barva (výplň a okraj) ¦ Färg (fyllning och kant) ¦ Farve (fyld og kant)
 Bordure ¦ Okraj ¦ Kant ¦ Kant
-Points ¦ Body ¦ Punkter ¦ Punkter
+Points ¦ Tečky ¦ Punkter ¦ Prikker
 Coins ¦ Rohy ¦ Hörn ¦ Hjørner
 Forme sans fond. ¦ Tvar bez výplně. ¦ Form utan fyllning. ¦ Form uden fyld.
 Pas de fond (∅). ¦ Bez výplně (∅). ¦ Ingen fyllning (∅). ¦ Intet fyld (∅).
@@ -1382,7 +1382,7 @@ forme|Demi-cercle ¦ Půlkruh ¦ Halvcirkel ¦ Halvcirkel
 forme|Quart de cercle ¦ Čtvrtkruh ¦ Kvartscirkel ¦ Kvartcirkel
 forme|Cadre ¦ Rámeček ¦ Ram ¦ Ramme
 forme|Équerre ¦ Úhelník ¦ L-form ¦ L-form
-forme|Chevron ¦ Šipka (chevron) ¦ Vinkelpil ¦ Vinkelpil
+forme|Chevron ¦ Chevron (V) ¦ Vinkelpil ¦ Vinkelpil
 forme|Sablier ¦ Přesýpací hodiny ¦ Timglas ¦ Timeglas
 forme|forme ¦ tvar ¦ form ¦ form
 forme|Arche ¦ Oblouk ¦ Valv ¦ Bue
@@ -1398,7 +1398,7 @@ forme|Flèche fine ¦ Tenká šipka ¦ Tunn pil ¦ Tynd pil
 forme|Pavé flèche ¦ Blok se šipkou ¦ Pilblock ¦ Pilblok
 forme|Flèche ronde ¦ Kruhová šipka ¦ Rund pil ¦ Rund pil
 forme|Bulle ronde ¦ Kulatá bublina ¦ Rund bubbla ¦ Rund boble
-forme|Encadré ¦ Popisek ¦ Pratruta ¦ Billedforklaring
+forme|Encadré ¦ Popisek ¦ Pratruta ¦ Indrammet tekst
 forme|Pensée ¦ Myšlenka ¦ Tankebubbla ¦ Tankeboble
 forme|Cri ¦ Výkřik ¦ Utrop ¦ Råb
 forme|gauche ¦ vlevo ¦ vänster ¦ venstre
@@ -1775,7 +1775,7 @@ forme|Forêt ¦ Les ¦ Skog ¦ Skov
 forme|Bosquet ¦ Háj ¦ Dunge ¦ Lund
 forme|Ruche ¦ Úl ¦ Bikupa ¦ Bistade
 forme|Incendie de forêt ¦ Lesní požár ¦ Skogsbrand ¦ Skovbrand
-forme|Semis ¦ Výsev ¦ Sådd ¦ Såning
+forme|Semis ¦ Sazenice ¦ Sådd ¦ Såning
 forme|Feuille ronde ¦ Kulatý list ¦ Runt löv ¦ Rundt blad
 forme|Ananas ¦ Ananas ¦ Ananas ¦ Ananas
 forme|Houblon ¦ Chmel ¦ Humle ¦ Humle
@@ -2474,7 +2474,7 @@ forme|Clé d’ut ¦ Klíč C ¦ C-klav ¦ C-nøgle
 forme|Dièse ¦ Křížek ¦ Korsförtecken ¦ Kryds
 forme|musique ¦ hudba ¦ musik ¦ musik
 forme|Bémol ¦ Béčko ¦ B-förtecken ¦ B (fortegn)
-forme|Bécarre ¦ Odrážka ¦ Återställningstecken ¦ Opløsningstegn
+forme|Bécarre ¦ Bekarre ¦ Återställningstecken ¦ Opløsningstegn
 forme|Pause ¦ Celá pomlka ¦ Helpaus ¦ Helnodepause
 forme|Demi-pause ¦ Půlová pomlka ¦ Halvpaus ¦ Halvnodepause
 forme|Soupir ¦ Čtvrťová pomlka ¦ Fjärdedelspaus ¦ Fjerdedelspause
@@ -2586,7 +2586,7 @@ forme|Documents ¦ Dokumenty ¦ Dokument ¦ Dokumenter
 forme|Note écrite ¦ Psaná poznámka ¦ Skriven anteckning ¦ Skrevet note
 forme|Livres ¦ Knihy ¦ Böcker ¦ Bøger
 forme|Carnet ¦ Zápisník ¦ Anteckningsbok ¦ Notesbog
-forme|Journal ¦ Deník ¦ Dagbok ¦ Dagbog
+forme|Journal ¦ Deník ¦ Dagstidning ¦ Avis
 forme|Gazette ¦ Noviny ¦ Tidning ¦ Avis
 forme|Lettre {x} ¦ Písmeno {x} ¦ Bokstaven {x} ¦ Bogstavet {x}
 forme|Timbre ¦ Poštovní známka ¦ Frimärke ¦ Frimærke
@@ -2778,7 +2778,7 @@ forme|Fantôme ¦ Duch ¦ Spöke ¦ Spøgelse
 forme|Robot ¦ Robot ¦ Robot ¦ Robot
 forme|Hexagones ¦ Šestiúhelníky ¦ Hexagoner ¦ Sekskanter
 forme|Cible ¦ Terč ¦ Måltavla ¦ Mål
-forme|Mille ¦ Tisíc ¦ Tusen ¦ Tusind
+forme|Mille ¦ Střed terče ¦ Pricken ¦ Centrum
 forme|Engrenage ¦ Ozubené kolo ¦ Kugghjul ¦ Tandhjul
 forme|Aimant ¦ Magnet ¦ Magnet ¦ Magnet
 forme|Ondes ¦ Vlny ¦ Vågor ¦ Bølger

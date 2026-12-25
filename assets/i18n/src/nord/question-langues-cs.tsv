@@ -19,8 +19,8 @@ même mère : {name} ¦ stejná matka: {name}
 même père : {name} ¦ stejný otec: {name}
 parent en commun : {name} ¦ společný rodič: {name}
 Mêmes parents : {list}. ¦ Stejní rodiče: {list}.
-{n} demi-frère(s) ou demi-sœur(s) ¦ nevlastní sourozenci: {n}
-Un seul parent connu, frère ou demi-frère ? {list}. ¦ Je znám jen jeden rodič: vlastní, nebo nevlastní sourozenec? {list}.
+{n} demi-frère(s) ou demi-sœur(s) ¦ polorodí sourozenci: {n}
+Un seul parent connu, frère ou demi-frère ? {list}. ¦ Je znám jen jeden rodič: vlastní, nebo polorodý sourozenec? {list}.
 Non : ¦ Ne:
 {name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question. ¦ {name} má ve stromu: {what}, ale nikdo z nich nesplňuje ostatní podmínky otázky.
 Oui, {what}. ¦ Ano, {what}.

@@ -78,7 +78,7 @@ Tour de {name} ¦ Na ťahu: {name} ¦ {name} sin tur
 Partie terminée ¦ Hra skončila ¦ Spillet er over
 Cases choisies ¦ Vybrané polia ¦ Valgte felt
 Avancer, reculer ou retour au départ. ¦ Vpred, vzad alebo späť na štart. ¦ Fram, tilbake eller tilbake til start.
-Case ¦ Pole ¦ Felt
+Case ¦ Políčko ¦ Boks
 Effet ¦ Účinok ¦ Effekt
 Avancer vers… ¦ Postúpiť na… ¦ Gå fram til…
 Revenir à… ¦ Vrátiť sa na… ¦ Gå tilbake til…
@@ -872,7 +872,7 @@ gardé ¦ ponechaná ¦ beholdt
 À {name} : lance les dés. ¦ {name}: hoď kockami. ¦ {name}: kast terningene.
 {name} joue… ¦ {name} hrá… ¦ {name} spiller…
 Les dés ¦ Kocky ¦ Terningene
-Relancer ¦ Hodiť znova ¦ Kast på nytt
+Relancer ¦ Pripomenúť sa ¦ Følg opp
 Lancer ¦ Hodiť ¦ Kast
 =lancer ¦ hod|hody|hodov ¦ kast|kast
 =lancer restant ¦ zostávajúci hod|zostávajúce hody|zostávajúcich hodov ¦ kast igjen|kast igjen
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Spáč ¦ Sjusover
 a besoin de plus de sommeil ¦ potrebuje viac spánku ¦ trenger mer søvn
 Sociable ¦ Spoločenský/-á ¦ Sosial
 se fait vite des amis ¦ rýchlo sa spriatelí ¦ får raskt venner
-Solitaire ¦ Samotár ¦ Einstøing
+Solitaire ¦ Solitér ¦ Kabal
 la foule lui pèse ; dehors, se débrouille mieux ¦ dav ho/ju ťaží; vonku si poradí lepšie ¦ folkemengder tynger; ute klarer hen seg bedre
 Maniaque ¦ Puntičkár ¦ Pirkete
 être sale lui mine le moral ¦ špina mu/jej kazí náladu ¦ å være skitten tærer på humøret
@@ -1530,7 +1530,7 @@ Montre quelques cases du bon chemin (H) ¦ Ukáže niekoľko políčok správnej
 Flèches ou Z Q S D · glisse le pion · Espace : pause ¦ Šípky alebo W A S D · ťahaj figúrku · Medzerník: pauza ¦ Piltaster eller W A S D · dra brikken · Mellomrom: pause
 H : un indice ¦ H: nápoveda ¦ H: et hint
 Labyrinthe « {name} » ¦ Labyrint „{name}“ ¦ Labyrint «{name}»
-arrivé ¦ v cieli ¦ i mål
+arrivé ¦ pristál ¦ ankommet
 D’abord l’étape {a}, puis celle-ci (la {b}). ¦ Najprv zastávka {a}, potom táto ({b}.). ¦ Først etappe {a}, så denne (nr. {b}).
 {name} a trouvé ¦ {name} našiel/našla ¦ {name} fant
 Trouvé ! ¦ Nájdené! ¦ Funnet!
@@ -2073,7 +2073,7 @@ Quand la carte retournée ne te sert pas, pose-la sur ta défausse : ton tour es
 Le premier qui a posé toute sa crapette, son talon et sa défausse gagne. (Pas de pénalité « Crapette ! » dans cette version : rien ne t’oblige à jouer dans un ordre précis.) ¦ Vyhráva ten, kto prvý vyloží celú crapette, talón aj odhadzovaciu kôpku. (V tejto verzii nie je trest „Crapette!“: nič ťa nenúti hrať v určitom poradí.) ¦ Den første som har lagt ned hele crapetten, bunken og kastebunken sin, vinner. (Ingen «Crapette!»-straff i denne versjonen: ingenting tvinger deg til å spille i en bestemt rekkefølge.)
 liste|et ¦ a ¦ og
 =combinaison ¦ kombinácia|kombinácie|kombinácií ¦ kombinasjon|kombinasjoner
-=bout ¦ bout|bouty|boutov ¦ bout|bouter
+=bout ¦ bout|bouty|bouty ¦ bout|bouter
 =figure possible ¦ možná figúra|možné figúry|možných figúr ¦ mulig figur|mulige figurer
 siege|Toi ¦ Ty ¦ Du
 siege|Ouest ¦ Západ ¦ Vest

@@ -844,7 +844,7 @@ Le film des migrations ¦ Muuttoliikkeen elokuva ¦ A vándorlások filmje
 Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo. ¦ Vuosi vuodelta jokainen liikkuu kartalla syntymästä kuolemaan; elokuva tallentuu videoksi. ¦ Évről évre mindenki mozog a térképen, a születésétől a haláláig; a film videóként rögzül.
 Durée du film ¦ Elokuvan kesto ¦ A film hossza
 Sans carte ¦ Ilman karttaa ¦ Térkép nélkül
-▶ Jouer ¦ ▶ Toista ¦ ▶ Lejátszás
+▶ Jouer ¦ ▶ Toista ¦ ▶ Játék
 {n} parcours, de {y0} à {y1} ¦ {n} reittiä, {y0}–{y1} ¦ {n} útvonal, {y0}–{y1}
 famille {name} ¦ suku {name} ¦ a(z) {name} család
 Le fond de carte se charge… ¦ Taustakarttaa ladataan… ¦ Az alaptérkép betöltése…
@@ -997,9 +997,9 @@ Gémeaux ¦ Kaksoset ¦ Ikrek
 Bouvier ¦ Karhunvartija ¦ Ökörhajcsár
 Taureau ¦ Härkä ¦ Bika
 Petite Ourse ¦ Pieni karhu ¦ Kis Medve
-Cocher ¦ Ajomies ¦ Szekeres
+Cocher ¦ Rastita ¦ Kipipálás
 Grand Chien ¦ Iso koira ¦ Nagy Kutya
-Vierge ¦ Neitsyt ¦ Szűz
+Vierge ¦ Tyhjä ¦ Üres
 boussole|N ¦ P ¦ É
 boussole|E ¦ I ¦ K
 boussole|S ¦ E ¦ D
@@ -1280,7 +1280,7 @@ Prix : {price} ¦ Hinta: {price} ¦ Ár: {price}
 {n} membres de la famille en vie ¦ {n} elossa olevaa suvun jäsentä ¦ {n} élő családtag
 Carnet ¦ Perheuutiset ¦ Családi hírek
 Nouvelles des nôtres ¦ Kuulumisia omaisilta ¦ Hírek a mieinkről
-Anniversaires ¦ Syntymäpäivät ¦ Születésnapok
+Anniversaires ¦ Vuosipäivät ¦ Évfordulók
 {n} centimes ¦ {n} senttiä ¦ {n} centime
 Le kilo de pain : environ {price}. ¦ Leipäkilo: noin {price}. ¦ Egy kiló kenyér: körülbelül {price}.
 Qui fait quoi ¦ Kuka tekee mitä ¦ Ki mit csinál

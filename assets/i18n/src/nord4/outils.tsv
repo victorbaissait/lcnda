@@ -321,9 +321,9 @@ Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Lisää henkilöitä (syntymä, kuolema, sukupuoli) tai ota ne tietokannastasi (”Sovelluksesta”). ¦ Adj hozzá személyeket (születés, halál, nem), vagy vedd át őket az adatbázisodból („Az alkalmazásból”).
 Issus d’issus de germains ¦ Pikkuserkkujen lapset ¦ Harmad-unokatestvérek
 Ligne directe ¦ Suora linja ¦ Egyenes ág
-Oncles, tantes, neveux ¦ Sedät, tädit, sisarenlapset ¦ Nagybácsik, nagynénik, unokaöccsök
+Oncles, tantes, neveux ¦ Sedät, enot, tädit, veljen- ja sisarenlapset ¦ Nagybácsik, nagynénik, unokaöccsök
 Cousins germains ¦ Serkut ¦ Első unokatestvérek
-Cousins issus de germains ¦ Pikkuserkut ¦ Másod-unokatestvérek
+Cousins issus de germains ¦ Pikkuserkut ¦ Másodunokatestvérek
 Sans lien de sang ¦ Ei verisukulaisuutta ¦ Nem vérrokon
 Ajoute des personnes : un nom, la personne au-dessus (vide pour le haut), les années, le lien. ¦ Lisää henkilöitä: nimi, yläpuolella oleva henkilö (tyhjä ylimmälle), vuodet, yhteys. ¦ Adj hozzá személyeket: név, a felette álló személy (üres a legfelsőnél), évek, kapcsolat.
 Arbre en accordéon : {n} personnes, {r} sommets. ¦ Haitaripuu: {n} henkilöä, {r} huippua. ¦ Harmonikafa: {n} személy, {r} csúcs.
@@ -335,28 +335,28 @@ parente|moi ¦ minä ¦ én
 parente|sœur ¦ sisar ¦ nővér
 parente|frère ¦ veli ¦ fivér
 parente|tante ¦ täti ¦ nagynéni
-parente|oncle ¦ setä ¦ nagybácsi
+parente|oncle ¦ setä / eno ¦ nagybácsi
 parente|cousin germain ¦ serkku ¦ unokatestvér
 parente|cousine germaine ¦ serkku ¦ unokatestvér
-parente|grand-oncle ¦ isosetä ¦ nagyapa fivére
+parente|grand-oncle ¦ isosetä / isoeno ¦ nagynagybácsi
 parente|cousin germain de mon père ¦ isäni serkku ¦ apám unokatestvére
 parente|cousin issu de germains ¦ pikkuserkku ¦ másod-unokatestvér
 parente|cousine issue de germains ¦ pikkuserkku ¦ másod-unokatestvér
 parente|fils ¦ poika ¦ fiú
 parente|fille ¦ tytär ¦ lány
-parente|petit-fils ¦ pojanpoika ¦ unoka (fiú)
-parente|petite-fille ¦ pojantytär ¦ unoka (lány)
+parente|petit-fils ¦ pojanpoika / tyttärenpoika ¦ unoka (fiú)
+parente|petite-fille ¦ pojantytär / tyttärentytär ¦ unoka (lány)
 parente|arrière-petit-fils ¦ lapsenlapsenlapsi ¦ dédunoka
-parente|neveu ¦ veljenpoika ¦ unokaöcs
-parente|petit-neveu ¦ veljenpojanpoika ¦ unokaöcs gyermeke
+parente|neveu ¦ veljenpoika / sisarenpoika ¦ unokaöcs
+parente|petit-neveu ¦ sisaruksen lapsenlapsi (poika) ¦ testvér unokája (fiú)
 parente|parent ¦ vanhempi ¦ szülő
 parente|frères et sœurs ¦ sisarukset ¦ testvérek
 parente|cousins germains ¦ serkut ¦ első unokatestvérek
 parente|cousins issus de germains ¦ pikkuserkut ¦ másod-unokatestvérek
-parente|cousins issus d’issus de germains ¦ pikkuserkkujen lapset ¦ harmad-unokatestvérek
+parente|cousins issus d’issus de germains ¦ kolmannen asteen serkut ¦ harmad-unokatestvérek
 parente|parent et enfant ¦ vanhempi ja lapsi ¦ szülő és gyermek
-parente|oncle ou tante et neveu ou nièce ¦ setä tai täti ja sisarenlapsi ¦ nagybácsi vagy nagynéni és unokaöcs vagy unokahúg
-parente|à la mode de Bretagne ¦ kaukainen sukulainen ¦ távoli rokon
+parente|oncle ou tante et neveu ou nièce ¦ setä, eno tai täti ja sisaruksen lapsi ¦ nagybácsi vagy nagynéni és unokaöcs vagy unokahúg
+parente|à la mode de Bretagne ¦ bretagnelaiseen tapaan ¦ távoli rokon
 parente|époux ¦ puoliso ¦ házastárs
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Lisää yhteyksiä: kaksi henkilöä ja heidän sukulaisuutensa (serkut…), tai ota ne tietokannastasi. ¦ Adj hozzá kapcsolatokat: két személyt és a rokonságukat (első unokatestvérek…), vagy vedd át őket az adatbázisodból.
 Ajoute au moins deux personnes, puis ce que chacune est pour l’autre (ou prends-les dans ta base). ¦ Lisää vähintään kaksi henkilöä ja sitten, mitä kukin on toiselle (tai ota ne tietokannastasi). ¦ Adj hozzá legalább két személyt, majd azt, hogy ki mi a másiknak (vagy vedd át őket az adatbázisodból).
@@ -849,7 +849,7 @@ Ajoute des personnes : un nom, la naissance, le décès et la génération (0 = 
 Ajoute des lignes : un groupe (siècle, sexe, branche…), un âge, et « décédé » ou « encore en vie ». ¦ Lisää rivejä: ryhmä (vuosisata, sukupuoli, haara…), ikä ja ”kuollut” tai ”vielä elossa”. ¦ Adj hozzá sorokat: egy csoport (évszázad, nem, ág…), egy életkor, és „elhunyt” vagy „még él”.
 Aucune personne de la liste n’a une date de naissance et une date de décès. ¦ Kenelläkään luettelon henkilöistä ei ole syntymä- ja kuolinaikaa. ¦ A listán senkinek sincs születési és halálozási dátuma.
 Trisaïeul ¦ Isoisoisoisä ¦ Ükapa
-Trisaïeuls ¦ Isoisoisoisät ¦ Ükapák
+Trisaïeuls ¦ Isoisoisovanhemmat ¦ Ükszülők
 Arrière-grand-père ¦ Isoisoisä ¦ Dédapa
 Grand-père ¦ Isoisä ¦ Nagyapa
 Ajoute des lignées : le métier de l’ancêtre, puis de son fils, de son petit-fils… et combien de fois. ¦ Lisää sukulinjoja: esivanhemman ammatti, sitten hänen poikansa, pojanpoikansa… ja montako kertaa. ¦ Adj hozzá ágakat: az ős foglalkozása, majd a fiáé, az unokájáé… és hányszor.

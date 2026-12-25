@@ -43,7 +43,7 @@ Aucune modification suivie. « ✍ Suivre les modifications » garde la trace de
 Augmenter le retrait ¦ Zväčšiť odsadenie ¦ Øk innrykk
 Auteur ¦ Autor ¦ Forfatter
 Autre ¦ Iné ¦ Annet
-Avis de recherche (lettre aux cousins, remplie) ¦ Pátracia výzva (list bratrancom a sesterniciam, vyplnený) ¦ Etterlysning (brev til søskenbarn, utfylt)
+Avis de recherche (lettre aux cousins, remplie) ¦ Pátracia výzva (list bratrancom a sesterniciam, vyplnený) ¦ Etterlysning (brev til slektninger, utfylt)
 Barre d’outils ¦ Panel nástrojov ¦ Verktøylinje
 Barre d’outils en ruban (avec les noms) ¦ Panel nástrojov ako pás s kartami (s názvami) ¦ Båndverktøylinje (med navn)
 Barre d’outils · {what} ¦ Panel nástrojov · {what} ¦ Verktøylinje · {what}
@@ -325,7 +325,7 @@ Mot entier ¦ Celé slovo ¦ Helt ord
 Mot répété ¦ Opakované slovo ¦ Gjentatt ord
 Mots ¦ Slová ¦ Ord
 NOTE DE BAS DE PAGE ¦ POZNÁMKA POD ČIAROU ¦ FOTNOTE
-NOTE DE FIN ¦ VYSVETLIVKA ¦ SLUTTNOTE
+NOTE DE FIN ¦ KONCOVÁ POZNÁMKA ¦ SLUTTNOTE
 Naissance et décès ¦ Narodenie a úmrtie ¦ Fødsel og død
 Nom de famille ¦ Priezvisko ¦ Etternavn
 Nombre de colonnes ¦ Počet stĺpcov ¦ Antall kolonner
@@ -380,7 +380,7 @@ Place le curseur à l’endroit de la coupure. ¦ Daj kurzor na miesto zlomu. ¦
 Plein écran (⛶) ¦ Celá obrazovka (⛶) ¦ Fullskjerm (⛶)
 Plus de ligne d’en-tête ¦ Zrušiť riadok hlavičky ¦ Ingen overskriftsrad lenger
 Points de suspension en un seul signe ¦ Tri bodky ako jeden znak ¦ Ellipse som ett tegn
-Police ¦ Písmo ¦ Skrift
+Police ¦ Písmo ¦ Skrifttype
 Police (E5) ¦ Písmo (E5) ¦ Skrift (E5)
 Police et taille (E5) ¦ Písmo a veľkosť (E5) ¦ Skrift og størrelse (E5)
 Police… ¦ Písmo… ¦ Skrift…
@@ -771,7 +771,7 @@ un ancêtre ¦ predok ¦ en ane
 =remplacement ¦ náhrada|náhrady|náhrad ¦ erstatning|erstatninger
 =commentaire ¦ komentár|komentáre|komentárov ¦ kommentar|kommentarer
 =modification suivie ¦ sledovaná zmena|sledované zmeny|sledovaných zmien ¦ sporet endring|sporede endringer
-=tableau ¦ tabuľka|tabuľky|tabuliek ¦ tabell|tabeller
+=tableau ¦ tabuľka|tabuľky|tabuľky ¦ tabell|tabeller
 =style ¦ štýl|štýly|štýlov ¦ stil|stiler
 =paragraphe ¦ odsek|odseky|odsekov ¦ avsnitt|avsnitt
 =champ rempli ¦ vyplnené pole|vyplnené polia|vyplnených polí ¦ utfylt felt|utfylte felter

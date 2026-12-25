@@ -61,7 +61,7 @@ Rien ¦ Nič ¦ Ingenting
 Sans titre ¦ Bez názvu ¦ Uten tittel
 Échap ¦ Esc ¦ Esc
 Entrée ¦ Enter ¦ Enter
-Début ¦ Home ¦ Home
+Début ¦ Začiatok ¦ Start
 retour arrière ¦ backspace ¦ backspace
 ⚠️ ATTENTION ¦ ⚠️ POZOR ¦ ⚠️ ADVARSEL
 CONFIRMER ¦ POTVRDIŤ ¦ BEKREFT
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Tento súbor .json je
 Ajuster à la fenêtre ¦ Prispôsobiť oknu ¦ Tilpass til vinduet
 Zoom arrière ¦ Oddialiť ¦ Zoom ut
 Zoom avant ¦ Priblížiť ¦ Zoom inn
-Règles ¦ Pravítka ¦ Linjaler
+Règles ¦ Pravidlá ¦ Regler
 Règles : montrer ou cacher ¦ Pravítka: zobraziť alebo skryť ¦ Linjaler: vis eller skjul
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Prichytávať: objekty sa prichytia k ostatným a k mriežke (Alt pri ťahaní to vypne) ¦ Fest: objektene fester seg til andre og til rutenettet (Alt for å unngå det mens du drar)
 Les autres façons d’enregistrer ¦ Ďalšie spôsoby uloženia ¦ Andre måter å lagre på

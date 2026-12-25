@@ -37,7 +37,7 @@ Flou rotatif ¦ Pyörimissumennus ¦ Forgó elmosás
 Accentuation (masque flou) ¦ Terävöinti (epäterävä maski) ¦ Élesítés (életlen maszk)
 Estampage (relief) ¦ Kohokuviointi (reliefi) ¦ Dombornyomás (relief)
 Solarisation ¦ Solarisointi ¦ Szolarizáció
-Diffusion ¦ Hajautus ¦ Diffúzió
+Diffusion ¦ Lähetys ¦ Adás
 Vent ¦ Tuuli ¦ Szél
 Aquarelle ¦ Vesiväri ¦ Akvarell
 Vieux film ¦ Vanha filmi ¦ Régi film
@@ -54,7 +54,7 @@ Seuil ¦ Kynnys ¦ Küszöb
 Bande nette, hauteur ¦ Terävä kaista, korkeus ¦ Éles sáv, magasság
 Points lumineux ¦ Kirkkaat pisteet ¦ Fényes pontok
 Monochrome (0 / 1) ¦ Yksivärinen (0 / 1) ¦ Egyszínű (0 / 1)
-Gain ¦ Määrä ¦ Erősítés
+Gain ¦ Vahvistus ¦ Erősítés
 Niveaux ¦ Tasot ¦ Szintek
 Longueur ¦ Pituus ¦ Hossz
 Contours ¦ Reunat ¦ Körvonalak
@@ -657,7 +657,7 @@ Aérographe ¦ Airbrush ¦ Festékszóró
 Carré net ¦ Terävä neliö ¦ Éles négyzet
 Étoiles semées ¦ Siroteltuja tähtiä ¦ Szórt csillagok
 Éclaboussures ¦ Roiskeet ¦ Fröccsök
-Superposition (Écran) ¦ Rasteri ¦ Szórás
+Superposition (Écran) ¦ Kirkastus ¦ Képernyő
 ⌗ Cadrer et redresser ¦ ⌗ Rajaa ja suorista ¦ ⌗ Körbevágás és kiegyenesítés
 Une photo scannée de travers, avec ses bords blancs ou abîmés : on la redresse, puis on garde ce qui compte. ¦ Vinoon skannattu kuva, jossa on valkoiset tai vaurioituneet reunat: suorista se ja säilytä olennainen. ¦ Ferdén beszkennelt fotó, fehér vagy sérült szélekkel: kiegyenesítjük, aztán megtartjuk, ami fontos.
 📐 Redresser tout seul ¦ 📐 Suorista automaattisesti ¦ 📐 Automatikus kiegyenesítés
@@ -1218,7 +1218,7 @@ Chevrons ¦ Sahalaita ¦ Halszálka
 Losanges ¦ Vinoneliöt ¦ Rombuszok
 Vagues ¦ Aallot ¦ Hullámok
 Toile ¦ Kangas ¦ Vászon
-Croix ¦ Ristit ¦ Keresztek
+Croix ¦ Risti ¦ Kereszt
 Fleurs de lys ¦ Liljat ¦ Liliomok
 Clique maintenant à l’endroit à recopier. ¦ Napsauta nyt kopioitavaa kohtaa. ¦ Most kattints a másolandó pontra.
 Ce calque est verrouillé : déverrouille-le dans Calques. ¦ Tämä taso on lukittu: avaa lukitus Tasot-kohdassa. ¦ Ez a réteg zárolva van: oldd fel a Rétegek alatt.

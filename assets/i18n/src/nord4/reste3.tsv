@@ -27,7 +27,7 @@ résolue ¦ ratkaistu ¦ megoldva
 Les signatures relevées. ¦ Löydetyt allekirjoitukset. ¦ A feljegyzett aláírások.
 Ce que la personne a créé. ¦ Mitä henkilö on luonut. ¦ Amit a személy alkotott.
 Où elle se trouve ¦ Missä se on ¦ Hol található
-écrit ¦ kirjoitettu ¦ írott
+écrit ¦ kirjoitus ¦ írás
 Les biens inventoriés. ¦ Inventoidut omaisuuserät. ¦ A leltározott javak.
 Le garde ¦ Säilyttäjä ¦ Őrzője
 Les originaux gardés dans la famille. ¦ Suvussa säilytetyt alkuperäiset. ¦ A családban őrzött eredetik.
@@ -1636,7 +1636,7 @@ Aucune étape : ajoute son parcours jour par jour (missions, caches, arrestation
 Aussi dans le parcours de ¦ Myös henkilön vaiheissa: ¦ Szerepel még ennek az útjában:
 Cité(e) dans le parcours de ¦ Mainittu henkilön vaiheissa: ¦ Említve ennek az útjában:
 le parcours de résistant ¦ vastarintaliikkeen jäsenen vaiheet ¦ az ellenálló útja
-Supprimer le parcours ¦ Poista vaiheet ¦ Az út törlése
+Supprimer le parcours ¦ Poista reitti ¦ Az út törlése
 Supprimer tout le parcours de résistant de cette fiche ? ¦ Poistetaanko tämän kortin vastarintaliikkeen jäsenen kaikki vaiheet? ¦ Törlöd az ellenálló teljes útját erről az adatlapról?
 Parcours effacé. ¦ Vaiheet poistettu. ¦ Az út törölve.
 Du ¦ Alkaen ¦ Ettől
@@ -1667,7 +1667,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Hae… (nimi, peitenimi,
 Déporté ¦ Karkotettu ¦ Deportált
 Date d’entrée en résistance ¦ Vastarintaliikkeeseen liittymisen päivä ¦ Az ellenálláshoz való csatlakozás dátuma
 =résistant ¦ vastarintaliikkeen jäsen|vastarintaliikkeen jäsentä ¦ ellenálló|ellenálló
-arrêté ¦ pidätetty ¦ letartóztatva
+arrêté ¦ pysäytetty ¦ leállítva
 Aucun résistant ne correspond ¦ Mikään vastarintaliikkeen jäsen ei vastaa ¦ Egyetlen ellenálló sem felel meg
 Un nom, une cote, un titre ¦ Nimi, arkistotunnus, otsikko ¦ Név, jelzet, cím
 Un récit, une transcription, des souvenirs ¦ Kertomus, litterointi, muistoja ¦ Elbeszélés, átírás, emlékek

@@ -268,7 +268,7 @@ Clic : les liens derrière ce trait ¦ Klikni: väzby za touto čiarou ¦ Klikk:
 Calculé sur {a} dont le village est connu ; {b} sans lieu ne sont pas dessinés. ¦ Vypočítané z: {a} so známou obcou; bez miesta, nenakreslené: {b}. ¦ Beregnet på {a} der bygda er kjent; {b} uten sted tegnes ikke.
 Parrains et témoins : {a} entre {b}. ¦ Krstní rodičia a svedkovia: {a} medzi {b}. ¦ Faddere og vitner: {a} mellom {b}.
 Parrains et témoins : {n}. ¦ Krstní rodičia a svedkovia: {n}. ¦ Faddere og vitner: {n}.
-Filleul ou époux ¦ Krstniatko alebo manžel ¦ Gudbarn eller ektefelle
+Filleul ou époux ¦ Krstné dieťa alebo manžel ¦ Gudbarn eller ektefelle
 {n} autres · triés par date ¦ Ďalších: {n} · podľa dátumu ¦ {n} til · sortert etter dato
 Ouvrir dans le Réseau ¦ Otvoriť v Sieti ¦ Åpne i Nettverket
 PARRAINS ET TÉMOINS ¦ KRSTNÍ RODIČIA A SVEDKOVIA ¦ FADDERE OG VITNER
@@ -283,10 +283,10 @@ curé ¦ farár ¦ prest
 Curé ¦ Farár ¦ Prest
 tuteur ¦ poručník ¦ verge
 Voisin ¦ Sused ¦ Nabo
-Officier ¦ Úradník ¦ Embetsmann
+Officier ¦ Dôstojník ¦ Offiser
 bapt. ¦ krst ¦ dåp
 naiss. ¦ nar. ¦ fødsel
-mar. ¦ sobáš ¦ vielse
+mar. ¦ ut. ¦ tir.
 inh. ¦ pohr. ¦ begr.
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Krízy a epidémie (roky, keď pribúda úmrtí) ¦ Kriser og epidemier (årene da dødsfallene øker)

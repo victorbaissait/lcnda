@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Caută un gra
 Seulement ceux posés quelque part ¦ Doar cele puse undeva
 Posés quelque part ¦ Puse undeva
 Posé nulle part pour l’instant ¦ Nepus nicăieri deocamdată
-Courbe ¦ Curbă
+Courbe ¦ Linie
 Aire ¦ Arie
 Anneau ¦ Inel
 Camembert ¦ Diagramă circulară
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ nu număra celulele goale
 Les étapes viennent ¦ Etapele vin
 écrites à la main ¦ scrise de mână
 des événements d’une personne ¦ din evenimentele unei persoane
-Présentation ¦ Prezentare
+Présentation ¦ Aspect
 par date ¦ după dată
 dans l’ordre écrit ¦ în ordinea scrisă
 Hauteur de la carte ¦ Înălțimea hărții
@@ -853,7 +853,7 @@ Aucune observation. ¦ Nicio observație.
 Zone fréquentée ¦ Zona frecventată
 enveloppe des points vus ¦ conturul punctelor văzute
 Il faut au moins 3 points pour une zone. ¦ O zonă are nevoie de cel puțin 3 puncte.
-Délai ¦ Termen
+Délai ¦ Interval de timp
 Ce qu’il faisait ¦ Ce făcea
 Vu par ¦ Văzut de
 Avec qui ¦ Cu cine
@@ -1044,7 +1044,7 @@ En France, l’examen des caractéristiques génétiques d’une personne n’es
 <b>Personnes vivantes</b> : les noms, cM et contacts de correspondances sont des données personnelles. Garde-les pour ta recherche, ne les publie pas sans accord. ¦ <b>Persoane în viață</b>: numele, cM și datele de contact ale potrivirilor sunt date personale. Păstrează-le pentru cercetarea ta, nu le publica fără acord.
 Textes officiels ¦ Texte oficiale
 Lire la mise en garde complète et les textes officiels → ¦ Citește avertismentul complet și textele oficiale →
-Commencer ¦ Primii pași
+Commencer ¦ Începe
 Lis la <button type="button" class="link-button" data-dna-go="law">mise en garde sur la loi française</button>. ¦ Citește <button type="button" class="link-button" data-dna-go="law">avertismentul despre legea franceză</button>.
 « 🧬 Mes tests » : ajoute le test d’une personne (société, type, haplogroupes, origines). ¦ „🧬 Testele mele”: adaugă testul unei persoane (companie, tip, haplogrupuri, origini).
 « 👥 Correspondances » : importe le fichier CSV de la société, ou ajoute-les à la main. ¦ „👥 Potriviri”: importă fișierul CSV al companiei sau adaugă-le de mână.

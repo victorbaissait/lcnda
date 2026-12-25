@@ -89,7 +89,7 @@ Téléphone portable ¦ Mobilní telefon ¦ Mobiltelefon ¦ Mobiltelefon
 Téléphone fixe ¦ Pevná linka ¦ Fast telefon ¦ Fastnet
 Réunion de famille ¦ Rodinné setkání ¦ Släktträff ¦ Slægtsstævne
 Pas encore contacté ¦ Zatím nekontaktován ¦ Inte kontaktad än ¦ Ikke kontaktet endnu
-Invité ¦ Pozván ¦ Inbjuden ¦ Inviteret
+Invité ¦ Host ¦ Gäst ¦ Gæst
 Présence confirmée ¦ Účast potvrzena ¦ Närvaro bekräftad ¦ Deltagelse bekræftet
 Ne participe pas ¦ Nezúčastní se ¦ Deltar inte ¦ Deltager ikke
 À contacter ¦ Kontaktovat ¦ Att kontakta ¦ Skal kontaktes
@@ -239,7 +239,7 @@ Les changements remplacent ce lien. ¦ Změny nahradí tento odkaz. ¦ Ändringa
 Pays lié, si utile ¦ Související země, je-li třeba ¦ Tillhörande land, om det behövs ¦ Tilhørende land, hvis nyttigt
 France, Belgique… ¦ Francie, Belgie… ¦ Frankrike, Belgien… ¦ Frankrig, Belgien…
 Accès ¦ Přístup ¦ Åtkomst ¦ Adgang
-Public ¦ Veřejné ¦ Offentlig ¦ Offentlig
+Public ¦ Publikum ¦ Publik ¦ Publikum
 privé ¦ soukromé ¦ privat ¦ privat
 Privé ¦ Soukromé ¦ Privat ¦ Privat
 Coût ¦ Cena ¦ Kostnad ¦ Pris
@@ -266,7 +266,7 @@ Piste, lien ou source ¦ Stopa, odkaz nebo pramen ¦ Spår, länk eller källa �
 Envoyé le ¦ Odesláno dne ¦ Skickat den ¦ Sendt den
 Envoyé le {date} ¦ Odesláno {date} ¦ Skickat {date} ¦ Sendt {date}
 Coordonnées ¦ Kontaktní údaje ¦ Kontaktuppgifter ¦ Kontaktoplysninger
-Réunion ¦ Setkání ¦ Träff ¦ Stævne
+Réunion ¦ Setkání ¦ Återträff ¦ Slægtsmøde
 N° d’Aboville ¦ Č. d’Aboville ¦ D’Aboville-nr ¦ D’Aboville-nr.
 Résumé ¦ Shrnutí ¦ Sammanfattning ¦ Resumé
 Personne non rattachée ¦ Nepropojená osoba ¦ Okopplad person ¦ Uforbundet person
@@ -396,7 +396,7 @@ Pas terminé · informations trouvées ¦ Nedokončeno · informace nalezeny ¦ 
 Page incomplète ¦ Neúplná stránka ¦ Ofullständig sida ¦ Ufuldstændig side
 Registre général ¦ Obecný registr ¦ Allmänt register ¦ Generelt protokol
 Cote, période, pages et notes libres. ¦ Signatura, období, stránky a volné poznámky. ¦ Signum, period, sidor och fria anteckningar. ¦ Signatur, periode, sider og frie noter.
-État civil ¦ Matrika ¦ Folkbokföring ¦ Civilregistrering
+État civil ¦ Matrika ¦ Födelse-, vigsel- och dödböcker ¦ Civilregistrering
 Actes numérotés, période, vues et personnes relevées. ¦ Číslované záznamy, období, snímky a zapsané osoby. ¦ Numrerade handlingar, period, bilder och noterade personer. ¦ Nummererede dokumenter, periode, billeder og noterede personer.
 Adresse, numéro de foyer, personnes et professions. ¦ Adresa, číslo domácnosti, osoby a povolání. ¦ Adress, hushållsnummer, personer och yrken. ¦ Adresse, husstandsnummer, personer og erhverv.
 Cote, matricule ou dossier, périodes et annotations. ¦ Signatura, kmenové číslo nebo spis, období a poznámky. ¦ Signum, stamnummer eller akt, perioder och anteckningar. ¦ Signatur, lægdsnummer eller sag, perioder og påtegninger.
@@ -693,7 +693,7 @@ Document d’archives ¦ Archivní dokument ¦ Arkivdokument ¦ Arkivdokument
 📖 en cours de lecture ¦ 📖 právě čtu ¦ 📖 läser just nu ¦ 📖 læser lige nu
 ✅ exploité ¦ ✅ využito ¦ ✅ använd ¦ ✅ brugt
 idée ¦ nápad ¦ idé ¦ idé
-plan ¦ osnova ¦ disposition ¦ disposition
+plan ¦ plán ¦ plan ¦ plan
 premier jet ¦ první verze ¦ första utkast ¦ første udkast
 relu ¦ zkontrolováno ¦ korrekturläst ¦ korrekturlæst
 fini ¦ hotovo ¦ klart ¦ færdig
@@ -735,7 +735,7 @@ Réglages → Atelier de recherche ¦ Nastavení → Badatelská dílna ¦ Inst�
 ENQUÊTES ¦ PÁTRÁNÍ ¦ UNDERSÖKNINGAR ¦ UNDERSØGELSER
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Pro psaní disertace, knihy, článku nebo přípravu výstavy: projekt, jeho složky a podsložky bez omezení (části, kapitoly, prameny…) a vše, co do nich uložíš — reference, archiválie, rytiny, citáty, poznámky, osoby z tvé databáze, místa, data, úkoly, koncepty. Hotová bibliografie, časová osa, mapa. ¦ För att skriva en avhandling, en bok, en artikel eller förbereda en utställning: ett projekt, dess mappar och undermappar utan gräns (delar, kapitel, källor…) och allt du lägger i dem — referenser, arkivhandlingar, gravyrer, citat, anteckningar, personer från din databas, platser, datum, uppgifter, utkast. Färdig bibliografi, tidslinje, karta. ¦ Til at skrive en afhandling, en bog, en artikel eller forberede en udstilling: et projekt, dets mapper og undermapper uden grænse (dele, kapitler, kilder…) og alt, hvad du lægger i dem — referencer, arkivalier, stik, citater, noter, personer fra din database, steder, datoer, opgaver, udkast. Færdig bibliografi, tidslinje, kort.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Například „Předvádějící optické obrázky, 18.–19. století“. ¦ Till exempel ”Visare av optiska vyer, 1700–1800-talen”. ¦ For eksempel »Fremvisere af optiske billeder, 1700-1800-tallet«.
-Mémoire ¦ Diplomová práce ¦ Uppsats ¦ Speciale
+Mémoire ¦ Paměť ¦ Minne ¦ Hukommelse
 Exposition ¦ Výstava ¦ Utställning ¦ Udstilling
 Nouveau projet ¦ Nový projekt ¦ Nytt projekt ¦ Nyt projekt
 Modifier le projet ¦ Upravit projekt ¦ Redigera projektet ¦ Rediger projektet
@@ -1016,7 +1016,7 @@ un mot, un nom… ¦ slovo, jméno… ¦ ett ord, ett namn… ¦ et ord, et navn
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ název složky (včetně podsložek) ¦ mappens namn (med undermappar) ¦ mappens navn (med undermapper)
 Inverser : tout sauf ça ¦ Obrátit: vše kromě toho ¦ Invertera: allt utom detta ¦ Vend om: alt undtagen dette
-pas ¦ ne ¦ inte ¦ ikke
+pas ¦ kroky ¦ steg ¦ skridt
 Nouvelle vue ¦ Nový pohled ¦ Ny vy ¦ Ny visning
 Une vue est un filtre ¦ Pohled je filtr ¦ En vy är ett filter ¦ En visning er et filter
 Tu veux plutôt ¦ Chceš raději ¦ Vill du hellre ha ¦ Vil du hellere have
@@ -1531,7 +1531,7 @@ cote {c} ¦ signatura {c} ¦ signum {c} ¦ signatur {c}
 prévue le {date} ¦ plánováno na {date} ¦ planerat till {date} ¦ planlagt til {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Zatím u nich nic prohlédnuto. Zde se zobrazí výpisy, uskutečněné návštěvy a žádosti, jejichž archivem je „{name}“ (nebo některý z jeho dalších názvů). ¦ Inget granskat där än. Register, gjorda besök och förfrågningar vars arkiv är ”{name}” (eller ett av dess andra namn) visas här. ¦ Intet gennemset der endnu. Registreringer, gennemførte besøg og anmodninger, hvis arkiv er »{name}« (eller et af dets andre navne), vises her.
 Résolu ¦ Vyřešeno ¦ Löst ¦ Løst
-Abandonné ¦ Opuštěno ¦ Övergivet ¦ Opgivet
+Abandonné ¦ Opuštěno ¦ Övergivet ¦ Forladt
 ses deux parents ¦ oba jeho rodiče ¦ båda föräldrarna ¦ begge forældre
 rien (marqué à la main) ¦ nic (označeno ručně) ¦ inget (markerat för hand) ¦ intet (markeret manuelt)
 {service} — état civil et registres paroissiaux ¦ {service} — matriky a farní matriky ¦ {service} — folkbokföring och kyrkböcker ¦ {service} — civilregistrering og kirkebøger
@@ -1785,7 +1785,7 @@ Voir les {n} recherches dans le journal → ¦ Zobrazit {n} hledání v deníku 
 =décès importé ¦ importované úmrtí|importovaná úmrtí|importovaných úmrtí ¦ importerat dödsfall|importerade dödsfall ¦ importeret dødsfald|importerede dødsfald
 =département ¦ departement|departementy|departementů ¦ departement|departement ¦ departement|departementer
 =dépouillement importé ¦ importovaný výpis|importované výpisy|importovaných výpisů ¦ importerat register|importerade register ¦ importeret registrering|importerede registreringer
-=entrée ¦ položka|položky|položek ¦ post|poster ¦ post|poster
+=entrée ¦ položka|položky|položky ¦ post|poster ¦ post|poster
 =entrée affichée ¦ zobrazená položka|zobrazené položky|zobrazených položek ¦ visad post|visade poster ¦ vist post|viste poster
 =feuille ¦ list|listy|listů ¦ blad|blad ¦ ark|ark
 =fiche retirée ¦ odebraný záznam|odebrané záznamy|odebraných záznamů ¦ borttagen post|borttagna poster ¦ fjernet post|fjernede poster

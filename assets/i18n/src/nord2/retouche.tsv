@@ -37,7 +37,7 @@ Flou rotatif ¦ Rotačné rozostrenie ¦ Rotasjonsuskarphet
 Accentuation (masque flou) ¦ Doostrenie (maska neostrosti) ¦ Skjerping (uskarp maske)
 Estampage (relief) ¦ Reliéf ¦ Relieff
 Solarisation ¦ Solarizácia ¦ Solarisering
-Diffusion ¦ Difúzia ¦ Diffusjon
+Diffusion ¦ Vysielanie ¦ Sending
 Vent ¦ Vietor ¦ Vind
 Aquarelle ¦ Akvarel ¦ Akvarell
 Vieux film ¦ Starý film ¦ Gammel film
@@ -54,11 +54,11 @@ Seuil ¦ Prah ¦ Terskel
 Bande nette, hauteur ¦ Ostrý pás, výška ¦ Skarpt bånd, høyde
 Points lumineux ¦ Svetlé body ¦ Lyspunkter
 Monochrome (0 / 1) ¦ Jednofarebné (0 / 1) ¦ Monokrom (0 / 1)
-Gain ¦ Miera ¦ Mengde
+Gain ¦ Zosilnenie ¦ Forsterkning
 Niveaux ¦ Úrovne ¦ Nivåer
 Longueur ¦ Dĺžka ¦ Lengde
 Contours ¦ Obrysy ¦ Konturer
-Trait ¦ Ťah ¦ Strek
+Trait ¦ Čiara ¦ Linje
 Traits noirs ¦ Čierne čiary ¦ Svarte linjer
 Usure ¦ Opotrebenie ¦ Slitasje
 Position X ¦ Poloha X ¦ Posisjon X
@@ -597,7 +597,7 @@ Lumière Y ¦ Svetlo Y ¦ Lys Y
 Lumière ambiante ¦ Okolité svetlo ¦ Omgivelseslys
 Halo de lumière (flare) ¦ Odlesk objektívu (flare) ¦ Linserefleks
 À partir de (luminosité) ¦ Od (jasu) ¦ Fra (lysstyrke)
-Déformation ¦ Deformácia ¦ Forvreng
+Déformation ¦ Deformácia ¦ Forvrengning
 Pincement / sphérisation ¦ Stiahnutie / sféra ¦ Klyp / kule
 Force (− sphère, + pincement) ¦ Sila (− sféra, + stiahnutie) ¦ Styrke (− kule, + klyp)
 Longueur d’onde ¦ Vlnová dĺžka ¦ Bølgelengde
@@ -657,7 +657,7 @@ Aérographe ¦ Airbrush ¦ Airbrush
 Carré net ¦ Ostrý štvorec ¦ Skarp firkant
 Étoiles semées ¦ Rozosiate hviezdy ¦ Spredte stjerner
 Éclaboussures ¦ Striekance ¦ Sprut
-Superposition (Écran) ¦ Závoj ¦ Skjerm
+Superposition (Écran) ¦ Obrazovka ¦ Skjerm
 ⌗ Cadrer et redresser ¦ ⌗ Orezať a vyrovnať ¦ ⌗ Beskjær og rett opp
 Une photo scannée de travers, avec ses bords blancs ou abîmés : on la redresse, puis on garde ce qui compte. ¦ Fotka naskenovaná nakrivo, s bielymi alebo poškodenými okrajmi: vyrovnáme ju a ponecháme, čo je dôležité. ¦ Et bilde som er skannet skjevt, med hvite eller skadde kanter: rett det opp, og behold det som betyr noe.
 📐 Redresser tout seul ¦ 📐 Vyrovnať automaticky ¦ 📐 Rett opp automatisk
@@ -1218,7 +1218,7 @@ Chevrons ¦ Krokvy ¦ Sikksakk
 Losanges ¦ Kosoštvorce ¦ Romber
 Vagues ¦ Vlny ¦ Bølger
 Toile ¦ Plátno ¦ Lerret
-Croix ¦ Krížiky ¦ Kryss
+Croix ¦ Krížik ¦ Kors
 Fleurs de lys ¦ Ľaliové kvety ¦ Liljer
 Clique maintenant à l’endroit à recopier. ¦ Teraz klikni na miesto na kopírovanie. ¦ Klikk nå på stedet som skal kopieres.
 Ce calque est verrouillé : déverrouille-le dans Calques. ¦ Táto vrstva je zamknutá: odomkni ju vo Vrstvách. ¦ Dette laget er låst: lås det opp i Lag.

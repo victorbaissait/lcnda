@@ -41,8 +41,8 @@ Filles ¦ Dievčatá ¦ Jenter
 Garçons ¦ Chlapci ¦ Gutter
 {n} noms sur {p} périodes. ¦ {n} mien v {p} obdobiach. ¦ {n} navn over {p} perioder.
 {n} personnes comptées, {y} années. ¦ Započítaných {n} osôb, {y} rokov. ¦ {n} personer telt, {y} år.
-Arrière-arrière-grands-parents ¦ Prapraprarodičia ¦ Tippoldeforeldre
-Arrière-arrière-arrière-grands-parents ¦ Praprapraprarodičia ¦ Tipptippoldeforeldre
+Arrière-arrière-grands-parents ¦ Praprastarí rodičia ¦ Tippoldeforeldre
+Arrière-arrière-arrière-grands-parents ¦ Prapraprastarí rodičia ¦ Tipptippoldeforeldre
 Les cartes ne sont pas chargées. ¦ Mapy nie sú načítané. ¦ Kartene er ikke lastet inn.
 Ancêtres connus ¦ Známi predkovia ¦ Kjente aner
 Grand-père paternel ¦ Starý otec z otcovej strany ¦ Farfar
@@ -87,7 +87,7 @@ Lignes montrées au plus ¦ Najviac zobrazených riadkov ¦ Høyst antall viste 
 Les correspondances ¦ Zhody ¦ Treffene
 ADN partagé ¦ Zdieľaná DNA ¦ Delt DNA
 Correspondances au plus ¦ Najviac zhôd ¦ Høyst antall treff
-Mes cousins ADN, par grand-parent ¦ Moji DNA bratranci a sesternice podľa starého rodiča ¦ Mine DNA-søskenbarn, per besteforelder
+Mes cousins ADN, par grand-parent ¦ Moji DNA bratranci a sesternice podľa starého rodiča ¦ Mine DNA-slektninger, per besteforelder
 La courbe = la colonne n° ¦ Krivka = stĺpec č. ¦ Kurven = kolonne nr.
 Largeur des barres ¦ Šírka stĺpcov ¦ Søylenes bredde
 Une colonne autour du centre ¦ Jeden stĺpec okolo stredu ¦ Én kolonne rundt midten
@@ -291,7 +291,7 @@ Aucune naissance ni aucun décès daté à {place}. ¦ V mieste {place} nie je �
 Qui vivait en … ? ¦ Kto žil v roku …? ¦ Hvem levde i …?
 Qui vivait en {year} ? ¦ Kto žil v roku {year}? ¦ Hvem levde i {year}?
 {n} personnes prises dans ta base. ¦ {n} osôb z tvojej databázy. ¦ {n} personer hentet fra databasen din.
-Les cousins de {name} ¦ Bratranci a sesternice osoby {name} ¦ Søskenbarna til {name}
+Les cousins de {name} ¦ Bratranci a sesternice osoby {name} ¦ Slektningene til {name}
 {n} personnes prises dans ta base (les 1 500 premières). ¦ {n} osôb z tvojej databázy (prvých 1 500). ¦ {n} personer hentet fra databasen din (de første 1 500).
 Les cousinages ¦ Príbuzenstvá ¦ Slektskapene
 {n} personnes et {l} liens pris dans ta base. ¦ {n} osôb a {l} vzťahov z tvojej databázy. ¦ {n} personer og {l} bånd hentet fra databasen din.
@@ -356,7 +356,7 @@ parente|cousins issus de germains ¦ bratranci z druhého kolena ¦ tremenninger
 parente|cousins issus d’issus de germains ¦ bratranci z tretieho kolena ¦ firmenninger
 parente|parent et enfant ¦ rodič a dieťa ¦ forelder og barn
 parente|oncle ou tante et neveu ou nièce ¦ strýko alebo teta a synovec alebo neter ¦ onkel eller tante og nevø eller niese
-parente|à la mode de Bretagne ¦ vzdialení príbuzní ¦ fjerne slektninger
+parente|à la mode de Bretagne ¦ podľa bretónskeho zvyku ¦ etter bretonsk skikk
 parente|époux ¦ manželia ¦ ektefeller
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Pridaj vzťahy: dve osoby a ich vzťah (bratranci…), alebo ich vezmi z databázy. ¦ Legg til bånd: to personer og slektskapet deres (søskenbarn…), eller ta dem fra databasen din.
 Ajoute au moins deux personnes, puis ce que chacune est pour l’autre (ou prends-les dans ta base). ¦ Pridaj aspoň dve osoby a potom, kým je každá pre tú druhú (alebo ich vezmi z databázy). ¦ Legg til minst to personer, og deretter hva hver av dem er for den andre (eller ta dem fra databasen din).
@@ -397,7 +397,7 @@ Aucune personne avec une date de naissance. ¦ Žiadna osoba s dátumom narodeni
 🪗 Mes ancêtres et leurs descendants ¦ 🪗 Moji predkovia a ich potomkovia ¦ 🪗 Anene mine og etterkommerne deres
 Les ancêtres de la personne sur quelques générations, puis tous leurs descendants jusqu’à sa génération : frères et sœurs, oncles, cousins germains, issus de germains… avec le lien de parenté de chacun. ¦ Predkovia osoby na niekoľko generácií a potom všetci ich potomkovia až po jej generáciu: súrodenci, strýkovia, bratranci, bratranci z druhého kolena… s príbuzenským vzťahom každého. ¦ Personens aner noen generasjoner bakover, deretter alle etterkommerne deres ned til personens generasjon: søsken, onkler, søskenbarn, tremenninger… med slektskapet til hver enkelt.
 Pas assez de parents connus pour cette personne. ¦ Pre túto osobu nie je známych dosť príbuzných. ¦ For få kjente slektninger for denne personen.
-🧶 Les cousins de ma base ¦ 🧶 Bratranci a sesternice v mojej databáze ¦ 🧶 Søskenbarna i databasen min
+🧶 Les cousins de ma base ¦ 🧶 Bratranci a sesternice v mojej databáze ¦ 🧶 Slektningene i basen min
 Choisis des personnes (au moins deux), ou laisse vide : l’app prend la personne de départ et tous ses cousins de la même génération jusqu’à l’ancêtre commun choisi. ¦ Vyber osoby (aspoň dve), alebo nechaj prázdne: aplikácia vezme východiskovú osobu a všetkých jej bratrancov a sesternice z rovnakej generácie až po zvoleného spoločného predka. ¦ Velg personer (minst to), eller la det stå tomt: appen tar startpersonen og alle søskenbarna og tremenningene i samme generasjon opp til den valgte felles anen.
 Personnes (facultatif) ¦ Osoby (nepovinné) ¦ Personer (valgfritt)
 Ancêtre commun jusqu’à ¦ Spoločný predok až po ¦ Felles ane opp til
@@ -849,7 +849,7 @@ Ajoute des personnes : un nom, la naissance, le décès et la génération (0 = 
 Ajoute des lignes : un groupe (siècle, sexe, branche…), un âge, et « décédé » ou « encore en vie ». ¦ Pridaj riadky: skupinu (storočie, pohlavie, vetva…), vek a „zomrel(a)“ alebo „stále nažive“. ¦ Legg til linjer: en gruppe (århundre, kjønn, gren…), en alder og «død» eller «fortsatt i live».
 Aucune personne de la liste n’a une date de naissance et une date de décès. ¦ Žiadna osoba zo zoznamu nemá dátum narodenia aj dátum úmrtia. ¦ Ingen på listen har både fødselsdato og dødsdato.
 Trisaïeul ¦ Praprastarý otec ¦ Tippoldefar
-Trisaïeuls ¦ Prapraprarodičia ¦ Tippoldeforeldre
+Trisaïeuls ¦ Praprastarí rodičia ¦ Tippoldeforeldre
 Arrière-grand-père ¦ Prastarý otec ¦ Oldefar
 Grand-père ¦ Starý otec ¦ Bestefar
 Ajoute des lignées : le métier de l’ancêtre, puis de son fils, de son petit-fils… et combien de fois. ¦ Pridaj línie: povolanie predka, potom jeho syna, vnuka… a koľkokrát. ¦ Legg til linjer: anens yrke, deretter sønnens, sønnesønnens… og hvor mange ganger.

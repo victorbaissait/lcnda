@@ -61,7 +61,7 @@ Rien ¦ Nic ¦ Inget ¦ Intet
 Sans titre ¦ Bez názvu ¦ Namnlös ¦ Uden titel
 Échap ¦ Esc ¦ Esc ¦ Esc
 Entrée ¦ Enter ¦ Enter ¦ Enter
-Début ¦ Home ¦ Home ¦ Home
+Début ¦ Začátek ¦ Början ¦ Start
 retour arrière ¦ backspace ¦ backsteg ¦ backspace
 ⚠️ ATTENTION ¦ ⚠️ POZOR ¦ ⚠️ VARNING ¦ ⚠️ ADVARSEL
 CONFIRMER ¦ POTVRDIT ¦ BEKRÄFTA ¦ BEKRÆFT
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Tento soubor .json je
 Ajuster à la fenêtre ¦ Přizpůsobit oknu ¦ Anpassa till fönstret ¦ Tilpas til vinduet
 Zoom arrière ¦ Oddálit ¦ Zooma ut ¦ Zoom ud
 Zoom avant ¦ Přiblížit ¦ Zooma in ¦ Zoom ind
-Règles ¦ Pravítka ¦ Linjaler ¦ Linealer
+Règles ¦ Pravidla ¦ Regler ¦ Regler
 Règles : montrer ou cacher ¦ Pravítka: zobrazit nebo skrýt ¦ Linjaler: visa eller dölj ¦ Linealer: vis eller skjul
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Přichytávat: objekty se přichytí k ostatním a k mřížce (Alt při tažení to vypne) ¦ Fäst: objekten fäster mot andra och mot rutnätet (Alt för att slippa medan du drar) ¦ Fastgør: objekterne sætter sig fast til andre og til gitteret (Alt for at undgå det, mens du trækker)
 Les autres façons d’enregistrer ¦ Další způsoby uložení ¦ Andra sätt att spara ¦ Andre måder at gemme på

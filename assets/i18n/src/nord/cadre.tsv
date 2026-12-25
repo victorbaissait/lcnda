@@ -21,7 +21,7 @@ Listes ¦ Seznamy ¦ Listor ¦ Lister
 Chronologie ¦ Časová osa ¦ Tidslinje ¦ Tidslinje
 Recherche ¦ Výzkum ¦ Forskning ¦ Forskning
 Enquêtes ¦ Pátrání ¦ Undersökningar ¦ Undersøgelser
-📒 Fiches ¦ 📒 Poznámkové karty ¦ 📒 Anteckningskort ¦ 📒 Notekort
+📒 Fiches ¦ 📒 Kartičky ¦ 📒 Kort ¦ 📒 Infokort
 🧬 ADN ¦ 🧬 DNA ¦ 🧬 DNA ¦ 🧬 DNA
 ADN ¦ DNA ¦ DNA ¦ DNA
 Comparaison ¦ Porovnání ¦ Jämförelse ¦ Sammenligning
@@ -59,7 +59,7 @@ Son ¦ Zvuk ¦ Ljud ¦ Lyd
 Retouche des photos ¦ Úprava fotek ¦ Fotoretusch ¦ Fotoretouchering
 Dessin vectoriel ¦ Vektorová kresba ¦ Vektorritning ¦ Vektortegning
 Mise en page (livres) ¦ Sazba (knihy) ¦ Layout (böcker) ¦ Layout (bøger)
-Tableaux ¦ Tabule ¦ Tavlor ¦ Tavler
+Tableaux ¦ Tabule ¦ Anslagstavlor ¦ Tavler
 Arbre décoratif ¦ Ozdobný strom ¦ Dekorativt träd ¦ Dekorativt træ
 Faire-part et affiches ¦ Oznámení a plakáty ¦ Kort och affischer ¦ Kort og plakater
 Signatures et sceaux ¦ Podpisy a pečeti ¦ Namnteckningar och sigill ¦ Underskrifter og segl
@@ -106,7 +106,7 @@ Tolère les variantes orthographiques d'époque et rattrape les erreurs de trans
 ＋ Nouvelle fiche ¦ ＋ Nová karta ¦ ＋ Ny post ¦ ＋ Ny post
 {what} dans la base ¦ {what} v databázi ¦ {what} i databasen ¦ {what} i databasen
 Les exceptions restent mémorisées. ¦ Výjimky zůstávají uložené. ¦ Undantagen sparas. ¦ Undtagelserne gemmes.
-Pièce d’archives ¦ Archiválie ¦ Arkivhandling ¦ Arkivalie
+Pièce d’archives ¦ Archivní místnost ¦ Arkivrum ¦ Arkivrum
 Ranger, cacher ou montrer les entrées de cette colonne ¦ Uspořádat, skrýt nebo zobrazit položky tohoto sloupce ¦ Ordna, dölj eller visa posterna i den här kolumnen ¦ Ordn, skjul eller vis punkterne i denne kolonne
 En groupes ou en une seule liste, l’ordre, ce qui s’affiche ¦ Ve skupinách nebo v jednom seznamu, pořadí, co se zobrazuje ¦ I grupper eller i en enda lista, ordningen, vad som visas ¦ I grupper eller i én liste, rækkefølgen, hvad der vises
 En groupes ou en une seule liste, l’ordre des pages, l’ouverture des groupes ¦ Ve skupinách nebo v jednom seznamu, pořadí stránek, otevírání skupin ¦ I grupper eller i en enda lista, sidornas ordning, vilka grupper som är öppna ¦ I grupper eller i én liste, sidernes rækkefølge, hvilke grupper der er åbne
@@ -263,7 +263,7 @@ Météo du jour d’observation ¦ Počasí v den pozorování ¦ Vädret på ob
 👥 Groupes ¦ 👥 Skupiny ¦ 👥 Grupper ¦ 👥 Grupper
 🐾 {x} ¦ 🐾 {x} ¦ 🐾 {x} ¦ 🐾 {x}
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Export propre. ¦ 🛟 Mysli na kopii mimo tento počítač (externí disk, flash disk, iCloud, Dropbox): Nastavení → Čistý export. ¦ 🛟 Tänk på en kopia utanför den här datorn (extern disk, USB-minne, iCloud, Dropbox): Inställningar → Ren export. ¦ 🛟 Husk en kopi uden for denne computer (ekstern disk, USB-nøgle, iCloud, Dropbox): Indstillinger → Ren eksport.
-Journal ¦ Deník ¦ Logg ¦ Log
+Journal ¦ Protokol ¦ Logg ¦ Log
 Descendants ¦ Potomci ¦ Ättlingar ¦ Efterkommere
 Ascendants ¦ Předkové ¦ Anfäder ¦ Aner
 Comparer ¦ Porovnat ¦ Jämför ¦ Sammenlign

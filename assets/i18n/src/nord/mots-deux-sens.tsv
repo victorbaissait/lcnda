@@ -31,7 +31,7 @@ jeu|Indice ¦ Nápověda ¦ Ledtråd ¦ Hint
 # Planche à découper aux ciseaux (pas celle de la cuisine)
 papier|Planche à découper ¦ Vystřihovánka ¦ Klippark ¦ Klippeark
 # Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
-compagnon|Reçu ¦ Přijat ¦ Antagen ¦ Optaget
+compagnon|Reçu ¦ Přijat ¦ Mottagen ¦ Modtaget
 # Séjour : passer quelques jours quelque part (pas la pièce de la maison)
 visite|Séjour ¦ Pobyt ¦ Vistelse ¦ Ophold
 ＋ Séjour ¦ ＋ Pobyt ¦ ＋ Vistelse ¦ ＋ Ophold

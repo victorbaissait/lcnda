@@ -31,7 +31,7 @@ jeu|Indice ¦ Nápoveda ¦ Hint
 # Planche à découper aux ciseaux (pas celle de la cuisine)
 papier|Planche à découper ¦ Vystrihovačka ¦ Klippeark
 # Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
-compagnon|Reçu ¦ Prijatý ¦ Opptatt
+compagnon|Reçu ¦ Prijatý ¦ Mottatt
 # Séjour : passer quelques jours quelque part (pas la pièce de la maison)
 visite|Séjour ¦ Pobyt ¦ Opphold
 ＋ Séjour ¦ ＋ Pobyt ¦ ＋ Opphold
@@ -116,7 +116,7 @@ ticket|Sortie ¦ Odchod ¦ Ut
 # Fin : un trait fin (le mot seul : la fin)
 trait|Fin ¦ Tenký ¦ Tynn
 # Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
-🐕 Garde ¦ 🐕 Stráženie ¦ 🐕 Dyrepasser
+🐕 Garde ¦ 🐕 Opatrovanie zvierat ¦ 🐕 Dyrepasser
 # Lancer : démarrer (le mot seul : lancer les dés)
 ▶ Lancer ¦ ▶ Spustiť ¦ ▶ Start
 # mesure : prendre une mesure (le mot seul : la mesure en musique)

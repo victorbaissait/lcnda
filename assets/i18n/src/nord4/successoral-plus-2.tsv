@@ -284,7 +284,7 @@ Fonds par héritier ¦ Varat perillistä kohden ¦ Pénzeszközök örökösönk
 Aucun montant de succession : l’app ne connaît ni l’actif, ni le passif. On note seulement des mouvements réels que tu as vus passer. ¦ Ei pesän summaa: sovellus ei tunne varoja eikä velkoja. Kirjaat vain todelliset liikkeet, jotka olet nähnyt. ¦ Nincs hagyatéki összeg: az alkalmazás nem ismeri sem az aktívákat, sem a passzívákat. Csak a valóban látott mozgásokat rögzíted.
 Reçu du notaire ¦ Saatu notaarilta ¦ Közjegyzőtől kapott
 Frais refacturés ¦ Edelleen laskutetut kulut ¦ Továbbszámlázott költségek
-Reversé ¦ Maksettu ¦ Kifizetve
+Reversé ¦ Tilitetty ¦ Átutalva
 Reste dû ¦ Maksettavaa jäljellä ¦ Fizetendő maradék
 pas de contrat ¦ ilman sopimusta ¦ szerződés nélkül
 reversé de trop : {s} ¦ maksettu liikaa: {s} ¦ túlfizetve: {s}

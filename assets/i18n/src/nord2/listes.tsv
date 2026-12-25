@@ -88,7 +88,7 @@ Téléphone portable ¦ Mobilný telefón ¦ Mobiltelefon
 Téléphone fixe ¦ Pevná linka ¦ Fasttelefon
 Réunion de famille ¦ Rodinné stretnutie ¦ Slektstreff
 Pas encore contacté ¦ Zatiaľ nekontaktovaný ¦ Ikke kontaktet ennå
-Invité ¦ Pozvaný ¦ Invitert
+Invité ¦ Hosť ¦ Gjest
 Présence confirmée ¦ Účasť potvrdená ¦ Deltakelse bekreftet
 Ne participe pas ¦ Nezúčastní sa ¦ Deltar ikke
 À contacter ¦ Kontaktovať ¦ Skal kontaktes
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Zmeny nahradia tento odkaz. ¦ Endringene
 Pays lié, si utile ¦ Súvisiaca krajina, ak treba ¦ Tilhørende land, om nyttig
 France, Belgique… ¦ Francúzsko, Belgicko… ¦ Frankrike, Belgia…
 Accès ¦ Prístup ¦ Tilgang
-Public ¦ Verejné ¦ Offentlig
+Public ¦ Publikum ¦ Publikum
 privé ¦ súkromné ¦ privat
 Privé ¦ Súkromné ¦ Privat
 Coût ¦ Cena ¦ Pris
@@ -265,7 +265,7 @@ Piste, lien ou source ¦ Stopa, odkaz alebo prameň ¦ Spor, lenke eller kilde
 Envoyé le ¦ Odoslané dňa ¦ Sendt den
 Envoyé le {date} ¦ Odoslané {date} ¦ Sendt {date}
 Coordonnées ¦ Kontaktné údaje ¦ Kontaktopplysninger
-Réunion ¦ Stretnutie ¦ Treff
+Réunion ¦ Stretnutie ¦ Gjenforening
 N° d’Aboville ¦ Č. d’Aboville ¦ D’Aboville-nr.
 Résumé ¦ Zhrnutie ¦ Sammendrag
 Personne non rattachée ¦ Neprepojená osoba ¦ Ukoblet person
@@ -410,7 +410,7 @@ Lien direct vers l’archive ¦ Priamy odkaz do archívu ¦ Direkte lenke til ar
 Période / année ¦ Obdobie / rok ¦ Periode / år
 Nom, famille, acte, hypothèse… ¦ Meno, rodina, záznam, hypotéza… ¦ Navn, familie, dokument, hypotese…
 Ce que je cherche ¦ Čo hľadám ¦ Hva jeg leter etter
-Homonyme, cousin possible, rien trouvé… ¦ Menovec, možný bratranec, nič nenájdené… ¦ Navnebror, mulig fetter, ingenting funnet…
+Homonyme, cousin possible, rien trouvé… ¦ Menovec, možný bratranec, nič nenájdené… ¦ Navnebror, mulig slektning, ingenting funnet…
 Ce que j’ai trouvé ¦ Čo som našiel ¦ Hva jeg fant
 À revoir, lacune, table incomplète, piste annexe… ¦ Na revíziu, medzera, neúplný register, vedľajšia stopa… ¦ Skal gjennomgås, hull, ufullstendig register, sidespor…
 Personnes cherchées ¦ Hľadané osoby ¦ Etterlyste personer
@@ -692,7 +692,7 @@ Document d’archives ¦ Archívny dokument ¦ Arkivdokument
 📖 en cours de lecture ¦ 📖 práve čítam ¦ 📖 leser nå
 ✅ exploité ¦ ✅ využité ¦ ✅ brukt
 idée ¦ nápad ¦ idé
-plan ¦ osnova ¦ disposisjon
+plan ¦ plán ¦ plan
 premier jet ¦ prvá verzia ¦ første utkast
 relu ¦ skontrolované ¦ korrekturlest
 fini ¦ hotové ¦ ferdig
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Nastavenia → Bádateľská dielňa ¦ In
 ENQUÊTES ¦ PÁTRANIA ¦ UNDERSØKELSER
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Na písanie dizertácie, knihy, článku alebo prípravu výstavy: projekt, jeho priečinky a podpriečinky bez obmedzenia (časti, kapitoly, pramene…) a všetko, čo do nich uložíš — referencie, archiválie, rytiny, citáty, poznámky, osoby z tvojej databázy, miesta, dátumy, úlohy, koncepty. Hotová bibliografia, časová os, mapa. ¦ For å skrive en avhandling, en bok, en artikkel eller forberede en utstilling: et prosjekt, mappene og undermappene uten grense (deler, kapitler, kilder…) og alt du legger i dem — referanser, arkivalier, stikk, sitater, notater, personer fra databasen din, steder, datoer, oppgaver, utkast. Ferdig bibliografi, tidslinje, kart.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Napríklad „Predvádzači optických obrázkov, 18. – 19. storočie“. ¦ For eksempel «Framvisere av optiske bilder, 1700- og 1800-tallet».
-Mémoire ¦ Diplomová práca ¦ Masteroppgave
+Mémoire ¦ Pamäť ¦ Minne
 Exposition ¦ Výstava ¦ Utstilling
 Nouveau projet ¦ Nový projekt ¦ Nytt prosjekt
 Modifier le projet ¦ Upraviť projekt ¦ Rediger prosjektet
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ slovo, meno… ¦ et ord, et navn…
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ názov priečinka (vrátane podpriečinkov) ¦ mappens navn (med undermapper)
 Inverser : tout sauf ça ¦ Obrátiť: všetko okrem toho ¦ Snu: alt unntatt dette
-pas ¦ nie ¦ ikke
+pas ¦ kroky ¦ skritt
 Nouvelle vue ¦ Nový pohľad ¦ Ny visning
 Une vue est un filtre ¦ Pohľad je filter ¦ En visning er et filter
 Tu veux plutôt ¦ Chceš radšej ¦ Vil du heller ha
@@ -1530,7 +1530,7 @@ cote {c} ¦ signatúra {c} ¦ signatur {c}
 prévue le {date} ¦ plánované na {date} ¦ planlagt til {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Zatiaľ u nich nič prezreté. Tu sa zobrazia výpisy, uskutočnené návštevy a žiadosti, ktorých archívom je „{name}“ (alebo niektorý z jeho ďalších názvov). ¦ Ingenting gjennomgått der ennå. Registreringer, gjennomførte besøk og forespørsler der arkivet er «{name}» (eller et av de andre navnene), vises her.
 Résolu ¦ Vyriešené ¦ Løst
-Abandonné ¦ Opustené ¦ Oppgitt
+Abandonné ¦ Opustené ¦ Forlatt
 ses deux parents ¦ obaja jeho rodičia ¦ begge foreldrene
 rien (marqué à la main) ¦ nič (označené ručne) ¦ ingenting (markert manuelt)
 {service} — état civil et registres paroissiaux ¦ {service} — matriky a farské matriky ¦ {service} — folkeregister og kirkebøker
@@ -1784,7 +1784,7 @@ Voir les {n} recherches dans le journal → ¦ Zobraziť hľadania v denníku ({
 =décès importé ¦ importované úmrtie|importované úmrtia|importovaných úmrtí ¦ importert dødsfall|importerte dødsfall
 =département ¦ departement|departementy|departementov ¦ departement|departementer
 =dépouillement importé ¦ importovaný výpis|importované výpisy|importovaných výpisov ¦ importert registrering|importerte registreringer
-=entrée ¦ položka|položky|položiek ¦ post|poster
+=entrée ¦ položka|položky|položky ¦ post|poster
 =entrée affichée ¦ zobrazená položka|zobrazené položky|zobrazených položiek ¦ vist post|viste poster
 =feuille ¦ hárok|hárky|hárkov ¦ ark|ark
 =fiche retirée ¦ odobraná karta|odobrané karty|odobraných kariet ¦ fjernet oppføring|fjernede oppføringer

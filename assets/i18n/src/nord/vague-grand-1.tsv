@@ -309,7 +309,7 @@ Sur quel ancêtre ? ¦ O kterém předkovi? ¦ Om vilken anfader? ¦ Om hvilken 
 Sur quoi ? ¦ O čem? ¦ Om vad? ¦ Om hvad?
 Tableau des chiffres (.csv) ¦ Tabulka čísel (.csv) ¦ Tabell med siffror (.csv) ¦ Tabel med tal (.csv)
 Tableau enregistré. ¦ Tabulka uložena. ¦ Tabellen sparad. ¦ Tabellen er gemt.
-Tante Lucie ¦ Teta Lucie ¦ Moster Lucie ¦ Moster Lucie
+Tante Lucie ¦ Teta Lucie ¦ Moster Lucie ¦ Tante Lucie
 Te souviens-tu de sa maison ? ¦ Pamatuješ si na jeho dům? ¦ Minns du hens hus? ¦ Kan du huske vedkommendes hus?
 Tes souvenirs de famille ¦ Tvoje rodinné vzpomínky ¦ Dina familjeminnen ¦ Dine familieminder
 Tous les widgets de la page ne montrent que les fiches choisies (les chiffres clés aussi). ¦ Všechny widgety stránky ukazují jen vybrané karty (i klíčová čísla). ¦ Alla widgetar på sidan visar bara de valda posterna (nyckeltalen också). ¦ Alle sidens widgets viser kun de valgte poster (også nøgletallene).
@@ -686,7 +686,7 @@ Les moins citées ¦ Nejméně citované ¦ Minst citerade ¦ Mindst citeret
 {n} sur {t} ¦ {n} z {t} ¦ {n} av {t} ¦ {n} af {t}
 Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Zdroje se přidávají z karty (blok Zdroje) nebo zde přes „＋ Nový zdroj“. ¦ Källor läggs till från en post (blocket Källor) eller här med ”＋ Ny källa”. ¦ Kilder tilføjes fra en post (blokken Kilder) eller her med “＋ Ny kilde”.
 Aucune source ne correspond ¦ Žádný zdroj neodpovídá ¦ Ingen källa matchar ¦ Ingen kilde passer
-Citations ¦ Citace ¦ Citat ¦ Citater
+Citations ¦ Citace ¦ Citeringar ¦ Kildehenvisninger
 Même titre ou même lien qu’une autre source ¦ Stejný název nebo stejný odkaz jako jiný zdroj ¦ Samma titel eller samma länk som en annan källa ¦ Samme titel eller samme link som en anden kilde
 doublon ? ¦ duplikát? ¦ dubblett? ¦ dublet?
 source cochée ¦ zaškrtnutý zdroj ¦ markerad källa ¦ markeret kilde

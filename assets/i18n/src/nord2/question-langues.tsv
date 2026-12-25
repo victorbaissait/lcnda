@@ -122,9 +122,9 @@ question|Lien ¦ Slektskap
 question|Moyenne ¦ Gjennomsnitt
 question|Le plus ¦ Flest
 question|Fiches ¦ Oppføringer
-{name} : {n} cousin(s). ¦ Fettere og kusiner til {name}: {n}.
+{name} : {n} cousin(s). ¦ Slektninger til {name}: {n}.
 Aucun cousin connu dans l’arbre pour {name}. ¦ Ingen kjent fetter eller kusine for {name} i treet.
-cousins de {name} ¦ fettere og kusiner til {name}
+cousins de {name} ¦ slektninger til {name}
 # faits d’une personne
 Attention, dates incohérentes : le décès ({d}) est daté avant la naissance ({b}). Vérifie la fiche de {name}. ¦ Obs, motstridende datoer: dødsfallet ({d}) er datert før fødselen ({b}). Sjekk oppføringen til {name}.
 décès avant la naissance ¦ død før fødsel

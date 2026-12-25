@@ -11,10 +11,10 @@ fr ¦ cs ¦ sv ¦ da
 =fichier ¦ soubor|soubory|souborů ¦ fil|filer ¦ fil|filer
 =nouveau fichier ¦ nový soubor|nové soubory|nových souborů ¦ ny fil|nya filer ¦ ny fil|nye filer
 =décès ajouté ¦ přidané úmrtí|přidaná úmrtí|přidaných úmrtí ¦ dödsfall tillagt|dödsfall tillagda ¦ dødsfald tilføjet|dødsfald tilføjet
-=étape ¦ zastávka|zastávky|zastávek ¦ etapp|etapper ¦ etape|etaper
+=étape ¦ zastávka|zastávky|zastávky ¦ etapp|etapper ¦ etape|etaper
 =faite ¦ hotová|hotové|hotových ¦ klar|klara ¦ udført|udført
 =point ¦ bod|body|bodů ¦ punkt|punkter ¦ punkt|punkter
-=ensemble ¦ sada|sady|sad ¦ uppsättning|uppsättningar ¦ sæt|sæt
+=ensemble ¦ sada|sady|sady ¦ uppsättning|uppsättningar ¦ sæt|sæt
 =petit ¦ mládě|mláďata|mláďat ¦ unge|ungar ¦ unge|unger
 =animal disparu ¦ zmizelé zvíře|zmizelá zvířata|zmizelých zvířat ¦ försvunnet djur|försvunna djur ¦ forsvundet dyr|forsvundne dyr
 =bloc ¦ blok|bloky|bloků ¦ block|block ¦ blok|blokke
@@ -416,7 +416,7 @@ Nouvel événement de santé ¦ Nová zdravotní událost ¦ Ny hälsohändelse 
 quitte ¦ odchází ¦ lämnar ¦ forlader
 quitte « {nm} » ¦ odchází z „{nm}“ ¦ lämnar ”{nm}” ¦ forlader »{nm}«
 👥 Groupe de {nm} ¦ 👥 Skupina: {nm} ¦ 👥 Gruppen för {nm} ¦ 👥 Gruppen for {nm}
-Sortie ¦ Odchod ¦ Utträde ¦ Udtræden
+Sortie ¦ Východ ¦ Utgång ¦ Udgang
 Sortie (facultatif) ¦ Odchod (nepovinné) ¦ Utträde (valfritt) ¦ Udtræden (valgfrit)
 {what} (une sortie = un trajet) ¦ {what} (jedna výprava = jedna trasa) ¦ {what} (en utflykt = en rutt) ¦ {what} (én tur = én rute)
 plus loin {x} ¦ nejdál {x} ¦ längst bort {x} ¦ længst væk {x}
@@ -437,7 +437,7 @@ née le ¦ narozena ¦ född den ¦ født den
 né(e) le ¦ narozen(a) ¦ född den ¦ født den
 naissance le ¦ narození ¦ född den ¦ født den
 ? date incertaine ¦ ? nejisté datum ¦ ? osäkert datum ¦ ? usikker dato
-Union ¦ Svazek ¦ Förbindelse ¦ Forbindelse
+Union ¦ Svazek ¦ Förbindelse ¦ Samlivsforhold
 Cette fiche n’existe plus : une autre est affichée. ¦ Tato karta už neexistuje: zobrazuje se jiná. ¦ Posten finns inte längre: en annan visas. ¦ Posten findes ikke længere: en anden vises.
 Pas de conjoint ¦ Bez partnera ¦ Ingen partner ¦ Ingen partner
 Pas d’enfant ¦ Bez dětí ¦ Inga barn ¦ Ingen børn
@@ -671,7 +671,7 @@ Source indirecte ¦ Nepřímý pramen ¦ Indirekt källa ¦ Indirekte kilde
 Source directe ¦ Přímý pramen ¦ Direkt källa ¦ Direkte kilde
 Sources concordantes ¦ Shodné prameny ¦ Samstämmiga källor ¦ Overensstemmende kilder
 Faible ¦ Nízká ¦ Låg ¦ Lav
-Moyenne ¦ Střední ¦ Medel ¦ Middel
+Moyenne ¦ Průměr ¦ Medel ¦ Middel
 Forte ¦ Vysoká ¦ Hög ¦ Høj
 Ce qui est complet ¦ Co je úplné ¦ Det som är fullständigt ¦ Det, der er komplet
 Ce qui est incomplet ¦ Co je neúplné ¦ Det som är ofullständigt ¦ Det, der er ufuldstændigt
@@ -760,7 +760,7 @@ Aucun parrain ou marraine ajouté. ¦ Žádný kmotr ani kmotra nepřidáni. ¦ 
 Retirer ce parrain ou cette marraine ¦ Odebrat tohoto kmotra nebo kmotru ¦ Ta bort den här gudföräldern ¦ Fjern denne gudforælder
 Parrain ¦ Kmotr ¦ Gudfar ¦ Gudfar
 Marraine ¦ Kmotra ¦ Gudmor ¦ Gudmor
-Précision ¦ Upřesnění ¦ Precisering ¦ Præcisering
+Précision ¦ Upřesnění ¦ Precisering ¦ Detalje
 Précision éventuelle ¦ Případné upřesnění ¦ Eventuell precisering ¦ Eventuel præcisering
 Cette personne est déjà témoin. ¦ Tato osoba už je svědkem. ¦ Personen är redan vittne. ¦ Personen er allerede vidne.
 Rôle ¦ Role ¦ Roll ¦ Rolle
@@ -970,7 +970,7 @@ Fiche ¦ Karta ¦ Post ¦ Post
 Famille ¦ Rodina ¦ Familj ¦ Familie
 Vie ¦ Život ¦ Liv ¦ Liv
 Bagues et marques ¦ Kroužky a značky ¦ Ringar och märkningar ¦ Ringe og mærker
-Observations ¦ Pozorování ¦ Observationer ¦ Observationer
+Observations ¦ Poznámky ¦ Anmärkningar ¦ Bemærkninger
 Santé ¦ Zdraví ¦ Hälsa ¦ Helbred
 Sans section ¦ Bez oddílu ¦ Utan avsnitt ¦ Uden afsnit
 Sections de la fiche ¦ Oddíly karty ¦ Postens avsnitt ¦ Postens afsnit
@@ -1071,7 +1071,7 @@ la section ¦ oddíl ¦ avsnittet ¦ afsnittet
 Stérilisé(e) le ¦ Kastrováno ¦ Kastrerad den ¦ Neutraliseret den
 Stérilisé le ¦ Kastrován ¦ Kastrerad den ¦ Kastreret den
 Stérilisée le ¦ Kastrována ¦ Steriliserad den ¦ Steriliseret den
-Stérilisation le ¦ Kastrace ¦ Kastrering den ¦ Neutralisering den
+Stérilisation le ¦ Kastrace ¦ Kastrering den ¦ Kastreret den
 Mort(e) le ¦ Uhynul(a) ¦ Död den ¦ Død den
 Mort le ¦ Uhynul ¦ Död den ¦ Død den
 Morte le ¦ Uhynula ¦ Död den ¦ Død den
@@ -1107,7 +1107,7 @@ Vétérinaire ¦ Veterinář ¦ Veterinär ¦ Dyrlæge
 Santé (texte) ¦ Zdraví (text) ¦ Hälsa (text) ¦ Helbred (tekst)
 Vaccins et traitements ¦ Očkování a léčba ¦ Vaccinationer och behandlingar ¦ Vaccinationer og behandlinger
 Les moments de sa vie ¦ Okamžiky jeho života ¦ Ögonblicken i dess liv ¦ Øjeblikkene i dets liv
-Caractère ¦ Povaha ¦ Temperament ¦ Temperament
+Caractère ¦ Řez písma ¦ Teckensnitt ¦ Skrifttype
 Son histoire ¦ Jeho příběh ¦ Dess historia ¦ Dets historie
 Photos et documents ¦ Fotky a dokumenty ¦ Foton och dokument ¦ Fotos og dokumenter
 Case oui / non ¦ Pole ano / ne ¦ Ja / nej-ruta ¦ Ja / nej-felt
@@ -1122,7 +1122,7 @@ co-propriétaire ¦ spolumajitel ¦ delägare ¦ medejer
 famille d’accueil ¦ pěstounská rodina ¦ fosterfamilj ¦ plejefamilie
 déménagement ¦ stěhování ¦ flytt ¦ flytning
 mise bas / portée ¦ porod / vrh ¦ födsel / kull ¦ fødsel / kuld
-stérilisation ¦ kastrace ¦ kastrering ¦ neutralisering
+stérilisation ¦ kastrace ¦ kastrering ¦ kastrering
 opération ¦ operace ¦ operation ¦ operation
 retrouvé ¦ nalezen ¦ återfunnen ¦ fundet igen
 départ ¦ odchod ¦ avresa ¦ afrejse
@@ -1142,8 +1142,8 @@ Stérilisé(e) ¦ Kastrováno ¦ Kastrerad ¦ Neutraliseret
 Cause du décès ¦ Příčina úhynu ¦ Dödsorsak ¦ Dødsårsag
 À compléter avec « ✎ Modifier ». ¦ Doplň přes „✎ Upravit“. ¦ Fyll i med ”✎ Redigera”. ¦ Udfyld med »✎ Rediger«.
 Coefficient de Wright, d’après les ancêtres connus ¦ Wrightův koeficient podle známých předků ¦ Wrights koefficient, utifrån kända anfäder ¦ Wrights koefficient ud fra kendte aner
-consanguinité : ¦ příbuzenská plemenitba: ¦ inavel: ¦ indavl:
-Consanguinité ¦ Příbuzenská plemenitba ¦ Inavel ¦ Indavl
+consanguinité : ¦ pokrevní příbuznost: ¦ släktgifte: ¦ indgifte:
+Consanguinité ¦ Pokrevní příbuznost ¦ Släktgifte ¦ Indgifte
 son père ¦ jeho otec ¦ dess far ¦ dets far
 sa mère ¦ jeho matka ¦ dess mor ¦ dets mor
 Aucun petit dans la base ¦ V databázi nejsou žádná mláďata ¦ Inga ungar i databasen ¦ Ingen unger i databasen
@@ -1162,7 +1162,7 @@ Générations ¦ Generace ¦ Generationer ¦ Generationer
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Horní část každého bloku: strana otce; dolní: strana matky. Jedna barva = předek, který se opakuje. Klikni na jméno a otevře se jeho karta. ¦ Överst i varje block: faderns sida; nederst: moderns sida. En färg = en anfader som återkommer flera gånger. Klicka på ett namn för att öppna posten. ¦ Øverst i hver blok: faderens side; nederst: moderens side. Én farve = en ane, der optræder flere gange. Klik på et navn for at åbne posten.
 Génération ¦ Generace ¦ Generation ¦ Generation
 Position (P = père, M = mère) ¦ Pozice (O = otec, M = matka) ¦ Position (F = far, M = mor) ¦ Position (F = far, M = mor)
-maître ¦ majitel ¦ ägare ¦ ejer
+maître ¦ mistr ¦ mästare ¦ mester
 Fiche (ou nom) ¦ Karta (nebo jméno) ¦ Post (eller namn) ¦ Post (eller navn)
 Jusqu’à ¦ Až do ¦ Till ¦ Indtil
 vaccin ou traitement ¦ očkování nebo léčba ¦ vaccination eller behandling ¦ vaccination eller behandling
@@ -1401,7 +1401,7 @@ Nez ¦ Nos ¦ Näsa ¦ Næse
 Bouche ¦ Ústa ¦ Mun ¦ Mund
 Menton ¦ Brada ¦ Haka ¦ Hage
 Visage ¦ Obličej ¦ Ansikte ¦ Ansigt
-Taille ¦ Výška ¦ Längd ¦ Højde
+Taille ¦ Velikost ¦ Storlek ¦ Størrelse
 châtain, brun… ¦ kaštanové, hnědé… ¦ kastanjebrunt, brunt… ¦ kastanjebrunt, brunt…
 châtain clair… ¦ světle kaštanové… ¦ ljust kastanjebrunt… ¦ lyst kastanjebrunt…
 rond, carré… ¦ kulatý, hranatý… ¦ runt, fyrkantigt… ¦ rundt, firkantet…
@@ -1436,7 +1436,7 @@ Choisis une personne de l'arbre (tombe familiale accueillant plusieurs personnes
 ÉVÉNEMENT ¦ UDÁLOST ¦ HÄNDELSE ¦ BEGIVENHED
 Cette personne ¦ Tato osoba ¦ Den här personen ¦ Denne person
 Le couple / une union ¦ Pár / svazek ¦ Paret / en förbindelse ¦ Parret / en forbindelse
-Union concernée ¦ Dotčený svazek ¦ Berörd förbindelse ¦ Berørt forbindelse
+Union concernée ¦ Dotčený svazek ¦ Berörd förbindelse ¦ Berørt ægteskab
 Prénom tel qu’il est dans l’acte ¦ Křestní jméno, jak je v záznamu ¦ Förnamn som det står i handlingen ¦ Fornavn som i dokumentet
 Prénom relevé ¦ Zapsané křestní jméno ¦ Antecknat förnamn ¦ Noteret fornavn
 Nom tel qu’il est dans l’acte ¦ Příjmení, jak je v záznamu ¦ Efternamn som det står i handlingen ¦ Efternavn som i dokumentet
@@ -2531,7 +2531,7 @@ Marque d’aile ¦ Křídelní značka ¦ Vingmärke ¦ Vingemærke
 Balise GPS ¦ Vysílačka GPS ¦ GPS-sändare ¦ GPS-sender
 Tatouage ¦ Tetování ¦ Tatuering ¦ Tatovering
 Collier ¦ Obojek ¦ Halsband ¦ Halsbånd
-Médaille ¦ Známka ¦ Namnbricka ¦ Navneskilt
+Médaille ¦ Medaile ¦ Medalj ¦ Medalje
 Collier GPS ¦ Obojek GPS ¦ GPS-halsband ¦ GPS-halsbånd
 Boucle d’oreille ¦ Ušní známka ¦ Öronmärke ¦ Øremærke
 Transpondeur PIT ¦ Transpondér PIT ¦ PIT-transponder ¦ PIT-transponder
@@ -2567,7 +2567,7 @@ Décédé texte ¦ Zesnulý – text ¦ Avliden – text ¦ Afdød – tekst
 À vérifier texte ¦ K ověření – text ¦ Att kontrollera – text ¦ Skal tjekkes – tekst
 Hors gén. fond ¦ Mimo rodokmen – pozadí ¦ Utanför trädet – bakgrund ¦ Uden for træet – baggrund
 Hors gén. texte ¦ Mimo rodokmen – text ¦ Utanför trädet – text ¦ Uden for træet – tekst
-Ton ¦ Odstín ¦ Ton ¦ Tone
+Ton ¦ Tón ¦ Ton ¦ Tone
 Position sur la carte (défaut) ¦ Poloha na mapě (výchozí) ¦ Position på kartan (standard) ¦ Position på kortet (standard)
 Réorganisez les catégories et les fonds. Décochez pour masquer. ¦ Přeuspořádej kategorie a podklady. Zrušením zaškrtnutí je skryješ. ¦ Ordna om kategorierna och bakgrunderna. Avmarkera för att dölja. ¦ Omarranger kategorierne og baggrundene. Fjern fluebenet for at skjule.
 Supprimer ce module ¦ Smazat tento modul ¦ Radera den här modulen ¦ Slet dette modul

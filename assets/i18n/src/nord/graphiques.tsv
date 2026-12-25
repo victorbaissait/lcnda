@@ -43,7 +43,7 @@ Places connues ¦ Známá místa ¦ Kända platser ¦ Kendte pladser
 places connues ¦ známá místa ¦ kända platser ¦ kendte pladser
 Personnes différentes ¦ Různé osoby ¦ Olika personer ¦ Forskellige personer
 Implexe ¦ Implex ¦ Anförlust ¦ Anetab
-IMPLEXE ¦ IMPLEX ¦ ANFÖRLUST ¦ ANETAB
+IMPLEXE ¦ Implex ¦ Anförlust ¦ Anetab
 Implexe cumulé ¦ Kumulativní implex ¦ Ackumulerad anförlust ¦ Akkumuleret anetab
 implexe global ¦ celkový implex ¦ total anförlust ¦ samlet anetab
 ancêtres différents ¦ různí předkové ¦ olika anor ¦ forskellige aner
@@ -105,7 +105,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Hledat graf, 
 Seulement ceux posés quelque part ¦ Jen ty někde umístěné ¦ Bara de som är placerade någonstans ¦ Kun dem, der er placeret et sted
 Posés quelque part ¦ Někde umístěné ¦ Placerade någonstans ¦ Placeret et sted
 Posé nulle part pour l’instant ¦ Zatím nikde neumístěno ¦ Inte placerat någonstans än ¦ Ikke placeret nogen steder endnu
-Courbe ¦ Křivka ¦ Linje ¦ Kurve
+Courbe ¦ Linie ¦ Linje ¦ Linje
 Aire ¦ Plocha ¦ Yta ¦ Areal
 Anneau ¦ Prstenec ¦ Ring ¦ Ring
 Camembert ¦ Koláč ¦ Cirkeldiagram ¦ Lagkage
@@ -487,7 +487,7 @@ ne pas compter les cases vides ¦ nepočítat prázdné buňky ¦ räkna inte to
 Les étapes viennent ¦ Zastávky pocházejí ¦ Etapperna kommer ¦ Etaperne kommer
 écrites à la main ¦ napsané ručně ¦ skrivna för hand ¦ skrevet manuelt
 des événements d’une personne ¦ z událostí osoby ¦ från en persons händelser ¦ fra en persons begivenheder
-Présentation ¦ Zobrazení ¦ Presentation ¦ Præsentation
+Présentation ¦ Zobrazení ¦ Layout ¦ Layout
 par date ¦ podle data ¦ efter datum ¦ efter dato
 dans l’ordre écrit ¦ v napsaném pořadí ¦ i skriven ordning ¦ i den skrevne rækkefølge
 Hauteur de la carte ¦ Výška mapy ¦ Kartans höjd ¦ Kortets højde
@@ -854,7 +854,7 @@ Aucune observation. ¦ Žádné pozorování. ¦ Ingen observation. ¦ Ingen obs
 Zone fréquentée ¦ Navštěvovaná oblast ¦ Använt område ¦ Brugt område
 enveloppe des points vus ¦ obrys viděných bodů ¦ kontur kring sedda punkter ¦ omrids af sete punkter
 Il faut au moins 3 points pour une zone. ¦ Pro oblast jsou potřeba alespoň 3 body. ¦ Ett område kräver minst 3 punkter. ¦ Et område kræver mindst 3 punkter.
-Délai ¦ Lhůta ¦ Tidsgräns ¦ Tidsgrænse
+Délai ¦ Časový odstup ¦ Tidsintervall ¦ Tidsinterval
 Ce qu’il faisait ¦ Co dělalo ¦ Vad det gjorde ¦ Hvad det lavede
 Vu par ¦ Viděl ¦ Sett av ¦ Set af
 Avec qui ¦ S kým ¦ Med vem ¦ Med hvem
@@ -1045,7 +1045,7 @@ En France, l’examen des caractéristiques génétiques d’une personne n’es
 <b>Personnes vivantes</b> : les noms, cM et contacts de correspondances sont des données personnelles. Garde-les pour ta recherche, ne les publie pas sans accord. ¦ <b>Žijící osoby</b>: jména, cM a kontakty shod jsou osobní údaje. Nech si je pro svůj výzkum a bez souhlasu je nezveřejňuj. ¦ <b>Levande personer</b>: matchningarnas namn, cM och kontaktuppgifter är personuppgifter. Behåll dem för din forskning och publicera dem inte utan samtycke. ¦ <b>Levende personer</b>: matchenes navne, cM og kontaktoplysninger er personoplysninger. Behold dem til din forskning, og offentliggør dem ikke uden samtykke.
 Textes officiels ¦ Úřední texty ¦ Officiella texter ¦ Officielle tekster
 Lire la mise en garde complète et les textes officiels → ¦ Přečíst celé upozornění a úřední texty → ¦ Läs hela varningen och de officiella texterna → ¦ Læs hele advarslen og de officielle tekster →
-Commencer ¦ Začínáme ¦ Kom igång ¦ Kom i gang
+Commencer ¦ Začít ¦ Börja ¦ Start
 Lis la <button type="button" class="link-button" data-dna-go="law">mise en garde sur la loi française</button>. ¦ Přečti si <button type="button" class="link-button" data-dna-go="law">upozornění na francouzský zákon</button>. ¦ Läs <button type="button" class="link-button" data-dna-go="law">varningen om fransk lag</button>. ¦ Læs <button type="button" class="link-button" data-dna-go="law">advarslen om fransk lov</button>.
 « 🧬 Mes tests » : ajoute le test d’une personne (société, type, haplogroupes, origines). ¦ „🧬 Moje testy“: přidej test osoby (společnost, typ, haploskupiny, původ). ¦ ”🧬 Mina tester”: lägg till en persons test (företag, typ, haplogrupper, ursprung). ¦ »🧬 Mine test«: tilføj en persons test (firma, type, haplogrupper, oprindelse).
 « 👥 Correspondances » : importe le fichier CSV de la société, ou ajoute-les à la main. ¦ „👥 Shody“: importuj soubor CSV od společnosti, nebo je přidej ručně. ¦ ”👥 Matchningar”: importera företagets CSV-fil, eller lägg till dem för hand. ¦ »👥 Match«: importér firmaets CSV-fil, eller tilføj dem manuelt.
@@ -1098,25 +1098,25 @@ Nebula / séquençage complet ¦ Nebula / celkové sekvenování ¦ Nebula / hel
 Labo médical ¦ Lékařská laboratoř ¦ Medicinskt laboratorium ¦ Medicinsk laboratorium
 Parent / enfant ¦ Rodič / dítě ¦ Förälder / barn ¦ Forælder / barn
 Frère ou sœur ¦ Bratr nebo sestra ¦ Bror eller syster ¦ Bror eller søster
-Demi-frère ou demi-sœur ¦ Nevlastní bratr nebo sestra ¦ Halvbror eller halvsyster ¦ Halvbror eller halvsøster
+Demi-frère ou demi-sœur ¦ Polorodý bratr nebo polorodá sestra ¦ Halvbror eller halvsyster ¦ Halvbror eller halvsøster
 Grand-parent / petit-enfant ¦ Prarodič / vnouče ¦ Mor- eller farförälder / barnbarn ¦ Bedsteforælder / barnebarn
-Oncle, tante / neveu, nièce ¦ Strýc, teta / synovec, neteř ¦ Farbror, moster… / brorson, systerdotter… ¦ Onkel, tante / nevø, niece
+Oncle, tante / neveu, nièce ¦ Strýc, teta / synovec, neteř ¦ Farbror/morbror, faster/moster / brorson/systerson, brorsdotter/systerdotter ¦ Onkel, tante / nevø, niece
 Arrière-grand-parent ¦ Praprarodič ¦ Gammelförälder ¦ Oldeforælder
-Grand-oncle, grand-tante ¦ Prastrýc, prateta ¦ Gammelfarbror, gammelmoster… ¦ Grandonkel, grandtante
+Grand-oncle, grand-tante ¦ Prastrýc, prateta ¦ Gammelfarbror/-morbror, gammelfaster/-moster ¦ Grandonkel, grandtante
 Cousin germain (1C) ¦ Bratranec/sestřenice (1C) ¦ Kusin (1C) ¦ Fætter/kusine (1C)
 Cousin germain, une génération d’écart (1C1R) ¦ Bratranec/sestřenice, o jednu generaci posunutý (1C1R) ¦ Kusin, en generation ifrån (1C1R) ¦ Fætter/kusine, én generation forskudt (1C1R)
 Cousin germain, deux générations d’écart (1C2R) ¦ Bratranec/sestřenice, o dvě generace posunutý (1C2R) ¦ Kusin, två generationer ifrån (1C2R) ¦ Fætter/kusine, to generationer forskudt (1C2R)
-Demi-cousin germain ¦ Nevlastní bratranec/sestřenice ¦ Halvkusin ¦ Halvfætter/halvkusine
-Demi-cousin germain, une génération d’écart ¦ Nevlastní bratranec/sestřenice, o jednu generaci posunutý ¦ Halvkusin, en generation ifrån ¦ Halvfætter/halvkusine, én generation forskudt
-Cousin issu de germain (2C) ¦ Bratranec z druhého kolena (2C) ¦ Syssling (2C) ¦ Næstsøskendebarn (2C)
-Cousin issu de germain, une génération d’écart (2C1R) ¦ Bratranec z druhého kolena, o jednu generaci posunutý (2C1R) ¦ Syssling, en generation ifrån (2C1R) ¦ Næstsøskendebarn, én generation forskudt (2C1R)
-Cousin issu de germain, deux générations d’écart (2C2R) ¦ Bratranec z druhého kolena, o dvě generace posunutý (2C2R) ¦ Syssling, två generationer ifrån (2C2R) ¦ Næstsøskendebarn, to generationer forskudt (2C2R)
-Demi-cousin issu de germain ¦ Nevlastní bratranec z druhého kolena ¦ Halvsyssling ¦ Halvt næstsøskendebarn
-Cousin au 3e degré (3C, issu d’issu de germain) ¦ Bratranec z třetího kolena (3C) ¦ Brylling (3C) ¦ Tremenning (3C)
-Demi-cousin au 3e degré ¦ Nevlastní bratranec z třetího kolena ¦ Halvbrylling ¦ Halv tremenning
-Cousin au 4e degré (4C) ¦ Bratranec ze čtvrtého kolena (4C) ¦ Pyssling (4C) ¦ Firmenning (4C)
-Cousin au 5e degré (5C) ¦ Bratranec z pátého kolena (5C) ¦ Kusin i femte led (5C) ¦ Femmenning (5C)
-Cousin au 6e degré ou plus ¦ Bratranec ze šestého kolena nebo vzdálenější ¦ Kusin i sjätte led eller längre ¦ Seksmenning eller fjernere
+Demi-cousin germain ¦ Polorodý bratranec/sestřenice ¦ Halvkusin ¦ Fætter/kusine gennem halvsøskende
+Demi-cousin germain, une génération d’écart ¦ Polorodý bratranec/sestřenice, o jednu generaci posunutý ¦ Halvkusin, en generation ifrån ¦ Fætter/kusine gennem halvsøskende, én generation forskudt
+Cousin issu de germain (2C) ¦ Bratranec z druhého kolena (2C) ¦ Tremänning (2C) ¦ Tremænning (2C)
+Cousin issu de germain, une génération d’écart (2C1R) ¦ Bratranec z druhého kolena, o jednu generaci posunutý (2C1R) ¦ Tremänning, en generation ifrån (2C1R) ¦ Tremænning, én generation forskudt (2C1R)
+Cousin issu de germain, deux générations d’écart (2C2R) ¦ Bratranec z druhého kolena, o dvě generace posunutý (2C2R) ¦ Tremänning, två generationer ifrån (2C2R) ¦ Tremænning, to generationer forskudt (2C2R)
+Demi-cousin issu de germain ¦ Polorodý bratranec z druhého kolena ¦ Halvtremänning ¦ Tremænning gennem halvsøskende
+Cousin au 3e degré (3C, issu d’issu de germain) ¦ Bratranec nebo sestřenice z třetího kolena (3C) ¦ Fyrmänning (3C) ¦ Firmænning (3C)
+Demi-cousin au 3e degré ¦ Polorodý bratranec z třetího kolena ¦ Halvfyrmänning ¦ Firmænning gennem halvsøskende
+Cousin au 4e degré (4C) ¦ Bratranec nebo sestřenice ze čtvrtého kolena (4C) ¦ Femmänning (4C) ¦ Femmænning (4C)
+Cousin au 5e degré (5C) ¦ Bratranec nebo sestřenice z pátého kolena (5C) ¦ Sexmänning (5C) ¦ Seksmænning (5C)
+Cousin au 6e degré ou plus ¦ Bratranec nebo sestřenice ze šestého kolena či vzdálenější ¦ Sjumänning eller mer avlägsen ¦ Syvmænning eller fjernere
 Noté. ¦ Zapsáno. ¦ Noterat. ¦ Noteret.
 Nouveau test ¦ Nový test ¦ Nytt test ¦ Ny test
 Personne testée ¦ Testovaná osoba ¦ Testad person ¦ Testet person
@@ -1160,7 +1160,7 @@ Ancêtre commun encore inconnu ¦ Společný předek zatím neznámý ¦ Gemensa
 Hors des valeurs connues. ¦ Mimo známé hodnoty. ¦ Utanför kända värden. ¦ Uden for kendte værdier.
 Probabilité ¦ Pravděpodobnost ¦ Sannolikhet ¦ Sandsynlighed
 Couple d’ancêtres ¦ Pár předků ¦ Anpar ¦ Anepar
-(un seul des deux : demi-cousin) ¦ (jen jeden z nich: nevlastní bratranec) ¦ (bara en av de två: halvkusin) ¦ (kun den ene af de to: halvfætter)
+(un seul des deux : demi-cousin) ¦ (jen jeden z nich: polorodý bratranec) ¦ (bara en av de två: halvkusin) ¦ (kun den ene af de to: fætter/kusine gennem halvsøskende)
 Choisis une correspondance ou entre des cM. ¦ Vyber shodu nebo zadej cM. ¦ Välj en matchning eller ange cM. ¦ Vælg et match, eller angiv cM.
 Aucun test ¦ Žádný test ¦ Inga tester ¦ Ingen test
 Couleur par correspondance ¦ Barva podle shody ¦ Färg per matchning ¦ Farve pr. match
@@ -1290,7 +1290,7 @@ Carte déformée (zones grossies selon leur chiffre) ¦ Kartogram (oblasti zvět
 Carte qui raconte (une vie étape par étape) ¦ Vyprávějící mapa (život krok za krokem) ¦ Berättande karta (ett liv steg för steg) ¦ Fortællende kort (et liv trin for trin)
 Carte des patronymes (siècle par siècle) ¦ Mapa příjmení (století po století) ¦ Efternamnskarta (sekel för sekel) ¦ Efternavnekort (århundrede for århundrede)
 Carte de chaleur dans le temps (décennie par décennie) ¦ Teplotní mapa v čase (desetiletí po desetiletí) ¦ Värmekarta över tid (decennium för decennium) ¦ Varmekort over tid (årti for årti)
-Carte des cousins ADN (lieux des ancêtres communs) ¦ Mapa DNA bratranců (místa společných předků) ¦ Karta över DNA-kusiner (gemensamma anors platser) ¦ Kort over DNA-fætre (fælles aners steder)
+Carte des cousins ADN (lieux des ancêtres communs) ¦ Mapa DNA bratranců (místa společných předků) ¦ Karta över DNA-kusiner (gemensamma anors platser) ¦ Kort over DNA-fætre og -kusiner (fælles aners steder)
 Carte de tes recherches (vu, en partie, trous) ¦ Mapa tvého výzkumu (prohlédnuto, částečně, mezery) ¦ Karta över din forskning (granskat, delvis, luckor) ¦ Kort over din forskning (set, delvis, huller)
 Le point moyen des lieux de naissance de chaque génération, et le chemin qu’il a fait jusqu’à toi. ¦ Průměrný bod rodišť každé generace a cesta, kterou urazil až k tobě. ¦ Medelpunkten för varje generations födelseorter och den väg den har gått fram till dig. ¦ Gennemsnitspunktet for hver generations fødesteder og den vej, det har taget hen til dig.
 Centre de gravité de la famille par génération ¦ Těžiště rodiny podle generace ¦ Familjens tyngdpunkt per generation ¦ Familiens tyngdepunkt pr. generation
@@ -1468,7 +1468,7 @@ Afficher les valeurs ¦ Zobrazit hodnoty ¦ Visa värdena ¦ Vis værdierne
 Hauteur du dessin ¦ Výška kresby ¦ Ritningens höjd ¦ Tegningens højde
 Unité (ex. : personnes, €) ¦ Jednotka (např.: osoby, €) ¦ Enhet (t.ex.: personer, €) ¦ Enhed (fx: personer, €)
 Trou au centre ¦ Otvor uprostřed ¦ Hål i mitten ¦ Hul i midten
-Sièges ¦ Křesla ¦ Platser ¦ Sæder
+Sièges ¦ Mandáty ¦ Platser ¦ Sæder
 Hémicycle (demi-cercle) ¦ Půlkruh ¦ Halvcirkel ¦ Halvcirkel
 Arc élargi (angle au choix) ¦ Široký oblouk (libovolný úhel) ¦ Bred båge (valfri vinkel) ¦ Bred bue (valgfri vinkel)
 Longueur des bancs droits ¦ Délka rovných lavic ¦ Längd på raka bänkar ¦ Længde på lige bænke
@@ -1522,7 +1522,7 @@ Les jauges ¦ Ukazatele ¦ Mätarna ¦ Målerne
 Les lignes ¦ Řádky ¦ Raderna ¦ Rækkerne
 Un symbole vaut ¦ Jeden symbol má hodnotu ¦ En symbol är värd ¦ Et symbol er værd
 Taille des symboles ¦ Velikost symbolů ¦ Symbolernas storlek ¦ Symbolernes størrelse
-Légende ¦ Legenda ¦ Förklaring ¦ Signaturforklaring
+Légende ¦ Popisek ¦ Bildtext ¦ Billedtekst
 En bas ¦ Dole ¦ Nederst ¦ Nederst
 Couleurs par défaut ¦ Výchozí barvy ¦ Standardfärger ¦ Standardfarver
 Sépia (ancien) ¦ Sépie (staré) ¦ Sepia (gammalt) ¦ Sepia (gammelt)
@@ -1552,7 +1552,7 @@ Je ne sais pas (barres ou colonnes) ¦ Nevím (pruhy nebo sloupce) ¦ Jag vet in
 Hémicycle (sièges) ¦ Půlkruh (křesla) ¦ Halvcirkel (platser) ¦ Halvcirkel (sæder)
 Valeur du haut (la plus grande barre, ou 100 %) ¦ Horní hodnota (nejvyšší sloupec, nebo 100 %) ¦ Övre värde (den största stapeln, eller 100 %) ¦ Øverste værdi (den største søjle, eller 100 %)
 D’après une image ¦ Podle obrázku ¦ Utifrån en bild ¦ Ud fra et billede
-Président ¦ Předseda ¦ Ordförande ¦ Formand
+Président ¦ Předseda ¦ Ordförande ¦ Præsident
 Majorité ¦ Většina ¦ Majoritet ¦ Flertal
 Indépendants ¦ Nezávislí ¦ Oberoende ¦ Uafhængige
 Liste du maire ¦ Kandidátka starosty ¦ Borgmästarens lista ¦ Borgmesterens liste

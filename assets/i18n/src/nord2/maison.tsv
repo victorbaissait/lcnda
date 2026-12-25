@@ -28,11 +28,11 @@ Buffet ¦ Príborník ¦ Skjenk
 Vaisselier ¦ Kredenc ¦ Tallerkenhylle
 Horloge comtoise ¦ Komtoázske hodiny ¦ Comtoise-ur
 Piano droit ¦ Pianíno ¦ Piano
-Bibliothèque ¦ Knižnica ¦ Bokhylle
+Bibliothèque ¦ Knižnica ¦ Bibliotek
 Cheminée ¦ Krb ¦ Peis
 Poêle à bois ¦ Pec na drevo ¦ Vedovn
 Tapis ¦ Koberec ¦ Teppe
-Lampadaire ¦ Stojacia lampa ¦ Stålampe
+Lampadaire ¦ Stojacia lampa ¦ Gulvlampe
 Plante ¦ Rastlina ¦ Plante
 Poste de radio (TSF) ¦ Rozhlasový prijímač ¦ Radioapparat
 Cuisinière à bois ¦ Sporák na drevo ¦ Vedkomfyr
@@ -55,7 +55,7 @@ Coffre ¦ Truhlica ¦ Kiste
 Rouet ¦ Kolovrat ¦ Rokk
 Métiers, atelier ¦ Remeslá, dielňa ¦ Håndverk, verksted
 Métier à tisser ¦ Tkáčsky stav ¦ Vevstol
-Établi ¦ Hoblica ¦ Høvelbenk
+Établi ¦ Pracovný stôl ¦ Høvelbenk
 Tonneau ¦ Sud ¦ Tønne
 Machine à coudre ¦ Šijací stroj ¦ Symaskin
 Enclume ¦ Nákova ¦ Ambolt
@@ -116,7 +116,7 @@ Lustre ¦ Luster ¦ Lysekrone
 Tapis rond ¦ Okrúhly koberec ¦ Rundt teppe
 Bibliothèque vitrée ¦ Presklená knižnica ¦ Bokskap med glassdører
 Chaise cannée ¦ Stolička s ratanovým výpletom ¦ Stol med rottingflett
-Jardinière ¦ Kvetinový stolík ¦ Blomsterstativ
+Jardinière ¦ Kvetináč ¦ Plantekasse
 Cage à oiseaux ¦ Vtáčia klietka ¦ Fuglebur
 Aquarium ¦ Akvárium ¦ Akvarium
 Console ¦ Konzolový stolík ¦ Konsollbord
@@ -474,7 +474,7 @@ Cheminée moderne à insert ¦ Moderný krb s vložkou ¦ Moderne peis med innsa
 Poêle à granulés ¦ Pec na pelety ¦ Pelletsovn
 Porte-revues ¦ Stojan na časopisy ¦ Bladholder
 Table d’échecs ¦ Šachový stolík ¦ Sjakkbord
-Billard ¦ Biliard ¦ Biljardbord
+Billard ¦ Biliard ¦ Biljard
 Pare-feu de cheminée ¦ Krbová zástena ¦ Gnistskjerm
 Panier à bûches ¦ Kôš na polená ¦ Vedkurv
 Table de salle à manger (8 couverts) ¦ Jedálenský stôl (pre 8 osôb) ¦ Spisebord (8 kuverter)
@@ -513,7 +513,7 @@ Futon, lit bas ¦ Futon, nízka posteľ ¦ Futon, lav seng
 Table de chevet moderne ¦ Moderný nočný stolík ¦ Moderne nattbord
 Armoire à portes coulissantes (miroir) ¦ Skriňa s posuvnými dverami (zrkadlo) ¦ Klesskap med skyvedører (speil)
 Coiffeuse moderne à miroir rond ¦ Moderný toaletný stolík s okrúhlym zrkadlom ¦ Moderne toalettbord med rundt speil
-Valet de chambre ¦ Nemý sluha ¦ Stumtjener
+Valet de chambre ¦ Vešiak na oblečenie ¦ Stumtjener
 Lit de fer à barreaux ¦ Železná posteľ s priečkami ¦ Jernseng med sprinkler
 Chaise de nourrice (basse) ¦ Nízka stolička na dojčenie ¦ Lav ammestol
 Baignoire d’angle ¦ Rohová vaňa ¦ Hjørnebadekar
@@ -1098,7 +1098,7 @@ Métal, acier ¦ Kov, oceľ ¦ Metall, stål
 Fonte, fer forgé ¦ Liatina, kované železo ¦ Støpejern, smijern
 Laiton, bronze, doré ¦ Mosadz, bronz, zlátenie ¦ Messing, bronse, forgylt
 Zinc, fer-blanc ¦ Zinok, plech ¦ Sink, blikk
-Pierre ¦ Kameň ¦ Stein
+Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Mramor ¦ Marmor
 Grès, terre cuite ¦ Kamenina, terakota ¦ Steintøy, terrakotta
 Faïence, porcelaine, émail ¦ Fajansa, porcelán, smalt ¦ Fajanse, porselen, emalje
@@ -1164,7 +1164,7 @@ Murs coupés ¦ Rez stenami ¦ Kuttede vegger
 Vue de dessus ¦ Pohľad zhora ¦ Sett ovenfra
 Vue de face ¦ Pohľad spredu ¦ Sett forfra
 Vue de côté ¦ Pohľad zboku ¦ Sett fra siden
-Dessus ¦ Zhora ¦ Ovenfra
+Dessus ¦ Hore ¦ Over
 Face ¦ Spredu ¦ Forfra
 Le soleil selon l’heure, la date et le lieu ; la nuit, les lampes ¦ Slnko podľa času, dátumu a miesta; v noci lampy ¦ Solen etter tid, dato og sted; om natten lampene
 Visiter la maison à hauteur d’yeux ¦ Prezrieť si dom vo výške očí ¦ Besøk huset i øyehøyde
@@ -1257,7 +1257,7 @@ Dans la largeur ¦ Po šírke ¦ På tvers
 Est – ouest ¦ Východ – západ ¦ Øst – vest
 Nord – sud ¦ Sever – juh ¦ Nord – sør
 Débord ¦ Presah ¦ Utstikk
-Couverture ¦ Krytina ¦ Taktekking
+Couverture ¦ Obálka ¦ Omslag
 Tuiles canal ¦ Prejzy ¦ Munkesteinstak
 Tuiles plates ¦ Bobrovky ¦ Flate takstein
 Tuiles vernissées ¦ Glazované škridly ¦ Glasert takstein
@@ -1402,7 +1402,7 @@ Cellier ¦ Komora ¦ Matbod
 Grange ¦ Stodola ¦ Låve
 Fournil ¦ Pekáreň ¦ Bakeri
 Boutique ¦ Obchod ¦ Butikk
-Couloir ¦ Chodba ¦ Gang
+Couloir ¦ Chodba ¦ Korridor
 Cour ¦ Dvor ¦ Tun
 Jardin ¦ Záhrada ¦ Hage
 Potager ¦ Zeleninová záhrada ¦ Kjøkkenhage
@@ -1790,7 +1790,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Zobraziť, skryť, zora
 Ne montrer que le mobilier et les objets d’autrefois ¦ Zobraziť len starý nábytok a predmety ¦ Vis bare møbler og gjenstander fra gamle dager
 ＋ Créer un objet ¦ ＋ Vytvoriť predmet ¦ ＋ Opprett en gjenstand
 📦 Bibliothèque en ligne ¦ 📦 Online knižnica ¦ 📦 Nettbibliotek
-⚙️ Ranger ¦ ⚙️ Zaradiť ¦ ⚙️ Sorter
+⚙️ Ranger ¦ ⚙️ Usporiadať ¦ ⚙️ Ordne
 🕰 Ancien seulement ¦ 🕰 Len staré ¦ 🕰 Bare gammelt
 Ovale ¦ Ovál ¦ Oval
 Triangle ¦ Trojuholník ¦ Trekant
@@ -2074,7 +2074,7 @@ Z Q S D, W A S D ou flèches : marcher · Maj : courir · la souris regarde · �
 Le rond en bas à gauche : marcher · glisser sur la vue : regarder · ✦ : toucher pour voir le souvenir ¦ Krúžok vľavo dole: chôdza · ťahanie po pohľade: rozhliadanie · ✦: dotkni sa a uvidíš spomienku ¦ Sirkelen nederst til venstre: gå · dra på visningen: se · ✦: trykk for å se minnet
 Z Q S D, W A S D ou flèches : marcher · clic sur la vue : regarder avec la souris · ✦ : clic pour voir le souvenir · Échap : sortir ¦ W A S D alebo šípky: chôdza · klik na pohľad: rozhliadanie myšou · ✦: klik na zobrazenie spomienky · Esc: odísť ¦ W A S D eller piltaster: gå · klikk på visningen: se med musen · ✦: klikk for å se minnet · Esc: avslutt
 ✋ Arrêter la visite ¦ ✋ Ukončiť prehliadku ¦ ✋ Avslutt besøket
-Autrefois ¦ Kedysi ¦ Før
+Autrefois ¦ Kedysi ¦ Før i tiden
 Autrefois ou aujourd’hui ¦ Kedysi alebo dnes ¦ Før eller nå
 Arrêt suivant ¦ Ďalšia zastávka ¦ Neste stopp
 Arrêter la visite guidée ¦ Ukončiť prehliadku so sprievodcom ¦ Avslutt omvisningen

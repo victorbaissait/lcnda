@@ -116,7 +116,7 @@ Une critique ¦ Arvostelu ¦ Egy kritika
 Œuvres citées ¦ Mainitut teokset ¦ Hivatkozott művek
 Une œuvre citée ¦ Mainittu teos ¦ Egy hivatkozott mű
 Œuvre, disque, film ¦ Teos, levy, elokuva ¦ Mű, lemez, film
-Rangé ¦ Säilytyspaikka ¦ Elhelyezve
+Rangé ¦ Arkistoitu ¦ Lefűzve
 Dédicacé à ¦ Omistettu ¦ Dedikálva neki:
 Un exemplaire de plus ¦ Yksi kappale lisää ¦ Még egy példány
 Résumé, notes ¦ Tiivistelmä, muistiinpanot ¦ Összefoglaló, jegyzetek
@@ -148,7 +148,7 @@ En public ¦ Livenä ¦ Élő
 Réédition ¦ Uusintajulkaisu ¦ Újrakiadás
 réédition ¦ uusintajulkaisu ¦ újrakiadás
 Très bon (VG+) ¦ Erittäin hyvä (VG+) ¦ Nagyon jó (VG+)
-Intérieur ¦ Sisäpussi ¦ Belső
+Intérieur ¦ Sisäpuoli ¦ Belül
 (toutes éditions) ¦ (kaikki painokset) ¦ (minden kiadás)
 Artiste crédité ¦ Mainittu artisti ¦ Feltüntetett előadó
 Format et détails ¦ Formaatti ja tiedot ¦ Formátum és részletek
@@ -2441,7 +2441,7 @@ Date et lieu du mariage à recopier. ¦ Avioliiton päivämäärä ja paikka kir
 👶 Les enfants ¦ 👶 Lapset ¦ 👶 A gyermekek
 Enfant n°{nm} ¦ Lapsi nro {nm} ¦ {nm}. gyermek
 garçon ¦ poika ¦ fiú
-fille ¦ tyttö ¦ lány
+fille ¦ tytär ¦ lánya
 Aucun enfant recopié. ¦ Yhtään lasta ei ole kirjoitettu. ¦ Nincs lemásolt gyermek.
 👥 Autres personnes citées ¦ 👥 Muut mainitut henkilöt ¦ 👥 Más említett személyek
 Témoin / autre ¦ Todistaja / muu ¦ Tanú / egyéb
@@ -2631,7 +2631,7 @@ Chaînes : Gravure → états → tirages · Sculpture → modèle → fontes ·
 Chaîne : Œuvre → mouvements → interprétations → enregistrements → parutions ¦ Ketju: Teos → osat → esitykset → äänitteet → julkaisut ¦ Lánc: Mű → tételek → előadások → felvételek → kiadványok
 Scène ¦ Näyttämö ¦ Színpad
 Chaîne : Œuvre → mise en scène / production → représentations (setlist, distribution du soir) → tournée ¦ Ketju: Teos → ohjaus / tuotanto → esitykset (setlist, illan näyttelijät) → kiertue ¦ Lánc: Mű → rendezés / produkció → előadások (setlist, az esti szereposztás) → turné
-Écrit ¦ Kirjoitettu ¦ Írás
+Écrit ¦ Kirjoitettu ¦ Írott
 Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales ¦ Ketjut: Teksti → painokset → kappaleet · Sarjakuva: sarja → albumit → alkuperäiset sivut ¦ Láncok: Szöveg → kiadások → példányok · Képregény: sorozat → albumok → eredeti táblák
 Image animée et son ¦ Liikkuva kuva ja ääni ¦ Mozgókép és hang
 Chaîne : Série → saisons → épisodes → diffusions ¦ Ketju: Sarja → kaudet → jaksot → lähetykset ¦ Lánc: Sorozat → évadok → epizódok → adások
@@ -2708,7 +2708,7 @@ Commande · mécène ¦ Tilaus · mesenaatti ¦ Megrendelés · mecénás
 Calculé (ligne) ¦ Laskettu (rivi) ¦ Számított (sor)
 calculé tout seul ¦ lasketaan automaattisesti ¦ magától számítva
 Personnes et rôles (en ligne) ¦ Henkilöt ja roolit (rivillä) ¦ Személyek és szerepek (egy sorban)
-nommé ¦ ehdolla ¦ jelölt
+nommé ¦ nimitetty ¦ kinevezett
 médaille d’or ¦ kultamitali ¦ aranyérem
 médaille d’argent ¦ hopeamitali ¦ ezüstérem
 médaille de bronze ¦ pronssimitali ¦ bronzérem

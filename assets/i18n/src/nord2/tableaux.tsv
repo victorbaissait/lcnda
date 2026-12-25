@@ -248,7 +248,7 @@ enquêtes ¦ pátrania ¦ undersøkelser
 TABLEAU ¦ TABUĽA ¦ TAVLE
 TABLEAUX ¦ TABULE ¦ TAVLER
 Ranger le tableau ¦ Uložiť tabuľu do ¦ Plasser tavlen
-Ranger ¦ Uložiť do ¦ Plasser
+Ranger ¦ Zaradiť do ¦ Arkiver
 Laquelle ¦ Ktoré ¦ Hvilken
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (nepovinné: ak chceš viac tabúľ, „Stopa 1“, „Svedkovia“…) ¦ (valgfritt: for å ha flere tavler, «Spor 1», «Vitnene»…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (nepovinné: stopa 1, svedkovia, otcovská vetva…) ¦ (valgfritt: spor 1, vitnene, farsgrenen…)
@@ -437,7 +437,7 @@ Répartir ¦ Rozmiestniť ¦ Fordel
 Dégrouper ¦ Zrušiť zoskupenie ¦ Opphev gruppe
 Faire de ce dessin une forme à toi (réutilisable) ¦ Urobiť z tejto kresby vlastný tvar (opakovane použiteľný) ¦ Gjør tegningen til din egen form (gjenbrukbar)
 ✏️ En faire une forme ¦ ✏️ Urobiť z toho tvar ¦ ✏️ Gjør den til en form
-Devant ¦ Dopredu ¦ Fremst
+Devant ¦ Vpredu ¦ Forside
 Derrière ¦ Dozadu ¦ Bakerst
 Image du web ¦ Obrázok z webu ¦ Bilde fra nettet
 Lien web ¦ Webový odkaz ¦ Nettlenke
@@ -631,7 +631,7 @@ Maison et objets ¦ Dom a predmety ¦ Hjem og gjenstander
 Vêtements et parures ¦ Oblečenie a ozdoby ¦ Klær og smykker
 Métiers et outils ¦ Remeslá a nástroje ¦ Yrker og verktøy
 Transports et voyages ¦ Doprava a cestovanie ¦ Transport og reiser
-Nature ¦ Príroda ¦ Natur
+Nature ¦ Povaha ¦ Type
 Météo et ciel ¦ Počasie a obloha ¦ Vær og himmel
 Cuisine et repas ¦ Varenie a jedlo ¦ Matlaging og måltider
 Musique, jeux et sport ¦ Hudba, hry a šport ¦ Musikk, spill og sport
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Hľadať tvar (šípka, srdce
 ⬠ À partir d’une forme ¦ ⬠ Z tvaru ¦ ⬠ Ut fra en form
 ✒️ Tracée à la plume ¦ ✒️ Nakreslený perom ¦ ✒️ Tegnet med pennen
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Nakresli hrot otočený doprava (→): klik pre roh, klik a ťahanie pre oblúk, klik na prvý bod pre uzavretie. ¦ Tegn pilspissen pekende mot høyre (→): klikk for et hjørne, klikk og dra for en kurve, klikk på det første punktet for å lukke.
-Accrochée ¦ Uchytený ¦ Festet
+Accrochée ¦ Zavesená ¦ Opphengt
 par la pointe (au bout du trait) ¦ za špičku (na konci čiary) ¦ i spissen (ved enden av streken)
 presque au bout ¦ skoro na konci ¦ nesten ved enden
 par le milieu ¦ v strede ¦ i midten
@@ -790,7 +790,7 @@ Imposer une couleur ¦ Vynútiť farbu ¦ Tving en farge
 plein ¦ plná ¦ heltrukken
 tirets ¦ čiarkovaná ¦ stiplet
 longs tirets ¦ dlhé čiarky ¦ lange streker
-points ¦ bodkovaná ¦ prikket
+points ¦ body ¦ poeng
 tiret-point ¦ bodkočiarkovaná ¦ strek-punkt
 ＋ Nouveau pinceau ¦ ＋ Nový štetec ¦ ＋ Ny pensel
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Umiestnenie každej časti, potom poradie všetkého, čo je na tabuli vidieť; zrušením začiarknutia skryješ. Potiahni riadky alebo ↑ ↓. ¦ Plasseringen av hver del, deretter rekkefølgen på alt man ser i en tavle; fjern avkrysningen for å skjule. Dra radene, eller ↑ ↓.
@@ -1219,7 +1219,7 @@ Couleur d’accent du thème ¦ Zvýrazňujúca farba motívu ¦ Temaets aksentf
 Texte dans la forme ¦ Text v tvare ¦ Tekst i formen
 Couleur (fond et bordure) ¦ Farba (výplň a okraj) ¦ Farge (fyll og kant)
 Bordure ¦ Okraj ¦ Kant
-Points ¦ Body ¦ Prikker
+Points ¦ Bodky ¦ Prikker
 Coins ¦ Rohy ¦ Hjørner
 Forme sans fond. ¦ Tvar bez výplne. ¦ Form uten fyll.
 Pas de fond (∅). ¦ Bez výplne (∅). ¦ Ingen fyll (∅).
@@ -1329,7 +1329,7 @@ T Une zone de texte ¦ T Textové pole ¦ T Et tekstfelt
 =élément copié ¦ skopírovaný prvok|skopírované prvky|skopírovaných prvkov ¦ element kopiert|elementer kopiert
 =coude ¦ ohyb|ohyby|ohybov ¦ knekk|knekker
 =dessin choisi ¦ vybraná kresba|vybrané kresby|vybraných kresieb ¦ tegning valgt|tegninger valgt
-=association ¦ prepojenie|prepojenia|prepojení ¦ forbindelse|forbindelser
+=association ¦ prepojenie|prepojenia|prepojenia ¦ forbindelse|forbindelser
 =élément absent ici ¦ prvok, ktorý tu chýba|prvky, ktoré tu chýbajú|prvkov, ktoré tu chýbajú ¦ element mangler her|elementer mangler her
 =confirmée ¦ potvrdená|potvrdené|potvrdených ¦ bekreftet|bekreftede
 =fausse ¦ mylná|mylné|mylných ¦ falsk|falske
@@ -1774,7 +1774,7 @@ forme|Forêt ¦ Les ¦ Skog
 forme|Bosquet ¦ Háj ¦ Lund
 forme|Ruche ¦ Úľ ¦ Bikube
 forme|Incendie de forêt ¦ Lesný požiar ¦ Skogbrann
-forme|Semis ¦ Výsev ¦ Såing
+forme|Semis ¦ Výsev ¦ Ungplante
 forme|Feuille ronde ¦ Okrúhly list ¦ Rundt blad
 forme|Ananas ¦ Ananás ¦ Ananas
 forme|Houblon ¦ Chmeľ ¦ Humle
@@ -2689,8 +2689,8 @@ forme|Clé de fa ¦ Basový kľúč ¦ F-nøkkel
 forme|Clé d’ut ¦ Kľúč C ¦ C-nøkkel
 forme|Dièse ¦ Krížik ¦ Kryss
 forme|musique ¦ hudba ¦ musikk
-forme|Bémol ¦ Béčko ¦ B (fortegn)
-forme|Bécarre ¦ Odrážka ¦ Oppløsningstegn
+forme|Bémol ¦ Bemol ¦ B (fortegn)
+forme|Bécarre ¦ Bekvadro ¦ Oppløsningstegn
 forme|Pause ¦ Celá pomlčka ¦ Helpause
 forme|Demi-pause ¦ Polová pomlčka ¦ Halvpause
 forme|Soupir ¦ Štvrťová pomlčka ¦ Fjerdedelspause
@@ -2802,7 +2802,7 @@ forme|Documents ¦ Dokumenty ¦ Dokumenter
 forme|Note écrite ¦ Písaná poznámka ¦ Skrevet notat
 forme|Livres ¦ Knihy ¦ Bøker
 forme|Carnet ¦ Zápisník ¦ Notatbok
-forme|Journal ¦ Denník ¦ Dagbok
+forme|Journal ¦ Denník ¦ Avis
 forme|Gazette ¦ Noviny ¦ Avis
 forme|Lettre {x} ¦ Písmeno {x} ¦ Bokstaven {x}
 forme|Timbre ¦ Poštová známka ¦ Frimerke

@@ -7,10 +7,10 @@ grand-père ¦ bunic
 grand-mère ¦ bunică
 arrière-grand-père ¦ străbunic
 arrière-grand-mère ¦ străbunică
-arrière-arrière-grand-père ¦ răsbunic
-arrière-arrière-grand-mère ¦ răsbunică
-arrière-arrière-arrière-grand-père ¦ stră-răsbunic
-arrière-arrière-arrière-grand-mère ¦ stră-răsbunică
+arrière-arrière-grand-père ¦ răstrăbunic
+arrière-arrière-grand-mère ¦ răstrăbunică
+arrière-arrière-arrière-grand-père ¦ stră-răstrăbunic
+arrière-arrière-arrière-grand-mère ¦ stră-răstrăbunică
 ancêtre à la {n}e génération ¦ strămoș din generația a {n}-a
 {kin} de {name} ¦ {kin} lui {name}
 Il est né {when}{where}. ¦ S-a născut {when}{where}.
@@ -108,7 +108,7 @@ Dans la vraie vie, {first} a épousé {name}{when}{where}. ¦ În viața reală,
 Partir ? ¦ Să pleci?
 La vie est dure{where}. On parle de partir… ¦ Viața e grea{where}. Se vorbește de plecare…
 Partir pour {place} ¦ Să pleci la {place}
-Rester au pays ¦ Să rămâi acasă
+Rester au pays ¦ Rămâi în patrie
 Dans la vraie vie, {name} a fini sa route à {place}. ¦ În viața reală, {name} și-a încheiat drumul la {place}.
 On parle de partir pour la ville… ¦ Se vorbește de plecarea la oraș…
 Partir ¦ Să pleci
@@ -483,7 +483,7 @@ Marque-page ¦ Semn de carte
 Celle du style ¦ Cea a stilului
 Écriture à la plume ¦ Scris cu peniță
 Élégante (Didot) ¦ Elegant (Didot)
-Bâton ¦ Majuscule de tipar
+Bâton ¦ Fără serife
 Les ornements ¦ Ornamentele
 Ceux du style ¦ Cele ale stilului
 Mes couleurs ¦ Culorile mele
@@ -651,12 +651,12 @@ Orion ¦ Orion
 Cassiopée ¦ Cassiopeea
 Lion ¦ Leul
 Gémeaux ¦ Gemenii
-Bouvier ¦ Boarul
+Bouvier ¦ Păstorul
 Taureau ¦ Taurul
 Petite Ourse ¦ Ursa Mică
-Cocher ¦ Vizitiul
+Cocher ¦ Bifează
 Grand Chien ¦ Câinele Mare
-Vierge ¦ Fecioara
+Vierge ¦ Necompletat
 boussole|N ¦ N
 boussole|E ¦ E
 boussole|S ¦ S
@@ -935,9 +935,9 @@ Le coin pratique ¦ Colțul practic
 5 centimes ¦ 5 centime
 Prix : {price} ¦ Preț: {price}
 {n} membres de la famille en vie ¦ {n} membri ai familiei în viață
-Carnet ¦ Carnet
+Carnet ¦ Anunțuri de familie
 Nouvelles des nôtres ¦ Vești de la ai noștri
-Anniversaires ¦ Aniversări
+Anniversaires ¦ Comemorări
 {n} centimes ¦ {n} centime
 Le kilo de pain : environ {price}. ¦ Kilogramul de pâine: aproximativ {price}.
 Qui fait quoi ¦ Cine ce face
@@ -1287,7 +1287,7 @@ signalement|gris ¦ cenușii
 signalement|aquilin ¦ acvilin
 signalement|rond ¦ rotund
 signalement|ovale ¦ oval
-signalement|coloré ¦ colorat
+signalement|coloré ¦ rumen
 signalement|brune ¦ brună
 signalement|cicatrice au front ¦ cicatrice pe frunte
 soit {n} baguette d’aujourd’hui ¦ adică {n} baghetă de azi

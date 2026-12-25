@@ -1,0 +1,688 @@
+fr ¦ sk ¦ nb
+# vector
+Carte pliée en 3 volets ¦ Mapa skladaná na 3 časti ¦ Kort brettet i 3 deler
+Carte pliée en 4 volets (accordéon) ¦ Mapa skladaná na 4 časti (harmonika) ¦ Kort brettet i 4 deler (harmonika)
+Émaux en couleur ¦ Farebné smalty ¦ Heraldiske emaljer i farger
+Texte sur la courbe ¦ Text na krivke ¦ Tekst på kurven
+Arc (en haut) ¦ Oblúk (hore) ¦ Bue (øverst)
+Arc (en bas) ¦ Oblúk (dole) ¦ Bue (nederst)
+Modèle : devise autour d’un sceau ¦ Šablóna: heslo okolo pečate ¦ Mal: motto rundt et segl
+Modèle : nom sur un ruban ¦ Šablóna: meno na stuhe ¦ Mal: navn på et bånd
+Texte sur une courbe ¦ Text na krivke ¦ Tekst på en kurve
+Sorte de remplissage ¦ Druh výplne ¦ Type fyll
+Dégradé linéaire ¦ Lineárny prechod ¦ Lineær overgang
+Motif (hachures, points…) ¦ Vzor (šrafovanie, bodky…) ¦ Mønster (skravering, prikker …)
+Sur la courbe ¦ Na krivke ¦ På kurven
+Calque renommé ¦ Premenovaná vrstva ¦ Lag omdøpt
+Forme du masque ¦ Tvar masky ¦ Maskeform
+Calque monté ¦ Vrstva presunutá nahor ¦ Lag flyttet opp
+Blasonnement copié. ¦ Blazonovanie skopírované. ¦ Blasonering kopiert.
+Couleur libre (hors des émaux du blason) ¦ Voľná farba (mimo smaltov znaku) ¦ Fri farge (utenfor våpenets emaljer)
+Forme introuvable. ¦ Tvar sa nenašiel. ¦ Form ikke funnet.
+Meuble ajouté ¦ Znakový prvok pridaný ¦ Figur lagt til
+Point supprimé ¦ Bod vymazaný ¦ Punkt slettet
+Ancien masque ¦ Stará maska ¦ Gammel maske
+Contour → forme ¦ Obrys → tvar ¦ Kontur → form
+Tourner chaque copie ¦ Otočiť každú kópiu ¦ Roter hver kopi
+Mélange de formes ¦ Zmiešanie tvarov ¦ Blanding av former
+Taille de travail ¦ Pracovná veľkosť ¦ Arbeidsstørrelse
+Rapide (600 px) ¦ Rýchla (600 px) ¦ Raskt (600 px)
+Normale (1000 px) ¦ Normálna (1000 px) ¦ Normal (1000 px)
+À la taille exacte de la feuille ¦ Presne vo veľkosti listu ¦ I nøyaktig størrelse som arket
+Ajuster à la feuille choisie ¦ Prispôsobiť vybranému listu ¦ Tilpass til valgt ark
+Dessin importé ¦ Importovaná kresba ¦ Importert tegning
+Dessin ouvert ¦ Kresba otvorená ¦ Åpen tegning
+Nouvelles armoiries ¦ Nový znak ¦ Nytt våpen
+Nom (si nouvelles) ¦ Názov (ak je nový) ¦ Navn (hvis nytt)
+Blasonnement (si nouvelles) ¦ Blazonovanie (ak je nový) ¦ Blasonering (hvis nytt)
+Objet remplacé ¦ Objekt nahradený ¦ Erstattet objekt
+Le tracé choisi ({nom}) ¦ Zvolená trasa ({nom}) ¦ Den valgte linjen ({nom})
+{x} pages · ¦ {x} strán · ¦ Sider: {x} ·
+# vie famille b
+Espérance de vie à la naissance, France ¦ Stredná dĺžka života pri narodení, Francúzsko ¦ Forventet levealder ved fødsel, Frankrike
+# vie famille
+Le journal de grossesse ¦ Denník tehotenstva ¦ Graviditetsdagboken
+# voters
+Remarques ¦ Poznámky ¦ Merknader
+Tampon, case ¦ Pečiatka, políčko ¦ Stempel, felt
+3 mars 1919 ¦ 3. marca 1919 ¦ 3 mars 1919
+1er tour ¦ 1. kolo ¦ 1. runde
+2e tour ¦ 2. kolo ¦ 2. runde
+11 mai 1924 ¦ 11. mája 1924 ¦ 11 mai 1924
+Tampon, case n° ¦ Pečiatka, políčko č. ¦ Stempel, felt nr.
+Commune(s) ¦ Obec(e) ¦ Sted(er)
+# widgets
+Graphique pas encore enregistré dans la base ¦ Graf ešte nie je uložený v databáze ¦ Diagrammet er ikke lagret i databasen ennå
+Barres (horizontales) ¦ Stĺpce (vodorovné) ¦ Stolper (horisontale)
+Morts avant 1900 ¦ Zomreli pred rokom 1900 ¦ Døde før 1900
+dans Graphiques ¦ v Grafoch ¦ i Diagrammer
+Copie modifiable ¦ Upraviteľná kópia ¦ Redigerbar kopi
+Couleur de chaque valeur ¦ Farba každej hodnoty ¦ Farge for hver verdi
+croissant (A → Z, 1 → 9) ¦ vzostupne (A → Z, 1 → 9) ¦ stigende (A → Z, 1 → 9)
+Partie principale ¦ Hlavná časť ¦ Hoveddel
+Monographie — ¦ Monografia — ¦ Monografi —
+Valeur;Nombre;Part (%) ¦ Hodnota;Počet;Podiel (%) ¦ Verdi;Antall;Andel (%)
+(par tranche de {x}) ¦ (po pásmach {x}) ¦ (i intervaller på {x})
+{nom}, ligne {x} ¦ {nom}, riadok {x} ¦ {nom}, rad {x}
+Série {x}{y} ¦ Séria {x}{y} ¦ Serie {x}{y}
+{x} Partie principale ¦ {x} Hlavná časť ¦ {x} Hoveddel
+# wikidata
+déjà sur ta fiche ({x}) : rien n’est changé ¦ už na tvojej karte ({x}): nič sa nemení ¦ allerede på oppføringen din ({x}): ingenting er endret
+déjà sur ta fiche ({x}) ¦ už na tvojej karte ({x}) ¦ allerede på oppføringen din ({x})
+# heritage
+Partis ensemble ¦ Odišli spolu ¦ Dro sammen
+24 mai 1885 ¦ 24. mája 1885 ¦ 24 mai 1885
+Orphelinat ¦ Sirotinec ¦ Barnehjem
+Mois de nourrice / pension ¦ Mesiace u dojky / pobytu ¦ Måneder hos amme / pensjon
+Nourrice / famille ¦ Dojka / rodina ¦ Amme / familie
+N° matricule / registre ¦ Č. matriky / register ¦ Matrikkelnr. / register
+Registre, collier, carnet, lettres, photos ¦ Register, náhrdelník, zošit, listy, fotky ¦ Register, halskjede, notatbok, brev, bilder
+Chef de nom, branche cadette ¦ Hlava rodu, mladšia vetva ¦ Navnets hovedlinje, yngre gren
+Journal de marche ¦ Denník pochodu ¦ Krigsdagbok
+Linge ¦ Bielizeň ¦ Sengetøy
+Vaisselle, cuisine ¦ Riad, kuchyňa ¦ Servise, kjøkken
+Maisons, terres ¦ Domy, pozemky ¦ Hus, jordeiendommer
+Livres, papiers ¦ Knihy, papiere ¦ Bøker, papirer
+Porteur ¦ Nositeľ ¦ Innehaver
+Prisonnier ¦ Väzeň ¦ Fange
+Francs ¦ Franky ¦ Francs
+Livres tournois ¦ Turnojské libry ¦ Livres tournois
+Nouveaux francs ¦ Nové franky ¦ Nouveaux francs
+Livres tournois (l, s, d) ¦ Turnojské libry (l, s, d) ¦ Livres tournois (l, s, d)
+Nouveaux francs (1960-2001) ¦ Nové franky (1960–2001) ¦ Nouveaux francs (1960-2001)
+5 lignes ¦ 5 riadkov ¦ 5 rader
+12 mars 1782 ¦ 12. marca 1782 ¦ 12 mars 1782
+Livret militaire ¦ Vojenská knižka ¦ Militærbok
+Livre de comptes ¦ Účtovná kniha ¦ Regnskapsbok
+Sans sorte ¦ Bez druhu ¦ Uten type
+N° de classement ¦ Číslo zatriedenia ¦ Klassifikasjonsnummer
+Chez moi, chez tante Monique ¦ U mňa doma, u tety Moniky ¦ Hjemme hos meg, hos tante Monique
+Horaires de passage ¦ Časy prechodu ¦ Besøkstider
+Archives : horaires ¦ Archív: otváracie hodiny ¦ Arkiver: åpningstider
+Carnet de route — ¦ Cestovný denník — ¦ Reisedagbok —
+Sans maison ¦ Bez domu ¦ Uten hus
+Caler / placer ¦ Georeferencovať / umiestniť ¦ Georeferer / plasser
+Chaque inventaire ¦ Každý inventár ¦ Hver fortegnelse
+Placé à{x} ¦ Umiestnené v{x} ¦ Plassert på{x}
+Jour {x}{y} ¦ Deň {x}{y} ¦ Dag {x}{y}
+Carnet de route — {nom} ¦ Cestovný denník — {nom} ¦ Reisedagbok — {nom}
+# plus famille latin
+le {x}ᵉ jour ¦ {x}. deň ¦ {x}. dag
+# app-actions.js
+Le document n’a que {pages} : les pages {liste} n’existent pas. ¦ Dokument má len {pages}: stránky {liste} neexistujú. ¦ Dokumentet har bare {pages}: sidene {liste} finnes ikke.
+Le document n’a que {pages} : la page {page} n’existe pas. ¦ Dokument má len {pages}: stránka {page} neexistuje. ¦ Dokumentet har bare {pages}: side {page} finnes ikke.
+# app-autrefois-engine.js
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base}) ¦ 1 {monnaie} z roku {year} ≈ {euros} € dnes (index INSEE {indice} v roku {annee}, 100 v roku {base}) ¦ 1 {monnaie} fra {year} ≈ {euros} € i dag (INSEE-indeks {indice} i {annee}, 100 i {base})
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901) ¦ 1 {monnaie} z roku {year} ≈ {euros} € dnes (orientačne: index INSEE pred rokom 1901 neexistuje) ¦ 1 {monnaie} fra {year} ≈ {euros} € i dag (grovt anslag: ingen INSEE-indeks før 1901)
+nouveau franc ¦ nový frank ¦ nytt franc
+# app-designs.js
+Extrait de la fiche de {nom} ¦ Výpis z karty osoby {nom} ¦ Utdrag fra oppføringen til {nom}
+Extrait de la fiche ¦ Výpis z karty ¦ Utdrag fra oppføringen
+Groupe {groupe} ¦ Skupina {groupe} ¦ Gruppe {groupe}
+＋ Ajouter un enfant ¦ ＋ Pridať dieťa ¦ ＋ Legg til et barn
+# app-icones.js
+Choisir un {what}… ¦ Vybrať {what}… ¦ Velg {what}…
+Retirer le {what} ¦ Odobrať {what} ¦ Fjern {what}
+# app-jeu-yams.js
+Partie {n} · feuille américaine (Yahtzee) · {joueurs} ¦ Hra {n} · americký hárok (Yahtzee) · {joueurs} ¦ Spill {n} · amerikansk ark (Yahtzee) · {joueurs}
+Partie {n} · feuille française · {joueurs} ¦ Hra {n} · francúzsky hárok · {joueurs} ¦ Spill {n} · fransk ark · {joueurs}
+# app-maintenance.js
+{jour} {mois} de l’an {annee} de l’ère {ere} ¦ {jour} {mois} roku {annee} éry {ere} ¦ {jour} {mois}, år {annee} i {ere}-tiden
+— Texte détecté par HTR ({modele}, à relire) — ¦ — Text rozpoznaný pomocou HTR ({modele}, na kontrolu) — ¦ — Tekst funnet med HTR ({modele}, må korrigeres) —
+— Texte détecté par OCR (à relire) — ¦ — Text rozpoznaný pomocou OCR (na kontrolu) — ¦ — Tekst funnet med OCR (må korrigeres) —
+# app-media-picker.js
+Utiliser ces {n} images ¦ Použiť týchto {n} obrázkov ¦ Bruk disse {n} bildene
+＋ Ajouter une image… ¦ ＋ Pridať obrázok… ¦ ＋ Legg til et bilde…
+Utiliser ces {n} sons ¦ Použiť tieto {n} zvuky ¦ Bruk disse {n} lydene
+Utiliser ces {n} vidéos ¦ Použiť tieto {n} videá ¦ Bruk disse {n} videoene
+Choisir une vidéo… ¦ Vybrať video… ¦ Velg en video…
+＋ Ajouter une vidéo… ¦ ＋ Pridať video… ¦ ＋ Legg til en video…
+Utiliser ces {n} documents ¦ Použiť týchto {n} dokumentov ¦ Bruk disse {n} dokumentene
+Utiliser ces {n} médias ¦ Použiť týchto {n} médií ¦ Bruk disse {n} mediene
+Choisir un média… ¦ Vybrať médium… ¦ Velg en medium…
+# app-metiers-carte-core.js
+{c}er siècle ¦ {c}. storočie ¦ {c}. århundre
+# app-mode-simple.js
+tu auras {n} ans ¦ budeš mať {n} rokov ¦ du blir {n} år
+elle aura {n} ans ¦ bude mať {n} rokov ¦ hun blir {n} år
+il aura {n} ans ¦ bude mať {n} rokov ¦ han blir {n} år
+Les prochains anniversaires : {liste}. ¦ Najbližšie narodeniny: {liste}. ¦ Kommende bursdager: {liste}.
+Les photos de ¦ Fotografie od ¦ Bilder av
+cousin éloigné ¦ vzdialený bratranec ¦ fjern slektning
+cousine éloignée ¦ vzdialená sesternica ¦ fjern slektning
+# app-premier.js
+✓ Fiche « {nom} » créée. ¦ ✓ Karta „{nom}“ bola vytvorená. ¦ ✓ Oppføringen «{nom}» er opprettet.
+✓ Base créée pour « {usage} » : tu peux commencer. ¦ ✓ Databáza pre „{usage}“ bola vytvorená: môžeš začať. ¦ ✓ Database opprettet for «{usage}»: du kan begynne.
+✓ Base créée : tu peux commencer. ¦ ✓ Databáza bola vytvorená: môžeš začať. ¦ ✓ Database opprettet: du kan begynne.
+# app-recherche.js
+acte n°{a} à {b} ¦ záznam č. {a} až {b} ¦ post nr. {a} til {b}
+acte n°{a} ¦ záznam č. {a} ¦ post nr. {a}
+à {b} ¦ až {b} ¦ til {b}
+# app-reglages-recherche.js
+Rien pour « {q} » dans cette page. ¦ Pre „{q}“ nič na tejto stránke. ¦ Ingenting for «{q}» på denne siden.
+# app-sections.js
+Ouvre un animal pour créer une exception propre à sa fiche. ¦ Otvor zviera a vytvor výnimku pre jeho kartu. ¦ Åpne et dyr for å lage et unntak for oppføringen.
+# app-sources-ouvertes-3-core.js
+Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page}) ¦ Zapísané v {trimestre} {year}, okres {district} (zv. {vol}, strana {page}) ¦ Registrert i {trimestre} {year}, distriktet {district} (bd. {vol}, side {page})
+Déclaré au {year}, district de {district} (vol. {vol}, page {page}) ¦ Zapísané v roku {year}, okres {district} (zv. {vol}, strana {page}) ¦ Registrert i {year}, distriktet {district} (bd. {vol}, side {page})
+1er trimestre (janvier-mars) ¦ 1. štvrťrok (január–marec) ¦ 1. kvartal (januar–mars)
+2e trimestre (avril-juin) ¦ 2. štvrťrok (apríl–jún) ¦ 2. kvartal (april–juni)
+3e trimestre (juillet-septembre) ¦ 3. štvrťrok (júl–september) ¦ 3. kvartal (juli–september)
+âge ou naissance : {valeur} ¦ vek alebo narodenie: {valeur} ¦ alder eller fødsel: {valeur}
+conjoint : {valeur} ¦ manžel/manželka: {valeur} ¦ ektefelle: {valeur}
+nom de la mère : {valeur} ¦ meno matky: {valeur} ¦ morens navn: {valeur}
+# app-sources-ouvertes-5-core.js
+Mariage au Canada : {date} ¦ Sobáš v Kanade: {date} ¦ Vielse i Canada: {date}
+Mariage au Canada : {date} à {lieu} ¦ Sobáš v Kanade: {date} v {lieu} ¦ Vielse i Canada: {date} i {lieu}
+Mariage au Canada : {date} avec {nom} ¦ Sobáš v Kanade: {date} s {nom} ¦ Vielse i Canada: {date} med {nom}
+Mariage au Canada : {date} à {lieu} avec {nom} ¦ Sobáš v Kanade: {date} v {lieu} s {nom} ¦ Vielse i Canada: {date} i {lieu} med {nom}
+Notice de {auteur}. ¦ Záznam od {auteur}. ¦ Oppføring av {auteur}.
+# app-ui.js
+(environ, ± quelques jours) ¦ (približne, ± niekoľko dní) ¦ (ca., ± noen dager)
+(environ, ± quelques semaines) ¦ (približne, ± niekoľko týždňov) ¦ (ca., ± noen uker)
+(environ, ± 1 an) ¦ (približne, ± 1 rok) ¦ (ca., ± 1 år)
+📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur ¦ 📁 <b>Sem presuň</b> fotku, zvuk alebo dokument, <b>vlož ho</b> (⌘V) alebo ho <b>vyber</b> v počítači ¦ 📁 <b>Dra hit</b> et bilde, en lyd eller et dokument, <b>lim det inn</b> (⌘V) eller <b>velg det</b> på datamaskinen
+# app.js
+Historique de {name} ¦ História: {name} ¦ Historikk for {name}
+# heritage-addrmap.js
+🏛️ BAN : {adresses} d’aujourd’hui pour {nom} ¦ 🏛️ BAN: {adresses} dnešné pre {nom} ¦ 🏛️ BAN: {adresses} i dag for {nom}
+🏛️ Le fichier des adresses du département {dept} est là : ¦ 🏛️ Súbor adries departementu {dept} je tu: ¦ 🏛️ Adressefilen for departementet {dept} ligger her:
+Lire les adresses de {commune} ¦ Čítať adresy obce {commune} ¦ Les adressene i {commune}
+Rues de {commune} ¦ Ulice obce {commune} ¦ Gater i {commune}
+✏️ Retracer la rue sur la carte ¦ ✏️ Znovu nakresliť ulicu na mape ¦ ✏️ Tegn gaten på kartet på nytt
+✏️ Tracer la rue sur la carte ¦ ✏️ Nakresliť ulicu na mape ¦ ✏️ Tegn gaten på kartet
+# heritage-artist-catalogue.js
+Comme « 👪 Livre d’après la famille » : le livre est fait page par page dans la mise en page (textes chaînés, sommaire, index automatiques) ; chaque notice est un <b>objet dynamique</b> lié à la fiche de l’œuvre : « ↻ Mettre à jour les objets dynamiques » reprend une provenance corrigée. ¦ Ako „👪 Kniha podľa rodiny“: kniha sa tvorí strana po strane v maketovaní (prepojené textové rámce, obsah, automatické registre); každý záznam je <b>dynamický objekt</b> viazaný na kartu diela: „↻ Aktualizovať dynamické objekty“ prevezme opravený pôvod. ¦ Som «👪 Bok etter familien»: boken lages side for side i layouten (koblede tekstrammer, innholdsfortegnelse, automatiske registre); hver oppføring er et <b>dynamisk objekt</b> knyttet til verkets oppføring: «↻ Oppdater dynamiske objekter» henter en rettet proveniens.
+# heritage-artist-page.js
+élève de {name} ¦ žiak osoby {name} ¦ elev av {name}
+# heritage-artist-panel.js
+Pour toutes les fiches « {type} » de tous les artistes ¦ Pre všetky karty „{type}“ všetkých umelcov ¦ For alle «{type}»-oppføringer for alle kunstnere
+# heritage-atelier-widgets.js
+tâches avant le {date} ¦ úlohy s termínom pred {date} ¦ oppgaver før {date}
+tâche avant le {date} ¦ úloha s termínom pred {date} ¦ oppgave før {date}
+Rien à te rappeler d’ici {n} jours. ¦ Nič ti nepripomínať v najbližších {n} dňoch. ¦ Ingenting å minne deg på de neste {n} dagene.
+Rien de prévu pour ce projet d’ici {n} jours. ¦ Nič naplánované pre tento projekt v najbližších {n} dňoch. ¦ Ingenting planlagt for dette prosjektet de neste {n} dagene.
+# heritage-audio-multi.js
+Volume de {nom} ¦ Hlasitosť: {nom} ¦ Volum for {nom}
+Panoramique de {nom} ¦ Panoráma: {nom} ¦ Panorering for {nom}
+# heritage-biographie.js
+Biographie de {nom} ¦ Životopis: {nom} ¦ Biografi for {nom}
+# heritage-blocs-press.js
+dans la fiche de {nom} ¦ v karte osoby {nom} ¦ i oppføringen til {nom}
+… et {passages} : « Tout voir ». ¦ … a {passages}: „Zobraziť všetko“. ¦ … og {passages}: «Vis alt».
+# heritage-calendars.js
+il y a {n} ans ({annee}) ¦ pred {n} rokmi ({annee}) ¦ for {n} år siden ({annee})
+# heritage-dates-feter.js
+💍 Anniversaire de mariage de {nom} ¦ 💍 Výročie svadby: {nom} ¦ 💍 Bryllupsjubileum for {nom}
+🎂 Anniversaire de {nom} ¦ 🎂 Narodeniny: {nom} ¦ 🎂 Bursdag for {nom}
+🎂 {nom} a <b>{n} ans</b> aujourd’hui ¦ 🎂 {nom} má dnes <b>{n} rokov</b> ¦ 🎂 {nom} fyller <b>{n} år</b> i dag
+🎂 {nom} aura <b>{n} ans</b> ¦ 🎂 {nom} bude mať <b>{n} rokov</b> ¦ 🎂 {nom} fyller <b>{n}</b>
+👶 Naissance de {nom} ¦ 👶 Narodenie: {nom} ¦ 👶 Fødsel av {nom}
+💍 {noms} : <b>{n} ans de mariage</b> ¦ 💍 {noms}: <b>{n} rokov manželstva</b> ¦ 💍 {noms}: <b>{n} års ekteskap</b>
+💍 Mariage de {nom} ¦ 💍 Svadba: {nom} ¦ 💍 Vielse av {nom}
+🕯 Décès de {nom} ¦ 🕯 Úmrtie: {nom} ¦ 🕯 Død: {nom}
+Anniversaire de {noms} ({n} ans) ¦ Narodeniny: {noms} ({n} rokov) ¦ Bursdag for {noms} ({n} år)
+Anniversaire de {noms} ¦ Narodeniny: {noms} ¦ Bursdag for {noms}
+{n} ans de la naissance de {noms} ¦ {n} rokov od narodenia: {noms} ¦ {n} år siden fødselen av {noms}
+{n} ans de mariage de {noms} ¦ {n} rokov manželstva: {noms} ¦ {n} år med ekteskap for {noms}
+Anniversaire de mariage de {noms} ¦ Výročie svadby: {noms} ¦ Bryllupsjubileum for {noms}
+{n} ans du mariage de {noms} ¦ {n} rokov od svadby: {noms} ¦ {n} år siden vielsen av {noms}
+{n} ans du décès de {noms} ¦ {n} rokov od úmrtia: {noms} ¦ {n} år siden døden til {noms}
+# heritage-depouillements.js
+📷 Le scan en ligne fait {champ} vues ¦ 📷 Online sken má {champ} obrázkov ¦ 📷 Det digitaliserte skannet har {champ} bilder
+📄 Le document fait {champ} pages ¦ 📄 Dokument má {champ} strán ¦ 📄 Dokumentet har {champ} sider
+{pages} sur {total} vues ({pct} %) ¦ {pages} z {total} obrázkov ({pct} %) ¦ {pages} av {total} bilder ({pct} %)
+Ouvrir la fiche de {nom} ¦ Otvoriť kartu osoby {nom} ¦ Åpne oppføringen til {nom}
+# heritage-diagram-cartes2.js
+Descendance de {nom} ¦ Potomstvo: {nom} ¦ Etterkommere av {nom}
+# heritage-diagram-famille.js
+Implexe de {name} ¦ Implex osoby {name} ¦ Anetap for {name}
+# heritage-diagram-genea.js
+Ascendance de {nom} — {critere} ¦ Predkovia: {nom} — {critere} ¦ Aner for {nom} — {critere}
+# heritage-genealogies.js
+Tu es dans « {nom} », encore vide. Pour revenir à une autre : ¦ Si v „{nom}“, zatiaľ prázdnom. Späť na inú: ¦ Du er i «{nom}», fortsatt tom. For å gå tilbake til en annen:
+# heritage-hypotheses.js
+✓ Retenir « {nom} » ¦ ✓ Ponechať „{nom}“ ¦ ✓ Behold «{nom}»
+# heritage-imports-plus.js
+Fichier <b>Nimègue</b> sans ligne de titres ({type}, plusieurs sortes d’actes) ¦ Súbor <b>Nimègue</b> bez riadku s hlavičkami ({type}, viac druhov záznamov) ¦ <b>Nimègue</b>-fil uten overskriftsrad ({type}, flere typer oppføringer)
+Fichier <b>Nimègue</b> sans ligne de titres ({type}) ¦ Súbor <b>Nimègue</b> bez riadku s hlavičkami ({type}) ¦ <b>Nimègue</b>-fil uten overskriftsrad ({type})
+Colonnes reconnues ({n}) — à corriger si besoin ¦ Rozpoznané stĺpce ({n}) — v prípade potreby oprav ¦ Gjenkjente kolonner ({n}) — rett om nødvendig
+{n} ont peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} môžu mať už kartu: „je to tá istá osoba?“ ¦ {n} har kanskje allerede en oppføring: «er det samme person?»
+{n} a peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} môže mať už kartu: „je to tá istá osoba?“ ¦ {n} har kanskje allerede en oppføring: «er det samme person?»
+⚠️ {remarques} sur les liens ¦ ⚠️ {remarques} k odkazom ¦ ⚠️ {remarques} om lenkene
+aujourd’hui à {km} km de là ¦ dnes {km} km odtiaľ ¦ nå {km} km unna
+{n} à créer ¦ {n} na vytvorenie ¦ {n} å opprette
+{n} avec d’autres coordonnées ¦ {n} s inými údajmi ¦ {n} med andre koordinater
+{n} à choisir ¦ {n} na výber ¦ {n} å velge
+{n} déjà justes ¦ {n} už správne ¦ {n} allerede riktige
+{n} déjà juste ¦ {n} už správny ¦ {n} allerede riktig
+({lieux} dans le fichier {format}) ¦ ({lieux} v súbore {format}) ¦ ({lieux} i {format}-filen)
+# heritage-keynote.js
+Envoi de {nom}… ¦ Odosielanie {nom}… ¦ Laster opp {nom}…
+# heritage-lecture-autrefois.js
+se lit {son} ¦ číta sa {son} ¦ leses som {son}
+# heritage-meteo.js
+variable ¦ premenlivé ¦ vekslende
+très froid ¦ veľmi chladno ¦ veldig kaldt
+froid ¦ chladno ¦ kaldt
+frais ¦ výdavky ¦ utgifter
+doux ¦ jemný ¦ mykt
+chaud ¦ teplo ¦ varmt
+très chaud ¦ veľmi teplo ¦ veldig varmt
+Sans doute {temps} ¦ Pravdepodobne {temps} ¦ Trolig {temps}
+Entre {a} et {b}, peut-être de la pluie. ¦ Medzi {a} a {b}, možno trochu dažďa. ¦ Mellom {a} og {b}, kanskje litt regn.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil. ¦ 📊 Z {total} významných dní: {gris} zamračených alebo dažďových, žiadny slnečný. ¦ 📊 Av sine {total} store dager: {gris} grå eller regnfulle, ingen solfylte.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil. ¦ 📊 Z {total} významných dní: {gris} zamračených alebo dažďových, jeden slnečný. ¦ 📊 Av sine {total} store dager: {gris} grå eller regnfulle, én solfylt.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil. ¦ 📊 Z {total} významných dní: {gris} zamračených alebo dažďových, {soleil} slnečných. ¦ 📊 Av sine {total} store dager: {gris} grå eller regnfulle, {soleil} solfylte.
+⤒ Importer le socle ¦ ⤒ Importovať základ ¦ ⤒ Importer grunnsettet
+⤒ Importer le pack ¦ ⤒ Importovať balík ¦ ⤒ Importer pakken
+il faisait sans doute {temps} ¦ pravdepodobne bolo {temps} ¦ det var trolig {temps}
+Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň narodenia {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på fødselsdagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň krstu {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på dåpsdagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň svadby {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på bryllupsdagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň úmrtia {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på dødsdagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň pohrebu {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på begravelsesdagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň sčítania {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på folketellingsdagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň odchodu {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på avreisedagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b> v deň udalosti {nom} bolo {temps} v <b>{lieu}</b>{mesures}. ¦ For <b>{ans}</b> siden, på hendelsesdagen til {nom}, {temps} i <b>{lieu}</b>{mesures}.
+# heritage-metiers-anciens.js
+↗ Fiche « {nom} » ¦ ↗ Karta „{nom}“ ¦ ↗ Oppføring «{nom}»
+# heritage-monde.js
+Frise de la vie de {nom} ({debut}–{fin}) et des événements ¦ Os života osoby {nom} ({debut}–{fin}) a udalostí ¦ Tidslinje for {nom}s liv ({debut}–{fin}) og hendelser
+De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale. ¦ Od {debut} do {fin}: {evenements} počas života osoby {nom}, vrátane {locaux} z miestnych dejín. ¦ Fra {debut} til {fin}: {evenements} i løpet av {nom}s liv, deriblant {locaux} fra lokalhistorien.
+De {debut} à {fin} : {evenements} pendant la vie de {nom}. ¦ Od {debut} do {fin}: {evenements} počas života osoby {nom}. ¦ Fra {debut} til {fin}: {evenements} i løpet av {nom}s liv.
+# heritage-more.js
+✉️ courrier {statut} ¦ ✉️ list {statut} ¦ ✉️ brev {statut}
+Copie de {nom} ¦ Kópia karty osoby {nom} ¦ Kopi av {nom}
+La personne du champ « {champ} » ¦ Osoba v poli „{champ}“ ¦ Personen i feltet «{champ}»
+Modifier « {nom} » ¦ Upraviť „{nom}“ ¦ Rediger «{nom}»
+# heritage-oeuvres-wizard.js
+(une {partie}) ¦ (jeden {partie}) ¦ (én {partie})
+# heritage-ou-chercher.js
+Voir les {n} autres ↗ ¦ Zobraziť ďalších {n} ↗ ¦ Se de {n} andre ↗
+# heritage-photomaps.js
+📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur ¦ 📁 <b>Sem presuň</b> fotky a videá, <b>vlož ich</b> (⌘V) alebo ich <b>vyber</b> v počítači ¦ 📁 <b>Dra hit</b> bilder og videoer, <b>lim dem inn</b> (⌘V) eller <b>velg dem</b> på datamaskinen
+# heritage-press-ads.js
+<b>{n}</b> mots ¦ <b>{n}</b> slov ¦ <b>{n}</b> ord
+<b>{n}</b> caractères (sans espaces) ¦ <b>{n}</b> znakov (bez medzier) ¦ <b>{n}</b> tegn (uten mellomrom)
+<b>{n}</b> caractères ¦ <b>{n}</b> znakov ¦ <b>{n}</b> tegn
+<b>{n}</b> lignes de {max} ¦ <b>{n}</b> riadkov z {max} ¦ <b>{n}</b> linjer av {max}
+# heritage-profils.js
+🧩 Profils de {nom} ¦ 🧩 Profily osoby {nom} ¦ 🧩 Profiler for {nom}
+# heritage-records.js
+Remettre à venir ¦ Vrátiť medzi nadchádzajúce ¦ Flytt tilbake til kommende
+Remettre {etat} ¦ Vrátiť do stavu: {etat} ¦ Flytt tilbake til {etat}
+# heritage-recueils.js
+📷 Choisis la photo ¦ 📷 Vyber fotku ¦ 📷 Velg bildet
+📷 Choisis les photos (dans l’ordre des pages : le nom du fichier compte) ¦ 📷 Vyber fotky (v poradí strán: záleží na názve súboru) ¦ 📷 Velg bildene (i sideordning: filnavnet teller)
+# heritage-sante.js
+<b>{personnes}</b> avec « {label} » : ¦ <b>{personnes}</b> s „{label}“: ¦ <b>{personnes}</b> med «{label}»:
+# heritage-scene-actor.js
+↗ Ouvrir « {titre} » ¦ ↗ Otvoriť „{titre}“ ¦ ↗ Åpne «{titre}»
+Le profil « {profil} » n’est pas coché sur la fiche de {nom} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page. ¦ Profil „{profil}“ nie je zaškrtnutý na karte osoby {nom}: jeho sekcie (filmografia, divadelné účinkovanie, štatistiky…) sa na jej stránke nezobrazujú. ¦ Profilen «{profil}» er ikke avkrysset på oppføringen til {nom}: seksjonene (filmografi, teaterroller, statistikk …) vises ikke på siden.
+🎬 Cocher le profil « {profil} » ¦ 🎬 Zaškrtnúť profil „{profil}“ ¦ 🎬 Kryss av profilen «{profil}»
+Actrice ¦ Herečka ¦ Skuespillerinne
+Acteur, actrice ¦ Herec, herečka ¦ Skuespiller
+# heritage-scene-series.js
+Ouvrir la fiche de la {periode} ¦ Otvoriť stránku: {periode} ¦ Åpne siden for {periode}
+{nom} dans l’{element} {numero} ¦ {nom} v {element} {numero} ¦ {nom} i {element} {numero}
+{nom} dans cet {element} (Maj+clic : toute une plage) ¦ {nom} v tomto {element} (Shift+klik: celý rozsah) ¦ {nom} i denne {element} (Shift+klikk: et helt utvalg)
+👤 {nom} dans cette œuvre ¦ 👤 {nom} v tomto diele ¦ 👤 {nom} i dette verket
+👤 {nom} dans cette série ¦ 👤 {nom} v tejto sérii ¦ 👤 {nom} i denne serien
+toute la {periode} ¦ celá {periode} ¦ hele {periode}
+Cachet par {element} ¦ Honorár za {element} ¦ Honorar per {element}
+Sur la fiche de {nom} : « {texte} ». ¦ Na karte osoby {nom}: „{texte}“. ¦ På oppføringen til {nom}: «{texte}».
+＋ Ajouter une {periode} ¦ ＋ Pridať {periode} ¦ ＋ Legg til {periode}
+Pas encore de {periode} ¦ Zatiaľ žiadna {periode} ¦ Ingen {periode} ennå
+Ajoute une {periode}, puis ses {elements}. ¦ Pridaj {periode} a potom jej {elements}. ¦ Legg til en {periode}, og deretter {elements} for den.
+{periode} {numero} ajoutée ¦ {periode} {numero} pridaná ¦ {periode} {numero} lagt til
+＋ Plusieurs {elements} ¦ ＋ Viac {elements} ¦ ＋ Flere {elements}
+Combien d’{elements} ajouter ? Ils sont numérotés à la suite ; tu écris ensuite leur titre, leur date… ¦ Koľko {elements} pridať? Sú očíslované za sebou; potom napíšeš ich názov, dátum… ¦ Hvor mange {elements} vil du legge til? De får nummer fortløpende; deretter skriver du tittel, dato …
+saison ¦ séria ¦ sesong
+cycle ¦ cyklus ¦ syklus
+tome ¦ zväzok ¦ bind
+émission ¦ relácia ¦ program
+saisons ¦ série ¦ sesonger
+séries ¦ seriály ¦ serier
+cycles ¦ cykly ¦ sykluser
+épisodes ¦ epizódy ¦ episoder
+volumes ¦ zväzky ¦ bind
+tomes ¦ zväzky ¦ bind
+émissions ¦ relácie ¦ program
+Cycle ¦ Cyklus ¦ Syklus
+# heritage-scene.js
+Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger. ¦ Každý riadok ukazuje na kartu {element}: neznámy názov získa kartu jedným klikom („＋ Vytvoriť“), alebo ostane ako text. 📝 pri riadku: obal, hostia, venovanie, prvý raz, dĺžka… · ⠿ alebo ↑ ↓ na usporiadanie. ¦ Hver linje peker til siden for {element}: en ukjent tittel får sin egen side med ett klikk («＋ Opprett»), eller blir stående som tekst. 📝 på en linje: omslag, gjester, dedikasjon, første gang, lengde … · ⠿ eller ↑ ↓ for å ordne.
+à {heure} de la captation ¦ v {heure} nahrávky ¦ ved {heure} i opptaket
+conte ¦ rozprávka ¦ eventyr
+# heritage-shortcuts.js
+Rien pour « {q} ». Vérifie l’orthographe, ou cherche dans ta base (premier onglet). ¦ Pre „{q}“ nič. Skontroluj pravopis alebo hľadaj vo svojej databáze (prvá záložka). ¦ Ingenting for «{q}». Sjekk stavingen, eller søk i databasen din (første fane).
+# heritage-socface.js
+📋 Recensement de {year} ¦ 📋 Sčítanie {year} ¦ 📋 Folketelling {year}
+🧾 Recensement de {year} ¦ 🧾 Sčítanie {year} ¦ 🧾 Folketelling {year}
+# heritage-sources-ouvertes-4.js
+👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut} ¦ 👥 <b>{pop}</b> obyvateľov v roku {annee} · {avant} v roku {debut} ¦ 👥 <b>{pop}</b> innbyggere i {annee} · {avant} i {debut}
+# heritage-sources-ouvertes-5.js
+✓ Compris : actif de {debut} à {fin} ¦ ✓ Pochopené: aktívny od {debut} do {fin} ¦ ✓ Forstått: aktiv fra {debut} til {fin}
+✓ Compris : actif à partir de {debut} ¦ ✓ Pochopené: aktívny od {debut} ¦ ✓ Forstått: aktiv fra {debut}
+# heritage-studio-av.js
+Son « {nom} » enlevé de la frise ¦ Zvuk „{nom}“ odstránený z časovej osi ¦ Lyden «{nom}» er fjernet fra tidslinjen
+« {nom} » enlevé de la frise ¦ „{nom}“ odstránený z časovej osi ¦ «{nom}» er fjernet fra tidslinjen
+⌨️ Raccourcis de « {nom} » ¦ ⌨️ Skratky pre „{nom}“ ¦ ⌨️ Snarveier for «{nom}»
+# heritage-widgets.js
+pas :  ¦ nie: ¦ ikke:
+à moins de {km} km de {lieu} ¦ do {km} km od {lieu} ¦ innen {km} km fra {lieu}
+nés à partir du {debut} jusqu’au {fin} ¦ narodení od {debut} do {fin} ¦ født fra {debut} til {fin}
+nés à partir du {debut} ¦ narodení od {debut} ¦ født fra {debut}
+nés jusqu’au {fin} ¦ narodení do {fin} ¦ født til {fin}
+D’après ma liste « {nom} », comptée par {colonne}. ¦ Podľa môjho zoznamu „{nom}“, počítané podľa {colonne}. ¦ Fra listen min «{nom}», telt etter {colonne}.
+D’après ma liste « {nom} ». ¦ Podľa môjho zoznamu „{nom}“. ¦ Fra listen min «{nom}».
+comptées par {colonne} ¦ počítané podľa {colonne} ¦ telt etter {colonne}
+par tranche de {n} ¦ po {n} ¦ i grupper på {n}
+du {debut} au {fin} ¦ od {debut} do {fin} ¦ fra {debut} til {fin}
+# heritage.js
+Modifier {element} ¦ Upraviť {element} ¦ Rediger {element}
+Supprimer {element} ¦ Vymazať {element} ¦ Slett {element}
+cet inventaire ¦ tento inventár ¦ denne oversikten
+📜 Inventaire du {date} ¦ 📜 Inventár z {date} ¦ 📜 Oversikt fra {date}
+📜 Inventaire ¦ 📜 Inventár ¦ 📜 Oversikt
+# heritage-meteo.js
+il neigeait ¦ snežilo ¦ det snødde
+il y avait de l’orage ¦ bola búrka ¦ det var tordenvær
+il pleuvait ¦ pršalo ¦ det regnet
+il pleuvait un peu ¦ pršalo trochu ¦ det regnet litt
+il y a eu quelques gouttes ¦ padlo pár kvapiek ¦ det var noen få dråper
+il y avait du brouillard ¦ bola hmla ¦ det var tåke
+il faisait très froid ¦ bola veľká zima ¦ det var veldig kaldt
+il faisait très chaud ¦ bolo veľmi teplo ¦ det var veldig varmt
+le ciel était gris ¦ obloha bola sivá ¦ himmelen var grå
+le temps était mitigé ¦ počasie bolo premenlivé ¦ været var blandet
+il faisait beau ¦ bolo pekne ¦ været var fint
+il a plu dans la région ¦ v regióne pršalo ¦ det regnet i området
+# heritage-scene-series.js
+récurrent ¦ opakujúci sa ¦ gjentakende
+figuration ¦ statista ¦ statist
+caméo ¦ hosťujúci hrdina (cameo) ¦ cameo
+cascade ¦ kaskadér ¦ stunt
+présentation ¦ moderátor ¦ programleder
+# ranger
+{k}, à vérifier ¦ {k}, na overenie ¦ {k}, å kontrollere
+{n} est dans l’app ¦ {n} je v aplikácii ¦ {n} er i appen
+{n} est dans l’app ({s}) ¦ {n} je v aplikácii ({s}) ¦ {n} er i appen ({s})
+{n} étaient déjà dans l’app. ¦ {n} už boli v aplikácii. ¦ {n} var allerede i appen.
+{n} était déjà dans l’app. ¦ {n} už bol v aplikácii. ¦ {n} var allerede i appen.
+{n} manque : {l} ¦ Chýba {n}: {l} ¦ Mangler {n}: {l}
+{n} manquent : {l} ¦ Chýbajú {n}: {l} ¦ Mangler {n}: {l}
+{n} photo n’a pas pu être envoyée : {e} ¦ {n} fotografiu sa nepodarilo odoslať: {e} ¦ {n} bilde kunne ikke sendes: {e}
+{n} photo rangée dans Documents. ¦ {n} fotografia uložená v Dokumentoch. ¦ {n} bilde lagret i Dokumenter.
+{n} photos n’ont pas pu être envoyées : {e} ¦ {n} fotografií sa nepodarilo odoslať: {e} ¦ {n} bilder kunne ikke sendes: {e}
+{n} photos rangées dans Documents. ¦ {n} fotografií uložených v Dokumentoch. ¦ {n} bilder lagret i Dokumenter.
+{n} sont dans l’app ¦ {n} sú v aplikácii ¦ {n} er i appen
+{n} sont dans l’app ({s}) ¦ {n} sú v aplikácii ({s}) ¦ {n} er i appen ({s})
+{p} de {t} ¦ {p} z {t} ¦ {p} av {t}
+{r}, et le reste de l’app ¦ {r} a zvyšok aplikácie ¦ {r}, og resten av appen
+📚 Des photos, un PDF, une page web, un tableau ¦ 📚 Fotky, PDF, webová stránka, tabuľka ¦ 📚 Bilder, en PDF, en nettside, en tabell
+🧺 Créer un panier avec ce dossier ¦ 🧺 Vytvoriť košík s týmto priečinkom ¦ 🧺 Lag en kurv med denne mappen
+🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans. ¦ 🧺 Košík „{n}“ bol vytvorený. Osoby, ktoré do tohto priečinka uložíš, sa do neho dostanú tiež. ¦ 🧺 Kurv «{n}» laget. Personene du legger i denne mappen havner også i den.
+Ajouter autre chose, ou recommencer ¦ Pridať niečo iné, alebo začať znova ¦ Legg til noe annet, eller start på nytt
+alphabet|Les lettres ¦ Písmená ¦ Bokstavene
+alphabet|Lettre ¦ Písmeno ¦ Bokstav
+alphabet|Lettres ¦ Písmená ¦ Bokstaver
+Aucune photo dans ce que tu as donné. ¦ V tom, čo si zadal, nie je žiadna fotka. ¦ Ingen bilder i det du har gitt.
+Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes. ¦ Koľko chceš, ako štítky. Nájdeš ich aj v Zoznamy › Štítky. ¦ Så mange du vil, som etiketter. De finnes også i Lister › Etiketter.
+Avec les photos du recueil « {title} » ¦ S fotkami zo zborníka „{title}“ ¦ Med bildene fra samlingen «{title}»
+C’est bien elle ¦ Presne ona ¦ Det stemmer
+Ce document cite {n}. ¦ Tento dokument spomína {n}. ¦ Dette dokumentet nevner {n}.
+Ce document cite trop de photos ({n} au plus). ¦ Tento dokument spomína príliš veľa fotografií (najviac {n}). ¦ Dette dokumentet nevner for mange bilder (høyst {n}).
+Ce document ne cite aucune photo. ¦ Tento dokument nespomína žiadnu fotografiu. ¦ Dette dokumentet nevner ingen bilder.
+Ce dossier a son panier. ¦ Tento priečinok má svoj košík. ¦ Denne mappen har sin egen kurv.
+Ce fichier .zip est abîmé ou coupé. ¦ Tento súbor .zip je poškodený alebo neúplný. ¦ Denne .zip-filen er skadet eller kuttet.
+Ce qu’en disent tes documents ¦ Čo o tom hovoria tvoje dokumenty ¦ Hva dokumentene dine sier om det
+Ces papiers seulement ¦ Len tieto papiere ¦ Bare disse papirene
+Chaque nom du tableau retrouve sa photo. Tu vérifies pas à pas, puis le recueil est fait. ¦ Každé meno v tabuľke nájde svoju fotku. Kontroluješ krok za krokom a potom je zborník hotový. ¦ Hvert navn i tabellen finner sitt bilde. Du sjekker steg for steg, så er samlingen laget.
+citée {n} fois, {l} ¦ spomenutá {n}-krát, {l} ¦ nevnt {n} ganger, {l}
+Combiner des photos, un PDF, une page web et un tableau ¦ Skombinovať fotky, PDF, webovú stránku a tabuľku ¦ Kombiner bilder, en PDF, en nettside og en tabell
+Créer un panier avec ce dossier… ¦ Vytvoriť košík s týmto priečinkom… ¦ Lag en kurv med denne mappen…
+D’après sa fiche : ¦ Podľa jeho karty: ¦ Ifølge oppføringen:
+Dépose ici ce qui parle de ces photos : le PDF, la page web, le tableau ¦ Sem vlož, čo hovorí o týchto fotkách: PDF, webovú stránku, tabuľku ¦ Legg her det som handler om disse bildene: PDF-en, nettsiden, tabellen
+Dépose ici tout ce que tu as, même mélangé ¦ Sem vlož všetko, čo máš, aj pomiešané ¦ Legg her alt du har, selv blandet
+Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi. ¦ Daj všetko, čo máš, aj pomiešané: aplikácia to roztriedi a povie ti, čo s čím robiť. ¦ Gi alt du har, selv blandet: appen sorterer og sier hva du skal gjøre med hva.
+Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit. ¦ Daj všetko naraz, aj pomiešané: aplikácia povie, čo k čomu patrí, potom prepojí každú fotku s tým, čo o nej je napísané. ¦ Gi alt på én gang, selv blandet: appen sier hva som hører sammen, og kobler så hvert bilde til det som sies om det.
+Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre. ¦ Daj všetko naraz, aj pomiešané: aplikácia prepojí každú fotku s tým, čo o nej je napísané, a pred vložením čokoľvek skontroluješ. ¦ Gi alt samtidig, selv blandet: appen kobler hvert bilde til det som sies om det, og du sjekker før noe havner inne.
+Donner les photos ¦ Poskytnúť fotky ¦ Gi bildene
+Donner un dossier ¦ Poskytnúť priečinok ¦ Gi en mappe
+Dossier « {n} » créé, avec son panier 🧺 ¦ Priečinok „{n}“ bol vytvorený aj s košíkom 🧺 ¦ Mappen «{n}» laget, med sin kurv 🧺
+Étiquettes : {l} ¦ Štítky: {l} ¦ Etiketter: {l}
+Faire le recueil ¦ Vytvoriť zborník ¦ Lag samlingen
+=fichier de données ¦ dátový súbor|dátové súbory|dátových súborov ¦ datafil|datafiler
+Il ne parle d’aucune de ces photos. ¦ Nehovorí o žiadnej z týchto fotiek. ¦ Den nevner ingen av disse bildene.
+Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages. ¦ Pridá sa do zoznamu pod „Niečo iné“. V nastaveniach ju môžeš odstrániť. ¦ Det legges til listen, under «Noe annet». Du kan fjerne det i innstillingene.
+Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit. ¦ Hovoria o tom istom? Aplikácia ich môže prepojiť: každú fotku s tým, čo o nej je napísané. ¦ Handler de om det samme? Appen kan koble dem: hvert bilde med det som sies om det.
+Ils s’ajoutent à la liste « L’ajouter pour ». ¦ Pridajú sa do zoznamu „Pridať ho pre“. ¦ De legges til i listen «Legg den til for».
+Je cherche les photos dont il parle… ¦ Hľadám fotky, o ktorých hovorí… ¦ Jeg leter etter bildene det nevner…
+Je n’ai rien trouvé à lire ¦ Nenašiel som nič na čítanie ¦ Fant ingenting å lese
+je n’arrive pas à le lire : {err} ¦ Nedá sa to prečítať: {err} ¦ Kan ikke lese det: {err}
+Je n’arrive pas à ouvrir : {l}. ¦ Nedá sa otvoriť: {l}. ¦ Kan ikke åpne: {l}.
+Je ne m’en sers pas : {l}. ¦ Nepoužívam to: {l}. ¦ Bruker ikke: {l}.
+Je regarde « {nom} »… ¦ Pozerám sa na „{nom}“… ¦ Ser på «{nom}»…
+Je regarde les fichiers… ¦ Pozerám sa na súbory… ¦ Ser på filene…
+Joindre ces photos à la fiche ¦ Pripojiť tieto fotky ku karte ¦ Legg disse bildene til oppføringen
+Joindre cette photo à la fiche ¦ Pripojiť túto fotku ku karte ¦ Legg dette bildet til oppføringen
+L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent. ¦ Aplikácia povie, čo k čomu patrí: fotky a tabuľka tvoria zborník, PDF a webová stránka sa čítajú vedľa fotiek, o ktorých hovoria. ¦ Appen sier hva som hører sammen: bildene og tabellen danner en samling, PDF-en og nettsiden leses ved siden av bildene de handler om.
+L’app propose ce qui y est écrit, avec la page et la phrase. ¦ Aplikácia navrhne, čo je tam napísané, so stranou a vetou. ¦ Appen foreslår det som står der, med side og setning.
+L’app propose ce qui y est écrit, avec la page, la phrase, et la photo dont elle parle. ¦ Aplikácia navrhne, čo je tam napísané, so stranou, vetou a fotkou, o ktorej hovorí. ¦ Appen foreslår det som står der, med side, setning og bildet det handler om.
+l’armée et les guerres ¦ armáda a vojny ¦ hæren og krigene
+l’assistance ¦ sociálna pomoc ¦ sosialhjelp
+l’assistance et les hôpitaux ¦ sociálna pomoc a nemocnice ¦ sosialhjelp og sykehus
+l’enregistrement ¦ registračný úrad ¦ registerkontoret
+l’enseignement ¦ školstvo ¦ utdanning
+L’hôpital, l’hospice ¦ Nemocnica, útulok ¦ Sykehuset, forsorgshjemmet
+La guerre : victime, prisonnier, dommages ¦ Vojna: obeť, väzeň, škody ¦ Krigen: offer, fange, skader
+la justice ¦ súdy ¦ rettsvesenet
+La liste est vide. Ce qui est déjà rangé dans l’app y reste. ¦ Zoznam je prázdny. Čo je už v aplikácii uložené, zostáva tam. ¦ Listen er tom. Det som allerede er lagret i appen blir værende der.
+la page web « {nom} » et ses données ¦ webová stránka „{nom}“ a jej údaje ¦ nettsiden «{nom}» og dens data
+la police et les passeports ¦ polícia a pasy ¦ politiet og passene
+La réponse d’une IA ou d’un cousin : vérifiée ligne par ligne ¦ Odpoveď od AI alebo od príbuzného: overená riadok po riadku ¦ Svaret fra en KI eller en slektning: sjekket linje for linje
+La vie de sa commune ¦ Život v jeho obci ¦ Livet i kommunen
+le cadastre ¦ kataster ¦ matrikkelen
+Le panier du dossier de personnes « {n} » ¦ Košík priečinka osôb „{n}“ ¦ Kurven til personmappen «{n}»
+le tableau {l} ¦ tabuľka {l} ¦ tabellen {l}
+le travail ¦ práca a remeslá ¦ arbeid
+les biens nationaux ¦ národný majetok ¦ de nasjonale eiendommene
+Les biens nationaux, un émigré ¦ Národný majetok, emigrant z revolúcie ¦ Nasjonale eiendommer, en emigrant fra revolusjonen
+les cultes ¦ cirkevné záležitosti ¦ trossamfunn
+Les dossiers sont au-dessus de la liste ¦ Priečinky sú nad zoznamom ¦ Mappene er over listen
+Les dossiers sont en dessous de la liste ¦ Priečinky sú pod zoznamom ¦ Mappene er under listen
+les élections ¦ voľby ¦ valg
+les familles et les seigneuries d’avant 1790 ¦ rodiny a panstvá pred rokom 1790 ¦ slekter og herregårder før 1790
+les hypothèques ¦ hypotéky ¦ hypotek
+les justices de paix ¦ mierové súdy ¦ forliksrådene
+Les listes d’électeurs ¦ Zoznamy voličov ¦ Velgerlister
+Les noms du tableau, sur les photos du recueil ¦ Mená z tabuľky na fotkách zborníka ¦ Navnene i tabellen, på bildene i samlingen
+Les papiers d’une famille, d’une seigneurie ¦ Papiere rodiny alebo panstva ¦ Papirene til en familie, en herregård
+les papiers des communes ¦ obecné papiere ¦ kommunenes papirer
+Les photos dont il parle ¦ Fotky, o ktorých hovorí ¦ Bildene det nevner
+les photos du recueil « {title} » ¦ fotky zborníka „{title}“ ¦ bildene i samlingen «{title}»
+Les photos et le tableau : un recueil ¦ Fotky a tabuľka: zborník ¦ Bildene og tabellen: en samling
+Les ranger ensemble ¦ Zoradiť ich spolu ¦ Samle dem
+les tableaux {l} ¦ tabuľky {l} ¦ tabellene {l}
+les tribunaux de première instance ¦ okresné súdy ¦ tingrettene i første instans
+Lire « {nom} » ¦ Čítať „{nom}“ ¦ Les «{nom}»
+Lire avec les photos ¦ Čítať s fotkami ¦ Les med bildene
+Manquantes ¦ Chýbajúce ¦ Mangler
+Mes documents ¦ Moje dokumenty ¦ Mine dokumenter
+Mettre les dossiers au-dessus de la liste ¦ Dať priečinky nad zoznam ¦ Legg mappene over listen
+Mettre les dossiers en dessous de la liste ¦ Dať priečinky pod zoznam ¦ Legg mappene under listen
+Mettre les noms ¦ Pridať mená ¦ Legg til navnene
+Montrer les dossiers qui ont cette étiquette ¦ Ukázať priečinky s týmto štítkom ¦ Vis mappene med denne etiketten
+ne cite aucune de tes photos ¦ nespomína žiadnu z tvojich fotiek ¦ nevner ingen av bildene dine
+Nom, couleur, étiquettes, note… ¦ Názov, farba, štítky, poznámka… ¦ Navn, farge, etiketter, notat…
+Où montrer tous tes dossiers ¦ Kde zobraziť všetky tvoje priečinky ¦ Hvor alle mappene dine skal vises
+Ouvrir Documents ¦ Otvoriť Dokumenty ¦ Åpne Dokumenter
+Ouvrir la photo {k} ¦ Otvoriť fotku {k} ¦ Åpne bilde {k}
+Ouvrir son panier ¦ Otvoriť jeho košík ¦ Åpne kurven
+parle de tes photos ({l}…) ¦ hovorí o tvojich fotkách ({l}…) ¦ snakker om bildene dine ({l}…)
+Passer à la nouvelle fenêtre ¦ Prejsť do nového okna ¦ Gå til det nye vinduet
+personnes|Dossier ¦ Priečinok ¦ Mappe
+personnes|Dossiers ¦ Priečinky ¦ Mapper
+personnes|Tous les dossiers ¦ Všetky priečinky ¦ Alle mapper
+Photo {k} : c’est bien elle. ¦ Fotka {k}: presne ona. ¦ Bilde {k}: det stemmer.
+Photo {k} : ce n’est pas elle. ¦ Fotka {k}: nie je to ona. ¦ Bilde {k}: det stemmer ikke.
+=photo déjà là ¦ fotka už tam je|fotky už tam sú|fotiek už tam je ¦ bilde allerede der|bilder allerede der
+Photos d’un document ¦ Fotky k dokumentu ¦ Bilder av et dokument
+Photos, PDF, page web (.html), Word, tableau Excel ou LibreOffice, ou un .zip avec tout dedans. L’app les trie ici, sur ton ordinateur : rien ne part, et rien n’est ajouté sans toi. ¦ Fotky, PDF, webová stránka (.html), Word, tabuľka Excel alebo LibreOffice, alebo .zip so všetkým vo vnútri. Aplikácia ich tu roztriedi, na tvojom počítači: nič sa neposiela a nič sa nepridá bez teba. ¦ Bilder, PDF, nettside (.html), Word, Excel- eller LibreOffice-tabell, eller en .zip med alt inni. Appen sorterer dem her, på datamaskinen din: ingenting sendes, og ingenting legges til uten deg.
+Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit. ¦ Fotky, PDF, webová stránka, tabuľka: aplikácia roztriedi a prepojí každú fotku s tým, čo o nej je napísané. ¦ Bilder, PDF, nettside, tabell: appen sorterer og kobler hvert bilde til det som sies om det.
+Photos, PDF, page web, tableau : tout est trié et relié. ¦ Fotky, PDF, webová stránka, tabuľka: všetko je roztriedené a prepojené. ¦ Bilder, PDF, nettside, tabell: alt er sortert og koblet.
+Pour la fiche de {name} ¦ Pre kartu osoby {name} ¦ For oppføringen til {name}
+Pourquoi absents ? La liste officielle ne contient que les inventaires que les services d’archives départementales ont fournis à FranceArchives (version du 27 août 2025), et elle n’en a aucun pour eux. Leurs archives ont quand même leur propre site. ¦ Prečo chýbajú? Oficiálny zoznam obsahuje len súpisy, ktoré departementné archívy poskytli službe FranceArchives (verzia z 27. augusta 2025), a žiadny pre ne nemá. Ich archívy majú aj tak vlastnú stránku. ¦ Hvorfor mangler de? Den offisielle listen inneholder bare registrene arkivene i departementene har sendt til FranceArchives (versjon fra 27. august 2025), og den har ingen for dem. Arkivene deres har likevel sin egen nettside.
+Prendre aussi celles dont il ne parle pas ¦ Vziať aj tie, o ktorých nehovorí ¦ Ta også med dem det ikke nevner
+Ranger ce qu’on a trouvé (photos, PDF, page web) ¦ Roztriediť, čo sme našli (fotky, PDF, webová stránka) ¦ Lagre det vi fant (bilder, PDF, nettside)
+Ranger sans partir de là ¦ Roztriediť bez toho, aby sme odtiaľto začali ¦ Lagre uten å starte der
+Regarde là pour : {acte} ¦ Pozri tam: {acte} ¦ Se her etter: {acte}
+Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès. ¦ Jej karta zatiaľ nemá francúzsku obec: pridaj miesto narodenia, sobáša alebo úmrtia. ¦ Oppføringen har ingen fransk kommune ennå: legg til et fødested, vielsessted eller dødssted.
+Ses achats, ses ventes, ses dettes ¦ Jeho nákupy, predaje, dlhy ¦ Kjøp, salg, gjeld
+Ses terres, sa maison ¦ Jeho pozemky, jeho dom ¦ Jord, hus
+Son divorce ¦ Jeho rozvod ¦ Skilsmisse
+Son école ¦ Jeho škola ¦ Skolen
+Son métier, son entreprise ¦ Jeho povolanie, jeho podnik ¦ Yrke, virksomhet
+Son testament ¦ Jeho závet ¦ Testamentet
+Sujet retiré de la liste. ¦ Téma odstránená zo zoznamu. ¦ Emne fjernet fra listen.
+Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle. ¦ Tvoje {n} nemajú ani tabuľku, ani text. Ulož ich do Dokumentov alebo sem pridaj, čo o nich hovorí. ¦ De {n} har verken tabell eller tekst. Legg dem i Dokumenter, eller legg til her det som handler om dem.
+Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres. ¦ Tvoje {n} idú spolu s dokumentom: aplikácia si nechá tie, o ktorých hovorí, a na ostatné sa opýta. ¦ De {n} følger dokumentet: appen beholder dem det nevner, og spør deg om de andre.
+Tes sujets ¦ Tvoje témy ¦ Dine emner
+Tout d’un coup ¦ Všetko naraz ¦ Alt på én gang
+Tout enlever d’ici ¦ Odstrániť všetko odtiaľto ¦ Fjern alt herfra
+Tout ira dans l’enquête « {title} » ¦ Všetko pôjde do vyšetrovania „{title}“ ¦ Alt går til etterforskningen «{title}»
+toutes mes photos ¦ všetky moje fotky ¦ alle bildene mine
+Tu donnes tout : tes photos, le PDF, la page web, le tableau. ¦ Dávaš všetko: svoje fotky, PDF, webovú stránku, tabuľku. ¦ Du gir alt: bildene dine, PDF-en, nettsiden, tabellen.
+Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase. ¦ Overuješ jednu informáciu za druhou. Ide na správnu kartu, s fotkou, stranou a vetou. ¦ Du sjekker én opplysning om gangen. Den havner på riktig oppføring, med bildet, siden og setningen.
+Un autre papier ¦ Iný papier ¦ Et annet papir
+Un enfant trouvé, un enfant assisté ¦ Nájdenec, dieťa v opatrovníctve ¦ Et funnet barn, et barn under forsorg
+un livre en images : « {nom} » ¦ kniha v obrazoch: „{nom}“ ¦ en bok i bilder: «{nom}»
+Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher. ¦ Košík s rovnakým menom, s osobami z priečinka: na odloženie toho, čo ešte musíš hľadať. ¦ En kurv med samme navn, med personene i mappen: for å legge til side det du fortsatt skal lete etter.
+Un passeport, une naturalisation ¦ Pas, naturalizácia ¦ Et pass, en naturalisering
+Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier. ¦ Hovorí PDF, webová stránka alebo tabuľka o týchto fotkách? Aplikácia môže všetko prepojiť. ¦ Nevner en PDF, en nettside eller en tabell disse bildene? Appen kan koble alt.
+Un prêtre, une religieuse, une confrérie ¦ Kňaz, mníška, bratstvo ¦ En prest, en nonne, et brorskap
+Un procès, une condamnation, la prison ¦ Súd, odsúdenie, väzenie ¦ En rettssak, en dom, fengsel
+Un sujet à toi ¦ Tvoja vlastná téma ¦ Et tema som er ditt
+Un sujet à toi… ¦ Tvoja vlastná téma… ¦ Et tema som er ditt…
+Une médaille, un moulin, un naufrage… ¦ Medaila, mlyn, lodné nešťastie… ¦ En medalje, en mølle, et forlis…
+Une tutelle, un conseil de famille ¦ Opatrníctvo, rodinná rada ¦ Et formynderskap, et familieråd
+Voici l’ordre à suivre ¦ Tu je poradie, ktoré treba dodržať ¦ Her er rekkefølgen
+Voici quoi faire ¦ Tu je, čo treba urobiť ¦ Her er hva du skal gjøre
+Y mettre aussi les personnes que je rangerai plus tard dans ce dossier ¦ Pridať sem aj osoby, ktoré do tohto priečinka uložím neskôr ¦ Legg også inn personene jeg senere legger i denne mappen
+# serveur
+Impossible de supprimer {file} ¦ Nemožno vymazať {file} ¦ Kan ikke slette {file}
+Suppression globale INSEE interrompue : {err} ¦ Globálne vymazanie údajov INSEE bolo prerušené: {err} ¦ Global sletting av INSEE-data ble avbrutt: {err}
+Snapshot incomplet pour {nom}. ¦ Neúplný snímok pre {nom}. ¦ Ufullstendig øyeblikksbilde for {nom}.
+Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« {nom} ») : elle n’est pas ouverte. ¦ Tento archív obsahuje poškodený súbor alebo súbor väčší, než sa uvádzalo („{nom}“): nebol otvorený. ¦ Dette arkivet inneholder en fil som er skadet eller større enn oppgitt («{nom}»): det åpnes ikke.
+Cette archive contient un chemin interdit (« {nom} ») : elle n’est pas ouverte. ¦ Tento archív obsahuje zakázanú cestu („{nom}“): nebol otvorený. ¦ Dette arkivet inneholder en forbudt bane («{nom}»): det åpnes ikke.
+Cette archive contient un fichier anormal (« {nom} ») : elle n’est pas ouverte. ¦ Tento archív obsahuje neobvyklý súbor („{nom}“): nebol otvorený. ¦ Dette arkivet inneholder en unormal fil («{nom}»): det åpnes ikke.
+Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint). ¦ Nemožno vrátiť späť: táto karta bola medzitým prepojená s osobami (rodičmi, deťmi alebo manželom či manželkou). ¦ Kan ikke angre: denne oppføringen er i mellomtiden koblet til personer (foreldre, barn eller ektefelle).
+Téléchargement interrompu. Vérifie la connexion à Internet. ¦ Sťahovanie bolo prerušené. Skontroluj pripojenie k internetu. ¦ Nedlastingen ble avbrutt. Sjekk internettforbindelsen.
+Téléchargement interrompu ({err}). Vérifie la connexion à Internet. ¦ Sťahovanie bolo prerušené ({err}). Skontroluj pripojenie k internetu. ¦ Nedlastingen ble avbrutt ({err}). Sjekk internettforbindelsen.
+Ce fichier n’est pas un fichier d’adresses de la BAN (colonne « {nom} » absente). ¦ Tento súbor nie je súborom adries BAN (chýba stĺpec „{nom}“). ¦ Denne filen er ikke en BAN-adressefil (kolonnen «{nom}» mangler).
+Le site ne répond pas : vérifie la connexion à internet. ¦ Lokalita neodpovedá: skontroluj pripojenie k internetu. ¦ Nettstedet svarer ikke: sjekk internettforbindelsen.
+Le site ne répond pas ({err}) : vérifie la connexion à internet. ¦ Lokalita neodpovedá ({err}): skontroluj pripojenie k internetu. ¦ Nettstedet svarer ikke ({err}): sjekk internettforbindelsen.
+Chiffrement impossible : {file} ¦ Šifrovanie nie je možné: {file} ¦ Kryptering mislyktes: {file}
+Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : {nom}). ¦ Tento súbor nie je databázou aplikácie Carnet numérique des ancêtres (chýbajú tabuľky: {nom}). ¦ Denne filen er ikke en database for Carnet numérique des ancêtres (manglende tabeller: {nom}).
+La base est abîmée (contrôle d’intégrité : {err}). ¦ Databáza je poškodená (kontrola integrity: {err}). ¦ Databasen er skadet (integritetskontroll: {err}).
+Copie impossible : {file} ¦ Kopírovanie nie je možné: {file} ¦ Kopiering mislyktes: {file}
+Tableau trop lourd. ¦ Tabuľka je príliš veľká. ¦ Tabellen er for stor.
+Trop de liens sur une seule parcelle ({n} au plus). ¦ Príliš veľa prepojení na jeden pozemok (najviac {n}). ¦ For mange lenker på én parsell (maks {n}).
+Carnet introuvable. ¦ Zošit sa nenašiel. ¦ Notatboken ble ikke funnet.
+Sorte de ligne impossible. ¦ Tento druh riadku nie je možný. ¦ Denne typen linje er ikke mulig.
+Fichier trop gros (4 Mo au plus). ¦ Súbor je príliš veľký (najviac 4 MB). ¦ Filen er for stor (maks 4 MB).
+Partie inconnue. ¦ Neznáma časť. ¦ Ukjent del.
+Trop de formes dans une couche ({n} au plus). ¦ Príliš veľa tvarov v jednej vrstve (najviac {n}). ¦ For mange former i ett lag (maks {n}).
+Trop de couches sur une carte ({n} au plus). ¦ Príliš veľa vrstiev na jednej mape (najviac {n}). ¦ For mange lag på ett kart (maks {n}).
+Ce fichier n’a pas les colonnes attendues ({nom} manque) : rien n’a été installé. ¦ Tento súbor nemá očakávané stĺpce (chýba {nom}): nič nebolo nainštalované. ¦ Denne filen har ikke de forventede kolonnene ({nom} mangler): ingenting ble installert.
+La base est trop grande pour cet export (plus de {n} fiches). ¦ Databáza je príliš veľká na tento export (viac než {n} kariet). ¦ Databasen er for stor for denne eksporten (mer enn {n} oppføringer).
+Annuaire des entreprises injoignable. ¦ Adresár podnikov nie je dostupný. ¦ Bedriftsregisteret kan ikke nås.
+Annuaire des entreprises injoignable : {err}. ¦ Adresár podnikov nie je dostupný: {err}. ¦ Bedriftsregisteret kan ikke nås: {err}.
+Copie illisible. ¦ Nečitateľná kópia. ¦ Uleselig kopi.
+Fichier Hérédis non reconnu (table « {nom} » absente). Les fichiers Hérédis antérieurs à 2019 doivent être exportés en GEDCOM. ¦ Súbor Hérédis sa nepoznal (chýba tabuľka „{nom}“). Súbory Hérédis staršie ako 2019 treba exportovať do formátu GEDCOM. ¦ Hérédis-filen ble ikke gjenkjent (tabellen «{nom}» mangler). Hérédis-filer eldre enn 2019 må eksporteres som GEDCOM.
+copie illisible ({err}) : disque ou clé à vérifier ¦ nečitateľná kópia ({err}): skontroluj disk alebo kľúč USB ¦ uleselig kopi ({err}): sjekk disken eller minnepinnen
+Fichier manquant dans le modèle : {file} ¦ V šablóne chýba súbor: {file} ¦ Fil mangler i malen: {file}
+Ce modèle utilise une compression ({nom}) que le plan ne sait pas encore lire. ¦ Táto šablóna používa kompresiu ({nom}), ktorú plán zatiaľ nevie čítať. ¦ Denne modellen bruker en komprimering ({nom}) som planen ennå ikke kan lese.
+Fichier manquant dans le pack : {file} ¦ V balíku chýba súbor: {file} ¦ Fil mangler i pakken: {file}
+Fichier trop gros dans le pack : {file} ¦ V balíku je súbor príliš veľký: {file} ¦ Fil for stor i pakken: {file}
+Lecture impossible : {file} ¦ Nemožno čítať: {file} ¦ Kan ikke lese: {file}
+Pas de réponse de {nom} : vérifie la connexion à Internet. ¦ Žiadna odpoveď od {nom}: skontroluj pripojenie k internetu. ¦ Ingen svar fra {nom}: sjekk internettforbindelsen.
+La source a répondu « {err} » pour {nom}. ¦ Zdroj odpovedal „{err}“ pre {nom}. ¦ Kilden svarte «{err}» for {nom}.
+Ce fichier n’est pas une base RootsMagic : la table {nom} manque. ¦ Tento súbor nie je databázou RootsMagic: chýba tabuľka {nom}. ¦ Denne filen er ikke en RootsMagic-database: tabellen {nom} mangler.
+Ce fichier n’est pas une base RootsMagic lisible : la table {nom} n’a pas ses colonnes habituelles. ¦ Tento súbor nie je čitateľnou databázou RootsMagic: tabuľka {nom} nemá obvyklé stĺpce. ¦ Denne filen er ikke en lesbar RootsMagic-database: tabellen {nom} har ikke de vanlige kolonnene.
+Ce fichier Gramps est anormalement gros une fois ouvert (plus de {n} Mo) : il n’est pas ouvert. ¦ Tento súbor Gramps je po otvorení neobvykle veľký (viac než {n} MB): nebol otvorený. ¦ Denne Gramps-filen er unormalt stor når den er pakket ut (mer enn {n} MB): den åpnes ikke.
+Ce fichier Gramps est trop gros (plus de {n} Mo). ¦ Tento súbor Gramps je príliš veľký (viac než {n} MB). ¦ Denne Gramps-filen er for stor (mer enn {n} MB).
+Ce paquet Gramps contient un chemin interdit (« {nom} ») : il n’est pas ouvert. ¦ Tento balík Gramps obsahuje zakázanú cestu („{nom}“): nebol otvorený. ¦ Denne Gramps-pakken inneholder en forbudt bane («{nom}»): den åpnes ikke.
+Impossible d’annuler : le lieu n° {n} existe de nouveau. ¦ Nemožno vrátiť späť: miesto č. {n} existuje znova. ¦ Kan ikke angre: sted nr. {n} finnes igjen.
+Pas assez de place sur le disque pour ce pack (il faut environ {n} Go de libres). ¦ Na disku nie je dosť miesta pre tento balík (treba asi {n} GB voľného miesta). ¦ Ikke nok plass på disken for denne pakken (omtrent {n} GB ledig plass kreves).
+Impossible d’écrire la copie de sécurité « {file} ». ¦ Nemožno zapísať bezpečnostnú kópiu „{file}“. ¦ Kan ikke skrive sikkerhetskopien «{file}».
+Projet vide. ¦ Prázdny projekt. ¦ Tomt prosjekt.
+L’aperçu léger n’a pas pu être fait. ¦ Ľahký náhľad sa nepodarilo vytvoriť. ¦ Den lette forhåndsvisningen kunne ikke lages.
+L’aperçu léger n’a pas pu être fait ({err}). ¦ Ľahký náhľad sa nepodarilo vytvoriť ({err}). ¦ Den lette forhåndsvisningen kunne ikke lages ({err}).
+Fichier de réponses refusé : il contient du HTML (« {nom} »). ¦ Súbor s odpoveďami bol odmietnutý: obsahuje HTML („{nom}“). ¦ Svarfilen ble avvist: den inneholder HTML («{nom}»).
+Ce fichier est trop gros pour un fichier de réponses ({n} Ko au plus). ¦ Tento súbor je príliš veľký na súbor s odpoveďami (najviac {n} KB). ¦ Filen er for stor for en svarfil (maks {n} KB).
+Fichier de réponses refusé : il contient des données inattendues (« {nom} »). ¦ Súbor s odpoveďami bol odmietnutý: obsahuje neočakávané údaje („{nom}“). ¦ Svarfilen ble avvist: den inneholder uventede data («{nom}»).
+Fichier de réponses incomplet : « {nom} » manque. ¦ Súbor s odpoveďami je neúplný: chýba „{nom}“. ¦ Ufullstendig svarfil: «{nom}» mangler.
+Une carte garde {n} photos et vidéos au plus. ¦ Jedna mapa uchováva najviac {n} fotografií a videí. ¦ Et kart beholder maks {n} bilder og videoer.
+Relation introuvable. ¦ Vzťah sa nenašiel. ¦ Relasjon ikke funnet.
+la copie n’a pas passé le contrôle d’intégrité ({err}) ¦ kópia neprešla kontrolou integrity ({err}) ¦ kopien besto ikke integritetskontrollen ({err})
+Cette copie est abîmée (contrôle d’intégrité : {err}) : choisis-en une autre. ¦ Táto kópia je poškodená (kontrola integrity: {err}): vyber inú. ¦ Denne kopien er skadet (integritetskontroll: {err}): velg en annen.
+Trop de personnes sur un seul acte ({n} au plus). ¦ Príliš veľa osôb na jednom zázname (najviac {n}). ¦ For mange personer på én akt (maks {n}).
+Trop de biens sur un seul acte ({n} au plus). ¦ Príliš veľa majetkov na jednom zázname (najviac {n}). ¦ For mange eiendeler på én akt (maks {n}).
+Table inconnue. ¦ Neznáma tabuľka. ¦ Ukjent tabell.
+Sorte de soin inconnue. ¦ Neznámy druh ošetrenia. ¦ Ukjent type behandling.
+Donne une note entre 1 et {n}. ¦ Daj hodnotenie medzi 1 a {n}. ¦ Gi en vurdering mellom 1 og {n}.
+Page inconnue. ¦ Neznáma stránka. ¦ Ukjent side.
+Plan introuvable. ¦ Plán sa nenašiel. ¦ Plan ikke funnet.
+Case inconnue. ¦ Neznáme políčko. ¦ Ukjent felt.
+Accueil introuvable. ¦ Domov sa nenašiel. ¦ Fosterhjem ikke funnet.
+Dis quel soin. ¦ Povedz, aké ošetrenie sa poskytlo. ¦ Si hvilken behandling som ble gitt.
+Petit introuvable. ¦ Mláďa sa nenašlo. ¦ Ungdyr ikke funnet.
+Sorte de ligne inconnue. ¦ Neznámy druh riadku. ¦ Ukjent linjetype.
+Professionnel introuvable. ¦ Odborník sa nenašiel. ¦ Fagperson ikke funnet.
+Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Export nie je možný: dôverné položky sa nepodarilo odstrániť. Skús to znova o chvíľu. ¦ Eksport ikke mulig: de konfidensielle elementene kunne ikke fjernes. Prøv igjen om et øyeblikk.
+Ce dossier ne peut pas être modifié : {file} ¦ Tento priečinok nemožno zmeniť: {file} ¦ Denne mappen kan ikke endres: {file}
+Rien n’a été fusionné : {err} ¦ Nič sa nezlúčilo: {err} ¦ Ingenting ble slått sammen: {err}
+Annulation impossible : {err} ¦ Vrátenie späť nie je možné: {err} ¦ Kan ikke angre: {err}
+Mesure introuvable. ¦ Miera sa nenašla. ¦ Måling ikke funnet.
+Impossible de créer le dossier {file}. ¦ Nemožno vytvoriť priečinok {file}. ¦ Kan ikke opprette mappen {file}.
+Le service a répondu par une erreur ({n}). ¦ Služba odpovedala chybou ({n}). ¦ Tjenesten svarte med en feil ({n}).
+Le service a répondu par une erreur ({n}) : {err}. ¦ Služba odpovedala chybou ({n}): {err}. ¦ Tjenesten svarte med en feil ({n}): {err}.
+Un classeur a de 1 à {n} feuilles. ¦ Zošit má 1 až {n} hárkov. ¦ En arbeidsbok har fra 1 til {n} ark.
+lecture automatique ¦ automatické čítanie ¦ automatisk lesing
+lecture|facile ¦ ľahké ¦ lett
+lecture|moyen ¦ stredné ¦ middels
+lecture|difficile ¦ ťažké ¦ vanskelig
+Meilleur : {n} % ¦ Najlepšie: {n} % ¦ Best: {n} %
+lecture|« le 3e 7bre » = le 3 septembre ¦ „le 3e 7bre“ = 3. september ¦ «le 3e 7bre» = 3. september
+lecture|« Martin Pierre id. » = même métier, même lieu… ¦ „Martin Pierre id.“ = rovnaké povolanie, rovnaké miesto… ¦ «Martin Pierre id.» = samme yrke, samme sted…
+lecture|« d° » dans la colonne du lieu = même lieu ¦ „d°“ v stĺpci miesta = rovnaké miesto ¦ «d°» i stedskolonnen = samme sted
+lecture|« baptizatus est » = a été baptisé ¦ „baptizatus est“ = bol pokrstený ¦ «baptizatus est» = ble døpt
+lecture|« natus heri » = né hier ¦ „natus heri“ = narodený včera ¦ «natus heri» = født i går
+lecture|« filius defuncti Joannis » = fils de feu Jean ¦ „filius defuncti Joannis“ = syn zosnulého Jána ¦ «filius defuncti Joannis» = sønn av avdøde Johannes
+lecture|« filius Petri » = fils de Pierre ¦ „filius Petri“ = syn Petra ¦ «filius Petri» = sønn av Petrus
+lecture|« die prima », « die decima » : le jour peut aussi être au féminin ¦ „die prima“, „die decima“: deň môže byť aj v ženskom rode ¦ «die prima», «die decima»: dagen kan også være i feminin
+lecture|« ἀναδόχου ὄντος τοῦ … » = le parrain étant … ¦ „ἀναδόχου ὄντος τοῦ …“ = krstný otec bol … ¦ «ἀναδόχου ὄντος τοῦ …» = gudfaren var …
+lecture|« ist getauft worden » = a été baptisé ¦ „ist getauft worden“ = bol pokrstený ¦ «ist getauft worden» = ble døpt
+lecture|« alt 72 Jahre » = âgé de 72 ans ¦ „alt 72 Jahre“ = vo veku 72 rokov ¦ «alt 72 Jahre» = 72 år gammel
+lecture|« den 3ten » = le 3 ¦ „den 3ten“ = 3. ¦ «den 3ten» = den 3.
+lecture|« en oad a 70 bloaz » = à l’âge de 70 ans ¦ „en oad a 70 bloaz“ = vo veku 70 rokov ¦ «en oad a 70 bloaz» = i en alder av 70 år
+lecture|« dia vint de maig de l’any mil set-cents » = le 20 mai 1700 ¦ „dia vint de maig de l’any mil set-cents“ = 20. máj 1700 ¦ «dia vint de maig de l’any mil set-cents» = 20. mai 1700
+lecture|« 70 godina » = 70 ans ¦ „70 godina“ = 70 rokov ¦ «70 godina» = 70 år
+lecture|« 72 Aar gammel » = âgé de 72 ans ¦ „72 Aar gammel“ = vo veku 72 rokov ¦ «72 Aar gammel» = 72 år gammel
+lecture|« 64 éves » = âgé de 64 ans ¦ „64 éves“ = vo veku 64 rokov ¦ «64 éves» = 64 år gammel
+lecture|« nato ieri » = né hier ¦ „nato ieri“ = narodený včera ¦ «nato ieri» = født i går
+lecture|« 70 metų » = 70 ans ¦ „70 metų“ = 70 rokov ¦ «70 metų» = 70 år
+lecture|« is gedoopt » = a été baptisé ¦ „is gedoopt“ = bol pokrstený ¦ «is gedoopt» = ble døpt
+lecture|« oud zestig jaren » = âgé de soixante ans ¦ „oud zestig jaren“ = vo veku šesťdesiat rokov ¦ «oud zestig jaren» = seksti år gammel
+lecture|« 26 Aar » = 26 ans ¦ „26 Aar“ = 26 rokov ¦ «26 Aar» = 26 år
+lecture|« na chrzcie świętym » = au saint baptême ¦ „na chrzcie świętym“ = pri svätom krste ¦ «na chrzcie świętym» = ved den hellige dåp
+lecture|« z jego małżonki » = de son épouse ¦ „z jego małżonki“ = od jeho manželky ¦ «z jego małżonki» = av hans hustru
+lecture|« aos vinte dias do mês de maio » = le 20 mai ¦ „aos vinte dias do mês de maio“ = 20. mája ¦ «aos vinte dias do mês de maio» = 20. mai
+lecture|« mil oitocentos e vinte » = 1820 ¦ „mil oitocentos e vinte“ = 1820 ¦ «mil oitocentos e vinte» = 1820
+lecture|« de 70 ani » = âgé de 70 ans ¦ „de 70 ani“ = vo veku 70 rokov ¦ «de 70 ani» = 70 år gammel
+lecture|« 60 rokov » = 60 ans ¦ „60 rokov“ = 60 rokov ¦ «60 rokov» = 60 år
+lecture|« 68 let » = 68 ans ¦ „68 let“ = 68 rokov ¦ «68 let» = 68 år
+lecture|« 74 år gammal » = âgé de 74 ans ¦ „74 år gammal“ = vo veku 74 rokov ¦ «74 år gammal» = 74 år gammel
+lecture|« 64 let » = 64 ans ¦ „64 let“ = 64 rokov ¦ «64 let» = 64 år

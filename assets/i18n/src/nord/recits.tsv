@@ -5,12 +5,12 @@ père ¦ otec ¦ far ¦ far
 mère ¦ matka ¦ mor ¦ mor
 grand-père ¦ dědeček ¦ farfar/morfar ¦ bedstefar
 grand-mère ¦ babička ¦ farmor/mormor ¦ bedstemor
-arrière-grand-père ¦ pradědeček ¦ gammelfarfar ¦ oldefar
-arrière-grand-mère ¦ prababička ¦ gammelfarmor ¦ oldemor
-arrière-arrière-grand-père ¦ prapradědeček ¦ farfars farfar ¦ tipoldefar
-arrière-arrière-grand-mère ¦ praprababička ¦ farfars farmor ¦ tipoldemor
-arrière-arrière-arrière-grand-père ¦ praprapradědeček ¦ anfader i sjätte led ¦ tiptipoldefar
-arrière-arrière-arrière-grand-mère ¦ prapraprababička ¦ anmoder i sjätte led ¦ tiptipoldemor
+arrière-grand-père ¦ pradědeček ¦ gammelmorfar/-farfar ¦ oldefar
+arrière-grand-mère ¦ prababička ¦ gammelmormor/-farmor ¦ oldemor
+arrière-arrière-grand-père ¦ prapradědeček ¦ gammelgammelmorfar/-farfar ¦ tipoldefar
+arrière-arrière-grand-mère ¦ praprababička ¦ gammelgammelmormor/-farmor ¦ tipoldemor
+arrière-arrière-arrière-grand-père ¦ praprapradědeček ¦ gammelgammelgammelmorfar/-farfar ¦ tiptipoldefar
+arrière-arrière-arrière-grand-mère ¦ prapraprababička ¦ gammelgammelgammelmormor/-farmor ¦ tiptipoldemor
 ancêtre à la {n}e génération ¦ předek v {n}. generaci ¦ anfader i generation {n} ¦ ane i {n}. generation
 {kin} de {name} ¦ {kin} osoby {name} ¦ {kin} till {name} ¦ {kin} til {name}
 Il est né {when}{where}. ¦ Narodil se {when}{where}. ¦ Han föddes {when}{where}. ¦ Han blev født {when}{where}.
@@ -108,7 +108,7 @@ Dans la vraie vie, {first} a épousé {name}{when}{where}. ¦ Ve skutečnosti {f
 Partir ? ¦ Odejít? ¦ Ge sig av? ¦ Rejse væk?
 La vie est dure{where}. On parle de partir… ¦ Život je těžký{where}. Mluví se o odchodu… ¦ Livet är hårt{where}. Man talar om att ge sig av… ¦ Livet er hårdt{where}. Man taler om at rejse…
 Partir pour {place} ¦ Odejít do: {place} ¦ Resa till {place} ¦ Rejse til {place}
-Rester au pays ¦ Zůstat doma ¦ Stanna kvar hemma ¦ Blive hjemme
+Rester au pays ¦ Zůstat v rodné zemi ¦ Stanna kvar hemma ¦ Blive i hjemlandet
 Dans la vraie vie, {name} a fini sa route à {place}. ¦ Ve skutečnosti {name} skončil(a) svou cestu v místě {place}. ¦ I verkligheten slutade {name} sin färd i {place}. ¦ I virkeligheden endte {name} sin rejse i {place}.
 On parle de partir pour la ville… ¦ Mluví se o odchodu do města… ¦ Man talar om att flytta till staden… ¦ Man taler om at flytte til byen…
 Partir ¦ Odejít ¦ Ge dig av ¦ Rejse
@@ -413,10 +413,10 @@ Les photos choisies, les couleurs et le style de départ ¦ Vybrané fotky, barv
 📷 sur une carte : choisir et recadrer sa photo. ¦ 📷 na kartě: vybrat a oříznout její fotku. ¦ 📷 på ett kort: välj och beskär dess foto. ¦ 📷 på et kort: vælg og beskær dets foto.
 {n} familles de 6 cartes ({total} cartes). ¦ Rodin po 6 kartách: {n} ({total} karet). ¦ {n} familjer med 6 kort ({total} kort). ¦ {n} familier med 6 kort ({total} kort).
 Choisir et recadrer la photo de {name} ¦ Vybrat a oříznout fotku osoby {name} ¦ Välj och beskär {name}s foto ¦ Vælg og beskær {name}s foto
-Le grand-père ¦ Dědeček ¦ Farfadern ¦ Bedstefaren
+Le grand-père ¦ Dědeček ¦ Farfar/morfar ¦ Bedstefaren
 Le fils ¦ Syn ¦ Sonen ¦ Sønnen
 Jeu des familles ¦ Kvarteto ¦ Kvartett ¦ Kvartet
-La grand-mère ¦ Babička ¦ Farmodern ¦ Bedstemoren
+La grand-mère ¦ Babička ¦ Farmor/mormor ¦ Bedstemoren
 La fille ¦ Dcera ¦ Dottern ¦ Datteren
 Les planches de cartes (et leurs dos), avec la règle du jeu ¦ Archy karet (a jejich rub) s pravidly hry ¦ Kortarken (och deras baksidor), med spelreglerna ¦ Kortarkene (og deres bagsider), med spillereglerne
 Arbre à colorier ¦ Strom k vybarvení ¦ Träd att färglägga ¦ Træ til at farvelægge
@@ -649,9 +649,9 @@ Gémeaux ¦ Blíženci ¦ Tvillingarna ¦ Tvillingerne
 Bouvier ¦ Pastýř ¦ Björnvaktaren ¦ Bjørnevogteren
 Taureau ¦ Býk ¦ Oxen ¦ Tyren
 Petite Ourse ¦ Malá medvědice ¦ Lilla björn ¦ Lille Bjørn
-Cocher ¦ Vozka ¦ Kusken ¦ Kusken
+Cocher ¦ Zaškrtnout ¦ Kryssa i ¦ Markér
 Grand Chien ¦ Velký pes ¦ Stora hund ¦ Store Hund
-Vierge ¦ Panna ¦ Jungfrun ¦ Jomfruen
+Vierge ¦ Prázdný ¦ Tom ¦ Tom
 boussole|N ¦ S ¦ N ¦ N
 boussole|E ¦ V ¦ Ö ¦ Ø
 boussole|S ¦ J ¦ S ¦ S
@@ -796,7 +796,7 @@ tout l’arbre ¦ celý strom ¦ hela trädet ¦ hele træet
 Tempo ¦ Tempo ¦ Tempo ¦ Tempo
 lent ¦ pomalé ¦ långsamt ¦ langsomt
 normal ¦ normální ¦ normalt ¦ normalt
-vif ¦ svižné ¦ livligt ¦ livligt
+vif ¦ živé ¦ livligt ¦ livligt
 Chaque naissance est une note : plus aiguë pour les générations proches, plus longue pour une longue vie, au timbre plus doux pour les femmes ; chaque mariage, un accord ; chaque décès, une note grave. ¦ Každé narození je nota: vyšší pro blízké generace, delší pro dlouhý život, jemnější barvy pro ženy; každý sňatek akord; každé úmrtí hluboká nota. ¦ Varje födelse är en ton: ljusare för nära generationer, längre för ett långt liv, mjukare klang för kvinnor; varje vigsel ett ackord; varje dödsfall en djup ton. ¦ Hver fødsel er en tone: lysere for nære generationer, længere for et langt liv, blødere klang for kvinder; hvert bryllup en akkord; hvert dødsfald en dyb tone.
 Fichier son (WAV) ¦ Zvukový soubor (WAV) ¦ Ljudfil (WAV) ¦ Lydfil (WAV)
 {b} naissances, {m} mariages, {d} décès — {s} secondes ¦ Narození: {b}, sňatky: {m}, úmrtí: {d} — {s} sekund ¦ {b} födslar, {m} vigslar, {d} dödsfall — {s} sekunder ¦ {b} fødsler, {m} bryllupper, {d} dødsfald — {s} sekunder
@@ -932,7 +932,7 @@ Prix : {price} ¦ Cena: {price} ¦ Pris: {price} ¦ Pris: {price}
 {n} membres de la famille en vie ¦ Žijících členů rodiny: {n} ¦ {n} släktingar i livet ¦ {n} familiemedlemmer i live
 Carnet ¦ Rodinná oznámení ¦ Familjenotiser ¦ Familiemeddelelser
 Nouvelles des nôtres ¦ Zprávy o našich ¦ Nytt om de våra ¦ Nyt om vores egne
-Anniversaires ¦ Narozeniny ¦ Födelsedagar ¦ Fødselsdage
+Anniversaires ¦ Výročí ¦ Årsdagar ¦ Årsdage
 {n} centimes ¦ {n} centimů ¦ {n} centimer ¦ {n} centimer
 Le kilo de pain : environ {price}. ¦ Kilo chleba: asi {price}. ¦ Ett kilo bröd: cirka {price}. ¦ Et kilo brød: cirka {price}.
 Qui fait quoi ¦ Kdo co dělá ¦ Vem gör vad ¦ Hvem laver hvad

@@ -96,7 +96,7 @@ Impossible d’ouvrir l’archive. ¦ Arkistoa ei voi avata. ¦ Az archívum nem
 Aucune base (.db) dans cette archive. ¦ Tässä arkistossa ei ole tietokantaa (.db). ¦ Ebben az archívumban nincs adatbázis (.db).
 Fichier introuvable ou illisible. ¦ Tiedostoa ei löydy tai sitä ei voi lukea. ¦ A fájl nem található vagy olvashatatlan.
 Fiche trop volumineuse. ¦ Kortti on liian suuri. ¦ Az adatlap túl nagy.
-Tableau introuvable. ¦ Taulukkoa ei löydy. ¦ A tábla nem található.
+Tableau introuvable. ¦ Ilmoitustaulua ei löydy. ¦ A tábla nem található.
 Tableau trop lourd : retire quelques dessins. ¦ Taulukko on liian raskas: poista joitakin piirroksia. ¦ A tábla túl nagy: távolíts el néhány rajzot.
 Tableau parent introuvable. ¦ Ylätason taulukkoa ei löydy. ¦ A szülőtábla nem található.
 Parcelle introuvable. ¦ Palstaa ei löydy. ¦ A földrészlet nem található.
@@ -115,7 +115,7 @@ Objet introuvable. ¦ Esinettä ei löydy. ¦ A tárgy nem található.
 Souvenir introuvable ¦ Muistoa ei löydy ¦ Az emlék nem található
 Type inconnu ¦ Tuntematon tyyppi ¦ Ismeretlen típus
 Adresse invalide ¦ Virheellinen osoite ¦ Érvénytelen cím
-Salon introuvable ¦ Huonetta ei löydy ¦ A szoba nem található
+Salon introuvable ¦ Messuja ei löydy ¦ A kiállítás nem található
 Alerte inconnue. ¦ Tuntematon hälytys. ¦ Ismeretlen figyelmeztetés.
 Texte illisible. ¦ Tekstiä ei voi lukea. ¦ Olvashatatlan szöveg.
 Date d’envoi incorrecte. ¦ Virheellinen lähetyspäivä. ¦ Hibás küldési dátum.
@@ -600,8 +600,8 @@ kin|son ancêtre ({n} générations) ¦ hänen esivanhempansa ({n} sukupolvea) �
 kin|sa fille ¦ hänen tyttärensä ¦ a lánya
 kin|son fils ¦ hänen poikansa ¦ a fia
 kin|son enfant ¦ hänen lapsensa ¦ a gyermeke
-kin|sa petite-fille ¦ hänen tyttärentyttärensä ¦ az unokája (lány)
-kin|son petit-fils ¦ hänen pojanpoikansa ¦ az unokája (fiú)
+kin|sa petite-fille ¦ hänen pojantyttärensä / tyttärentyttärensä ¦ az unokája (lány)
+kin|son petit-fils ¦ hänen pojanpoikansa / tyttärenpoikansa ¦ az unokája (fiú)
 kin|son petit-enfant ¦ hänen lapsenlapsensa ¦ az unokája
 kin|son descendant ({n} générations) ¦ hänen jälkeläisensä ({n} sukupolvea) ¦ a leszármazottja ({n} nemzedék)
 {name} marié à {kin} ¦ {name} naimisissa: {kin} ¦ {name} házastársa: {kin}

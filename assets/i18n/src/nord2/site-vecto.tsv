@@ -539,7 +539,7 @@ interactif ¦ interaktívny ¦ interaktivt
 palpable ¦ hmatateľný ¦ håndgripelig
 transparent ¦ priehľadný ¦ transparent
 vide ¦ prázdny ¦ tomt
-intégré ¦ vložený ¦ innebygd
+intégré ¦ vstavané ¦ innebygd
 métadonnées ¦ metadáta ¦ metadata
 listé ¦ uvedený v zozname ¦ listet
 avec libellé ¦ s popisom ¦ med etikett
@@ -554,7 +554,7 @@ un img ¦ jeden img ¦ én img
 soutien aux scripts ¦ podpora skriptov ¦ skriptstøtte
 script, data, ou documentation du script ¦ skript, dáta alebo dokumentácia skriptu ¦ skript, data eller skriptdokumentasjon
 selon SVG ¦ podľa SVG ¦ ifølge SVG
-flux ¦ tokový obsah ¦ flytinnhold
+flux ¦ tok ¦ flyt
 tous les éléments ¦ všetky prvky ¦ alle elementer
 voir chaque propriété ¦ pozri jednotlivé vlastnosti ¦ se hver egenskap
 éléments positionnés ¦ umiestnené prvky ¦ posisjonerte elementer
@@ -1603,7 +1603,7 @@ Montrer ou cacher le panneau des réglages ¦ Zobraziť alebo skryť panel nasta
 Montrer ou cacher le panneau « Ceci est… » ¦ Zobraziť alebo skryť panel „Toto je…“ ¦ Vis eller skjul panelet «Dette er…»
 Monument aux morts, obélisque ¦ Pomník padlým, obelisk ¦ Minnesmerke over de falne, obelisk
 Médaillon perlé ¦ Perlový medailón ¦ Perlemedaljong
-Mélanger ¦ Prelínať ¦ Bland
+Mélanger ¦ Zamiešať ¦ Bland
 Naissance, décès, parents, événements ¦ Narodenie, úmrtie, rodičia, udalosti ¦ Fødsel, død, foreldre, hendelser
 Naissances par décennie, prénoms les plus portés ¦ Narodenia podľa desaťročí, najčastejšie krstné mená ¦ Fødsler per tiår, vanligste fornavn
 Navigateur par défaut ¦ Predvolený prehliadač ¦ Standard nettleser

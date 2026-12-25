@@ -49,12 +49,12 @@ Rien n’est envoyé par l’app : c’est toi qui joins le fichier à ton courr
 Fichier téléchargé ({n} photos n’ont pas pu être jointes). ¦ Súbor stiahnutý (fotky, ktoré sa nepodarilo priložiť: {n}). ¦ Filen er lastet ned ({n} bilder kunne ikke legges ved).
 Fichier téléchargé ({n} photo n’a pas pu être jointe). ¦ Súbor stiahnutý ({n} fotku sa nepodarilo priložiť). ¦ Filen er lastet ned ({n} bilde kunne ikke legges ved).
 Fichier téléchargé : joins-le à un courriel. ¦ Súbor stiahnutý: prilož ho k e-mailu. ¦ Filen er lastet ned: legg den ved en e-post.
-Ce que verra ton cousin ¦ Čo uvidí tvoj bratranec ¦ Dette ser fetteren din
+Ce que verra ton cousin ¦ Čo uvidí tvoj bratranec ¦ Dette ser slektningen din
 Aperçu du fichier ¦ Náhľad súboru ¦ Forhåndsvisning av filen
 Accord ¦ Zhoda ¦ Enighet
-Un autre cousin a donné la même réponse ¦ Iný bratranec odpovedal rovnako ¦ En annen fetter ga samme svar
+Un autre cousin a donné la même réponse ¦ Iný bratranec odpovedal rovnako ¦ En annen slektning ga samme svar
 Désaccord ¦ Nezhoda ¦ Uenighet
-Un autre cousin a répondu autre chose ¦ Iný bratranec odpovedal niečo iné ¦ En annen fetter svarte noe annet
+Un autre cousin a répondu autre chose ¦ Iný bratranec odpovedal niečo iné ¦ En annen slektning svarte noe annet
 selon {who} ¦ podľa: {who} ¦ ifølge {who}
 ton cousin ¦ tvoj bratranec ¦ fetteren din
 ✓ Pareil pour {list} ¦ ✓ Rovnako pre {list} ¦ ✓ Det samme for {list}
@@ -149,7 +149,7 @@ Corbeille : les autres photos sont retirées de la liste des médias (le fichier
 Plus haut : l’app propose aussi des photos plus retouchées ou plus recadrées (plus de fausses alertes). Plus bas : seulement les doublons évidents. ¦ Vyššie: aplikácia navrhne aj viac upravené alebo viac orezané fotky (viac falošných poplachov). Nižšie: len zjavné duplikáty. ¦ Høyere: appen foreslår også mer retusjerte eller mer beskårne bilder (flere falske alarmer). Lavere: bare åpenbare duplikater.
 Pas des doublons ¦ Nie sú duplikáty ¦ Ikke duplikater
 Corbeille des doublons ¦ Kôš duplikátov ¦ Papirkurv for duplikater
-＝ Parfaits ¦ ＝ Dokonalé ¦ ＝ Perfekte
+＝ Parfaits ¦ ＝ Presné ¦ ＝ Eksakte
 🎨 Retouchés ¦ 🎨 Upravené ¦ 🎨 Retusjerte
 ⬚ Recadrés / zoomés ¦ ⬚ Orezané / priblížené ¦ ⬚ Beskårne / zoomede
 ↔ Redimensionnés ¦ ↔ So zmenenou veľkosťou ¦ ↔ Endret størrelse

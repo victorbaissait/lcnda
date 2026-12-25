@@ -67,7 +67,7 @@ pas encore conçu ¦ ei vielä siinnyt ¦ még nem fogant
 écarté ¦ suljettu pois ¦ kizárva
 par représentation ¦ sijaantulon kautta ¦ képviselet útján
 de son chef, s’il vit ¦ omasta oikeudestaan, jos elossa ¦ saját jogán, ha él
-Retenu ¦ Kutsuttu ¦ Behívott
+Retenu ¦ Valittu ¦ Kiválasztva
 Écarté par le conjoint ¦ Puoliso sulkee pois ¦ A házastárs kizárja
 Écarté ¦ Suljettu pois ¦ Kizárva
 {name} : {share} (art. {art}). ¦ {name}: {share} (art. {art}). ¦ {name}: {share} ({art}. cikk).
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ jos {name} kuoli ennen ilman jälkel
 Enfants et descendants, avec représentation ¦ Lapset ja jälkeläiset, sijaantulo ¦ Gyermekek és leszármazottak, képviselettel
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Isä ja äiti, sisarukset ja heidän jälkeläisensä (”etuoikeutetut sukulaiset”) ¦ Apa és anya, testvérek és leszármazottaik („kiváltságos rokonok”)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Muut esivanhemmat (isovanhemmat…), jako isän ja äidin puoleen ¦ Más felmenők (nagyszülők…), apai / anyai megosztás
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Sedät, tädit, serkut… 6. asteeseen asti (art. 745) ¦ Nagybácsik, nagynénik, unokatestvérek… a 6. fokig (745. cikk)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Sedät, enot, tädit, serkut… 6. asteeseen asti (art. 745) ¦ Nagybácsik, nagynénik, unokatestvérek… a 6. fokig (745. cikk)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Elossa kuolinhetkellä? Kuoli ennen? Lapsia? Vastaus muuttaa muiden osuuksia. ¦ Élt a halálkor? Előbb halt meg? Gyermekei? A válasz a többiek részét is megváltoztatja.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Kuoli ennen vainajaa, ei tunnettuja jälkeläisiä: lapsi, myöhään tunnustettukin, muuttaisi jaon. ¦ Az örökhagyó előtt halt meg, ismert leszármazott nélkül: egy, akár későn elismert gyermek megváltoztatná a felosztást.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ Vainajalla ei ole lapsia tietokannassa: tarkistettava (syntymäasiakirjan reunamerkinnät, perhekirja). ¦ Az elhunytnak nincs gyermeke az adatbázisban: ellenőrizendő (a születési anyakönyv széljegyzetei, családi könyv).
@@ -397,11 +397,11 @@ cousin germain d’un parent ¦ vanhemman serkku ¦ egy szülő unokatestvére
 cousine germaine d’un parent ¦ vanhemman serkku ¦ egy szülő unokatestvére
 cousin issu de germains ¦ pikkuserkku ¦ másodunokatestvér
 cousine issue de germains ¦ pikkuserkku ¦ másodunokatestvér
-arrière-grand-oncle ¦ isoisosetä ¦ dédnagybácsi
+arrière-grand-oncle ¦ isoisosetä / isoisoeno ¦ dédnagybácsi
 arrière-grand-tante ¦ isoisotäti ¦ dédnagynéni
 cousin germain d’un grand-parent ¦ isovanhemman serkku ¦ egy nagyszülő unokatestvére
 cousine germaine d’un grand-parent ¦ isovanhemman serkku ¦ egy nagyszülő unokatestvére
-arrière-arrière-grand-oncle ¦ isoisoisosetä ¦ üknagybácsi
+arrière-arrière-grand-oncle ¦ isoisoisosetä / isoisoisoeno ¦ üknagybácsi
 arrière-arrière-grand-tante ¦ isoisoisotäti ¦ üknagynéni
 frère germain ¦ täysveli ¦ édestestvér (fiú)
 sœur germaine ¦ täyssisar ¦ édestestvér (lány)
@@ -411,7 +411,7 @@ demi-frère (même mère) ¦ velipuoli (sama äiti) ¦ féltestvér (fiú, azono
 demi-sœur (même mère) ¦ sisarpuoli (sama äiti) ¦ féltestvér (lány, azonos anya)
 Père, mère, enfant ¦ Isä, äiti, lapsi ¦ Apa, anya, gyermek
 Frère, sœur, grand-parent, petit-enfant ¦ Veli, sisar, isovanhempi, lapsenlapsi ¦ Fivér, nővér, nagyszülő, unoka
-Neveu, nièce, oncle, tante ¦ Veljenpoika, sisarentytär, setä, täti ¦ Unokaöcs, unokahúg, nagybácsi, nagynéni
+Neveu, nièce, oncle, tante ¦ Veljen- tai sisarenpoika, veljen- tai sisarentytär, setä tai eno, täti ¦ Unokaöcs, unokahúg, nagybácsi, nagynéni
 Cousin germain, petit-neveu, grand-oncle ¦ Serkku, sisaruksen lapsenlapsi, isosetä ¦ Első unokatestvér, testvér unokája, nagynagybácsi
 Enfant de cousin germain ¦ Serkun lapsi ¦ Unokatestvér gyermeke
 Cousin issu de germains (limite) ¦ Pikkuserkku (raja) ¦ Másodunokatestvér (határ)
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Vain suljetun kansion voi arkistoid
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Katselutila: perunkirjoituskansioita ei näytetä. ¦ Megtekintő mód: a hagyatéki ügyek nem jelennek meg.
 Rien à noter. ¦ Ei mitään kirjattavaa. ¦ Nincs mit rögzíteni.
 Calcul manquant. ¦ Laskelma puuttuu. ¦ Hiányzik a számítás.
-Dossiers ¦ Asiakirjat ¦ Ügyiratok
+Dossiers ¦ Kansiot ¦ Mappák
 Héritiers à contacter ¦ Yhteyttä otettavat perilliset ¦ Megkeresendő örökösök
 Que montrer ¦ Mitä näytetään ¦ Mit mutasson
 Lecture des héritiers… ¦ Luetaan perillisiä… ¦ Örökösök beolvasása…

@@ -324,7 +324,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Nu se poate converti o {x
 Je ne connais pas l’unité de « {left} ». ¦ Nu cunosc unitatea lui „{left}”.
 angle en {x} : passe en RAD pour calculer avec π ¦ unghi în {x}: treci la RAD pentru a calcula cu π
 degrés ¦ grade
-grades ¦ grade centesimale
+grades ¦ grade
 Ce calcul est trop gros pour être fait. ¦ Calculul acesta e prea mare pentru a fi făcut.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Litera „{x}” nu are valoare: o curbă se scrie doar cu x, de exemplu sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Scrie doar formula lui y, de exemplu x^2 − 1 (fără „=”).
@@ -1072,7 +1072,7 @@ idée, croquis ¦ idee, schiță
 breveté ¦ brevetat
 fabriqué, vendu ¦ fabricat, vândut
 on ne sait pas ¦ nu se știe
-donné ¦ donat
+donné ¦ dat
 cassé ¦ spart
 détruit ¦ distrus
 antériorité opposée ¦ anterioritate opusă
@@ -1599,7 +1599,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Caută în text numele (cu rolul lor: naș, martor…), datele (chiar scrise în litere sau în calendarul republican), locurile și meseriile, pentru a le lega de fișe.
 Mots des actes ¦ Cuvinte din acte
 Abréviations ¦ Abrevieri
-Mois ¦ Luni
+Mois ¦ Lună
 Nombres et âges ¦ Numere și vârste
 Parenté ¦ Rudenie
 Vieux mots ¦ Cuvinte vechi

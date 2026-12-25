@@ -1,0 +1,540 @@
+fr ¦ sk ¦ nb
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Priblížiť na provinciu… ¦ 📍 Zoom inn på en provins…
+Suisse entière ¦ Celé Švajčiarsko ¦ Hele Sveits
+📍 Zoomer sur un canton… ¦ 📍 Priblížiť na kanton… ¦ 📍 Zoom inn på et kanton…
+Luxembourg entier ¦ Celé Luxembursko ¦ Hele Luxembourg
+Europe entière ¦ Celá Európa ¦ Hele Europa
+Scandinavie ¦ Škandinávia ¦ Skandinavia
+Europe centrale ¦ Stredná Európa ¦ Mellom-Europa
+Balkans ¦ Balkán ¦ Balkan
+Limites des départements par-dessus les communes ¦ Hranice departementov nad obcami ¦ Grenser for departementene over kommunene
+Limites des provinces par-dessus les communes ¦ Hranice provincií nad obcami ¦ Grenser for provinsene over kommunene
+Limites des cantons par-dessus les communes ¦ Hranice kantónov nad obcami ¦ Grenser for kantonene over kommunene
+Mes deux couleurs… ¦ Moje dve farby… ¦ Mine to farger…
+Couleur de la classe 1 ¦ Farba triedy 1 ¦ Farge for klasse 1
+Couleur de la classe 2 ¦ Farba triedy 2 ¦ Farge for klasse 2
+Couleur de la classe 3 ¦ Farba triedy 3 ¦ Farge for klasse 3
+Couleur de la classe 4 ¦ Farba triedy 4 ¦ Farge for klasse 4
+Couleur de la classe 5 ¦ Farba triedy 5 ¦ Farge for klasse 5
+Couleur de la classe 6 ¦ Farba triedy 6 ¦ Farge for klasse 6
+Couleur de la classe 7 ¦ Farba triedy 7 ¦ Farge for klasse 7
+Couleur de la classe 8 ¦ Farba triedy 8 ¦ Farge for klasse 8
+Couleur de la classe 9 ¦ Farba triedy 9 ¦ Farge for klasse 9
+Mes seuils… ¦ Moje prahy… ¦ Mine terskler…
+Mes seuils (ex. 5; 10; 50) ¦ Moje prahy (napr. 5; 10; 50) ¦ Mine terskler (f.eks. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Skupina (farba, voliteľné) ¦ Gruppe (farge, valgfritt)
+Lien (cousins germains…) ¦ Vzťah (bratranci…) ¦ Forbindelse (søskenbarn…)
+A (ligne) ¦ A (riadok) ¦ A (rad)
+B (colonne) ¦ B (stĺpec) ¦ B (kolonne)
+Couleur de A ¦ Farba A ¦ Farge for A
+Lissage (vide = automatique) ¦ Vyhladzovanie (prázdne = automaticky) ¦ Utjevning (tomt = automatisk)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Kružnice (km, napr. 5, 10, 20, 50) ¦ Sirkler (km, f.eks. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Možní predkovia (prázdne = 2, 4, 8…) ¦ Mulige (tomt = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Zdvojnásobenie (1, 4, 16, 64…) ¦ Fordobling (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Mladé úmrtie: pred … rokmi ¦ Død ung: før … år
+Morts avant 1 an ¦ Zomreli pred 1 rokom ¦ Døde før 1 år
+Morts jeunes ¦ Mladí zomrelí ¦ Døde unge
+Tranches de ¦ Intervaly po ¦ Intervaller på
+Distance moyenne ¦ Priemerná vzdialenosť ¦ Gjennomsnittlig avstand
+Naissance : sourcée ¦ Narodenie: s prameňom ¦ Fødsel: med kilde
+Naissance : sans source ¦ Narodenie: bez prameňa ¦ Fødsel: uten kilde
+Naissance : manquante ¦ Narodenie: chýba ¦ Fødsel: mangler
+Mariage : sourcée ¦ Sobáš: s prameňom ¦ Vielse: med kilde
+Mariage : sans source ¦ Sobáš: bez prameňa ¦ Vielse: uten kilde
+Mariage : manquante ¦ Sobáš: chýba ¦ Vielse: mangler
+Décès : sourcée ¦ Úmrtie: s prameňom ¦ Død: med kilde
+Décès : sans source ¦ Úmrtie: bez prameňa ¦ Død: uten kilde
+Décès : manquante ¦ Úmrtie: chýba ¦ Død: mangler
+# oublie-option
+Couleur « Dépouillé » ¦ Farba „Vypísané“ ¦ Farge «Registrert»
+Couleur « Vu, rien trouvé » ¦ Farba „Prezreté, nič sa nenašlo“ ¦ Farge «Gjennomgått, ingenting funnet»
+Couleur « À faire » ¦ Farba „Na urobenie“ ¦ Farge «Skal gjøres»
+Couleur « Acte trouvé (source) » ¦ Farba „Záznam nájdený (prameň)“ ¦ Farge «Dokument funnet (kilde)»
+Correspondance (cousin) ¦ Zhoda (bratranec) ¦ Treff (slektning)
+Logarithmique (petits cM lisibles) ¦ Logaritmická (malé cM čitateľné) ¦ Logaritmisk (små cM lesbare)
+Lissage (0 = automatique) ¦ Vyhladzovanie (0 = automaticky) ¦ Glatting (0 = automatisk)
+Trait de chaque ligne ¦ Ťah každého riadku ¦ Strek for hver linje
+Chiffre (facultatif) ¦ Číslica (nepovinné) ¦ Tall (valgfritt)
+Toujours (sans se chevaucher) ¦ Vždy (bez prekrývania) ¦ Alltid (uten å overlappe)
+Chaque image montre ¦ Každý obrázok zobrazuje ¦ Hvert bilde viser
+Grand secteur (12) ¦ Veľký sektor (12) ¦ Stor sektor (12)
+Nombre de mentions ¦ Počet zmienok ¦ Antall omtaler
+Elles se rencontrent ¦ Stretávajú sa ¦ De møtes
+Curseur ▶ ¦ Posúvač ▶ ¦ Glidebryter ▶
+Bleu / rose ¦ Modrá / ružová ¦ Blå / rosa
+Premier chiffre (↑) ¦ Prvá číslica (↑) ¦ Første siffer (↑)
+Commune (sans regrouper) ¦ Obec (bez zoskupovania) ¦ Sted (uten gruppering)
+Dates de vie ¦ Dátumy života ¦ Levetid
+Quartier (0, 1, 2…) ¦ Štvrť (0, 1, 2…) ¦ Kvartal (0, 1, 2…)
+Combien de quartiers ¦ Koľko štvrtí ¦ Hvor mange kvartaler
+Ancienne commune ¦ Bývalá obec ¦ Tidligere sted
+Disparue (fusion) ¦ Zaniknutá (zlúčením) ¦ Forsvunnet (sammenslått)
+Autre valeur ¦ Iná hodnota ¦ Annen verdi
+Couleurs bien distinctes ¦ Výrazne odlišné farby ¦ Tydelig forskjellige farger
+Archives municipales ¦ Mestský archív ¦ Kommunearkiv
+De face ¦ Spredu ¦ Forfra
+Nombre de billes ¦ Počet guľôčok ¦ Antall kuler
+pers. ¦ os. ¦ pers.
+Égale ¦ Rovnaká ¦ Lik
+Rail gris sous chaque barre ¦ Sivá lišta pod každým stĺpcom ¦ Grå skinne under hver stolpe
+Proportion (courbes comparables) ¦ Pomer (porovnateľné krivky) ¦ Proporsjonal (sammenlignbare kurver)
+Tige ¦ Stonka ¦ Stilk
+Bien droit ¦ Úplne rovné ¦ Helt rett
+Nom (mois, heure…) ¦ Názov (mesiac, hodina…) ¦ Navn (måned, time…)
+Autres liens (implexe : doubles cousins…) ¦ Ďalšie väzby (implex: dvojití bratranci…) ¦ Andre forbindelser (anetap: dobbeltsøskenbarn…)
+Possibles (vide = 1, 2, 4…) ¦ Možné (prázdne = 1, 2, 4…) ¦ Mulige (tomt = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Pochádza z (prázdne = odhadnuté) ¦ Kommer fra (tomt = gjettet)
+Hauteur du dessin (vide = toute seule) ¦ Výška kresby (prázdne = automatická) ¦ Tegningens høyde (tomt = automatisk)
+Testeur ¦ Testujúci ¦ Testperson
+Des ronds (taille = valeur) ¦ Kruhy (veľkosť = hodnota) ¦ Sirkler (størrelse = verdi)
+Légende : case normale ¦ Legenda: bežná bunka ¦ Tegnforklaring: vanlig rute
+Légende : bleu clair ¦ Legenda: svetlomodrá ¦ Tegnforklaring: lyseblå
+Légende : bleu ¦ Legenda: modrá ¦ Tegnforklaring: blå
+# oublie-option
+Légende : noir ¦ Legenda: čierna ¦ Forklaring: svart
+Légende : pointillé ¦ Legenda: bodkovaná ¦ Forklaring: prikket
+Légende : rayé ¦ Legenda: pruhovaná ¦ Forklaring: stripet
+# oublie-app-js-211
+Archive papier ¦ Papierový archív ¦ Papirarkiv
+Archive bleu ¦ Modrý archív ¦ Blått arkiv
+Archive vert ¦ Zelený archív ¦ Grønt arkiv
+Archive rouge ¦ Červený archív ¦ Rødt arkiv
+Archive violet ¦ Fialový archív ¦ Fiolett arkiv
+Archive orange ¦ Oranžový archív ¦ Oransje arkiv
+Saumon clair ¦ Svetlolososová ¦ Lys laksefarge
+Jaune doux ¦ Jemná žltá ¦ Myk gul
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Herec, herečka, performer ¦ Skuespiller, skuespillerinne, performer
+Architecte ¦ Architekt ¦ Arkitekt
+Écrivain · journaliste ¦ Spisovateľ · novinár ¦ Forfatter · journalist
+Alpiniste ¦ Horolezec ¦ Alpinist
+Explorateur ¦ Prieskumník ¦ Oppdagelsesreisende
+Savoir ¦ Veda ¦ Vitenskap
+Inventeur ¦ Vynálezca ¦ Oppfinner
+Vie publique ¦ Verejný život ¦ Offentlig liv
+Homme / femme politique ¦ Politik / politička ¦ Politiker
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Záložka (obľúbené) ¦ Bokmerke (favoritt)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Stavové bodky (Sosa, žijúci, sledovaný…) ¦ Statusmerker (Sosa, levende, fulgt…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ TEXT ¦ TEKST
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Tlačidlá bez tieňa ¦ Knapper uten skygge
+Onglets de classeur ¦ Záložky zakladača ¦ Registerfaner
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 Sčítania SocFace (FranceArchives) ¦ 🧾 Folketellinger SocFace (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ štv. ¦ tor.
+ven. ¦ pia. ¦ fre.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Moje výskumné čísla ¦ 📊 Mine forskningstall
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Návraty (recapture) ¦ 📊 Gjenfangster (gjenfangst)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Škorpión ¦ Skorpion
+Lyre ¦ Lýra ¦ Lyra
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Ťažisko podľa generácie ¦ Tyngdepunkt per generasjon
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Sanatóriá ¦ Sanatorier
+Hippodromes ¦ Hipodrómy ¦ Travbaner
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Galéria: vlajky západnej Európy ¦ 🚩 Galleri: flagg fra Vest-Europa
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Galéria: vlajky severnej Európy ¦ 🚩 Galleri: flagg fra Nord-Europa
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Galéria: vlajky strednej Európy ¦ 🚩 Galleri: flagg fra Sentral-Europa
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Galéria: vlajky južnej Európy a Balkánu ¦ 🚩 Galleri: flagg fra Sør-Europa og Balkan
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Galéria: vlajky východnej Európy ¦ 🚩 Galleri: flagg fra Øst-Europa
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Galéria: vlajky Ameriky ¦ 🚩 Galleri: flagg fra Amerika
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Galéria: vlajky Ázie ¦ 🚩 Galleri: flagg fra Asia
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Galéria: vlajky Afriky ¦ 🚩 Galleri: flagg fra Afrika
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Galéria: vlajky Oceánie ¦ 🚩 Galleri: flagg fra Oseania
+# oublie-heritage-lot8-ciel-m
+thermes ¦ termálne kúpele ¦ varmebad
+# oublie-heritage-telech-b-vi
+fontaine ¦ fontána ¦ fontene
+# oublie-heritage-telech-b-vi
+lavoir ¦ práčovňa ¦ vaskehus
+puits ¦ studňa ¦ brønn
+# oublie-app-ui-js-8
+recueils ¦ zborníky ¦ samlinger
+# oublie-heritage-telech-b-vi
+calvaire ¦ kríž pri ceste ¦ veikors
+oratoire ¦ kaplnka pri ceste ¦ veikapell
+pigeonnier ¦ holubník ¦ dueslag
+borne ¦ kamenný míľnik ¦ milepæl
+douane ¦ colnica ¦ toll
+octroi ¦ mýto ¦ bytoll
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Chromozómy ¦ Kromosomer
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Moje výskumné čísla ¦ Mine forskningstall
+# oublie-look_formes
+Pleins ¦ Plné ¦ Fylte
+# oublie-raccourcis
+clic ¦ kliknutie ¦ klikk
+# oublie-design_sheets
+Bandeau photo large ¦ Široký pás s fotkou ¦ Bred bildebanner
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Poradie rubrík vpravo od otvoreného obrázka. Skrytá rubrika si ponechá, čo je v nej napísané: jednoducho sa už nezobrazuje. ¦ Rekkefølgen på rubrikkene til høyre for det åpne bildet. En skjult rubrikk beholder det som står i den: den vises bare ikke lenger.
+# oublie-controle
+alertes ¦ upozornenia ¦ varsler
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged) je formát, ktorý vedia čítať všetky genealogické programy: práve ten potrebuješ, ak chceš poslať svoj strom bratrancovi alebo ho nahrať na Geneanet. ¦ GEDCOM (.ged) er formatet alle slektsprogrammer kan lese: det er det du trenger for å sende treet ditt til en fetter eller legge det ut på Geneanet.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Kópia stromu, ktorú otvoríš dvojitým kliknutím, bez aplikácie a bez internetu. Nič sa v nej nedá zmeniť; žijúci ľudia a dôverné karty tam nie sú. ¦ En kopi av treet som åpnes med et dobbeltklikk, uten appen og uten internett. Ingenting i den kan endres; levende personer og konfidensielle oppføringer er ikke med.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Tvoju genealógiu čítajú aj iné programy a weby: Geneanet, Gramps, FamilySearch, tvoj kalendár, tvoje kontakty, Google Earth, Obsidian, Gephi. Pre súbor na zdieľanie sú žijúci ľudia a dôverné karty skryté ako v GEDCOM „na zdieľanie“. ¦ Andre programmer og nettsteder leser slektsdataene dine: Geneanet, Gramps, FamilySearch, kalenderen din, kontaktene dine, Google Earth, Obsidian, Gephi. For en fil som skal deles, er levende personer og konfidensielle oppføringer skjult, slik som i GEDCOM «for deling».
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Všetky pramene tvojej databázy pre Zotero, EndNote, JabRef alebo textový editor: názov, autori, vydavateľ alebo archívna služba, dátum, adresa, signatúra, poznámky. Diakritika zostáva diakritikou. ¦ Alle kildene i databasen din, for Zotero, EndNote, JabRef eller tekstbehandling: tittel, forfattere, utgiver eller arkivtjeneste, dato, adresse, arkivreferanse, notater. Aksenter forblir aksenter.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Poradie stromu sa riadi číslami Sosa (predkovia) alebo d’Aboville (potomkovia): osoba, rodičia, starí rodičia… ¦ Rekkefølgen i treet følger Sosa-nummer (forfedre) eller d’Aboville-nummer (etterkommere): personen, foreldrene, besteforeldrene …
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Jedna karta na stránku: každá osoba začína na vrchu stránky. Za sebou: karty na seba plynule nadväzujú a kniha má menej strán. ¦ Én oppføring per side: hver person begynner øverst på en side. Oppføringene følger etter hverandre, og boken får færre sider.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Súbor sa najprv prečíta: vidíš, koľko osôb, rodín, miest a prameňov pribudne a odkiaľ pochádza (Gramps, Ancestry, MyHeritage…). Všetko sa pridá vedľa tvojej databázy; hneď potom „↶ Späť“ odstráni všetko. Pri strome bratranca najprv „Zlúčiť strom“ porovná karty jednu po druhej. ¦ Filen leses først: du ser hvor mange personer, familier, steder og kilder den vil legge til, og hvor den kommer fra (Gramps, Ancestry, MyHeritage …). Alt legges til ved siden av databasen din; rett etterpå fjerner «↶ Angre» alt. For en slektning sitt tre sammenligner «Slå sammen et tre» først oppføring for oppføring.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Súbory, ktoré nie sú stromy: výpisy zo spolku, tabuľka Excelu o tvojej rodine, bibliografické odkazy, miesta z Google Earthu. Každý sa najprv prečíta: vidíš, čo sa dostane dnu, opravíš stĺpce a hneď potom „↶ Späť“ odstráni všetko. ¦ Filer som ikke er trær: registreringer fra en forening, et Excel-regneark med familien din, litteraturreferanser, steder fra Google Earth. Hver leses først: du ser hva som kommer inn, retter kolonnene, og rett etterpå fjerner «↶ Angre» alt.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ „Databáza“ je súbor, ktorý obsahuje celú genealógiu. Môžeš mať ich viac (tvoju, kamarátovu) a prepínať sa medzi nimi; nič sa nezmieša. ¦ En «database» er en fil som inneholder en hel slektshistorie. Du kan ha flere (din egen, en venns) og bytte mellom dem; ingenting blandes sammen.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Prečíta súbor, nič neimportuje a vypíše, čo nie je v poriadku (prerušené odkazy, kódovanie, verzia): užitočné, keď import zlyhá alebo sa zdá neúplný. ¦ Leser filen uten å importere noe, og lister opp det som er galt (brutte lenker, koding, versjon): nyttig når en import mislykkes eller virker ufullstendig.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Súbor sa najprv analyzuje: vidíš, koľko osôb, rodín a prameňov obsahuje, než potvrdíš. Ak chceš pridať strom bratranca do databázy bez duplikátov, použi radšej „Zlúčiť strom“. ¦ Filen analyseres først: du ser hvor mange personer, familier og kilder den inneholder før du bekrefter. For å legge til slektningens tre i databasen din uten duplikater, bruk heller «Slå sammen et tre».
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Súbor .ged exportovaný z programu bratranca (Geneanet, Heredis, Ancestry…). Iba sa porovná: nič sa nedostane do tvojej databázy, kým všetko neskontroluješ a nepotvrdíš. ¦ .ged-filen eksportert fra slektningens program (Geneanet, Heredis, Ancestry …). Den sammenlignes bare: ingenting kommer inn i databasen din før du har kontrollert og bekreftet alt.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Prevodníky výskumu ¦ Forskningsomregnere
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ V kontrole databázy ¦ ✅ I databasekontrollen
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Miesta udalostí, ktoré k tomuto dátumu neboli (alebo už neboli) obcou, v 📍 Miestach. ¦ Hendelsessteder som ikke var (eller ikke lenger var) en kommune på den datoen, i 📍 Steder.
+📅 Dans la fenêtre d’un événement ¦ 📅 V okne udalosti ¦ 📅 I vinduet til en hendelse
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Malé upozornenie pod políčkom „Miesto“ s obcou z tej doby. ¦ En liten advarsel under feltet «Sted», med kommunen fra den tiden.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 V „Čo sa ho týka“ ¦ 🔎 I «Det som gjelder personen»
+Les communes de l’époque des actes de la personne. ¦ Obce z tej doby, v ktorých boli zapísané záznamy tejto osoby. ¦ Kommunene fra den tiden for personens dokumenter.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Bez pripomienky ¦ Ingen påminnelse
+Tous les mois ¦ Každý mesiac ¦ Hver måned
+Tous les 3 mois ¦ Každé 3 mesiace ¦ Hver 3. måned
+Tous les 6 mois ¦ Každých 6 mesiacov ¦ Hver 6. måned
+Tous les ans ¦ Každý rok ¦ Hvert år
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Na Geneanete otvor „Môj strom“ a potom „Importovať súbor GEDCOM“ (aktualizácia Gedcom). ¦ På Geneanet åpner du «Treet mitt» og deretter «Importer en GEDCOM-fil» (GEDCOM-oppdatering).
+Choisis le fichier que l’app vient de préparer. ¦ Vyber súbor, ktorý aplikácia práve pripravila. ¦ Velg filen appen nettopp har klargjort.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Pozor na voľbu, ktorú ponúka Geneanet: „Nahradiť strom“ vymaže, čo tam je; „Pridať vetvu“ ho ponechá. Pri pochybnostiach požiadaj o pomoc Geneanet. ¦ Vær oppmerksom på valget Geneanet tilbyr: «Erstatt treet» sletter det som finnes der; «Legg til en gren» beholder det. Er du i tvil, be Geneanet om hjelp.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Žijúci ľudia a dôverné karty zostávajú skryté („Žijúca osoba“). ¦ Levende personer og konfidensielle oppføringer forblir skjult («Levende person»).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Na Geneanete otvor „Môj strom“ a potom „Exportovať môj strom“ vo formáte GEDCOM. ¦ På Geneanet åpner du «Treet mitt», deretter «Eksporter treet mitt» i GEDCOM-format.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Stiahni súbor, keď bude pripravený (Geneanet ti ho môže poslať e-mailom). ¦ Last ned filen når den er klar (Geneanet kan sende den på e-post).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Vráť sa sem a vyber tento súbor: aplikácia ho porovná s tvojou databázou, bez tvojho súhlasu sa nič nepridá. ¦ Gå tilbake hit og velg denne filen: appen sammenligner den med databasen din, og ingenting legges til uten ditt samtykke.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Meteority ¦ ☄️ Meteoritter
+🌡️ Climat ¦ 🌡️ Klíma ¦ 🌡️ Klima
+🏔️ Glaciers ¦ 🏔️ Ľadovce ¦ 🏔️ Isbreer
+🏺 Sites anciens ¦ 🏺 Staroveké lokality ¦ 🏺 Eldre steder
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Karta osoby: zemepán, farár, pastor… budovy, ktorá má kartu (iba ak nejaké sú). ¦ Oppføring for en person: herre, sogneprest, prest… til en bygning som har en oppføring (bare hvis det finnes).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ tance, nástroje, piesne; pramene a svätí; pomníky padlým; bývalí študenti grandes écoles ¦ danser, instrumenter, sanger; kilder og helgener; krigsminnesmerker; tidligere elever fra grandes écoles
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ zvuky, videá a fotografie (zobrazené z Commons); staré filmy obce (online) ¦ lyd, videoer og bilder (vist fra Commons); gamle filmer fra kommunen (på nett)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ body nahrávania „Severný vietor a slnko“ (názov, poloha, zvukový súbor) ¦ opptakspunkter for «La bise et le soleil» (navn, posisjon, lydfil)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ výskyty vlkov (a medveďov, bobrov, rysov z iných súborov) podľa departementu a desaťročia ¦ omtaler av ulv (og bjørn, bever, gaupe fra andre datasett) per departement og tiår
+départements dont les cahiers de doléances sont en ligne ¦ departementy, ktorých sťažnostné zoznamy (cahiers de doléances) sú online ¦ departementer der cahiers de doléances (klagebøker) er på nett
+transcriptions de cahiers de doléances (lien) ¦ prepisy sťažnostných zoznamov (cahiers de doléances) (odkaz) ¦ transkripsjoner av cahiers de doléances (lenke)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ staré filmy vo verejnej doméne alebo pod voľnou licenciou (online) ¦ gamle filmer i det offentlige domene eller under fri lisens (på nett)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Svetová populácia, CO₂, teplota ¦ Verdensbefolkning, CO₂, temperatur
+Wikipédia (listes des novae et des supernovae) ¦ Wikipédia (zoznamy novôt a supernov) ¦ Wikipedia (lister over novaer og supernovaer)
+Premières ascensions datées ¦ Prvé datované výstupy na vrcholy ¦ Daterte førstebestigninger
+Résidences datées des écrivains, artistes, savants ¦ Datované pobyty spisovateľov, umelcov, vedcov ¦ Daterte boliger for forfattere, kunstnere, forskere
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipédia (Napoleonova cesta, útek do Varennes, cesta Karola IX. po Francúzsku…) ¦ Wikipedia (Route Napoléon, flukten til Varennes, Karl IXs reise rundt i Frankrike…)
+Étapes datées des grands voyages ¦ Datované etapy veľkých ciest ¦ Daterte etapper på store reiser
+Les papes et leurs dates ¦ Pápeži a ich dátumy ¦ Paver og deres datoer
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipédia, Wikizdroje, Internet Archive (texty vo verejnej doméne), atlasy starého režimu ¦ Wikipedia, Wikisource, Internet Archive (tekster i det offentlige domene), atlaser fra Ancien Régime
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Tovariši, vyznamenania, sobáš, smútok, dojky, soľná daň (gabelle), mestské clo (octroi), osvetlenie ¦ Compagnons (svenner), dekorasjoner, ekteskap, sorg, ammer, gabelle (saltavgift), octroi (bompenger), belysning
+Gravures d’uniformes du domaine public ¦ Rytiny uniforiem vo verejnej doméne ¦ Gravyrer av uniformer i det offentlige domene
+licence de chaque image ¦ licencia každého obrázka ¦ lisens for hvert bilde
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (staršia miestna tlač) ¦ BnF, data.bnf.fr (eldre lokalpresse)
+Les journaux anciens des départements ¦ Staré noviny departementov ¦ Eldre aviser fra departementene
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Historicky doložené lavíny, s dátumom a polohou ¦ Historiske snøskred, datert og stedfestet
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipédia (presné vety) a NOAA NCEI ¦ Wikipedia (eksakte setninger) og NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Erupcie, ktoré zničili úrody ¦ Vulkanutbrudd som ødela avlingene
+Épaves et naufrages des côtes d’Europe ¦ Vraky a lodné nešťastia pri pobreží Európy ¦ Vrak og forlis langs Europas kyster
+Relais de poste aux chevaux (incomplet) ¦ Poštové stanice pre dostavníky (neúplné) ¦ Postskiftestasjoner med hester (ufullstendig)
+Biens patrimoniaux du Québec : nom, position, date ¦ Kultúrne dedičstvo Quebecu: názov, poloha, dátum ¦ Kulturarv i Québec: navn, posisjon, dato
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, podzemné dutiny), online ¦ BRGM, Géorisques (BDMvt, underjordiske hulrom), på nett
+Mouvements de terrain et cavités d’une commune ¦ Zosuvy pôdy a dutiny v obci ¦ Terrengbevegelser og hulrom i en kommune
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (výšky RGE ALTI®, lokality BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (høyder RGE ALTI®, stedsnavn BD TOPO®, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Reliéf pre čas chôdze; lokalita a jej parcela ¦ Terreng for gangtid; stedet og tomten
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, súbor zomrelých osôb (už importovaný do aplikácie) ¦ INSEE, fil over avdøde personer (allerede importert i appen)
+La carte de son nom ¦ Mapa priezviska ¦ Kart over etternavnet
+Tous les relais de chaque route (lien) ¦ Všetky poštové stanice každej cesty (odkaz) ¦ Alle stasjoner på hver vei (lenke)
+Enquête permanente sur les avalanches (INRAE) ¦ Trvalý prieskum lavín (INRAE) ¦ Løpende undersøkelse av snøskred (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Stránka nedostupná z dielne zostavovania (sieť odmietnutá): licencia neoverená, nič sa nekopíruje; iba odkaz. ¦ Siden er ikke tilgjengelig fra byggeverkstedet (nettverket er avvist): lisensen er ikke kontrollert, ingenting kopieres; kun lenke.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Stránka a otvorené dáta (donneesquebec.ca) nedostupné: licencia neoverená; karty sa nekopírujú, každý majetok odkazuje na svoju kartu. ¦ Siden og åpne data (donneesquebec.ca) er utilgjengelige: lisensen er ikke kontrollert; oppføringene kopieres ikke, og hvert objekt viser til sin egen oppføring.
+Dictionnaire historique de la Suisse (DHS) ¦ Historický slovník Švajčiarska (DHS) ¦ Historisk leksikon for Sveits (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Stránka nedostupná: licencia neoverená; iba odkaz. ¦ Siden er utilgjengelig: lisensen er ikke kontrollert; kun lenke.
+Recensement des États-Unis de 1950 (NARA) ¦ Sčítanie obyvateľstva USA z roku 1950 (NARA) ¦ USAs folketelling fra 1950 (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Verejná doména, ale nič sa nekopíruje: vyhľadávací odkaz v „Kde hľadať“. ¦ Offentlig domene, men ingenting kopieres: søkelenke under «Hvor du skal søke».
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (podvodná archeológia) ¦ DRASSM (undervannsarkeologi)
+Pas de données ouvertes trouvées : non utilisé. ¦ Nenašli sa žiadne otvorené údaje: nepoužité. ¦ Fant ingen åpne data: ikke brukt.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Stránka je nedostupná: licencia sa neoverila; namiesto nej sa používa databáza NOAA (verejná doména). ¦ Nettstedet er utilgjengelig: lisensen er ikke kontrollert; databasen til NOAA (offentlig eie) brukes i stedet.
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Zvyky, lovostajné obdobia, soľ, vetry, krajiny, vzory písma ¦ Skikker, fredningstider, salt, vinder, regioner, skrivemønstre
+Wikipédia, les 366 pages des jours ¦ Wikipedia, 366 stránok o jednotlivých dňoch ¦ Wikipedia, de 366 sidene for dagene
+Dictons et saints du jour ¦ Príslovia a svätí dňa ¦ Ordtak og helgener for dagen
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Lipsko, 1901), súbor PDF z Wikimedia Commons (text spracovaný službou Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), PDF-fil fra Wikimedia Commons (tekst lest av Internet Archive)
+Abréviations latines et leur page ¦ Latinské skratky a ich stránka ¦ Latinske forkortelser og deres side
+domaine public (PD-old-70, marque du domaine public) ¦ verejná doména (PD-old-70, označenie verejnej domény) ¦ offentlig eie (PD-old-70, merke for offentlig eie)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Školské knihy ¦ 📚 Skolebøker
+🧸 Jouets ¦ 🧸 Hračky ¦ 🧸 Leker
+🍬🚗 Marques et voitures ¦ 🍬🚗 Značky a autá ¦ 🍬🚗 Merker og biler
+🔊 Les sons de son époque ¦ 🔊 Zvuky tejto doby ¦ 🔊 Lydene fra datiden
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Čo sa dalo počuť na fonografe v roku dvadsiatych narodenín (78-otáčkové nahrávky a valce zdarma z Internet Archive; Europeana s tvojím kľúčom). ¦ Det som ble spilt på grammofon det året en fylte 20 år (78-plateinnspillinger og frie sylindre fra Internet Archive; Europeana med din nøkkel).
+🎼 Les chansons de son enfance ¦ 🎼 Piesne z detstva ¦ 🎼 Sangene fra barndommen
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Piesne vydané, keď osoba bola dieťaťom, s voľným notovým zápisom z IMSLP, ak existuje. ¦ Sangene som kom ut mens en var barn, med den frie noteutgaven fra IMSLP når den finnes.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Listy a spomienky z rokov 14-18 ¦ 💌 Brev og minner fra 1914–18
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Listy, fotografie a predmety z rokov 14-18 z tejto obce na Europeane 1914-1918 (bezplatný kľúč Europeana). ¦ Brev, bilder og gjenstander fra 1914–18 fra stedet på Europeana 1914–1918 (gratis Europeana-nøkkel).
+📷 Photos anciennes sur Europeana ¦ 📷 Staré fotografie na Europeane ¦ 📷 Gamle bilder på Europeana
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Staré fotografie z tejto obce pod voľnou licenciou, na uloženie do médií (bezplatný kľúč Europeana). ¦ Gamle bilder fra stedet under fri lisens, som skal lagres i medier (gratis Europeana-nøkkel).
+🐦 Les oiseaux de son village ¦ 🐦 Vtáky z tejto dediny ¦ 🐦 Fuglene i hjemstedet
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Bežné vtáky pozorované pri obci (GBIF) a ich spev (xeno-canto, bezplatný kľúč). ¦ Vanlige fugler observert nær kommunen (GBIF) og deres sang (xeno-canto, gratis nøkkel).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Divé kvety z tejto krajiny ¦ 🌼 Villblomstene i området
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Bežné divé kvety pozorované pri obci (GBIF), s obrázkom. ¦ Vanlige villblomster observert nær kommunen (GBIF), med bilde.
+📚 Les livres d’école de son enfance ¦ 📚 Školské knihy z detstva ¦ 📚 Skolebøkene fra barndommen
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Učebnice vo veku 7 až 13 rokov, na čítanie na Wikisource alebo Internet Archive. ¦ Klassebøker for alderen 7 til 13 år, å lese på Wikisource eller Internet Archive.
+🧸 Les jouets de son enfance ¦ 🧸 Hračky z detstva ¦ 🧸 Lekene fra barndommen
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Hračky z desaťročia, keď osobe bolo 6 rokov (obrázky z Wikimedia Commons). ¦ Leker fra tiåret da en var 6 år (bilder fra Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Značky, ktoré vznikli počas života ¦ 🍬 Merker som ble til i levetiden
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, La Vache qui rit, Ripolin… a koľko rokov mala osoba pri ich vzniku. ¦ Banania, La Vache qui rit, Ripolin … og hvor gammel en var da de ble til.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Autá z čias okolo 30 rokov ¦ 🚗 Bilene fra 30-årsalderen
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Autá a dvojkolesové vozidlá uvedené na trh okolo 30 rokov. ¦ Biler og tohjulinger som kom ut rundt 30-årsalderen.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Kuchárska kniha tejto doby ¦ 🍰 Kokeboken fra datiden
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Recepty z kuchárskej knihy tej doby (verejná doména), na pridanie do rodinnej kuchárskej knihy. ¦ Oppskrifter fra en kokebok fra datiden (offentlig eie), som kan legges til familiens oppskriftsbok.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Zvony ¦ 🔔 Klokker
+🌿 Herbiers ¦ 🌿 Herbáre ¦ 🌿 Herbarier
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Kalvárie a kríže pri ceste (Wikidata) ¦ ✝️ Kalvarier og veikors (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Kalvárie a kríže pri ceste (OpenStreetMap) ¦ ✝️ Kalvarier og veikors (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Práčovne, studne a fontány (Wikidata) ¦ ⛲ Vaskehus, brønner og fontener (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Práčovne, studne a fontány (OpenStreetMap) ¦ ⛲ Vaskehus, brønner og fontener (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Pece na chlieb a holubníky (Wikidata) ¦ 🍞 Bakerovner og dueslag (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Pece na chlieb a holubníky (OpenStreetMap) ¦ 🍞 Bakerovner og dueslag (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Hraničné kamene, mýtnice a colnice (Wikidata) ¦ 🪨 Grensesteiner, bompenger og tollsteder (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Hraničné kamene, mýtnice a colnice (OpenStreetMap) ¦ 🪨 Grensesteiner, bompenger og tollsteder (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Transhumancia a salašy pastierov (Wikidata) ¦ 🐑 Transhumans og gjeterhytter (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Transhumancia a salašy pastierov (OpenStreetMap) ¦ 🐑 Transhumans og gjeterhytter (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Protestantské chrámy a synagógy (Wikidata) ¦ 🕍 Protestantiske kirker og synagoger (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Protestantské chrámy a synagógy (OpenStreetMap) ¦ 🕍 Protestantiske kirker og synagoger (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Tradičné hry ¦ 🎲 Tradisjonelle spill
+📜 Latin (Wiktionnaire) ¦ 📜 Latinčina (Wiktionary) ¦ 📜 Latin (Wiktionnaire)
+📅 Almanachs ¦ 📅 Almanachy ¦ 📅 Almanakker
+# oublie-telech_k
+Lien. ¦ Odkaz. ¦ Lenke.
+# oublie-telech_l
+Liens. ¦ Odkazy. ¦ Lenker.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Mohli vidieť… — veľké kométy a veľké polárne žiary ¦ Man kan ha sett… — store kometer og store nordlys
+Intitulés de métiers historiques et leur code HISCO ¦ Názvy historických povolaní a ich kód HISCO ¦ Historiske yrkestitler og deres HISCO-kode
+Décès, mortalité et espérance de vie à la naissance par département ¦ Úmrtia, úmrtnosť a stredná dĺžka života pri narodení podľa departementu ¦ Dødsfall, dødelighet og forventet levealder ved fødsel etter departement
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Narodenia a úmrtia podľa obce bydliska, 2008 → 2025 ¦ Fødsler og dødsfall etter bostedskommune, 2008 → 2025
+Métiers et lieux de travail ¦ Povolania a miesta práce ¦ Yrker og arbeidssteder
+Le monde autour — grands événements de France et du monde ¦ Svet okolo — veľké udalosti Francúzska a sveta ¦ Verden rundt — store hendelser i Frankrike og i verden
+Prix et salaires de référence ¦ Referenčné ceny a mzdy ¦ Referansepriser og -lønner
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Obce Francúzska: poloha a sídlo kantónu pred rokom 2015 ¦ Kommuner i Frankrike: beliggenhet og kantonhovedsted før 2015
+Liste des inventaires d’archives ¦ Zoznam archívnych inventárov ¦ Liste over arkivinventarer
+Fours à pain communaux et pigeonniers ¦ Obecné pece na chlieb a holubníky ¦ Kommunale bakerovner og dueslag
+Clarté artificielle du ciel la nuit ¦ Umelé osvetlenie nočnej oblohy ¦ Kunstig lysforurensning av nattehimmelen
+Température de chaque hiver ¦ Teplota každej zimy ¦ Temperatur for hver vinter
+Sécheresse ou humidité de chaque été ¦ Sucho alebo vlhkosť každého leta ¦ Tørke eller fuktighet for hver sommer
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Čo sa hovorilo v dedine: vety z Wikipedie, prepísané … ¦ Det man hørte i landsbyen: setninger fra Wikipedia, kopiert …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Prvá veta článkov Wikipédie o každej téme zo sady… ¦ Den første setningen i Wikipedia-artiklene om hvert emne i settet…
+Suisse : le lieu d'origine ¦ Švajčiarsko: miesto pôvodu ¦ Sveits: opprinnelsessted
+Ce que disaient les tables de mortalité anciennes ¦ Čo hovorili staré úmrtnostné tabuľky ¦ Hva de gamle dødelighetstabellene sa
+Noms de lieux du Québec, avec leur statut ¦ Názvy miest v Québecu so svojím štatútom ¦ Stedsnavn i Québec, med status
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Víťazi etáp Tour de France a žltý dres na konci … ¦ Etappevinnere i Tour de France og gul trøye ved slutten av …
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Blok „🤝 Jeho sieť“ na karte ¦ 👤 Blokken «🤝 Nettverket» på oppføringen
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Priatelia, susedia, spoločníci, majstri, opatrovníci… tejto osoby, s dátumami, miestom a prameňom. ¦ Venner, naboer, forretningsforbindelser, lærere, verger… til personen, med datoer, sted og kilde.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Zoznamy → 🧰 Údaje ¦ 📋 Listen under Lister → 🧰 Data
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Všetky vzťahy mimo rodiny, ktoré možno zoradiť, filtrovať a exportovať. ¦ Alle relasjoner utenfor familien, for sortering, filtrering og eksport.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 V diagrame „Sociálna sieť“ ¦ 🕸 I diagrammet «Sosialt nettverk»
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Vzťahy pridané k svedkom, krstným rodičom a susedom zo sčítania. ¦ Relasjonene lagt til vitner, faddere og naboer i folketellingen.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Citové väzby v genograme ¦ 💞 De emosjonelle båndene på genogrammet
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Veľmi blízki, v konflikte, vzdialení, znepriatelení, priatelia: čiara medzi oboma políčkami. ¦ Svært nære, i konflikt, fjerne, uvenner, venner: en strek mellom de to rutene.
+# oublie--dashboard
+Écrire aux archives ¦ Napísať do archívu ¦ Skriv til arkivene
+# oublie--agenda
+Anniversaires des animaux ¦ Narodeniny zvierat ¦ Kjæledyrenes bursdager
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (topografia a aktuálne snímky) ¦ USGS — The National Map (topografi og nåværende bilder)
+# oublie-viewer_prefs
+Note sur le média ¦ Poznámka k médiu ¦ Merknad om mediet
+# oublie-montage_prefs
+Modifier le son ¦ Upraviť zvuk ¦ Rediger lyden
+Traitement de texte (à la Word) ¦ Textový procesor (ako Word) ¦ Tekstbehandling (som Word)
+Tableur (à la Excel) ¦ Tabuľkový procesor (ako Excel) ¦ Regneark (som Excel)
+Bâtiments et symboles ¦ Budovy a symboly ¦ Bygninger og symboler
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Označ, čo chceš zobraziť, usporiadaj šípkami ↑ ↓ (alebo presúvaním ⠿). Je to aj v každom editore: „⚙️ Prispôsobiť“. Súbory vyššie sú tie z „🎬 Strih videa“. ¦ Kryss av for det du vil vise, ordne med ↑ ↓ (eller ved å dra ⠿). Det finnes også i hver redigerer: «⚙️ Tilpass». Settene ovenfor er de i «🎬 Videoredigering».
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Záznamy váhy a výšky ¦ Registreringer av vekt og høyde
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Nainštalovať motor a odporúčaný model ¦ Installer motoren og den anbefalte modellen
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — rukopisy od 16. do 21. storočia ¦ McCATMuS — håndskrift fra 1500-tallet til 2000-tallet
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Francúzske farské a matričné registre (XVIIᵉ – XIXᵉ), listy, zápisníky, pohľadnice; funguje aj na dnešnom rukopise a tlačenom texte. ¦ Franske kirkebøker og sivile registre (1600- til 1800-tallet), brev, notatbøker, postkort; fungerer også på moderne håndskrift og trykt tekst.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Hlavne francúzsky a ďalšie jazyky s latinským písmom (angličtina, španielčina…) ¦ Hovedsakelig fransk, og andre språk med latinsk skrift (engelsk, spansk …)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Latinčina z registrov a starých záznamov, listiny. Pre latinský register z XVIIᵉ alebo XVIIIᵉ storočia skús aj McCATMuS. ¦ Latin i gamle registre og dokumenter, charter. For et latinsk register fra 1600- eller 1700-tallet, prøv også McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latinčina, staršia a stredoveká francúzština, španielčina, taliančina… ¦ Latin, gammelfransk og mellomfransk, spansk, italiensk …
+Registres germanophones du XIXᵉ siècle. ¦ Nemecky písané registre z XIXᵉ storočia. ¦ Tyskspråklige registre fra 1800-tallet.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Vytvor si vlastné widgety pre Prehľad, bez akéhokoľvek programovania: od nuly, z widgetu aplikácie, z tvojho vlastného alebo z príkladu. Potom sa zobrazia v ľavom stĺpci Prehľadu. Pre veľký graf na záložke Grafy: Editor grafov. ¦ Lag dine egne widgeter til oversikten, uten programmering: fra bunnen av, fra en av appens widgeter, en av dine egne eller et eksempel. De vises deretter i venstre kolonne på oversikten. For et stort diagram i fanen Diagrammer: Diagramredigering.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Vytvor si vlastné záložky na hornom paneli, bez programovania: stránku s widgetmi ako Prehľad (widgety aplikácie, tvoje widgety, tvoje zoznamy, tvoje grafy), alebo odkaz na obrazovku aplikácie. Začni od nuly, z existujúcej záložky alebo zo šablóny. ¦ Lag dine egne faner i øverste linje, uten programmering: en side med widgeter som oversikten (appens widgeter, dine widgeter, dine lister, dine diagrammer), eller en snarvei til en skjerm i appen. Start fra blank, fra en eksisterende fane eller fra en mal.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Miesta a 👥 Duplicity ¦ Steder og 👥 Duplikater
+# oublie-export
+Agenda des anniversaires ¦ Kalendár narodenín ¦ Bursdagskalender
+le titre, le sous-titre, l’auteur ¦ názov, podnázov, autor ¦ tittelen, undertittelen, forfatteren
+une par personne ¦ jeden na osobu ¦ én per person
+toutes les dates de la branche ¦ všetky dátumy vetvy ¦ alle datoene i grenen
+ton texte d’introduction ¦ tvoj úvodný text ¦ din innledningstekst
+personnes, périodes, noms les plus portés ¦ osoby, obdobia, najčastejšie priezviská ¦ personer, perioder, vanligste etternavn
+ton texte de conclusion ¦ tvoj záverečný text ¦ din avslutningstekst
+écrite d’après les événements ¦ napísané podľa udalostí ¦ skrevet etter hendelsene
+les événements datés ¦ datované udalosti ¦ daterte hendelser
+portrait et photos liées ¦ portrét a prepojené fotografie ¦ portrett og tilknyttede bilder
+les notes de la fiche ¦ poznámky z karty ¦ notatene på oppføringen
+Ouvrir pour imprimer ou PDF ¦ Otvoriť na tlač alebo ako PDF ¦ Åpne for å skrive ut eller som PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Stanice z Nemecka, Holandska, Dánska, Veľkej Británie, Španielska, Poľska, Česka, Talianska, Portugalska a Slovenska + rekonštrukcia 20CR (1836–1939) a ERA5 pre celú Európu ¦ Stasjoner i Tyskland, Nederland, Danmark, Storbritannia, Spania, Polen, Tsjekkia, Italia, Portugal og Slovakia + rekonstruksjon 20CR (1836–1939) og ERA5 over hele Europa
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 staníc (vrátane Ruska za Uralom, Turecka a Kaukazu) ¦ ≈ 1 800 stasjoner (med Russland øst for Uralfjellene, Tyrkia og Kaukasus)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 staníc (Austrália, Nový Zéland, tichomorské ostrovy) ¦ ≈ 1 000 stasjoner (Australia, New Zealand, øyene i Stillehavet)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 staníc v krajinách, ktoré balík Európa nemá (Rakúsko, Škandinávia, Východná Európa, Rusko po Ural…) ¦ ≈ 1 200 stasjoner i landene europapakken ikke har (Østerrike, Skandinavia, Øst-Europa, Russland opp til Uralfjellene …)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Staré názvy miest: datované staré tvary s ich prameňom, pre departementy, ktorých slovník je vydaný ¦ Tidligere stedsnavn: datert eldre former, med kilde, for departementene der ordboken er utgitt
+Livré avec l’app ¦ Súčasť aplikácie ¦ Følger med appen
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Obývané miestne názvy (osady, usadlosti, mlyny…) aj neobývané, s ich polohou ¦ Bebodde bygder (småsteder, gårder, kvernhus …) og ubebodde, med posisjon
+Pack « Lieux-dits » de chaque département ¦ Balík „Miestne názvy“ pre každý departement ¦ Pakke «Bygder» for hvert departement
+Noms et codes des communes ¦ Názvy a kódy obcí ¦ Navn og koder for kommunene
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Budovy chránené ako historické pamiatky (Monuments historiques): kostoly, zámky, kríže… ¦ Bygninger vernet som historiske minnesmerker (kirker, slott, kors …)
+Pack « Patrimoine » de chaque département ¦ Balík „Dedičstvo“ pre každý departement ¦ Pakke «Arv» for hvert departement
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Predmety chránené ako historické pamiatky (Monuments historiques): zvony, krstiteľnice, obrazy, sochy… ¦ Gjenstander vernet som historiske minnesmerker (klokker, døpefonter, malerier, statuer …)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (od 22. sept. do 21. okt.) ¦ (fra 22. sep. til 21. okt.)
+(du 22 oct. au 20 nov.) ¦ (od 22. okt. do 20. nov.) ¦ (fra 22. okt. til 20. nov.)
+(du 21 nov. au 20 déc.) ¦ (od 21. nov. do 20. dec.) ¦ (fra 21. nov. til 20. des.)
+(du 21 déc. au 19 janv.) ¦ (od 21. dec. do 19. jan.) ¦ (fra 21. des. til 19. jan.)
+(du 20 janv. au 18 févr.) ¦ (od 20. jan. do 18. febr.) ¦ (fra 20. jan. til 18. feb.)
+(du 19 févr. au 20 mars) ¦ (od 19. febr. do 20. mar.) ¦ (fra 19. feb. til 20. mars)
+(du 21 mars au 19 avr.) ¦ (od 21. mar. do 19. apr.) ¦ (fra 21. mars til 19. apr.)
+(du 20 avr. au 19 mai) ¦ (od 20. apr. do 19. máj) ¦ (fra 20. apr. til 19. mai)
+(du 20 mai au 18 juin) ¦ (od 20. máj do 18. jún) ¦ (fra 20. mai til 18. juni)
+(du 19 juin au 18 juil.) ¦ (od 19. jún do 18. júl) ¦ (fra 19. juni til 18. juli)
+(du 19 juil. au 17 août) ¦ (od 19. júl do 17. aug.) ¦ (fra 19. juli til 17. aug.)
+(du 18 août au 16 sept.) ¦ (od 18. aug. do 16. sept.) ¦ (fra 18. aug. til 16. sep.)
+(du 17 sept. au 21 sept.) ¦ (od 17. sept. do 21. sept.) ¦ (fra 17. sep. til 21. sep.)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ dlhé s (na začiatku alebo v strede slova), približne do roku 1800 ¦ lang s (i begynnelsen eller midt i et ord), til omkring 1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ a (ampersand; „&c.“ = et cetera) ¦ og (og-tegnet &; «&c.» = og så videre)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Krátke slová: „le, la, les, de, du, des, et, ledit, ladite“. ¦ Småord: «le, la, les, de, du, des, et, ledit, ladite».
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ V zápisoch: „baptisé, fils de, épouse de, parrain, marraine, inhumé“ (pokrstený, syn, manželka, krstný otec, krstná matka, pochovaný). ¦ I dokumentene: «baptisé, fils de, épouse de, parrain, marraine, inhumé».
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Pred rokom 1800: dlhé s (ſ) a voľný pravopis („nay“ namiesto né, „batizé“). ¦ Før 1800: lang s (ſ) og fri stavemåte («nay» for né, «batizé»).
+pied du roi ¦ kráľovská stopa ¦ pied du roi (kongefot)
+perche des eaux et forêts (22 pieds) ¦ žrď lesov a vôd (22 stôp) ¦ perche des eaux et forêts (22 fot)
+Dimanche de la Passion ¦ Pašiová nedeľa ¦ Passionssøndag
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ rýchly export strihu) ¦ — MIT · MP4 (⚡ rask eksport av klippet)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ rýchly export strihu) ¦ — MIT · WebM (⚡ rask eksport av klippet)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 strom v 3D, 🌐 prehliadka na 360°, 🏛️ archívna miestnosť) ¦ — MIT · 3D (🌳 tre i 3D, 🌐 360°-omvisning, 🏛️ arkivrom)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Aktualizácie sa vyhľadávajú a sťahujú v desktopovej aplikácii LCNDA (Mac, Windows, Linux). ¦ Oppdateringer søkes etter og lastes ned i skrivebordsprogrammet LCNDA (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Verejná doména (údaje vlády Spojených štátov) ¦ Offentlig eiendom (data fra USAs myndigheter)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Voľné údaje NOAA NCEI / WDS Paleoclimatology (treba citovať); verejná doména (NOAA) ¦ Åpne data fra NOAA NCEI / WDS Paleoclimatology (skal siteres); offentlig eiendom (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Voľné údaje, treba citovať (podmienky PSMSL) ¦ Åpne data, skal siteres (vilkårene til PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ voľne a bezplatne, treba citovať (NOAA/NCEI WDS Paleoclimatology) ¦ fritt og gratis, skal siteres (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Verejné údaje (NOAA, vláda Spojených štátov); žiadané uvedenie zdroja ¦ Offentlige data (NOAA, USAs myndigheter); sitering ønskes
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ vlastná licencia každej fotky (Wikimedia Commons); CC0 1.0 (Wikidata) ¦ egen lisens for hvert bilde (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ odkazy na každú zdrojovú stránku ¦ lenker til hver kildeside
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Licencia každej sady údajov (Licence Ouverte, ODbL), čítaná z data.gouv.fr ¦ Lisens for hvert datasett (Licence Ouverte, ODbL), lest fra data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ pozri Mená odtiaľto a odinakiaľ ¦ se «Prénoms d’ici et d’ailleurs»
+Copernicus, accès libre et gratuit ¦ Copernicus, voľný a bezplatný prístup ¦ Copernicus, fri og gratis tilgang
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ odkazy a roky (nič nekopírované); uvedenie práv každého zväzku ¦ lenker og år (ingenting kopiert); rettighetsopplysning for hvert bind
+une source par mot ¦ jeden zdroj na slovo ¦ én kilde per ord
+Licence Ouverte et licences des offices ¦ Licence Ouverte a licencie úradov ¦ Licence Ouverte og lisensene til byråene
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Podkladové mapy diagramov „Mapy“ (mapa farbená podľa oblastí, mapa migrácií) ¦ Kartbunnene til diagrammene «Kart» (kart fargelagt etter områder, migrasjonskart)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Údaje „🗺 Krajiny vtedajšej doby“, „🌍 Krajiny v číslach“ a „💶 Inde v Európe“ ¦ Data for «🗺 Land på den tiden», «🌍 Land i tall» og «💶 Andre steder i Europa»
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Tvary tabuliek — assets/data/shapes-lib.json a assets/data/shapes-more/ (index.json + časti c-….json) ¦ Brettformer — assets/data/shapes-lib.json og assets/data/shapes-more/ (index.json + delene c-….json)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Územia minulosti a hrady Európy (LCNDA) — zdroje a licencie ¦ Områder fra fortiden og Europas slott (LCNDA) — kilder og lisenser
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Údaje „🧺 Každodenný život“ (assets/js/heritage-terre-quotidien.js) ¦ Data for «🧺 Hverdagsliv» (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Počet obyvateľov francúzskych obcí dodaný s aplikáciou (diagram „Francúzsko v noci, kedysi“) ¦ Befolkningen i franske kommuner levert med appen (diagrammet «Frankrike om natten, på den tiden»)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Ľahké obrázky Zeme dodané s aplikáciou (diagramy „pohľad zhora“) ¦ Lette bilder av jorden levert med appen (diagrammene «sett ovenfra»)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Historické hranice LCNDA — súbory INSEE dodané s aplikáciou ¦ LCNDAs historiske grenser — INSEE-filer levert med programmet
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Časy v univerzálnom čase (UTC); aplikácia ich zobrazuje v miestnom slnečnom čase. Odhad výpočtom (počasie, vietor a tlak menia skutočný príliv). ¦ Tider i universell tid; appen viser dem i lokal soltid. Beregnet anslag (været, vinden og trykket endrer den faktiske tidevannet).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Povolania v aplikácii prepojené s Wikidata podľa francúzskeho názvu (označenie alebo alias). Diela: P180 „zobrazuje“, vytvorené pred rokom 1926 alebo od autora, ktorý zomrel pred rokom 1956, voľná licencia na Commons. ¦ Yrker i appen knyttet til Wikidata etter det franske navnet (etikett eller alias). Verk: P180 «avbilder», laget før 1926 eller av en forfatter død før 1956, fri lisens på Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Známe riziká niektorých povolaní podľa citovaného článku; jobs = dotknuté povolania (bez diakritiky). Nikdy nejde o diagnózu. ¦ Kjente risikoer ved enkelte yrker, etter den siterte artikkelen; jobs = de aktuelle yrkene (uten aksenter). Dette er aldri en diagnose.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Vety doslovne skopírované z článkov Wikipédie (a z ich citovaných zdrojov). Aplikácia načíta departementy každej oblasti podľa miest, ktoré veta uvádza. ¦ Setninger kopiert ord for ord fra Wikipedia-sider (og deres siterte kilder). Departementene i hver sone leses av appen ut fra stedene setningen nevner.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Mosty, kanály, plavebné komory, tunely a akvadukty Francúzska, Belgicka, Švajčiarska, Luxemburska a Monaka, datované (vznik P571 alebo uvedenie do prevádzky P1619) a umiestnené (P625). ¦ Broer, kanaler, sluser, tunneler og akvedukter i Frankrike, Belgia, Sveits, Luxembourg og Monaco, datert (opprettelse P571 eller idriftsettelse P1619) og plassert (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Módne rytiny a fotky z Wikimedia Commons, zoradené podľa desaťročí (kategórie „1860s fashion plates“, „Male fashion in the 1860s“). Obrázky nie sú v aplikácii: zobrazujú sa z Commons, keď je k dispozícii internet. ¦ Moteillustrasjoner og bilder fra Wikimedia Commons, sortert etter tiår (kategoriene «1860s fashion plates», «Male fashion in the 1860s»). Bildene ligger ikke i appen: de vises fra Commons når det er internett.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Literárne diela (román, hra, báseň, zbierka, novela, esej…) z Wikidata s dátumom vydania (P577) a aspoň 20 článkami vo svetových Wikipédiách; najviac 15 za rok, najznámejšie. ¦ Litterære verk (roman, skuespill, dikt, samling, novelle, essay…) fra Wikidata med utgivelsesdato (P577) og minst 20 artikler i verdens Wikipedia-utgaver; høyst 15 per år, de mest kjente.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Premiéry opier, operiet, baletov a divadelných hier v Európe (Wikidata: „dátum prvého uvedenia“ P1191 a „miesto prvého uvedenia“ P4647; diela prítomné aspoň vo 4 Wikipédiách) ¦ Urpremierer på opera, operette, ballett og teater i Europa (Wikidata: «dato for første fremføring» P1191 og «sted for første fremføring» P4647; verk til stede i minst 4 Wikipedia-utgaver)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Športové kluby Francúzska s dátumom založenia (Wikidata: inštancia = športový klub Q847017 alebo podtrieda; P571; sídlo P159 alebo obec P131) ¦ Idrettsklubber i Frankrike med stiftelsesdato (Wikidata: art = idrettsklubb Q847017 eller underklasse; P571; hovedkontor P159 eller kommune P131)
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Etapy Tour de France 1903–2025 (Wikidata: ročníky Q33881, P527 „obsahuje“, štart P1427, cieľ P1444, dátum P585) ¦ Etapper av Tour de France 1903–2025 (Wikidata: utgaver Q33881, P527 «omfatter», start P1427, mål P1444, dato P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Svetové, medzinárodné a koloniálne výstavy (zoznam vybraný pre LCNDA); počet návštevníkov a to, čo sa tam videlo, sú skopírované z vety článku francúzskej Wikipédie (vetu vyberá človek ručne, číslo sa prečíta z vety) ¦ Verdens-, internasjonale og koloniale utstillinger (liste valgt for LCNDA); antall besøkende og hva man så der er kopiert fra setningen i artikkelen på fransk Wikipedia (setningen velges for hånd, tallet leses ut av setningen)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Presný deň udalostí z „Svet okolo“ (assets/data/monde-autour.json): článok Wikipédie → položka Wikidata → dátum presný na deň (P585 dátum, P580 začiatok, P582 koniec, P571 vznik, P1619 otvorenie). Iba gregoriánsky kalendár. ¦ Den nøyaktige dagen for hendelsene i «Verden rundt» (assets/data/monde-autour.json): Wikipedia-artikkel → Wikidata-element → dato nøyaktig til dagen (P585 dato, P580 start, P582 slutt, P571 opprettelse, P1619 åpning). Kun gregoriansk kalender.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Páni, baróni, grófovia… miesta vo Francúzsku pred rokom 1800 (Wikidata: šľachtický titul P97 s miestom titulu P1001 / P276, alebo P1001 titulu; dátumy P580 / P582, inak narodenie a úmrtie) ¦ Herrer, baroner, grever… for et sted i Frankrike før 1800 (Wikidata: adelstittel P97 med tittelens sted P1001 / P276, eller P1001 for tittelen; datoer P580 / P582, ellers fødsel og død)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Jarmoky vo Francúzsku: položky Wikidata „jarmok“ (Q288514 a podtriedy) s miestom a články z kategórie Wikipédie „Jarmok vo Francúzsku“ (prvá veta článku) ¦ Messer i Frankrike: Wikidata-elementer «messe» (Q288514 og underklasser) med et sted, og artiklene i Wikipedias kategori «Foire en France» (første setning i artikkelen)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Zvuk zostáva na archive.org: aplikácia ho číta online. Rok je ten, ktorý je uvedený v zázname katalógu (často rok nahrávky alebo vydania disku). ¦ Lyden ligger på archive.org: appen spiller det av på nettet. Året er det som står i katalogoppføringen (ofte året for innspillingen eller plateutgivelsen).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Dátum úmrtia autorky sa nenašiel vo Wikidata ani vo Wikipédii: z opatrnosti vynechaný (kniha z roku 1927 môže byť ešte chránená) ¦ Forfatterens dødsdato finnes ikke i Wikidata eller Wikipedia: utelatt av forsiktighet (en bok fra 1927 kan fortsatt være vernet).
+livre québécois : pas un livre de France ¦ Kniha z Québecu: nie kniha z Francúzska ¦ Québecsk bok: ikke en bok fra Frankrike.
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Miesto pochádza z vety v texte („Rozpráva …, z …“); keď tam nie je, sú známe len zborník a jeho región. ¦ Stedet kommer fra setningen i teksten («Fortalt av …, fra …»); når den mangler, er bare samlingen og regionen kjent.
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Národné nekropoly a vojnové cintoríny vo Francúzsku a Belgicku s polohou (Wikidata) a odkaz na zoznam vojakov tam pochovaných (MémorialGenWeb) ¦ Nasjonale nekropoler og krigskirkegårder i Frankrike og Belgia med posisjon (Wikidata), og lenken til listen over begravde soldater (MémorialGenWeb).
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Internačné a tranzitné tábory vo Francúzsku (a v Alžírsku, v Maroku), otvorené medzi rokmi 1939 a 1946, a niekoľko detských domovov, ktoré ukrývali židovské deti (Wikidata) ¦ Internerings- og transittleirer i Frankrike (og i Algerie og Marokko) åpnet mellom 1939 og 1946, og noen barnehjem som skjulte jødiske barn (Wikidata).
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Tradičné a regionálne hry (kolky, gule, kotúče, pelota…): názov, prvá veta článku z Wikipédie, región pôvodu (Wikidata) ¦ Tradisjonelle og regionale leker (kjeglespill, boule, kasteskive, pelota…): navn, første setning i artikkelen på Wikipedia, opprinnelsesregion (Wikidata).
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Latinská slovná zásoba farských matrík (krst, sobáš, pohreb, príbuzenstvo, dátumy, čísla, povolania): definície z Wiktionary ¦ Latinsk ordforråd i kirkebøker (dåp, vielse, begravelse, slektskap, datoer, tall, yrker): definisjoner fra Wiktionary.
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Digitalizované staré almanachy a adresáre (do roku 1925), rok po roku: odkazy na Internet Archive a vyhľadávania v Gallice podľa roka ¦ Digitaliserte eldre almanakker og adressebøker (til og med 1925), år for år: lenker til Internet Archive og Gallica-søk etter år.
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Fotografie označené „No known restrictions on publication“ a datované najneskôr do roku 1925; práva overené znovu pri každom zázname ¦ Bilder merket «No known restrictions on publication» og datert senest 1925; rettighetene kontrolleres på nytt for hver oppføring.
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ Šesťdesiatsedem balónov, ktoré vzlietli z obliehaného Paríža (september 1870 – január 1871): dátum, miesto pristátia na mape, čo prepravovali ¦ De 67 ballongene som fløy ut fra det beleirede Paris (september 1870 – januar 1871): dato, landingssted plassert på kartet, hva de bar med seg.
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Visuté mosty Francúzska (vrátane mostov Seguin od roku 1823): dátum výstavby, rieka, inžinier, čo nahrádzajú, ak je to uvedené ¦ Hengebroer i Frankrike (blant dem Seguin-broene, fra 1823): byggeår, elv, ingeniør, hva de erstatter når det står oppgitt.
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Staré kováčske dielne, vysoké pece, kladivá a zlievarne známe z Wikidata ¦ Eldre smier, masovner, hammerverk og støperier kjent fra Wikidata.
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Staré kováčske dielne a vysoké pece (OpenStreetMap) ¦ Eldre smier og masovner (OpenStreetMap).
+Salines et marais salants connus de Wikidata ¦ Soľné bane a slaniská známe z Wikidata ¦ Saltverk og saltmyrer kjent fra Wikidata.
+Salines et marais salants (OpenStreetMap) ¦ Soľné bane a slaniská (OpenStreetMap) ¦ Saltverk og saltmyrer (OpenStreetMap).
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Vozatajské tabuľky a michelinské značky ciest (OpenStreetMap) ¦ Kuskeskilt og Michelin-milepæler (OpenStreetMap).
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Zeleniny a odrody, ktoré opísal Vilmorin v roku 1883; tie, ktoré nesú názov obce, sú umiestnené na mape ¦ Grønnsaker og sorter beskrevet av Vilmorin i 1883; de som bærer navnet til et sted, er plassert på kartet.
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Obce, ktoré korunovali alebo ešte stále korunujú „rosière“ (družičku cnosti), s vetou z Wikipédie, ktorá to hovorí (nie úplný zoznam) ¦ Stedene som har kronet, eller fortsatt kroner, en rosière (en ung kvinne kronet for dyd), med setningen fra Wikipedia som sier det (ikke en fullstendig liste).
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Čo sa počulo v dedine: vety z Wikipédie, skopírované tak, ako sú, a overené pri každom zostavení ¦ Det man hørte i landsbyen: setninger fra Wikipedia, kopiert ordrett og lest på nytt ved hver bygging.
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Roky, keď popol vzdialených sopiek zahalil oblohu severnej pologule (1600–2000): hrúbka aerosólov a sopka, ktorá za to môže, ak je známa ¦ Årene da aske fra fjerne vulkaner formørket himmelen på den nordlige halvkule (1600–2000): aerosoltykkelse og vulkanen som var årsak, når den er kjent.
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Lodenice, lanárne a arzenály známe z Wikidata ¦ Verft, reperbaner og marinearsenaler kjent fra Wikidata.
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Výrobcovia automobilov založení pred rokom 1914 a ich mesto (Wikidata) ¦ Bilprodusenter grunnlagt før 1914 og deres by (Wikidata).
+Sucreries et raffineries de sucre connues de Wikidata ¦ Cukrovary a rafinérie cukru známe z Wikidata ¦ Sukkerfabrikker og sukkerraffinerier kjent fra Wikidata.
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Priemerná ročná hladina mora v Brest a Marseille (mm, revidovaná miestna referencia) ¦ Gjennomsnittlig årlig havnivå i Brest og Marseille (mm, revidert lokal referanse).
+Ponts et aqueducs romains connus de Wikidata ¦ Rímske mosty a akvadukty známe z Wikidata ¦ Romerske broer og akvedukter kjent fra Wikidata.
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Mestá, cez ktoré prechádzajú André a Julien, s vetou kapitoly, ktorá ich spomína ¦ Byene André og Julien reiser gjennom, med setningen fra kapittelet som nevner dem.
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Definícia povolaní zo slovníka aplikácie z roku 1860; Petit Larousse (1911, sken z Internet Archive) len ako odkaz ¦ Definisjonen fra 1860 av yrkene i appens ordbok; Petit Larousse (1911, skanning på Internet Archive) bare som lenke.
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Malý výber diktátov a textov o certificat d'études (vysvedčení o ukončení základnej školy), skopírovaných tak, ako sú, so zdrojom ¦ Et lite utvalg diktater og tekster om certificat d’études, gjengitt slik de er, med kilde.
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Prvá veta článkov Wikipédie o každej téme z tohto súboru, skopírovaná tak, ako je ¦ Første setning i artiklene på Wikipedia om hvert emne i settet, gjengitt ordrett.
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Ročníky veľkých športových súťaží: dátumy, miesto, víťaz (Wikidata P1346; „neudelené“ = titul odňatý) ¦ Utgavene av store sportskonkurranser: datoer, sted, vinner (Wikidata P1346; «ikke tildelt» = tittel inndratt).
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Víťazi etáp Tour de France a žltý dres na konci etapy (P1346 etáp, kvalifikátor P2501); samotné etapy sú v l8c-tour ¦ Etappevinnere i Tour de France og gul trøye etter etappen (P1346 for etappene, kvalifikator P2501); selve etappene ligger i l8c-tour.
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Medzinárodné futbalové zápasy (muži, A-tímy) od roku 1872: dátum, skóre, turnaj, mesto; francúzske mestá umiestnené na ich obec ¦ Internasjonale fotballkamper (herrer, A-lag) siden 1872: dato, resultat, turnering, by; franske byer plassert på sitt eget sted.
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Olympijské medaily športovcov francúzskej národnosti (Wikidata: P1344 disciplína + kvalifikátor P166 medaila); ich rodisko ¦ Olympiske medaljer for idrettsutøvere med fransk statsborgerskap (Wikidata: P1344 øvelse + kvalifikator P166 medalje); deres fødested.
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Športovci narodení v obci vo Francúzsku (Wikidata: P19 miesto narodenia s kódom INSEE, P641 šport; aspoň 5 odkazov na stránky) ¦ Idrettsutøvere født på et sted i Frankrike (Wikidata: P19 fødested med INSEE-kode, P641 sport; minst 5 nettstedlenker).
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Svetové, medzinárodné, koloniálne, národné a regionálne výstavy; výstavy francúzskych priemyselných výrobkov (1798–1849); katalógy vystavovateľov (odkazy) ¦ Verdensutstillinger, internasjonale, koloniale, nasjonale og regionale utstillinger; utstillinger av produkter fra fransk industri (1798–1849); utstillerkataloger (lenker).
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Dávne názvy miest mimo Francúzska (Wikidata): datované úradné názvy (P1448 + P580/P582); pre mestá s viac ako 30 000 obyvateľmi ich ďalšie názvy vo francúzštine, nemčine, poľštine a latinčine (štítky a aliasy, bez dátumu) ¦ Eldre stedsnavn utenfor Frankrike (Wikidata): daterte offisielle navn (P1448 + P580/P582); for byer med over 30 000 innbyggere deres andre navn på fransk, tysk, polsk og latin (etiketter og aliaser, uten dato).
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Obce (a iné miesta), ktoré zanikli pri zlúčení, s obcou, ktorá ich prevzala (Wikidata: P576 koniec, P1366 nahradené): CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Steder (og andre lokaliteter) som forsvant ved sammenslåing, med stedet som tok over dem (Wikidata: P576 slutt, P1366 erstattet av); CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI.
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Antické názvy (romanizovaný tvar) miest z Pleiades, s rokmi, medzi ktorými je názov doložený, a poloha miesta ¦ Antikke navn (romanisert form) på steder i Pleiades, med årene navnet er belagt mellom, og stedets posisjon.
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Cyklóny a tropické búrky, ktoré prešli blízko Antíl, Louisiany, Réunionu, Mauríciu, Madagaskaru, Mayotte, Novej Kaledónie, Polynézie, Francúzskej Guyany a Saint-Pierre a Miquelon (oblasti NA, SI, SP), od roku 1842; body každých 6 hodín (dátum RRRRMMDDHH UTC, šírka, dĺžka, maximálny vietor v uzloch) ¦ Sykloner og tropiske stormer som passerte nær Antillene, Louisiana, Réunion, Mauritius, Madagaskar, Mayotte, Ny-Caledonia, Polynesia, Fransk Guyana og Saint-Pierre og Miquelon (bassengene NA, SI, SP), siden 1842; punkter hver 6. time (dato ÅÅÅÅMMDDTT UTC, breddegrad, lengdegrad, maks. vind i knop).
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Dediny a mestá založené mimo Francúzska emigrantmi, utečencami alebo francúzskymi osadníkmi (zoznam vybraný ručne); prvá veta článku ¦ Landsbyer og byer grunnlagt utenfor Frankrike av franske emigranter, flyktninger eller kolonister (håndplukket liste); første setning i artikkelen.
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ 64 farností Louisiany (poloha stredu, dátum vzniku, sídlo); 22 farností Acadiany, kajunského kraja ¦ De 64 parishene i Louisiana (sentrumsposisjon, opprettelsesdato, hovedsted); de 22 parishene i Acadiana, Cajun-landet.
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Členovia výprav Jean-Baptiste Charcota (1903–1905, 1908–1910) a posádky lode „Pourquoi-Pas?“ známi z Wikidata ¦ Medlemmer av Jean-Baptiste Charcots ekspedisjoner (1903–1905, 1908–1910) og mannskapet på «Pourquoi-Pas?» kjent fra Wikidata.
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Oberämtre Württemberského kráľovstva (Wikidata) a odkaz na ich „Beschreibung des Oberamts“ (1824–1886, verejná doména) na nemeckej Wikisource; vyhľadávanie na Wikisource, keď Wikidata stránku nepozná ¦ Oberämterne i kongeriket Württemberg (Wikidata) og lenken til deres «Beschreibung des Oberamts» (1824–1886, offentlig eiendom) på tysk Wikisource; et søk på Wikisource når Wikidata ikke kjenner siden.
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Režimy Francúzska; dávne štáty a ich panovníci od roku 1500 (pre „Kto vládol?“) ¦ Styreformer i Frankrike; eldre stater og deres herskere fra 1500 (for «Hvem styrte?»).
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Veľké búrky v Európe a severnej Afrike od roku 1500 (okrem tropických cyklónov, ktoré sú už v aplikácii) ¦ Store stormer i Europa og Nord-Afrika siden 1500 (unntatt tropiske sykloner, som allerede finnes i appen).

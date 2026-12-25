@@ -12,7 +12,7 @@ fr ¦ cs ¦ sv ¦ da
 =modèle ¦ model|modely|modelů ¦ modell|modeller ¦ model|modeller
 =millésime ¦ ročník|ročníky|ročníků ¦ årgång|årgångar ¦ årgang|årgange
 =lauréat ¦ vítěz|vítězové|vítězů ¦ vinnare|vinnare ¦ vinder|vindere
-Création ¦ Premiéra ¦ Urpremiär ¦ Urpremiere
+Création ¦ Vytvoření ¦ Skapelse ¦ Skabelse
 Représentations ¦ Představení ¦ Föreställningar ¦ Forestillinger
 🎟 Représentations ¦ 🎟 Představení ¦ 🎟 Föreställningar ¦ 🎟 Forestillinger
 Ajouter une représentation ¦ Přidat představení ¦ Lägg till en föreställning ¦ Tilføj en forestilling
@@ -34,7 +34,7 @@ Où est la matrice ¦ Kde je matrice ¦ Var plattan finns ¦ Hvor pladen er
 chez l’imprimeur, rayée en 1950… ¦ u tiskaře, znehodnocena v roce 1950… ¦ hos tryckaren, makulerad 1950… ¦ hos trykkeren, annulleret i 1950…
 vélin d’Arches, Japon… ¦ velin Arches, japonský papír… ¦ Arches velin, japanpapper… ¦ Arches velin, japanpapir…
 1er état ¦ 1. stav ¦ 1:a tillståndet ¦ 1. tilstand
-Épreuves ¦ Zkušební tisky ¦ Provtryck ¦ Prøvetryk
+Épreuves ¦ Disciplíny ¦ Grenar ¦ Discipliner
 Un état ¦ Stav ¦ Ett tillstånd ¦ En tilstand
 Signé ¦ Podepsáno ¦ Signerad ¦ Signeret
 Œuvre → présentations successives ¦ Dílo → postupné prezentace ¦ Verk → successiva visningar ¦ Værk → skiftende visninger
@@ -166,7 +166,7 @@ Album de la troupe ¦ Album souboru ¦ Ensemblealbum ¦ Ensemblealbum
 Numéros musicaux ¦ Hudební čísla ¦ Musiknummer ¦ Musiknumre
 Chanté par ¦ Zpívá ¦ Sjungen av ¦ Sunget af
 Spectacles d’humour ¦ Humoristická představení ¦ Humorföreställningar ¦ Humorforestillinger
-Première ¦ Premiéra ¦ Premiär ¦ Premiere
+Première ¦ První ¦ Första ¦ Første
 Un sketch ¦ Skeč ¦ En sketch ¦ En sketch
 Numéro de cirque ¦ Cirkusové číslo ¦ Cirkusnummer ¦ Cirkusnummer
 Numéro → spectacles → dates ¦ Číslo → představení → data ¦ Nummer → föreställningar → datum ¦ Nummer → forestillinger → datoer
@@ -180,17 +180,17 @@ Fabriquée par ¦ Vyrobil(a) ¦ Tillverkad av ¦ Fremstillet af
 Matière ¦ Materiál ¦ Material ¦ Materiale
 Une marionnette ¦ Loutka ¦ En docka ¦ En dukke
 Cabarets et revues ¦ Kabarety a revue ¦ Kabaréer och revyer ¦ Kabareter og revyer
-Établissement ¦ Podnik ¦ Etablissemang ¦ Etablissement
+Établissement ¦ Zařízení ¦ Inrättning ¦ Institution
 À l’affiche ¦ Na programu ¦ På affischen ¦ På plakaten
 Costumes, plumes, décors ¦ Kostýmy, peří, scéna ¦ Kostymer, fjädrar, scenografi ¦ Kostumer, fjer, scenografi
 Tableaux, numéros ¦ Obrazy, čísla ¦ Tablåer, nummer ¦ Tableauer, numre
 Contes et récits ¦ Pohádky a vyprávění ¦ Sagor och berättelser ¦ Eventyr og fortællinger
 collecté ¦ sesbíráno ¦ insamlad ¦ indsamlet
-création ¦ původní ¦ egen ¦ original
+création ¦ tvorba ¦ skapelse ¦ skabelse
 Recueilli auprès de ¦ Zaznamenáno od ¦ Upptecknad efter ¦ Optegnet efter
 Numéro de magie ¦ Kouzelnické číslo ¦ Trollerinummer ¦ Tryllenummer
 Magie et illusion ¦ Magie a iluze ¦ Magi och illusion ¦ Magi og illusion
-scène ¦ jeviště ¦ scen ¦ scene
+scène ¦ scéna ¦ scen ¦ scene
 Note (le secret reste dans la famille) ¦ Poznámka (tajemství zůstává v rodině) ¦ Anteckning (hemligheten stannar i släkten) ¦ Note (hemmeligheden bliver i familien)
 Un effet ¦ Efekt ¦ En effekt ¦ En effekt
 déambulation, théâtre, échasses ¦ pouliční průvod, divadlo, chůdy ¦ gatuparad, teater, styltor ¦ gadeoptog, teater, stylter
@@ -219,7 +219,7 @@ nécrologie ¦ nekrolog ¦ dödsruna ¦ nekrolog
 courrier des lecteurs ¦ dopisy čtenářů ¦ läsarbrev ¦ læserbreve
 Essais, thèses, mémoires ¦ Eseje, disertace, diplomové práce ¦ Essäer, avhandlingar, uppsatser ¦ Essays, afhandlinger, specialer
 thèse ¦ disertace ¦ avhandling ¦ afhandling
-mémoire ¦ diplomová práce ¦ uppsats ¦ speciale
+mémoire ¦ paměť ¦ minne ¦ hukommelse
 conférence publiée ¦ vydaná přednáška ¦ publicerad föreläsning ¦ offentliggjort foredrag
 Université, école, éditeur ¦ Univerzita, škola, vydavatel ¦ Universitet, skola, förlag ¦ Universitet, skole, forlag
 directeur de thèse ¦ školitel ¦ handledare ¦ vejleder
@@ -229,11 +229,11 @@ Dépôt (SACEM…) ¦ Registrace (SACEM…) ¦ Registrering (STIM…) ¦ Registr
 Scénarios ¦ Scénáře ¦ Manus ¦ Manuskripter
 Coscénaristes ¦ Spoluautoři scénáře ¦ Medmanusförfattare ¦ Medforfattere
 Dépôt (SACD…) ¦ Registrace (SACD…) ¦ Registrering (författarförening…) ¦ Registrering (forfatterforening…)
-Tourné ¦ Natočeno ¦ Inspelad ¦ Optaget
+Tourné ¦ Otočeno ¦ Roterad ¦ Roteret
 tourné ¦ natočeno ¦ inspelad ¦ optaget
 Bandes dessinées ¦ Komiksy ¦ Tecknade serier ¦ Tegneserier
 Série → albums → planches ¦ Série → alba → stránky ¦ Serie → album → sidor ¦ Serie → album → sider
-Prépublication ¦ Předběžné vydávání ¦ Förhandspublicering ¦ Forpublicering
+Prépublication ¦ Vydávání na pokračování ¦ Följetongspublicering ¦ Føljeton
 Tirage de tête ¦ Bibliofilské vydání ¦ Praktutgåva ¦ Luksusudgave
 Albums de la série ¦ Alba série ¦ Album i serien ¦ Album i serien
 Une planche ¦ Stránka ¦ En sida ¦ En side
@@ -459,7 +459,7 @@ pose d’ouvriers, enchères ¦ umisťování dělníků, dražby ¦ arbetarplac
 Une extension ¦ Rozšíření ¦ En expansion ¦ En udvidelse
 Jeux de rôle ¦ Hry na hrdiny ¦ Rollspel ¦ Rollespil
 Jeu, système ¦ Hra, systém ¦ Spel, system ¦ Spil, system
-scénario ¦ scénář ¦ scenario ¦ scenarie
+scénario ¦ scénář ¦ filmmanus ¦ manuskript
 supplément ¦ doplněk ¦ tillägg ¦ supplement
 jeu de rôle grandeur nature ¦ LARP ¦ lajv ¦ levende rollespil
 écriture, illustration ¦ psaní, ilustrace ¦ text, illustration ¦ tekst, illustration
@@ -508,7 +508,7 @@ poiré ¦ hruškový mošt ¦ päronmust ¦ pærecider
 bière ¦ pivo ¦ öl ¦ øl
 apéritif ¦ aperitiv ¦ aperitif ¦ aperitif
 Cépages, fruits ¦ Odrůdy, ovoce ¦ Druvsorter, frukt ¦ Druesorter, frugt
-Degré ¦ Obsah alkoholu ¦ Alkoholhalt ¦ Alkoholprocent
+Degré ¦ Stupeň ¦ Grad ¦ Grad
 Millésimes ¦ Ročníky ¦ Årgångar ¦ Årgange
 Millésime ¦ Ročník ¦ Årgång ¦ Årgang
 Médailles ¦ Medaile ¦ Medaljer ¦ Medaljer
@@ -545,7 +545,7 @@ Fiche de l’entreprise ¦ Karta firmy ¦ Företagets post ¦ Virksomhedens post
 =fonte posthume ¦ posmrtný odlitek|posmrtné odlitky|posmrtných odlitků ¦ postum avgjutning|postuma avgjutningar ¦ posthum afstøbning|posthume afstøbninger
 =exemplaire ¦ exemplář|exempláře|exemplářů ¦ exemplar|exemplar ¦ eksemplar|eksemplarer
 =localisé ¦ lokalizovaný|lokalizované|lokalizovaných ¦ lokaliserad|lokaliserade ¦ lokaliseret|lokaliserede
-=fonte ¦ odlitek|odlitky|odlitků ¦ avgjutning|avgjutningar ¦ afstøbning|afstøbninger
+=fonte ¦ odlitek|odlitky|odlitky ¦ avgjutning|avgjutningar ¦ afstøbning|afstøbninger
 =mouvement ¦ věta|věty|vět ¦ sats|satser ¦ sats|satser
 =mise en scène ¦ inscenace|inscenace|inscenací ¦ uppsättning|uppsättningar ¦ iscenesættelse|iscenesættelser
 Fonte à la cire perdue ¦ Lití na ztracený vosk ¦ Gjutning med förlorat vax ¦ Støbning med tabt voks
@@ -618,7 +618,7 @@ Elle annonçait ¦ Ohlašoval ¦ Den annonserade ¦ Den annoncerede
 Dates annoncées ¦ Ohlášená data ¦ Annonserade datum ¦ Annoncerede datoer
 législatives 1958 · Henri BORIE ¦ parlamentní volby 1958 · Henri BORIE ¦ parlamentsvalet 1958 · Henri BORIE ¦ parlamentsvalget 1958 · Henri BORIE
 existe aussi en 40 × 60 cm ¦ existuje také ve formátu 40 × 60 cm ¦ finns även i 40 × 60 cm ¦ findes også i 40 × 60 cm
-Affichée ¦ Vyvěšeno ¦ Uppsatt ¦ Opsat
+Affichée ¦ Zobrazená ¦ Visad ¦ Vist
 du 1er au 24 juin 1952 ¦ od 1. do 24. června 1952 ¦ från 1 till 24 juni 1952 ¦ fra 1. til 24. juni 1952
 « Imp. Mazeyrie » · timbre fiscal · visa n° 52-118 ¦ „Imp. Mazeyrie“ · kolek · schválení č. 52-118 ¦ ”Imp. Mazeyrie” · stämpelmärke · tillstånd nr 52-118 ¦ »Imp. Mazeyrie« · stempelmærke · godkendelse nr. 52-118
 État 1 ¦ Stav 1 ¦ Tillstånd 1 ¦ Tilstand 1
@@ -646,7 +646,7 @@ Radio-Limoges (ORTF) · lettre du 3 fév. 1961 ¦ Radio-Limoges (ORTF) · dopis 
 Grand-Théâtre ¦ Grand-Théâtre ¦ Grand-Théâtre ¦ Grand-Théâtre
 accordéon, soprano… ¦ akordeon, soprán… ¦ dragspel, sopran… ¦ harmonika, sopran…
 « La Montagne » ¦ „La Montagne“ ¦ ”La Montagne” ¦ »La Montagne«
-mesure ¦ takt ¦ takt ¦ takt
+mesure ¦ míra ¦ mått ¦ mål
 Interprétations ¦ Provedení ¦ Framföranden ¦ Opførelser
 Une interprétation ¦ Provedení ¦ Ett framförande ¦ En opførelse
 Interprétation → enregistrement → parution : la même chaîne que le morceau. ¦ Provedení → nahrávka → vydání: stejný řetězec jako u skladby. ¦ Framförande → inspelning → utgåva: samma kedja som för en låt. ¦ Opførelse → indspilning → udgivelse: samme kæde som for et nummer.
@@ -688,7 +688,7 @@ metteur en scène ¦ režisér ¦ regissör ¦ instruktør
 décors, costumes, lumières, musique… ¦ scéna, kostýmy, světla, hudba… ¦ scenografi, kostymer, ljus, musik… ¦ scenografi, kostumer, lys, musik…
 Maquette du décor ¦ Model scény ¦ Scenografimodell ¦ Scenografimodel
 Dates du remplaçant ¦ Data náhradníka ¦ Ersättarens datum ¦ Stedfortræderens datoer
-première ¦ premiéra ¦ premiär ¦ premiere
+première ¦ první ¦ första ¦ første
 dernière ¦ derniéra ¦ sista kvällen ¦ sidste forestilling
 captée ¦ zaznamenáno ¦ inspelad ¦ optaget
 annulée ¦ zrušeno ¦ inställd ¦ aflyst
@@ -733,8 +733,8 @@ Un dessin ¦ Kresba ¦ En teckning ¦ En tegning
 Atelier et compagnons ¦ Dílna a tovaryši ¦ Verkstad och gesäller ¦ Værksted og svende
 👥 Atelier et compagnons ¦ 👥 Dílna a tovaryši ¦ 👥 Verkstad och gesäller ¦ 👥 Værksted og svende
 maître, compagnon, apprenti ¦ mistr, tovaryš, učeň ¦ mästare, gesäll, lärling ¦ mester, svend, lærling
-Arrêté ¦ Výnos ¦ Beslut ¦ Bekendtgørelse
-Délais ¦ Lhůty ¦ Tidsfrister ¦ Frister
+Arrêté ¦ Zastaveno ¦ Stoppad ¦ Stoppet
+Délais ¦ Časový rámec ¦ Tidsram ¦ Tidsramme
 Protégée (MH) ¦ Chráněno (HP) ¦ Skyddad (HM) ¦ Fredet (HM)
 Pièces de ferronnerie ¦ Kovářské výrobky ¦ Smidesarbeten ¦ Smedearbejder
 rampe d’escalier ¦ schodišťové zábradlí ¦ trappräcke ¦ trapperækværk
@@ -836,7 +836,7 @@ Groupe « {nm} » retiré ¦ Skupina „{nm}“ odebrána ¦ Gruppen ”{nm}” 
 Champ « {nm} » retiré ¦ Pole „{nm}“ odebráno ¦ Fältet ”{nm}” borttaget ¦ Feltet »{nm}« fjernet
 (sans nom) ¦ (bez názvu) ¦ (utan namn) ¦ (uden navn)
 =domaine ¦ obor|obory|oborů ¦ område|områden ¦ område|områder
-=métier ¦ řemeslo|řemesla|řemesel ¦ hantverk|hantverk ¦ håndværk|håndværk
+=métier ¦ řemeslo|řemesla|řemesla ¦ hantverk|hantverk ¦ håndværk|håndværk
 =pièce ¦ předmět|předměty|předmětů ¦ föremål|föremål ¦ genstand|genstande
 Liste des métiers introuvable. ¦ Seznam řemesel nenalezen. ¦ Listan över hantverk hittades inte. ¦ Listen over håndværk blev ikke fundet.
 Métiers d’art : {nm} ¦ Umělecká řemesla: {nm} ¦ Konsthantverk: {nm} ¦ Kunsthåndværk: {nm}
@@ -905,7 +905,7 @@ tour de France · {nm} ¦ tovaryšská pouť · {nm} ¦ gesällvandring · {nm} 
 clients : {nm} ¦ zákazníci: {nm} ¦ kunder: {nm} ¦ kunder: {nm}
 =importé ¦ importováno|importována|importováno ¦ importerad|importerade ¦ importeret|importeret
 =déjà présent ¦ už existuje|už existují|už existuje ¦ redan där|redan där ¦ allerede der|allerede der
-Chœurs ¦ Sbory ¦ Kör ¦ Kor
+Chœurs ¦ Doprovodné vokály ¦ Körsång ¦ Kor
 Guitare électrique ¦ Elektrická kytara ¦ Elgitarr ¦ Elguitar
 Accordéon ¦ Akordeon ¦ Dragspel ¦ Harmonika
 Flûte ¦ Flétna ¦ Flöjt ¦ Fløjte
@@ -1047,7 +1047,7 @@ Une année ¦ Rok ¦ Ett år ¦ Et år
 Commerçant · artisan ¦ Obchodník · řemeslník ¦ Handlare · hantverkare ¦ Handlende · håndværker
 Commerce, atelier, métier ¦ Obchod, dílna, řemeslo ¦ Butik, verkstad, yrke ¦ Butik, værksted, fag
 postes, usines, dépôts ¦ pozice, továrny, sklady ¦ tjänster, fabriker, depåer ¦ stillinger, fabrikker, depoter
-Poste, usine, dépôt ¦ Pozice, továrna, sklad ¦ Tjänst, fabrik, depå ¦ Stilling, fabrik, depot
+Poste, usine, dépôt ¦ Pošta, továrna, sklad ¦ Postkontor, fabrik, depå ¦ Postkontor, fabrik, depot
 Émigré · expatrié ¦ Vystěhovalec · expat ¦ Emigrant · utlandsboende ¦ Udvandrer · udstationeret
 départs, pays, adresses, retours ¦ odchody, země, adresy, návraty ¦ avresor, länder, adresser, återkomster ¦ afrejser, lande, adresser, hjemkomster
 Pays, ville, raison du départ ¦ Země, město, důvod odchodu ¦ Land, stad, skäl till avresan ¦ Land, by, grund til afrejsen
@@ -1193,7 +1193,7 @@ Coche une section ou donne un nom. ¦ Zaškrtni sekci nebo zadej název. ¦ Krys
 Profil : {nm} ¦ Profil: {nm} ¦ Profil: {nm} ¦ Profil: {nm}
 Profil ¦ Profil ¦ Profil ¦ Profil
 =match ¦ zápas|zápasy|zápasů ¦ match|matcher ¦ kamp|kampe
-=sélection ¦ start v reprezentaci|starty v reprezentaci|startů v reprezentaci ¦ landskamp|landskamper ¦ landskamp|landskampe
+=sélection ¦ start v reprezentaci|starty v reprezentaci|starty v reprezentaci ¦ landskamp|landskamper ¦ landskamp|landskampe
 =médaille internationale ¦ mezinárodní medaile|mezinárodní medaile|mezinárodních medailí ¦ internationell medalj|internationella medaljer ¦ international medalje|internationale medaljer
 =médaille ¦ medaile|medaile|medailí ¦ medalj|medaljer ¦ medalje|medaljer
 =record ¦ rekord|rekordy|rekordů ¦ rekord|rekord ¦ rekord|rekorder
@@ -1217,15 +1217,15 @@ décision ¦ rozhodnutí ¦ domslut ¦ afgørelse
 Échecs · jeux ¦ Šachy · hry ¦ Schack · spel ¦ Skak · spil
 Elo de l’adversaire ¦ Elo soupeře ¦ Motståndarens Elo ¦ Modstanderens Elo
 Véhicule ¦ Vozidlo ¦ Fordon ¦ Køretøj
-Écurie ¦ Tým ¦ Stall ¦ Team
+Écurie ¦ Stáj ¦ Stall ¦ Stald
 Tour le plus rapide ¦ Nejrychlejší kolo ¦ Snabbaste varv ¦ Hurtigste omgang
 Position de départ ¦ Startovní pozice ¦ Startposition ¦ Startposition
 Équipage ¦ Posádka ¦ Besättning ¦ Besætning
 Temps compensé ¦ Korigovaný čas ¦ Korrigerad tid ¦ Korrigeret tid
 Régates ¦ Regaty ¦ Regattor ¦ Regattaer
-Premières ¦ Prvovýstupy ¦ Förstabestigningar ¦ Førstebestigninger
+Premières ¦ Prvenství ¦ Förstagångsbedrifter ¦ Førstepræstationer
 Pénalités ¦ Tresty ¦ Straffar ¦ Straffe
-Arrêts ¦ Zákroky ¦ Räddningar ¦ Redninger
+Arrêts ¦ Zastávky ¦ Stopp ¦ Stop
 Pénalités (min) ¦ Trestné minuty ¦ Utvisningsminuter ¦ Udvisningsminutter
 Football américain ¦ Americký fotbal ¦ Amerikansk fotboll ¦ Amerikansk fodbold
 Rugby à XV ¦ Ragby patnáctek ¦ Rugby union ¦ Rugby union
@@ -1262,7 +1262,7 @@ Pétanque ¦ Pétanque ¦ Boule ¦ Petanque
 Fléchettes ¦ Šipky ¦ Dart ¦ Dart
 Pêche sportive ¦ Sportovní rybolov ¦ Sportfiske ¦ Sportsfiskeri
 — Choisis le sport — ¦ — Vyber sport — ¦ — Välj sport — ¦ — Vælg sport —
-Champs du sport ¦ Pole sportu ¦ Sportens fält ¦ Sportens felter
+Champs du sport ¦ Pole sportu ¦ Formulärfält ¦ Formularfelter (sport)
 — les champs changent avec le sport choisi ¦ — pole se mění podle zvoleného sportu ¦ — fälten ändras med den valda sporten ¦ — felterne ændres med den valgte sport
 Choisis le sport : ses colonnes s’affichent ¦ Vyber sport: zobrazí se jeho sloupce ¦ Välj sporten: dess kolumner visas ¦ Vælg sporten: dens kolonner vises
 colonnes réglables dans la page (📊 → ⚙️ Colonnes) ¦ sloupce nastavitelné na stránce (📊 → ⚙️ Sloupce) ¦ kolumner som kan ställas in på sidan (📊 → ⚙️ Kolumner) ¦ kolonner, der kan indstilles på siden (📊 → ⚙️ Kolonner)
@@ -1271,10 +1271,10 @@ Sélection régionale ¦ Regionální výběr ¦ Regionlag ¦ Regionshold
 Université, école ¦ Univerzita, škola ¦ Universitet, skola ¦ Universitet, skole
 Franchise, équipe pro ¦ Franšíza, profesionální tým ¦ Franchise, proffslag ¦ Franchise, professionelt hold
 formé au club ¦ odchovanec klubu ¦ fostrad i klubben ¦ udviklet i klubben
-prêt ¦ hostování ¦ lån ¦ lån
+prêt ¦ výpůjčka ¦ lån ¦ lån
 Club, équipe ¦ Klub, tým ¦ Klubb, lag ¦ Klub, hold
 Clubs et équipes ¦ Kluby a týmy ¦ Klubbar och lag ¦ Klubber og hold
-Sélection ¦ Reprezentace ¦ Landslag ¦ Landshold
+Sélection ¦ Výběr ¦ Urval ¦ Udvalg
 Le club ¦ Klub ¦ Klubben ¦ Klubben
 CA Brive, Équipe de France XV… ¦ CA Brive, francouzská reprezentace XV… ¦ CA Brive, Frankrikes landslag XV… ¦ CA Brive, Frankrigs landshold XV…
 Organisation (fiche) ¦ Organizace (karta) ¦ Organisation (post) ¦ Organisation (post)
@@ -1321,7 +1321,7 @@ Coéquipiers ¦ Spoluhráči ¦ Lagkamrater ¦ Holdkammerater
 coéquipière, binôme… ¦ spoluhráčka, partner… ¦ lagkamrat, partner… ¦ holdkammerat, makker…
 Un grade ¦ Stupeň ¦ En grad ¦ En grad
 Classement Elo (échecs, jeux) ¦ Hodnocení Elo (šachy, hry) ¦ Elo-rating (schack, spel) ¦ Elo-rating (skak, spil)
-Un classement ¦ Hodnocení ¦ En rating ¦ En rating
+Un classement ¦ Pořadí ¦ En placering ¦ En rating
 Liste (FIDE, FFE…) ¦ Listina (FIDE, národní…) ¦ Lista (FIDE, nationell…) ¦ Liste (FIDE, national…)
 Blessures, équipement, reconversion ¦ Zranění, vybavení, přeorientování ¦ Skador, utrustning, karriärbyte ¦ Skader, udstyr, karriereskift
 Équipement, sponsors ¦ Vybavení, sponzoři ¦ Utrustning, sponsorer ¦ Udstyr, sponsorer
@@ -1397,11 +1397,11 @@ Sénatoriales ¦ Senátní volby ¦ Senatsval ¦ Senatsvalg
 Élection partielle ¦ Doplňovací volby ¦ Fyllnadsval ¦ Suppleringsvalg
 Interne au parti ¦ Vnitrostranické ¦ Internt partival ¦ Internt partivalg
 en tête ¦ v čele ¦ i ledningen ¦ i spidsen
-retiré ¦ odstoupil ¦ drog sig tillbaka ¦ trak sig
+retiré ¦ odebráno ¦ borttaget ¦ fjernet
 Question écrite ou orale ¦ Písemná nebo ústní interpelace ¦ Skriftlig eller muntlig fråga ¦ Skriftligt eller mundtligt spørgsmål
 Décret ¦ Dekret ¦ Dekret ¦ Dekret
 Délibération municipale ¦ Usnesení zastupitelstva ¦ Kommunfullmäktigebeslut ¦ Byrådsbeslutning
-adopté ¦ přijato ¦ antaget ¦ vedtaget
+adopté ¦ adoptováno ¦ adopterat ¦ adopteret
 rejeté ¦ zamítnuto ¦ avslaget ¦ forkastet
 Mandats et fonctions ¦ Mandáty a funkce ¦ Uppdrag och befattningar ¦ Mandater og hverv
 La fonction ¦ Funkce ¦ Befattningen ¦ Hvervet
@@ -1695,7 +1695,7 @@ Ses {n} personnes relevées ¦ Jejích {n} zapsaných osob ¦ Dess {n} noterade 
 Sa personne relevée ¦ Její zapsaná osoba ¦ Dess noterade person ¦ Dens noterede person
 ses {n} lignes de transcription ¦ jejích {n} řádků přepisu ¦ dess {n} transkriptionsrader ¦ dens {n} transskriptionslinjer
 sa ligne de transcription ¦ její řádek přepisu ¦ dess transkriptionsrad ¦ dens transskriptionslinje
-Relevé ¦ Zapsáno ¦ Noterad ¦ Noteret
+Relevé ¦ Soupis ¦ Register ¦ Register
 Rue non précisée ¦ Ulice neuvedena ¦ Gata ej angiven ¦ Gade ikke angivet
 Ajouter une personne à ce foyer ¦ Přidat osobu do této domácnosti ¦ Lägg till en person i hushållet ¦ Tilføj en person til husstanden
 Changer le numéro de CE foyer ¦ Změnit číslo TÉTO domácnosti ¦ Ändra numret på DETTA hushåll ¦ Skift nummeret på DENNE husstand
@@ -2017,7 +2017,7 @@ Un animal 🐾 (ou une autre personne) ¦ Zvíře 🐾 (nebo jiná osoba) ¦ Ett
 récompensé ¦ oceněný ¦ belönad ¦ belønnet
 Où c’est écrit ¦ Kde je to napsáno ¦ Var det står ¦ Hvor det står
 La Montagne, 17 août 1971 · JO n°, page ¦ La Montagne, 17. srpna 1971 · Úř. věst. č., strana ¦ La Montagne, 17 augusti 1971 · OT nr, sida ¦ La Montagne, 17. august 1971 · OT nr., side
-performance ¦ výkon ¦ prestation ¦ præstation
+performance ¦ performance ¦ prestation ¦ præstation
 organisateur ¦ pořadatel ¦ arrangör ¦ arrangør
 Seulement les premières places (or, 1er) ¦ Jen první místa (zlato, 1.) ¦ Bara förstaplatser (guld, 1:a) ¦ Kun førstepladser (guld, 1.)
 concours, titre, lieu, organisateur ¦ soutěž, titul, místo, pořadatel ¦ tävling, titel, plats, arrangör ¦ konkurrence, titel, sted, arrangør
@@ -2120,7 +2120,7 @@ années pas encore notées ¦ roky zatím nezapsány ¦ år inte noterade än ¦
 Aucune école, aucun diplôme pour l’instant ¦ Zatím žádná škola ani diplom ¦ Ingen skola eller diplom än ¦ Ingen skole eller eksamensbevis endnu
 L’école du village, le certificat d’études, l’apprentissage, le service militaire, les photos de classe et les camarades… ¦ Vesnická škola, vysvědčení, učení, vojenská služba, třídní fotografie a spolužáci… ¦ Byskolan, folkskolebetyget, lärlingstiden, militärtjänsten, klassfotona och klasskamraterna… ¦ Landsbyskolen, afgangsbeviset, læretiden, militærtjenesten, klassebillederne og klassekammeraterne…
 ＋ Une étape de scolarité ¦ ＋ Etapa vzdělávání ¦ ＋ En skoletapp ¦ ＋ En skoleetape
-Maître ¦ Učitel ¦ Lärare ¦ Lærer
+Maître ¦ Mistr ¦ Mästare ¦ Mester
 📒 Livrets et bulletins ¦ 📒 Vysvědčení a výkazy ¦ 📒 Betyg och skolrapporter ¦ 📒 Karakterbøger og skolerapporter
 👥 Camarade, maître… chez d’autres ¦ 👥 Spolužák, učitel… u jiných ¦ 👥 Klasskamrat, lärare… hos andra ¦ 👥 Klassekammerat, lærer… hos andre
 Parcours scolaire et formation ¦ Školní dráha a vzdělání ¦ Skolgång och utbildning ¦ Skoleforløb og uddannelse

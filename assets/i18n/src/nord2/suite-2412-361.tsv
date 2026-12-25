@@ -1,0 +1,1766 @@
+fr ¦ sk ¦ nb
+# diagram source
+Une image annotée : pas de chiffres. ¦ Obrázok s poznámkami: bez čísel. ¦ Bilde med merknader: ingen tall.
+# diagram vie
+Fratries ¦ Súrodenecké skupiny ¦ Søskengrupper
+Veufs (hommes) ¦ Vdovci (muži) ¦ Enkemenn
+Veuves (femmes) ¦ Vdovy (ženy) ¦ Enker
+# diagrams render
+Droite nationale ¦ Národná pravica ¦ Nasjonal høyre
+Non-inscrits ¦ Nezaradení členovia ¦ Uavhengige medlemmer
+Premier album ¦ Prvý album ¦ Første album
+Dernier album ¦ Posledný album ¦ Siste album
+Dessin impossible ¦ Kreslenie nie je možné ¦ Umulig å tegne
+{x} (axe de droite) ¦ {x} (pravá os) ¦ {x} (høyre akse)
+Dessin impossible : {x} ¦ Kreslenie nie je možné: {x} ¦ Umulig å tegne: {x}
+# diagrams
+Couleur choisie ¦ Zvolená farba ¦ Valgt farge
+Couleur automatique ¦ Automatická farba ¦ Automatisk farge
+Cercle complet (conseil) ¦ Úplný kruh (rada) ¦ Full sirkel (råd)
+Petits partis ¦ Malé strany ¦ Små partier
+# dna
+Puce / version ¦ Čip / verzia ¦ Brikke / versjon
+Consentement, cadre ¦ Súhlas, rámec ¦ Samtykke, ramme
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} & {v} ¦ Sosa {x}-{y}: {z} og {v}
+Grappe {x} ({nom}) ¦ Skupina {x} ({nom}) ¦ Gruppe {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Svedkovia tejto osoby sú z rovnakého povolania. ¦ Vitnene deres er i samme yrke.
+# donnees ouvertes plus
+Romans ¦ Romány ¦ Romaner
+# echanges
+Correspondants (registre de courriers) ¦ Korešpondenti (register listov) ¦ Korrespondenter (brevregister)
+Trop gros ¦ Príliš veľké ¦ For stor
+Fichier .ics : naissances, mariages, décès, fêtes ¦ Súbor .ics: narodenia, sobáše, úmrtia, sviatky ¦ .ics-fil: fødsler, vielser, dødsfall, helligdager
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} odložené: vo výpise je živá osoba alebo dôverná karta. ¦ {x} lagt til side: en levende person eller en konfidensiell oppføring finnes i den.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} v tvojich médiách: karta média sa odošle bez súboru. ¦ {x} i dine medier: mediaoppføringen fjernes, uten filen.
+# editorkeys
+Avancer de 10 s ¦ Preskočiť dopredu o 10 s ¦ Hopp 10 s fram
+Reculer de 10 s ¦ Pretočiť späť o 10 s ¦ Hopp 10 s tilbake
+Plus fort ¦ Hlasnejšie ¦ Høyere
+Moins fort ¦ Tichšie ¦ Lavere
+Saut de page ¦ Zalomenie strany ¦ Sideskift
+Tabulation, case suivante, niveau de liste ¦ Tabulátor, ďalšia bunka, úroveň zoznamu ¦ Tabulator, neste celle, listenivå
+Coller les valeurs ¦ Vložiť iba hodnoty ¦ Lim inn verdier
+Une personne dans la cellule ¦ Osoba v bunke ¦ En person i cellen
+Écrire dans la case ¦ Zapísať do bunky ¦ Skriv i cellen
+Somme automatique ¦ Automatický súčet ¦ Autosum
+Valider et descendre ¦ Potvrdiť a ísť nadol ¦ Bekreft og gå ned
+Valider et aller à droite ¦ Potvrdiť a ísť doprava ¦ Bekreft og gå til høyre
+Annuler la saisie ¦ Zrušiť zadávanie ¦ Avbryt redigering
+Lire depuis cette diapositive ¦ Prehrať od tohto snímku ¦ Spill fra dette lysbildet
+Lire depuis le début ¦ Prehrať od začiatku ¦ Spill fra starten
+Écrire dans l’objet choisi ¦ Písať do zvoleného objektu ¦ Skriv i valgt objekt
+Ne rien choisir / finir d’écrire ¦ Nič nevybrať / dokončiť písanie ¦ Velg ingenting / fullfør skriving
+Déplacer de 1 point (⇧ : 10) ¦ Posunúť o 1 bod (⇧: 10) ¦ Flytt 1 punkt (⇧: 10)
+Décaler de 1 cm ¦ Posunúť o 1 cm ¦ Forskyv 1 cm
+Main (en restant appuyé) ¦ Ruka (pri stlačenom tlačidle) ¦ Hånd (mens du holder)
+Arrêter le tracé, ne rien choisir ¦ Zastaviť kreslenie, nič nevybrať ¦ Stopp tegningen, velg ingenting
+Finir le tracé ¦ Dokončiť dráhu ¦ Fullfør banen
+Pièce (ou tourner l’objet choisi) ¦ Miestnosť (alebo otočiť zvolený objekt) ¦ Rom (eller roter valgt objekt)
+Pièce de forme libre ¦ Miestnosť voľného tvaru ¦ Rom med fri form
+Reculer (plusieurs fois : plus vite) ¦ Pretočiť späť (opakovane: rýchlejšie) ¦ Spol tilbake (flere ganger: raskere)
+Arrêter (tenu + J ou L : une image) ¦ Zastaviť (podržať + J alebo L: jeden snímok) ¦ Stopp (holdt + J eller L: ett bilde)
+Écouter / pause ¦ Počúvať / pauza ¦ Spill av / pause
+Couper la sélection ¦ Vystrihnúť výber ¦ Klipp ut utvalget
+Enregistrer une copie du projet ¦ Uložiť kópiu projektu ¦ Lagre en kopi av prosjektet
+Insérer l’heure (transcription) ¦ Vložiť čas (prepis) ¦ Sett inn tidspunkt (transkripsjon)
+Reculer (⇧ : agrandir la sélection) ¦ Pretočiť späť (⇧: rozšíriť výber) ¦ Tilbake (⇧: utvid utvalget)
+Avancer (⇧ : agrandir la sélection) ¦ Pretočiť vpred (⇧: rozšíriť výber) ¦ Fram (⇧: utvid utvalget)
+Valider (recadrage, plume) ¦ Potvrdiť (orezanie, pero) ¦ Bekreft (beskjæring, penn)
+Pinceau plus petit ¦ Menší štetec ¦ Mindre pensel
+Pinceau plus grand ¦ Väčší štetec ¦ Større pensel
+Lasso ¦ Lasso ¦ Lasso
+Réparer (plis, déchirures) ¦ Opraviť (záhyby, trhliny) ¦ Reparer (folder, rifter)
+Déplacer l’objet ¦ Posunúť objekt ¦ Flytt objektet
+Fond / contour ¦ Výplň / obrys ¦ Fyll / kontur
+Tout le plan de travail ¦ Celá pracovná plocha ¦ Hele arbeidsområdet
+Ne rien sélectionner / sortir du groupe ¦ Nič nevybrať / opustiť skupinu ¦ Velg ingenting / gå ut av gruppen
+Terminer le tracé ¦ Dokončiť dráhu ¦ Fullfør banen
+Sélection directe ¦ Priamy výber ¦ Direkte valg
+Retourner horizontalement ¦ Prevrátiť vodorovne ¦ Speil vannrett
+Retourner verticalement ¦ Prevrátiť zvislo ¦ Speil loddrett
+Page suivante › ¦ Ďalšia strana › ¦ Neste side ›
+Enregistrer le son fini ¦ Uložiť hotový zvuk ¦ Lagre ferdig lyd
+Réglages et courbe ¦ Nastavenia a krivka ¦ Innstillinger og kurve
+Redresser l’horizon (tracer une ligne) ¦ Narovnať horizont (nakresliť čiaru) ¦ Rett opp horisonten (tegn en linje)
+PDF avec fond perdu et traits de coupe ¦ PDF so spadávkou a rezacími značkami ¦ PDF med utflod og beskjæringsmerker
+Repères et marges ¦ Vodiace čiary a okraje ¦ Hjelpelinjer og marger
+Autres boutons ¦ Ostatné tlačidlá ¦ Andre knapper
+Mon raccourci ¦ Moja skratka ¦ Min snarvei
+# elections
+{x} élections ¦ {x} volieb ¦ {x} valg
+# employers
+Dirigeants ¦ Vedenie ¦ Ledere
+Usine, atelier, magasin ¦ Továreň, dielňa, obchod ¦ Fabrikk, verksted, butikk
+Raison sociale complète ¦ Úplný obchodný názov ¦ Fullt registrert firmanavn
+Autres noms, enseigne ¦ Ďalšie názvy, obchodné meno ¦ Andre navn, handelsnavn
+Forme juridique ¦ Právna forma ¦ Juridisk form
+Site internet ¦ Webová stránka ¦ Nettsted
+Logo (adresse d’une image) ¦ Logo (adresa obrázka) ¦ Logo (bildeadresse)
+Au moins 3 lettres. ¦ Aspoň 3 písmená. ¦ Minst 3 bokstaver.
+créée le {x} ¦ založená {x} ¦ grunnlagt {x}
+# enquete photo aides
+Pochoir ¦ Šablóna ¦ Sjablong
+Reflets ¦ Odlesky ¦ Refleksjoner
+Exercices ¦ Cvičenia ¦ Øvelser
+# enquete photo guides2 data
+Cerceau ¦ Obruč ¦ Ring
+# enquete photo plaques data
+Je me souviens ¦ Je me souviens ¦ Je me souviens
+# enquete photo plaques
+Coque ¦ Trup ¦ Skrog
+# enquete photo
+Visages (sur l’ordinateur) ¦ Tváre (v počítači) ¦ Ansikter (på datamaskinen)
+Essai de police ¦ Test písma ¦ Skrifttest
+# epoque travail
+Les fléaux des cultures ¦ Škodcovia a choroby úrody ¦ Avlingsskadedyr
+Grèves des alentours ¦ Štrajky v okolí ¦ Streiker i området
+# faces
+Impossible de charger le modèle ¦ Model sa nepodarilo načítať ¦ Kan ikke laste inn modellen
+# fiches plus
+12 mars 1916 ¦ 12. marec 1916 ¦ 12. mars 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Odseky, nadpisy, zoznamy, tučné, kurzíva, odkazy ¦ Avsnitt, overskrifter, lister, fet, kursiv, lenker
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Udržiava sa sám: povolanie, miesto, obdobie ¦ Oppdateres selv: et yrke, et sted, en periode
+Politique ¦ Politika ¦ Politikk
+Bloc indisponible. ¦ Blok nie je dostupný. ¦ Blokken er ikke tilgjengelig.
+citation · --- trait ¦ citát · --- čiara ¦ sitat · --- strek
+{nom} (nouvelle) ¦ {nom} (nová) ¦ {nom} (ny)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ Letecké snímky z {x} (IGN, jeden rok) ¦ Flyfoto av {x} (IGN, ett år)
+Limites des communes en {x} (IGN, à superposer) ¦ Hranice obcí v {x} (IGN, na prekrytie) ¦ Kommunegrenser i {x} (IGN, til overlegg)
+Vienne — photos aériennes de {x} ¦ Viedeň — letecké snímky z {x} ¦ Wien — flyfoto av {x}
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Brusel — letecké snímky z {x} (Bruciel) ¦ Brussel — flyfoto av {x} (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Južné Tirolsko — letecké snímky {x} ¦ Sør-Tirol — flyfoto {x}
+# genealogies
+Mettre de côté ¦ Odložiť bokom ¦ Legg til side
+(ouverte : {nom}) ¦ (otvorená: {nom}) ¦ (åpen: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Grafy → Moje grafy ¦ Diagrammer → Mine diagrammer
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ V okruhu 15 km od tohto miesta nie je známa žiadna bitka. ¦ Ingen kjent slag innen 15 km fra dette stedet.
+Aucune voie romaine connue à moins de 2 km. ¦ V okruhu 2 km nie je známa žiadna rímska cesta. ¦ Ingen kjent romersk vei innen 2 km.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Žiadny maják, ktorého svetlo sem dosiahlo. ¦ Ingen fyr hvis lys nådde hit.
+# house lib
+Portes ¦ Dvere ¦ Dører
+Tiroirs ¦ Zásuvky ¦ Skuffer
+ex. vers 1880 ¦ napr. okolo 1880 ¦ f.eks. ca. 1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — 3D balíky (nábytok, farma, príroda…) ¦ Quaternius — 3D-pakker (møbler, gård, natur…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Veľké plátno 100 F (162 × 130) ¦ Stort lerret 100 F (162 × 130)
+Toile posée à plat au sol ¦ Plátno položené na podlahu ¦ Lerret lagt flatt på gulvet
+Toiles empilées contre le mur ¦ Plátna zložené pri stene ¦ Lerreter stablet mot veggen
+Porte-toiles (casier à toiles) ¦ Stojan na plátna ¦ Lerretsstativ
+Boîte de peinture (ouverte) ¦ Škatuľa s farbami (otvorená) ¦ Malingboks (åpen)
+Pot de pinceaux ¦ Nádoba so štetcami ¦ Pensselkrukke
+Selle de sculpteur (terre en cours) ¦ Sochárska podložka (hlina v práci) ¦ Skulptørens modelleringsstativ (leire under arbeid)
+Sellette de sculpteur avec sculpture ¦ Sochárska stolička so sochou ¦ Skulptørkrakk med skulptur
+Établi de menuisier (avec valet) ¦ Tesársky stôl (so zverákom) ¦ Snekkerbenk (med hjørnejern)
+Panneau d’outils de menuisier ¦ Panel tesárskych nástrojov ¦ Snekkerens verktøytavle
+Établi bas de cordonnier ¦ Nízky šustrovský stôl ¦ Skomakerens lave benk
+Pied de fer (enclume de cordonnier) ¦ Železné šustrovské kopyto ¦ Skomakerens jernform
+Étagère à formes et chaussures ¦ Polica s kopytami a topánkami ¦ Hylle med skoformer og sko
+Fer à repasser à braises ¦ Žehlička na žeravé uhlie ¦ Glødejern
+Planche à repasser ancienne ¦ Stará žehliaca doska ¦ Gammelt strykebrett
+Barre à crochets (viande) ¦ Tyč s háčikmi (mäso) ¦ Krokstang (kjøtt)
+Étagère à bocaux de bonbons ¦ Polica s cukrovými dózami ¦ Hylle med godteglass
+Sacs de grains et de farine ¦ Vrecia obilia a múky ¦ Sekker med korn og mel
+Établi d’horloger (avec loupe) ¦ Hodinársky stôl (so lupou) ¦ Urmakerbenk (med lupe)
+Mur d’horloges en réparation ¦ Stena hodín v oprave ¦ Veggur under reparasjon
+Presse à bras (imprimerie) ¦ Ručný lis (tlačiareň) ¦ Håndpresse (trykkeri)
+Casse à caractères (sur son rang) ¦ Sádzacia skrinka (na svojom mieste) ¦ Typekasse (på sin plass)
+Presse à relier (à vis) ¦ Väzbový lis (skrutkový) ¦ Bokbinderpresse (skrue)
+Fauteuil de pose avec appui-tête ¦ Pózovacie kreslo s opierkou hlavy ¦ Posestol med hodestøtte
+Tableau noir sur chevalet ¦ Tabuľa na stojane ¦ Tavle på stativ
+Vitrine à instruments ¦ Vitrína s nástrojmi ¦ Instrumentskap
+Miroir et tablette de barbier ¦ Zrkadlo a polička holiča ¦ Barberspeil og hylle
+Paire de meules (moulin) ¦ Pár mlynských kameňov ¦ Par med kvernsteiner (mølle)
+Ruche en paille sur son banc ¦ Slamený úľ na lavici ¦ Strå-bikube på sin benk
+Carreau à dentelle sur pied ¦ Krajkársky vankúš na stojane ¦ Knipleputebrett på stativ
+Bureau de notaire ¦ Notársky stôl ¦ Notarkontor
+Lampe de mineur ¦ Banícka lampa ¦ Gruvelampe
+Filets de pêche à sécher ¦ Rybárske siete na sušenie ¦ Fiskegarn som tørkes
+Coffre de marin ¦ Námorníkova truhla ¦ Sjømannskiste
+Tambour du garde champêtre ¦ Bubon obecného strážnika ¦ Tromme til bygdevakten
+Affiche encadrée ¦ Zarámovaný plagát ¦ Innrammet plakat
+Grande affiche encadrée ¦ Veľký zarámovaný plagát ¦ Stor innrammet plakat
+# house pics
+Cadre peint ¦ Maľovaný rám ¦ Malt ramme
+# house plus
+Impossible de lire {x} ¦ Nedá sa prečítať {x} ¦ Kan ikke lese {x}
+# house
+Choisir, déplacer (V) ¦ Vybrať, presunúť (V) ¦ Velg, flytt (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Posunúť zobrazenie alebo medzerník (H) ¦ Flytt visningen, eller mellomromstasten (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Obdĺžniková miestnosť vrátane stien (R): ťahať ¦ Rektangulært rom, inkludert vegger (R): dra
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Prázdne, šachta, dvojitá výška (O): ťahať, bez stien ¦ Tomrom, trapphull, dobbel høyde (O): dra, uten vegger
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Miestnosť voľného tvaru bez stien (P): jedno kliknutie na každý roh ¦ Rom i fri form, uten vegger (P): ett klikk per hjørne
+Porte (D) : clic sur un mur ¦ Dvere (D): kliknutie na stenu ¦ Dør (D): klikk på en vegg
+Fenêtre (F) : clic sur un mur ¦ Okno (F): kliknutie na stenu ¦ Vindu (F): klikk på en vegg
+Cote, mesure (M) : deux clics ¦ Kóta, meranie (M): dve kliknutia ¦ Dimensjon, måling (M): to klikk
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Šípková nálepka (E): jedno kliknutie na bod, druhé kliknutie, kam napísať ¦ Pilmerke (E): klikk på punktet, deretter der teksten skal stå
+Heure (vue 3D) ¦ Čas (3D zobrazenie) ¦ Klokkeslett (3D-visning)
+Mur · ¦ Stena · ¦ Vegg ·
+Aile {x} ¦ Krídlo {x} ¦ Fløy {x}
+Recensement {x}{y}{z} ¦ Sčítanie {x}{y}{z} ¦ Folketelling {x}{y}{z}
+{x} m sous plafond ¦ {x} m do stropu ¦ {x} m til tak
+{nom} (couleurs) ¦ {nom} (farby) ¦ {nom} (farger)
+# hypotheses
+Relation familiale ¦ Rodinný vzťah ¦ Slektskap
+pas de lieu choisi ¦ nie je vybraté miesto ¦ ingen plassering valgt
+Retenue ¦ Prijaté ¦ Godtatt
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Táto karta je uzamknutá: porovnanie sa dá iba čítať. ¦ Denne oppføringen er låst: sammenligningen kan bare leses.
+Retenue {x} ¦ Prijaté {x} ¦ Godtatt {x}
+— fiche mise à jour ({x}) ¦ — karta aktualizovaná ({x}) ¦ — oppføring oppdatert ({x})
+Réponse « {x} » retirée ¦ Odpoveď „{x}“ odstránená ¦ Svar «{x}» fjernet
+Preuve « {nom} » retirée ¦ Dôkaz „{nom}“ odstránený ¦ Bevis «{nom}» fjernet
+# ia en ligne
+Traduction d’une page du site ¦ Preklad stránky webu ¦ Oversettelse av en side på nettstedet
+# images similaires
+Image vide ¦ Prázdny obrázok ¦ Tomt bilde
+Fichier introuvable ({x}) ¦ Súbor sa nenašiel ({x}) ¦ Fant ikke filen ({x})
+# imports plus
+Colonne du fichier ¦ Stĺpec súboru ¦ Kolonne i filen
+Je cherche les fiches qui leur ressemblent ¦ Hľadám karty, ktoré sa im podobajú ¦ Leter etter oppføringer som ligner på dem
+Je cherche si ces personnes sont déjà dans ta base ¦ Kontrolujem, či tieto osoby už sú vo tvojej databáze ¦ Sjekker om disse personene allerede finnes i databasen din
+Ligne du tableau ¦ Riadok tabuľky ¦ Rad i tabellen
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Žiadna z týchto osôb sa vo tvojej databáze zrejme ešte nenachádza. ¦ Ingen av disse personene ser ut til å finnes i databasen din fra før.
+Déjà juste ¦ Už je v poriadku ¦ Allerede riktig
+Ajouter les coordonnées ¦ Pridať súradnice ¦ Legg til koordinater
+Remplacer les coordonnées ¦ Nahradiť súradnice ¦ Erstatt koordinater
+? Plusieurs lieux de ce nom ¦ ? Viacero miest s týmto názvom ¦ ? Flere steder med dette navnet
+— lequel ? — ¦ — ktoré? — ¦ — hvilket? —
+Impossible de chercher les fiches : {x} ¦ Nedá sa hľadať v kartách: {x} ¦ Kan ikke søke etter oppføringer: {x}
+{x} sur les liens ¦ {x} o odkazoch ¦ {x} om lenkene
+(ligne {x}) ¦ (riadok {x}) ¦ (rad {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Nič nové: {x} už je vo tvojej databáze. ¦ Ingenting nytt: {x} finnes allerede i databasen din.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} v súbore {z}) ¦ {x} ({y} i filen {z})
+{x} avec d’autres coordonnées ¦ {x} s inými súradnicami ¦ {x} med andre koordinater
+{x} à choisir ¦ {x} na výber ¦ {x} å velge mellom
+# inattendues3 b
+Temps (minutes) ¦ Čas (minúty) ¦ Tid (minutter)
+# inattendues3
+Mon enfance ¦ Moje detstvo ¦ Min barndom
+Mon premier travail, mon premier salaire. ¦ Moja prvá práca, môj prvý plat. ¦ Min første jobb, min første lønn.
+Notre mariage, notre installation. ¦ Naša svadba, naše zariaďovanie domácnosti. ¦ Vårt bryllup, vår etablering.
+Disparu ¦ Nezvestný ¦ Savnet
+# journee
+De la fiche ¦ Z karty ¦ Fra oppføringen
+Fiche du métier ¦ Karta povolania ¦ Yrkesoppføring
+Le récit s’écrit ¦ Príbeh sa píše ¦ Historien skrives
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Orientačné body: {z} ✓ z karty · 📚 odkaz (uvedený zdroj) · 💭 vymyslená veta ¦ {nom} {x} {y} Holdepunkter: {z} ✓ fra oppføringen · 📚 referanse (kilde oppgitt) · 💭 fiktiv setning
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} je možno ešte nažive: tento príbeh je o žijúcej osobe. Pred zdieľaním si vyžiadaj súhlas. ¦ {x} er kanskje fortsatt i live: denne fortellingen handler om en levende person. Spør vedkommende om lov før du deler den.
+# keynote
+Ligne droite ¦ Priamka ¦ Rett linje
+Voile ¦ Plachtenie ¦ Seiling
+{x} · {y} × {z} points ¦ {x} · {y} × {z} bodov ¦ {x} · {y} × {z} punkter
+{nom} — diapositive {x} ¦ {nom} — snímka {x} ¦ {nom} — lysbilde {x}
+# layout
+Texte courant ¦ Základný text ¦ Brødtekst
+Titre courant ¦ Bežný nadpis ¦ Løpende topptekst
+A-Gabarit ¦ A-Šablóna ¦ A-mal
+Sur-titre ¦ Nadpis nad textom ¦ Overskrift over tittel
+Filet haut ¦ Horná čiara ¦ Øvre linje
+Filet bas ¦ Dolná čiara ¦ Nedre linje
+Arbre (suite) ¦ Strom (pokračovanie) ¦ Tre (fortsettelse)
+Repères (suite) ¦ Orientačné body (pokračovanie) ¦ Holdepunkter (fortsettelse)
+La famille en photos ¦ Rodina na fotkách ¦ Familien i bilder
+Le chef de famille ¦ Hlava rodiny ¦ Familiens overhode
+Les enfants (suite) ¦ Deti (pokračovanie) ¦ Barna (fortsettelse)
+Notre ancêtre commun ¦ Náš spoločný predok ¦ Vår felles stamfar
+Souvenirs de la journée ¦ Spomienky z dňa ¦ Minner fra dagen
+automatique si vide ¦ automaticky, ak je prázdne ¦ automatisk hvis tomt
+Rectangle (M) ¦ Obdĺžnik (M) ¦ Rektangel (M)
+Ellipse (L) ¦ Elipsa (L) ¦ Ellipse (L)
+Polygone (Y) ¦ Mnohouholník (Y) ¦ Mangekant (Y)
+Main (H) ¦ Ruka (H) ¦ Hånd (H)
+7 mai 1850 ¦ 7. mája 1850 ¦ 7. mai 1850
+A Texte ¦ A Text ¦ A Tekst
+Sommaire : styles ¦ Obsah: štýly ¦ Innhold: stiler
+mm · fond perdu ¦ mm · spadávka ¦ mm · beskjæring
+réf. {x} ¦ ref. {x} ¦ ref. {x}
+fond perdu {x} mm ¦ spadávka {x} mm ¦ beskjæring {x} mm
+page {x} · ¦ strana {x} · ¦ side {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · strana {x} · {y} × {z} mm · spadávka {v} mm · {w} ¦ {nom} · side {x} · {y} × {z} mm · beskjæring {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Slovník ¦ Ordbok
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 libier 10 šilingov, 1 200 frankov, 45 NF ¦ 12 livres 10 sous, 1 200 franc, 45 NF
+Meilleur : {a} % ¦ Najlepšie: {a} % ¦ Beste: {a} %
+# lieux a placer
+Toujours me demander sans proposer ¦ Vždy sa ma spýtaj bez navrhovania ¦ Spør meg alltid uten å foreslå
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Porovnať St / Saint, diakritiku, spojovníky, veľké písmená ¦ Sammenlign St / Saint, aksenter, bindestreker, store bokstaver
+Plusieurs communes ¦ Viacero obcí ¦ Flere kommuner
+# lightbox layout
+Cote, registre, lien, pages ¦ Signatúra, zošit, odkaz, strany ¦ Signatur, register, lenke, sider
+Transcription (OCR, manuscrit, atelier) ¦ Prepis (OCR, rukopis, dielňa) ¦ Transkripsjon (OCR, håndskrift, verksted)
+Boutons (comparer, tourner, retoucher…) ¦ Tlačidlá (porovnať, otočiť, retušovať…) ¦ Knapper (sammenlign, roter, retusjer…)
+Colonne de droite ¦ Pravý stĺpec ¦ Høyre kolonne
+Ma visionneuse ¦ Môj prehliadač ¦ Min visning
+# links
+marquer comme vues ¦ označiť ako prezreté ¦ merk som sett
+Nom de famille seulement (facultatif) ¦ Iba priezvisko (nepovinné) ¦ Bare etternavn (valgfritt)
+40 secondes ¦ 40 sekúnd ¦ 40 sekunder
+# livrets
+Depuis 2003 (parents, enfants) ¦ Od roku 2003 (rodičia, deti) ¦ Siden 2003 (foreldre, barn)
+Mariage religieux ¦ Cirkevný sobáš ¦ Kirkelig vielse
+Livret bleu (1877) ¦ Modrá rodinná kniha (1877) ¦ Blå familiebok (1877)
+Livret vert (1975) ¦ Zelená rodinná kniha (1975) ¦ Grønn familiebok (1975)
+Polices ¦ Písma ¦ Skrifter
+arrondis ¦ zaoblené ¦ avrundet
+Filets, cadres ¦ Čiary, rámčeky ¦ Linjer, rammer
+Mon livret ¦ Moja rodinná kniha ¦ Min familiebok
+Fiche reliée ¦ Prepojená karta ¦ Innbundet oppføring
+Mention de mariage ¦ Zmienka o sobáši ¦ Vielsesmerknad
+Devant (officier) ¦ Pred (úradník) ¦ Foran (offiser)
+Page 1 ¦ Strana 1 ¦ Side 1
+Enfant n°{x}{y} ¦ Dieťa č. {x}{y} ¦ Barn nr. {x}{y}
+Titres {x} ¦ Nadpisy {x} ¦ Overskrifter {x}
+# lot
+Espaces ¦ Medzery ¦ Mellomrom
+Selon ¦ Podľa ¦ Etter
+Miroir (gauche ↔ droite) ¦ Zrkadlo (ľavá ↔ pravá) ¦ Speil (venstre ↔ høyre)
+Retourner (haut ↕ bas) ¦ Otočiť (hore ↕ dole) ¦ Snu (opp ↕ ned)
+# lot10 regles actes
+Les mariages par mois ¦ Sobáše podľa mesiacov ¦ Vielser per måned
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Zosuvy, zrútenia, jaskyne ¦ Jordskred, steinsprang, hulrom
+Les relais de poste autour ¦ Okolité poštové stanice ¦ Postskysstasjoner i nærheten
+Avalanches historiques ¦ Historické lavíny ¦ Historiske snøskred
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (odkazy na Historický slovník Švajčiarska) ¦ Wikidata (lenker til Dictionnaire historique de la Suisse)
+# lot10 voir village
+Sites officiels (liens) ¦ Oficiálne stránky (odkazy) ¦ Offisielle nettsteder (lenker)
+# lot8 ciel metier
+Le jour de son baptême ¦ V deň jeho krstu ¦ Dagen for dåpen
+Le jour de sa naissance ¦ V deň jeho narodenia ¦ Dagen for fødselen
+Le jour de son mariage ¦ V deň jeho svadby ¦ Dagen for vielsen
+Le jour de sa mort ¦ V deň jeho smrti ¦ Dagen for dødsfallet
+Le jour de son enterrement ¦ V deň jeho pohrebu ¦ Dagen for begravelsen
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Pre túto obec nie je známy žiadny zemepán (vo Wikidata). ¦ Ingen kjent herre for denne kommunen (i Wikidata).
+Aucune foire connue à moins de 15 km. ¦ V okruhu 15 km nie je známy žiadny jarmok. ¦ Ingen kjent marked innen 15 km.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Tour de France tu nikdy nezačínal ani neskončil. ¦ Tour de France har aldri startet eller endt her.
+Pas d’Exposition universelle ici. ¦ Nie je tu žiadna svetová výstava. ¦ Ingen verdensutstilling her.
+Aucune création connue ici. ¦ Tu nie je známa žiadna premiéra. ¦ Ingen kjent urpremiere her.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), „údajne rovnaký ako“ (P460) {x} ¦ Wikidata (CC0), «sies å være det samme som» (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Dizertácia z farmácie ¦ Farmasøytisk avhandling
+Thèse de droit ¦ Dizertácia z práva ¦ Juridisk avhandling
+Thèse vétérinaire ¦ Dizertácia z veterinárskeho lekárstva ¦ Veterinæravhandling
+Les grands voyages ¦ Veľké cesty ¦ De store reisene
+Le prix du sel (avant 1790) ¦ Cena soli (pred rokom 1790) ¦ Saltprisen (før 1790)
+L’octroi ¦ Mýto ¦ Bomavgiften
+Les journaux du département ¦ Noviny departementu ¦ Avisene i departementet
+Son nom dans toutes les langues ¦ Jeho meno vo všetkých jazykoch ¦ Navnet på alle språk
+La planète de son vivant (humains, CO₂, température) ¦ Planéta za jeho života (ľudia, CO₂, teplota) ¦ Planeten i levetiden (mennesker, CO₂, temperatur)
+Les étoiles nouvelles qu’il a pu voir ¦ Nové hviezdy, ktoré mohol vidieť ¦ De nye stjernene som kan ha blitt sett
+Les premières ascensions de son vivant (100 km) ¦ Prvé výstupy za jeho života (100 km) ¦ De første bestigningene i levetiden (100 km)
+Les célébrités de passage dans ses communes ¦ Slávni návštevníci jeho obcí ¦ Berømte besøkende i kommunene
+Napoléon, les rois et les grands voyages chez lui ¦ Napoleon, králi a veľké cesty v jeho okolí ¦ Napoleon, kongene og de store reisene i nærheten
+Les compagnons du Tour de France ¦ Tovariši z Tour de France (Compagnons) ¦ Compagnons du Tour de France (svenner)
+Ses décorations expliquées ¦ Jeho vyznamenania vysvetlené ¦ Ordensmerkene forklart
+Les uniformes de son époque ¦ Uniformy jeho doby ¦ Uniformer fra tiden
+Les coutumes du mariage dans sa région ¦ Svadobné zvyky v jeho regióne ¦ Bryllupsskikker i distriktet
+Le deuil de son temps ¦ Smútok jeho doby ¦ Sorgskikker i tiden
+Les nourrices ¦ Dojky ¦ Ammer
+Le prix du sel (gabelle) de son pays ¦ Cena soli (gabela) v jeho kraji ¦ Saltprisen (gabelle) i området
+L’éclairage de sa rue ¦ Osvetlenie jeho ulice ¦ Gatelyset i gaten
+La planète cette année-là ¦ Planéta v tom roku ¦ Planeten det året
+Le pape cette année-là ¦ Pápež v tom roku ¦ Paven det året
+Une étoile nouvelle cette année-là ¦ Nová hviezda v tom roku ¦ En ny stjerne det året
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Staré fotografie na Europeane ¦ Gamle fotografier på Europeana
+Les fleurs sauvages du pays ¦ Divé kvety z tohto kraja ¦ Lokale ville blomster
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Čo sa počúvalo na fonografe v 20 rokoch ¦ Hva man hørte på fonografen i tyveårsalderen
+Les chansons de son enfance ¦ Piesne z detstva ¦ Sangene fra barndommen
+Ses livres d’école ¦ Školské knihy ¦ Skolebøkene
+Les jouets de son enfance ¦ Hračky z detstva ¦ Leker fra barndommen
+Les marques nées de son vivant ¦ Značky, ktoré vznikli počas života tejto osoby ¦ Merkene som ble til i levetiden
+Les voitures de ses 30 ans ¦ Autá z 30. roku života ¦ Bilene fra 30-årsalderen
+Le livre de cuisine de son époque ¦ Kuchárska kniha tej doby ¦ Kokeboken fra datiden
+Lettres et souvenirs de 14-18 de sa commune ¦ Listy a spomienky z rokov 1914–18 z tejto obce ¦ Brev og minner fra 1914–18 fra kommunen
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Preložiť list. Odošle sa: text na preklad. ¦ Oversett et brev. Sendt: teksten som skal oversettes.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Načítať moju knižnicu Zotero. Nič sa neodosiela. ¦ Les Zotero-biblioteket mitt. Ingenting sendes.
+Un mot de passe d’application de ton agenda. ¦ Heslo aplikácie pre tvoj kalendár. ¦ Et app-passord for kalenderen din.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Odoslať pozvánky na rodinné stretnutie cez tvoju schránku. ¦ Send invitasjonene til slektstreffet via e-posten din.
+Transcription sur mon serveur ¦ Prepis na mojom serveri ¦ Transkripsjon på serveren min
+Clé de secours de la copie en ligne ¦ Záložný kľúč internetovej kópie ¦ Gjenopprettingsnøkkel for den nettbaserte kopien
+# meteo
+Gris, de la pluie dans la région ¦ Sivo, v regióne prší ¦ Grått, med regn i regionen
+Matin ¦ Ráno ¦ Morgen
+vent ¦ vietor ¦ vind
+Entre −450 et 8 900 m. ¦ Medzi −450 a 8 900 m. ¦ Mellom −450 og 8 900 m.
+Altitude impossible. ¦ Nemožná nadmorská výška. ¦ Umulig høyde.
+Inhumé ¦ Pochovaný ¦ Begravet
+carreaux ¦ štvorce ¦ ruter
+vent {x} km/h ¦ vietor {x} km/h ¦ vind {x} km/t
+{x} l’après-midi ¦ {x} popoludní ¦ {x} på ettermiddagen
+À l’heure de l’acte (≈ {x}) : {y}. ¦ V čase zápisu (≈ {x}): {y}. ¦ På tidspunktet for dokumentet (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — tvoje miesto {x}{y} ¦ — ditt sted {x}{y}
+Carreau {x} ¦ Štvorec {x} ¦ Rute {x}
+{x} (carte du relief) ¦ {x} (reliéfna mapa) ¦ {x} (relieffkart)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (celá Európa) · ¦ 20CR {x}–{y} (hele Europa) ·
+heures depuis {x} ¦ hodinové údaje od {x} ¦ timedata fra {x}
+altitudes : {x} de 1°{y} ¦ nadmorské výšky: {x} po 1°{y} ¦ høyder: {x} av 1°{y}
+# metiers anciens
+Images libres ¦ Voľné obrázky ¦ Frie bilder
+Du même domaine ¦ Z tej istej oblasti ¦ Fra samme felt
+Prendre ces images ¦ Prevziať tieto obrázky ¦ Ta disse bildene
+Pas dans le dictionnaire ¦ Nie je v slovníku ¦ Ikke i ordboken
+Exercé par un ancêtre ¦ Vykonával predok ¦ Utøvd av en forfar
+Ma famille d’abord ¦ Najprv moja rodina ¦ Min familie først
+Le plus d’ancêtres ¦ Najviac predkov ¦ Flest forfedre
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ „{nom}“ zatiaľ nie je v slovníku starých remesiel. Môžeš sám napísať, čo robil, pomocou „✎ Doplniť kartu“. ¦ «{nom}» er ikke i ordboken over gamle yrker ennå. Du kan selv skrive hva vedkommende gjorde, under «✎ Fullfør oppføringen».
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Je to aj dnešné umelecké remeslo (oficiálny zoznam z roku 2015, oblasť „{x}“). ¦ Dette er også et håndverksyrke i dag (offisiell liste fra 2015, område «{x}»).
+Fiche « {x} » ¦ Karta „{x}“ ¦ Oppføring «{x}»
+**Ses outils** : {x}. ¦ **Nástroje**: {x}. ¦ **Verktøy**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Iné povolanie než rodič ¦ Annet yrke enn forelderen
+Fils qui reprennent le métier de leur père ¦ Synovia, ktorí prevzali remeslo svojho otca ¦ Sønner som tar over farens yrke
+Filles qui reprennent le métier de leur mère ¦ Dcéry, ktoré prevzali remeslo svojej matky ¦ Døtre som tar over morens yrke
+{x} sur {y} ({z} %) ¦ {x} z {y} ({z} %) ¦ {x} av {y} ({z} %)
+# modeles blocs
+Lien avec la personne ¦ Vzťah k osobe ¦ Forhold til personen
+Lieu de l’enregistrement ¦ Miesto zápisu ¦ Sted for registreringen
+Militaire (registre matricule) ¦ Vojak (vojenská kmeňová kniha) ¦ Soldat (militærrulle)
+Parcours sur la carte ¦ Trasa na mape ¦ Rute på kartet
+Blessures, maladies ¦ Zranenia, choroby ¦ Sår, sykdommer
+Compagnon d’armes ¦ Spolubojovník ¦ Våpenbror
+Premier lieu de vie à l’arrivée ¦ Prvé miesto pobytu po príchode ¦ Første bosted ved ankomst
+Nationalité notée ¦ Zapísaná národnosť ¦ Registrert nasjonalitet
+Ménage (qui vit avec lui ou elle) ¦ Domácnosť (kto žije s touto osobou) ¦ Husstand (hvem som bor sammen med vedkommende)
+Part reçue ¦ Prijatý podiel ¦ Mottatt andel
+Valeur de la part ¦ Hodnota podielu ¦ Verdi av andelen
+Biens transmis ¦ Odovzdaný majetok ¦ Overdratt eiendom
+Témoin (2) ¦ Svedok (2) ¦ Vitne (2)
+Dispense ¦ Dišpenz ¦ Dispensasjon
+Récit de la noce ¦ Opis svadby ¦ Beretning om bryllupet
+Baptême le ¦ Krst dňa ¦ Døpt den
+Église, paroisse ¦ Kostol, farnosť ¦ Kirke, sogn
+Sage-femme, déclarant ¦ Pôrodná asistentka, oznamovateľ ¦ Jordmor, melder
+Prénoms donnés ¦ Dané krstné mená ¦ Gitte navn
+Pêche, campagne ¦ Rybolov, plavba ¦ Fiske, tokt
+Rôle d’équipage, photos ¦ Posádkový zoznam, fotky ¦ Mannskapsliste, bilder
+Usine, atelier ¦ Továreň, dielňa ¦ Fabrikk, verksted
+Livret ouvrier, matricule ¦ Robotnícka knižka, číslo ¦ Arbeidsbok, nummer
+Syndicat, mutuelle ¦ Odbor, vzájomná pokladnica ¦ Fagforening, gjensidig forening
+Accidents, grèves, souvenirs ¦ Nehody, štrajky, spomienky ¦ Ulykker, streiker, minner
+Photos, fiches de paie ¦ Fotky, výplatné pásky ¦ Bilder, lønnsslipper
+Terres (telles qu’écrites) ¦ Pozemky (tak, ako sú zapísané) ¦ Jord (slik det står skrevet)
+Ferme, lieu-dit ¦ Hospodárstvo, lokalita ¦ Gård, stedsnavn
+Cultures, bêtes ¦ Plodiny, zvieratá ¦ Avlinger, husdyr
+Parcelles du cadastre ¦ Katastrálne parcely ¦ Matrikkelparseller
+Récoltes, années difficiles ¦ Úrody, ťažké roky ¦ Avlinger, vanskelige år
+Photos, baux ¦ Fotky, nájomné zmluvy ¦ Bilder, leiekontrakter
+Charge ¦ Úrad ¦ Embete
+Nommé le ¦ Vymenovaný dňa ¦ Utnevnt den
+Lieu, ressort, paroisse ¦ Miesto, obvod, farnosť ¦ Sted, jurisdiksjon, sogn
+Vue de la carte, cachet de la poste ¦ Pohľad na pohľadnicu, poštová pečiatka ¦ Bildet på kortet, poststempel
+Candidat A ¦ Kandidát A ¦ Kandidat A
+Candidat B ¦ Kandidát B ¦ Kandidat B
+Lieu supposé ¦ Predpokladané miesto ¦ Antatt sted
+Registres vus ¦ Prezreté matriky ¦ Registre sett
+Depuis quand ¦ Od kedy ¦ Siden når
+Pays, région d’origine ¦ Krajina, región pôvodu ¦ Land, opprinnelsesregion
+Arrivé vers ¦ Prisťahoval sa asi ¦ Ankom ca.
+Raison du départ ¦ Dôvod odchodu ¦ Grunn til avreise
+Le régiment ¦ Pluk ¦ Regimentet
+Soldats de la famille ¦ Vojaci z rodiny ¦ Soldater i familien
+Diocèse, département ¦ Diecéza, departement ¦ Bispedømme, departement
+Registres depuis ¦ Matriky od ¦ Registre fra
+Le domaine ¦ Panstvo ¦ Eiendommen
+Victimes ¦ Obete ¦ Ofre
+Conditions d’accès ¦ Podmienky prístupu ¦ Tilgangsvilkår
+Enseigne, raison sociale ¦ Firemná tabuľa, obchodné meno ¦ Skilt, firmanavn
+Adresse de la boutique ou de l’atelier ¦ Adresa obchodu alebo dielne ¦ Adresse til butikken eller verkstedet
+Patente (classe, montant) ¦ Živnostenská daň (trieda, suma) ¦ Næringsskatt (klasse, beløp)
+Registre du commerce (numéro, greffe) ¦ Obchodný register (číslo, registratúra) ¦ Foretaksregisteret (nummer, registrator)
+Apprenti ¦ Učeň ¦ Lærling
+Clients, produits, souvenirs ¦ Zákazníci, produkty, spomienky ¦ Kunder, produkter, minner
+Photos, factures, en-têtes ¦ Fotky, faktúry, hlavičkové papiere ¦ Bilder, fakturaer, brevhoder
+Postes ¦ Pošta ¦ Postverket
+Instruction publique ¦ Štátne školstvo ¦ Offentlig undervisning
+Gendarmerie ¦ Žandárstvo ¦ Gendarmeri
+Douanes ¦ Colnica ¦ Tollvesen
+Eaux et forêts ¦ Vody a lesy ¦ Vann og skog
+Chemins de fer ¦ Železnice ¦ Jernbaner
+Préfecture, mairie ¦ Prefektúra, radnica ¦ Prefektur, rådhus
+Poste, résidence ¦ Zamestnanie, bydlisko ¦ Post, bosted
+Dossier de carrière (cote) ¦ Kariérny spis (signatúra) ¦ Tjenestemappe (signatur)
+Ses postes sur la carte ¦ Miesta jeho/jej pôsobenia na mape ¦ Stillingene på kartet
+Arrêtés, photos ¦ Vymenovacie dekréty, fotky ¦ Vedtak, bilder
+Société ¦ Spoločnosť ¦ Selskap
+Nom de la société ¦ Názov spoločnosti ¦ Selskapets navn
+Fêtes, concours, souvenirs ¦ Slávnosti, súťaže, spomienky ¦ Fester, konkurranser, minner
+Photos, cartes de membre, programmes ¦ Fotky, členské karty, programy ¦ Bilder, medlemskort, programmer
+Relevé le ¦ Zaznamenané dňa ¦ Notert den
+Peine, décision ¦ Trest, rozhodnutie ¦ Straff, avgjørelse
+Jugement, articles ¦ Rozsudok, články ¦ Dom, artikler
+Surface (telle qu’écrite) ¦ Výmera (tak, ako je zapísaná) ¦ Areal (slik det står skrevet)
+Acheteur ou vendeur ¦ Kupujúci alebo predávajúci ¦ Kjøper eller selger
+Camp, centre, lieu d’accueil ¦ Tábor, centrum, prijímacie miesto ¦ Leir, senter, mottaksted
+Parti ou pris le ¦ Odišiel alebo odvedený dňa ¦ Dro eller ble tatt den
+Revenu le ¦ Vrátil sa dňa ¦ Kom tilbake den
+Matricule, numéro ¦ Služobné alebo väzňové číslo ¦ Nummer, tall
+Les lieux étape par étape ¦ Miesta krok za krokom ¦ Stedene steg for steg
+Lettres, récit, conditions ¦ Listy, rozprávanie, podmienky ¦ Brev, beretning, vilkår
+Fiches, lettres, photos ¦ Karty, listy, fotky ¦ Skjemaer, brev, bilder
+Valeur telle qu’écrite ¦ Hodnota tak, ako je zapísaná ¦ Verdi slik den står skrevet
+Apports de l’époux ¦ Vklad ženícha ¦ Brudgommens innskudd
+Apports de l’épouse ¦ Vklad nevesty ¦ Brudens innskudd
+Apprentissage du ¦ Učeň od ¦ Lære fra
+Apprentissage jusqu’au ¦ Učeň až do ¦ Lære til
+Outils et gestes ¦ Nástroje a postupy ¦ Verktøy og teknikker
+Corporation, compagnonnage, livret ¦ Cech, tovarišstvo, knižka ¦ Laug, svennebrev, arbeidsbok
+Explication (lien) ¦ Vysvetlenie (odkaz) ¦ Forklaring (lenke)
+Acte, certificat ¦ Záznam, osvedčenie ¦ Dokument, attest
+Voisin ou voisine ¦ Sused alebo susedka ¦ Nabo
+Maison, numéro ¦ Dom, číslo ¦ Hus, nummer
+Ce qu’on sait de lui ou d’elle ¦ Čo sa vie o tejto osobe ¦ Det man vet om vedkommende
+Comment il l’a reçu ¦ Ako to získala osoba ¦ Hvordan det ble mottatt
+Puis transmis à ¦ Potom odovzdané ¦ Deretter overført til
+Qui est qui (n° 1, n° 2…) ¦ Kto je kto (č. 1, č. 2…) ¦ Hvem er hvem (nr. 1, nr. 2 …)
+# monde
+Tout son département ¦ Celý ich departement ¦ Hele departementet
+On cherche ce qui se passait autour ¦ Hľadá sa, čo sa dialo okolo ¦ Vi leter etter hva som skjedde rundt
+Supprimer cet événement ¦ Vymazať túto udalosť ¦ Slett denne hendelsen
+7 mai 1925, vers 1784 ¦ 7. mája 1925, asi 1784 ¦ 7. mai 1925, ca. 1784
+Monographie communale, journal ¦ Obecná monografia, noviny ¦ Kommunemonografi, avis
+Ma commune ¦ Moja obec ¦ Min kommune
+Les plus anciens d’abord ¦ Najstaršie prvé ¦ Eldste først
+Les plus récents d’abord ¦ Najnovšie prvé ¦ Nyeste først
+# montage plus
+Comme il est (pas de changement) ¦ Ako je (bez zmeny) ¦ Slik det er (ingen endring)
+Synchronisation {a}/{b}… ¦ Synchronizácia {a}/{b}… ¦ Synkroniserer {a}/{b}…
+# more
+Famines ¦ Hladomory ¦ Hungersnød
+Hivers terribles ¦ Kruté zimy ¦ Fryktelige vintrer
+Arrestation ¦ Zatknutie ¦ Arrest
+# more
+12 mars 1943 ¦ 12. marec 1943 ¦ 12. mars 1943
+20 mars 1943 ¦ 20. marec 1943 ¦ 20. mars 1943
+Devenir ¦ Osud ¦ Hva ble det av dem
+agent P2, chef de groupe, agent de liaison ¦ agent P2, vedúci skupiny, spojka ¦ agent P2, gruppeleder, forbindelsesmann
+juin 1941 ¦ jún 1941 ¦ juni 1941
+septembre 1944 ¦ september 1944 ¦ september 1944
+Quel graphique ? ¦ Ktorý graf? ¦ Hvilket diagram?
+Commune, adresse ¦ Obec, adresa ¦ Sted, adresse
+Motif, citation ¦ Dôvod, citácia ¦ Begrunnelse, sitat
+Contrat de mariage (notaire) ¦ Svadobná zmluva (notár) ¦ Ekteskapskontrakt (hos notar)
+Acte, photos ¦ Záznam, fotografie ¦ Dokument, bilder
+Correspondant ¦ Korešpondent ¦ Korrespondent
+Page, vue ¦ Strana, pohľad ¦ Side, visning
+Technique, dimensions ¦ Technika, rozmery ¦ Teknikk, dimensjoner
+Escales ¦ Zastávky ¦ Anløpshavner
+Nourrice, hospice, Assistance publique. ¦ Dojka, útulok, Verejná pomoc. ¦ Amme, barnehjem, offentlig fattigforsorg.
+Assistance publique ¦ Verejná pomoc ¦ Offentlig fattigforsorg
+Dossier, photos ¦ Priečinok, fotografie ¦ Mappe, bilder
+Armoiries, devise, titre. ¦ Erb, heslo, titul. ¦ Våpen, motto, tittel.
+Photos, lettres ¦ Fotografie, listy ¦ Bilder, brev
+Sorti ¦ Odchod ¦ Utreise
+Compagnon ¦ Tovariš ¦ Kamerat
+Cache ¦ Úkryt ¦ Skjulested
+Cheveux, yeux ¦ Vlasy, oči ¦ Hår, øyne
+Recettes, expressions, chansons, surnoms. ¦ Recepty, výrazy, piesne, prezývky. ¦ Oppskrifter, uttrykk, sanger, kallenavn.
+Adresse, quartier ¦ Adresa, štvrť ¦ Adresse, bydel
+Sons seulement ¦ Iba zvuky ¦ Kun lyder
+Mon mot de passe ¦ Moje heslo ¦ Mitt passord
+Copie du ¦ Kópia z ¦ Kopi av
+Chiffrement… (quelques secondes) ¦ Šifrovanie… (niekoľko sekúnd) ¦ Kryptering… (noen sekunder)
+recensement particulier ¦ osobitné sčítanie ¦ spesiell folketelling
+Recensement particulier ¦ Osobitné sčítanie ¦ Spesiell folketelling
+Commune A → Z ¦ Obec A → Z ¦ Sted A → Å
+Autres fonds ¦ Ďalšie podkladové mapy ¦ Andre kart
+Foyers ¦ Domácnosti ¦ Husstander
+Quel Python utiliser ? ¦ Ktorý Python použiť? ¦ Hvilken Python bør jeg bruke?
+Nom contient ¦ Meno obsahuje ¦ Navn inneholder
+Divorces 1850–1920 ¦ Rozvody 1850–1920 ¦ Skilsmisser 1850–1920
+une recherche de la barre de « Tout chercher » ¦ vyhľadávanie z panela „Hľadať vo všetkom“ ¦ et søk slik det er skrevet i feltet «Søk i alt»
+Colonnes à glisser ¦ Stĺpce presúvať myšou ¦ Dra og slipp kolonner
+Retirer de la liste (la fiche n’est pas touchée) ¦ Odobrať zo zoznamu (karta sa nezmení) ¦ Fjern fra listen (oppføringen berøres ikke)
+ajoutée à la main ¦ pridané ručne ¦ lagt til for hånd
+Graphique de ¦ Graf pre ¦ Diagram over
+{nom} (mon bloc) ¦ {nom} (môj blok) ¦ {nom} (min blokk)
+La personne du champ « {x} » ¦ Osoba v poli „{x}“ ¦ Personen i feltet «{x}»
+Les {x} mesures ¦ Všetky {x} merania ¦ Alle {x} målinger
+({x} lieux) ¦ ({x} miest) ¦ ({x} steder)
+— installé{x} ¦ — nainštalovaný{x} ¦ — installert{x}
+(version {x}) ¦ (verzia {x}) ¦ (versjon {x})
+liste « {x} » ¦ zoznam „{x}“ ¦ liste «{x}»
+{x}. Les colonnes ¦ {x}. Stĺpce ¦ {x}. Kolonnene
+# museum
+Texte au mur ¦ Text na stene ¦ Veggtekst
+Mur de gauche ¦ Ľavá stena ¦ Venstre vegg
+Mur de droite ¦ Pravá stena ¦ Høyre vegg
+Nouvelle salle ¦ Nová miestnosť ¦ Nytt rom
+Petite (10 × 8 m) ¦ Malá (10 × 8 m) ¦ Liten (10 × 8 m)
+Moyenne (14 × 10 m) ¦ Stredná (14 × 10 m) ¦ Middels (14 × 10 m)
+Grande (18 × 12 m) ¦ Veľká (18 × 12 m) ¦ Stor (18 × 12 m)
+Vu de dessus. ¦ Pohľad zhora. ¦ Sett ovenfra.
+Aucune salle pour l’instant ¦ Zatiaľ žiadna miestnosť ¦ Ingen rom ennå
+Supprimer le musée ¦ Vymazať múzeum ¦ Slett museet
+Retirer le son ¦ Odobrať zvuk ¦ Fjern lyden
+Son ajouté. ¦ Zvuk pridaný. ¦ Lyd lagt til.
+Choisir un objet de famille ¦ Vybrať rodinný predmet ¦ Velg en familiegjenstand
+Ajouter du décor ¦ Pridať dekoráciu ¦ Legg til dekor
+Ajouter une image ¦ Pridať obrázok ¦ Legg til et bilde
+Cartel ¦ Popisok ¦ Skilt
+# musique b
+Artiste de l’album ¦ Interpret albumu ¦ Albumartist
+Numéro de piste ¦ Číslo skladby ¦ Spornummer
+# oeuvres fiches
+Taille directe ¦ Priame vytesávanie ¦ Direkte hogging
+Sculptures ¦ Sochy ¦ Skulpturer
+Marbre vert de mer, H. 8 cm ¦ Zelený mramor, V. 8 cm ¦ Havgrønn marmor, H. 8 cm
+Cachet ¦ Pečiatka ¦ Stempel
+Esquisse ¦ Náčrt ¦ Skisse
+Fondeur ¦ Zlievač ¦ Støper
+Fontes ¦ Odliatky ¦ Støpninger
+Fondue ¦ Odliaty ¦ Støpt
+Fonte, tirage ¦ Odliatok, náklad ¦ Støping, opplag
+Fonte ¦ Odliatok ¦ Støping
+Fonte posthume ¦ Posmrtný odliatok ¦ Postum støping
+Affiches ¦ Plagáty ¦ Plakater
+Annonce ¦ Oznámenie ¦ Kunngjøring
+Imprimeur ¦ Tlačiar ¦ Trykker
+Autres formats ¦ Iné formáty ¦ Andre formater
+Exemplaires connus ¦ Známe exempláre ¦ Kjente eksemplarer
+Affiche de campagne · ¦ Kampaňový plagát · ¦ Kampanjeplakat ·
+Musique savante ¦ Vážna hudba ¦ Klassisk musikk
+Manuscrit ¦ Rukopis ¦ Manuskript
+Partition, manuscrit ¦ Partitúra, rukopis ¦ Partitur, manuskript
+Orchestre, ensemble ¦ Orchester, súbor ¦ Orkester, ensemble
+Titre, tempo ¦ Názov, tempo ¦ Tittel, tempo
+Captation ¦ Záznam predstavenia ¦ Opptak av forestilling
+Reprise ¦ Repríza ¦ Reprise
+Setlist ¦ Zoznam skladieb ¦ Setliste
+Inscrite ¦ Zapísaná ¦ Oppført
+Techniques ¦ Techniky ¦ Teknikker
+Dessin, gabarit, devis ¦ Kresba, šablóna, rozpočet ¦ Tegning, mal, overslag
+Affiche de campagne · {x} ¦ Kampaňový plagát · {x} ¦ Kampanjeplakat · {x}
+Mise en scène {x} · {y} ¦ Inscenácia {x} · {y} ¦ Oppsetning {x} · {y}
+# oeuvres metiers
+Devoir ¦ Devoir (tour tovarišov) ¦ Laug (Devoir)
+Nom de compagnon ¦ Tovarišské meno ¦ Svennenavn
+Autres titres ¦ Ďalšie tituly ¦ Andre titler
+Atelier · entreprise ¦ Dielňa · podnik ¦ Verksted · firma
+Clients ¦ Zákazníci ¦ Kunder
+Registre de commandes ¦ Kniha objednávok ¦ Ordrebok
+# oeuvres types
+Compagnie, troupe ¦ Spoločnosť, súbor ¦ Kompani, tropp
+Carnet, album ¦ Zápisník, album ¦ Skissebok, album
+Dimensions (cuvette) ¦ Rozmery (platňa) ¦ Mål (plateskanten)
+Cachet, timbre sec ¦ Pečiatka, suchá pečiatka ¦ Stempel, blindstempel
+Tirages ¦ Náklady ¦ Opptrykk
+Installations ¦ Inštalácie ¦ Installasjoner
+N° / tirage ¦ Č. / náklad ¦ Nr. / opplag
+Collage · assemblage ¦ Koláž · asambláž ¦ Collage · assemblage
+Chantier ¦ Stavenisko ¦ Arbeidsperiode på stedet
+Adresse, mur ¦ Adresa, stena ¦ Adresse, vegg
+Carton de ¦ Kartón od ¦ Tegning av
+Donateur ¦ Darca ¦ Giver
+Salle, galerie ¦ Miestnosť, galéria ¦ Sal, galleri
+Bande originale (disque) ¦ Filmová hudba (platňa) ¦ Filmmusikk (plate)
+Ballets ¦ Balety ¦ Ballett
+Notation ¦ Notácia ¦ Notasjon
+Salles ¦ Sály ¦ Scener
+Partenaires ¦ Partneri ¦ Partnere
+Cirque, compagnie ¦ Cirkus, spoločnosť ¦ Sirkus, kompani
+Marionnettes ¦ Bábky ¦ Dukketeater
+Spectacle de marionnettes ¦ Bábkové predstavenie ¦ Dukkeforestilling
+Troupe ¦ Súbor ¦ Tropp
+Langue, parler ¦ Jazyk, nárečie ¦ Språk, dialekt
+Lectures ¦ Čítania ¦ Opplesninger
+Textes lus ¦ Prečítané texty ¦ Opplest tekst
+Lecteurs ¦ Čitatelia ¦ Opplesere
+Spectacle de rue ¦ Pouličné predstavenie ¦ Gateforestilling
+Spectacles de rue ¦ Pouličné predstavenia ¦ Gateforestillinger
+Nombre de vers ¦ Počet veršov ¦ Antall verselinjer
+Articles ¦ Články ¦ Artikler
+Coupure ¦ Výstrižok ¦ Utklipp
+Jury ¦ Porota ¦ Jury
+Paroles de chanson ¦ Text piesne ¦ Sangtekst
+Livrets ¦ Libretá ¦ Libretto
+Vente, prix ¦ Predaj, cena ¦ Salg, pris
+Traductions ¦ Preklady ¦ Oversettelser
+Correspondants ¦ Korešpondenti ¦ Korrespondenter
+Discours ¦ Prejavy ¦ Taler
+Discours (texte) ¦ Prejav (text) ¦ Tale (tekst)
+Documentaires ¦ Dokumenty ¦ Dokumentarfilmer
+Horaire ¦ Čas vysielania ¦ Sendetid
+Premier emploi ¦ Prvé zamestnanie ¦ Første bruk
+Maison, atelier ¦ Dom, dielňa ¦ Hus, verksted
+Cuisson ¦ Výpal ¦ Brenning
+Broderie · dentelle ¦ Výšivka · čipka ¦ Broderi · blonder
+Fils, support ¦ Nite, podklad ¦ Tråder, underlag
+Reliure ¦ Väzba ¦ Innbinding
+Relieur ¦ Knihár ¦ Bokbinder
+Instruments ¦ Nástroje ¦ Instrumenter
+Horloger ¦ Hodinár ¦ Urmaker
+Médaille · sceau ¦ Medaila · pečať ¦ Medalje · segl
+Graveur ¦ Rytec ¦ Gravør
+Empreinte ¦ Odtlačok ¦ Avtrykk
+Module ¦ Priemer ¦ Diameter
+Frappe ¦ Razba ¦ Preging
+# oeuvres types
+Tranche ¦ Hrana ¦ Kant
+Transformations ¦ Konverzie ¦ Konverteringer
+Jardin · paysage ¦ Záhrada · krajina ¦ Hage · landskap
+Jardins ¦ Záhrady ¦ Hager
+Jardin remarquable ¦ Pozoruhodná záhrada ¦ Bemerkelsesverdig hage
+Monuments ¦ Pamiatky ¦ Monumenter
+Sculpteur, architecte ¦ Sochár, architekt ¦ Billedhugger, arkitekt
+Fournisseurs, artisans ¦ Dodávatelia, remeselníci ¦ Leverandører, håndverkere
+Travaux, mobilier ¦ Práce, nábytok ¦ Arbeid, møbler
+Entreprise ¦ Firma ¦ Firma
+Extension ¦ Rozšírenie ¦ Utvidelse
+Logiciel · application ¦ Softvér · aplikácia ¦ Programvare · applikasjon
+Logiciels ¦ Softvéry ¦ Programvarer
+Heures de travail ¦ Pracovné hodiny ¦ Arbeidstimer
+Marque, sculpteur ¦ Značka, sochár ¦ Merke, billedhugger
+Tricot · couture (patron) ¦ Pletenie · šitie (vzor) ¦ Strikk · søm (mønster)
+Fil, tissu ¦ Priadza, látka ¦ Garn, stoff
+Fleur, feuillage ¦ Kvet, lístie ¦ Blomst, løv
+Tenue de ¦ Odovzdané od ¦ Overlevert av
+Bouteilles ¦ Fľaše ¦ Flasker
+Concentration ¦ Koncentrácia ¦ Konsentrasjon
+Inscription, protection ¦ Zápis, ochrana ¦ Innskrivning, vern
+Prix · concours ¦ Cena · súťaž ¦ Pris · konkurranse
+# oeuvres wizard
+Tableau (lignes) ¦ Tabuľka (riadky) ¦ Tabell (rader)
+Liens possibles ¦ Možné odkazy ¦ Mulige lenker
+Premier choix ¦ Prvá voľba ¦ Første valg
+m, kg, heures ¦ m, kg, hodiny ¦ m, kg, timer
+Sous chaque vignette ¦ Pod každým náhľadom ¦ Under hver miniatyr
+# oeuvres
+Vitrail ¦ Vitráž ¦ Glassmaleri
+Morceau · chanson ¦ Skladba · pieseň ¦ Spor · sang
+Parution (disque) ¦ Vydanie (nahrávka) ¦ Utgivelse (plate)
+Autre musique savante ¦ Iná vážna hudba ¦ Annen klassisk musikk
+Organisme, entreprise ¦ Organizácia, firma ¦ Organisasjon, firma
+Prix, concours ¦ Cena, súťaž ¦ Pris, konkurranse
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Zoznam umelcov sa nepodarilo načítať. ¦ Listen over kunstnere kunne ikke lastes.
+Par chansons ¦ Podľa piesní ¦ Etter sanger
+Par genre ¦ Podľa žánru ¦ Etter sjanger
+Par technique ¦ Podľa techniky ¦ Etter teknikk
+Par lieu de conservation ¦ Podľa miesta uloženia ¦ Etter oppbevaringssted
+Par sorte de fiche ¦ Podľa typu karty ¦ Etter type oppføring
+Sans valeur ¦ Bez hodnoty ¦ Uten verdi
+Sans technique ¦ Bez techniky ¦ Uten teknikk
+Artiste introuvable ¦ Umelec sa nenašiel ¦ Kunstner ikke funnet
+Choisis un artiste dans la colonne de gauche. ¦ Vyber umelca v stĺpci vľavo. ¦ Velg en kunstner i venstre kolonne.
+Mur d’images ¦ Stena obrázkov ¦ Bildevegg
+Chanson de {x} ¦ Pieseň z {x} ¦ Sang fra {x}
+# onglets documents
+Déjà transcrits ¦ Už prepísané ¦ Allerede transkribert
+Pas encore transcrits ¦ Ešte neprepísané ¦ Ikke transkribert ennå
+Transcrit ¦ Prepísané ¦ Transkribert
+# ou chercher
+Deux parents ¦ Obaja rodičia ¦ Begge foreldre
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — navrhol „Kde hľadať?“ ¦ {nom}{x} — {y}{z} — foreslått av «Hvor skal man søke?»
+Chercher sur {x} ¦ Hľadať na {x} ¦ Søk på {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — navrhol „🌍 Kde hľadať?“ pre {nom}. ¦ {x}. — foreslått av «🌍 Hvor skal du lete?» for {nom}.
+Voir les {x} autres ¦ Zobraziť ďalších {x} ¦ Se de {x} andre
+# partage
+Sorte de branche ¦ Typ vetvy ¦ Gren-type
+Aucune personne vivante dans ce choix ¦ V tomto výbere nie je žiadna žijúca osoba ¦ Ingen levende person i dette utvalget
+un fichier .zip à décompresser, puis ouvrir ¦ súbor .zip na rozbalenie, potom otvoriť ¦ en .zip-fil som må pakkes ut, deretter åpnes
+Ajouter une branche ¦ Pridať vetvu ¦ Legg til en gren
+Je regarde ce qui partirait ¦ Kontrolujem, čo by sa odoslalo ¦ Ser på hva som ville bli sendt
+Je fabrique la copie (les photos sont réduites) ¦ Vytváram kópiu (fotky sa zmenšia) ¦ Lager kopien (bildene blir forminsket)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} nabok: je k nemu prepojená žijúca alebo dôverná osoba ¦ {x} til side: en levende eller konfidensiell person er koblet til dem
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} nabok (PDF, zvuk, video alebo súbor sa nenašiel) ¦ {x} til side (PDF, lyd, video eller fil ikke funnet)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} z textov (nahradené za „[meno odstránené]“) ¦ {nom} fra tekstene (erstattet med «[navn fjernet]»)
+# periodicals
+Chapitre, passage ¦ Kapitola, pasáž ¦ Kapittel, avsnitt
+Chapitres, passages ¦ Kapitoly, pasáže ¦ Kapitler, avsnitt
+Minutage ¦ Časovanie ¦ Tidskode
+Pages, minutage ¦ Strany, časovanie ¦ Sider, tidskode
+Articles, chapitres, moments ¦ Články, kapitoly, momenty ¦ Artikler, kapitler, øyeblikk
+Pages / minutage ¦ Strany / časovanie ¦ Sider / tidskode
+acheter ¦ kúpiť ¦ kjøp
+Association, cercle ¦ Združenie, krúžok ¦ Forening, krets
+Sommaire (texte libre) ¦ Obsah (voľný text) ¦ Innhold (fritekst)
+Affiche, vignette ¦ Plagát, náhľad ¦ Plakat, miniatyr
+Annoter ¦ Anotovať ¦ Annoter
+T Texte ¦ T Text ¦ T Tekst
+Moment (minutage) ¦ Moment (časovanie) ¦ Øyeblikk (tidskode)
+Dossier, Histoire locale, Entraide ¦ Rubrika, miestne dejiny, vzájomná pomoc ¦ Dossier, lokalhistorie, medlemshjelp
+Revues, livres, documentaires ¦ Časopisy, knihy, dokumenty ¦ Blader, bøker, dokumentarer
+{x} (facultatif) ¦ {x} (nepovinné) ¦ {x} (valgfritt)
+Moment {x} ¦ Moment {x} ¦ Øyeblikk {x}
+# pets
+Élevage ¦ Chov ¦ Oppdrett
+† Disparu ¦ † Zomrel ¦ † Død
+Disparus ¦ Zomrelí ¦ Døde
+Base de famille. ¦ Rodinná databáza. ¦ Slektsdatabase.
+Repose ¦ Miesto odpočinku ¦ Hvilested
+Ancêtres communs au père et à la mère ¦ Predkovia spoloční pre otca a matku ¦ Felles aner for far og mor
+Titres, expositions, concours ¦ Tituly, výstavy, súťaže ¦ Titler, utstillinger, konkurranser
+Exposition / concours ¦ Výstava / súťaž ¦ Utstilling / konkurranse
+Vaccin / traitement ¦ Očkovanie / liečba ¦ Vaksine / behandling
+Laboratoire / lecteur ¦ Laboratórium / čitateľ ¦ Laboratorium / leser
+pas dans la base ¦ nie je v databáze ¦ ikke i databasen
+Nom officiel ¦ Úradný názov ¦ Offisielt navn
+Exposition, concours ¦ Výstava, súťaž ¦ Utstilling, konkurranse
+Laboratoire, lecteur ¦ Laboratórium, čitateľ ¦ Laboratorium, leser
+Berger allemand ¦ Nemecký ovčiak ¦ Schäferhund
+Habitudes, jeux, tours appris ¦ Návyky, hry, naučené triky ¦ Vaner, leker, lærte triks
+Titres et concours ¦ Tituly a súťaže ¦ Titler og konkurranser
+# photo ask
+Visage {x} ¦ Tvár {x} ¦ Ansikt {x}
+# photo compare
+Clique ¦ Klikni ¦ Klikk
+# photomaps
+1 mois 12 j 3 h ¦ 1 mesiac 12 d 3 h ¦ 1 måned 12 d 3 t
+Vignettes rondes ¦ Okrúhle náhľady ¦ Runde miniatyrbilder
+rondes ¦ okrúhle ¦ runde
+Nombre de pastilles ¦ Počet bodiek ¦ Antall prikker
+Vides ¦ Prázdne ¦ Tomme
+Avancer de {x} ¦ Posunúť o {x} ¦ Gå fremover {x}
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} bez dátumu: zadaj dátum (✎), aby sa zobrazili v čase. ¦ {x} uten dato: skriv en dato (✎) for å se dem over tid.
+# place photos
+Gravure, dessin ¦ Rytina, kresba ¦ Gravyr, tegning
+Petites annonces ¦ Drobné inzeráty ¦ Annonser
+Point {x}, {y} ¦ Bod {x}, {y} ¦ Punkt {x}, {y}
+# postcards
+Recto · verso ¦ Predná · zadná strana ¦ Forside · bakside
+Texte transcrit ¦ Prepísaný text ¦ Transkribert tekst
+Envoyée {x} ¦ Odoslaná {x} ¦ Sendt {x}
+# press ads
+Frais fixes ¦ Pevné poplatky ¦ Faste gebyrer
+Premiers mots / lignes gratuits ¦ Prvé slová / riadky zadarmo ¦ Første ord / linjer gratis
+Option titre ¦ Možnosť nadpisu ¦ Tittelvalg
+Option gras ¦ Možnosť tučného písma ¦ Fet skrift
+Remise ¦ Zľava ¦ Rabatt
+Nom (journal, rubrique) ¦ Názov (noviny, rubrika) ¦ Navn (avis, spalte)
+Recherche de renseignements ¦ Žiadosť o informácie ¦ Forespørsel om opplysninger
+Soldat, militaire ¦ Vojak, vojak v službe ¦ Soldat, militær
+Paiement ¦ Platba ¦ Betaling
+{x} parutions × {y} ¦ {x} uverejnení × {y} ¦ {x} innrykk × {y}
+adhérent {x} ¦ člen {x} ¦ medlem {x}
+# preuve
+Recherches faites ¦ Vykonané vyhľadávania ¦ Utførte søk
+originale ¦ pôvodný ¦ original
+Nouvel indice contre ¦ Nový dôkaz proti ¦ Nytt bevis mot
+Comment raisonner ¦ Ako uvažovať ¦ Hvordan resonnere
+Autre question (dossier de preuve) ¦ Iná otázka (spis dôkazov) ¦ Annet spørsmål (bevisfil)
+Sorte de question ¦ Typ otázky ¦ Type spørsmål
+# profils liste
+Nombre de profils ¦ Počet profilov ¦ Antall profiler
+Profils (ordre, couleur, visibles) ¦ Profily (poradie, farba, viditeľné) ¦ Profiler (rekkefølge, farge, synlige)
+# profils politique
+Ministre ¦ Minister ¦ Statsråd
+Autre fonction ¦ Iná funkcia ¦ Annen funksjon
+Maire ¦ Starosta ¦ Ordfører
+Premier ministre ¦ Predseda vlády ¦ Statsminister
+Municipales ¦ Komunálne voľby ¦ Kommunevalg
+Syndicat ¦ Odbor ¦ Fagforening
+Courant, tendance ¦ Prúd, smer ¦ Retning, tendens
+Proposition de loi ¦ Návrh zákona poslancov ¦ Privat forslag til lov
+Projet de loi ¦ Vládny návrh zákona ¦ Regjeringens lovforslag
+Mandats ¦ Mandáty ¦ Mandater
+Mandat, fonction ¦ Mandát, funkcia ¦ Mandat, funksjon
+Circonscription, canton ¦ Volebný obvod, kanton ¦ Valgkrets, kanton
+Groupe, parti ¦ Skupina, strana ¦ Gruppe, parti
+Circonscription, commune ¦ Volebný obvod, obec ¦ Valgkrets, kommune
+Adversaires ¦ Protivníci ¦ Motstandere
+Profession de foi ¦ Volebný program ¦ Valgprogram
+Partis, groupes, commissions ¦ Strany, skupiny, komisie ¦ Partier, grupper, utvalg
+Parti, groupe, commission ¦ Strana, skupina, komisia ¦ Parti, gruppe, utvalg
+Partis ¦ Strany ¦ Partier
+Titre, objet ¦ Názov, predmet ¦ Tittel, emne
+Femme politique ¦ Političky ¦ Politiker (kvinne)
+Homme politique ¦ Politik ¦ Politiker (mann)
+Parcours politique ¦ Politická kariéra ¦ Politisk karriere
+Famille politique ¦ Politická rodina ¦ Politisk familie
+Autres liens ¦ Ďalšie odkazy ¦ Andre lenker
+Ouvrages ¦ Knihy ¦ Bøker
+Profil politique ¦ Politický profil ¦ Politisk profil
+Groupes, commissions ¦ Skupiny, komisie ¦ Grupper, utvalg
+# profils sport
+Matchs ¦ Zápasy ¦ Kamper
+# profils sport
+Buts ¦ Góly ¦ Scorede mål
+Jours de course ¦ Dni dostihov ¦ Konkurransedager
+Sans-faute ¦ Bez chýb ¦ Feilfri
+Combat ¦ Zápas ¦ Kamp
+KO technique ¦ Technický knockout ¦ Teknisk KO
+Courses ¦ Preteky ¦ Løp
+Meilleurs tours ¦ Najlepšie kolá ¦ Raskeste runder
+Ascensions ¦ Výstupy ¦ Oppstigninger
+Sommets ¦ Vrcholy ¦ Topper
+E-sport ¦ E-šport ¦ E-sport
+Tournois ¦ Turnaje ¦ Turneringer
+Essais ¦ Pokusy ¦ Forsøk
+Pelote basque ¦ Baskická pelota ¦ Baskisk pelota
+Jeu de paume ¦ Jeu de paume ¦ Real tennis
+Concours complet ¦ Všestranné jazdectvo ¦ Concours complet
+Attelage ¦ Jazda v záprahu ¦ Vognkjøring
+Tarot ¦ Tarot ¦ Tarot
+Moto (vitesse) ¦ Motocyklové preteky ¦ Motorsykkel (fart)
+Cascade de glace ¦ Ľadolezenie ¦ Isklatring
+Jeux de combat ¦ Bojové hry ¦ Kampspill
+Tir sportif ¦ Športová streľba ¦ Sportsskyting
+Quilles ¦ Kolky ¦ Kjegler
+— Sport — ¦ — Šport — ¦ — Sport —
+Maillot ¦ Dres ¦ Drakt
+Buts, essais, points ¦ Góly, pokusy, body ¦ Mål, forsøk, poeng
+Capitaine ¦ Kapitán ¦ Kaptein
+Tour, phase ¦ Kolo, fáza ¦ Runde, fase
+Profil sportif ¦ Športový profil ¦ Sportsprofil
+Sportif ¦ Športovec ¦ Idrettsutøver
+Discipline, poste ¦ Disciplína, pozícia ¦ Disiplin, posisjon
+Surnoms ¦ Prezývky ¦ Kallenavn
+Colonnes · ¦ Stĺpce · ¦ Kolonner ·
+Points / Matchs ¦ Body / Zápasy ¦ Poeng / kamper
+# profils
+Mes profils ¦ Moje profily ¦ Mine profiler
+Fonction, poste ¦ Funkcia, pozícia ¦ Funksjon, stilling
+Militaire · ancien combattant ¦ Vojak · veterán ¦ Militær · veteran
+Matricule, classe, bureau de recrutement ¦ Evidenčné číslo, ročník, branný úrad ¦ Stamnummer, årgang, vervingskontor
+Blessures, citations ¦ Zranenia, citácie ¦ Skader, sitater
+Blessure, maladie ¦ Zranenie, choroba ¦ Skade, sykdom
+Corps, centre ¦ Útvar, stredisko ¦ Korps, stasjon
+Exploitation ¦ Hospodárstvo ¦ Gård
+Exploitation, ferme ¦ Hospodárstvo, farma ¦ Gård, bruk
+Produits, marques ¦ Produkty, značky ¦ Produkter, merker
+Syndicat, mouvement, mandat ¦ Odbor, hnutie, mandát ¦ Fagforening, bevegelse, mandat
+Poste, administration ¦ Pošta, správa ¦ Stilling, administrasjon
+Journal, revue, rubrique ¦ Noviny, časopis, rubrika ¦ Avis, tidsskrift, spalte
+Appareil, navire, ligne ¦ Lietadlo, loď, linka ¦ Fly, skip, linje
+Voie ¦ Trať ¦ Rute
+Quoi · De · À ¦ Čo · Od · Komu ¦ Hva · Fra · Til
+Commun ¦ Spoločné ¦ Felles
+1 · Nom ¦ 1 · Meno ¦ 1 · Navn
+3 · Page ¦ 3 · Strana ¦ 3 · Side
+Frise de vie ¦ Časová os života ¦ Livslinje
+profil ¦ profil ¦ profil
+{x} Page ¦ {x} Strana ¦ {x} side
+{x} PROFILS · SA PAGE ¦ {x} PROFILY · STRANA TEJTO OSOBY ¦ {x} PROFILER · DERES SIDE
+# questions
+Version imprimable ¦ Verzia na tlač ¦ Utskriftsversjon
+(relance {x}) ¦ (pripomienka {x}) ¦ (purring {x})
+# records
+Choisie dans un calendrier ¦ Vybraté z kalendára ¦ Valgt i en kalender
+Un coût, une durée, un nombre ¦ Náklad, trvanie, číslo ¦ En kostnad, en varighet, et antall
+Une page d’archives, un site ¦ Stránka archívu, webová lokalita ¦ En arkivside, et nettsted
+Une fiche de la base ¦ Karta z databázy ¦ En oppføring fra databasen
+Plusieurs personnes ¦ Viacero osôb ¦ Flere personer
+Autant de fiches que l’on veut ¦ Ľubovoľný počet kariet ¦ Så mange oppføringer du vil
+Étapes (sous-liste) ¦ Etapy (podzoznam) ¦ Etapper (underliste)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Na oddelenie formulára („Pre koho?“, „Etapy“…) ¦ For å dele opp skjemaet («For hvem?», «Etapper»…)
+Ancêtres ou personnes ¦ Predkovia alebo osoby ¦ Aner eller personer
+Compte rendu ¦ Správa ¦ Rapport
+Projets de recherche ¦ Výskumné projekty ¦ Forskningsprosjekter
+Marquer résolu ¦ Označiť ako vyriešené ¦ Merk som løst
+Marquer passé ¦ Označiť ako minulé ¦ Merk som passert
+Nouveau rendez-vous ¦ Nové stretnutie ¦ Ny avtale
+(obligatoire) ¦ (povinné) ¦ (obligatorisk)
+fait le ¦ hotovo dňa ¦ utført den
+C’est dans « {x} ». ¦ Je v „{x}“. ¦ Den ligger i «{x}».
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Vyber viacero buniek (klik, potom Shift + klik) ¦ Velg flere celler (klikk, deretter Shift + klikk)
+Ordre verrouillé ¦ Poradie zamknuté ¦ Låst rekkefølge
+Ordre libre (glisser) ¦ Voľné poradie (presúvanie) ¦ Fri rekkefølge (dra)
+# recueils
+Photos 2015 ¦ Fotky 2015 ¦ Bilder 2015
+Rattachements ¦ Prepojenia ¦ Koblinger
+Transcrite ¦ Prepísané ¦ Transkribert
+Dossier de tri ¦ Triediaci priečinok ¦ Sorteringsmappe
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, strana 3, písmeno B ¦ f° 12 r°, side 3, bokstav B
+Assembler ¦ Zostaviť ¦ Sett sammen
+Ligne vide ¦ Prázdny riadok ¦ Tom rad
+mars 2015 ¦ marec 2015 ¦ mars 2015
+Appareil, conditions, pages manquantes ¦ Prístroj, podmienky, chýbajúce strany ¦ Apparat, forhold, manglende sider
+Quelles pages ? ¦ Ktoré strany? ¦ Hvilke sider?
+Pages manquantes ¦ Chýbajúce strany ¦ Manglende sider
+Chapitres et sous-chapitres, avec leur avancement ¦ Kapitoly a podkapitoly s ich priebehom ¦ Kapitler og underkapitler, med fremdrift
+pages · ⭐ ¦ strán · ⭐ ¦ sider · ⭐
+Photos {x} ¦ Fotky {x} ¦ Bilder {x}
+LIGNE {x}{y} ¦ RIADOK {x}{y} ¦ RAD {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} strán · ⭐ {z} ¦ {x} / {y} sider · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Nájsť webovú stránku archívu ¦ Finn arkivets nettside
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Internetové odkazy ¦ Nettlenker
+Page internet ¦ Webová stránka ¦ Nettside
+Chapitre 1 ¦ Kapitola 1 ¦ Kapittel 1
+Chapitre 2 ¦ Kapitola 2 ¦ Kapittel 2
+Chapitre 3 ¦ Kapitola 3 ¦ Kapittel 3
+Partie 1 ¦ Časť 1 ¦ Del 1
+Chapitre 4 ¦ Kapitola 4 ¦ Kapittel 4
+Chapitre 5 ¦ Kapitola 5 ¦ Kapittel 5
+Chapitre 6 ¦ Kapitola 6 ¦ Kapittel 6
+Entretiens ¦ Rozhovory ¦ Intervjuer
+Documentation ¦ Dokumentácia ¦ Dokumentasjon
+Salle 1 ¦ Miestnosť 1 ¦ Rom 1
+Salle 2 ¦ Miestnosť 2 ¦ Rom 2
+Salle 3 ¦ Miestnosť 3 ¦ Rom 3
+Textes de salle ¦ Texty k miestnostiam ¦ Romtekster
+Sorte de projet ¦ Druh projektu ¦ Type prosjekt
+format ¦ formát ¦ format
+Aucun projet pour l’instant ¦ Zatiaľ žiadne projekty ¦ Ingen prosjekter ennå
+Texte contenu ¦ Obsiahnutý text ¦ Innhold i teksten
+Titre : A → Z ¦ Názov: A → Z ¦ Tittel: A → Z
+Titre : Z → A ¦ Názov: Z → A ¦ Tittel: Z → A
+Auteur : A → Z ¦ Autor: A → Z ¦ Forfatter: A → Z
+mots · ¦ slová · ¦ ord ·
+Derniers changements ¦ Posledné zmeny ¦ Siste endringer
+Sites internet ¦ Webové lokality ¦ Nettsteder
+Auteur, graveur ¦ Autor, rytec ¦ Forfatter, gravør
+Fichiers joints (PDF, scans, photos) ¦ Priložené súbory (PDF, skeny, fotky) ¦ Vedlagte filer (PDF, skanninger, bilder)
+Nom, titre, commune ¦ Meno, titul, obec ¦ Navn, tittel, sted
+Personne de ta base ¦ Osoba z tvojej databázy ¦ Person fra databasen din
+Commune, adresse, monument ¦ Obec, adresa, pamätník ¦ Sted, adresse, monument
+Impression impossible ¦ Tlač sa nedá ¦ Kan ikke skrive ut
+Auteur(s) ¦ Autor(i) ¦ Forfatter(e)
+masquer ¦ skryť ¦ skjul
+Mon plan ¦ Môj plán ¦ Min plan
+Titre, Sujet, Nom ¦ Názov, Predmet, Meno ¦ Tittel, emne, navn
+{x}{y} mots · {z} ¦ {x}{y} slov · {z} ¦ {x}{y} ord · {z}
+Champs ({x}) ¦ Polia ({x}) ¦ Felt ({x})
+Dossier ouvert {x} ¦ Otvorený priečinok {x} ¦ Åpen mappe {x}
+# retouch gomme
+Gomme magique ¦ Magická guma ¦ Magisk viskelær
+# retouch simple
+Retoucher celle-ci ¦ Retušovať túto ¦ Rediger denne
+Retouche rapide ¦ Rýchla retuš ¦ Hurtigretusjering
+Pivoter de 180° ¦ Otočiť o 180° ¦ Roter 180°
+# sante
+Page, cote, passage ¦ Strana, signatúra, pasáž ¦ Side, arkivreferanse, avsnitt
+acte n° 12, lettre de 1921 ¦ záznam č. 12, list z roku 1921 ¦ dokument nr. 12, brev fra 1921
+Listes · Personnes et familles ¦ Zoznamy · Osoby a rodiny ¦ Lister · Personer og familier
+Grande famille de maladies ¦ Veľká skupina chorôb ¦ Stor sykdomsfamilie
+# sauvegarde
+Aussi à la fermeture ¦ Aj pri zatvorení ¦ Også ved lukking
+Sauvegarde automatique impossible. ¦ Automatické zálohovanie sa nepodarilo. ¦ Automatisk sikkerhetskopiering mislyktes.
+Partenaire 1 ¦ Partner 1 ¦ Partner 1
+Partenaire 2 ¦ Partner 2 ¦ Partner 2
+Cet ordinateur ¦ Tento počítač ¦ Denne datamaskinen
+Deux ordinateurs {x} ¦ Dva počítače {x} ¦ To datamaskiner {x}
+# scene actor
+Le rôle ¦ Rola ¦ Rollen
+Campagne, produit ¦ Kampaň, produkt ¦ Kampanje, produkt
+Anecdote, souvenirs ¦ Anekdota, spomienky ¦ Anekdote, minner
+Personnage A → Z ¦ Postava A → Z ¦ Figur A → Z
+Rôles du soir (représentations) ¦ Večerné roly (predstavenia) ¦ Kveldens roller (forestillinger)
+cachet ¦ pečiatka ¦ stempel
+Tournage ¦ Natáčanie ¦ Innspilling
+Voix de ¦ Hlas ¦ Stemme til
+Venu de ¦ Pochádza z ¦ Kom fra
+Aucun rôle pour l’instant ¦ Zatiaľ žiadne roly ¦ Ingen roller ennå
+Professeur ¦ Profesor ¦ Lærer
+Troupes, compagnies ¦ Divadelné súbory, spoločnosti ¦ Tropper, kompanier
+# scene actor
+Accents ¦ Akcenty ¦ Aksenter
+Danse ¦ Tanec ¦ Dans
+Domaines ¦ Oblasti ¦ Fagområder
+Principal / sec. ¦ Hlavný / vedľajší ¦ Hoved / bi
+Syndicat : {x} ¦ Odborový zväz: {x} ¦ Fagforening: {x}
+# scene list
+Sans setlist ¦ Bez zoznamu skladieb ¦ Ingen setliste
+(reprise) ¦ (prevzatie) ¦ (cover)
+Seulement ¦ Iba ¦ Bare
+Chefs et solistes les plus fréquents ¦ Najčastejší dirigenti a sólisti ¦ Hyppigste dirigenter og solister
+Chefs ¦ Dirigenti ¦ Dirigenter
+Le plus souvent sur scène ¦ Najčastejšie na javisku ¦ Oftest på scenen
+Seulement {x} ({y}) ¦ Iba {x} ({y}) ¦ Bare {x} ({y})
+# scene series
+Série animée ¦ Animovaný seriál ¦ Animert serie
+Émission ¦ Relácia ¦ Program
+1re diffusion ¦ Prvé vysielanie ¦ Første sending
+Saisons en tout ¦ Počet sérií celkom ¦ Sesonger totalt
+Épisodes en tout ¦ Počet epizód celkom ¦ Episoder totalt
+Saison 3 ¦ Séria 3 ¦ Sesong 3
+Tournage, musique ¦ Nakrúcanie, hudba ¦ Innspilling, musikk
+Avec {x} {y} ¦ S {x} {y} ¦ Med {x} {y}
+# scene
+Scène et spectacle ¦ Javisko a predstavenie ¦ Scene og forestilling
+Spectacle de danse ¦ Tanečné predstavenie ¦ Dansefremføring
+Spectacle de cirque ¦ Cirkusové predstavenie ¦ Sirkusforestilling
+Ajouter un numéro ¦ Pridať číslo ¦ Legg til nummer
+Orchestre (programme) ¦ Orchester (program) ¦ Orkester (program)
+Conte ¦ Rozprávanie ¦ Eventyr
+Soirée de contes ¦ Večer rozprávok ¦ Eventyrkveld
+Contes dits ¦ Rozprávané rozprávky ¦ Fortalte eventyr
+Autre spectacle ¦ Iné predstavenie ¦ Annen forestilling
+reprise ¦ coververzia ¦ cover
+de plus (tout voir) ¦ ďalšie (zobraziť všetko) ¦ til (vis alle)
+début : 20 h 45 ¦ začiatok: 20:45 ¦ start: 20:45
+fin : 22 h 17 ¦ koniec: 22:17 ¦ slutt: 22:17
+Salle de spectacle ¦ Divadelná sála ¦ Forestillingssted
+Plein air ¦ Pod holým nebom ¦ Friluft
+Spectacle, programme ¦ Predstavenie, program ¦ Forestilling, program
+Setlist, programme ¦ Zoznam skladieb, program ¦ Setliste, program
+Sur scène · dans la salle ¦ Na javisku · v hľadisku ¦ På scenen · i salen
+Sur scène ¦ Na javisku ¦ På scenen
+Sorte de salle ¦ Typ priestoru ¦ Type sal
+Autre captation ¦ Iný záznam ¦ Annet opptak
+Ville A → Z ¦ Mesto A → Z ¦ By A → Å
+Le plus de titres ¦ Najviac skladieb ¦ Flest sanger
+Tournée d’été 1958 ¦ Letné turné 1958 ¦ Sommerturné 1958
+Artiste, formation ¦ Umelec, zoskupenie ¦ Artist, ensemble
+Sorte de spectacle ¦ Typ predstavenia ¦ Type forestilling
+Organisateur, tourneur ¦ Organizátor, agent ¦ Arrangør, impresario
+Scène de théâtre ¦ Divadelné javisko ¦ Teaterscene
+Tour de magie ¦ Kúzelnícky trik ¦ Tryllekunst
+1re fois ¦ prvýkrát ¦ Første gang
+Derniers soirs ¦ Posledné večery ¦ Siste kvelder
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · prvýkrát: {y} · naposledy: {z} ¦ {x} · første gang: {y} · siste gang: {z}
+tournée {nom} ¦ turné {nom} ¦ turné {nom}
+1re fois : {x} · dernière : {y} ¦ prvýkrát: {x} · naposledy: {y} ¦ første gang: {x} · siste gang: {y}
+Fiche « {x} » créée et reliée ¦ Karta „{x}“ vytvorená a prepojená ¦ Oppføring «{x}» opprettet og koblet
+# sciences explore
+Sommet, point fort ¦ Vrchol, najsilnejšia stránka ¦ Høydepunkt, styrke
+Moyens ¦ Prostriedky ¦ Midler
+Distinctions ¦ Ocenenia ¦ Utmerkelser
+# sciences profile
+Dr ès sciences 1962 ¦ DrSc. 1962 ¦ Dr. scient. 1962
+Devenu ¦ Stal sa ¦ Ble
+Association des inventeurs et fabricants français ¦ Združenie francúzskych vynálezcov a výrobcov ¦ Foreningen for franske oppfinnere og produsenter
+Directeur ¦ Riaditeľ ¦ Veileder
+mention {x} ¦ vyznamenanie {x} ¦ med {x}
+# sciences
+Autre pays ¦ Iná krajina ¦ Annet land
+Prototype ¦ Prototyp ¦ Prototype
+Dessin, croquis ¦ Kresba, náčrt ¦ Tegning, skisse
+Principe ¦ Princíp ¦ Prinsipp
+Atelier (nom) ¦ Dielňa (názov) ¦ Verksted (navn)
+Inventeurs ¦ Vynálezcovia ¦ Oppfinnere
+Concours, prix ¦ Súťaž, cena ¦ Konkurranse, pris
+Brevets ¦ Patenty ¦ Patenter
+Maladie, traitement ¦ Choroba, liečba ¦ Sykdom, behandling
+Nom scientifique complet ¦ Úplný vedecký názov ¦ Fullstendig vitenskapelig navn
+Cause, agent ¦ Príčina, pôvodca ¦ Årsak, smittestoff
+Premiers malades ¦ Prví pacienti ¦ Første pasienter
+Fouilles (campagnes) ¦ Výskum (kampane) ¦ Utgravninger (sesonger)
+Ressource ¦ Zdroj ¦ Ressurs
+Altitude, taille ¦ Nadmorská výška, veľkosť ¦ Høyde, størrelse
+Nom commun ¦ Bežný názov ¦ Vanlig navn
+Altitude, profondeur ¦ Nadmorská výška, hĺbka ¦ Høyde, dybde
+BREVET {x} ¦ PATENT {x} ¦ PATENT {x}
+# series archives
+E-dépôt ¦ E-depozit ¦ E-dépôt (deponerte arkiver)
+# services cle b
+Langue reconnue toute seule ¦ Jazyk rozpoznaný automaticky ¦ Språk gjenkjennes automatisk
+# services cle2
+En voiture ¦ Autom ¦ Med bil
+À vélo ¦ Na bicykli ¦ Med sykkel
+# shortcuts
+Tuiles en grille ¦ Dlaždice v mriežke ¦ Fliser i rutenett
+Petits boutons sur une ligne ¦ Malé tlačidlá na jednom riadku ¦ Små knapper på én rad
+Visages (reconnaissance) ¦ Tváre (rozpoznávanie) ¦ Ansikter (gjenkjenning)
+Calculette (simple, scientifique, courbes) ¦ Kalkulačka (jednoduchá, vedecká, grafy) ¦ Kalkulator (enkel, vitenskapelig, kurver)
+Jeux et puzzle ¦ Hry a puzzle ¦ Spill og puslespill
+Outils de modification (tous les projets) ¦ Nástroje na úpravy (všetky projekty) ¦ Redigeringsverktøy (alle prosjekter)
+Sauvegarde tout de suite ¦ Zálohovať hneď ¦ Ta sikkerhetskopi nå
+Nouvelle présentation ou diaporama ¦ Nová prezentácia alebo prezentácia ¦ Ny presentasjon eller lysbildefremvisning
+Raccourci ¦ Odkaz ¦ Snarvei
+Onglets à toi ¦ Tvoje vlastné karty ¦ Dine faner
+Ajouter des raccourcis ¦ Pridať odkazy ¦ Legg til snarveier
+Écrans et outils ¦ Obrazovky a nástroje ¦ Skjermer og verktøy
+Site ajouté à ta sélection. ¦ Stránka pridaná do tvojho výberu. ¦ Nettsted lagt til i utvalget ditt.
+Nouveau projet ({x}) ¦ Nový projekt ({x}) ¦ Nytt prosjekt ({x})
+Projet ({x}) ¦ Projekt ({x}) ¦ Prosjekt ({x})
+{x} (nouvel onglet) ¦ {x} (nová karta) ¦ {x} (ny fane)
+Partie {x}{y} ¦ Časť {x}{y} ¦ Del {x}{y}
+Raccourci « {x} » retiré ¦ Odkaz „{x}“ odstránený ¦ Snarvei «{x}» fjernet
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Odkaz pridaný do nového widgetu „{x}“ (prehľad) ¦ Snarvei lagt til i den nye widgeten «{x}» (oversikt)
+Raccourci ajouté dans « {nom} » ¦ Odkaz pridaný do „{nom}“ ¦ Snarvei lagt til i «{nom}»
+# site web avance
+Contenu de l’onglet ¦ Obsah karty ¦ Innhold i fanen
+Où a lieu la cousinade ? ¦ Kde sa koná rodinné stretnutie? ¦ Hvor er slektstreffet?
+Qui contacter ? ¦ Koho kontaktovať? ¦ Hvem skal kontaktes?
+Avant après ¦ Pred a po ¦ Før og etter
+L’arbre de qui ? ¦ Čí je to strom? ¦ Hvis tre er dette?
+La frise de qui ? ¦ Čia je to časová os? ¦ Hvis tidslinje er dette?
+Le mariage de 1912 ¦ Svadba z roku 1912 ¦ Bryllupet i 1912
+14 mai 1912 · ¦ 14. mája 1912 · ¦ 14. mai 1912 ·
+vers 1880 ¦ okolo 1880 ¦ ca. 1880
+bois, laiton ¦ drevo, mosadz ¦ tre, messing
+Samedi ¦ Sobota ¦ Lørdag
+Dimanche ¦ Nedeľa ¦ Søndag
+Dis-nous combien vous serez ¦ Povedz nám, koľko vás bude ¦ Gi oss beskjed om hvor mange dere blir
+{nom} et les siens dans l’histoire ¦ {nom} a jeho rodina v histórii ¦ {nom} og familien i historien
+Les nôtres à {x} ¦ Naši v {x} ¦ Våre i {x}
+# site web blocs
+Quel diagramme ? ¦ Ktorý diagram? ¦ Hvilket diagram?
+Graphiques → Mes diagrammes ¦ Grafy → Moje diagramy ¦ Diagrammer → Mine diagrammer
+Trois colonnes ¦ Tri stĺpce ¦ Tre kolonner
+L’image du site ¦ Obrázok webu ¦ Nettstedets bilde
+Les images de la galerie ¦ Obrázky z galérie ¦ Bildene i galleriet
+De quelle famille parle le site ? (la personne de départ) ¦ O ktorej rodine je web? (východisková osoba) ¦ Om hvilken familie handler nettstedet? (utgangspunktet)
+Quel ancêtre ? ¦ Ktorý predok? ¦ Hvilken forfar?
+Son arbre ¦ Jeho strom ¦ Treet til vedkommende
+Mon atelier ¦ Moja dielňa ¦ Mitt verksted
+Titre {x} ¦ Nadpis {x} ¦ Tittel {x}
+Diagramme {nom} ¦ Diagram {nom} ¦ Diagram {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Vybrať ďalšie rovnaké slovo ¦ Velg neste identiske ord
+Déplacer la ligne ¦ Presunúť riadok ¦ Flytt raden
+Retrait de la ligne ¦ Odsadenie riadku ¦ Innrykk av raden
+Remplacer (⌥⌘F) ¦ Nahradiť (⌥⌘F) ¦ Erstatt (⌥⌘F)
+Remplacer celui-ci ¦ Nahradiť tento ¦ Erstatt denne
+Commenter (⌘/) ¦ Komentovať (⌘/) ¦ Kommenter (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Bez rizika: len o čosi pomalšie inde. ¦ Ingen risiko: bare litt tregere andre steder.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Bez rizika: inde môže zostať otvorených viac panelov. ¦ Ingen risiko: andre steder kan flere paneler forbli åpne.
+# site web
+Entre … et … px ¦ Medzi … a … px ¦ Mellom … og … px
+Écran tactile (sans souris) ¦ Dotykové zariadenie (bez myši) ¦ Touchskjerm (uten mus)
+Requête écrite à la main ¦ Ručne písaný dotaz ¦ Håndskrevet spørring
+Contenu principal ¦ Hlavný obsah ¦ Hovedinnhold
+Menu (tenu à jour) ¦ Menu (udržiavané v aktuálnom stave) ¦ Meny (oppdatert)
+Panneau de gauche ¦ Ľavý panel ¦ Venstre panel
+Blocs · Pages · Styles ¦ Bloky · Stránky · Štýly ¦ Blokker · Sider · Stiler
+Navigateurs ¦ Prehliadače ¦ Nettlesere
+Fichiers ouverts ¦ Otvorené súbory ¦ Åpne filer
+Deux fichiers ¦ Dva súbory ¦ To filer
+Visuel ¦ Vizuál ¦ Visuell
+Panneau de gauche (Blocs, Pages, Styles) ¦ Ľavý panel (Bloky, Stránky, Štýly) ¦ Venstre panel (Blokker, Sider, Stiler)
+Bloc impossible à remplir ¦ Blok sa nedá vyplniť ¦ Blokk som ikke kan fylles ut
+Tablette paysage ¦ Tablet na šírku ¦ Nettbrett liggende
+Chercher : clic, cacher, charger, liste ¦ Hľadať: klik, skryť, načítať, zoznam ¦ Søk: klikk, skjul, last inn, liste
+Attributs ¦ Atribúty ¦ Attributter
+/ Écrire dans le code ¦ / Zapísať do kódu ¦ / Skriv i koden
+Norme ¦ Norma ¦ Standard
+/ Écrire dans le JS ¦ / Zapísať do JS ¦ / Skriv i JS
+Sans fond (dessin simple) ¦ Bez pozadia (jednoduchá kresba) ¦ Uten bakgrunn (enkel tegning)
+Droite ⟹ ¦ Vpravo ⟹ ¦ Høyre ⟹
+# site web
+Changer de site ¦ Prepnúť web ¦ Bytt nettsted
+Enregistrer et changer ¦ Uložiť a prepnúť ¦ Lagre og bytt
+Chemin copié. ¦ Cesta skopírovaná. ¦ Sti kopiert.
+Feuille de styles (.css) ¦ Štýlový hárok (.css) ¦ Stilark (.css)
+Supprimer le fichier ¦ Vymazať súbor ¦ Slett fil
+J’envoie le site ¦ Odosielam web ¦ Jeg sender nettstedet
+{x}/ supprimé ({y}) ¦ {x}/ vymazané ({y}) ¦ {x}/ slettet ({y})
+« {x} » retiré de la page ¦ „{x}“ odstránené zo stránky ¦ «{x}» fjernet fra siden
+Mes sites ({x}) ¦ Moje weby ({x}) ¦ Mine nettsteder ({x})
+{x} (format) ¦ {x} (formát) ¦ {x} (format)
+{x} (plus de 1 Mo) ¦ {x} (viac ako 1 MB) ¦ {x} (over 1 MB)
+{x} (8 Mo en tout au plus) ¦ {x} (celkom najviac 8 MB) ¦ {x} (maks 8 MB totalt)
+{x} (illisible) ¦ {x} (nečitateľný) ¦ {x} (uleselig)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Pridaj miesta do trasy (pravý panel) ¦ Legg til steder i ruten (høyre panel)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Pridaj fotografie, nadpis alebo mapu (vľavo) ¦ Legg til bilder, en tittel eller et kart (til venstre)
+Mon diaporama ¦ Moja prezentácia ¦ Mitt lysbildeshow
+Titre sur la carte ¦ Nadpis na mape ¦ Tittel på kartet
+Texte (légende) ¦ Text (popis) ¦ Tekst (bildetekst)
+Enregistrement… (⏹ pour arrêter) ¦ Nahrávanie… (⏹ na zastavenie) ¦ Opptak… (⏹ for å stoppe)
+Planche (6 par page) ¦ Kontaktný hárok (6 na stranu) ¦ Kontaktark (6 per side)
+Les lieux de la vie de qui ? ¦ Miesta z života koho? ¦ Hvems livssteder?
+{x} Diapositive {y} ¦ {x} Snímka {y} ¦ {x} Lysbilde {y}
+Envoi de {a}… ¦ Odosielanie {a}… ¦ Laster opp {a}…
+Voix — {nom} — diapositive {x} ¦ Hlas — {nom} — snímka {x} ¦ Stemme — {nom} — lysbilde {x}
+Préparation {a} / {b}… ¦ Príprava {a} / {b}… ¦ Forbereder {a} / {b}…
+{x} — diaporama ¦ {x} — prezentácia ¦ {x} — lysbildeshow
+# socface
+Ligne suivante › ¦ Ďalší riadok › ¦ Neste linje ›
+Recherche · Archives en ligne ¦ Výskum · Online archívy ¦ Søk · Arkiver på nett
+Relier à {x}{y} · {z} % · {v} ¦ Prepojiť s {x}{y} · {z} % · {v} ¦ Koble til {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Sčítanie obyvateľov {x}{y}{z} {v} ¦ Folketelling for {x}{y}{z} {v}
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Každá domácnosť zostáva v stave „Na overenie“, kým neoznačíš „Overené na obrázku“. ¦ {x}. Hver husstand forblir «Skal kontrolleres» til du krysser av for «Sjekket på bildet».
+Recensement de {x}{y} ¦ Sčítanie obyvateľov {x}{y} ¦ Folketelling for {x}{y}
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Aplikácia sa nikdy nepripája k FranceArchives: otvorí web vo tvojom prehliadači a číta len súbory, ktoré jej dáš. ¦ {x}. Appen kobler seg aldri til FranceArchives: den åpner nettstedet i nettleseren din og leser bare filene du gir den.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Vojenské, zajatci ¦ Militær, fanger
+Sortie, corps ¦ Odchod, útvar ¦ Avgang, legeme
+Rubriques ({x}) ¦ Rubriky ({x}) ¦ Rubrikker ({x})
+# sources ouvertes 4
+Acte, registre ¦ Záznam, register ¦ Akt, register
+Monument de (commune) ¦ Pamätník obce (obec) ¦ Minnesmerke for (kommune)
+Page, image ¦ Strana, obrázok ¦ Side, bilde
+# sources ouvertes 5
+Militaire, gendarme ¦ Vojenské, žandár ¦ Militær, gendarm
+Domicile vers 1857 ¦ Bydlisko okolo roku 1857 ¦ Bosted rundt 1857
+Services, campagnes ¦ Služby, kampane ¦ Tjeneste, kampanjer
+Entreprise (employeur) ¦ Podnik (zamestnávateľ) ¦ Bedrift (arbeidsgiver)
+# sources ouvertes 7
+Naissance lue ¦ Prečítané narodenie ¦ Fødsel lest
+Déjà sur la fiche ¦ Už na karte ¦ Allerede på oppføringen
+# sources ouvertes
+N° de dossier (cote) ¦ Č. spisu (signatúra) ¦ Saksnummer (signatur)
+# studio av
+Ajouter des rushes ¦ Pridať surové zábery ¦ Legg til opptak
+Ajouter un rush ¦ Pridať surový záber ¦ Legg til et opptak
+Ajouter un son ¦ Pridať zvuk ¦ Legg til en lyd
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Úsek bez hlasu slúži ako vzorka šumu, ktorý sa odstráni všade. ¦ En passasje uten tale brukes som prøve på støyen som skal fjernes overalt.
+Fixe (pas de mouvement) ¦ Statický (bez pohybu) ¦ Stillestående (ingen bevegelse)
+Apparaît en fondu ¦ Objaví sa postupne ¦ Toner inn
+Descend depuis le haut ¦ Zostúpi zhora ¦ Kommer ned fra toppen
+Monte depuis le bas ¦ Vystúpi zdola ¦ Stiger opp fra bunnen
+Grandit ¦ Zväčší sa ¦ Vokser
+Arrive de loin (rapetisse) ¦ Prichádza z diaľky (zmenšuje sa) ¦ Kommer fra langt unna (krymper)
+Arrive en tournant ¦ Prichádza otáčaním ¦ Kommer roterende
+Se dévoile de gauche à droite ¦ Odhalí sa zľava doprava ¦ Avsløres fra venstre mot høyre
+Aucune (disparaît d’un coup) ¦ Žiadny (zmizne naraz) ¦ Ingen (forsvinner med en gang)
+Disparaît en fondu ¦ Zmizne postupne ¦ Toner ut
+Rapetisse ¦ Zmenší sa ¦ Krymper
+Part en tournant ¦ Odíde otáčaním ¦ Forlater roterende
+Devient flou ¦ Rozmaže sa ¦ Blir uskarp
+S’efface de gauche à droite ¦ Zmizne zľava doprava ¦ Viskes fra venstre mot høyre
+Bat doucement ¦ Jemne pulzuje ¦ Pulserer forsiktig
+Flotte ¦ Pláva ¦ Flyter
+Grossit lentement ¦ Pomaly sa zväčšuje ¦ Vokser sakte
+Défile de droite à gauche (bandeau) ¦ Posúva sa sprava doľava (pás) ¦ Ruller fra høyre mot venstre (tekstrulle)
+Défile vers le haut (générique) ¦ Posúva sa nahor (titulky) ¦ Ruller oppover (rulletekst)
+Légère (petit fichier) ¦ Ľahká (malý súbor) ¦ Lett (liten fil)
+Très haute (gros fichier) ¦ Veľmi vysoká (veľký súbor) ¦ Svært høy (stor fil)
+Vidéo principale (Vidéo 1) ¦ Hlavné video (Video 1) ¦ Hovedvideo (Video 1)
+Vitesse exacte ¦ Presná rýchlosť ¦ Nøyaktig hastighet
+Agrandir (cache les bords) ¦ Zväčšiť (skryje okraje) ¦ Forstørr (skjuler kantene)
+cadre blanc ¦ biely rámik ¦ hvit ramme
+Boutons de vitesse ¦ Tlačidlá rýchlosti ¦ Hastighetsknapper
+Rushes dedans (sous-dossiers compris) ¦ Surové zábery vnútri (vrátane podpriečinkov) ¦ Opptak inni (inkludert undermapper)
+Mon titre ¦ Môj nadpis ¦ Min tittel
+Mon montage ¦ Môj strih ¦ Mitt klipp
+Mise en page (livres de famille) ¦ Rozloženie strany (rodinné knihy) ¦ Sideoppsett (familiebøker)
+À droite de l’image ¦ Napravo od obrázka ¦ Til høyre for bildet
+À gauche de l’image ¦ Naľavo od obrázka ¦ Til venstre for bildet
+À gauche (comme dans tous les éditeurs) ¦ Naľavo (ako vo všetkých editoroch) ¦ Til venstre (som i alle redigeringsprogrammer)
+À côté de l’image (entre l’image et le panneau) ¦ Vedľa obrázka (medzi obrázkom a panelom) ¦ Ved siden av bildet (mellom bildet og panelet)
+Tout à droite (après le panneau) ¦ Úplne vpravo (za panelom) ¦ Helt til høyre (etter panelet)
+Comme avant (🎧 Modifier le son) ¦ Ako predtým (🎧 Upraviť zvuk) ¦ Som før (🎧 Rediger lyd)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Ako predtým, zoradené (nástroje vľavo, lišta dole) ¦ Som før, ryddet (verktøy til venstre, linje nederst)
+Le Son rapide ¦ Rýchly zvuk ¦ Rask lyd
+{nom} (montage) ¦ {nom} (strih) ¦ {nom} (klipp)
+Envoi ({x} Mo) ¦ Odosielanie ({x} MB) ¦ Opplasting ({x} MB)
+Textes {x} ¦ Texty {x} ¦ Tekster {x}
+Suivi… {x} % ¦ Sledovanie… {x} % ¦ Følger… {x} %
+Suivi impossible : {x} ¦ Sledovanie nie je možné: {x} ¦ Kan ikke følge: {x}
+Temps introuvables : {x} ¦ Časy sa nenašli: {x} ¦ Tider ikke funnet: {x}
+Enregistrement… {x} % ¦ Nahrávanie… {x} % ¦ Opptak… {x} %
+{x} (son) ¦ {x} (zvuk) ¦ {x} (lyd)
+Taille {x} ¦ Veľkosť {x} ¦ Størrelse {x}
+Format {x}/{y} ({z}) — ¦ Formát {x}/{y} ({z}) — ¦ Format {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Ukladanie videí (predvolené){x} ¦ Lagring av videoer (standard){x}
+# studio
+G Gras ¦ T Tučné ¦ G Fet
+I Italique ¦ I Kurzíva ¦ I Kursiv
+Menu Fichier ¦ Ponuka Súbor ¦ Filmeny
+Menu Objet ¦ Ponuka Objekt ¦ Objektmeny
+Menu Affichage ¦ Ponuka Zobrazenie ¦ Visningsmeny
+T Texte (T) ¦ T Text (T) ¦ T Tekst (T)
+Barre d’outils · Police et taille (E5) ¦ Lišta nástrojov · Písmo a veľkosť (E5) ¦ Verktøylinje · Skrift og størrelse (E5)
+Barre d’outils · Gras, italique ¦ Lišta nástrojov · Tučné, kurzíva ¦ Verktøylinje · Fet, kursiv
+Pᴄ Petites capitales ¦ Pᴄ Kapitálky ¦ Pᴄ Småkapitler
+Barre d’outils · Couleur et surlignage (C2) ¦ Lišta nástrojov · Farba a zvýraznenie (C2) ¦ Verktøylinje · Farge og markering (C2)
+Barre d’outils · Paragraphe ¦ Lišta nástrojov · Odsek ¦ Verktøylinje · Avsnitt
+Barre d’outils · Insérer ¦ Lišta nástrojov · Vložiť ¦ Verktøylinje · Sett inn
+Barre d’outils · Relecture ¦ Lišta nástrojov · Kontrola ¦ Verktøylinje · Korrektur
+Barre d’outils · Police et gras ¦ Lišta nástrojov · Písmo a tučné ¦ Verktøylinje · Skrift og fet
+Barre d’outils · Couleurs (C2) ¦ Lišta nástrojov · Farby (C2) ¦ Verktøylinje · Farger (C2)
+Barre d’outils · Format de cellule ¦ Lišta nástrojov · Formát bunky ¦ Verktøylinje · Celleformat
+.0 Une décimale de moins ¦ .0 O jedno desatinné miesto menej ¦ .0 Ett desimal mindre
+.00 Une décimale de plus ¦ .00 O jedno desatinné miesto viac ¦ .00 Ett desimal mer
+Barre d’outils · Bordures ¦ Lišta nástrojov · Okraje ¦ Verktøylinje · Kanter
+Barre d’outils · Trier, filtrer, Σ ¦ Lišta nástrojov · Zoradiť, filtrovať, Σ ¦ Verktøylinje · Sorter, filtrer, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Súčet, priemer, počet ¦ Σ ▾ Sum, gjennomsnitt, antall
+Barre d’outils · Graphique ¦ Lišta nástrojov · Graf ¦ Verktøylinje · Diagram
+Menu Aligner ¦ Ponuka Zarovnať ¦ Justeringsmeny
+Menu Blason ¦ Ponuka Erb ¦ Våpenskjoldmeny
+Plume (clic : point, glisser : courbe) (P) ¦ Pero (klik: bod, ťahanie: krivka) (P) ¦ Penn (klikk: punkt, dra: kurve) (P)
+100 %+Ajuster1:1 ¦ 100 %+Prispôsobiť 1:1 ¦ 100 %+Tilpass 1:1
+Taille 18 [ ] ¦ Veľkosť 18 [ ] ¦ Størrelse 18 [ ]
+Opacité 100 % ¦ Nepriehľadnosť 100 % ¦ Dekkevne 100 %
+Gomme (E) ¦ Guma (E) ¦ Viskelær (E)
+Exposition 0 ¦ Expozícia 0 ¦ Eksponering 0
+Luminosité 0 ¦ Jas 0 ¦ Lysstyrke 0
+Contraste 0 ¦ Kontrast 0 ¦ Kontrast 0
+Ombres 0 ¦ Tiene 0 ¦ Skygger 0
+Hautes lumières 0 ¦ Svetlá 0 ¦ Lys 0
+Saturation 0 ¦ Sýtosť 0 ¦ Metning 0
+Chaleur 0 ¦ Teplota 0 ¦ Varme 0
+Noir et blanc Sépia Négatif ¦ Čiernobiele Sépia Negatív ¦ Svart-hvitt Sepia Negativ
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Klik na krivku: pridať bod · ťahanie: posunúť ho ¦ Klikk på kurven: legg til punkt · dra: flytt det
+Onglets de droite ¦ Karty vpravo ¦ Faner til høyre
+Menu Page ¦ Ponuka Stránka ¦ Sidemeny
+utiliser ¦ použiť ¦ bruk
+Filtre dynamique ¦ Dynamický filter ¦ Smart filter
+Calque de texte ¦ Vrstva textu ¦ Tekstlag
+Calque de motif ¦ Vrstva vzoru ¦ Mønsterlag
+fx Effets ¦ fx Efekty ¦ fx Effekter
+Gamme agrandie ¦ Rozšírená škála ¦ Utvidet fargerom
+Calque de colorisation ¦ Vrstva zafarbenia ¦ Fargeleggingslag
+Calque de couleurs (pinceau) ¦ Vrstva farieb (štetec) ¦ Fargelag (pensel)
+Ma retouche ¦ Moja retuš ¦ Min retusj
+Projets de retouche ¦ Projekty retuší ¦ Retusjprosjekter
+Utiliser comme portraits ({x}) ¦ Použiť ako portréty ({x}) ¦ Bruk som portretter ({x})
+({x} touches) ¦ ({x} ťahov) ¦ ({x} tastetrykk)
+# successions
+Meubles, linge, outils ¦ Nábytok, bielizeň, náradie ¦ Møbler, tøy, verktøy
+Autre bien ¦ Iný majetok ¦ Annen eiendom
+Transmission ¦ Prevod ¦ Overdragelse
+Nouvel acte ¦ Nový záznam ¦ Ny akt
+1 200 livres 5 sols ¦ 1 200 livrov 5 solov ¦ 1 200 livres 5 sols
+{x} L’acte ¦ {x} Záznam ¦ {x} Dokumentet
+# successoral dossiers
+Dans une généalogie à part ¦ V samostatnej genealógii ¦ I et eget slektstre
+# successoral droit
+Voisins, mairie ¦ Susedia, obecný úrad ¦ Naboer, rådhus
+Mort avant ¦ Zomrel pred ¦ Død før
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Skoršie úmrtie alebo vzdanie sa dedičstva: zastúpenie ¦ Død før eller avslått: representert
+# successoral plus7
+Valide ¦ Platný ¦ Gyldig
+Bientôt expirée ¦ Čoskoro vyprší ¦ Utløper snart
+Expirée ¦ Vypršal ¦ Utløpt
+Pas notée ¦ Nie je zaznačený ¦ Ikke notert
+# suivi fiche
+Patte gauche ¦ Ľavá noha ¦ Venstre ben
+Patte droite ¦ Pravá noha ¦ Høyre ben
+Baguage ¦ Krúžkovanie ¦ Ringmerking
+Adulte ¦ Dospelý ¦ Voksen
+15 chiffres ¦ 15 číslic ¦ 15 siffer
+Nom scientifique ¦ Vedecký názov ¦ Vitenskapelig navn
+12 mai 2025 ¦ 12. mája 2025 ¦ 12. mai 2025
+Perdu de vue ¦ Stratený zo zreteľa ¦ Mistet av syne
+Gauche, en bas ¦ Vľavo, dole ¦ Venstre, nederst
+Oreille gauche ¦ Ľavé ucho ¦ Venstre øre
+Couleurs seules ¦ Iba farby ¦ Bare farger
+Autre cause ¦ Iná príčina ¦ Annen årsak
+depuis ¦ od ¦ siden
+parcourus ¦ prejdené ¦ tilbakelagt
+Retirer les points ¦ Odstrániť body ¦ Fjern punktene
+{x} MARQUE ¦ {x} ZNAČKA ¦ {x} MERKE
+depuis {x}{y} ¦ od {x}{y} ¦ siden {x}{y}
+{nom} · observations ¦ {nom} · pozorovania ¦ {nom} · observasjoner
+# suivi partage
+Les photos et les sons ¦ Fotky a zvuky ¦ Bilder og lyder
+Conflits ¦ Konflikty ¦ Konflikter
+Garder le mien ¦ Ponechať moje ¦ Behold min
+Prendre le sien ¦ Prevziať ich ¦ Ta deres
+Garder le mien (« {x} ») ¦ Ponechať moje („{x}“) ¦ Behold min («{x}»)
+Prendre le sien (« {x} ») ¦ Prevziať ich („{x}“) ¦ Ta deres («{x}»)
+# suivi soins
+Dernier poids (g) ¦ Posledná hmotnosť (g) ¦ Siste vekt (g)
+Yeux ouverts ¦ Otvorené oči ¦ Øyne åpne
+# suivi
+Lue en entier ¦ Prečítané celé ¦ Lest i sin helhet
+Lecture partielle ¦ Čiastočné čítanie ¦ Delvis lesing
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Kedy, kde, kto bol videný a či sa krúžok správne prečítal. ¦ Når, hvor, hvem som ble sett, og om ringen ble lest riktig.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Dátované počty na lokalite (nocľaháreň, hniezda…) a ich krivka. ¦ Daterte tellinger fra et sted (sovplass, reir …) og kurven deres.
+animaux vus par mois ¦ zvieratá videné za mesiac ¦ dyr sett per måned
+Causes de blessures les plus fréquentes ¦ Najčastejšie príčiny zranení ¦ Vanligste årsaker til skader
+Dortoir ¦ Nocľaháreň ¦ Sovplass
+Jeunes ¦ Mladé ¦ Unger
+Espèce et site de la page enregistrés. ¦ Druh a lokalita stránky sú uložené. ¦ Art og sted for siden er lagret.
+Page renommée. ¦ Stránka premenovaná. ¦ Siden er omdøpt.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Blok pridaný na prehľad, stránka „Celkový pohľad“ ¦ Blokk lagt til i oversikten, siden «Helhetsbilde»
+animaux suivis ¦ sledované zvieratá ¦ fulgte dyr
+observations · ¦ pozorovania · ¦ observasjoner ·
+Animaux vus par mois · ¦ Zvieratá videné za mesiac · ¦ Dyr sett per måned ·
+Jamais revus depuis ¦ Už nevidené od ¦ Ikke sett igjen siden
+Site de suivi (facultatif) ¦ Miesto sledovania (nepovinné) ¦ Overvåkingssted (valgfritt)
+Code lu ¦ Prečítaný kód ¦ Lest kode
+Photos, sons ¦ Fotky, zvuky ¦ Bilder, lyder
+Listes · Animaux ¦ Zoznamy · Zvieratá ¦ Lister · Dyr
+Sites ¦ Lokality ¦ Steder
+Pas revus depuis 6 mois ¦ Neboli videné 6 mesiacov ¦ Ikke sett på 6 måneder
+Vus il y a longtemps ¦ Dávno videné ¦ Sett for lenge siden
+Listes · Recensement ¦ Zoznamy · Sčítanie ¦ Lister · Telling
+Comptages ¦ Počty ¦ Tellinger
+observations ¦ pozorovania ¦ observasjoner
+Suivi depuis ¦ Sledované od ¦ Fulgt siden
+mars 2024 ¦ marec 2024 ¦ mars 2024
+2 janvier 2026 ¦ 2. január 2026 ¦ 2. januar 2026
+Membres actuels ¦ Súčasní členovia ¦ Nåværende medlemmer
+« {nom} » s’affichera à l’ouverture. ¦ „{nom}“ sa zobrazí pri otvorení. ¦ «{nom}» vises ved åpning.
+observations · {x} ¦ pozorovania · {x} ¦ observasjoner · {x}
+{nom} — observations ¦ {nom} — pozorovania ¦ {nom} — observasjoner
+Tous les points ({x}) ¦ Všetky body ({x}) ¦ Alle punktene ({x})
+# tableur base
+Ne plus tenir à jour ¦ Už neudržiavať aktuálne ¦ Slutt å holde oppdatert
+N° maison ¦ Č. domu ¦ Husnummer
+N° ménage ¦ Č. domácnosti ¦ Husstandsnummer
+Patron ¦ Zamestnávateľ ¦ Arbeidsgiver
+# tableur cibles
+Fiche (se relie dans la page) ¦ Karta (prepojí sa na stránke) ¦ Oppføring (kobles i siden)
+# tableur outils
+Remplissage instantané ¦ Okamžité vyplnenie ¦ Hurtigutfylling
+Sous-totaux ¦ Medzisúčty ¦ Delsummer
+Replier le détail ¦ Zbaliť detail ¦ Skjul detaljer
+Déplier le détail ¦ Rozbaliť detail ¦ Vis detaljer
+Valeur cible ¦ Cieľová hodnota ¦ Målverdi
+Mini-graphique ¦ Minigraf ¦ Miniatyrdiagram
+Sous-totaux {x} ¦ Medzisúčty {x} ¦ Delsummer {x}
+# tableur plus
+Tableau croisé dynamique ¦ Kontingenčná tabuľka ¦ Pivottabell
+# tableur v1a
+Revenir à une version ¦ Vrátiť sa k verzii ¦ Gå tilbake til en versjon
+Doublons approchants ¦ Takmer duplicity ¦ Lignende duplikater
+# tableur
+N° foyer ¦ Č. rodiny ¦ Husstandsnummer
+Parrain / témoin ¦ Krstný otec / svedok ¦ Gudfar / vitne
+Abonnements ¦ Predplatné ¦ Abonnementer
+Acte de mariage (AD) ¦ Sobášny záznam (AD) ¦ Vielsesdokument (AD)
+Abonnement en ligne ¦ Online predplatné ¦ Nettabonnement
+Sols ¦ Sols ¦ Sols
+En deniers ¦ V deniers ¦ I deniers
+Soit (livres, sols, deniers) ¦ To je (livres, sols, deniers) ¦ Altså (livres, sols, deniers)
+Matricules ¦ Vojenské matriky ¦ Militærruller
+Saisie ¦ Zadávanie ¦ Registrering
+Mise en forme effacée ¦ Formátovanie vymazané ¦ Formatering fjernet
+Effacer tout ¦ Vymazať všetko ¦ Slett alt
+Recopie ¦ Vyplniť ¦ Utfylling
+Texte en colonnes ¦ Text do stĺpcov ¦ Tekst til kolonner
+Nouvelle feuille ¦ Nový hárok ¦ Nytt ark
+Ranger les feuilles ¦ Usporiadať hárky ¦ Ordne arkene
+# tabs
+Diagrammes (Graphiques) ¦ Diagramy (Grafy) ¦ Diagrammer (Grafer)
+Statistiques (Graphiques) ¦ Štatistiky (Grafy) ¦ Statistikk (Diagrammer)
+Mes graphiques (Graphiques) ¦ Moje grafy (Grafy) ¦ Mine diagrammer (Diagrammer)
+largeur habituelle ¦ obvyklá šírka ¦ vanlig bredde
+Mon bureau de recherche ¦ Môj výskumný stôl ¦ Mitt forskningskontor
+Le coin de la famille ¦ Rodinný kútik ¦ Familiens hjørne
+dupliquer ¦ duplikovať ¦ dupliser
+Fichier d’onglet illisible ¦ Nečitateľný súbor záložky ¦ Fanefilen er uleselig
+Raccourci vers un écran ¦ Odkaz na obrazovku ¦ Snarvei til et skjermbilde
+Copie du tableau de bord ¦ Kópia prehľadu ¦ Kopi av oversikten
+Un de mes onglets ¦ Jedna z mojich záložiek ¦ En av fanene mine
+Mon tableau de bord ¦ Môj prehľad ¦ Min oversikt
+À moi ¦ Moje ¦ Min
+un graphique ¦ jeden graf ¦ ett diagram
+Onglet importé ¦ Importovaná záložka ¦ Importert fane
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ {x} widgetov prehľadu v rovnakom poradí, usporiadaj ich podľa seba. ¦ De {x} widgetene på oversikten, i samme rekkefølge, ordnes slik du vil.
+après « {x} » ¦ za „{x}“ ¦ etter «{x}»
+# telech i
+Sucreries ¦ Cukrovary ¦ Sukkerfabrikk
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); odkazy na oficiálne registre ¦ Wikidata (CC0); lenker til offisielle registre
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · pamätníky padlých ¦ Wikidata · krigsminnesmerker
+Vaut ¦ Hodnota ¦ Verdi
+# terre mots
+Son nom et ses habitants ¦ Jeho názov a obyvatelia ¦ Navn og innbyggere
+Sorte de mot ¦ Druh slova ¦ Ordtype
+Citation (anglais) ¦ Citát (angličtina) ¦ Sitat (engelsk)
+# tools
+Depuis (si connu) ¦ Od (ak je známe) ¦ Siden (hvis kjent)
+Envoyer mes modifications ¦ Odoslať moje zmeny ¦ Send endringene mine
+Paquet illisible ¦ Nečitateľný balík ¦ Uleselig pakke
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Zaškrtni, čo prijímaš. Konflikty (zmenil si aj to isté) sú odškrtnuté: pozri si ich. ¦ {x}{y}. Kryss av det du godtar. Konflikter (du har også endret det samme) er ikke avkrysset: sjekk dem.
+# traitement texte cmd
+Clic ¦ Kliknutie ¦ Klikk
+# traitement texte fichiers
+Compte rendu de recherche ¦ Výskumná správa ¦ Forskningsrapport
+# traitement texte fusion
+Fiche d’identité ¦ Identifikačná karta ¦ Identitetsopplysninger
+Ce que je sais d’autre ¦ Čo viem inak ¦ Det jeg ellers vet
+# traitement texte outils
+Ce que la famille raconte ¦ Čo hovorí rodina ¦ Det familien forteller
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Spomienky, historky, čo sa o nej alebo o ňom hovorilo ¦ Minner, anekdoter, det som ble sagt om vedkommende
+Les questions de départ, les personnes ¦ Východiskové otázky, osoby ¦ Startspørsmålene, personene
+Prochaine cote à voir ¦ Ďalšia signatúra na pozretie ¦ Neste arkivreferanse å se på
+Une lettre à écrire ¦ List na napísanie ¦ Et brev å skrive
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Čo sa snažím zistiť, v jednej alebo dvoch vetách. ¦ Det jeg vil finne ut, i en eller to setninger.
+Ce que l’on sait déjà ¦ Čo je už známe ¦ Det som allerede er kjent
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Čo sa zhoduje, čo si protirečí, hypotézy. ¦ Det som stemmer, det som strider, hypotesene.
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Čo si vyvodzujem a čo ešte treba hľadať. ¦ Det jeg konkluderer med, og det som gjenstår å finne.
+Le texte de l’acte, ligne à ligne ¦ Text záznamu, riadok po riadku ¦ Teksten i dokumentet, linje for linje
+Un sous-titre ¦ Podnadpis ¦ En undertittel
+Diagramme illisible. ¦ Nečitateľný diagram. ¦ Uleselig diagram.
+# transcribe
+Grec ancien ¦ Starogréčtina ¦ Gammelgresk
+Avant « Mettre dans la {x} » ¦ Pred „Vložiť do {x}“ ¦ Før «Legg i {x}»
+# tresors ciel
+Croix du Sud ¦ Južný kríž ¦ Sørkorset
+# tresors listes
+Bougies ¦ Sviečky ¦ Lys
+Sans mot de passe ¦ Bez hesla ¦ Uten passord
+Actes manquants ¦ Chýbajúce záznamy ¦ Manglende dokumenter
+Listes › Actes manquants ¦ Zoznamy › Chýbajúce záznamy ¦ Lister › Manglende dokumenter
+# tresors lot21b
+Cuisine bretonne ¦ Bretónska kuchyňa ¦ Bretonsk kjøkken
+Cuisine provençale ¦ Provensálska kuchyňa ¦ Provençalsk kjøkken
+Cuisine normande ¦ Normandská kuchyňa ¦ Normannisk kjøkken
+Cuisine française ¦ Francúzska kuchyňa ¦ Fransk kjøkken
+{x} (Wikipédia) — {y} ¦ {x} (Wikipédia) — {y} ¦ {x} (Wikipedia) — {y}
+{x} (Wikipédia) ¦ {x} (Wikipédia) ¦ {x} (Wikipedia)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Narodil som sa veľmi dávno ¦ Jeg ble født for lenge siden
+Je suis née il y a bien longtemps ¦ Narodila som sa veľmi dávno ¦ Jeg ble født for lenge siden
+# tresors lot28d
+Sol♯ ¦ Sol♯ ¦ G♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Kde bolo tvoje rodisko a v ktorom dome sa vyrastalo? ¦ Hvor er du født, og i hvilket hus vokste du opp?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Kto bol v detstve pre teba najdôležitejší človek? ¦ Hvem var den viktigste personen for deg da du var liten?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Do akého veku sa chodilo do školy a prečo? ¦ Hvor gammel var du da du gikk på skole, og hvorfor?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Čo ti v povolaní prináša najviac hrdosti? ¦ Hva er du mest stolt av i yrket ditt?
+# tresors t2 livret
+Sommaire (titre) ¦ Obsah (názov) ¦ Innhold (tittel)
+# tresors widgets
+Il y a 100 ans ¦ Pred 100 rokmi ¦ For 100 år siden
+Gros titre ¦ Hlavný nadpis ¦ Overskrift
+Autres nouvelles ¦ Ďalšie správy ¦ Andre nyheter
+# tresors
+Tampons ¦ Pečiatky ¦ Stempler
+# vector cards
+Menu 10 × 25 cm ¦ Jedálny lístok 10 × 25 cm ¦ Meny 10 × 25 cm
+Marque-page 5 × 15 cm ¦ Záložka 5 × 15 cm ¦ Bokmerke 5 × 15 cm
+Affiche A4 (21 × 29,7 cm) ¦ Plagát A4 (21 × 29,7 cm) ¦ Plakat A4 (21 × 29,7 cm)
+Affiche A3 (29,7 × 42 cm) ¦ Plagát A3 (29,7 × 42 cm) ¦ Plakat A3 (29,7 × 42 cm)
+Affiche 40 × 60 cm ¦ Plagát 40 × 60 cm ¦ Plakat 40 × 60 cm
+Affiche A2 (42 × 59,4 cm) ¦ Plagát A2 (42 × 59,4 cm) ¦ Plakat A2 (42 × 59,4 cm)
+Affiche 50 × 70 cm ¦ Plagát 50 × 70 cm ¦ Plakat 50 × 70 cm
+Affiche A1 (59,4 × 84,1 cm) ¦ Plagát A1 (59,4 × 84,1 cm) ¦ Plakat A1 (59,4 × 84,1 cm)
+Affiche 60 × 80 cm ¦ Plagát 60 × 80 cm ¦ Plakat 60 × 80 cm
+Écran et réseaux ¦ Obrazovka a sociálne siete ¦ Skjerm og sosiale medier
+Carré (1080 × 1080 px) ¦ Štvorec (1080 × 1080 px) ¦ Kvadrat (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ E-mail (600 × 800 px) ¦ E-post (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ Obrazovka 16:9 (1920 × 1080 px) ¦ Skjerm 16:9 (1920 × 1080 px)
+Deuil (bordure noire) ¦ Smútok (čierny okraj) ¦ Sorg (svart kant)
+Poids, taille ¦ Hmotnosť, dĺžka ¦ Vekt, lengde
+La cérémonie sera suivie d’un repas en famille ¦ Obrad bude nasledovať rodinný obed ¦ Seremonien etterfølges av et familiemåltid
+Les mariés (grand) ¦ Snúbenci (veľký) ¦ Brudeparet (stor)
+La famille (grand) ¦ Rodina (veľký) ¦ Familien (stor)
+Noces (anniversaire de mariage) ¦ Svadba (výročie sobáša) ¦ Bryllupsjubileum
+Les époux (grand) ¦ Manželia (veľký) ¦ Ektefellene (stor)
+Texte de l’avis ¦ Text oznámenia ¦ Kunngjøringsteksten
+Vous êtes invités ¦ Pozývame vás ¦ Dere er invitert
+Menu, programme ¦ Jedálny lístok, program ¦ Meny, program
+Filets ¦ Linky ¦ Linjer
+Quatre-feuilles ¦ Štvorlístok ¦ Firkløver
+Rosace double ¦ Dvojitá rozeta ¦ Dobbel rosett
+Filet double ¦ Dvojitá linka ¦ Dobbel linje
+Recto-verso ¦ Obojstranne ¦ Tosidig
+Dos (4e de couverture) ¦ Zadná strana (4. strana obálky) ¦ Bakside (4. omslag)
+Rabat (se replie dedans) ¦ Chlopňa (zakladá sa dovnútra) ¦ Klaff (brettes innover)
+Volet 4 ¦ Panel 4 ¦ Panel 4
+Volet 3 ¦ Panel 3 ¦ Panel 3
+Ses enfants et toute la famille ¦ Ich deti a celá rodina ¦ Deres barn og hele familien
+Noces de diamant ¦ Diamantová svadba ¦ Diamantbryllup
+Noces ¦ Výročie svadby ¦ Bryllup
+De la part de la famille. ¦ Od rodiny. ¦ Fra familien.
+Pliage ¦ Skladanie ¦ Folding
+# vector map
+Plan ancien (parchemin) ¦ Starý plán (pergamen) ¦ Gammelt kart (pergament)
+Voies ¦ Cesty ¦ Veier
+Grande route (nationale) ¦ Hlavná cesta (štátna) ¦ Hovedvei (riksvei)
+Courbe de niveau ¦ Vrstevnica ¦ Høydekurve
+Limite de province, de région ¦ Hranica provincie, regiónu ¦ Grense for provins, region
+Limite de département ¦ Hranica departementu ¦ Grense for departement
+Limite de canton ¦ Hranica kantónu ¦ Grense for kanton
+Limite de commune ¦ Hranica obce ¦ Grense for kommune
+Limite de paroisse ¦ Hranica farnosti ¦ Grense for sogn
+Limite de domaine, de seigneurie ¦ Hranica panstva, sídla ¦ Grense for gård, herregård
+Parc, jardin ¦ Park, záhrada ¦ Park, hage
+Parcelle (cadastre) ¦ Parcela (kataster) ¦ Tomt (kataster)
+Usine, manufacture ¦ Továreň, manufaktúra ¦ Fabrikk, verksted
+Fontaine, lavoir ¦ Fontána, práčovňa ¦ Kilde, vaskehus
+Arbre remarquable ¦ Pozoruhodný strom ¦ Bemerkelsesverdig tre
+Pont (symbole) ¦ Most (symbol) ¦ Bro (symbol)
+Port, quai ¦ Prístav, nábrežie ¦ Havn, kai
+Repère (famille) ¦ Značka (rodina) ¦ Markør (familie)
+Ville (rond) ¦ Mesto (kruh) ¦ By (sirkel)
+Hameau (point) ¦ Osada (bod) ¦ Tettsted (punkt)
+Rue (texte libre) ¦ Ulica (voľný text) ¦ Gate (fritekst)
+Cartouche (titre) ¦ Kartuš (nadpis) ¦ Kartusj (tittel)
+Légende (automatique) ¦ Legenda (automatická) ¦ Tegnforklaring (automatisk)
+Cadre de carte (tout autour) ¦ Rám mapy (dookola) ¦ Kartramme (rundt)
+Routes et chemins ¦ Cesty a chodníky ¦ Veier og stier
+Habillage (échelle, légende…) ¦ Výzdoba (mierka, legenda…) ¦ Kartpynt (målestokk, tegnforklaring…)
+Mon élément ¦ Môj prvok ¦ Mitt element
+Zones (forêt, champ, lac, bourg…) ¦ Plochy (les, pole, jazero, obec…) ¦ Områder (skog, åker, innsjø, tettsted…)
+Bâtiment (glisser un rectangle) ¦ Budova (potiahni obdĺžnik) ¦ Bygning (dra en rektangel)
+Limites, murs, haies, relief ¦ Hranice, múry, živéploty, reliéf ¦ Grenser, murer, hekker, relieff
+Bâtiment (rectangle) ¦ Budova (obdĺžnik) ¦ Bygning (rektangel)
+Trait (route, rivière, limite…) ¦ Čiara (cesta, rieka, hranica…) ¦ Linje (vei, elv, grense…)
+Zone (forêt, champ, lac…) ¦ Plocha (les, pole, jazero…) ¦ Område (skog, åker, innsjø…)
+Nom de lieu ¦ Názov miesta ¦ Stedsnavn
+Montrer le groupe ¦ Zobraziť skupinu ¦ Vis gruppen
+A3 paysage ¦ A3 na šírku ¦ A3 liggende
+A2 paysage ¦ A2 na šírku ¦ A2 liggende
+un carreau ¦ jedno políčko ¦ én rute
+Plan de ¦ Mapa: ¦ Kart over
+Relier à un lieu ¦ Prepojiť s miestom ¦ Koble til et sted
+Largeur couverte ¦ Pokrytá šírka ¦ Dekket bredde
+Fichier de l’ordinateur ¦ Súbor z počítača ¦ Fil fra datamaskinen
+Poser sur le plan ¦ Umiestniť na mapu ¦ Plasser på kartet
+Image de référence retirée ¦ Referenčný obrázok odstránený ¦ Referansebilde fjernet
+Prendre le papier ¦ Zobrať papier ¦ Ta papiret
+Garder mon fond ¦ Ponechať moje pozadie ¦ Behold bakgrunnen min
+Plan : réglage ¦ Mapa: nastavenie ¦ Kart: innstilling
+Habillage : un clic pour le poser ¦ Výzdoba: jedno kliknutie na umiestnenie ¦ Kartpynt: ett klikk for å plassere
+Glisse l’image de référence pour la caler sous le dessin ¦ Potiahni referenčný obrázok a zarovnaj ho pod kresbu ¦ Dra referansebildet for å justere det under tegningen
+{x} · un carreau ¦ {x} · jedno políčko ¦ {x} · én rute
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: jedno kliknutie na bod (potiahnutie: krivka rukou) · dvojklik alebo Enter na dokončenie · krivky sa vyhladia samy ¦ {x}: ett klikk per punkt (dra: kurve for hånd) · dobbeltklikk eller Enter for å avslutte · kurvene glattes automatisk
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: jedno kliknutie na roh · kliknutie na prvý bod, dvojklik alebo Enter na uzavretie ¦ {x}: ett klikk per hjørne · klikk på første punkt, dobbeltklikk eller Enter for å lukke
+# vector plus
+Ligne de cote ¦ Kótovacia čiara ¦ Målelinje
+Grille de perspective ¦ Perspektívna mriežka ¦ Perspektivrutenett
+Point de fuite gauche ¦ Ľavý únikový bod ¦ Venstre forsvinningspunkt
+Point de fuite droit ¦ Pravý únikový bod ¦ Høyre forsvinningspunkt
+Grille de perspective cachée ¦ Skrytá perspektívna mriežka ¦ Skjult perspektivrutenett
+Plume (épais au milieu) ¦ Pero (v strede hrubšie) ¦ Penn (tykk i midten)
+Pinceau (irrégulier) ¦ Štetec (nepravidelný) ¦ Pensel (uregelmessig)
+# vector seal
+Encre rouge ¦ Červený atrament ¦ Rød blekk
+Couleur d’origine ¦ Pôvodná farba ¦ Opprinnelig farge
+Capitales romaines ¦ Rímske veľké písmená ¦ Romerske versaler
+— Lettres seules ¦ — Iba písmená ¦ — Kun bokstaver
+Cire rouge ¦ Červený vosk ¦ Rød voks
+Cire verte ¦ Zelený vosk ¦ Grønn voks
+Cire noire (deuil) ¦ Čierny vosk (smútok) ¦ Svart voks (sorg)
+Cire ¦ Vosk ¦ Voks
+Reflet de l’empreinte ¦ Odlesk odtlačku ¦ Glans av avtrykket
+Filet intérieur ¦ Vnútorná linka ¦ Indre linje
+Bout du ruban ¦ Koniec stuhy ¦ Båndende
+Monogramme, cachet, tampon ¦ Monogram, pečať, pečiatka ¦ Monogram, segl, stempel
+Encre ↔ papier ¦ Atrament ↔ papier ¦ Blekk ↔ papir
+Monogramme, cachet ¦ Monogram, pečať ¦ Monogram, segl
+{x} (ombre) ¦ {x} (tieň) ¦ {x} (skygge)
+{x} (reflet) ¦ {x} (odlesk) ¦ {x} (glans)
+Monogramme {x} ¦ Monogram {x} ¦ Monogram {x}
+Sceau {x} ¦ Pečať {x} ¦ Segl {x}
+# vector tree
+Parchemin ancien ¦ Starý pergamen ¦ Gammelt pergament
+Moderne (pastel) ¦ Moderný (pastel) ¦ Moderne (pastell)
+Aquarelle (doux) ¦ Akvarel (jemný) ¦ Akvarell (myk)
+Cadre 30 × 40 ¦ Rám 30 × 40 ¦ Ramme 30 × 40
+Cadre 40 × 50 ¦ Rám 40 × 50 ¦ Ramme 40 × 50
+Affiche 50 × 70 ¦ Plagát 50 × 70 ¦ Plakat 50 × 70
+Affiche 60 × 80 ¦ Plagát 60 × 80 ¦ Plakat 60 × 80
+Affiche 70 × 100 ¦ Plagát 70 × 100 ¦ Plakat 70 × 100
+Grande affiche 100 × 140 ¦ Veľký plagát 100 × 140 ¦ Stor plakat 100 × 140
+Rouleau 90 × 200 ¦ Zvitok 90 × 200 ¦ Rulle 90 × 200
+Roue (cercle complet) ¦ Koleso (celý kruh) ¦ Hjul (hel sirkel)
+Tronc ¦ Kmeň ¦ Stamme
+Tronc et branches ¦ Kmeň a konáre ¦ Stamme og grener
+Papier (fond) ¦ Papier (pozadie) ¦ Papir (bakgrunn)
+Encre (textes, traits) ¦ Atrament (texty, čiary) ¦ Blekk (tekst, linjer)
+Case de la personne ¦ Políčko osoby ¦ Personens boks
+Côté paternel (2e teinte) ¦ Otcovská strana (2. odtieň) ¦ Farens side (2. nyanse)
+Côté maternel (2e teinte) ¦ Matkina strana (2. odtieň) ¦ Morens side (2. nyanse)
+Cases vides ¦ Prázdne políčka ¦ Tomme bokser
+Tronc, branches, liens ¦ Kmeň, konáre, spojenia ¦ Stamme, grener, lenker
+Feuilles (2e teinte) ¦ Listy (2. odtieň) ¦ Blader (2. nyanse)
+Feuilles (3e teinte) ¦ Listy (3. odtieň) ¦ Blader (3. nyanse)
+Mes formats ¦ Moje formáty ¦ Mine formater
+Côté paternel / maternel ¦ Otcovská / matkina strana ¦ Farens / morens side
+Hommes / femmes ¦ Muži / ženy ¦ Menn / kvinner
+Dégradé par génération ¦ Prechod podľa generácie ¦ Gradering etter generasjon
+Prénom NOM sur une ligne ¦ Meno PRIEZVISKO na jednom riadku ¦ Fornavn ETTERNAVN på én linje
+{x}. (à trouver) ¦ {x}. (na nájdenie) ¦ {x}. (å finne)
+Lien {x} ¦ Spojenie {x} ¦ Lenke {x}
+Ornement {x} ¦ Ozdoba {x} ¦ Ornament {x}
+# vector
+Parti %a et %b ¦ Zvisle delené: %a a %b ¦ Delt loddrett: %a og %b
+Coupé %a et %b ¦ Vodorovne delené: %a a %b ¦ Delt vannrett: %a og %b
+Tranché %a et %b ¦ Šikmo delené: %a a %b ¦ Delt diagonalt: %a og %b
+Taillé %a et %b ¦ Šikmo delené zľava: %a a %b ¦ Delt motsatt diagonalt: %a og %b
+Or : points ¦ Or (zlato): bodky ¦ Gull: prikker
+Argent : uni (blanc) ¦ Argent (striebro): jednofarebné (biele) ¦ Sølv: ensfarget (hvit)
+Gueules : traits verticaux ¦ Gules (červená): zvislé čiary ¦ Rødt: loddrette streker
+Azur : traits horizontaux ¦ Azur (modrá): vodorovné čiary ¦ Blått: vannrette streker
+Remplissage ⇄ contour ¦ Výplň ⇄ obrys ¦ Fyll ⇄ kontur
+Converti en tracé ¦ Prevedené na cestu ¦ Konvertert til bane
+Couleur prise ¦ Farba prevzatá ¦ Farge valgt
+Image de référence déplacée ¦ Referenčný obrázok presunutý ¦ Referansebilde flyttet

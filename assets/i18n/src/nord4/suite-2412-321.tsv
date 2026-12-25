@@ -1,0 +1,540 @@
+fr ¦ fi ¦ hu
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Zoomaa lääniin… ¦ 📍 Nagyítás egy tartományra…
+Suisse entière ¦ Koko Sveitsi ¦ Egész Svájc
+📍 Zoomer sur un canton… ¦ 📍 Zoomaa kantoniin… ¦ 📍 Nagyítás egy kantonra…
+Luxembourg entier ¦ Koko Luxemburg ¦ Egész Luxemburg
+Europe entière ¦ Koko Eurooppa ¦ Egész Európa
+Scandinavie ¦ Skandinavia ¦ Skandinávia
+Europe centrale ¦ Keski-Eurooppa ¦ Közép-Európa
+Balkans ¦ Balkan ¦ Balkán
+Limites des départements par-dessus les communes ¦ Departementtien rajat kuntien päällä ¦ Megyehatárok a települések fölött
+Limites des provinces par-dessus les communes ¦ Maakuntien rajat kuntien päällä ¦ Tartományhatárok a települések fölött
+Limites des cantons par-dessus les communes ¦ Kantonien rajat kuntien päällä ¦ Kantonhatárok a települések fölött
+Mes deux couleurs… ¦ Omat kaksi väriä… ¦ Két saját színem…
+Couleur de la classe 1 ¦ Luokan 1 väri ¦ Az 1. osztály színe
+Couleur de la classe 2 ¦ Luokan 2 väri ¦ A 2. osztály színe
+Couleur de la classe 3 ¦ Luokan 3 väri ¦ A 3. osztály színe
+Couleur de la classe 4 ¦ Luokan 4 väri ¦ A 4. osztály színe
+Couleur de la classe 5 ¦ Luokan 5 väri ¦ Az 5. osztály színe
+Couleur de la classe 6 ¦ Luokan 6 väri ¦ A 6. osztály színe
+Couleur de la classe 7 ¦ Luokan 7 väri ¦ A 7. osztály színe
+Couleur de la classe 8 ¦ Luokan 8 väri ¦ A 8. osztály színe
+Couleur de la classe 9 ¦ Luokan 9 väri ¦ A 9. osztály színe
+Mes seuils… ¦ Omat kynnysarvot… ¦ Saját küszöbeim…
+Mes seuils (ex. 5; 10; 50) ¦ Omat kynnysarvot (esim. 5; 10; 50) ¦ Saját küszöbeim (pl. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Ryhmä (väri, valinnainen) ¦ Csoport (szín, nem kötelező)
+Lien (cousins germains…) ¦ Suhde (serkukset…) ¦ Kapcsolat (elsőfokú unokatestvérek…)
+A (ligne) ¦ A (rivi) ¦ A (sor)
+B (colonne) ¦ B (sarake) ¦ B (oszlop)
+Couleur de A ¦ A:n väri ¦ A színe
+Lissage (vide = automatique) ¦ Tasoitus (tyhjä = automaattinen) ¦ Simítás (üres = automatikus)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Ympyrät (km, esim. 5, 10, 20, 50) ¦ Körök (km, pl. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Mahdolliset esivanhemmat (tyhjä = 2, 4, 8…) ¦ Lehetséges ősök (üres = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Kaksinkertaistuminen (1, 4, 16, 64…) ¦ Megduplázódás (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Kuoli nuorena: ennen … vuotta ¦ Fiatalon elhunyt: … éves kor előtt
+Morts avant 1 an ¦ Kuolleet ennen 1 vuoden ikää ¦ 1 éves kor előtt elhunytak
+Morts jeunes ¦ Nuorena kuolleet ¦ Fiatalon elhunytak
+Tranches de ¦ Välit, joiden koko on ¦ Sávok, egyenként
+Distance moyenne ¦ Keskimääräinen etäisyys ¦ Átlagos távolság
+Naissance : sourcée ¦ Syntymä: lähde tiedossa ¦ Születés: forrással
+Naissance : sans source ¦ Syntymä: ei lähdettä ¦ Születés: forrás nélkül
+Naissance : manquante ¦ Syntymä: puuttuu ¦ Születés: hiányzik
+Mariage : sourcée ¦ Avioliitto: lähde tiedossa ¦ Házasság: forrással
+Mariage : sans source ¦ Avioliitto: ei lähdettä ¦ Házasság: forrás nélkül
+Mariage : manquante ¦ Avioliitto: puuttuu ¦ Házasság: hiányzik
+Décès : sourcée ¦ Kuolema: lähde tiedossa ¦ Halál: forrással
+Décès : sans source ¦ Kuolema: ei lähdettä ¦ Halál: forrás nélkül
+Décès : manquante ¦ Kuolema: puuttuu ¦ Halál: hiányzik
+# oublie-option
+Couleur « Dépouillé » ¦ Väri ”Indeksoitu” ¦ Szín „Feldolgozva”
+Couleur « Vu, rien trouvé » ¦ Väri ”Katsottu, ei löytynyt mitään” ¦ Szín „Átnézve, nincs találat”
+Couleur « À faire » ¦ Väri ”Tehtävä” ¦ Szín „Teendő”
+Couleur « Acte trouvé (source) » ¦ Väri ”Asiakirja löytyi (lähde)” ¦ Szín „Bejegyzés megtalálva (forrás)”
+Correspondance (cousin) ¦ Vastaavuus (serkku) ¦ Egyezés (unokatestvér)
+Logarithmique (petits cM lisibles) ¦ Logaritminen (pienet cM luettavissa) ¦ Logaritmikus (a kis cM-ek is olvashatók)
+Lissage (0 = automatique) ¦ Tasoitus (0 = automaattinen) ¦ Simítás (0 = automatikus)
+Trait de chaque ligne ¦ Jokaisen rivin viiva ¦ Egy-egy vonal vastagsága
+Chiffre (facultatif) ¦ Numero (valinnainen) ¦ Számjegy (elhagyható)
+Toujours (sans se chevaucher) ¦ Aina (ilman päällekkäisyyttä) ¦ Mindig (átfedés nélkül)
+Chaque image montre ¦ Jokainen kuva näyttää ¦ Minden kép mutatja
+Grand secteur (12) ¦ Iso sektori (12) ¦ Nagy szektor (12)
+Nombre de mentions ¦ Mainintojen määrä ¦ Említések száma
+Elles se rencontrent ¦ Ne kohtaavat ¦ Találkoznak
+Curseur ▶ ¦ Liukusäädin ▶ ¦ Csúszka ▶
+Bleu / rose ¦ Sininen / vaaleanpunainen ¦ Kék / rózsaszín
+Premier chiffre (↑) ¦ Ensimmäinen numero (↑) ¦ Első számjegy (↑)
+Commune (sans regrouper) ¦ Kunta (ilman ryhmittelyä) ¦ Település (csoportosítás nélkül)
+Dates de vie ¦ Elinajat ¦ Élettartam
+Quartier (0, 1, 2…) ¦ Neljännes (0, 1, 2…) ¦ Negyed (0, 1, 2…)
+Combien de quartiers ¦ Kuinka monta neljännestä ¦ Hány negyed
+Ancienne commune ¦ Entinen kunta ¦ Korábbi település
+Disparue (fusion) ¦ Lakannut (yhdistyminen) ¦ Megszűnt (egyesítés)
+Autre valeur ¦ Muu arvo ¦ Más érték
+Couleurs bien distinctes ¦ Selvästi erottuvat värit ¦ Jól megkülönböztethető színek
+Archives municipales ¦ Kunnalliset arkistot ¦ Városi levéltár
+De face ¦ Edestä ¦ Szemből
+Nombre de billes ¦ Pallojen määrä ¦ Golyók száma
+pers. ¦ hlö ¦ fő
+Égale ¦ Yhtä suuri ¦ Egyenlő
+Rail gris sous chaque barre ¦ Harmaa kisko jokaisen palkin alla ¦ Szürke sáv minden oszlop alatt
+Proportion (courbes comparables) ¦ Suhde (vertailukelpoiset käyrät) ¦ Arány (összehasonlítható görbék)
+Tige ¦ Varsi ¦ Szár
+Bien droit ¦ Täysin suora ¦ Teljesen egyenes
+Nom (mois, heure…) ¦ Nimi (kuukausi, tunti…) ¦ Név (hónap, óra…)
+Autres liens (implexe : doubles cousins…) ¦ Muut linkit (esivanhempien kato: kaksoisserkut…) ¦ Egyéb kapcsolatok (ősveszteség: dupla unokatestvérek…)
+Possibles (vide = 1, 2, 4…) ¦ Mahdolliset (tyhjä = 1, 2, 4…) ¦ Lehetséges (üresen = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Lähtee (tyhjä = arvattu) ¦ Származik ebből (üresen = kitalált)
+Hauteur du dessin (vide = toute seule) ¦ Piirroksen korkeus (tyhjä = automaattinen) ¦ Rajz magassága (üresen = automatikus)
+Testeur ¦ Testaaja ¦ Tesztelt személy
+Des ronds (taille = valeur) ¦ Ympyrät (koko = arvo) ¦ Körök (méret = érték)
+Légende : case normale ¦ Selite: tavallinen ruutu ¦ Jelmagyarázat: normál cella
+Légende : bleu clair ¦ Selite: vaaleansininen ¦ Jelmagyarázat: világoskék
+Légende : bleu ¦ Selite: sininen ¦ Jelmagyarázat: kék
+# oublie-option
+Légende : noir ¦ Selite: musta ¦ Jelmagyarázat: fekete
+Légende : pointillé ¦ Selite: pisteviivoitettu ¦ Jelmagyarázat: pontozott
+Légende : rayé ¦ Selite: raidallinen ¦ Jelmagyarázat: csíkos
+# oublie-app-js-211
+Archive papier ¦ Paperiarkisto ¦ Papíralapú archívum
+Archive bleu ¦ Sininen arkisto ¦ Kék archívum
+Archive vert ¦ Vihreä arkisto ¦ Zöld archívum
+Archive rouge ¦ Punainen arkisto ¦ Piros archívum
+Archive violet ¦ Violetti arkisto ¦ Lila archívum
+Archive orange ¦ Oranssi arkisto ¦ Narancssárga archívum
+Saumon clair ¦ Vaalea lohenpunainen ¦ Világos lazac
+Jaune doux ¦ Pehmeä keltainen ¦ Halvány sárga
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Näyttelijä, esiintyjä ¦ Színész, színésznő, előadóművész
+Architecte ¦ Arkkitehti ¦ Építész
+Écrivain · journaliste ¦ Kirjailija · toimittaja ¦ Író · újságíró
+Alpiniste ¦ Vuorikiipeilijä ¦ Hegymászó
+Explorateur ¦ Tutkimusmatkailija ¦ Felfedező
+Savoir ¦ Tiede ¦ Tudomány
+Inventeur ¦ Keksijä ¦ Feltaláló
+Vie publique ¦ Julkinen elämä ¦ Közélet
+Homme / femme politique ¦ Poliitikko ¦ Politikus
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Kirjanmerkki (suosikki) ¦ Könyvjelző (kedvenc)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Tilapisteet (Sosa, elossa, seurattu…) ¦ Állapotjelzők (Sosa, élő, követett…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ TEKSTI ¦ SZÖVEG
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Varjottomat painikkeet ¦ Árnyék nélküli gombok
+Onglets de classeur ¦ Välilehdet ¦ Mappafülek
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 SocFace-henkikirjat (FranceArchives) ¦ 🧾 SocFace népszámlálások (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ to. ¦ cs.
+ven. ¦ pe. ¦ p.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Omat tutkimuslukuni ¦ 📊 Kutatási adataim
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Palautukset (uudelleenkeruu) ¦ 📊 Visszatérések (újrafogás)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Skorpioni ¦ Skorpió
+Lyre ¦ Lyyra ¦ Lant
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Painopiste sukupolvittain ¦ Súlypont generációnként
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Parantolat ¦ Szanatóriumok
+Hippodromes ¦ Ravaradat ¦ Versenypályák
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Galleria: Länsi-Euroopan liput ¦ 🚩 Galéria: nyugat-európai zászlók
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Galleria: Pohjois-Euroopan liput ¦ 🚩 Galéria: észak-európai zászlók
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Galleria: Keski-Euroopan liput ¦ 🚩 Galéria: közép-európai zászlók
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Galleria: Etelä-Euroopan ja Balkanin liput ¦ 🚩 Galéria: dél-európai és balkáni zászlók
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Galleria: Itä-Euroopan liput ¦ 🚩 Galéria: kelet-európai zászlók
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Galleria: Amerikan liput ¦ 🚩 Galéria: amerikai zászlók
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Galleria: Aasian liput ¦ 🚩 Galéria: ázsiai zászlók
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Galleria: Afrikan liput ¦ 🚩 Galéria: afrikai zászlók
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Galleria: Oseanian liput ¦ 🚩 Galéria: óceániai zászlók
+# oublie-heritage-lot8-ciel-m
+thermes ¦ kylpylät ¦ termálfürdő
+# oublie-heritage-telech-b-vi
+fontaine ¦ lähde ¦ szökőkút
+# oublie-heritage-telech-b-vi
+lavoir ¦ pesutupa ¦ közös mosóhely
+puits ¦ kaivo ¦ kút
+# oublie-app-ui-js-8
+recueils ¦ kokoelmat ¦ gyűjtemények
+# oublie-heritage-telech-b-vi
+calvaire ¦ tienristi ¦ útszéli kereszt
+oratoire ¦ tienvarsikappeli ¦ útszéli kápolna
+pigeonnier ¦ kyyhkyslakka ¦ galambdúc
+borne ¦ virstanpylväs ¦ mérföldkő
+douane ¦ tulli ¦ vámhivatal
+octroi ¦ kaupunkitulli ¦ városi vám
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Kromosomit ¦ Kromoszómák
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Tutkimuslukuni ¦ Kutatási számaim
+# oublie-look_formes
+Pleins ¦ Täytetty ¦ Telt
+# oublie-raccourcis
+clic ¦ napsautus ¦ kattintás
+# oublie-design_sheets
+Bandeau photo large ¦ Leveä kuvanauha ¦ Széles fotósáv
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Avatun kuvan oikealla puolella olevien osioiden järjestys. Piilotettu osio säilyttää siihen kirjoitetun: sitä vain ei enää näytetä. ¦ A megnyitott kép jobb oldalán lévő rovatok sorrendje. Egy elrejtett rovat megtartja a benne írtakat: egyszerűen nem jelenik meg többé.
+# oublie-controle
+alertes ¦ hälytykset ¦ riasztás
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged) on muoto, jonka kaikki sukututkimusohjelmat osaavat lukea: sitä tarvitset, kun haluat lähettää puusi sukulaiselle tai laittaa sen Geneanetiin. ¦ A GEDCOM (.ged) az a formátum, amelyet minden genealógiai program tud olvasni: ezt kell használnod, ha a fádat el akarod küldeni egy unokatestvérednek, vagy fel akarod tenni a Geneanetre.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Kopio puusta, joka avataan kaksoisnapsautuksella ilman sovellusta ja ilman internetiä. Siihen ei voi tehdä muutoksia; elossa olevat henkilöt ja luottamukselliset kortit eivät ole siinä mukana. ¦ A fa másolata, amelyet dupla kattintással nyithatsz meg, az app és az internet nélkül. Semmit nem lehet benne módosítani; az élő személyek és a bizalmas adatlapok nincsenek benne.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Muut ohjelmat ja sivustot lukevat sukututkimustasi: Geneanet, Gramps, FamilySearch, kalenterisi, yhteystietosi, Google Earth, Obsidian, Gephi. Jaettavaa tiedostoa varten elossa olevat henkilöt ja luottamukselliset kortit piilotetaan kuten GEDCOMissa ”jakamista varten”. ¦ Más programok és oldalak is olvassák a családfádat: Geneanet, Gramps, FamilySearch, a naptárad, a névjegyeid, Google Earth, Obsidian, Gephi. Megosztásra szánt fájl esetén az élő személyek és a bizalmas adatlapok el vannak rejtve, mint a „megosztásra” GEDCOM-ban.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Kaikki tietokantasi lähteet Zoteroa, EndNotea, JabRefiä tai tekstinkäsittelyä varten: nimike, tekijät, kustantaja tai arkistopalvelu, päivämäärä, osoite, signum, muistiinpanot. Ääkköset pysyvät ääkkösinä. ¦ Az adatbázisod összes forrása Zotero, EndNote, JabRef vagy szövegszerkesztő számára: cím, szerzők, kiadó vagy levéltári szolgálat, dátum, cím, jelzet, megjegyzések. Az ékezetek ékezetek maradnak.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Puun järjestys seuraa Sosa-numeroita (esivanhemmat) tai d'Aboville-numeroita (jälkeläiset): henkilö, vanhemmat, isovanhemmat … ¦ A fa sorrendje a Sosa-számokat (ősök) vagy a d'Aboville-számokat (leszármazottak) követi: a személy, a szülei, a nagyszülei…
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Yksi kortti sivulla: jokainen henkilö alkaa sivun yläreunasta. Peräkkäin: kortit seuraavat toisiaan ja kirjassa on vähemmän sivuja. ¦ Egy adatlap oldalanként: minden személy egy oldal tetején kezdődik. Egymás után: az adatlapok folytatódnak, a könyvnek kevesebb oldala van.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Tiedosto luetaan ensin: näet, kuinka monta henkilöä, perhettä, paikkaa ja lähdettä se lisää ja mistä se tulee (Gramps, Ancestry, MyHeritage …). Kaikki lisätään tietokantasi rinnalle; heti sen jälkeen ”↶ Kumoa” poistaa kaiken. Sukulaisen puuta varten ”Yhdistä puu” vertaa ensin kortti kortilta. ¦ A fájl először beolvasásra kerül: látod, hány személyt, családot, helyet és forrást fog hozzáadni, és honnan származik (Gramps, Ancestry, MyHeritage…). Minden az adatbázisod mellé kerül; közvetlenül utána a „↶ Visszavonás” mindent eltávolít. Egy unokatestvéred fájának esetén a „Fa összevonása” először adatlapról adatlapra hasonlítja össze.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Tiedostot, jotka eivät ole puita: seuran indeksointeja, perheesi Excel-taulukko, lähdeviitteitä, Google Earthin paikkoja. Jokainen luetaan ensin: näet, mikä tulee sisään, korjaat sarakkeet, ja heti sen jälkeen ”↶ Kumoa” poistaa kaiken. ¦ Nem családfát tartalmazó fájlok: egy egyesület nyilvántartásai, a családodat tartalmazó Excel-táblázat, bibliográfiai hivatkozások, Google Earth helyei. Mindegyik először beolvasásra kerül: látod, mi fog bekerülni, javítod az oszlopokat, és közvetlenül utána a „↶ Visszavonás” mindent eltávolít.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ ”Tietokanta” on tiedosto, joka sisältää koko sukututkimuksen. Voit olla useita (oma, ystävän) ja vaihtaa niiden välillä; mitään ei sekoitu. ¦ Az „adatbázis” egy olyan fájl, amely egy teljes genealógiát tartalmaz. Lehet több is (a sajátod, egy barátodé), és váltogathatsz közöttük; semmi sem keveredik össze.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Lukee tiedoston tuomatta mitään ja luettelee, mikä on vialla (rikkinäiset linkit, merkistö, versio): hyödyllinen, kun tuonti epäonnistuu tai näyttää keskeneräiseltä. ¦ Beolvassa a fájlt anélkül, hogy bármit importálna, és felsorolja, mi nem stimmel (törött hivatkozások, kódolás, verzió): hasznos, ha egy import nem sikerül vagy hiányosnak tűnik.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Tiedosto analysoidaan ensin: näet, kuinka monta henkilöä, perhettä ja lähdettä se sisältää ennen vahvistamista. Jotta sukulaisen puu lisätään tietokantaasi ilman kaksoiskappaleita, käytä mieluummin ”Yhdistä puu”. ¦ A fájl először elemzésre kerül: a megerősítés előtt látod, hány személyt, családot és forrást tartalmaz. Ha egy unokatestvéred fáját duplikátumok nélkül szeretnéd a bázisodhoz adni, használd inkább a „Fa összevonása” funkciót.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Sukulaisen ohjelmasta viety .ged-tiedosto (Geneanet, Heredis, Ancestry …). Sitä vain verrataan: mikään ei mene tietokantaasi ennen kuin olet tarkistanut ja vahvistanut kaiken. ¦ Az unokatestvéred szoftveréből (Geneanet, Heredis, Ancestry…) exportált .ged fájl. Csak összehasonlításra kerül: semmi sem kerül az adatbázisodba, amíg mindent át nem néztél és meg nem erősítettél.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Tutkimusmuuntimet ¦ Kutatási átváltók
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ Tietokannan tarkistuksessa ¦ ✅ Az adatbázis-ellenőrzésben
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Tapahtumapaikat, jotka eivät olleet (tai eivät enää olleet) kunta tuolloin, kohdassa 📍 Paikat. ¦ Azok az eseményhelyek, amelyek ekkor nem voltak (vagy már nem voltak) település, a 📍 Helyek között.
+📅 Dans la fenêtre d’un événement ¦ 📅 Tapahtuman ikkunassa ¦ 📅 Egy esemény ablakában
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Pieni varoitus ”Paikka”-ruudun alla, ja siinä aikansa kunta. ¦ Egy kis figyelmeztetés a „Hely” mező alatt, a korabeli településsel.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 Kohdassa ”Häntä koskeva” ¦ 🔎 Az „Ami őt érinti” részben
+Les communes de l’époque des actes de la personne. ¦ Henkilön asiakirjojen aikaiset kunnat. ¦ A személy bejegyzéseinek korabeli települései.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Ei muistutusta ¦ Nincs emlékeztető
+Tous les mois ¦ Joka kuukausi ¦ Minden hónapban
+Tous les 3 mois ¦ 3 kuukauden välein ¦ 3 havonta
+Tous les 6 mois ¦ 6 kuukauden välein ¦ 6 havonta
+Tous les ans ¦ Joka vuosi ¦ Évente
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Geneanetissa avaa ”Puuni”, sitten ”Tuo GEDCOM-tiedosto” (Gedcom-päivitys). ¦ A Geneanetnél nyisd meg az „A fám” menüt, majd a „GEDCOM-fájl importálása” pontot (Gedcom-frissítés).
+Choisis le fichier que l’app vient de préparer. ¦ Valitse tiedosto, jonka sovellus juuri valmisteli. ¦ Válaszd ki az app által éppen előkészített fájlt.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Varo Geneanetin tarjoamaa valintaa: ”Korvaa puu” poistaa siellä olevan; ”Lisää haara” säilyttää sen. Jos epäröit, pyydä apua Geneanetilta. ¦ Figyelj a Geneanet által kínált választásra: a „Fa cseréje” törli, ami ott van; az „Ág hozzáadása” megtartja. Kétség esetén kérj segítséget a Geneanettől.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Elossa olevat henkilöt ja luottamukselliset kortit pysyvät piilotettuina (”Elossa oleva henkilö”). ¦ Az élő személyek és a bizalmas adatlapok rejtve maradnak („Élő személy”).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Geneanetissa avaa ”Puuni” ja sitten ”Vie puuni” GEDCOM-muodossa. ¦ A Geneanetnél nyisd meg az „A fám” menüt, majd az „A fám exportálása” pontot GEDCOM formátumban.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Lataa tiedosto, kun se on valmis (Geneanet voi lähettää sen sähköpostitse). ¦ Töltsd le a fájlt, amint kész (a Geneanet e-mailben is elküldheti).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Palaa tänne ja valitse tämä tiedosto: sovellus vertaa sitä tietokantaasi, eikä mitään lisätä ilman suostumustasi. ¦ Térj vissza ide, és válaszd ki ezt a fájlt: az alkalmazás összehasonlítja adatbázisoddal, és a beleegyezésed nélkül semmi nem kerül hozzáadásra.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Meteoriitit ¦ ☄️ Meteoritok
+🌡️ Climat ¦ 🌡️ Ilmasto ¦ 🌡️ Éghajlat
+🏔️ Glaciers ¦ 🏔️ Jäätiköt ¦ 🏔️ Gleccserek
+🏺 Sites anciens ¦ 🏺 Muinaiset paikat ¦ 🏺 Ókori lelőhelyek
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Henkilön kortti: herra, kirkkoherra, pastori … rakennuksen, jolla on kortti (vain jos sellaisia on). ¦ Személy adatlapja: földesúr, plébános, lelkész… olyan épületé, amelynek van adatlapja (csak ha van ilyen).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ tanssit, soittimet, laulut; lähteet ja pyhimykset; sankarivainajien muistomerkit; grandes écoles -oppilaitosten entiset opiskelijat ¦ táncok, hangszerek, énekek; források és szentek; hősi emlékművek; a nagy iskolák egykori diákjai
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ äänet, videot ja valokuvat (näytetään Commonsista); kunnan vanhat elokuvat (verkossa) ¦ hangok, videók és fényképek (a Commonsból megjelenítve); a település régi filmjei (online)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ ”La bise et le soleil” -äänityspisteet (nimi, sijainti, äänitiedosto) ¦ „Az északi szél és a Nap” felvételi pontjai (név, pozíció, hangfájl)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ susihavainnot (sekä karhut, majavat ja ilvekset muista aineistoista) osastoittain ja vuosikymmenittäin ¦ farkasok előfordulásai (és medvék, hódok, hiúzok más adatkészletekből) megyénként és évtizedenként
+départements dont les cahiers de doléances sont en ligne ¦ departementit, joiden valitusluettelot ovat verkossa ¦ azok a megyék, amelyek panaszfüzetei (cahiers de doléances) online elérhetők
+transcriptions de cahiers de doléances (lien) ¦ valitusluetteloiden litteroinnit (linkki) ¦ panaszfüzetek átiratai (link)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ vanhat elokuvat, jotka ovat julkista omaisuutta tai vapaalla lisenssillä (verkossa) ¦ régi filmek közkincsként vagy szabad licenc alatt (online)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Maailman väkiluku, CO₂, lämpötila ¦ A világ népessége, CO₂, hőmérséklet
+Wikipédia (listes des novae et des supernovae) ¦ Wikipedia (novae- ja supernovaluettelot) ¦ Wikipédia (novák és szupernóvák listái)
+Premières ascensions datées ¦ Päivätyt ensinousut ¦ Datált első megmászások
+Résidences datées des écrivains, artistes, savants ¦ Kirjailijoiden, taiteilijoiden ja tutkijoiden päivätyt asuinpaikat ¦ Írók, művészek, tudósok datált lakhelyei
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipedia (Route Napoléon, pakomatka Varennesiin, Kaarle IX:n matka Ranskan halki …) ¦ Wikipédia (Route Napoléon, a varennes-i szökés, IX. Károly franciaországi körútja…)
+Étapes datées des grands voyages ¦ Suurten matkojen päivätyt vaiheet ¦ A nagy utazások datált állomásai
+Les papes et leurs dates ¦ Paavit ja heidän ajankohtansa ¦ A pápák és uralkodásuk dátumai
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipedia, Wikisource, Internet Archive (julkisen omaisuuden tekstit), vanhan hallinnon atlakset ¦ Wikipédia, Wikisource, Internet Archive (közkincsű szövegek), az Ancien Régime-kori atlaszok
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Kisälli (compagnons), kunniamerkit, avioliitto, suru, imettäjät, suolavero (gabelle), kaupunkitulli, valaistus ¦ Compagnons (céhlegények), kitüntetések, házasság, gyász, dajkák, gabelle (sóadó), városi vám (octroi), világítás
+Gravures d’uniformes du domaine public ¦ Julkisen omaisuuden univormugrafiikat ¦ Közkincsű egyenruha-metszetek
+licence de chaque image ¦ jokaisen kuvan lisenssi ¦ minden kép licence
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (vanha paikallislehdistö) ¦ BnF, data.bnf.fr (régi helyi sajtó)
+Les journaux anciens des départements ¦ Departementtien vanhat sanomalehdet ¦ A megyék régi újságai
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Historialliset lumivyöryt, päivätyt ja paikannetut ¦ Datált és helyhez kötött történelmi lavinák
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipedia (tarkat lauseet) ja NOAA NCEI ¦ Wikipédia (pontos mondatok) és NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Purkaukset, jotka pilasivat sadot ¦ A termésveszteséget okozó kitörések
+Épaves et naufrages des côtes d’Europe ¦ Hylyt ja haaksirikot Euroopan rannikoilla ¦ Európa partjainak roncsai és hajótörései
+Relais de poste aux chevaux (incomplet) ¦ Postihevosten asemat (epätäydellinen) ¦ Lóváltó postaállomások (hiányos)
+Biens patrimoniaux du Québec : nom, position, date ¦ Quebecin kulttuuriperintökohteet: nimi, sijainti, päivämäärä ¦ Quebec örökségi javai: név, hely, dátum
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, maanalaiset luolat), verkossa ¦ BRGM, Géorisques (BDMvt, földalatti üregek), online
+Mouvements de terrain et cavités d’une commune ¦ Kunnan maanliikkeet ja luolat ¦ Egy település talajmozgásai és üregei
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (RGE ALTI® korkeudet, BD TOPO® paikannimet, Parcellaire Express) ¦ IGN, Géoplateforme (RGE ALTI® magasságok, BD TOPO® helynevek, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Maasto kävelyajan laskemiseen; paikannimi ja sen palsta ¦ A domborzat a gyaloglási időhöz; a helynév és a parcellája
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, kuolleiden henkilöiden tiedosto (jo tuotu sovellukseen) ¦ INSEE, az elhunytak fájlja (már importálva az alkalmazásba)
+La carte de son nom ¦ Sukunimensä kartta ¦ Vezetéknevének térképe
+Tous les relais de chaque route (lien) ¦ Kaikki kunkin tien asemat (linkki) ¦ Minden út minden lóváltója (link)
+Enquête permanente sur les avalanches (INRAE) ¦ Pysyvä lumivyörytutkimus (INRAE) ¦ Állandó lavinafelmérés (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Sivusto ei ole tavoitettavissa rakennustyöpajasta (verkko estetty): lisenssiä ei ole tarkistettu, mitään ei kopioida; vain linkki. ¦ A webhely nem érhető el az építőműhelyből (a hálózat elutasítva): a licenc nincs ellenőrizve, semmi nem másolódik; csak link.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Sivusto ja avoin data (donneesquebec.ca) eivät ole tavoitettavissa: lisenssiä ei ole tarkistettu; kortteja ei kopioida, jokainen omaisuus viittaa omaan korttiinsa. ¦ A webhely és a nyílt adatok (donneesquebec.ca) nem érhetők el: a licenc nincs ellenőrizve; a tételek nincsenek átmásolva, minden vagyon a saját adatlapjára mutat.
+Dictionnaire historique de la Suisse (DHS) ¦ Sveitsin historiallinen sanakirja (DHS) ¦ Svájci történelmi szótár (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Sivusto ei ole tavoitettavissa: lisenssiä ei ole tarkistettu; vain linkki. ¦ A webhely nem érhető el: a licenc nincs ellenőrizve; csak link.
+Recensement des États-Unis de 1950 (NARA) ¦ Yhdysvaltain väestönlaskenta 1950 (NARA) ¦ Az Egyesült Államok 1950-es népszámlálása (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Julkista omaisuutta, mutta mitään ei kopioida: hakulinkki kohdassa ”Mistä etsitään”. ¦ Közkincs, de semmi nem másolódik: keresési link a „Hol keressen” részben.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (vedenalainen arkeologia) ¦ DRASSM (víz alatti régészet)
+Pas de données ouvertes trouvées : non utilisé. ¦ Avoimia tietoja ei löytynyt: ei käytetty. ¦ Nincs nyílt adat: nem használjuk.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Sivusto ei vastaa: lisenssiä ei voitu tarkistaa; sen sijaan käytetään NOAA:n tietokantaa (yleinen omaisuus). ¦ Az oldal nem érhető el: a licenc nincs ellenőrizve; helyette a NOAA adatbázisa (közkincs) van használatban.
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Tavat, kiellettyjen aikojen, suola, tuulet, maat, kirjoitusmallit ¦ Szokások, tiltott időszakok, só, szelek, tájak, írásminták
+Wikipédia, les 366 pages des jours ¦ Wikipedia, vuoden 366 päivän sivut ¦ Wikipédia, a nap 366 oldala
+Dictons et saints du jour ¦ Sananlaskut ja päivän pyhimykset ¦ Közmondások és a nap szentjei
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), PDF-tiedosto Wikimedia Commonsista (Internet Archiven lukema teksti) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Lipcse, 1901), PDF-fájl a Wikimedia Commonsról (az Internet Archive által olvasott szöveg)
+Abréviations latines et leur page ¦ Latinankieliset lyhenteet ja niiden sivu ¦ Latin rövidítések és oldaluk
+domaine public (PD-old-70, marque du domaine public) ¦ yleinen omaisuus (PD-old-70, yleisen omaisuuden merkki) ¦ közkincs (PD-old-70, közkincs jelölés)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Koulukirjat ¦ 📚 Iskolai könyvek
+🧸 Jouets ¦ 🧸 Lelut ¦ 🧸 Játékok
+🍬🚗 Marques et voitures ¦ 🍬🚗 Merkit ja autot ¦ 🍬🚗 Márkák és autók
+🔊 Les sons de son époque ¦ 🔊 Ajan äänet ¦ 🔊 Korának hangjai
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Mitä fonografista kuultiin vuonna, jona täytti 20 vuotta (ilmaiset 78-kierroksiset levyt ja sylinterit Internet Archivesta; Europeana avaimellasi). ¦ Amit a fonográfon hallhattak abban az évben, amikor 20 évesek lettek (szabad 78-as lemezek és hengerek az Internet Archive-ról; Europeana a kulcsoddal).
+🎼 Les chansons de son enfance ¦ 🎼 Lapsuuden laulut ¦ 🎼 Gyermekkorának dalai
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Lapsuuden aikaan julkaistut laulut, ja vapaa nuotti IMSLP:stä silloin kun sellainen on. ¦ A gyermekkorban megjelent dalok, az IMSLP szabad kottájával, ha létezik.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Kirjeet ja muistot 14-18 ¦ 💌 Levelek és emlékek 14-18-ból
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Kirjeet, valokuvat ja esineet vuosilta 1914-1918 kunnasta Europeanassa 1914-1918 (ilmainen Europeana-avain). ¦ Helyi levelek, fényképek és tárgyak 1914-18-ból az Europeana 1914-1918 oldalán (ingyenes Europeana-kulcs).
+📷 Photos anciennes sur Europeana ¦ 📷 Vanhoja valokuvia Europeanassa ¦ 📷 Régi fényképek az Europeanán
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Kunnan vanhat valokuvat vapaalla lisenssillä, säilytettäväksi medioihin (ilmainen Europeana-avain). ¦ A település régi fényképei szabad licenc alatt, a médiában tartva (ingyenes Europeana-kulcs).
+🐦 Les oiseaux de son village ¦ 🐦 Kylän linnut ¦ 🐦 Falujának madarai
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Kunnan läheltä nähdyt yleiset linnut (GBIF) ja niiden laulu (xeno-canto, ilmainen avain). ¦ A település közelében látott gyakori madarak (GBIF) és énekük (xeno-canto, ingyenes kulcs).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Alueen villikukat ¦ 🌼 Vidékének vadvirágai
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Kunnan läheltä nähdyt yleiset villikukat (GBIF), kuvan kera. ¦ A település közelében látott gyakori vadvirágok (GBIF), képpel.
+📚 Les livres d’école de son enfance ¦ 📚 Lapsuuden koulukirjat ¦ 📚 Gyermekkorának iskolai könyvei
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Koulukirjat 7–13-vuotiaana, luettavissa Wikisourcessa tai Internet Archivessa. ¦ A 7-13 éves kori tankönyvek, olvasni a Wikisource-on vagy az Internet Archive-on.
+🧸 Les jouets de son enfance ¦ 🧸 Lapsuuden lelut ¦ 🧸 Gyermekkorának játékai
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Lelut vuosikymmeneltä, jolloin oli 6-vuotias (kuvat Wikimedia Commonsista). ¦ A 6 éves kora évtizedének játékai (Wikimedia Commons képek).
+🍬 Les marques nées de son vivant ¦ 🍬 Eläessä syntyneet merkit ¦ 🍬 Élete alatt született márkák
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, Naurava lehmä, Ripolin… ja kuinka vanha oli kunkin syntyessä. ¦ Banania, a Nevető tehén, Ripolin… és hány évesek voltak születésükkor.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Autot kolmenkymmenen ikävuoden aikaan ¦ 🚗 30 éves kora autói
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Autot ja kaksipyöräiset, joita ilmestyi noin 30-vuotiaana. ¦ A 30 éves kora körül megjelent autók és kétkerekűek.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Aikansa keittokirja ¦ 🍰 Korának szakácskönyve
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Ajan keittokirjan reseptit (yleinen omaisuus), lisättäväksi suvun reseptikirjaan. ¦ Korabeli szakácskönyv receptjei (közkincs), a családi receptkönyvhöz adva.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Kellot ¦ 🔔 Harangok
+🌿 Herbiers ¦ 🌿 Kasvikokoelmat ¦ 🌿 Herbáriumok
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Tienristit ja kapelit (Wikidata) ¦ ✝️ Feszületek és útmenti keresztek (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Tienristit ja kapelit (OpenStreetMap) ¦ ✝️ Feszületek és útmenti keresztek (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Pesutuvat, kaivot ja suihkulähteet (Wikidata) ¦ ⛲ Mosóházak, kutak és szökőkutak (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Pesutuvat, kaivot ja suihkulähteet (OpenStreetMap) ¦ ⛲ Mosóházak, kutak és szökőkutak (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Leivinuunit ja kyyhkyslinnat (Wikidata) ¦ 🍞 Kenyérsütők és galambdúcok (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Leivinuunit ja kyyhkyslinnat (OpenStreetMap) ¦ 🍞 Kenyérsütők és galambdúcok (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Rajakivet, tullit ja tullipaikat (Wikidata) ¦ 🪨 Határkövek, városi vámok és vámhivatalok (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Rajakivet, tullit ja tullipaikat (OpenStreetMap) ¦ 🪨 Határkövek, városi vámok és vámhivatalok (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Kulkeutuva karjanhoito ja paimenmajat (Wikidata) ¦ 🐑 Transzhumancia és pásztorkunyhók (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Kulkeutuva karjanhoito ja paimenmajat (OpenStreetMap) ¦ 🐑 Transzhumancia és pásztorkunyhók (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Protestanttiset kirkot ja synagogat (Wikidata) ¦ 🕍 Református templomok és zsinagógák (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Protestanttiset kirkot ja synagogat (OpenStreetMap) ¦ 🕍 Református templomok és zsinagógák (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Perinteiset pelit ¦ 🎲 Hagyományos játékok
+📜 Latin (Wiktionnaire) ¦ 📜 Latina (Wiktionary) ¦ 📜 Latin (Wikiszótár)
+📅 Almanachs ¦ 📅 Almanakat ¦ 📅 Almanachok
+# oublie-telech_k
+Lien. ¦ Linkki. ¦ Hivatkozás.
+# oublie-telech_l
+Liens. ¦ Linkit. ¦ Hivatkozások.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Ehkä he ovat nähneet … — suuria komeettoja ja suuria revontulia. ¦ Láthatták… — nagy üstökösöket és nagy sarkfényeket
+Intitulés de métiers historiques et leur code HISCO ¦ Historialliset ammattinimikkeet ja niiden HISCO-koodi. ¦ Történelmi foglalkozásnevek és HISCO-kódjuk
+Décès, mortalité et espérance de vie à la naissance par département ¦ Kuolemat, kuolleisuus ja elinajanodote syntyessä departementeittain. ¦ Halálozás, halandóság és születéskor várható élettartam megyénként
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Syntymät ja kuolemat asuinkunnan mukaan, 2008 → 2025. ¦ Lakóhely szerinti születések és halálesetek településenként, 2008 → 2025
+Métiers et lieux de travail ¦ Ammatit ja työpaikat. ¦ Foglalkozások és munkahelyek
+Le monde autour — grands événements de France et du monde ¦ Ympäröivä maailma — suuria tapahtumia Ranskassa ja maailmalla. ¦ A világ körülöttünk — nagy események Franciaországban és a világban
+Prix et salaires de référence ¦ Vertailuhinnat ja palkat. ¦ Referencia árak és bérek
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Ranskan kunnat: sijainti ja kantonin pääkunta ennen vuotta 2015. ¦ Franciaország községei: helyzet és a 2015 előtti kanton székhelye
+Liste des inventaires d’archives ¦ Luettelo arkistoluetteloista. ¦ Levéltári állagjegyzékek listája
+Fours à pain communaux et pigeonniers ¦ Kunnalliset leipäuunit ja kyyhkyslakat. ¦ Községi kenyérsütő kemencék és galambdúcok
+Clarté artificielle du ciel la nuit ¦ Taivaan keinotekoinen kirkkaus yöllä. ¦ Az éjszakai égbolt mesterséges fénye
+Température de chaque hiver ¦ Kunkin talven lämpötila. ¦ Minden tél hőmérséklete
+Sécheresse ou humidité de chaque été ¦ Kunkin kesän kuivuus tai kosteus. ¦ Minden nyár szárazsága vagy páratartalma
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Mitä kylällä kuultiin: lauseita Wikipediasta, kopioituina … ¦ Amit a faluban hallani lehetett: Wikipédia-mondatok, lemásolva …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Wikipedia-artikkelien ensimmäinen lause kustakin aiheesta erässä … ¦ A tételben szereplő minden téma Wikipédia-cikkének első mondata…
+Suisse : le lieu d'origine ¦ Sveitsi: alkuperäpaikka. ¦ Svájc: származási hely
+Ce que disaient les tables de mortalité anciennes ¦ Mitä vanhat kuolleisuustaulukot kertoivat. ¦ Amit a régi halandósági táblázatok mondtak
+Noms de lieux du Québec, avec leur statut ¦ Quebecin paikannimet ja niiden asema. ¦ Québec helynevei, státuszukkal
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Tour de Francen etappivoittajat ja keltainen paita kilpailun lopussa … ¦ A Tour de France szakaszgyőztesei és a sárga trikó a … végén…
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Lohko ”🤝 Hänen verkostonsa” kortilla ¦ 👤 A „🤝 A kapcsolati hálója” blokk az adatlapon
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Henkilön ystävät, naapurit, kumppanit, mestarit, holhoojat … päivämäärineen, paikkoineen ja lähteineen. ¦ A személy barátai, szomszédai, üzlettársai, mesterei, gyámjai… dátummal, hellyel és forrással.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Luettelo kohdassa Luettelot → 🧰 Tiedot ¦ 📋 A lista itt: Listák → 🧰 Adatok
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Kaikki perheen ulkopuoliset suhteet, lajiteltavissa, suodatettavissa ja vietävissä. ¦ Minden családon kívüli kapcsolat, rendezhető, szűrhető, exportálható.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 Kaaviossa ”Sosiaalinen verkosto” ¦ 🕸 A „Közösségi háló” diagramban
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Suhteet, jotka on lisätty todistajiin, kummeihin ja väestönlaskennan naapureihin. ¦ A tanúkhoz, keresztszülőkhöz és népszámlálási szomszédokhoz adott kapcsolatok.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Tunnesiteet sukukartalla ¦ 💞 Érzelmi kötelékek a genogramon
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Hyvin läheiset, riidassa, etäiset, riidoissa, ystävät: viiva kahden ruudun välillä. ¦ Nagyon közeli, konfliktusos, távoli, megromlott, barát: egy vonal a két doboz között.
+# oublie--dashboard
+Écrire aux archives ¦ Kirjoita arkistoihin ¦ Levél a levéltárnak
+# oublie--agenda
+Anniversaires des animaux ¦ Lemmikkien syntymäpäivät ¦ Háziállatok születésnapjai
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (nykyinen topografia ja kuvat) ¦ USGS — The National Map (topográfia és mai képek)
+# oublie-viewer_prefs
+Note sur le média ¦ Huomautus mediasta ¦ Megjegyzés a médiafájlhoz
+# oublie-montage_prefs
+Modifier le son ¦ Muokkaa ääntä ¦ Hang szerkesztése
+Traitement de texte (à la Word) ¦ Tekstinkäsittely (kuten Word) ¦ Szövegszerkesztő (Word-szerű)
+Tableur (à la Excel) ¦ Taulukkolaskenta (kuten Excel) ¦ Táblázatkezelő (Excel-szerű)
+Bâtiments et symboles ¦ Rakennukset ja symbolit ¦ Épületek és szimbólumok
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Valitse, mitä näytetään, järjestä ↑ ↓ -painikkeilla (tai raahaamalla ⠿). Se on myös jokaisessa editorissa: ”⚙️ Mukauta”. Yllä olevat joukot ovat ”🎬 Videoleikkaus”-kohdan joukkoja. ¦ Jelöld be, amit meg akarsz mutatni, rendezd ↑ ↓-val (vagy húzva ⠿). Ez minden szerkesztőben is megvan: „⚙️ Testreszabás”. A fenti készletek a „🎬 Videóvágás” készletei.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Paino- ja pituusmittaukset ¦ Súly- és magasságmérési adatok
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Asenna suositeltu moottori ja malli ¦ A javasolt motor és modell telepítése
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — käsialat 1500-luvulta 2000-luvulle ¦ McCATMuS — a 16. századtól a 21. századig íródott kéziratok
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Ranskalaiset seurakunta- ja siviilirekisterit (1600–1800-luvut), kirjeet, muistikirjat, postikortit; toimii myös nykyisellä käsialalla ja painetulla tekstillä. ¦ Francia egyházi és polgári anyakönyvek (XVII–XIX. század), levelek, jegyzetfüzetek, képeslapok; a mai kézírásra és a nyomtatott szövegre is működik.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Pääasiassa ranska, ja muita latinalaisilla kirjaimilla kirjoitettuja kieliä (englanti, espanja …) ¦ Főleg francia, és más latin betűs nyelvek (angol, spanyol…)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Vanhojen rekisterien ja asiakirjojen latina, peruskirjat. 1600- tai 1700-luvun latinankielisen rekisterin kohdalla kokeile myös McCATMuS-mallia. ¦ Az anyakönyvek és régi bejegyzések latinja, oklevelek. Egy XVII. vagy XVIII. századi latin nyilvántartáshoz próbáld ki a McCATMuS-t is.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latina, vanha ja keskiaikainen ranska, espanja, italia … ¦ Latin, ófrancia és középfrancia, spanyol, olasz…
+Registres germanophones du XIXᵉ siècle. ¦ Saksankieliset rekisterit 1800-luvulta. ¦ XIX. századi német nyelvű nyilvántartások.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Luo omia pienoisohjelmia kojelautaan ilman ohjelmointia: tyhjästä, sovelluksen pienoisohjelmasta, omasta tai esimerkistä. Ne näkyvät sitten kojelaudan vasemmassa sarakkeessa. Suurta kaaviota varten Kaaviot-välilehdellä: Kaavioeditori. ¦ Hozz létre saját widgeteket az irányítópulthoz, programozás nélkül: nulláról, az alkalmazás egyik widgetjéből, egy sajátodból vagy egy példából. Ezután az irányítópult bal oszlopában jelennek meg. Nagy grafikonhoz a Grafikonok fülön: Grafikonszerkesztő.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Luo omat välilehdet yläpalkkiin ilman ohjelmointia: pienoisohjelmasivu kuten kojelauta (sovelluksen pienoisohjelmat, omat pienoisohjelmasi, omat luettelosi, omat kaaviosi) tai pikakuvake sovelluksen näkymään. Aloita tyhjästä, olemassa olevasta välilehdestä tai pohjasta. ¦ Hozz létre saját füleket a felső sávban, programozás nélkül: widgetekből álló oldalt, mint az irányítópult (az alkalmazás widgetjei, a te widgetjeid, listáid, grafikonjaid), vagy az alkalmazás egy képernyőjére mutató parancsikont. Kezdd üresen, egy meglévő fülből vagy sablonból.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Paikat ja 👥 Kaksoiskappaleet ¦ Helyek és 👥 Duplikátumok
+# oublie-export
+Agenda des anniversaires ¦ Syntymäpäiväkalenteri ¦ Születésnapi naptár
+le titre, le sous-titre, l’auteur ¦ nimi, alaotsikko, tekijä ¦ a cím, az alcím, a szerző
+une par personne ¦ yksi henkilöä kohti ¦ személyenként egy
+toutes les dates de la branche ¦ kaikki haaran päivämäärät ¦ az ág összes dátuma
+ton texte d’introduction ¦ esittelytekstisi ¦ a bevezető szöveged
+personnes, périodes, noms les plus portés ¦ henkilöt, ajanjaksot, yleisimmät sukunimet ¦ személyek, időszakok, leggyakoribb vezetéknevek
+ton texte de conclusion ¦ päätöstekstisi ¦ a záró szöveged
+écrite d’après les événements ¦ tapahtumista kirjoitettu ¦ az események alapján írva
+les événements datés ¦ päivätyt tapahtumat ¦ a dátumos események
+portrait et photos liées ¦ muotokuva ja siihen liittyvät valokuvat ¦ portré és a hozzá kapcsolt fotók
+les notes de la fiche ¦ kortin muistiinpanot ¦ az adatlap jegyzetei
+Ouvrir pour imprimer ou PDF ¦ Avaa tulostusta tai PDF:ää varten ¦ Megnyitás nyomtatáshoz vagy PDF-ként
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Asemat Saksassa, Alankomaissa, Tanskassa, Yhdistyneessä kuningaskunnassa, Espanjassa, Puolassa, Tšekissä, Italiassa, Portugalissa ja Slovakiassa + 20CR-rekonstruktio (1836–1939) ja ERA5 koko Euroopassa ¦ Németország, Hollandia, Dánia, Egyesült Királyság, Spanyolország, Lengyelország, Csehország, Olaszország, Portugália és Szlovákia állomásai + 20CR (1836–1939) és ERA5 rekonstrukció egész Európára
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 asemaa (mukana Venäjä Uralin itäpuolella, Turkki ja Kaukasus) ¦ ≈ 1 800 állomás (Oroszország az Urálon túl, Törökország és a Kaukázus)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 asemaa (Australia, Uusi-Seelanti, Tyynenmeren saaret) ¦ ≈ 1 000 állomás (Ausztrália, Új-Zéland, csendes-óceáni szigetek)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 asemaa maissa, joita Eurooppa-paketissa ei ole (Itävalta, Skandinavia, Itä-Eurooppa, Venäjä Uralille asti …) ¦ ≈ 1 200 állomás azokban az országokban, amelyeket az Európa-csomag nem tartalmaz (Ausztria, Skandinávia, Kelet-Európa, Oroszország az Urálig…)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Paikkojen vanhat nimet: päivätyt vanhat muodot lähteineen, niiden departementtien osalta, joiden sanakirja on julkaistu ¦ A helyek régi nevei: keltezett régi alakok, forrásukkal, azokhoz a megyékhez, ahol a névtár már megjelent
+Livré avec l’app ¦ Mukana sovelluksessa ¦ Az alkalmazással együtt kapható
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Asutut paikannimet (kylät, tilat, myllyt …) ja asumattomat, sijaintinsa kera ¦ Lakott helynevek (falvak, tanyák, malmok…) és lakatlanok, helyzetükkel
+Pack « Lieux-dits » de chaque département ¦ ”Paikannimet”-paketti kullekin departementille ¦ Minden megye „Helynevek” csomagja
+Noms et codes des communes ¦ Kuntien nimet ja koodit ¦ Települések nevei és kódjai
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Historiallisten muistomerkkien suojelemat rakennukset (kirkot, linnat, ristit …) ¦ A Műemlékek közé tartozó védett épületek (templomok, kastélyok, keresztek…)
+Pack « Patrimoine » de chaque département ¦ ”Perintö”-paketti kullekin departementille ¦ Minden megye „Örökség” csomagja
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Historiallisten muistomerkkien suojelemat esineet (kellot, kastemaljat, taulut, patsaat …) ¦ A Műemlékek közé tartozó védett tárgyak (harangok, keresztelőmedencék, festmények, szobrok…)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (22. syysk. – 21. lokak.) ¦ (szept. 22. – okt. 21.)
+(du 22 oct. au 20 nov.) ¦ (22. lokak. – 20. marrask.) ¦ (okt. 22. – nov. 20.)
+(du 21 nov. au 20 déc.) ¦ (21. marrask. – 20. jouluk.) ¦ (nov. 21. – dec. 20.)
+(du 21 déc. au 19 janv.) ¦ (21. jouluk. – 19. tammik.) ¦ (dec. 21. – jan. 19.)
+(du 20 janv. au 18 févr.) ¦ (20. tammik. – 18. helmik.) ¦ (jan. 20. – febr. 18.)
+(du 19 févr. au 20 mars) ¦ (19. helmik. – 20. maalisk.) ¦ (febr. 19. – márc. 20.)
+(du 21 mars au 19 avr.) ¦ (21. maalisk. – 19. huhtik.) ¦ (márc. 21. – ápr. 19.)
+(du 20 avr. au 19 mai) ¦ (20. huhtik. – 19. toukok.) ¦ (ápr. 20. – máj. 19.)
+(du 20 mai au 18 juin) ¦ (20. toukok. – 18. kesäk.) ¦ (máj. 20. – jún. 18.)
+(du 19 juin au 18 juil.) ¦ (19. kesäk. – 18. heinäk.) ¦ (jún. 19. – júl. 18.)
+(du 19 juil. au 17 août) ¦ (19. heinäk. – 17. elok.) ¦ (júl. 19. – aug. 17.)
+(du 18 août au 16 sept.) ¦ (18. elok. – 16. syysk.) ¦ (aug. 18. – szept. 16.)
+(du 17 sept. au 21 sept.) ¦ (17. syysk. – 21. syysk.) ¦ (szept. 17. – szept. 21.)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ pitkä s (sanan alussa tai keskellä), noin vuoteen 1800 asti ¦ hosszú s (szó elején vagy közepén), nagyjából 1800-ig
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ ja (et-merkki; ”&c.” = et cetera) ¦ és (et-jel; „&c.” = és így tovább)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Pienet sanat: ”le, la, les, de, du, des, et, ledit, ladite”. ¦ Kis szavak: „le, la, les, de, du, des, et, ledit, ladite”.
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ Asiakirjoissa: ”kastettu, poika, puoliso, kummisetä, kummitäti, haudattu”. ¦ Az iratokban: „megkeresztelve, fia, felesége, keresztapa, keresztanya, eltemetve”.
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Ennen vuotta 1800: pitkä s (ſ) ja vapaa oikeinkirjoitus (”nay” né-sanan sijaan; ”batizé”). ¦ 1800 előtt: hosszú s (ſ) és szabad helyesírás („nay” a „né” helyett, „batizé”).
+pied du roi ¦ kuninkaan jalka ¦ királyi láb
+perche des eaux et forêts (22 pieds) ¦ vesi- ja metsäviraston vaaksa (22 jalkaa) ¦ vízügyi és erdészeti rúd (22 láb)
+Dimanche de la Passion ¦ Passiosunnuntai ¦ Passió vasárnapja
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ leikkauksen pikavienti) ¦ — MIT · MP4 (⚡ gyors export a vágásból)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ leikkauksen pikavienti) ¦ — MIT · WebM (⚡ gyors export a vágásból)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 3D-puu, 🌐 360°-kierros, 🏛️ arkistohuone) ¦ — MIT · 3D (🌳 3D fa, 🌐 360°-os körséta, 🏛️ levéltári terem)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Päivitykset haetaan ja ladataan LCNDA-työpöytäsovelluksessa (Mac, Windows, Linux). ¦ A frissítéseket az LCNDA asztali alkalmazásban (Mac, Windows, Linux) lehet keresni és letölteni.
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Yleinen omaisuus (Yhdysvaltain hallituksen tiedot) ¦ Közkincs (az Egyesült Államok kormányának adatai)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Vapaat tiedot NOAA NCEI / WDS Paleoclimatology (mainittava lähde); yleinen omaisuus (NOAA) ¦ Szabad adatok a NOAA NCEI / WDS Paleoclimatology-tól (hivatkozni kell); közkincs (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Vapaat tiedot, lähde mainittava (PSMSL:n ehdot) ¦ Szabad adatok, hivatkozni kell (a PSMSL feltételei szerint)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ vapaa ja maksuton, mainittava lähde (NOAA/NCEI WDS Paleoclimatology) ¦ szabad és ingyenes, hivatkozni kell (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Julkiset tiedot (NOAA, Yhdysvaltain hallitus); lähdeviittaus pyydetään ¦ Nyilvános adatok (NOAA, az Egyesült Államok kormánya); hivatkozást kérnek
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ kullakin valokuvalla oma lisenssi (Wikimedia Commons); CC0 1.0 (Wikidata) ¦ minden fényképnek saját licence van (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ linkit jokaiselle lähdesivulle ¦ hivatkozások minden forrásoldalra
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Kunkin tietoaineiston lisenssi (Licence Ouverte, ODbL), luettu data.gouv.fr-sivustolta ¦ Minden adatkészlet licence (Licence Ouverte, ODbL), a data.gouv.fr-ről olvasva
+voir Prénoms d’ici et d’ailleurs ¦ katso Etunimet täältä ja muualta ¦ lásd: Keresztnevek innen és máshonnan
+Copernicus, accès libre et gratuit ¦ Copernicus, vapaa ja maksuton käyttö ¦ Copernicus, szabad és ingyenes hozzáférés
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ linkit ja vuosiluvut (mitään ei ole kopioitu); kunkin nidoksen tekijänoikeusmerkintä ¦ hivatkozások és évszámok (semmi sincs átmásolva); minden kötet jogi közleménye
+une source par mot ¦ yksi lähde per sana ¦ egy forrás szavanként
+Licence Ouverte et licences des offices ¦ Licence Ouverte ja virastojen lisenssit ¦ Licence Ouverte és a hivatalok licencei
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Diagrammien ”Kartat” karttapohjat (aluejaolla värjätty kartta, muuttoliikekartta) ¦ A „Térképek” diagramok alaptérképei (területek szerint színezett térkép, vándorlási térkép)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Tiedot: ”🗺 Maat aikanaan”, ”🌍 Maat lukuina” ja ”💶 Muualla Euroopassa” ¦ A „🗺 Az akkori országok”, „🌍 Az országok számokban” és a „💶 Máshol Európában” adatai
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Taulukoiden muodot — assets/data/shapes-lib.json ja assets/data/shapes-more/ (index.json + osat c-….json) ¦ Ábraformák — assets/data/shapes-lib.json és assets/data/shapes-more/ (index.json + c-….json részek)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Menneiset alueet ja Euroopan linnat (LCNDA) — lähteet ja lisenssit ¦ Régi területek és európai várak (LCNDA) — források és licencek
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Tiedot: ”🧺 Arkielämä” (assets/js/heritage-terre-quotidien.js) ¦ A „🧺 Hétköznapi élet” adatai (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Ranskan kuntien väkiluvut, mukana sovelluksessa (kaavio ”Ranska yöllä, silloin”) ¦ Az alkalmazással szállított franciaországi községek népessége („Franciaország éjjel, akkoriban” diagram)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Maapallon kevyet kuvat, mukana sovelluksessa (kaaviot ”ylhäältä nähtynä”) ¦ Az alkalmazással szállított könnyű Föld-képek („felülről nézve” diagramok)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ LCNDA:n historialliset rajat — INSEE-tiedostot, mukana sovelluksessa ¦ LCNDA történelmi határai — az alkalmazással szállított INSEE-fájlok
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Ajat yleisessä ajassa; sovellus antaa ne paikallisena aurinkoaikana. Laskennallinen arvio (sää, tuuli ja ilmanpaine muuttavat todellista vuoroveden korkeutta). ¦ Időpontok egyetemes időben; az alkalmazás a hely napidejében adja meg. Számított becslés (az időjárás, a szél és a légnyomás módosítja a valódi árapályt).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Sovelluksen ammatit, jotka on yhdistetty Wikidataan niiden ranskankielisen nimen perusteella (nimi tai vaihtoehtoinen nimi). Teokset: P180 ”kuvaa”, tehty ennen vuotta 1926 tai tekijältä, joka kuoli ennen vuotta 1956, vapaa lisenssi Commonsissa. ¦ Az alkalmazás foglalkozásai Wikidatához kötve francia nevük szerint (címke vagy alias). Művek: P180 „ábrázolja”, 1926 előtt készült vagy 1956 előtt elhunyt szerzőtől, szabad licenc a Commons-on.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Tietyn ammatin tunnetut riskit siteeratun artikkelin mukaan; jobs = kyseiset ammatit (ilman diakriittisiä merkkejä). Tämä ei ole koskaan diagnoosi. ¦ Bizonyos foglalkozások ismert kockázatai a hivatkozott cikk szerint; jobs = az érintett foglalkozások (ékezetek nélkül). Ez soha nem diagnózis.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Lauseet kopioitu sana sanalta Wikipedia-sivuilta (ja niiden mainituista lähteistä). Sovellus lukee kunkin alueen departementit lauseen mainitsemien paikkojen perusteella. ¦ Szó szerint átmásolt mondatok a Wikipédia-oldalakról (és az idézett forrásaikból). Az alkalmazás minden terület megyéit abból olvassa ki, mely helyeket nevez meg a mondat.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Sillat, kanavat, sulkuportit, tunnelit ja akveduktit Ranskassa, Belgiassa, Sveitsissä, Luxemburgissa ja Monacossa, päivätyt (perustaminen P571 tai käyttöönotto P1619) ja sijoitetut (P625). ¦ Franciaország, Belgium, Svájc, Luxemburg és Monaco hidai, csatornái, zsilipjei, alagútjai és vízvezetékei, datálva (P571 létrehozás vagy P1619 üzembe helyezés) és elhelyezve (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Muotikuvitukset ja valokuvat Wikimedia Commonsista, lajiteltu vuosikymmenittäin (luokat ”1860s fashion plates”, ”Male fashion in the 1860s”). Kuvat eivät ole sovelluksessa: ne näytetään Commonsista, kun internet on käytettävissä. ¦ Divatmetszetek és fényképek a Wikimedia Commons-ról, évtizedek szerint rendezve („1860s fashion plates”, „Male fashion in the 1860s” kategóriák). A képek nincsenek az alkalmazásban: internet esetén a Commons-ról jelennek meg.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Kirjalliset teokset (romaani, näytelmä, runo, kokoelma, novelli, essee …) Wikidatasta, joilla on julkaisupäivä (P577) ja vähintään 20 artikkelia maailman Wikipedioissa; enintään 15 vuodessa, tunnetuimmat. ¦ Wikidata irodalmi művei (regény, darab, vers, gyűjtemény, novella, esszé…) megjelenési dátummal (P577) és legalább 20 cikkel a világ Wikipédiáiban; évente legfeljebb 15, a legismertebbek.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Oopperoiden, operettien, balettien ja näytelmien ensiesitykset Euroopassa (Wikidata: ”ensiesityksen päivämäärä” P1191 ja ”ensiesityspaikka” P4647; teokset, jotka ovat vähintään 4 Wikipediassa) ¦ Operák, operettek, balettek és színdarabok bemutatói Európában (Wikidata: „első előadás dátuma” P1191 és „első előadás helye” P4647; legalább 4 Wikipédiában szereplő művek)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Ranskan urheiluseurat perustamispäivineen (Wikidata: luonne = urheiluseura Q847017 tai alaluokka; P571; kotipaikka P159 tai kunta P131). ¦ Franciaország sportklubjai alapítási dátummal (Wikidata: típus = sportklub Q847017 vagy alosztály; P571; székhely P159 vagy település P131)
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Tour de Francen vaiheet 1903–2025 (Wikidata: painokset Q33881, P527 ”sisältää”, lähtö P1427, maali P1444, päivämäärä P585) ¦ A Tour de France szakaszai 1903–2025 (Wikidata: kiadások Q33881, P527 „tartalmaz”, rajt P1427, cél P1444, dátum P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Maailmannäyttelyt, kansainväliset ja siirtomaanäyttelyt (LCNDA:lle valittu luettelo); kävijämäärä ja se, mitä siellä nähtiin, on kopioitu ranskankielisen Wikipedia-artikkelin lauseesta (lause on valittu käsin, luku on luettu lauseesta) ¦ Világ-, nemzetközi és gyarmati kiállítások (az LCNDA számára választott lista); a látogatók száma és az ott látottak a francia Wikipédia cikkének mondatából származnak (a mondatot kézzel választják, a számot a mondatból olvassák)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Tarkka päivä tapahtumille kohdassa ”Maailma ympärillä” (assets/data/monde-autour.json): Wikipedia-artikkeli → Wikidata-kohde → päivämäärä päivän tarkkuudella (P585 päivämäärä, P580 alku, P582 loppu, P571 perustaminen, P1619 avaaminen). Vain gregoriaaninen kalenteri. ¦ A „A világ körülötte” című események pontos napja (assets/data/monde-autour.json): Wikipédia-cikk → Wikidata-elem → dátum napos pontossággal (P585 dátum, P580 kezdet, P582 vége, P571 létrehozás, P1619 megnyitás). Csak gregorián naptár.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Herrat, paronit, kreivit … Ranskan paikkakunnan herroja ennen vuotta 1800 (Wikidata: aatelisarvo P97 paikan P1001 / P276 kanssa tai arvon P1001; päivät P580 / P582, muuten syntymä ja kuolema) ¦ Egy franciaországi hely urai, bárói, grófjai… 1800 előtt (Wikidata: nemesi cím P97 a cím helyével P1001 / P276, vagy a cím P1001; dátumok P580 / P582, egyébként születés és halál)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Ranskan messut: Wikidata-kohteet ”foire” (Q288514 ja alaluokat), joilla on paikka, sekä Wikipedian luokan ”Foire en France” artikkelit (artikkelin ensimmäinen lause) ¦ Franciaországi vásárok: Wikidata „vásár” elemek (Q288514 és alosztályok) hellyel, és a Wikipédia „Vásár Franciaországban” kategóriájának cikkei (a cikk első mondata)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Ääni pysyy archive.orgissa: sovellus toistaa sen verkossa. Vuosi on luettelomerkinnässä kirjoitettu vuosi (usein äänityksen tai levyn vuosi). ¦ A hang az archive.org oldalon marad: az alkalmazás online játssza le. Az évszám a katalógusbejegyzésen írt év (gyakran a felvétel vagy a lemez éve).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Kirjoittajan kuolinpäivää ei löytynyt Wikidatasta eikä Wikipediasta: jätetty pois varmuuden vuoksi (vuoden 1927 kirja voi yhä olla suojattu). ¦ A szerzőnő halálozási dátumát nem találtam meg a Wikidatában és a Wikipédián: óvatosságból kihagyva (egy 1927-es könyv még védett lehet)
+livre québécois : pas un livre de France ¦ Quebecilainen kirja: ei Ranskan kirja. ¦ Québeci könyv: nem franciaországi könyv
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Paikka tulee tekstin lauseesta (”Kertoo …, kotoisin …”); jos lausetta ei ole, tunnetaan vain kokoelma ja sen alue. ¦ A hely a szövegben lévő mondatból származik („… mesélte, …-ból”); ha nincs ilyen, csak a gyűjtemény és annak térsége ismert
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Kansalliset nekropolit ja sotahautausmaat Ranskassa ja Belgiassa sijainnilla (Wikidata) sekä linkki sinne haudattujen sotilaiden luetteloon (MémorialGenWeb). ¦ Franciaországi és belgiumi nemzeti nekropoliszok és háborús temetők pozícióval (Wikidata), és a hozzájuk temetett katonák listájára mutató hivatkozás (MémorialGenWeb)
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Ranskassa (sekä Algeriassa ja Marokossa) vuosina 1939–1946 avatut internointi- ja kauttakulkuleirit sekä muutamat lastenkodit, jotka piilottivat juutalaislapsia (Wikidata). ¦ Franciaországban (és Algériában, Marokkóban) 1939 és 1946 között nyitva álló internáló- és átmeneti táborok, valamint néhány zsidó gyermeket rejtegető gyermekotthon (Wikidata)
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Perinteiset ja alueelliset pelit (keilailu, boules, laatat, pelota …): nimi, Wikipedia-artikkelin ensimmäinen lause, alkuperäalue (Wikidata). ¦ Hagyományos és regionális játékok (kuglizás, bocce, korongdobás, pelota…): név, a Wikipédia cikkének első mondata, eredeti régió (Wikidata)
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Seurakuntarekisterien latinankielinen sanasto (kaste, avioliitto, hautaus, sukulaisuus, päivämäärät, luvut, ammatit): määritelmät Wiktionarysta. ¦ Az anyakönyvek latin szókincse (keresztelő, házasság, temetés, rokonság, dátumok, számok, foglalkozások): Wikiszótár-definíciók
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Digitoidut vanhat almanakat ja hakemistot (vuoteen 1925 asti), vuosi vuodelta: linkit Internet Archiveen ja Gallica-haut vuosittain. ¦ Digitalizált régi almanachok és címtárak (1925-ig), évenként: Internet Archive-hivatkozások és évenkénti Gallica-keresések
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Valokuvat, joihin on merkitty ”No known restrictions on publication” ja jotka on päivätty viimeistään vuodelle 1925; oikeudet tarkistetaan uudelleen jokaisessa merkinnässä. ¦ „No known restrictions on publication” jelzésű fényképek, legkésőbb 1925-ben datálva; a jogok minden bejegyzésnél újraellenőrizve
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ 67 ilmapalloa, jotka lähtivät piiritetystä Pariisista (syyskuu 1870 – tammikuu 1871): päivämäärä, kartalle merkitty laskeutumispaikka, mitä ne kuljettivat. ¦ A megszállt Párizsból elindult 67 léggömb (1870 szeptember – 1871 január): dátum, a térképen jelölt leszállási hely, mit vittek magukkal
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Ranskan riippusillat (mukaan lukien Seguin-sillat vuodesta 1823): rakennusvuosi, joki, insinööri, mitä ne korvaavat, kun se on kirjattu. ¦ Franciaország függőhídjai (köztük a Seguin-hidak 1823-tól): építés éve, folyó, mérnök, amit helyettesítenek, ha le van írva
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Wikidatan tuntemat vanhat takomot, masuunit, vasarat ja valimot. ¦ Wikidatából ismert régi kohók, nagyolvasztók, kalapácsművek és öntödék
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Vanhat takomot ja masuunit (OpenStreetMap). ¦ Régi kohók és nagyolvasztók (OpenStreetMap)
+Salines et marais salants connus de Wikidata ¦ Wikidatan tuntemat suolakeittämöt ja suolasuot. ¦ Wikidatából ismert sóbányák és sósmocsarak
+Salines et marais salants (OpenStreetMap) ¦ Suolakeittämöt ja suolasuot (OpenStreetMap). ¦ Sóbányák és sósmocsarak (OpenStreetMap)
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Ajurin kyltit ja Michelinin tienmerkit (OpenStreetMap). ¦ Kocsis-táblák és Michelin-mérföldkövek (OpenStreetMap)
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Vilmorinin vuonna 1883 kuvaamat kasvikset ja lajikkeet; kunnan nimen kantavat on sijoitettu kartalle. ¦ Vilmorin által 1883-ban leírt zöldségek és fajták; azok, amelyek egy település nevét viselik, a térképen vannak
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Kunnat, jotka ovat kruunanneet tai yhä kruunaavat ”rosièren” (hyveen kuningattaren), Wikipedian lauseen kanssa, joka sen kertoo (luettelo ei ole kattava). ¦ Azok a települések, amelyek koszorúztak vagy ma is koszorúznak rosière-t (erénykirálynőt), a Wikipédia megfelelő mondatával (nem teljes lista)
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Mitä kylässä kuultiin: Wikipedian lauseet, kopioituina sellaisinaan ja tarkistettuina jokaisessa rakentamisessa. ¦ Amit a faluban hallani lehetett: Wikipédia-mondatok, szó szerint átmásolva és minden építéskor újra ellenőrizve
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Vuodet, jolloin kaukaisten tulivuorten tuhka peitti pohjoisen pallonpuoliskon taivaan (1600–2000): aerosolien paksuus ja vastuullinen tulivuori, kun se tunnetaan. ¦ Azok az évek, amikor távoli vulkánok hamuja beborította az északi félteke egét (1600-2000): az aeroszolok vastagsága, és a felelős vulkán, ha ismert
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Wikidatan tuntemat telakat, köysiradat ja arsenaalit. ¦ Wikidatából ismert hajógyárak, kötélgyárak és arzenálok
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Ennen vuotta 1914 perustetut autonvalmistajat ja niiden kaupunki (Wikidata). ¦ 1914 előtt alapított autógyártók és városuk (Wikidata)
+Sucreries et raffineries de sucre connues de Wikidata ¦ Wikidatan tuntemat sokeritehtaat ja sokerinjalostamot. ¦ Wikidatából ismert cukorgyárak és cukorfinomítók
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Keskimääräinen vuotuinen merenpinta Brestissä ja Marseillessa (mm, tarkistettu paikallinen vertailutaso). ¦ Az éves átlagos tengerszint Brestben és Marseille-ben (mm, helyileg felülvizsgált vonatkozási pont)
+Ponts et aqueducs romains connus de Wikidata ¦ Wikidatan tuntemat roomalaiset sillat ja vesijohdot. ¦ Wikidatából ismert római hidak és vízvezetékek
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Kaupungit, joiden kautta André ja Julien kulkevat, luvun lauseen kanssa, joka ne mainitsee. ¦ Azok a városok, ahol André és Julien áthalad, azzal a fejezetbeli mondattal, amely megnevezi őket
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Sovelluksen ammattisanaston vuoden 1860 määritelmä; Petit Larousse (1911, Internet Archive -skannaus) vain linkkinä. ¦ Az alkalmazás szótárában lévő foglalkozások 1860-as meghatározása; a Petit Larousse (1911, Internet Archive-beli szkennelés) csak hivatkozásként
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Pieni valikoima sanelu- ja tekstejä kansakoulun päättötodistuksesta (certificat d'études), kopioituina sellaisinaan lähteineen. ¦ Az írástanulási bizonyítványról (certificat d’études) szóló diktálások és szövegek kis válogatása, szó szerint átmásolva, forrásukkal együtt
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Wikipedia-artikkelien ensimmäinen lause jokaisesta tämän erän aiheesta, kopioituna sellaisenaan. ¦ A csoport minden témájáról szóló Wikipédia-cikkek első mondata, szó szerint átmásolva
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Suurten urheilukilpailujen painokset: päivämäärät, paikka, voittaja (Wikidata P1346; ”ei myönnetty” = arvonimi peruttu). ¦ A nagy sportversenyek kiadásai: dátumok, helyszín, győztes (Wikidata P1346; „nincs odaítélve” = visszavont cím)
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Tour de Francen osuuksien voittajat ja keltainen paita osuuden päätteeksi (osuuksien P1346, määre P2501); osuudet itse ovat kohdassa l8c-tour. ¦ A Tour de France szakaszgyőztesei és a sárga trikó a szakasz végén (a szakaszok P1346 tulajdonsága, P2501 minősítő); maguk a szakaszok a l8c-tour-ban vannak
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Miesten A-maajoukkueiden kansainväliset jalkapallo-ottelut vuodesta 1872: päivämäärä, tulos, turnaus, kaupunki; ranskalaiset kaupungit sijoitettu kuntaansa. ¦ Nemzetközi férfi futballmérkőzések (A-válogatott) 1872 óta: dátum, eredmény, torna, város; a franciaországi városok a községükön jelölve
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Ranskan kansalaisuuden omaavien urheilijoiden olympiamitalit (Wikidata: P1344 laji + määre P166 mitali); heidän syntymäkuntansa. ¦ Francia állampolgárságú sportolók olimpiai érmei (Wikidata: P1344 versenyszám + P166 érem minősítő); születési községük
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Ranskan kunnassa syntyneet urheilijat (Wikidata: P19 syntymäpaikka INSEE-koodilla, P641 laji; vähintään 5 sivustolinkkiä). ¦ Franciaország egy községében született sportolók (Wikidata: INSEE-kóddal ellátott P19 születési hely, P641 sport; legalább 5 webhelylink)
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Maailman-, kansainväliset, siirtomaa-, kansalliset ja alueelliset näyttelyt; ranskalaisen teollisuuden tuotenäyttelyt (1798–1849); näytteilleasettajaluettelot (linkit). ¦ Világ-, nemzetközi, gyarmati, nemzeti és regionális kiállítások; a francia ipar termékeinek kiállításai (1798-1849); kiállítói katalógusok (hivatkozások)
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Ranskan ulkopuolella aiemmin käytetyt paikannimet (Wikidata): päivätyt virallisnimet (P1448 + P580/P582); yli 30 000 asukkaan kaupungeille niiden muut nimet ranskaksi, saksaksi, puolaksi ja latinaksi (nimet ja aliakset, ilman päivämääriä). ¦ Régi helynevek Franciaországon kívül (Wikidata): dátumozott hivatalos nevek (P1448 + P580/P582); 30 000 főnél nagyobb városok esetében további nevek franciául, németül, lengyelül és latinul (címkék és aliasok, dátum nélkül)
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Yhdistymisissä kadonneet kunnat (ja muut paikat) sekä kunta, joka otti ne haltuunsa (Wikidata: P576 loppu, P1366 korvattu) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI. ¦ Egy összevonásban megszűnt települések (és más helyek), és az őket átvevő település (Wikidata: P576 vége, P1366 helyettesítette) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Pleiades-paikkojen antiikkiset nimet (roomalaistettu muoto), vuodet, joiden välillä nimi on todistettu, ja paikan sijainti. ¦ A Pleiades helyeinek ókori nevei (romanizált alak), azokkal az évekkel, amelyek között a név adatolt, és a hely pozíciója
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Antilleja, Louisianaa, Réunionia, Mauritiusta, Madagaskaria, Mayottea, Uutta-Kaledoniaa, Polynesiaa, Ranskan Guyanaa ja Saint-Pierre ja Miquelonia lähellä kulkeneet hirmumyrskyt ja trooppiset myrskyt (altaat NA, SI, SP) vuodesta 1842; pisteet 6 tunnin välein (päivämäärä VVVVKKPPTT UTC, leveys, pituus, suurin tuuli solmuina). ¦ Az Antillák, Louisiana, Réunion, Mauritius, Madagaszkár, Mayotte, Új-Kaledónia, Polinézia, Francia-Guyana és Saint-Pierre-et-Miquelon közelében elhaladt ciklonok és trópusi viharok (NA, SI, SP medencék), 1842 óta; pontok 6 óránként (dátum ÉÉÉÉHHNNÓÓ UTC, szélesség, hosszúság, legnagyobb szél csomóban)
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Ranskalaisten siirtolaisten, pakolaisten tai uudisasukkaiden perustamat kylät ja kaupungit Ranskan ulkopuolella (lista valittu käsin); artikkelin ensimmäinen lause. ¦ Franciaországon kívül francia emigránsok, menekültek vagy telepesek által alapított falvak és városok (kézzel válogatott lista); a cikk első mondata
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ Louisianan 64 seurakuntaa (keskipisteen sijainti, perustamispäivä, pääkaupunki); Acadianan 22 seurakuntaa, cajun-maa. ¦ Louisiana 64 plébániája (a központ pozíciója, alapítás éve, székhely); az Acadiana 22 plébániája, a cajun-vidék
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Jean-Baptiste Charcot'n retkikuntien (1903–1905, 1908–1910) ja ”Pourquoi-Pas?”-aluksen miehistön jäsenet, jotka Wikidata tuntee. ¦ Jean-Baptiste Charcot expedícióinak tagjai (1903-1905, 1908-1910) és a „Pourquoi-Pas?” legénysége közül Wikidatából ismert személyek
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Württembergin kuningaskunnan Oberämterit (Wikidata) ja linkki niiden ”Beschreibung des Oberamts” -teoksiin (1824–1886, yleinen omaisuus) saksankielisessä Wikisourcessa; Wikisource-haku, kun Wikidata ei tunne sivua. ¦ A württembergi királyság Oberamtjai (Wikidata) és a hozzájuk tartozó „Beschreibung des Oberamts” (1824-1886, közkincs) német Wikiforráson; Wikiforrás-keresés, ha a Wikidata nem ismeri az oldalt
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Ranskan hallintomuodot; entiset valtiot ja niiden hallitsijat vuodesta 1500 (kysymykseen ”Kuka hallitsi?”). ¦ Franciaország rendszerei; régi államok és uralkodóik 1500 óta („Ki kormányzott?” kérdéshez)
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Suuret myrskyt Euroopassa ja Pohjois-Afrikassa vuodesta 1500 (ei trooppisia sykloneja, jotka ovat jo sovelluksessa). ¦ Nagy viharok Európában és Észak-Afrikában 1500 óta (a trópusi ciklonok nélkül, amelyek már az alkalmazásban vannak)

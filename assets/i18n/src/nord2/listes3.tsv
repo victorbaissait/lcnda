@@ -1558,7 +1558,7 @@ C’est mon propre acte ¦ Je to môj vlastný záznam ¦ Det er mitt eget dokum
 Je suis son ascendant direct ¦ Som jeho priamy predok ¦ Jeg er direkte ane
 Je suis son conjoint ¦ Som jeho manžel/manželka ¦ Jeg er ektefellen
 Je suis son représentant légal ¦ Som jeho zákonný zástupca ¦ Jeg er verge
-Autre lien (cousin…) ou aucun ¦ Iný vzťah (bratranec…) alebo žiadny ¦ En annen tilknytning (fetter…) eller ingen
+Autre lien (cousin…) ou aucun ¦ Iný vzťah (bratranec…) alebo žiadny ¦ En annen tilknytning (søskenbarn…) eller ingen
 Mairie de la commune ¦ Obecný úrad ¦ Rådhuset i kommunen
 Service central d’état civil (Nantes) ¦ Service central d’état civil (Nantes) ¦ Service central d’état civil (Nantes)
 Archives diocésaines ¦ Diecézny archív ¦ Bispedømmearkivet
@@ -1961,7 +1961,7 @@ Brive (Corrèze) 12-8-12 ¦ Brive (Corrèze) 12-8-12 ¦ Brive (Corrèze) 12-8-12
 À (destinataire) ¦ Komu (príjemca) ¦ Til (mottaker)
 Madame Borie, rue du Lycée, Tulle ¦ Madame Borie, rue du Lycée, Tulle ¦ Madame Borie, rue du Lycée, Tulle
 L’atelier de transcription : l’image du dos à gauche, le texte à droite, lecture automatique, repérage des noms ¦ Prepisová dielňa: obrázok zadnej strany vľavo, text vpravo, automatické čítanie, vyhľadanie mien ¦ Transkripsjonsverkstedet: bildet av baksiden til venstre, teksten til høyre, automatisk lesing, gjenkjenning av navn
-« Ma chère cousine, nous voici bien arrivés… » ¦ „Ma chère cousine, nous voici bien arrivés…“ ¦ «Ma chère cousine, nous voici bien arrivés…»
+« Ma chère cousine, nous voici bien arrivés… » ¦ „Ma chère cousine, nous voici bien arrivés…“ ¦ «Kjære kusine, nå er vi vel framme…»
 Texte écrit au dos ¦ Text napísaný na zadnej strane ¦ Tekst skrevet på baksiden
 📜 Transcrire dans l’atelier ¦ 📜 Prepísať v dielni ¦ 📜 Transkriber i verkstedet
 C’est la transcription de l’image du verso : la même que dans la visionneuse et la recherche. ¦ Je to prepis obrázka zadnej strany: ten istý ako v prehliadači a vo vyhľadávaní. ¦ Det er transkripsjonen av bildet av baksiden: den samme som i fremviseren og i søket.
@@ -2050,7 +2050,7 @@ Date et lieu du mariage à recopier. ¦ Dátum a miesto sobáša treba odpísať
 👶 Les enfants ¦ 👶 Deti ¦ 👶 Barna
 Enfant n°{nm} ¦ Dieťa č. {nm} ¦ Barn nr. {nm}
 garçon ¦ chlapec ¦ gutt
-fille ¦ dievča ¦ jente
+fille ¦ dcéra ¦ datter
 Aucun enfant recopié. ¦ Žiadne odpísané dieťa. ¦ Ingen barn skrevet av.
 👥 Autres personnes citées ¦ 👥 Ďalšie spomenuté osoby ¦ 👥 Andre personer som nevnes
 Témoin / autre ¦ Svedok / iné ¦ Vitne / annet
@@ -2240,7 +2240,7 @@ Chaînes : Gravure → états → tirages · Sculpture → modèle → fontes ·
 Chaîne : Œuvre → mouvements → interprétations → enregistrements → parutions ¦ Reťazec: Dielo → časti → interpretácie → nahrávky → vydania ¦ Kjede: Verk → satser → tolkninger → innspillinger → utgivelser
 Scène ¦ Scéna ¦ Scene
 Chaîne : Œuvre → mise en scène / production → représentations (setlist, distribution du soir) → tournée ¦ Reťazec: Dielo → inscenácia / produkcia → predstavenia (setlist, obsadenie večera) → turné ¦ Kjede: Verk → oppsetning / produksjon → forestillinger (setliste, kveldens rollebesetning) → turné
-Écrit ¦ Písané ¦ Skrift
+Écrit ¦ Napísané ¦ Skrevet
 Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales ¦ Reťazce: Text → vydania → exempláre · Komiks: séria → albumy → originálne strany ¦ Kjeder: Tekst → utgaver → eksemplarer · Tegneserie: serie → album → originalsider
 Image animée et son ¦ Pohyblivý obraz a zvuk ¦ Levende bilder og lyd
 Chaîne : Série → saisons → épisodes → diffusions ¦ Reťazec: Seriál → série → epizódy → vysielania ¦ Kjede: Serie → sesonger → episoder → sendinger
@@ -2317,7 +2317,7 @@ Commande · mécène ¦ Objednávka · mecenáš ¦ Bestilling · mesen
 Calculé (ligne) ¦ Vypočítané (riadok) ¦ Beregnet (linje)
 calculé tout seul ¦ vypočítané automaticky ¦ beregnet automatisk
 Personnes et rôles (en ligne) ¦ Osoby a úlohy (v riadku) ¦ Personer og roller (på linje)
-nommé ¦ nominovaný ¦ nominert
+nommé ¦ vymenovaný ¦ utnevnt
 médaille d’or ¦ zlatá medaila ¦ gullmedalje
 médaille d’argent ¦ strieborná medaila ¦ sølvmedalje
 médaille de bronze ¦ bronzová medaila ¦ bronsemedalje
@@ -2516,7 +2516,7 @@ Une critique ¦ Recenzia ¦ En anmeldelse
 Œuvres citées ¦ Citované diela ¦ Siterte verk
 Une œuvre citée ¦ Citované dielo ¦ Et sitert verk
 Œuvre, disque, film ¦ Dielo, platňa, film ¦ Verk, plate, film
-Rangé ¦ Uložené ¦ Oppbevart
+Rangé ¦ Uložené ¦ Arkivert
 Dédicacé à ¦ Venované ¦ Tilegnet
 Un exemplaire de plus ¦ Ďalší exemplár ¦ Ett eksemplar til
 Résumé, notes ¦ Zhrnutie, poznámky ¦ Sammendrag, notater
@@ -2548,7 +2548,7 @@ En public ¦ Naživo ¦ Live
 Réédition ¦ Reedícia ¦ Nyutgivelse
 réédition ¦ reedícia ¦ nyutgivelse
 Très bon (VG+) ¦ Veľmi dobrý (VG+) ¦ Meget god (VG+)
-Intérieur ¦ Vnútorný ¦ Indre
+Intérieur ¦ Vnútri ¦ Innside
 (toutes éditions) ¦ (všetky vydania) ¦ (alle utgaver)
 Artiste crédité ¦ Uvedený umelec ¦ Kreditert artist
 Format et détails ¦ Formát a podrobnosti ¦ Format og detaljer
@@ -2688,7 +2688,7 @@ Un article ¦ Článok ¦ En artikkel
 Pas encore de biographie : « … » pour l’écrire. ¦ Zatiaľ bez životopisu: „…“ a napíš ho. ¦ Ingen biografi ennå: «…» for å skrive den.
 Noms de scène, groupes, labels, galeries, formation… : « … » pour les écrire. ¦ Umelecké mená, skupiny, vydavateľstvá, galérie, vzdelanie…: „…“ a napíš ich. ¦ Kunstnernavn, grupper, plateselskaper, gallerier, utdanning…: «…» for å skrive dem.
 (nommé) ¦ (nominovaný) ¦ (nominert)
-Aucun prix noté. ¦ Žiadna cena nie je zapísaná. ¦ Ingen pris notert.
+Aucun prix noté. ¦ Žiadna cena nie je zapísaná. ¦ Ingen premie notert.
 Aucun disque. ¦ Žiadna platňa. ¦ Ingen plate.
 Morceaux (œuvres musicales) ¦ Skladby (hudobné diela) ¦ Låter (musikkverk)
 Aucun morceau. ¦ Žiadna skladba. ¦ Ingen låt.

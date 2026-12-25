@@ -250,7 +250,7 @@ Date et lieu du mariage à recopier. ¦ Data și locul căsătoriei de copiat.
 👶 Les enfants ¦ 👶 Copiii
 Enfant n°{nm} ¦ Copilul nr. {nm}
 garçon ¦ băiat
-fille ¦ fată
+fille ¦ fiică
 Aucun enfant recopié. ¦ Niciun copil copiat.
 👥 Autres personnes citées ¦ 👥 Alte persoane menționate
 Témoin / autre ¦ Martor / altul
@@ -517,7 +517,7 @@ Commande · mécène ¦ Comandă · mecena
 Calculé (ligne) ¦ Calculat (rând)
 calculé tout seul ¦ calculat automat
 Personnes et rôles (en ligne) ¦ Persoane și roluri (pe un rând)
-nommé ¦ nominalizat
+nommé ¦ numit
 médaille d’or ¦ medalie de aur
 médaille d’argent ¦ medalie de argint
 médaille de bronze ¦ medalie de bronz
@@ -716,7 +716,7 @@ Une critique ¦ O recenzie
 Œuvres citées ¦ Opere citate
 Une œuvre citée ¦ O operă citată
 Œuvre, disque, film ¦ Operă, disc, film
-Rangé ¦ Pus deoparte
+Rangé ¦ Clasat
 Dédicacé à ¦ Dedicat lui
 Un exemplaire de plus ¦ Încă un exemplar
 Résumé, notes ¦ Rezumat, note
@@ -2609,7 +2609,7 @@ Ton courriel ¦ E-mailul tău
 Relancer au bout de ¦ Revino după
 Proposer l’envoi par courriel d’abord ¦ Propune mai întâi trimiterea prin e-mail
 📝 Les modèles de lettres ¦ 📝 Modelele de scrisori
-Modèle ¦ Model
+Modèle ¦ Șablon
 ↺ Remettre ce modèle comme au départ ¦ ↺ Readu acest model la starea inițială
 Les repères qu’on peut utiliser ¦ Reperele care pot fi folosite
 ✎ Modèle retouché (gardé tout seul). ¦ ✎ Model retușat (păstrat automat).

@@ -13,10 +13,10 @@ ADN-Y ¦ Y-DNA ¦ Y-DNA ¦ Y-DNA
 ADNmt ¦ mtDNA ¦ mtDNA ¦ mtDNA
 Autosomal (atDNA) ¦ Autozomální (atDNA) ¦ Autosomalt (atDNA) ¦ Autosomalt (atDNA)
 ADN mitochondrial ¦ Mitochondriální DNA ¦ Mitokondriellt DNA ¦ Mitokondrielt DNA
-Demi-oncle, demi-tante ¦ Nevlastní strýc, nevlastní teta ¦ Halvfarbror/halvmorbror, halvfaster/halvmoster ¦ Halvonkel, halvtante
+Demi-oncle, demi-tante ¦ Polorodý strýc, polorodá teta ¦ Halvfarbror/halvmorbror, halvfaster/halvmoster ¦ Halvonkel, halvtante
 vous ¦ ty ¦ du ¦ dig
 grands-parents ¦ prarodiče ¦ far- och morföräldrar ¦ bedsteforældre
-arrière-arrière-grands-parents (4e génération) ¦ prapraprarodiče (4. generace) ¦ farfars far- och morföräldrar (4:e generationen) ¦ tipoldeforældre (4. generation)
+arrière-arrière-grands-parents (4e génération) ¦ prapraprarodiče (4. generace) ¦ gammelgammelföräldrar (4:e generationen) ¦ tipoldeforældre (4. generation)
 5e génération ¦ 5. generace ¦ 5:e generationen ¦ 5. generation
 6e génération ¦ 6. generace ¦ 6:e generationen ¦ 6. generation
 7e génération ¦ 7. generace ¦ 7:e generationen ¦ 7. generation
@@ -146,7 +146,7 @@ Modifier le groupe ¦ Upravit skupinu ¦ Redigera gruppen ¦ Rediger gruppen
 Couple d’ancêtres supposé ¦ Předpokládaný pár předků ¦ Förmodat anpar ¦ Formodet anepar
 Supprimer le groupe ¦ Smazat skupinu ¦ Radera gruppen ¦ Slet gruppen
 Groupes et méthode de Leeds ¦ Skupiny a Leedsova metoda ¦ Grupper och Leeds-metoden ¦ Grupper og Leeds-metoden
-Range tes correspondances par branche. La méthode de Leeds regroupe les cousins de 2e et 3e degré (≈ 90 à 400 cM) qui se correspondent entre eux : chaque groupe pointe souvent vers un de tes 8 arrière-grands-parents… à condition d’avoir noté leurs « correspondances en commun ». ¦ Roztřiď své shody podle větví. Leedsova metoda seskupí bratrance 2. a 3. stupně (≈ 90 až 400 cM), kteří se shodují mezi sebou: každá skupina často ukazuje na jednoho z tvých 8 praprarodičů… pokud sis zapsal jejich „společné shody“. ¦ Ordna dina matchningar efter gren. Leeds-metoden grupperar tremänningar och fyrmänningar (≈ 90–400 cM) som matchar varandra: varje grupp pekar ofta mot en av dina 8 gammelföräldrar… förutsatt att du har noterat deras ”gemensamma matchningar”. ¦ Sortér dine match efter gren. Leeds-metoden grupperer halvfætre og tremmenninger (≈ 90–400 cM), der matcher hinanden: hver gruppe peger ofte mod en af dine 8 oldeforældre… forudsat at du har noteret deres »fælles match«.
+Range tes correspondances par branche. La méthode de Leeds regroupe les cousins de 2e et 3e degré (≈ 90 à 400 cM) qui se correspondent entre eux : chaque groupe pointe souvent vers un de tes 8 arrière-grands-parents… à condition d’avoir noté leurs « correspondances en commun ». ¦ Roztřiď své shody podle větví. Leedsova metoda seskupí bratrance 2. a 3. stupně (≈ 90 až 400 cM), kteří se shodují mezi sebou: každá skupina často ukazuje na jednoho z tvých 8 praprarodičů… pokud sis zapsal jejich „společné shody“. ¦ Ordna dina matchningar efter gren. Leeds-metoden grupperar tremänningar och fyrmänningar (≈ 90–400 cM) som matchar varandra: varje grupp pekar ofta mot en av dina 8 gammelföräldrar… förutsatt att du har noterat deras ”gemensamma matchningar”. ¦ Sortér dine match efter gren. Leeds-metoden grupperer halvfætre og tremænninger (≈ 90–400 cM), der matcher hinanden: hver gruppe peger ofte mod en af dine 8 oldeforældre… forudsat at du har noteret deres »fælles match«.
 Aucun groupe pour l’instant ¦ Zatím žádná skupina ¦ Inga grupper än ¦ Ingen grupper endnu
 Méthode de Leeds automatique ¦ Automatická Leedsova metoda ¦ Automatisk Leeds-metod ¦ Automatisk Leeds-metode
 Pas encore de groupe trouvé : ouvre tes correspondances proches et remplis « Correspondances en commun » (ou importe une colonne « Shared matches »). ¦ Zatím nenalezena žádná skupina: otevři své blízké shody a vyplň „Společné shody“ (nebo importuj sloupec „Shared matches“). ¦ Inga grupper hittade än: öppna dina nära matchningar och fyll i ”Gemensamma matchningar” (eller importera en kolumn ”Shared matches”). ¦ Ingen grupper fundet endnu: åbn dine nære match, og udfyld »Fælles match« (eller importér en kolonne »Shared matches«).
@@ -168,7 +168,7 @@ Le fichier CSV que DNA Painter sait lire (« Paint a new match » → importer) 
 ⤓ Exporter pour DNA Painter ¦ ⤓ Exportovat pro DNA Painter ¦ ⤓ Exportera för DNA Painter ¦ ⤓ Eksportér til DNA Painter
 Segment ¦ Segment ¦ Segment ¦ Segment
 Chevauchements (triangulation possible) ¦ Překryvy (možná triangulace) ¦ Överlappningar (möjlig triangulering) ¦ Overlap (mulig triangulering)
-Chr ¦ Chr ¦ Kr ¦ Kr
+Chr ¦ Chr ¦ Kromos ¦ Kr
 De (Mb) ¦ Od (Mb) ¦ Från (Mb) ¦ Fra (Mb)
 À (Mb) ¦ Do (Mb) ¦ Till (Mb) ¦ Til (Mb)
 Correspondance 1 ¦ Shoda 1 ¦ Matchning 1 ¦ Match 1
@@ -338,7 +338,7 @@ Ressemblance moyenne — ce n’est pas une preuve ¦ Střední podobnost — ne
 Ressemblance faible — ce n’est pas une preuve ¦ Slabá podobnost — není to důkaz ¦ Svag likhet — det är inget bevis ¦ Svag lighed — det er ikke et bevis
 Affichage des deux photos ¦ Zobrazení obou fotek ¦ Visning av båda fotona ¦ Visning af begge fotos
 Zoomer et déplacer les deux photos ensemble ¦ Přibližovat a posouvat obě fotky současně ¦ Zooma och flytta båda fotona samtidigt ¦ Zoom og flyt begge fotos samtidig
-Zoomer ¦ Přiblížit ¦ Zooma ¦ Zoom
+Zoomer ¦ Přiblížit ¦ Zooma in ¦ Zoom ind
 Toute la photo ¦ Celá fotka ¦ Hela fotot ¦ Hele fotoet
 Toute la photo (double-clic) ¦ Celá fotka (dvojklik) ¦ Hela fotot (dubbelklick) ¦ Hele fotoet (dobbeltklik)
 Les deux photos : molette pour zoomer, glisser pour déplacer, double-clic pour revoir toute la photo ¦ Obě fotky: kolečkem přiblížíš, tažením posuneš, dvojklikem uvidíš celou fotku ¦ Båda fotona: hjulet för att zooma, dra för att flytta, dubbelklicka för att se hela fotot igen ¦ Begge fotos: hjulet for at zoome, træk for at flytte, dobbeltklik for at se hele fotoet igen
@@ -612,7 +612,7 @@ Livrés avec l’app : rien à télécharger. Ce sont des tracés <b>approximati
 {size} ({bytes} octets) · empreinte sha256 {hash}… · vérifié : {when} ¦ {size} ({bytes} bajtů) · otisk sha256 {hash}… · ověřeno: {when} ¦ {size} ({bytes} byte) · sha256-avtryck {hash}… · kontrollerad: {when} ¦ {size} ({bytes} byte) · sha256-aftryk {hash}… · kontrolleret: {when}
 taille inconnue ¦ neznámá velikost ¦ okänd storlek ¦ ukendt størrelse
 enfants ¦ děti ¦ barn ¦ børn
-Grand-parent ¦ Prarodič ¦ Far-/morförälder ¦ Bedsteforælder
+Grand-parent ¦ Prarodič ¦ Mor- eller farförälder ¦ Bedsteforælder
 Parrain ou marraine ¦ Kmotr nebo kmotra ¦ Gudfar eller gudmor ¦ Gudfar eller gudmor
 Frère ou sœur mort avant ¦ Dříve zemřelý sourozenec ¦ Bror eller syster som dog tidigare ¦ Bror eller søster, der døde før
 Choisi à la main ¦ Vybráno ručně ¦ Vald för hand ¦ Valgt i hånden
@@ -674,9 +674,9 @@ Les moyennes de ta famille à côté des moyennes françaises de la même époqu
 TA FAMILLE ET LA FRANCE ¦ TVOJE RODINA A FRANCIE ¦ DIN SLÄKT OCH FRANKRIKE ¦ DIN FAMILIE OG FRANKRIG
 Lecture impossible. ¦ Čtení není možné. ¦ Kan inte läsas. ¦ Kan ikke læses.
 Simple ¦ Jednoduchý ¦ Enkel ¦ Enkel
-Scientifique ¦ Vědecký ¦ Vetenskaplig ¦ Videnskabelig
+Scientifique ¦ Vědec ¦ Forskare ¦ Forsker
 Ruban ¦ Stuha ¦ Band ¦ Bånd
-RUBAN ¦ STUHA ¦ BAND ¦ BÅND
+RUBAN ¦ LEPICÍ PÁSKA ¦ BAND ¦ BÅND
 chiffres ¦ číslice ¦ siffror ¦ cifre
 ex. mariage-1925 ¦ např. svatba-1925 ¦ t.ex. vigsel-1925 ¦ fx vielse-1925
 Janv. ¦ Led. ¦ Jan. ¦ Jan.

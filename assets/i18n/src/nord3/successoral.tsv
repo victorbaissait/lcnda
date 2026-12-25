@@ -67,7 +67,7 @@ pas encore conçu ¦ încă neconceput
 écarté ¦ înlăturat
 par représentation ¦ prin reprezentare
 de son chef, s’il vit ¦ în nume propriu, dacă trăiește
-Retenu ¦ Chemat
+Retenu ¦ Ales
 Écarté par le conjoint ¦ Înlăturat de soț
 Écarté ¦ Înlăturat
 {name} : {share} (art. {art}). ¦ {name}: {share} (art. {art}).
@@ -99,7 +99,7 @@ Les ordres d’héritiers (art. 734) : le premier qui a quelqu’un prend tout �
 Les héritiers trouvés ¦ Moștenitorii găsiți
 🗂 Tables des successions (AD)… ¦ 🗂 Registrele succesiunilor (arhive)…
 Lien avec le défunt ¦ Legătura cu defunctul
-Vient ¦ Vine
+Vient ¦ Moștenește
 Part ¦ Cotă
 Statut retenu ¦ Starea reținută
 ↔ Faire glisser le tableau pour voir les parts. ¦ ↔ Glisează tabelul pentru a vedea cotele.
@@ -378,13 +378,13 @@ arrière-petit-fils ¦ strănepot
 arrière-petite-fille ¦ strănepoată
 arrière-arrière-petit-fils ¦ răstrănepot
 arrière-arrière-petite-fille ¦ răstrănepoată
-nièce ¦ nepoată (de frate)
-petit-neveu ¦ nepot de gradul doi (de frate)
-petite-nièce ¦ nepoată de gradul doi (de frate)
-arrière-petit-neveu ¦ strănepot de frate
-arrière-petite-nièce ¦ strănepoată de frate
-arrière-arrière-petit-neveu ¦ răstrănepot de frate
-arrière-arrière-petite-nièce ¦ răstrănepoată de frate
+nièce ¦ nepoată (de frate sau de soră)
+petit-neveu ¦ nepot de gradul doi (de frate sau de soră)
+petite-nièce ¦ nepoată de gradul doi (de frate sau de soră)
+arrière-petit-neveu ¦ strănepot de frate sau de soră
+arrière-petite-nièce ¦ strănepoată de frate sau de soră
+arrière-arrière-petit-neveu ¦ răstrănepot de frate sau de soră
+arrière-arrière-petite-nièce ¦ răstrănepoată de frate sau de soră
 cousin germain ¦ văr primar
 cousine germaine ¦ verișoară primară
 fils de cousin germain ¦ fiul unui văr primar
@@ -403,8 +403,8 @@ cousin germain d’un grand-parent ¦ văr primar al unui bunic
 cousine germaine d’un grand-parent ¦ verișoară primară a unui bunic
 arrière-arrière-grand-oncle ¦ răsstrăunchi
 arrière-arrière-grand-tante ¦ răsstrămătușă
-frère germain ¦ frate bun
-sœur germaine ¦ soră bună
+frère germain ¦ frate de sânge
+sœur germaine ¦ soră de sânge
 demi-frère (même père) ¦ frate vitreg (același tată)
 demi-sœur (même père) ¦ soră vitregă (același tată)
 demi-frère (même mère) ¦ frate vitreg (aceeași mamă)
@@ -706,7 +706,7 @@ Le défunt reste dans son dossier. ¦ Defunctul rămâne în dosarul său.
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Persoane
 Dossiers de succession (usage successoral seulement) ¦ Dosare de succesiune (doar la utilizarea succesorală)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ De negăsit
+Introuvable ¦ Negăsit
 Ne répond pas ¦ Nu răspunde
 introuvable ¦ de negăsit
 ne répond pas ¦ nu răspunde
@@ -922,7 +922,7 @@ Les parts ne totalisent pas 1 : à revoir ¦ Cotele nu fac 1: de revăzut
 Aucune échéance en retard ¦ Niciun termen întârziat
 Remis au notaire avec {miss} manque(s) et {warn} point(s) à revoir ({what}) ¦ Predat notarului cu lipsuri: {miss} și puncte de revăzut: {warn} ({what})
 Madame ¦ Doamnă
-Monsieur ¦ Domnule
+Monsieur ¦ Domnul
 Tes photos, actes, lettres de A à Z, rangés en dossiers. ¦ Fotografiile, actele, scrisorile tale de la A la Z, ordonate în dosare.
 Lettres à ouvrir plus tard, recettes, musée de famille. ¦ Scrisori de deschis mai târziu, rețete, muzeu de familie.
 Fiches thématiques : un métier, une guerre, un village. ¦ Fișe tematice: o meserie, un război, un sat.

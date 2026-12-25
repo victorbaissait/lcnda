@@ -42,7 +42,7 @@ Places connues ¦ Tunnetut paikat ¦ Ismert helyek
 places connues ¦ tunnettua paikkaa ¦ ismert hely
 Personnes différentes ¦ Eri henkilöt ¦ Különböző személyek
 Implexe ¦ Esivanhempien kato ¦ Ősveszteség
-IMPLEXE ¦ ESIVANHEMPIEN KATO ¦ ŐSVESZTESÉG
+IMPLEXE ¦ Esivanhempien kato ¦ Ősveszteség
 Implexe cumulé ¦ Kertynyt esivanhempien kato ¦ Halmozott ősveszteség
 implexe global ¦ kokonaiskato ¦ teljes ősveszteség
 ancêtres différents ¦ eri esivanhempaa ¦ különböző felmenő
@@ -234,7 +234,7 @@ Bloc surtout utile pour une fiche féminine. ¦ Lohko on hyödyllinen lähinnä 
 Aucune enquête ou battue liée. ¦ Ei yhdistettyjä selvityksiä tai laajoja hakuja. ¦ Nincs kapcsolódó nyomozás vagy átfésülés.
 Aucun détail ¦ Ei yksityiskohtia ¦ Nincs részlet
 Décision ¦ Päätös ¦ Döntés
-Bureau ¦ Toimisto ¦ Hivatal
+Bureau ¦ Toimisto ¦ Iroda
 Œuvre ¦ Teos ¦ Mű
 Ouvrir fiche ¦ Avaa kortti ¦ Adatlap megnyitása
 Tous les événements récents ont une source. ¦ Kaikilla viimeaikaisilla tapahtumilla on lähde. ¦ Minden friss eseménynek van forrása.
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ älä laske tyhjiä soluja ¦ az üres cellák
 Les étapes viennent ¦ Vaiheet tulevat ¦ A lépések forrása
 écrites à la main ¦ käsin kirjoitettuina ¦ kézzel írva
 des événements d’une personne ¦ henkilön tapahtumista ¦ egy személy eseményeiből
-Présentation ¦ Esitystapa ¦ Megjelenítés
+Présentation ¦ Asettelu ¦ Elrendezés
 par date ¦ päivämäärän mukaan ¦ dátum szerint
 dans l’ordre écrit ¦ kirjoitetussa järjestyksessä ¦ a beírt sorrendben
 Hauteur de la carte ¦ Kartan korkeus ¦ A térkép magassága
@@ -853,7 +853,7 @@ Aucune observation. ¦ Ei havaintoja. ¦ Nincs megfigyelés.
 Zone fréquentée ¦ Käytetty alue ¦ Látogatott terület
 enveloppe des points vus ¦ nähtyjen pisteiden ääriviiva ¦ a látott pontok körvonala
 Il faut au moins 3 points pour une zone. ¦ Alueeseen tarvitaan vähintään 3 pistettä. ¦ Egy területhez legalább 3 pont kell.
-Délai ¦ Aikaraja ¦ Határidő
+Délai ¦ Aikaväli ¦ Eltelt idő
 Ce qu’il faisait ¦ Mitä se teki ¦ Mit csinált
 Vu par ¦ Nähnyt ¦ Ki látta
 Avec qui ¦ Kenen kanssa ¦ Kivel
@@ -1044,7 +1044,7 @@ En France, l’examen des caractéristiques génétiques d’une personne n’es
 <b>Personnes vivantes</b> : les noms, cM et contacts de correspondances sont des données personnelles. Garde-les pour ta recherche, ne les publie pas sans accord. ¦ <b>Elävät henkilöt</b>: osumien nimet, cM:t ja yhteystiedot ovat henkilötietoja. Pidä ne omaa tutkimustasi varten, äläkä julkaise niitä ilman lupaa. ¦ <b>Élő személyek</b>: az egyezések nevei, cM-értékei és elérhetőségei személyes adatok. Tartsd meg őket a kutatásodhoz, és ne tedd közzé engedély nélkül.
 Textes officiels ¦ Viralliset tekstit ¦ Hivatalos szövegek
 Lire la mise en garde complète et les textes officiels → ¦ Lue koko varoitus ja viralliset tekstit → ¦ A teljes figyelmeztetés és a hivatalos szövegek elolvasása →
-Commencer ¦ Aloita ¦ Kezdés
+Commencer ¦ Aloita ¦ Indítás
 Lis la <button type="button" class="link-button" data-dna-go="law">mise en garde sur la loi française</button>. ¦ Lue <button type="button" class="link-button" data-dna-go="law">varoitus Ranskan laista</button>. ¦ Olvasd el a <button type="button" class="link-button" data-dna-go="law">francia törvényre vonatkozó figyelmeztetést</button>.
 « 🧬 Mes tests » : ajoute le test d’une personne (société, type, haplogroupes, origines). ¦ ”🧬 Omat testini”: lisää henkilön testi (yhtiö, tyyppi, haploryhmät, alkuperät). ¦ „🧬 Saját tesztjeim”: add hozzá egy személy tesztjét (cég, típus, haplocsoportok, származás).
 « 👥 Correspondances » : importe le fichier CSV de la société, ou ajoute-les à la main. ¦ ”👥 Osumat”: tuo yhtiön CSV-tiedosto tai lisää ne käsin. ¦ „👥 Egyezések”: importáld a cég CSV-fájlját, vagy add hozzá őket kézzel.
@@ -1055,7 +1055,7 @@ Loi et mises en garde ¦ Laki ja varoitukset ¦ Törvény és figyelmeztetések
 ⚖️ Loi et mises en garde ¦ ⚖️ Laki ja varoitukset ¦ ⚖️ Törvény és figyelmeztetések
 À lire avant d’utiliser cet onglet. ¦ Luettava ennen tämän välilehden käyttöä. ¦ Olvasd el, mielőtt ezt a lapot használod.
 Mes tests ¦ Omat testini ¦ Saját tesztjeim
-Correspondances ¦ Osumat ¦ Egyezések
+Correspondances ¦ Vastaavuudet ¦ Egyezések
 Groupes (méthode de Leeds) ¦ Ryhmät (Leedsin menetelmä) ¦ Csoportok (Leeds-módszer)
 🗂️ Groupes (méthode de Leeds) ¦ 🗂️ Ryhmät (Leedsin menetelmä) ¦ 🗂️ Csoportok (Leeds-módszer)
 Groupes automatiques ¦ Automaattiset ryhmät ¦ Automatikus csoportok
@@ -1101,7 +1101,7 @@ Demi-frère ou demi-sœur ¦ Velipuoli tai sisarpuoli ¦ Féltestvér
 Grand-parent / petit-enfant ¦ Isovanhempi / lapsenlapsi ¦ Nagyszülő / unoka
 Oncle, tante / neveu, nièce ¦ Setä, eno, täti / veljen- tai sisarenpoika, -tytär ¦ Nagybácsi, nagynéni / unokaöcs, unokahúg
 Arrière-grand-parent ¦ Isoisovanhempi ¦ Dédszülő
-Grand-oncle, grand-tante ¦ Isosetä, isotäti ¦ Dédnagybácsi, dédnagynéni
+Grand-oncle, grand-tante ¦ Isosetä/isoeno, isotäti ¦ Nagynagybácsi, nagynagynéni
 Cousin germain (1C) ¦ Serkku (1C) ¦ Első unokatestvér (1C)
 Cousin germain, une génération d’écart (1C1R) ¦ Serkku, yhden sukupolven ero (1C1R) ¦ Első unokatestvér, egy nemzedék különbséggel (1C1R)
 Cousin germain, deux générations d’écart (1C2R) ¦ Serkku, kahden sukupolven ero (1C2R) ¦ Első unokatestvér, két nemzedék különbséggel (1C2R)
@@ -1111,7 +1111,7 @@ Cousin issu de germain (2C) ¦ Pikkuserkku (2C) ¦ Másodunokatestvér (2C)
 Cousin issu de germain, une génération d’écart (2C1R) ¦ Pikkuserkku, yhden sukupolven ero (2C1R) ¦ Másodunokatestvér, egy nemzedék különbséggel (2C1R)
 Cousin issu de germain, deux générations d’écart (2C2R) ¦ Pikkuserkku, kahden sukupolven ero (2C2R) ¦ Másodunokatestvér, két nemzedék különbséggel (2C2R)
 Demi-cousin issu de germain ¦ Puolipikkuserkku ¦ Fél másodunokatestvér
-Cousin au 3e degré (3C, issu d’issu de germain) ¦ Kolmannen asteen serkku (3C, pikkuserkun lapsi) ¦ Harmadunokatestvér (3C)
+Cousin au 3e degré (3C, issu d’issu de germain) ¦ Kolmannen asteen serkku (3C) ¦ Harmadunokatestvér (3C)
 Demi-cousin au 3e degré ¦ Kolmannen asteen puoliserkku ¦ Fél harmadunokatestvér
 Cousin au 4e degré (4C) ¦ Neljännen asteen serkku (4C) ¦ Negyedunokatestvér (4C)
 Cousin au 5e degré (5C) ¦ Viidennen asteen serkku (5C) ¦ Ötödunokatestvér (5C)
@@ -1521,7 +1521,7 @@ Les jauges ¦ Mittarit ¦ A mérők
 Les lignes ¦ Rivit ¦ A sorok
 Un symbole vaut ¦ Yksi symboli vastaa ¦ Egy szimbólum értéke
 Taille des symboles ¦ Symbolien koko ¦ A szimbólumok mérete
-Légende ¦ Selite ¦ Jelmagyarázat
+Légende ¦ Kuvateksti ¦ Képaláírás
 En bas ¦ Alhaalla ¦ Alul
 Couleurs par défaut ¦ Oletusvärit ¦ Alapértelmezett színek
 Sépia (ancien) ¦ Seepia (vanha) ¦ Szépia (régi)
@@ -1615,7 +1615,7 @@ La route en diligence ¦ Postivaunutie ¦ Úton a postakocsival
 Sons fabriqués par l’ordinateur, libres de droits. ¦ Tietokoneen tekemiä ääniä, vapaasti käytettävissä. ¦ Számítógéppel készített, jogdíjmentes hangok.
 Montrer les cartes postales anciennes à l’endroit qu’elles montrent (avec la direction de la vue) ¦ Näytä vanhat postikortit siinä paikassa, jota ne esittävät (katselusuunnan kanssa) ¦ A régi képeslapok mutatása azon a helyen, amelyet ábrázolnak (a nézési iránnyal)
 ＋ Nouvelle couche ¦ ＋ Uusi taso ¦ ＋ Új réteg
-Départements ¦ Departementit ¦ Megyék
+Départements ¦ Departementit ¦ Département-ok
 Grandes régions ¦ Suuralueet ¦ Nagyrégiók
 Grandes régions (NUTS 1) ¦ Suuralueet (NUTS 1) ¦ Nagyrégiók (NUTS 1)
 Régions (NUTS 2) ¦ Alueet (NUTS 2) ¦ Régiók (NUTS 2)

@@ -3,10 +3,10 @@ fr ¦ fi ¦ hu
 (deviné) ¦ (arvattu) ¦ (kikövetkeztetett)
 1 (enfants) ¦ 1 (lapset) ¦ 1 (gyermekek)
 1 (parents) ¦ 1 (vanhemmat) ¦ 1 (szülők)
-16 quartiers ¦ 16 esivanhempien vaakunaa ¦ 16 ősi címer
+16 quartiers ¦ 16 esivanhempien vaakunaa ¦ 16 ős
 20 ans ¦ 20 vuotta ¦ 20 év
-32 quartiers ¦ 32 esivanhempien vaakunaa ¦ 32 ősi címer
-8 quartiers (arrière-grands-parents) ¦ 8 vaakunaa (isovanhempien vanhemmat) ¦ 8 ősi címer (dédszülők)
+32 quartiers ¦ 32 esivanhempien vaakunaa ¦ 32 ős
+8 quartiers (arrière-grands-parents) ¦ 8 sukuhaaraa (isoisovanhemmat) ¦ 8 ősi címer (dédszülők)
 Actes comptés ¦ Lasketut asiakirjat ¦ Számolt iratok
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Lisää esivanhemmat (Sosa-nro, nimi) ja heidän vaakunansa. ¦ Add meg az ősöket (Sosa-szám, név) és címerüket.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Lisää nimen muodot: muoto, vuodet, asiakirjojen määrä. ¦ Add meg a név alakjait: az alak, évei, az iratok száma.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Ristikkäiset pylväät (UpSet) ¦ Keresztezett oszl
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Ristikkäiset pylväät (joukot: {n}, näytetyt yhdistelmät: {k}). ¦ Keresztezett oszlopok (halmazok: {n}, mutatott kombinációk: {k}).
 Blason absent ¦ Puuttuva vaakuna ¦ Hiányzó címer
 Blasonnement en note (en bas) ¦ Vaakunaselitys alaviitteenä ¦ Címerleírás jegyzetben (alul)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Esivanhempien kadon silmukat (polut: {n}), F = {f}. ¦ Őscsökkenés hurkai (utak: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Esivanhempien kadon silmukat (polut: {n}), F = {f}. ¦ Ősveszteség hurkai (utak: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Kauempia silmukoita piirtämättä: {n} (laskettu F:ään). ¦ Távolabbi hurkok nincsenek rajzolva: {n} (F-be beszámítva).
 Branche (paternelle, maternelle) ¦ Haara (isän, äidin) ¦ Ág (apai, anyai)
 Branche maternelle ¦ Äidin haara ¦ Anyai ág
@@ -47,12 +47,12 @@ Choisis un groupe de noms ou écris un nom. ¦ Valitse nimiryhmä tai kirjoita n
 Choisis un recensement (commune et année). ¦ Valitse väestönlaskenta (kunta ja vuosi). ¦ Válassz összeírást (település és év).
 Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Valitse henkilö (”Sovelluksesta”) tai kirjoita silmukat käsin. ¦ Válassz személyt („Az alkalmazásból”), vagy írd be kézzel a hurkokat.
 Coefficient aussi en fraction ¦ Kerroin myös murtolukuna ¦ Együttható törtként is
-Coefficient de consanguinité de {name} : F = {f} ¦ Sukusiitoskerroin, {name}: F = {f} ¦ {name} beltenyészeti együtthatója: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ Sukusiitoskerroin, {name}: F = {f} ¦ {name} vérrokonsági együtthatója: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Näytetyt yhdistelmät (suurimmat) ¦ Mutatott kombinációk (a legnagyobbak)
 Combinaisons pas montrées : {n} ¦ Näyttämättömät yhdistelmät: {n} ¦ Nem mutatott kombinációk: {n}
 Commune (titre) ¦ Kunta (otsikko) ¦ Település (cím)
 Comparer avec le recensement de ¦ Vertaa väestönlaskentaan vuodelta ¦ Összevetés ezzel az összeírással
-Consanguinité de l’ancêtre ¦ Esivanhemman sukusiitos ¦ Az ős beltenyészete
+Consanguinité de l’ancêtre ¦ Esivanhemman sukusiitos ¦ Az ős vérrokonsága
 Couleur de l’écu (sans image) ¦ Kilven väri (ilman kuvaa) ¦ Pajzs színe (kép nélkül)
 Couleur des parts ¦ Osien väri ¦ A részek színe
 Couleur du côté maternel ¦ Äidin puolen väri ¦ Anyai oldal színe
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Vain lähin ¦ Csak a legközelebbi
 Le prénom (2 lettres) ¦ Etunimi (2 kirjainta) ¦ Utónév (2 betű)
 Le recensement de {place} ¦ Väestönlaskenta: {place} ¦ {place} összeírása
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ Sukupolven 8, 16 tai 32 esivanhempaa vaakunoineen; tyhjä kilpi: vaakuna löytämättä. ¦ Egy nemzedék 8, 16 vagy 32 őse a címerével; üres pajzs: megtalálandó címer.
-Les boucles d’implexe (entre les deux parents) ¦ Esivanhempien kadon silmukat (vanhempien välillä) ¦ Őscsökkenés hurkai (a két szülő között)
-Les boucles d’implexe de {name} ¦ Esivanhempien kadon silmukat: {name} ¦ {name} őscsökkenési hurkai
+Les boucles d’implexe (entre les deux parents) ¦ Esivanhempien kadon silmukat (vanhempien välillä) ¦ Az ősveszteség hurkai (a két szülő között)
+Les boucles d’implexe de {name} ¦ Esivanhempien kadon silmukat: {name} ¦ {name} ősveszteség-hurkai
 Les deux parents de cette personne ne sont pas connus. ¦ Henkilön kumpaakaan vanhempaa ei tunneta. ¦ A személy két szülője nem ismert.
 Les ensembles (2 à 8) : A, B, C… H ¦ Joukot (2–8): A, B, C… H ¦ A halmazok (2–8): A, B, C… H
 Les formes du nom ¦ Nimen muodot ¦ A név alakjai
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Vuosisadan mukaan (avioliiton) ¦ Évszázad szerint
 Un point par couple ¦ Yksi piste paria kohti ¦ Páronként egy pont
 Un point par personne ¦ Yksi piste henkilöä kohti ¦ Személyenként egy pont
 🕸 Les liens de ma base ¦ 🕸 Tietokantani yhteydet ¦ 🕸 Az adatbázisom kapcsolatai
-Quartiers ¦ Esivanhempien vaakunat ¦ Ősi címerek
+Quartiers ¦ Naapurustot ¦ Városrészek
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Vanhemmilla ei ole yhteistä esivanhempaa: ei tunnettua sukusiitosta (F = 0). ¦ A két szülőnek nincs közös felmenője: nincs ismert beltenyésztettség (F = 0).

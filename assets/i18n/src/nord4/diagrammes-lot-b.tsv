@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Yhdistä ryhmän pisteet järj
 Noms des points ¦ Pisteiden nimet ¦ A pontok neve
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Lisää jaksoja: päivämäärä, avaus-, päätös-, alin ja ylin hinta. ¦ Adj hozzá időszakokat: dátum, nyitó, záró, legalacsonyabb és legmagasabb ár.
 ouverture ¦ avaus ¦ nyitó
-clôture ¦ päätös ¦ záró
+clôture ¦ aita ¦ kerítés
 plus bas ¦ alin ¦ legalacsonyabb
 plus haut ¦ ylin ¦ legmagasabb
 Hausse (clôture plus haute) ¦ Nousu (korkeampi päätös) ¦ Emelkedés (magasabb záró)
@@ -118,7 +118,7 @@ Plus bas ¦ Alin ¦ Legalacsonyabb
 Plus haut ¦ Ylin ¦ Legmagasabb
 Les années à part (disette, guerre…) ¦ Erityisvuodet (pula, sota…) ¦ Különleges évek (ínség, háború…)
 Autre unité (écrite) ¦ Muu yksikkö (kirjoitettu) ¦ Más egység (beírva)
-livres ¦ livreä ¦ livre
+livres ¦ livreä ¦ fontok
 sols ¦ soleja ¦ sol
 deniers ¦ denierejä ¦ dénier
 Couleur de la hausse ¦ Nousun väri ¦ Emelkedés színe
@@ -135,7 +135,7 @@ intervalle à 95 % ¦ 95 %:n väli ¦ 95%-os intervallum
 mes ancêtres ¦ esivanhempani ¦ az őseim
 📏 Moyenne et marge : {x} ¦ 📏 Keskiarvo ja vaihteluväli: {x} ¦ 📏 Átlag és sáv: {x}
 Pas assez de personnes datées (au moins 3 par période). ¦ Liian vähän päivättyjä henkilöitä (vähintään 3 jaksoa kohti). ¦ Kevés a dátummal rendelkező személy (időszakonként legalább 3).
-Basse ¦ Ala ¦ Alsó
+Basse ¦ Matala ¦ Alacsony
 Haute ¦ Ylä ¦ Felső
 {x} : moyenne et marge ¦ {x}: keskiarvo ja vaihteluväli ¦ {x}: átlag és sáv
 Marge : un écart-type de part et d’autre, par quart de siècle de naissance ¦ Vaihteluväli: yksi keskihajonta kumpaankin suuntaan syntymän neljännesvuosisadoittain ¦ Sáv: egy szórás mindkét irányban, a születés negyedszázada szerint
@@ -154,7 +154,7 @@ Couleur de la marge ¦ Vaihteluvälin väri ¦ Sáv színe
 Axe : minimum ¦ Akseli: minimi ¦ Tengely: minimum
 Axe : maximum ¦ Akseli: maksimi ¦ Tengely: maximum
 (axe de droite) ¦ (oikea akseli) ¦ (jobb tengely)
-Clôture ¦ Päätös ¦ Záró
+Clôture ¦ Päätös ¦ Zárás
 {name} : de {a} à {b}, le plus en {peak} ({v}) ¦ {name}: {a}–{b}, korkein {peak} ({v}) ¦ {name}: {a}–{b}, legtöbb: {peak} ({v})
 Le plus bas ¦ Matalin ¦ Legalacsonyabb
 Le plus haut ¦ Korkein ¦ Legmagasabb

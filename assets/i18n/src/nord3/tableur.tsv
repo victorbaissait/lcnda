@@ -105,7 +105,7 @@ choisis ▾ ¦ alege ▾
 Relier à {name} ({meta}) ¦ Leagă de {name} ({meta})
 Laisser de côté ¦ Lasă deoparte
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Unele rânduri seamănă cu mai multe fișe: alege-o pe cea bună (altfel sunt lăsate deoparte).
-Ligne ¦ Rând
+Ligne ¦ Linie
 Ce qui va se passer ¦ Ce se va întâmpla
 Impossible d’envoyer : {error} ¦ Trimiterea nu a reușit: {error}
 contient « {text} » : compté comme {n} ¦ conține „{text}”: socotit ca {n}
@@ -166,8 +166,8 @@ Les figer ¦ Fixează-le
 TABLEUR ¦ FOAIE DE CALCUL
 Nom du classeur… ¦ Numele registrului…
 Plage illisible : écris par exemple A1:C12. ¦ Zonă ilizibilă: scrie de exemplu A1:C12.
-Feuille ¦ Foaie
-Plage ¦ Zonă
+Feuille ¦ Frunză
+Plage ¦ Interval
 Copier une fois (les chiffres ne bougent plus) ¦ Copiază o dată (cifrele nu se mai schimbă)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Păstrează legătura: diagrama urmează registrul (ținut la zi)
 Lecture du classeur… ¦ Se citește registrul…
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: formula dă {target}. ↶ pentru a anula.
 INSERTION ¦ INSERARE
 📈 Mini-graphique ¦ 📈 Mini-grafic
-Poser ¦ Inserează
+Poser ¦ Pune
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Un mic grafic în celulă, care urmează cifrele. Mai multe rânduri selectate: câte un grafic pe rând (zona coboară odată cu ele).
 Les nombres (plage de la 1re ligne) ¦ Numerele (zona primului rând)
 Gagné / perdu ¦ Câștigat / pierdut
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Foaie de lucru
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Foaie de lucru: tastează pentru a scrie în celula selectată
 Écrire dans la cellule ¦ Scrie în celulă
 Panneau de droite ¦ Panoul din dreapta
-Feuilles ¦ Foi
+Feuilles ¦ Frunze
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Fă clic pentru a alege ce se vede aici (sumă, medie…)
 Enregistrer une copie dans le Tableur… ¦ Salvează o copie în Foaia de calcul…
 Enregistrer une copie… ¦ Salvează o copie…
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Dreptunghiuri proporționale
 initiale ¦ inițiala
 MAJUSCULES ¦ MAJUSCULE
 minuscules ¦ minuscule
-Capitale ¦ Cu majusculă
+Capitale ¦ Capitală
 Plus petit ¦ Cel mai mic
 Plus grand ¦ Cel mai mare
 ✨ Remplissage instantané ¦ ✨ Completare instantanee

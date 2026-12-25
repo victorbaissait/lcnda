@@ -582,7 +582,7 @@ Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les média
 Fichiers ¦ Tiedostot ¦ Fájlok
 Fort ¦ Voimakas ¦ Erős
 Moyen ¦ Keskitaso ¦ Közepes
-Garde ¦ Pito ¦ Tartás
+Garde ¦ Lastenhoito ¦ Gyermekfelügyelet
 Garder seulement la sélection ¦ Säilytä vain valinta ¦ Csak a kijelölés megtartása
 Gardée dans les versions, le son affiché ne change pas ¦ Säilytetään versioissa, näytettävä ääni ei muutu ¦ A verziók között megmarad, a megjelenített hang nem változik
 Insérer un son… ¦ Lisää ääni väliin… ¦ Hang beszúrása…
@@ -688,7 +688,7 @@ Passe-haut ¦ Ylipäästö ¦ Felüláteresztő
 Passe-bas ¦ Alipäästö ¦ Aluláteresztő
 Compresseur ¦ Kompressori ¦ Kompresszor
 Dynamique ¦ Dynamiikka ¦ Dinamika
-Rapport ¦ Suhde ¦ Arány
+Rapport ¦ Raportti ¦ Jelentés
 Attaque ¦ Attack ¦ Felfutás
 Relâche ¦ Release ¦ Lecsengés
 Gain de sortie ¦ Lähtövahvistus ¦ Kimeneti erősítés
@@ -790,7 +790,7 @@ Clic sur une diapositive : la régler à droite · glisse-les pour les ranger ·
 Album ancien ¦ Vanha albumi ¦ Régi album
 Clair ¦ Vaalea ¦ Világos
 Lire / pause ¦ Toista / tauko ¦ Lejátszás / szünet
-Lire ¦ Toista ¦ Lejátszás
+Lire ¦ Lue ¦ Olvasás
 Regarder ¦ Katso ¦ Megtekintés
 📺 Regarder ¦ 📺 Katso ¦ 📺 Megtekintés
 Musique de fond ¦ Taustamusiikki ¦ Háttérzene

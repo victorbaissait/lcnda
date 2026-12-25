@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Spojit body skupiny v pořadí
 Noms des points ¦ Názvy bodů ¦ Punkternas namn ¦ Punkternes navne
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Přidej období: datum, otevírací, závěrečnou, nejnižší a nejvyšší cenu. ¦ Lägg till perioder: datum, öppnings-, stängnings-, lägsta och högsta pris. ¦ Tilføj perioder: dato, åbnings-, luknings-, laveste og højeste pris.
 ouverture ¦ otevření ¦ öppning ¦ åbning
-clôture ¦ závěr ¦ stängning ¦ lukning
+clôture ¦ plot ¦ staket ¦ hegn
 plus bas ¦ minimum ¦ lägsta ¦ laveste
 plus haut ¦ maximum ¦ högsta ¦ højeste
 Hausse (clôture plus haute) ¦ Růst (vyšší závěr) ¦ Uppgång (högre stängning) ¦ Stigning (højere lukning)
@@ -135,7 +135,7 @@ intervalle à 95 % ¦ 95% interval ¦ 95 %-intervall ¦ 95 %-interval
 mes ancêtres ¦ moji předkové ¦ mina förfäder ¦ mine aner
 📏 Moyenne et marge : {x} ¦ 📏 Průměr a rozpětí: {x} ¦ 📏 Medelvärde och marginal: {x} ¦ 📏 Gennemsnit og margen: {x}
 Pas assez de personnes datées (au moins 3 par période). ¦ Málo datovaných osob (aspoň 3 na období). ¦ För få daterade personer (minst 3 per period). ¦ For få daterede personer (mindst 3 pr. periode).
-Basse ¦ Dolní ¦ Låg ¦ Lav
+Basse ¦ Nízká ¦ Låg ¦ Lav
 Haute ¦ Horní ¦ Hög ¦ Høj
 {x} : moyenne et marge ¦ {x}: průměr a rozpětí ¦ {x}: medelvärde och marginal ¦ {x}: gennemsnit og margen
 Marge : un écart-type de part et d’autre, par quart de siècle de naissance ¦ Rozpětí: jedna směrodatná odchylka na obě strany, podle čtvrtstoletí narození ¦ Marginal: en standardavvikelse åt båda hållen, per kvartssekel av födelse ¦ Margen: én standardafvigelse til hver side, pr. kvartårhundrede for fødsel

@@ -61,7 +61,7 @@ Rien ¦ Ei mitään ¦ Semmi
 Sans titre ¦ Nimetön ¦ Névtelen
 Échap ¦ Esc ¦ Esc
 Entrée ¦ Enter ¦ Enter
-Début ¦ Home ¦ Home
+Début ¦ Alku ¦ Kezdet
 retour arrière ¦ askelpalautin ¦ backspace
 ⚠️ ATTENTION ¦ ⚠️ HUOMIO ¦ ⚠️ FIGYELEM
 CONFIRMER ¦ VAHVISTA ¦ MEGERŐSÍTÉS
@@ -209,7 +209,7 @@ parrain ¦ kummisetä ¦ keresztapa
 marraine ¦ kummitäti ¦ keresztanya
 voisin ¦ naapuri ¦ szomszéd
 employeur ¦ työnantaja ¦ munkaadó
-officier ¦ virkamies ¦ tisztviselő
+officier ¦ väestörekisterin virkailija ¦ anyakönyvvezető
 épouse ¦ vaimo ¦ feleség
 époux ¦ aviomies ¦ férj
 sans fiche ¦ ilman korttia ¦ adatlap nélkül
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Tämä .json-tiedosto
 Ajuster à la fenêtre ¦ Sovita ikkunaan ¦ Igazítás az ablakhoz
 Zoom arrière ¦ Loitonna ¦ Kicsinyítés
 Zoom avant ¦ Lähennä ¦ Nagyítás
-Règles ¦ Viivaimet ¦ Vonalzók
+Règles ¦ Säännöt ¦ Szabályok
 Règles : montrer ou cacher ¦ Viivaimet: näytä tai piilota ¦ Vonalzók: megjelenítés vagy elrejtés
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Magneettikohdistus: objektit tarttuvat toisiinsa ja ruudukkoon (Alt ohittaa sen vetäessä) ¦ Mágneses igazítás: az objektumok a többihez és a rácshoz tapadnak (húzáskor Alt-tal kikapcsolható)
 Les autres façons d’enregistrer ¦ Muut tallennustavat ¦ További mentési módok

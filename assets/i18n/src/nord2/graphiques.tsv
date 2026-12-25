@@ -21,7 +21,7 @@ Boîte à moustaches (médiane, quartiles) ¦ Krabicový graf (medián, kvartily
 Haltères (deux valeurs par ligne) ¦ Činky (dve hodnoty na riadok) ¦ Manualer (to verdier per rad)
 Pente avant / après ¦ Sklon pred / po ¦ Helning før / etter
 Cascade (un total qui monte et descend) ¦ Vodopád (súčet, ktorý rastie a klesá) ¦ Fossefall (en sum som stiger og synker)
-Sucettes couchées ¦ Ležaté lízanky ¦ Liggende kjærlighet på pinne
+Sucettes couchées ¦ Ležaté lízanky ¦ Liggende slikkepinner
 Essaim de points (une personne = un point) ¦ Roj bodov (jedna osoba = jeden bod) ¦ Bisverm (én person = ett punkt)
 Petites courbes en grille ¦ Malé krivky v mriežke ¦ Små kurver i rutenett
 Violon (répartition par catégorie) ¦ Husľový graf (rozloženie podľa kategórie) ¦ Fiolin (fordeling per kategori)
@@ -54,8 +54,8 @@ Carte mentale (une idée, ses branches) ¦ Myšlienková mapa (myšlienka, jej v
 Soleil des lignées (anneaux) ¦ Slnko línií (prstence) ¦ Slektslinjesol (ringer)
 Réseau de relations (témoins, parrains…) ¦ Sieť vzťahov (svedkovia, krstní rodičia…) ¦ Relasjonsnettverk (vitner, faddere…)
 Diagramme de Venn (2 à 4 ensembles) ¦ Vennov diagram (2 až 4 množiny) ¦ Venndiagram (2 til 4 mengder)
-Arbre en accordéon (cousins) ¦ Harmonikový strom (bratranci a sesternice) ¦ Trekkspilltre (søskenbarn)
-Graphe des cousinages ¦ Graf bratrancov a sesterníc ¦ Søskenbarngraf
+Arbre en accordéon (cousins) ¦ Harmonikový strom (bratranci a sesternice) ¦ Trekkspilltre (slektninger)
+Graphe des cousinages ¦ Graf bratrancov a sesterníc ¦ Slektskapsgraf
 Matrice de parenté (qui est quoi pour qui) ¦ Matica príbuzenstva (kto je kým komu) ¦ Slektskapsmatrise (hvem er hva for hvem)
 Arbre des patronymes (transmission du nom) ¦ Strom priezvisk (odovzdávanie mena) ¦ Etternavnstre (hvordan navnet går videre)
 Quadrillage des ancêtres (une case par Sosa) ¦ Mriežka predkov (jedno pole na číslo Sosa) ¦ Anerutenett (én rute per anenummer)
@@ -321,7 +321,7 @@ Les jauges ¦ Ukazovatele ¦ Målerne
 Les lignes ¦ Riadky ¦ Radene
 Un symbole vaut ¦ Jeden symbol má hodnotu ¦ Ett symbol er verdt
 Taille des symboles ¦ Veľkosť symbolov ¦ Symbolenes størrelse
-Légende ¦ Legenda ¦ Tegnforklaring
+Légende ¦ Popisok ¦ Bildetekst
 En bas ¦ Dole ¦ Nederst
 Couleurs par défaut ¦ Predvolené farby ¦ Standardfarger
 Sépia (ancien) ¦ Sépia (staré) ¦ Sepia (gammelt)
@@ -351,7 +351,7 @@ Je ne sais pas (barres ou colonnes) ¦ Neviem (pruhy alebo stĺpce) ¦ Jeg vet i
 Hémicycle (sièges) ¦ Polkruh (kreslá) ¦ Halvsirkel (seter)
 Valeur du haut (la plus grande barre, ou 100 %) ¦ Horná hodnota (najvyšší stĺpec alebo 100 %) ¦ Øverste verdi (den største søylen, eller 100 %)
 D’après une image ¦ Podľa obrázka ¦ Ut fra et bilde
-Président ¦ Predseda ¦ Leder
+Président ¦ Predseda ¦ President
 Majorité ¦ Väčšina ¦ Flertall
 Indépendants ¦ Nezávislí ¦ Uavhengige
 Liste du maire ¦ Kandidátka starostu ¦ Ordførerens liste
@@ -641,7 +641,7 @@ Places connues ¦ Známe miesta ¦ Kjente plasser
 places connues ¦ známe miesta ¦ kjente plasser
 Personnes différentes ¦ Rôzne osoby ¦ Forskjellige personer
 Implexe ¦ Implex ¦ Anetap
-IMPLEXE ¦ IMPLEX ¦ ANETAP
+IMPLEXE ¦ Implex ¦ Anetap
 Implexe cumulé ¦ Kumulatívny implex ¦ Akkumulert anetap
 implexe global ¦ celkový implex ¦ samlet anetap
 ancêtres différents ¦ rôzni predkovia ¦ forskjellige aner
@@ -703,7 +703,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Hľadať graf
 Seulement ceux posés quelque part ¦ Iba tie niekde umiestnené ¦ Bare de som er plassert et sted
 Posés quelque part ¦ Niekde umiestnené ¦ Plassert et sted
 Posé nulle part pour l’instant ¦ Zatiaľ nikde neumiestnené ¦ Ikke plassert noe sted ennå
-Courbe ¦ Krivka ¦ Kurve
+Courbe ¦ Čiara ¦ Linje
 Aire ¦ Plocha ¦ Areal
 Anneau ¦ Prstenec ¦ Ring
 Camembert ¦ Koláč ¦ Kakediagram
@@ -833,7 +833,7 @@ Bloc surtout utile pour une fiche féminine. ¦ Blok užitočný hlavne pre kart
 Aucune enquête ou battue liée. ¦ Žiadne prepojené pátranie ani hromadné pátranie. ¦ Ingen koblet undersøkelse eller leteaksjon.
 Aucun détail ¦ Žiadne podrobnosti ¦ Ingen detaljer
 Décision ¦ Rozhodnutie ¦ Beslutning
-Bureau ¦ Úrad ¦ Kontor
+Bureau ¦ Kancelária ¦ Kontor
 Œuvre ¦ Dielo ¦ Verk
 Ouvrir fiche ¦ Otvoriť kartu ¦ Åpne oppføring
 Tous les événements récents ont une source. ¦ Všetky nedávne udalosti majú prameň. ¦ Alle nylige hendelser har en kilde.
@@ -1085,7 +1085,7 @@ ne pas compter les cases vides ¦ nepočítať prázdne bunky ¦ ikke tell tomme
 Les étapes viennent ¦ Zastávky pochádzajú ¦ Etappene kommer
 écrites à la main ¦ napísané ručne ¦ skrevet for hånd
 des événements d’une personne ¦ z udalostí osoby ¦ fra en persons hendelser
-Présentation ¦ Zobrazenie ¦ Presentasjon
+Présentation ¦ Zobrazenie ¦ Oppsett
 par date ¦ podľa dátumu ¦ etter dato
 dans l’ordre écrit ¦ v napísanom poradí ¦ i den skrevne rekkefølgen
 Hauteur de la carte ¦ Výška mapy ¦ Kartets høyde
@@ -1452,7 +1452,7 @@ Aucune observation. ¦ Žiadne pozorovanie. ¦ Ingen observasjoner.
 Zone fréquentée ¦ Navštevovaná oblasť ¦ Brukt område
 enveloppe des points vus ¦ obrys videných bodov ¦ omriss av punktene som er sett
 Il faut au moins 3 points pour une zone. ¦ Na oblasť sú potrebné aspoň 3 body. ¦ Et område trenger minst 3 punkter.
-Délai ¦ Lehota ¦ Tidsgrense
+Délai ¦ Časový odstup ¦ Tidsrom
 Ce qu’il faisait ¦ Čo robilo ¦ Hva det gjorde
 Vu par ¦ Videl ¦ Sett av
 Avec qui ¦ S kým ¦ Med hvem
@@ -1643,7 +1643,7 @@ En France, l’examen des caractéristiques génétiques d’une personne n’es
 <b>Personnes vivantes</b> : les noms, cM et contacts de correspondances sont des données personnelles. Garde-les pour ta recherche, ne les publie pas sans accord. ¦ <b>Žijúce osoby</b>: mená, cM a kontakty zhôd sú osobné údaje. Nechaj si ich pre svoj výskum a bez súhlasu ich nezverejňuj. ¦ <b>Levende personer</b>: navn, cM og kontaktopplysninger for treffene er personopplysninger. Behold dem til forskningen din, og ikke publiser dem uten samtykke.
 Textes officiels ¦ Úradné texty ¦ Offisielle tekster
 Lire la mise en garde complète et les textes officiels → ¦ Prečítať celé upozornenie a úradné texty → ¦ Les hele advarselen og de offisielle tekstene →
-Commencer ¦ Začíname ¦ Kom i gang
+Commencer ¦ Začať ¦ Start
 Lis la <button type="button" class="link-button" data-dna-go="law">mise en garde sur la loi française</button>. ¦ Prečítaj si <button type="button" class="link-button" data-dna-go="law">upozornenie na francúzsky zákon</button>. ¦ Les <button type="button" class="link-button" data-dna-go="law">advarselen om fransk lov</button>.
 « 🧬 Mes tests » : ajoute le test d’une personne (société, type, haplogroupes, origines). ¦ „🧬 Moje testy“: pridaj test osoby (spoločnosť, typ, haploskupiny, pôvod). ¦ «🧬 Mine tester»: legg til en persons test (selskap, type, haplogrupper, opprinnelse).
 « 👥 Correspondances » : importe le fichier CSV de la société, ou ajoute-les à la main. ¦ „👥 Zhody“: importuj súbor CSV od spoločnosti alebo ich pridaj ručne. ¦ «👥 Treff»: importer selskapets CSV-fil, eller legg dem til for hånd.
@@ -1658,8 +1658,8 @@ Correspondances ¦ Zhody ¦ Treff
 Groupes (méthode de Leeds) ¦ Skupiny (Leedsova metóda) ¦ Grupper (Leeds-metoden)
 🗂️ Groupes (méthode de Leeds) ¦ 🗂️ Skupiny (Leedsova metóda) ¦ 🗂️ Grupper (Leeds-metoden)
 Groupes automatiques ¦ Automatické skupiny ¦ Automatiske grupper
-Placer un cousin ¦ Umiestniť bratranca ¦ Plasser et søskenbarn
-📍 Placer un cousin ¦ 📍 Umiestniť bratranca ¦ 📍 Plasser et søskenbarn
+Placer un cousin ¦ Umiestniť bratranca ¦ Plasser en slektning
+📍 Placer un cousin ¦ 📍 Umiestniť bratranca ¦ 📍 Plasser en slektning
 Chromosomes et segments ¦ Chromozómy a segmenty ¦ Kromosomer og segmenter
 🧩 Chromosomes et segments ¦ 🧩 Chromozómy a segmenty ¦ 🧩 Kromosomer og segmenter
 Calculateur de cM ¦ Kalkulačka cM ¦ cM-kalkulator
@@ -1710,11 +1710,11 @@ Cousin issu de germain (2C) ¦ Bratranec z druhého kolena (2C) ¦ Tremenning (2
 Cousin issu de germain, une génération d’écart (2C1R) ¦ Bratranec z druhého kolena, o jednu generáciu posunutý (2C1R) ¦ Tremenning, én generasjon forskjøvet (2C1R)
 Cousin issu de germain, deux générations d’écart (2C2R) ¦ Bratranec z druhého kolena, o dve generácie posunutý (2C2R) ¦ Tremenning, to generasjoner forskjøvet (2C2R)
 Demi-cousin issu de germain ¦ Nevlastný bratranec z druhého kolena ¦ Halv tremenning
-Cousin au 3e degré (3C, issu d’issu de germain) ¦ Bratranec z tretieho kolena (3C) ¦ Firmenning (3C)
+Cousin au 3e degré (3C, issu d’issu de germain) ¦ Bratranec alebo sesternica z tretieho kolena (3C) ¦ Firmenning (3C)
 Demi-cousin au 3e degré ¦ Nevlastný bratranec z tretieho kolena ¦ Halv firmenning
-Cousin au 4e degré (4C) ¦ Bratranec zo štvrtého kolena (4C) ¦ Femmenning (4C)
-Cousin au 5e degré (5C) ¦ Bratranec z piateho kolena (5C) ¦ Seksmenning (5C)
-Cousin au 6e degré ou plus ¦ Bratranec zo šiesteho kolena alebo vzdialenejší ¦ Sjumenning eller fjernere
+Cousin au 4e degré (4C) ¦ Bratranec alebo sesternica zo štvrtého kolena (4C) ¦ Femmenning (4C)
+Cousin au 5e degré (5C) ¦ Bratranec alebo sesternica z piateho kolena (5C) ¦ Seksmenning (5C)
+Cousin au 6e degré ou plus ¦ Bratranec alebo sesternica zo šiesteho kolena či vzdialenejší ¦ Sjumenning eller fjernere
 Noté. ¦ Zapísané. ¦ Notert.
 Nouveau test ¦ Nový test ¦ Ny test
 Personne testée ¦ Testovaná osoba ¦ Testet person
@@ -1754,7 +1754,7 @@ arrière-grands-parents ¦ prastarí rodičia ¦ oldeforeldre
 🎯 Ancêtres communs ¦ 🎯 Spoloční predkovia ¦ 🎯 Felles aner
 🤔 Ancêtres probables ¦ 🤔 Pravdepodobní predkovia ¦ 🤔 Sannsynlige aner
 Ancêtre commun encore inconnu ¦ Spoločný predok zatiaľ neznámy ¦ Felles ane ennå ukjent
-📍 Placer un cousin dans l’arbre ¦ 📍 Umiestniť bratranca do stromu ¦ 📍 Plasser et søskenbarn i treet
+📍 Placer un cousin dans l’arbre ¦ 📍 Umiestniť bratranca do stromu ¦ 📍 Plasser en slektning i treet
 Hors des valeurs connues. ¦ Mimo známych hodnôt. ¦ Utenfor de kjente verdiene.
 Probabilité ¦ Pravdepodobnosť ¦ Sannsynlighet
 Couple d’ancêtres ¦ Pár predkov ¦ Anepar

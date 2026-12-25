@@ -3,7 +3,7 @@ fr ¦ cs ¦ sv ¦ da
 Génération {g} ¦ Generace {g} ¦ Generation {g} ¦ Generation {g}
 ★ ancêtre commun ¦ ★ společný předek ¦ ★ gemensam anfader ¦ ★ fælles ane
 Comment sont-ils parents ? ¦ Jak jsou příbuzní? ¦ Hur är de släkt? ¦ Hvordan er de i familie?
-cousins issus de germains aussi par {name} (implexe) ¦ bratranci z druhého kolena také přes {name} (implex) ¦ tremänningar även via {name} (anförlust) ¦ halvfætre også via {name} (anetab)
+cousins issus de germains aussi par {name} (implexe) ¦ bratranci z druhého kolena také přes {name} (implex) ¦ tremänningar även via {name} (anförlust) ¦ tremænninger også via {name} (anetab)
 ⚠ Lieux sans position : {list} — écris « Nom 48.11, -1.68 » ¦ ⚠ Místa bez polohy: {list} — napiš „Název 48.11, -1.68“ ¦ ⚠ Platser utan position: {list} — skriv ”Namn 48.11, -1.68” ¦ ⚠ Steder uden position: {list} — skriv »Navn 48.11, -1.68«
 De la génération {a} à la génération {b}, le centre de la famille s’est déplacé de {km} km. ¦ Od generace {a} do generace {b} se střed rodiny posunul o {km} km. ¦ Från generation {a} till generation {b} flyttade släktens mittpunkt {km} km. ¦ Fra generation {a} til generation {b} flyttede familiens centrum sig {km} km.
 Centre de gravité de {n} générations, {km} km parcourus. ¦ Těžiště {n} generací, ušlá vzdálenost {km} km. ¦ Tyngdpunkt för {n} generationer, {km} km tillryggalagda. ¦ Tyngdepunkt for {n} generationer, {km} km tilbagelagt.
@@ -88,7 +88,7 @@ Lignes montrées au plus ¦ Nejvýš zobrazených řádků ¦ Högst antal visad
 Les correspondances ¦ Shody ¦ Matchningarna ¦ Matchene
 ADN partagé ¦ Sdílená DNA ¦ Delat DNA ¦ Delt DNA
 Correspondances au plus ¦ Nejvýš shod ¦ Högst antal matchningar ¦ Højst antal match
-Mes cousins ADN, par grand-parent ¦ Moji DNA bratranci podle prarodiče ¦ Mina DNA-kusiner, per morförälder/farförälder ¦ Mine DNA-fætre og -kusiner, pr. bedsteforælder
+Mes cousins ADN, par grand-parent ¦ Moji DNA bratranci podle prarodiče ¦ Mina DNA-kusiner, per mor- eller farförälder ¦ Mine DNA-fætre og -kusiner, pr. bedsteforælder
 La courbe = la colonne n° ¦ Křivka = sloupec č. ¦ Kurvan = kolumn nr ¦ Kurven = kolonne nr.
 Largeur des barres ¦ Šířka sloupců ¦ Staplarnas bredd ¦ Søjlernes bredde
 Une colonne autour du centre ¦ Jeden sloupec kolem středu ¦ En kolumn kring mitten ¦ Én kolonne omkring midten
@@ -320,44 +320,44 @@ Plus de décès que de naissances ¦ Více úmrtí než narození ¦ Fler dödsf
 {b} naissances et {d} décès de {from} à {to}, {c} crise marquée. ¦ {b} narození a {d} úmrtí od {from} do {to}, {c} označená krize. ¦ {b} födslar och {d} dödsfall från {from} till {to}, {c} markerad kris. ¦ {b} fødsler og {d} dødsfald fra {from} til {to}, {c} markeret krise.
 Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs enfants). ¦ Přidej děti: jméno, narození, úmrtí (a jejich sňatky, jejich děti). ¦ Lägg till barnen: ett namn, en födelse, en död (och deras vigslar, deras barn). ¦ Tilføj børnene: et navn, en fødsel, en død (og deres vielser, deres børn).
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Přidej osoby (narození, úmrtí, pohlaví) nebo vezmi ty z databáze („Z aplikace“). ¦ Lägg till personer (födelse, död, kön) eller ta dem från din databas (”Från appen”). ¦ Tilføj personer (fødsel, død, køn), eller tag dem fra din database (»Fra appen«).
-Issus d’issus de germains ¦ Bratranci z třetího kolena ¦ Fyrmänningar ¦ Tremændinger
+Issus d’issus de germains ¦ Bratranci z třetího kolena ¦ Fyrmänningar ¦ Firmænninger
 Ligne directe ¦ Přímá linie ¦ Rakt nedstigande led ¦ Direkte linje
-Oncles, tantes, neveux ¦ Strýcové, tety, synovci ¦ Farbröder, fastrar, syskonbarn ¦ Onkler, tanter, nevøer
+Oncles, tantes, neveux ¦ Strýcové, tety, synovci ¦ Farbröder, morbröder, fastrar, mostrar, syskonbarn ¦ Onkler, tanter, nevøer
 Cousins germains ¦ Bratranci a sestřenice ¦ Kusiner ¦ Fætre og kusiner
 Cousins issus de germains ¦ Bratranci z druhého kolena ¦ Tremänningar ¦ Halvfætre og halvkusiner
 Sans lien de sang ¦ Bez pokrevního vztahu ¦ Utan blodsband ¦ Uden blodsbånd
 Ajoute des personnes : un nom, la personne au-dessus (vide pour le haut), les années, le lien. ¦ Přidej osoby: jméno, osobu nad ní (prázdné pro vrchol), roky, vztah. ¦ Lägg till personer: ett namn, personen ovanför (tomt för toppen), åren, släktskapen. ¦ Tilføj personer: et navn, personen ovenover (tomt for toppen), årene, slægtskabet.
 Arbre en accordéon : {n} personnes, {r} sommets. ¦ Strom jako harmonika: {n} osob, {r} vrcholů. ¦ Dragspelsträd: {n} personer, {r} toppar. ¦ Harmonikatræ: {n} personer, {r} toppe.
 Arbre en accordéon : {n} personnes, {r} sommet. ¦ Strom jako harmonika: {n} osob, {r} vrchol. ¦ Dragspelsträd: {n} personer, {r} topp. ¦ Harmonikatræ: {n} personer, {r} top.
-parente|arrière-grand-père ¦ pradědeček ¦ gammelfarfar ¦ oldefar
-parente|grand-père ¦ dědeček ¦ farfar ¦ bedstefar
+parente|arrière-grand-père ¦ pradědeček ¦ gammelmorfar/-farfar ¦ oldefar
+parente|grand-père ¦ dědeček ¦ farfar/morfar ¦ bedstefar
 parente|père ¦ otec ¦ far ¦ far
 parente|moi ¦ já ¦ jag ¦ mig
 parente|sœur ¦ sestra ¦ syster ¦ søster
 parente|frère ¦ bratr ¦ bror ¦ bror
-parente|tante ¦ teta ¦ faster ¦ tante
-parente|oncle ¦ strýc ¦ farbror ¦ onkel
+parente|tante ¦ teta ¦ faster/moster ¦ tante
+parente|oncle ¦ strýc ¦ farbror/morbror ¦ onkel
 parente|cousin germain ¦ bratranec ¦ kusin ¦ fætter
 parente|cousine germaine ¦ sestřenice ¦ kusin ¦ kusine
-parente|grand-oncle ¦ prastrýc ¦ gammelfarbror ¦ grandonkel
+parente|grand-oncle ¦ prastrýc ¦ gammelfarbror/-morbror ¦ grandonkel
 parente|cousin germain de mon père ¦ otcův bratranec ¦ min fars kusin ¦ min fars fætter
-parente|cousin issu de germains ¦ bratranec z druhého kolena ¦ tremänning ¦ halvfætter
-parente|cousine issue de germains ¦ sestřenice z druhého kolena ¦ tremänning ¦ halvkusine
+parente|cousin issu de germains ¦ bratranec z druhého kolena ¦ tremänning ¦ tremænning
+parente|cousine issue de germains ¦ sestřenice z druhého kolena ¦ tremänning ¦ tremænning
 parente|fils ¦ syn ¦ son ¦ søn
 parente|fille ¦ dcera ¦ dotter ¦ datter
-parente|petit-fils ¦ vnuk ¦ sonson ¦ barnebarn
-parente|petite-fille ¦ vnučka ¦ sondotter ¦ barnebarn
+parente|petit-fils ¦ vnuk ¦ sonson/dotterson ¦ barnebarn
+parente|petite-fille ¦ vnučka ¦ sondotter/dotterdotter ¦ barnebarn
 parente|arrière-petit-fils ¦ pravnuk ¦ barnbarnsbarn ¦ oldebarn
-parente|neveu ¦ synovec ¦ brorson ¦ nevø
-parente|petit-neveu ¦ prasynovec ¦ brorsons son ¦ grandnevø
+parente|neveu ¦ synovec ¦ brorson/systerson ¦ nevø
+parente|petit-neveu ¦ prasynovec ¦ syskonbarnbarn ¦ grandnevø
 parente|parent ¦ rodič ¦ förälder ¦ forælder
 parente|frères et sœurs ¦ sourozenci ¦ syskon ¦ søskende
 parente|cousins germains ¦ bratranci ¦ kusiner ¦ fætre og kusiner
-parente|cousins issus de germains ¦ bratranci z druhého kolena ¦ tremänningar ¦ halvfætre og halvkusiner
-parente|cousins issus d’issus de germains ¦ bratranci z třetího kolena ¦ fyrmänningar ¦ tremændinger
+parente|cousins issus de germains ¦ bratranci z druhého kolena ¦ tremänningar ¦ tremænninger
+parente|cousins issus d’issus de germains ¦ bratranci z třetího kolena ¦ fyrmänningar ¦ firmænninger
 parente|parent et enfant ¦ rodič a dítě ¦ förälder och barn ¦ forælder og barn
 parente|oncle ou tante et neveu ou nièce ¦ strýc nebo teta a synovec nebo neteř ¦ farbror/morbror eller faster/moster och syskonbarn ¦ onkel eller tante og nevø eller niece
-parente|à la mode de Bretagne ¦ vzdálení příbuzní ¦ avlägsna släktingar ¦ fjerne slægtninge
+parente|à la mode de Bretagne ¦ vzdálení příbuzní ¦ avlägsna släktingar ¦ efter bretonsk skik
 parente|époux ¦ manželé ¦ makar ¦ ægtefæller
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Přidej vztahy: dvě osoby a jejich vztah (bratranci…), nebo je vezmi z databáze. ¦ Lägg till band: två personer och deras släktskap (kusiner…), eller ta dem från din databas. ¦ Tilføj bånd: to personer og deres slægtskab (fætre…), eller tag dem fra din database.
 Ajoute au moins deux personnes, puis ce que chacune est pour l’autre (ou prends-les dans ta base). ¦ Přidej aspoň dvě osoby a pak, kým je každá pro tu druhou (nebo je vezmi z databáze). ¦ Lägg till minst två personer och sedan vad var och en är för den andra (eller ta dem från din databas). ¦ Tilføj mindst to personer og derefter, hvad hver enkelt er for den anden (eller tag dem fra din database).
@@ -649,7 +649,7 @@ Combien au plus ¦ Kolik nejvýš ¦ Hur många högst ¦ Hvor mange højst
 Aucune correspondance avec des cM pour ce test (ou au-dessus du minimum choisi). ¦ Pro tento test není žádná shoda s cM (nebo nad zvoleným minimem). ¦ Inga matchningar med cM för det här testet (eller över det valda minimum). ¦ Ingen match med cM for denne test (eller over det valgte minimum).
 segments partagés, colorés par branche ¦ sdílené segmenty, obarvené podle větve ¦ delade segment, färgade efter gren ¦ delte segmenter, farvet efter gren
 Mes chromosomes peints ¦ Moje obarvené chromozomy ¦ Mina målade kromosomer ¦ Mine malede kromosomer
-Mes cousins ADN sur la règle des cM ¦ Moji DNA bratranci na pravítku cM ¦ Mina DNA-kusiner på cM-linjalen ¦ Mine DNA-fætre på cM-linealen
+Mes cousins ADN sur la règle des cM ¦ Moji DNA bratranci na pravítku cM ¦ Mina DNA-kusiner på cM-linjalen ¦ Mine DNA-fætre og -kusiner på cM-linealen
 par siècle de naissance ¦ podle století narození ¦ per födelsesekel ¦ pr. fødselsårhundrede
 Les métiers, siècle par siècle ¦ Povolání, století po století ¦ Yrkena, sekel för sekel ¦ Erhvervene, århundrede for århundrede
 largeur : nombre de personnes ; hauteur : part du métier ¦ šířka: počet osob; výška: podíl povolání ¦ bredd: antal personer; höjd: yrkets andel ¦ bredde: antal personer; højde: erhvervets andel
@@ -754,17 +754,17 @@ descendante ({k} générations) ¦ potomkyně ({k} generací) ¦ ättling ({k} g
 Arrière-arrière-petits-enfants ¦ Prapravnoučata ¦ Barnbarnsbarnsbarn ¦ Tipoldebørn
 Arrière-arrière-arrière-petits-enfants ¦ Praprapravnoučata ¦ Barnbarnsbarnsbarnsbarn ¦ Tip-tipoldebørn
 parente|mère ¦ matka ¦ mor ¦ mor
-parente|grand-mère ¦ babička ¦ farmor ¦ bedstemor
+parente|grand-mère ¦ babička ¦ farmor/mormor ¦ bedstemor
 parente|grand-parent ¦ prarodič ¦ mor- eller farförälder ¦ bedsteforælder
 parente|enfant ¦ dítě ¦ barn ¦ barn
 parente|petit-enfant ¦ vnouče ¦ barnbarn ¦ barnebarn
-parente|arrière-grand-mère ¦ prababička ¦ gammelfarmor ¦ oldemor
+parente|arrière-grand-mère ¦ prababička ¦ gammelmormor/-farmor ¦ oldemor
 parente|arrière-grand-parent ¦ praprarodič ¦ gammelförälder ¦ oldeforælder
-parente|arrière-arrière-grand-père ¦ prapradědeček ¦ gammelgammelfarfar ¦ tipoldefar
-parente|arrière-arrière-grand-mère ¦ praprababička ¦ gammelgammelfarmor ¦ tipoldemor
+parente|arrière-arrière-grand-père ¦ prapradědeček ¦ gammelgammelmorfar/-farfar ¦ tipoldefar
+parente|arrière-arrière-grand-mère ¦ praprababička ¦ gammelgammelmormor/-farmor ¦ tipoldemor
 parente|arrière-arrière-grand-parent ¦ prapraprarodič ¦ gammelgammelförälder ¦ tipoldeforælder
-parente|arrière-arrière-arrière-grand-père ¦ praprapradědeček ¦ gammelgammelgammelfarfar ¦ tip-tipoldefar
-parente|arrière-arrière-arrière-grand-mère ¦ prapraprababička ¦ gammelgammelgammelfarmor ¦ tip-tipoldemor
+parente|arrière-arrière-arrière-grand-père ¦ praprapradědeček ¦ gammelgammelgammelmorfar/-farfar ¦ tip-tipoldefar
+parente|arrière-arrière-arrière-grand-mère ¦ prapraprababička ¦ gammelgammelgammelmormor/-farmor ¦ tip-tipoldemor
 parente|arrière-arrière-arrière-grand-parent ¦ praprapraprarodič ¦ gammelgammelgammelförälder ¦ tip-tipoldeforælder
 parente|arrière-petite-fille ¦ pravnučka ¦ barnbarnsbarn ¦ oldebarn
 parente|arrière-petit-enfant ¦ pravnouče ¦ barnbarnsbarn ¦ oldebarn
@@ -851,7 +851,7 @@ Ajoute des lignes : un groupe (siècle, sexe, branche…), un âge, et « décé
 Aucune personne de la liste n’a une date de naissance et une date de décès. ¦ Žádná osoba ze seznamu nemá datum narození a datum úmrtí. ¦ Ingen person i listan har både födelse- och dödsdatum. ¦ Ingen person på listen har både fødsels- og dødsdato.
 Trisaïeul ¦ Prapradědeček ¦ Gammelgammelfarfar ¦ Tipoldefar
 Trisaïeuls ¦ Prapraprarodiče ¦ Gammelgammelföräldrar ¦ Tipoldeforældre
-Arrière-grand-père ¦ Pradědeček ¦ Gammelfarfar ¦ Oldefar
+Arrière-grand-père ¦ Pradědeček ¦ Gammelmorfar/-farfar ¦ Oldefar
 Grand-père ¦ Dědeček ¦ Farfar ¦ Bedstefar
 Ajoute des lignées : le métier de l’ancêtre, puis de son fils, de son petit-fils… et combien de fois. ¦ Přidej linie: povolání předka, pak jeho syna, vnuka… a kolikrát. ¦ Lägg till linjer: anans yrke, sedan sonens, sonsonens… och hur många gånger. ¦ Tilføj linjer: anens erhverv, derefter sønnens, sønnesønnens… og hvor mange gange.
 Même métier que le père ¦ Stejné povolání jako otec ¦ Samma yrke som fadern ¦ Samme erhverv som faderen

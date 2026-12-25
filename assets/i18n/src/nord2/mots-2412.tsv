@@ -1,0 +1,418 @@
+fr ¦ sk ¦ nb
+Postes occupés ¦ Zastávané miesta ¦ Stillinger
+=génération d’écart ¦ generácia rozdielu|generácie rozdielu|generácií rozdielu ¦ generasjons forskjell|generasjoners forskjell
+parente|un seul ancêtre commun ¦ len jeden spoločný predok ¦ bare én felles ane
+belle-famille ¦ rodina partnera ¦ svigerfamilie
+conjoint(e) de ¦ manžel/ka osoby ¦ gift med
+photo|Place ¦ Námestie ¦ Torg
+date|avant {d} ¦ pred {d} ¦ før {d}
+date|après {d} ¦ po {d} ¦ etter {d}
+date|vers {d} ¦ okolo {d} ¦ omkring {d}
+date|entre {d} et {f} ¦ medzi {d} a {f} ¦ mellom {d} og {f}
+=artiste ¦ umelec|umelci|umelcov ¦ artist|artister
+=cachée ¦ skrytá|skryté|skrytých ¦ skjult|skjulte
+=carré ¦ štvorec|štvorce|štvorcov ¦ rute|ruter
+=coéquipier ¦ spoluhráč|spoluhráči|spoluhráčov ¦ lagkamerat|lagkamerater
+=coéquipière ¦ spoluhráčka|spoluhráčky|spoluhráčok ¦ lagkamerat|lagkamerater
+=couleur ¦ farba|farby|farieb ¦ farge|farger
+=départ ¦ odchod|odchody|odchodov ¦ utflytting|utflyttinger
+=déplacé ¦ presunutý|presunuté|presunutých ¦ flyttet|flyttet
+=déverrouillée ¦ odomknutá|odomknuté|odomknutých ¦ opplåst|opplåste
+=étoile ¦ hviezdička|hviezdičky|hviezdičiek ¦ stjerne|stjerner
+=manquant ¦ chýbajúce|chýbajúce|chýbajúcich ¦ manglende|manglende
+=mise à jour ¦ aktualizácia|aktualizácie|aktualizácií ¦ oppdatering|oppdateringer
+=PDF ¦ PDF|PDF|PDF ¦ PDF|PDF-er
+=personnalisé ¦ vlastný|vlastné|vlastných ¦ tilpasset|tilpassede
+=portrait ¦ portrét|portréty|portrétov ¦ portrett|portretter
+=première ¦ premiéra|premiéry|premiéry ¦ premiere|premierer
+=prénom ¦ krstné meno|krstné mená|krstných mien ¦ fornavn|fornavn
+=refusée ¦ odmietnutá|odmietnuté|odmietnutých ¦ avvist|avviste
+=renseigné ¦ vyplnené|vyplnené|vyplnených ¦ utfylt|utfylte
+=rôle ¦ rola|roly|rolí ¦ rolle|roller
+=scène ¦ scéna|scény|scény ¦ scene|scener
+=soldat ¦ vojak|vojaci|vojakov ¦ soldat|soldater
+=trésor ¦ poklad|poklady|pokladov ¦ skatt|skatter
+=verrouillée ¦ zamknutá|zamknuté|zamknutých ¦ låst|låste
+date|avant {a} ¦ pred rokom {a} ¦ før {a}
+date|après {a} ¦ po roku {a} ¦ etter {a}
+date|vers {a} ¦ okolo roku {a} ¦ omkring {a}
+date|entre {a} et {b} ¦ medzi rokmi {a} a {b} ¦ mellom {a} og {b}
+posted|Affichée ¦ Vylepené ¦ Oppslått
+food-trades|Alimentation ¦ Potravinárstvo ¦ Matfag
+light-up|Allumer ¦ Rozsvietiť ¦ Lys opp
+former|Ancien ¦ Bývalý ¦ Tidligere
+advertised|Annonce ¦ Ohlasované ¦ Annonsert
+camera|Appareil ¦ Fotoaparát ¦ Kamera
+finish|Arrivée ¦ Cieľ ¦ Mål
+rounded|Arrondi ¦ Zaoblený ¦ Avrundet
+saves|Arrêts ¦ Zákroky ¦ Redninger
+order|Arrêté ¦ Výnos ¦ Vedtak
+arrested|Arrêté ¦ Zatknutý ¦ Arrestert
+bring-forward|Avancer ¦ Preniesť dopredu ¦ Flytt frem
+push-in|Avancée ¦ Nájazd ¦ Innzooming
+balloon|Ballon ¦ Balón ¦ Ballong
+bend|Bande ¦ Šikmé brvno ¦ Skråbjelke
+bend-sinister|Barre ¦ Ľavé šikmé brvno ¦ Venstre skråbjelke
+bookcase|Bibliothèque ¦ Knižnica ¦ Bokhylle
+billiard-table|Billard ¦ Biliardový stôl ¦ Biljardbord
+white|Blanche ¦ Biela ¦ Hvit
+woods|Bois ¦ Les ¦ Skog
+bordeaux|Bordeaux ¦ Bordeaux ¦ Bordeaux
+baton|Bâton ¦ Štafetový kolík ¦ Stafettpinne
+fee|Cachet ¦ Honorár ¦ Honorar
+countryside|Campagne ¦ Vidiek ¦ Landsbygd
+canal|Canal ¦ Prieplav ¦ Kanal
+capitalised|Capitale ¦ S veľkým písmenom ¦ Stor
+temperament|Caractère ¦ Temperament ¦ Temperament
+four-of-a-kind|Carré ¦ Štyri rovnaké ¦ Fire like
+square|Case ¦ Pole ¦ Felt
+warmth|Chaleur ¦ Teplé tóny ¦ Varme
+chamber|Chambre ¦ Komora ¦ Kammer
+circuit|Circuit ¦ Okruh ¦ Racerbane
+citation|Citation ¦ Citácia ¦ Kildehenvisning
+commendation|Citation ¦ Pochvala v rozkaze ¦ Hedersomtale
+quotes|Citations ¦ Citáty ¦ Sitater
+commendations|Citations ¦ Pochvaly v rozkazoch ¦ Hedersomtaler
+auriga|Cocher ¦ Povozník ¦ Kusken
+spot|Coin ¦ Kútik ¦ Sted
+command|Commande ¦ Príkaz ¦ Kommando
+control|Commande ¦ Ovládanie ¦ Styring
+committee|Commission ¦ Komisia ¦ Utvalg
+sold-out|Complet ¦ Vypredané ¦ Utsolgt
+counter|Compteur ¦ Počítadlo ¦ Teller
+console|Console ¦ Konzola ¦ Konsoll
+match|Correspondance ¦ Zhoda ¦ Treff
+correspondence|Correspondances ¦ Korešpondencia ¦ Korrespondanse
+corsican|Corse ¦ Korzičtina ¦ Korsikansk
+lane|Couloir ¦ Dráha ¦ Bane
+curve|Courbe ¦ Krivka ¦ Kurve
+lines|Courbes ¦ Čiarové grafy ¦ Linjer
+contours|Courbes ¦ Vrstevnice ¦ Høydekurver
+coverage|Couverture ¦ Pokrytie ¦ Dekning
+roofing|Couverture ¦ Krytina ¦ Tak
+premiere|Création ¦ Premiéra ¦ Urpremiere
+founded|Création ¦ Založenie ¦ Grunnlagt
+cuisine|Cuisine ¦ Kuchyňa ¦ Matkultur
+strength|Degré ¦ Obsah alkoholu ¦ Alkoholprosent
+before|Devant ¦ Pred ¦ Foran
+audience|Devant ¦ Publikum ¦ Publikum
+diffuse|Diffusion ¦ Difúzia ¦ Diffus
+distribution|Distribution ¦ Distribúcia ¦ Distribusjon
+files|Dossiers ¦ Spisy ¦ Saker
+duty|Droit ¦ Poplatok ¦ Avgift
+straight|Droite ¦ Rovná ¦ Rett
+upright|Droite ¦ Stojaté ¦ Oppreist
+straight|Droits ¦ Rovné ¦ Rette
+departure|DÉPART ¦ ODCHOD ¦ AVREISE
+home|Début ¦ Home ¦ Home
+start|Départ ¦ Štart ¦ Start
+movement|Déplacement ¦ Pohyb ¦ Flytting
+count|Effectif ¦ Počet ¦ Antall
+plot|Emplacement ¦ Hrobové miesto ¦ Gravsted
+registration|Enregistrement ¦ Registrácia ¦ Registrering
+in|Entre ¦ Dnu ¦ I
+try-it|Essai ¦ Vyskúšať ¦ Prøv
+test|Essai ¦ Test ¦ Test
+use|Exploitation ¦ Využitie ¦ Utnyttelse
+outside|Extérieur ¦ Vonkajšia strana ¦ Utside
+record|FICHE ¦ KARTA ¦ OPPFØRING
+fact|Fait ¦ Fakt ¦ Faktum
+status-light|Feu ¦ Kontrolka ¦ Signallys
+sheet|Feuille ¦ Hárok ¦ Ark
+sheets|Feuilles ¦ Hárky ¦ Ark
+records|Fiches ¦ Karty ¦ Oppføringer
+girl|Fille ¦ Dievča ¦ Jente
+function|Fonction ¦ Funkcia ¦ Funksjon
+backgrounds|Fonds ¦ Pozadia ¦ Bakgrunner
+forms|Formes ¦ Podoby ¦ Former
+frieze|Frise ¦ Vlys ¦ Frise
+merge|Fusion ¦ Zlúčenie ¦ Slå sammen
+festival|Fête ¦ Slávnosť ¦ Fest
+grand|Grand ¦ Grand ¦ Grand
+quantity|Grandeur ¦ Veličina ¦ Størrelse
+standardise|Harmoniser ¦ Zjednotiť ¦ Standardiser
+identifier|Identifiant ¦ Identifikátor ¦ Identifikator
+subscript|Indice ¦ Dolný index ¦ Senket skrift
+registration|Inscription ¦ Registrácia ¦ Registrering
+settlement|Installation ¦ Usadenie ¦ Bosetting
+untraceable|Introuvable ¦ Nevypátrateľný ¦ Ikke til å spore opp
+domestic|Intérieur ¦ Vnútroštátny ¦ Innenlands
+finding-aid|Inventaire ¦ Archívna pomôcka ¦ Arkivfortegnelse
+finding-aids|Inventaires ¦ Archívne pomôcky ¦ Arkivfortegnelser
+invited|Invité ¦ Pozvaný ¦ Invitert
+newspaper|Journal ¦ Noviny ¦ Avis
+logs|Journaux ¦ Denníky ¦ Logger
+a|La ¦ A ¦ A
+roll|Lancer ¦ Hodiť ¦ Kast
+start|Lancer ¦ Spustiť ¦ Start
+reading|Lecture ¦ Čítanie ¦ Lesing
+fours|Les 4 ¦ Štvorky ¦ Firerne
+row|Ligne ¦ Riadok ¦ Rad
+lines|Lignes ¦ Čiary ¦ Linjer
+play|Lire ¦ Prehrať ¦ Spill av
+reads|Lit ¦ Číta ¦ Leser
+libretto|Livret ¦ Libreto ¦ Libretto
+luminosity|Luminosité ¦ Svietivosť ¦ Luminans
+legend|Légende ¦ Legenda ¦ Tegnforklaring
+english-channel|Manche ¦ Lamanšský prieliv ¦ Den engelske kanal
+manila|Manille ¦ Manila ¦ Manila
+mock-up|Maquette ¦ Maketa ¦ Skisse
+dealer|Marchand ¦ Obchodník ¦ Kunsthandler
+married|Marié ¦ Ženatý ¦ Gift
+teacher|Maître ¦ Učiteľ ¦ Lærer
+honours|Mention ¦ Vyznamenanie ¦ Utmerkelse
+mention|Mention ¦ Zmienka ¦ Påtegning
+charges|Meubles ¦ Figúry ¦ Skjoldfigurer
+e|Mi ¦ E ¦ E
+habitat|Milieu ¦ Prostredie ¦ Leveområde
+minor|Mineur ¦ Neplnoletý ¦ Mindreårig
+model|Modèle ¦ Model ¦ Modell
+models|Modèles ¦ Modely ¦ Modeller
+minus|Moins ¦ Mínus ¦ Minus
+months|Mois ¦ Mesiace ¦ Måneder
+coin|Monnaie ¦ Minca ¦ Mynt
+monsieur|Monsieur ¦ Monsieur ¦ Monsieur
+pieces|Morceaux ¦ Kusy ¦ Biter
+reason|Motif ¦ Dôvod ¦ Grunn
+morris|Moulin ¦ Mlynček ¦ Mølle
+movement|Mouvement ¦ Hnutie ¦ Bevegelse
+medium|Moyenne ¦ Stredná ¦ Middels
+tag|Médaille ¦ Známka ¦ ID-brikke
+blend|Mélanger ¦ Prelínať ¦ Bland
+dissertation|Mémoire ¦ Diplomová práca ¦ Masteroppgave
+nature|Nature ¦ Príroda ¦ Natur
+surname|Nom ¦ Priezvisko ¦ Etternavn
+surname|Nom : ¦ Priezvisko: ¦ Etternavn:
+normals|Normales ¦ Klimatické normály ¦ Normaler
+short-story|Nouvelle ¦ Poviedka ¦ Novelle
+lens|Objectif ¦ Objektív ¦ Objektiv
+subject|Objet ¦ Predmet ¦ Emne
+sightings|Observations ¦ Pozorovania ¦ Observasjoner
+registrar|Officier ¦ Matrikár ¦ Registerfører
+opened|Ouverte ¦ Otvorené ¦ Åpnet
+aperture|Ouverture ¦ Clona ¦ Blender
+loan|PRÊT ¦ VÝPOŽIČKA ¦ LÅN
+career|Parcours ¦ Kariéra ¦ Karriere
+journey|Parcours ¦ Cesta ¦ Reise
+sharing|Partage ¦ Zdieľanie ¦ Deling
+moved-away|Parti ¦ Odsťahoval sa ¦ Flyttet
+per-pale|Parti ¦ Polený ¦ Kløvd
+appearance|Participation ¦ Účasť ¦ Medvirkning
+game|Partie ¦ Hra ¦ Parti
+left|Partie ¦ Odišlo ¦ Borte
+games|Parties ¦ Hry ¦ Partier
+parts|Parties ¦ Časti ¦ Deler
+pass|Passer ¦ Pasovať ¦ Pass
+assists|Passes ¦ Asistencie ¦ Målgivende pasninger
+paint|Peinture ¦ Farba ¦ Maling
+chess-clock|Pendule ¦ Šachové hodiny ¦ Sjakkur
+licences|Permis ¦ Vodičské preukazy ¦ Førerkort
+pers-e|Persée ¦ Persée ¦ Persée
+young-one|Petit ¦ Mláďa ¦ Unge
+offspring|Petits ¦ Mláďatá ¦ Unger
+track|Piste ¦ Stopa ¦ Spor
+tracks|Pistes ¦ Stopy ¦ Spor
+rooms|Pièces ¦ Miestnosti ¦ Rom
+pieces|Pièces ¦ Dieliky ¦ Brikker
+ordinaries|Pièces ¦ Heroldské figúry ¦ Heroldsfigurer
+number-plate|Plaque ¦ Evidenčné číslo ¦ Skilt
+disc|Plateau ¦ Kotúč ¦ Skive
+plus|Plus ¦ Plus ¦ Pluss
+points|Points ¦ Body ¦ Poeng
+police|Police ¦ Polícia ¦ Politi
+range|Portée ¦ Dosah ¦ Rekkevidde
+litter|Portée ¦ Vrh ¦ Kull
+span|Portée ¦ Rozpätie ¦ Spennvidde
+premiere|Première ¦ Premiéra ¦ Premiere
+prime|Prime ¦ Príma ¦ Prim
+product|Produit ¦ Súčin ¦ Produkt
+precision|Précision ¦ Presnosť ¦ Nøyaktighet
+preprint|Prépublication ¦ Preprint ¦ Forhåndspublisering
+presentation|Présentation ¦ Prezentácia ¦ Presentasjon
+presenter|Présentation ¦ Moderátor ¦ Programleder
+ready|Prêt ¦ Pripravený ¦ Klar
+public|Public ¦ Verejné ¦ Offentlig
+banns|Publications ¦ Ohlášky ¦ Lysing
+posted|Publiée ¦ Zverejnené ¦ Lagt ut
+peach|Pêche ¦ Broskyňová ¦ Fersken
+quarters|Quartiers ¦ Štvrtiny ¦ Anevåpen
+quebec-city|Québec ¦ Quebec ¦ Quebec by
+sort|Ranger ¦ Zoradiť ¦ Sorter
+tidy-up|Ranger ¦ Upratať ¦ Rydd opp
+stored-at|Rangé ¦ Uložené v ¦ Oppbevart
+ratio|Rapport ¦ Pomer ¦ Forhold
+zoom-in|Rapprocher ¦ Priblížiť ¦ Zoom inn
+jurisdiction|Rattachement ¦ Príslušnosť ¦ Jurisdiksjon
+takings|Recette ¦ Tržby ¦ Inntekter
+income|Recette ¦ Príjem ¦ Inntekt
+income|Recettes ¦ Príjmy ¦ Inntekter
+recognition|Reconnaissance ¦ Uznanie ¦ Anerkjennelse
+watch|Regarder ¦ Pozerať ¦ Se
+run-again|Relancer ¦ Spustiť znova ¦ Kjør på nytt
+reroll|Relancer ¦ Hodiť znova ¦ Kast på nytt
+reading|Relevé ¦ Odpočet ¦ Avlesning
+cover-versions|Reprises ¦ Coververzie ¦ Coverversjoner
+representation|Représentation ¦ Zobrazenie ¦ Fremstilling
+markers|Repères ¦ Značky ¦ Markører
+landmarks|Repères ¦ Orientačné body ¦ Landemerker
+return|Retour ¦ Návrat ¦ Hjemkomst
+pension|Retraite ¦ Penzia ¦ Pensjon
+dress|Robe ¦ Šaty ¦ Kjole
+rock-n-roll|Rock ¦ Rock ’n’ roll ¦ Rock ’n’ roll
+rounded|Ronde ¦ Zaoblená ¦ Rundskrift
+rose|Rose ¦ Ruža ¦ Rose
+tape|Ruban ¦ Páska ¦ Strimmel
+rulers|Règles ¦ Pravítka ¦ Linjaler
+diet|Régime ¦ Diéta ¦ Kosthold
+hold|Réserve ¦ Rezerva ¦ Reserve
+union|Réunion ¦ Zjednotenie ¦ Union
+sable|Sable ¦ Čierna ¦ Sort
+room|Salle ¦ Sála ¦ Sal
+scorpius|Scorpion ¦ Škorpión ¦ Skorpionen
+meaning|Sens ¦ Význam ¦ Betydning
+pedestal|Socle ¦ Podstavec ¦ Sokkel
+loner|Solitaire ¦ Samotár ¦ Einstøing
+output|Sortie ¦ Výstup ¦ Utdata
+release|Sortie ¦ Vydanie ¦ Utgivelse
+outing|Sortie ¦ Vychádzka ¦ Utflukt
+releases|Sorties ¦ Vydania ¦ Utgivelser
+outings|Sorties ¦ Vychádzky ¦ Utflukter
+run|Suite ¦ Postupka ¦ Rekke
+next|Suite ¦ Ďalej ¦ Neste
+national-team|Sélection ¦ Reprezentácia ¦ Landslag
+table|TABLEAU ¦ TABUĽKA ¦ TABELL
+board|Tableau ¦ Nástenka ¦ Tavle
+painting|Tableau ¦ Obraz ¦ Maleri
+scene|Tableau ¦ Obraz ¦ Tablå
+height|Taille ¦ Výška ¦ Høyde
+fieldwork|Terrain ¦ Práca v teréne ¦ Feltarbeid
+ground|Terrain ¦ Terén ¦ Underlag
+random-seed|Tirage ¦ Náhodné semienko ¦ Tilfeldighetsfrø
+print|Tirage ¦ Fotografia ¦ Kopi
+rook|Tour ¦ Veža ¦ Tårn
+tower|Tour ¦ Veža ¦ Tårn
+filmed|Tourné ¦ Natočené ¦ Filmet
+trace|Trace ¦ Stopa ¦ Spor
+processing-activity|Traitement ¦ Spracovanie ¦ Behandlingsaktivitet
+alterations|Transformations ¦ Úpravy ¦ Endringer
+around|Vers ¦ Okolo ¦ Omkring
+virgo|Vierge ¦ Panna ¦ Jomfruen
+view|Vue ¦ Zobrazenie ¦ Visning
+seen|Vue ¦ Zobrazené ¦ Sett
+views|Vues ¦ Zobrazenia ¦ Visninger
+bass|basse ¦ bas ¦ bass
+half-note|blanche ¦ polová nota ¦ halvnote
+woods|bois ¦ lesy ¦ skoger
+tile|carreau ¦ dlaždica ¦ flis
+cent|cent ¦ cent ¦ cent
+close|clôture ¦ záver ¦ slutt
+correspondence|correspondance ¦ korešpondencia ¦ korrespondanse
+original|création ¦ originál ¦ original
+king|dame ¦ dáma ¦ dam
+coins|deniers ¦ mince ¦ mynter
+mild|doux ¦ mierne ¦ mildt
+entrance|entrée ¦ vchod ¦ inngang
+starter|entrée ¦ predjedlo ¦ forrett
+fact|fait ¦ fakt ¦ faktum
+girl|fille ¦ dievča ¦ jente
+girls|filles ¦ dievčatá ¦ jenter
+casting|fonte ¦ odlievanie ¦ støping
+fort|fort ¦ pevnosť ¦ fort
+weak|fragile ¦ slabé ¦ svak
+cool|frais ¦ chladno ¦ kjølig
+grads|grades ¦ grady ¦ gon
+gate|grille ¦ mreža ¦ gitter
+grille|grille ¦ mreža ¦ gitter
+not-found|introuvable ¦ nenájdené ¦ ikke funnet
+start|lancer ¦ spustiť ¦ start
+relationship|lien ¦ príbuzenský vzťah ¦ slektskap
+marr|mar. ¦ sob. ¦ g.
+owner|maître ¦ majiteľ ¦ eier
+dissertation|mémoire ¦ diplomová práca ¦ masteroppgave
+crotchet|noire ¦ štvrťová nota ¦ fjerdedelsnote
+nominated|nommé ¦ nominovaný ¦ nominert
+pawn|pion ¦ pešiak ¦ bonde
+dots|points ¦ bodky ¦ prikket
+lead-role|principal ¦ hlavná úloha ¦ hovedrolle
+ready|prêt ¦ pripravené ¦ klar
+bullet|puce ¦ odrážka ¦ kulepunkt
+encore|rappel ¦ prídavok ¦ ekstranummer
+callback|rappel ¦ druhé kolo konkurzu ¦ callback
+living-room|salon ¦ obývačka ¦ stue
+stage|scène ¦ javisko ¦ scene
+scenario|scénario ¦ scenár ¦ scenario
+sous|sous ¦ sou ¦ sous
+abolition|suppression ¦ zrušenie ¦ oppheving
+cancelled|supprimé ¦ zrušený ¦ innstilt
+abolished|supprimée ¦ zrušená ¦ opphevet
+over|sur ¦ za ¦ over
+table|tableau ¦ tabuľka ¦ tabell
+rotated|tournée ¦ otočené ¦ rotert
+votes|voix ¦ hlasy ¦ stemmer
+cart|Écarté ¦ Écarté ¦ Écarté
+ladder|Échelle ¦ Rebrík ¦ Stige
+burst|Éclat ¦ Výbuch ¦ Stjerneform
+writes|Écrit ¦ Píše ¦ Skriver
+written-to|Écrit ¦ Komu písané ¦ Skrevet til
+writing|Écrit ¦ Písanie ¦ Skriving
+team|Écurie ¦ Tím ¦ Team
+proofs|Épreuves ¦ Skúšobné tlače ¦ Prøvetrykk
+equator|Équateur ¦ Rovník ¦ Ekvator
+established|Établi ¦ Preukázané ¦ Fastslått
+stop|étape ¦ zastávka ¦ stopp
+offices|études ¦ kancelárie ¦ kontorer
+instrumentation|Effectif ¦ Obsadenie ¦ Besetning
+burgundy|Bordeaux ¦ Bordó ¦ Vinrød
+desk|Bureau ¦ Písací stôl ¦ Skrivebord
+stone|Pierre ¦ Kameň ¦ Stein
+fence|Clôture ¦ Plot ¦ Gjerde
+notebook|Carnet ¦ Zápisník ¦ Notatbok
+necklace|Collier ¦ Náhrdelník ¦ Halskjede
+echo-delay|Délai ¦ Delay ¦ Delay
+chips|Jetons ¦ Žetóny ¦ Sjetonger
+acte ¦ záznam ¦ dokument
+arrivée ¦ príchod ¦ ankomst
+association ¦ spolok ¦ forening
+bien ¦ majetok ¦ eiendel
+blanche ¦ prázdna ¦ tom
+bout ¦ trumf ¦ bout
+circuit ¦ okruh ¦ rundtur
+citation ¦ citát ¦ sitat
+commande ¦ príkaz ¦ kommando
+correspondance ¦ zhoda ¦ treff
+dame ¦ dáma ¦ dronning
+disque ¦ platňa ¦ plate
+ensemble ¦ obe pohlavia ¦ begge kjønn
+entrée ¦ záznam ¦ post
+fait ¦ hotovo ¦ gjort
+feuille ¦ hárok ¦ ark
+fonction ¦ funkcia ¦ stilling
+fonte ¦ liatina ¦ støpejern
+heure ¦ hodina ¦ time
+lancer ¦ hod ¦ kast
+lien ¦ odkaz ¦ lenke
+lignée ¦ línia ¦ linje
+livre ¦ kniha ¦ bok
+mesure prise ¦ vykonané meranie ¦ måling
+métier ¦ povolanie ¦ yrke
+nouvelle ¦ nová ¦ ny
+papier ¦ papier ¦ papir
+passage ajouté ¦ pridaný úryvok ¦ passasje lagt til
+petit ¦ mláďa ¦ unge
+pion ¦ kameň ¦ brikke
+pièce ¦ predmet ¦ gjenstand
+planche ¦ strana ¦ side
+police ¦ písmo ¦ skrifttype
+rappel ¦ pripomienka ¦ påminnelse
+rush ¦ záber ¦ klipp
+salon ¦ veľtrh ¦ messe
+sortie ¦ výprava ¦ tur
+sélection ¦ štart v reprezentácii ¦ landskamp
+tableau ¦ tabuľa ¦ tavle
+tirage ¦ odtlačok ¦ trykk
+tournée ¦ turné ¦ turné
+étape ¦ krok ¦ trinn
+étude ¦ kancelária ¦ kontor
+top-view|Dessus ¦ Hore ¦ Over
+street-map|Plan ¦ Plán ¦ Plan
+startup|Ouverture ¦ Spustenie ¦ Oppstart

@@ -1,0 +1,540 @@
+fr ¦ ro
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Mărește pe o provincie…
+Suisse entière ¦ Întreaga Elveție
+📍 Zoomer sur un canton… ¦ 📍 Mărește pe un canton…
+Luxembourg entier ¦ Întregul Luxemburg
+Europe entière ¦ Întreaga Europă
+Scandinavie ¦ Scandinavia
+Europe centrale ¦ Europa Centrală
+Balkans ¦ Balcani
+Limites des départements par-dessus les communes ¦ Limitele departamentelor peste comune
+Limites des provinces par-dessus les communes ¦ Limitele provinciilor peste comune
+Limites des cantons par-dessus les communes ¦ Limitele cantoanelor peste comune
+Mes deux couleurs… ¦ Cele mele două culori…
+Couleur de la classe 1 ¦ Culoarea clasei 1
+Couleur de la classe 2 ¦ Culoarea clasei 2
+Couleur de la classe 3 ¦ Culoarea clasei 3
+Couleur de la classe 4 ¦ Culoarea clasei 4
+Couleur de la classe 5 ¦ Culoarea clasei 5
+Couleur de la classe 6 ¦ Culoarea clasei 6
+Couleur de la classe 7 ¦ Culoarea clasei 7
+Couleur de la classe 8 ¦ Culoarea clasei 8
+Couleur de la classe 9 ¦ Culoarea clasei 9
+Mes seuils… ¦ Pragurile mele…
+Mes seuils (ex. 5; 10; 50) ¦ Pragurile mele (ex. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Grup (culoare, opțional)
+Lien (cousins germains…) ¦ Legătură (veri primari…)
+A (ligne) ¦ A (rând)
+B (colonne) ¦ B (coloană)
+Couleur de A ¦ Culoarea lui A
+Lissage (vide = automatique) ¦ Netezire (gol = automată)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Cercuri (km, ex. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Strămoși posibili (gol = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Dublare (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Decedat tânăr: înainte de … ani
+Morts avant 1 an ¦ Decedați înainte de 1 an
+Morts jeunes ¦ Decedați tineri
+Tranches de ¦ Intervale de
+Distance moyenne ¦ Distanța medie
+Naissance : sourcée ¦ Naștere: cu sursă
+Naissance : sans source ¦ Naștere: fără sursă
+Naissance : manquante ¦ Naștere: lipsă
+Mariage : sourcée ¦ Căsătorie: cu sursă
+Mariage : sans source ¦ Căsătorie: fără sursă
+Mariage : manquante ¦ Căsătorie: lipsă
+Décès : sourcée ¦ Deces: cu sursă
+Décès : sans source ¦ Deces: fără sursă
+Décès : manquante ¦ Deces: lipsă
+# oublie-option
+Couleur « Dépouillé » ¦ Culoare „Indexat”
+Couleur « Vu, rien trouvé » ¦ Culoare „Văzut, nimic găsit”
+Couleur « À faire » ¦ Culoare „De făcut”
+Couleur « Acte trouvé (source) » ¦ Culoare „Act găsit (sursă)”
+Correspondance (cousin) ¦ Potrivire (verișor)
+Logarithmique (petits cM lisibles) ¦ Logaritmic (cM mici lizibili)
+Lissage (0 = automatique) ¦ Netezire (0 = automat)
+Trait de chaque ligne ¦ Grosimea fiecărei linii
+Chiffre (facultatif) ¦ Cifră (opțional)
+Toujours (sans se chevaucher) ¦ Mereu (fără a se suprapune)
+Chaque image montre ¦ Fiecare imagine arată
+Grand secteur (12) ¦ Sector mare (12)
+Nombre de mentions ¦ Număr de mențiuni
+Elles se rencontrent ¦ Se întâlnesc
+Curseur ▶ ¦ Cursor ▶
+Bleu / rose ¦ Albastru / roz
+Premier chiffre (↑) ¦ Prima cifră (↑)
+Commune (sans regrouper) ¦ Localitate (fără grupare)
+Dates de vie ¦ Date de viață
+Quartier (0, 1, 2…) ¦ Sfert (0, 1, 2…)
+Combien de quartiers ¦ Câte sferturi
+Ancienne commune ¦ Fosta localitate
+Disparue (fusion) ¦ Dispărută (fuziune)
+Autre valeur ¦ Altă valoare
+Couleurs bien distinctes ¦ Culori bine distincte
+Archives municipales ¦ Arhivele municipale
+De face ¦ De față
+Nombre de billes ¦ Număr de bile
+pers. ¦ pers.
+Égale ¦ Egală
+Rail gris sous chaque barre ¦ Bară gri sub fiecare coloană
+Proportion (courbes comparables) ¦ Proporție (curbe comparabile)
+Tige ¦ Tijă
+Bien droit ¦ Perfect dreaptă
+Nom (mois, heure…) ¦ Nume (lună, oră…)
+Autres liens (implexe : doubles cousins…) ¦ Alte legături (implex: verișori dubli…)
+Possibles (vide = 1, 2, 4…) ¦ Posibile (gol = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Provine din (gol = ghicit)
+Hauteur du dessin (vide = toute seule) ¦ Înălțimea desenului (gol = automat)
+Testeur ¦ Persoană testată
+Des ronds (taille = valeur) ¦ Cercuri (mărime = valoare)
+Légende : case normale ¦ Legendă: celulă normală
+Légende : bleu clair ¦ Legendă: albastru deschis
+Légende : bleu ¦ Legendă: albastru
+# oublie-option
+Légende : noir ¦ Legendă: negru
+Légende : pointillé ¦ Legendă: punctat
+Légende : rayé ¦ Legendă: cu dungi
+# oublie-app-js-211
+Archive papier ¦ Arhivă pe hârtie
+Archive bleu ¦ Arhivă albastră
+Archive vert ¦ Arhivă verde
+Archive rouge ¦ Arhivă roșie
+Archive violet ¦ Arhivă violet
+Archive orange ¦ Arhivă portocalie
+Saumon clair ¦ Somon deschis
+Jaune doux ¦ Galben pal
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Actor, actriță, performer
+Architecte ¦ Arhitect
+Écrivain · journaliste ¦ Scriitor · jurnalist
+Alpiniste ¦ Alpinist
+Explorateur ¦ Explorator
+Savoir ¦ Cunoaștere
+Inventeur ¦ Inventator
+Vie publique ¦ Viață publică
+Homme / femme politique ¦ Politician / politiciană
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Semn de carte (favorit)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Pastile de stare (Sosa, în viață, urmărit…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ TEXT
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Butoane fără umbră
+Onglets de classeur ¦ File de clasor
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 Recensăminte SocFace (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ joi
+ven. ¦ vin.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Cifrele mele de cercetare
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Revenirea (recapturare)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Scorpion
+Lyre ¦ Lira
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Centrul de greutate pe generație
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Sanatorii
+Hippodromes ¦ Hipodromuri
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Galerie: steaguri din Europa de Vest
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Galerie: steaguri din Europa de Nord
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Galerie: steaguri din Europa Centrală
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Galerie: steaguri din Europa de Sud și Balcani
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Galerie: steaguri din Europa de Est
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Galerie: steaguri din Americi
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Galerie: steaguri din Asia
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Galerie: steaguri din Africa
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Galerie: steaguri din Oceania
+# oublie-heritage-lot8-ciel-m
+thermes ¦ terme
+# oublie-heritage-telech-b-vi
+fontaine ¦ fântână
+# oublie-heritage-telech-b-vi
+lavoir ¦ spălătorie publică
+puits ¦ fântână
+# oublie-app-ui-js-8
+recueils ¦ culegeri
+# oublie-heritage-telech-b-vi
+calvaire ¦ calvar
+oratoire ¦ paraclis
+pigeonnier ¦ porumbar
+borne ¦ piatră de kilometraj
+douane ¦ vamă
+octroi ¦ taxă de intrare în oraș
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Cromozomi
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Cifrele mele de cercetare
+# oublie-look_formes
+Pleins ¦ Pline
+# oublie-raccourcis
+clic ¦ clic
+# oublie-design_sheets
+Bandeau photo large ¦ Bandă foto lată
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Ordinea rubricilor din dreapta imaginii deschise. O rubrică ascunsă își păstrează conținutul: pur și simplu nu mai este afișată.
+# oublie-controle
+alertes ¦ alerte
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged) este formatul pe care îl pot citi toate programele de genealogie: el este cel de care ai nevoie ca să trimiți arborele tău unui văr sau să-l pui pe Geneanet.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ O copie a arborelui de deschis printr-un dublu clic, fără aplicație și fără internet. Nimic din ea nu poate fi modificat; persoanele în viață și fișele confidențiale nu sunt incluse.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Alte programe și site-uri citesc genealogia ta: Geneanet, Gramps, FamilySearch, agenda ta, contactele tale, Google Earth, Obsidian, Gephi. Pentru un fișier de partajat, persoanele în viață și fișele confidențiale sunt ascunse, ca în GEDCOM-ul „pentru partajare”.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Toate sursele din baza ta, pentru Zotero, EndNote, JabRef sau un procesor de text: titlu, autori, editor sau serviciu de arhivă, dată, adresă, cotă, note. Diacriticele rămân diacritice.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Ordinea arborelui urmează numerele Sosa (strămoși) sau d'Aboville (descendenți): persoana, părinții ei, bunicii ei…
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ O fișă pe pagină: fiecare persoană începe în partea de sus a unei pagini. Una după alta: fișele se succed, cartea are mai puține pagini.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Fișierul este citit mai întâi: vezi câte persoane, familii, locuri și surse va adăuga și de unde provine (Gramps, Ancestry, MyHeritage…). Totul este adăugat alături de baza ta; imediat după, „↶ Anulează” înlătură tot. Pentru arborele unui văr, „Unește un arbore” compară mai întâi fișă cu fișă.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Fișiere care nu sunt arbori: înregistrările unui cerc, un tabel Excel al familiei tale, referințe bibliografice, locuri din Google Earth. Fiecare este citit mai întâi: vezi ce va intra, corectezi coloanele, iar imediat după, „↶ Anulează” înlătură tot.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ O „bază” este un fișier care conține o genealogie întreagă. Poți avea mai multe (a ta, a unui prieten) și să treci de la una la alta; nimic nu se amestecă.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Citește fișierul fără să importe nimic și listează ce nu merge (legături rupte, codificare, versiune): util când un import eșuează sau pare incomplet.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Fișierul este analizat mai întâi: vezi câte persoane, familii și surse conține înainte de a confirma. Pentru a adăuga arborele unui văr la baza ta fără duplicate, folosește mai bine „Unește un arbore”.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Fișierul .ged exportat din programul vărului (Geneanet, Heredis, Ancestry…). Este doar comparat: nimic nu intră în baza ta înainte ca tu să fi verificat și confirmat totul.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Convertoare de cercetare
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ În verificarea bazei
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Locurile evenimentelor care nu erau (sau nu mai erau) o comună la acea dată, în 📍 Locuri.
+📅 Dans la fenêtre d’un événement ¦ 📅 În fereastra unui eveniment
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Un mic avertisment sub caseta „Loc”, cu comuna de la acea vreme.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 În „Ce îl privește”
+Les communes de l’époque des actes de la personne. ¦ Comunele de la epoca actelor persoanei.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Fără reamintire
+Tous les mois ¦ În fiecare lună
+Tous les 3 mois ¦ La fiecare 3 luni
+Tous les 6 mois ¦ La fiecare 6 luni
+Tous les ans ¦ În fiecare an
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Pe Geneanet, deschide „Arborele meu”, apoi „Importă un fișier GEDCOM” (actualizare Gedcom).
+Choisis le fichier que l’app vient de préparer. ¦ Alege fișierul pe care aplicația tocmai l-a pregătit.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Atenție la alegerea propusă de Geneanet: „Înlocuiește arborele” șterge ce există acolo; „Adaugă o ramură” o păstrează. În caz de îndoială, cere ajutorul Geneanet.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Persoanele în viață și fișele confidențiale rămân ascunse („Persoană în viață”).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Pe Geneanet, deschide „Arborele meu”, apoi „Exportă arborele meu” în format GEDCOM.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Descarcă fișierul când este gata (Geneanet îl poate trimite prin e-mail).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Întoarce-te aici și alege acest fișier: aplicația îl compară cu baza ta de date, iar nimic nu se adaugă fără acordul tău.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Meteoriți
+🌡️ Climat ¦ 🌡️ Climă
+🏔️ Glaciers ¦ 🏔️ Ghețari
+🏺 Sites anciens ¦ 🏺 Situri antice
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Fișa unei persoane: senior, paroh, pastor… al unei clădiri care are fișă (doar dacă există).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ dansuri, instrumente, cântece; izvoare și sfinți; monumente ale eroilor; foști elevi ai marilor școli
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ sunete, videoclipuri și fotografii (afișate din Commons); filme vechi ale localității (online)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ puncte de înregistrare ale „Vântul de nord și soarele” (nume, poziție, fișier audio)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ semnalări de lupi (și de urși, castori, râși din alte seturi de date) pe departament și pe deceniu
+départements dont les cahiers de doléances sont en ligne ¦ departamentele ale căror caiete de doleanțe sunt online
+transcriptions de cahiers de doléances (lien) ¦ transcrieri ale caietelor de doleanțe (link)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ filme vechi din domeniul public sau sub licență liberă (online)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Populația lumii, CO₂, temperatură
+Wikipédia (listes des novae et des supernovae) ¦ Wikipedia (listele novelor și supernovelor)
+Premières ascensions datées ¦ Primele ascensiuni datate
+Résidences datées des écrivains, artistes, savants ¦ Reședințe datate ale scriitorilor, artiștilor, savanților
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipedia (Route Napoléon, fuga la Varennes, turul Franței al lui Carol al IX-lea…)
+Étapes datées des grands voyages ¦ Etape datate ale marilor călătorii
+Les papes et leurs dates ¦ Papii și datele lor
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipedia, Wikisource, Internet Archive (texte din domeniul public), atlase ale Vechiului Regim
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Companioni, decorații, căsătorie, doliu, doici, gabela, taxa de octroi, iluminat
+Gravures d’uniformes du domaine public ¦ Gravuri de uniforme din domeniul public
+licence de chaque image ¦ licența fiecărei imagini
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (presa locală veche)
+Les journaux anciens des départements ¦ Ziarele vechi ale departamentelor
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Avalanșe istorice datate și localizate
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipedia (fraze exacte) și NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Erupțiile care au distrus recoltele
+Épaves et naufrages des côtes d’Europe ¦ Epave și naufragii de pe coastele Europei
+Relais de poste aux chevaux (incomplet) ¦ Stații de poștă cu cai (incomplet)
+Biens patrimoniaux du Québec : nom, position, date ¦ Bunuri patrimoniale din Quebec: nume, poziție, dată
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, cavități subterane), online
+Mouvements de terrain et cavités d’une commune ¦ Mișcări de teren și cavități ale unei localități
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (altitudini RGE ALTI®, toponime BD TOPO®, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Relieful pentru timpul de mers; locul-numit și parcela sa
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, fișierul persoanelor decedate (deja importat în aplicație)
+La carte de son nom ¦ Harta numelui său
+Tous les relais de chaque route (lien) ¦ Toate stațiile de releu ale fiecărui drum (link)
+Enquête permanente sur les avalanches (INRAE) ¦ Anchetă permanentă asupra avalanșelor (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Site inaccesibil din atelierul de construcție (rețea refuzată): licența nu a fost verificată, nimic nu este copiat; doar link.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Site-ul și datele deschise (donneesquebec.ca) sunt inaccesibile: licența nu a fost verificată; fișele nu sunt copiate, fiecare bun trimite la propria fișă.
+Dictionnaire historique de la Suisse (DHS) ¦ Dicționarul istoric al Elveției (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Site inaccesibil: licența nu a fost verificată; doar link.
+Recensement des États-Unis de 1950 (NARA) ¦ Recensământul Statelor Unite din 1950 (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Domeniu public, dar nimic nu este copiat: link de căutare în „Unde să cauți”.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (arheologie subacvatică)
+Pas de données ouvertes trouvées : non utilisé. ¦ Nu s-au găsit date deschise: nefolosit.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Site inaccesibil: licență neverificată; se folosește în schimb baza NOAA (domeniu public).
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Obiceiuri, perioade de interdicție, sare, vânturi, ținuturi, modele de scriere
+Wikipédia, les 366 pages des jours ¦ Wikipedia, cele 366 de pagini ale zilelor
+Dictons et saints du jour ¦ Zicători și sfinții zilei
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fișier PDF de pe Wikimedia Commons (text citit de Internet Archive)
+Abréviations latines et leur page ¦ Abrevieri latine și pagina lor
+domaine public (PD-old-70, marque du domaine public) ¦ domeniu public (PD-old-70, marcă de domeniu public)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Cărți școlare
+🧸 Jouets ¦ 🧸 Jucării
+🍬🚗 Marques et voitures ¦ 🍬🚗 Mărci și mașini
+🔊 Les sons de son époque ¦ 🔊 Sunetele epocii sale
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Ce se asculta la fonograf în anul în care a împlinit 20 de ani (78 de rotații și cilindri liberi de pe Internet Archive; Europeana cu cheia ta).
+🎼 Les chansons de son enfance ¦ 🎼 Cântecele copilăriei sale
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Cântecele apărute când era copil, cu partitura liberă de pe IMSLP, când există.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Scrisori și amintiri din 1914-1918
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Scrisori, fotografii și obiecte din 1914-1918 ale localității sale, pe Europeana 1914-1918 (cheie Europeana gratuită).
+📷 Photos anciennes sur Europeana ¦ 📷 Fotografii vechi pe Europeana
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Fotografiile vechi ale localității, sub licență liberă, de păstrat în media (cheie Europeana gratuită).
+🐦 Les oiseaux de son village ¦ 🐦 Păsările din satul său
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Păsări comune văzute lângă localitate (GBIF) și cântecul lor (xeno-canto, cheie gratuită).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Florile sălbatice din ținutul său
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Flori sălbatice comune văzute lângă localitate (GBIF), cu o imagine.
+📚 Les livres d’école de son enfance ¦ 📚 Cărțile școlare din copilăria sa
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Cărțile de clasă de la 7 la 13 ani, de citit pe Wikisource sau Internet Archive.
+🧸 Les jouets de son enfance ¦ 🧸 Jucăriile copilăriei sale
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Jucării din deceniul în care avea 6 ani (imagini de pe Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Mărci apărute în timpul vieții sale
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, Vaca care râde, Ripolin… și vârsta pe care o avea la nașterea fiecăreia.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Mașinile de la 30 de ani
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Mașinile și vehiculele cu două roți lansate în jurul vârstei de 30 de ani.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Cartea de bucate a epocii sale
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Rețete dintr-o carte de bucate din epoca sa (domeniu public), de adăugat la cartea de rețete a familiei.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Clopote
+🌿 Herbiers ¦ 🌿 Ierbare
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Calvare și cruci de drum (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Calvare și cruci de drum (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Spălătorii, fântâni și izvoare (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Spălătorii, fântâni și izvoare (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Cuptoare de pâine și porumbare (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Cuptoare de pâine și porumbare (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Pietre de hotar, octroiuri și vămi (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Pietre de hotar, octroiuri și vămi (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Transhumanță și colibe de cioban (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Transhumanță și colibe de cioban (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Biserici protestante și sinagogi (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Biserici protestante și sinagogi (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Jocuri tradiționale
+📜 Latin (Wiktionnaire) ¦ 📜 Latină (Wiktionar)
+📅 Almanachs ¦ 📅 Almanahuri
+# oublie-telech_k
+Lien. ¦ Legătură.
+# oublie-telech_l
+Liens. ¦ Legături.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ A putut vedea… — mari comete și mari aurore
+Intitulés de métiers historiques et leur code HISCO ¦ Intitulări de meserii istorice și codul lor HISCO
+Décès, mortalité et espérance de vie à la naissance par département ¦ Decese, mortalitate și speranța de viață la naștere, pe departament
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Nașteri și decese cu domiciliul în comună, 2008 → 2025
+Métiers et lieux de travail ¦ Meserii și locuri de muncă
+Le monde autour — grands événements de France et du monde ¦ Lumea din jur — evenimente mari din Franța și din lume
+Prix et salaires de référence ¦ Prețuri și salarii de referință
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Comunele Franței: poziția și reședința cantonului de dinainte de 2015
+Liste des inventaires d’archives ¦ Lista inventarelor de arhivă
+Fours à pain communaux et pigeonniers ¦ Cuptoare comunale de pâine și porumbare
+Clarté artificielle du ciel la nuit ¦ Luminozitatea artificială a cerului noaptea
+Température de chaque hiver ¦ Temperatura fiecărei ierni
+Sécheresse ou humidité de chaque été ¦ Seceta sau umiditatea fiecărei veri
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Ce se auzea în sat: fraze din Wikipedia, copiate …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Prima frază a articolelor Wikipedia despre fiecare subiect din lot…
+Suisse : le lieu d'origine ¦ Elveția: locul de origine
+Ce que disaient les tables de mortalité anciennes ¦ Ce spuneau tabelele de mortalitate vechi
+Noms de lieux du Québec, avec leur statut ¦ Toponime din Quebec, cu statutul lor
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Câștigătorii etapelor Turului Franței și tricoul galben la sfârșitul …
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Blocul „🤝 Rețeaua sa” de pe fișă
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Prietenii, vecinii, asociații, maeștrii, tutorii… persoanei, cu date, loc și sursă.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Lista din Liste → 🧰 Date
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Toate relațiile din afara familiei, de sortat, filtrat, exportat.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 În diagrama „Rețea socială”
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Relațiile adăugate martorilor, nașilor și vecinilor de recensământ.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Legăturile afective de pe genogramă
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Foarte apropiați, în conflict, depărtați, certați, prieteni: o linie între cele două casete.
+# oublie--dashboard
+Écrire aux archives ¦ Scrie arhivelor
+# oublie--agenda
+Anniversaires des animaux ¦ Zilele de naștere ale animalelor
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (topografie și imagini actuale)
+# oublie-viewer_prefs
+Note sur le média ¦ Notă despre fișierul media
+# oublie-montage_prefs
+Modifier le son ¦ Editează sunetul
+Traitement de texte (à la Word) ¦ Procesor de text (ca Word)
+Tableur (à la Excel) ¦ Foaie de calcul (ca Excel)
+Bâtiments et symboles ¦ Clădiri și simboluri
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Bifează ce vrei să afișezi, ordonează cu ↑ ↓ (sau trăgând ⠿). Este și în fiecare editor: „⚙️ Personalizează”. Seturile de mai sus sunt cele ale „🎬 Montaj video”.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Înregistrări de greutate și înălțime
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Instalează motorul și modelul recomandat
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — scrieri din secolul al XVI-lea până în secolul al XXI-lea
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Registre parohiale și de stare civilă franceze (secolele XVII–XIX), scrisori, caiete, cărți poștale; funcționează și pe scrisul de azi și pe textul tipărit.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Mai ales franceză, și alte limbi cu alfabet latin (engleză, spaniolă…)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Latina registrelor și a actelor vechi, a cartelor. Pentru un registru în latină din secolul XVII sau XVIII, încearcă și McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latină, franceză veche și medie, spaniolă, italiană…
+Registres germanophones du XIXᵉ siècle. ¦ Registre în limba germană din secolul XIX.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Creează-ți propriile widgeturi pentru tabloul de bord, fără nicio programare: de la zero, dintr-un widget al aplicației, dintr-unul de-al tău sau dintr-un exemplu. Apar apoi în coloana din stânga a tabloului de bord. Pentru un grafic mare în fila Grafice: Editor de grafice.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Creează-ți propriile file în bara de sus, fără nicio programare: o pagină de widgeturi ca tabloul de bord (widgeturi ale aplicației, ale tale, listele tale, graficele tale) sau o scurtătură către un ecran al aplicației. Pornește de la zero, dintr-o filă existentă sau dintr-un model.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Locuri și 👥 Duplicate
+# oublie-export
+Agenda des anniversaires ¦ Agenda zilelor de naștere
+le titre, le sous-titre, l’auteur ¦ titlul, subtitlul, autorul
+une par personne ¦ unul pentru fiecare persoană
+toutes les dates de la branche ¦ toate datele din ramură
+ton texte d’introduction ¦ textul tău de introducere
+personnes, périodes, noms les plus portés ¦ persoane, perioade, cele mai răspândite nume de familie
+ton texte de conclusion ¦ textul tău de încheiere
+écrite d’après les événements ¦ scrisă după evenimente
+les événements datés ¦ evenimentele datate
+portrait et photos liées ¦ portret și fotografii asociate
+les notes de la fiche ¦ notițele din fișă
+Ouvrir pour imprimer ou PDF ¦ Deschide pentru a tipări sau a salva ca PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Stații din Germania, Țările de Jos, Danemarca, Regatul Unit, Spania, Polonia, Cehia, Italia, Portugalia și Slovacia + reconstituire 20CR (1836–1939) și ERA5 pentru toată Europa
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 de stații (cu Rusia la est de Urali, Turcia și Caucazul)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 de stații (Australia, Noua Zeelandă, insulele Pacificului)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 de stații din țările pe care pachetul Europa nu le acoperă (Austria, Scandinavia, Europa de Est, Rusia până la Urali…)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Nume vechi ale locurilor: forme vechi datate, cu sursa lor, pentru departamentele al căror dicționar este publicat
+Livré avec l’app ¦ Livrat împreună cu aplicația
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Localități locuite (cătune, ferme, mori…) și nelocuite, cu poziția lor
+Pack « Lieux-dits » de chaque département ¦ Pachetul „Locuri numite” al fiecărui departament
+Noms et codes des communes ¦ Nume și coduri ale comunelor
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Imobile protejate ca monumente istorice (biserici, castele, cruci…)
+Pack « Patrimoine » de chaque département ¦ Pachetul „Patrimoniu” al fiecărui departament
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Obiecte protejate ca monumente istorice (clopote, fonturi baptismale, tablouri, statui…)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (22 sept. – 21 oct.)
+(du 22 oct. au 20 nov.) ¦ (22 oct. – 20 nov.)
+(du 21 nov. au 20 déc.) ¦ (21 nov. – 20 dec.)
+(du 21 déc. au 19 janv.) ¦ (21 dec. – 19 ian.)
+(du 20 janv. au 18 févr.) ¦ (20 ian. – 18 feb.)
+(du 19 févr. au 20 mars) ¦ (19 feb. – 20 mart.)
+(du 21 mars au 19 avr.) ¦ (21 mart. – 19 apr.)
+(du 20 avr. au 19 mai) ¦ (20 apr. – 19 mai)
+(du 20 mai au 18 juin) ¦ (20 mai – 18 iun.)
+(du 19 juin au 18 juil.) ¦ (19 iun. – 18 iul.)
+(du 19 juil. au 17 août) ¦ (19 iul. – 17 aug.)
+(du 18 août au 16 sept.) ¦ (18 aug. – 16 sept.)
+(du 17 sept. au 21 sept.) ¦ (17 sept. – 21 sept.)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ s lung (la începutul sau în mijlocul cuvântului), până spre 1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ și (ampersand; „&c.” = și celelalte)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Cuvinte mici: „le, la, les, de, du, des, et, ledit, ladite”.
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ În acte: „botezat, fiul lui, soția lui, naș, nașă, înmormântat”.
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Înainte de 1800: s lung (ſ) și ortografie liberă („nay” în loc de „né”, „batizé”).
+pied du roi ¦ piciorul regelui
+perche des eaux et forêts (22 pieds) ¦ prăjina Apelor și Pădurilor (22 de picioare)
+Dimanche de la Passion ¦ Duminica Patimilor
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ export rapid al montajului)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ export rapid al montajului)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 copac în 3D, 🌐 tur la 360°, 🏛️ sala arhivelor)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Actualizările se caută și se descarcă în aplicația de birou LCNDA (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Domeniu public (date ale guvernului Statelor Unite)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Date libere de la NOAA NCEI / WDS Paleoclimatology (de citat); domeniu public (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Date libere, de citat (condițiile PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ liber și gratuit, de citat (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Date publice (NOAA, guvernul Statelor Unite); citare solicitată
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ licență proprie fiecărei fotografii (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ legături către fiecare pagină sursă
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Licența fiecărui set de date (Licence Ouverte, ODbL), citită de pe data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ vezi Prenume de aici și de altundeva
+Copernicus, accès libre et gratuit ¦ Copernicus, acces liber și gratuit
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ legături și ani (nimic copiat); mențiunea drepturilor fiecărui volum
+une source par mot ¦ o sursă pe cuvânt
+Licence Ouverte et licences des offices ¦ Licence Ouverte și licențele oficiilor
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Fundaluri de hartă ale diagramelor „Hărți” (hartă colorată pe zone, harta migrațiilor)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Date ale „🗺 Țările epocii”, „🌍 Țările în cifre” și „💶 Altundeva în Europa”
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Forme de tabel — assets/data/shapes-lib.json și assets/data/shapes-more/ (index.json + bucăți c-….json)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Teritorii de altădată și castele din Europa (LCNDA) — surse și licențe
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Date ale „🧺 Viața de zi cu zi” (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Populația comunelor din Franța livrată cu aplicația (diagrama „Franța noaptea, pe vremuri”)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Imagini ușoare ale Pământului livrate cu aplicația (diagramele „văzute de sus”)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Frontierele vechi ale LCNDA — fișiere INSEE livrate cu aplicația
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Ore în timp universal; aplicația le dă în ora solară a locului. Estimare prin calcul (vremea, vântul și presiunea schimbă mareea reală).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Meseriile din aplicație legate de Wikidata după numele lor francez (etichetă sau alias). Opere: P180 „înfățișează”, făcute înainte de 1926 sau ale unui autor mort înainte de 1956, licență liberă pe Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Riscuri cunoscute ale unor meserii, după articolul citat; jobs = meseriile vizate (fără accente). Nu este niciodată un diagnostic.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Propoziții copiate cuvânt cu cuvânt din paginile Wikipedia (și din sursele citate). Departamentele fiecărei zone sunt citite de aplicație după locurile pe care le numește propoziția.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Poduri, canale, ecluze, tuneluri și apeducte din Franța, Belgia, Elveția, Luxemburg și Monaco, datate (creare P571 sau punere în funcțiune P1619) și plasate (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Gravuri de modă și fotografii din Wikimedia Commons, grupate pe decenii (categoriile „1860s fashion plates”, „Male fashion in the 1860s”). Imaginile nu sunt în aplicație: apar de pe Commons când există internet.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Opere literare (roman, piesă, poem, culegere, nuvelă, eseu…) din Wikidata cu dată de apariție (P577) și cel puțin 20 de articole în Wikipediile lumii; cel mult 15 pe an, cele mai cunoscute.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Premiere de opere, operete, balete și piese de teatru în Europa (Wikidata: „data primei reprezentații” P1191 și „locul primei” P4647; opere prezente în cel puțin 4 Wikipedii)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Cluburi sportive din Franța cu data fondării (Wikidata: natură = club sportiv Q847017 sau subclasă; P571; sediu P159 sau comună P131)
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Etapele Turului Franței 1903–2025 (Wikidata: ediții Q33881, P527 „include”, plecare P1427, sosire P1444, dată P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Expoziții universale, internaționale și coloniale (listă aleasă pentru LCNDA); numărul de vizitatori și ce s-a văzut acolo sunt copiate din propoziția articolului de pe Wikipedia în franceză (propoziția este aleasă manual, cifra este citită din propoziție)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Ziua exactă a evenimentelor din „Lumea din jur” (assets/data/monde-autour.json): articol Wikipedia → element Wikidata → dată la precizia zilei (P585 dată, P580 început, P582 sfârșit, P571 creare, P1619 deschidere). Doar calendarul gregorian.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Seniori, baroni, conți… ai unui loc din Franța înainte de 1800 (Wikidata: titlu de nobilime P97 cu locul titlului P1001 / P276, sau P1001 al titlului; date P580 / P582, altfel naștere și moarte)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Târguri din Franța: elemente Wikidata „târg” (Q288514 și subclase) cu un loc, și articolele din categoria Wikipedia „Târg în Franța” (prima frază a articolului)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Sunetul rămâne pe archive.org: aplicația îl redă online. Anul este cel scris pe înregistrarea din catalog (adesea anul înregistrării sau al discului).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Data decesului autoarei nu a fost găsită în Wikidata sau pe Wikipedia: a fost lăsată deoparte din precauție (o carte din 1927 poate fi încă protejată)
+livre québécois : pas un livre de France ¦ Carte din Quebec: nu este o carte din Franța
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Locul provine din propoziția din text („Povestit de …, din …”); când nu există, se cunosc doar colecția și regiunea ei
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Necropole naționale și cimitire de război din Franța și Belgia cu o poziție (Wikidata) și legătura către lista soldaților înmormântați (MémorialGenWeb)
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Lagăre de internare și de tranzit din Franța (și din Algeria, Maroc) deschise între 1939 și 1946 și câteva case de copii care au ascuns copii evrei (Wikidata)
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Jocuri tradiționale și regionale (popice, petanque, discuri, pelota…): nume, prima frază a articolului de pe Wikipedia, regiunea de origine (Wikidata)
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Vocabularul latin al registrelor parohiale (botez, căsătorie, înmormântare, rudenie, date, numere, meserii): definiții din Wiktionar
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Almanahuri și anuare vechi digitizate (până în 1925), an de an: legături către Internet Archive și căutări Gallica pe an
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Fotografii marcate „No known restrictions on publication” și datate cel târziu din 1925; drepturile sunt reverificate pentru fiecare înregistrare
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ Cele 67 de baloane plecate din Parisul asediat (septembrie 1870 – ianuarie 1871): data, locul aterizării pus pe hartă, ce transportau
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Podurile suspendate din Franța (inclusiv podurile Seguin, începând din 1823): data construcției, râul, inginerul, ce înlocuiesc atunci când este scris
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Forje, furnale înalte, ciocane mecanice și turnătorii vechi cunoscute de Wikidata
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Forje și furnale înalte vechi (OpenStreetMap)
+Salines et marais salants connus de Wikidata ¦ Saline și mlaștini sărate cunoscute de Wikidata
+Salines et marais salants (OpenStreetMap) ¦ Saline și mlaștini sărate (OpenStreetMap)
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Plăcuțe de birjar și borne Michelin (OpenStreetMap)
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Legumele și soiurile descrise de Vilmorin în 1883; cele care poartă numele unei comune sunt puse pe hartă
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Comunele care au încoronat sau încă încoronează o rosière (fecioară fruntașă), cu fraza de pe Wikipedia care o spune (listă neexhaustivă)
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Ce se auzea în sat: propoziții de pe Wikipedia, copiate așa cum sunt și reverificate la fiecare construire
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Anii în care cenușa unor vulcani îndepărtați a învăluit cerul emisferei nordice (1600-2000): grosimea aerosolilor și vulcanul responsabil, când este cunoscut
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Șantiere navale, funii și arsenale cunoscute de Wikidata
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Constructori de automobile fondați înainte de 1914 și orașul lor (Wikidata)
+Sucreries et raffineries de sucre connues de Wikidata ¦ Fabrici de zahăr și rafinării de zahăr cunoscute de Wikidata
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Nivelul mediu anual al mării la Brest și la Marsilia (mm, referință locală revizuită)
+Ponts et aqueducs romains connus de Wikidata ¦ Poduri și apeducte romane cunoscute de Wikidata
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Orașele prin care trec André și Julien, cu propoziția din capitol care îi numește
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Definiția din 1860 a meseriilor din dicționarul aplicației; Petit Larousse (1911, scanare Internet Archive) doar ca legătură
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ O mică selecție de dictări și texte despre certificatul de studii, copiate așa cum sunt, cu sursa lor
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Prima frază a articolelor de pe Wikipedia despre fiecare subiect din lot, copiată așa cum este
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Edițiile marilor competiții sportive: date, loc, câștigător (Wikidata P1346; „nealocat” = titlu retras)
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Câștigătorii etapelor din Turul Franței și tricoul galben la sfârșitul etapei (P1346 ale etapelor, calificativ P2501); etapele în sine sunt în l8c-tour
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Meciuri internaționale de fotbal (bărbați, echipe A) din 1872: dată, scor, turneu, oraș; orașele din Franța plasate pe comuna lor
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Medaliile olimpice ale sportivilor de cetățenie franceză (Wikidata: P1344 probă + calificativ P166 medalie); comuna lor de naștere
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Sportivi născuți într-o comună din Franța (Wikidata: P19 loc de naștere cu cod INSEE, P641 sport; cel puțin 5 legături de site)
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Expoziții universale, internaționale, coloniale, naționale și regionale; expoziții ale produselor industriei franceze (1798-1849); cataloage ale expozanților (legături)
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Nume de locuri de altădată din afara Franței (Wikidata): nume oficiale datate (P1448 + P580/P582); pentru orașele cu peste 30 000 de locuitori, celelalte nume ale lor în franceză, germană, poloneză și latină (etichete și aliasuri, fără dată)
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Comune (și alte locuri) dispărute într-o fuziune, cu comuna care le-a preluat (Wikidata: P576 sfârșit, P1366 înlocuit de) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Nume antice (formă romanizată) ale locurilor din Pleiades, cu anii între care numele este atestat și poziția locului
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Cicloane și furtuni tropicale care au trecut aproape de Antile, Louisiana, Réunion, Mauritius, Madagascar, Mayotte, Noua Caledonie, Polinezia, Guyana și Saint-Pierre-et-Miquelon (bazinele NA, SI, SP), din 1842; puncte la fiecare 6 ore (dată AAAALLZZHH UTC, lat, lon, vânt maxim în noduri)
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Sate și orașe fondate în afara Franței de emigranți, refugiați sau coloniști francezi (listă aleasă manual); prima frază a articolului
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ Cele 64 de parohii ale Louisianei (poziția centrului, data creării, reședința); cele 22 de parohii ale Acadianei, țara cajun
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Membri ai expedițiilor lui Jean-Baptiste Charcot (1903-1905, 1908-1910) și ai echipajului „Pourquoi-Pas?” cunoscuți de Wikidata
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Oberämter ale Regatului Württemberg (Wikidata) și legătura către „Beschreibung des Oberamts” (1824-1886, domeniu public) pe Wikisource în germană; o căutare pe Wikisource când Wikidata nu cunoaște pagina
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Regimurile Franței; state vechi și suveranii lor din 1500 (pentru „Cine guverna?”)
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Mari furtuni în Europa și Africa de Nord din 1500 (fără cicloanele tropicale, deja în aplicație)

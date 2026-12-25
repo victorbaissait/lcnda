@@ -78,7 +78,7 @@ Tour de {name} ¦ Na tahu: {name} ¦ {name}s tur ¦ {name}s tur
 Partie terminée ¦ Hra skončila ¦ Spelet är slut ¦ Spillet er slut
 Cases choisies ¦ Vybraná pole ¦ Valda rutor ¦ Valgte felter
 Avancer, reculer ou retour au départ. ¦ Vpřed, vzad nebo zpět na start. ¦ Framåt, bakåt eller tillbaka till start. ¦ Frem, tilbage eller tilbage til start.
-Case ¦ Pole ¦ Ruta ¦ Felt
+Case ¦ Políčko ¦ Ruta ¦ Boks
 Effet ¦ Účinek ¦ Effekt ¦ Effekt
 Avancer vers… ¦ Postoupit na… ¦ Flytta fram till… ¦ Ryk frem til…
 Revenir à… ¦ Vrátit se na… ¦ Gå tillbaka till… ¦ Gå tilbage til…
@@ -872,8 +872,8 @@ gardé ¦ ponechaná ¦ behållen ¦ beholdt
 À {name} : lance les dés. ¦ {name}: hoď kostkami. ¦ {name}: slå tärningarna. ¦ {name}: slå med terningerne.
 {name} joue… ¦ {name} hraje… ¦ {name} spelar… ¦ {name} spiller…
 Les dés ¦ Kostky ¦ Tärningarna ¦ Terningerne
-Relancer ¦ Hodit znovu ¦ Slå om ¦ Slå om
-Lancer ¦ Hodit ¦ Slå ¦ Slå
+Relancer ¦ Připomenout se ¦ Följ upp ¦ Følg op
+Lancer ¦ Hodit ¦ Kasta ¦ Kast
 =lancer ¦ hod|hody|hodů ¦ kast|kast ¦ kast|kast
 =lancer restant ¦ zbývající hod|zbývající hody|zbývajících hodů ¦ kast kvar|kast kvar ¦ kast tilbage|kast tilbage
 =partie gagnée ¦ vyhraná hra|vyhrané hry|vyhraných her ¦ vunnet spel|vunna spel ¦ vundet spil|vundne spil
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Spáč ¦ Sjusovare ¦ Syvsover
 a besoin de plus de sommeil ¦ potřebuje víc spánku ¦ behöver mer sömn ¦ har brug for mere søvn
 Sociable ¦ Společenský/á ¦ Sällskaplig ¦ Selskabelig
 se fait vite des amis ¦ rychle se spřátelí ¦ får snabbt vänner ¦ får hurtigt venner
-Solitaire ¦ Samotář ¦ Enstöring ¦ Enspænder
+Solitaire ¦ Solitér ¦ Patiens ¦ Kabale
 la foule lui pèse ; dehors, se débrouille mieux ¦ dav ho/ji tíží; venku si poradí líp ¦ folkmassor tynger hen; ute klarar hen sig bättre ¦ menneskemængder tynger; udenfor klarer vedkommende sig bedre
 Maniaque ¦ Puntičkář ¦ Pedant ¦ Pertentlig
 être sale lui mine le moral ¦ špína mu/jí kazí náladu ¦ att vara smutsig tar på humöret ¦ at være beskidt slår humøret ned
@@ -1530,7 +1530,7 @@ Montre quelques cases du bon chemin (H) ¦ Ukáže několik polí správné cest
 Flèches ou Z Q S D · glisse le pion · Espace : pause ¦ Šipky nebo W A S D · táhni figurku · Mezerník: pauza ¦ Pilar eller W A S D · dra pjäsen · Mellanslag: paus ¦ Pile eller W A S D · træk brikken · Mellemrum: pause
 H : un indice ¦ H: nápověda ¦ H: en ledtråd ¦ H: et hint
 Labyrinthe « {name} » ¦ Bludiště „{name}“ ¦ Labyrint ”{name}” ¦ Labyrint »{name}«
-arrivé ¦ v cíli ¦ i mål ¦ i mål
+arrivé ¦ přistál ¦ anlänt ¦ ankommet
 D’abord l’étape {a}, puis celle-ci (la {b}). ¦ Nejdřív zastávka {a}, pak tato ({b}.). ¦ Först etapp {a}, sedan den här (nummer {b}). ¦ Først etape {a}, så denne (nummer {b}).
 {name} a trouvé ¦ {name} našel/našla ¦ {name} hittade ¦ {name} fandt
 Trouvé ! ¦ Nalezeno! ¦ Hittat! ¦ Fundet!
@@ -1582,7 +1582,7 @@ Des maisons ¦ Domy ¦ Hus ¦ Huse
 Des photos ¦ Fotky ¦ Foton ¦ Fotos
 Un peu de tout ¦ Od všeho trochu ¦ Lite av varje ¦ Lidt af hvert
 Anneaux ¦ Prstence ¦ Ringar ¦ Ringe
-cases ¦ polí ¦ rutor ¦ felter
+cases ¦ buňky ¦ rutor ¦ felter
 anneaux ¦ prstenců ¦ ringar ¦ ringe
 étapes ¦ zastávek ¦ etapper ¦ etaper
 Tous mes ancêtres (Sosa) ¦ Všichni moji předkové (Sosa) ¦ Alla mina anfäder (Sosa) ¦ Alle mine aner (Sosa)
@@ -2084,7 +2084,7 @@ Garde sans le chien ¦ Garde bez talonu ¦ Garde utan skatten ¦ Garde uden talo
 Garde contre le chien ¦ Garde proti talonu ¦ Garde mot skatten ¦ Garde mod talonen
 Vice-président ¦ Viceprezident ¦ Vicepresident ¦ Vicepræsident
 Vice-clochard ¦ Vicežebrák ¦ Vicetiggare ¦ Vicetigger
-Clochard ¦ Žebrák ¦ Tiggare ¦ Tigger
+Clochard ¦ Žebrák ¦ Skitstövel ¦ Tigger
 Neutre ¦ Neutrální ¦ Neutral ¦ Neutral
 Carré de Valets ¦ Čtyři kluci ¦ Fyra knektar ¦ Fire knægte
 Carré de 9 ¦ Čtyři devítky ¦ Fyra nior ¦ Fire niere
@@ -2135,7 +2135,7 @@ Il faut une personne à la table (sinon l’ordinateur joue tout seul). ¦ U sto
 Jouer jusqu’à la fin ¦ Hrát až do konce ¦ Spela till slutet ¦ Spil til slutningen
 Revoir le dernier pli ¦ Znovu ukázat poslední zdvih ¦ Se sista sticket igen ¦ Se sidste stik igen
 Preneur {sym} ¦ Hráč {sym} ¦ Spelare {sym} ¦ Spiller {sym}
-Donneur ¦ Rozdávající ¦ Givare ¦ Giver
+Donneur ¦ Rozdávající ¦ Kortgivare ¦ Giver
 {name} ramasse ({points}) — le dernier pli ¦ {name} bere ({points}) — poslední zdvih ¦ {name} tar det ({points}) — sista sticket ¦ {name} tager det ({points}) — sidste stik
 {name} ramasse — le dernier pli ¦ {name} bere — poslední zdvih ¦ {name} tar det — sista sticket ¦ {name} tager det — sidste stik
 {name} ramasse ({points}) ¦ {name} bere ({points}) ¦ {name} tar det ({points}) ¦ {name} tager det ({points})

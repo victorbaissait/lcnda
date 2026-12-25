@@ -112,7 +112,7 @@ interactif ¦ interaktivní ¦ interaktivt ¦ interaktivt
 palpable ¦ hmatatelný ¦ påtagligt ¦ håndgribeligt
 transparent ¦ průhledný ¦ transparent ¦ transparent
 vide ¦ prázdný ¦ tomt ¦ tomt
-intégré ¦ vložený ¦ inbäddat ¦ indlejret
+intégré ¦ vestavěné ¦ inbyggt ¦ indbygget
 métadonnées ¦ metadata ¦ metadata ¦ metadata
 listé ¦ uvedený v seznamu ¦ listat ¦ listet
 avec libellé ¦ s popiskem ¦ med etikett ¦ med etiket
@@ -127,7 +127,7 @@ un img ¦ jeden img ¦ en img ¦ en img
 soutien aux scripts ¦ podpora skriptů ¦ skriptstöd ¦ scriptunderstøttelse
 script, data, ou documentation du script ¦ skript, data nebo dokumentace skriptu ¦ skript, data eller skriptdokumentation ¦ script, data eller scriptdokumentation
 selon SVG ¦ podle SVG ¦ enligt SVG ¦ ifølge SVG
-flux ¦ tokový obsah ¦ flödesinnehåll ¦ flowindhold
+flux ¦ tok ¦ flöde ¦ flow
 tous les éléments ¦ všechny prvky ¦ alla element ¦ alle elementer
 voir chaque propriété ¦ viz jednotlivé vlastnosti ¦ se varje egenskap ¦ se hver egenskab
 éléments positionnés ¦ umístěné prvky ¦ positionerade element ¦ positionerede elementer
@@ -1176,7 +1176,7 @@ Montrer ou cacher le panneau des réglages ¦ Zobrazit nebo skrýt panel nastave
 Montrer ou cacher le panneau « Ceci est… » ¦ Zobrazit nebo skrýt panel „Toto je…“ ¦ Visa eller dölj panelen ”Det här är…” ¦ Vis eller skjul panelet »Dette er…«
 Monument aux morts, obélisque ¦ Pomník padlým, obelisk ¦ Krigsminnesmärke, obelisk ¦ Mindesmærke for de faldne, obelisk
 Médaillon perlé ¦ Perlový medailon ¦ Pärlmedaljong ¦ Perlemedaljon
-Mélanger ¦ Prolnout ¦ Blanda ¦ Bland
+Mélanger ¦ Zamíchat ¦ Blanda ¦ Bland
 Naissance, décès, parents, événements ¦ Narození, úmrtí, rodiče, události ¦ Födelse, död, föräldrar, händelser ¦ Fødsel, død, forældre, begivenheder
 Naissances par décennie, prénoms les plus portés ¦ Narození podle desetiletí, nejčastější křestní jména ¦ Födslar per decennium, vanligaste förnamn ¦ Fødsler pr. årti, hyppigste fornavne
 Navigateur par défaut ¦ Výchozí prohlížeč ¦ Standardwebbläsare ¦ Standardbrowser

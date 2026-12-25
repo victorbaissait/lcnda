@@ -171,7 +171,7 @@ Herbe (extérieur) ¦ Tráva (venku) ¦ Gräs (utomhus) ¦ Græs (udendørs)
 Gravier, cour ¦ Štěrk, dvůr ¦ Grus, gårdsplan ¦ Grus, gårdsplads
 Bois clair (hêtre, pin) ¦ Světlé dřevo (buk, borovice) ¦ Ljust trä (bok, furu) ¦ Lyst træ (bøg, fyr)
 Chêne ¦ Dub ¦ Ek ¦ Eg
-Noyer ¦ Ořech ¦ Valnöt ¦ Valnød
+Noyer ¦ Ořešák ¦ Valnöt ¦ Valnøddetræ
 Merisier ¦ Třešeň ¦ Körsbärsträ ¦ Kirsebærtræ
 Bois foncé (ébène, bois ciré) ¦ Tmavé dřevo (eben, voskované dřevo) ¦ Mörkt trä (ebenholts, vaxat trä) ¦ Mørkt træ (ibenholt, voksbehandlet træ)
 Bois peint ¦ Natřené dřevo ¦ Målat trä ¦ Malet træ
@@ -179,7 +179,7 @@ Métal, acier ¦ Kov, ocel ¦ Metall, stål ¦ Metal, stål
 Fonte, fer forgé ¦ Litina, kované železo ¦ Gjutjärn, smidesjärn ¦ Støbejern, smedejern
 Laiton, bronze, doré ¦ Mosaz, bronz, zlacení ¦ Mässing, brons, förgyllt ¦ Messing, bronze, forgyldt
 Zinc, fer-blanc ¦ Zinek, plech ¦ Zink, bleck ¦ Zink, blik
-Pierre ¦ Kámen ¦ Sten ¦ Sten
+Pierre ¦ Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Mramor ¦ Marmor ¦ Marmor
 Grès, terre cuite ¦ Kamenina, terakota ¦ Stengods, terrakotta ¦ Stentøj, terrakotta
 Faïence, porcelaine, émail ¦ Fajáns, porcelán, smalt ¦ Fajans, porslin, emalj ¦ Fajance, porcelæn, emalje
@@ -245,7 +245,7 @@ Murs coupés ¦ Řez zdmi ¦ Kapade väggar ¦ Skårne vægge
 Vue de dessus ¦ Pohled shora ¦ Vy ovanifrån ¦ Set ovenfra
 Vue de face ¦ Pohled zepředu ¦ Vy framifrån ¦ Set forfra
 Vue de côté ¦ Pohled z boku ¦ Vy från sidan ¦ Set fra siden
-Dessus ¦ Shora ¦ Ovan ¦ Ovenfra
+Dessus ¦ Nahoře ¦ Ovan ¦ Ovenfor
 Face ¦ Zepředu ¦ Framifrån ¦ Forfra
 Le soleil selon l’heure, la date et le lieu ; la nuit, les lampes ¦ Slunce podle času, data a místa; v noci lampy ¦ Solen efter tid, datum och plats; på natten lamporna ¦ Solen efter tid, dato og sted; om natten lamperne
 Visiter la maison à hauteur d’yeux ¦ Prohlédnout si dům ve výšce očí ¦ Besök huset i ögonhöjd ¦ Besøg huset i øjenhøjde
@@ -338,7 +338,7 @@ Dans la largeur ¦ Po šířce ¦ På bredden ¦ På tværs
 Est – ouest ¦ Východ – západ ¦ Öst – väst ¦ Øst – vest
 Nord – sud ¦ Sever – jih ¦ Nord – syd ¦ Nord – syd
 Débord ¦ Přesah ¦ Takutsprång ¦ Udhæng
-Couverture ¦ Krytina ¦ Taktäckning ¦ Tagdækning
+Couverture ¦ Obálka ¦ Omslag ¦ Omslag
 Tuiles canal ¦ Prejzy ¦ Munk-och-nunnetegel ¦ Munke-nonne-tegl
 Tuiles plates ¦ Bobrovky ¦ Plattegel ¦ Bævertegl
 Tuiles vernissées ¦ Glazované tašky ¦ Glaserat tegel ¦ Glaseret tegl
@@ -871,7 +871,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Zobrazit, skrýt, seřa
 Ne montrer que le mobilier et les objets d’autrefois ¦ Zobrazit jen starý nábytek a předměty ¦ Visa bara möbler och föremål från förr ¦ Vis kun møbler og genstande fra gamle dage
 ＋ Créer un objet ¦ ＋ Vytvořit předmět ¦ ＋ Skapa ett föremål ¦ ＋ Opret en genstand
 📦 Bibliothèque en ligne ¦ 📦 Online knihovna ¦ 📦 Bibliotek på nätet ¦ 📦 Bibliotek på nettet
-⚙️ Ranger ¦ ⚙️ Zařadit ¦ ⚙️ Sortera ¦ ⚙️ Sortér
+⚙️ Ranger ¦ ⚙️ Uspořádat ¦ ⚙️ Ordna ¦ ⚙️ Organisér
 🕰 Ancien seulement ¦ 🕰 Jen staré ¦ 🕰 Bara gammalt ¦ 🕰 Kun gammelt
 Ovale ¦ Ovál ¦ Oval ¦ Oval
 Triangle ¦ Trojúhelník ¦ Triangel ¦ Trekant
@@ -883,7 +883,7 @@ Banc-coffre à dossier ¦ Lavice s truhlou a opěradlem ¦ Kistsoffa med ryggst�
 Horloge ¦ Hodiny ¦ Klocka ¦ Ur
 Cheminée à manteau ¦ Krb s římsou ¦ Öppen spis med kappa ¦ Pejs med kappe
 Cheminée à manteau (hotte) ¦ Krb s římsou (digestoř) ¦ Öppen spis med kappa (huv) ¦ Pejs med kappe (emhætte)
-Poêle ¦ Kamna ¦ Kamin ¦ Kakkelovn
+Poêle ¦ Kamna ¦ Värmeugn ¦ Kakkelovn
 Cuisinière ¦ Sporák ¦ Spis ¦ Komfur
 Évier ¦ Dřez ¦ Diskbänk ¦ Køkkenvask
 Lavabo, toilette ¦ Umyvadlo, toaletní stolek ¦ Tvättställ, toalettbord ¦ Håndvask, servante
@@ -1155,7 +1155,7 @@ Z Q S D, W A S D ou flèches : marcher · Maj : courir · la souris regarde · �
 Le rond en bas à gauche : marcher · glisser sur la vue : regarder · ✦ : toucher pour voir le souvenir ¦ Kroužek vlevo dole: chůze · tažení po pohledu: rozhlížení · ✦: dotkni se a uvidíš vzpomínku ¦ Cirkeln nere till vänster: gå · dra på vyn: titta · ✦: tryck för att se minnet ¦ Cirklen nederst til venstre: gå · træk på visningen: se · ✦: tryk for at se mindet
 Z Q S D, W A S D ou flèches : marcher · clic sur la vue : regarder avec la souris · ✦ : clic pour voir le souvenir · Échap : sortir ¦ W A S D nebo šipky: chůze · klik na pohled: rozhlížení myší · ✦: klik pro zobrazení vzpomínky · Esc: odejít ¦ W A S D eller pilar: gå · klick på vyn: titta med musen · ✦: klicka för att se minnet · Esc: avsluta ¦ W A S D eller pile: gå · klik på visningen: se med musen · ✦: klik for at se mindet · Esc: afslut
 ✋ Arrêter la visite ¦ ✋ Ukončit prohlídku ¦ ✋ Avsluta besöket ¦ ✋ Stop besøget
-Autrefois ¦ Dříve ¦ Förr ¦ Før
+Autrefois ¦ Dříve ¦ Förr ¦ Førhen
 Autrefois ou aujourd’hui ¦ Dříve nebo dnes ¦ Förr eller nu ¦ Før eller nu
 Arrêt suivant ¦ Další zastávka ¦ Nästa stopp ¦ Næste stop
 Arrêter la visite guidée ¦ Ukončit prohlídku s průvodcem ¦ Avsluta den guidade turen ¦ Stop rundvisningen
@@ -1229,7 +1229,7 @@ Buffet ¦ Příborník ¦ Skänk ¦ Skænk
 Vaisselier ¦ Kredenc ¦ Porslinsskåp ¦ Tallerkenrække
 Horloge comtoise ¦ Komtoazské hodiny ¦ Comtoise-klocka ¦ Comtoise-ur
 Piano droit ¦ Pianino ¦ Piano ¦ Opretstående klaver
-Bibliothèque ¦ Knihovna ¦ Bokhylla ¦ Bogreol
+Bibliothèque ¦ Knihovna ¦ Bibliotek ¦ Bibliotek
 Cheminée ¦ Krb ¦ Öppen spis ¦ Pejs
 Poêle à bois ¦ Kamna na dřevo ¦ Vedkamin ¦ Brændeovn
 Tapis ¦ Koberec ¦ Matta ¦ Tæppe
@@ -1317,7 +1317,7 @@ Lustre ¦ Lustr ¦ Ljuskrona ¦ Lysekrone
 Tapis rond ¦ Kulatý koberec ¦ Rund matta ¦ Rundt tæppe
 Bibliothèque vitrée ¦ Prosklená knihovna ¦ Bokskåp med glasdörrar ¦ Bogskab med glasdøre
 Chaise cannée ¦ Židle s ratanovým výpletem ¦ Stol med rottingsits ¦ Stol med rørfletning
-Jardinière ¦ Květinový stolek ¦ Blomsterställ ¦ Blomsterstativ
+Jardinière ¦ Truhlík na květiny ¦ Planteringskärl ¦ Plantekasse
 Cage à oiseaux ¦ Ptačí klec ¦ Fågelbur ¦ Fuglebur
 Aquarium ¦ Akvárium ¦ Akvarium ¦ Akvarium
 Console ¦ Konzolový stolek ¦ Konsolbord ¦ Konsolbord
@@ -1435,7 +1435,7 @@ Chandelier, cierge ¦ Svícen, svíce ¦ Ljusstake, kyrkljus ¦ Lysestage, kirke
 Portrait de famille ¦ Rodinný portrét ¦ Familjeporträtt ¦ Familieportræt
 Photo de mariage encadrée ¦ Zarámovaná svatební fotka ¦ Inramat bröllopsfoto ¦ Indrammet bryllupsbillede
 Arbre généalogique encadré ¦ Zarámovaný rodokmen ¦ Inramat släktträd ¦ Indrammet stamtræ
-Globe de mariée ¦ Svatební skleněný zvon ¦ Brudglob ¦ Brudeklokke
+Globe de mariée ¦ Svatební skleněný zvon ¦ Brudglob ¦ Brudeglaskugle
 Cadre de médailles ¦ Rám s medailemi ¦ Medaljram ¦ Medaljeramme
 Bible familiale sur lutrin ¦ Rodinná bible na pultu ¦ Familjebibel på läspulpet ¦ Familiebibel på læsepult
 Coffret à souvenirs ¦ Skříňka na upomínky ¦ Minnesask ¦ Mindeskrin
@@ -1517,7 +1517,7 @@ Balançoire ¦ Houpačka ¦ Gunga ¦ Gynge
 Toboggan ¦ Skluzavka ¦ Rutschkana ¦ Rutsjebane
 Pergola, tonnelle ¦ Pergola, besídka ¦ Pergola, berså ¦ Pergola, lysthus
 Clôture, barrière ¦ Plot, branka ¦ Staket, grind ¦ Hegn, låge
-Portail ¦ Brána ¦ Grind ¦ Port
+Portail ¦ Brána ¦ Grind ¦ Portal
 Muret de pierre ¦ Kamenná zídka ¦ Låg stenmur ¦ Lav stenmur
 Bicyclette ¦ Jízdní kolo ¦ Cykel ¦ Cykel
 Cabane de jardin ¦ Zahradní domek ¦ Trädgårdsbod ¦ Haveskur
@@ -1675,7 +1675,7 @@ Cheminée moderne à insert ¦ Moderní krb s vložkou ¦ Modern braskamin ¦ Mo
 Poêle à granulés ¦ Kamna na pelety ¦ Pelletskamin ¦ Pilleovn
 Porte-revues ¦ Stojan na časopisy ¦ Tidningsställ ¦ Bladholder
 Table d’échecs ¦ Šachový stolek ¦ Schackbord ¦ Skakbord
-Billard ¦ Kulečník ¦ Biljardbord ¦ Billardbord
+Billard ¦ Kulečník ¦ Biljard ¦ Billard
 Pare-feu de cheminée ¦ Krbová zástěna ¦ Brasskärm ¦ Gnistskærm
 Panier à bûches ¦ Koš na polena ¦ Vedkorg ¦ Brændekurv
 Table de salle à manger (8 couverts) ¦ Jídelní stůl (pro 8 osob) ¦ Matbord (8 kuvert) ¦ Spisebord (8 kuverter)
@@ -1714,7 +1714,7 @@ Futon, lit bas ¦ Futon, nízká postel ¦ Futon, låg säng ¦ Futon, lav seng
 Table de chevet moderne ¦ Moderní noční stolek ¦ Modernt nattduksbord ¦ Moderne natbord
 Armoire à portes coulissantes (miroir) ¦ Skříň s posuvnými dveřmi (zrcadlo) ¦ Garderob med skjutdörrar (spegel) ¦ Klædeskab med skydedøre (spejl)
 Coiffeuse moderne à miroir rond ¦ Moderní toaletní stolek s kulatým zrcadlem ¦ Modernt sminkbord med rund spegel ¦ Moderne toiletbord med rundt spejl
-Valet de chambre ¦ Němý sluha ¦ Klädbetjänt ¦ Stumtjener
+Valet de chambre ¦ Němý sluha ¦ Klädställning ¦ Stumtjener
 Lit de fer à barreaux ¦ Železná postel s příčkami ¦ Järnsäng med spjälor ¦ Jernseng med tremmer
 Chaise de nourrice (basse) ¦ Nízká židle pro kojení ¦ Låg ammningsstol ¦ Lav ammestol
 Baignoire d’angle ¦ Rohová vana ¦ Hörnbadkar ¦ Hjørnebadekar

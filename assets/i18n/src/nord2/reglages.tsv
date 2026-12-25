@@ -42,7 +42,7 @@ Raccourcis clavier ¦ Klávesové skratky ¦ Hurtigtaster
 Dossier « Scans » surveillé ¦ Sledovaný priečinok „Skeny“ ¦ Overvåket mappe «Skanninger»
 Travail à deux ¦ Práca vo dvojici ¦ Arbeid to sammen
 Harmoniser les variantes ¦ Zjednotiť varianty ¦ Samordne varianter
-Copie chez un cousin ¦ Kópia u bratranca ¦ Kopi hos en fetter
+Copie chez un cousin ¦ Kópia u bratranca ¦ Kopi hos en slektning
 Éditeur de blocs ¦ Editor blokov ¦ Blokkredigering
 Montage, retouche, mise en page et son ¦ Strih, retuš, sadzba a zvuk ¦ Redigering, retusjering, layout og lyd
 🩺 Santé de la famille ¦ 🩺 Zdravie rodiny ¦ 🩺 Familiens helse
@@ -127,7 +127,7 @@ Widgets et bibliothèque ¦ Widgety a knižnica ¦ Widgeter og bibliotek
 Widgets posés sur le tableau de bord ¦ Widgety umiestnené na prehľade ¦ Widgeter plassert på oversikten
 # « Thème et couleurs » en onglets (app.js REGLAGES_A_PIECES.look_theme)
 Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet. ¦ Téma a tvoje témy, rámčeky, pozadia, text a odkazy, mená a dátumy, jazyk, ikona. Jedna karta na tému. ¦ Temaet og dine temaer, rammer, bakgrunner, tekst og lenker, navn og datoer, språk, ikon. Én fane per emne.
-reglages-onglet|Cadres ¦ Rámčeky ¦ Rammer
+reglages-onglet|Cadres ¦ Dlaždice ¦ Rammer
 reglages-onglet|Fonds ¦ Pozadia ¦ Bakgrunner
 Texte et liens ¦ Text a odkazy ¦ Tekst og lenker
 Noms, dates, unités ¦ Mená, dátumy, jednotky ¦ Navn, datoer, enheter

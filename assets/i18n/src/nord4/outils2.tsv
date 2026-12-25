@@ -399,7 +399,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Etsii tekstistä nimet (rooleineen: kummisetä, todistaja…), päivämäärät (myös kirjaimin kirjoitetut tai tasavaltalaisen kalenterin mukaiset), paikat ja ammatit yhdistääkseen ne kortteihin. ¦ Megkeresi a szövegben a neveket (szerepükkel: keresztapa, tanú…), a dátumokat (betűvel írva vagy a köztársasági naptár szerint is), a helyeket és a foglalkozásokat, hogy összekapcsolja őket az adatlapokkal.
 Mots des actes ¦ Asiakirjojen sanat ¦ Szavak a bejegyzésekben
 Abréviations ¦ Lyhenteet ¦ Rövidítések
-Mois ¦ Kuukaudet ¦ Hónapok
+Mois ¦ Kuukausi ¦ Hónap
 Nombres et âges ¦ Luvut ja iät ¦ Számok és életkorok
 Parenté ¦ Sukulaisuus ¦ Rokonság
 Vieux mots ¦ Vanhat sanat ¦ Régi szavak
@@ -670,14 +670,14 @@ calc|Étendue ¦ Vaihteluväli ¦ Terjedelem
 Quartile ¦ Kvartiili ¦ Kvartilis
 3e quartile ¦ 3. kvartiili ¦ 3. kvartilis
 Combien de nombres dans la liste ¦ Montako lukua luettelossa on ¦ Hány szám van a listában
-Effectif ¦ Lukumäärä ¦ Elemszám
+Effectif ¦ Henkilömäärä ¦ Létszám
 Range la liste du plus petit au plus grand ¦ Järjestää luettelon pienimmästä suurimpaan ¦ Sorba rendezi a listát a legkisebbtől a legnagyobbig
 Tri ¦ Lajittelu ¦ Rendezés
 Déterminant d’une matrice carrée ¦ Neliömatriisin determinantti ¦ Négyzetes mátrix determinánsa
 Matrice inverse ¦ Käänteismatriisi ¦ Inverz mátrix
 Transposée (lignes ↔ colonnes) ¦ Transpoosi (rivit ↔ sarakkeet) ¦ Transzponált (sorok ↔ oszlopok)
 Trace : somme de la diagonale ¦ Jälki: lävistäjän summa ¦ Nyom: a főátló összege
-Trace ¦ Jälki ¦ Nyom
+Trace ¦ Jälki ¦ Nyomvonal
 La trace demande une matrice carrée. ¦ Jälki vaatii neliömatriisin. ¦ A nyomhoz négyzetes mátrix kell.
 Matrice identité n × n ¦ Yksikkömatriisi n × n ¦ n × n-es egységmátrix
 La taille va de 1 à {mat}. ¦ Koko on välillä 1–{mat}. ¦ A méret 1 és {mat} között lehet.
@@ -731,7 +731,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Suuretta {x} ei voi muunt
 Je ne connais pas l’unité de « {left} ». ¦ En tunne kohdan ”{left}” yksikköä. ¦ Nem ismerem „{left}” mértékegységét.
 angle en {x} : passe en RAD pour calculer avec π ¦ kulma yksikössä {x}: vaihda RAD-tilaan laskeaksesi π:llä ¦ szög {x} egységben: válts RAD módra a π-vel való számoláshoz
 degrés ¦ astetta ¦ fok
-grades ¦ gooneja ¦ újfok
+grades ¦ gooneja ¦ övfokozatok
 Ce calcul est trop gros pour être fait. ¦ Tämä lasku on liian suuri tehtäväksi. ¦ Ez a számítás túl nagy az elvégzéshez.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Kirjaimella ”{x}” ei ole arvoa: kuvaaja kirjoitetaan vain x:llä, esimerkiksi sin(x). ¦ A(z) „{x}” betűnek nincs értéke: a görbét csak x-szel írd, például sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Kirjoita vain y:n kaava, esimerkiksi x^2 − 1 (ilman merkkiä ”=”). ¦ Csak y képletét írd, például x^2 − 1 („=” nélkül).
@@ -955,7 +955,7 @@ Pas encore d’image ¦ Ei vielä kuvaa ¦ Még nincs kép
 Personnes de l’acte ¦ Asiakirjan henkilöt ¦ Az okirat személyei
 Rôle dans l’acte ¦ Rooli asiakirjassa ¦ Szerep az okiratban
 — rôle — ¦ — rooli — ¦ — szerep —
-role|sujet ¦ päähenkilö ¦ főszereplő
+role|sujet ¦ kohdehenkilö ¦ főszereplő
 role|parent ¦ vanhempi ¦ szülő
 role|conjoint ¦ puoliso ¦ házastárs
 role|conjoint défunt ¦ kuollut puoliso ¦ elhunyt házastárs
@@ -1474,12 +1474,12 @@ en vigueur ¦ voimassa ¦ hatályos
 tombé (domaine public) ¦ rauennut (vapaasti käytettävissä) ¦ megszűnt (közkincs)
 expiré ¦ vanhentunut ¦ lejárt
 abandonné ¦ hylätty ¦ felhagyott
-annulé ¦ mitätöity ¦ megsemmisítve
+annulé ¦ peruutettu ¦ törölve
 idée, croquis ¦ idea, luonnos ¦ ötlet, vázlat
 breveté ¦ patentoitu ¦ szabadalmaztatva
 fabriqué, vendu ¦ valmistettu, myyty ¦ gyártva, értékesítve
 on ne sait pas ¦ ei tiedetä ¦ nem tudni
-donné ¦ lahjoitettu ¦ elajándékozva
+donné ¦ annettu ¦ megadott
 cassé ¦ rikki ¦ eltört
 détruit ¦ tuhottu ¦ megsemmisült
 antériorité opposée ¦ esitetty aiempi julkistus ¦ felhozott újdonságrontó előzmény
@@ -1506,7 +1506,7 @@ brevet ultérieur ¦ myöhempi patentti ¦ későbbi szabadalom
 brevets ultérieurs ¦ myöhemmät patentit ¦ későbbi szabadalmak
 Voir en ligne ¦ Katso verkossa ¦ Megtekintés online
 Ajouter un brevet ¦ Lisää patentti ¦ Szabadalom hozzáadása
-Délivrance ¦ Myöntäminen ¦ Megadás
+Délivrance ¦ Myöntäminen ¦ Kiadás
 Déposant ¦ Hakija ¦ Bejelentő
 Fabriqués ¦ Valmistettu ¦ Gyártva
 (aussi dans « 🏆 Concours et récompenses » de la personne) ¦ (myös henkilön kohdassa ”🏆 Kilpailut ja palkinnot”) ¦ (a személy „🏆 Versenyek és díjak” részében is)

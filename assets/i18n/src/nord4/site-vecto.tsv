@@ -111,7 +111,7 @@ interactif ¦ interaktiivinen ¦ interaktív
 palpable ¦ havaittava ¦ érzékelhető
 transparent ¦ läpinäkyvä ¦ átlátszó
 vide ¦ tyhjä ¦ üres
-intégré ¦ upotettu ¦ beágyazott
+intégré ¦ sisäänrakennettu ¦ beépített
 métadonnées ¦ metatiedot ¦ metaadatok
 listé ¦ lueteltu ¦ listázott
 avec libellé ¦ nimikkeellinen ¦ címkézhető
@@ -126,7 +126,7 @@ un img ¦ yksi img ¦ egy img
 soutien aux scripts ¦ skriptejä tukeva ¦ szkripteket támogató
 script, data, ou documentation du script ¦ script, data tai skriptin dokumentaatio ¦ script, data vagy a szkript dokumentációja
 selon SVG ¦ SVG:n mukaan ¦ SVG szerint
-flux ¦ virtaussisältö ¦ folyamtartalom
+flux ¦ virtaus ¦ áramlás
 tous les éléments ¦ kaikki elementit ¦ minden elem
 voir chaque propriété ¦ katso kukin ominaisuus ¦ lásd az egyes tulajdonságokat
 éléments positionnés ¦ sijoitetut elementit ¦ pozicionált elemek

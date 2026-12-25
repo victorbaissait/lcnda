@@ -451,7 +451,7 @@ Dans la vraie vie, {first} a épousé {name}{when}{where}. ¦ V skutočnosti {fi
 Partir ? ¦ Odísť? ¦ Reise bort?
 La vie est dure{where}. On parle de partir… ¦ Život je ťažký{where}. Hovorí sa o odchode… ¦ Livet er hardt{where}. Folk snakker om å reise…
 Partir pour {place} ¦ Odísť do: {place} ¦ Reise til {place}
-Rester au pays ¦ Zostať doma ¦ Bli hjemme
+Rester au pays ¦ Zostať doma ¦ Bli i hjemlandet
 Dans la vraie vie, {name} a fini sa route à {place}. ¦ V skutočnosti {name} skončil(a) svoju cestu v obci {place}. ¦ I virkeligheten endte {name} reisen sin i {place}.
 On parle de partir pour la ville… ¦ Hovorí sa o odchode do mesta… ¦ Folk snakker om å flytte til byen…
 Partir ¦ Odísť ¦ Reise
@@ -997,9 +997,9 @@ Gémeaux ¦ Blíženci ¦ Tvillingene
 Bouvier ¦ Pastier ¦ Björnevokteren
 Taureau ¦ Býk ¦ Tyren
 Petite Ourse ¦ Malý voz ¦ Lille Bjørn
-Cocher ¦ Povozník ¦ Kusken
+Cocher ¦ Zaškrtnúť ¦ Huk av
 Grand Chien ¦ Veľký pes ¦ Store hund
-Vierge ¦ Panna ¦ Jomfruen
+Vierge ¦ Prázdny ¦ Tom
 boussole|N ¦ S ¦ N
 boussole|E ¦ V ¦ Ø
 boussole|S ¦ J ¦ S
@@ -1144,7 +1144,7 @@ tout l’arbre ¦ celý strom ¦ hele treet
 Tempo ¦ Tempo ¦ Tempo
 lent ¦ pomalé ¦ langsomt
 normal ¦ normálne ¦ normalt
-vif ¦ svižné ¦ livlig
+vif ¦ živé ¦ livlig
 Chaque naissance est une note : plus aiguë pour les générations proches, plus longue pour une longue vie, au timbre plus doux pour les femmes ; chaque mariage, un accord ; chaque décès, une note grave. ¦ Každé narodenie je nota: vyššia pre blízke generácie, dlhšia pre dlhý život, jemnejšej farby pre ženy; každý sobáš akord; každé úmrtie hlboká nota. ¦ Hver fødsel er en tone: lysere for nære generasjoner, lengre for et langt liv, mykere klang for kvinner; hver vielse en akkord; hvert dødsfall en dyp tone.
 Fichier son (WAV) ¦ Zvukový súbor (WAV) ¦ Lydfil (WAV)
 {b} naissances, {m} mariages, {d} décès — {s} secondes ¦ Narodenia: {b}, sobáše: {m}, úmrtia: {d} — {s} sekúnd ¦ {b} fødsler, {m} vielser, {d} dødsfall — {s} sekunder
@@ -1280,7 +1280,7 @@ Prix : {price} ¦ Cena: {price} ¦ Pris: {price}
 {n} membres de la famille en vie ¦ Žijúci členovia rodiny: {n} ¦ {n} familiemedlemmer i live
 Carnet ¦ Rodinné oznámenia ¦ Familiemeldinger
 Nouvelles des nôtres ¦ Správy o našich ¦ Nytt om våre egne
-Anniversaires ¦ Narodeniny ¦ Bursdager
+Anniversaires ¦ Výročia ¦ Årsdager
 {n} centimes ¦ {n} centimov ¦ {n} centimer
 Le kilo de pain : environ {price}. ¦ Kilo chleba: asi {price}. ¦ En kilo brød: omtrent {price}.
 Qui fait quoi ¦ Kto čo robí ¦ Hvem gjør hva

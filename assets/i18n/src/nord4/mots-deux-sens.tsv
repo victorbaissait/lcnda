@@ -31,7 +31,7 @@ jeu|Indice ¦ Vihje ¦ Tipp
 # Planche à découper aux ciseaux (pas celle de la cuisine)
 papier|Planche à découper ¦ Leikkausarkki ¦ Kivágóív
 # Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
-compagnon|Reçu ¦ Hyväksytty ¦ Felvéve
+compagnon|Reçu ¦ Vastaanotettu ¦ Felvéve
 # Séjour : passer quelques jours quelque part (pas la pièce de la maison)
 visite|Séjour ¦ Oleskelu ¦ Tartózkodás
 ＋ Séjour ¦ ＋ Oleskelu ¦ ＋ Tartózkodás
@@ -127,7 +127,7 @@ maison|pièces ¦ huonetta ¦ helyiség
 # Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
 ＋ Portée ¦ ＋ Pentue ¦ ＋ Alom
 # Signe : la personne signe (le mot seul : le signe)
-perfo|Signe ¦ Allekirjoittaa ¦ Aláírja
+perfo|Signe ¦ Osaa kirjoittaa ¦ Aláírja
 # deniers : la couleur des cartes (le mot seul : la monnaie)
 carte|deniers ¦ kolikot ¦ érmék
 # Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)

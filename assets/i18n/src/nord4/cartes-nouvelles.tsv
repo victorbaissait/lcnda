@@ -283,10 +283,10 @@ curé ¦ pappi ¦ pap
 Curé ¦ Pappi ¦ Pap
 tuteur ¦ holhooja ¦ gyám
 Voisin ¦ Naapuri ¦ Szomszéd
-Officier ¦ Virkailija ¦ Anyakönyvvezető
+Officier ¦ Upseeri ¦ Tiszt
 bapt. ¦ kaste ¦ kereszt.
 naiss. ¦ synt. ¦ szül.
-mar. ¦ vihk. ¦ házas.
+mar. ¦ ti. ¦ K.
 inh. ¦ haud. ¦ temet.
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Kriisit ja epidemiat (vuodet, jolloin kuolemat lisääntyvät) ¦ Válságok és járványok (az évek, amikor megugrik a halálozás)
@@ -337,7 +337,7 @@ Les années de crise : {n}, sur {d}. ¦ Kriisivuodet: {n}, yhteensä {d}. ¦ Vá
 Les années de crise : {n}. ¦ Kriisivuodet: {n}. ¦ Válságévek: {n}.
 Les années à voir · {n} ¦ Tarkasteltavat vuodet · {n} ¦ Megnézendő évek · {n}
 =année à voir ¦ tarkasteltava vuosi|tarkasteltavaa vuotta ¦ megnézendő év|megnézendő év
-Habitude ¦ Tavallisesti ¦ Szokásos
+Habitude ¦ Tavanomainen ¦ Szokásos
 À la même époque (repère) ¦ Samaan aikaan (vertailukohta) ¦ Ugyanabban az időben (viszonyítási pont)
 À la même époque : {what} — un repère, pas une explication. ¦ Samaan aikaan: {what} – vertailukohta, ei selitys. ¦ Ugyanabban az időben: {what} – viszonyítási pont, nem magyarázat.
 Rien de connu dans cette région à cette date. ¦ Tällä alueella ei tiedetä mitään tältä ajalta. ¦ Erről a vidékről ebből az időből semmi sem ismert.

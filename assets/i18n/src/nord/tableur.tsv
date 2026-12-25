@@ -105,7 +105,7 @@ choisis ▾ ¦ vyber ▾ ¦ välj ▾ ¦ vælg ▾
 Relier à {name} ({meta}) ¦ Propojit s {name} ({meta}) ¦ Koppla till {name} ({meta}) ¦ Forbind med {name} ({meta})
 Laisser de côté ¦ Vynechat ¦ Utelämna ¦ Udelad
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Některé řádky se podobají několika kartám: vyber tu správnou (jinak se vynechají). ¦ Vissa rader liknar flera poster: välj rätt (annars utelämnas de). ¦ Nogle rækker ligner flere poster: vælg den rigtige (ellers udelades de).
-Ligne ¦ Řádek ¦ Rad ¦ Række
+Ligne ¦ Linka ¦ Linje ¦ Linje
 Ce qui va se passer ¦ Co se stane ¦ Vad som händer ¦ Hvad der sker
 Impossible d’envoyer : {error} ¦ Nelze odeslat: {error} ¦ Kunde inte skicka: {error} ¦ Kunne ikke sende: {error}
 contient « {text} » : compté comme {n} ¦ obsahuje „{text}“: počítá se jako {n} ¦ innehåller ”{text}”: räknas som {n} ¦ indeholder »{text}«: tælles som {n}
@@ -166,8 +166,8 @@ Les figer ¦ Zmrazit je ¦ Frys dem ¦ Fastfrys dem
 TABLEUR ¦ TABULKOVÝ EDITOR ¦ KALKYLBLAD ¦ REGNEARK
 Nom du classeur… ¦ Název sešitu… ¦ Arbetsbokens namn… ¦ Projektmappens navn…
 Plage illisible : écris par exemple A1:C12. ¦ Nečitelná oblast: napiš například A1:C12. ¦ Oläsligt område: skriv till exempel A1:C12. ¦ Ulæseligt område: skriv for eksempel A1:C12.
-Feuille ¦ List ¦ Blad ¦ Ark
-Plage ¦ Oblast ¦ Område ¦ Område
+Feuille ¦ List ¦ Blad ¦ Blad
+Plage ¦ Rozsah ¦ Område ¦ Område
 Copier une fois (les chiffres ne bougent plus) ¦ Zkopírovat jednou (čísla se už nemění) ¦ Kopiera en gång (siffrorna ändras inte längre) ¦ Kopiér én gang (tallene ændres ikke længere)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Zachovat propojení: diagram sleduje sešit (udržuje se aktuální) ¦ Behåll länken: schemat följer arbetsboken (hålls uppdaterat) ¦ Behold forbindelsen: skemaet følger projektmappen (holdes opdateret)
 Lecture du classeur… ¦ Čtu sešit… ¦ Läser arbetsboken… ¦ Læser projektmappen…
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: vzorec dává {target}. ↶ pro zrušení. ¦ 🎯 {cell} = {value}: formeln ger {target}. ↶ för att ångra. ¦ 🎯 {cell} = {value}: formlen giver {target}. ↶ for at fortryde.
 INSERTION ¦ VLOŽIT ¦ INFOGA ¦ INDSÆT
 📈 Mini-graphique ¦ 📈 Minigraf ¦ 📈 Miniatyrdiagram ¦ 📈 Minidiagram
-Poser ¦ Vložit ¦ Infoga ¦ Indsæt
+Poser ¦ Položit ¦ Lägg ¦ Læg
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Malý graf v buňce, který sleduje čísla. Vybráno víc řádků: jeden graf na řádek (oblast se posouvá s nimi). ¦ Ett litet diagram i cellen som följer siffrorna. Flera rader markerade: ett diagram per rad (området flyttas ned med dem). ¦ Et lille diagram i cellen, der følger tallene. Flere rækker markeret: ét diagram pr. række (området flytter ned med dem).
 Les nombres (plage de la 1re ligne) ¦ Čísla (oblast 1. řádku) ¦ Talen (område för 1:a raden) ¦ Tallene (område for 1. række)
 Gagné / perdu ¦ Výhra / prohra ¦ Vinst / förlust ¦ Gevinst / tab
@@ -297,7 +297,7 @@ Sans bordure ¦ Bez ohraničení ¦ Ingen kantlinje ¦ Ingen kant
 Graphique ¦ Graf ¦ Diagram ¦ Diagram
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Diagram s čísly z výběru: doporučené typy pro tuto oblast ¦ Ett schema med siffrorna i markeringen: de föreslagna typerna för området ¦ Et skema med tallene fra markeringen: de foreslåede typer for området
 Choisir une fonction ¦ Vybrat funkci ¦ Välj en funktion ¦ Vælg en funktion
-Fonction ¦ Funkce ¦ Funktion ¦ Funktion
+Fonction ¦ Funkce ¦ Befattning ¦ Stilling
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, tisk ¦ XLSX, ODS, CSV, TSV, JSON, PDF, utskrift ¦ XLSX, ODS, CSV, TSV, JSON, PDF, udskrift
 ✓ Enregistrer et revenir ¦ ✓ Uložit a vrátit se ¦ ✓ Spara och gå tillbaka ¦ ✓ Gem og gå tilbage
 Données d’un autre outil ¦ Data z jiného nástroje ¦ Data från ett annat verktyg ¦ Data fra et andet værktøj
@@ -307,7 +307,7 @@ Contenu ou formule de la cellule ¦ Obsah nebo vzorec buňky ¦ Cellens innehål
 Feuille de calcul ¦ List ¦ Kalkylblad ¦ Regneark
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ List: piš a zapíše se do vybrané buňky ¦ Kalkylblad: skriv för att fylla i den markerade cellen ¦ Regneark: skriv for at udfylde den markerede celle
 Écrire dans la cellule ¦ Psát do buňky ¦ Skriv i cellen ¦ Skriv i cellen
-Feuilles ¦ Listy ¦ Blad ¦ Ark
+Feuilles ¦ Listy ¦ Löv ¦ Blade
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Klikni a vyber, co se tu zobrazí (součet, průměr…) ¦ Klicka för att välja vad som visas här (summa, medelvärde…) ¦ Klik for at vælge, hvad der vises her (sum, gennemsnit…)
 Enregistrer une copie dans le Tableur… ¦ Uložit kopii do Tabulkového editoru… ¦ Spara en kopia i Kalkylbladet… ¦ Gem en kopi i Regnearket…
 Enregistrer une copie… ¦ Uložit kopii… ¦ Spara en kopia… ¦ Gem en kopi…
@@ -730,14 +730,14 @@ Ce que le graphique attend ¦ Co graf očekává ¦ Vad diagrammet väntar sig �
 Ce que le tableau attend ¦ Co tabule očekává ¦ Vad tavlan väntar sig ¦ Hvad tavlen forventer
 Ce que le recueil attend ¦ Co sborník očekává ¦ Vad samlingen väntar sig ¦ Hvad samlingen forventer
 Pyramide des âges ¦ Věková pyramida ¦ Ålderspyramid ¦ Alderspyramide
-Courbes ¦ Křivky ¦ Linjer ¦ Kurver
+Courbes ¦ Křivky ¦ Kurvor ¦ Kurver
 Radar ¦ Radar ¦ Radar ¦ Radar
 Barres groupées ¦ Seskupené pruhy ¦ Grupperade staplar ¦ Grupperede søjler
 Camembert (une seule série) ¦ Koláč (jen jedna řada) ¦ Cirkeldiagram (bara en serie) ¦ Lagkage (kun én serie)
 Rectangles proportionnels ¦ Stromová mapa ¦ Trädkarta ¦ Trækort
 🎯 Préparer pour… (diagramme, graphique, présentation…) ¦ 🎯 Připravit pro… (diagram, graf, prezentace…) ¦ 🎯 Förbered för… (schema, diagram, presentation…) ¦ 🎯 Forbered til… (skema, diagram, præsentation…)
 initiale ¦ iniciála ¦ initial ¦ forbogstav
-Capitale ¦ Velké počáteční ¦ Stor begynnelsebokstav ¦ Stort begyndelsesbogstav
+Capitale ¦ Hlavní město ¦ Huvudstad ¦ Hovedstad
 Plus petit ¦ Nejmenší ¦ Minsta ¦ Mindste
 Plus grand ¦ Největší ¦ Största ¦ Største
 ✨ Remplissage instantané ¦ ✨ Okamžité doplňování ¦ ✨ Snabbfyllning ¦ ✨ Hurtig udfyldning

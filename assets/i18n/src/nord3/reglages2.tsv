@@ -209,14 +209,14 @@ lien|arrière-grand-tante ¦ străbunica-mătușă
 lien|arrière-grand-oncle ¦ străbunicul-unchi
 lien|arrière-arrière-grand-tante ¦ răstrăbunica-mătușă
 lien|arrière-arrière-grand-oncle ¦ răstrăbunicul-unchi
-lien|nièce ¦ nepoata (de frate)
-lien|neveu ¦ nepotul (de frate)
-lien|petite-nièce ¦ strănepoata (de frate)
-lien|petit-neveu ¦ strănepotul (de frate)
-lien|arrière-petite-nièce ¦ răstrănepoata (de frate)
-lien|arrière-petit-neveu ¦ răstrănepotul (de frate)
-lien|arrière-arrière-petite-nièce ¦ răs-răstrănepoata (de frate)
-lien|arrière-arrière-petit-neveu ¦ răs-răstrănepotul (de frate)
+lien|nièce ¦ nepoata (de frate sau de soră)
+lien|neveu ¦ nepotul (de frate sau de soră)
+lien|petite-nièce ¦ nepoata de gradul doi (de frate sau de soră)
+lien|petit-neveu ¦ nepotul de gradul doi (de frate sau de soră)
+lien|arrière-petite-nièce ¦ strănepoata (de frate sau de soră)
+lien|arrière-petit-neveu ¦ strănepotul (de frate sau de soră)
+lien|arrière-arrière-petite-nièce ¦ răstrănepoata (de frate sau de soră)
+lien|arrière-arrière-petit-neveu ¦ răstrănepotul (de frate sau de soră)
 lien|cousin germain ¦ vărul primar
 lien|cousine germaine ¦ verișoara primară
 lien|cousin issu de germains ¦ vărul de-al doilea
@@ -571,7 +571,7 @@ Fratrie étalée ¦ Frați cu vârste foarte diferite
 GEDCOM de référence ¦ GEDCOM de referință
 Garder les dernières ¦ Păstrează ultimele
 Gouvernement du Québec ¦ Guvernul din Quebec
-Gravité ¦ Gravitate
+Gravité ¦ Severitate
 Grosse flèche de souris ¦ Săgeată de mouse mare
 Grégorien ¦ Gregorian
 Hauteur des boutons ¦ Înălțimea butoanelor
@@ -1249,7 +1249,7 @@ Formes de la bibliothèque ¦ Formele bibliotecii
 Cadre de dessin du polygone ¦ Cadrul de desen al poligonului
 📚 Bibliothèque ¦ 📚 Bibliotecă
 ✏️ Dessiner un polygone ¦ ✏️ Desenează un poligon
-Modèles ¦ Modele
+Modèles ¦ Șabloane
 ↶ Enlever le dernier point ¦ ↶ Scoate ultimul punct
 ou colle le code SVG ici ¦ sau lipește codul SVG aici
 Lire ce SVG ¦ Citește acest SVG

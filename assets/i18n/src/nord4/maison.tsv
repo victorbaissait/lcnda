@@ -28,7 +28,7 @@ Buffet ¦ Senkki ¦ Tálalószekrény
 Vaisselier ¦ Astiakaappi ¦ Edénytartó szekrény
 Horloge comtoise ¦ Comtoise-kaappikello ¦ Comtoise állóóra
 Piano droit ¦ Pianiino ¦ Pianínó
-Bibliothèque ¦ Kirjahylly ¦ Könyvespolc
+Bibliothèque ¦ Kirjasto ¦ Könyvtár
 Cheminée ¦ Takka ¦ Kandalló
 Poêle à bois ¦ Puukamina ¦ Fatüzelésű kályha
 Tapis ¦ Matto ¦ Szőnyeg
@@ -474,7 +474,7 @@ Cheminée moderne à insert ¦ Moderni takka tulipesällä ¦ Modern betétes ka
 Poêle à granulés ¦ Pellettikamina ¦ Pelletkályha
 Porte-revues ¦ Lehtiteline ¦ Újságtartó
 Table d’échecs ¦ Shakkipöytä ¦ Sakkasztal
-Billard ¦ Biljardipöytä ¦ Biliárdasztal
+Billard ¦ Biljardi ¦ Biliárd
 Pare-feu de cheminée ¦ Takan suojaverkko ¦ Kandallóvédő rács
 Panier à bûches ¦ Halkokori ¦ Fahasábkosár
 Table de salle à manger (8 couverts) ¦ Ruokapöytä (8 hengelle) ¦ Étkezőasztal (8 személyes)
@@ -513,7 +513,7 @@ Futon, lit bas ¦ Futon, matala sänky ¦ Futon, alacsony ágy
 Table de chevet moderne ¦ Moderni yöpöytä ¦ Modern éjjeliszekrény
 Armoire à portes coulissantes (miroir) ¦ Liukuovinen vaatekaappi (peili) ¦ Tolóajtós szekrény (tükrös)
 Coiffeuse moderne à miroir rond ¦ Moderni kampauspöytä pyöreällä peilillä ¦ Modern fésülködőasztal kerek tükörrel
-Valet de chambre ¦ Vaatepalvelija ¦ Némainas
+Valet de chambre ¦ Vaatteiden teline ¦ Némainas
 Lit de fer à barreaux ¦ Rautapinnasänky ¦ Rácsos vaságy
 Chaise de nourrice (basse) ¦ Matala imetystuoli ¦ Alacsony szoptatószék
 Baignoire d’angle ¦ Kulmakylpyamme ¦ Sarokkád
@@ -1090,7 +1090,7 @@ Herbe (extérieur) ¦ Ruoho (ulkona) ¦ Fű (kültér)
 Gravier, cour ¦ Sora, piha ¦ Kavics, udvar
 Bois clair (hêtre, pin) ¦ Vaalea puu (pyökki, mänty) ¦ Világos fa (bükk, fenyő)
 Chêne ¦ Tammi ¦ Tölgy
-Noyer ¦ Pähkinäpuu ¦ Dió
+Noyer ¦ Pähkinäpuu ¦ Diófa
 Merisier ¦ Kirsikkapuu ¦ Cseresznyefa
 Bois foncé (ébène, bois ciré) ¦ Tumma puu (eebenpuu, vahattu puu) ¦ Sötét fa (ében, viaszolt fa)
 Bois peint ¦ Maalattu puu ¦ Festett fa
@@ -1098,7 +1098,7 @@ Métal, acier ¦ Metalli, teräs ¦ Fém, acél
 Fonte, fer forgé ¦ Valurauta, takorauta ¦ Öntöttvas, kovácsoltvas
 Laiton, bronze, doré ¦ Messinki, pronssi, kullattu ¦ Sárgaréz, bronz, aranyozott
 Zinc, fer-blanc ¦ Sinkki, peltiä ¦ Cink, bádog
-Pierre ¦ Kivi ¦ Kő
+Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Marmori ¦ Márvány
 Grès, terre cuite ¦ Kivitavara, terrakotta ¦ Kőagyag, terrakotta
 Faïence, porcelaine, émail ¦ Fajanssi, posliini, emali ¦ Fajansz, porcelán, zománc
@@ -1228,7 +1228,7 @@ Poutres apparentes ¦ Näkyvät palkit ¦ Látszó gerendák
 Couleur du plafond ¦ Katon väri ¦ A mennyezet színe
 Légende : ― ajouté · ┄ disparu ¦ Selite: ― lisätty · ┄ kadonnut ¦ Jelmagyarázat: ― hozzáadva · ┄ eltűnt
 Transparence du calque ¦ Tason läpinäkyvyys ¦ A réteg átlátszósága
-📐 Plan ancien, cadastre ¦ 📐 Vanha pohjapiirros, maarekisteri ¦ 📐 Régi alaprajz, kataszter
+📐 Plan ancien, cadastre ¦ 📐 Vanha kiinteistökartta, maarekisteri ¦ 📐 Régi térkép, kataszter
 Un cadastre napoléonien, un plan ancien, un croquis : pose-le en fond, mets-le à l’échelle, puis décalque les murs par-dessus. ¦ Napoleoninen maarekisterikartta, vanha pohjapiirros, luonnos: aseta se taustaksi, skaalaa se ja jäljennä seinät sen päälle. ¦ Napóleoni kataszter, régi alaprajz, vázlat: tedd háttérbe, állítsd be a méretarányát, aztán rajzold át rajta a falakat.
 🖼 Choisir l’image… ¦ 🖼 Valitse kuva… ¦ 🖼 Kép kiválasztása…
 Le mettre sous cet étage ¦ Aseta tämän kerroksen alle ¦ A szint alá helyezés
@@ -1257,7 +1257,7 @@ Dans la largeur ¦ Leveyssuunnassa ¦ Szélességében
 Est – ouest ¦ Itä – länsi ¦ Kelet – nyugat
 Nord – sud ¦ Pohjoinen – etelä ¦ Észak – dél
 Débord ¦ Räystäs ¦ Ereszkiugrás
-Couverture ¦ Katemateriaali ¦ Tetőfedés
+Couverture ¦ Kansi ¦ Borító
 Tuiles canal ¦ Kourutiilet ¦ Hódfarkú csatornacserép
 Tuiles plates ¦ Litteät tiilet ¦ Hódfarkú cserép
 Tuiles vernissées ¦ Lasitetut tiilet ¦ Mázas cserép
@@ -1790,7 +1790,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Näytä, piilota ja jä
 Ne montrer que le mobilier et les objets d’autrefois ¦ Näytä vain menneiden aikojen huonekalut ja esineet ¦ Csak a régi idők bútorainak és tárgyainak megjelenítése
 ＋ Créer un objet ¦ ＋ Luo esine ¦ ＋ Tárgy létrehozása
 📦 Bibliothèque en ligne ¦ 📦 Verkkokirjasto ¦ 📦 Online könyvtár
-⚙️ Ranger ¦ ⚙️ Järjestä ¦ ⚙️ Rendezés
+⚙️ Ranger ¦ ⚙️ Järjestä ¦ ⚙️ Elrendezés
 🕰 Ancien seulement ¦ 🕰 Vain vanhat ¦ 🕰 Csak régi
 Ovale ¦ Soikio ¦ Ovális
 Triangle ¦ Kolmio ¦ Háromszög
@@ -1802,7 +1802,7 @@ Banc-coffre à dossier ¦ Selkänojallinen penkkiarkku ¦ Támlás ládapad
 Horloge ¦ Kello ¦ Óra
 Cheminée à manteau ¦ Takka reunuksineen ¦ Párkányos kandalló
 Cheminée à manteau (hotte) ¦ Takka reunuksineen (huuva) ¦ Párkányos kandalló (füstfogó)
-Poêle ¦ Uuni ¦ Kályha
+Poêle ¦ Kamiina ¦ Kályha
 Cuisinière ¦ Liesi ¦ Tűzhely
 Évier ¦ Tiskiallas ¦ Mosogató
 Lavabo, toilette ¦ Pesuallas, pesupöytä ¦ Mosdó, mosdóasztal

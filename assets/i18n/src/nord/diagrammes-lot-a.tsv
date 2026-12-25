@@ -3,10 +3,10 @@ fr ¦ cs ¦ sv ¦ da
 (deviné) ¦ (odhadnuto) ¦ (gissat) ¦ (gættet)
 1 (enfants) ¦ 1 (děti) ¦ 1 (barn) ¦ 1 (børn)
 1 (parents) ¦ 1 (rodiče) ¦ 1 (föräldrar) ¦ 1 (forældre)
-16 quartiers ¦ 16 čtvrtí ¦ 16 anvapen ¦ 16 anevåben
+16 quartiers ¦ 16 čtvrtí ¦ 16 anor ¦ 16 anevåben
 20 ans ¦ 20 let ¦ 20 år ¦ 20 år
-32 quartiers ¦ 32 čtvrtí ¦ 32 anvapen ¦ 32 anevåben
-8 quartiers (arrière-grands-parents) ¦ 8 čtvrtí (praprarodiče) ¦ 8 anvapen (farföräldrars föräldrar) ¦ 8 anevåben (oldeforældre)
+32 quartiers ¦ 32 čtvrtí ¦ 32 anor ¦ 32 anevåben
+8 quartiers (arrière-grands-parents) ¦ 8 čtvrtí (praprarodiče) ¦ 8 kvarter (gammelföräldrar) ¦ 8 anelinjer (oldeforældre)
 Actes comptés ¦ Počítané záznamy ¦ Räknade akter ¦ Talte akter
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Přidej předky (č. Sosa, jméno) a jejich erby. ¦ Lägg till anorna (Sosa-nr, namn) och deras vapen. ¦ Tilføj aner (Sosa-nr., navn) og deres våben.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Přidej podoby jména: podoba, její roky, počet záznamů. ¦ Lägg till namnets former: formen, åren, antal akter. ¦ Tilføj navnets former: formen, årene, antal akter.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Křížové sloupce (UpSet) ¦ Korsade staplar (UpSe
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Křížové sloupce (množiny: {n}, zobrazené kombinace: {k}). ¦ Korsade staplar (mängder: {n}, visade kombinationer: {k}). ¦ Krydsede søjler (mængder: {n}, viste kombinationer: {k}).
 Blason absent ¦ Chybějící erb ¦ Vapen saknas ¦ Manglende våben
 Blasonnement en note (en bas) ¦ Blason v poznámce (dole) ¦ Blasonering som not (nederst) ¦ Blasonering som note (nederst)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Smyčky ztráty předků (cesty: {n}), F = {f}. ¦ Anförlustslingor (vägar: {n}), F = {f}. ¦ Anetabssløjfer (veje: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Smyčky implexu (cesty: {n}), F = {f}. ¦ Anförlustslingor (vägar: {n}), F = {f}. ¦ Anetabssløjfer (veje: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Vzdálenější smyčky nenakreslené: {n} (započtené do F). ¦ Avlägsnare slingor inte ritade: {n} (räknade i F). ¦ Fjernere sløjfer ikke tegnet: {n} (talt med i F).
 Branche (paternelle, maternelle) ¦ Větev (otcovská, mateřská) ¦ Gren (fädernet, mödernet) ¦ Gren (fædrene, mødrene)
 Branche maternelle ¦ Mateřská větev ¦ Mödernet ¦ Mødrene gren
@@ -47,12 +47,12 @@ Choisis un groupe de noms ou écris un nom. ¦ Vyber skupinu jmen nebo napiš jm
 Choisis un recensement (commune et année). ¦ Vyber sčítání (obec a rok). ¦ Välj en folkräkning (kommun och år). ¦ Vælg en folketælling (kommune og år).
 Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Vyber osobu („Z aplikace“) nebo napiš smyčky ručně. ¦ Välj en person (”Från appen”) eller skriv slingorna för hand. ¦ Vælg en person (»Fra appen«) eller skriv sløjferne i hånden.
 Coefficient aussi en fraction ¦ Koeficient i jako zlomek ¦ Koefficient även som bråk ¦ Koefficient også som brøk
-Coefficient de consanguinité de {name} : F = {f} ¦ Koeficient příbuzenské plemenitby {name}: F = {f} ¦ Inavelskoefficient för {name}: F = {f} ¦ Indavlskoefficient for {name}: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ Koeficient inbreedingu {name}: F = {f} ¦ Inavelskoefficient för {name}: F = {f} ¦ Indavlskoefficient for {name}: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Zobrazené kombinace (největší) ¦ Visade kombinationer (de största) ¦ Viste kombinationer (de største)
 Combinaisons pas montrées : {n} ¦ Nezobrazené kombinace: {n} ¦ Kombinationer som inte visas: {n} ¦ Kombinationer, der ikke vises: {n}
 Commune (titre) ¦ Obec (název) ¦ Kommun (rubrik) ¦ Kommune (titel)
 Comparer avec le recensement de ¦ Porovnat se sčítáním z roku ¦ Jämför med folkräkningen från ¦ Sammenlign med folketællingen fra
-Consanguinité de l’ancêtre ¦ Příbuzenská plemenitba předka ¦ Anans inavel ¦ Anens indavl
+Consanguinité de l’ancêtre ¦ Pokrevní příbuznost předka ¦ Anans inavel ¦ Anens indgifte
 Couleur de l’écu (sans image) ¦ Barva štítu (bez obrázku) ¦ Sköldens färg (utan bild) ¦ Skjoldets farve (uden billede)
 Couleur des parts ¦ Barva dílů ¦ Delarnas färg ¦ Delenes farve
 Couleur du côté maternel ¦ Barva mateřské strany ¦ Färg för mödernet ¦ Farve for mødrene side
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Jen nejbližší ¦ Bara den närmaste ¦ Kun den n�
 Le prénom (2 lettres) ¦ Křestní jméno (2 písmena) ¦ Förnamnet (2 bokstäver) ¦ Fornavnet (2 bogstaver)
 Le recensement de {place} ¦ Sčítání v {place} ¦ Folkräkningen i {place} ¦ Folketællingen i {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ 8, 16 nebo 32 předků jedné generace, každý se svým erbem; prázdný štít: erb k nalezení. ¦ De 8, 16 eller 32 anorna i en generation, var och en med sitt vapen; tom sköld: vapen att hitta. ¦ De 8, 16 eller 32 aner i én generation, hver med sit våben; tomt skjold: våben, der skal findes.
-Les boucles d’implexe (entre les deux parents) ¦ Smyčky ztráty předků (mezi oběma rodiči) ¦ Anförlustslingor (mellan föräldrarna) ¦ Anetabssløjfer (mellem forældrene)
-Les boucles d’implexe de {name} ¦ Smyčky ztráty předků: {name} ¦ Anförlustslingor för {name} ¦ Anetabssløjfer for {name}
+Les boucles d’implexe (entre les deux parents) ¦ Smyčky implexu (mezi oběma rodiči) ¦ Anförlustslingor (mellan föräldrarna) ¦ Anetabssløjfer (mellem forældrene)
+Les boucles d’implexe de {name} ¦ Smyčky implexu: {name} ¦ Anförlustslingor för {name} ¦ Anetabssløjfer for {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Oba rodiče této osoby nejsou známi. ¦ Båda föräldrarna till personen är inte kända. ¦ Begge personens forældre er ikke kendt.
 Les ensembles (2 à 8) : A, B, C… H ¦ Množiny (2 až 8): A, B, C… H ¦ Mängderna (2 till 8): A, B, C… H ¦ Mængderne (2 til 8): A, B, C… H
 Les formes du nom ¦ Podoby jména ¦ Namnets former ¦ Navnets former
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Podle století (sňatku) ¦ Efter sekel (för vigsel
 Un point par couple ¦ Jeden bod na pár ¦ En punkt per par ¦ Ét punkt pr. par
 Un point par personne ¦ Jeden bod na osobu ¦ En punkt per person ¦ Ét punkt pr. person
 🕸 Les liens de ma base ¦ 🕸 Vazby z mé databáze ¦ 🕸 Banden i min databas ¦ 🕸 Forbindelserne i min database
-Quartiers ¦ Čtvrti ¦ Anvapen ¦ Anevåben
+Quartiers ¦ Čtvrti ¦ Kvarter ¦ Kvarterer
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Rodiče nemají společného předka: příbuzenství mezi nimi není známo (F = 0). ¦ Föräldrarna har ingen gemensam ana: ingen känd inavel (F = 0). ¦ Forældrene har ingen fælles ane: ingen kendt indavl (F = 0).

@@ -88,7 +88,7 @@ Téléphone portable ¦ Matkapuhelin ¦ Mobiltelefon
 Téléphone fixe ¦ Lankapuhelin ¦ Vezetékes telefon
 Réunion de famille ¦ Sukukokous ¦ Családi találkozó
 Pas encore contacté ¦ Ei vielä yhteydessä ¦ Még nincs megkeresve
-Invité ¦ Kutsuttu ¦ Meghívva
+Invité ¦ Vieras ¦ Vendég
 Présence confirmée ¦ Osallistuminen vahvistettu ¦ Részvétel megerősítve
 Ne participe pas ¦ Ei osallistu ¦ Nem vesz részt
 À contacter ¦ Otettava yhteyttä ¦ Megkeresendő
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Muutokset korvaavat tämän linkin. ¦ A 
 Pays lié, si utile ¦ Liittyvä maa, jos tarpeen ¦ Kapcsolódó ország, ha hasznos
 France, Belgique… ¦ Ranska, Belgia… ¦ Franciaország, Belgium…
 Accès ¦ Pääsy ¦ Hozzáférés
-Public ¦ Julkinen ¦ Nyilvános
+Public ¦ Yleisö ¦ Közönség
 privé ¦ yksityinen ¦ privát
 Privé ¦ Yksityinen ¦ Privát
 Coût ¦ Hinta ¦ Költség
@@ -265,7 +265,7 @@ Piste, lien ou source ¦ Vihje, linkki tai lähde ¦ Nyom, hivatkozás vagy forr
 Envoyé le ¦ Lähetetty ¦ Elküldve:
 Envoyé le {date} ¦ Lähetetty {date} ¦ Elküldve: {date}
 Coordonnées ¦ Yhteystiedot ¦ Elérhetőségek
-Réunion ¦ Kokous ¦ Találkozó
+Réunion ¦ Sukukokous ¦ Találkozó
 N° d’Aboville ¦ d’Aboville-numero ¦ d’Aboville-szám
 Résumé ¦ Yhteenveto ¦ Összefoglaló
 Personne non rattachée ¦ Henkilöä ei ole yhdistetty ¦ Nincs kapcsolt személy
@@ -338,7 +338,7 @@ Date(s) précise(s) ¦ Tarkka(t) päivämäärä(t) ¦ Pontos dátum(ok)
 Entre deux dates précises ¦ Kahden tarkan päivämäärän välillä ¦ Két pontos dátum között
 De ¦ Mistä ¦ Ettől
 À ¦ Mihin ¦ Eddig
-Au ¦ Mihin ¦ Eddig
+Au ¦ Asti ¦ Eddig
 Élargir ¦ Laajenna ¦ Bővítés
 Non, date exacte ¦ Ei, tarkka päivämäärä ¦ Nem, pontos dátum
 Avant et après ¦ Ennen ja jälkeen ¦ Előtte és utána
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Asetukset → Tutkimustyöpaja ¦ Beállí
 ENQUÊTES ¦ SELVITYKSET ¦ NYOMOZÁSOK
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Väitöskirjan, kirjan tai artikkelin kirjoittamiseen tai näyttelyn valmisteluun: projekti, sen kansiot ja alakansiot rajattomasti (osat, luvut, lähteet…) ja kaikki, mitä niihin tallennat — viitteet, arkistot, kaiverrukset, lainaukset, muistiinpanot, tietokantasi henkilöt, paikat, päivämäärät, tehtävät, luonnokset. Valmis lähdeluettelo, aikajana, kartta. ¦ Disszertáció, könyv vagy cikk írásához, vagy kiállítás előkészítéséhez: egy projekt, korlátlan mappákkal és almappákkal (részek, fejezetek, források…), és minden, amit beléjük teszel — hivatkozások, levéltári anyagok, metszetek, idézetek, jegyzetek, az adatbázisod személyei, helyek, dátumok, feladatok, piszkozatok. Kész bibliográfia, idővonal, térkép.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Esimerkiksi ”Les montreurs de vues d’optique, XVIIIe-XIXe siècles”. ¦ Például „Les montreurs de vues d’optique, XVIIIe-XIXe siècles”.
-Mémoire ¦ Opinnäyte ¦ Szakdolgozat
+Mémoire ¦ Muisti ¦ Memória
 Exposition ¦ Näyttely ¦ Kiállítás
 Nouveau projet ¦ Uusi projekti ¦ Új projekt
 Modifier le projet ¦ Muokkaa projektia ¦ Projekt szerkesztése
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ sana, nimi… ¦ egy szó, egy név…
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ kansion nimi (alakansioineen) ¦ a mappa neve (az almappáival)
 Inverser : tout sauf ça ¦ Käänteinen: kaikki paitsi tämä ¦ Megfordítás: minden, kivéve ezt
-pas ¦ ei ¦ nem
+pas ¦ askeleet ¦ lépések
 Nouvelle vue ¦ Uusi näkymä ¦ Új nézet
 Une vue est un filtre ¦ Näkymä on suodatin ¦ A nézet egy szűrő
 Tu veux plutôt ¦ Haluatko mieluummin ¦ Inkább ezt szeretnéd:

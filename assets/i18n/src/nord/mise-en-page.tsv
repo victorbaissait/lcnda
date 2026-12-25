@@ -20,7 +20,7 @@ Lumière crue ¦ Tvrdé světlo ¦ Hårt ljus ¦ Hårdt lys
 Densité couleur − ¦ Ztmavit barvy ¦ Efterbelys färg ¦ Farvebrænding
 Densité couleur + ¦ Zesvětlit barvy ¦ Färgskugga ¦ Farveundvigelse
 Différence ¦ Rozdíl ¦ Differens ¦ Forskel
-Luminosité ¦ Světlost ¦ Luminositet ¦ Luminans
+Luminosité ¦ Jas ¦ Ljusstyrka ¦ Lysstyrke
 Pointillés ¦ Tečkovaně ¦ Prickad ¦ Prikket
 Aucun habillage ¦ Bez obtékání ¦ Ingen textombrytning ¦ Ingen tekstombrydning
 Autour du cadre ¦ Kolem rámečku ¦ Runt ramen ¦ Rundt om rammen
@@ -732,7 +732,7 @@ Nouveau style de caractère ¦ Nový znakový styl ¦ Nytt teckenformat ¦ Ny te
 STYLE DE CARACTÈRE ¦ ZNAKOVÝ STYL ¦ TECKENFORMAT ¦ TEGNTYPOGRAFI
 Enregistrer le style ¦ Uložit styl ¦ Spara formatet ¦ Gem typografien
 Justifié (tout) ¦ Do bloku (vše) ¦ Marginaljusterad (allt) ¦ Lige margener (alt)
-Lettrine (lignes, 0 = aucune) ¦ Iniciála (řádky, 0 = žádná) ¦ Anfang (rader, 0 = ingen) ¦ Uncial (linjer, 0 = ingen)
+Lettrine (lignes, 0 = aucune) ¦ Iniciála (řádky, 0 = žádná) ¦ Anfang (rader, 0 = ingen) ¦ Initial (linjer, 0 = ingen)
 Tous les paragraphes (mots) qui ont ce style changent dans tout le livre. ¦ Všechny odstavce (slova) s tímto stylem se změní v celé knize. ¦ Alla stycken (ord) med det här formatet ändras i hela boken. ¦ Alle afsnit (ord) med denne typografi ændres i hele bogen.
 Tous les paragraphes qui ont ce style changent dans tout le livre. ¦ Všechny odstavce s tímto stylem se změní v celé knize. ¦ Alla stycken med det här formatet ändras i hela boken. ¦ Alle afsnit med denne typografi ændres i hele bogen.
 La fenêtre des images n’est pas encore prête. Réessaie dans un instant. ¦ Okno obrázků ještě není připravené. Zkus to za chvíli znovu. ¦ Bildfönstret är inte redo än. Försök igen om en stund. ¦ Billedvinduet er ikke klar endnu. Prøv igen om lidt.
@@ -910,7 +910,7 @@ Objet ¦ Objekt ¦ Objekt ¦ Objekt
 Liens ¦ Odkazy ¦ Länkar ¦ Forbindelser
 Historique ¦ Historie ¦ Historik ¦ Historik
 Premier plan ¦ Do popředí ¦ Längst fram ¦ Forrest
-Avancer ¦ O úroveň výš ¦ Flytta framåt ¦ Flyt fremad
+Avancer ¦ Posunout dopředu ¦ Flytta framåt ¦ Flyt fremad
 Reculer ¦ O úroveň níž ¦ Flytta bakåt ¦ Flyt bagud
 🙈 Masquer ¦ 🙈 Skrýt ¦ 🙈 Dölj ¦ 🙈 Skjul
 Masquer ¦ Skrýt ¦ Dölj ¦ Skjul
@@ -954,7 +954,7 @@ Pages simples ¦ Jednotlivé stránky ¦ Enkla sidor ¦ Enkeltsider
 Traits de coupe ¦ Ořezové značky ¦ Skärmärken ¦ Skæremærker
 Gabarits ¦ Vzorové stránky ¦ Mallsidor ¦ Mastersider
 Page sans gabarit ¦ Stránka bez vzorové stránky ¦ Sida utan mallsida ¦ Side uden masterside
-↑ Avancer ¦ ↑ Dopředu ¦ ↑ Framåt ¦ ↑ Fremad
+↑ Avancer ¦ ↑ Dříve ¦ ↑ Tidigare ¦ ↑ Tidligere
 ↓ Reculer ¦ ↓ Dozadu ¦ ↓ Bakåt ¦ ↓ Bagud
 Cacher ¦ Skrýt ¦ Dölj ¦ Skjul
 Montrer ¦ Zobrazit ¦ Visa ¦ Vis
@@ -962,7 +962,7 @@ Angle ¦ Úhel ¦ Vinkel ¦ Vinkel
 ⇋ Miroir H ¦ ⇋ Zrcadlit V ¦ ⇋ Spegla H ¦ ⇋ Spejlvend H
 ⇵ Miroir V ¦ ⇵ Zrcadlit S ¦ ⇵ Spegla V ¦ ⇵ Spejlvend V
 Bouts ¦ Konce ¦ Ändar ¦ Ender
-Droits ¦ Rovné ¦ Raka ¦ Lige
+Droits ¦ Práva ¦ Rättigheter ¦ Rettigheder
 Arrondis ¦ Zaoblené ¦ Rundade ¦ Afrundede
 Angles ¦ Rohy ¦ Hörn ¦ Hjørner
 Pointus ¦ Ostré ¦ Spetsiga ¦ Spidse
@@ -975,7 +975,7 @@ Courbe douce ¦ Měkká křivka ¦ Mjuk kurva ¦ Blød kurve
 Distance ¦ Vzdálenost ¦ Avstånd ¦ Afstand
 🌳 Arbre (objet dynamique) ¦ 🌳 Strom (dynamický objekt) ¦ 🌳 Träd (dynamiskt objekt) ¦ 🌳 Træ (dynamisk objekt)
 🔗 Objet dynamique ¦ 🔗 Dynamický objekt ¦ 🔗 Dynamiskt objekt ¦ 🔗 Dynamisk objekt
-Vider ¦ Vyprázdnit ¦ Töm ¦ Tøm
+Vider ¦ Vyprázdnit ¦ Rensa ¦ Ryd
 Ajustement ¦ Přizpůsobení ¦ Anpassning ¦ Tilpasning
 Bloc de texte ¦ Textový blok ¦ Textram ¦ Tekstramme
 Vertical ¦ Svisle ¦ Lodrätt ¦ Lodret
@@ -984,14 +984,14 @@ Pathfinder ¦ Cesta tvarů ¦ Banverktyg ¦ Stifinder
 ⊗ Intersection ¦ ⊗ Průnik ¦ ⊗ Skärning ¦ ⊗ Skæring
 ⊘ Exclure ¦ ⊘ Vyloučit ¦ ⊘ Uteslut ¦ ⊘ Udelad
 Disposition ¦ Uspořádání ¦ Ordning ¦ Arrangement
-Graisse ¦ Řez ¦ Vikt ¦ Vægt
+Graisse ¦ Tloušťka ¦ Vikt ¦ Vægt
 Romain ¦ Antikva ¦ Antikva ¦ Antikva
 Corps ¦ Velikost ¦ Storlek ¦ Størrelse
 Interlignage ¦ Proklad ¦ Radavstånd ¦ Linjeafstand
 Approche ¦ Prostrkání ¦ Spärrning ¦ Spatiering
 Ligne de base ¦ Účaří ¦ Baslinje ¦ Grundlinje
 Capitales ¦ Velká písmena ¦ Versaler ¦ Versaler
-Normales ¦ Normální ¦ Normala ¦ Normale
+Normales ¦ Normální ¦ Normal ¦ Normal
 Couleur libre ¦ Volná barva ¦ Fri färg ¦ Fri farve
 Retrait droit ¦ Pravé odsazení ¦ Högerindrag ¦ Højreindrykning
 Nuancier ¦ Vzorník ¦ Färgprov ¦ Farvepalet

@@ -67,7 +67,7 @@ pas encore conçu ¦ ešte nepočatý ¦ ennå ikke unnfanget
 écarté ¦ vylúčený ¦ utelukket
 par représentation ¦ zastúpením ¦ ved representasjon
 de son chef, s’il vit ¦ vlastným právom, ak žije ¦ i egen rett, hvis i live
-Retenu ¦ Povolaný ¦ Kalt
+Retenu ¦ Vybrané ¦ Valgt
 Écarté par le conjoint ¦ Vylúčený manželom ¦ Utelukket av ektefellen
 Écarté ¦ Vylúčený ¦ Utelukket
 {name} : {share} (art. {art}). ¦ {name}: {share} (čl. {art}). ¦ {name}: {share} (art. {art}).
@@ -260,7 +260,7 @@ Tables des successions : {n} à dépouiller ¦ Súpisy dedičstiev: {n} na prejd
 📋 LISTE DE CONTRÔLE ¦ 📋 KONTROLNÝ ZOZNAM ¦ 📋 SJEKKLISTE
 Avant « Remis au notaire » ¦ Pred „Odovzdané notárovi“ ¦ Før «Overlevert til notarius»
 Remis au notaire ¦ Odovzdané notárovi ¦ Overlevert til notarius
-Remettre quand même ¦ Predsa odovzdať ¦ Overlever likevel
+Remettre quand même ¦ Predsa odovzdať ¦ Lever likevel
 Tout n’est pas prêt : corrige d’abord, ou remets quand même (ce sera noté au journal). ¦ Nie všetko je hotové: najprv oprav, alebo predsa odovzdaj (zapíše sa do denníka). ¦ Ikke alt er klart: rett først, eller overlever likevel (det noteres i loggen).
 Les adresses des vivants seront retirées du dossier et de ses courriers. Le journal reste. Continuer ? ¦ Adresy žijúcich budú odstránené zo spisu a jeho listov. Denník zostáva. Pokračovať? ¦ De levendes adresser fjernes fra saken og brevene. Loggen blir. Fortsette?
 Archiver ¦ Archivovať ¦ Arkiver
@@ -387,10 +387,10 @@ arrière-arrière-petit-neveu ¦ prapraprasynovec ¦ tippoldenevø
 arrière-arrière-petite-nièce ¦ praprapraneter ¦ tippoldeniese
 cousin germain ¦ bratranec ¦ fetter
 cousine germaine ¦ sesternica ¦ kusine
-fils de cousin germain ¦ syn bratranca ¦ sønn av en fetter
-fille de cousin germain ¦ dcéra bratranca ¦ datter av en fetter
-petit-fils de cousin germain ¦ vnuk bratranca ¦ sønnesønn av en fetter
-petite-fille de cousin germain ¦ vnučka bratranca ¦ sønnedatter av en fetter
+fils de cousin germain ¦ syn bratranca ¦ sønn av et søskenbarn
+fille de cousin germain ¦ dcéra bratranca ¦ datter av et søskenbarn
+petit-fils de cousin germain ¦ vnuk bratranca ¦ barnebarn (gutt) av et søskenbarn
+petite-fille de cousin germain ¦ vnučka bratranca ¦ barnebarn (jente) av et søskenbarn
 grand-oncle ¦ prastrýko ¦ grandonkel
 grand-tante ¦ prateta ¦ grandtante
 cousin germain d’un parent ¦ bratranec rodiča ¦ fetter av en forelder
@@ -413,7 +413,7 @@ Père, mère, enfant ¦ Otec, matka, dieťa ¦ Far, mor, barn
 Frère, sœur, grand-parent, petit-enfant ¦ Brat, sestra, starý rodič, vnúča ¦ Bror, søster, besteforelder, barnebarn
 Neveu, nièce, oncle, tante ¦ Synovec, neter, strýko, teta ¦ Nevø, niese, onkel, tante
 Cousin germain, petit-neveu, grand-oncle ¦ Bratranec, prasynovec, prastrýko ¦ Fetter, grandnevø, grandonkel
-Enfant de cousin germain ¦ Dieťa bratranca ¦ Barn av en fetter
+Enfant de cousin germain ¦ Dieťa bratranca ¦ Barn av et søskenbarn
 Cousin issu de germains (limite) ¦ Bratranec z druhého kolena (hranica) ¦ Tremenning (grense)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Domnelá neprítomnosť: súd ju určí, keď sa osoba prestala objavovať a nedáva správy. Považuje sa za žijúcu; jej podiel je vyhradený a spravovaný. ¦ Antatt fravær: retten fastslår det når en person har sluttet å vise seg uten å gi lyd fra seg. Personen anses å leve; andelen reserveres og forvaltes.
 Déclaration d’absence : 10 ans après le jugement de présomption (ou 20 ans sans nouvelles), le tribunal judiciaire la déclare ; le jugement a les effets d’un décès. ¦ Vyhlásenie neprítomnosti: 10 rokov po rozsudku o domnienke (alebo 20 rokov bez správ) ju súd vyhlási; rozsudok má účinky úmrtia. ¦ Erklært fravær: 10 år etter dommen om antakelse (eller 20 år uten livstegn) erklærer retten det; dommen har samme virkning som et dødsfall.
@@ -436,7 +436,7 @@ Clos ¦ Uzavretý ¦ Avsluttet
 Décédé après ¦ Zomrel neskôr ¦ Død etter
 Décédée après ¦ Zomrela neskôr ¦ Død etter
 Renonce ¦ Odmieta ¦ Gir avkall
-Indigne ¦ Nespôsobilý ¦ Arveuverdig
+Indigne ¦ Nedôstojný ¦ Arveuverdig
 Absent ¦ Neprítomný ¦ Fraværende
 Absente ¦ Neprítomná ¦ Fraværende
 Pas encore conçu ¦ Ešte nepočatý ¦ Ennå ikke unnfanget
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Archivovať možno len uzavretý sp
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Režim prezerania: dedičské spisy sa nezobrazujú. ¦ Visningsmodus: dødsbosaker vises ikke.
 Rien à noter. ¦ Nič na zapísanie. ¦ Ingenting å notere.
 Calcul manquant. ¦ Chýba výpočet. ¦ Beregning mangler.
-Dossiers ¦ Spisy ¦ Saker
+Dossiers ¦ Priečinky ¦ Mapper
 Héritiers à contacter ¦ Dedičia na kontaktovanie ¦ Arvinger å kontakte
 Que montrer ¦ Čo zobraziť ¦ Hva vises
 Lecture des héritiers… ¦ Načítavajú sa dedičia… ¦ Leser arvingene…
@@ -706,9 +706,9 @@ Le défunt reste dans son dossier. ¦ Poručiteľ zostáva vo svojom spise. ¦ A
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Osoby ¦ 🧑‍🤝‍🧑 Personer
 Dossiers de succession (usage successoral seulement) ¦ Dedičské spisy (len pri použití dedičského genealóga) ¦ Dødsbosaker (bare ved bruk som arvegenealog)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Nevypátrateľný ¦ Kan ikke finnes
+Introuvable ¦ Nenájdené ¦ Kan ikke finnes
 Ne répond pas ¦ Neodpovedá ¦ Svarer ikke
-introuvable ¦ nevypátrateľný ¦ kan ikke finnes
+introuvable ¦ nevypátrateľný ¦ ikke til å spore opp
 ne répond pas ¦ neodpovedá ¦ svarer ikke
 rien de noté ¦ nič nezaznamenané ¦ ingenting notert
 depuis le {d} ¦ od {d} ¦ siden {d}
@@ -943,7 +943,7 @@ Listes → Médias et documents ¦ Zoznamy → Médiá a dokumenty ¦ Lister →
 Questionnaires pour recueillir les souvenirs. ¦ Dotazníky na zber spomienok. ¦ Spørreskjemaer for å samle minner.
 Les maisons, pièce par pièce, et qui y a vécu. ¦ Domy, miestnosť po miestnosti, a kto v nich žil. ¦ Husene, rom for rom, og hvem som bodde der.
 Listes → Lieux et maisons ¦ Zoznamy → Miesta a domy ¦ Lister → Steder og hus
-Adresses et contacts des cousins vivants. ¦ Adresy a kontakty žijúcich bratrancov a sesterníc. ¦ Adresser og kontakter til levende søskenbarn.
+Adresses et contacts des cousins vivants. ¦ Adresy a kontakty žijúcich bratrancov a sesterníc. ¦ Adresser og kontakter til levende slektninger.
 Listes → Personnes et familles ¦ Zoznamy → Osoby a rodiny ¦ Lister → Personer og familier
 Les dépôts, leurs cotes, leurs horaires. ¦ Archívy, ich signatúry, otváracie hodiny. ¦ Arkivene, signaturene deres, åpningstidene deres.
 Le planificateur : quoi consulter, où, quand. ¦ Plánovač: čo prezrieť, kde, kedy. ¦ Planleggeren: hva som skal ses, hvor, når.

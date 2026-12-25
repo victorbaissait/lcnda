@@ -874,7 +874,7 @@ Circuit remis à faire. ¦ Okruh vrácen k absolvování. ¦ Rundturen är att g
 cette personne seulement ¦ jen tato osoba ¦ bara den här personen ¦ kun denne person
 et ses ascendants ¦ a její předkové ¦ och hens anor ¦ og personens aner
 et ses descendants ¦ a její potomci ¦ och hens ättlingar ¦ og personens efterkommere
-sur ¦ na ¦ på ¦ på
+sur ¦ z ¦ av ¦ af
 Modifier le circuit ¦ Upravit okruh ¦ Redigera rundturen ¦ Rediger rundturen
 Nouveau circuit ¦ Nový okruh ¦ Ny rundtur ¦ Ny rundtur
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Brive-la-Gaillarde (hotel, penzion…) ¦ Brive-la-Gaillarde (hotell, stuga…) ¦ Brive-la-Gaillarde (hotel, feriebolig…)
@@ -1116,7 +1116,7 @@ Aucune étape : ajoute son parcours jour par jour (missions, caches, arrestation
 Aussi dans le parcours de ¦ Také v odbojové cestě ¦ Även i motståndsvägen för ¦ Også i modstandsforløbet for
 Cité(e) dans le parcours de ¦ Uveden(a) v odbojové cestě ¦ Nämnd i motståndsvägen för ¦ Nævnt i modstandsforløbet for
 le parcours de résistant ¦ odbojovou cestu ¦ motståndsvägen ¦ modstandsforløbet
-Supprimer le parcours ¦ Smazat odbojovou cestu ¦ Radera motståndsvägen ¦ Slet modstandsforløbet
+Supprimer le parcours ¦ Smazat trasu ¦ Radera rutten ¦ Slet ruten
 Supprimer tout le parcours de résistant de cette fiche ? ¦ Smazat celou odbojovou cestu z této karty? ¦ Radera hela motståndsvägen från den här posten? ¦ Slet hele modstandsforløbet fra denne post?
 Parcours effacé. ¦ Cesta smazána. ¦ Vägen raderad. ¦ Forløbet slettet.
 Du ¦ Od ¦ Från ¦ Fra
@@ -1147,7 +1147,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Hledat… (jméno, kryc�
 Déporté ¦ Deportován ¦ Deporterad ¦ Deporteret
 Date d’entrée en résistance ¦ Datum vstupu do odboje ¦ Datum för inträde i motståndet ¦ Dato for indtræden i modstanden
 =résistant ¦ odbojář|odbojáři|odbojářů ¦ motståndsman|motståndsmän ¦ modstandsmand|modstandsfolk
-arrêté ¦ zatčen ¦ arresterad ¦ arresteret
+arrêté ¦ zastaveno ¦ stoppad ¦ stoppet
 Aucun résistant ne correspond ¦ Žádný odbojář neodpovídá ¦ Inget motståndsfolk matchar ¦ Ingen modstandsfolk passer
 Un nom, une cote, un titre ¦ Jméno, signatura, název ¦ Ett namn, ett signum, en titel ¦ Et navn, en signatur, en titel
 Un récit, une transcription, des souvenirs ¦ Vyprávění, přepis, vzpomínky ¦ En berättelse, en transkription, minnen ¦ En fortælling, en transskription, minder
@@ -1227,7 +1227,7 @@ résolue ¦ vyřešená ¦ löst ¦ løst
 Les signatures relevées. ¦ Zaznamenané podpisy. ¦ De funna namnteckningarna. ¦ De fundne underskrifter.
 Ce que la personne a créé. ¦ Co osoba vytvořila. ¦ Det som personen har skapat. ¦ Det, personen har skabt.
 Où elle se trouve ¦ Kde se nachází ¦ Var det finns ¦ Hvor det findes
-écrit ¦ psané ¦ skrivet ¦ skrevet
+écrit ¦ psané ¦ skrift ¦ skrift
 Les biens inventoriés. ¦ Inventarizovaný majetek. ¦ De upptecknade tillgångarna. ¦ De registrerede ejendele.
 Le garde ¦ Uchovává ¦ Förvaras av ¦ Opbevares af
 Les originaux gardés dans la famille. ¦ Originály uchovávané v rodině. ¦ Originalen som förvaras i släkten. ¦ Originalerne, der opbevares i familien.
@@ -1359,7 +1359,7 @@ Mon fichier « .lcnda-coffre » ¦ Můj soubor „.lcnda-coffre“ ¦ Min fil �
 Ranger la copie d’un cousin ¦ Uložit kopii bratrance ¦ Spara en kusins kopia ¦ Gem en fætters kopi
 Ton cousin t’a rendu ton fichier : il est déchiffré et rangé dans tes sauvegardes (Réglages → Sauvegarde), d’où tu peux le rouvrir. ¦ Bratranec ti vrátil tvůj soubor: je dešifrován a uložen do tvých záloh (Nastavení → Záloha), odkud ho můžeš znovu otevřít. ¦ Din kusin har lämnat tillbaka din fil: den dekrypteras och sparas bland dina säkerhetskopior (Inställningar → Säkerhetskopia), där du kan öppna den igen. ¦ Din fætter har givet dig din fil tilbage: den dekrypteres og gemmes blandt dine sikkerhedskopier (Indstillinger → Sikkerhedskopi), hvorfra du kan åbne den igen.
 Récupérer ma copie ¦ Získat svou kopii ¦ Hämta min kopia ¦ Hent min kopi
-Les copies que je garde pour mes cousins ¦ Kopie, které uchovávám pro bratrance ¦ Kopiorna jag förvarar åt mina kusiner ¦ Kopierne, jeg opbevarer for mine fætre
+Les copies que je garde pour mes cousins ¦ Kopie, které uchovávám pro bratrance ¦ Kopiorna jag förvarar åt mina kusiner ¦ Kopierne, jeg opbevarer for mine fætre og kusiner
 Copies déjà confiées ({n}) ¦ Už svěřené kopie ({n}) ¦ Redan lämnade kopior ({n}) ¦ Allerede betroede kopier ({n})
 Lui rendre (télécharger) ¦ Vrátit (stáhnout) ¦ Lämna tillbaka (ladda ner) ¦ Giv tilbage (hent)
 Aucune copie gardée pour l’instant ¦ Zatím žádná uchovávaná kopie ¦ Inga förvarade kopior än ¦ Ingen opbevarede kopier endnu

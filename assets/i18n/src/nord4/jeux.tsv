@@ -78,7 +78,7 @@ Tour de {name} ¦ Vuorossa: {name} ¦ {name} következik
 Partie terminée ¦ Peli päättyi ¦ A játéknak vége
 Cases choisies ¦ Valitut ruudut ¦ Kiválasztott mezők
 Avancer, reculer ou retour au départ. ¦ Eteenpäin, taaksepäin tai takaisin lähtöön. ¦ Előre, hátra vagy vissza a startra.
-Case ¦ Ruutu ¦ Mező
+Case ¦ Ruutu ¦ Négyzet
 Effet ¦ Vaikutus ¦ Hatás
 Avancer vers… ¦ Eteenpäin ruutuun… ¦ Előre ide…
 Revenir à… ¦ Takaisin ruutuun… ¦ Vissza ide…
@@ -484,7 +484,7 @@ cases de côté ¦ ruutua sivulla ¦ mező oldalanként
 Il faut au moins une personne pour jouer. ¦ Tarvitaan vähintään yksi ihmispelaaja. ¦ Legalább egy emberi játékos kell.
 le {name} ¦ {name} ¦ {name}
 Bataille en cours ¦ Taistelu käynnissä ¦ Folyamatban lévő csata
-à l’eau ¦ ohi ¦ víz
+à l’eau ¦ ohi ¦ mellé
 touché ¦ osui ¦ talált
 touché ! ¦ osui! ¦ talált!
 coulé ¦ upposi ¦ elsüllyedt
@@ -872,7 +872,7 @@ gardé ¦ pidetty ¦ megtartva
 À {name} : lance les dés. ¦ {name}: heitä noppia. ¦ {name}: dobj a kockákkal.
 {name} joue… ¦ {name} pelaa… ¦ {name} játszik…
 Les dés ¦ Nopat ¦ A kockák
-Relancer ¦ Heitä uudelleen ¦ Újradobás
+Relancer ¦ Ota uudelleen yhteyttä ¦ Utánajárás
 Lancer ¦ Heitä ¦ Dobás
 =lancer ¦ heitto|heittoa ¦ dobás|dobás
 =lancer restant ¦ heitto jäljellä|heittoa jäljellä ¦ hátralévő dobás|hátralévő dobás
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Unikeko ¦ Nagy alvó
 a besoin de plus de sommeil ¦ tarvitsee enemmän unta ¦ több alvásra van szüksége
 Sociable ¦ Seurallinen ¦ Társaságkedvelő
 se fait vite des amis ¦ saa nopeasti ystäviä ¦ gyorsan barátkozik
-Solitaire ¦ Yksinäinen ¦ Magányos
+Solitaire ¦ Solitaire ¦ Szoliter
 la foule lui pèse ; dehors, se débrouille mieux ¦ väkijoukko painaa häntä; ulkona hän pärjää paremmin ¦ nyomasztja a tömeg; kint jobban boldogul
 Maniaque ¦ Pikkutarkka ¦ Pedáns
 être sale lui mine le moral ¦ likaisuus masentaa häntä ¦ a piszok elkeseríti
@@ -1530,7 +1530,7 @@ Montre quelques cases du bon chemin (H) ¦ Näyttää muutaman ruudun oikeaa rei
 Flèches ou Z Q S D · glisse le pion · Espace : pause ¦ Nuolet tai W A S D · vedä nappulaa · Välilyönti: tauko ¦ Nyilak vagy W A S D · húzd a bábut · Szóköz: szünet
 H : un indice ¦ H: vihje ¦ H: egy tipp
 Labyrinthe « {name} » ¦ Labyrintti ”{name}” ¦ „{name}” labirintus
-arrivé ¦ maalissa ¦ célba ért
+arrivé ¦ saapunut ¦ megérkezett
 D’abord l’étape {a}, puis celle-ci (la {b}). ¦ Ensin vaihe {a}, sitten tämä (nro {b}). ¦ Előbb a(z) {a}. állomás, aztán ez (a(z) {b}.).
 {name} a trouvé ¦ {name} löysi ¦ {name} megtalálta
 Trouvé ! ¦ Löytyi! ¦ Megvan!
@@ -1582,7 +1582,7 @@ Des maisons ¦ Taloja ¦ Házak
 Des photos ¦ Valokuvia ¦ Fotók
 Un peu de tout ¦ Vähän kaikkea ¦ Egy kicsit mindenből
 Anneaux ¦ Renkaat ¦ Gyűrűk
-cases ¦ ruutua ¦ mező
+cases ¦ ruudut ¦ mező
 anneaux ¦ rengasta ¦ gyűrű
 étapes ¦ vaihetta ¦ állomás
 Tous mes ancêtres (Sosa) ¦ Kaikki esivanhempani (Sosa) ¦ Minden ősöm (Sosa)
@@ -2084,7 +2084,7 @@ Garde sans le chien ¦ Varmistus ilman koiraa ¦ Őrzés kutya nélkül
 Garde contre le chien ¦ Varmistus koiraa vastaan ¦ Őrzés a kutya ellen
 Vice-président ¦ Varapresidentti ¦ Alelnök
 Vice-clochard ¦ Varakerjäläinen ¦ Alcsavargó
-Clochard ¦ Kerjäläinen ¦ Csavargó
+Clochard ¦ Viimeinen sija ¦ Ostoba
 Neutre ¦ Neutraali ¦ Semleges
 Carré de Valets ¦ Neljä jätkää ¦ Négy Bubi
 Carré de 9 ¦ Neljä ysiä ¦ Négy 9-es
@@ -2158,7 +2158,7 @@ sens inverse ↺ ¦ vastakkainen suunta ↺ ¦ fordított irány ↺
 {names} passe ¦ {names} passaa ¦ {names} passzol
 Qui prend à {sym} {suit} ? ¦ Kuka ottaa {sym} {suit}? ¦ Ki vállalja: {sym} {suit}?
 Second tour : on peut choisir une autre couleur. ¦ Toinen kierros: voi valita toisen maan. ¦ Második kör: más színt is választhatsz.
-Le chien ¦ Koira ¦ A kutya
+Le chien ¦ Koira ¦ A talon
 Le chien (6 cartes). ¦ Koira (6 korttia). ¦ A kutya (6 lap).
 Contrat demandé : {contract} ({name}). ¦ Pyydetty sopimus: {contract} ({name}). ¦ Kért vállalás: {contract} ({name}).
 Personne n’a encore pris. ¦ Kukaan ei ole vielä ottanut. ¦ Még senki sem vállalt.
@@ -3526,7 +3526,7 @@ Des 🪤 pièges, 🐈 le chat chasse. 🫙 réserves fermées. ¦ 🪤 Ansat au
 Des 🪤 pièges, 🐈 le chat chasse. des 🫙 bocaux hermétiques les arrêtent. ¦ 🪤 Ansat auttaisivat, 🐈 kissa metsästää. ilmatiiviit 🫙 purkit pysäyttäisivät ne. ¦ 🪤 Csapdák segítenének, 🐈 a macska vadászik. légmentes 🫙 befőttesüvegek megállítanák őket.
 Des 🪤 pièges, un 🐈 chat, 🫙 réserves fermées. ¦ 🪤 Ansat tai 🐈 kissa auttaisivat, 🫙 varastot suljettu. ¦ 🪤 Csapdák vagy egy 🐈 macska segítene, 🫙 készletek lezárva.
 Des 🪤 pièges, un 🐈 chat, des 🫙 bocaux hermétiques les arrêtent. ¦ 🪤 Ansat, 🐈 kissa tai ilmatiiviit 🫙 purkit pysäyttäisivät ne. ¦ 🪤 Csapdák, egy 🐈 macska vagy légmentes 🫙 befőttesüvegek megállítanák őket.
-bunker|Pièces ¦ Huoneet ¦ Helyiségek
+bunker|Pièces ¦ Varaosat ¦ Alkatrészek
 bunker|Bibliothèque ¦ Kirjasto ¦ Könyvtár
 bunker|Écurie ¦ Talli ¦ Istálló
 bunker|Tableau ¦ Taulu ¦ Festmény

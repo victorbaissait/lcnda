@@ -1,0 +1,688 @@
+fr ¦ fi ¦ hu
+# vector
+Carte pliée en 3 volets ¦ Kortti taitettu 3 osaan ¦ Térkép 3 részre hajtva
+Carte pliée en 4 volets (accordéon) ¦ Kortti taitettu 4 osaan (harmonikka) ¦ Térkép 4 részre hajtva (harmonika)
+Émaux en couleur ¦ Väriset emaljit ¦ Színes mázak
+Texte sur la courbe ¦ Teksti käyrällä ¦ Szöveg a görbén
+Arc (en haut) ¦ Kaari (ylhäällä) ¦ Ív (felül)
+Arc (en bas) ¦ Kaari (alhaalla) ¦ Ív (alul)
+Modèle : devise autour d’un sceau ¦ Malli: tunnuslause sinetin ympärillä ¦ Sablon: jelmondat a pecsét körül
+Modèle : nom sur un ruban ¦ Malli: nimi nauhalla ¦ Sablon: név szalagon
+Texte sur une courbe ¦ Teksti käyrällä ¦ Szöveg egy görbén
+Sorte de remplissage ¦ Täytön tyyppi ¦ Kitöltés típusa
+Dégradé linéaire ¦ Lineaarinen liukuväri ¦ Lineáris átmenet
+Motif (hachures, points…) ¦ Kuvio (viivoitus, pisteet …) ¦ Minta (vonalkázás, pöttyök…)
+Sur la courbe ¦ Käyrällä ¦ A görbén
+Calque renommé ¦ Taso nimetty uudelleen ¦ Réteg átnevezve
+Forme du masque ¦ Maskin muoto ¦ A maszk alakja
+Calque monté ¦ Taso siirretty ylös ¦ Réteg feljebb helyezve
+Blasonnement copié. ¦ Vaakuna kopioitu. ¦ A címerleírás másolva.
+Couleur libre (hors des émaux du blason) ¦ Vapaa väri (vaakunan emaljien ulkopuolella) ¦ Szabad szín (a címer színein kívül)
+Forme introuvable. ¦ Muotoa ei löytynyt. ¦ A forma nem található.
+Meuble ajouté ¦ Hahmo lisätty ¦ Címerkép hozzáadva
+Point supprimé ¦ Piste poistettu ¦ Pont törölve
+Ancien masque ¦ Vanha maski ¦ Régi maszk
+Contour → forme ¦ Ääriviiva → muoto ¦ Körvonal → alakzat
+Tourner chaque copie ¦ Käännä jokainen kopio ¦ Minden másolat forgatása
+Mélange de formes ¦ Muotojen sekoitus ¦ Alakzatok keverése
+Taille de travail ¦ Työkoko ¦ Munkaméret
+Rapide (600 px) ¦ Nopea (600 px) ¦ Gyors (600 px)
+Normale (1000 px) ¦ Normaali (1000 px) ¦ Normál (1000 px)
+À la taille exacte de la feuille ¦ Arkin tarkkaan kokoon ¦ A lap pontos méretében
+Ajuster à la feuille choisie ¦ Sovita valittuun arkkiin ¦ Igazítás a kiválasztott laphoz
+Dessin importé ¦ Tuotu piirros ¦ Importált rajz
+Dessin ouvert ¦ Piirros avattu ¦ Megnyitott rajz
+Nouvelles armoiries ¦ Uudet vaakunat ¦ Új címer
+Nom (si nouvelles) ¦ Nimi (jos uusi) ¦ Név (ha új)
+Blasonnement (si nouvelles) ¦ Blasonointi (jos uusi) ¦ Címerleírás (ha új)
+Objet remplacé ¦ Kohde korvattu ¦ Cserélt elem
+Le tracé choisi ({nom}) ¦ Valittu polku ({nom}) ¦ A kiválasztott vonal ({nom})
+{x} pages · ¦ {x} sivua · ¦ {x} oldal ·
+# vie famille b
+Espérance de vie à la naissance, France ¦ Elinajanodote syntyessä, Ranska ¦ Születéskor várható élettartam, Franciaország
+# vie famille
+Le journal de grossesse ¦ Raskauspäiväkirja ¦ A terhességi napló
+# voters
+Remarques ¦ Huomautukset ¦ Megjegyzések
+Tampon, case ¦ Leima, ruutu ¦ Bélyegző, mező
+3 mars 1919 ¦ 3. maaliskuuta 1919 ¦ 1919. március 3.
+1er tour ¦ 1. kierros ¦ 1. forduló
+2e tour ¦ 2. kierros ¦ 2. forduló
+11 mai 1924 ¦ 11. toukokuuta 1924 ¦ 1924. május 11.
+Tampon, case n° ¦ Leima, ruutu nro ¦ Bélyegző, mező száma
+Commune(s) ¦ Kunta/kunnat ¦ Település(ek)
+# widgets
+Graphique pas encore enregistré dans la base ¦ Kaaviota ei ole vielä tallennettu tietokantaan ¦ A grafikon még nincs mentve az adatbázisban
+Barres (horizontales) ¦ Pylväät (vaakasuorat) ¦ Oszlopok (vízszintes)
+Morts avant 1900 ¦ Kuolleet ennen vuotta 1900 ¦ 1900 előtt elhunytak
+dans Graphiques ¦ kohdassa Kaaviot ¦ a Grafikonok között
+Copie modifiable ¦ Muokattava kopio ¦ Szerkeszthető másolat
+Couleur de chaque valeur ¦ Kunkin arvon väri ¦ Minden érték színe
+croissant (A → Z, 1 → 9) ¦ nousevasti (A → Ö, 1 → 9) ¦ növekvő (A → Z, 1 → 9)
+Partie principale ¦ Pääosa ¦ Fő rész
+Monographie — ¦ Monografia — ¦ Monográfia —
+Valeur;Nombre;Part (%) ¦ Arvo;Lukumäärä;Osuus (%) ¦ Érték;Szám;Arány (%)
+(par tranche de {x}) ¦ (luokittain {x}) ¦ ({x}-es tartományonként)
+{nom}, ligne {x} ¦ {nom}, rivi {x} ¦ {nom}, {x}. sor
+Série {x}{y} ¦ Sarja {x}{y} ¦ {x}{y} sorozat
+{x} Partie principale ¦ {x} Pääosa ¦ {x} Fő rész
+# wikidata
+déjà sur ta fiche ({x}) : rien n’est changé ¦ jo kortillasi ({x}): mitään ei muutettu ¦ már az adatlapodon van ({x}): semmi sem változik
+déjà sur ta fiche ({x}) ¦ jo kortillasi ({x}) ¦ már az adatlapodon van ({x})
+# heritage
+Partis ensemble ¦ Lähtivät yhdessä ¦ Együtt távoztak
+24 mai 1885 ¦ 24. toukokuuta 1885 ¦ 1885. május 24.
+Orphelinat ¦ Orpokoti ¦ Árvaház
+Mois de nourrice / pension ¦ Imettäjän / hoitopaikan kuukaudet ¦ Dajkálás / ellátás hónapjai
+Nourrice / famille ¦ Imettäjä / perhe ¦ Dajka / család
+N° matricule / registre ¦ Sotilasnumero / rekisteri ¦ Törzsszám / nyilvántartás
+Registre, collier, carnet, lettres, photos ¦ Rekisteri, kaulakoru, vihko, kirjeet, valokuvat ¦ Könyv, nyaklánc, jegyzetfüzet, levelek, fényképek
+Chef de nom, branche cadette ¦ Suvun päämies, nuorempi haara ¦ A név feje, fiatalabb ág
+Journal de marche ¦ Sotapäiväkirja ¦ Hadinapló
+Linge ¦ Liinavaatteet ¦ Fehérnemű
+Vaisselle, cuisine ¦ Astiat, keittiö ¦ Edények, konyha
+Maisons, terres ¦ Talot, maat ¦ Házak, földek
+Livres, papiers ¦ Kirjat, paperit ¦ Könyvek, papírok
+Porteur ¦ Kantaja ¦ Hordozó
+Prisonnier ¦ Vanki ¦ Hadifogoly
+Francs ¦ Frangia ¦ Frank
+Livres tournois ¦ Livres tournois ¦ Livres tournois
+Nouveaux francs ¦ Uudet frangit ¦ Új frank
+Livres tournois (l, s, d) ¦ Livres tournois (l, s, d) ¦ Livres tournois (l, s, d)
+Nouveaux francs (1960-2001) ¦ Uudet frangit (1960–2001) ¦ Új frank (1960–2001)
+5 lignes ¦ 5 riviä ¦ 5 sor
+12 mars 1782 ¦ 12. maaliskuuta 1782 ¦ 1782. március 12.
+Livret militaire ¦ Sotilaskirja ¦ Katonai könyvecske
+Livre de comptes ¦ Tilikirja ¦ Számadáskönyv
+Sans sorte ¦ Ei tyyppiä ¦ Típus nélkül
+N° de classement ¦ Arkistointinumero ¦ Iktatószám
+Chez moi, chez tante Monique ¦ Kotona, Monique-tädin luona ¦ Nálam, Monique nénénél
+Horaires de passage ¦ Käyntiajat ¦ Látogatási idő
+Archives : horaires ¦ Arkisto: aukioloajat ¦ Levéltár: nyitvatartás
+Carnet de route — ¦ Matkapäiväkirja — ¦ Útinapló —
+Sans maison ¦ Ei taloa ¦ Háztartás nélkül
+Caler / placer ¦ Kohdista / sijoita ¦ Igazítás / elhelyezés
+Chaque inventaire ¦ Jokainen luettelo ¦ Minden leltár
+Placé à{x} ¦ Sijoitettu{x} ¦ Elhelyezve: {x}
+Jour {x}{y} ¦ Päivä {x}{y} ¦ {x}{y}. nap
+Carnet de route — {nom} ¦ Matkapäiväkirja — {nom} ¦ Útinapló — {nom}
+# plus famille latin
+le {x}ᵉ jour ¦ {x}. päivä ¦ {x}. nap
+# app-actions.js
+Le document n’a que {pages} : les pages {liste} n’existent pas. ¦ Asiakirjassa on vain {pages}: sivuja {liste} ei ole. ¦ A dokumentumnak csak {pages} van: a {liste} oldalak nem léteznek.
+Le document n’a que {pages} : la page {page} n’existe pas. ¦ Asiakirjassa on vain {pages}: sivua {page} ei ole. ¦ A dokumentumnak csak {pages} van: a {page} oldal nem létezik.
+# app-autrefois-engine.js
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base}) ¦ 1 {monnaie} vuodelta {year} ≈ {euros} € nykyrahaa (INSEE-indeksi {indice} vuonna {annee}, 100 vuonna {base}) ¦ 1 {monnaie} ({year}) ≈ {euros} € mai értéken (INSEE-index {indice} {annee}-ben, 100 {base}-ben)
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901) ¦ 1 {monnaie} vuodelta {year} ≈ {euros} € nykyrahaa (suuntaa-antava arvio: INSEE-indeksiä ei ole ennen vuotta 1901) ¦ 1 {monnaie} ({year}) ≈ {euros} € mai értéken (nagyságrend: 1901 előtt nincs INSEE-index)
+nouveau franc ¦ uusi frangi ¦ új frank
+# app-designs.js
+Extrait de la fiche de {nom} ¦ Ote kortista: {nom} ¦ Részlet {nom} adatlapjából
+Extrait de la fiche ¦ Ote kortista ¦ Részlet az adatlapból
+Groupe {groupe} ¦ Ryhmä {groupe} ¦ {groupe} csoport
+＋ Ajouter un enfant ¦ ＋ Lisää lapsi ¦ ＋ Gyermek hozzáadása
+# app-icones.js
+Choisir un {what}… ¦ Valitse {what}… ¦ {what} kiválasztása…
+Retirer le {what} ¦ Poista {what} ¦ {what} eltávolítása
+# app-jeu-yams.js
+Partie {n} · feuille américaine (Yahtzee) · {joueurs} ¦ Peli {n} · amerikkalainen taulukko (Yahtzee) · {joueurs} ¦ {n}. játék · amerikai lap (Yahtzee) · {joueurs}
+Partie {n} · feuille française · {joueurs} ¦ Peli {n} · ranskalainen taulukko · {joueurs} ¦ {n}. játék · francia lap · {joueurs}
+# app-maintenance.js
+{jour} {mois} de l’an {annee} de l’ère {ere} ¦ {jour} {mois} vuonna {annee} ajanlaskun {ere} mukaan ¦ {jour} {mois}, {ere} korszak {annee}. éve
+— Texte détecté par HTR ({modele}, à relire) — ¦ — Teksti tunnistettu HTR:llä ({modele}, tarkistettava) — ¦ — HTR-rel felismert szöveg ({modele}, átnézendő) —
+— Texte détecté par OCR (à relire) — ¦ — Teksti tunnistettu OCR:llä (tarkistettava) — ¦ — OCR-rel felismert szöveg (átnézendő) —
+# app-media-picker.js
+Utiliser ces {n} images ¦ Käytä näitä {n} kuvaa ¦ Használd ezt a {n} képet
+＋ Ajouter une image… ¦ ＋ Lisää kuva… ¦ ＋ Kép hozzáadása…
+Utiliser ces {n} sons ¦ Käytä näitä {n} ääntä ¦ Használd ezt a {n} hangot
+Utiliser ces {n} vidéos ¦ Käytä näitä {n} videota ¦ Használd ezt a {n} videót
+Choisir une vidéo… ¦ Valitse video… ¦ Videó kiválasztása…
+＋ Ajouter une vidéo… ¦ ＋ Lisää video… ¦ ＋ Videó hozzáadása…
+Utiliser ces {n} documents ¦ Käytä näitä {n} asiakirjaa ¦ Használd ezt a {n} dokumentumot
+Utiliser ces {n} médias ¦ Käytä näitä {n} mediaa ¦ Használd ezt a {n} médiafájlt
+Choisir un média… ¦ Valitse media… ¦ Médiafájl kiválasztása…
+# app-metiers-carte-core.js
+{c}er siècle ¦ {c}. vuosisata ¦ {c}. század
+# app-mode-simple.js
+tu auras {n} ans ¦ Täytät {n} vuotta ¦ {n} éves leszel
+elle aura {n} ans ¦ Hän täyttää {n} vuotta ¦ {n} éves lesz
+il aura {n} ans ¦ Hän täyttää {n} vuotta ¦ {n} éves lesz
+Les prochains anniversaires : {liste}. ¦ Tulevat syntymäpäivät: {liste}. ¦ A következő születésnapok: {liste}.
+Les photos de ¦ Henkilön valokuvat ¦ Fényképek:
+cousin éloigné ¦ kaukainen serkku ¦ távoli unokatestvér
+cousine éloignée ¦ kaukainen serkku ¦ távoli unokatestvér
+# app-premier.js
+✓ Fiche « {nom} » créée. ¦ ✓ Kortti ”{nom}” luotu. ¦ ✓ „{nom}” adatlap létrehozva.
+✓ Base créée pour « {usage} » : tu peux commencer. ¦ ✓ Tietokanta kohteelle ”{usage}” luotu: voit aloittaa. ¦ ✓ „{usage}” célra létrehozott adatbázis: kezdhetsz.
+✓ Base créée : tu peux commencer. ¦ ✓ Tietokanta luotu: voit aloittaa. ¦ ✓ Adatbázis létrehozva: kezdhetsz.
+# app-recherche.js
+acte n°{a} à {b} ¦ asiakirja nro {a}–{b} ¦ {a}–{b}. bejegyzés
+acte n°{a} ¦ asiakirja nro {a} ¦ {a}. bejegyzés
+à {b} ¦ –{b} ¦ {b}-ig
+# app-reglages-recherche.js
+Rien pour « {q} » dans cette page. ¦ Ei tuloksia haulle ”{q}” tällä sivulla. ¦ Nincs találat erre: „{q}” ezen az oldalon.
+# app-sections.js
+Ouvre un animal pour créer une exception propre à sa fiche. ¦ Avaa eläin luodaksesi sille oman poikkeuksen kortille. ¦ Nyiss meg egy állatot, hogy saját kivételt hozz létre az adatlapjához.
+# app-sources-ouvertes-3-core.js
+Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page}) ¦ Rekisteröity {trimestre} {year}, piirikunta {district} (nide {vol}, sivu {page}) ¦ Bejelentve {trimestre} {year}, {district} körzet (kötet: {vol}, oldal: {page})
+Déclaré au {year}, district de {district} (vol. {vol}, page {page}) ¦ Rekisteröity {year}, piirikunta {district} (nide {vol}, sivu {page}) ¦ Bejelentve {year}-ben, {district} körzet (kötet: {vol}, oldal: {page})
+1er trimestre (janvier-mars) ¦ 1. neljännes (tammi–maaliskuu) ¦ 1. negyedév (január–március)
+2e trimestre (avril-juin) ¦ 2. neljännes (huhti–kesäkuu) ¦ 2. negyedév (április–június)
+3e trimestre (juillet-septembre) ¦ 3. neljännes (heinä–syyskuu) ¦ 3. negyedév (július–szeptember)
+âge ou naissance : {valeur} ¦ ikä tai syntymä: {valeur} ¦ életkor vagy születés: {valeur}
+conjoint : {valeur} ¦ puoliso: {valeur} ¦ házastárs: {valeur}
+nom de la mère : {valeur} ¦ äidin nimi: {valeur} ¦ anyja neve: {valeur}
+# app-sources-ouvertes-5-core.js
+Mariage au Canada : {date} ¦ Avioliitto Kanadassa: {date} ¦ Házasság Kanadában: {date}
+Mariage au Canada : {date} à {lieu} ¦ Avioliitto Kanadassa: {date}, {lieu} ¦ Házasság Kanadában: {date}, {lieu}
+Mariage au Canada : {date} avec {nom} ¦ Avioliitto Kanadassa: {date}, puoliso {nom} ¦ Házasság Kanadában: {date}, házastárs: {nom}
+Mariage au Canada : {date} à {lieu} avec {nom} ¦ Avioliitto Kanadassa: {date}, {lieu}, puoliso {nom} ¦ Házasság Kanadában: {date}, {lieu}, házastárs: {nom}
+Notice de {auteur}. ¦ Merkinnän tekijä: {auteur}. ¦ {auteur} leírása.
+# app-ui.js
+(environ, ± quelques jours) ¦ (noin, ± muutama päivä) ¦ (körülbelül, ± néhány nap)
+(environ, ± quelques semaines) ¦ (noin, ± muutama viikko) ¦ (körülbelül, ± néhány hét)
+(environ, ± 1 an) ¦ (noin, ± 1 vuosi) ¦ (körülbelül, ± 1 év)
+📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur ¦ 📁 <b>Vedä tähän</b> kuva, ääni tai asiakirja, <b>liitä se</b> (⌘V) tai <b>valitse se</b> tietokoneelta ¦ 📁 <b>Húzd ide</b> egy fényképet, hangot vagy dokumentumot, <b>illeszd be</b> (⌘V) vagy <b>válaszd ki</b> a számítógépről
+# app.js
+Historique de {name} ¦ Henkilön {name} historia ¦ {name} története
+# heritage-addrmap.js
+🏛️ BAN : {adresses} d’aujourd’hui pour {nom} ¦ 🏛️ BAN: {adresses} tänään henkilölle {nom} ¦ 🏛️ BAN: {adresses} mai cím {nom} részére
+🏛️ Le fichier des adresses du département {dept} est là : ¦ 🏛️ Osoitetiedosto piirikunnalle {dept} on täällä: ¦ 🏛️ Itt található a(z) {dept} megye címeinek fájlja:
+Lire les adresses de {commune} ¦ Lue osoitteet kunnasta {commune} ¦ {commune} címeinek olvasása
+Rues de {commune} ¦ Kunnan {commune} kadut ¦ {commune} utcái
+✏️ Retracer la rue sur la carte ¦ ✏️ Piirrä katu kartalle uudelleen ¦ ✏️ Az utca újrarajzolása a térképen
+✏️ Tracer la rue sur la carte ¦ ✏️ Piirrä katu kartalle ¦ ✏️ Utca berajzolása a térképre
+# heritage-artist-catalogue.js
+Comme « 👪 Livre d’après la famille » : le livre est fait page par page dans la mise en page (textes chaînés, sommaire, index automatiques) ; chaque notice est un <b>objet dynamique</b> lié à la fiche de l’œuvre : « ↻ Mettre à jour les objets dynamiques » reprend une provenance corrigée. ¦ Kuten ”👪 Kirja suvusta”: kirja tehdään sivu kerrallaan taitossa (ketjutetut tekstikehykset, sisällysluettelo, automaattiset hakemistot); jokainen merkintä on <b>dynaaminen objekti</b>, joka on sidottu teoksen korttiin: ”↻ Päivitä dynaamiset objektit” ottaa korjatun alkuperän. ¦ Mint „👪 Családi könyv” esetén: a könyv oldalanként készül a tördelésben (láncolt szövegek, tartalomjegyzék, automatikus mutatók); minden tétel egy <b>dinamikus objektum</b>, amely a műlap adatlapjához kötődik: a „↻ Dinamikus objektumok frissítése” gomb egy javított eredetet vesz át.
+# heritage-artist-page.js
+élève de {name} ¦ henkilön {name} oppilas ¦ {name} tanítványa
+# heritage-artist-panel.js
+Pour toutes les fiches « {type} » de tous les artistes ¦ Kaikille taiteilijoiden ”{type}”-korteille ¦ Minden művész összes „{type}” adatlapjára
+# heritage-atelier-widgets.js
+tâches avant le {date} ¦ tehtävät ennen {date} ¦ {date} előtti feladatok
+tâche avant le {date} ¦ tehtävä ennen {date} ¦ {date} előtti feladat
+Rien à te rappeler d’ici {n} jours. ¦ Ei muistutettavaa seuraavien {n} päivän aikana. ¦ {n} napon belül nincs mire emlékeztetni.
+Rien de prévu pour ce projet d’ici {n} jours. ¦ Tälle projektille ei ole suunniteltu mitään seuraavien {n} päivän aikana. ¦ Ehhez a projekthez {n} napon belül nincs semmi tervezve.
+# heritage-audio-multi.js
+Volume de {nom} ¦ Äänenvoimakkuus: {nom} ¦ {nom} hangereje
+Panoramique de {nom} ¦ Panorointi: {nom} ¦ {nom} sztereó pozíciója
+# heritage-biographie.js
+Biographie de {nom} ¦ Elämäkerta: {nom} ¦ {nom} életrajza
+# heritage-blocs-press.js
+dans la fiche de {nom} ¦ kortissa {nom} ¦ {nom} adatlapján
+… et {passages} : « Tout voir ». ¦ … ja {passages}: ”Näytä kaikki”. ¦ … és még {passages}: „Összes megtekintése”.
+# heritage-calendars.js
+il y a {n} ans ({annee}) ¦ {n} vuotta sitten ({annee}) ¦ {n} éve ({annee})
+# heritage-dates-feter.js
+💍 Anniversaire de mariage de {nom} ¦ 💍 Hääpäivä: {nom} ¦ 💍 {nom} házassági évfordulója
+🎂 Anniversaire de {nom} ¦ 🎂 Syntymäpäivä: {nom} ¦ 🎂 {nom} születésnapja
+🎂 {nom} a <b>{n} ans</b> aujourd’hui ¦ 🎂 {nom} täyttää tänään <b>{n} vuotta</b> ¦ 🎂 {nom} ma <b>{n}</b> éves lesz
+🎂 {nom} aura <b>{n} ans</b> ¦ 🎂 {nom} täyttää <b>{n} vuotta</b> ¦ 🎂 {nom} <b>{n}</b> éves lesz
+👶 Naissance de {nom} ¦ 👶 Syntymä: {nom} ¦ 👶 {nom} születése
+💍 {noms} : <b>{n} ans de mariage</b> ¦ 💍 {noms}: <b>{n} vuotta naimisissa</b> ¦ 💍 {noms}: <b>{n} év házasság</b>
+💍 Mariage de {nom} ¦ 💍 Avioliitto: {nom} ¦ 💍 {nom} házassága
+🕯 Décès de {nom} ¦ 🕯 Kuolema: {nom} ¦ 🕯 {nom} halála
+Anniversaire de {noms} ({n} ans) ¦ Syntymäpäivä: {noms} ({n} vuotta) ¦ {noms} születésnapja ({n} éves)
+Anniversaire de {noms} ¦ Syntymäpäivä: {noms} ¦ {noms} születésnapja
+{n} ans de la naissance de {noms} ¦ {n} vuotta syntymästä: {noms} ¦ {n} évvel ezelőtt született {noms}
+{n} ans de mariage de {noms} ¦ {n} vuotta avioliitossa: {noms} ¦ {noms} házassága: {n} év
+Anniversaire de mariage de {noms} ¦ Hääpäivä: {noms} ¦ {noms} házassági évfordulója
+{n} ans du mariage de {noms} ¦ {n} vuotta avioliitosta: {noms} ¦ {noms} házasságának {n}. évfordulója
+{n} ans du décès de {noms} ¦ {n} vuotta kuolemasta: {noms} ¦ {noms} halálának {n}. évfordulója
+# heritage-depouillements.js
+📷 Le scan en ligne fait {champ} vues ¦ 📷 Verkkoskannauksessa on {champ} kuvaa ¦ 📷 Az online szkennelés {champ} képből áll
+📄 Le document fait {champ} pages ¦ 📄 Asiakirjassa on {champ} sivua ¦ 📄 A dokumentum {champ} oldalas
+{pages} sur {total} vues ({pct} %) ¦ {pages} / {total} kuvaa ({pct} %) ¦ {pages} / {total} kép ({pct} %)
+Ouvrir la fiche de {nom} ¦ Avaa kortti: {nom} ¦ {nom} adatlapjának megnyitása
+# heritage-diagram-cartes2.js
+Descendance de {nom} ¦ Jälkeläiset: {nom} ¦ {nom} leszármazottai
+# heritage-diagram-famille.js
+Implexe de {name} ¦ Henkilön {name} esivanhempien kato ¦ {name} ősvesztesége
+# heritage-diagram-genea.js
+Ascendance de {nom} — {critere} ¦ Henkilön {nom} esivanhemmat — {critere} ¦ {nom} felmenői — {critere}
+# heritage-genealogies.js
+Tu es dans « {nom} », encore vide. Pour revenir à une autre : ¦ Olet kohdassa ”{nom}”, joka on vielä tyhjä. Palataksesi toiseen: ¦ „{nom}” még üres. Másikra való visszatéréshez:
+# heritage-hypotheses.js
+✓ Retenir « {nom} » ¦ ✓ Säilytä ”{nom}” ¦ ✓ „{nom}” megtartása
+# heritage-imports-plus.js
+Fichier <b>Nimègue</b> sans ligne de titres ({type}, plusieurs sortes d’actes) ¦ <b>Nimègue</b>-tiedosto ilman otsikkoriviä ({type}, useita asiakirjatyyppejä) ¦ <b>Nimègue</b>-fájl címsor nélkül ({type}, többféle bejegyzés)
+Fichier <b>Nimègue</b> sans ligne de titres ({type}) ¦ <b>Nimègue</b>-tiedosto ilman otsikkoriviä ({type}) ¦ <b>Nimègue</b>-fájl címsor nélkül ({type})
+Colonnes reconnues ({n}) — à corriger si besoin ¦ Tunnistetut sarakkeet ({n}) — korjaa tarvittaessa ¦ Felismert oszlopok ({n}) — szükség esetén javítsd
+{n} ont peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} voi olla jo kortilla: ”onko kyse samasta henkilöstä?” ¦ Lehet, hogy {n} személy már rendelkezik adatlappal: „ugyanaz a személy?”
+{n} a peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} voi olla jo kortilla: ”onko kyse samasta henkilöstä?” ¦ Lehet, hogy {n} személy már rendelkezik adatlappal: „ugyanaz a személy?”
+⚠️ {remarques} sur les liens ¦ ⚠️ {remarques} linkeistä ¦ ⚠️ {remarques} a kapcsolatokról
+aujourd’hui à {km} km de là ¦ nyt {km} km:n päässä ¦ ma {km} km-re van onnan
+{n} à créer ¦ {n} luotavaksi ¦ {n} létrehozandó
+{n} avec d’autres coordonnées ¦ {n} muilla koordinaateilla ¦ {n} más koordinátával
+{n} à choisir ¦ {n} valittavaksi ¦ {n} kiválasztandó
+{n} déjà justes ¦ {n} jo oikein ¦ {n} már helyes
+{n} déjà juste ¦ {n} jo oikein ¦ {n} már helyes
+({lieux} dans le fichier {format}) ¦ ({lieux} tiedostossa {format}) ¦ ({lieux} a(z) {format} fájlban)
+# heritage-keynote.js
+Envoi de {nom}… ¦ Lähetetään {nom}… ¦ {nom} feltöltése…
+# heritage-lecture-autrefois.js
+se lit {son} ¦ luetaan {son} ¦ olvasata: {son}
+# heritage-meteo.js
+variable ¦ vaihteleva ¦ változó
+très froid ¦ erittäin kylmä ¦ nagyon hideg
+froid ¦ kylmä ¦ hideg
+frais ¦ kulut ¦ költségek
+doux ¦ pehmeä ¦ lágy
+chaud ¦ lämmin ¦ meleg
+très chaud ¦ erittäin lämmin ¦ nagyon meleg
+Sans doute {temps} ¦ Todennäköisesti {temps} ¦ Valószínűleg {temps}
+Entre {a} et {b}, peut-être de la pluie. ¦ Välillä {a}–{b}, mahdollisesti sadetta. ¦ {a} és {b} között, esetleg eső.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil. ¦ 📊 {total} suuresta päivästä: {gris} harmaata tai sateista, ei yhtään aurinkoista. ¦ 📊 A {total} nagy napból: {gris} borús vagy esős, egy sem napos.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil. ¦ 📊 {total} suuresta päivästä: {gris} harmaata tai sateista, yksi aurinkoinen. ¦ 📊 A {total} nagy napból: {gris} borús vagy esős, egy napos.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil. ¦ 📊 {total} suuresta päivästä: {gris} harmaata tai sateista, {soleil} aurinkoista. ¦ 📊 A {total} nagy napból: {gris} borús vagy esős, {soleil} napos.
+⤒ Importer le socle ¦ ⤒ Tuo perusta ¦ ⤒ Alapcsomag importálása
+⤒ Importer le pack ¦ ⤒ Tuo paketti ¦ ⤒ Csomag importálása
+il faisait sans doute {temps} ¦ säätila oli todennäköisesti {temps} ¦ valószínűleg {temps} volt
+Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} syntymäpäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} születésének napján: {temps}, <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} kastepäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} keresztelőjének napján: {temps}, <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} hääpäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} esküvőjének napján: {temps}, <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} kuolinpäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} halálának napján: {temps}, <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} hautajaispäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} temetésének napján: {temps}, <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} väestölaskentapäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} népszámlálásának napján: {temps}, <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} lähtöpäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} elutazásának napján: {temps}, <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> sitten, henkilön {nom} tapahtumapäivänä, {temps} paikassa <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> ezelőtt, {nom} eseményének napján: {temps}, <b>{lieu}</b>{mesures}.
+# heritage-metiers-anciens.js
+↗ Fiche « {nom} » ¦ ↗ Kortti ”{nom}” ¦ ↗ „{nom}” adatlap
+# heritage-monde.js
+Frise de la vie de {nom} ({debut}–{fin}) et des événements ¦ Henkilön {nom} elämän ({debut}–{fin}) ja tapahtumien aikajana ¦ {nom} életének idővonala ({debut}–{fin}) és az események
+De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale. ¦ Ajanjaksolla {debut}–{fin}: {evenements} henkilön {nom} elämän aikana, mukaan lukien {locaux} paikallishistoriasta. ¦ {debut}–{fin}: {evenements} {nom} élete alatt, ebből {locaux} a helytörténetből.
+De {debut} à {fin} : {evenements} pendant la vie de {nom}. ¦ Ajanjaksolla {debut}–{fin}: {evenements} henkilön {nom} elämän aikana. ¦ {debut}–{fin}: {evenements} {nom} élete alatt.
+# heritage-more.js
+✉️ courrier {statut} ¦ ✉️ kirje {statut} ¦ ✉️ levél: {statut}
+Copie de {nom} ¦ Kopio: {nom} ¦ {nom} másolata
+La personne du champ « {champ} » ¦ Kenttään ”{champ}” valittu henkilö ¦ A(z) „{champ}” mező személye
+Modifier « {nom} » ¦ Muokkaa ”{nom}” ¦ „{nom}” szerkesztése
+# heritage-oeuvres-wizard.js
+(une {partie}) ¦ (yksi {partie}) ¦ (egy {partie})
+# heritage-ou-chercher.js
+Voir les {n} autres ↗ ¦ Näytä muut {n} ↗ ¦ További {n} megtekintése ↗
+# heritage-photomaps.js
+📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur ¦ 📁 <b>Vedä tähän</b> kuvia ja videoita, <b>liitä ne</b> (⌘V) tai <b>valitse ne</b> tietokoneelta ¦ 📁 <b>Húzd ide</b> a fényképeket és videókat, <b>illeszd be</b> (⌘V) vagy <b>válaszd ki</b> a számítógépen
+# heritage-press-ads.js
+<b>{n}</b> mots ¦ <b>{n}</b> sanaa ¦ <b>{n}</b> szó
+<b>{n}</b> caractères (sans espaces) ¦ <b>{n}</b> merkkiä (ilman välilyöntejä) ¦ <b>{n}</b> karakter (szóköz nélkül)
+<b>{n}</b> caractères ¦ <b>{n}</b> merkkiä ¦ <b>{n}</b> karakter
+<b>{n}</b> lignes de {max} ¦ <b>{n}</b> riviä / {max} ¦ <b>{n}</b> sor a(z) {max}-ből
+# heritage-profils.js
+🧩 Profils de {nom} ¦ 🧩 Henkilön {nom} profiilit ¦ 🧩 {nom} profiljai
+# heritage-records.js
+Remettre à venir ¦ Palauta tuleviin ¦ Vissza a következőkhöz
+Remettre {etat} ¦ Palauta tilaan {etat} ¦ Vissza: {etat}
+# heritage-recueils.js
+📷 Choisis la photo ¦ 📷 Valitse kuva ¦ 📷 Válaszd ki a fényképet
+📷 Choisis les photos (dans l’ordre des pages : le nom du fichier compte) ¦ 📷 Valitse kuvat (sivujärjestyksessä: tiedostonimellä on merkitystä) ¦ 📷 Válaszd ki a fényképeket (az oldalak sorrendjében: a fájlnév számít)
+# heritage-sante.js
+<b>{personnes}</b> avec « {label} » : ¦ <b>{personnes}</b> merkinnällä ”{label}”: ¦ <b>{personnes}</b>, akiknél: „{label}”:
+# heritage-scene-actor.js
+↗ Ouvrir « {titre} » ¦ ↗ Avaa ”{titre}” ¦ ↗ „{titre}” megnyitása
+Le profil « {profil} » n’est pas coché sur la fiche de {nom} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page. ¦ Profiili ”{profil}” ei ole valittuna henkilön {nom} kortilla: sen osiot (filmografia, teatteriografia, tilastot …) eivät näy hänen sivullaan. ¦ A(z) „{profil}” profil nincs bejelölve {nom} adatlapján: szekciói (filmográfia, színházi szerepek, statisztikák…) nem jelennek meg az oldalán.
+🎬 Cocher le profil « {profil} » ¦ 🎬 Valitse profiili ”{profil}” ¦ 🎬 „{profil}” profil bejelölése
+Actrice ¦ Näyttelijä ¦ Színésznő
+Acteur, actrice ¦ Näyttelijä ¦ Színész
+# heritage-scene-series.js
+Ouvrir la fiche de la {periode} ¦ Avaa kortti: {periode} ¦ A {periode} adatlapjának megnyitása
+{nom} dans l’{element} {numero} ¦ {nom} kohdassa {element} {numero} ¦ {nom} – {element} {numero}
+{nom} dans cet {element} (Maj+clic : toute une plage) ¦ {nom} tässä {element}-osassa (Vaihto+napsautus: koko väli) ¦ {nom} ebben: {element} (Shift+kattintás: egy egész tartomány)
+👤 {nom} dans cette œuvre ¦ 👤 {nom} tässä teoksessa ¦ 👤 {nom} ebben a műben
+👤 {nom} dans cette série ¦ 👤 {nom} tässä sarjassa ¦ 👤 {nom} ebben a sorozatban
+toute la {periode} ¦ koko {periode} ¦ a teljes {periode}
+Cachet par {element} ¦ Palkkio per {element} ¦ Díj {element}-enként
+Sur la fiche de {nom} : « {texte} ». ¦ Henkilön {nom} kortilla: ”{texte}”. ¦ {nom} adatlapján: „{texte}”.
+＋ Ajouter une {periode} ¦ ＋ Lisää {periode} ¦ ＋ {periode} hozzáadása
+Pas encore de {periode} ¦ Ei vielä {periode}-osia ¦ Még nincs {periode}
+Ajoute une {periode}, puis ses {elements}. ¦ Lisää {periode}, sitten sen {elements}. ¦ Adj hozzá egy {periode}, utána a hozzá tartozó {elements}.
+{periode} {numero} ajoutée ¦ {periode} {numero} lisätty ¦ {periode} {numero} hozzáadva
+＋ Plusieurs {elements} ¦ ＋ Useita {elements} ¦ ＋ Több {elements}
+Combien d’{elements} ajouter ? Ils sont numérotés à la suite ; tu écris ensuite leur titre, leur date… ¦ Kuinka monta {elements} lisätään? Ne numeroidaan peräkkäin; kirjoitat sitten niiden nimet, päivämäärät … ¦ Hány {elements} legyen? Sorban számozódnak; utána beírod a címüket, dátumukat…
+saison ¦ kausi ¦ évad
+cycle ¦ sykli ¦ ciklus
+tome ¦ osa ¦ kötet
+émission ¦ ohjelma ¦ adás
+saisons ¦ kaudet ¦ évadok
+séries ¦ sarjat ¦ sorozatok
+cycles ¦ syklit ¦ ciklusok
+épisodes ¦ jaksot ¦ epizódok
+volumes ¦ osat ¦ kötetek
+tomes ¦ osat ¦ kötetek
+émissions ¦ ohjelmat ¦ adások
+Cycle ¦ Sykli ¦ Ciklus
+# heritage-scene.js
+Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger. ¦ Jokainen rivi osoittaa kohteen {element} kortille: tuntematon nimi saa oman kortin yhdellä napsautuksella (”＋ Luo”), tai jää tekstiksi. 📝 rivillä: kansi, vieraat, omistus, ensimmäinen kerta, kesto … · ⠿ tai ↑ ↓ järjestää. ¦ Minden sor a(z) {element} adatlapjára mutat: egy ismeretlen cím egy kattintással létrehozza az adatlapját („＋ Létrehozás”), vagy szövegként marad. 📝 egy soron: újrakiadás, vendégek, dedikáció, első alkalom, hossz… · ⠿ vagy ↑ ↓ a rendezéshez.
+à {heure} de la captation ¦ tallenteen kohdassa {heure} ¦ a felvétel {heure} pontjában
+conte ¦ satu ¦ mese
+# heritage-shortcuts.js
+Rien pour « {q} ». Vérifie l’orthographe, ou cherche dans ta base (premier onglet). ¦ Ei tuloksia haulle ”{q}”. Tarkista oikeinkirjoitus tai hae omasta tietokannastasi (ensimmäinen välilehti). ¦ Nincs találat erre: „{q}”. Ellenőrizd a helyesírást, vagy keress az adatbázisodban (első fül).
+# heritage-socface.js
+📋 Recensement de {year} ¦ 📋 Väestölaskenta {year} ¦ 📋 {year}. évi népszámlálás
+🧾 Recensement de {year} ¦ 🧾 Väestölaskenta {year} ¦ 🧾 {year}. évi népszámlálás
+# heritage-sources-ouvertes-4.js
+👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut} ¦ 👥 <b>{pop}</b> asukasta vuonna {annee} · {avant} vuonna {debut} ¦ 👥 <b>{pop}</b> lakos {annee}-ben · {avant} {debut}-ben
+# heritage-sources-ouvertes-5.js
+✓ Compris : actif de {debut} à {fin} ¦ ✓ Ymmärretty: aktiivinen {debut}–{fin} ¦ ✓ Értem: {debut}–{fin} között aktív
+✓ Compris : actif à partir de {debut} ¦ ✓ Ymmärretty: aktiivinen alkaen {debut} ¦ ✓ Értem: {debut}-tól aktív
+# heritage-studio-av.js
+Son « {nom} » enlevé de la frise ¦ Ääni ”{nom}” poistettu aikajanalta ¦ A(z) „{nom}” hang kikerült az idővonalról
+« {nom} » enlevé de la frise ¦ ”{nom}” poistettu aikajanalta ¦ „{nom}” kikerült az idővonalról
+⌨️ Raccourcis de « {nom} » ¦ ⌨️ Pikanäppäimet kohteelle ”{nom}” ¦ ⌨️ „{nom}” gyorsbillentyűi
+# heritage-widgets.js
+pas :  ¦ ei: ¦ nem:
+à moins de {km} km de {lieu} ¦ {km} km:n päässä kohteesta {lieu} ¦ {lieu}-tól legfeljebb {km} km-re
+nés à partir du {debut} jusqu’au {fin} ¦ syntyneet {debut}–{fin} ¦ {debut}-tól {fin}-ig született
+nés à partir du {debut} ¦ syntyneet alkaen {debut} ¦ {debut}-tól született
+nés jusqu’au {fin} ¦ syntyneet {fin} asti ¦ {fin}-ig született
+D’après ma liste « {nom} », comptée par {colonne}. ¦ Listani ”{nom}” mukaan, laskettuna sarakkeen {colonne} mukaan. ¦ A „{nom}” listámból, {colonne} szerint számolva.
+D’après ma liste « {nom} ». ¦ Listani ”{nom}” mukaan. ¦ A „{nom}” listámból.
+comptées par {colonne} ¦ laskettuna sarakkeen {colonne} mukaan ¦ {colonne} szerint számolva
+par tranche de {n} ¦ {n} vuoden välein ¦ {n}-es csoportokban
+du {debut} au {fin} ¦ {debut}–{fin} ¦ {debut}-tól {fin}-ig
+# heritage.js
+Modifier {element} ¦ Muokkaa {element} ¦ {element} szerkesztése
+Supprimer {element} ¦ Poista {element} ¦ {element} törlése
+cet inventaire ¦ tämä luettelo ¦ ezt a leltárt
+📜 Inventaire du {date} ¦ 📜 Luettelo {date} ¦ 📜 Leltár: {date}
+📜 Inventaire ¦ 📜 Luettelo ¦ 📜 Leltár
+# heritage-meteo.js
+il neigeait ¦ satoi lunta ¦ havazott
+il y avait de l’orage ¦ oli ukkosta ¦ zivatar volt
+il pleuvait ¦ satoi ¦ esett az eső
+il pleuvait un peu ¦ satoi vähän ¦ kicsit esett az eső
+il y a eu quelques gouttes ¦ muutama pisara tuli ¦ néhány csepp eső esett
+il y avait du brouillard ¦ oli sumua ¦ köd volt
+il faisait très froid ¦ oli hyvin kylmä ¦ nagyon hideg volt
+il faisait très chaud ¦ oli hyvin kuuma ¦ nagyon meleg volt
+le ciel était gris ¦ taivas oli harmaa ¦ az ég borús volt
+le temps était mitigé ¦ sää oli vaihteleva ¦ vegyes idő volt
+il faisait beau ¦ sää oli kaunis ¦ szép idő volt
+il a plu dans la région ¦ alueella satoi ¦ esett az eső a környéken
+# heritage-scene-series.js
+récurrent ¦ toistuva ¦ visszatérő
+figuration ¦ sivuosa ¦ statiszta
+caméo ¦ vierailu ¦ kameo
+cascade ¦ kaskadööri ¦ kaszkadőr
+présentation ¦ esittäjä ¦ műsorvezető
+# ranger
+{k}, à vérifier ¦ {k}, tarkistettavaa ¦ {k}, ellenőrizendő
+{n} est dans l’app ¦ {n} on sovelluksessa ¦ {n} benne van az alkalmazásban
+{n} est dans l’app ({s}) ¦ {n} on sovelluksessa ({s}) ¦ {n} benne van az alkalmazásban ({s})
+{n} étaient déjà dans l’app. ¦ {n} olivat jo sovelluksessa. ¦ {n} már benne volt az alkalmazásban.
+{n} était déjà dans l’app. ¦ {n} oli jo sovelluksessa. ¦ {n} már benne volt az alkalmazásban.
+{n} manque : {l} ¦ {n} puuttuu: {l} ¦ Hiányzik {n}: {l}
+{n} manquent : {l} ¦ {n} puuttuvat: {l} ¦ Hiányzik {n}: {l}
+{n} photo n’a pas pu être envoyée : {e} ¦ {n} valokuvaa ei voitu lähettää: {e} ¦ {n} fénykép nem küldhető el: {e}
+{n} photo rangée dans Documents. ¦ {n} valokuva tallennettu Asiakirjoihin. ¦ {n} fénykép a Dokumentumokba mentve.
+{n} photos n’ont pas pu être envoyées : {e} ¦ {n} valokuvaa ei voitu lähettää: {e} ¦ {n} fénykép nem küldhető el: {e}
+{n} photos rangées dans Documents. ¦ {n} valokuvaa tallennettu Asiakirjoihin. ¦ {n} fénykép a Dokumentumokba mentve.
+{n} sont dans l’app ¦ {n} ovat sovelluksessa ¦ {n} benne van az alkalmazásban
+{n} sont dans l’app ({s}) ¦ {n} ovat sovelluksessa ({s}) ¦ {n} benne van az alkalmazásban ({s})
+{p} de {t} ¦ {p} / {t} ¦ {p} / {t}
+{r}, et le reste de l’app ¦ {r} ja loput sovelluksesta ¦ {r}, és az alkalmazás többi része
+📚 Des photos, un PDF, une page web, un tableau ¦ 📚 Valokuvat, PDF, verkkosivu, taulukko ¦ 📚 Fényképek, egy PDF, egy weboldal, egy táblázat
+🧺 Créer un panier avec ce dossier ¦ 🧺 Luo kori tästä kansiosta ¦ 🧺 Kosár létrehozása ehhez a dossziéhoz
+🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans. ¦ 🧺 Kori ”{n}” luotu. Tähän kansioon lisäämäsi henkilöt menevät myös siihen. ¦ 🧺 A(z) „{n}” kosár létrehozva. Az ebbe a dossziéba rendezett személyek is bekerülnek ide.
+Ajouter autre chose, ou recommencer ¦ Lisää jotain muuta tai aloita alusta ¦ Adj hozzá valami mást, vagy kezdd elölről
+alphabet|Les lettres ¦ Kirjaimet ¦ A betűk
+alphabet|Lettre ¦ Kirjain ¦ Betű
+alphabet|Lettres ¦ Kirjaimet ¦ Betűk
+Aucune photo dans ce que tu as donné. ¦ Annetussa aineistossa ei ole valokuvia. ¦ Nincs fénykép abban, amit megadtál.
+Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes. ¦ Niin monta kuin haluat, kuten tunnisteet. Löydät ne myös kohdasta Luettelot › Tunnisteet. ¦ Ahányat csak akarsz, mint a címkék. Megtalálhatók a Listák › Címkék menüben is.
+Avec les photos du recueil « {title} » ¦ Kokoelman ”{title}” valokuvilla ¦ A(z) „{title}” gyűjtemény fényképeivel
+C’est bien elle ¦ Juuri hän se on ¦ Igen, ő az.
+Ce document cite {n}. ¦ Tämä asiakirja mainitsee {n}. ¦ Ez a dokumentum ezt említi: {n}.
+Ce document cite trop de photos ({n} au plus). ¦ Tämä asiakirja mainitsee liian monta valokuvaa (enintään {n}). ¦ Ez a dokumentum túl sok fényképet említ (legfeljebb: {n}).
+Ce document ne cite aucune photo. ¦ Tämä asiakirja ei mainitse yhtään valokuvaa. ¦ Ez a dokumentum egyetlen fényképet sem említ.
+Ce dossier a son panier. ¦ Tällä kansiolla on oma korinsa. ¦ Ennek a dossziénak saját kosara van.
+Ce fichier .zip est abîmé ou coupé. ¦ Tämä .zip-tiedosto on vahingoittunut tai keskeneräinen. ¦ Ez a .zip fájl sérült vagy csonka.
+Ce qu’en disent tes documents ¦ Mitä asiakirjasi tästä kertovat ¦ Mit mondanak erről a dokumentumaid
+Ces papiers seulement ¦ Vain nämä paperit ¦ Csak ezek az iratok
+Chaque nom du tableau retrouve sa photo. Tu vérifies pas à pas, puis le recueil est fait. ¦ Jokainen taulukon nimi löytää valokuvansa. Tarkistat askel kerrallaan, ja kokoelma on valmis. ¦ A táblázat minden neve megtalálja a fényképét. Lépésenként ellenőrzöd, aztán kész a gyűjtemény.
+citée {n} fois, {l} ¦ mainittu {n} kertaa, {l} ¦ említve: {n} alkalommal, {l}
+Combiner des photos, un PDF, une page web et un tableau ¦ Yhdistä valokuvat, PDF, verkkosivu ja taulukko ¦ Fényképek, PDF, weboldal és táblázat összekapcsolása
+Créer un panier avec ce dossier… ¦ Luo kori tästä kansiosta… ¦ Kosár létrehozása ehhez a dossziéhoz…
+D’après sa fiche : ¦ Kortin mukaan: ¦ Az adatlapja szerint:
+Dépose ici ce qui parle de ces photos : le PDF, la page web, le tableau ¦ Pudota tähän se, mikä puhuu näistä valokuvista: PDF, verkkosivu, taulukko ¦ Ide tedd azt, ami ezekről a fényképekről szól: a PDF-et, a weboldalt, a táblázatot
+Dépose ici tout ce que tu as, même mélangé ¦ Pudota tähän kaikki, mitä sinulla on, vaikka sekaisin ¦ Ide tegyél mindent, amid van, akár összekeverve is
+Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi. ¦ Anna kaikki, mitä sinulla on, vaikka sekaisin: sovellus lajittelee ja kertoo, mitä minkäkin kanssa tehdään. ¦ Add meg mindazt, amid van, akár összekeverve is: az alkalmazás rendezi, és megmondja, mit kezdj vele.
+Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit. ¦ Anna kaikki kerralla, vaikka sekaisin: sovellus kertoo, mikä kuuluu mihinkin, ja yhdistää jokaisen valokuvan siitä kerrottuun. ¦ Mindent egyszerre, akár összekeverve is: az alkalmazás megmondja, mi tartozik mihez, majd minden fényképet összeköt azzal, ami róla szól.
+Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre. ¦ Anna kaikki yhdessä, vaikka sekaisin: sovellus yhdistää jokaisen valokuvan siitä kerrottuun, ja tarkistat ennen kuin mitään lisätään. ¦ Mindent együtt, akár összekeverve is: az alkalmazás minden fényképet összeköt azzal, ami róla szól, és te ellenőrzöd, mielőtt bármi bekerülne.
+Donner les photos ¦ Anna valokuvat ¦ Fényképek megadása
+Donner un dossier ¦ Anna kansio ¦ Dosszié megadása
+Dossier « {n} » créé, avec son panier 🧺 ¦ Kansio ”{n}” luotu, sen korin kanssa 🧺 ¦ A(z) „{n}” dosszié létrehozva, a kosarával 🧺
+Étiquettes : {l} ¦ Tunnisteet: {l} ¦ Címkék: {l}
+Faire le recueil ¦ Tee kokoelma ¦ Gyűjtemény készítése
+=fichier de données ¦ tietotiedosto|tietotiedostot ¦ adatfájl|adatfájl
+Il ne parle d’aucune de ces photos. ¦ Yksikään näistä valokuvista ei ole mainittu siinä. ¦ Ezek egyikéről sem szól.
+Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages. ¦ Se lisätään luetteloon kohtaan ”Muu”. Voit poistaa sen asetuksista. ¦ A listához adódik, a „Valami más” alatt. A beállításokban eltávolítható.
+Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit. ¦ Puhuvatko ne samasta asiasta? Sovellus voi yhdistää ne: jokainen valokuva siitä, mitä siitä kerrotaan. ¦ Ugyanarról szólnak? Az alkalmazás összekapcsolhatja őket: minden fénykép azzal, ami róla szól.
+Ils s’ajoutent à la liste « L’ajouter pour ». ¦ Ne lisätään luetteloon ”Lisää se henkilölle”. ¦ A „Hozzáadás ehhez:” listához adódnak.
+Je cherche les photos dont il parle… ¦ Etsin valokuvat, joista hän puhuu… ¦ Keresem azokat a fényképeket, amikről szól…
+Je n’ai rien trouvé à lire ¦ En löytänyt mitään luettavaa ¦ Nincs mit elolvasnom
+je n’arrive pas à le lire : {err} ¦ en pysty lukemaan sitä: {err} ¦ nem tudom elolvasni: {err}
+Je n’arrive pas à ouvrir : {l}. ¦ En pysty avaamaan: {l}. ¦ Nem tudom megnyitni: {l}.
+Je ne m’en sers pas : {l}. ¦ En käytä: {l}. ¦ Nem használom: {l}.
+Je regarde « {nom} »… ¦ Katson kohdetta ”{nom}”… ¦ Megnézem: „{nom}”…
+Je regarde les fichiers… ¦ Katson tiedostoja… ¦ A fájlokat nézem…
+Joindre ces photos à la fiche ¦ Liitä nämä valokuvat kortille ¦ Ezek a fényképek csatolása az adatlaphoz
+Joindre cette photo à la fiche ¦ Liitä tämä valokuva kortille ¦ Ez a fénykép csatolása az adatlaphoz
+L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent. ¦ Sovellus kertoo, mikä kuuluu mihinkin: valokuvat ja taulukko muodostavat kokoelman, PDF ja verkkosivu luetaan valokuvien vieressä, joista ne puhuvat. ¦ Az alkalmazás megmondja, mi mihez tartozik: a fényképek és a táblázat gyűjteményt alkot, a PDF és a weboldal a róluk szóló fényképek mellett olvasható.
+L’app propose ce qui y est écrit, avec la page et la phrase. ¦ Sovellus ehdottaa, mitä siinä on kirjoitettu, sivun ja lauseen kanssa. ¦ Az alkalmazás felajánlja, ami benne áll, az oldallal és a mondattal együtt.
+L’app propose ce qui y est écrit, avec la page, la phrase, et la photo dont elle parle. ¦ Sovellus ehdottaa, mitä siinä on kirjoitettu, sivun, lauseen ja valokuvan kanssa, johon se viittaa. ¦ Az alkalmazás felajánlja, ami benne áll, az oldallal, a mondattal és a fényképpel, amiről szól.
+l’armée et les guerres ¦ armeija ja sodat ¦ a hadsereg és a háborúk
+l’assistance ¦ julkinen avustus ¦ a segélyezés
+l’assistance et les hôpitaux ¦ julkinen avustus ja sairaalat ¦ a segélyezés és a kórházak
+l’enregistrement ¦ rekisteritoimisto ¦ illetékhivatal
+l’enseignement ¦ koulutus ¦ az oktatás
+L’hôpital, l’hospice ¦ Sairaala, köyhäintalo ¦ A kórház, a szeretetotthon
+La guerre : victime, prisonnier, dommages ¦ Sota: uhri, vanki, vahingot ¦ A háború: áldozat, hadifogoly, károk
+la justice ¦ tuomioistuimet ¦ az igazságszolgáltatás
+La liste est vide. Ce qui est déjà rangé dans l’app y reste. ¦ Luettelo on tyhjä. Sovelluksessa jo tallennettu säilyy siellä. ¦ A lista üres. Ami már az alkalmazásban van, az ott marad.
+la page web « {nom} » et ses données ¦ verkkosivu ”{nom}” ja sen tiedot ¦ a(z) „{nom}” weboldal és adatai
+la police et les passeports ¦ poliisi ja passit ¦ a rendőrség és az útlevelek
+La réponse d’une IA ou d’un cousin : vérifiée ligne par ligne ¦ Tekoälyn tai sukulaisen vastaus: tarkistettu rivi riviltä ¦ Egy MI vagy egy rokon válasza: soronként ellenőrizve
+La vie de sa commune ¦ Kunnan elämä ¦ A település élete
+le cadastre ¦ kiinteistörekisteri ¦ a kataszter
+Le panier du dossier de personnes « {n} » ¦ Henkilökansion ”{n}” kori ¦ A(z) „{n}” személyi dosszié kosara
+le tableau {l} ¦ taulukko {l} ¦ a(z) {l} táblázat
+le travail ¦ työ ja ammatit ¦ a munka
+les biens nationaux ¦ kansallisomaisuus ¦ a nemzeti javak
+Les biens nationaux, un émigré ¦ Kansallisomaisuus, vallankumouksen maastapakolainen ¦ A nemzeti javak, egy emigráns
+les cultes ¦ uskonnolliset asiat ¦ a vallásügyek
+Les dossiers sont au-dessus de la liste ¦ Kansiot ovat luettelon yläpuolella ¦ A dossziék a lista fölött vannak
+Les dossiers sont en dessous de la liste ¦ Kansiot ovat luettelon alapuolella ¦ A dossziék a lista alatt vannak
+les élections ¦ vaalit ¦ a választások
+les familles et les seigneuries d’avant 1790 ¦ suvut ja lääniherruudet ennen vuotta 1790 ¦ a családok és az 1790 előtti uradalmak
+les hypothèques ¦ kiinnitykset ¦ a jelzálogok
+les justices de paix ¦ rauhantuomioistuimet ¦ a békebírói hivatalok
+Les listes d’électeurs ¦ Äänioikeusluettelot ¦ A választói névjegyzékek
+Les noms du tableau, sur les photos du recueil ¦ Taulukon nimet kokoelman valokuvissa ¦ A táblázat nevei a gyűjtemény fényképein
+Les papiers d’une famille, d’une seigneurie ¦ Suvun, lääniherruuden asiakirjat ¦ Egy család, egy uradalom iratai
+les papiers des communes ¦ kuntien asiakirjat ¦ a települések iratai
+Les photos dont il parle ¦ Valokuvat, joista hän puhuu ¦ Azok a fényképek, amikről szól
+les photos du recueil « {title} » ¦ kokoelman ”{title}” valokuvat ¦ a(z) „{title}” gyűjtemény fényképei
+Les photos et le tableau : un recueil ¦ Valokuvat ja taulukko: kokoelma ¦ A fényképek és a táblázat: egy gyűjtemény
+Les ranger ensemble ¦ Kootaan ne yhteen ¦ Rendezd őket együtt
+les tableaux {l} ¦ taulukot {l} ¦ a(z) {l} táblázatok
+les tribunaux de première instance ¦ ensimmäisen asteen tuomioistuimet ¦ az elsőfokú bíróságok
+Lire « {nom} » ¦ Lue ”{nom}” ¦ „{nom}” elolvasása
+Lire avec les photos ¦ Lue valokuvien kanssa ¦ Olvasás a fényképekkel
+Manquantes ¦ Puuttuvat ¦ Hiányzók
+Mes documents ¦ Omat asiakirjat ¦ Dokumentumaim
+Mettre les dossiers au-dessus de la liste ¦ Siirrä kansiot luettelon yläpuolelle ¦ Dossziék a lista fölé
+Mettre les dossiers en dessous de la liste ¦ Siirrä kansiot luettelon alapuolelle ¦ Dossziék a lista alá
+Mettre les noms ¦ Lisää nimet ¦ Nevek megadása
+Montrer les dossiers qui ont cette étiquette ¦ Näytä tällä tunnisteella olevat kansiot ¦ Az ezzel a címkével rendelkező dossziék megjelenítése
+ne cite aucune de tes photos ¦ ei mainitse yhtään omista valokuvistasi ¦ egyik fényképedet sem említi
+Nom, couleur, étiquettes, note… ¦ Nimi, väri, tunnisteet, muistiinpano… ¦ Név, szín, címkék, megjegyzés…
+Où montrer tous tes dossiers ¦ Mistä kaikki kansiosi näytetään ¦ Hol jelenjenek meg az összes dossziéd
+Ouvrir Documents ¦ Avaa Asiakirjat ¦ Dokumentumok megnyitása
+Ouvrir la photo {k} ¦ Avaa valokuva {k} ¦ A(z) {k}. fénykép megnyitása
+Ouvrir son panier ¦ Avaa sen kori ¦ Kosarának megnyitása
+parle de tes photos ({l}…) ¦ puhuu valokuvistasi ({l}…) ¦ a fényképeidről szól ({l}…)
+Passer à la nouvelle fenêtre ¦ Siirry uuteen ikkunaan ¦ Átlépés az új ablakba
+personnes|Dossier ¦ Kansio ¦ Dosszié
+personnes|Dossiers ¦ Kansiot ¦ Dossziék
+personnes|Tous les dossiers ¦ Kaikki kansiot ¦ Összes dosszié
+Photo {k} : c’est bien elle. ¦ Valokuva {k}: juuri hän se on. ¦ {k}. fénykép: igen, ő az.
+Photo {k} : ce n’est pas elle. ¦ Valokuva {k}: ei ole hän. ¦ {k}. fénykép: nem ő az.
+=photo déjà là ¦ valokuva on jo siellä|valokuvat ovat jo siellä ¦ már meglévő fénykép|már meglévő fénykép
+Photos d’un document ¦ Asiakirjan valokuvat ¦ Egy dokumentum fényképei
+Photos, PDF, page web (.html), Word, tableau Excel ou LibreOffice, ou un .zip avec tout dedans. L’app les trie ici, sur ton ordinateur : rien ne part, et rien n’est ajouté sans toi. ¦ Valokuvat, PDF, verkkosivu (.html), Word, Excel- tai LibreOffice-taulukko tai .zip, jossa on kaikki. Sovellus lajittelee ne täällä, omalla tietokoneellasi: mitään ei lähetetä, eikä mitään lisätä ilman sinua. ¦ Fényképek, PDF, weboldal (.html), Word, Excel- vagy LibreOffice-táblázat, vagy egy mindent tartalmazó .zip. Az alkalmazás itt, a számítógépeden rendezi őket: semmi sem kerül el, és semmi sem kerül be a te tudtod nélkül.
+Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit. ¦ Valokuvat, PDF, verkkosivu, taulukko: sovellus lajittelee ja yhdistää jokaisen valokuvan siitä kerrottuun. ¦ Fényképek, PDF, weboldal, táblázat: az alkalmazás rendezi, és minden fényképet összeköt azzal, ami róla szól.
+Photos, PDF, page web, tableau : tout est trié et relié. ¦ Valokuvat, PDF, verkkosivu, taulukko: kaikki on lajiteltu ja yhdistetty. ¦ Fényképek, PDF, weboldal, táblázat: minden rendezve és összekapcsolva.
+Pour la fiche de {name} ¦ Henkilön {name} kortille ¦ A(z) {name} adatlapjához
+Pourquoi absents ? La liste officielle ne contient que les inventaires que les services d’archives départementales ont fournis à FranceArchives (version du 27 août 2025), et elle n’en a aucun pour eux. Leurs archives ont quand même leur propre site. ¦ Miksi ne puuttuvat? Virallinen luettelo sisältää vain ne hakuluettelot, jotka departementtien arkistot ovat toimittaneet FranceArchivesille (versio 27. elokuuta 2025), eikä sillä ole niitä heidän osaltaan. Heidän arkistoillaan on silti oma verkkosivunsa. ¦ Miért hiányoznak? A hivatalos lista csak azokat a jegyzékeket tartalmazza, amelyeket az Archives départementales a FranceArchives-nek adott át (2025. augusztus 27-i változat), és náluk nincs ilyen. Levéltáruknak mindazonáltal saját weboldala van.
+Prendre aussi celles dont il ne parle pas ¦ Ota myös ne, joista hän ei puhu ¦ Vedd azokat is, amikről nem szól
+Ranger ce qu’on a trouvé (photos, PDF, page web) ¦ Lajittele löydetty (valokuvat, PDF, verkkosivu) ¦ A talált anyagok rendezése (fényképek, PDF, weboldal)
+Ranger sans partir de là ¦ Lajittele aloittamatta siitä ¦ Rendezés innen kiindulás nélkül
+Regarde là pour : {acte} ¦ Katso täältä: {acte} ¦ Itt keresd: {acte}
+Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès. ¦ Kortilla ei ole vielä ranskalaista kuntaa: lisää syntymä-, avioliitto- tai kuolinpaikka. ¦ Az adatlapon még nincs francia település: adj hozzá születési, házassági vagy halálozási helyet.
+Ses achats, ses ventes, ses dettes ¦ Hänen ostonsa, myyntinsä, velkansa ¦ Vásárlásai, eladásai, adósságai
+Ses terres, sa maison ¦ Hänen maansa, talonsa ¦ Földjei, háza
+Son divorce ¦ Hänen avioeronsa ¦ Válása
+Son école ¦ Hänen koulunsa ¦ Iskolája
+Son métier, son entreprise ¦ Hänen ammattinsa, yrityksensä ¦ Foglalkozása, vállalkozása
+Son testament ¦ Hänen testamenttinsa ¦ Végrendelete
+Sujet retiré de la liste. ¦ Aihe poistettu luettelosta. ¦ A téma eltávolítva a listából.
+Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle. ¦ Sinulla on {n} ilman taulukkoa ja tekstiä. Lajittele ne Asiakirjoihin tai lisää tänne se, mikä niistä puhuu. ¦ {n} fényképednek nincs sem táblázata, sem szövege. Rendezd őket a Dokumentumokba, vagy add hozzá itt, ami róluk szól.
+Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres. ¦ Sinun {n} lähtevät asiakirjan mukana: sovellus säilyttää ne, joista se puhuu, ja kysyy muista. ¦ A(z) {n} fényképed a dokumentummal együtt megy: az alkalmazás megtartja azokat, amikről szól, a többiről pedig megkérdez.
+Tes sujets ¦ Sinun aiheesi ¦ Témáid
+Tout d’un coup ¦ Kaikki kerralla ¦ Mindent egyszerre
+Tout enlever d’ici ¦ Poista kaikki täältä ¦ Mindent eltávolítani innen
+Tout ira dans l’enquête « {title} » ¦ Kaikki menee tutkimukseen ”{title}” ¦ Minden a(z) „{title}” nyomozásba kerül
+toutes mes photos ¦ kaikki valokuvani ¦ az összes fényképem
+Tu donnes tout : tes photos, le PDF, la page web, le tableau. ¦ Annat kaiken: valokuvasi, PDF:n, verkkosivun ja taulukon. ¦ Mindent megadsz: a fényképeidet, a PDF-et, a weboldalt, a táblázatot.
+Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase. ¦ Tarkistat yhden tiedon kerrallaan. Se menee oikealle kortille, valokuvansa, sivunsa ja lauseensa kanssa. ¦ Egyesével ellenőrzöd az adatokat. Az a megfelelő adatlapra kerül, a fényképével, az oldalával és a mondatával együtt.
+Un autre papier ¦ Toinen paperi ¦ Egy másik irat
+Un enfant trouvé, un enfant assisté ¦ Löytölapsi, kasvatettu lapsi ¦ Talált gyermek, gondozott gyermek
+un livre en images : « {nom} » ¦ kuvakirja: ”{nom}” ¦ képes könyv: „{nom}”
+Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher. ¦ Samanniminen kori, kansion henkilöt mukana: säilyttääksesi sivuun, mitä vielä sinun pitää etsiä. ¦ Ugyanilyen nevű kosár, a dossziéba tartozó személyekkel: hogy félretedd, amit még keresned kell.
+Un passeport, une naturalisation ¦ Passi, kansalaisuus ¦ Egy útlevél, egy honosítás
+Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier. ¦ Puhuuko PDF, verkkosivu tai taulukko näistä valokuvista? Sovellus voi yhdistää kaiken. ¦ Egy PDF, egy weboldal vagy egy táblázat szól ezekről a fényképekről? Az alkalmazás mindent összekapcsolhat.
+Un prêtre, une religieuse, une confrérie ¦ Pappi, nunna, veljeskunta ¦ Egy pap, egy apáca, egy testvérület
+Un procès, une condamnation, la prison ¦ Oikeudenkäynti, tuomio, vankila ¦ Egy per, egy elítélés, a börtön
+Un sujet à toi ¦ Oma aiheesi ¦ Egy saját téma
+Un sujet à toi… ¦ Oma aiheesi… ¦ Egy saját téma…
+Une médaille, un moulin, un naufrage… ¦ Mitali, mylly, haaksirikko… ¦ Egy érem, egy malom, egy hajótörés…
+Une tutelle, un conseil de famille ¦ Holhous, sukuneuvosto ¦ Gyámság, családi tanács
+Voici l’ordre à suivre ¦ Tässä on järjestys, jota noudatetaan ¦ Íme a követendő sorrend
+Voici quoi faire ¦ Tässä on, mitä tehdä ¦ Íme, mit kell tenned
+Y mettre aussi les personnes que je rangerai plus tard dans ce dossier ¦ Lisää myös henkilöt, jotka lisään myöhemmin tähän kansioon ¦ Ide tegyem azokat a személyeket is, akiket később rendezek ebbe a dossziéba
+# serveur
+Impossible de supprimer {file} ¦ Kohdetta {file} ei voitu poistaa. ¦ Nem lehet törölni: {file}
+Suppression globale INSEE interrompue : {err} ¦ INSEE-tietojen yleinen poisto keskeytyi: {err} ¦ A globális INSEE-adattörlés megszakadt: {err}
+Snapshot incomplet pour {nom}. ¦ Puutteellinen tilannekuva kohteelle {nom}. ¦ Hiányos pillanatkép ehhez: {nom}.
+Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« {nom} ») : elle n’est pas ouverte. ¦ Tämä arkisto sisältää vaurioituneen tiedoston tai tiedoston, joka on ilmoitettua suurempi (”{nom}”): sitä ei avata. ¦ Ez az archívum egy sérült vagy a jelzettnél nagyobb fájlt tartalmaz („{nom}”): nincs megnyitva.
+Cette archive contient un chemin interdit (« {nom} ») : elle n’est pas ouverte. ¦ Tämä arkisto sisältää kielletyn polun (”{nom}”): sitä ei avata. ¦ Ez az archívum tiltott útvonalat tartalmaz („{nom}”): nincs megnyitva.
+Cette archive contient un fichier anormal (« {nom} ») : elle n’est pas ouverte. ¦ Tämä arkisto sisältää epätavallisen tiedoston (”{nom}”): sitä ei avata. ¦ Ez az archívum rendellenes fájlt tartalmaz („{nom}”): nincs megnyitva.
+Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint). ¦ Kumoaminen ei onnistu: tämä kortti on sillä välin liitetty henkilöihin (vanhemmat, lapset tai puoliso). ¦ Nem vonható vissza: ez az adatlap közben személyekhez lett kapcsolva (szülők, gyermekek vagy házastárs).
+Téléchargement interrompu. Vérifie la connexion à Internet. ¦ Lataus keskeytyi. Tarkista internet-yhteys. ¦ A letöltés megszakadt. Ellenőrizd az internetkapcsolatot.
+Téléchargement interrompu ({err}). Vérifie la connexion à Internet. ¦ Lataus keskeytyi ({err}). Tarkista internet-yhteys. ¦ A letöltés megszakadt ({err}). Ellenőrizd az internetkapcsolatot.
+Ce fichier n’est pas un fichier d’adresses de la BAN (colonne « {nom} » absente). ¦ Tämä ei ole BAN-osoitetiedosto (sarake ”{nom}” puuttuu). ¦ Ez nem BAN-címfájl („{nom}” oszlop hiányzik).
+Le site ne répond pas : vérifie la connexion à internet. ¦ Sivusto ei vastaa: tarkista internet-yhteys. ¦ Az oldal nem válaszol: ellenőrizd az internetkapcsolatot.
+Le site ne répond pas ({err}) : vérifie la connexion à internet. ¦ Sivusto ei vastaa ({err}): tarkista internet-yhteys. ¦ Az oldal nem válaszol ({err}): ellenőrizd az internetkapcsolatot.
+Chiffrement impossible : {file} ¦ Salaus ei onnistunut: {file} ¦ Titkosítás sikertelen: {file}
+Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : {nom}). ¦ Tämä ei ole Carnet numérique des ancêtres -tietokanta (taulut puuttuvat: {nom}). ¦ Ez nem a Carnet numérique des ancêtres adatbázisa (hiányzó táblák: {nom}).
+La base est abîmée (contrôle d’intégrité : {err}). ¦ Tietokanta on vaurioitunut (eheystarkistus: {err}). ¦ Az adatbázis sérült (integritásellenőrzés: {err}).
+Copie impossible : {file} ¦ Kopiointi ei onnistunut: {file} ¦ Másolás sikertelen: {file}
+Tableau trop lourd. ¦ Taulukko on liian suuri. ¦ A táblázat túl nagy.
+Trop de liens sur une seule parcelle ({n} au plus). ¦ Liian monta linkkiä yhdellä tontilla ({n} enintään). ¦ Túl sok kapcsolat egyetlen telken ({n} a legtöbb).
+Carnet introuvable. ¦ Vihkoa ei löytynyt. ¦ A jegyzetfüzet nem található.
+Sorte de ligne impossible. ¦ Tämän tyyppinen rivi ei ole mahdollinen. ¦ Ilyen típusú sor nem lehetséges.
+Fichier trop gros (4 Mo au plus). ¦ Tiedosto on liian suuri (enintään 4 Mt). ¦ A fájl túl nagy (legfeljebb 4 MB).
+Partie inconnue. ¦ Tuntematon osa. ¦ Ismeretlen rész.
+Trop de formes dans une couche ({n} au plus). ¦ Liian monta muotoa yhdessä tasossa ({n} enintään). ¦ Túl sok alakzat egy rétegen ({n} a legtöbb).
+Trop de couches sur une carte ({n} au plus). ¦ Liian monta tasoa yhdellä kartalla ({n} enintään). ¦ Túl sok réteg egy térképen ({n} a legtöbb).
+Ce fichier n’a pas les colonnes attendues ({nom} manque) : rien n’a été installé. ¦ Tiedostosta puuttuvat odotetut sarakkeet ({nom} puuttuu): mitään ei asennettu. ¦ Ez a fájl nem tartalmazza a várt oszlopokat ({nom} hiányzik): semmi sem lett telepítve.
+La base est trop grande pour cet export (plus de {n} fiches). ¦ Tietokanta on liian suuri tähän vientiin (yli {n} kortin). ¦ Az adatbázis túl nagy ehhez az exporthoz (több mint {n} adatlap).
+Annuaire des entreprises injoignable. ¦ Yritysrekisteriin ei saada yhteyttä. ¦ A cégjegyzék nem érhető el.
+Annuaire des entreprises injoignable : {err}. ¦ Yritysrekisteriin ei saada yhteyttä: {err}. ¦ A cégjegyzék nem érhető el: {err}.
+Copie illisible. ¦ Luettamaton kopio. ¦ Olvashatatlan másolat.
+Fichier Hérédis non reconnu (table « {nom} » absente). Les fichiers Hérédis antérieurs à 2019 doivent être exportés en GEDCOM. ¦ Hérédis-tiedostoa ei tunnisteta (taulu ”{nom}” puuttuu). Ennen vuotta 2019 tehdyt Hérédis-tiedostot on vietävä GEDCOM-muodossa. ¦ Ismeretlen Hérédis-fájl (hiányzik a(z) „{nom}” tábla). A 2019 előtti Hérédis-fájlokat GEDCOM formátumban kell exportálni.
+copie illisible ({err}) : disque ou clé à vérifier ¦ luettamaton kopio ({err}): tarkista levy tai USB-muisti ¦ olvashatatlan másolat ({err}): ellenőrizd a lemezt vagy a pendrive-ot
+Fichier manquant dans le modèle : {file} ¦ Tiedosto puuttuu mallista: {file} ¦ Hiányzó fájl a sablonból: {file}
+Ce modèle utilise une compression ({nom}) que le plan ne sait pas encore lire. ¦ Tämä malli käyttää pakkausta ({nom}), jota suunnitelma ei vielä osaa lukea. ¦ Ez a sablon olyan tömörítést használ ({nom}), amelyet a terv még nem tud olvasni.
+Fichier manquant dans le pack : {file} ¦ Tiedosto puuttuu paketista: {file} ¦ Hiányzó fájl a csomagban: {file}
+Fichier trop gros dans le pack : {file} ¦ Paketin tiedosto on liian suuri: {file} ¦ Túl nagy fájl a csomagban: {file}
+Lecture impossible : {file} ¦ Lukeminen ei onnistu: {file} ¦ Nem olvasható: {file}
+Pas de réponse de {nom} : vérifie la connexion à Internet. ¦ {nom} ei vastaa: tarkista internet-yhteys. ¦ Nincs válasz a következőtől: {nom}. Ellenőrizd az internetkapcsolatot.
+La source a répondu « {err} » pour {nom}. ¦ Lähde vastasi ”{err}” kohteelle {nom}. ¦ A forrás „{err}” választ adott a következőre: {nom}.
+Ce fichier n’est pas une base RootsMagic : la table {nom} manque. ¦ Tämä ei ole RootsMagic-tietokanta: taulu {nom} puuttuu. ¦ Ez nem RootsMagic-adatbázis: a(z) {nom} tábla hiányzik.
+Ce fichier n’est pas une base RootsMagic lisible : la table {nom} n’a pas ses colonnes habituelles. ¦ Tämä ei ole luettava RootsMagic-tietokanta: taulun {nom} sarakkeet eivät ole tavallisia. ¦ Ez nem olvasható RootsMagic-adatbázis: a(z) {nom} tábla nem a szokásos oszlopokkal rendelkezik.
+Ce fichier Gramps est anormalement gros une fois ouvert (plus de {n} Mo) : il n’est pas ouvert. ¦ Tämä Gramps-tiedosto on purettuna epätavallisen suuri (yli {n} Mt): sitä ei avata. ¦ Ez a Gramps-fájl kibontva rendellenesen nagy (több mint {n} MB): nincs megnyitva.
+Ce fichier Gramps est trop gros (plus de {n} Mo). ¦ Tämä Gramps-tiedosto on liian suuri (yli {n} Mt). ¦ Ez a Gramps-fájl túl nagy (több mint {n} MB).
+Ce paquet Gramps contient un chemin interdit (« {nom} ») : il n’est pas ouvert. ¦ Tämä Gramps-paketti sisältää kielletyn polun (”{nom}”): sitä ei avata. ¦ Ez a Gramps-csomag tiltott útvonalat tartalmaz („{nom}”): nincs megnyitva.
+Impossible d’annuler : le lieu n° {n} existe de nouveau. ¦ Kumoaminen ei onnistu: paikka nro {n} on palannut olemassa. ¦ Nem vonható vissza: a(z) {n} sz. hely újra létezik.
+Pas assez de place sur le disque pour ce pack (il faut environ {n} Go de libres). ¦ Levytilaa ei riitä tälle paketille (tarvitaan noin {n} Gt vapaana). ¦ Nincs elég hely a lemezen ehhez a csomaghoz (körülbelül {n} GB szabad hely kell).
+Impossible d’écrire la copie de sécurité « {file} ». ¦ Varmuuskopiota ”{file}” ei voitu kirjoittaa. ¦ A(z) „{file}” biztonsági másolatot nem lehet írni.
+Projet vide. ¦ Tyhjä projekti. ¦ Üres projekt.
+L’aperçu léger n’a pas pu être fait. ¦ Kevyttä esikatselua ei voitu tehdä. ¦ A könnyű előnézet nem készült el.
+L’aperçu léger n’a pas pu être fait ({err}). ¦ Kevyttä esikatselua ei voitu tehdä ({err}). ¦ A könnyű előnézet nem készült el ({err}).
+Fichier de réponses refusé : il contient du HTML (« {nom} »). ¦ Vastaustiedosto hylätty: se sisältää HTML-koodia (”{nom}”). ¦ Válaszfájl elutasítva: HTML-t tartalmaz („{nom}”).
+Ce fichier est trop gros pour un fichier de réponses ({n} Ko au plus). ¦ Tiedosto on liian suuri vastaustiedostoksi (enintään {n} Kt). ¦ Ez a fájl túl nagy válaszfájlnak ({n} KB a legtöbb).
+Fichier de réponses refusé : il contient des données inattendues (« {nom} »). ¦ Vastaustiedosto hylätty: se sisältää odottamatonta tietoa (”{nom}”). ¦ Válaszfájl elutasítva: váratlan adatot tartalmaz („{nom}”).
+Fichier de réponses incomplet : « {nom} » manque. ¦ Vastaustiedosto on vajaa: ”{nom}” puuttuu. ¦ Hiányos válaszfájl: „{nom}” hiányzik.
+Une carte garde {n} photos et vidéos au plus. ¦ Kartalla on enintään {n} valokuvaa ja videota. ¦ Egy térkép legfeljebb {n} fényképet és videót tartalmazhat.
+Relation introuvable. ¦ Suhdetta ei löytynyt. ¦ Kapcsolat nem található.
+la copie n’a pas passé le contrôle d’intégrité ({err}) ¦ kopio ei läpäissyt eheystarkistusta ({err}) ¦ a másolat nem ment át az integritásellenőrzésen ({err})
+Cette copie est abîmée (contrôle d’intégrité : {err}) : choisis-en une autre. ¦ Tämä kopio on vaurioitunut (eheystarkistus: {err}): valitse toinen. ¦ Ez a másolat sérült (integritásellenőrzés: {err}): válassz másikat.
+Trop de personnes sur un seul acte ({n} au plus). ¦ Liian monta henkilöä yhdellä asiakirjalla ({n} enintään). ¦ Túl sok személy egyetlen bejegyzésen ({n} a legtöbb).
+Trop de biens sur un seul acte ({n} au plus). ¦ Liian monta omaisuutta yhdellä asiakirjalla ({n} enintään). ¦ Túl sok vagyontárgy egyetlen bejegyzésen ({n} a legtöbb).
+Table inconnue. ¦ Tuntematon taulu. ¦ Ismeretlen tábla.
+Sorte de soin inconnue. ¦ Tuntematon hoidon laji. ¦ Ismeretlen gondozási típus.
+Donne une note entre 1 et {n}. ¦ Anna arvosana väliltä 1–{n}. ¦ Adj meg egy értéket 1 és {n} között.
+Page inconnue. ¦ Tuntematon sivu. ¦ Ismeretlen oldal.
+Plan introuvable. ¦ Suunnitelmaa ei löytynyt. ¦ Terv nem található.
+Case inconnue. ¦ Tuntematon ruutu. ¦ Ismeretlen mező.
+Accueil introuvable. ¦ Sijaiskotia ei löytynyt. ¦ Nevelőotthon nem található.
+Dis quel soin. ¦ Kerro, mitä hoitoa annettiin. ¦ Mondd meg, milyen gondozást kaptak.
+Petit introuvable. ¦ Nuorta eläintä ei löytynyt. ¦ Fiatal állat nem található.
+Sorte de ligne inconnue. ¦ Tuntematon rivin laji. ¦ Ismeretlen sortípus.
+Professionnel introuvable. ¦ Ammattilaista ei löytynyt. ¦ Szakember nem található.
+Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Vienti ei onnistu: luottamuksellisia kohteita ei voitu poistaa. Yritä hetken kuluttua uudelleen. ¦ Export nem lehetséges: a bizalmas elemeket nem sikerült eltávolítani. Próbáld újra egy pillanat múlva.
+Ce dossier ne peut pas être modifié : {file} ¦ Tätä kansiota ei voi muuttaa: {file} ¦ Ez a mappa nem módosítható: {file}
+Rien n’a été fusionné : {err} ¦ Mitään ei yhdistetty: {err} ¦ Semmi sem lett egyesítve: {err}
+Annulation impossible : {err} ¦ Kumoaminen ei onnistu: {err} ¦ Visszavonás nem lehetséges: {err}
+Mesure introuvable. ¦ Mittausta ei löytynyt. ¦ Mérés nem található.
+Impossible de créer le dossier {file}. ¦ Kansiota {file} ei voitu luoda. ¦ A(z) {file} mappa nem hozható létre.
+Le service a répondu par une erreur ({n}). ¦ Palvelu vastasi virheellä ({n}). ¦ A szolgáltatás hibával válaszolt ({n}).
+Le service a répondu par une erreur ({n}) : {err}. ¦ Palvelu vastasi virheellä ({n}): {err}. ¦ A szolgáltatás hibával válaszolt ({n}): {err}.
+Un classeur a de 1 à {n} feuilles. ¦ Työkirjassa on 1–{n} arkkia. ¦ Egy munkafüzetben 1-től {n}-ig terjedő számú lap lehet.
+lecture automatique ¦ automaattinen lukeminen ¦ automatikus olvasás
+lecture|facile ¦ helppo ¦ könnyű
+lecture|moyen ¦ keskitaso ¦ közepes
+lecture|difficile ¦ vaikea ¦ nehéz
+Meilleur : {n} % ¦ Paras: {n} % ¦ Legjobb: {n} %
+lecture|« le 3e 7bre » = le 3 septembre ¦ ”le 3e 7bre” = 3. syyskuuta ¦ „le 3e 7bre” = szeptember 3.
+lecture|« Martin Pierre id. » = même métier, même lieu… ¦ ”Martin Pierre id.” = sama ammatti, sama paikka … ¦ „Martin Pierre id.” = ugyanaz a foglalkozás, ugyanaz a hely…
+lecture|« d° » dans la colonne du lieu = même lieu ¦ ”d°” paikkasarakkeessa = sama paikka ¦ a „d°” a helyoszlopban = ugyanaz a hely
+lecture|« baptizatus est » = a été baptisé ¦ ”baptizatus est” = kastettiin ¦ „baptizatus est” = megkeresztelték
+lecture|« natus heri » = né hier ¦ ”natus heri” = syntyi eilen ¦ „natus heri” = tegnap született
+lecture|« filius defuncti Joannis » = fils de feu Jean ¦ ”filius defuncti Joannis” = edesmenneen Johanneksen poika ¦ „filius defuncti Joannis” = a néhai János fia
+lecture|« filius Petri » = fils de Pierre ¦ ”filius Petri” = Pietarin poika ¦ „filius Petri” = Péter fia
+lecture|« die prima », « die decima » : le jour peut aussi être au féminin ¦ ”die priimi”, ”die decima”: päivä voi olla myös feminiinimuodossa. ¦ „die prima”, „die decima”: a nap lehet nőnemű is
+lecture|« ἀναδόχου ὄντος τοῦ … » = le parrain étant … ¦ ”ἀναδόχου ὄντος τοῦ …” = kun kummisetä on … ¦ „ἀναδόχου ὄντος τοῦ …” = amikor a keresztapa … volt …
+lecture|« ist getauft worden » = a été baptisé ¦ ”ist getauft worden” = kastettiin ¦ „ist getauft worden” = megkeresztelték
+lecture|« alt 72 Jahre » = âgé de 72 ans ¦ ”alt 72 Jahre” = 72-vuotias ¦ „alt 72 Jahre” = 72 éves
+lecture|« den 3ten » = le 3 ¦ ”den 3ten” = 3. ¦ „den 3ten” = a 3-án
+lecture|« en oad a 70 bloaz » = à l’âge de 70 ans ¦ ”en oad a 70 bloaz” = 70-vuotiaana ¦ „en oad a 70 bloaz” = 70 éves korában
+lecture|« dia vint de maig de l’any mil set-cents » = le 20 mai 1700 ¦ ”dia vint de maig de l’any mil set-cents” = 20. toukokuuta 1700 ¦ „dia vint de maig de l’any mil set-cents” = 1700. május 20.
+lecture|« 70 godina » = 70 ans ¦ ”70 godina” = 70 vuotta ¦ „70 godina” = 70 év
+lecture|« 72 Aar gammel » = âgé de 72 ans ¦ ”72 Aar gammel” = 72-vuotias ¦ „72 Aar gammel” = 72 éves
+lecture|« 64 éves » = âgé de 64 ans ¦ ”64 éves” = 64-vuotias ¦ „64 éves” = 64 éves
+lecture|« nato ieri » = né hier ¦ ”nato ieri” = syntyi eilen ¦ „nato ieri” = tegnap született
+lecture|« 70 metų » = 70 ans ¦ ”70 metų” = 70 vuotta ¦ „70 metų” = 70 év
+lecture|« is gedoopt » = a été baptisé ¦ ”is gedoopt” = kastettiin ¦ „is gedoopt” = megkeresztelték
+lecture|« oud zestig jaren » = âgé de soixante ans ¦ ”oud zestig jaren” = kuusikymmenvuotias ¦ „oud zestig jaren” = hatvan éves
+lecture|« 26 Aar » = 26 ans ¦ ”26 Aar” = 26 vuotta ¦ „26 Aar” = 26 év
+lecture|« na chrzcie świętym » = au saint baptême ¦ ”na chrzcie świętym” = pyhässä kasteessa ¦ „na chrzcie świętym” = a szent keresztségben
+lecture|« z jego małżonki » = de son épouse ¦ ”z jego małżonki” = vaimolta ¦ „z jego małżonki” = feleségétől
+lecture|« aos vinte dias do mês de maio » = le 20 mai ¦ ”aos vinte dias do mês de maio” = 20. toukokuuta ¦ „aos vinte dias do mês de maio” = május 20.
+lecture|« mil oitocentos e vinte » = 1820 ¦ ”mil oitocentos e vinte” = 1820 ¦ „mil oitocentos e vinte” = 1820
+lecture|« de 70 ani » = âgé de 70 ans ¦ ”de 70 ani” = 70-vuotias ¦ „de 70 ani” = 70 éves
+lecture|« 60 rokov » = 60 ans ¦ ”60 rokov” = 60 vuotta ¦ „60 rokov” = 60 év
+lecture|« 68 let » = 68 ans ¦ ”68 let” = 68 vuotta ¦ „68 let” = 68 év
+lecture|« 74 år gammal » = âgé de 74 ans ¦ ”74 år gammal” = 74-vuotias ¦ „74 år gammal” = 74 éves
+lecture|« 64 let » = 64 ans ¦ ”64 let” = 64 vuotta ¦ „64 let” = 64 év

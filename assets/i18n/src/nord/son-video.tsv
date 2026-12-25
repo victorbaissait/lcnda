@@ -581,7 +581,7 @@ Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les média
 Fichiers ¦ Soubory ¦ Filer ¦ Filer
 Fort ¦ Silný ¦ Stark ¦ Stærk
 Moyen ¦ Střední ¦ Medel ¦ Middel
-Garde ¦ Držení ¦ Håll ¦ Hold
+Garde ¦ Hlídání dětí ¦ Barnpassning ¦ Børnepasning
 Garder seulement la sélection ¦ Ponechat jen výběr ¦ Behåll bara markeringen ¦ Behold kun markeringen
 Gardée dans les versions, le son affiché ne change pas ¦ Uloženo ve verzích, zobrazený zvuk se nemění ¦ Sparad bland versionerna, ljudet som visas ändras inte ¦ Gemt i versionerne, den viste lyd ændres ikke
 Insérer un son… ¦ Vložit zvuk… ¦ Infoga ett ljud… ¦ Indsæt en lyd…
@@ -687,7 +687,7 @@ Passe-haut ¦ Horní propust ¦ Högpass ¦ Højpas
 Passe-bas ¦ Dolní propust ¦ Lågpass ¦ Lavpas
 Compresseur ¦ Kompresor ¦ Kompressor ¦ Kompressor
 Dynamique ¦ Dynamika ¦ Dynamik ¦ Dynamik
-Rapport ¦ Poměr ¦ Förhållande ¦ Forhold
+Rapport ¦ Zpráva ¦ Rapport ¦ Rapport
 Attaque ¦ Náběh ¦ Attack ¦ Attack
 Relâche ¦ Uvolnění ¦ Release ¦ Release
 Gain de sortie ¦ Výstupní zisk ¦ Utgångsförstärkning ¦ Udgangsforstærkning
@@ -789,8 +789,8 @@ Clic sur une diapositive : la régler à droite · glisse-les pour les ranger ·
 Album ancien ¦ Staré album ¦ Gammalt album ¦ Gammelt album
 Clair ¦ Světlý ¦ Ljus ¦ Lys
 Lire / pause ¦ Přehrát / pauza ¦ Spela / paus ¦ Afspil / pause
-Lire ¦ Přehrát ¦ Spela ¦ Afspil
-Regarder ¦ Sledovat ¦ Titta ¦ Se
+Lire ¦ Číst ¦ Läs ¦ Læs
+Regarder ¦ Zobrazit ¦ Visa ¦ Se
 📺 Regarder ¦ 📺 Sledovat ¦ 📺 Titta ¦ 📺 Se
 Musique de fond ¦ Hudba na pozadí ¦ Bakgrundsmusik ¦ Baggrundsmusik
 🎵 Musique ¦ 🎵 Hudba ¦ 🎵 Musik ¦ 🎵 Musik

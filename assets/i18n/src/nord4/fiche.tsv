@@ -415,7 +415,7 @@ Nouvel événement de santé ¦ Uusi terveystapahtuma ¦ Új egészségügyi ese
 quitte ¦ lähtee ¦ elhagyja
 quitte « {nm} » ¦ lähtee ryhmästä ”{nm}” ¦ elhagyja ezt: „{nm}”
 👥 Groupe de {nm} ¦ 👥 Ryhmä: {nm} ¦ 👥 {nm} csoportja
-Sortie ¦ Lähtö ¦ Kilépés
+Sortie ¦ Uloskäynti ¦ Kijárat
 Sortie (facultatif) ¦ Lähtö (valinnainen) ¦ Kilépés (nem kötelező)
 {what} (une sortie = un trajet) ¦ {what} (yksi retki = yksi reitti) ¦ {what} (egy kirándulás = egy útvonal)
 plus loin {x} ¦ kauimmillaan {x} ¦ legtávolabb {x}
@@ -670,7 +670,7 @@ Source indirecte ¦ Välillinen lähde ¦ Közvetett forrás
 Source directe ¦ Suora lähde ¦ Közvetlen forrás
 Sources concordantes ¦ Yhtäpitävät lähteet ¦ Egybehangzó források
 Faible ¦ Heikko ¦ Gyenge
-Moyenne ¦ Keskitaso ¦ Közepes
+Moyenne ¦ Keskiarvo ¦ Átlag
 Forte ¦ Vahva ¦ Erős
 Ce qui est complet ¦ Mikä on täydellistä ¦ Ami teljes
 Ce qui est incomplet ¦ Mikä on puutteellista ¦ Ami hiányos
@@ -759,7 +759,7 @@ Aucun parrain ou marraine ajouté. ¦ Ei lisättyjä kummeja. ¦ Nincs hozzáado
 Retirer ce parrain ou cette marraine ¦ Irrota tämä kummi ¦ A keresztszülő eltávolítása
 Parrain ¦ Kummisetä ¦ Keresztapa
 Marraine ¦ Kummitäti ¦ Keresztanya
-Précision ¦ Tarkennus ¦ Pontosítás
+Précision ¦ Tarkennus ¦ Részletezés
 Précision éventuelle ¦ Mahdollinen tarkennus ¦ Esetleges pontosítás
 Cette personne est déjà témoin. ¦ Tämä henkilö on jo todistaja. ¦ Ez a személy már tanú.
 Rôle ¦ Rooli ¦ Szerep
@@ -969,7 +969,7 @@ Fiche ¦ Kortti ¦ Adatlap
 Famille ¦ Perhe ¦ Család
 Vie ¦ Elämä ¦ Élet
 Bagues et marques ¦ Renkaat ja merkinnät ¦ Gyűrűk és jelölések
-Observations ¦ Havainnot ¦ Megfigyelések
+Observations ¦ Huomautukset ¦ Észrevételek
 Santé ¦ Terveys ¦ Egészség
 Sans section ¦ Ilman osiota ¦ Szakasz nélkül
 Sections de la fiche ¦ Kortin osiot ¦ Az adatlap szakaszai
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Eläinlääkäri ¦ Állatorvos
 Santé (texte) ¦ Terveys (teksti) ¦ Egészség (szöveg)
 Vaccins et traitements ¦ Rokotukset ja hoidot ¦ Oltások és kezelések
 Les moments de sa vie ¦ Sen elämän hetket ¦ Életének pillanatai
-Caractère ¦ Luonne ¦ Természet
+Caractère ¦ Kirjasintyyli ¦ Betűstílus
 Son histoire ¦ Sen tarina ¦ A története
 Photos et documents ¦ Kuvat ja asiakirjat ¦ Fotók és dokumentumok
 Case oui / non ¦ Kyllä / ei -ruutu ¦ Igen / nem jelölőnégyzet
@@ -1141,8 +1141,8 @@ Stérilisé(e) ¦ Steriloitu ¦ Ivartalanított
 Cause du décès ¦ Kuolinsyy ¦ Elhullás oka
 À compléter avec « ✎ Modifier ». ¦ Täydennä painikkeella ”✎ Muokkaa”. ¦ Kiegészíthető a „✎ Szerkesztés” gombbal.
 Coefficient de Wright, d’après les ancêtres connus ¦ Wrightin kerroin tunnettujen esivanhempien perusteella ¦ Wright-féle együttható, az ismert felmenők alapján
-consanguinité : ¦ sukusiitos: ¦ beltenyésztettség:
-Consanguinité ¦ Sukusiitos ¦ Beltenyésztettség
+consanguinité : ¦ sukusiitos: ¦ vérrokonság:
+Consanguinité ¦ Sukusiitos ¦ Vérrokonság
 son père ¦ sen isä ¦ az apja
 sa mère ¦ sen emä ¦ az anyja
 Aucun petit dans la base ¦ Ei jälkeläisiä tietokannassa ¦ Nincs utód az adatbázisban
@@ -1161,7 +1161,7 @@ Générations ¦ Sukupolvet ¦ Nemzedékek
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Kunkin lohkon yläosa: isän puoli; alaosa: emän puoli. Yksi väri = esivanhempi, joka esiintyy useasti. Napsauta nimeä avataksesi sen kortin. ¦ Minden blokk teteje: apai ág; alja: anyai ág. Egy szín = egy többször előforduló felmenő. Kattints egy névre az adatlapja megnyitásához.
 Génération ¦ Sukupolvi ¦ Nemzedék
 Position (P = père, M = mère) ¦ Asema (I = isä, E = emä) ¦ Pozíció (A = apa, Any = anya)
-maître ¦ omistaja ¦ gazda
+maître ¦ mestari ¦ mester
 Fiche (ou nom) ¦ Kortti (tai nimi) ¦ Adatlap (vagy név)
 Jusqu’à ¦ Asti ¦ Eddig
 vaccin ou traitement ¦ rokotus tai hoito ¦ oltás vagy kezelés
@@ -1400,7 +1400,7 @@ Nez ¦ Nenä ¦ Orr
 Bouche ¦ Suu ¦ Száj
 Menton ¦ Leuka ¦ Áll
 Visage ¦ Kasvot ¦ Arc
-Taille ¦ Pituus ¦ Testmagasság
+Taille ¦ Koko ¦ Méret
 châtain, brun… ¦ kastanjanruskea, ruskea… ¦ gesztenyebarna, barna…
 châtain clair… ¦ vaalea kastanjanruskea… ¦ világos gesztenyebarna…
 rond, carré… ¦ pyöreä, kulmikas… ¦ kerek, szögletes…
@@ -1619,7 +1619,7 @@ D’autres descendants existent au-delà ¦ Lisää jälkeläisiä on tämän j�
 ∞ conjoint inconnu ¦ ∞ tuntematon puoliso ¦ ∞ ismeretlen házastárs
 Parent ¦ Vanhempi ¦ Szülő
 Grands-parents ¦ Isovanhemmat ¦ Nagyszülők
-Arrière-grands-parents ¦ Isoisovanhemmat ¦ Dédszülők
+Arrière-grands-parents ¦ Isoisoisovanhemmat ¦ Dédszülők
 Petits-enfants ¦ Lapsenlapset ¦ Unokák
 Arrière-petits-enfants ¦ Lapsenlapsenlapset ¦ Dédunokák
 Aucun parent connu. ¦ Ei tunnettuja vanhempia. ¦ Nincs ismert szülő.
@@ -2312,7 +2312,7 @@ Un point toutes les ¦ Yksi piste joka ¦ Egy pont minden
 Où est-elle ¦ Missä se on ¦ Hol van
 Pourquoi retirée ¦ Miksi poistettu ¦ Miért vették le
 Rôle (facultatif) ¦ Rooli (valinnainen) ¦ Szerep (nem kötelező)
-Le ¦ Päivä ¦ Dátum
+Le ¦ Päivänä ¦ Dátum
 Vert jusqu’à ¦ Vihreä enintään ¦ Zöld eddig:
 · Pas revu au bout de ¦ · Ei nähty, kun kulunut ¦ · Nem látták ennyi idő után:
 naissance des petits ¦ poikasten syntymä ¦ a kicsinyek születése
@@ -2535,7 +2535,7 @@ Marque d’aile ¦ Siipimerkki ¦ Szárnyjelölő
 Balise GPS ¦ GPS-lähetin ¦ GPS-jeladó
 Tatouage ¦ Tatuointi ¦ Tetoválás
 Collier ¦ Kaulapanta ¦ Nyakörv
-Médaille ¦ Nimilaatta ¦ Biléta
+Médaille ¦ Mitali ¦ Érem
 Collier GPS ¦ GPS-kaulapanta ¦ GPS-nyakörv
 Boucle d’oreille ¦ Korvamerkki ¦ Fülcímke
 Transpondeur PIT ¦ PIT-transponderi ¦ PIT-transzponder

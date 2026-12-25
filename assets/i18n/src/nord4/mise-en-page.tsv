@@ -866,7 +866,7 @@ Zoom — Alt pour reculer ¦ Zoomaus — Alt loitontaa ¦ Nagyítás — Alt a k
 Rectangle ¦ Suorakulmio ¦ Téglalap
 Ellipse ¦ Ellipsi ¦ Ellipszis
 Polygone ¦ Monikulmio ¦ Sokszög
-Main ¦ Käsi ¦ Kéz
+Main ¦ Käsiala ¦ Kéz
 bloc de texte ¦ tekstikehys ¦ szövegkeret
 rectangle ¦ suorakulmio ¦ téglalap
 ellipse ¦ ellipsi ¦ ellipszis
@@ -893,7 +893,7 @@ un baptême ¦ kaste ¦ egy keresztelő
 un décès ¦ kuolema ¦ egy halál
 une inhumation ¦ hautaus ¦ egy temetés
 un mariage ¦ avioliitto ¦ egy házasságkötés
-Produit ¦ Kertova ¦ Szorzás
+Produit ¦ Kerro ¦ Szorzás
 Incrustation ¦ Sulautus ¦ Átfedés
 Obscurcir ¦ Tummenna ¦ Sötétítés
 Exclusion ¦ Poisto ¦ Kizárás
@@ -910,7 +910,7 @@ Objet ¦ Objekti ¦ Objektum
 Liens ¦ Linkit ¦ Kapcsolatok
 Historique ¦ Historia ¦ Előzmények
 Premier plan ¦ Päällimmäiseksi ¦ Előtérbe
-Avancer ¦ Tuo eteenpäin ¦ Előrébb
+Avancer ¦ Siirrä eteenpäin ¦ Előrébb
 Reculer ¦ Vie taaksepäin ¦ Hátrébb
 🙈 Masquer ¦ 🙈 Piilota ¦ 🙈 Elrejtés
 Masquer ¦ Piilota ¦ Elrejtés
@@ -954,7 +954,7 @@ Pages simples ¦ Yksittäiset sivut ¦ Egyes oldalak
 Traits de coupe ¦ Leikkuumerkit ¦ Vágójelek
 Gabarits ¦ Mallisivut ¦ Mesteroldalak
 Page sans gabarit ¦ Sivu ilman mallisivua ¦ Oldal mesteroldal nélkül
-↑ Avancer ¦ ↑ Eteenpäin ¦ ↑ Előrébb
+↑ Avancer ¦ ↑ Aiemmaksi ¦ ↑ Korábbra
 ↓ Reculer ¦ ↓ Taaksepäin ¦ ↓ Hátrébb
 Cacher ¦ Piilota ¦ Elrejtés
 Montrer ¦ Näytä ¦ Megjelenítés
@@ -962,7 +962,7 @@ Angle ¦ Kulma ¦ Szög
 ⇋ Miroir H ¦ ⇋ Peilaa vaakasuunnassa ¦ ⇋ Vízszintes tükrözés
 ⇵ Miroir V ¦ ⇵ Peilaa pystysuunnassa ¦ ⇵ Függőleges tükrözés
 Bouts ¦ Päät ¦ Végek
-Droits ¦ Suorat ¦ Szögletes
+Droits ¦ Oikeudet ¦ Jogok
 Arrondis ¦ Pyöristetyt ¦ Lekerekített
 Angles ¦ Kulmat ¦ Sarkok
 Pointus ¦ Terävät ¦ Hegyes

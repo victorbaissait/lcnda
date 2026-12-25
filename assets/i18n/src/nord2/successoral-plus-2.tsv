@@ -284,7 +284,7 @@ Fonds par héritier ¦ Prostriedky podľa dediča ¦ Midler per arving
 Aucun montant de succession : l’app ne connaît ni l’actif, ni le passif. On note seulement des mouvements réels que tu as vus passer. ¦ Žiadna suma dedičstva: aplikácia nepozná aktíva ani pasíva. Zapisuješ len skutočné pohyby, ktoré si videl prejsť. ¦ Ingen beløp for boet: appen kjenner verken eiendeler eller gjeld. Du fører bare de faktiske bevegelsene du har sett passere.
 Reçu du notaire ¦ Prijaté od notára ¦ Mottatt fra notarius
 Frais refacturés ¦ Prefakturované výdavky ¦ Viderefakturerte utgifter
-Reversé ¦ Vyplatené ¦ Utbetalt
+Reversé ¦ Vyplatené ¦ Utbetalt videre
 Reste dû ¦ Zostáva zaplatiť ¦ Gjenstår å betale
 pas de contrat ¦ bez zmluvy ¦ uten kontrakt
 reversé de trop : {s} ¦ vyplatené navyše: {s} ¦ utbetalt for mye: {s}
@@ -432,7 +432,7 @@ La page .html remplie ¦ Vyplnená stránka .html ¦ Den utfylte .html-siden
 Pré-rempli : son nom et sa naissance seulement, jamais le défunt ni un montant. ¦ Predvyplnené: len jeho meno a narodenie, nikdy poručiteľ ani suma. ¦ Forhåndsutfylt: bare navnet og fødselen, aldri arvelateren eller beløp.
 Pré-rempli (ce qui le concerne) ¦ Predvyplnené (čo sa ho týka) ¦ Forhåndsutfylt (det som gjelder personen)
 Tout vide ¦ Všetko prázdne ¦ Alt tomt
-📞 Échanges ¦ 📞 Kontakty ¦ 📞 Kontakter
+📞 Échanges ¦ 📞 Komunikácia ¦ 📞 Kontakter
 Où noter et relire les appels, courriels et visites. ¦ Kde zapisovať a čítať hovory, e-maily a návštevy. ¦ Hvor samtaler, e-poster og besøk føres og leses.
 Un onglet du dossier et un raccourci dans 👥 Héritiers ¦ Karta spisu a skratka v 👥 Dedičoch ¦ Saksfane og snarvei i 👥 Arvinger
 Seulement dans 👥 Héritiers ¦ Len v 👥 Dedičoch ¦ Bare i 👥 Arvinger

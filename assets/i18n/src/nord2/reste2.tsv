@@ -16,7 +16,7 @@ ADN mitochondrial ¦ Mitochondriálna DNA ¦ Mitokondrielt DNA
 Demi-oncle, demi-tante ¦ Nevlastný strýko, nevlastná teta ¦ Halvonkel, halvtante
 vous ¦ ty ¦ deg
 grands-parents ¦ starí rodičia ¦ besteforeldre
-arrière-arrière-grands-parents (4e génération) ¦ prapraprarodičia (4. generácia) ¦ tippoldeforeldre (4. generasjon)
+arrière-arrière-grands-parents (4e génération) ¦ praprastarí rodičia (4. generácia) ¦ tippoldeforeldre (4. generasjon)
 5e génération ¦ 5. generácia ¦ 5. generasjon
 6e génération ¦ 6. generácia ¦ 6. generasjon
 7e génération ¦ 7. generácia ¦ 7. generasjon
@@ -154,7 +154,7 @@ Les correspondances qui se correspondent entre elles forment des grappes : chaqu
 (ou mettre à jour ceux déjà créés) ¦ (alebo aktualizovať tie už vytvorené) ¦ (eller oppdater dem som allerede er opprettet)
 Pas encore de grappe : il faut des « correspondances en commun » (fiche d’une correspondance, ou colonne « Shared matches » à l’import) ou des segments (🧩 Chromosomes). ¦ Zatiaľ žiadny zhluk: treba „spoločné zhody“ (karta zhody alebo stĺpec „Shared matches“ pri importe) alebo segmenty (🧩 Chromozómy). ¦ Ingen klynger ennå: det trengs «felles treff» (oppføringen til et treff, eller kolonnen «Shared matches» ved import) eller segmenter (🧩 Kromosomer).
 Pour une correspondance (ou un nombre de cM), les relations possibles et les couples d’ancêtres de ton arbre par lesquels elle descend probablement, du plus au moins probable. On s’appuie sur les cM (Shared cM Project), le côté, les noms et lieux en commun, la grappe et l’âge : c’est une piste à vérifier, jamais une preuve. ¦ Pre zhodu (alebo počet cM) možné vzťahy a páry predkov z tvojho rodokmeňa, od ktorých pravdepodobne pochádza, od najpravdepodobnejšieho. Vychádza sa z cM (Shared cM Project), strany, spoločných priezvisk a miest, zhluku a veku: je to stopa na overenie, nikdy dôkaz. ¦ For et treff (eller et antall cM): mulige slektskap og aneparene i slektstreet ditt som det sannsynligvis stammer fra, fra mest til minst sannsynlig. Det bygger på cM (Shared cM Project), siden, felles navn og steder, klyngen og alderen: det er et spor å sjekke, aldri et bevis.
-Placer un cousin dans l’arbre ¦ Umiestniť bratranca do rodokmeňa ¦ Plasser en fetter i slektstreet
+Placer un cousin dans l’arbre ¦ Umiestniť bratranca do rodokmeňa ¦ Plasser en slektning i slektstreet
 — ou les cM à la main ci-dessous — ¦ — alebo cM ručne nižšie — ¦ — eller cM for hånd nedenfor —
 Ce test n’est relié à aucune fiche : relie-le à la personne testée (🧬 Mes tests) pour que l’arbre serve au placement. ¦ Tento test nie je prepojený so žiadnou kartou: prepoj ho s testovanou osobou (🧬 Moje testy), aby sa rodokmeň dal použiť na umiestnenie. ¦ Denne testen er ikke koblet til noen oppføring: koble den til personen som er testet (🧬 Mine tester), så slektstreet kan brukes til plasseringen.
 Lecture de l’arbre… ¦ Čítanie rodokmeňa… ¦ Leser slektstreet…
@@ -235,7 +235,7 @@ environ 1 à 3 s par photo, selon l’ordinateur ¦ asi 1 až 3 s na fotku, pod�
 Les {n} plus récentes ¦ {n} najnovších ¦ De {n} nyeste
 {n} à analyser ¦ Na analýzu: {n} ¦ {n} å analysere
 <b>Analyse en pause</b> : {n} sur {total} ({what}). ¦ <b>Analýza pozastavená</b>: {n} z {total} ({what}). ¦ <b>Analysen er satt på pause</b>: {n} av {total} ({what}).
-analyse|Abandonner ¦ Vzdať ¦ Avbryt
+analyse|Abandonner ¦ Zahodiť ¦ Avbryt
 Quelles photos analyser ? ¦ Ktoré fotky analyzovať? ¦ Hvilke bilder skal analyseres?
 Sauter les photos déjà analysées ¦ Preskočiť už analyzované fotky ¦ Hopp over bilder som allerede er analysert
 Analyser {n} ¦ Analyzovať {n} ¦ Analyser {n}
@@ -338,7 +338,7 @@ Ressemblance moyenne — ce n’est pas une preuve ¦ Stredná podobnosť — ni
 Ressemblance faible — ce n’est pas une preuve ¦ Slabá podobnosť — nie je to dôkaz ¦ Svak likhet — det er ikke et bevis
 Affichage des deux photos ¦ Zobrazenie oboch fotiek ¦ Visning av begge bildene
 Zoomer et déplacer les deux photos ensemble ¦ Približovať a posúvať obe fotky naraz ¦ Zoom og flytt begge bildene samtidig
-Zoomer ¦ Priblížiť ¦ Zoom
+Zoomer ¦ Priblížiť ¦ Zoom inn
 Toute la photo ¦ Celá fotka ¦ Hele bildet
 Toute la photo (double-clic) ¦ Celá fotka (dvojklik) ¦ Hele bildet (dobbeltklikk)
 Les deux photos : molette pour zoomer, glisser pour déplacer, double-clic pour revoir toute la photo ¦ Obe fotky: kolieskom priblížiš, ťahaním posunieš, dvojklikom znova uvidíš celú fotku ¦ Begge bildene: hjulet for å zoome, dra for å flytte, dobbeltklikk for å se hele bildet igjen
@@ -411,7 +411,7 @@ Il fallait environ {dur} pour aller de {from} à {to} en {year} ({how}, ≈ {wha
 à pied ¦ pešo ¦ til fots
 À cheval ¦ Na koni ¦ Til hest
 à cheval ¦ na koni ¦ til hest
-En diligence ¦ Dostavníkom ¦ Med diligence
+En diligence ¦ Dostavníkom ¦ Med hestevogn
 en diligence ¦ dostavníkom ¦ med diligence
 Bateau (rivière) ¦ Loď (rieka) ¦ Båt (elv)
 en bateau sur la rivière ¦ loďou po rieke ¦ med båt på elven
@@ -674,9 +674,9 @@ Les moyennes de ta famille à côté des moyennes françaises de la même époqu
 TA FAMILLE ET LA FRANCE ¦ TVOJA RODINA A FRANCÚZSKO ¦ FAMILIEN DIN OG FRANKRIKE
 Lecture impossible. ¦ Čítanie nie je možné. ¦ Kan ikke leses.
 Simple ¦ Jednoduchý ¦ Enkel
-Scientifique ¦ Vedecký ¦ Vitenskapelig
+Scientifique ¦ Vedec ¦ Forsker
 Ruban ¦ Stuha ¦ Bånd
-RUBAN ¦ STUHA ¦ BÅND
+RUBAN ¦ LEPIACA PÁSKA ¦ BÅND
 chiffres ¦ číslice ¦ sifre
 ex. mariage-1925 ¦ napr. sobáš-1925 ¦ f.eks. vielse-1925
 Janv. ¦ Jan. ¦ Jan.

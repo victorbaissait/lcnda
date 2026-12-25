@@ -105,7 +105,7 @@ choisis ▾ ¦ vyber ▾ ¦ velg ▾
 Relier à {name} ({meta}) ¦ Prepojiť s {name} ({meta}) ¦ Koble til {name} ({meta})
 Laisser de côté ¦ Vynechať ¦ Utelat
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Niektoré riadky sa podobajú na viac kariet: vyber tú správnu (inak sa vynechajú). ¦ Noen rader ligner flere oppføringer: velg den riktige (ellers utelates de).
-Ligne ¦ Riadok ¦ Rad
+Ligne ¦ Čiara ¦ Linje
 Ce qui va se passer ¦ Čo sa stane ¦ Hva som skjer
 Impossible d’envoyer : {error} ¦ Nemožno odoslať: {error} ¦ Kunne ikke sende: {error}
 contient « {text} » : compté comme {n} ¦ obsahuje „{text}“: počíta sa ako {n} ¦ inneholder «{text}»: telles som {n}
@@ -166,8 +166,8 @@ Les figer ¦ Zmraziť ich ¦ Frys dem
 TABLEUR ¦ TABUĽKOVÝ EDITOR ¦ REGNEARK
 Nom du classeur… ¦ Názov zošita… ¦ Navn på arbeidsboken…
 Plage illisible : écris par exemple A1:C12. ¦ Nečitateľná oblasť: napíš napríklad A1:C12. ¦ Uleselig område: skriv for eksempel A1:C12.
-Feuille ¦ Hárok ¦ Ark
-Plage ¦ Oblasť ¦ Område
+Feuille ¦ List ¦ Blad
+Plage ¦ Rozsah ¦ Område
 Copier une fois (les chiffres ne bougent plus) ¦ Skopírovať raz (čísla sa už nemenia) ¦ Kopier én gang (tallene endres ikke lenger)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Zachovať prepojenie: diagram sleduje zošit (udržiava sa aktuálny) ¦ Behold koblingen: skjemaet følger arbeidsboken (holdes oppdatert)
 Lecture du classeur… ¦ Čítam zošit… ¦ Leser arbeidsboken…
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: vzorec dáva {target}. ↶ na vrátenie späť. ¦ 🎯 {cell} = {value}: formelen gir {target}. ↶ for å angre.
 INSERTION ¦ VLOŽIŤ ¦ SETT INN
 📈 Mini-graphique ¦ 📈 Minigraf ¦ 📈 Minidiagram
-Poser ¦ Vložiť ¦ Sett inn
+Poser ¦ Položiť ¦ Legg
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Malý graf v bunke, ktorý sleduje čísla. Ak vyberieš viac riadkov: jeden graf na riadok (oblasť sa posúva s nimi). ¦ Et lite diagram i cellen som følger tallene. Flere rader merket: ett diagram per rad (området flytter seg nedover med dem).
 Les nombres (plage de la 1re ligne) ¦ Čísla (oblasť 1. riadka) ¦ Tallene (område for 1. rad)
 Gagné / perdu ¦ Výhra / prehra ¦ Gevinst / tap
@@ -310,7 +310,7 @@ Sans bordure ¦ Bez orámovania ¦ Ingen kantlinje
 Graphique ¦ Graf ¦ Diagram
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Diagram s číslami z výberu: odporúčané typy pre túto oblasť ¦ Et skjema med tallene fra markeringen: de foreslåtte typene for dette området
 Choisir une fonction ¦ Vybrať funkciu ¦ Velg en funksjon
-Fonction ¦ Funkcia ¦ Funksjon
+Fonction ¦ Funkcia ¦ Stilling
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, tlač ¦ XLSX, ODS, CSV, TSV, JSON, PDF, utskrift
 ✓ Enregistrer et revenir ¦ ✓ Uložiť a vrátiť sa ¦ ✓ Lagre og gå tilbake
 Plein écran (⛶) ¦ Celá obrazovka (⛶) ¦ Fullskjerm (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Hárok ¦ Regneark
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Hárok: píš a zapíše sa to do vybranej bunky ¦ Regneark: skriv for å fylle ut den merkede cellen
 Écrire dans la cellule ¦ Písať do bunky ¦ Skriv i cellen
 Panneau de droite ¦ Pravý panel ¦ Høyre panel
-Feuilles ¦ Hárky ¦ Ark
+Feuilles ¦ Listy ¦ Blader
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Klikni a vyber, čo sa tu zobrazí (súčet, priemer…) ¦ Klikk for å velge hva som vises her (sum, gjennomsnitt…)
 Enregistrer une copie dans le Tableur… ¦ Uložiť kópiu do Tabuľkového editora… ¦ Lagre en kopi i Regnearket…
 Enregistrer une copie… ¦ Uložiť kópiu… ¦ Lagre en kopi…
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Stromová mapa ¦ Trekart
 initiale ¦ iniciála ¦ forbokstav
 MAJUSCULES ¦ VEĽKÉ PÍSMENÁ ¦ STORE BOKSTAVER
 minuscules ¦ malé písmená ¦ små bokstaver
-Capitale ¦ Veľké začiatočné ¦ Stor forbokstav
+Capitale ¦ Hlavné mesto ¦ Hovedstad
 Plus petit ¦ Najmenší ¦ Minste
 Plus grand ¦ Najväčší ¦ Største
 ✨ Remplissage instantané ¦ ✨ Okamžité dopĺňanie ¦ ✨ Hurtigutfylling

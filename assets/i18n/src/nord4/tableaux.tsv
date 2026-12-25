@@ -19,7 +19,7 @@ Couleur d’accent du thème ¦ Teeman korostusväri ¦ A téma kiemelőszíne
 Texte dans la forme ¦ Teksti muodon sisällä ¦ Szöveg az alakzatban
 Couleur (fond et bordure) ¦ Väri (täyttö ja reunus) ¦ Szín (kitöltés és szegély)
 Bordure ¦ Reunus ¦ Szegély
-Points ¦ Pisteet ¦ Pontok
+Points ¦ Pilkut ¦ Pontok
 Coins ¦ Kulmat ¦ Sarkok
 Forme sans fond. ¦ Muoto ilman täyttöä. ¦ Kitöltés nélküli alakzat.
 Pas de fond (∅). ¦ Ei täyttöä (∅). ¦ Nincs kitöltés (∅).
@@ -1448,7 +1448,7 @@ enquêtes ¦ selvitykset ¦ nyomozások
 TABLEAU ¦ TAULU ¦ TÁBLA
 TABLEAUX ¦ TAULUT ¦ TÁBLÁK
 Ranger le tableau ¦ Sijoita taulu ¦ A tábla elhelyezése
-Ranger ¦ Sijoita ¦ Elhelyezés
+Ranger ¦ Arkistoi ¦ Lefűzés
 Laquelle ¦ Mikä ¦ Melyik
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (valinnainen: useamman taulun saamiseksi, ”Johtolanka 1”, ”Todistajat”…) ¦ (nem kötelező: több táblához, „1. nyom”, „A tanúk”…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (valinnainen: johtolanka 1, todistajat, isän puoleinen haara…) ¦ (nem kötelező: 1. nyom, a tanúk, az apai ág…)
@@ -1637,7 +1637,7 @@ Répartir ¦ Jaa tasaisesti ¦ Elosztás
 Dégrouper ¦ Pura ryhmä ¦ Csoport bontása
 Faire de ce dessin une forme à toi (réutilisable) ¦ Tee tästä piirroksesta oma muotosi (uudelleenkäytettävä) ¦ Saját alakzat készítése ebből a rajzból (újra felhasználható)
 ✏️ En faire une forme ¦ ✏️ Tee siitä muoto ¦ ✏️ Alakzat készítése belőle
-Devant ¦ Eteen ¦ Előre
+Devant ¦ Tuo etualalle ¦ Elöl
 Derrière ¦ Taakse ¦ Hátra
 Image du web ¦ Verkkokuva ¦ Kép a webről
 Lien web ¦ Verkkolinkki ¦ Webes hivatkozás
@@ -1831,7 +1831,7 @@ Maison et objets ¦ Koti ja esineet ¦ Otthon és tárgyak
 Vêtements et parures ¦ Vaatteet ja koristeet ¦ Ruhák és ékszerek
 Métiers et outils ¦ Ammatit ja työkalut ¦ Mesterségek és szerszámok
 Transports et voyages ¦ Kulkuneuvot ja matkat ¦ Közlekedés és utazás
-Nature ¦ Luonto ¦ Természet
+Nature ¦ Tyyppi ¦ Típus
 Météo et ciel ¦ Sää ja taivas ¦ Időjárás és égbolt
 Cuisine et repas ¦ Ruoanlaitto ja ateriat ¦ Konyha és étkezés
 Musique, jeux et sport ¦ Musiikki, pelit ja urheilu ¦ Zene, játék és sport
@@ -1903,7 +1903,7 @@ pointe|□ carré vide ¦ □ tyhjä neliö ¦ □ üres négyzet
 pointe|◆ losange ¦ ◆ vinoneliö ¦ ◆ rombusz
 pointe|◇ losange vide ¦ ◇ tyhjä vinoneliö ¦ ◇ üres rombusz
 pointe|| barre ¦ | palkki ¦ | vonás
-pointe|⋔ patte d’oie ¦ ⋔ hanhenjalka ¦ ⋔ libatalp
+pointe|⋔ patte d’oie ¦ ⋔ hanhenjalka ¦ ⋔ varjúláb
 pointe|» plumes ¦ » sulat ¦ » tollak
 pointe|▷ triangle vide ¦ ▷ tyhjä kolmio ¦ ▷ üres háromszög
 pointe|⟶ flèche longue ¦ ⟶ pitkä nuoli ¦ ⟶ hosszú nyíl
@@ -1936,7 +1936,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Hae muotoa (nuoli, sydän, t�
 ⬠ À partir d’une forme ¦ ⬠ Muodosta lähtien ¦ ⬠ Alakzatból kiindulva
 ✒️ Tracée à la plume ¦ ✒️ Kynällä piirretty ¦ ✒️ Tollal rajzolva
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Piirrä kärki oikealle osoittavaksi (→): napsautus kulmaa varten, napsauta ja vedä pyöristystä varten, napsautus ensimmäiseen pisteeseen sulkee. ¦ Rajzold meg a jobbra (→) mutató nyílhegyet: kattintás egy sarokhoz, kattintás és húzás egy íves részhez, kattintás az első pontra a lezáráshoz.
-Accrochée ¦ Kiinnitys ¦ Rögzítés
+Accrochée ¦ Ripustettu ¦ Falra akasztva
 par la pointe (au bout du trait) ¦ kärjestä (viivan päässä) ¦ a hegyénél (a vonal végén)
 presque au bout ¦ lähes päästä ¦ majdnem a végén
 par le milieu ¦ keskeltä ¦ a közepénél
@@ -1990,7 +1990,7 @@ Imposer une couleur ¦ Pakota väri ¦ Szín rögzítése
 plein ¦ yhtenäinen ¦ folytonos
 tirets ¦ katkoviiva ¦ szaggatott
 longs tirets ¦ pitkä katkoviiva ¦ hosszú szaggatott
-points ¦ pisteet ¦ pontozott
+points ¦ pisteet ¦ pontok
 tiret-point ¦ viiva-piste ¦ pont-vonal
 ＋ Nouveau pinceau ¦ ＋ Uusi sivellin ¦ ＋ Új ecset
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Kunkin osan paikka ja sitten kaiken taulussa näkyvän järjestys; poista valinta piilottaaksesi. Vedä rivejä tai käytä ↑ ↓. ¦ Minden rész helye, majd a táblán látható összes elem sorrendje; az elrejtéshez vedd ki a jelölést. Húzd a sorokat, vagy ↑ ↓.

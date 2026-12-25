@@ -1,0 +1,1766 @@
+fr ¦ fi ¦ hu
+# diagram source
+Une image annotée : pas de chiffres. ¦ Kuva merkinnöin: ei lukuja. ¦ Megjegyzésekkel ellátott kép: számok nélkül.
+# diagram vie
+Fratries ¦ Sisarusryhmät ¦ Testvércsoportok
+Veufs (hommes) ¦ Leskimiehet ¦ Özvegyek (férfiak)
+Veuves (femmes) ¦ Lesket (naiset) ¦ Özvegyek (nők)
+# diagrams render
+Droite nationale ¦ Kansallinen oikeisto ¦ Nemzeti jobboldal
+Non-inscrits ¦ Ryhmään kuulumattomat ¦ Csatlakozatlan tagok
+Premier album ¦ Ensimmäinen albumi ¦ Első album
+Dernier album ¦ Viimeisin albumi ¦ Legutolsó album
+Dessin impossible ¦ Piirtäminen ei onnistu ¦ Nem lehet rajzolni
+{x} (axe de droite) ¦ {x} (oikea akseli) ¦ {x} (jobb oldali tengely)
+Dessin impossible : {x} ¦ Piirtäminen ei onnistu: {x} ¦ Nem lehet rajzolni: {x}
+# diagrams
+Couleur choisie ¦ Valittu väri ¦ Kiválasztott szín
+Couleur automatique ¦ Automaattinen väri ¦ Automatikus szín
+Cercle complet (conseil) ¦ Täysi ympyrä (valtuusto) ¦ Teljes kör (tanács)
+Petits partis ¦ Pienet puolueet ¦ Kisebb pártok
+# dna
+Puce / version ¦ Siru / versio ¦ Chip / verzió
+Consentement, cadre ¦ Suostumus, kehys ¦ Hozzájárulás, keret
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} & {v} ¦ Sosa {x}-{y}: {z} és {v}
+Grappe {x} ({nom}) ¦ Ryhmä {x} ({nom}) ¦ {x}. csoport ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Todistajat ovat samaa ammattia. ¦ Tanúik ugyanabban a szakmában vannak
+# donnees ouvertes plus
+Romans ¦ Romaanit ¦ Regények
+# echanges
+Correspondants (registre de courriers) ¦ Kirjeenvaihtajat (kirjerekisteri) ¦ Levelezők (levélnyilvántartás)
+Trop gros ¦ Liian suuri ¦ Túl nagy
+Fichier .ics : naissances, mariages, décès, fêtes ¦ Tiedosto .ics: syntymät, avioliitot, kuolemat, juhlapäivät ¦ .ics fájl: születések, házasságok, halálesetek, ünnepnapok
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} sivuun: siinä on elävä henkilö tai luottamuksellinen kortti. ¦ {x} félretéve: egy élő személy vagy bizalmas adatlap szerepel benne.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} mediassasi: median kortti lähtee, tiedostoa ei. ¦ {x} a médiáidban: a média adatlapja elmegy, a fájl nélkül.
+# editorkeys
+Avancer de 10 s ¦ Eteenpäin 10 s ¦ Előre 10 mp
+Reculer de 10 s ¦ Taaksepäin 10 s ¦ Vissza 10 mp
+Plus fort ¦ Kovempi ¦ Hangosabb
+Moins fort ¦ Hiljemmalle ¦ Halkabb
+Saut de page ¦ Sivunvaihto ¦ Oldaltörés
+Tabulation, case suivante, niveau de liste ¦ Sarkain, seuraava ruutu, luettelotaso ¦ Tabulátor, következő cella, listaszint
+Coller les valeurs ¦ Liitä arvot ¦ Értékek beillesztése
+Une personne dans la cellule ¦ Henkilö solussa ¦ Egy személy a cellában
+Écrire dans la case ¦ Kirjoita ruutuun ¦ Írás a cellába
+Somme automatique ¦ Automaattinen summa ¦ Automatikus összeg
+Valider et descendre ¦ Vahvista ja siirry alas ¦ Megerősítés és lefelé
+Valider et aller à droite ¦ Vahvista ja siirry oikealle ¦ Megerősítés és jobbra
+Annuler la saisie ¦ Peruuta kirjoitus ¦ Bevitel megszakítása
+Lire depuis cette diapositive ¦ Toista tästä diasta ¦ Lejátszás ettől a diától
+Lire depuis le début ¦ Toista alusta ¦ Lejátszás az elejétől
+Écrire dans l’objet choisi ¦ Kirjoita valittuun kohteeseen ¦ Írás a kijelölt objektumba
+Ne rien choisir / finir d’écrire ¦ Ei valintaa / lopeta kirjoittaminen ¦ Nincs kijelölés / szerkesztés vége
+Déplacer de 1 point (⇧ : 10) ¦ Siirrä 1 pisteellä (⇧: 10) ¦ Mozgatás 1 ponttal (⇧: 10)
+Décaler de 1 cm ¦ Siirrä 1 cm ¦ Eltolás 1 cm-rel
+Main (en restant appuyé) ¦ Käsi (pidettäessä painettuna) ¦ Kéz (lenyomva tartva)
+Arrêter le tracé, ne rien choisir ¦ Lopeta piirtäminen, ei valintaa ¦ Rajzolás leállítása, nincs kijelölés
+Finir le tracé ¦ Viimeistele polku ¦ Útvonal befejezése
+Pièce (ou tourner l’objet choisi) ¦ Huone (tai käännä valittua kohdetta) ¦ Helyiség (vagy a kijelölt objektum forgatása)
+Pièce de forme libre ¦ Vapaamuotoinen huone ¦ Szabad formájú helyiség
+Reculer (plusieurs fois : plus vite) ¦ Taakse (useita kertoja: nopeammin) ¦ Visszatekerés (többször: gyorsabban)
+Arrêter (tenu + J ou L : une image) ¦ Pysäytä (pidä + J tai L: yksi kuva) ¦ Leállítás (tartva + J vagy L: egy kép)
+Écouter / pause ¦ Kuuntele / tauko ¦ Lejátszás / szünet
+Couper la sélection ¦ Leikkaa valinta ¦ Kijelölés kivágása
+Enregistrer une copie du projet ¦ Tallenna projektin kopio ¦ A projekt másolatának mentése
+Insérer l’heure (transcription) ¦ Lisää aika (litterointi) ¦ Idő beszúrása (átirat)
+Reculer (⇧ : agrandir la sélection) ¦ Taakse (⇧: laajenna valintaa) ¦ Vissza (⇧: kijelölés bővítése)
+Avancer (⇧ : agrandir la sélection) ¦ Eteen (⇧: laajenna valintaa) ¦ Előre (⇧: kijelölés bővítése)
+Valider (recadrage, plume) ¦ Vahvista (rajaus, kynä) ¦ Megerősítés (kivágás, toll)
+Pinceau plus petit ¦ Pienempi sivellin ¦ Kisebb ecset
+Pinceau plus grand ¦ Suurempi sivellin ¦ Nagyobb ecset
+Lasso ¦ Lasso ¦ Lasszó
+Réparer (plis, déchirures) ¦ Korjaa (taitteet, repeämät) ¦ Javítás (gyűrődések, szakadások)
+Déplacer l’objet ¦ Siirrä kohdetta ¦ Objektum mozgatása
+Fond / contour ¦ Täyttö / reunaviiva ¦ Kitöltés / körvonal
+Tout le plan de travail ¦ Koko työtaso ¦ Teljes munkaterület
+Ne rien sélectionner / sortir du groupe ¦ Ei valintaa / poistu ryhmästä ¦ Kijelölés megszüntetése / kilépés a csoportból
+Terminer le tracé ¦ Lopeta polku ¦ Útvonal befejezése
+Sélection directe ¦ Suora valinta ¦ Közvetlen kijelölés
+Retourner horizontalement ¦ Käännä vaakasuoraan ¦ Vízszintes tükrözés
+Retourner verticalement ¦ Käännä pystysuoraan ¦ Függőleges tükrözés
+Page suivante › ¦ Seuraava sivu › ¦ Következő oldal ›
+Enregistrer le son fini ¦ Tallenna valmis ääni ¦ Kész hang mentése
+Réglages et courbe ¦ Asetukset ja käyrä ¦ Beállítások és görbe
+Redresser l’horizon (tracer une ligne) ¦ Suorista horisontti (piirrä viiva) ¦ Horizont kiegyenesítése (vonal húzása)
+PDF avec fond perdu et traits de coupe ¦ PDF, jossa leikkuuvara ja leikkausmerkit ¦ PDF szélvágással és vágójelekkel
+Repères et marges ¦ Ohjaimet ja reunukset ¦ Vezetők és margók
+Autres boutons ¦ Muut painikkeet ¦ Egyéb gombok
+Mon raccourci ¦ Oma pikanäppäin ¦ Saját gyorsbillentyű
+# elections
+{x} élections ¦ {x} vaalia ¦ {x} választás
+# employers
+Dirigeants ¦ Johtajat ¦ Vezetők
+Usine, atelier, magasin ¦ Tehdas, verstas, myymälä ¦ Gyár, műhely, bolt
+Raison sociale complète ¦ Koko yritysnimi ¦ Teljes cégnév
+Autres noms, enseigne ¦ Muut nimet, kyltti ¦ Egyéb nevek, cégnév
+Forme juridique ¦ Oikeudellinen muoto ¦ Jogi forma
+Site internet ¦ Verkkosivusto ¦ Weboldal
+Logo (adresse d’une image) ¦ Logo (kuvan osoite) ¦ Logó (kép címe)
+Au moins 3 lettres. ¦ Vähintään 3 kirjainta. ¦ Legalább 3 betű.
+créée le {x} ¦ perustettu {x} ¦ alapítva: {x}
+# enquete photo aides
+Pochoir ¦ Sapluuna ¦ Sablon (stencil)
+Reflets ¦ Heijastukset ¦ Tükröződések
+Exercices ¦ Harjoitukset ¦ Gyakorlatok
+# enquete photo guides2 data
+Cerceau ¦ Vanne ¦ Karika
+# enquete photo plaques data
+Je me souviens ¦ Muistan ¦ Emlékszem
+# enquete photo plaques
+Coque ¦ Runko ¦ Hajótest
+# enquete photo
+Visages (sur l’ordinateur) ¦ Kasvot (tietokoneella) ¦ Arcok (a számítógépen)
+Essai de police ¦ Fontin koe ¦ Betűtípus-teszt
+# epoque travail
+Les fléaux des cultures ¦ Viljelykasvien tuholaiset ja taudit ¦ Növénykártevők
+Grèves des alentours ¦ Lakot lähiseudulla ¦ Sztrájkok a környéken
+# faces
+Impossible de charger le modèle ¦ Mallia ei voi ladata ¦ A modell nem tölthető be
+# fiches plus
+12 mars 1916 ¦ 12. maaliskuuta 1916 ¦ 1916. március 12.
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Kappaleet, otsikot, luettelot, lihavointi, kursiivi, linkit ¦ Bekezdések, címsorok, listák, félkövér, dőlt, hivatkozások
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Päivittyy itsestään: ammatti, paikka, ajanjakso ¦ Automatikusan naprakész: egy szakma, egy hely, egy időszak
+Politique ¦ Politiikka ¦ Politika
+Bloc indisponible. ¦ Lohko ei ole käytettävissä. ¦ A blokk nem érhető el.
+citation · --- trait ¦ lainaus · --- viiva ¦ idézet · --- vonal
+{nom} (nouvelle) ¦ {nom} (uusi) ¦ {nom} (új)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ Ilmakuvat: {x} (IGN, yksi vuosi) ¦ Légifotók {x}-ből (IGN, csak egy év)
+Limites des communes en {x} (IGN, à superposer) ¦ Kuntarajat vuonna {x} (IGN, päällekkäin) ¦ Települési határok {x}-ben (IGN, rávetítéshez)
+Vienne — photos aériennes de {x} ¦ Wien — ilmakuvat: {x} ¦ Bécs — légifotók {x}-ből
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Bryssel — ilmakuvat: {x} (Bruciel) ¦ Brüsszel — légifotók {x}-ből (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Etelä-Tirol — ilmakuvat {x} ¦ Dél-Tirol — légifotók {x}
+# genealogies
+Mettre de côté ¦ Aseta sivuun ¦ Félretesz
+(ouverte : {nom}) ¦ (avoin: {nom}) ¦ (nyitott: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Kaaviot → Omat kaaviot ¦ Grafikonok → Saját grafikonok
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Tältä paikalta ei ole tunnettuja taisteluita alle 15 km:n säteellä. ¦ Nincs ismert csata 15 km-en belül ettől a helytől.
+Aucune voie romaine connue à moins de 2 km. ¦ Tunnettuja roomalaisia teitä ei ole alle 2 km:n päässä. ¦ Nincs ismert római út 2 km-en belül.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Ei majakkaa, jonka valo ulottui tänne asti. ¦ Nincs olyan világítótorony, amelynek fénye idáig eljutott volna.
+# house lib
+Portes ¦ Ovet ¦ Ajtók
+Tiroirs ¦ Laatikot ¦ Fiókok
+ex. vers 1880 ¦ esim. noin 1880 ¦ pl. 1880 körül
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — 3D-paketit (huonekalut, maatila, luonto…) ¦ Quaternius — 3D csomagok (bútorok, farm, természet…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Suuri kangas 100 F (162 × 130) ¦ Nagy vászon 100 F (162 × 130)
+Toile posée à plat au sol ¦ Kangas lattialla tasaisesti ¦ Padlóra fektetett vászon
+Toiles empilées contre le mur ¦ Kankaat pinottuna seinää vasten ¦ Falnak támasztott vásznak
+Porte-toiles (casier à toiles) ¦ Kangasteline ¦ Vászontartó
+Boîte de peinture (ouverte) ¦ Maalilaatikko (avoin) ¦ Festékdoboz (nyitva)
+Pot de pinceaux ¦ Siveltimien purkki ¦ Ecsetes tartó
+Selle de sculpteur (terre en cours) ¦ Kuvanveistäjän jakkara (savi työn alla) ¦ Szobrász állvány (folyamatban lévő agyag)
+Sellette de sculpteur avec sculpture ¦ Kuvanveistäjän jalusta, jossa veistos ¦ Szobrász zsámoly szoborral
+Établi de menuisier (avec valet) ¦ Puusepänpöytä (ruuvipenkillä) ¦ Asztalos munkapad (szorítóval)
+Panneau d’outils de menuisier ¦ Puusepän työkalutaulu ¦ Asztalos szerszámtábla
+Établi bas de cordonnier ¦ Suutarin matala penkki ¦ Csizmadia alacsony pad
+Pied de fer (enclume de cordonnier) ¦ Rautajalka (suutarin alasin) ¦ Csizmadia vaslábas
+Étagère à formes et chaussures ¦ Hylly leistoille ja kengille ¦ Polc formákkal és cipőkkel
+Fer à repasser à braises ¦ Hiilillä lämmitettävä silitysrauta ¦ Parázsos vasaló
+Planche à repasser ancienne ¦ Vanha silityslauta ¦ Régi vasalódeszka
+Barre à crochets (viande) ¦ Koukkutanko (liha) ¦ Akasztósín (hús)
+Étagère à bocaux de bonbons ¦ Hylly makeisipurkeille ¦ Cukros üvegek polca
+Sacs de grains et de farine ¦ Säkkejä viljaa ja jauhoja ¦ Gabona- és lisztes zsákok
+Établi d’horloger (avec loupe) ¦ Kelloseppänpöytä (suurennuslasilla) ¦ Órásmester pad (nagyítóval)
+Mur d’horloges en réparation ¦ Kellotaulu korjauksessa ¦ Javításra váró órafal
+Presse à bras (imprimerie) ¦ Käsipaine (kirjapaino) ¦ Karos prés (nyomda)
+Casse à caractères (sur son rang) ¦ Kirjasinlaatikko (paikallaan) ¦ Betűszekrény (a helyén)
+Presse à relier (à vis) ¦ Kirjansidontapuristin (ruuvilla) ¦ Csavaros könyvkötő prés
+Fauteuil de pose avec appui-tête ¦ Asettelutuoli päätuella ¦ Fejtámlás beállító szék
+Tableau noir sur chevalet ¦ Taulu jalustalla ¦ Állványos tábla
+Vitrine à instruments ¦ Instrumenttivitriini ¦ Műszeres vitrin
+Miroir et tablette de barbier ¦ Parturin peili ja hylly ¦ Borbélytükör és polc
+Paire de meules (moulin) ¦ Myllynkivet (mylly) ¦ Malomkőpár (malom)
+Ruche en paille sur son banc ¦ Olkipesä penkillään ¦ Szalmakas a padján
+Carreau à dentelle sur pied ¦ Pitsityyny jalustalla ¦ Csipkeverő párna állványon
+Bureau de notaire ¦ Notaarin pöytä ¦ Közjegyzői íróasztal
+Lampe de mineur ¦ Kaivosmiehen lamppu ¦ Bányászlámpa
+Filets de pêche à sécher ¦ Kalaverkot kuivumassa ¦ Száradó halászhálók
+Coffre de marin ¦ Merimiehen arkku ¦ Tengerészláda
+Tambour du garde champêtre ¦ Maalaiskonstaapelin rumpu ¦ Falusi rendőr dobja
+Affiche encadrée ¦ Kehystetty juliste ¦ Keretezett plakát
+Grande affiche encadrée ¦ Suuri kehystetty juliste ¦ Nagy keretezett plakát
+# house pics
+Cadre peint ¦ Maalattu kehys ¦ Festett keret
+# house plus
+Impossible de lire {x} ¦ Ei voi lukea {x} ¦ Nem lehet olvasni: {x}
+# house
+Choisir, déplacer (V) ¦ Valitse, siirrä (V) ¦ Kiválasztás, mozgatás (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Siirrä näkymää tai välilyönti (H) ¦ Nézet mozgatása, vagy szóköz (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Suorakulmainen huone, seinät mukaan lukien (R): vedä ¦ Téglalap alakú szoba, falakkal együtt (R): húzd
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Tyhjä tila, kuilu, kaksinkertainen korkeus (O): vedä, ilman seiniä ¦ Üreg, lépcsőház, dupla magasság (O): húzd, fal nélkül
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Vapaamuotoinen huone, ilman seiniä (P): yksi napsautus kutakin kulmaa kohti ¦ Szabad alakú szoba, fal nélkül (P): egy kattintás sarkonként
+Porte (D) : clic sur un mur ¦ Ovi (D): napsauta seinää ¦ Ajtó (D): kattints egy falra
+Fenêtre (F) : clic sur un mur ¦ Ikkuna (F): napsauta seinää ¦ Ablak (F): kattints egy falra
+Cote, mesure (M) : deux clics ¦ Mitta (M): kaksi napsautusta ¦ Méret, mérés (M): két kattintás
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Nuolimerkintä (E): napsauta pistettä, sitten kohtaa, johon kirjoitetaan ¦ Nyilas címke (E): kattints a pontra, majd arra a helyre, ahová írni kell
+Heure (vue 3D) ¦ Aika (3D-näkymä) ¦ Idő (3D-nézet)
+Mur · ¦ Seinä · ¦ Fal ·
+Aile {x} ¦ Siipi {x} ¦ {x} szárny
+Recensement {x}{y}{z} ¦ Henkikirja {x}{y}{z} ¦ Népszámlálás {x}{y}{z}
+{x} m sous plafond ¦ {x} m kattoon ¦ {x} m a mennyezetig
+{nom} (couleurs) ¦ {nom} (värit) ¦ {nom} (színek)
+# hypotheses
+Relation familiale ¦ Sukulaisuussuhde ¦ Családi kapcsolat
+pas de lieu choisi ¦ paikkaa ei ole valittu ¦ nincs kiválasztott hely
+Retenue ¦ Hyväksytty ¦ Elfogadva
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Tämä kortti on lukittu: vertailu on vain luettavissa. ¦ Ez az adatlap zárolva van: az összehasonlítás csak olvasható.
+Retenue {x} ¦ Hyväksytty {x} ¦ Elfogadva {x}
+— fiche mise à jour ({x}) ¦ — kortti päivitetty ({x}) ¦ — adatlap frissítve ({x})
+Réponse « {x} » retirée ¦ Vastaus ”{x}” poistettu ¦ „{x}” válasz eltávolítva
+Preuve « {nom} » retirée ¦ Todiste ”{nom}” poistettu ¦ „{nom}” bizonyíték eltávolítva
+# ia en ligne
+Traduction d’une page du site ¦ Sivuston sivun käännös ¦ Webhelyoldal fordítása
+# images similaires
+Image vide ¦ Tyhjä kuva ¦ Üres kép
+Fichier introuvable ({x}) ¦ Tiedostoa ei löydy ({x}) ¦ A fájl nem található ({x})
+# imports plus
+Colonne du fichier ¦ Tiedoston sarake ¦ Fájl oszlopa
+Je cherche les fiches qui leur ressemblent ¦ Etsin samankaltaisia kortteja ¦ Olyan adatlapokat keresek, amelyek hasonlítanak rájuk
+Je cherche si ces personnes sont déjà dans ta base ¦ Tarkistan, ovatko nämä henkilöt jo tietokannassasi ¦ Ellenőrzöm, hogy ezek a személyek már benne vannak-e az adatbázisodban
+Ligne du tableau ¦ Taulukon rivi ¦ Táblázat sora
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Mikään näistä henkilöistä ei näytä olevan jo tietokannassasi. ¦ Úgy tűnik, egyik személy sincs még az adatbázisodban.
+Déjà juste ¦ Jo oikein ¦ Már rendben
+Ajouter les coordonnées ¦ Lisää koordinaatit ¦ Koordináták hozzáadása
+Remplacer les coordonnées ¦ Korvaa koordinaatit ¦ Koordináták cseréje
+? Plusieurs lieux de ce nom ¦ ? Useita paikkoja tällä nimellä ¦ ? Több ilyen nevű hely
+— lequel ? — ¦ — kumpi? — ¦ — melyik? —
+Impossible de chercher les fiches : {x} ¦ Kortteja ei voi etsiä: {x} ¦ Nem lehet keresni az adatlapokat: {x}
+{x} sur les liens ¦ {x} linkeistä ¦ {x} a kapcsolatokról
+(ligne {x}) ¦ (rivi {x}) ¦ ({x}. sor)
+Rien de nouveau : {x} déjà dans ta base. ¦ Ei mitään uutta: {x} on jo tietokannassasi. ¦ Nincs újdonság: {x} már benne van az adatbázisodban.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} tiedostossa {z}) ¦ {x} ({y} a(z) {z} fájlban)
+{x} avec d’autres coordonnées ¦ {x} eri koordinaateilla ¦ {x} más koordinátákkal
+{x} à choisir ¦ {x} valittavana ¦ {x} választandó
+# inattendues3 b
+Temps (minutes) ¦ Aika (minuuttia) ¦ Idő (perc)
+# inattendues3
+Mon enfance ¦ Lapsuuteni ¦ Gyermekkorom
+Mon premier travail, mon premier salaire. ¦ Ensimmäinen työni, ensimmäinen palkkani. ¦ Az első munkám, az első fizetésem.
+Notre mariage, notre installation. ¦ Häämme, kotimme perustaminen. ¦ Az esküvőnk, a berendezkedésünk.
+Disparu ¦ Kadonnut ¦ Eltűnt
+# journee
+De la fiche ¦ Kortista ¦ Az adatlapból
+Fiche du métier ¦ Ammattikortti ¦ Foglalkozás adatlapja
+Le récit s’écrit ¦ Tarina kirjoittuu ¦ A történet íródik
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Merkkipisteet: {z} ✓ kortista · 📚 viite (lähde mainittu) · 💭 kuviteltu lause ¦ {nom} {x} {y} Mérföldkövek: {z} ✓ az adatlapból · 📚 hivatkozás (megjelölt forrás) · 💭 kitalált mondat
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} voi vielä olla elossa: tämä kertomus koskee elävää henkilöä. Pyydä lupa ennen sen jakamista. ¦ {x} talán még él: ez az elbeszélés egy élő személyről szól. Kérd ki az engedélyét, mielőtt megosztod.
+# keynote
+Ligne droite ¦ Suora viiva ¦ Egyenes vonal
+Voile ¦ Purjehdus ¦ Vitorlázás
+{x} · {y} × {z} points ¦ {x} · {y} × {z} pistettä ¦ {x} · {y} × {z} pont
+{nom} — diapositive {x} ¦ {nom} — dia {x} ¦ {nom} — {x}. dia
+# layout
+Texte courant ¦ Leipäteksti ¦ Törzsszöveg
+Titre courant ¦ Juokseva otsikko ¦ Futó címsor
+A-Gabarit ¦ A-pohja ¦ A-sablon
+Sur-titre ¦ Yläotsikko ¦ Felső cím
+Filet haut ¦ Yläviiva ¦ Felső vonal
+Filet bas ¦ Alaviiva ¦ Alsó vonal
+Arbre (suite) ¦ Puu (jatkuu) ¦ Családfa (folytatás)
+Repères (suite) ¦ Merkkipisteet (jatkuu) ¦ Mérföldkövek (folytatás)
+La famille en photos ¦ Perhe kuvina ¦ A család fényképekben
+Le chef de famille ¦ Perheen pää ¦ A családfő
+Les enfants (suite) ¦ Lapset (jatkuu) ¦ A gyermekek (folytatás)
+Notre ancêtre commun ¦ Yhteinen esivanhempamme ¦ Közös ősünk
+Souvenirs de la journée ¦ Muistoja päivältä ¦ A nap emlékei
+automatique si vide ¦ automaattinen, jos tyhjä ¦ automatikus, ha üres
+Rectangle (M) ¦ Suorakulmio (M) ¦ Téglalap (M)
+Ellipse (L) ¦ Ellipsi (L) ¦ Ellipszis (L)
+Polygone (Y) ¦ Monikulmio (Y) ¦ Sokszög (Y)
+Main (H) ¦ Käsi (H) ¦ Kéz (H)
+7 mai 1850 ¦ 7. toukokuuta 1850 ¦ 1850. május 7.
+A Texte ¦ A Teksti ¦ A Szöveg
+Sommaire : styles ¦ Sisällys: tyylit ¦ Tartalomjegyzék: stílusok
+mm · fond perdu ¦ mm · leikkausvara ¦ mm · vágási terület
+réf. {x} ¦ viite {x} ¦ hiv. {x}
+fond perdu {x} mm ¦ leikkausvara {x} mm ¦ vágási terület {x} mm
+page {x} · ¦ sivu {x} · ¦ {x}. oldal ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · sivu {x} · {y} × {z} mm · leikkausvara {v} mm · {w} ¦ {nom} · {x}. oldal · {y} × {z} mm · vágási terület {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Sanakirja ¦ Szótár
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1 200 frangia, 45 NF ¦ 12 livres 10 sous, 1 200 francs, 45 NF
+Meilleur : {a} % ¦ Paras: {a} % ¦ Legjobb: {a} %
+# lieux a placer
+Toujours me demander sans proposer ¦ Kysy minulta aina ehdottamatta mitään ¦ Mindig kérdezz meg, ne javasolj
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Vastaa St / Saint, ääkköset, yhdysviivat, isot kirjaimet ¦ St / Saint, ékezetek, kötőjelek, nagybetűk egyeztetése
+Plusieurs communes ¦ Useita kuntia ¦ Több település
+# lightbox layout
+Cote, registre, lien, pages ¦ Signum, rekisteri, linkki, sivut ¦ Jelzet, nyilvántartás, hivatkozás, oldalak
+Transcription (OCR, manuscrit, atelier) ¦ Litterointi (OCR, käsiala, työpaja) ¦ Átirat (OCR, kézírás, műhely)
+Boutons (comparer, tourner, retoucher…) ¦ Painikkeet (vertaa, käännä, retusoi …) ¦ Gombok (összehasonlítás, forgatás, retusálás…)
+Colonne de droite ¦ Oikea sarake ¦ Jobb oldali oszlop
+Ma visionneuse ¦ Oma katselin ¦ Saját megtekintőm
+# links
+marquer comme vues ¦ merkitse nähdyksi ¦ megjelölés megtekintettként
+Nom de famille seulement (facultatif) ¦ Vain sukunimi (valinnainen) ¦ Csak vezetéknév (nem kötelező)
+40 secondes ¦ 40 sekuntia ¦ 40 másodperc
+# livrets
+Depuis 2003 (parents, enfants) ¦ Vuodesta 2003 (vanhemmat, lapset) ¦ 2003 óta (szülők, gyermekek)
+Mariage religieux ¦ Kirkollinen vihkiminen ¦ Egyházi esküvő
+Livret bleu (1877) ¦ Sininen kirja (1877) ¦ Kék családi könyv (1877)
+Livret vert (1975) ¦ Vihreä kirja (1975) ¦ Zöld családi könyv (1975)
+Polices ¦ Fontit ¦ Betűtípusok
+arrondis ¦ pyöristetty ¦ lekerekítve
+Filets, cadres ¦ Viivat, reunukset ¦ Vonalak, keretek
+Mon livret ¦ Oma kirjani ¦ Családi könyvem
+Fiche reliée ¦ Sidottu kortti ¦ Összekapcsolt adatlap
+Mention de mariage ¦ Avioliittomerkintä ¦ Házassági bejegyzés
+Devant (officier) ¦ Edessä (virkamies) ¦ Előtte (tisztviselő)
+Page 1 ¦ Sivu 1 ¦ 1. oldal
+Enfant n°{x}{y} ¦ Lapsi nro {x}{y} ¦ {x}{y}. gyermek
+Titres {x} ¦ Otsikot {x} ¦ {x} címsorok
+# lot
+Espaces ¦ Välit ¦ Térközök
+Selon ¦ Mukaan ¦ Szerint
+Miroir (gauche ↔ droite) ¦ Peili (vasen ↔ oikea) ¦ Tükör (bal ↔ jobb)
+Retourner (haut ↕ bas) ¦ Käännä (ylös ↕ alas) ¦ Átfordítás (fel ↕ le)
+# lot10 regles actes
+Les mariages par mois ¦ Avioliitot kuukausittain ¦ Házasságok havonta
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Maanvyöryt, sortumat, onkalot ¦ Csuszamlások, földomlások, üregek
+Les relais de poste autour ¦ Postiasemat lähellä ¦ A közeli postaállomások
+Avalanches historiques ¦ Historialliset lumivyöryt ¦ Történelmi lavinák
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (linkit Sveitsin historialliseen sanakirjaan) ¦ Wikidata (linkek a svájci történelmi szótárhoz)
+# lot10 voir village
+Sites officiels (liens) ¦ Viralliset sivustot (linkit) ¦ Hivatalos oldalak (linkek)
+# lot8 ciel metier
+Le jour de son baptême ¦ Kastepäivänä ¦ A keresztelőjük napja
+Le jour de sa naissance ¦ Syntymäpäivänä ¦ A születésük napja
+Le jour de son mariage ¦ Hääpäivänä ¦ Az esküvőjük napja
+Le jour de sa mort ¦ Kuolinpäivänä ¦ A haláluk napja
+Le jour de son enterrement ¦ Hautajaispäivänä ¦ A temetésük napja
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0) ¦ {nom} (Wikipédia, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Tälle kunnalle ei tunneta herraa (Wikidatassa). ¦ Ettől a településtől nem ismert földesúr (a Wikidatában).
+Aucune foire connue à moins de 15 km. ¦ 15 km:n säteellä ei tunneta messuja. ¦ 15 km-en belül nincs ismert vásár.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Tour de France ei ole koskaan alkanut eikä päättynyt täältä. ¦ A Tour de France soha nem indult és nem érkezett ide.
+Pas d’Exposition universelle ici. ¦ Täällä ei ole maailmannäyttelyä. ¦ Itt nem volt világkiállítás.
+Aucune création connue ici. ¦ Täällä ei tunneta ensiesityksiä. ¦ Itt nem ismert bemutató volt.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y} ¦ {x} — Wikipédia, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0 ¦ {x} — Wikipédia, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), ”väitetään samaksi kuin” (P460) {x} ¦ Wikidata (CC0), „állítólag ugyanaz, mint” (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Farmasian väitöskirja ¦ Gyógyszerészi értekezés
+Thèse de droit ¦ Oikeustieteen väitöskirja ¦ Jogi értekezés
+Thèse vétérinaire ¦ Eläinlääketieteen väitöskirja ¦ Állatorvosi értekezés
+Les grands voyages ¦ Suuret matkat ¦ A nagy utazások
+Le prix du sel (avant 1790) ¦ Suolan hinta (ennen 1790) ¦ A só ára (1790 előtt)
+L’octroi ¦ Kaupungin tulli ¦ Az octroi (városi vám)
+Les journaux du département ¦ Departementin sanomalehdet ¦ A megye újságjai
+Son nom dans toutes les langues ¦ Hänen nimensä kaikilla kielillä ¦ Neve minden nyelven
+La planète de son vivant (humains, CO₂, température) ¦ Planeetta hänen elinaikanaan (ihmiset, CO₂, lämpötila) ¦ A bolygó élete során (emberek, CO₂, hőmérséklet)
+Les étoiles nouvelles qu’il a pu voir ¦ Uudet tähdet, joita hän ehkä näki ¦ Az új csillagok, amelyeket láthatott
+Les premières ascensions de son vivant (100 km) ¦ Ensimmäiset huippunousut hänen elinaikanaan (100 km) ¦ Az első hegymászások élete során (100 km)
+Les célébrités de passage dans ses communes ¦ Tunnettujen vierailut hänen kunnissaan ¦ Az ott megfordult híres látogatók
+Napoléon, les rois et les grands voyages chez lui ¦ Napoleon, kuninkaat ja suuret matkat hänen kotinsa lähellä ¦ Napóleon, a királyok és a nagy utazások a közelében
+Les compagnons du Tour de France ¦ Tour de France -kisällit ¦ A Tour de France vándorlegényei
+Ses décorations expliquées ¦ Hänen kunniamerkkinsä selitettyinä ¦ Kitüntetései magyarázattal
+Les uniformes de son époque ¦ Hänen aikansa univormut ¦ Korának egyenruhái
+Les coutumes du mariage dans sa région ¦ Avioliittotavat hänen alueellaan ¦ Az esküvői szokások a vidékén
+Le deuil de son temps ¦ Hänen aikansa suruperinteet ¦ Kora gyásza
+Les nourrices ¦ Imettäjät ¦ A dajkák
+Le prix du sel (gabelle) de son pays ¦ Suolan hinta (gabelle) hänen maassaan ¦ A só ára (gabella) az országában
+L’éclairage de sa rue ¦ Hänen katunsa valaistus ¦ Az utcája világítása
+La planète cette année-là ¦ Planeetta sinä vuonna ¦ A bolygó abban az évben
+Le pape cette année-là ¦ Paavi sinä vuonna ¦ A pápa abban az évben
+Une étoile nouvelle cette année-là ¦ Uusi tähti sinä vuonna ¦ Egy új csillag abban az évben
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Vanhoja valokuvia Europeanassa ¦ Régi fotók az Europeanán
+Les fleurs sauvages du pays ¦ Maan villit kukat ¦ A vidék vadvirágai
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Mitä kuultiin fonografista 20-vuotiaana ¦ Amit a fonográfon hallgatott 20 éves korában
+Les chansons de son enfance ¦ Lapsuuden laulut ¦ Gyermekkora dalai
+Ses livres d’école ¦ Lapsuuden koulukirjat ¦ Iskolai könyvei
+Les jouets de son enfance ¦ Lapsuuden lelut ¦ Gyermekkora játékai
+Les marques nées de son vivant ¦ Elinaikana syntyneet tuotemerkit ¦ Élete során megjelent márkák
+Les voitures de ses 30 ans ¦ Autot 30 ikävuoden ajalta ¦ 30 éves korának autói
+Le livre de cuisine de son époque ¦ Aikakauden keittokirja ¦ Korának szakácskönyve
+Lettres et souvenirs de 14-18 de sa commune ¦ Kotikunnan kirjeitä ja muistoja vuosilta 1914–18 ¦ Települése levelei és emlékei az 1914–1918-as évekből
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Käännä kirje. Lähetetty: käännettävä teksti. ¦ Fordíts le egy levelet. Küldés: a lefordítandó szöveg.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Selaa Zotero-kirjastoani. Mitään ei lähde. ¦ Olvasd át a Zotero-könyvtáramat. Semmi sem kerül elküldésre.
+Un mot de passe d’application de ton agenda. ¦ Kalenterisi sovelluskohtainen salasana. ¦ Egy alkalmazásjelszó a naptáradhoz.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Lähetä sukukokouksen kutsut postilaatikkosi kautta. ¦ Küldd el a családi találkozó meghívóit a postaládádból.
+Transcription sur mon serveur ¦ Litterointi palvelimellani ¦ Átirat a saját szerveremen
+Clé de secours de la copie en ligne ¦ Verkkokopion varakoodi ¦ Az online másolat helyreállítási kulcsa
+# meteo
+Gris, de la pluie dans la région ¦ Harmaata, sadetta alueella ¦ Szürke, a környéken esőre áll
+Matin ¦ Aamu ¦ Reggel
+vent ¦ tuuli ¦ szél
+Entre −450 et 8 900 m. ¦ Välillä −450 ja 8 900 m. ¦ −450 és 8 900 m között.
+Altitude impossible. ¦ Mahdoton korkeus. ¦ Lehetetlen magasság.
+Inhumé ¦ Haudattu ¦ Eltemetve
+carreaux ¦ ruudut ¦ rácsnégyzetek
+vent {x} km/h ¦ tuuli {x} km/h ¦ szél {x} km/h
+{x} l’après-midi ¦ {x} iltapäivällä ¦ {x} délután
+À l’heure de l’acte (≈ {x}) : {y}. ¦ Asiakirjan aikaan (≈ {x}): {y}. ¦ A bejegyzés idején (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — sinun paikkasi {x}{y} ¦ — a te helyed {x}{y}
+Carreau {x} ¦ Ruutu {x} ¦ Rácsnégyzet {x}
+{x} (carte du relief) ¦ {x} (reliefikartta) ¦ {x} (domborzati térkép)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (koko Eurooppa) · ¦ 20CR {x}–{y} (egész Európa) ·
+heures depuis {x} ¦ tuntitietoja alkaen {x} ¦ óránkénti adatok {x} óta
+altitudes : {x} de 1°{y} ¦ korkeudet: {x}, 1°{y}:n välein ¦ magasságok: {x}, 1°{y}-os lépésekben
+# metiers anciens
+Images libres ¦ Vapaat kuvat ¦ Szabad képek
+Du même domaine ¦ Samalta alalta ¦ Ugyanabból a szakterületről
+Prendre ces images ¦ Ota nämä kuvat ¦ Vedd ezeket a képeket
+Pas dans le dictionnaire ¦ Ei sanakirjassa ¦ Nincs benne a szótárban
+Exercé par un ancêtre ¦ Esivanhemman harjoittama ¦ Egy ősöd gyakorolta
+Ma famille d’abord ¦ Ensin oma perheeni ¦ Először a családom
+Le plus d’ancêtres ¦ Eniten esivanhempia ¦ A legtöbb ős
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ ”{nom}” ei ole vielä vanhojen ammattien sanakirjassa. Voit kirjoittaa itse, mitä hän teki, kohdassa ”✎ Täydennä kortti”. ¦ „{nom}” még nincs a régi mesterségek szótárában. Te magad is beírhatod, mit csinált, a „✎ Az adatlap kiegészítése” használatával.
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Tämä on myös nykyajan taiteen ammatti (virallinen luettelo vuodelta 2015, ala ”{x}”). ¦ Ma is művészi mesterség (2015-ös hivatalos lista, „{x}” terület).
+Fiche « {x} » ¦ Kortti ”{x}” ¦ „{x}” adatlap
+**Ses outils** : {x}. ¦ **Työkalut**: {x}. ¦ **Eszközei**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Muu ammatti kuin vanhemmalla ¦ A szülőtől eltérő foglalkozás
+Fils qui reprennent le métier de leur père ¦ Pojat, jotka jatkoivat isänsä ammattia ¦ Fiúk, akik apjuk foglalkozását folytatják
+Filles qui reprennent le métier de leur mère ¦ Tyttäret, jotka jatkoivat äitinsä ammattia ¦ Lányok, akik anyjuk mesterségét folytatják
+{x} sur {y} ({z} %) ¦ {x} / {y} ({z} %) ¦ {x} / {y} ({z} %)
+# modeles blocs
+Lien avec la personne ¦ Suhde henkilöön ¦ Kapcsolat a személlyel
+Lieu de l’enregistrement ¦ Kirjauksen paikka ¦ A felvétel helye
+Militaire (registre matricule) ¦ Sotilas (asevelvollisuusrekisteri) ¦ Katona (katonai törzskönyv)
+Parcours sur la carte ¦ Reitti kartalla ¦ Útvonal a térképen
+Blessures, maladies ¦ Haavat, sairaudet ¦ Sebek, betegségek
+Compagnon d’armes ¦ Asetoveri ¦ Fegyvertárs
+Premier lieu de vie à l’arrivée ¦ Ensimmäinen asuinpaikka saapuessa ¦ Első lakóhely érkezéskor
+Nationalité notée ¦ Merkitty kansalaisuus ¦ Feljegyzett nemzetiség
+Ménage (qui vit avec lui ou elle) ¦ Talous (kuka asuu hänen kanssaan) ¦ Háztartás (akik vele élnek)
+Part reçue ¦ Saatu osuus ¦ Kapott rész
+Valeur de la part ¦ Osuuden arvo ¦ A rész értéke
+Biens transmis ¦ Siirretty omaisuus ¦ Átadott vagyon
+Témoin (2) ¦ Todistaja (2) ¦ Tanú (2)
+Dispense ¦ Vapautus ¦ Felmentés
+Récit de la noce ¦ Häiden kuvaus ¦ Lakodalom leírása
+Baptême le ¦ Kastettu ¦ Keresztelve ekkor:
+Église, paroisse ¦ Kirkko, seurakunta ¦ Templom, plébánia
+Sage-femme, déclarant ¦ Kätilö, ilmoittaja ¦ Bábaasszony, bejelentő
+Prénoms donnés ¦ Annetut etunimet ¦ Adott keresztnevek
+Pêche, campagne ¦ Kalastus, matka ¦ Halászat, út
+Rôle d’équipage, photos ¦ Miehistöluettelo, kuvat ¦ Legénységi lista, fényképek
+Usine, atelier ¦ Tehdas, verstas ¦ Gyár, műhely
+Livret ouvrier, matricule ¦ Työkirja, numero ¦ Munkáskönyv, törzsszám
+Syndicat, mutuelle ¦ Ammattiliitto, avustusyhdistys ¦ Szakszervezet, segélyegylet
+Accidents, grèves, souvenirs ¦ Tapaturmat, lakot, muistot ¦ Balesetek, sztrájkok, emlékek
+Photos, fiches de paie ¦ Valokuvat, palkkakuitit ¦ Fényképek, bérpapírok
+Terres (telles qu’écrites) ¦ Maat (kirjoitetussa muodossa) ¦ Földek (ahogy le vannak írva)
+Ferme, lieu-dit ¦ Tila, paikannimi ¦ Tanya, helynév
+Cultures, bêtes ¦ Viljelykset, eläimet ¦ Termények, állatok
+Parcelles du cadastre ¦ Kataston palstat ¦ Kataszteri parcellák
+Récoltes, années difficiles ¦ Sadot, vaikeat vuodet ¦ Termések, nehéz évek
+Photos, baux ¦ Valokuvat, vuokrasopimukset ¦ Fényképek, bérleti szerződések
+Charge ¦ Virka ¦ Tisztség
+Nommé le ¦ Nimitetty ¦ Kinevezve ekkor:
+Lieu, ressort, paroisse ¦ Paikka, toimivalta, seurakunta ¦ Hely, illetékesség, plébánia
+Vue de la carte, cachet de la poste ¦ Kortin näkymä, postileima ¦ Térképes nézet, postai bélyegző
+Candidat A ¦ Ehdokas A ¦ A jelölt
+Candidat B ¦ Ehdokas B ¦ B jelölt
+Lieu supposé ¦ Oletettu paikka ¦ Feltételezett hely
+Registres vus ¦ Katsotut rekisterit ¦ Megnézett nyilvántartások
+Depuis quand ¦ Alkaen milloin ¦ Mióta
+Pays, région d’origine ¦ Maa, lähtöalue ¦ Ország, származási régió
+Arrivé vers ¦ Saapui noin ¦ Körülbelül ekkor érkezett:
+Raison du départ ¦ Lähtösyy ¦ Távozás oka
+Le régiment ¦ Rykmentti ¦ Az ezred
+Soldats de la famille ¦ Perheen sotilaat ¦ A családban szolgált katonák
+Diocèse, département ¦ Hiippakunta, departementti ¦ Egyházmegye, megye
+Registres depuis ¦ Rekisterit alkaen ¦ Nyilvántartások ettől:
+Le domaine ¦ Tila ¦ A birtok
+Victimes ¦ Uhrit ¦ Áldozatok
+Conditions d’accès ¦ Pääsyehdot ¦ Hozzáférési feltételek
+Enseigne, raison sociale ¦ Kyltti, yrityksen nimi ¦ Cégtábla, cégnév
+Adresse de la boutique ou de l’atelier ¦ Kaupan tai verstaan osoite ¦ A bolt vagy műhely címe
+Patente (classe, montant) ¦ Patentti (luokka, summa) ¦ Iparengedély (osztály, összeg)
+Registre du commerce (numéro, greffe) ¦ Kaupparekisteri (numero, rekisteri) ¦ Cégnyilvántartás (szám, cégbíróság)
+Apprenti ¦ Oppipoika ¦ Tanonc
+Clients, produits, souvenirs ¦ Asiakkaat, tuotteet, muistot ¦ Ügyfelek, termékek, emlékek
+Photos, factures, en-têtes ¦ Valokuvat, laskut, kirjelomakkeet ¦ Fényképek, számlák, fejlécek
+Postes ¦ Posti ¦ Posta
+Instruction publique ¦ Julkinen koulutus ¦ Állami oktatás
+Gendarmerie ¦ Maanvartiolaitos ¦ Csendőrség
+Douanes ¦ Tulli ¦ Vámhivatal
+Eaux et forêts ¦ Vesi- ja metsähallinto ¦ Vizek és erdők
+Chemins de fer ¦ Rautatiet ¦ Vasutak
+Préfecture, mairie ¦ Prefektuuri, kaupungintalo ¦ Prefektúra, polgármesteri hivatal
+Poste, résidence ¦ Posti, asuinpaikka ¦ Posta, lakóhely
+Dossier de carrière (cote) ¦ Uraasiakirja (signum) ¦ Szolgálati dosszié (jelzet)
+Ses postes sur la carte ¦ Hänen virkapaikkansa kartalla ¦ Állomáshelyei a térképen
+Arrêtés, photos ¦ Määräykset, kuvat ¦ Határozatok, fényképek
+Société ¦ Yhdistys ¦ Egyesület
+Nom de la société ¦ Yhdistyksen nimi ¦ Az egyesület neve
+Fêtes, concours, souvenirs ¦ Juhlat, kilpailut, muistot ¦ Ünnepek, versenyek, emlékek
+Photos, cartes de membre, programmes ¦ Valokuvat, jäsenkortit, ohjelmat ¦ Fényképek, tagsági kártyák, programok
+Relevé le ¦ Merkitty ¦ Feljegyezve ekkor:
+Peine, décision ¦ Rangaistus, päätös ¦ Büntetés, határozat
+Jugement, articles ¦ Tuomio, artikkelit ¦ Ítélet, cikkek
+Surface (telle qu’écrite) ¦ Pinta-ala (kirjoitetussa muodossa) ¦ Terület (ahogy le van írva)
+Acheteur ou vendeur ¦ Ostaja tai myyjä ¦ Vevő vagy eladó
+Camp, centre, lieu d’accueil ¦ Leiri, keskus, vastaanottopaikka ¦ Tábor, központ, befogadóhely
+Parti ou pris le ¦ Lähtenyt tai otettu ¦ Elment vagy felvéve ekkor:
+Revenu le ¦ Palannut ¦ Visszatért ekkor
+Matricule, numéro ¦ Numero, rekisterinumero ¦ Törzsszám, szám
+Les lieux étape par étape ¦ Paikat vaihe vaiheelta ¦ A helyek lépésről lépésre
+Lettres, récit, conditions ¦ Kirjeet, kertomus, ehdot ¦ Levelek, beszámoló, feltételek
+Fiches, lettres, photos ¦ Kortit, kirjeet, kuvat ¦ Adatlapok, levelek, fényképek
+Valeur telle qu’écrite ¦ Arvo kirjoitetussa muodossa ¦ Érték, ahogy le van írva
+Apports de l’époux ¦ Puolison panos ¦ A férj hozománya
+Apports de l’épouse ¦ Puolison panos ¦ A feleség hozománya
+Apprentissage du ¦ Oppisopimus alkaen ¦ Tanulás kezdete
+Apprentissage jusqu’au ¦ Oppisopimus päättyen ¦ Tanulás vége
+Outils et gestes ¦ Työkalut ja tekniikat ¦ Eszközök és mozdulatok
+Corporation, compagnonnage, livret ¦ Kisälliliitto, kiltakirja ¦ Céh, legényegyesület, munkakönyv
+Explication (lien) ¦ Selitys (linkki) ¦ Magyarázat (hivatkozás)
+Acte, certificat ¦ Asiakirja, todistus ¦ Bejegyzés, tanúsítvány
+Voisin ou voisine ¦ Naapuri ¦ Szomszéd
+Maison, numéro ¦ Talo, numero ¦ Ház, szám
+Ce qu’on sait de lui ou d’elle ¦ Mitä hänestä tiedetään ¦ Amit tudni róla
+Comment il l’a reçu ¦ Miten se saatiin ¦ Hogyan kapta meg
+Puis transmis à ¦ Sitten siirretty ¦ Majd átadva ennek:
+Qui est qui (n° 1, n° 2…) ¦ Kuka on kuka (nro 1, nro 2…) ¦ Ki kicsoda (1. sz., 2. sz. …)
+# monde
+Tout son département ¦ Koko departementti ¦ Egész megyéje
+On cherche ce qui se passait autour ¦ Etsitään, mitä ympäristössä tapahtui ¦ Azt keressük, mi történt körülötte
+Supprimer cet événement ¦ Poista tämä tapahtuma ¦ Esemény törlése
+7 mai 1925, vers 1784 ¦ 7. toukokuuta 1925, noin 1784 ¦ 1925. május 7., kb. 1784
+Monographie communale, journal ¦ Kunnan monografia, lehti ¦ Helyi monográfia, újság
+Ma commune ¦ Kotikuntani ¦ Az én településem
+Les plus anciens d’abord ¦ Vanhimmat ensin ¦ Először a legrégebbiek
+Les plus récents d’abord ¦ Uusimmat ensin ¦ Először a legújabbak
+# montage plus
+Comme il est (pas de changement) ¦ Kuten on (ei muutosta) ¦ Ahogy van (nincs változtatás)
+Synchronisation {a}/{b}… ¦ Synkronoidaan {a}/{b}… ¦ Szinkronizálás {a}/{b}…
+# more
+Famines ¦ Nälänhädät ¦ Éhínségek
+Hivers terribles ¦ Kauhean kylmät talvet ¦ Borzasztó telek
+Arrestation ¦ Pidätys ¦ Letartóztatás
+# more
+12 mars 1943 ¦ 12. maaliskuuta 1943 ¦ 1943. március 12.
+20 mars 1943 ¦ 20. maaliskuuta 1943 ¦ 1943. március 20.
+Devenir ¦ Mitä heille tapahtui ¦ Mi lett velük
+agent P2, chef de groupe, agent de liaison ¦ agentti P2, ryhmänjohtaja, yhteysagentti ¦ P2 ügynök, csoportvezető, összekötő ügynök
+juin 1941 ¦ kesäkuu 1941 ¦ 1941. június
+septembre 1944 ¦ syyskuu 1944 ¦ 1944. szeptember
+Quel graphique ? ¦ Mikä kaavio? ¦ Melyik grafikon?
+Commune, adresse ¦ Kunta, osoite ¦ Település, cím
+Motif, citation ¦ Peruste, lainaus ¦ Indok, méltatás
+Contrat de mariage (notaire) ¦ Avioehtosopimus (notaari) ¦ Házassági szerződés (közjegyző)
+Acte, photos ¦ Asiakirja, valokuvat ¦ Bejegyzés, fényképek
+Correspondant ¦ Kirjeenvaihtaja ¦ Levelezőtárs
+Page, vue ¦ Sivu, näkymä ¦ Oldal, nézet
+Technique, dimensions ¦ Tekniikka, mitat ¦ Technika, méretek
+Escales ¦ Satamapysähdykset ¦ Kikötők
+Nourrice, hospice, Assistance publique. ¦ Imettäjä, lastenkoti, julkinen avustus. ¦ Dajka, árvaház, Assistance publique.
+Assistance publique ¦ Julkinen avustus ¦ Assistance publique
+Dossier, photos ¦ Kansio, valokuvat ¦ Dosszié, fényképek
+Armoiries, devise, titre. ¦ Vaakuna, tunnuslause, arvonimi. ¦ Címer, jelmondat, cím.
+Photos, lettres ¦ Valokuvat, kirjeet ¦ Fényképek, levelek
+Sorti ¦ Lähtenyt ¦ Távozott
+Compagnon ¦ Toveri ¦ Bajtárs
+Cache ¦ Piilopaikka ¦ Rejtekhely
+Cheveux, yeux ¦ Hiukset, silmät ¦ Haj, szem
+Recettes, expressions, chansons, surnoms. ¦ Reseptit, sanonnat, laulut, lempinimet. ¦ Receptek, kifejezések, dalok, becenevek.
+Adresse, quartier ¦ Osoite, kaupunginosa ¦ Cím, városnegyed
+Sons seulement ¦ Vain äänet ¦ Csak hangok
+Mon mot de passe ¦ Salasanani ¦ Jelszavam
+Copie du ¦ Kopio päivätty ¦ Másolat kelte
+Chiffrement… (quelques secondes) ¦ Salataan… (muutama sekunti) ¦ Titkosítás… (néhány másodperc)
+recensement particulier ¦ erityinen väestölaskenta ¦ különleges népszámlálás
+Recensement particulier ¦ Erityinen väestölaskenta ¦ Különleges népszámlálás
+Commune A → Z ¦ Kunta A → Ö ¦ Település A → Z
+Autres fonds ¦ Muut kartat ¦ Egyéb alaptérképek
+Foyers ¦ Taloudet ¦ Háztartások
+Quel Python utiliser ? ¦ Mitä Pythonia käyttää? ¦ Melyik Python-t használjam?
+Nom contient ¦ Nimi sisältää ¦ Név tartalmazza
+Divorces 1850–1920 ¦ Avioerot 1850–1920 ¦ Válások 1850–1920
+une recherche de la barre de « Tout chercher » ¦ haku kirjoitettuna kohtaan ”Hae kaikesta” ¦ egy keresés a „Keresés mindenben” sávból
+Colonnes à glisser ¦ Raahattavat sarakkeet ¦ Oszlopok húzása
+Retirer de la liste (la fiche n’est pas touchée) ¦ Poista luettelosta (kortti ei muutu) ¦ Eltávolítás a listából (az adatlap nem változik)
+ajoutée à la main ¦ lisätty käsin ¦ kézzel hozzáadva
+Graphique de ¦ Kaavio: ¦ Grafikon:
+{nom} (mon bloc) ¦ {nom} (oma lohkoni) ¦ {nom} (az én blokkom)
+La personne du champ « {x} » ¦ Kenttään ”{x}” merkitty henkilö ¦ A(z) „{x}” mezőben lévő személy
+Les {x} mesures ¦ Kaikki {x} mittaukset ¦ Mind a {x} mérés
+({x} lieux) ¦ ({x} paikkaa) ¦ ({x} hely)
+— installé{x} ¦ — asennettu{x} ¦ — telepítve{x}
+(version {x}) ¦ (versio {x}) ¦ (verzió: {x})
+liste « {x} » ¦ luettelo ”{x}” ¦ „{x}” lista
+{x}. Les colonnes ¦ {x}. Sarakkeet ¦ {x}. Az oszlopok
+# museum
+Texte au mur ¦ Seinäteksti ¦ Falszöveg
+Mur de gauche ¦ Vasen seinä ¦ Bal oldali fal
+Mur de droite ¦ Oikea seinä ¦ Jobb oldali fal
+Nouvelle salle ¦ Uusi huone ¦ Új terem
+Petite (10 × 8 m) ¦ Pieni (10 × 8 m) ¦ Kicsi (10 × 8 m)
+Moyenne (14 × 10 m) ¦ Keskikokoinen (14 × 10 m) ¦ Közepes (14 × 10 m)
+Grande (18 × 12 m) ¦ Suuri (18 × 12 m) ¦ Nagy (18 × 12 m)
+Vu de dessus. ¦ Ylhäältä katsottuna. ¦ Felülnézet.
+Aucune salle pour l’instant ¦ Ei vielä huoneita ¦ Még nincs terem
+Supprimer le musée ¦ Poista museo ¦ Múzeum törlése
+Retirer le son ¦ Poista ääni ¦ Hang eltávolítása
+Son ajouté. ¦ Ääni lisätty. ¦ Hang hozzáadva.
+Choisir un objet de famille ¦ Valitse perheesine ¦ Válassz családi tárgyat
+Ajouter du décor ¦ Lisää koristetta ¦ Dekoráció hozzáadása
+Ajouter une image ¦ Lisää kuva ¦ Kép hozzáadása
+Cartel ¦ Selitekyltti ¦ Felirat
+# musique b
+Artiste de l’album ¦ Albumin esittäjä ¦ Album előadója
+Numéro de piste ¦ Raidan numero ¦ Szám sorszáma
+# oeuvres fiches
+Taille directe ¦ Suora veistäminen ¦ Közvetlen faragás
+Sculptures ¦ Veistokset ¦ Szobrok
+Marbre vert de mer, H. 8 cm ¦ Meren vihreä marmori, K. 8 cm ¦ Tengerzöld márvány, Mag. 8 cm
+Cachet ¦ Leima ¦ Bélyegző
+Esquisse ¦ Luonnos ¦ Vázlat
+Fondeur ¦ Valaja ¦ Öntő
+Fontes ¦ Valut ¦ Öntvények
+Fondue ¦ Valettu ¦ Öntve
+Fonte, tirage ¦ Valu, painos ¦ Öntés, példányszám
+Fonte ¦ Valu ¦ Öntvény
+Fonte posthume ¦ Postuumi valu ¦ Posztumusz öntvény
+Affiches ¦ Julisteet ¦ Plakátok
+Annonce ¦ Ilmoitus ¦ Hirdetés
+Imprimeur ¦ Painaja ¦ Nyomdász
+Autres formats ¦ Muut koot ¦ Egyéb méretek
+Exemplaires connus ¦ Tunnetut kappaleet ¦ Ismert példányok
+Affiche de campagne · ¦ Vaalijuliste · ¦ Kampányplakát ·
+Musique savante ¦ Klassinen musiikki ¦ Komolyzene
+Manuscrit ¦ Käsikirjoitus ¦ Kézirat
+Partition, manuscrit ¦ Partituuri, käsikirjoitus ¦ Partitúra, kézirat
+Orchestre, ensemble ¦ Orkesteri, yhtye ¦ Zenekar, együttes
+Titre, tempo ¦ Nimi, tempo ¦ Cím, tempó
+Captation ¦ Esityksen tallenne ¦ Előadás felvétele
+Reprise ¦ Uusintaesitys ¦ Felújítás
+Setlist ¦ Esitysohjelma ¦ Dalsorrend
+Inscrite ¦ Suojeltu ¦ Védett
+Techniques ¦ Tekniikat ¦ Technikák
+Dessin, gabarit, devis ¦ Piirros, mallipohja, arvio ¦ Rajz, sablon, költségvetés
+Affiche de campagne · {x} ¦ Vaalijuliste · {x} ¦ Kampányplakát · {x}
+Mise en scène {x} · {y} ¦ Lavastus {x} · {y} ¦ Rendezés {x} · {y}
+# oeuvres metiers
+Devoir ¦ Devoir (killan) ¦ Céh (Devoir)
+Nom de compagnon ¦ Kumppanin nimi ¦ Bajtársnév
+Autres titres ¦ Muut nimet ¦ Egyéb címek
+Atelier · entreprise ¦ Verstas · yritys ¦ Műhely · vállalkozás
+Clients ¦ Asiakkaat ¦ Ügyfelek
+Registre de commandes ¦ Tilauskirja ¦ Megrendelési napló
+# oeuvres types
+Compagnie, troupe ¦ Seurue, ryhmä ¦ Társulat, csoport
+Carnet, album ¦ Luonnoskirja, albumi ¦ Jegyzetfüzet, album
+Dimensions (cuvette) ¦ Mitat (painolevy) ¦ Méretek (lemezes)
+Cachet, timbre sec ¦ Leima, kuivaleima ¦ Bélyegző, száraz bélyegző
+Tirages ¦ Vedokset ¦ Példányok
+Installations ¦ Installaatiot ¦ Installációk
+N° / tirage ¦ Nro / painos ¦ Sz. / példány
+Collage · assemblage ¦ Kollaasi · kokoonpano ¦ Kollázs · összeállítás
+Chantier ¦ Työmaa ¦ Munkaterület
+Adresse, mur ¦ Osoite, seinä ¦ Cím, fal
+Carton de ¦ Pilakuva: ¦ Karikatúra:
+Donateur ¦ Lahjoittaja ¦ Adományozó
+Salle, galerie ¦ Sali, galleria ¦ Terem, galéria
+Bande originale (disque) ¦ Elokuvan musiikki (levy) ¦ Filmzene (lemez)
+Ballets ¦ Balletit ¦ Balettek
+Notation ¦ Nuotinnus ¦ Jelölésrendszer
+Salles ¦ Esityspaikat ¦ Helyszínek
+Partenaires ¦ Kumppanit ¦ Partnerek
+Cirque, compagnie ¦ Sirkus, seurue ¦ Cirkusz, társulat
+Marionnettes ¦ Nukketeatteri ¦ Bábjáték
+Spectacle de marionnettes ¦ Nukkenäytelmä ¦ Bábelőadás
+Troupe ¦ Ryhmä ¦ Társulat
+Langue, parler ¦ Kieli, murre ¦ Nyelv, nyelvjárás
+Lectures ¦ Lukemiset ¦ Felolvasások
+Textes lus ¦ Luetut tekstit ¦ Felolvasott szövegek
+Lecteurs ¦ Lukijat ¦ Felolvasók
+Spectacle de rue ¦ Katuesitys ¦ Utcai előadás
+Spectacles de rue ¦ Katuesitykset ¦ Utcai előadások
+Nombre de vers ¦ Säkeiden määrä ¦ Versek száma
+Articles ¦ Artikkelit ¦ Cikkek
+Coupure ¦ Leikkaus ¦ Kivágat
+Jury ¦ Tuomaristo ¦ Zsűri
+Paroles de chanson ¦ Laulun sanat ¦ Dalszöveg
+Livrets ¦ Libretot ¦ Librettók
+Vente, prix ¦ Myynti, hinta ¦ Eladás, ár
+Traductions ¦ Käännökset ¦ Fordítások
+Correspondants ¦ Kirjeenvaihtajat ¦ Levelezőtársak
+Discours ¦ Puheet ¦ Beszédek
+Discours (texte) ¦ Puhe (teksti) ¦ Beszéd (szöveg)
+Documentaires ¦ Dokumentit ¦ Dokumentumfilmek
+Horaire ¦ Aikaikkuna ¦ Időpont
+Premier emploi ¦ Ensimmäinen käyttö ¦ Első használat
+Maison, atelier ¦ Muotitalo, verstas ¦ Divatház, műhely
+Cuisson ¦ Polttaminen ¦ Égetés
+Broderie · dentelle ¦ Kirjonta · pitsi ¦ Hímzés · csipke
+Fils, support ¦ Langat, alusta ¦ Szálak, hordozó
+Reliure ¦ Kirjansidonta ¦ Könyvkötés
+Relieur ¦ Kirjansitoja ¦ Könyvkötő
+Instruments ¦ Soittimet ¦ Hangszerek
+Horloger ¦ Kelloseppä ¦ Órásmester
+Médaille · sceau ¦ Mitali · sinetti ¦ Érem · pecsét
+Graveur ¦ Kaiverrin ¦ Metsző
+Empreinte ¦ Painanne ¦ Lenyomat
+Module ¦ Halkaisija ¦ Átmérő
+Frappe ¦ Lyönti ¦ Verés
+# oeuvres types
+Tranche ¦ Reuna ¦ Szegély
+Transformations ¦ Muunnokset ¦ Jutalomrúgások
+Jardin · paysage ¦ Puutarha · maisema ¦ Kert · táj
+Jardins ¦ Puutarhat ¦ Kertek
+Jardin remarquable ¦ Merkittävä puutarha ¦ Figyelemre méltó kert
+Monuments ¦ Muistomerkit ¦ Műemlékek
+Sculpteur, architecte ¦ Kuvanveistäjä, arkkitehti ¦ Szobrász, építész
+Fournisseurs, artisans ¦ Toimittajat, käsityöläiset ¦ Beszállítók, kézművesek
+Travaux, mobilier ¦ Työt, huonekalut ¦ Munkák, bútorzat
+Entreprise ¦ Yritys ¦ Vállalkozás
+Extension ¦ Laajennus ¦ Bővítés
+Logiciel · application ¦ Ohjelmisto · sovellus ¦ Szoftver · alkalmazás
+Logiciels ¦ Ohjelmistot ¦ Szoftverek
+Heures de travail ¦ Työtunnit ¦ Munkaórák
+Marque, sculpteur ¦ Merkki, kuvanveistäjä ¦ Márka, szobrász
+Tricot · couture (patron) ¦ Neulonta · ompelu (kaava) ¦ Kötés · varrás (minta)
+Fil, tissu ¦ Lanka, kangas ¦ Fonal, szövet
+Fleur, feuillage ¦ Kukka, lehvästö ¦ Virág, lombozat
+Tenue de ¦ Välittänyt ¦ Örökítette át
+Bouteilles ¦ Pullot ¦ Palackok
+Concentration ¦ Keskittyminen ¦ Koncentráció
+Inscription, protection ¦ Rekisteröinti, suojaus ¦ Bejegyzés, védelem
+Prix · concours ¦ Palkinto · kilpailu ¦ Díj · verseny
+# oeuvres wizard
+Tableau (lignes) ¦ Taulukko (rivit) ¦ Táblázat (sorok)
+Liens possibles ¦ Mahdolliset linkit ¦ Lehetséges kapcsolatok
+Premier choix ¦ Ensimmäinen valinta ¦ Első választás
+m, kg, heures ¦ m, kg, tuntia ¦ m, kg, óra
+Sous chaque vignette ¦ Jokaisen pikkukuvan alla ¦ Minden képecske alatt
+# oeuvres
+Vitrail ¦ Lasimaalaus ¦ Üvegablak
+Morceau · chanson ¦ Raita · laulu ¦ Szám · dal
+Parution (disque) ¦ Julkaisu (levy) ¦ Megjelenés (lemez)
+Autre musique savante ¦ Muu klassinen musiikki ¦ Egyéb komolyzene
+Organisme, entreprise ¦ Organisaatio, yritys ¦ Szervezet, vállalkozás
+Prix, concours ¦ Palkinto, kilpailu ¦ Díj, verseny
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Taiteilijaluetteloa ei voitu ladata. ¦ Az előadók listáját nem sikerült betölteni.
+Par chansons ¦ Lauluittain ¦ Dalok szerint
+Par genre ¦ Genreittäin ¦ Műfaj szerint
+Par technique ¦ Tekniikan mukaan ¦ Technika szerint
+Par lieu de conservation ¦ Säilytyspaikan mukaan ¦ Őrzési hely szerint
+Par sorte de fiche ¦ Kortin tyypin mukaan ¦ Adatlaptípus szerint
+Sans valeur ¦ Ei arvoa ¦ Érték nélkül
+Sans technique ¦ Ei tekniikkaa ¦ Technika nélkül
+Artiste introuvable ¦ Taiteilijaa ei löytynyt ¦ Előadó nem található
+Choisis un artiste dans la colonne de gauche. ¦ Valitse taiteilija vasemmasta sarakkeesta. ¦ Válassz előadót a bal oldali oszlopban.
+Mur d’images ¦ Kuvaseinä ¦ Képfal
+Chanson de {x} ¦ Laulu: {x} ¦ {x} dala
+# onglets documents
+Déjà transcrits ¦ Jo litteroidut ¦ Már átírva
+Pas encore transcrits ¦ Ei vielä litteroitu ¦ Még nincs átírva
+Transcrit ¦ Litteroitu ¦ Átírva
+# ou chercher
+Deux parents ¦ Molemmat vanhemmat ¦ Mindkét szülő
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — ehdottanut ”Mistä etsiä?” ¦ {nom}{x} — {y}{z} — javasolta: „Hol keressem?”
+Chercher sur {x} ¦ Etsi sivustolta {x} ¦ Keresés itt: {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — ehdottanut ”🌍 Mistä etsiä?” henkilölle {nom}. ¦ {x}. — javasolta: „🌍 Hol keressem?” {nom} számára.
+Voir les {x} autres ¦ Katso muut {x} ¦ A többi {x} megtekintése
+# partage
+Sorte de branche ¦ Haaran tyyppi ¦ Ág típusa
+Aucune personne vivante dans ce choix ¦ Tässä valinnassa ei ole elävää henkilöä ¦ Nincs élő személy ebben a választásban
+un fichier .zip à décompresser, puis ouvrir ¦ .zip-tiedosto purettavaksi, avaa sitten ¦ egy .zip fájl, kicsomagolás után megnyitni
+Ajouter une branche ¦ Lisää haara ¦ Ág hozzáadása
+Je regarde ce qui partirait ¦ Katson, mitä lähetettäisiin ¦ Megnézem, mi menne el
+Je fabrique la copie (les photos sont réduites) ¦ Teen kopion (kuvat pienennetään) ¦ Másolat készítése (a fényképek kicsinyítve)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} sivussa: elävä tai luottamuksellinen henkilö on linkitetty siihen ¦ {x} kihagyva: egy élő vagy bizalmas személy kapcsolódik hozzá
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} sivussa (PDF, ääni, video tai tiedostoa ei löydy) ¦ {x} kihagyva (PDF, hang, videó vagy nem található fájl)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} tekstejä (korvataan ”[nimi poistettu]”) ¦ {nom} a szövegekből (ezek helyére „[név eltávolítva]” kerül)
+# periodicals
+Chapitre, passage ¦ Luku, kohta ¦ Fejezet, részlet
+Chapitres, passages ¦ Luvut, kohdat ¦ Fejezetek, részletek
+Minutage ¦ Aikaleima ¦ Időbélyeg
+Pages, minutage ¦ Sivut, aikaleima ¦ Oldalak, időbélyeg
+Articles, chapitres, moments ¦ Artikkelit, luvut, hetket ¦ Cikkek, fejezetek, pillanatok
+Pages / minutage ¦ Sivut / aikaleima ¦ Oldalak / időbélyeg
+acheter ¦ osta ¦ vásárlás
+Association, cercle ¦ Yhdistys, kerho ¦ Egyesület, kör
+Sommaire (texte libre) ¦ Sisällys (vapaa teksti) ¦ Tartalomjegyzék (szabad szöveg)
+Affiche, vignette ¦ Juliste, pikkukuva ¦ Plakát, bélyegkép
+Annoter ¦ Merkitse ¦ Jegyzetelés
+T Texte ¦ T Teksti ¦ T Szöveg
+Moment (minutage) ¦ Hetki (aikaleima) ¦ Pillanat (időbélyeg)
+Dossier, Histoire locale, Entraide ¦ Dossier, paikallishistoria, vertaisapu ¦ Dosszié, Helytörténet, Kölcsönös segítség
+Revues, livres, documentaires ¦ Lehdet, kirjat, dokumenttielokuvat ¦ Folyóiratok, könyvek, dokumentumfilmek
+{x} (facultatif) ¦ {x} (valinnainen) ¦ {x} (nem kötelező)
+Moment {x} ¦ Hetki {x} ¦ {x}. pillanat
+# pets
+Élevage ¦ Kasvatus ¦ Tenyésztés
+† Disparu ¦ † Kadonnut ¦ † Elhunyt
+Disparus ¦ Kadonneet ¦ Elhunytak
+Base de famille. ¦ Sukututkimuksen tietokanta. ¦ Családi adatbázis.
+Repose ¦ Hautapaikka ¦ Nyugvóhely
+Ancêtres communs au père et à la mère ¦ Esivanhemmat isän ja äidin puolelta ¦ Az apa és az anya közös ősei
+Titres, expositions, concours ¦ Arvonimet, näyttelyt, kilpailut ¦ Címek, kiállítások, versenyek
+Exposition / concours ¦ Näyttely / kilpailu ¦ Kiállítás / verseny
+Vaccin / traitement ¦ Rokote / hoito ¦ Oltás / kezelés
+Laboratoire / lecteur ¦ Laboratorio / lukija ¦ Laboratórium / olvasó
+pas dans la base ¦ ei tietokannassa ¦ nincs az adatbázisban
+Nom officiel ¦ Virallinen nimi ¦ Hivatalos név
+Exposition, concours ¦ Näyttely, kilpailu ¦ Kiállítás, verseny
+Laboratoire, lecteur ¦ Laboratorio, lukija ¦ Laboratórium, olvasó
+Berger allemand ¦ Saksanpaimenkoira ¦ Német juhász
+Habitudes, jeux, tours appris ¦ Tottumukset, leikit, opitut temput ¦ Szokások, játékok, megtanult trükkök
+Titres et concours ¦ Arvonimet ja kilpailut ¦ Címek és versenyek
+# photo ask
+Visage {x} ¦ Kasvot {x} ¦ {x}. arc
+# photo compare
+Clique ¦ Napsauta ¦ Kattints
+# photomaps
+1 mois 12 j 3 h ¦ 1 kk 12 pv 3 h ¦ 1 hónap 12 nap 3 óra
+Vignettes rondes ¦ Pyöreät pikkukuvat ¦ Kerek bélyegképek
+rondes ¦ pyöreät ¦ kerek
+Nombre de pastilles ¦ Pisteiden määrä ¦ Pöttyök száma
+Vides ¦ Tyhjät ¦ Üres
+Avancer de {x} ¦ Siirry eteenpäin {x} ¦ {x} előre
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} ilman päivämäärää: kirjoita päivämäärä (✎), jotta näet ne ajassa. ¦ {x} dátum nélkül: adj meg dátumot (✎), hogy időben lásd őket.
+# place photos
+Gravure, dessin ¦ Kaiverrus, piirros ¦ Metszet, rajz
+Petites annonces ¦ Ilmoitukset ¦ Apróhirdetések
+Point {x}, {y} ¦ Piste {x}, {y} ¦ {x}. pont, {y}
+# postcards
+Recto · verso ¦ Etupuoli · takapuoli ¦ Előlap · hátlap
+Texte transcrit ¦ Litteroitu teksti ¦ Átírt szöveg
+Envoyée {x} ¦ Lähetetty {x} ¦ Elküldve: {x}
+# press ads
+Frais fixes ¦ Kiinteät maksut ¦ Fix díjak
+Premiers mots / lignes gratuits ¦ Ensimmäiset sanat / rivit ilmaiseksi ¦ Első szavak / sorok díjmentesen
+Option titre ¦ Otsikkovaihtoehto ¦ Címopció
+Option gras ¦ Lihavointivaihtoehto ¦ Félkövér opció
+Remise ¦ Alennus ¦ Kedvezmény
+Nom (journal, rubrique) ¦ Nimi (lehti, palsta) ¦ Név (újság, rovat)
+Recherche de renseignements ¦ Tietopyyntö ¦ Információkérés
+Soldat, militaire ¦ Sotilas, asevelvollinen ¦ Katona, katonai személy
+Paiement ¦ Maksu ¦ Fizetés
+{x} parutions × {y} ¦ {x} julkaisua × {y} ¦ {x} megjelenés × {y}
+adhérent {x} ¦ jäsen {x} ¦ {x}. tag
+# preuve
+Recherches faites ¦ Tehdyt haut ¦ Elvégzett keresések
+originale ¦ alkuperäinen ¦ eredeti
+Nouvel indice contre ¦ Uusi todiste vastaan ¦ Új bizonyíték ellen
+Comment raisonner ¦ Miten päätellä ¦ Hogyan érvelj
+Autre question (dossier de preuve) ¦ Toinen kysymys (todistusaineisto) ¦ Másik kérdés (bizonyítékgyűjtemény)
+Sorte de question ¦ Kysymyksen tyyppi ¦ Kérdés típusa
+# profils liste
+Nombre de profils ¦ Profiilien määrä ¦ Profilok száma
+Profils (ordre, couleur, visibles) ¦ Profiilit (järjestys, väri, näkyvyys) ¦ Profilok (sorrend, szín, láthatóság)
+# profils politique
+Ministre ¦ Ministeri ¦ Miniszter
+Autre fonction ¦ Muu tehtävä ¦ Egyéb tisztség
+Maire ¦ Pormestari ¦ Polgármester
+Premier ministre ¦ Pääministeri ¦ Miniszterelnök
+Municipales ¦ Kunnallisvaalit ¦ Helyhatósági választások
+Syndicat ¦ Ammattiliitto ¦ Szakszervezet
+Courant, tendance ¦ Suuntaus, virtaus ¦ Irányzat, áramlat
+Proposition de loi ¦ Kansanedustajan lakialoite ¦ Képviselői törvényjavaslat
+Projet de loi ¦ Hallituksen lakiesitys ¦ Kormányjavaslat
+Mandats ¦ Mandaatit ¦ Megbízatások
+Mandat, fonction ¦ Mandaatti, tehtävä ¦ Megbízatás, tisztség
+Circonscription, canton ¦ Vaalipiiri, kantoni ¦ Választókerület, kanton
+Groupe, parti ¦ Ryhmä, puolue ¦ Csoport, párt
+Circonscription, commune ¦ Vaalipiiri, kunta ¦ Választókerület, település
+Adversaires ¦ Vastustajat ¦ Ellenfelek
+Profession de foi ¦ Vaaliohjelma ¦ Programnyilatkozat
+Partis, groupes, commissions ¦ Puolueet, ryhmät, valiokunnat ¦ Pártok, csoportok, bizottságok
+Parti, groupe, commission ¦ Puolue, ryhmä, valiokunta ¦ Párt, csoport, bizottság
+Partis ¦ Puolueet ¦ Pártok
+Titre, objet ¦ Otsikko, aihe ¦ Cím, tárgy
+Femme politique ¦ Poliitikko (nainen) ¦ Politikus nő
+Homme politique ¦ Poliitikko (mies) ¦ Politikus férfi
+Parcours politique ¦ Poliittinen ura ¦ Politikai pálya
+Famille politique ¦ Poliittinen perhe ¦ Politikai család
+Autres liens ¦ Muut linkit ¦ Egyéb kapcsolatok
+Ouvrages ¦ Teokset ¦ Művek
+Profil politique ¦ Poliittinen profiili ¦ Politikai profil
+Groupes, commissions ¦ Ryhmät, valiokunnat ¦ Csoportok, bizottságok
+# profils sport
+Matchs ¦ Ottelut ¦ Mérkőzések
+# profils sport
+Buts ¦ Maalit ¦ Gólok
+Jours de course ¦ Kilpailupäivät ¦ Versenynapok
+Sans-faute ¦ Virheetön suoritus ¦ Hibátlan
+Combat ¦ Ottelu ¦ Harc
+KO technique ¦ Tekninen tyrmäys ¦ Technikai KO
+Courses ¦ Kisat ¦ Versenyek
+Meilleurs tours ¦ Nopeimmat kierrokset ¦ Legjobb körök
+Ascensions ¦ Nousut ¦ Felmenések
+Sommets ¦ Huiput ¦ Csúcsok
+E-sport ¦ E-urheilu ¦ E-sport
+Tournois ¦ Turnaukset ¦ Tornák
+Essais ¦ Yritykset ¦ Érintések
+Pelote basque ¦ Baskinpelota ¦ Baszk pelota
+Jeu de paume ¦ Kourutennis ¦ Jeu de paume
+Concours complet ¦ Kolmiottelu ¦ Háromnapos verseny
+Attelage ¦ Valjakkoajo ¦ Hajtás
+Tarot ¦ Tarot ¦ Tarot
+Moto (vitesse) ¦ Moottoripyöräkilpailu ¦ Motorverseny (gyorsaság)
+Cascade de glace ¦ Jääkiipeily ¦ Jégmászás
+Jeux de combat ¦ Taistelupelit ¦ Harci játékok
+Tir sportif ¦ Urheiluammunta ¦ Sportlövészet
+Quilles ¦ Keilailu ¦ Kuglizás
+— Sport — ¦ — Urheilu — ¦ — Sport —
+Maillot ¦ Paita ¦ Mez
+Buts, essais, points ¦ Maalit, yritykset, pisteet ¦ Gólok, érintések, pontok
+Capitaine ¦ Kapteeni ¦ Csapatkapitány
+Tour, phase ¦ Kierros, vaihe ¦ Forduló, szakasz
+Profil sportif ¦ Urheiluprofiili ¦ Sportprofil
+Sportif ¦ Urheilija ¦ Sportoló
+Discipline, poste ¦ Laji, pelipaikka ¦ Szakág, poszt
+Surnoms ¦ Lempinimet ¦ Becenevek
+Colonnes · ¦ Sarakkeet · ¦ Oszlopok ·
+Points / Matchs ¦ Pisteet / Ottelut ¦ Pontok / Mérkőzések
+# profils
+Mes profils ¦ Omat profiilit ¦ Saját profiljaim
+Fonction, poste ¦ Tehtävä, asema ¦ Tisztség, beosztás
+Militaire · ancien combattant ¦ Sotilas · veteraani ¦ Katona · veterán
+Matricule, classe, bureau de recrutement ¦ Sotilasnumero, ikäluokka, värväystoimisto ¦ Törzsszám, évfolyam, toborzóiroda
+Blessures, citations ¦ Haavat, mainitut ¦ Sérülések, idézetek
+Blessure, maladie ¦ Haava, sairaus ¦ Sérülés, betegség
+Corps, centre ¦ Joukko-osasto, keskus ¦ Hadtest, központ
+Exploitation ¦ Tila ¦ Gazdaság
+Exploitation, ferme ¦ Maatila, tila ¦ Gazdaság, farm
+Produits, marques ¦ Tuotteet, merkit ¦ Termékek, márkák
+Syndicat, mouvement, mandat ¦ Ammattiliitto, liike, toimikausi ¦ Szakszervezet, mozgalom, megbízatás
+Poste, administration ¦ Posti, hallinto ¦ Posta, közigazgatás
+Journal, revue, rubrique ¦ Lehti, aikakauslehti, palsta ¦ Újság, folyóirat, rovat
+Appareil, navire, ligne ¦ Lentokone, laiva, linja ¦ Készülék, hajó, vonal
+Voie ¦ Reitti ¦ Út
+Quoi · De · À ¦ Mitä · Mistä · Mihin ¦ Mi · Honnan · Hová
+Commun ¦ Yhteinen ¦ Közös
+1 · Nom ¦ 1 · Nimi ¦ 1 · Név
+3 · Page ¦ 3 · Sivu ¦ 3 · Oldal
+Frise de vie ¦ Elämänkaari ¦ Életidő-sáv
+profil ¦ profiili ¦ profil
+{x} Page ¦ {x} Sivu ¦ {x} oldal
+{x} PROFILS · SA PAGE ¦ {x} PROFIILIA · SIVU ¦ {x} PROFIL · SAJÁT OLDAL
+# questions
+Version imprimable ¦ Tulostettava versio ¦ Nyomtatható változat
+(relance {x}) ¦ (muistutus {x}) ¦ (emlékeztető {x})
+# records
+Choisie dans un calendrier ¦ Valittu kalenterista ¦ Naptárból választva
+Un coût, une durée, un nombre ¦ Kustannus, kesto tai luku ¦ Költség, időtartam, szám
+Une page d’archives, un site ¦ Arkiston sivu, verkkosivusto ¦ Egy archívumi oldal, egy weboldal
+Une fiche de la base ¦ Kortti tietokannasta ¦ Egy adatlap az adatbázisból
+Plusieurs personnes ¦ Useita henkilöitä ¦ Több személy
+Autant de fiches que l’on veut ¦ Niin monta korttia kuin haluat ¦ Annyi adatlap, amennyit akarsz
+Étapes (sous-liste) ¦ Vaiheet (alaluettelo) ¦ Szakaszok (allista)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Lomakkeen jakamiseen (”Kenelle?”, ”Vaiheet”…) ¦ Az űrlap elkülönítéséhez („Kinek?”, „Szakaszok”…)
+Ancêtres ou personnes ¦ Esivanhemmat tai henkilöt ¦ Ősök vagy személyek
+Compte rendu ¦ Raportti ¦ Jelentés
+Projets de recherche ¦ Tutkimushankkeet ¦ Kutatási projektek
+Marquer résolu ¦ Merkitse ratkaistuksi ¦ Megoldottként megjelölés
+Marquer passé ¦ Merkitse menneeksi ¦ Elmúltként megjelölés
+Nouveau rendez-vous ¦ Uusi tapaaminen ¦ Új időpont
+(obligatoire) ¦ (pakollinen) ¦ (kötelező)
+fait le ¦ tehty ¦ elkészült:
+C’est dans « {x} ». ¦ Se on kohteessa ”{x}”. ¦ A(z) „{x}”-ban van.
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Valitse useita soluja (napsauta, sitten Shift + napsautus) ¦ Több cella kijelölése (kattintás, majd Shift + kattintás)
+Ordre verrouillé ¦ Järjestys lukittu ¦ Rendezés zárolva
+Ordre libre (glisser) ¦ Vapaa järjestys (vedä) ¦ Szabad sorrend (húzással)
+# recueils
+Photos 2015 ¦ Valokuvat 2015 ¦ Fényképek 2015
+Rattachements ¦ Liitokset ¦ Kapcsolódások
+Transcrite ¦ Litteroitu ¦ Átírva
+Dossier de tri ¦ Lajittelukansio ¦ Rendező dosszié
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, sivu 3, kirjain B ¦ f° 12 r°, 3. oldal, B betű
+Assembler ¦ Kokoa ¦ Összeállítás
+Ligne vide ¦ Tyhjä rivi ¦ Üres sor
+mars 2015 ¦ maaliskuu 2015 ¦ 2015. március
+Appareil, conditions, pages manquantes ¦ Laite, olosuhteet, puuttuvat sivut ¦ Készülék, feltételek, hiányzó oldalak
+Quelles pages ? ¦ Mitkä sivut? ¦ Mely oldalak?
+Pages manquantes ¦ Puuttuvat sivut ¦ Hiányzó oldalak
+Chapitres et sous-chapitres, avec leur avancement ¦ Luvut ja alaluvut edistymisineen ¦ Fejezetek és alfejezetek, haladásukkal
+pages · ⭐ ¦ sivua · ⭐ ¦ oldal · ⭐
+Photos {x} ¦ Valokuvat {x} ¦ Fényképek {x}
+LIGNE {x}{y} ¦ RIVI {x}{y} ¦ SOR {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} sivua · ⭐ {z} ¦ {x} / {y} oldal · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Etsi arkiston verkkosivusto ¦ Az archívum honlapjának megkeresése
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Verkkolinkit ¦ Internetes linkek
+Page internet ¦ Verkkosivu ¦ Weboldal
+Chapitre 1 ¦ Luku 1 ¦ 1. fejezet
+Chapitre 2 ¦ Luku 2 ¦ 2. fejezet
+Chapitre 3 ¦ Luku 3 ¦ 3. fejezet
+Partie 1 ¦ Osa 1 ¦ 1. rész
+Chapitre 4 ¦ Luku 4 ¦ 4. fejezet
+Chapitre 5 ¦ Luku 5 ¦ 5. fejezet
+Chapitre 6 ¦ Luku 6 ¦ 6. fejezet
+Entretiens ¦ Haastattelut ¦ Interjúk
+Documentation ¦ Dokumentaatio ¦ Dokumentáció
+Salle 1 ¦ Sali 1 ¦ 1. terem
+Salle 2 ¦ Sali 2 ¦ 2. terem
+Salle 3 ¦ Sali 3 ¦ 3. terem
+Textes de salle ¦ Salien tekstit ¦ Terem szövegek
+Sorte de projet ¦ Hankkeen laji ¦ Projekt típusa
+format ¦ muoto ¦ formátum
+Aucun projet pour l’instant ¦ Ei vielä hankkeita ¦ Még nincs projekt
+Texte contenu ¦ Sisältävä teksti ¦ Tartalmazott szöveg
+Titre : A → Z ¦ Nimi: A → Ö ¦ Cím: A → Z
+Titre : Z → A ¦ Nimi: Ö → A ¦ Cím: Z → A
+Auteur : A → Z ¦ Tekijä: A → Ö ¦ Szerző: A → Z
+mots · ¦ sanaa · ¦ szó ·
+Derniers changements ¦ Viimeisimmät muutokset ¦ Legutóbbi változások
+Sites internet ¦ Verkkosivustot ¦ Weboldalak
+Auteur, graveur ¦ Tekijä, kaivertaja ¦ Szerző, metsző
+Fichiers joints (PDF, scans, photos) ¦ Liitetiedostot (PDF, skannaukset, valokuvat) ¦ Csatolt fájlok (PDF, szkennelt képek, fényképek)
+Nom, titre, commune ¦ Nimi, otsikko, kunta ¦ Név, cím, település
+Personne de ta base ¦ Henkilö omasta tietokannastasi ¦ Adatbázisod egyik személye
+Commune, adresse, monument ¦ Kunta, osoite, muistomerkki ¦ Település, cím, emlékmű
+Impression impossible ¦ Tulostus ei onnistu ¦ Nyomtatás nem lehetséges
+Auteur(s) ¦ Tekijä(t) ¦ Szerző(k)
+masquer ¦ piilota ¦ elrejtés
+Mon plan ¦ Oma runko ¦ Vázlatom
+Titre, Sujet, Nom ¦ Otsikko, aihe, nimi ¦ Cím, Téma, Név
+{x}{y} mots · {z} ¦ {x}{y} sanaa · {z} ¦ {x}{y} szó · {z}
+Champs ({x}) ¦ Kentät ({x}) ¦ Mezők ({x})
+Dossier ouvert {x} ¦ Avattu kansio {x} ¦ Megnyitott dosszié {x}
+# retouch gomme
+Gomme magique ¦ Taikapyyhekumi ¦ Varázsradír
+# retouch simple
+Retoucher celle-ci ¦ Retusoi tämä ¦ Ezt retusáld
+Retouche rapide ¦ Pikaretusointi ¦ Gyors retusálás
+Pivoter de 180° ¦ Käännä 180° ¦ Forgatás 180°-kal
+# sante
+Page, cote, passage ¦ Sivu, signum, kohta ¦ Oldal, jelzet, részlet
+acte n° 12, lettre de 1921 ¦ asiakirja nro 12, kirje vuodelta 1921 ¦ bejegyzés 12. sz., 1921-es levél
+Listes · Personnes et familles ¦ Luettelot · Henkilöt ja perheet ¦ Listák · Személyek és családok
+Grande famille de maladies ¦ Laaja sairausryhmä ¦ Betegségek nagy csoportja
+# sauvegarde
+Aussi à la fermeture ¦ Myös sulkemisen yhteydessä ¦ Bezáráskor is
+Sauvegarde automatique impossible. ¦ Automaattinen varmuuskopiointi ei onnistunut. ¦ Automatikus mentés nem lehetséges.
+Partenaire 1 ¦ Kumppani 1 ¦ 1. partner
+Partenaire 2 ¦ Kumppani 2 ¦ 2. partner
+Cet ordinateur ¦ Tämä tietokone ¦ Ez a számítógép
+Deux ordinateurs {x} ¦ Kaksi tietokonetta {x} ¦ Két számítógép {x}
+# scene actor
+Le rôle ¦ Rooli ¦ A szerep
+Campagne, produit ¦ Kampanja, tuote ¦ Kampány, termék
+Anecdote, souvenirs ¦ Anekdootti, muistot ¦ Anekdota, emlékek
+Personnage A → Z ¦ Hahmo A → Ö ¦ Szereplő A → Z
+Rôles du soir (représentations) ¦ Illan roolit (esitykset) ¦ Esti szerepek (előadások)
+cachet ¦ leima ¦ bélyegző
+Tournage ¦ Kuvaus ¦ Forgatás
+Voix de ¦ Äänenä ¦ Hangja
+Venu de ¦ Tulee ¦ Származás
+Aucun rôle pour l’instant ¦ Ei vielä rooleja ¦ Még nincs szerep
+Professeur ¦ Opettaja ¦ Tanár
+Troupes, compagnies ¦ Joukot, yhtiöt ¦ Társulatok, együttesek
+# scene actor
+Accents ¦ Aksentit ¦ Akcentusok
+Danse ¦ Tanssi ¦ Tánc
+Domaines ¦ Alueet ¦ Területek
+Principal / sec. ¦ Pää- / sivuosa ¦ Főszereplő / mellék
+Syndicat : {x} ¦ Ammattiliitto: {x} ¦ Szakszervezet: {x}
+# scene list
+Sans setlist ¦ Ei kappalelistaa ¦ Nincs dalsor
+(reprise) ¦ (uusinta) ¦ (feldolgozás)
+Seulement ¦ Vain ¦ Csak
+Chefs et solistes les plus fréquents ¦ Yleisimmät kapellimestarit ja solistit ¦ A leggyakoribb karmesterek és szólisták
+Chefs ¦ Kapellimestarit ¦ Karmesterek
+Le plus souvent sur scène ¦ Useimmin lavalla ¦ Leggyakrabban a színpadon
+Seulement {x} ({y}) ¦ Vain {x} ({y}) ¦ Csak {x} ({y})
+# scene series
+Série animée ¦ Animaatiosarja ¦ Animációs sorozat
+Émission ¦ Ohjelma ¦ Műsor
+1re diffusion ¦ Ensilähetys ¦ Első adás
+Saisons en tout ¦ Kausia yhteensä ¦ Évadok összesen
+Épisodes en tout ¦ Jaksoja yhteensä ¦ Epizódok összesen
+Saison 3 ¦ Kausi 3 ¦ 3. évad
+Tournage, musique ¦ Kuvaus, musiikki ¦ Forgatás, zene
+Avec {x} {y} ¦ Yhdessä: {x} {y} ¦ Közreműködik: {x} {y}
+# scene
+Scène et spectacle ¦ Lava ja esitys ¦ Színpad és előadás
+Spectacle de danse ¦ Tanssiesitys ¦ Táncelőadás
+Spectacle de cirque ¦ Sirkusesitys ¦ Cirkuszi előadás
+Ajouter un numéro ¦ Lisää numero ¦ Szám hozzáadása
+Orchestre (programme) ¦ Orkesteri (ohjelma) ¦ Zenekar (műsor)
+Conte ¦ Satu ¦ Mese
+Soirée de contes ¦ Satuilta ¦ Meseest
+Contes dits ¦ Kerrotut sadut ¦ Elmondott mesék
+Autre spectacle ¦ Muu esitys ¦ Más előadás
+reprise ¦ uusinta ¦ feldolgozás
+de plus (tout voir) ¦ lisää (näytä kaikki) ¦ további (mind megtekintése)
+début : 20 h 45 ¦ alku: 20.45 ¦ kezdés: 20:45
+fin : 22 h 17 ¦ loppu: 22.17 ¦ vége: 22:17
+Salle de spectacle ¦ Esityssali ¦ Előadóterem
+Plein air ¦ Ulkoilma ¦ Szabadtéri
+Spectacle, programme ¦ Esitys, ohjelma ¦ Előadás, műsor
+Setlist, programme ¦ Kappalelista, ohjelma ¦ Dalsor, műsor
+Sur scène · dans la salle ¦ Lavalla · salissa ¦ A színpadon · a nézőtéren
+Sur scène ¦ Lavalla ¦ A színpadon
+Sorte de salle ¦ Salityyppi ¦ Terem típusa
+Autre captation ¦ Muu tallenne ¦ Más felvétel
+Ville A → Z ¦ Kaupunki A → Z ¦ Település A → Z
+Le plus de titres ¦ Eniten kappaleita ¦ Legtöbb szám
+Tournée d’été 1958 ¦ Kesäkiertue 1958 ¦ 1958-as nyári turné
+Artiste, formation ¦ Esiintyjä, yhtye ¦ Előadóművész, együttes
+Sorte de spectacle ¦ Esityksen laji ¦ Előadás típusa
+Organisateur, tourneur ¦ Järjestäjä, kiertuepäällikkö ¦ Szervező, turnémenedzser
+Scène de théâtre ¦ Teatterilava ¦ Színházi színpad
+Tour de magie ¦ Taikatemppu ¦ Bűvészmutatvány
+1re fois ¦ Ensimmäinen kerta ¦ Első alkalom
+Derniers soirs ¦ Viimeiset illat ¦ Utolsó estek
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · ensimmäinen kerta: {y} · viimeinen: {z} ¦ {x} · első alkalom: {y} · utolsó: {z}
+tournée {nom} ¦ kiertue {nom} ¦ {nom} turné
+1re fois : {x} · dernière : {y} ¦ ensimmäinen kerta: {x} · viimeinen: {y} ¦ első alkalom: {x} · utolsó: {y}
+Fiche « {x} » créée et reliée ¦ Kortti ”{x}” luotu ja yhdistetty ¦ „{x}” adatlap létrehozva és összekapcsolva
+# sciences explore
+Sommet, point fort ¦ Huippu, vahvuus ¦ Csúcs, erősség
+Moyens ¦ Resurssit ¦ Eszközök
+Distinctions ¦ Kunniamaininnat ¦ Kitüntetések
+# sciences profile
+Dr ès sciences 1962 ¦ Luonnontieteiden tohtori 1962 ¦ Természettudományi doktor 1962
+Devenu ¦ Tuli ¦ Lett
+Association des inventeurs et fabricants français ¦ Ranskalaisten keksijöiden ja valmistajien yhdistys ¦ Francia feltalálók és gyártók egyesülete
+Directeur ¦ Ohjaaja ¦ Témavezető
+mention {x} ¦ maininta {x} ¦ minősítés: {x}
+# sciences
+Autre pays ¦ Muu maa ¦ Másik ország
+Prototype ¦ Prototyyppi ¦ Prototípus
+Dessin, croquis ¦ Piirros, luonnos ¦ Rajz, vázlat
+Principe ¦ Periaate ¦ Elv
+Atelier (nom) ¦ Verstas (nimi) ¦ Műhely (név)
+Inventeurs ¦ Keksijät ¦ Feltalálók
+Concours, prix ¦ Kilpailu, palkinto ¦ Versenyek, díjak
+Brevets ¦ Patentit ¦ Szabadalmak
+Maladie, traitement ¦ Sairaus, hoito ¦ Betegség, kezelés
+Nom scientifique complet ¦ Täydellinen tieteellinen nimi ¦ Teljes tudományos név
+Cause, agent ¦ Syy, tekijä ¦ Ok, kórokozó
+Premiers malades ¦ Ensimmäiset potilaat ¦ Első betegek
+Fouilles (campagnes) ¦ Kaivaukset (kaudet) ¦ Ásatások (szezonok)
+Ressource ¦ Resurssi ¦ Erőforrás
+Altitude, taille ¦ Korkeus, koko ¦ Magasság, méret
+Nom commun ¦ Yleisnimi ¦ Köznév
+Altitude, profondeur ¦ Korkeus, syvyys ¦ Magasság, mélység
+BREVET {x} ¦ PATENTTI {x} ¦ SZABADALOM {x}
+# series archives
+E-dépôt ¦ E-talletus ¦ Elektronikus letét
+# services cle b
+Langue reconnue toute seule ¦ Kieli tunnistetaan itse ¦ Nyelv automatikus felismerése
+# services cle2
+En voiture ¦ Autolla ¦ Autóval
+À vélo ¦ Pyörällä ¦ Kerékpárral
+# shortcuts
+Tuiles en grille ¦ Laatat ruudukossa ¦ Csempék rácsban
+Petits boutons sur une ligne ¦ Pienet painikkeet yhdellä rivillä ¦ Kis gombok egy sorban
+Visages (reconnaissance) ¦ Kasvot (tunnistus) ¦ Arcok (felismerés)
+Calculette (simple, scientifique, courbes) ¦ Laskin (yksinkertainen, tieteellinen, käyrät) ¦ Számológép (egyszerű, tudományos, görbék)
+Jeux et puzzle ¦ Pelit ja palapeli ¦ Játékok és puzzle
+Outils de modification (tous les projets) ¦ Muokkaustyökalut (kaikki projektit) ¦ Szerkesztőeszközök (minden projekt)
+Sauvegarde tout de suite ¦ Varmuuskopioi heti ¦ Mentés azonnal
+Nouvelle présentation ou diaporama ¦ Uusi esitys tai diaesitys ¦ Új bemutató vagy diavetítés
+Raccourci ¦ Pikakuvake ¦ Parancsikon
+Onglets à toi ¦ Omat välilehdet ¦ Saját fülek
+Ajouter des raccourcis ¦ Lisää pikakuvakkeita ¦ Parancsikonok hozzáadása
+Écrans et outils ¦ Näkymät ja työkalut ¦ Képernyők és eszközök
+Site ajouté à ta sélection. ¦ Sivusto lisätty valintaasi. ¦ Webhely hozzáadva a kiválasztásodhoz.
+Nouveau projet ({x}) ¦ Uusi projekti ({x}) ¦ Új projekt ({x})
+Projet ({x}) ¦ Projekti ({x}) ¦ Projekt ({x})
+{x} (nouvel onglet) ¦ {x} (uusi välilehti) ¦ {x} (új fül)
+Partie {x}{y} ¦ Osa {x}{y} ¦ Rész {x}{y}
+Raccourci « {x} » retiré ¦ Pikakuvake ”{x}” poistettu ¦ „{x}” parancsikon eltávolítva
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Pikakuvake lisätty uuteen pienoisohjelmaan ”{x}” (kojelauta) ¦ Parancsikon hozzáadva az új „{x}” widgethez (irányítópult)
+Raccourci ajouté dans « {nom} » ¦ Pikakuvake lisätty kohteeseen ”{nom}” ¦ Parancsikon hozzáadva ide: „{nom}”
+# site web avance
+Contenu de l’onglet ¦ Välilehden sisältö ¦ A fül tartalma
+Où a lieu la cousinade ? ¦ Missä sukukokous pidetään? ¦ Hol lesz a családi találkozó?
+Qui contacter ? ¦ Keneen ottaa yhteyttä? ¦ Kivel vedd fel a kapcsolatot?
+Avant après ¦ Ennen ja jälkeen ¦ Előtte utána
+L’arbre de qui ? ¦ Kenen puu? ¦ Kinek a családfája?
+La frise de qui ? ¦ Kenen aikajana? ¦ Kinek az idővonala?
+Le mariage de 1912 ¦ Vuoden 1912 avioliitto ¦ Az 1912-es házasság
+14 mai 1912 · ¦ 14. toukokuuta 1912 · ¦ 1912. május 14. ·
+vers 1880 ¦ noin 1880 ¦ kb. 1880
+bois, laiton ¦ puu, messinki ¦ fa, sárgaréz
+Samedi ¦ Lauantai ¦ Szombat
+Dimanche ¦ Sunnuntai ¦ Vasárnap
+Dis-nous combien vous serez ¦ Kerro, montako teistä tulee ¦ Mondd meg, hányan lesztek
+{nom} et les siens dans l’histoire ¦ {nom} ja hänen sukulaisensa historiassa ¦ {nom} és családja a történetben
+Les nôtres à {x} ¦ Omamme paikassa {x} ¦ A mieink itt: {x}
+# site web blocs
+Quel diagramme ? ¦ Mikä kaavio? ¦ Melyik diagram?
+Graphiques → Mes diagrammes ¦ Kaaviot → Omat diagrammit ¦ Grafikonok → Diagramjaim
+Trois colonnes ¦ Kolme saraketta ¦ Három oszlop
+L’image du site ¦ Sivuston kuva ¦ A webhely képe
+Les images de la galerie ¦ Galleriakuvat ¦ A galéria képei
+De quelle famille parle le site ? (la personne de départ) ¦ Mistä suvusta sivusto kertoo? (lähtöhenkilö) ¦ Melyik családról szól a webhely? (kiindulási személy)
+Quel ancêtre ? ¦ Mikä esi-isä? ¦ Melyik ős?
+Son arbre ¦ Hänen puunsa ¦ Az ő családfája
+Mon atelier ¦ Oma verstaani ¦ Műhelyem
+Titre {x} ¦ Otsikko {x} ¦ Cím {x}
+Diagramme {nom} ¦ Kaavio {nom} ¦ {nom} diagram
+# site web code
+Choisir le mot suivant pareil ¦ Valitse seuraava sama sana ¦ Következő azonos szó kijelölése
+Déplacer la ligne ¦ Siirrä rivi ¦ Sor áthelyezése
+Retrait de la ligne ¦ Rivin sisennys ¦ Sor behúzása
+Remplacer (⌥⌘F) ¦ Korvaa (⌥⌘F) ¦ Csere (⌥⌘F)
+Remplacer celui-ci ¦ Korvaa tämä ¦ Ezt cseréld
+Commenter (⌘/) ¦ Kommentoi (⌘/) ¦ Megjegyzés (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Ei riskiä: muualla voi olla hieman hitaampaa. ¦ Kockázat nélkül: csak máshol kicsit lassabb.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Ei riskiä: muualla useampi paneeli voi jäädä auki. ¦ Kockázat nélkül: máshol több panel is nyitva maradhat.
+# site web
+Entre … et … px ¦ Välillä … ja … px ¦ … és … px között
+Écran tactile (sans souris) ¦ Kosketusnäyttö (ilman hiirtä) ¦ Érintőképernyő (egér nélkül)
+Requête écrite à la main ¦ Käsin kirjoitettu kysely ¦ Kézzel írt lekérdezés
+Contenu principal ¦ Pääsisältö ¦ Fő tartalom
+Menu (tenu à jour) ¦ Valikko (pidetään ajantasaisena) ¦ Menü (naprakészen tartva)
+Panneau de gauche ¦ Vasen paneeli ¦ Bal oldali panel
+Blocs · Pages · Styles ¦ Lohkot · Sivut · Tyylit ¦ Blokkok · Oldalak · Stílusok
+Navigateurs ¦ Selaimet ¦ Böngészők
+Fichiers ouverts ¦ Avoimet tiedostot ¦ Megnyitott fájlok
+Deux fichiers ¦ Kaksi tiedostoa ¦ Két fájl
+Visuel ¦ Visuaalinen ¦ Vizuális
+Panneau de gauche (Blocs, Pages, Styles) ¦ Vasen paneeli (Lohkot, Sivut, Tyylit) ¦ Bal oldali panel (Blokkok, Oldalak, Stílusok)
+Bloc impossible à remplir ¦ Lohkoa ei voi täyttää ¦ A blokk nem tölthető ki
+Tablette paysage ¦ Tabletti vaakatilassa ¦ Táblagép fekvő módban
+Chercher : clic, cacher, charger, liste ¦ Hae: klikkaa, piilota, lataa, luettelo ¦ Keresés: kattintás, elrejtés, betöltés, lista
+Attributs ¦ Attribuutit ¦ Attribútumok
+/ Écrire dans le code ¦ / Kirjoita koodiin ¦ / Írás a kódba
+Norme ¦ Normi ¦ Szabvány
+/ Écrire dans le JS ¦ / Kirjoita JS:ään ¦ / Írás a JS-be
+Sans fond (dessin simple) ¦ Ei taustaa (yksinkertainen piirros) ¦ Háttér nélkül (egyszerű rajz)
+Droite ⟹ ¦ Oikea ⟹ ¦ Jobbra ⟹
+# site web
+Changer de site ¦ Vaihda sivusto ¦ Oldalváltás
+Enregistrer et changer ¦ Tallenna ja vaihda ¦ Mentés és váltás
+Chemin copié. ¦ Polku kopioitu. ¦ Útvonal másolva.
+Feuille de styles (.css) ¦ Tyylitiedosto (.css) ¦ Stílusfájl (.css)
+Supprimer le fichier ¦ Poista tiedosto ¦ Fájl törlése
+J’envoie le site ¦ Lähetän sivustoa ¦ Az oldal küldése folyamatban
+{x}/ supprimé ({y}) ¦ {x}/ poistettu ({y}) ¦ {x}/ törölve ({y})
+« {x} » retiré de la page ¦ ”{x}” poistettu sivulta ¦ „{x}” eltávolítva az oldalról
+Mes sites ({x}) ¦ Omat sivustot ({x}) ¦ Oldalaim ({x})
+{x} (format) ¦ {x} (muoto) ¦ {x} (formátum)
+{x} (plus de 1 Mo) ¦ {x} (yli 1 Mt) ¦ {x} (1 MB-nál nagyobb)
+{x} (8 Mo en tout au plus) ¦ {x} (enintään 8 Mt yhteensä) ¦ {x} (összesen legfeljebb 8 MB)
+{x} (illisible) ¦ {x} (lukukelvoton) ¦ {x} (olvashatatlan)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Lisää paikkoja reittiin (oikea paneeli) ¦ Helyek hozzáadása az útvonalhoz (jobb oldali panel)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Lisää valokuvia, otsikko tai kartta (vasemmalla) ¦ Fényképek, cím vagy térkép hozzáadása (bal oldalt)
+Mon diaporama ¦ Oma diaesitys ¦ Diavetítésem
+Titre sur la carte ¦ Otsikko kartalla ¦ Cím a térképen
+Texte (légende) ¦ Teksti (kuvateksti) ¦ Szöveg (felirat)
+Enregistrement… (⏹ pour arrêter) ¦ Tallennetaan… (⏹ lopettaa) ¦ Felvétel… (⏹ a megállításhoz)
+Planche (6 par page) ¦ Kosketuskuva (6 per sivu) ¦ Kontaktlap (oldalanként 6)
+Les lieux de la vie de qui ? ¦ Kenen elämän paikat? ¦ Kinek az életének helyei?
+{x} Diapositive {y} ¦ {x} Dia {y} ¦ {x} {y}. dia
+Envoi de {a}… ¦ Lähetetään {a}… ¦ {a} feltöltése…
+Voix — {nom} — diapositive {x} ¦ Ääni — {nom} — dia {x} ¦ Hang — {nom} — {x}. dia
+Préparation {a} / {b}… ¦ Valmistellaan {a} / {b}… ¦ {a} / {b} előkészítése…
+{x} — diaporama ¦ {x} — diaesitys ¦ {x} — diavetítés
+# socface
+Ligne suivante › ¦ Seuraava rivi › ¦ Következő sor ›
+Recherche · Archives en ligne ¦ Haku · Verkkoarkistot ¦ Keresés · Online levéltárak
+Relier à {x}{y} · {z} % · {v} ¦ Linkitä kohteeseen {x}{y} · {z} % · {v} ¦ Összekapcsolás ezzel: {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Henkikirja: {x}{y}{z} {v} ¦ {x}{y}{z} {v} népszámlálása
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Jokainen talous pysyy ”Tarkistettavana”, kunnes merkitset ”Tarkistettu kuvasta”. ¦ {x}. Minden háztartás „Ellenőrizendő” marad, amíg be nem jelölöd az „A képen ellenőrizve” lehetőséget.
+Recensement de {x}{y} ¦ Henkikirja: {x}{y} ¦ {x}{y} népszámlálása
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Sovellus ei yhdisty koskaan FranceArchivesiin: se avaa sivun selaimessasi ja lukee vain tiedostot, jotka annat sille. ¦ {x}. Az alkalmazás soha nem csatlakozik a FranceArchives-hoz: megnyitja az oldalt a böngészőben, és csak az általad megadott fájlokat olvassa be.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Sotilaat, vangit ¦ Katonák, foglyok
+Sortie, corps ¦ Lähtö, ruumis ¦ Kilépés, test
+Rubriques ({x}) ¦ Osiot ({x}) ¦ Rovatok ({x})
+# sources ouvertes 4
+Acte, registre ¦ Asiakirja, rekisteri ¦ Bejegyzés, nyilvántartás
+Monument de (commune) ¦ Muistomerkki (kunta) ¦ (település) hadiemlékműve
+Page, image ¦ Sivu, kuva ¦ Oldal, kép
+# sources ouvertes 5
+Militaire, gendarme ¦ Sotilas, poliisi ¦ Katona, csendőr
+Domicile vers 1857 ¦ Asuinpaikka noin 1857 ¦ Lakhely 1857 körül
+Services, campagnes ¦ Palvelukset, sotaretket ¦ Szolgálatok, hadjáratok
+Entreprise (employeur) ¦ Yritys (työnantaja) ¦ Vállalkozás (munkaadó)
+# sources ouvertes 7
+Naissance lue ¦ Syntymä luettuna ¦ Beolvasott születés
+Déjà sur la fiche ¦ Jo kortilla ¦ Már az adatlapon van
+# sources ouvertes
+N° de dossier (cote) ¦ Asianumero (signum) ¦ Aktaszám (jelzet)
+# studio av
+Ajouter des rushes ¦ Lisää raakakuvia ¦ Nyersfelvételek hozzáadása
+Ajouter un rush ¦ Lisää raakakuva ¦ Egy nyersfelvétel hozzáadása
+Ajouter un son ¦ Lisää ääni ¦ Hang hozzáadása
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Äänetön kohta toimii esimerkkinä kohinasta, joka poistetaan kaikkialta. ¦ A hang nélküli részlet példaként szolgál a mindenhol eltávolítandó zajhoz.
+Fixe (pas de mouvement) ¦ Paikallaan (ei liikettä) ¦ Állókép (nincs mozgás)
+Apparaît en fondu ¦ Ilmestyy häivyttäen ¦ Halványulva jelenik meg
+Descend depuis le haut ¦ Laskeutuu ylhäältä ¦ Felülről ereszkedik le
+Monte depuis le bas ¦ Nousee alhaalta ¦ Alulról emelkedik fel
+Grandit ¦ Kasvaa ¦ Nagyobbodik
+Arrive de loin (rapetisse) ¦ Tulee kaukaa (pienenee) ¦ Messziről érkezik (kisebbedik)
+Arrive en tournant ¦ Saapuu pyörien ¦ Forogva érkezik
+Se dévoile de gauche à droite ¦ Paljastuu vasemmalta oikealle ¦ Balról jobbra fedi fel magát
+Aucune (disparaît d’un coup) ¦ Ei mitään (katoaa heti) ¦ Egyik sem (hirtelen eltűnik)
+Disparaît en fondu ¦ Häipyy pois ¦ Halványulva tűnik el
+Rapetisse ¦ Pienenee ¦ Kisebbedik
+Part en tournant ¦ Lähtee pyörien ¦ Forogva távozik
+Devient flou ¦ Muuttuu epätarkaksi ¦ Elmosódottá válik
+S’efface de gauche à droite ¦ Pyyhkiytyy vasemmalta oikealle ¦ Balról jobbra törlődik
+Bat doucement ¦ Sykkii hiljaa ¦ Finoman pulzál
+Flotte ¦ Kelluke ¦ Úszók
+Grossit lentement ¦ Kasvaa hitaasti ¦ Lassan nagyobbodik
+Défile de droite à gauche (bandeau) ¦ Vierii oikealta vasemmalle (nauha) ¦ Jobbról balra görög (szalag)
+Défile vers le haut (générique) ¦ Vierii ylös (lopputekstit) ¦ Felfelé görög (stáblista)
+Légère (petit fichier) ¦ Kevyt (pieni tiedosto) ¦ Könnyű (kis fájl)
+Très haute (gros fichier) ¦ Erittäin korkea (suuri tiedosto) ¦ Nagyon nagy (nagy fájl)
+Vidéo principale (Vidéo 1) ¦ Pääeteneminen (Video 1) ¦ Fő videó (1. videó)
+Vitesse exacte ¦ Tarkka nopeus ¦ Pontos sebesség
+Agrandir (cache les bords) ¦ Suurenna (piilottaa reunat) ¦ Nagyítás (elrejti a széleket)
+cadre blanc ¦ valkoinen kehys ¦ fehér keret
+Boutons de vitesse ¦ Nopeuspainikkeet ¦ Sebességgombok
+Rushes dedans (sous-dossiers compris) ¦ Raakakuvat sisällä (alikansiot mukaan) ¦ Nyersfelvételek benne (almappákkal együtt)
+Mon titre ¦ Oma otsikko ¦ Címem
+Mon montage ¦ Oma leikkaus ¦ Vágásom
+Mise en page (livres de famille) ¦ Sivuasettelu (sukukirjat) ¦ Oldalelrendezés (családi könyvek)
+À droite de l’image ¦ Kuvan oikealla puolella ¦ A kép jobb oldalán
+À gauche de l’image ¦ Kuvan vasemmalla puolella ¦ A kép bal oldalán
+À gauche (comme dans tous les éditeurs) ¦ Vasemmalla (kuten kaikissa editoreissa) ¦ Bal oldalon (mint minden szerkesztőben)
+À côté de l’image (entre l’image et le panneau) ¦ Kuvan vieressä (kuvan ja paneelin välissä) ¦ A kép mellett (a kép és a panel között)
+Tout à droite (après le panneau) ¦ Aivan oikealla (paneelin jälkeen) ¦ Teljesen jobbra (a panel után)
+Comme avant (🎧 Modifier le son) ¦ Kuten ennen (🎧 Muokkaa ääntä) ¦ Mint korábban (🎧 Hang szerkesztése)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Kuten ennen, siistitty (työkalut vasemmalla, palkki alhaalla) ¦ Mint korábban, rendezetten (eszközök balra, sáv lent)
+Le Son rapide ¦ Pikaääni ¦ Gyors hang
+{nom} (montage) ¦ {nom} (leikkaus) ¦ {nom} (vágás)
+Envoi ({x} Mo) ¦ Lähetys ({x} Mt) ¦ Feltöltés ({x} MB)
+Textes {x} ¦ Tekstit {x} ¦ Szövegek {x}
+Suivi… {x} % ¦ Seurataan… {x} % ¦ Követés… {x} %
+Suivi impossible : {x} ¦ Seuranta ei onnistu: {x} ¦ Nem követhető: {x}
+Temps introuvables : {x} ¦ Aikoja ei löydy: {x} ¦ Időpontok nem találhatók: {x}
+Enregistrement… {x} % ¦ Tallennetaan… {x} % ¦ Felvétel… {x} %
+{x} (son) ¦ {x} (ääni) ¦ {x} (hang)
+Taille {x} ¦ Koko {x} ¦ Méret {x}
+Format {x}/{y} ({z}) — ¦ Muoto {x}/{y} ({z}) — ¦ Formátum {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Videoiden tallennus (oletus){x} ¦ Videók mentése (alapértelmezett){x}
+# studio
+G Gras ¦ G Lihavoitu ¦ G Félkövér
+I Italique ¦ I Kursivoitu ¦ I Dőlt
+Menu Fichier ¦ Tiedosto-valikko ¦ Fájl menü
+Menu Objet ¦ Kohde-valikko ¦ Objektum menü
+Menu Affichage ¦ Näkymä-valikko ¦ Nézet menü
+T Texte (T) ¦ T Teksti (T) ¦ T Szöveg (T)
+Barre d’outils · Police et taille (E5) ¦ Työkalurivi · Fontti ja koko (E5) ¦ Eszköztár · Betűtípus és méret (E5)
+Barre d’outils · Gras, italique ¦ Työkalurivi · Lihavointi, kursiivi ¦ Eszköztár · Félkövér, dőlt
+Pᴄ Petites capitales ¦ Pᴄ Pienet versaalit ¦ Pᴄ Kiskapitális
+Barre d’outils · Couleur et surlignage (C2) ¦ Työkalurivi · Väri ja korostus (C2) ¦ Eszköztár · Szín és kiemelés (C2)
+Barre d’outils · Paragraphe ¦ Työkalurivi · Kappale ¦ Eszköztár · Bekezdés
+Barre d’outils · Insérer ¦ Työkalurivi · Lisää ¦ Eszköztár · Beszúrás
+Barre d’outils · Relecture ¦ Työkalurivi · Tarkistus ¦ Eszköztár · Átnézés
+Barre d’outils · Police et gras ¦ Työkalurivi · Fontti ja lihavointi ¦ Eszköztár · Betűtípus és félkövér
+Barre d’outils · Couleurs (C2) ¦ Työkalurivi · Värit (C2) ¦ Eszköztár · Színek (C2)
+Barre d’outils · Format de cellule ¦ Työkalurivi · Solun muoto ¦ Eszköztár · Cellaformátum
+.0 Une décimale de moins ¦ .0 Yksi desimaali vähemmän ¦ .0 Egy tizedesjeggyel kevesebb
+.00 Une décimale de plus ¦ .00 Yksi desimaali lisää ¦ .00 Egy tizedesjeggyel több
+Barre d’outils · Bordures ¦ Työkalurivi · Reunat ¦ Eszköztár · Szegélyek
+Barre d’outils · Trier, filtrer, Σ ¦ Työkalurivi · Lajittelu, suodatus, Σ ¦ Eszköztár · Rendezés, szűrés, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Summa, keskiarvo, lukumäärä ¦ Σ ▾ Összeg, átlag, darabszám
+Barre d’outils · Graphique ¦ Työkalurivi · Kaavio ¦ Eszköztár · Grafikon
+Menu Aligner ¦ Tasaus-valikko ¦ Igazítás menü
+Menu Blason ¦ Vaakuna-valikko ¦ Címer menü
+Plume (clic : point, glisser : courbe) (P) ¦ Kynä (napsautus: piste, vedä: kaari) (P) ¦ Toll (kattintás: pont, húzás: görbe) (P)
+100 %+Ajuster1:1 ¦ 100 %+Sovita 1:1 ¦ 100 %+Illesztés 1:1
+Taille 18 [ ] ¦ Koko 18 [ ] ¦ Méret 18 [ ]
+Opacité 100 % ¦ Peittävyys 100 % ¦ Átlátszatlanság 100 %
+Gomme (E) ¦ Pyyhekumi (E) ¦ Radír (E)
+Exposition 0 ¦ Valotus 0 ¦ Expozíció 0
+Luminosité 0 ¦ Kirkkaus 0 ¦ Fényerő 0
+Contraste 0 ¦ Kontrasti 0 ¦ Kontraszt 0
+Ombres 0 ¦ Varjot 0 ¦ Árnyékok 0
+Hautes lumières 0 ¦ Kirkkaat alueet 0 ¦ Csúcsfények 0
+Saturation 0 ¦ Kylläisyys 0 ¦ Telítettség 0
+Chaleur 0 ¦ Lämpö 0 ¦ Melegség 0
+Noir et blanc Sépia Négatif ¦ Mustavalkoinen Seepia Negatiivi ¦ Fekete-fehér Szépia Negatív
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Napsauta käyrää: lisää piste · vedä: siirrä sitä ¦ Kattintás a görbén: pont hozzáadása · húzás: áthelyezés
+Onglets de droite ¦ Oikean puolen välilehdet ¦ Jobb oldali fülek
+Menu Page ¦ Sivu-valikko ¦ Oldal menü
+utiliser ¦ käytä ¦ használat
+Filtre dynamique ¦ Älysuodatin ¦ Intelligens szűrő
+Calque de texte ¦ Tekstitaso ¦ Szöveg réteg
+Calque de motif ¦ Kuviotaso ¦ Minta réteg
+fx Effets ¦ fx Tehosteet ¦ fx Effektek
+Gamme agrandie ¦ Laajennettu sävyalue ¦ Bővített gamut
+Calque de colorisation ¦ Värityskerros ¦ Színezési réteg
+Calque de couleurs (pinceau) ¦ Värikerros (sivellin) ¦ Színréteg (ecset)
+Ma retouche ¦ Oma retusointi ¦ Saját retusálás
+Projets de retouche ¦ Retusointiprojektit ¦ Retusálási projektek
+Utiliser comme portraits ({x}) ¦ Käytä muotokuvina ({x}) ¦ Portréként használat ({x})
+({x} touches) ¦ ({x} kosketusta) ¦ ({x} érintés)
+# successions
+Meubles, linge, outils ¦ Huonekalut, liinavaatteet, työkalut ¦ Bútorok, textíliák, szerszámok
+Autre bien ¦ Muu omaisuus ¦ Más vagyon
+Transmission ¦ Perintö ¦ Átruházás
+Nouvel acte ¦ Uusi asiakirja ¦ Új bejegyzés
+1 200 livres 5 sols ¦ 1 200 livreä 5 soolia ¦ 1 200 livre 5 sols
+{x} L’acte ¦ {x} Asiakirja ¦ {x} Az okirat
+# successoral dossiers
+Dans une généalogie à part ¦ Erillisessä sukupuussa ¦ Külön családfában
+# successoral droit
+Voisins, mairie ¦ Naapurit, kunnantalo ¦ Szomszédok, városháza
+Mort avant ¦ Kuoli aiemmin ¦ Korábban meghalt
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Kuollut ennen tai luopunut: edustettuna ¦ Elhunyt, vagy lemondott: képviselve
+# successoral plus7
+Valide ¦ Voimassa ¦ Érvényes
+Bientôt expirée ¦ Umpeutuu pian ¦ Hamarosan lejár
+Expirée ¦ Umpeutunut ¦ Lejárt
+Pas notée ¦ Ei merkitty ¦ Nincs feljegyezve
+# suivi fiche
+Patte gauche ¦ Vasen jalka ¦ Bal láb
+Patte droite ¦ Oikea jalka ¦ Jobb láb
+Baguage ¦ Rengastus ¦ Gyűrűzés
+Adulte ¦ Aikuinen ¦ Felnőtt
+15 chiffres ¦ 15 numeroa ¦ 15 számjegy
+Nom scientifique ¦ Tieteellinen nimi ¦ Tudományos név
+12 mai 2025 ¦ 12. toukokuuta 2025 ¦ 2025. május 12.
+Perdu de vue ¦ Kadonnut näkyvistä ¦ Szem elől tévesztve
+Gauche, en bas ¦ Vasemmalla, alhaalla ¦ Bal, lent
+Oreille gauche ¦ Vasen korva ¦ Bal fül
+Couleurs seules ¦ Vain värit ¦ Csak színek
+Autre cause ¦ Muu syy ¦ Más ok
+depuis ¦ lähtien ¦ óta
+parcourus ¦ kuljettu ¦ bejárt
+Retirer les points ¦ Poista pisteet ¦ Pontok eltávolítása
+{x} MARQUE ¦ {x} MERKINTÄ ¦ {x} JELÖLÉS
+depuis {x}{y} ¦ lähtien {x}{y} ¦ {x}{y} óta
+{nom} · observations ¦ {nom} · havainnot ¦ {nom} · megfigyelések
+# suivi partage
+Les photos et les sons ¦ Valokuvat ja äänet ¦ Fényképek és hangok
+Conflits ¦ Ristiriidat ¦ Ütközések
+Garder le mien ¦ Säilytä omani ¦ Az enyémet tartsd meg
+Prendre le sien ¦ Ota heidän omansa ¦ Vedd át a másikét
+Garder le mien (« {x} ») ¦ Säilytä omani (”{x}”) ¦ Az enyémet tartsd meg („{x}”)
+Prendre le sien (« {x} ») ¦ Ota heidän omansa (”{x}”) ¦ Vedd át a másikét („{x}”)
+# suivi soins
+Dernier poids (g) ¦ Viimeisin paino (g) ¦ Utolsó súly (g)
+Yeux ouverts ¦ Silmät auki ¦ Nyitott szemek
+# suivi
+Lue en entier ¦ Luettu kokonaan ¦ Teljes egészében elolvasva
+Lecture partielle ¦ Osittainen luenta ¦ Részleges olvasat
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Milloin, missä, kuka nähtiin ja oliko rengas luettu oikein. ¦ Mikor, hol, kit láttak, és sikerült-e helyesen leolvasni a gyűrűt.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Paikan päivätyt laskennat (yöpymispaikka, pesät…) ja niiden käyrä. ¦ Egy helyszín dátumozott számlálásai (éjszakai szálláshely, fészkek…) és görbéjük.
+animaux vus par mois ¦ eläimiä nähtynä kuukaudessa ¦ havonta látott állatok
+Causes de blessures les plus fréquentes ¦ Yleisimmät vammojen syyt ¦ A sérülések leggyakoribb okai
+Dortoir ¦ Yöpymispaikka ¦ Éjszakai szálláshely
+Jeunes ¦ Poikaset ¦ Fiatalok
+Espèce et site de la page enregistrés. ¦ Sivun laji ja paikka tallennettu. ¦ A lap fajának és helyszínének mentése megtörtént.
+Page renommée. ¦ Sivu nimettiin uudelleen. ¦ Lap átnevezve.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Lohko lisätty kojelautaan, sivu ”Yleiskuva” ¦ Blokk hozzáadva az irányítópulthoz, „Áttekintés” oldal
+animaux suivis ¦ seurattuja eläimiä ¦ nyomon követett állatok
+observations · ¦ havaintoa · ¦ megfigyelések ·
+Animaux vus par mois · ¦ Eläimiä nähtynä kuukaudessa · ¦ Havonta látott állatok ·
+Jamais revus depuis ¦ Ei nähty uudelleen sitten ¦ Óta nem látták újra
+Site de suivi (facultatif) ¦ Seurantapaikka (valinnainen) ¦ Megfigyelési hely (nem kötelező)
+Code lu ¦ Luettu koodi ¦ Beolvasott kód
+Photos, sons ¦ Valokuvat, äänet ¦ Fényképek, hangok
+Listes · Animaux ¦ Luettelot · Eläimet ¦ Listák · Állatok
+Sites ¦ Paikat ¦ Helyszínek
+Pas revus depuis 6 mois ¦ Ei nähty 6 kuukauteen ¦ 6 hónapja nem látták
+Vus il y a longtemps ¦ Nähty kauan sitten ¦ Régen látták
+Listes · Recensement ¦ Luettelot · Henkikirja ¦ Listák · Népszámlálás
+Comptages ¦ Laskennat ¦ Számlálások
+observations ¦ havainnot ¦ megfigyelések
+Suivi depuis ¦ Seurattu lähtien ¦ Követés kezdete
+mars 2024 ¦ maaliskuuta 2024 ¦ 2024. március
+2 janvier 2026 ¦ 2. tammikuuta 2026 ¦ 2026. január 2.
+Membres actuels ¦ Nykyiset jäsenet ¦ Jelenlegi tagok
+« {nom} » s’affichera à l’ouverture. ¦ ”{nom}” näytetään avattaessa. ¦ A(z) „{nom}” megnyitáskor jelenik meg.
+observations · {x} ¦ havaintoa · {x} ¦ megfigyelések · {x}
+{nom} — observations ¦ {nom} — havainnot ¦ {nom} — megfigyelések
+Tous les points ({x}) ¦ Kaikki pisteet ({x}) ¦ Összes pont ({x})
+# tableur base
+Ne plus tenir à jour ¦ Lopeta päivittäminen ¦ Ne tartsd tovább naprakészen
+N° maison ¦ Talon nro ¦ Házszám
+N° ménage ¦ Talouden nro ¦ Háztartásszám
+Patron ¦ Työnantaja ¦ Munkaadó
+# tableur cibles
+Fiche (se relie dans la page) ¦ Kortti (yhdistyy sivulla) ¦ Adatlap (a lapon kapcsolódik)
+# tableur outils
+Remplissage instantané ¦ Pikatäyttö ¦ Azonnali kitöltés
+Sous-totaux ¦ Välisummat ¦ Részösszegek
+Replier le détail ¦ Tiivistä tiedot ¦ Részletek összecsukása
+Déplier le détail ¦ Laajenna tiedot ¦ Részletek kibontása
+Valeur cible ¦ Tavoitearvo ¦ Célérték
+Mini-graphique ¦ Minikaavio ¦ Minidiagram
+Sous-totaux {x} ¦ Välisummat {x} ¦ Részösszegek {x}
+# tableur plus
+Tableau croisé dynamique ¦ Pivot-taulukko ¦ Kimutatás
+# tableur v1a
+Revenir à une version ¦ Palauta versio ¦ Visszaállítás egy verzióra
+Doublons approchants ¦ Lähes kaksoiskappaleet ¦ Hasonló duplikátumok
+# tableur
+N° foyer ¦ Talouden nro ¦ Háztartásszám
+Parrain / témoin ¦ Kummisetä / todistaja ¦ Keresztapa / tanú
+Abonnements ¦ Tilaukset ¦ Előfizetések
+Acte de mariage (AD) ¦ Avioliittoasiakirja (AD) ¦ Házassági anyakönyvi kivonat (AD)
+Abonnement en ligne ¦ Verkkotilaus ¦ Online előfizetés
+Sols ¦ Sols ¦ Sols
+En deniers ¦ Denaareina ¦ Denárban
+Soit (livres, sols, deniers) ¦ Eli (livres, sols, deniers) ¦ Azaz (livre, sols, denier)
+Matricules ¦ Sotilasrekisterit ¦ Katonai törzskönyvek
+Saisie ¦ Syöttö ¦ Adatbevitel
+Mise en forme effacée ¦ Muotoilu tyhjennetty ¦ Formázás törölve
+Effacer tout ¦ Tyhjennä kaikki ¦ Mindent töröl
+Recopie ¦ Täyttö ¦ Kitöltés
+Texte en colonnes ¦ Teksti sarakkeisiin ¦ Szöveg oszlopokra
+Nouvelle feuille ¦ Uusi taulukko ¦ Új munkalap
+Ranger les feuilles ¦ Järjestä taulukot ¦ Munkalapok rendezése
+# tabs
+Diagrammes (Graphiques) ¦ Diagrammit (Kaaviot) ¦ Diagramok (Grafikonok)
+Statistiques (Graphiques) ¦ Tilastot (Kaaviot) ¦ Statisztikák (Grafikonok)
+Mes graphiques (Graphiques) ¦ Omat kaaviot (Kaaviot) ¦ Saját grafikonjaim (Grafikonok)
+largeur habituelle ¦ tavallinen leveys ¦ szokásos szélesség
+Mon bureau de recherche ¦ Tutkimustyöpöytäni ¦ Kutatóasztalom
+Le coin de la famille ¦ Perheen nurkka ¦ A család sarka
+dupliquer ¦ kaksinkertaistaa ¦ duplikálás
+Fichier d’onglet illisible ¦ Välilehden tiedosto on luettamaton ¦ Olvashatatlan fülfájl
+Raccourci vers un écran ¦ Pikakuvake näkymään ¦ Parancsikon egy képernyőhöz
+Copie du tableau de bord ¦ Kojelaudan kopio ¦ Az irányítópult másolata
+Un de mes onglets ¦ Yksi välilehdistäni ¦ Egyik füled
+Mon tableau de bord ¦ Kojelautani ¦ Irányítópultom
+À moi ¦ Minun ¦ Saját
+un graphique ¦ yksi kaavio ¦ egy grafikon
+Onglet importé ¦ Tuotu välilehti ¦ Importált fül
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ Kojelaudan {x} pienoisohjelmaa samassa järjestyksessä, järjestä ne haluamallasi tavalla. ¦ Az irányítópult {x} widgetje ugyanebben a sorrendben, tetszés szerint rendezhető.
+après « {x} » ¦ ”{x}”:n jälkeen ¦ „{x}” után
+# telech i
+Sucreries ¦ Sokeritehtaat ¦ Cukorgyárak
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); linkit virallisiin rekistereihin ¦ Wikidata (CC0); linkek a hivatalos anyakönyvekhez
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · sotamuistomerkit ¦ Wikidata · hősi emlékművek
+Vaut ¦ Vastaa ¦ Érték
+# terre mots
+Son nom et ses habitants ¦ Sen nimi ja asukkaat ¦ Neve és lakosai
+Sorte de mot ¦ Sanaluokka ¦ Szótípus
+Citation (anglais) ¦ Sitaatti (englanti) ¦ Idézet (angol)
+# tools
+Depuis (si connu) ¦ Lähtien (jos tiedossa) ¦ Mióta (ha ismert)
+Envoyer mes modifications ¦ Lähetä omat muutokset ¦ Változtatásaim küldése
+Paquet illisible ¦ Luettamaton paketti ¦ Olvashatatlan csomag
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Merkitse ne, mitä hyväksyt. Ristiriidat (olet muuttanut samaa asiaa myös itse) on jätetty merkitsemättä: tarkista ne. ¦ {x}{y}. Jelöld be, amit elfogadsz. Az ütközések (te is ugyanazt módosítottad) nincsenek bejelölve: nézd meg őket.
+# traitement texte cmd
+Clic ¦ Napsautus ¦ Kattintás
+# traitement texte fichiers
+Compte rendu de recherche ¦ Tutkimusraportti ¦ Kutatási jelentés
+# traitement texte fusion
+Fiche d’identité ¦ Henkilökortti ¦ Személyi adatlap
+Ce que je sais d’autre ¦ Mitä muuta tiedän ¦ Egyéb, amit tudok
+# traitement texte outils
+Ce que la famille raconte ¦ Mitä perhe kertoo ¦ Amit a család mesél
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Muistot, anekdootit, mitä kerrottiin hänestä ¦ Emlékek, anekdoták, mit mondtak róla
+Les questions de départ, les personnes ¦ Lähtökysymykset, henkilöt ¦ Kiinduló kérdések, személyek
+Prochaine cote à voir ¦ Seuraava signum tarkastettavaksi ¦ Következő megnézendő jelzet
+Une lettre à écrire ¦ Kirje kirjoitettavaksi ¦ Írandó levél
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Mitä haluan selvittää, yhdessä tai kahdessa lauseessa. ¦ Mit szeretnék kideríteni, egy-két mondatban.
+Ce que l’on sait déjà ¦ Mitä jo tiedetään ¦ Ami már ismert
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Mikä täsmää, mikä on ristiriidassa, hypoteesit ¦ Ami egyezik, ami ellentmond, a feltevések.
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Mitä päättelen, ja mitä vielä on etsittävä ¦ Amit megállapítok, és amit még kutatni kell.
+Le texte de l’acte, ligne à ligne ¦ Asiakirjan teksti, rivi riviltä ¦ Az anyakönyvi bejegyzés szövege, soronként
+Un sous-titre ¦ Alaotsikko ¦ Alcím
+Diagramme illisible. ¦ Kaavio on luettamaton. ¦ Olvashatatlan diagram.
+# transcribe
+Grec ancien ¦ Muinainen kreikka ¦ Ógörög
+Avant « Mettre dans la {x} » ¦ Ennen ”Siirrä {x}-kohtaan” ¦ „Ide tedd: {x}” előtt
+# tresors ciel
+Croix du Sud ¦ Eteläristi ¦ Déli Kereszt
+# tresors listes
+Bougies ¦ Kynttilät ¦ Gyertyák
+Sans mot de passe ¦ Ilman salasanaa ¦ Jelszó nélkül
+Actes manquants ¦ Puuttuvat asiakirjat ¦ Hiányzó bejegyzések
+Listes › Actes manquants ¦ Luettelot › Puuttuvat asiakirjat ¦ Listák › Hiányzó bejegyzések
+# tresors lot21b
+Cuisine bretonne ¦ Bretagnen keittiö ¦ Breton konyha
+Cuisine provençale ¦ Provencen keittiö ¦ Provence-i konyha
+Cuisine normande ¦ Normandian keittiö ¦ Normann konyha
+Cuisine française ¦ Ranskalainen keittiö ¦ Francia konyha
+{x} (Wikipédia) — {y} ¦ {x} (Wikipedia) — {y} ¦ {x} (Wikipédia) — {y}
+{x} (Wikipédia) ¦ {x} (Wikipedia) ¦ {x} (Wikipédia)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Syntymästäni on jo kauan aikaa ¦ Régen születtem.
+Je suis née il y a bien longtemps ¦ Syntymästäni on jo kauan aikaa ¦ Régen születtem.
+# tresors lot28d
+Sol♯ ¦ Sol♯ ¦ Szol♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Missä synnyit ja missä talossa kasvoit? ¦ Hol születtél, és melyik házban nőttél fel?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Kuka oli sinulle tärkein ihminen lapsena? ¦ Ki volt a legfontosabb személy számodra gyerekkorodban?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Mihin ikään asti kävit koulua ja miksi? ¦ Meddig jártál iskolába, és miért?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Mistä ammatissasi olet eniten ylpeä? ¦ Mire vagy a legbüszkébb a szakmádban?
+# tresors t2 livret
+Sommaire (titre) ¦ Sisällys (otsikko) ¦ Tartalomjegyzék (cím)
+# tresors widgets
+Il y a 100 ans ¦ 100 vuotta sitten ¦ 100 évvel ezelőtt
+Gros titre ¦ Iso otsikko ¦ Főcím
+Autres nouvelles ¦ Muut uutiset ¦ Egyéb hírek
+# tresors
+Tampons ¦ Leimat ¦ Bélyegzők
+# vector cards
+Menu 10 × 25 cm ¦ Menu 10 × 25 cm ¦ Menü 10 × 25 cm
+Marque-page 5 × 15 cm ¦ Kirjanmerkki 5 × 15 cm ¦ Könyvjelző 5 × 15 cm
+Affiche A4 (21 × 29,7 cm) ¦ Juliste A4 (21 × 29,7 cm) ¦ A4-es plakát (21 × 29,7 cm)
+Affiche A3 (29,7 × 42 cm) ¦ Juliste A3 (29,7 × 42 cm) ¦ A3-as plakát (29,7 × 42 cm)
+Affiche 40 × 60 cm ¦ Juliste 40 × 60 cm ¦ Plakát 40 × 60 cm
+Affiche A2 (42 × 59,4 cm) ¦ Juliste A2 (42 × 59,4 cm) ¦ A2-es plakát (42 × 59,4 cm)
+Affiche 50 × 70 cm ¦ Juliste 50 × 70 cm ¦ Plakát 50 × 70 cm
+Affiche A1 (59,4 × 84,1 cm) ¦ Juliste A1 (59,4 × 84,1 cm) ¦ A1-es plakát (59,4 × 84,1 cm)
+Affiche 60 × 80 cm ¦ Juliste 60 × 80 cm ¦ Plakát 60 × 80 cm
+Écran et réseaux ¦ Näyttö ja sosiaalinen media ¦ Képernyő és közösségi média
+Carré (1080 × 1080 px) ¦ Neliö (1080 × 1080 px) ¦ Négyzet (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ Sähköposti (600 × 800 px) ¦ E-mail (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ 16:9-näyttö (1920 × 1080 px) ¦ 16:9-es képernyő (1920 × 1080 px)
+Deuil (bordure noire) ¦ Suru (musta reunus) ¦ Gyász (fekete keret)
+Poids, taille ¦ Paino, pituus ¦ Súly, magasság
+La cérémonie sera suivie d’un repas en famille ¦ Vihkimistä seuraa perheen yhteinen ateria ¦ A szertartást családi lakoma követi
+Les mariés (grand) ¦ Vihityt (iso) ¦ A házaspár (nagy)
+La famille (grand) ¦ Perhe (iso) ¦ A család (nagy)
+Noces (anniversaire de mariage) ¦ Hääpäivä (avioliiton vuosipäivä) ¦ Házassági évforduló
+Les époux (grand) ¦ Puolisot (iso) ¦ A házastársak (nagy)
+Texte de l’avis ¦ Ilmoituksen teksti ¦ Hirdetmény szövege
+Vous êtes invités ¦ Sinut on kutsuttu ¦ Meghívást kaptál
+Menu, programme ¦ Menu, ohjelma ¦ Menü, program
+Filets ¦ Viivat ¦ Szegélyek
+Quatre-feuilles ¦ Nelilehti ¦ Négylevelű
+Rosace double ¦ Kaksinkertainen ruusuke ¦ Dupla rozetta
+Filet double ¦ Kaksoisviiva ¦ Dupla szegély
+Recto-verso ¦ Kaksipuolinen ¦ Kétoldalas
+Dos (4e de couverture) ¦ Takakansi (4. kansi) ¦ Hátlap (4. borító)
+Rabat (se replie dedans) ¦ Läppä (taittuu sisään) ¦ Fülhajtás (befelé hajtódik)
+Volet 4 ¦ Paneeli 4 ¦ 4. lap
+Volet 3 ¦ Paneeli 3 ¦ 3. lap
+Ses enfants et toute la famille ¦ Heidän lapsensa ja koko perhe ¦ Gyermekeik és az egész család
+Noces de diamant ¦ Timanttihäät ¦ Gyémántlakodalom
+Noces ¦ Häävuosipäivä ¦ Házassági évforduló
+De la part de la famille. ¦ Perheeltä. ¦ A család részéről.
+Pliage ¦ Taittaminen ¦ Hajtogatás
+# vector map
+Plan ancien (parchemin) ¦ Vanha kartta (pergamentti) ¦ Régi térkép (pergamen)
+Voies ¦ Tiet ¦ Utak
+Grande route (nationale) ¦ Valtatie ¦ Főút (országút)
+Courbe de niveau ¦ Korkeuskäyrä ¦ Szintvonal
+Limite de province, de région ¦ Maakunnan, alueen raja ¦ Tartomány-, régióhatár
+Limite de département ¦ Departementin raja ¦ Megyehatár
+Limite de canton ¦ Kantonin raja ¦ Kantonhatár
+Limite de commune ¦ Kunnan raja ¦ Községhatár
+Limite de paroisse ¦ Seurakunnan raja ¦ Plébániahatár
+Limite de domaine, de seigneurie ¦ Kartanon, herraskartanon raja ¦ Birtok-, uradalomhatár
+Parc, jardin ¦ Puisto, puutarha ¦ Park, kert
+Parcelle (cadastre) ¦ Tontti (kataster) ¦ Telek (kataszter)
+Usine, manufacture ¦ Tehdas, verstas ¦ Gyár, manufaktúra
+Fontaine, lavoir ¦ Kaivo, pesutupa ¦ Kút, mosóház
+Arbre remarquable ¦ Merkittävä puu ¦ Figyelemre méltó fa
+Pont (symbole) ¦ Silta (symboli) ¦ Híd (jelkép)
+Port, quai ¦ Satama, laituri ¦ Kikötő, rakpart
+Repère (famille) ¦ Merkki (suku) ¦ Jelölő (család)
+Ville (rond) ¦ Kaupunki (ympyrä) ¦ Város (kör)
+Hameau (point) ¦ Kylä (piste) ¦ Falu (pont)
+Rue (texte libre) ¦ Katu (vapaa teksti) ¦ Utca (szabad szöveg)
+Cartouche (titre) ¦ Kartussi (otsikko) ¦ Címkartus (cím)
+Légende (automatique) ¦ Selite (automaattinen) ¦ Jelmagyarázat (automatikus)
+Cadre de carte (tout autour) ¦ Kartan kehys (kaikkialla ympärillä) ¦ Térképkeret (körben)
+Routes et chemins ¦ Tiet ja polut ¦ Utak és ösvények
+Habillage (échelle, légende…) ¦ Koristeet (mittakaava, selite…) ¦ Díszítés (léptékjelző, jelmagyarázat…)
+Mon élément ¦ Oma elementti ¦ Saját elemem
+Zones (forêt, champ, lac, bourg…) ¦ Alueet (metsä, pelto, järvi, kylä…) ¦ Területek (erdő, mező, tó, falu…)
+Bâtiment (glisser un rectangle) ¦ Rakennus (vedä suorakulmio) ¦ Épület (húzz téglalapot)
+Limites, murs, haies, relief ¦ Rajat, muurit, aidat, maasto ¦ Határvonalak, falak, sövények, domborzat
+Bâtiment (rectangle) ¦ Rakennus (suorakulmio) ¦ Épület (téglalap)
+Trait (route, rivière, limite…) ¦ Viiva (tie, joki, raja…) ¦ Vonal (út, folyó, határ…)
+Zone (forêt, champ, lac…) ¦ Alue (metsä, pelto, järvi…) ¦ Terület (erdő, mező, tó…)
+Nom de lieu ¦ Paikannimi ¦ Helynév
+Montrer le groupe ¦ Näytä ryhmä ¦ A csoport megjelenítése
+A3 paysage ¦ A3 vaaka ¦ A3 fekvő
+A2 paysage ¦ A2 vaaka ¦ A2 fekvő
+un carreau ¦ yksi ruutu ¦ egy négyzet
+Plan de ¦ Kartta ¦ Térkép:
+Relier à un lieu ¦ Linkitä paikkaan ¦ Összekapcsolás helyhez
+Largeur couverte ¦ Peitetty leveys ¦ Lefedett szélesség
+Fichier de l’ordinateur ¦ Tiedosto tietokoneelta ¦ Fájl a számítógépről
+Poser sur le plan ¦ Aseta karttaan ¦ Ráhelyezés a térképre
+Image de référence retirée ¦ Viitekuva poistettu ¦ Referenciakép eltávolítva
+Prendre le papier ¦ Ota paperi ¦ Papír felvétele
+Garder mon fond ¦ Säilytä taustani ¦ Háttér megtartása
+Plan : réglage ¦ Kartta: asetus ¦ Térkép: beállítás
+Habillage : un clic pour le poser ¦ Koriste: yksi napsautus asettaa sen ¦ Díszítés: egy kattintás az elhelyezéshez
+Glisse l’image de référence pour la caler sous le dessin ¦ Vedä viitekuva kohdistaaksesi sen piirroksen alle ¦ Húzd a referenciaképet a rajz alá igazításhoz
+{x} · un carreau ¦ {x} · yksi ruutu ¦ {x} · egy négyzet
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: yksi napsautus pistettä kohden (vedä: käyrä vapaalla kädellä) · kaksoisnapsautus tai Enter lopettaa · käyrät tasoittuvat itsestään ¦ {x}: egy kattintás pontonként (húzás: kézzel rajzolt görbe) · dupla kattintás vagy Enter a befejezéshez · a görbék maguktól simulnak
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: yksi napsautus kulmaa kohden · napsauta 1. pistettä, kaksoisnapsautus tai Enter sulkee ¦ {x}: egy kattintás sarkonként · kattintás az 1. pontra, dupla kattintás vagy Enter a záráshoz
+# vector plus
+Ligne de cote ¦ Mittaviiva ¦ Méretvonal
+Grille de perspective ¦ Perspektiiviverkko ¦ Perspektívarács
+Point de fuite gauche ¦ Vasen kadonpiste ¦ Bal eltűnési pont
+Point de fuite droit ¦ Oikea kadonpiste ¦ Jobb eltűnési pont
+Grille de perspective cachée ¦ Piilotettu perspektiiviverkko ¦ Rejtett perspektívarács
+Plume (épais au milieu) ¦ Kynä (paksu keskeltä) ¦ Toll (közepén vastag)
+Pinceau (irrégulier) ¦ Sivellin (epäsäännöllinen) ¦ Ecset (egyenetlen)
+# vector seal
+Encre rouge ¦ Punainen muste ¦ Vörös tinta
+Couleur d’origine ¦ Alkuperäinen väri ¦ Eredeti szín
+Capitales romaines ¦ Roomalaiset isot kirjaimet ¦ Római nagybetűk
+— Lettres seules ¦ — Vain kirjaimet ¦ — Csak betűk
+Cire rouge ¦ Punainen vaha ¦ Vörös viasz
+Cire verte ¦ Vihreä vaha ¦ Zöld viasz
+Cire noire (deuil) ¦ Musta vaha (suru) ¦ Fekete viasz (gyász)
+Cire ¦ Vaha ¦ Viasz
+Reflet de l’empreinte ¦ Sinetin heijastus ¦ Lenyomat fénye
+Filet intérieur ¦ Sisäviiva ¦ Belső szegély
+Bout du ruban ¦ Nauhan pää ¦ Szalagvég
+Monogramme, cachet, tampon ¦ Monogrammi, sinetti, leima ¦ Monogram, pecsét, bélyegző
+Encre ↔ papier ¦ Muste ↔ paperi ¦ Tinta ↔ papír
+Monogramme, cachet ¦ Monogrammi, sinetti ¦ Monogram, pecsét
+{x} (ombre) ¦ {x} (varjo) ¦ {x} (árnyék)
+{x} (reflet) ¦ {x} (heijastus) ¦ {x} (fény)
+Monogramme {x} ¦ Monogrammi {x} ¦ {x} monogram
+Sceau {x} ¦ Sinetti {x} ¦ {x} pecsét
+# vector tree
+Parchemin ancien ¦ Vanha pergamentti ¦ Régi pergamen
+Moderne (pastel) ¦ Moderni (pastelli) ¦ Modern (pasztell)
+Aquarelle (doux) ¦ Akvarelli (pehmeä) ¦ Akvarell (lágy)
+Cadre 30 × 40 ¦ Kehys 30 × 40 ¦ Keret 30 × 40
+Cadre 40 × 50 ¦ Kehys 40 × 50 ¦ Keret 40 × 50
+Affiche 50 × 70 ¦ Juliste 50 × 70 ¦ Plakát 50 × 70
+Affiche 60 × 80 ¦ Juliste 60 × 80 ¦ Plakát 60 × 80
+Affiche 70 × 100 ¦ Juliste 70 × 100 ¦ Plakát 70 × 100
+Grande affiche 100 × 140 ¦ Suuri juliste 100 × 140 ¦ Nagy plakát 100 × 140
+Rouleau 90 × 200 ¦ Rulla 90 × 200 ¦ Tekercs 90 × 200
+Roue (cercle complet) ¦ Pyörä (täysi ympyrä) ¦ Kerék (teljes kör)
+Tronc ¦ Runko ¦ Törzs
+Tronc et branches ¦ Runko ja oksat ¦ Törzs és ágak
+Papier (fond) ¦ Paperi (tausta) ¦ Papír (háttér)
+Encre (textes, traits) ¦ Muste (tekstit, viivat) ¦ Tinta (szövegek, vonalak)
+Case de la personne ¦ Henkilön ruutu ¦ A személy mezője
+Côté paternel (2e teinte) ¦ Isän puoli (2. sävy) ¦ Apai oldal (2. árnyalat)
+Côté maternel (2e teinte) ¦ Äidin puoli (2. sävy) ¦ Anyai oldal (2. árnyalat)
+Cases vides ¦ Tyhjät ruudut ¦ Üres mezők
+Tronc, branches, liens ¦ Runko, oksat, linkit ¦ Törzs, ágak, kapcsolatok
+Feuilles (2e teinte) ¦ Lehdet (2. sävy) ¦ Levelek (2. árnyalat)
+Feuilles (3e teinte) ¦ Lehdet (3. sävy) ¦ Levelek (3. árnyalat)
+Mes formats ¦ Omat muotoni ¦ Saját formátumaim
+Côté paternel / maternel ¦ Isän / äidin puoli ¦ Apai / anyai oldal
+Hommes / femmes ¦ Miehet / naiset ¦ Férfiak / nők
+Dégradé par génération ¦ Sukupolvikohtainen liukuväri ¦ Generációnkénti átmenet
+Prénom NOM sur une ligne ¦ Etunimi SUKUNIMI yhdellä rivillä ¦ KERESZTNÉV VEZETÉKNÉV egy sorban
+{x}. (à trouver) ¦ {x}. (löydettävä) ¦ {x}. (megtalálandó)
+Lien {x} ¦ Linkki {x} ¦ {x} kapcsolat
+Ornement {x} ¦ Koriste {x} ¦ {x} díszítés
+# vector
+Parti %a et %b ¦ Pystysuunnassa jaettu: %a ja %b ¦ Függőlegesen osztott: %a és %b
+Coupé %a et %b ¦ Vaakasuunnassa jaettu: %a ja %b ¦ Vízszintesen osztott: %a és %b
+Tranché %a et %b ¦ Vinosti jaettu: %a ja %b ¦ Átlósan osztott: %a és %b
+Taillé %a et %b ¦ Vinosti jaettu (vasen): %a ja %b ¦ Balra átlósan osztott: %a és %b
+Or : points ¦ Kulta: pisteet ¦ Arany: pontok
+Argent : uni (blanc) ¦ Hopea: yksivärinen (valkoinen) ¦ Ezüst: egyszínű (fehér)
+Gueules : traits verticaux ¦ Punainen: pystyviivat ¦ Vörös: függőleges vonalak
+Azur : traits horizontaux ¦ Sininen: vaakaviivat ¦ Kék: vízszintes vonalak
+Remplissage ⇄ contour ¦ Täyttö ⇄ ääriviiva ¦ Kitöltés ⇄ körvonal
+Converti en tracé ¦ Muutettu poluksi ¦ Útvonallá alakítva
+Couleur prise ¦ Väri valittu ¦ Szín kiválasztva
+Image de référence déplacée ¦ Viitekuva siirretty ¦ Referenciakép áthelyezve

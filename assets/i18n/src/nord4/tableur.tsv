@@ -105,7 +105,7 @@ choisis ▾ ¦ valitse ▾ ¦ válassz ▾
 Relier à {name} ({meta}) ¦ Yhdistä: {name} ({meta}) ¦ Összekapcsolás: {name} ({meta})
 Laisser de côté ¦ Jätä pois ¦ Kihagyás
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Jotkin rivit muistuttavat useaa korttia: valitse oikea (muuten ne jätetään pois). ¦ Egyes sorok több adatlapra is hasonlítanak: válaszd ki a helyeset (különben kimaradnak).
-Ligne ¦ Rivi ¦ Sor
+Ligne ¦ Viiva ¦ Vonal
 Ce qui va se passer ¦ Mitä tapahtuu ¦ Mi fog történni
 Impossible d’envoyer : {error} ¦ Lähettäminen ei onnistunut: {error} ¦ Nem sikerült elküldeni: {error}
 contient « {text} » : compté comme {n} ¦ sisältää ”{text}”: laskettu arvoksi {n} ¦ tartalma „{text}”: {n} értékként számolva
@@ -166,7 +166,7 @@ Les figer ¦ Lukitse ne ¦ Rögzítés
 TABLEUR ¦ TAULUKKOLASKENTA ¦ TÁBLÁZATKEZELŐ
 Nom du classeur… ¦ Työkirjan nimi… ¦ Munkafüzet neve…
 Plage illisible : écris par exemple A1:C12. ¦ Aluetta ei voi lukea: kirjoita esimerkiksi A1:C12. ¦ Olvashatatlan tartomány: írd be például: A1:C12.
-Feuille ¦ Taulukko ¦ Munkalap
+Feuille ¦ Lehti ¦ Levél
 Plage ¦ Alue ¦ Tartomány
 Copier une fois (les chiffres ne bougent plus) ¦ Kopioi kerran (luvut eivät enää muutu) ¦ Egyszeri másolás (a számok többé nem változnak)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Säilytä yhteys: diagrammi seuraa työkirjaa (pidetään ajan tasalla) ¦ Kapcsolat megtartása: a diagram követi a munkafüzetet (naprakészen tartva)
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: kaava antaa {target}. ↶ kumoaa. ¦ 🎯 {cell} = {value}: a képlet eredménye {target}. ↶ a visszavonáshoz.
 INSERTION ¦ LISÄÄ ¦ BESZÚRÁS
 📈 Mini-graphique ¦ 📈 Minikaavio ¦ 📈 Minidiagram
-Poser ¦ Lisää ¦ Beszúrás
+Poser ¦ Aseta ¦ Lerakás
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Pieni kaavio solussa, joka seuraa lukuja. Useita rivejä valittuna: yksi kaavio riviä kohden (alue siirtyy niiden mukana alaspäin). ¦ Kis grafikon a cellában, amely követi a számokat. Több kijelölt sor esetén soronként egy grafikon (a tartomány velük együtt lefelé halad).
 Les nombres (plage de la 1re ligne) ¦ Luvut (1. rivin alue) ¦ A számok (az 1. sor tartománya)
 Gagné / perdu ¦ Voitto / tappio ¦ Nyereség / veszteség
@@ -310,7 +310,7 @@ Sans bordure ¦ Ei reunaa ¦ Nincs szegély
 Graphique ¦ Kaavio ¦ Grafikon
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Diagrammi valinnan luvuista: tälle alueelle suositellut tyypit ¦ Diagram a kijelölés számaiból: az erre a tartományra ajánlott típusok
 Choisir une fonction ¦ Valitse funktio ¦ Függvény kiválasztása
-Fonction ¦ Funktio ¦ Függvény
+Fonction ¦ Tehtävä ¦ Beosztás
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, tulostus ¦ XLSX, ODS, CSV, TSV, JSON, PDF, nyomtatás
 ✓ Enregistrer et revenir ¦ ✓ Tallenna ja palaa ¦ ✓ Mentés és vissza
 Plein écran (⛶) ¦ Koko näyttö (⛶) ¦ Teljes képernyő (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Laskentataulukko ¦ Munkalap
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Laskentataulukko: kirjoita valittuun soluun ¦ Munkalap: gépelj a kijelölt cellába íráshoz
 Écrire dans la cellule ¦ Kirjoita soluun ¦ Írás a cellába
 Panneau de droite ¦ Oikea paneeli ¦ Jobb oldali panel
-Feuilles ¦ Taulukot ¦ Munkalapok
+Feuilles ¦ Lehdet ¦ Levelek
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Napsauta valitaksesi, mitä tässä näytetään (summa, keskiarvo…) ¦ Kattints, és válaszd ki, mi látszódjon itt (összeg, átlag…)
 Enregistrer une copie dans le Tableur… ¦ Tallenna kopio Taulukkolaskentaan… ¦ Másolat mentése a Táblázatkezelőbe…
 Enregistrer une copie… ¦ Tallenna kopio… ¦ Másolat mentése…
@@ -678,7 +678,7 @@ Graphique avec les chiffres de la sélection ¦ Kaavio valinnan luvuista ¦ Graf
 Tape pour écrire · = pour calculer · double-clic pour modifier · clic droit pour les actions · glisse le petit carré pour recopier ¦ Kirjoita tekstiä · = laskee · kaksoisnapsautus muokkaa · hiiren oikea painike toimintoihin · vedä pientä neliötä kopioidaksesi ¦ Gépelj az íráshoz · = a számoláshoz · dupla kattintás a szerkesztéshez · jobb kattintás a műveletekhez · húzd a kis négyzetet a másoláshoz
 Entrée valide · Tab : case à droite · Échap annule · pendant une formule, clique ou glisse sur des cellules pour les y mettre ¦ Enter vahvistaa · Tab: solu oikealle · Esc peruu · kaavaa kirjoittaessa napsauta tai vedä soluja lisätäksesi ne ¦ Enter: jóváhagyás · Tab: jobbra lévő cella · Esc: mégse · képlet közben kattints vagy húzz cellák fölött a beillesztésükhöz
 Σ Somme ¦ Σ Summa ¦ Σ Összeg
-Nombre ¦ Määrä ¦ Darab
+Nombre ¦ Lukumäärä ¦ Szám
 Minimum ¦ Minimi ¦ Minimum
 Maximum ¦ Maksimi ¦ Maximum
 Somme ¦ Summa ¦ Összeg
@@ -774,7 +774,7 @@ Ce que le graphique attend ¦ Mitä kaavio odottaa ¦ Amit a grafikon vár
 Ce que le tableau attend ¦ Mitä taulu odottaa ¦ Amit a tábla vár
 Ce que le recueil attend ¦ Mitä kokoelma odottaa ¦ Amit a gyűjtemény vár
 Pyramide des âges ¦ Ikäpyramidi ¦ Korfa
-Courbes ¦ Viivat ¦ Vonalak
+Courbes ¦ Käyrät ¦ Görbék
 Radar ¦ Tutka ¦ Radar
 Barres groupées ¦ Ryhmitellyt palkit ¦ Csoportosított sávok
 Camembert (une seule série) ¦ Piirakka (vain yksi sarja) ¦ Kördiagram (csak egy adatsor)
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Puukartta ¦ Fatérkép
 initiale ¦ alkukirjain ¦ kezdőbetű
 MAJUSCULES ¦ ISOT KIRJAIMET ¦ NAGYBETŰK
 minuscules ¦ pienet kirjaimet ¦ kisbetűk
-Capitale ¦ Iso alkukirjain ¦ Nagy kezdőbetű
+Capitale ¦ Pääkaupunki ¦ Főváros
 Plus petit ¦ Pienin ¦ Legkisebb
 Plus grand ¦ Suurin ¦ Legnagyobb
 ✨ Remplissage instantané ¦ ✨ Pikatäyttö ¦ ✨ Villámkitöltés

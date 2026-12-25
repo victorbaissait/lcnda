@@ -555,8 +555,8 @@ lien|arrière-arrière-grand-père ¦ isoisoisoisä ¦ ükapa
 lien|fille ¦ tytär ¦ lánya
 lien|fils ¦ poika ¦ fia
 lien|enfant ¦ lapsi ¦ gyermeke
-lien|petite-fille ¦ tyttärentytär ¦ unokája (lány)
-lien|petit-fils ¦ pojanpoika ¦ unokája (fiú)
+lien|petite-fille ¦ pojantytär / tyttärentytär ¦ unokája (lány)
+lien|petit-fils ¦ pojanpoika / tyttärenpoika ¦ unokája (fiú)
 lien|arrière-petite-fille ¦ lapsenlapsenlapsi (tyttö) ¦ dédunokája (lány)
 lien|arrière-petit-fils ¦ lapsenlapsenlapsi (poika) ¦ dédunokája (fiú)
 lien|arrière-arrière-petite-fille ¦ lapsenlapsenlapsenlapsi (tyttö) ¦ ükunokája (lány)
@@ -566,19 +566,19 @@ lien|frère ¦ veli ¦ bátyja/öccse
 lien|tante ¦ täti ¦ nagynénje
 lien|oncle ¦ setä/eno ¦ nagybátyja
 lien|grand-tante ¦ isotäti ¦ nagynagynénje
-lien|grand-oncle ¦ isosetä ¦ nagynagybátyja
+lien|grand-oncle ¦ isosetä / isoeno ¦ nagynagybátyja
 lien|arrière-grand-tante ¦ isoisotäti ¦ dédnagynénje
-lien|arrière-grand-oncle ¦ isoisosetä ¦ dédnagybátyja
+lien|arrière-grand-oncle ¦ isoisosetä / isoisoeno ¦ dédnagybátyja
 lien|arrière-arrière-grand-tante ¦ isoisoisotäti ¦ üknagynénje
-lien|arrière-arrière-grand-oncle ¦ isoisoisosetä ¦ üknagybátyja
+lien|arrière-arrière-grand-oncle ¦ isoisoisosetä / isoisoisoeno ¦ üknagybátyja
 lien|nièce ¦ sisarentytär/veljentytär ¦ unokahúga
 lien|neveu ¦ sisarenpoika/veljenpoika ¦ unokaöccse
-lien|petite-nièce ¦ sisaren/veljen tyttärentytär ¦ unokahúga lánya
-lien|petit-neveu ¦ sisaren/veljen pojanpoika ¦ unokaöccse fia
-lien|arrière-petite-nièce ¦ sisaren/veljen lapsenlapsenlapsi (tyttö) ¦ unokahúga unokája
-lien|arrière-petit-neveu ¦ sisaren/veljen lapsenlapsenlapsi (poika) ¦ unokaöccse unokája
-lien|arrière-arrière-petite-nièce ¦ sisaren/veljen lapsenlapsenlapsenlapsi (tyttö) ¦ unokahúga dédunokája
-lien|arrière-arrière-petit-neveu ¦ sisaren/veljen lapsenlapsenlapsenlapsi (poika) ¦ unokaöccse dédunokája
+lien|petite-nièce ¦ sisaruksen lapsenlapsi (tyttö) ¦ testvére unokája (lány)
+lien|petit-neveu ¦ sisaruksen lapsenlapsi (poika) ¦ testvére unokája (fiú)
+lien|arrière-petite-nièce ¦ sisaren/veljen lapsenlapsenlapsi (tyttö) ¦ testvére dédunokája (lány)
+lien|arrière-petit-neveu ¦ sisaren/veljen lapsenlapsenlapsi (poika) ¦ testvére dédunokája (fiú)
+lien|arrière-arrière-petite-nièce ¦ sisaren/veljen lapsenlapsenlapsenlapsi (tyttö) ¦ testvére ükunokája (lány)
+lien|arrière-arrière-petit-neveu ¦ sisaren/veljen lapsenlapsenlapsenlapsi (poika) ¦ testvére ükunokája (fiú)
 lien|cousin germain ¦ serkku ¦ első unokatestvére
 lien|cousine germaine ¦ serkku ¦ első unokatestvére
 lien|cousin issu de germains ¦ pikkuserkku ¦ másodunokatestvére
@@ -1052,7 +1052,7 @@ Plus d’espace : on touche moins souvent le bouton d’à côté. ¦ Enemmän t
 Plus grandes, elles se voient de loin ; plus petites, les barres d’outils prennent moins de place. ¦ Isompina ne näkyvät kauas; pienempinä työkalupalkit vievät vähemmän tilaa. ¦ Nagyobban messziről látszanak; kisebben az eszköztárak kevesebb helyet foglalnak.
 Plus haut, la photo se voit mieux ; plus bas, la fiche commence plus tôt. Seulement pour le bandeau photo. ¦ Korkeampana valokuva näkyy paremmin; matalampana kortti alkaa aiemmin. Vain valokuvabannerille. ¦ Magasabban jobban látszik a fénykép; alacsonyabban hamarabb kezdődik az adatlap. Csak a fényképes sávhoz.
 Police des cadres ¦ Ruutujen kirjasin ¦ A csempék betűtípusa
-Portée ¦ Ulottuvuus ¦ Hatókör
+Portée ¦ Laajuus ¦ Hatókör
 Pour la dyslexie : choisis celle qui te va ¦ Lukihäiriöön: valitse sinulle sopiva ¦ Diszlexiához: válaszd ki, ami neked megfelel
 Pour quitter ¦ Poistuminen ¦ Kilépéshez
 Pour tout le monde ¦ Kaikille ¦ Mindenkinek
@@ -1082,7 +1082,7 @@ Récit d’une vie (diaporama tout fait) ¦ Elämäntarina (valmis diaesitys) ¦
 Réduire les mouvements ¦ Vähennä liikettä ¦ Mozgás csökkentése
 Réglages de base ¦ Perusasetukset ¦ Alapbeállítások
 Réglages et export ¦ Asetukset ja vienti ¦ Beállítások és exportálás
-Républicain ¦ Vallankumouksellinen ¦ Forradalmi
+Républicain ¦ Tasavaltalainen ¦ Forradalmi
 Sans couleur, il faut parfois une seconde de plus pour les reconnaître. ¦ Ilman väriä niiden tunnistaminen vie joskus sekunnin pidempään. ¦ Szín nélkül néha egy másodperccel tovább tart felismerni őket.
 Se lit comme un acte ¦ Luetaan kuin asiakirja ¦ Úgy olvasható, mint egy anyakönyvi bejegyzés
 Ses photos, ceux qui y sont nés ¦ Sen valokuvat, siellä syntyneet ¦ A fényképei, az ott születettek
@@ -1188,7 +1188,7 @@ coins arrondis, ombres légères ¦ pyöristetyt kulmat, kevyet varjot ¦ lekere
 dans LCNDA (écran de démarrage → Importer un fichier, ou une nouvelle généalogie vide), puis ici même, choisis le même dossier. ¦ LCNDA:ssa (aloitusnäkymä → Tuo tiedosto, tai uusi tyhjä sukututkimus), valitse sitten juuri tässä sama kansio. ¦ az LCNDA-ban (kezdőképernyő → Fájl importálása, vagy egy új, üres családfa), majd itt válaszd ki ugyanazt a mappát.
 de départ ¦ oletus ¦ alapértelmezett
 dossier partagé ¦ jaettu kansio ¦ megosztott mappa
-du nom ¦ nimen ¦ a névé
+du nom ¦ nimen ¦ a név
 décédé ¦ kuollut ¦ elhunyt
 décédée ¦ kuollut ¦ elhunyt
 ex. Dimensions, Technique, Lieu de conservation ¦ esim. Mitat, Tekniikka, Säilytyspaikka ¦ pl. Méretek, Technika, Őrzési hely

@@ -20,7 +20,7 @@ Lumière crue ¦ Tvrdé svetlo ¦ Hardt lys
 Densité couleur − ¦ Stmaviť farby ¦ Fargebrenning
 Densité couleur + ¦ Zosvetliť farby ¦ Fargeunnvikelse
 Différence ¦ Rozdiel ¦ Differanse
-Luminosité ¦ Svietivosť ¦ Luminans
+Luminosité ¦ Jas ¦ Lysstyrke
 Pointillés ¦ Bodkovane ¦ Prikket
 Aucun habillage ¦ Bez obtekania ¦ Ingen tekstbryting
 Autour du cadre ¦ Okolo rámčeka ¦ Rundt rammen
@@ -117,8 +117,8 @@ Dernière page ⏭ ¦ Posledná stránka ⏭ ¦ Siste side ⏭
 💬 Commenter le passage ou l’objet choisi… ¦ 💬 Okomentovať vybranú pasáž alebo objekt… ¦ 💬 Kommenter det valgte avsnittet eller objektet…
 ✎ Suggérer une modification du texte choisi… ¦ ✎ Navrhnúť zmenu vybraného textu… ¦ ✎ Foreslå en endring i den valgte teksten…
 🗂 Voir les commentaires ¦ 🗂 Zobraziť komentáre ¦ 🗂 Se kommentarene
-📨 Envoyer à un cousin (fichier de relecture)… ¦ 📨 Poslať bratrancovi (súbor na kontrolu)… ¦ 📨 Send til en fetter eller kusine (gjennomlesingsfil)…
-⤒ Importer les commentaires d’un cousin… ¦ ⤒ Importovať komentáre bratranca… ¦ ⤒ Importer kommentarer fra en fetter eller kusine…
+📨 Envoyer à un cousin (fichier de relecture)… ¦ 📨 Poslať bratrancovi (súbor na kontrolu)… ¦ 📨 Send til en slektning (gjennomlesingsfil)…
+⤒ Importer les commentaires d’un cousin… ¦ ⤒ Importovať komentáre bratranca… ¦ ⤒ Importer kommentarer fra en slektning…
 📝 PDF annoté (avec les commentaires)… ¦ 📝 PDF s poznámkami (s komentármi)… ¦ 📝 Kommentert PDF (med kommentarene)…
 📏 Repères et marges ¦ 📏 Vodidlá a okraje ¦ 📏 Hjelpelinjer og marger
 Aperçu (sans repères) ¦ Náhľad (bez vodidiel) ¦ Forhåndsvisning (uten hjelpelinjer)
@@ -417,7 +417,7 @@ Aucun commentaire résolu ¦ Žiadny vyriešený komentár ¦ Ingen løste komme
 Aucun commentaire ¦ Žiadny komentár ¦ Ingen kommentar
 Choisis des mots dans un texte, puis « 💬 Commenter ». ¦ Vyber slová v texte, potom „💬 Okomentovať“. ¦ Velg ord i en tekst, deretter «💬 Kommenter».
 Aucun commentaire. ¦ Žiadne komentáre. ¦ Ingen kommentarer.
-Envoyer à un cousin ¦ Poslať bratrancovi ¦ Send til en fetter eller kusine
+Envoyer à un cousin ¦ Poslať bratrancovi ¦ Send til en slektning
 Le fichier de relecture contient le livre : ton cousin l’importe dans son LCNDA (📐 Mise en page → Importer), ajoute ses commentaires, puis te renvoie le sien. Ou envoie-lui le PDF annoté, à lire sur papier. ¦ Súbor na kontrolu obsahuje knihu: bratranec ho importuje do svojho LCNDA (📐 Sadzba → Importovať), pridá komentáre a pošle ti späť svoj. Alebo mu pošli PDF s poznámkami na čítanie na papieri. ¦ Gjennomlesingsfilen inneholder boken: fetteren eller kusinen din importerer den i sin LCNDA (📐 Sideoppsett → Importer), legger til kommentarer og sender sin egen tilbake. Eller send den kommenterte PDF-en, til lesing på papir.
 ⤒ Importer ses commentaires… ¦ ⤒ Importovať jeho komentáre… ¦ ⤒ Importer kommentarene deres…
 📝 PDF annoté… ¦ 📝 PDF s poznámkami… ¦ 📝 Kommentert PDF…
@@ -509,7 +509,7 @@ liseuse, téléphone, tablette ¦ čítačka, telefón, tablet ¦ lesebrett, tel
 une page, photos comprises ¦ jedna stránka aj s fotkami ¦ én side, med bilder
 📝 PDF annoté ¦ 📝 PDF s poznámkami ¦ 📝 Kommentert PDF
 avec les commentaires ¦ s komentármi ¦ med kommentarene
-à envoyer à un cousin ¦ na odoslanie bratrancovi ¦ til å sende til en fetter eller kusine
+à envoyer à un cousin ¦ na odoslanie bratrancovi ¦ til å sende til en slektning
 le document (.json) ¦ dokument (.json) ¦ dokumentet (.json)
 Aucun gabarit ¦ Žiadna vzorová stránka ¦ Ingen malside
 Le gabarit est un fond commun à plusieurs pages (numéro de page, titre courant, filets) : ce qui est posé sur le gabarit apparaît sur toutes ses pages. ¦ Vzorová stránka je spoločné pozadie niekoľkých stránok (číslo stránky, živé záhlavie, linky): čo sa na ňu umiestni, objaví sa na všetkých jej stránkach. ¦ En malside er en felles bakgrunn for flere sider (sidetall, løpende tittel, streker): det som plasseres på malsiden, vises på alle sidene dens.
@@ -910,7 +910,7 @@ Objet ¦ Objekt ¦ Objekt
 Liens ¦ Odkazy ¦ Koblinger
 Historique ¦ História ¦ Historikk
 Premier plan ¦ Do popredia ¦ Fremst
-Avancer ¦ O úroveň vyššie ¦ Flytt fremover
+Avancer ¦ Posunúť dopredu ¦ Flytt fremover
 Reculer ¦ O úroveň nižšie ¦ Flytt bakover
 🙈 Masquer ¦ 🙈 Skryť ¦ 🙈 Skjul
 Masquer ¦ Skryť ¦ Skjul
@@ -954,7 +954,7 @@ Pages simples ¦ Jednotlivé stránky ¦ Enkeltsider
 Traits de coupe ¦ Orezové značky ¦ Skjæremerker
 Gabarits ¦ Vzorové stránky ¦ Malsider
 Page sans gabarit ¦ Stránka bez vzorovej stránky ¦ Side uten malside
-↑ Avancer ¦ ↑ Dopredu ¦ ↑ Fremover
+↑ Avancer ¦ ↑ Skôr ¦ ↑ Tidligere
 ↓ Reculer ¦ ↓ Dozadu ¦ ↓ Bakover
 Cacher ¦ Skryť ¦ Skjul
 Montrer ¦ Zobraziť ¦ Vis
@@ -962,7 +962,7 @@ Angle ¦ Uhol ¦ Vinkel
 ⇋ Miroir H ¦ ⇋ Zrkadliť V ¦ ⇋ Speilvend H
 ⇵ Miroir V ¦ ⇵ Zrkadliť Z ¦ ⇵ Speilvend V
 Bouts ¦ Konce ¦ Ender
-Droits ¦ Rovné ¦ Rette
+Droits ¦ Práva ¦ Rettigheter
 Arrondis ¦ Zaoblené ¦ Avrundede
 Angles ¦ Rohy ¦ Hjørner
 Pointus ¦ Ostré ¦ Spisse
@@ -984,14 +984,14 @@ Pathfinder ¦ Cesta tvarov ¦ Stifinner
 ⊗ Intersection ¦ ⊗ Prienik ¦ ⊗ Snitt
 ⊘ Exclure ¦ ⊘ Vylúčiť ¦ ⊘ Utelukk
 Disposition ¦ Usporiadanie ¦ Ordning
-Graisse ¦ Rez ¦ Vekt
+Graisse ¦ Hrúbka ¦ Vekt
 Romain ¦ Antikva ¦ Antikva
 Corps ¦ Veľkosť ¦ Størrelse
 Interlignage ¦ Riadkovanie ¦ Linjeavstand
 Approche ¦ Prestrkanie ¦ Sperring
 Ligne de base ¦ Účiara ¦ Grunnlinje
 Capitales ¦ Veľké písmená ¦ Store bokstaver
-Normales ¦ Normálne ¦ Normale
+Normales ¦ Normálne ¦ Normal
 Couleur libre ¦ Voľná farba ¦ Fri farge
 Retrait droit ¦ Pravé odsadenie ¦ Innrykk til høyre
 Nuancier ¦ Vzorkovník ¦ Fargepalett

@@ -67,7 +67,7 @@ pas encore conçu ¦ ještě nepočatý ¦ ännu inte avlad ¦ endnu ikke undfan
 écarté ¦ vyloučen ¦ utesluten ¦ udelukket
 par représentation ¦ zastoupením ¦ genom istadarätt ¦ ved repræsentation
 de son chef, s’il vit ¦ vlastním právem, pokud žije ¦ i egen rätt, om i livet ¦ i egen ret, hvis i live
-Retenu ¦ Povolán ¦ Kallad ¦ Kaldet
+Retenu ¦ Vybráno ¦ Vald ¦ Valgt
 Écarté par le conjoint ¦ Vyloučen manželem ¦ Utesluten av maken ¦ Udelukket af ægtefællen
 Écarté ¦ Vyloučen ¦ Utesluten ¦ Udelukket
 {name} : {share} (art. {art}). ¦ {name}: {share} (čl. {art}). ¦ {name}: {share} (art. {art}). ¦ {name}: {share} (art. {art}).
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ pokud {name} zemřel dříve bez pot
 Enfants et descendants, avec représentation ¦ Děti a potomci, se zastoupením ¦ Barn och ättlingar, med istadarätt ¦ Børn og efterkommere, med repræsentation
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Otec a matka, sourozenci a jejich potomci („privilegovaní příbuzní“) ¦ Far och mor, syskon och deras ättlingar (”privilegierade släktingar”) ¦ Far og mor, søskende og deres efterkommere (»privilegerede slægtninge«)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Ostatní předkové (prarodiče…), otcovské / mateřské dělení ¦ Andra förfäder (far- och morföräldrar…), delning fäderne / möderne ¦ Andre forfædre (bedsteforældre…), fædrene / mødrene deling
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Strýcové, tety, bratranci… do 6. stupně (čl. 745) ¦ Farbröder, mostrar, kusiner… upp till 6:e graden (art. 745) ¦ Onkler, tanter, fætre og kusiner… op til 6. grad (art. 745)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Strýcové, tety, bratranci… do 6. stupně (čl. 745) ¦ Farbröder, morbröder, fastrar, mostrar, kusiner… upp till 6:e graden (art. 745) ¦ Onkler, tanter, fætre og kusiner… op til 6. grad (art. 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Žil v době úmrtí? Zemřel dříve? Děti? Odpověď mění podíly ostatních. ¦ I livet vid dödsfallet? Död tidigare? Barn? Svaret ändrar de andras andelar. ¦ I live ved dødsfaldet? Død før? Børn? Svaret ændrer de andres andele.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Zemřel před zůstavitelem, bez známých potomků: dítě, i pozdě uznané, by změnilo dělení. ¦ Död före den avlidne, inga kända ättlingar: ett barn, även sent erkänt, skulle ändra fördelningen. ¦ Død før den afdøde, ingen kendte efterkommere: et barn, selv anerkendt sent, ville ændre delingen.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ V databázi není žádné dítě zemřelého: ověřit (poznámky v rodném listu, rodinná knížka). ¦ Inget barn till den avlidne i databasen: kontrollera (randanteckningar i födelseakten, familjebok). ¦ Intet barn af den afdøde i databasen: skal tjekkes (randbemærkninger på fødselsattesten, familiebog).
@@ -389,32 +389,32 @@ cousin germain ¦ bratranec ¦ kusin ¦ fætter
 cousine germaine ¦ sestřenice ¦ kusin ¦ kusine
 fils de cousin germain ¦ syn bratrance ¦ son till en kusin ¦ søn af en fætter
 fille de cousin germain ¦ dcera bratrance ¦ dotter till en kusin ¦ datter af en fætter
-petit-fils de cousin germain ¦ vnuk bratrance ¦ sonson till en kusin ¦ sønnesøn af en fætter
-petite-fille de cousin germain ¦ vnučka bratrance ¦ sondotter till en kusin ¦ sønnedatter af en fætter
-grand-oncle ¦ prastrýc ¦ gammelfarbror ¦ grandonkel
-grand-tante ¦ prateta ¦ gammelfaster ¦ grandtante
+petit-fils de cousin germain ¦ vnuk bratrance ¦ sonson/dotterson till en kusin ¦ barnebarn (dreng) af en fætter
+petite-fille de cousin germain ¦ vnučka bratrance ¦ sondotter/dotterdotter till en kusin ¦ barnebarn (pige) af en fætter
+grand-oncle ¦ prastrýc ¦ gammelfarbror/-morbror ¦ grandonkel
+grand-tante ¦ prateta ¦ gammelfaster/-moster ¦ grandtante
 cousin germain d’un parent ¦ bratranec rodiče ¦ kusin till en förälder ¦ fætter til en forælder
 cousine germaine d’un parent ¦ sestřenice rodiče ¦ kusin till en förälder ¦ kusine til en forælder
-cousin issu de germains ¦ bratranec z druhého kolena ¦ syssling ¦ halvfætter
-cousine issue de germains ¦ sestřenice z druhého kolena ¦ syssling ¦ halvkusine
-arrière-grand-oncle ¦ praprastrýc ¦ gammelgammelfarbror ¦ oldeonkel
-arrière-grand-tante ¦ praprateta ¦ gammelgammelfaster ¦ oldetante
+cousin issu de germains ¦ bratranec z druhého kolena ¦ tremänning ¦ tremænning
+cousine issue de germains ¦ sestřenice z druhého kolena ¦ tremänning ¦ tremænning
+arrière-grand-oncle ¦ praprastrýc ¦ gammelgammelfarbror/-morbror ¦ oldeonkel
+arrière-grand-tante ¦ praprateta ¦ gammelgammelfaster/-moster ¦ oldetante
 cousin germain d’un grand-parent ¦ bratranec prarodiče ¦ kusin till en far- eller morförälder ¦ fætter til en bedsteforælder
 cousine germaine d’un grand-parent ¦ sestřenice prarodiče ¦ kusin till en far- eller morförälder ¦ kusine til en bedsteforælder
-arrière-arrière-grand-oncle ¦ prapraprastrýc ¦ gammelgammelgammelfarbror ¦ tipoldeonkel
-arrière-arrière-grand-tante ¦ prapraprateta ¦ gammelgammelgammelfaster ¦ tipoldetante
+arrière-arrière-grand-oncle ¦ prapraprastrýc ¦ gammelgammelgammelfarbror/-morbror ¦ tipoldeonkel
+arrière-arrière-grand-tante ¦ prapraprateta ¦ gammelgammelgammelfaster/-moster ¦ tipoldetante
 frère germain ¦ vlastní bratr ¦ helbror ¦ helbror
 sœur germaine ¦ vlastní sestra ¦ helsyster ¦ helsøster
-demi-frère (même père) ¦ nevlastní bratr (stejný otec) ¦ halvbror (samma far) ¦ halvbror (samme far)
-demi-sœur (même père) ¦ nevlastní sestra (stejný otec) ¦ halvsyster (samma far) ¦ halvsøster (samme far)
-demi-frère (même mère) ¦ nevlastní bratr (stejná matka) ¦ halvbror (samma mor) ¦ halvbror (samme mor)
-demi-sœur (même mère) ¦ nevlastní sestra (stejná matka) ¦ halvsyster (samma mor) ¦ halvsøster (samme mor)
+demi-frère (même père) ¦ polorodý bratr (stejný otec) ¦ halvbror (samma far) ¦ halvbror (samme far)
+demi-sœur (même père) ¦ polorodá sestra (stejný otec) ¦ halvsyster (samma far) ¦ halvsøster (samme far)
+demi-frère (même mère) ¦ polorodý bratr (stejná matka) ¦ halvbror (samma mor) ¦ halvbror (samme mor)
+demi-sœur (même mère) ¦ polorodá sestra (stejná matka) ¦ halvsyster (samma mor) ¦ halvsøster (samme mor)
 Père, mère, enfant ¦ Otec, matka, dítě ¦ Far, mor, barn ¦ Far, mor, barn
 Frère, sœur, grand-parent, petit-enfant ¦ Bratr, sestra, prarodič, vnouče ¦ Bror, syster, far- eller morförälder, barnbarn ¦ Bror, søster, bedsteforælder, barnebarn
-Neveu, nièce, oncle, tante ¦ Synovec, neteř, strýc, teta ¦ Brorson, systerdotter, farbror, moster ¦ Nevø, niece, onkel, tante
+Neveu, nièce, oncle, tante ¦ Synovec, neteř, strýc, teta ¦ Brorson/systerson, brorsdotter/systerdotter, farbror/morbror, faster/moster ¦ Nevø, niece, onkel, tante
 Cousin germain, petit-neveu, grand-oncle ¦ Bratranec, prasynovec, prastrýc ¦ Kusin, syskonbarnbarn, gammelfarbror ¦ Fætter, grandnevø, grandonkel
 Enfant de cousin germain ¦ Dítě bratrance ¦ Kusinbarn ¦ Barn af en fætter
-Cousin issu de germains (limite) ¦ Bratranec z druhého kolena (hranice) ¦ Syssling (gräns) ¦ Halvfætter (grænse)
+Cousin issu de germains (limite) ¦ Bratranec z druhého kolena (hranice) ¦ Tremänning (gräns) ¦ Tremænning (grænse)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Domnělá nepřítomnost: soud ji určí, když se osoba přestala objevovat a nedává zprávy. Považuje se za žijící; její podíl je vyhrazen a spravován. ¦ Förmodad frånvaro: domstolen fastställer den när en person har slutat synas utan att höra av sig. Personen anses vara i livet; andelen reserveras och förvaltas. ¦ Formodet fravær: retten fastslår det, når en person er holdt op med at vise sig uden at give lyd fra sig. Personen anses for levende; andelen reserveres og forvaltes.
 Déclaration d’absence : 10 ans après le jugement de présomption (ou 20 ans sans nouvelles), le tribunal judiciaire la déclare ; le jugement a les effets d’un décès. ¦ Prohlášení nepřítomnosti: 10 let po rozsudku o domněnce (nebo 20 let bez zpráv) ji soud vysloví; rozsudek má účinky úmrtí. ¦ Förklarad frånvaro: 10 år efter domen om förmodan (eller 20 år utan livstecken) förklarar domstolen den; domen har samma verkan som ett dödsfall. ¦ Erklæring om fravær: 10 år efter dommen om formodning (eller 20 år uden livstegn) erklærer retten det; dommen har samme virkning som et dødsfald.
 Jugement déclaratif de décès : pour une disparition dans des circonstances qui mettent la vie en danger (naufrage, catastrophe), sans attendre. ¦ Rozsudek o prohlášení za mrtvého: při zmizení za okolností ohrožujících život (ztroskotání, katastrofa), bez čekání. ¦ Dödförklaring: vid försvinnande under livsfarliga omständigheter (skeppsbrott, katastrof), utan väntetid. ¦ Dødsdom: ved forsvinden under livstruende omstændigheder (forlis, katastrofe), uden at vente.
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Archivovat lze jen uzavřený spis.
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Režim prohlížení: dědické spisy se nezobrazují. ¦ Visningsläge: dödsboärenden visas inte. ¦ Visningstilstand: dødsbosager vises ikke.
 Rien à noter. ¦ Nic k zapsání. ¦ Inget att notera. ¦ Intet at notere.
 Calcul manquant. ¦ Chybí výpočet. ¦ Beräkning saknas. ¦ Beregning mangler.
-Dossiers ¦ Spisy ¦ Akter ¦ Sager
+Dossiers ¦ Složky ¦ Mappar ¦ Mapper
 Héritiers à contacter ¦ Dědicové ke kontaktování ¦ Arvingar att kontakta ¦ Arvinger at kontakte
 Que montrer ¦ Co zobrazit ¦ Vad visas ¦ Hvad vises
 Lecture des héritiers… ¦ Načítání dědiců… ¦ Läser arvingarna… ¦ Læser arvingerne…
@@ -706,9 +706,9 @@ Le défunt reste dans son dossier. ¦ Zůstavitel zůstává ve svém spisu. ¦ 
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Osoby ¦ 🧑‍🤝‍🧑 Personer ¦ 🧑‍🤝‍🧑 Personer
 Dossiers de succession (usage successoral seulement) ¦ Dědické spisy (jen při použití dědického genealoga) ¦ Dödsboärenden (bara vid användning som arvsgenealog) ¦ Dødsbosager (kun ved brug som arvegenealog)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Nedohledatelný ¦ Går inte att hitta ¦ Kan ikke findes
+Introuvable ¦ Nenalezeno ¦ Går inte att hitta ¦ Kan ikke findes
 Ne répond pas ¦ Neodpovídá ¦ Svarar inte ¦ Svarer ikke
-introuvable ¦ nedohledatelný ¦ går inte att hitta ¦ kan ikke findes
+introuvable ¦ nedohledatelný ¦ spårlöst försvunnen ¦ ikke til at opspore
 ne répond pas ¦ neodpovídá ¦ svarar inte ¦ svarer ikke
 rien de noté ¦ nic nezaznamenáno ¦ inget noterat ¦ intet noteret
 depuis le {d} ¦ od {d} ¦ sedan {d} ¦ siden {d}

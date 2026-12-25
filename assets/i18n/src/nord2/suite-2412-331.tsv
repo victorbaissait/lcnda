@@ -1,0 +1,1521 @@
+fr ¦ sk ¦ nb
+# oublie-donnees_ouvertes_plu
+Noms des communes dans les langues régionales (breton, occitan, basque, catalan, corse, alsacien…) ¦ Názvy obcí v regionálnych jazykoch (bretónčina, okcitánčina, baskičtina, katalánčina, korzičtina, alsaština…) ¦ Kommunenavn på regionale språk (bretonsk, oksitansk, baskisk, katalansk, korsikansk, elsassisk…)
+Livres libres : catalogue de Wikisource (français) et de Standard Ebooks (CC0) — auteurs morts depuis plus de 70 ans ¦ Voľné knihy: katalóg Wikisource (francúzsky) a Standard Ebooks (CC0) — autori zomretí pred viac ako 70 rokmi ¦ Frie bøker: katalog fra Wikisource (fransk) og Standard Ebooks (CC0) — forfattere døde for mer enn 70 år siden
+Lignes du réseau ferré national et leur statut (exploitée, fermée, neutralisée, déposée…) ¦ Trate národnej železničnej siete a ich stav (prevádzkovaná, zatvorená, neutralizovaná, zrušená…) ¦ Linjer i det nasjonale jernbanenettet og deres status (i drift, stengt, satt ut av drift, revet…)
+Gares et haltes de chemin de fer fermées (OpenStreetMap) ¦ Zatvorené železničné stanice a zastávky (OpenStreetMap) ¦ Stengte jernbanestasjoner og holdeplasser (OpenStreetMap)
+Intitulés de métiers historiques et leur code HISCO (plusieurs pays et langues) ¦ Historické názvy povolaní a ich kód HISCO (viaceré krajiny a jazyky) ¦ Historiske yrkestitler og deres HISCO-kode (flere land og språk)
+# oublie-lot_n2
+Écoles, élèves, maîtres, dépenses, par département (et chefs-lieux et villes en 1881-1882, 1887 et 1896-1897) ¦ Školy, žiaci, učitelia, výdavky podľa departementu (a sídla departementov a mestá v rokoch 1881-1882, 1887 a 1896-1897) ¦ Skoler, elever, lærere, utgifter per departement (og departementshovedstedene og byene i 1881–1882, 1887 og 1896–1897)
+Superficie, population et densité par département ¦ Rozloha, počet obyvateľov a hustota podľa departementu ¦ Areal, befolkning og tetthet per departement
+Maladies et causes de mort d’autrefois, en mots d’aujourd’hui (« fièvre putride », « mal caduc », « suites de couches »…) ¦ Choroby a príčiny smrti minulosti dnešnými slovami („fièvre putride“, „mal caduc“, „suites de couches“…) ¦ Sykdommer og dødsårsaker fra fortiden, med dagens ord («fièvre putride» = febersykdom, «mal caduc» = epilepsi, «suites de couches» = barselfeber…)
+Les formules des actes en français ancien (« feu », « honnête femme », « veuve en premières noces », « majeur de vingt-cinq ans »…) ¦ Formulácie zápisov v starej francúzštine („feu“ = nebohý, „honnête femme“ = počestná žena, „veuve en premières noces“ = vdova z prvého manželstva, „majeur de vingt-cinq ans“ = plnoletý, dvadsaťpäťročný…) ¦ Formlene i dokumenter på gammelfransk («feu» = avdøde, «honnête femme» = ærbar kvinne, «veuve en premières noces» = enke etter første ekteskap, «majeur de vingt-cinq ans» = eldre enn tjuefem år…)
+Suisse : le lieu d'origine (Heimatort) et la commune de bourgeoisie ¦ Švajčiarsko: miesto pôvodu (Heimatort) a obec občianstva ¦ Sveits: opprinnelsessted (Heimatort) og borgerkommune
+Ce que disaient les tables de mortalité anciennes (Deparcieux 1746, Duvillard 1806), en phrases d’auteurs du XIXᵉ siècle ¦ Čo hovorili staré úmrtnostné tabuľky (Deparcieux 1746, Duvillard 1806), slovami autorov 19. storočia ¦ Hva de gamle dødelighetstabellene sa (Deparcieux 1746, Duvillard 1806), med forfatternes ord fra 1800-tallet
+Abbayes, prieurés, couvents et monastères avec leur ordre religieux (Wikidata P611), fondation (P571) et suppression (P576) — France, Belgique, Suisse, Luxembourg, Italie, Espagne, Allemagne ¦ Opátstva, priorstvá, konventy a kláštory s ich rehoľou (Wikidata P611), založením (P571) a zrušením (P576) — Francúzsko, Belgicko, Švajčiarsko, Luxembursko, Taliansko, Španielsko, Nemecko ¦ Klostre, priorier og munkeklostre med deres ordensfellesskap (Wikidata P611), grunnleggelse (P571) og oppløsning (P576) — Frankrike, Belgia, Sveits, Luxembourg, Italia, Spania, Tyskland
+Églises et chapelles de France avec leur saint patron (Wikidata P825 « dédié à », P417 « saint patron ») et le jour de sa fête (P841) ¦ Kostoly a kaplnky Francúzska s ich patrónom (Wikidata P825 „zasvätený“, P417 „patrón“) a dňom jeho sviatku (P841) ¦ Kirker og kapeller i Frankrike med deres skytshelgen (Wikidata P825 «viet til», P417 «skytshelgen») og helgenens festdag (P841)
+Généraux, maréchaux et amiraux nés dans une commune de France entre 1715 et 1800 (Révolution et Empire), avec leur grade (Wikidata P410) ¦ Generáli, maršali a admiráli narodení vo francúzskej obci medzi rokmi 1715 a 1800 (revolúcia a cisárstvo), s ich hodnosťou (Wikidata P410) ¦ Generaler, marskalker og admiraler født i en fransk kommune mellom 1715 og 1800 (revolusjon og keiserdømme), med grad (Wikidata P410)
+Églises catholiques et paroisses du Québec avec leur date d’ouverture quand Wikidata la connaît (P571), leur saint patron (P825) ¦ Katolícke kostoly a farnosti Quebecu s dátumom ich otvorenia, ak ho Wikidata pozná (P571), a ich patrónom (P825) ¦ Katolske kirker og sogn i Quebec med åpningsdato når Wikidata kjenner den (P571) og skytshelgen (P825)
+Cadastres napoléoniens publiés en données ouvertes (départements, villes) : le catalogue et l’adresse des fichiers, pas les images ¦ Napoleonské katastre zverejnené ako otvorené dáta (departementy, mestá): katalóg a adresa súborov, nie obrázky ¦ Napoleonske katastre publisert som åpne data (departementer, byer): katalogen og adressen til filene, ikke bildene
+Noms de lieux du Québec, avec leur statut (officiel, remplacé, ancien) ¦ Názvy miest v Quebecu s ich stavom (úradný, nahradený, bývalý) ¦ Stedsnavn i Quebec med status (offisielt, erstattet, tidligere)
+# oublie-telech_g
+Les députés aux États généraux et à l’Assemblée constituante (1789-1791) et les conventionnels (1792-1795) connus de Wikidata, avec leur lieu de naissance ¦ Poslanci Generálnych stavov a Ústavodarného zhromaždenia (1789-1791) a členovia Konventu (1792-1795), ktorých pozná Wikidata, s miestom narodenia ¦ Representanter til generalstendene og den konstituerende nasjonalforsamlingen (1789–1791) og konvensjonen (1792–1795) kjent av Wikidata, med fødested
+Les pilotes brevetés par l’Aéro-Club de France de 1909 à 1911 (n° 1 à 705 environ) : numéro, nom, date, pays, mort en vol ; les années 1912-1914 n’ont pas de liste ouverte ¦ Piloti s licenciou Aéro-Club de France z rokov 1909 až 1911 (č. 1 až približne 705): číslo, meno, dátum, krajina, smrť pri lete; roky 1912-1914 nemajú otvorený zoznam ¦ Flygere med lisens fra Aéro-Club de France fra 1909 til 1911 (nr. 1 til ca. 705): nummer, navn, dato, land, død i flyulykke; for årene 1912–1914 finnes ingen åpen liste
+Les volumes numérisés du Lloyd’s Register of Shipping de 1764 à 1900 (un ou deux par an) : l’app ouvre le bon volume, rien n’est copié ¦ Digitalizované zväzky Lloyd's Register of Shipping z rokov 1764 až 1900 (jeden alebo dva ročne): aplikácia otvorí správny zväzok, nič sa nekopíruje ¦ Digitaliserte bind av Lloyd’s Register of Shipping fra 1764 til 1900 (ett eller to i året): appen åpner riktig bind, ingenting kopieres
+Forts Séré de Rivières, ligne Maginot, fortifications de Vauban connus de Wikidata, avec leur position et leurs dates ¦ Pevnosti Séré de Rivières, Maginotova línia a Vaubanove opevnenia známe z Wikidaty, s ich polohou a dátumami ¦ Séré de Rivière-forter, Maginot-linjen og Vauban-festninger kjent av Wikidata, med posisjon og datoer
+Forts, ouvrages Maginot et Séré de Rivières (OpenStreetMap) ¦ Pevnosti, diela Maginotovej línie a Séré de Rivières (OpenStreetMap) ¦ Forter, Maginot- og Séré de Rivière-anlegg (OpenStreetMap)
+Poudrières et poudreries connues de Wikidata, avec leur position et leurs dates ¦ Prachárne a práškovne známe z Wikidaty, s ich polohou a dátumami ¦ Krutthus og kruttverk kjent av Wikidata, med posisjon og datoer
+Poudrières et poudreries (OpenStreetMap) ¦ Prachárne a práškovne (OpenStreetMap) ¦ Krutthus og kruttverk (OpenStreetMap)
+Sémaphores de la Marine connus de Wikidata, avec leur position et leurs dates ¦ Námorné signálne stanice známe z Wikidaty, s ich polohou a dátumami ¦ Marinens signalstasjoner kjent av Wikidata, med posisjon og datoer
+Lazarets (quarantaine) connus de Wikidata, avec leur position et leurs dates ¦ Lazarety (karanténa) známe z Wikidaty, s ich polohou a dátumami ¦ Lazareter (karantene) kjent av Wikidata, med posisjon og datoer
+Lazarets et lieux de quarantaine (OpenStreetMap) ¦ Lazarety a karanténne miesta (OpenStreetMap) ¦ Lazareter og karanteneplasser (OpenStreetMap)
+Fontaines Wallace connues de Wikidata, avec leur position et leurs dates ¦ Wallaceove fontány známe z Wikidaty, s ich polohou a dátumami ¦ Wallace-fontener kjent av Wikidata, med posisjon og datoer
+# oublie-telech_h
+Kiosques à musique et sociétés de musique (fanfares, harmonies) connus de Wikidata ¦ Hudobné altánky a hudobné spolky (dychovky, harmónie) známe z Wikidaty ¦ Musikkpaviljonger og musikkforeninger (brassband, harmoniorkestre) kjent av Wikidata
+Monuments à la République, statues et bustes de Marianne connus de Wikidata ¦ Pomníky Republiky, sochy a busty Mariann známe z Wikidaty ¦ Republikkmonumenter, statuer og byster av Marianne kjent av Wikidata
+Halles et marchés couverts connus de Wikidata ¦ Krytá trhoviská a trhové haly známe z Wikidaty ¦ Overbygde haller og markeder kjent av Wikidata
+Halles et marchés couverts (OpenStreetMap) ¦ Krytá trhoviská a trhové haly (OpenStreetMap) ¦ Overbygde haller og markeder (OpenStreetMap)
+Fours à pain communaux et pigeonniers (Wikidata) : France, Belgique, Suisse, Luxembourg, Monaco, Andorre ¦ Obecné pece na chlieb a holubníky (Wikidata): Francúzsko, Belgicko, Švajčiarsko, Luxembursko, Monako, Andorra ¦ Kommunale brødovner og dueslag (Wikidata): Frankrike, Belgia, Sveits, Luxembourg, Monaco, Andorra
+Fours à pain communaux et pigeonniers (OpenStreetMap) : France ¦ Obecné pece na chlieb a holubníky (OpenStreetMap): Francúzsko ¦ Kommunale brødovner og dueslag (OpenStreetMap): Frankrike
+Funiculaires et ponts transbordeurs connus de Wikidata ¦ Lanové dráhy a pontónové mosty známe z Wikidaty ¦ Skråbaner og transportbroer kjent av Wikidata
+Maisons éclusières et gares d’eau connues de Wikidata ¦ Domy plavebných komôr a prístavy kanálov známe z Wikidaty ¦ Sluseveterhus og kanalhavner kjent av Wikidata
+Maisons éclusières et gares d’eau (OpenStreetMap) ¦ Domy plavebných komôr a prístavy kanálov (OpenStreetMap) ¦ Sluseveterhus og kanalhavner (OpenStreetMap)
+Tramways, chemins de fer secondaires et lignes disparues (fermés avant 1975) connus de Wikidata ¦ Električky, vedľajšie železnice a zaniknuté trate (zatvorené pred rokom 1975) známe z Wikidaty ¦ Trikker, sekundærbaner og tapte linjer (stengt før 1975) kjent av Wikidata
+Voies ferrées et de tramway disparues, tracés simplifiés (OpenStreetMap) ¦ Zaniknuté železničné a električkové trate, zjednodušené trasy (OpenStreetMap) ¦ Tapte jernbane- og trikkespor, forenklede traseer (OpenStreetMap)
+Planches de l’Atlas de Trudaine (1745-1780) déposées sur Wikimedia Commons, par commune nommée dans le titre (seulement le titre et le lien : l’image n’est pas copiée) ¦ Tabule Trudaineho atlasu (1745-1780) nahrané na Wikimedia Commons, podľa obce uvedenej v názve (len názov a odkaz: obrázok sa nekopíruje) ¦ Plansjer fra Trudaine-atlaset (1745–1780) lastet opp på Wikimedia Commons, etter kommunen nevnt i tittelen (bare tittel og lenke: bildet kopieres ikke)
+Les bastides du Sud-Ouest : commune, année de fondation, fondateur (liste non exhaustive ; dates variables selon les auteurs) ¦ Bastidy juhozápadu: obec, rok založenia, zakladateľ (nie úplný zoznam; dátumy sa medzi autormi líšia) ¦ Bastidene i Sørvest-Frankrike: kommune, grunnleggelsesår, grunnlegger (ikke uttømmende liste; datoene varierer mellom forfatterne)
+Coutelleries, ganteries, mégisseries, vanneries, chocolateries, biscuiteries et conserveries connues de Wikidata ¦ Nožiarne, rukavičiarne, garbiarne, pletiarne, čokoládovne, sušienkárne a konzervárne známe z Wikidaty ¦ Knivfabrikker, hanskemakerier, skinnberedning, kurvfletting, sjokolade-, kjeks- og hermetikkfabrikker kjent av Wikidata
+Phrases de Wikipédia qui nomment une commune : coutellerie, ganterie, vannerie, chocolat et biscuits, conserveries, terre-neuvas, la mer nourricière, plantes à teinture (lieux : Wikidata, CC0) ¦ Vety z Wikipédie, ktoré menujú obec: nožiarstvo, rukavičiarstvo, pletiarstvo, čokoláda a sušienky, konzervárne, newfoundlandskí rybári, more ako živiteľ, rastliny na farbenie (miesta: Wikidata, CC0) ¦ Setninger fra Wikipedia som nevner en kommune: kniver, hansker, kurvfletting, sjokolade og kjeks, hermetikk, Newfoundland-fiskere, det næringsrike havet, fargeplanter (steder: Wikidata, CC0)
+# oublie-divers
+Fiche enregistrée : {nom} ¦ Karta uložená: {nom} ¦ Oppføring lagret: {nom}
+{a} ou {b} ¦ {a} alebo {b} ¦ {a} eller {b}
+MP4 (⚡ export rapide du montage) ¦ MP4 (⚡ rýchly export strihu) ¦ MP4 (⚡ rask eksport av klippet)
+# oublie-divers
+WebM (⚡ export rapide du montage) ¦ WebM (⚡ rýchly export strihu) ¦ WebM (⚡ rask eksport av klippet)
+# Français : ce que veut dire un mot des vieux actes
+lecture|ledit, ladite, lesdits : la personne ou la chose déjà nommée plus haut ¦ ledit, ladite, lesdits: osoba alebo vec, ktorá už bola spomenutá vyššie ¦ ledit, ladite, lesdits: personen eller tingen som allerede er nevnt over
+lecture|dudit, desdits ¦ dudit, desdits: uvedeného, uvedených ¦ dudit, desdits: av den nevnte personen eller tingen
+lecture|susdit, susdite : la personne nommée ci-dessus ¦ susdit, susdite: osoba uvedená vyššie ¦ susdit, susdite: personen nevnt ovenfor
+lecture|surnom ou nom de terre : « Jean Martin dit Lafleur » ¦ prezývka alebo pomenovanie podľa pôdy: „Jean Martin dit Lafleur“ ¦ tilnavn eller navn etter eiendom: «Jean Martin dit Lafleur»
+lecture|veuve ¦ veuve: vdova ¦ enke
+lecture|femme (épouse) ¦ femme: manželka ¦ kone (hustru)
+lecture|époux, épouse ¦ époux, épouse: manžel, manželka ¦ ektemann, ektefelle
+lecture|maître (notaire, avocat, chirurgien, artisan reçu maître) ¦ maître: majster (notár, advokát, chirurg, remeselník prijatý za majstra) ¦ mester (notar, advokat, kirurg, håndverker tatt opp som mester)
+lecture|messire (noble ou prêtre) ¦ messire: pán (šľachtic alebo kňaz) ¦ herr (adelsmann eller prest)
+lecture|sieur : homme de condition (bourgeois, marchand, officier) ¦ sieur: muž vyššieho postavenia (meštan, obchodník, dôstojník) ¦ herr (person av ansen stand: borger, kjøpmann, offiser)
+lecture|seigneur ¦ seigneur: pán ¦ herremann, lensherre
+lecture|écuyer (titre de noblesse) ¦ écuyer: šľachtický titul ¦ væpner (adelstittel)
+lecture|demoiselle : femme de rang, même mariée, sous l’Ancien Régime ¦ demoiselle: žena vyššieho stavu, aj vydatá, za starého režimu ¦ jomfru: kvinne av høy stand, også gift, under Ancien Régime
+lecture|honnête (« honnête homme ») : qualificatif social ¦ honnête („honnête homme“): čestný, spoločenský prívlastok ¦ ærlig («honnête homme»): sosialt kjennetegn
+lecture|marchand ¦ marchand: obchodník ¦ kjøpmann
+lecture|laboureur (paysan qui possède un attelage) ¦ laboureur: roľník, ktorý vlastní pluh a záprahu ¦ bonde som eier et spann med dyr (en gårdbruker med plogspann)
+lecture|manouvrier, journalier ¦ manouvrier, journalier: nádenník ¦ dagarbeider, dagsverker
+lecture|paroisse ¦ farnosť ¦ sogn
+lecture|baptisé, baptême ¦ pokrstený, krst ¦ døpt, dåp
+lecture|inhumé ¦ pochovaný ¦ begravet
+lecture|présent, présents ¦ prítomný, prítomní ¦ tilstede, tilstedeværende
+lecture|soussignés ¦ podpísaní ¦ undertegnede
+lecture|n’a pas su signer (ne savait pas écrire) ¦ nevedel podpísať (nevedel písať) ¦ kunne ikke skrive under (kunne ikke skrive)
+lecture|âgé de ¦ vo veku ¦ gammel, alder
+lecture|septembre, octobre, novembre, décembre ¦ september, október, november, december ¦ september, oktober, november, desember
+lecture|et, et cetera ¦ a, a tak ďalej ¦ og, og så videre
+lecture|à la date déjà écrite en tête de l’acte ¦ k dátumu uvedenému v záhlaví zápisu ¦ på datoen som allerede er skrevet øverst i akten
+lecture|date du calendrier républicain (🪙 Convertisseur d’autrefois → Calendrier républicain) ¦ 🪙 dátum republikánskeho kalendára (🪙 Prevodník minulosti → Republikánsky kalendár) ¦ dato i den republikanske kalender (🪙 Gammeltidskonverterer → Republikansk kalender)
+lecture|décédé ¦ zosnulý ¦ død
+lecture|monsieur, maître, mademoiselle (lettres en exposant) ¦ monsieur, maître, mademoiselle: pán, majster, slečna (horný index) ¦ herr, mester, frøken (forkortelser med hevet skrift)
+lecture|ledit, ladite (lettres en exposant) ¦ ledit, ladite: uvedený, uvedená (horný index) ¦ nevnte, nevnt (bokstaver med hevet skrift)
+lecture|que, qui, que ¦ que, qui, que: že, ktorý, že ¦ som, hvilken, at
+lecture|notaire (ou notre, selon la phrase) ¦ notaire: notár (alebo notre: náš, podľa vety) ¦ notarius (eller «notre»: vår, avhengig av setningen)
+lecture|pour (p barré : par, per) ¦ pour: pre (prečiarknuté p: par, per) ¦ for (gjennomstreket p: par, per)
+lecture|témoin ¦ svedok ¦ vitne
+lecture|notaire royal ¦ kráľovský notár ¦ kongelig notarius
+lecture|cultivateur ¦ roľník ¦ gårdbruker
+lecture|cultivatrice ¦ roľníčka ¦ gårdbrukerske
+lecture|journalier, journalière ¦ journalier, journalière: nádenník, nádenníčka ¦ dagarbeider, dagarbeiderske
+lecture|idem : « la même chose que la ligne au-dessus » ¦ idem: „to isté ako riadok vyššie“ ¦ samme: «det samme som linjen over»
+lecture|dito : « comme au-dessus » (même valeur que la ligne précédente) ¦ dito: „ako vyššie“ (rovnaká hodnota ako predchádzajúci riadok) ¦ dito: «som ovenfor» (samme verdi som forrige linje)
+lecture|même chose que la ligne au-dessus (comme id. et d°) ¦ to isté ako riadok vyššie (ako id. a d°) ¦ samme som linjen over (som id. og d°)
+lecture|propriétaire ¦ vlastník, majiteľ pôdy ¦ eier, grunneier
+lecture|domestique ¦ sluha ¦ tjenestefolk
+lecture|servante ¦ slúžka ¦ tjenestepike
+lecture|ménagère ¦ gazdiná ¦ husmor
+lecture|sans profession ¦ bez povolania ¦ uten yrke
+lecture|chef de ménage ¦ hlava domácnosti ¦ husstandens overhode
+lecture|fils, fille (ou femme, selon la colonne) ¦ syn, dcéra (alebo femme: manželka, podľa stĺpca) ¦ sønn, datter (eller kone, avhengig av kolonnen)
+lecture|beau-fils, beau-père ¦ zať alebo nevlastný syn, svokor alebo nevlastný otec ¦ svigersønn eller stesønn, svigerfar eller stefar
+lecture|petit-fils, petite-fille ¦ vnuk, vnučka ¦ barnebarn (gutt), barnebarn (jente)
+lecture|veuf, veuve ¦ vdovec, vdova ¦ enkemann, enke
+lecture|célibataire ¦ slobodný ¦ ugift
+lecture|instituteur ¦ učiteľ ¦ lærer
+lecture|tisserand ¦ tkáč ¦ vever
+lecture|menuisier ¦ stolár ¦ snekker
+lecture|négociant ¦ obchodník, veľkoobchodník ¦ grossist
+lecture|pensionnaire ¦ podnájomník, nájomca izby ¦ losjerende
+lecture|l’enfant a reçu le baptême (souvent le jour même ou le lendemain de la naissance) ¦ dieťa dostalo krst (často v deň narodenia alebo na druhý deň) ¦ barnet ble døpt (ofte samme dag eller dagen etter fødselen)
+lecture|né la veille, né le jour même ¦ narodený predchádzajúci deň, narodený v ten istý deň ¦ født i går, født samme dag
+lecture|enfant de parents mariés entre eux ¦ dieťa rodičov, ktorí sú medzi sebou zosobášení ¦ barn av foreldre som er gift med hverandre
+lecture|enfant né hors mariage ¦ dieťa narodené mimo manželstva ¦ barn født utenfor ekteskap
+lecture|le père n’est pas nommé ¦ otec nie je uvedený ¦ ukjent far: faren er ikke nevnt
+lecture|ceux qui ont tenu l’enfant sur les fonts : souvent des grands-parents, oncles ou tantes ¦ tí, ktorí držali dieťa nad krstnou misou: často starí rodičia, strýkovia alebo tety ¦ faddere: de som holdt barnet over døpefonten; ofte besteforeldre, onkler eller tanter
+lecture|porté au baptême par (le parrain, la marraine) ¦ na krst priniesol (krstný otec, krstná matka) ¦ båret til dåpen av (gudfaren, gudmoren)
+lecture|baptisé en urgence par la sage-femme ou un parent, l’enfant risquant de mourir ¦ núdzovo pokrstené doma pôrodnou babicou alebo príbuzným, pretože dieťaťu hrozila smrť ¦ døpt hjemme i livsfare: barnet ble døpt raskt av jordmor eller en slektning, fordi det var i fare for å dø
+lecture|le prêtre a fait plus tard les rites du baptême d’un enfant déjà ondoyé ¦ kňaz neskôr vykonal krstné obrady pre dieťa, ktoré už bolo núdzovo pokrstené ¦ presten utførte senere dåpsritualene for et barn som allerede var nøddøpt
+lecture|baptisé une seconde fois « au cas où » le premier baptême n’aurait pas été valable ¦ pokrstený druhý raz „pre istotu“, ak prvý krst nebol platný ¦ døpt på betingelse: døpt en gang til «for sikkerhets skyld» fordi den første dåpen kanskje ikke var gyldig
+lecture|ils ne savaient pas écrire leur nom ; le curé le leur a demandé ¦ nevedeli napísať svoje meno; kňaz ich o to požiadal ¦ som erklærte at de ikke kunne skrive under: de kunne ikke skrive navnet sitt; presten spurte dem
+lecture|enfant né après la mort de son père ¦ dieťa narodené po smrti otca ¦ postum: barn født etter farens død
+lecture|enfant abandonné, recueilli (souvent sans parents nommés) ¦ opustené dieťa, prijaté do starostlivosti (často bez uvedených rodičov) ¦ utsatt barn, funnet barn: forlatt barn tatt opp (ofte uten navngitte foreldre)
+lecture|deux enfants nés de la même couche ¦ dve deti narodené pri tom istom pôrode ¦ tvillinger: to barn født i samme fødsel
+lecture|le mariage a été annoncé trois dimanches de suite à la messe ¦ sobáš bol ohlásený tri nedele po sebe pri omši ¦ etter kunngjøringen av tre lysninger: vielsen ble kunngjort tre søndager på rad i messen
+lecture|personne ne s’y est opposé, aucune raison ne l’interdisait ¦ nikto proti tomu nevzniesol námietku, nič tomu nebránilo ¦ uten innsigelse og hindring: ingen protesterte, og intet forbød det
+lecture|l’évêque a permis de ne publier qu’un ban (mariage pressé) ¦ biskup povolil zverejniť len jedno ohlásenie (náhlený sobáš) ¦ dispensasjon fra to lysninger: biskopen tillot at bare én lysning ble lest (hastevielse)
+lecture|les époux étaient parents (cousins issus de germains) ; l’Église l’a permis ¦ manželia boli príbuzní (bratranci z druhého kolena); Cirkev to povolila ¦ dispensasjon for slektskap i 3. ledd: ektefellene var søskenbarn; kirken tillot det
+lecture|les époux étaient parents par alliance (par exemple le veuf épouse la sœur de sa femme) ¦ manželia boli príbuzní zo sobáša (napríklad vdovec sa oženil so sestrou svojej zosnulej manželky) ¦ dispensasjon for svogerskap: ektefellene var i slekt ved ekteskap (for eksempel en enkemann som giftet seg med sin avdøde kones søster)
+lecture|ils ont été mariés à l’église ¦ boli zosobášení v kostole ¦ mottok ekteskapets velsignelse: de ble viet i kirken
+lecture|ils se sont mariés ¦ vzali sa ¦ inngikk ekteskap: de giftet seg
+lecture|promesse de mariage, souvent la veille ou quelques jours avant ¦ sľub sobáša, často deň alebo pár dní predtým ¦ forlovet, var forlovet: løfte om ekteskap, ofte dagen før eller noen dager før
+lecture|âgé de plus de 25 ans : peut se marier sans l’accord de ses parents (avant 1792) ¦ starší ako 25 rokov: môže sa zosobášiť bez súhlasu rodičov (pred rokom 1792) ¦ myndig, over 25 år: kan gifte seg uten foreldrenes samtykke (før 1792)
+lecture|n’a pas encore l’âge de la majorité : le consentement des parents ou du tuteur est cité ¦ ešte nedosiahol plnoletosť: súhlas rodičov alebo opatrovníka je zaznamenaný ¦ umyndig: ikke myndig ennå: foreldrenes eller vergens samtykke er nevnt
+lecture|les parents sont d’accord (souvent présents) ¦ rodičia súhlasia (často prítomní) ¦ med samtykke fra sine foreldre: foreldrene er enige (ofte til stede)
+lecture|dont le conjoint précédent est mort : cherche ce premier mariage ¦ vdovec/vdova po…: predchádzajúci manžel zomrel; hľadaj tento prvý sobáš ¦ enkemann av, enke av: hvis tidligere ektefelle er død; se etter det første ekteskapet
+lecture|premier mariage, deuxième mariage ¦ prvé manželstvo, druhé manželstvo ¦ i første ekteskap, i annet ekteskap
+lecture|jamais marié(e) auparavant ¦ nikdy predtým nebol(a) zosobášený(á) ¦ ungkar, jomfru: aldri gift før
+lecture|en se mariant, les parents reconnaissent un enfant né avant le mariage ¦ sobášom rodičia uznávajú dieťa narodené pred sobášom ¦ legitimerer barnet født av dem: ved å gifte seg anerkjenner foreldrene et barn født før ekteskapet
+lecture|a été enterré au cimetière de la paroisse ¦ bol pochovaný na cintoríne farnosti ¦ gravlagt på kirkegården: begravd på sognets kirkegård
+lecture|enterré dans l’église : souvent un notable, un prêtre ou un bienfaiteur ¦ pochovaný v kostole: často významný človek, kňaz alebo dobrodinec ¦ gravlagt i kirken: ofte en fremtredende person, prest eller velgjører
+lecture|mort la veille, mort le jour même ¦ zomrel predchádzajúci deň, zomrel v ten istý deň ¦ døde i går, døde samme dag
+lecture|il a reçu les derniers sacrements avant de mourir ¦ prijal posledné sviatosti pred smrťou ¦ mottok de siste sakramentene før døden
+lecture|l’âge est une estimation, souvent fausse de quelques années ¦ vek je odhad, často o niekoľko rokov nepresný ¦ omtrent... år gammel: alderen er et anslag, ofte feil med noen år
+lecture|mort sans avoir pu recevoir les sacrements ¦ zomrel náhle, bez možnosti prijať sviatosti ¦ døde brått: døde uten å kunne motta sakramentene
+lecture|son corps a été enterré ¦ telo bolo pochované ¦ hans legeme ble gravlagt
+lecture|les témoins de l’enterrement (souvent des fils, gendres, voisins) ¦ svedkovia pohrebu (často synovia, zaťovia, susedia) ¦ i nærvær av foreldre og venner: vitnene ved begravelsen (ofte sønner, svigersønner, naboer)
+lecture|mort par accident : il y a parfois un rapport du juge ¦ smrť nehodou: niekedy existuje správa súdu ¦ funnet druknet, funnet død: død ved ulykke; det finnes noen ganger en rapport fra dommeren
+lecture|enfant mort tout petit : très fréquent avant 1850 ¦ dieťa zomrelo v útlom veku: veľmi časté pred rokom 1850 ¦ i en alder av... dager: barn som døde svært unge; svært vanlig før 1850
+lecture|défunt, défunte : « fils de feu Jean » = son père Jean est déjà mort ¦ zosnulý, zosnulá: „syn zosnulého Jeana“ = jeho otec Jean už zomrel ¦ salig, salige: «sønn av salige Jean» = hans far Jean er allerede død
+lecture|mort : même sens que feu ¦ zosnulý: rovnaký význam ako feu ¦ avdød: død, samme betydning som feu
+lecture|celui (celle, ceux) dont on vient de parler ¦ ten (tá, tí), o ktorom sa práve hovorilo ¦ nevnte, nevnt: den eller de som nettopp er omtalt
+lecture|du lieu qu’on vient de nommer (le même village) ¦ z miesta, ktoré sa práve uviedlo (tá istá dedina) ¦ nevnte sted: stedet som nettopp er nevnt (samme landsby)
+lecture|de la paroisse où l’acte est écrit ¦ z farnosti, kde je zápis ¦ av denne sognet: sognet der akten er skrevet
+lecture|d’une autre paroisse : cherche aussi dans ses registres ¦ z inej farnosti: hľadaj aj v jej knihách ¦ fra et annet sogn: se også i dets registre
+lecture|né à ¦ narodený v ¦ født i, opprinnelig fra
+lecture|qui habite à ¦ bývajúci v ¦ som bor i
+lecture|celui-ci, celle-ci ¦ tento, táto ¦ denne, dette
+lecture|aujourd’hui ¦ dnes ¦ i dag
+lecture|l’année (de l’ère chrétienne) ¦ rok (kresťanskej éry) ¦ Herrens år
+lecture|qui signe(nt) en bas de l’acte ¦ podpisujúci sa pod záznam ¦ undertegnende: den som skriver under nederst i akten
+lecture|pour attester ce qui précède (fin d’acte) ¦ na potvrdenie uvedeného (koniec zápisu) ¦ til bekreftelse av det ovennevnte (slutten av akten)
+lecture|né après un aîné, cadet ¦ narodený po staršom súrodencovi, mladší ¦ yngre, yngste: født etter en eldre bror eller søster
+lecture|le jour déjà écrit plus haut ¦ deň, ktorý bol uvedený vyššie ¦ nevnte dag: dagen som allerede er skrevet ovenfor
+lecture|l’officier d’état civil (le maire ou son adjoint), après 1792 ¦ úradník matriky (starosta alebo jeho zástupca) po roku 1792 ¦ offentlig tjenestemann: sivilstandsregistrator (ordfører eller stedfortreder), etter 1792
+lecture|qui se présente devant l’officier ou le notaire ¦ ktorý sa dostaví pred úradníka alebo notára ¦ møtende: den som møter opp for tjenestemannen eller notarius
+lecture|ne savait pas écrire son nom ¦ nevedel napísať svoje meno ¦ erklærte at han ikke kunne skrive: kunne ikke skrive sitt navn
+lecture|sans testament ¦ bez závete ¦ uten testamente
+lecture|grand-père (aïeule : grand-mère) ¦ starý otec (aïeule: stará mama) ¦ bestefar (aïeule: bestemor)
+lecture|année de l’ère chrétienne ¦ rok kresťanskej éry ¦ Herrens år
+lecture|parent par alliance ¦ príbuzný sobášom ¦ svoger, svigersønn ved ekteskap
+lecture|annonce publique d’un mariage, faite trois dimanches de suite ¦ verejné oznámenie sobáša, vyhlásené tri nedele po sebe ¦ lysning: offentlig kunngjøring av et ekteskap, gjort tre søndager på rad
+lecture|petit exploitant qui tient une borde (petite ferme) ¦ malý roľník, ktorý vedie bordu (malú farmu) ¦ bordier: liten bonde som driver en borde (liten gård)
+lecture|ouvrier agricole qui n’a que ses bras ¦ poľnohospodársky robotník, ktorý nemá nič iné ako svoje ruky ¦ brassier: landarbeider som ikke har annet enn sine egne armer
+lecture|habitant d’une ville jouissant de droits particuliers ¦ obyvateľ mesta s osobitnými právami ¦ borger: innbygger i en by med særlige rettigheter
+lecture|tenancier d’un débit de boissons ¦ majiteľ krčmy ¦ kroeier
+lecture|artisan qui fabrique roues et charrettes ¦ remeselník, ktorý vyrába kolesá a vozy ¦ vognmaker
+lecture|redevance annuelle due au seigneur pour une terre ¦ ročná platba pánovi za pozemok ¦ cens: årlig avgift til herremannen for et stykke jord
+lecture|employé d’un notaire, ou homme d’Église ¦ úradník notára alebo cirkevník ¦ notarius' klerk, eller kirkelig tjenestemann
+lecture|métayer, cultivateur d’une terre d’autrui ¦ podielnik, roľník, ktorý obrába cudziu pôdu ¦ kolon: leilending som driver annens jord
+lecture|parrain (commère : marraine) ¦ krstný otec (commère: krstná matka) ¦ gudfar (kommère: gudmor)
+lecture|parenté par le sang (empêchement au mariage, dispense à demander) ¦ príbuzenstvo krvou (prekážka sobáša, treba žiadať dišpenz) ¦ blodsslektskap (hinder for ekteskap, dispensasjon må søkes)
+lecture|acte chez le notaire fixant les biens des époux ¦ zmluva pred notárom určujúca majetok manželov ¦ ekteskapsforord: dokument hos notarius som fastsetter ektefellenes eiendeler
+lecture|enfant de l’oncle ou de la tante ¦ dieťa strýka alebo tety ¦ søskenbarn: barn av onkel eller tante
+lecture|prêtre chargé d’une paroisse ¦ kňaz poverený farnosťou ¦ sogneprest
+lecture|qui habite ¦ bývajúci ¦ som bor
+lecture|autorisation de l’Église de se marier malgré un empêchement (parenté, temps de l’Avent ou du Carême) ¦ povolenie Cirkvi uzavrieť sobáš napriek prekážke (príbuzenstvo, adventný alebo pôstny čas) ¦ dispensasjon: kirkens tillatelse til å gifte seg til tross for et hinder (slektskap, adventstid eller fasten)
+lecture|serviteur logé chez son maître ¦ služobník, ktorý býva u svojho pána ¦ tjenestefolk som bodde hos sin herre
+lecture|biens apportés par l’épouse au mariage ¦ majetok, ktorý manželka prináša do sobáša ¦ medgift: eiendeler som kona tar med seg inn i ekteskapet
+lecture|part des biens du mari réservée à la veuve ¦ časť majetku manžela vyhradená vdove ¦ enkelodd: del av mannens eiendom som er forbeholdt enken
+lecture|magistrat municipal ¦ mestský magistrát ¦ rådmann
+lecture|titre de petite noblesse ¦ titul nižšej šľachty ¦ tittel for lavadel
+lecture|mineur rendu capable d’agir seul ¦ neplnoletý, ktorému sa umožnilo konať samostatne ¦ emansipert: mindreårig som har fått rett til å handle selv
+lecture|enfant abandonné (déposé à l’hospice, au tour) ¦ opustené dieťa (uložené v útulku, v „otočnom“ koši) ¦ utsatt: forlatt barn (lagt til på hospitalet, i den runde vuggen)
+lecture|qui loue une terre contre un loyer fixe ¦ prenajímajúci pôdu za pevný nájom ¦ leilending: som leier jord for en fast leie
+lecture|promesse de mariage, souvent la veille ¦ sľub sobáša, často deň predtým ¦ forlovelse: løfte om ekteskap, ofte dagen før
+lecture|enfant reconnu par le mariage de ses parents ¦ dieťa uznané sobášom jeho rodičov ¦ legitimert: barn anerkjent gjennom foreldrenes ekteskap
+lecture|enterré ¦ pochovaný ¦ gravlagt
+lecture|ouvrier payé à la journée ¦ robotník platený za deň ¦ dagarbeider: arbeider betalt per dag
+lecture|paysan qui possède charrue et attelage : un notable du village ¦ roľník vlastniaci pluh a záprahu: významný človek v dedine ¦ bonde som eier plog og spann: en fremtredende person i bygda
+lecture|majeur de 25 ans pour se marier sans accord (avant 1792), puis 21 ans ¦ plnoletý vo veku 25 rokov, aby sa mohol oženiť bez súhlasu (pred 1792), potom 21 ¦ myndig: myndig ved 25 år for å gifte seg uten samtykke (før 1792), deretter 21
+lecture|ouvrier agricole qui travaille de ses mains ¦ poľnohospodársky robotník, ktorý pracuje rukami ¦ landarbeider som arbeider med hendene
+lecture|laïc chargé des biens de la paroisse ¦ laik poverený majetkom farnosti ¦ lekmann med ansvar for sognets eiendom
+lecture|cultivateur qui partage la récolte avec le propriétaire ¦ roľník, ktorý delí úrodu s vlastníkom ¦ bonde som deler avlingen med eieren
+# Français : ce que veut dire un mot des vieux actes
+lecture|qui tient le moulin ¦ mlynár, ktorý prevádzkuje mlyn ¦ som driver mølla
+lecture|qui n’a pas l’âge de la majorité ¦ maloletý, ktorý ešte nedosiahol plnoletosť ¦ som ennå ikke er myndig
+lecture|baptisé en urgence à la naissance, sans cérémonie ¦ naliehavo pokrstený pri narodení, bez obradu ¦ døpt i nødstilfelle ved fødselen, uten seremoni
+lecture|circonscription du curé, et ses habitants ¦ farnosť: obvod farára a jeho obyvatelia ¦ prestens sogn, og dets innbyggere
+lecture|celui qui tient l’enfant au baptême ¦ krstný otec, ten, kto dieťa drží pri krste ¦ den som holder barnet under dåpen
+lecture|celle qui tient l’enfant au baptême ¦ krstná matka, tá, ktorá dieťa drží pri krste ¦ kvinnen som holder barnet under dåpen
+lecture|quart d’une mesure ; ou un quart de cent (25) ¦ štvrtina miery; alebo štvrtina stovky (25) ¦ en fjerdedel av et mål; eller en fjerdedel av hundre (25)
+lecture|curé (en Bretagne) ¦ farár (v Bretónsku) ¦ sogneprest (i Bretagne)
+lecture|bénédiction de la mère après l’accouchement ¦ požehnanie matky po pôrode ¦ morens velsignelse etter fødselen
+lecture|fabricant de sabots ¦ výrobca drevákov ¦ treskomaker
+lecture|accoucheuse ¦ pôrodná asistentka ¦ jordmor
+lecture|nommé plus haut (susnommé) ¦ uvedený vyššie (susnommé) ¦ nevnt ovenfor (tidligere navngitt)
+lecture|notaire seigneurial ¦ notár šľachtického panstva ¦ herregårdsnotarius
+lecture|qui tisse la toile ¦ ten, kto tká plátno ¦ den som vever duk
+lecture|fabricant de tonneaux ¦ výrobca sudov ¦ tønnemaker
+lecture|qui a la garde d’un mineur orphelin (curateur : qui l’assiste) ¦ ten, kto má opateľstvo nad osirelým maloletým (curateur: ten, kto ho podporuje) ¦ den som har omsorg for en mindreårig foreldreløs (curateur: den som bistår vedkommende)
+lecture|dont l’épouse est morte (veuve) ¦ vdovec, ktorého manželka zomrela (veuve: vdova) ¦ hvis kone er død (veuve: enke)
+lecture|prêtre qui assiste le curé ¦ kňaz, ktorý pomáha farárovi ¦ prest som bistår sognepresten
+lecture|qui cultive la vigne ¦ ten, kto pestuje vinič ¦ den som dyrker vin
+lecture|calendrier républicain : l’an I commence le 22 septembre 1792 ¦ republikánsky kalendár: rok I sa začína 22. septembra 1792 ¦ republikansk kalender: år I begynner 22. september 1792
+lecture|1er mois républicain (sept.-oct.) ¦ 1. republikánsky mesiac (sept.–okt.) ¦ 1. republikanske måned (sept.–okt.)
+lecture|2e mois républicain (oct.-nov.) ¦ 2. republikánsky mesiac (okt.–nov.) ¦ 2. republikanske måned (okt.–nov.)
+lecture|3e mois républicain (nov.-déc.) ¦ 3. republikánsky mesiac (nov.–dec.) ¦ 3. republikanske måned (nov.–des.)
+lecture|4e mois républicain (déc.-janv.) ¦ 4. republikánsky mesiac (dec.–jan.) ¦ 4. republikanske måned (des.–jan.)
+lecture|5e mois républicain (janv.-févr.) ¦ 5. republikánsky mesiac (jan.–feb.) ¦ 5. republikanske måned (jan.–febr.)
+lecture|6e mois républicain (févr.-mars) ¦ 6. republikánsky mesiac (feb.–mar.) ¦ 6. republikanske måned (febr.–mars)
+lecture|7e mois républicain (mars-avril) ¦ 7. republikánsky mesiac (mar.–apr.) ¦ 7. republikanske måned (mars–april)
+lecture|8e mois républicain (avril-mai) ¦ 8. republikánsky mesiac (apr.–máj) ¦ 8. republikanske måned (april–mai)
+lecture|9e mois républicain (mai-juin) ¦ 9. republikánsky mesiac (máj–jún) ¦ 9. republikanske måned (mai–juni)
+lecture|10e mois républicain (juin-juillet) ¦ 10. republikánsky mesiac (jún–júl) ¦ 10. republikanske måned (juni–juli)
+lecture|11e mois républicain (juillet-août) ¦ 11. republikánsky mesiac (júl–aug.) ¦ 11. republikanske måned (juli–aug.)
+lecture|12e mois républicain (août-sept.) ¦ 12. republikánsky mesiac (aug.–sept.) ¦ 12. republikanske måned (aug.–sept.)
+lecture|10e jour de la décade républicaine (jour de repos) ¦ 10. deň republikánskeho desaťdňového týždňa (deň odpočinku) ¦ 10. dag i den republikanske tiårsuken (hviledag)
+lecture|qui assiste et signe l’acte ¦ ten, kto je prítomný a podpisuje záznam ¦ den som er til stede og signerer dokumentet
+lecture|acte qui remplace un acte de naissance introuvable, sur témoignages ¦ listina, ktorá nahrádza nenájdený rodný záznam, na základe svedectiev ¦ dokument som erstatter et fødselsdokument som ikke kan finnes, basert på vitneutsagn
+lecture|index des actes d’état civil par période de dix ans ¦ register matričných záznamov za obdobia po desiatich rokoch ¦ register over sivilstatusdokumenter for hver tiårsperiode
+lecture|note dans la marge (mariage, divorce, décès ajoutés ensuite) ¦ poznámka na okraji (sobáš, rozvod, úmrtie pridané neskôr) ¦ merknad i margen (ekteskap, skilsmisse, død lagt til senere)
+lecture|don par testament ¦ dar odkázaný závetom ¦ gave i testamente
+lecture|liste des biens d’un défunt, dressée par le notaire ¦ zoznam majetku zosnulého, zostavený notárom ¦ liste over avdødes eiendeler, utarbeidet av notaren
+lecture|qui doit le cens au seigneur ¦ ten, kto dlhuje pánovi poplatok cens (feudálny poplatok) ¦ den som skylder herren cens
+lecture|impôt (environ un dixième des récoltes) dû à l’Église ¦ daň (asi desatina úrody) odvádzaná cirkvi ¦ skatt (omtrent en tidel av avlingen) som ble betalt til kirken
+lecture|impôt direct d’Ancien Régime ¦ priama daň za starého režimu ¦ direkte skatt under Ancien Régime
+lecture|travail gratuit dû au seigneur ou au roi ¦ bezplatná práca dlhovaná pánovi alebo kráľovi ¦ ubetalt arbeid som skyldes herren eller kongen
+lecture|foyer, unité de compte pour l’impôt ¦ domácnosť, jednotka na výpočet dane ¦ ildsted, en regnskapsenhet for skatt
+lecture|mesure de surface (environ un demi-hectare, selon les lieux) ¦ miera plochy (asi pol hektára, podľa miesta) ¦ arealmål (omtrent en halv hektar, etter sted)
+lecture|mesure de grains (et de surface ensemencée) ¦ miera obilia (a osiata plocha) ¦ kornmål (og såareal)
+lecture|mesure de longueur, environ 1,95 m ¦ miera dĺžky, asi 1,95 m ¦ lengdemål, omtrent 1,95 m
+lecture|environ 32,5 cm ¦ asi 32,5 cm ¦ omtrent 32,5 cm
+lecture|environ 2,7 cm ¦ asi 2,7 cm ¦ omtrent 2,7 cm
+lecture|mesure de tissu, environ 1,19 m ¦ miera látky, asi 1,19 m ¦ tekstilmål, omtrent 1,19 m
+lecture|monnaie de compte : 20 sous, 240 deniers ¦ účtovná mena: 20 sous, 240 deniers ¦ regneenhet: 20 sou, 240 denier
+lecture|1/20 de livre (ou de franc) ¦ 1/20 libry (alebo franku) ¦ 1/20 av en livre (eller av en franc)
+lecture|1/12 de sou ¦ 1/12 sousu ¦ 1/12 av en sou
+lecture|pièce de 3 livres (puis 6) ¦ minca v hodnote 3 libier (neskôr 6) ¦ mynt verdt 3 livres (senere 6)
+lecture|pièce d’or de 24 livres (puis 20 francs) ¦ zlatá minca v hodnote 24 libier (neskôr 20 frankov) ¦ gullmynt verdt 24 livres (senere 20 franc)
+lecture|jeune homme appelé au service militaire ¦ mladý muž povolaný na vojenskú službu ¦ ung mann innkalt til militærtjeneste
+lecture|qui refuse de rejoindre l’armée ¦ ten, kto odmieta vstúpiť do armády ¦ den som nekter å slutte seg til hæren
+lecture|mention officielle d’un mort au service du pays ¦ úradné označenie osoby, ktorá zomrela v službe vlasti ¦ offisiell betegnelse på en som døde i landets tjeneste
+lecture|homme payé pour faire le service militaire à la place d’un autre ¦ muž, ktorý bol zaplatený za vojenskú službu namiesto iného ¦ mann som ble betalt for å gjøre militærtjeneste i en annen manns sted
+lecture|registre militaire d’un homme (signalement, campagnes) ¦ vojenský register muža (opis, ťaženia) ¦ en manns militærregister (beskrivelse, felttog)
+lecture|description physique (taille, cheveux, yeux…) d’un conscrit ou d’un voyageur ¦ telesný opis (výška, vlasy, oči…) branca alebo cestujúceho ¦ fysisk beskrivelse (høyde, hår, øyne …) av en vernepliktig eller en reisende
+lecture|papier exigé pour voyager en France (1792-1860 environ) ¦ doklad potrebný na cestovanie vo Francúzsku (asi 1792–1860) ¦ papir som kreves for å reise i Frankrike (ca. 1792–1860)
+lecture|carnet obligatoire de l’ouvrier, visé par ses patrons ¦ povinný pracovný preukaz robotníka, potvrdzovaný zamestnávateľmi ¦ obligatorisk arbeiderbok, bekreftet av arbeidsgiverne
+lecture|monsieur ¦ pán (monsieur) ¦ herr
+# Français : le nom d’une lettre ancienne
+lecture|s long (ſ) ¦ dlhé s (ſ) ¦ langt s (ſ)
+# Français : l’explication d’une lettre
+lecture|Au début et au milieu des mots ; il descend sous la ligne et n’a qu’une petite pointe à gauche. Le f, lui, est barré des deux côtés. « ſœur » = sœur, « eſté » = esté. ¦ Na začiatku a v strede slov; klesá pod riadok a má len malý hrot vľavo. Písmeno f je naopak prečiarknuté z oboch strán. „ſœur“ = sœur, „eſté“ = esté. ¦ I begynnelsen og midt i ord; den går under linjen og har bare en liten spiss til venstre. F-en er krysset over på begge sider. «ſœur» = sœur, «eſté» = esté.
+# Français : le nom d’une lettre ancienne
+lecture|r rond (ꝛ) ¦ okrúhle r (ꝛ) ¦ rundt r (ꝛ)
+# Français : l’explication d’une lettre
+lecture|Après o, b, p (et souvent ailleurs) : il ressemble à un 2 ou à un z. « oꝛ » = or. ¦ Po o, b, p (a často inde): podobá sa na 2 alebo na z. „oꝛ“ = or. ¦ Etter o, b, p (og ofte ellers): ligner på en 2 eller en z. «oꝛ» = or.
+# Français : le nom d’une lettre ancienne
+lecture|e et c ¦ e a c ¦ e og c
+# Français : l’explication d’une lettre
+lecture|La boucle du e est parfois si petite qu’il devient un c ; regarde le sens de la phrase. « ceux » et « eeux » : un seul existe. ¦ Slučka e je niekedy taká malá, že sa stáva c; pozri sa na zmysel vety. „ceux“ a „eeux“: existuje len jedno. ¦ Løkken på e er noen ganger så liten at den blir til c; se på setningens mening. «ceux» og «eeux»: bare ett av dem finnes.
+# Français : le nom d’une lettre ancienne
+lecture|u et n (jambages) ¦ u a n (kolmé ťahy) ¦ u og n (strekene)
+# Français : l’explication d’une lettre
+lecture|Même nombre de petits traits (jambages) : u est ouvert en haut, n en bas. « m » = 3 jambages, « in », « ui », « ni » aussi : compte-les. ¦ Rovnaký počet krátkych ťahov: u je hore otvorené, n dole. „m“ = 3 ťahy, rovnako „in“, „ui“, „ni“: spočítaj ich. ¦ Like mange små streker: u er åpen øverst, n nederst. «m» = 3 streker; det samme gjelder «in», «ui», «ni»: tell dem.
+# Français : le nom d’une lettre ancienne
+lecture|i et j, I et J ¦ i a j, I a J ¦ i og j, I og J
+# Français : comment se lit une lettre
+lecture|i ou j ¦ i alebo j ¦ i eller j
+# Français : l’explication d’une lettre
+lecture|Même lettre jusqu’au XVIIe siècle : « iour » = jour, « Iean » = Jean. Le i n’a pas toujours son point. ¦ Až do 17. storočia to bolo to isté písmeno: „iour“ = jour, „Iean“ = Jean. I nemá vždy bodku. ¦ Samme bokstav fram til 1600-tallet: «iour» = jour, «Iean» = Jean. i-en har ikke alltid prikken.
+# Français : le nom d’une lettre ancienne
+lecture|u et v ¦ u a v ¦ u og v
+# Français : comment se lit une lettre
+lecture|u ou v ¦ u alebo v ¦ u eller v
+# Français : l’explication d’une lettre
+lecture|v au début du mot, u ailleurs, quel que soit le son : « vne » = une, « auoir » = avoir. ¦ v na začiatku slova, inak u, bez ohľadu na zvuk: „vne“ = une, „auoir“ = avoir. ¦ v i begynnelsen av et ord, ellers u, uansett lyd: «vne» = une, «auoir» = avoir.
+# Français : le nom d’une lettre ancienne
+lecture|d oncial (∂) ¦ okrúhle d (∂) ¦ d oncial (∂)
+# Français : l’explication d’une lettre
+lecture|La hampe se recourbe vers la gauche, comme ∂. ¦ Stopka sa stáča doľava, ako ∂. ¦ Stammen bøyer seg mot venstre, som ∂.
+# Français : le nom d’une lettre ancienne
+lecture|h bouclé et z ¦ slučkové h a z ¦ h med løkke og z
+# Français : l’explication d’une lettre
+lecture|Le h descend sous la ligne avec une boucle ; le z aussi : « hz » se confondent. « nez » peut valoir « nés ». ¦ h klesá pod riadok so slučkou; rovnako z: „hz“ sa zamieňajú. „nez“ môže znamenať „narodení“. ¦ h går under linjen med en løkke; det samme gjør z: «hz» forveksles. «nez» kan bety «nés».
+# Français : le nom d’une lettre ancienne
+lecture|ff au début d’un nom ¦ ff na začiatku mena ¦ ff i begynnelsen av et navn
+# Français : l’explication d’une lettre
+lecture|Deux f minuscules = un F majuscule : « ffrançois » = François, « ffontaine » = Fontaine. ¦ Dve malé f = jedno veľké F: „ffrançois“ = François, „ffontaine“ = Fontaine. ¦ To små f = én stor F: «ffrançois» = François, «ffontaine» = Fontaine.
+# Français : le nom d’une lettre ancienne
+lecture|trait ou tilde sur une voyelle ¦ čiara alebo vlnka nad samohláskou ¦ strek eller tilde over en vokal
+# Français : comment se lit une lettre
+lecture|om, on ¦ om, on ¦ om, on
+# Français : l’explication d’une lettre
+lecture|Le trait remplace un m ou un n : « cõme » = comme, « mõsieur » = monsieur. ¦ Čiara nahrádza m alebo n: „cõme“ = comme, „mõsieur“ = monsieur. ¦ Streken erstatter en m eller n: «cõme» = comme, «mõsieur» = monsieur.
+# Français : le nom d’une lettre ancienne
+lecture|p barré (ꝑ) ¦ prečiarknuté p (ꝑ) ¦ gjennomstreket p (ꝑ)
+# Français : comment se lit une lettre
+lecture|per, par ¦ per, par ¦ per, par
+# Français : l’explication d’une lettre
+lecture|Trait à travers la queue du p : « ꝑoisse » = paroisse, « ꝑsonne » = personne. ¦ Čiara cez chvost p: „ꝑoisse“ = paroisse, „ꝑsonne“ = personne. ¦ Strek gjennom halen på p: «ꝑoisse» = paroisse, «ꝑsonne» = personne.
+# Français : le nom d’une lettre ancienne
+lecture|p bouclé (ꝓ) ¦ slučkové p (ꝓ) ¦ løkke-p (ꝓ)
+# Français : comment se lit une lettre
+lecture|pro ¦ pro ¦ pro
+# Français : l’explication d’une lettre
+lecture|Boucle autour de la queue du p : « ꝓcureur » = procureur. ¦ Slučka okolo chvosta p: „ꝓcureur“ = procureur. ¦ Løkke rundt halen på p: «ꝓcureur» = procureur.
+# Français : le nom d’une lettre ancienne
+lecture|q surmonté (q̃) ¦ q so znakom nad ním (q̃) ¦ q med tegn over (q̃)
+# Français : comment se lit une lettre
+lecture|que, qui ¦ que, qui ¦ que, qui
+# Français : l’explication d’une lettre
+lecture|Un signe sur le q : « q̃ » = que, « qͥ » = qui. ¦ Znak nad q: „q̃“ = que, „qͥ“ = qui. ¦ Et tegn over q: «q̃» = que, «qͥ» = qui.
+# Français : le nom d’une lettre ancienne
+lecture|9 au début (ꝯ) ¦ 9 na začiatku (ꝯ) ¦ 9 i begynnelsen (ꝯ)
+# Français : comment se lit une lettre
+lecture|con, com ¦ con, com ¦ con, com
+# Français : l’explication d’une lettre
+lecture|Le signe en forme de 9 sur la ligne : « ꝯtrat » = contrat. ¦ Znak v tvare 9 na riadku: „ꝯtrat“ = contrat. ¦ Tegnet i form av 9 på linjen: «ꝯtrat» = contrat.
+# Français : le nom d’une lettre ancienne
+lecture|9 en haut (ꝰ) ¦ vyvýšené 9 (ꝰ) ¦ 9 oppe (ꝰ)
+# Français : comment se lit une lettre
+lecture|-us ¦ -us ¦ -us
+# Français : l’explication d’une lettre
+lecture|Petit 9 en fin de mot, en haut : « filiꝰ » = filius (latin). ¦ Malé 9 na konci slova, hore: „filiꝰ“ = filius (latinsky). ¦ Liten 9 på slutten av et ord, hevet: «filiꝰ» = filius (latin).
+# Français : le nom d’une lettre ancienne
+lecture|et (& et ⁊) ¦ a (& a ⁊) ¦ og (& og ⁊)
+# Français : comment se lit une lettre
+lecture|et ¦ a ¦ et
+# Français : l’explication d’une lettre
+lecture|« & » et le signe en forme de 7 (⁊) valent « et » ; « &c » = et cetera. ¦ „&“ a znak v tvare 7 (⁊) znamenajú „a“; „&c“ = et cetera. ¦ «&» og tegnet i form av 7 (⁊) betyr «et»; «&c» = et cetera.
+# Français : le nom d’une lettre ancienne
+lecture|ligature c-t ¦ ligatúra c-t ¦ c-t-ligatur
+# Français : comment se lit une lettre
+lecture|ct ¦ ct ¦ ct
+# Français : l’explication d’une lettre
+lecture|Un arc relie le c au t : « acte », « fait » (faict). Ne lis pas une lettre en plus. ¦ Oblúk spája c s t: „záznam“ (acte), „fakt“ (fait, faict). Nečítaj navyše písmeno. ¦ En bue forbinder c og t: «acte», «fait» (faict). Ikke les en ekstra bokstav.
+# Français : le nom d’une lettre ancienne
+lecture|ligature s long-t ¦ ligatúra dlhé s-t ¦ lang s-t-ligatur
+# Français : comment se lit une lettre
+lecture|st ¦ st ¦ st
+# Français : l’explication d’une lettre
+lecture|Le s long et le t sont liés par un arc : « eſté » = esté (été), « eſt » = est. ¦ Dlhé s a t sú spojené oblúkom: „eſté“ = esté (été), „eſt“ = est. ¦ Den lange s-en og t-en er forbundet med en bue: «eſté» = esté (été, sommer), «eſt» = est.
+# Français : le nom d’une lettre ancienne
+lecture|lettres en exposant ¦ horné písmená (exponent) ¦ bokstaver i hevet skrift
+# Français : comment se lit une lettre
+lecture|abréviation ¦ skratka ¦ forkortelse
+# Français : l’explication d’une lettre
+lecture|La fin du mot est écrite en petit, en haut : « Mʳ » = monsieur, « ledᵗ » = ledit, « 7ᵇʳᵉ » = septembre. ¦ Koniec slova je napísaný malými písmenami hore: „Mʳ“ = monsieur, „ledᵗ“ = ledit, „7ᵇʳᵉ“ = septembre. ¦ Slutten av ordet er skrevet smått, hevet: «Mʳ» = monsieur, «ledᵗ» = ledit, «7ᵇʳᵉ» = septembre.
+# Français : le nom d’une lettre ancienne
+lecture|7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre
+# Français : comment se lit une lettre
+lecture|septembre… ¦ septembre… ¦ septembre…
+# Français : l’explication d’une lettre
+lecture|Les mois en chiffres : 7bre = septembre, 8bre = octobre, 9bre = novembre, Xbre = décembre (le 7e, 8e, 9e, 10e mois du calendrier romain). ¦ Mesiace číslicami: 7bre = septembre, 8bre = octobre, 9bre = novembre, Xbre = décembre (7., 8., 9., 10. mesiac rímskeho kalendára). ¦ Månedene med tall: 7bre = september, 8bre = oktober, 9bre = november, Xbre = desember (den 7., 8., 9. og 10. måneden i den romerske kalenderen).
+# Français : le nom d’une lettre ancienne
+lecture|y en fin de mot ¦ y na konci slova ¦ y på slutten av et ord
+# Français : l’explication d’une lettre
+lecture|« cecy », « luy », « icy », « may » : y = i. ¦ „cecy“, „luy“, „icy“, „may“: y = i. ¦ «cecy», «luy», «icy», «may»: y = i.
+# Français : le nom d’une lettre ancienne
+lecture|s muet devant consonne ¦ nemé s pred spoluhláskou ¦ stum s foran konsonant
+# Français : l’explication d’une lettre
+lecture|Il est devenu un accent circonflexe : « eſtoit » = était, « teſte » = tête, « maiſtre » = maître. ¦ Zmenilo sa na dĺžeň: „eſtoit“ = était, „teſte“ = tête, „maiſtre“ = maître. ¦ Den ble til en sirkumfleks: «eſtoit» = était, «teſte» = tête, «maiſtre» = maître.
+# Français : le nom d’une lettre ancienne
+lecture|chiffres romains en j ¦ rímske číslice končiace na j ¦ romertall som ender på j
+# Français : l’explication d’une lettre
+lecture|Le dernier i s’allonge en j : « iiij » = 4, « vj » = 6, « iiijxx » = quatre-vingts. ¦ Posledné i sa predĺži na j: „iiij“ = 4, „vj“ = 6, „iiijxx“ = 80. ¦ Den siste i-en forlenges til j: «iiij» = 4, «vj» = 6, «iiijxx» = åtti.
+# Français : le nom d’une lettre ancienne
+lecture|pas de ponctuation ni d’accent ¦ bez interpunkcie a diakritiky ¦ ingen tegnsetting eller aksenter
+# Français : l’explication d’une lettre
+lecture|Les phrases s’enchaînent et les mots sont coupés en fin de ligne sans tiret : lis à voix haute. ¦ Vety na seba nadväzujú a slová sa na konci riadku delia bez spojovníka: čítaj nahlas. ¦ Setningene glir over i hverandre, og ord deles ved linjeslutt uten bindestrek: les høyt.
+# Français : le titre d’un exercice de lecture
+lecture|Un baptême de 1742 ¦ Krst z roku 1742 ¦ En dåp fra 1742
+# Français : le conseil d’un exercice
+lecture|Repère le s long (ſ), l’esperluette (&) et l’abréviation de paroisse. ¦ Nájdi dlhé s (ſ), ampersand (&) a skratku farnosti. ¦ Finn den lange s-en (ſ), og-tegnet (&) og forkortelsen for sogn.
+# Français : le titre d’un exercice de lecture
+lecture|Un mariage de 1768 ¦ Sobáš z roku 1768 ¦ Et bryllup fra 1768
+# Français : le conseil d’un exercice
+lecture|Ici : le p barré (ꝑ), « led. », « Vve », « dud. » et un mois en chiffres. ¦ Tu: prečiarknuté p (ꝑ), „led.“, „Vve“, „dud.“ a mesiac číslicami. ¦ Her: den gjennomstrekede p-en (ꝑ), «led.», «Vve», «dud.» og en måned med tall.
+# Français : le titre d’un exercice de lecture
+lecture|Une sépulture de 1781 ¦ Pohreb z roku 1781 ¦ En begravelse fra 1781
+# Français : le conseil d’un exercice
+lecture|Le tilde (õ, ã) remplace un m ou un n ; « aagé » = âgé. ¦ Vlnka (õ, ã) nahrádza m alebo n; „aagé“ = âgé. ¦ Tilden (õ, ã) erstatter en m eller n; «aagé» = âgé.
+# Français : le titre d’un exercice de lecture
+lecture|Une naissance en l’an X ¦ Narodenie v roku X ¦ En fødsel i år X
+# Français : le conseil d’un exercice
+lecture|Calendrier républicain : brumaire an X = octobre-novembre 1801 (🪙 Convertisseur d’autrefois). ¦ Republikánsky kalendár: brumaire roku X = október–november 1801 (🪙 Prevodník minulosti). ¦ Republikansk kalender: brumaire år X = oktober–november 1801 (🪙 Konverter fra gamle dager)
+# Français : le titre d’un exercice de lecture
+lecture|Une page de recensement (1836) ¦ Stránka zo sčítania (1836) ¦ En side fra folketellingen (1836)
+# Français : le conseil d’un exercice
+lecture|Les abréviations des recensements : cult., fe, fs, Vve, jlière, id., d° (développe-les). ¦ Skratky pri sčítaní: cult., fe, fs, Vve, jlière, id., d° (rozviň ich). ¦ Forkortelser i folketellingene: cult., fe, fs, Vve, jlière, id., d° (utvid dem).
+# Arabe : présentation
+lecture|Surtout les tombes et les documents (Algérie, Maroc, Tunisie, Liban, Syrie, Égypte…) : formules religieuses, noms « fils de », dates de l’hégire. L’arabe s’écrit de droite à gauche, sans voyelles, mais ses chiffres (⁨١٢٣⁩) se lisent de gauche à droite. Année de l’hégire → la nôtre : ≈ H − H/33 + 622 (1300 H ≈ 1882-1883). ¦ Hlavne náhrobky a listiny (Alžírsko, Maroko, Tunisko, Libanon, Sýria, Egypt…): náboženské formulky, mená „syn osoby“, hidžrijské dátumy. Arabčina sa píše sprava doľava, bez samohlások, ale jej číslice (⁨١٢٣⁩) sa čítajú zľava doprava. Hidžrijský rok → náš: ≈ H − H/33 + 622 (1300 H ≈ 1882-1883). ¦ Særlig graver og dokumenter (Algerie, Marokko, Tunisia, Libanon, Syria, Egypt…): religiøse formler, navn «sønn av», hijra-datoer. Arabisk skrives fra høyre mot venstre, uten vokaler, men tallene (⁨١٢٣⁩) leses fra venstre mot høyre. Hijra-år → vårt: ≈ H − H/33 + 622 (1300 H ≈ 1882-1883).
+# Arabe : nombres
+lecture|Abjad (lettres-nombres) et chiffres d’Orient ¦ Abdžad (písmená-čísla) a východoarabské číslice ¦ Abjad (bokstavtall) og østlige tall
+# Arabe : ce que veut dire un mot des vieux actes
+lecture|Au nom de Dieu, le Tout Miséricordieux, le Très Miséricordieux (en tête des tombes et des actes) ¦ V mene Boha, Milosrdného, Najmilosrdnejšieho (na čele hrobov a listín) ¦ I Guds navn, den barmhjertige, den nådefulle (øverst på graver og dokumenter)
+lecture|Ceci est la tombe de … ¦ Toto je hrob … ¦ Dette er graven til …
+lecture|Ceci est le mausolée de … ¦ Toto je mauzóleum … ¦ Dette er mausoleet til …
+lecture|le défunt, la défunte (« celui à qui Dieu a fait miséricorde ») ¦ zosnulý, zosnulá („ten, nad ktorým sa Boh zmiloval“) ¦ den avdøde (den «Gud har forbarmet seg over»)
+lecture|le défunt, la défunte (« celui qui a reçu le pardon ») ¦ zosnulý, zosnulá („ten, kto dostal odpustenie“) ¦ den avdøde («den som har fått tilgivelse»)
+lecture|est décédé, est décédée ¦ zomrel, zomrela ¦ er død
+lecture|est passé à la miséricorde de Dieu (est mort) ¦ odišiel k Božiemu milosrdenstvu (zomrel) ¦ er gått over til Guds barmhjertighet (døde)
+lecture|que Dieu lui fasse miséricorde ¦ nech sa nad ním/ňou Boh zmiluje ¦ må Gud forbarme seg over ham, over henne
+lecture|« Tout ce qui est sur la terre est périssable » (Coran 55, 26) ¦ „Všetko, čo je na zemi, zanikne“ (Korán 55, 26) ¦ «Alt på jorden skal forgå» (Koranen 55:26)
+lecture|« Nous sommes à Dieu et à Lui nous retournons » (Coran 2, 156) ¦ „Patríme Bohu a k Nemu sa vraciame“ (Korán 2, 156) ¦ «Vi hører Gud til, og til Ham vender vi tilbake» (Koranen 2:156)
+lecture|« Ô toi, âme apaisée » (Coran 89, 27) ¦ „Ó ty, duša upokojená“ (Korán 89, 27) ¦ «Du sjel i fred» (Koranen 89:27)
+lecture|la Fatiha : « récitez la Fatiha » pour le défunt ¦ Fátiha: „Recitujte Fátihu“ za zosnulého ¦ Fatiha: «resiter Fatiha» for den avdøde
+lecture|à l’âge d’environ … ¦ vo veku asi … ¦ i en alder av omtrent …
+lecture|est né, est née ¦ narodil sa, narodila sa ¦ ble født
+lecture|né, née (le, la) ¦ narodený, narodená ¦ født
+lecture|date de naissance ¦ dátum narodenia ¦ fødselsdato
+lecture|lieu de naissance ¦ miesto narodenia ¦ fødested
+lecture|mariage ¦ sobáš ¦ ekteskap
+lecture|contrat de mariage ¦ manželská zmluva ¦ ekteskapskontrakt
+lecture|l’époux ¦ manžel ¦ ektemannen
+lecture|l’épouse ¦ manželka ¦ kona
+lecture|le marié, la mariée ¦ ženích, nevesta ¦ brudgommen, bruden
+lecture|témoin, témoins ¦ svedok, svedkovia ¦ vitne, vitner
+lecture|la dot versée à l’épouse (« sadaq » au Maghreb) ¦ veno vyplatené manželke („sadaq“ v Maghrebe) ¦ medgiften som utbetales til kona («sadaq» i Maghreb)
+lecture|divorce ¦ rozvod ¦ skilsmisse
+lecture|décès ¦ úmrtie ¦ dødsfall
+lecture|tombe ¦ hrob ¦ grav
+lecture|cimetière ¦ cintorín ¦ kirkegård
+lecture|enterré ; l’enterrement ¦ pochovaný; pohreb ¦ begravd; begravelse
+lecture|les funérailles ¦ pohreb ¦ begravelsen
+lecture|el-hadj, el-hadja : qui a fait le pèlerinage à La Mecque ¦ el-hadždž, el-hadždža: ten, kto vykonal púť do Mekky ¦ el-hadj, el-hadja: den som har gjort pilegrimsferden til Mekka
+lecture|Monsieur (« Sidi », « Si » au Maghreb) ¦ pán („Sidi“, „Si“ v Maghrebe) ¦ Herr («Sidi», «Si» i Maghreb)
+lecture|le cheikh : l’ancien, le chef, le maître ¦ šejk: starší, vodca, majster ¦ sjeik: den eldre, høvdingen, læreren
+lecture|descendant(e) du Prophète ¦ potomok, potomkyňa Proroka ¦ sharif: etterkommer av profeten
+lecture|Lalla : titre de respect pour une femme (Maghreb) ¦ Lalla: oslovenie úcty pre ženu (Maghreb) ¦ Lalla: æresbetegnelse for en kvinne (Maghreb)
+lecture|de l’hégire (année musulmane) ¦ hidžry (moslimský rok) ¦ hijra (muslimsk år)
+lecture|de l’ère chrétienne (année « milâdî ») ¦ kresťanskej éry (rok „miládí“) ¦ kristen tidsregning («milādī»-år)
+lecture|correspondant à (la date dans l’autre calendrier) ¦ zodpovedá (dátum v inom kalendári) ¦ tilsvarer (datoen i den andre kalenderen)
+lecture|année (« ⁨سنة ١٣٢٠⁩ » = en l’an 1320) ¦ rok („⁨سنة ١٣٢٠⁩“ = v roku 1320) ¦ år («⁨سنة ١٣٢٠⁩» = i året 1320)
+lecture|année ¦ rok ¦ år
+lecture|mois ¦ mesiac ¦ måned
+lecture|jour ¦ deň ¦ dag
+lecture|l’état civil ¦ matrika ¦ sivilregisteret
+lecture|dimanche, lundi, mardi ¦ nedeľa, pondelok, utorok ¦ søndag, mandag, tirsdag
+lecture|mercredi, jeudi, vendredi, samedi ¦ streda, štvrtok, piatok, sobota ¦ onsdag, torsdag, fredag, lørdag
+lecture|fils, fils de (« ⁨محمد بن أحمد⁩ » = Mohamed fils d’Ahmed) ¦ syn, syn osoby („⁨محمد بن أحمد⁩“ = Mohamed, syn Ahmeda) ¦ sønn, sønn av («⁨محمد بن أحمد⁩» = Mohamed sønn av Ahmed)
+lecture|fille, fille de ¦ dcéra, dcéra osoby ¦ datter, datter av
+lecture|père ¦ otec ¦ far
+lecture|mère ¦ matka ¦ mor
+lecture|père de (surnom « Abou … » d’après le fils aîné) ¦ otec (prezývka „Abú …“ podľa najstaršieho syna) ¦ far til (kallenavn «Abu …» etter eldste sønn)
+lecture|mère de (« Oum … ») ¦ matka (prezývka „Umm …“) ¦ mor til («Umm …»)
+lecture|Ould : fils de (Mauritanie, Algérie) ¦ Uld: syn (Mauritánia, Alžírsko) ¦ Ould: sønn av (Mauritania, Algerie)
+lecture|Aït : les gens de, la famille de (noms berbères) ¦ Ajt: ľudia z, rodina (berberské mená) ¦ Ait: folket fra, familien til (berbiske navn)
+lecture|frère ¦ brat ¦ bror
+lecture|sœur ¦ sestra ¦ søster
+lecture|grand-père ¦ dedko ¦ bestefar
+lecture|grand-mère ¦ babka ¦ bestemor
+lecture|oncle, tante du côté du père ¦ strýko, teta z otcovej strany ¦ onkel, tante på farens side
+lecture|oncle, tante du côté de la mère ¦ strýko, teta z matkinej strany ¦ onkel, tante på morens side
+lecture|mari ¦ manžel ¦ ektemann
+lecture|épouse ¦ manželka ¦ kone
+lecture|Mouharram : 1er mois de l’hégire ¦ Muharram: 1. mesiac hidžry ¦ Muharram: 1. måned i hijra-året
+lecture|Safar : 2e mois ¦ Safar: 2. mesiac ¦ Safar: 2. måned
+lecture|Rabi‘ al-awwal : 3e mois ¦ Rabí' al-awwal: 3. mesiac ¦ Rabi al-awwal: 3. måned
+lecture|Rabi‘ al-thani : 4e mois ¦ Rabí' al-thání: 4. mesiac ¦ Rabi ath-thani: 4. måned
+lecture|Joumada al-oula : 5e mois ¦ Džumádá al-úlá: 5. mesiac ¦ Jumada al-ula: 5. måned
+lecture|Joumada al-akhira : 6e mois ¦ Džumádá al-ákhira: 6. mesiac ¦ Jumada al-akhira: 6. måned
+lecture|Rajab : 7e mois ¦ Radžab: 7. mesiac ¦ Rajab: 7. måned
+lecture|Cha‘bane : 8e mois ¦ Šaabán: 8. mesiac ¦ Sha'ban: 8. måned
+lecture|Ramadan : 9e mois ¦ Ramadán: 9. mesiac ¦ Ramadan: 9. måned
+lecture|Chawwal : 10e mois ¦ Šavvál: 10. mesiac ¦ Shawwal: 10. måned
+lecture|Dhou al-qi‘da : 11e mois ¦ Dhú al-qa'da: 11. mesiac ¦ Dhu al-qa'da: 11. måned
+lecture|Dhou al-hijja : 12e mois (pèlerinage) ¦ Dhú al-hidždža: 12. mesiac (púť) ¦ Dhu al-hijja: 12. måned (pilegrimstid)
+lecture|janvier, février, mars, avril (Liban, Syrie, Irak) ¦ január, február, marec, apríl (Libanon, Sýria, Irak) ¦ januar, februar, mars, april (Libanon, Syria, Irak)
+lecture|mai, juin, juillet, août (Liban, Syrie, Irak) ¦ máj, jún, júl, august (Libanon, Sýria, Irak) ¦ mai, juni, juli, august (Libanon, Syria, Irak)
+lecture|septembre, octobre, novembre, décembre (Liban, Syrie, Irak) ¦ september, október, november, december (Libanon, Sýria, Irak) ¦ september, oktober, november, desember (Libanon, Syria, Irak)
+lecture|janvier, février, mars, avril (Algérie, Tunisie) ¦ január, február, marec, apríl (Alžírsko, Tunisko) ¦ januar, februar, mars, april (Algerie, Tunisia)
+lecture|mai, juin, juillet, août (Algérie, Tunisie) ¦ máj, jún, júl, august (Alžírsko, Tunisko) ¦ mai, juni, juli, august (Algerie, Tunisia)
+lecture|janvier, février, avril (Égypte, Maroc) ¦ január, február, apríl (Egypt, Maroko) ¦ januar, februar, april (Egypt, Marokko)
+lecture|juillet, août, septembre, novembre, décembre (Maroc) ¦ júl, august, september, november, december (Maroko) ¦ juli, august, september, november, desember (Marokko)
+lecture|0 1 2 3 4 (chiffres d’Orient ; on les lit de gauche à droite) ¦ 0 1 2 3 4 (východoarabské číslice; čítajú sa zľava doprava) ¦ 0 1 2 3 4 (østlige tall; leses fra venstre mot høyre)
+lecture|5 6 7 8 9 (⁨٥⁩ = 5 ressemble à un 0 ; ⁨٠⁩ = 0 est un point) ¦ 5 6 7 8 9 (⁨٥⁩ = 5 pripomína 0; ⁨٠⁩ = 0 je bodka) ¦ 5 6 7 8 9 (⁨٥⁩ = 5 ligner på en 0; ⁨٠⁩ = 0 er et punkt)
+lecture|4 5 6 (forme persane et ottomane) ¦ 4 5 6 (perzský a osmanský tvar) ¦ 4 5 6 (persisk og osmansk form)
+lecture|un ¦ jeden ¦ én
+lecture|deux ¦ dva ¦ to
+lecture|trois ¦ tri ¦ tre
+lecture|quatre ¦ štyri ¦ fire
+lecture|cinq ¦ päť ¦ fem
+lecture|six ¦ šesť ¦ seks
+lecture|sept ¦ sedem ¦ sju
+lecture|huit ¦ osem ¦ åtte
+lecture|neuf ¦ deväť ¦ ni
+lecture|dix ¦ desať ¦ ti
+lecture|vingt ¦ dvadsať ¦ tjue
+lecture|trente ¦ tridsať ¦ tretti
+lecture|quarante ¦ štyridsať ¦ førti
+lecture|cinquante ¦ päťdesiat ¦ femti
+lecture|soixante ¦ šesťdesiat ¦ seksti
+lecture|soixante-dix ¦ sedemdesiat ¦ sytti
+lecture|quatre-vingts ¦ osemdesiat ¦ åtti
+lecture|quatre-vingt-dix ¦ deväťdesiat ¦ nitti
+lecture|cent ¦ sto ¦ hundre
+lecture|mille ¦ tisíc ¦ tusen
+lecture|an, ans (âge) ¦ rok, roky (vek) ¦ år (alder)
+lecture|son âge ¦ vek tejto osoby ¦ alder
+lecture|paysan, cultivateur (fellah) ¦ roľník, poľnohospodár (fellah) ¦ bonde, jordbruker (fellah)
+lecture|khammès : métayer payé au cinquième de la récolte (Maghreb) ¦ chammes: podielnik, ktorému sa platí pätina úrody (Maghreb) ¦ khammès: halvbonde som får en femdel av avlingen (Maghreb)
+lecture|commerçant ¦ obchodník ¦ kjøpmann
+lecture|forgeron ¦ kováč ¦ smed
+lecture|tailleur ¦ krajčír ¦ skredder
+lecture|cordonnier ¦ obuvník ¦ skomaker
+lecture|boulanger ¦ pekár ¦ baker
+lecture|boucher ¦ mäsiar ¦ slakter
+lecture|maçon ¦ murár ¦ murer
+lecture|pêcheur, chasseur ¦ rybár, poľovník ¦ fisker, jeger
+lecture|berger ¦ pastier ¦ gjeter
+lecture|imam ¦ imám ¦ imam
+lecture|cadi : juge ¦ kádí: sudca ¦ kadi: dommer
+lecture|adel : notaire, témoin officiel (Maghreb) ¦ adel: notár, úradný svedok (Maghreb) ¦ adel: notarius, offisielt vitne (Maghreb)
+lecture|maître (artisan ou d’école) ¦ majster (remeselník alebo učiteľ) ¦ mester (håndverker eller lærer)
+lecture|soldat ¦ vojak ¦ soldat
+# Arabe : le nom d’une lettre ancienne
+lecture|⁨ب ت ث ن⁩ : seuls les points changent ¦ ⁨ب ت ث ن⁩: menia sa len bodky ¦ ⁨ب ت ث ن⁩: bare prikkene endrer seg
+# Arabe : comment se lit une lettre
+lecture|b, t, th, n ¦ b, t, th, n ¦ b, t, th, n
+# Arabe : l’explication d’une lettre
+lecture|La même forme porte un point dessous (⁨ب⁩ = b), deux dessus (⁨ت⁩ = t), trois dessus (⁨ث⁩ = th) ; ⁨ن⁩ (n) est plus creux, un point dessus. Sur une pierre usée, compte les points (ou cherche le mot entier). ¦ Ten istý tvar má bod pod sebou (⁨ب⁩ = b), dva body nad sebou (⁨ت⁩ = t), tri nad sebou (⁨ث⁩ = th); ⁨ن⁩ (n) je hlbší, jeden bod nad ním. Na opotrebovanom kameni spočítaj body (alebo hľadaj celé slovo). ¦ Samme form har en prikk under (⁨ب⁩ = b), to over (⁨ت⁩ = t), tre over (⁨ث⁩ = th); ⁨ن⁩ (n) er dypere, med en prikk over. På en slitt stein: tell prikkene (eller se etter hele ordet).
+# Arabe : comment se lit une lettre
+lecture|dj, h, kh ¦ dj, h, kh ¦ ج ح خ: dj, h, kh
+# Arabe : l’explication d’une lettre
+lecture|Un point dedans : ⁨ج⁩ (dj) ; aucun : ⁨ح⁩ (h fort) ; un point dessus : ⁨خ⁩ (kh). ¦ Bod vnútri: ⁨ج⁩ (dj); žiadny: ⁨ح⁩ (silné h); bod nad ním: ⁨خ⁩ (kh). ¦ Prikk inni: ⁨ج⁩ (dj); ingen: ⁨ح⁩ (kraftig h); prikk over: ⁨خ⁩ (kh).
+# Arabe : le nom d’une lettre ancienne
+lecture|chiffres d’Orient : ⁨٠ ٥ ٧ ٨⁩ ¦ východoarabské číslice: ⁨٠ ٥ ٧ ٨⁩ ¦ østlige tall: ⁨٠ ٥ ٧ ٨⁩
+# Arabe : l’explication d’une lettre
+lecture|⁨٠⁩ (un point) = 0 ; ⁨٥⁩ (un rond) = 5 ; ⁨٧⁩ (en V) = 7 ; ⁨٨⁩ (en Λ) = 8. Les nombres se lisent de gauche à droite, même au milieu du texte arabe : ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (bodka) = 0; ⁨٥⁩ (kruh) = 5; ⁨٧⁩ (v tvare V) = 7; ⁨٨⁩ (v tvare Λ) = 8. Čísla sa čítajú zľava doprava, aj uprostred arabského textu: ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (et punkt) = 0; ⁨٥⁩ (en ring) = 5; ⁨٧⁩ (V-formet) = 7; ⁨٨⁩ (Λ-formet) = 8. Tall leses fra venstre mot høyre, også midt i arabisk tekst: ⁨١٣٢٠⁩ = 1320.
+# Arabe : le nom d’une lettre ancienne
+lecture|une lettre, quatre formes ¦ jedno písmeno, štyri tvary ¦ én bokstav, fire former
+# Arabe : l’explication d’une lettre
+lecture|Chaque lettre change de forme selon sa place : seule, au début, au milieu, à la fin du mot (le tableau 🔤 montre la forme du milieu du mot). Six lettres (⁨ا د ذ ر ز و⁩) ne s’attachent jamais à la suivante. ¦ Každé písmeno mení tvar podľa svojho miesta: samostatne, na začiatku, v strede alebo na konci slova (tabuľka 🔤 ukazuje tvar v strede slova). Šesť písmen (⁨ا د ذ ر ز و⁩) sa nikdy nespája s nasledujúcim. ¦ Hver bokstav endrer form etter plassen: alene, i begynnelsen, i midten eller på slutten av et ord (tabellen 🔤 viser formen i midten av ordet). Seks bokstaver (⁨ا د ذ ر ز و⁩) binder seg aldri til den neste.
+# Arabe : le titre d’un exercice de lecture
+lecture|Une tombe de 1320 de l’hégire (1902-1903) ¦ Hrob z roku 1320 hidžry (1902-1903) ¦ En grav fra 1320 i hijra-året (1902-1903)
+# Arabe : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Recopie en lettres arabes (sans les hamzas si tu veux) ou en lettres latines ; les chiffres ⁨١٢⁩ marchent aussi en 12. ¦ Vzorový text napísaný na cvičenie (fiktívne osoby). Prepíš arabským písmom (hamzy môžeš vynechať) alebo latinkou; číslice ⁨١٢⁩ fungujú aj ako 12. ¦ Mønstertekst skrevet til øvelsen (oppdiktede personer). Skriv av med arabiske bokstaver (uten hamza, om du vil) eller latinske; tallene ⁨١٢⁩ fungerer også som 12.
+# Arabe : la note d’un exercice
+lecture|bismi : « au nom de » (début de la basmala) ¦ bismi: „v mene“ (začiatok basmaly) ¦ bismi: «i navnet til» (begynnelsen av basmalaen)
+lecture|al-marhoum : le défunt ¦ al-marhúm: zosnulý ¦ al-marhum: den avdøde
+lecture|ben : fils de ¦ ben: syn osoby ¦ ben: sønn av
+lecture|est décédé ¦ zomrel ¦ er død
+lecture|⁨١٢⁩ = 12 (chiffres d’Orient, de gauche à droite) ¦ ⁨١٢⁩ = 12 (východoarabské číslice, zľava doprava) ¦ ⁨١٢⁩ = 12 (østlige tall, fra venstre mot høyre)
+lecture|⁨١٣٢٠⁩ = 1320 de l’hégire ≈ 1902-1903 ¦ ⁨١٣٢٠⁩ = 1320 hidžry ≈ 1902-1903 ¦ ⁨١٣٢٠⁩ = 1320 i hijra-året ≈ 1902-1903
+# Arabe : le nom d’une lettre de l’alphabet
+lecture|alif ¦ alif ¦ alif
+lecture|ba ¦ ba ¦ ba
+lecture|ta ¦ ta ¦ ta
+lecture|tha ¦ tha ¦ tha
+lecture|jim ¦ džím ¦ jim
+lecture|ha ¦ ha ¦ ha
+lecture|kha ¦ kha ¦ kha
+lecture|dal ¦ dal ¦ dal
+lecture|dhal ¦ dhal ¦ dhal
+lecture|ra ¦ ra ¦ ra
+lecture|zay ¦ zay ¦ zay
+lecture|sin ¦ sin ¦ sin
+lecture|chin ¦ šin ¦ shin
+lecture|sad ¦ sad ¦ sad
+lecture|dad ¦ dad ¦ dad
+lecture|dha ¦ za ¦ za
+lecture|ayn ¦ ajn ¦ ayn
+lecture|ghayn ¦ ghajn ¦ ghayn
+lecture|fa ¦ fa ¦ fa
+lecture|qaf ¦ kaf ¦ qaf
+lecture|kaf ¦ kaf ¦ kaf
+lecture|lam ¦ lam ¦ lam
+lecture|mim ¦ mim ¦ mim
+lecture|noun ¦ nun ¦ nun
+lecture|waw ¦ waw ¦ waw
+lecture|ya ¦ ja ¦ ya
+# Breton : présentation
+lecture|Rare dans les actes : les registres de Basse-Bretagne sont en latin puis en français. Le breton se lit surtout dans les noms de lieux et de villages (Ker-, Plou-, Lan-, Loc-, Tre-), les surnoms, les inscriptions des tombes et des calvaires, quelques notes de recteur et les cantiques. Les mots changent de première lettre selon ce qui les précède (mutations : « tad » → « e dad », « bloaz » → « daou vloaz ») : cherche aussi la forme de base. ¦ V zápisoch zriedkavé: matriky Dolnej Bretónska sú najprv v latinčine, potom vo francúzštine. Bretónčina sa číta hlavne v názvoch miest a dedín (Ker-, Plou-, Lan-, Loc-, Tre-), prezývkach, nápisoch na hroboch a krížoch, niekoľkých poznámkach farára a spevoch. Slová menia prvú hlásku podľa toho, čo ich predchádza (mutácie: „tad“ → „e dad“, „bloaz“ → „daou vloaz“): hľadaj aj základný tvar. ¦ Sjelden i dokumentene: registrene i Nedre Bretagne er på latin og deretter på fransk. Bretonsk finnes mest i stedsnavn og landsbynavn (Ker-, Plou-, Lan-, Loc-, Tre-), tilnavn, inskripsjoner på graver og kors, noen prestenotater og salmer. Ord endrer første bokstav etter det som står foran dem (mutasjoner: «tad» → «e dad», «bloaz» → «daou vloaz»): se også etter grunnformen.
+# Breton : ce que veut dire un mot des vieux actes
+lecture|né ; il (elle) est né(e) ¦ narodený; on (ona) sa narodil (narodila) ¦ født; han (hun) er født
+lecture|baptisé ¦ pokrstený ¦ døpt
+lecture|baptême ¦ krst ¦ dåp
+lecture|parrain ¦ krstný otec ¦ gudfar
+lecture|marraine ¦ krstná matka ¦ gudmor
+lecture|enfant, enfants ¦ dieťa, deti ¦ barn
+lecture|garçon ¦ chlapec ¦ gutt
+lecture|fille, jeune fille ¦ dievča, mladá žena ¦ jente, ung kvinne
+lecture|marié ¦ ženatý ¦ gift
+lecture|se marier ¦ oženiť sa, vydať sa ¦ å gifte seg
+lecture|noces ¦ svadba ¦ bryllup
+lecture|épouse, femme ¦ manželka, žena ¦ kone, kvinne
+lecture|homme, mari ¦ muž, manžel ¦ mann, ektemann
+lecture|veuf ¦ vdovec ¦ enkemann
+lecture|demoiselle ¦ slečna ¦ ung dame
+lecture|mort, décédé ¦ mŕtvy, zosnulý ¦ død, avdød
+lecture|mort (la mort, ou mort) ¦ smrť (alebo mŕtvy) ¦ død (døden, eller død)
+lecture|Ici repose (début d’une inscription funéraire) ¦ Tu odpočíva ¦ Her hviler (begynnelsen på en gravinnskripsjon)
+lecture|Que Dieu lui pardonne (sur les tombes) ¦ Nech mu Boh odpustí (na hroboch) ¦ Gud tilgi ham (på graver)
+lecture|Priez pour son âme ¦ Modlite sa za dušu tejto osoby ¦ Be for hans sjel
+lecture|village, hameau, lieu habité (Kerbiriou, Kermadec…) ; « kêr » = aussi la ville ¦ dedina, osada, obývané miesto (Kerbiriou, Kermadec…); „kêr“ = aj mesto ¦ landsby, små bosetning, bebodd sted (Kerbiriou, Kermadec…); «kêr» = også byen
+lecture|paroisse (Plougastel, Pleumeur, Plumelec…) ¦ farnosť (Plougastel, Pleumeur, Plumelec…) ¦ sogn (Plougastel, Pleumeur, Plumelec…)
+lecture|lieu consacré, ermitage (Landévennec, Lannion…) ¦ posvätné miesto, pustovňa (Landévennec, Lannion…) ¦ helligsted, eneboerbolig (Landévennec, Lannion…)
+# Breton : ce que veut dire un mot des vieux actes
+lecture|lieu saint, prieuré (Locronan, Locmaria…) ¦ posvätné miesto, priorát (Locronan, Locmaria…) ¦ helligsted, priorat (Locronan, Locmaria…)
+lecture|trève : partie d’une paroisse avec sa chapelle (Trégastel…) ¦ časť farnosti s vlastnou kaplnkou (Trégastel…) ¦ treve: en del av et sogn med sitt eget kapell (Trégastel…)
+lecture|maison (Ty Nevez = maison neuve) ¦ dom (Ty Nevez = nový dom) ¦ hus (Ty Nevez = nytt hus)
+lecture|bois (Coatmeur, Penhoat) ¦ les (Coatmeur, Penhoat) ¦ skog (Coatmeur, Penhoat)
+lecture|tête, bout (Penmarc’h, Penhoat) ¦ hlava, koniec (Penmarc'h, Penhoat) ¦ hode, ende (Penmarc’h, Penhoat)
+lecture|vallée, le bas ¦ dolina, spodok ¦ dal, det nedre
+lecture|montagne ¦ hora ¦ fjell
+lecture|mare, trou d’eau ¦ mláka, jamka s vodou ¦ dam, vannhull
+lecture|fontaine ¦ prameň, fontána ¦ kilde, fontene
+lecture|moulin ¦ mlyn ¦ mølle
+lecture|église ¦ kostol ¦ kirke
+lecture|chapelle ¦ kaplnka ¦ kapell
+lecture|recteur (le curé de la paroisse) ¦ rektor (farár) ¦ rektor (sogneprest)
+lecture|vicaire ¦ kaplán ¦ kapellan
+lecture|le, la, les ¦ určitý člen (ten, tá, tie) ¦ bestemt artikkel (le, la, les)
+lecture|de ¦ z (predložka) ¦ av
+lecture|neuf, nouveau ¦ nový ¦ ny
+lecture|vieux ¦ starý ¦ gammel
+lecture|surnom : grand ¦ prezývka: veľký, vysoký ¦ tilnavn: stor
+lecture|surnom : petit ¦ prezývka: malý ¦ tilnavn: liten
+lecture|surnom : rouge, roux ¦ prezývka: červený, ryšavý ¦ tilnavn: rød, rødhåret
+lecture|surnom : noir ¦ prezývka: čierny ¦ tilnavn: svart
+lecture|surnom : blanc, blond ¦ prezývka: biely, blond ¦ tilnavn: hvit, blond
+lecture|surnom : le vieux, l’aîné ¦ prezývka: starší, najstarší ¦ tilnavn: den gamle, den eldste
+lecture|surnom : jeune ¦ prezývka: mladý ¦ tilnavn: ung
+lecture|surnom : chauve ¦ prezývka: plešatý ¦ tilnavn: skallet
+lecture|surnom : écuyer, page ¦ prezývka: panoš, page ¦ tilnavn: væpner, page
+lecture|surnom : le Français (l’étranger, celui du pays gallo) ¦ prezývka: Francúz (cudzinec, obyvateľ galského kraja) ¦ tilnavn: franskmannen (utlendingen, han fra gallo-landet)
+lecture|parents, gens ¦ príbuzní, ľudia ¦ slektninger, folk
+lecture|fils ¦ syn ¦ sønn
+lecture|fille ¦ dcéra ¦ datter
+lecture|oncle ¦ strýko ¦ onkel
+lecture|tante ¦ teta ¦ tante
+lecture|neveu ¦ synovec ¦ nevø
+lecture|nièce ¦ neter ¦ niese
+lecture|cousin ¦ bratranec ¦ fetter
+lecture|cousine ¦ sesternica ¦ kusine
+lecture|beau-père ¦ svokor ¦ svigerfar
+lecture|belle-mère ¦ svokra ¦ svigermor
+lecture|gendre ¦ zať ¦ svigersønn
+lecture|belle-fille ¦ nevesta ¦ svigerdatter
+lecture|orphelin ¦ sirota ¦ foreldreløs
+lecture|janvier ¦ január ¦ januar
+lecture|février ¦ február ¦ februar
+lecture|mars ¦ marec ¦ mars
+lecture|avril ¦ apríl ¦ april
+lecture|mai ¦ máj ¦ mai
+lecture|juin ¦ jún ¦ juni
+lecture|juillet ¦ júl ¦ juli
+lecture|août (aussi : la moisson) ¦ august (aj: žatva) ¦ august (også: innhøsting)
+lecture|septembre ¦ september ¦ september
+lecture|octobre ¦ október ¦ oktober
+lecture|novembre (« le mois noir ») ¦ november („čierny mesiac“) ¦ november («den svarte måneden»)
+lecture|décembre ¦ december ¦ desember
+lecture|mois (« miz Mae » = le mois de mai ; « a viz Mae » = de mai) ¦ mesiac („miz Mae“ = mesiac máj; „a viz Mae“ = z mája) ¦ måned («miz Mae» = mai; «a viz Mae» = av mai)
+lecture|dimanche ¦ nedeľa ¦ søndag
+lecture|an, année ¦ rok ¦ år
+lecture|quarante (deux vingts) ¦ štyridsať (dve dvadsiatky) ¦ førti (to tyvere)
+lecture|cinquante (demi-cent) ¦ päťdesiat (pol sto) ¦ femti (halvhundre)
+lecture|soixante (trois vingts) ¦ šesťdesiat (tri dvadsiatky) ¦ seksti (tre tyvere)
+lecture|an, ans (« daou vloaz » = deux ans) ¦ rok, roky („daou vloaz“ = dva roky) ¦ år, år («daou vloaz» = to år)
+lecture|âge ¦ vek ¦ alder
+lecture|métayer, fermier ¦ polovičný nájomca, farmár ¦ husmann, forpakter
+lecture|tailleur (d’où Le Quéméner) ¦ krajčír (odkiaľ Le Quéméner) ¦ skredder (av dette Le Quéméner)
+lecture|forgeron (d’où Le Goff) ¦ kováč (odkiaľ Le Goff) ¦ smed (derav Le Goff)
+lecture|meunier ¦ mlynár ¦ møller
+lecture|pêcheur ¦ rybár ¦ fisker
+lecture|marin, matelot ¦ námorník ¦ sjømann, matros
+lecture|valet de ferme ¦ čeľaď, statkársky sluha ¦ gårdsgutt
+lecture|clerc, séminariste ¦ klerik, seminarista ¦ kirkelig tjener, seminarist
+lecture|Ici repose … ¦ tu odpočíva … ¦ Her hviler …
+lecture|mort le … du mois de … ¦ zomrel … v mesiaci … ¦ døde den … i måneden …
+lecture|à l’âge de … ans ¦ vo veku … rokov ¦ i en alder av … år
+lecture|Que Dieu lui pardonne ¦ Nech Boh odpustí tejto osobe ¦ Gud tilgi
+lecture|le … du mois de … (« d’an 3 a viz Meurzh » = le 3 mars) ¦ … v mesiaci … („d'an 3 a viz Meurzh“ = 3. marca) ¦ den … i måneden … («d’an 3 a viz Meurzh» = 3. mars)
+# Breton : le titre d’un exercice de lecture
+lecture|Une tombe de 1890 ¦ Hrob z roku 1890 ¦ En grav fra 1890
+# Breton : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une croix de cimetière. « a viz » = du mois de ; « bloaz » = ans. ¦ Vzorový text napísaný pre cvičenie (fiktívna osoba), ako na cintorínskom kríži. „a viz“ = z mesiaca; „bloaz“ = rokov. ¦ Modelltekst skrevet for øvelsen (fiktiv person), som på en gravkors. «a viz» = av måneden; «bloaz» = år.
+# Breton : la note d’un exercice
+lecture|Amañ e c’hourvez = ici repose ¦ Amañ e c'hourvez = tu odpočíva ¦ Amañ e c’hourvez = her hviler
+lecture|a viz = du mois de (miz après une mutation) ¦ a viz = z mesiaca (miz po mutácii) ¦ a viz = av måneden (miz etter mutasjon)
+lecture|Meurzh = mars ¦ Meurzh = marec ¦ Meurzh = mars
+lecture|Doue d’e bardono = Dieu lui pardonne ¦ Doue d'e bardono = Nech Boh odpustí tejto osobe ¦ Doue d’e bardono = Gud tilgi
+# Catalan : présentation
+lecture|Registres de Catalogne, d’Andorre, des Baléares, de Valence et du Roussillon (Pyrénées-Orientales, en catalan jusqu’au début du XVIIIe siècle). Beaucoup de registres mêlent le catalan et le latin ; après 1830 environ, le castillan les remplace en Espagne. ¦ Matriky z Katalánska, Andorry, Baleárov, Valencie a Roussillonu (Pyrénées-Orientales, po katalánsky až do začiatku 18. storočia). Mnohé matriky miešajú katalánčinu a latinčinu; zhruba po roku 1830 ich v Španielsku nahrádza kastílčina. ¦ Registre fra Catalonia, Andorra, Balearene, Valencia og Roussillon (Pyrénées-Orientales, på katalansk til tidlig på 1700-tallet). Mange registre blander katalansk og latin; etter omtrent 1830 erstatter kastiliansk dem i Spania.
+# Catalan : ce que veut dire un mot des vieux actes
+lecture|baptisé, baptisée ¦ pokrstený, pokrstená ¦ døpt
+lecture|j’ai baptisé ¦ pokrstil som ¦ døpt (jeg har døpt)
+lecture|né, née ¦ narodený, narodená ¦ født
+lecture|fils, fille ¦ syn, dcéra ¦ sønn, datter
+lecture|fils légitime et naturel (né de parents mariés) ¦ legitímny a prirodzený syn (narodený z manželských rodičov) ¦ legitim og naturlig sønn (født av gifte foreldre)
+lecture|enfant trouvé, abandonné ¦ nájdenec, opustené dieťa ¦ funnet, forlatt barn
+lecture|parrain et marraine ¦ krstný otec a krstná matka ¦ gudfar og gudmor
+lecture|filleul, filleule ¦ krstný syn, krstná dcéra ¦ gudsønn, guddatter
+lecture|grands-parents du côté du père ¦ starí rodičia z otcovej strany ¦ besteforeldre på farens side
+lecture|grands-parents du côté de la mère ¦ starí rodičia z matkinej strany ¦ besteforeldre på morens side
+lecture|fonts baptismaux ¦ krstiteľnica ¦ døpefont
+lecture|jumeaux ¦ dvojčatá ¦ tvillinger
+lecture|contractèrent mariage (se sont mariés) ¦ uzavreli manželstvo (vzali sa) ¦ inngikk ekteskap (giftet seg)
+lecture|fiançailles, mariage ¦ zasnúbenie, sobáš ¦ forlovelse, bryllup
+lecture|garçon, jeune homme jamais marié ¦ mládenec, mladý muž, ktorý nikdy nebol ženatý ¦ ungkar, ung mann som aldri har vært gift
+lecture|jeune fille jamais mariée ¦ dievča, mladá žena, ktorá nikdy nebola vydatá ¦ ugift ung kvinne
+lecture|les bans (annonces du mariage) ¦ ohlášky (oznámenia o sobáši) ¦ lysing (kunngjøring av ekteskap)
+lecture|bénédiction nuptiale ¦ svadobné požehnanie ¦ vielsesvelsignelse
+lecture|dispense ¦ dišpenzácia ¦ dispensasjon
+lecture|témoins ¦ svedkovia ¦ vitner
+lecture|héritier, héritière d’une maison (souvent une fille unique qui garde le bien) ¦ dedič, dedička domu (často jediná dcéra, ktorá si ponechá majetok) ¦ arving til et hus (ofte en eneste datter som beholder eiendommen)
+lecture|l’héritier (d’ordinaire le fils aîné qui reçoit la maison) ¦ dedič (zvyčajne najstarší syn, ktorý dostane dom) ¦ arvingen (vanligvis den eldste sønnen som får huset)
+lecture|mourut, est mort ¦ zomrel(a) ¦ døde, er død
+lecture|mort, morte ¦ mŕtvy, mŕtva ¦ død
+lecture|défunt, défunte (aussi « feu » : « fill del difunt Joan ») ¦ zosnulý, zosnulá (aj „nebohý“: „fill del difunt Joan“) ¦ avdød, avdød (også «feu»: «fill del difunt Joan»)
+lecture|enterré(e) ¦ pochovaný, pochovaná ¦ gravlagt
+lecture|sépulture ¦ pohreb ¦ gravleggelse
+lecture|le corps (du défunt) ¦ telo (zosnulého) ¦ liket (av den avdøde)
+lecture|après avoir reçu les saints sacrements ¦ po prijatí svätých sviatostí ¦ etter å ha mottatt de hellige sakramenter
+lecture|petit enfant mort avant l’âge de raison (enterré comme un « petit ange ») ¦ malé dieťa, zomrelo pred dosiahnutím rozumu (pochované ako „malý anjel“) ¦ lite barn som døde før fornuftsalderen (gravlagt som en «lille engel»)
+lecture|testament ¦ závet ¦ testament
+lecture|curé ¦ farár ¦ sogneprest
+lecture|prêtre ¦ kňaz ¦ prest
+lecture|diocèse ¦ diecéza ¦ bispedømme
+lecture|né à, originaire de ¦ rodený v, pochádzajúci z ¦ født i, opprinnelig fra
+lecture|voisin, habitant (de la commune) ¦ sused, obyvateľ (obce) ¦ nabo, innbygger (i kommunen)
+lecture|de cette paroisse ¦ tejto farnosti ¦ av dette sognet
+lecture|ledit, ladite ¦ ledit, ladite (dotyčný, dotyčná) ¦ nevnte
+lecture|ferme isolée, mas ¦ osamelý statok, mas ¦ isolert gård, mas
+lecture|maison (et famille qui y vit) ¦ dom (a rodina, ktorá v ňom býva) ¦ hus (og familien som bor der)
+lecture|ville, village ¦ mesto, obec ¦ by, landsby
+lecture|« en », « na » devant un prénom : monsieur, madame (ancien usage) ¦ „en“, „na“ pred krstným menom: pán, pani (starší úzus) ¦ «en», «na» foran fornavn: herr, fru (eldre bruk)
+lecture|parents (père et mère) ¦ rodičia (otec a matka) ¦ foreldre (far og mor)
+lecture|frère, sœur ¦ brat, sestra ¦ bror, søster
+lecture|grand-père, grand-mère ¦ starý otec, stará mama ¦ bestefar, bestemor
+lecture|arrière-grand-père, arrière-grand-mère ¦ prastarý otec, prastará mama ¦ oldefar, oldemor
+lecture|oncle, tante ¦ strýko, teta ¦ onkel, tante
+lecture|neveu, nièce ¦ synovec, neter ¦ nevø, niese
+lecture|cousin, cousine ¦ bratranec, sesternica ¦ fetter, kusine
+lecture|épouse (femme) ¦ manželka (žena) ¦ hustru
+lecture|beau-père, belle-mère (parents du conjoint) ¦ svokor, svokra (rodičia manžela alebo manželky) ¦ svigerfar, svigermor (ektefellens foreldre)
+lecture|belle-fille (épouse du fils) ¦ nevesta (manželka syna) ¦ svigerdatter (sønnens kone)
+lecture|beau-frère, belle-sœur ¦ švagor, švagriná ¦ svoger, svigerinne
+lecture|beau-fils, belle-fille (enfant du conjoint) ¦ nevlastný syn, nevlastná dcéra (dieťa manžela alebo manželky) ¦ stesønn, stedatter (ektefellens barn)
+lecture|beau-père, belle-mère (nouveau conjoint du parent) ¦ nevlastný otec, nevlastná matka (nový partner rodiča) ¦ stefar, stemor (forelderens nye ektefelle)
+lecture|août ¦ august ¦ august
+lecture|novembre ¦ november ¦ november, 9bre
+lecture|un, une ¦ jeden, jedna ¦ en
+lecture|onze ¦ jedenásť ¦ elleve
+lecture|douze ¦ dvanásť ¦ tolv
+lecture|treize ¦ trinásť ¦ tretten
+lecture|quatorze ¦ štrnásť ¦ fjorten
+lecture|quinze ¦ pätnásť ¦ femten
+lecture|seize ¦ šestnásť ¦ seksten
+lecture|dix-sept ¦ sedemnásť ¦ sytten
+lecture|dix-huit ¦ osemnásť ¦ atten
+lecture|dix-neuf ¦ devätnásť ¦ nitten
+lecture|sept cents, six cents, huit cents ¦ sedemsto, šesťsto, osemsto ¦ sju hundre, seks hundre, åtte hundre
+lecture|premier, deuxième, troisième ¦ prvý, druhý, tretí ¦ første, andre, tredje
+lecture|âgé de … ans ¦ vo veku … rokov ¦ … år gammel
+lecture|ans, mois, jours ¦ rokov, mesiacov, dní ¦ år, måneder, dager
+lecture|paysan, cultivateur (qui a ses terres) ¦ roľník, poľnohospodár (vlastní pôdu) ¦ bonde, jordbruker (som eier jord)
+lecture|journalier ¦ nádenník ¦ dagarbeider
+lecture|métayer qui tient le mas ¦ polovičný nájomca, ktorý spravuje mas ¦ husmann som driver masen
+lecture|cardeur, apprêteur de laine ¦ česač vlny, úpravca vlny ¦ ullkarder, ullbereder
+lecture|forgeron, maréchal-ferrant ¦ kováč, kováč podkov ¦ smed, hovslager
+lecture|menuisier, charpentier ¦ stolár, tesár ¦ snekker, tømrer
+lecture|muletier, transporteur ¦ mulár, prepravca ¦ muldyrkjører, transportør
+lecture|marin ¦ námorník ¦ sjømann
+lecture|boutiquier ¦ obchodník ¦ butikkeier
+lecture|propriétaire (qui vit de ses biens) ¦ majiteľ (žije z majetku) ¦ eier (som lever av sin eiendom)
+lecture|artisan ¦ remeselník ¦ håndverker
+lecture|notaire ¦ notár ¦ notar
+lecture|médecin ¦ lekár ¦ lege
+lecture|chirurgien ¦ chirurg ¦ kirurg
+lecture|setembre, octubre, novembre, desembre : septembre, octobre, novembre, décembre (7e, 8e, 9e et 10e mois du calendrier romain) ¦ setembre, octubre, novembre, desembre: september, október, november, december (7., 8., 9. a 10. mesiac rímskeho kalendára) ¦ setembre, octubre, novembre, desembre: september, oktober, november, desember (7., 8., 9. og 10. måned i den romerske kalenderen)
+lecture|que (« q. » ou q surmonté d’un trait) ¦ že („q.“ alebo q s čiarou nad ním) ¦ que («q.» eller q med en strek over)
+lecture|Le … de … de l’an …, moi … curé, j’ai baptisé solennellement … ¦ Dňa … … … roku …, ja, … farár, som slávnostne pokrstil … ¦ Den … i … året …, jeg, … sogneprest, døpte høytidelig …
+lecture|fils légitime et naturel de … et de …, époux ¦ legitímny a prirodzený syn … a …, manželia ¦ legitim og naturlig sønn av … og …, ektefeller
+lecture|les parrains furent … ¦ krstnými rodičmi boli … ¦ gudforeldrene var …
+lecture|après les trois bans ¦ po troch ohláškach ¦ etter de tre lysingene
+lecture|se sont mariés par paroles de présent (l’échange des consentements) ¦ uzavreli manželstvo slovami prítomného času (výmena súhlasov) ¦ inngikk ekteskap ved ord i nåtid (utveksling av samtykke)
+lecture|fut enterré le corps de … ¦ bolo pochované telo … ¦ liket av … ble gravlagt …
+lecture|est mort après avoir reçu les saints sacrements ¦ zomrel po prijatí svätých sviatostí ¦ døde etter å ha mottatt de hellige sakramenter
+# Catalan : le titre d’un exercice de lecture
+lecture|Un bateig (baptême) de 1785 ¦ Krst (bateig) z roku 1785 ¦ Et bateig (dåp) fra 1785
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « pagès » = paysan ; « foren padrins » = les parrains furent. ¦ Vzorový text napísaný pre cvičenie (vymyslené osoby). „pagès“ = roľník; „foren padrins“ = krstnými rodičmi boli. ¦ Modelltekst skrevet for øvelsen (eksempelpersoner). «pagès» = bonde; «foren padrins» = gudforeldrene var.
+# Catalan : la note d’un exercice
+lecture|pagès = paysan, cultivateur ¦ pagès = roľník, poľnohospodár ¦ pagès = bonde, jordbruker
+# Catalan : le titre d’un exercice de lecture
+lecture|Un matrimoni (mariage) de 1760 ¦ Sobáš (matrimoni) z roku 1760 ¦ Et matrimoni (ekteskap) fra 1760
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « fadrí » = garçon jamais marié ; « donzella » = jeune fille. ¦ Vzorový text napísaný pre cvičenie (vymyslené osoby). „fadrí“ = mládenec, ktorý nikdy nebol ženatý; „donzella“ = dievča, ktoré nikdy nebolo vydaté. ¦ Modelltekst skrevet for øvelsen (eksempelpersoner). «fadrí» = ugift ung mann; «donzella» = ung, ugift kvinne.
+# Catalan : la note d’un exercice
+lecture|fadrí = garçon jamais marié ¦ fadrí = mládenec, ktorý nikdy nebol ženatý ¦ fadrí = ugift ung mann
+lecture|donzella = jeune fille jamais mariée ¦ donzella = dievča, ktoré nikdy nebolo vydaté ¦ donzella = ung, ugift kvinne
+# Tchèque : présentation
+lecture|Registres paroissiaux (matriky) de Bohême, de Moravie et de Silésie autrichienne. Jusqu’en 1784 souvent en latin ; ensuite des registres à colonnes imprimées, en allemand, en latin ou en tchèque selon la paroisse et l’époque (le tchèque devient courant après 1860). Les trois langues se mélangent souvent dans la même page : passe aussi par les onglets Latin et Allemand. Les maisons sont numérotées (č. p.). ¦ Farské matriky (matriky) z Čiech, Moravy a rakúskeho Sliezska. Až do roku 1784 často v latinčine; potom matriky s tlačenými stĺpcami, v nemčine, latinčine alebo češtine podľa farnosti a obdobia (čeština sa bežne používa po roku 1860). Tri jazyky sa na jednej strane často miešajú: pozri aj záložky Latinčina a Nemčina. Domy sú očíslované (č. p.). ¦ Kirkebøker (matriky) fra Böhmen, Mähren og østerriksk Schlesien. Frem til 1784 ofte på latin; deretter registre med trykte kolonner, på tysk, latin eller tsjekkisk avhengig av sogn og periode (tsjekkisk blir vanlig etter 1860). De tre språkene blandes ofte på samme side: sjekk også fanene Latin og Tysk. Husene er nummerert (č. p.).
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|celui qui baptise (le prêtre) ¦ kňaz, ktorý krstí ¦ den som døper (presten)
+lecture|légitime (enfant de parents mariés) ¦ manželský (dieťa manželských rodičov) ¦ legitim (barn av gifte foreldre)
+lecture|illégitime, né hors mariage ¦ nemanželský, narodený mimo manželstva ¦ illegitim, født utenfor ekteskap
+lecture|sage-femme (« babička » veut dire aussi grand-mère) ¦ pôrodná babica („babička“ znamená aj starú mamu) ¦ jordmor («babička» betyr også bestemor)
+lecture|mort-né ¦ mŕtvorodený ¦ dødfødt
+lecture|baptisé d’urgence (ondoyé) ¦ pokrstený v núdzi (núdzovo pokrstený) ¦ døpt i nødsfall (ondoyé)
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|enfant ¦ dieťa ¦ barn
+lecture|fille (enfant) ¦ dievča (dieťa) ¦ jente (barn)
+lecture|sexe (colonne) ¦ pohlavie (stĺpec) ¦ kjønn (kolonne)
+lecture|masculin, féminin ¦ mužské, ženské ¦ mannlig, kvinnelig
+lecture|marié, mariée, mariés (à l’église) ¦ zosobášený, zosobášená, zosobášení (v kostole) ¦ gift, gift, gifte (i kirken)
+lecture|mariage (la cérémonie) ¦ svadba (obrad) ¦ bryllup (seremonien)
+lecture|le marié ¦ ženích ¦ brudgommen
+lecture|la mariée (aussi : belle-fille) ¦ nevesta (aj: synova manželka) ¦ bruden (også: svigerdatter)
+lecture|célibataire (jamais marié) ¦ slobodný (nikdy nebol zosobášený) ¦ ugift (aldri gift)
+lecture|les époux ¦ manželia ¦ ektefellene
+lecture|dispense (de l’Église) ¦ dišpenz (od Cirkvi) ¦ dispensasjon (fra kirken)
+lecture|majeur, mineur ¦ plnoletý, neplnoletý ¦ myndig, umyndig
+lecture|est mort, est morte ¦ zomrel, zomrela ¦ døde, døde
+lecture|la mort ¦ smrť ¦ døden
+lecture|enterré, enterrée ¦ pochovaný, pochovaná ¦ begravet
+lecture|enterrement ¦ pohreb ¦ begravelse
+lecture|maladie, cause de la mort ¦ choroba, príčina smrti ¦ sykdom, dødsårsak
+lecture|vieillesse ¦ staroba ¦ alderdom
+lecture|tuberculose (consomption) ¦ tuberkulóza (súchoty) ¦ tuberkulose (tæring)
+lecture|variole ¦ kiahne ¦ kopper
+lecture|pneumonie ¦ zápal pľúc ¦ lungebetennelse
+lecture|convulsions (mort des nourrissons) ¦ kŕče (úmrtia dojčiat) ¦ krampeanfall (spedbarnsdød)
+lecture|hydropisie ¦ vodnatieľ ¦ vannsott
+lecture|attaque, apoplexie ¦ mŕtvica, apoplexia ¦ hjerneslag, apopleksi
+lecture|a reçu les derniers sacrements ¦ prijal posledné sviatosti ¦ har mottatt siste sakramente
+lecture|le défunt ¦ nebohý, zosnulý ¦ den avdøde
+lecture|registre paroissial ¦ matrika ¦ kirkebok
+lecture|cure, paroisse ¦ fara, farnosť ¦ prestegård, sogn
+lecture|commune ¦ obec ¦ kommune
+lecture|village ¦ dedina ¦ landsby
+lecture|ville ¦ mesto ¦ by
+lecture|numéro de la maison (číslo popisné) ¦ číslo domu (číslo popisné) ¦ husnummer (číslo popisné)
+lecture|domicile ¦ bydlisko ¦ bosted
+lecture|religion (colonne) ¦ náboženstvo (stĺpec) ¦ religion (kolonne)
+lecture|catholique ¦ katolícky, kat. ¦ katolsk
+lecture|protestant ¦ protestant, ev. ¦ protestantisk
+lecture|juif ¦ židovský ¦ jødisk
+lecture|à, dans ¦ v, vo ¦ i
+lecture|de (« z Lhoty » = de Lhota) ¦ z, zo („z Lhoty“ = z Lhoty) ¦ fra («z Lhoty» = fra Lhota)
+lecture|le (devant une date : « dne 5. března ») ¦ dňa (pred dátumom: „dne 5. března“) ¦ den (foran dato: «dne 5. března»)
+lecture|en l’an ¦ v roku, r. ¦ i året
+lecture|idem : comme au-dessus ¦ idem: ako vyššie ¦ dito: som ovenfor
+lecture|parents ¦ rodičia ¦ foreldre
+lecture|fille, de la fille ¦ dcéra, dcéry ¦ datter, av datteren
+lecture|petit-fils ¦ vnuk ¦ barnebarn (gutt)
+lecture|petite-fille ¦ vnučka ¦ barnebarn (jente)
+lecture|beau-père (père du conjoint) ¦ svokor (otec manžela alebo manželky) ¦ svigerfar (ektefellens far)
+lecture|belle-mère (mère du conjoint) ¦ svokra (matka manžela alebo manželky) ¦ svigermor (ektefellens mor)
+lecture|beau-frère ¦ švagor ¦ svoger
+lecture|belle-sœur ¦ švagriná ¦ svigerinne
+lecture|beau-père (second mari de la mère) ¦ nevlastný otec (druhý manžel matky) ¦ stefar (morens andre ektemann)
+lecture|belle-mère (seconde femme du père) ¦ nevlastná matka (druhá manželka otca) ¦ stemor (farens andre kone)
+lecture|tuteur ¦ poručník ¦ verge
+lecture|nom de femme : Nováková = femme ou fille de Novák ; « rozená, roz. » = née (nom de jeune fille) ¦ -ová: ženské priezvisko: Nováková = manželka alebo dcéra Nováka; „rozená, roz.“ = rodená (rodné priezvisko) ¦ kvinnenavn: Nováková = kone eller datter av Novák; «rozená, roz.» = født (pikenavn)
+lecture|janvier (« ledna » : « 5. ledna » = le 5 janvier) ¦ január („ledna“: „5. ledna“ = 5. januára) ¦ januar («ledna»: «5. ledna» = 5. januar)
+lecture|novembre (attention : en croate, listopad = octobre) ¦ november (pozor: v chorvátčine znamená listopad október) ¦ november (obs: på kroatisk er listopad = oktober)
+lecture|semaine ¦ týždeň ¦ uke
+lecture|ans ¦ rokov ¦ år
+lecture|mois, semaines, jours (âge d’un enfant) ¦ mesiace, týždne, dni (vek dieťaťa) ¦ måneder, uker, dager (barnets alder)
+lecture|paysan aisé, propriétaire d’une grande ferme ¦ zámožný roľník, majiteľ veľkého statku ¦ velstående bonde, eier av en stor gård
+lecture|petit paysan (une chaumière et un peu de terre) ¦ malý roľník (chalupa a trochu pôdy) ¦ småbonde (en hytte og litt jord)
+lecture|petit propriétaire d’une maisonnette, presque sans terre ¦ majiteľ malej chalupy, takmer bez pôdy ¦ liten eier av et lite hus, nesten uten jord
+lecture|logé chez un autre, journalier sans maison ¦ podnájomník u iného, nádenník bez domu ¦ losjerende hos andre, dagarbeider uten eget hjem
+lecture|charpentier ¦ tesár ¦ tømmermann
+lecture|charron ¦ kolár ¦ hjulmaker
+lecture|tonnelier ¦ bednár ¦ bøkker
+lecture|brasseur (maître de la brasserie) ¦ pivovarník (majiteľ pivovaru) ¦ brygger (bryggeriets mester)
+lecture|aubergiste ¦ krčmár ¦ vertshusholder
+lecture|garde-chasse ¦ poľovnícky strážca ¦ viltvokter
+lecture|paysan retiré qui vit de la pension (výměnek) laissée par la ferme cédée ¦ odchádzajúci roľník, ktorý žije z výmenku odovzdanej usadlosti ¦ pensjonert bonde som lever av kårordningen (výměnek) etter at gården ble overdratt
+lecture|ancienne orthographe : w = v, g = j, j = í, au = ou (« Wáclaw » = Václav, « Gan » = Jan, « Daubrawa » = Doubrava) ¦ stará pravopisná úprava: w = v, g = j, j = í, au = ou („Wáclaw“ = Václav, „Gan“ = Jan, „Daubrawa“ = Doubrava) ¦ gammel rettskrivning: w = v, g = j, j = í, au = ou («Wáclaw» = Václav, «Gan» = Jan, «Daubrawa» = Doubrava)
+lecture|ancienne orthographe : ſſ = š, cž = č, rž = ř ¦ stará pravopisná úprava: ſſ = š, cž = č, rž = ř ¦ gammel rettskrivning: ſſ = š, cž = č, rž = ř
+lecture|číslo popisné : numéro de la maison ¦ číslo popisné: číslo domu ¦ husnummer (číslo popisné)
+lecture|narozen : né ¦ narodený ¦ narozen: født
+lecture|rozená : née (nom de jeune fille) ¦ rodená (rodné priezvisko) ¦ rozená: født (pikenavn)
+lecture|zemřel : mort ¦ zomrel: mŕtvy ¦ zemřel: død
+lecture|catholique, protestant ¦ katolícky, evanjelický ¦ katolsk, protestantisk
+lecture|légitime, illégitime ¦ manželský, nemanželský ¦ ekte, uekte
+lecture|roku : en l’an ¦ roku: v roku ¦ roku: i året
+lecture|est né et a été baptisé ¦ narodil sa a bol pokrstený ¦ er født og døpt
+lecture|fils légitime de … ¦ manželský syn osoby … ¦ ektefødt sønn av …
+lecture|fille de … et de la mère … ¦ dcéra osoby … a matky … ¦ datter av … og av moren …
+lecture|après trois publications des bans ¦ po troch ohláškach ¦ etter tre lysninger
+lecture|ont été mariés ¦ boli zosobášení ¦ ble viet
+lecture|est mort et a été enterré ¦ zomrel a bol pochovaný ¦ døde og ble begravet
+# Tchèque : le nom d’une lettre ancienne
+lecture|le háček (č, ř, š, ž, ě) ¦ mäkčeň (č, ř, š, ž, ě) ¦ háček (č, ř, š, ž, ě)
+# Tchèque : l’explication d’une lettre
+lecture|Le petit « v » au-dessus de la lettre est souvent réduit à un point ou un trait, ou oublié. La recherche n’en tient pas compte : tape « brezna » pour « března ». ¦ Malé „v“ nad písmenom sa často zmenší na bodku alebo čiarku, alebo sa vynechá. Vyhľadávanie ho nezohľadňuje: napíš „brezna“ pre „března“. ¦ Den lille «v» over bokstaven reduseres ofte til en prikk eller en strek, eller glemmes. Søket tar ikke hensyn til den: skriv «brezna» for «března».
+# Tchèque : le nom d’une lettre ancienne
+lecture|w = v, g = j (orthographe d’avant 1849) ¦ w = v, g = j (pravopis pred rokom 1849) ¦ w = v, g = j (skrivemåte før 1849)
+# Tchèque : l’explication d’une lettre
+lecture|Avant le milieu du XIXe siècle : w se lit v, g se lit j, j se lit í, au se lit ou, ſſ se lit š, cž se lit č. « Wáclaw » = Václav, « Gan » = Jan, « Pjsek » = Písek. ¦ Pred polovicou 19. storočia: w sa číta v, g sa číta j, j sa číta í, au sa číta ou, ſſ sa číta š, cž sa číta č. „Wáclaw“ = Václav, „Gan“ = Jan, „Pjsek“ = Písek. ¦ Før midten av 1800-tallet: w leses v, g leses j, j leses í, au leses ou, ſſ leses š, cž leses č. «Wáclaw» = Václav, «Gan» = Jan, «Pjsek» = Písek.
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un baptême de 1850 (Bohême) ¦ Krst z roku 1850 (Čechy) ¦ En dåp fra 1850 (Böhmen)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Les mois sont au génitif (« března » = de mars) ; « č. » = numéro de maison. Tu peux taper sans accents. ¦ Vzorový text napísaný na cvičenie (vymyslené osoby). Mesiace sú v genitíve („března“ = marca); „č.“ = číslo domu. Môžeš písať bez diakritiky. ¦ Mønstertekst skrevet til øvelsen (oppdiktede personer). Månedene står i genitiv («března» = av mars); «č.» = husnummer. Du kan skrive uten aksenter.
+# Tchèque : la note d’un exercice
+lecture|března = de mars (génitif de březen) ¦ března = marca (genitív slova „březen“) ¦ března = av mars (genitiv av březen)
+lecture|č. = číslo : numéro de la maison ¦ č. = číslo: číslo domu ¦ č. = číslo: husnummer
+lecture|chalupník = petit paysan ¦ chalupníka = malý roľník ¦ chalupník = småbonde
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un décès de 1878 (Moravie) ¦ Úmrtie z roku 1878 (Morava) ¦ En død fra 1878 (Mähren)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « -ová » = la femme de ; « roz. » = née. ¦ Vzorový text napísaný na cvičenie (vymyslené osoby). „-ová“ = manželka; „roz.“ = rodená. ¦ Mønstertekst skrevet til øvelsen (oppdiktede personer). «-ová» = kone til; «roz.» = født.
+# Tchèque : la note d’un exercice
+lecture|listopad = novembre en tchèque ¦ listopadu = november po česky ¦ listopad = november på tsjekkisk
+lecture|roz. = rozená : née ¦ roz. = rozená: rodená ¦ roz. = rozená: født
+lecture|vdova po … = veuve de … ¦ vdova po … = vdova po … ¦ vdova po … = enke etter …
+# Danois : présentation
+lecture|Registres paroissiaux luthériens (kirkebøger) du Danemark depuis le XVIIe siècle, du Schleswig, et de la Norvège jusqu’en 1814 (écrits en danois). Écriture gothique (comme la Kurrent allemande) jusque vers 1875, noms communs avec une majuscule, « aa » pour å jusqu’en 1948, mois souvent en latin. Les nombres comptent par vingtaines : halvtreds = 50. ¦ Luteránske farské matriky (kirkebøger) z Dánska od 17. storočia, zo Schleswigu a z Nórska až do roku 1814 (písané dánsky). Gotické písmo (ako nemecké Kurrent) až okolo roku 1875, podstatné mená s veľkým začiatočným písmenom, „aa“ namiesto å až do roku 1948, mesiace často v latinčine. Čísla sa počítajú po dvadsiatkach: halvtreds = 50. ¦ Lutherske kirkebøker i Danmark fra 1600-tallet, fra Schleswig og fra Norge frem til 1814 (skrevet på dansk). Gotisk skrift (som tysk Kurrent) frem til rundt 1875, substantiver med stor forbokstav, «aa» for å frem til 1948, måneder ofte på latin. Tallene telles i tjuere: halvtreds = 50.
+# Danois : nombres
+lecture|Nombres danois (par vingtaines) ¦ Dánske čísla (po dvadsiatkach) ¦ Danske tall (i tjuere)
+# Danois : ce que veut dire un mot des vieux actes
+lecture|né, née ; « Fødte » = les naissances ¦ narodený, narodená; „Fødte“ = narodenia ¦ født; «Fødte» = fødsler
+lecture|baptisé ; « Døbte » = les baptêmes ¦ pokrstený; „Døbte“ = krsty ¦ døpt; «Døbte» = dåp
+lecture|baptisé à la maison (ondoyé), souvent parce que l’enfant était faible ¦ pokrstený doma (núdzový krst), často preto, že dieťa bolo slabé ¦ hjemmedøpt (nøddåp), ofte fordi barnet var svakt
+lecture|présenté à l’église (le baptême à la maison est confirmé à l’église) ¦ predstavený v kostole (krst doma sa potvrdí v kostole) ¦ fremstilt i kirken (hjemmedåpen bekreftet i kirken)
+lecture|parrains et marraines, témoins ¦ krstní rodičia, svedkovia ¦ faddere, vitner
+lecture|porté (au baptême) par : la marraine qui tenait l’enfant ¦ nesený (ku krstu) od: krstnej matky, ktorá držala dieťa ¦ båret av: gudmoren som holdt barnet
+lecture|légitime ¦ manželský ¦ ekte
+lecture|père désigné (d’un enfant illégitime) ¦ určený otec (nemanželského dieťaťa) ¦ oppgitt far (til et uekte barn)
+lecture|garçon, garçons ¦ chlapec, chlapci ¦ gutt, gutter
+lecture|fille, filles ¦ dievča, dievčatá ¦ jente, jenter
+lecture|sage-femme ¦ pôrodná asistentka ¦ jordmor
+lecture|relevailles : la mère revient à l’église après la naissance ¦ očistenie: matka sa po pôrode vracia do kostola ¦ innvielse: moren vender tilbake til kirken etter fødselen
+lecture|confirmé, confirmation (vers 14-15 ans) ¦ konfirmovaný, konfirmácia (okolo 14 – 15 rokov) ¦ konfirmert, konfirmasjon (rundt 14–15 år)
+lecture|marié ; « Viede » = les mariages ; la cérémonie ¦ zosobášený; „Viede“ = sobáše; obrad ¦ gift; «Viede» = vielser; seremonien
+lecture|mariés (mot latin des registres) ¦ zosobášení (latinské slovo v matrikách) ¦ viet (latinsk ord i kirkebøkene)
+lecture|fiancé, fiançailles ¦ zasnúbený, zasnúbenie ¦ forlovet, forlovelse
+lecture|témoins garants du mariage (deux hommes qui garantissent qu’il n’y a pas d’empêchement) ¦ svedkovia ručitelia sobáša (dvaja muži, ktorí ručia, že nie je prekážka) ¦ forlovere: vitner som garanterer for ekteskapet (to menn som bekrefter at det ikke finnes hindring)
+lecture|les bans publiés ¦ vyhlásené ohlášky ¦ lysningene
+lecture|la mariée ¦ nevesta ¦ bruden
+lecture|garçon, jamais marié ¦ mládenec, nikdy zosobášený ¦ ungkar, aldri gift
+lecture|jeune fille, jamais mariée ¦ mladé dievča, nikdy zosobášené ¦ ung kvinne, aldri gift
+lecture|permission du roi (se marier sans bans, à la maison…) ¦ kráľovské povolenie (sobáš bez ohlášok, doma…) ¦ kongelig tillatelse (å gifte seg uten lysning, hjemme…)
+lecture|mort ; « Døde » = les décès ¦ mŕtvy; „Døde“ = úmrtia ¦ død; «Døde» = dødsfall
+lecture|cause de la mort ¦ príčina smrti ¦ dødsårsak
+lecture|maladie de poitrine ¦ choroba hrude ¦ brystsykdom
+lecture|consomption (souvent la tuberculose) ¦ vysilenie (často tuberkulóza) ¦ tæring (ofte tuberkulose)
+lecture|rougeole ¦ osýpky ¦ meslinger
+lecture|couches (la mère meurt de l’accouchement) ¦ šestonedelie (matka zomiera pri pôrode) ¦ barselseng (moren dør av fødselen)
+lecture|noyé ¦ utopený ¦ druknet
+lecture|feu, défunt (« sal. Hans Jensen ») ¦ blahej pamäti, zosnulý („sal. Hans Jensen“) ¦ salig, sal. («sal. Hans Jensen»)
+lecture|recensement ¦ sčítanie obyvateľstva ¦ folketelling
+lecture|canton ¦ okres ¦ herred
+lecture|département (comté) ¦ župa ¦ amt
+lecture|village, le village ¦ dedina, dedina ¦ landsby, landsbyen
+lecture|ferme ¦ usadlosť ¦ gård
+lecture|maison (petite, sans grande terre) ¦ dom (malý, bez veľkej pôdy) ¦ hus (lite, uten stor jord)
+lecture|champ ¦ pole ¦ mark
+lecture|de (« af Lunde » = de Lunde) ¦ z („af Lunde“ = z Lunde) ¦ av («af Lunde» = av Lunde)
+lecture|le (devant une date) ¦ dňa (pred dátumom) ¦ den (foran dato)
+lecture|arrivés, partis (listes de la paroisse) ¦ prišli, odišli (zoznamy farnosti) ¦ innflyttet, utflyttet (sokneprotokoller)
+lecture|pasteur de la paroisse ¦ farár farnosti ¦ sogneprest
+lecture|sacristain et chantre (souvent maître d’école) ¦ kostolník a kantor (často učiteľ) ¦ kirketjener og kantor (ofte skolelærer)
+lecture|grand-père paternel ¦ starý otec z otcovskej strany ¦ farfar
+lecture|grand-père maternel ¦ starý otec z matkinej strany ¦ morfar
+lecture|grand-mère paternelle ¦ stará mama z otcovskej strany ¦ farmor
+lecture|grand-mère maternelle ¦ stará mama z matkinej strany ¦ mormor
+lecture|oncle paternel ¦ strýko z otcovskej strany ¦ farbror
+lecture|oncle maternel ¦ strýko z matkinej strany ¦ morbror
+lecture|tante paternelle ¦ teta z otcovskej strany ¦ faster (paternal)
+lecture|tante maternelle ¦ teta z matkinej strany ¦ moster
+lecture|petit-enfant ¦ vnúča ¦ barnebarn
+lecture|beau-père, belle-mère (second mari, seconde femme) ¦ nevlastný otec, nevlastná matka (druhý manžel, druhá manželka) ¦ stefar, stemor (annen mann, annen kone)
+lecture|beau-fils, belle-fille ¦ nevlastný syn, nevlastná dcéra ¦ stesønn, stedatter
+lecture|enfant placé ¦ zverenec (zverené dieťa) ¦ fosterbarn
+lecture|patronyme : « fils de », « fille de » (Hans Pedersen = fils de Peder ; Karen Hansdatter = fille de Hans), jusque vers 1850-1900 ¦ priezvisko: „syn osoby“, „dcéra osoby“ (Hans Pedersen = syn Pedera; Karen Hansdatter = dcéra Hansa), až okolo rokov 1850 – 1900 ¦ patronym: «sønn av», «datter av» (Hans Pedersen = sønn av Peder; Karen Hansdatter = datter av Hans), frem til omkring 1850–1900
+lecture|janvier (ancien nom danois, rare dans les registres) ¦ január (starý dánsky názov, zriedka v matrikách) ¦ januar (gammelt dansk navn, sjelden i kirkebøkene)
+lecture|février (ancien nom) ¦ február (starý názov) ¦ februar (gammelt navn)
+lecture|mars (ancien nom) ¦ marec (starý názov) ¦ mars (gammelt navn)
+lecture|avril (ancien nom) ¦ apríl (starý názov) ¦ april (gammelt navn)
+lecture|juin (ancien nom) ¦ jún (starý názov) ¦ juni (gammelt navn)
+lecture|juillet (ancien nom) ¦ júl (starý názov) ¦ juli (gammelt navn)
+lecture|août (ancien nom) ¦ august (starý názov) ¦ august (gammelt navn)
+lecture|septembre (ancien nom) ¦ september (starý názov) ¦ september (gammelt navn)
+lecture|octobre (ancien nom) ¦ október (starý názov) ¦ oktober (gammelt navn)
+lecture|novembre (ancien nom) ¦ november (starý názov) ¦ november (gammelt navn)
+lecture|décembre (ancien nom) ¦ december (starý názov) ¦ desember (gammelt navn)
+lecture|le 3e dimanche après la Trinité (date donnée par les fêtes de l’Église : compte depuis Pâques) ¦ 3. nedeľa po Trojici (dátum daný cirkevnými sviatkami: počíta sa od Veľkej noci) ¦ 3. søndag etter treenighet (dato gitt av kirkens høytider: telles fra påske)
+lecture|cinquante (deux vingtaines et demie) ¦ päťdesiat (dve a pol dvadsiatky) ¦ femti (to og en halv tjuer)
+lecture|soixante (trois vingtaines) ¦ šesťdesiat (tri dvadsiatky) ¦ seksti (tre tjuer)
+lecture|soixante-dix (trois vingtaines et demie) ¦ sedemdesiat (tri a pol dvadsiatky) ¦ sytti (tre og en halv tjuer)
+lecture|quatre-vingts (quatre vingtaines) ¦ osemdesiat (štyri dvadsiatky) ¦ åtti (fire tjuer)
+lecture|quatre-vingt-dix (quatre vingtaines et demie) ¦ deväťdesiat (štyri a pol dvadsiatky) ¦ nitti (fire og en halv tjuer)
+lecture|vingt et un, trente-deux : l’unité vient d’abord (« un et vingt ») ¦ dvadsaťjeden, tridsaťdva: najprv príde jednotka („jeden a dvadsať“) ¦ tjueen, trettito: enheten kommer først («en og tjue»)
+lecture|an, ans ¦ rok, roky ¦ år
+lecture|mois, semaines, jours ¦ mesiace, týždne, dni ¦ måneder, uker, dager
+lecture|fermier d’une ferme (gaard) ¦ roľník na usadlosti (gaard) ¦ gårdbruker på en gård (gaard)
+lecture|paysan propriétaire de sa ferme ¦ roľník, ktorý vlastní svoju usadlosť ¦ bonde som eier gården sin
+lecture|fermier à bail (fæste) sur la terre d’un seigneur ¦ nájomca na pôde zemepána (nájom fæste) ¦ leilending (fæste) på en herres jord
+lecture|petit paysan : une maison avec peu ou pas de terre ¦ malý roľník: dom s malou pôdou alebo bez nej ¦ småbonde: et hus med lite eller ingen jord
+lecture|logé chez un autre, sans maison à soi ¦ podnájomník u iného, bez vlastného domu ¦ losjerende hos andre, uten eget hus
+lecture|régisseur d’un domaine ¦ správca majetku ¦ forvalter av et gods
+# Danois : ce que veut dire un mot des vieux actes
+lecture|den : le (devant une date) ; ou død : mort ¦ den: (pred dátumom); alebo død: zomrel ¦ den: artikkel (foran en dato); eller død: død
+lecture|født : né ¦ født: narodený ¦ født
+lecture|salig : feu, défunt ¦ salig: nebohý, zosnulý ¦ salig, avdød
+lecture|gammel : âgé de ¦ gammel: vo veku ¦ gammel
+lecture|å (avant 1948 : « Aar » = år, « Gaard » = gård) ¦ å (pred rokom 1948: „Aar“ = år, „Gaard“ = gård) ¦ å (før 1948: «Aar» = år, «Gaard» = gård)
+lecture|baptisé à la maison puis présenté à l’église ¦ pokrstený doma a potom predstavený v kostole ¦ døpt hjemme og deretter presentert i kirken
+lecture|le fils du fermier … et de sa femme … ¦ syn statkára … a manželky … ¦ sønn av gårdbruker … og hans kone …
+lecture|l’enfant fut porté par … (la marraine) ¦ dieťa držala … (krstná matka) ¦ barnet ble båret av … (gudmor)
+lecture|témoins garants : … ¦ ručitelia pri sobáši: … ¦ forlovere: …
+lecture|après les bans publiés en chaire ¦ po ohlásení sobáša z kazateľnice ¦ etter lysning fra prekestolen
+lecture|mort le …, enterré le … ¦ zomrel …, pochovaný … ¦ død …, begravet …
+lecture|tel dimanche après la Trinité : beaucoup de dates sont données par les dimanches de l’année religieuse ¦ tá a tá nedeľa po Trojici: mnohé dátumy sa udávajú podľa nedieľ cirkevného roka ¦ den og den søndag etter treenighet: mange datoer er gitt etter søndagene i kirkeåret
+# Danois : le nom d’une lettre ancienne
+lecture|e gothique ¦ gotické e ¦ gotisk e
+# Danois : l’explication d’une lettre
+lecture|Dans l’écriture gothique des kirkebøger (jusque vers 1875), le e ressemble à un petit n pointu, comme dans la Kurrent allemande. ¦ V gotickom písme kirkebøger (asi do roku 1875) vyzerá e ako malé špicaté n, ako v nemeckom Kurrent. ¦ I gotisk skrift i kirkebøker (til ca. 1875) ligner e en liten spiss n, som i tysk Kurrent.
+# Danois : le nom d’une lettre ancienne
+lecture|aa = å ¦ aa = å ¦ aa = å
+# Danois : l’explication d’une lettre
+lecture|Jusqu’en 1948, å s’écrivait « aa » : « Aar » = år, « Gaard » = gård, « Daab » = dåb. Cherche les deux formes. ¦ Až do roku 1948 sa å písalo ako „aa“: „Aar“ = år, „Gaard“ = gård, „Daab“ = dåb. Hľadaj obe podoby. ¦ Frem til 1948 ble å skrevet «aa»: «Aar» = år, «Gaard» = gård, «Daab» = dåp. Se etter begge former.
+# Danois : le nom d’une lettre ancienne
+lecture|ø (o barré) ¦ ø (prečiarknuté o) ¦ ø (gjennomstreket o)
+# Danois : l’explication d’une lettre
+lecture|Le trait est parfois un petit tréma (ö) ou oublié. La recherche accepte « o » et « oe » : tape « son » ou « soen » pour « Søn ». ¦ Ťah je niekedy malé dvojbodkové ö alebo chýba. Vyhľadávanie prijíma „o“ a „oe“: napíš „son“ alebo „soen“ pre „Søn“. ¦ Streken er noen ganger en liten umlaut (ö) eller er utelatt. Søket godtar «o» og «oe»: skriv «son» eller «soen» for «Søn».
+# Danois : le titre d’un exercice de lecture
+lecture|Un baptême de 1802 ¦ Krst z roku 1802 ¦ En dåp fra 1802
+# Danois : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). L’enfant, baptisé à la maison, est ensuite présenté à l’église ; « aa » = å. ¦ Vzorový text napísaný pre cvičenie (vymyslené osoby). Dieťa, pokrstené doma, je potom predstavené v kostole; „aa“ = å. ¦ Mønstertekst skrevet til øvelsen (oppdiktede personer). Barnet, døpt hjemme, presenteres deretter i kirken; «aa» = å.
+# Danois : la note d’un exercice
+lecture|aa = å : Gaardmand = gårdmand, fermier ¦ aa = å: Gaardmand = gårdmand, roľník ¦ aa = å: Gaardmand = gårdmand, bonde
+lecture|Søn = fils ¦ Søn = syn ¦ Søn = sønn
+lecture|kaldet = appelé (le prénom donné) ¦ kaldet = nazvaný (dané krstné meno) ¦ kaldet = kalt (det gitte fornavnet)
+# Allemand : présentation
+lecture|Registres d’Allemagne, d’Autriche, de Suisse alémanique, d’Alsace-Moselle (1871-1918) et des colonies allemandes d’Europe de l’Est. Écriture le plus souvent en Kurrent (onglet ✍️ Les lettres). ¦ Matriky z Nemecka, Rakúska, nemecky hovoriaceho Švajčiarska, Alsaska-Lotrinska (1871–1918) a nemeckých kolónií vo východnej Európe. Písmo je väčšinou Kurrent (karta ✍️ Písmená). ¦ Registre fra Tyskland, Østerrike, tysktalende Sveits, Alsace-Moselle (1871–1918) og de tyske koloniene i Øst-Europa. Skriften er oftest Kurrent (fanen ✍️ Bokstavene).
+# Allemand : ce que veut dire un mot des vieux actes
+lecture|né, née (et aussi « née » devant le nom de jeune fille : « Anna geb. Schmidt ») ¦ narodený, rodená (a aj „rodená“ pred rodným menom: „Anna geb. Schmidt“) ¦ født (og også «født» foran pikenavnet: «Anna geb. Schmidt»)
+lecture|l’enfant baptisé ¦ pokrstené dieťa ¦ det døpte barnet
+lecture|parrain (ou témoin du baptême) ¦ krstný otec (alebo svedok krstu) ¦ gudfar (eller vitne ved dåpen)
+lecture|témoins du baptême (les parrains) ¦ svedkovia krstu (krstní rodičia) ¦ dåpsvitner (fadderne)
+lecture|enfant trouvé ¦ nájdené dieťa ¦ funnet barn
+lecture|baptême d’urgence (ondoiement) : l’enfant risquait de mourir ¦ núdzový krst (ondoiement): dieťa bolo v ohrození života ¦ nøddåp: barnet var i fare for å dø
+lecture|garçon (enfant) ¦ chlapec (dieťa) ¦ gutt (barn)
+lecture|marié (à l’église) ¦ oddaný (v kostole) ¦ viet (i kirken)
+lecture|mariage (l’union) ¦ manželstvo (zväzok) ¦ ekteskap (forening)
+lecture|marié (mot latin des registres) ¦ oddaný (latinské slovo v matrikách) ¦ viet (latinsk ord i registrene)
+lecture|fiancé, le marié ¦ snúbenec, ženích ¦ forlovet, brudgom
+lecture|fiancée, la mariée ¦ snúbenica, nevesta ¦ forlovet, brud
+lecture|les bans (annonces du mariage) ; publié ¦ ohlásenie sobáša (oznámenia o sobáši); ohlásený ¦ lysning (kunngjøring av ekteskap); kunngjort
+lecture|les époux, le couple ¦ manželia, manželský pár ¦ ektefellene, paret
+lecture|époux, conjoint ¦ manžel/manželka ¦ ektefelle
+lecture|témoins du mariage ¦ svedkovia sobáša ¦ vitner ved vielsen
+lecture|mourut ¦ zomrel ¦ døde
+lecture|décédé, défunt ¦ zosnulý, nebohý ¦ avdød
+lecture|enterrement, sépulture ¦ pohreb, pochovanie ¦ begravelse, gravferd
+lecture|feu, défunt (« des sel. Johann » = de feu Jean) ¦ nebohý, zosnulý („des sel. Johann“ = nebohého Johanna) ¦ avdød («des sel. Johann» = av avdøde Johann)
+lecture|feu, défunt (autrefois) ¦ nebohý, zosnulý (kedysi) ¦ avdød (tidligere)
+lecture|corps (du défunt) ¦ telo (zosnulého) ¦ liket (av den avdøde)
+lecture|attaque, apoplexie (cause de mort) ¦ mŕtvica, apoplexia (príčina smrti) ¦ hjerneslag, apopleksi (dødsårsak)
+lecture|consomption, souvent la tuberculose ¦ vyčerpanie, často tuberkulóza ¦ tæring, ofte tuberkulose
+lecture|vieillesse, faiblesse de l’âge ¦ vysoký vek, slabosť z veku ¦ alderdom, alderssvakhet
+lecture|hydropisie (ventre gonflé d’eau) ¦ vodnatieľ (brucho opuchnuté vodou) ¦ vannsott (hydropsi: mage oppsvulmet av vann)
+lecture|laisse (après sa mort : une veuve, des enfants) ¦ zanecháva (po smrti: vdovu, deti) ¦ etterlater seg (etter sin død: en enke, barn)
+lecture|curé (catholique) ou pasteur (protestant) ¦ farár (katolícky) alebo pastor (evanjelický) ¦ sogneprest (katolsk) eller prest (protestantisk)
+lecture|luthérien ¦ luteránsky ¦ luthersk
+lecture|réformé (calviniste) ¦ reformovaný (kalvínsky) ¦ reformert (kalvinist)
+lecture|d’ici, de ce lieu ¦ odtiaľto, z tohto miesta ¦ herfra, fra dette stedet
+lecture|d’ici, de cette paroisse ¦ odtiaľto, z tejto farnosti ¦ herfra, fra denne menigheten
+lecture|demeurant ¦ bývajúci ¦ bosatt
+lecture|habitant ¦ obyvateľ ¦ innbygger
+lecture|bourgeois (habitant reconnu d’une ville) ¦ mešťan (uznávaný obyvateľ mesta) ¦ borger (anerkjent innbygger i en by)
+lecture|commune (ou paroisse) ¦ obec (alebo farnosť) ¦ kommune (eller sogn)
+lecture|ferme, cour ¦ statok, dvor ¦ gård, gårdsplass
+lecture|maison numéro ¦ číslo domu ¦ hus nummer
+lecture|bureau de l’état civil (à partir de 1874-1876) ¦ matričný úrad (od rokov 1874–1876) ¦ sivilstandskontor (fra 1874–1876)
+lecture|officier de l’état civil ¦ matrikár (úradník štátnej matriky) ¦ sivilstandsfullmektig
+lecture|le même, la même, de celui-ci ¦ ten istý, tá istá, tohto ¦ den samme, samme, av denne
+lecture|sans ¦ bez ¦ uten
+lecture|du, de la (« Sohn des Michael » = fils de Michel) ¦ (genitív; „Sohn des Michael“ = syn Michala) ¦ av («Sohn des Michael» = sønn av Mikael)
+lecture|parents (le père et la mère) ¦ rodičia (otec a matka) ¦ foreldre (far og mor)
+lecture|janvier (Jänner : Autriche, Bavière) ¦ január (Jänner: Rakúsko, Bavorsko) ¦ januar (Jänner: Østerrike, Bayern)
+lecture|juin (Brachmonat : ancien nom) ¦ jún (Brachmonat: starý názov) ¦ juni (Brachmonat: gammelt navn)
+lecture|juillet (Heumonat : ancien nom) ¦ júl (Heumonat: starý názov) ¦ juli (Heumonat: gammelt navn)
+lecture|septembre (Herbstmonat : ancien nom) ¦ september (Herbstmonat: starý názov) ¦ september (Herbstmonat: gammelt navn)
+lecture|octobre (Weinmonat : ancien nom) ¦ október (Weinmonat: starý názov) ¦ oktober (Weinmonat: gammelt navn)
+lecture|novembre (Wintermonat : ancien nom) ¦ november (Wintermonat: starý názov) ¦ november (Wintermonat: gammelt navn)
+lecture|décembre (Christmonat : ancien nom) ¦ december (Christmonat: starý názov) ¦ desember (Christmonat: gammelt navn)
+lecture|septembre, octobre, novembre, décembre (7e, 8e, 9e, 10e mois du calendrier romain) ¦ september, október, november, december (7., 8., 9., 10. mesiac rímskeho kalendára) ¦ september, oktober, november, desember (7., 8., 9., 10. måned i den romerske kalenderen)
+lecture|mil huit cent (1800) ¦ tisíc osemsto (1800) ¦ atten hundre (1800)
+lecture|mil sept cent (1700) ¦ tisíc sedemsto (1700) ¦ sytten hundre (1700)
+lecture|le premier, le deuxième, le troisième (jour) ¦ prvý, druhý, tretí (deň) ¦ den første, andre, tredje (dagen)
+lecture|vingt et un (on dit « un et vingt ») ¦ dvadsaťjeden (hovorí sa „jeden a dvadsať“) ¦ tjueen (man sier «en og tjue»)
+lecture|heure ¦ hodina ¦ time
+lecture|paysan, cultivateur ¦ roľník, poľnohospodár ¦ bonde, jordbruker
+lecture|laboureur ¦ oráč ¦ åkerbruker
+lecture|petit paysan qui a une maison mais presque pas de terre ¦ maloroľník s domom, ale takmer bez pôdy ¦ husmann: liten bonde som har et hus, men nesten ingen jord
+lecture|pâtre, gardien de troupeau ¦ pastier ¦ gjeter, vokter av flokk
+lecture|marchand, négociant ¦ obchodník, kupec ¦ kjøpmann, handelsmann
+lecture|petit commerçant, épicier ¦ drobný obchodník, predavač potravín ¦ småhandler, kolonialhandler
+lecture|voiturier, charretier ¦ vozár, povozník ¦ kjører, vognmann
+lecture|garde forestier ¦ lesník ¦ skogvokter
+lecture|geboren, geborene : né, née (nom de jeune fille) ¦ geboren, geborene: narodený, rodená (rodné meno) ¦ geboren, geborene: født (pikenavn)
+lecture|getauft : baptisé ¦ getauft: pokrstený ¦ getauft: døpt
+lecture|gestorben : mort ¦ gestorben: zomrel ¦ gestorben: død
+lecture|begraben : enterré ¦ begraben: pochovaný ¦ begraben: begravet
+lecture|copuliert : marié ¦ copuliert: oddaný ¦ copuliert: viet
+lecture|selig : feu, défunt ¦ selig: nebohý, zosnulý ¦ selig: salig, avdød
+lecture|Witwe, Witwer : veuve, veuf ¦ Witwe, Witwer: vdova, vdovec ¦ Witwe, Witwer: enke, enkemann
+lecture|evangelisch, katholisch : protestant, catholique ¦ evangelisch, katholisch: evanjelický, katolícky ¦ evangelisch, katholisch: protestantisk, katolsk
+lecture|mm, nn : la lettre est doublée (« kom̄en » = kommen) ¦ mm, nn: písmeno je zdvojené („kom̄en“ = kommen) ¦ mm, nn: bokstaven er doblet («kom̄en» = kommen)
+lecture|En l’an du Christ …, le … ¦ V roku Krista …, dňa … ¦ I Kristi år …, den …
+lecture|est né et a été baptisé le … ¦ sa narodil a bol pokrstený dňa … ¦ er født og døpt den …
+lecture|fils légitime de … et de … (« der » : la mère, souvent suivie de « geb. » et son nom de jeune fille) ¦ zákonný syn … a … („der“: matka, za ktorou často nasleduje „geb.“ a jej rodné meno) ¦ ekte sønn av … og av … («der»: moren, ofte etterfulgt av «geb.» og hennes pikenavn)
+lecture|furent unis par le mariage ¦ boli zosobášení ¦ ble viet
+lecture|mourut … et fut enterré le … ¦ zomrel … a bol pochovaný dňa … ¦ død …, begravet den …
+lecture|âgé de … ans … mois … jours ¦ vo veku … rokov … mesiacov … dní ¦ alder … år … måneder … dager
+lecture|Devant l’officier de l’état civil soussigné a comparu aujourd’hui (état civil après 1874-1876) ¦ Pred podpísaným matrikárom sa dnes dostavil(a) (matrika po rokoch 1874–1876) ¦ For den undertegnede sivilstandsfullmektigen møtte i dag (sivilstandsregistrering etter 1874–1876)
+lecture|connu personnellement (de l’officier) ¦ osobne známy (matrikárovi) ¦ kjent personlig (av embetsmannen)
+lecture|et a déclaré que … ¦ a oznámil(a), že … ¦ og erklærte at …
+lecture|lu, approuvé et signé (fin d’un acte d’état civil) ¦ prečítané, schválené a podpísané (koniec matričného záznamu) ¦ Opplest, godkjent og underskrevet (slutten på en sivilstandsakt)
+# Allemand : le nom d’une lettre ancienne
+lecture|e de la Kurrent ¦ e z Kurrentu ¦ e fra Kurrent
+# Allemand : l’explication d’une lettre
+lecture|En Kurrent (écriture allemande ancienne), le e ressemble à un petit n étroit : deux petits traits pointus. C’est le piège le plus courant. ¦ V Kurrente (starom nemeckom písme) vyzerá e ako úzke malé n: dve malé špicaté čiarky. Je to najčastejšia pasca. ¦ I Kurrent (gammel tysk skrift) ligner e en smal liten n: to små spisse streker. Dette er den vanligste fellen.
+# Allemand : le nom d’une lettre ancienne
+lecture|u avec son petit arc ¦ u s malým oblúčikom ¦ u med sin lille bue
+# Allemand : l’explication d’une lettre
+lecture|Le u et le n se ressemblent (des petits traits) : le u porte un petit arc au-dessus (« u-Bogen ») pour le reconnaître. ¦ u a n sa podobajú (krátke čiarky): u má nad sebou malý oblúk („u-Bogen“), aby sa dalo spoznať. ¦ u og n ligner hverandre (små streker): u har en liten bue over seg («u-Bogen») for å kjenne den igjen.
+# Allemand : le nom d’une lettre ancienne
+lecture|h bouclé sous la ligne ¦ h so slučkou pod riadkom ¦ h med løkke under linjen
+# Allemand : l’explication d’une lettre
+lecture|Le h de la Kurrent descend sous la ligne en faisant une boucle. ¦ h v Kurrente klesá pod riadok a robí slučku. ¦ Kurrent-h går under linjen i en løkke.
+# Allemand : le nom d’une lettre ancienne
+lecture|s de fin de mot ¦ s na konci slova ¦ s på slutten av ord
+# Allemand : l’explication d’une lettre
+lecture|Au début et au milieu du mot : le s long (ſ). À la fin du mot : un petit s rond, fermé comme un 6 couché. ¦ Na začiatku a v strede slova: dlhé s (ſ). Na konci slova: malé okrúhle s, uzavreté ako ležiaca šestka. ¦ I begynnelsen og midt i ordet: langt s (ſ). På slutten av ordet: en liten rund s, lukket som en liggende 6.
+# Allemand : le nom d’une lettre ancienne
+lecture|ß (eszett) ¦ ß (eszett) ¦ ß (eszett)
+# Allemand : comment se lit une lettre
+lecture|ss ¦ ss ¦ ss
+# Allemand : l’explication d’une lettre
+lecture|Le ß vient d’un s long suivi d’un z : « Fuß » = Fuss. Dans la recherche, ß et ss sont pareils. ¦ ß vzniklo z dlhého s a z: „Fuß“ = Fuss. Vo vyhľadávaní sú ß a ss rovnaké. ¦ ß kommer av et langt s etterfulgt av z: «Fuß» = Fuss. I søket er ß og ss det samme.
+# Allemand : le nom d’une lettre ancienne
+lecture|trait sur m ou n ¦ čiarka nad m alebo n ¦ strek over m eller n
+# Allemand : comment se lit une lettre
+lecture|mm, nn ¦ mm, nn ¦ mm, nn
+# Allemand : l’explication d’une lettre
+lecture|Un trait au-dessus du m ou du n veut dire qu’il est doublé : « kom̄en » = kommen. ¦ Čiarka nad m alebo n znamená, že sa zdvojuje: „kom̄en“ = kommen. ¦ En strek over m eller n betyr at den er doblet: «kom̄en» = kommen.
+# Allemand : le nom d’une lettre ancienne
+lecture|trémas ä, ö, ü ¦ dvojbodky ä, ö, ü ¦ umlyd ä, ö, ü
+# Allemand : l’explication d’une lettre
+lecture|Les trémas s’écrivent souvent comme deux petits traits, ou un petit e au-dessus ; on trouve aussi « ae, oe, ue » (Mueller = Müller). La recherche ne tient pas compte des trémas. ¦ Dvojbodky sa často píšu ako dve malé čiarky alebo malé e nad písmenom; nájdeme aj „ae, oe, ue“ (Mueller = Müller). Vyhľadávanie dvojbodky ignoruje. ¦ Umlyd skrives ofte som to små streker, eller som en liten e over bokstaven; man finner også «ae, oe, ue» (Mueller = Müller). Søket tar ikke hensyn til umlyd.
+# Allemand : le nom d’une lettre ancienne
+lecture|Kurrent et Sütterlin ¦ Kurrent a Sütterlin ¦ Kurrent og Sütterlin
+# Allemand : l’explication d’une lettre
+lecture|La Kurrent est penchée et pointue (jusqu’au début du XXe siècle). La Sütterlin, plus droite et arrondie, a été enseignée en Allemagne à partir de 1915 et abandonnée en 1941. Les mêmes pièges (e / n, u / n) valent pour les deux. ¦ Kurrent je šikmá a špicatá (do začiatku 20. storočia). Sütterlin je rovnejšie a zaoblenejšie písmo, učilo sa v Nemecku od roku 1915 a opustilo sa v roku 1941. Rovnaké pasce (e / n, u / n) platia pre obe. ¦ Kurrent er skrå og spiss (til begynnelsen av 1900-tallet). Sütterlin, rettere og rundere, ble lært i Tyskland fra 1915 og forlatt i 1941. De samme fellene (e / n, u / n) gjelder for begge.
+# Allemand : le titre d’un exercice de lecture
+lecture|Une Taufe (baptême) de 1823 ¦ Taufe (krst) z roku 1823 ¦ En Taufe (dåp) fra 1823
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Hornung » est l’ancien nom de février ; « geb. » = née. ¦ Vzorový text napísaný pre cvičenie (zmyslené osoby). „Hornung“ je starý názov pre február; „geb.“ = rodená. ¦ Mønstertekst skrevet til øvelsen (oppdiktede personer). «Hornung» er det gamle navnet på februar; «geb.» = født.
+# Allemand : la note d’un exercice
+lecture|Hornung = février (ancien nom allemand) ¦ Hornung = február (starý nemecký názov) ¦ Hornung = februar (gammelt tysk navn)
+lecture|geb. = geborene : née (son nom de jeune fille suit) ¦ geb. = geborene: rodená (nasleduje rodné meno) ¦ geb. = geborene: født (pikenavnet følger)
+lecture|ſ (s long) = s ¦ ſ (dlhé s) = s ¦ ſ (langt s) = s
+lecture|Pathe, Pathen : parrain(s), ancienne orthographe de Pate ¦ Pathe, Pathen: krstný otec, krstní rodičia (stará pravopisná podoba slova Pate) ¦ Pathe, Pathen: fadder(e), eldre skrivemåte av Pate
+# Allemand : le titre d’un exercice de lecture
+lecture|Un décès de 1867 ¦ Úmrtie z roku 1867 ¦ Et dødsfall fra 1867
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Wittwe » = veuve, « alt » = âgée de. ¦ Vzorový text napísaný pre cvičenie (zmyslené osoby). „Wittwe“ = vdova, „alt“ = vo veku. ¦ Mønstertekst skrevet til øvelsen (oppdiktede personer). «Wittwe» = enke, «alt» = gammel
+# Allemand : la note d’un exercice
+lecture|Jänner = janvier (Autriche, Bavière) ¦ Jänner = január (Rakúsko, Bavorsko) ¦ Jänner = januar (Østerrike, Bayern)
+lecture|Wittwe = Witwe : veuve ¦ Wittwe = Witwe: vdova ¦ Wittwe = Witwe: enke
+# Anglais : présentation
+lecture|Registres paroissiaux anglais (« parish registers », Church of England), état civil britannique et irlandais, recensements (Royaume-Uni dès 1841, États-Unis dès 1790, Canada), listes de passagers d’Ellis Island (1892-1924). Les registres catholiques d’Irlande sont souvent en latin (choisis la langue « Latin »). ¦ Anglické farské matriky (Church of England), britská a írska civilná evidencia, sčítania ľudu (Spojené kráľovstvo od roku 1841, USA od roku 1790, Kanada), zoznamy pasažierov z Ellis Island (1892-1924). Katolícke matriky v Írsku sú často v latinčine (zvoľ jazyk „Latinčina“). ¦ Engelske sognebøker («parish registers», Church of England), britisk og irsk sivil registrering, folketellinger (Storbritannia fra 1841, USA fra 1790, Canada), passasjerlister fra Ellis Island (1892–1924). Katolske registre på Irland er ofte på latin (velg språket «Latin»).
+# Anglais : ce que veut dire un mot des vieux actes
+lecture|baptisé (« christened » : a reçu le baptême et son prénom) ¦ pokrstený („christened“: dostal krst a krstné meno) ¦ døpt («christened»: fikk dåp og fornavn)
+lecture|naissance ¦ narodenie ¦ fødsel
+lecture|fils de ¦ syn ¦ sønn av
+lecture|fille de ¦ dcéra ¦ datter av
+lecture|né hors mariage ¦ narodený mimo manželstva ¦ født utenfor ekteskap
+lecture|enfant naturel (né hors mariage) ¦ nemanželské dieťa (narodené mimo manželstva) ¦ uekte barn (født utenfor ekteskap)
+lecture|père présumé (d’un enfant né hors mariage) ¦ predpokladaný otec (dieťaťa narodeného mimo manželstva) ¦ antatt far (til et barn født utenfor ekteskap)
+lecture|illégitime (mot ancien) ¦ nelegitímny (staré slovo) ¦ illegitim (gammelt ord)
+lecture|parrain, marraine ¦ krstný otec, krstná matka ¦ gudfar, gudmor
+lecture|ondoyé à la maison (baptême d’urgence), parfois « received into the church » plus tard ¦ pokrstený doma (núdzový krst), niekedy neskôr „received into the church“ ¦ døpt hjemme (nøddåp), noen ganger senere «received into the church»
+lecture|baptême terminé à l’église après un ondoiement ¦ krst dokončený v kostole po núdzovom krste ¦ dåp fullført i kirken etter nøddåp
+lecture|marié(e) ¦ ženatý, vydatá ¦ gift
+lecture|après publication des bans ¦ po vyhlásení ohlášok ¦ etter kunngjøring av lysningene
+lecture|avec une licence (dispense des bans, souvent payée) ¦ s licenciou (oslobodenie od ohlášok, často platené) ¦ med bevilling (fritak fra lysning, ofte betalt)
+lecture|célibataire (homme jamais marié) ¦ slobodný (muž, ktorý nikdy nebol ženatý) ¦ ungkar (mann som aldri har vært gift)
+lecture|célibataire (femme jamais mariée) — pas une fileuse ! ¦ slobodná (žena, ktorá nikdy nebola vydatá) — nie priadka! ¦ ugift (kvinne som aldri har vært gift) — ikke en spinner!
+lecture|veuve (« relict of John » = veuve de John) ¦ vdova („relict of John“ = Johnova vdova) ¦ enke («relict of John» = John sin enke)
+lecture|majeur (21 ans ou plus) ¦ plnoletý (21 rokov alebo viac) ¦ myndig (21 år eller eldre)
+lecture|mineur (moins de 21 ans) ¦ maloletý (menej ako 21 rokov) ¦ mindreårig (under 21 år)
+lecture|la mariée, le marié ¦ nevesta, ženích ¦ bruden, brudgommen
+lecture|en présence de ¦ v prítomnosti ¦ til stede
+lecture|condition ou métier (colonne de l’acte) ¦ stav alebo povolanie (stĺpec v zápise) ¦ stand eller yrke (kolonne i protokollen)
+lecture|sa marque : la personne ne savait pas signer ¦ jeho značka, jej značka: osoba nevedela podpísať ¦ hans merke: personen kunne ikke skrive
+lecture|feu (« son of the late John » = fils de feu John) ¦ nebohý („son of the late John“ = syn nebohého Johna) ¦ avdøde («son of the late John» = sønn av avdøde John)
+lecture|domicile (colonne de l’acte de sépulture) ¦ bydlisko (stĺpec v zápise o pohrebe) ¦ bosted (kolonne i begravelsesprotokollen)
+lecture|petit enfant ¦ malé dieťa ¦ lite barn
+lecture|indigent (enterré aux frais de la paroisse) ¦ chudobný (pochovaný na náklady farnosti) ¦ fattig (begravet for sognets regning)
+lecture|hospice des pauvres (maison de travail) ¦ chudobnica (dom práce pre chudobných) ¦ fattighus (hus der de fattige arbeidet)
+lecture|cause du décès ¦ príčina smrti ¦ dødsårsak
+lecture|déclarant (qui est venu déclarer le décès) ¦ hlásateľ (osoba, ktorá prišla úmrtie nahlásiť) ¦ innberetter (personen som kom for å melde dødsfallet)
+lecture|cimetière autour de l’église ¦ cintorín okolo kostola ¦ kirkegård rundt kirken
+lecture|dépérissement (souvent la tuberculose) ¦ chradnutie (často tuberkulóza) ¦ tæring (ofte tuberkulose)
+lecture|prêtre de la paroisse (titres anglicans) ¦ farár farnosti (anglikánske tituly) ¦ sogneprest (anglikanske titler)
+lecture|officier de l’état civil (Angleterre dès 1837, Irlande dès 1864) ¦ matričný úradník (v Anglicku od roku 1837, v Írsku od roku 1864) ¦ registrator (England fra 1837, Irland fra 1864)
+lecture|commune, canton (Nord de l’Angleterre, États-Unis, Canada) ¦ obec, okres (severné Anglicko, USA, Kanada) ¦ kommune, herred (Nord-England, USA, Canada)
+lecture|comté ¦ hrabstvo ¦ grevskap (county)
+lecture|le même, la même chose ¦ to isté, to isté ¦ det samme, samme ting
+lecture|paysan propriétaire de sa terre ¦ roľník, ktorý vlastní svoju pôdu ¦ bonde som eier jorden sin
+lecture|écuyer (homme de rang) ¦ esquire (muž vyššieho stavu) ¦ esquire (mann av stand)
+lecture|gentilhomme, homme de bonne condition ¦ gentleman, muž dobrého postavenia ¦ gentleman, mann av god stand
+lecture|ancien style : calendrier julien (Angleterre jusqu’en 1752) ¦ starý štýl: juliánsky kalendár (v Anglicku do roku 1752) ¦ gammel stil: julianske kalender (i England til 1752)
+lecture|nouveau style : calendrier grégorien ¦ nový štýl: gregoriánsky kalendár ¦ ny stil: gregoriansk kalender
+lecture|avant 1752, l’année commençait le 25 mars en Angleterre : janvier à mars 1723/4 = 1724 pour nous ¦ pred rokom 1752 sa rok v Anglicku začínal 25. marca: január až marec 1723/4 = pre nás 1724 ¦ før 1752 begynte året 25. mars i England: januar til mars 1723/4 = 1724 for oss
+lecture|père, mère ¦ otec, matka ¦ far, mor
+lecture|petit-fils, petite-fille, petit-enfant ¦ vnuk, vnučka, vnúča ¦ barnebarn (gutt), barnebarn (jente), barnebarn
+lecture|cousin, cousine (autrefois aussi neveu ou nièce) ¦ bratranec, sesternica (kedysi aj synovec alebo neter) ¦ fetter, kusine (tidligere også nevø eller niese)
+lecture|mari, épouse ¦ manžel, manželka ¦ ektemann, hustru
+lecture|beau-père, belle-mère (autrefois aussi pour le second conjoint d’un parent) ¦ svokor, svokra (kedysi aj druhý manžel rodiča) ¦ svigerfar, svigermor (tidligere også for en forelders nye ektefelle)
+lecture|gendre, belle-fille (autrefois aussi beau-fils : l’enfant du conjoint) ¦ zať, nevesta (kedysi aj nevlastný syn: dieťa manžela) ¦ svigersønn, svigerdatter (tidligere også stebarn: ektefellens barn)
+lecture|chef de famille (recensement) ¦ hlava rodiny (sčítanie) ¦ familieoverhode (folketelling)
+lecture|instant : de ce mois-ci (« the 5th inst. ») ¦ tohto mesiaca („the 5th inst.“) ¦ inst.: inneværende måned («the 5th inst.» = 5. i denne måneden)
+lecture|ultimo : du mois dernier ¦ minulého mesiaca ¦ ult.: forrige måned (ultimo)
+lecture|un, deux, trois ¦ jeden, dva, tri ¦ en, to, tre
+lecture|quatre, cinq, six ¦ štyri, päť, šesť ¦ fire, fem, seks
+lecture|sept, huit, neuf, dix ¦ sedem, osem, deväť, desať ¦ sju, åtte, ni, ti
+lecture|onze, douze ¦ jedenásť, dvanásť ¦ elleve, tolv
+lecture|vingt, trente, quarante ¦ dvadsať, tridsať, štyridsať ¦ tjue, tretti, førti
+lecture|cinquante à quatre-vingt-dix ¦ päťdesiat až deväťdesiat ¦ femti til nitti
+lecture|cent, mille ¦ sto, tisíc ¦ hundre, tusen
+lecture|vingt (« three score and ten » = 70) ¦ dvadsať („three score and ten“ = 70) ¦ tjue («three score and ten» = 70)
+lecture|le 4 (du mois) ¦ štvrtý deň mesiaca (4.) ¦ den 4. (i måneden)
+lecture|la …e année du règne de (date par le règne du roi ou de la reine) ¦ …. rok vlády … (datovanie podľa vlády kráľa alebo kráľovnej) ¦ …. regjeringsår for (datering etter kongens eller dronningens regjering)
+lecture|ouvrier agricole ¦ poľnohospodársky robotník ¦ landarbeider
+lecture|petit cultivateur ¦ malý farmár ¦ småbonde
+lecture|fermier, cultivateur ¦ nájomný farmár, poľnohospodár ¦ forpakter, bonde
+lecture|cordonnier (qui fait des chaussures neuves) ¦ obuvník (vyrábajúci novú obuv) ¦ skomaker (som lager nye sko)
+lecture|mineur de charbon ¦ baník na uhlie ¦ kullgruvearbeider
+lecture|cabaretier, aubergiste ¦ krčmár, hostinský ¦ kroeier, vertshusholder
+lecture|couturière ¦ krajčírka ¦ syerske
+lecture|blanchisseuse ¦ práčka ¦ vaskekone
+lecture|charretier ¦ vozár ¦ vognmann
+lecture|employé de bureau ; aussi clerc d’église ¦ úradník; aj cirkevný kantor ¦ kontorfullmektig; også kirkeklerk
+lecture|chef du ménage (recensement) ¦ hlava domácnosti (sčítanie) ¦ husstandens overhode (folketelling)
+lecture|épouse, fils, fille (lien avec le chef) ¦ manželka, syn, dcéra (vzťah k hlave) ¦ kone, sønn, datter (forhold til overhodet)
+lecture|domestique ; female servant, male servant (1841) ¦ sluha; slúžka, sluha (1841) ¦ tjener; tjenestepike, tjenestegutt (1841)
+lecture|locataire d’une chambre, pensionnaire, en visite ¦ podnájomník, pansionár, návštevník ¦ leietaker av et rom, kostgjenger, besøkende
+lecture|independent : vit de ses rentes (1841) ¦ nezávislý: žije z vlastných príjmov (1841) ¦ Ind.: uavhengig, lever av formuen sin (1841)
+lecture|apprenti ¦ učeň ¦ lærling
+lecture|écolier, écolière (enfant qui va à l’école) ¦ školák, školáčka ¦ skolebarn (barn som går på skole)
+lecture|compagnon (ouvrier qualifié) ¦ tovariš (kvalifikovaný robotník) ¦ svenn (kvalifisert arbeider)
+lecture|not known : inconnu ¦ neznámy ¦ N.K.: ukjent
+lecture|unmarried : célibataire ¦ neženatý, nevydatá: slobodný ¦ Unm., U.: ugift
+lecture|married : marié(e) ¦ ženatý, vydatá ¦ Mar., M.: gift
+lecture|widow(er) : veuf, veuve ¦ vdovec, vdova ¦ Wid., W.: enkemann, enke
+lecture|né dans ce comté : yes / no (recensement de 1841) ¦ narodený v tomto hrabstve: áno / nie (sčítanie 1841) ¦ Y, N (1841): født i dette grevskapet: ja / nei
+lecture|né en Écosse, en Irlande, à l’étranger (« Foreign parts ») ¦ narodený v Škótsku, v Írsku, v zahraničí („Foreign parts“) ¦ S, I, F (1841): født i Skottland, Irland, i utlandet («Foreign parts»)
+lecture|en 1841, les âges des plus de 15 ans sont arrondis aux 5 ans en dessous : « 40 » = de 40 à 44 ans ¦ v roku 1841 sa vek nad 15 rokov zaokrúhľuje nadol na 5 rokov: „40“ = 40 až 44 rokov ¦ i 1841 ble aldre over 15 år avrundet ned til nærmeste 5 år: «40» = 40 til 44 år
+lecture|naturalisé, étranger (alien), premiers papiers déposés (recensements 1900-1930) ¦ naturalizovaný, cudzinec („alien“), prvé papiere podané (sčítania 1900-1930) ¦ Na, Al, Pa (USA): naturalisert, utlending (alien), første papirer innlevert (folketellinger 1900–1930)
+lecture|lien avec le chef de famille (colonne du recensement) ¦ vzťah k hlave rodiny (stĺpec sčítania) ¦ forhold til familiens overhode (folketellingens kolonne)
+lecture|année d’arrivée aux États-Unis ¦ rok príchodu do Spojených štátov ¦ innvandringsår (ankomst til USA)
+lecture|liste des passagers étrangers (Ellis Island) ¦ zoznam cudzincov-pasažierov (Ellis Island) ¦ liste eller manifest over utenlandske passasjerer (Ellis Island)
+lecture|dernière résidence (avant le départ) ¦ posledné bydlisko (pred odchodom) ¦ siste bosted (før avreise)
+lecture|destination finale ¦ konečný cieľ ¦ endelig bestemmelsessted
+lecture|nationalité ; peuple (« Hebrew », « Polish »… colonne d’Ellis Island) ¦ národnosť; národ („Hebrew“, „Polish“… stĺpec Ellis Island) ¦ nasjonalitet; folkeslag («Hebrew», «Polish»… kolonne på Ellis Island)
+lecture|métier ¦ povolanie ¦ yrke
+lecture|sait lire, écrire ¦ vie čítať a písať ¦ kan lese og skrive
+lecture|qui a payé le voyage ¦ kto zaplatil cestu ¦ hvem som betalte reisen
+lecture|va-t-il rejoindre un parent ou un ami (nom et adresse suivent) ¦ či ide za príbuzným alebo priateľom (meno a adresa nasledujú) ¦ om vedkommende skal slutte seg til en slektning eller venn (navn og adresse følger)
+lecture|le parent le plus proche resté au pays (souvent le père, la mère ou l’épouse) ¦ najbližší príbuzný alebo priateľ v krajine pôvodu (často otec, matka alebo manželka) ¦ nærmeste slektning eller venn igjen i hjemlandet (ofte far, mor eller ektefelle)
+lecture|retenu pour une audience (« enquête spéciale ») à Ellis Island ¦ zadržaný na vypočutie („special inquiry“) na Ellis Island ¦ holdt tilbake til høring («special inquiry») på Ellis Island
+lecture|likely to become a public charge : risque de tomber à la charge du public (motif de refus) ¦ pravdepodobne sa stane záťažou štátu (dôvod zamietnutia) ¦ L.P.C.: sannsynlig å havne på offentlig forsørgelse (grunn til avvisning)
+lecture|retenu à Ellis Island ¦ zadržaný na Ellis Island ¦ holdt tilbake på Ellis Island
+lecture|renvoyé dans son pays ¦ vrátený do svojej krajiny ¦ sendt tilbake til sitt land
+lecture|a été baptisé … fils de … et de … sa femme ¦ bol pokrstený … syn … a … jeho manželka ¦ ble døpt … sønn av … og … hans kone
+lecture|se sont mariés dans cette église après les bans ¦ sa vzali v tomto kostole po ohláškach ¦ giftet seg i denne kirken etter lysning
+lecture|tous deux de cette paroisse ¦ obaja z tejto farnosti ¦ begge fra denne sognet
+lecture|mariés en présence de ¦ sobášili sa v prítomnosti ¦ giftet seg i nærvær av
+lecture|a été enterré(e) ¦ bol pochovaný ¦ ble begravet
+lecture|est mort le … de … (cause) ¦ zomrel … na … (príčina) ¦ døde den … av … (årsak)
+lecture|la marque de … (ne savait pas signer) ¦ značka … (nevedel podpísať) ¦ merket til … X (kunne ikke skrive)
+lecture|signature, qualité et domicile du déclarant (état civil anglais) ¦ podpis, opis a bydlisko hlásateľa (anglická civilná evidencia) ¦ signatur, stilling og bosted for innberetteren (engelsk sivil registrering)
+# Anglais : l’explication d’une lettre
+lecture|Comme en français, « ff » au début d’un mot vaut un F majuscule : « ffrancis » = Francis. ¦ Ako vo francúzštine: „ff“ na začiatku slova znamená veľké F: „ffrancis“ = Francis. ¦ som på fransk: «ff» i begynnelsen av et ord betyr en stor F: «ffrancis» = Francis
+# Anglais : le nom d’une lettre ancienne
+lecture|ye pour « the » ¦ ye pre „the“ ¦ ye for «the»
+# Anglais : comment se lit une lettre
+lecture|the ¦ the ¦ the
+# Anglais : l’explication d’une lettre
+lecture|Le y avec un petit e au-dessus (yᵉ) est l’ancienne lettre thorn (þ) : il se lit « the » ; « yᵗ » = that. ¦ Y s malým e nad ním (yᵉ) je staré písmeno thorn (þ): číta sa „the“; „yᵗ“ = that. ¦ y med en liten e over (yᵉ) er den gamle bokstaven thorn (þ): leses «the»; «yᵗ» = that.
+# Anglais : le nom d’une lettre ancienne
+lecture|d bouclé de la secrétaire ¦ slučkové d písma „secretary hand“ ¦ løkkeformet d i «secretary hand»
+# Anglais : l’explication d’une lettre
+lecture|Dans l’écriture « secretary hand » (XVIe-XVIIe siècle), la hampe du d se recourbe en arrière en grande boucle. ¦ V písme „secretary hand“ (16.–17. storočie) sa dlhá stopka d zahýba dozadu do veľkej slučky. ¦ I skriften «secretary hand» (1500- og 1600-tallet) bøyer stammen på d-en seg bakover i en stor løkke.
+# Anglais : le nom d’une lettre ancienne
+lecture|s long ¦ dlhé s ¦ langt s
+# Anglais : l’explication d’une lettre
+lecture|Le s long (ſ) est employé en anglais jusque vers 1800 : « Elizabeth Muſgrave » = Musgrave ; « ſs » = ss. ¦ Dlhé s (ſ) sa v angličtine používa až zhruba do roku 1800: „Elizabeth Muſgrave“ = Musgrave; „ſs“ = ss. ¦ Langt s (ſ) brukes i engelsk til omtrent 1800: «Elizabeth Muſgrave» = Musgrave; «ſs» = ss.
+# Anglais : le titre d’un exercice de lecture
+lecture|A baptism (baptême) of 1795 ¦ A baptism (krst) z roku 1795 ¦ En dåp fra 1795
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Repère le s long (ſ), « Feby » = février et « dau. » = daughter. ¦ Vzorový text napísaný pre cvičenie (fiktívne osoby). Všimni si dlhé s (ſ), „Feby“ = február a „dau.“ = daughter. ¦ Modelltekst skrevet for øvelsen (oppdiktede personer). Se etter langt s (ſ), «Feby» = februar og «dau.» = daughter.
+# Anglais : la note d’un exercice
+lecture|Feby = February : février ¦ Feby = February: február ¦ «Feby» = February: februar
+lecture|dau. = daughter : fille ¦ dau. = daughter: dcéra ¦ «dau.» = daughter: datter
+# Anglais : le titre d’un exercice de lecture
+lecture|A census page (recensement) of 1851 ¦ Stránka zo sčítania (recensement) z roku 1851 ¦ En folketellingsside fra 1851
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Développe les abréviations du recensement : Mar., Unm., Ag. Lab., Dau., Do. ¦ Vzorový text napísaný pre cvičenie (fiktívne osoby). Rozviň skratky sčítania: Mar., Unm., Ag. Lab., Dau., Do. ¦ Modelltekst skrevet for øvelsen (oppdiktede personer). Utvid folketellingens forkortelser: Mar., Unm., Ag. Lab., Dau., Do.
+# Anglais : la note d’un exercice
+lecture|Mar. = married : marié(e) ¦ Mar. = married: ženatý, vydatá ¦ «Mar.» = married: gift
+lecture|Unm. = unmarried : célibataire ¦ Unm. = unmarried: slobodný, slobodná ¦ «Unm.» = unmarried: ugift
+lecture|Ag. Lab. = agricultural labourer : ouvrier agricole ¦ Ag. Lab. = agricultural labourer: poľnohospodársky robotník ¦ «Ag. Lab.» = agricultural labourer: landarbeider
+lecture|Do. = ditto : comme au-dessus ¦ Do. = ditto: ako vyššie ¦ «Do.» = ditto: som ovenfor
+# Espagnol : présentation
+lecture|Registres d’Espagne, d’Amérique latine, des Philippines et d’Algérie (colons espagnols). Les baptêmes espagnols nomment souvent les quatre grands-parents (« abuelos paternos… maternos »). ¦ Matriky zo Španielska, Latinskej Ameriky, Filipín a Alžírska (španielski osadníci). Španielske krsty často uvádzajú všetkých štyroch starých rodičov („abuelos paternos… maternos“). ¦ Protokoller fra Spania, Latin-Amerika, Filippinene og Algerie (spanske bosettere). Spanske dåp nevner ofte alle fire besteforeldrene («abuelos paternos… maternos»).
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je baptisai (le curé parle) ¦ bauticé = pokrstil som (hovorí kňaz) ¦ jeg døpte (presten taler)
+lecture|naquit, né, née ¦ narodil sa, narodený, narodená ¦ ble født, født, født
+lecture|enfant naturel : né hors mariage (attention : « natural de » veut dire « né à ») ¦ hijo natural, hija natural: nemanželské dieťa (pozor: „natural de“ znamená „narodený v“) ¦ barn født utenfor ekteskap (obs.: «natural de» betyr «født i»)
+lecture|de parents inconnus ¦ de padres no conocidos: zo neznámych rodičov ¦ av ukjente foreldre
+lecture|le lien spirituel entre les parrains et l’enfant, que le curé leur rappelle ¦ parentesco espiritual: duchovné puto medzi krstnými rodičmi a dieťaťom, na ktoré im kňaz pripomína ¦ det åndelige båndet mellom gudforeldrene og barnet, som presten minner dem om
+lecture|j’ai mis l’huile et le saint chrême (rites du baptême) ¦ puse óleo y crisma: pomazal som olejom a svätým myrónom (krstné obrady) ¦ jeg salvet med olje og hellig krisma (dåpsritualer)
+lecture|je lui donnai le nom de ¦ le puse por nombre: dal som mu meno ¦ jeg ga vedkommende navnet
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je mariai (le curé parle) ¦ oženil som (rozpráva kňaz) ¦ viet jeg (presten taler)
+lecture|mariés ¦ oddaní ¦ gift
+lecture|ils se marièrent ¦ vzali sa ¦ de giftet seg
+lecture|bénédiction nuptiale (cérémonie des voiles), qui a reçu cette bénédiction ¦ svadobné požehnanie (obrad závojov), ten, kto toto požehnanie dostal ¦ brudevelsignelse (slørseremonien), den som fikk denne velsignelsen
+lecture|par paroles de présent (échange des consentements) ¦ slovami prítomného času (výmena súhlasu) ¦ med ord i presens (utveksling av samtykke)
+lecture|époux, épouse ; les époux ¦ manžel, manželka; manželia ¦ ektemann, kone; ekteparet
+lecture|épouse (« su legítima mujer » = sa femme légitime) ¦ manželka („su legítima mujer“ = jeho zákonná manželka) ¦ kone («su legítima mujer» = hans lovlige kone)
+lecture|défunt, défunte (« hijo de Juan, difunto » = fils de feu Jean) ¦ zosnulý, zosnulá („hijo de Juan, difunto“ = syn zosnulého Juana) ¦ avdød, avdød («hijo de Juan, difunto» = sønn av salige Juan)
+lecture|décéda, décédé ¦ zomrel, zomrelá ¦ døde, død
+lecture|sépulture ; on lui donna la sépulture ¦ pohreb; pochovali ho (jej) na cintoríne ¦ gravlegging; ble gravlagt
+lecture|enterré, enterrement ¦ pochovaný, pochovanie ¦ gravlagt, begravelse
+lecture|il reçut les saints sacrements ¦ prijal sväté sviatosti ¦ mottok de hellige sakramentene
+lecture|il n’a pas fait de testament ¦ nezanechal závet ¦ etterlot ikke testament
+lecture|il a fait son testament devant (un notaire) ¦ zanechal závet pred (notárom) ¦ testamenterte foran (en notarius)
+lecture|curé de la paroisse ¦ farár farnosti ¦ sogneprest
+lecture|vicaire (aide du curé) ¦ kaplán (pomocník farára) ¦ kapellan (prestens assistent)
+lecture|église paroissiale ¦ farský kostol ¦ sokneskirke
+lecture|paroissien, paroissienne ¦ farník, farníčka ¦ sognebarn
+lecture|habitant de, domicilié à ¦ obyvateľ, bytom v ¦ innbygger i, bosatt i
+lecture|bourg, petite ville ¦ mestečko, malé mesto ¦ tettsted, liten by
+lecture|diocèse (évêché) ¦ diecéza (biskupstvo) ¦ bispedømme (bispesete)
+lecture|je certifie ¦ osvedčujem ¦ jeg bekrefter
+lecture|titre de respect (monsieur, madame) ¦ oslovenie úcty (pán, pani) ¦ tittel for høflighet (herr, fru)
+lecture|état civil (à partir de 1870-1871) ¦ matričná evidencia (od rokov 1870–1871) ¦ sivilregistrering (fra 1870–1871)
+lecture|juge municipal (tenait l’état civil) ¦ mestský sudca (viedol matriky) ¦ kommunedommer (førte sivilregisteret)
+lecture|dicho, dicha, dichos : ledit, ladite, lesdits ¦ dicho, dicha, dichos: zmienený, zmienená, zmienení ¦ dicho, dicha, dichos: nevnte
+lecture|Don ¦ Don ¦ Don
+lecture|Doña ¦ Doña ¦ Doña
+lecture|Cristóbal (Christophe) ¦ Cristóbal (Krištof) ¦ Cristóbal (Kristoffer)
+lecture|Francisco, Francisca ¦ Francisco, Francisca ¦ Francisco, Francisca
+lecture|María ¦ María ¦ María
+lecture|nuestro, nuestra : notre ¦ nuestro, nuestra: náš, naša ¦ nuestro, nuestra: vår
+lecture|que ¦ que ¦ que
+lecture|enfants ¦ deti ¦ barn
+lecture|janvier (henero : ancienne orthographe) ¦ január (henero: stará pravopisná podoba) ¦ januar (henero: eldre skrivemåte)
+lecture|jour, jours ¦ deň, dni ¦ dag, dager
+lecture|seize (on écrivait « dix et six ») ¦ šestnásť („desať a šesť“ sa písalo) ¦ seksten (man skrev «ti og seks»)
+lecture|sept cents (« mil setecientos » = 1700) ¦ sedemsto („mil setecientos“ = 1700) ¦ syv hundre («mil setecientos» = 1700)
+lecture|huit cents (« mil ochocientos » = 1800) ¦ osemsto („mil ochocientos“ = 1800) ¦ åtte hundre («mil ochocientos» = 1800)
+lecture|ans, années ¦ rokov, roky ¦ år
+lecture|cultivateur, laboureur ¦ roľník, oráč ¦ bonde, plogmann
+lecture|charpentier, menuisier ¦ tesár, stolár ¦ tømmermann, snekker
+lecture|muletier (transporte avec des mules) ¦ mulár (prepravuje tovar mulami) ¦ muldyrdriver (frakter med muldyr)
+lecture|marchand, commerçant ¦ obchodník, kupec ¦ kjøpmann, handelsmann
+lecture|noble (petite noblesse) ¦ šľachtic (nižšia šľachta) ¦ adelsmann (lavadel)
+lecture|notaire, greffier ¦ notár, súdny úradník ¦ notarius, rettsskriver
+lecture|Dans le bourg de …, le … du mois de …, l’an mil … ¦ V mestečku … dňa … v mesiaci … roku tisíc … ¦ I byen …, den … i måneden …, i året tusen …
+lecture|moi, le curé …, je baptisai solennellement … ¦ ja, farár …, slávnostne som pokrstil … ¦ jeg, presten …, døpte høytidelig …
+lecture|fils légitime de … et de … sa femme légitime ¦ zákonný syn … a … jeho zákonnej manželky ¦ legitim sønn av … og av … hans lovlige kone
+lecture|ses parrains furent …, à qui j’ai rappelé le lien spirituel (avec l’enfant) ¦ jeho krstnými rodičmi boli …, ktorým som pripomenul duchovné príbuzenstvo (s dieťaťom) ¦ fadderne var …, som jeg minnet om det åndelige slektskapet (med barnet)
+lecture|après les trois bans que demande le saint concile de Trente ¦ po troch ohláškach, ktoré vyžaduje svätý tridentský koncil ¦ etter de tre lysningene som det hellige Trentkonsilet krever
+lecture|j’ai donné la sépulture chrétienne au corps de … ¦ dal som cirkevný pohreb telu … ¦ jeg ga kirkelig gravferd til kroppen av …
+lecture|en foi de quoi je signe ¦ na znak toho podpisujem ¦ til bekreftelse av dette signerer jeg
+# Espagnol : le titre d’un exercice de lecture
+lecture|Un bautismo (baptême) de 1790 ¦ Krst (bautismo) z roku 1790 ¦ Bautismo (dåp) fra 1790
+# Espagnol : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple, village imaginaire). « dha » = dicha (ladite), « muger » = mujer (épouse). ¦ Vzorový text napísaný na cvičenie (fiktívne osoby, vymyslená dedina). „dha“ = dicha (zmienená), „muger“ = mujer (manželka). ¦ Modelltekst skrevet for øvelsen (fiktive personer, oppdiktet landsby). «dha» = dicha (nevnte), «muger» = mujer (kone).
+# Espagnol : la note d’un exercice
+lecture|dha = dicha : ladite ¦ dha = dicha: zmienená ¦ dha = dicha: nevnte
+lecture|muger = mujer : épouse (ancienne orthographe) ¦ muger = mujer: manželka (stará pravopisná podoba) ¦ muger = mujer: kone (eldre skrivemåte)
+# Basque : présentation
+lecture|Les registres du Pays basque sont presque toujours en français, en espagnol ou en latin : le basque y est rare. On le rencontre surtout dans les noms de maisons (la maison donnait son nom à la famille), les lieux-dits, les surnoms, les stèles et inscriptions funéraires, et parfois une note du curé. Écriture ancienne à la française ou à l’espagnole : « Etcheverry » ou « Echeverría » = Etxeberri (maison neuve). ¦ Matriky Baskicka sú takmer vždy vo francúzštine, španielčine alebo latinčine: baskičtina je v nich vzácna. Nájdeme ju najmä v názvoch domov (dom dával meno rodine), v miestnych názvoch, prezývkach, náhrobných kameňoch a nápisoch a niekedy v poznámke farára. Starý pravopis podľa francúzskych alebo španielskych zvyklostí: „Etcheverry“ alebo „Echeverría“ = Etxeberri (nový dom). ¦ Registrene fra Baskerland er nesten alltid på fransk, spansk eller latin: baskisk er sjelden i dem. Man finner det særlig i husnavn (huset ga navn til slekten), stedsnavn, tilnavn, gravsteiner og gravinnskrifter, og av og til en notis fra presten. Gammel skrivemåte følger franske eller spanske vaner: «Etcheverry» eller «Echeverría» = Etxeberri (nytt hus).
+# Basque : ce que veut dire un mot des vieux actes
+lecture|né ¦ narodený, narodená ¦ født
+lecture|né (dans les dialectes du nord : « sortua ») ¦ narodený (v severných nárečiach: „sortua“) ¦ født (i nordlige dialekter: «sortua»)
+lecture|mort ¦ mŕtvy, mŕtva ¦ død
+lecture|il est mort, elle est morte ¦ zomrel, zomrela ¦ døde
+lecture|pierre tombale, stèle ¦ náhrobný kameň, stéla ¦ gravstein, stele
+lecture|Qu’il (elle) repose au ciel : l’équivalent de R.I.P. ¦ Nech odpočíva v nebi: ekvivalent R.I.P. ¦ Må han (hun) hvile i himmelen: tilsvarer R.I.P.
+lecture|maison, la maison (la maison donne souvent son nom à la famille) ¦ dom, dom (dom často dáva meno rodine) ¦ hus, huset (huset gir ofte navn til slekten)
+lecture|le maître de maison ¦ pán domu ¦ husbonden
+lecture|la maîtresse de maison ¦ pani domu ¦ husmoren
+lecture|l’héritier de la maison (l’aîné qui la reçoit entière) ¦ dedič domu (najstarší, ktorý ho dostáva celý) ¦ arvingen av huset (den eldste som tar det hele)
+lecture|le village, le pays ¦ dedina, krajina ¦ landsbyen, landet
+lecture|de (« Etxeberriko » = de la maison Etxeberri) ¦ z („Etxeberriko“ = z domu Etxeberri) ¦ -ko, -ekoa: av («Etxeberriko» = av huset Etxeberri)
+lecture|l’année ; en l’année ¦ rok; v roku ¦ året; i året
+lecture|neuf, nouvelle (Etxeberri = maison neuve) ¦ nový, nová (Etxeberri = nový dom) ¦ ny, nytt (Etxeberri = nytt hus)
+lecture|vieux (Etxezahar = vieille maison) ¦ starý, stará (Etxezahar = starý dom) ¦ gammel, gammelt (Etxezahar = gammelt hus)
+lecture|du haut ¦ horný ¦ øvre
+lecture|du bas ¦ dolný ¦ nedre
+lecture|le lieu de, l’endroit où (finales de noms de lieux) ¦ miesto, kde (koncovky názvov miest) ¦ stedet for, stedet hvor (endelser på stedsnavn)
+lecture|vallée ¦ dolina ¦ dal
+lecture|source ¦ prameň ¦ kilde
+lecture|large, plateau ¦ široký, plošina ¦ bred, platå
+lecture|côté, quartier ¦ strana, štvrť ¦ side, bydel
+lecture|bergerie, grange (maison secondaire) ¦ ovčín, stodola (druhý dom) ¦ fjøs, lade (annet hus)
+lecture|frère (d’un homme) ¦ brat (muža) ¦ bror (til en mann)
+lecture|sœur (d’un homme) ¦ sestra (muža) ¦ søster (til en mann)
+lecture|frère (d’une femme) ¦ brat (ženy) ¦ bror (til en kvinne)
+lecture|sœur (d’une femme) ¦ sestra (ženy) ¦ søster (til en kvinne)
+lecture|mars ; de mars (« martxoaren 3an » = le 3 mars) ¦ marec; z marca („martxoaren 3an“ = 3. marca) ¦ mars; av mars («martxoaren 3an» = 3. mars)
+lecture|août (agorrila dans le nord) ¦ august (agorrila na severe) ¦ august (agorrila i nord)
+lecture|trente (vingt et dix) ¦ tridsať (dvadsať a desať) ¦ tretti (tjue og ti)
+lecture|quarante (deux vingt) ¦ štyridsať (dve dvadsiatky) ¦ førti (to tiere)
+lecture|soixante (trois vingt) ¦ šesťdesiat (tri dvadsiatky) ¦ seksti (tre tiere)
+lecture|quatre-vingts (quatre vingt) ¦ osemdesiat (štyri dvadsiatky) ¦ åtti (fire tiere)
+lecture|forgeron (arotz : aussi charpentier selon les vallées) ¦ kováč (arotz: v niektorých dolinách aj tesár) ¦ smed (arotz: også snekker i noen daler)
+lecture|tailleur, couturière ¦ krajčír, krajčírka ¦ skredder, sydame
+lecture|valet, servante (dans une maison) ¦ sluha, slúžka (v dome) ¦ tjenestegutt, tjenestepike (i et hus)
+lecture|instituteur, maître ¦ učiteľ, majster ¦ lærer, mester
+lecture|… est mort en l’année … ¦ … zomrel v roku … ¦ … døde i året …
+lecture|Qu’il (elle) repose au ciel ¦ Nech odpočíva v nebi ¦ Må han (hun) hvile i himmelen
+lecture|le maître de la maison … (un homme est souvent désigné par sa maison) ¦ pán domu … (muž je často označovaný podľa svojho domu) ¦ husbonden i huset … (en mann omtales ofte etter huset sitt)
+lecture|le son « tch » : Etxeberri, Etcheverry, Echeverría sont le même nom ¦ zvuk „tch“: Etxeberri, Etcheverry, Echeverría sú to isté meno ¦ lyden «tj»: Etxeberri, Etcheverry og Echeverría er samme navn
+lecture|Goian bego : qu’il repose au ciel ¦ Goian bego: nech odpočíva v nebi ¦ G. B.: Goian bego: må han hvile i himmelen
+# Basque : le titre d’un exercice de lecture
+lecture|Une stèle de 1850 ¦ Stéla z roku 1850 ¦ En stele fra 1850
+# Basque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une stèle discoïdale. L’homme est désigné par sa maison ; « Goian bego » = qu’il repose au ciel. ¦ Vzorový text napísaný na cvičenie (fiktívna osoba), ako na diskovitej stéle. Muž je označený podľa svojho domu; „Goian bego“ = nech odpočíva v nebi. ¦ Modelltekst skrevet for øvelsen (eksempelperson), som på en skiveformet stele. Mannen omtales etter huset sitt; «Goian bego» = må han hvile i himmelen.
+# Basque : la note d’un exercice
+lecture|-ko : de (la maison) Etxeberri ¦ -ko: z (domu) Etxeberri ¦ -ko: av (huset) Etxeberri
+lecture|martxoa = mars ; « martxoaren 3an » = le 3 mars ¦ martxoa = marec; „martxoaren 3an“ = 3. marca ¦ martxoa = mars; «martxoaren 3an» = 3. mars
+lecture|« 70 urte zituela » = à 70 ans ¦ „70 urte zituela“ = vo veku 70 rokov ¦ «70 urte zituela» = 70 år gammel
+# Grec : présentation
+lecture|Registres des paroisses orthodoxes (Grèce, îles Ioniennes, Asie Mineure, communautés grecques de Marseille, de Corse — Cargèse —, de Trieste…) en grec d’Église ou en katharévousa, très proche du grec ancien ; aussi les inscriptions. Tu peux chercher en lettres grecques, sans accents ni esprits, ou en lettres latines (« huios », « yios »). ¦ Registre pravoslávnych farností (Grécko, Iónske ostrovy, Malá Ázia, grécke komunity v Marseille, na Korzike — Cargèse —, v Terste…) v cirkevnej gréčtine alebo v katharevuse, veľmi blízkej starej gréčtine; aj nápisy. Môžeš hľadať gréckymi písmenami, bez prízvukov a dychov, alebo latinkou („huios“, „yios“). ¦ Registre fra ortodokse sogn (Hellas, De joniske øyene, Lilleasia, greske samfunn i Marseille, på Korsika — Cargèse —, i Trieste …) på kirkegresk eller katharevousa, svært nær oldgresk; også inskripsjoner. Du kan søke med greske bokstaver, uten aksenter eller ånder, eller med latinske bokstaver («huios», «yios»).
+# Grec : nombres
+lecture|Nombres grecs ⇄ chiffres ¦ grécke čísla ⇄ číslice ¦ greske tall ⇄ siffer
+# Grec : ce que veut dire un mot des vieux actes
+lecture|fut baptisé, a été baptisé ¦ bol pokrstený, bol pokrstený ¦ ble døpt, er blitt døpt
+lecture|j’ai baptisé (le prêtre parle) ¦ pokrstil som (rozpráva kňaz) ¦ jeg døpte (presten taler)
+lecture|légitime, légitimes (« νομίμων συζύγων » = époux légitimes) ¦ zákonný, zákonní („νομίμων συζύγων“ = zákonní manželia) ¦ lovlig, lovlige («νομίμων συζύγων» = lovlige ektefeller)
+lecture|parrain ou marraine (celui qui « reçoit » l’enfant au sortir des fonts) ¦ krstný otec alebo krstná matka (ten, kto dieťa „prijíma“ pri vychádzaní z krstnej nádoby) ¦ gudfar eller gudmor (den som «tar imot» barnet når det kommer opp av døpefonten)
+lecture|parrain, marraine (mots de tous les jours) ¦ krstný otec, krstná matka (každodenné slová) ¦ gudfar, gudmor (dagligdagse ord)
+lecture|nom, prénom ¦ meno, krstné meno ¦ navn, fornavn
+lecture|fut appelé (reçut le prénom de) ¦ bol pomenovaný (dostal krstné meno) ¦ ble kalt (fikk fornavnet)
+lecture|j’ai couronné, j’ai marié (le mariage orthodoxe pose des couronnes sur les mariés) ¦ korunoval som, oženil som (pravoslávne manželstvo kladie na snúbencov vence) ¦ jeg kronet, jeg giftet (den ortodokse vielsen setter kroner på brudeparet)
+lecture|les couronnes : le mariage ¦ vence: sobáš ¦ kronene: ekteskapet
+lecture|j’ai béni (le mariage) ¦ požehnal som (manželstvo) ¦ jeg velsignet (ekteskapet)
+lecture|fiançailles ¦ zasnúbenie ¦ forlovelse
+lecture|le marié, le fiancé ¦ ženích, snúbenec ¦ brudgommen, forloveden
+lecture|la mariée (aussi : la belle-fille) ¦ nevesta (aj: synova manželka) ¦ bruden (også: svigerdatter)
+lecture|époux ou épouse ¦ manžel alebo manželka ¦ ektefelle
+lecture|les époux (le couple) ¦ manželia (pár) ¦ ektefellene (paret)
+lecture|mari, homme ¦ manžel, muž ¦ ektemann, mann
+lecture|femme, épouse ¦ žena, manželka ¦ kvinne, kone
+lecture|célibataire, non marié ¦ slobodný, nezosobášený ¦ ugift, ikke gift
+lecture|témoin du mariage ¦ svedok sobáša ¦ vitne ved vielsen
+lecture|témoin du mariage, parrain (mot de tous les jours) ¦ svedok sobáša, krstný otec (každodenné slovo) ¦ vitne ved vielsen, gudfar (dagligdags ord)
+lecture|dot ¦ veno ¦ medgift
+lecture|permission (de l’évêque, pour célébrer le mariage) ¦ povolenie (od biskupa, na uzavretie sobáša) ¦ tillatelse (fra biskopen, til å feire vielsen)
+lecture|décéda ¦ zomrel ¦ døde
+lecture|s’est endormi (dans le Seigneur) : est mort ¦ zaspal (v Pánovi): zomrel ¦ sovnet inn (i Herren): døde
+lecture|fut enterré ¦ bol pochovaný ¦ ble begravet
+lecture|j’ai enterré (le prêtre parle) ¦ pochoval som (rozpráva kňaz) ¦ jeg begravet (presten taler)
+lecture|funérailles ¦ pohreb ¦ begravelse
+lecture|feu, le défunt (« le bienheureux ») ¦ nebohý, zosnulý („blahoslavený“) ¦ salige, avdøde («den salige»)
+lecture|âgé de … ans (« ἐτῶν ξʹ » = âgé de 60 ans) ¦ vo veku … rokov („ἐτῶν ξʹ“ = vo veku 60 rokov) ¦ … år gammel («ἐτῶν ξʹ» = 60 år gammel)
+lecture|maladie ¦ choroba ¦ sykdom
+lecture|prêtre (titre) ¦ kňaz (titul) ¦ prest (tittel)
+lecture|métropole (diocèse d’un archevêque) ¦ metropola (diecéza arcibiskupa) ¦ metropolie (erkebiskopens bispedømme)
+lecture|évêque ¦ biskup ¦ biskop
+lecture|diacre ¦ diakon ¦ diakon
+lecture|le soussigné ¦ podpísaný ¦ undertegnede
+lecture|de, originaire de ¦ z, pochádzajúci z ¦ fra, opprinnelig fra
+lecture|commune (dème) ¦ obec (dém) ¦ kommune (demos)
+lecture|bureau de l’état civil ¦ matričný úrad ¦ sivilregistrets kontor
+lecture|acte d’état civil ¦ matričný záznam ¦ sivilregisterdokument
+lecture|le serviteur de Dieu, la servante de Dieu (avant le nom du baptisé ou du défunt) ¦ Boží služobník, Božia služobnica (pred menom pokrsteného alebo zosnulého) ¦ Guds tjener, Guds tjenerinne (før navnet på den døpte eller avdøde)
+lecture|du, de la (« τοῦ Γεωργίου » = de Georges : le père est souvent au génitif) ¦ genitív člena („τοῦ Γεωργίου“ = Juraja: otec býva v genitíve) ¦ av, av («τοῦ Γεωργίου» = Georgs: faren står ofte i genitiv)
+lecture|an, de l’an ¦ rok, roku ¦ år, av året
+lecture|depuis la création du monde (ère byzantine : retire 5508 ans, ou 5509 pour septembre à décembre, l’année commençant le 1er septembre) ¦ od stvorenia sveta (byzantská éra: odpočítaj 5508 rokov, alebo 5509 od septembra do decembra, lebo rok sa začínal 1. septembra) ¦ fra verdens skapelse (bysantinsk tidsregning: trekk fra 5508 år, eller 5509 for september til desember, året begynte 1. september)
+lecture|en l’an du salut (notre ère) ¦ v roku spásy (nášho letopočtu) ¦ i frelsens år (vår tidsregning)
+lecture|de l’indiction (cycle de 15 ans des dates byzantines) ¦ indikcie (15-ročný cyklus byzantských dátumov) ¦ av indiksjonen (15-årig syklus i bysantinske datoer)
+lecture|neveu (en grec ancien : cousin) ¦ synovec (v starej gréčtine: bratranec) ¦ nevø (i oldgresk: fetter)
+lecture|gendre (aussi beau-frère) ¦ zať (aj švagor) ¦ svigersønn (også svoger)
+lecture|janvier, de janvier ¦ január, januára ¦ januar, av januar
+lecture|mois, du mois, au mois de ¦ mesiac, mesiaca, v mesiaci ¦ måned, av måneden, i måneden
+lecture|jour, le jour ¦ deň, dňa ¦ dag, på dagen
+lecture|mille, un millier ¦ tisíc, tisícka ¦ tusen, ett tusen
+lecture|1, 2, 3 … 9 en lettres (numération grecque : 🔢 le convertisseur au-dessus) ¦ 1, 2, 3 … 9 slovami (grécke číslovanie: 🔢 prevodník nad tým) ¦ 1, 2, 3 … 9 med bokstaver (gresk tallsystem: 🔢 omregneren over)

@@ -57,7 +57,7 @@ Case {n} ¦ Căsuța {n}
 SERPENTS &<br>ÉCHELLES ¦ ȘERPI &<br>SCĂRI
 JEU<br>DE L’OIE ¦ JOCUL<br>GÂȘTEI
 Suivez les flèches ¦ Urmează săgețile
-DÉPART ¦ START
+DÉPART ¦ PLECARE
 {what} vers la case {n} ¦ {what} spre căsuța {n}
 CASE ¦ CĂSUȚA
 =arrivée ¦ sosire|sosiri|de sosiri
@@ -872,7 +872,7 @@ gardé ¦ păstrat
 À {name} : lance les dés. ¦ {name}: aruncă zarurile.
 {name} joue… ¦ {name} joacă…
 Les dés ¦ Zarurile
-Relancer ¦ Aruncă din nou
+Relancer ¦ Recontactează
 Lancer ¦ Aruncă
 =lancer ¦ aruncare|aruncări|de aruncări
 =lancer restant ¦ aruncare rămasă|aruncări rămase|de aruncări rămase
@@ -965,7 +965,7 @@ Stockage ¦ Depozitare
 Cuve d’eau de pluie ¦ Rezervor de apă de ploaie
 +30 L de place pour l’eau de pluie ; quand il pleut, elle se remplit toute seule (+2 L par heure). À passer au filtre avant de la boire. ¦ +30 L de spațiu pentru apa de ploaie; când plouă, se umple singur (+2 L pe oră). Trebuie trecută prin filtru înainte de a fi băută.
 Citerne ¦ Cisternă
-+60 L d’eau de place. ¦ +30 L de apă de spațiu.
++60 L d’eau de place. ¦ +60 L de apă de spațiu.
 Filtre à eau ¦ Filtru de apă
 Sable, charbon de bois et tissu : rend l’eau de pluie potable (3 L par heure). Il faut 1 tissu tous les 30 L pour le nettoyer. ¦ Nisip, cărbune de lemn și pânză: face apa de ploaie potabilă (3 L pe oră). Trebuie 1 bucată de pânză la fiecare 30 L ca să-l cureți.
 Quand on n’a rien à faire, on joue : le moral remonte. ¦ Când nu ai nimic de făcut, te joci: moralul crește.
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Somnoros/somnoroasă
 a besoin de plus de sommeil ¦ are nevoie de mai mult somn
 Sociable ¦ Sociabil/sociabilă
 se fait vite des amis ¦ își face repede prieteni
-Solitaire ¦ Singuratic/singuratică
+Solitaire ¦ Solitar
 la foule lui pèse ; dehors, se débrouille mieux ¦ mulțimea îl apasă; afară se descurcă mai bine
 Maniaque ¦ Maniac/maniacă
 être sale lui mine le moral ¦ murdăria îi strică moralul
@@ -1447,7 +1447,7 @@ Aider ¦ Ajută
 Attaquer ¦ Atacă
 RUINE ¦ RUINĂ
 CHANTIER ¦ ȘANTIER
-PRODUIT ¦ PRODUCE
+PRODUIT ¦ PRODUCERE
 ABÎMÉ ¦ DETERIORAT
 La ferme maraîchère ¦ Ferma de legume
 La minoterie ¦ Moara de făină
@@ -2135,7 +2135,7 @@ Il faut une personne à la table (sinon l’ordinateur joue tout seul). ¦ Trebu
 Jouer jusqu’à la fin ¦ Joacă până la sfârșit
 Revoir le dernier pli ¦ Revezi ultima levată
 Preneur {sym} ¦ Ia {sym}
-Donneur ¦ Împarte
+Donneur ¦ Împărțitor
 {name} ramasse ({points}) — le dernier pli ¦ {name} ia ({points}) — ultima levată
 {name} ramasse — le dernier pli ¦ {name} ia — ultima levată
 {name} ramasse ({points}) ¦ {name} ia ({points})

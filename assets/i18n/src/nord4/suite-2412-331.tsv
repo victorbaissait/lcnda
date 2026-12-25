@@ -1,0 +1,1521 @@
+fr ¦ fi ¦ hu
+# oublie-donnees_ouvertes_plu
+Noms des communes dans les langues régionales (breton, occitan, basque, catalan, corse, alsacien…) ¦ Kuntien nimet alueellisilla kielillä (bretoni, oksitaani, baski, katalaani, korsikka, elsassi …) ¦ Települések neve a regionális nyelveken (breton, okszitán, baszk, katalán, korzikai, elzászi…)
+Livres libres : catalogue de Wikisource (français) et de Standard Ebooks (CC0) — auteurs morts depuis plus de 70 ans ¦ Vapaat kirjat: Wikisourcen (ranska) ja Standard Ebooksin (CC0) luettelo — kirjailijat, jotka ovat kuolleet yli 70 vuotta sitten ¦ Szabad könyvek: a Wikisource (francia) és a Standard Ebooks (CC0) katalógusa — 70 évnél régebben elhunyt szerzők
+Lignes du réseau ferré national et leur statut (exploitée, fermée, neutralisée, déposée…) ¦ Kansallisen rautatieverkon linjat ja niiden tila (liikennöity, suljettu, neutralisoitu, purettu …) ¦ A nemzeti vasúthálózat vonalai és állapotuk (üzemelő, lezárt, üzemen kívül helyezett, felszedett…)
+Gares et haltes de chemin de fer fermées (OpenStreetMap) ¦ Suljetut rautatieasemat ja pysäkit (OpenStreetMap) ¦ Lezárt vasútállomások és megállók (OpenStreetMap)
+Intitulés de métiers historiques et leur code HISCO (plusieurs pays et langues) ¦ Historialliset ammattinimikkeet ja niiden HISCO-koodi (useita maita ja kieliä) ¦ Történelmi foglalkozásnevek és HISCO-kódjaik (több ország és nyelv)
+# oublie-lot_n2
+Écoles, élèves, maîtres, dépenses, par département (et chefs-lieux et villes en 1881-1882, 1887 et 1896-1897) ¦ Koulut, oppilaat, opettajat, menot departementeittain (ja departementtien pääkaupungit ja kaupungit vuosina 1881–1882, 1887 ja 1896–1897) ¦ Iskolák, tanulók, tanítók, kiadások megyénként (és a megyeszékhelyek és városok 1881–1882, 1887 és 1896–1897 között)
+Superficie, population et densité par département ¦ Pinta-ala, väkiluku ja tiheys departementeittain ¦ Terület, népesség és népsűrűség megyénként
+Maladies et causes de mort d’autrefois, en mots d’aujourd’hui (« fièvre putride », « mal caduc », « suites de couches »…) ¦ Menneiden aikojen sairaudet ja kuolinsyyt nykyajan sanoin (”fièvre putride”, ”mal caduc”, ”suites de couches” …) ¦ Régi idők betegségei és halálokai mai szavakkal: „fièvre putride” (rothadásos láz), „mal caduc” (epilepszia), „suites de couches” (gyermekágyi láz)…
+Les formules des actes en français ancien (« feu », « honnête femme », « veuve en premières noces », « majeur de vingt-cinq ans »…) ¦ Asiakirjojen muotoilut vanhassa ranskassa (”feu”, ”honnête femme”, ”veuve en premières noces”, ”majeur de vingt-cinq ans” …) ¦ Az anyakönyvi bejegyzések formulái régi franciául: „feu” (elhunyt), „honnête femme” (tisztességes asszony), „veuve en premières noces” (első házasságból származó özvegy), „majeur de vingt-cinq ans” (huszonöt évnél idősebb)…
+Suisse : le lieu d'origine (Heimatort) et la commune de bourgeoisie ¦ Sveitsi: kotipaikka (Heimatort) ja kansalaisuuskunta ¦ Svájc: a származási hely (Heimatort) és az illetőségi község
+Ce que disaient les tables de mortalité anciennes (Deparcieux 1746, Duvillard 1806), en phrases d’auteurs du XIXᵉ siècle ¦ Mitä vanhat kuolleisuustaulukot kertoivat (Deparcieux 1746, Duvillard 1806), 1800-luvun kirjoittajien sanoin ¦ Mit mondtak a régi halandósági táblázatok (Deparcieux 1746, Duvillard 1806) a 19. századi szerzők szavaival
+Abbayes, prieurés, couvents et monastères avec leur ordre religieux (Wikidata P611), fondation (P571) et suppression (P576) — France, Belgique, Suisse, Luxembourg, Italie, Espagne, Allemagne ¦ Luostarit, prioraatit, nunnaluostarit ja apottikunnat sekä niiden munkkikunta (Wikidata P611), perustaminen (P571) ja lakkauttaminen (P576) — Ranska, Belgia, Sveitsi, Luxemburg, Italia, Espanja, Saksa ¦ Apátságok, priorátusok, kolostorok és zárdák vallási rendjükkel (Wikidata P611), alapítási (P571) és megszüntetési (P576) idejükkel — Franciaország, Belgium, Svájc, Luxemburg, Olaszország, Spanyolország, Németország
+Églises et chapelles de France avec leur saint patron (Wikidata P825 « dédié à », P417 « saint patron ») et le jour de sa fête (P841) ¦ Ranskan kirkot ja kappelit, joilla on suojeluspyhimys (Wikidata P825 ”omistettu”, P417 ”suojeluspyhimys”) ja pyhimyksen juhlapäivä (P841) ¦ Franciaország templomai és kápolnái védőszentjükkel (Wikidata P825 „neki szentelve”, P417 „védőszent”) és a szent ünnepnapjával (P841)
+Généraux, maréchaux et amiraux nés dans une commune de France entre 1715 et 1800 (Révolution et Empire), avec leur grade (Wikidata P410) ¦ Kenraalit, marsalkat ja amiraalit, jotka on syntynyt Ranskan kunnassa vuosina 1715–1800 (vallankumous ja keisarikunta), arvoineen (Wikidata P410) ¦ Franciaország egyik településén 1715 és 1800 között született tábornokok, marsallok és tengernagyok (forradalom és birodalom), rangjukkal (Wikidata P410)
+Églises catholiques et paroisses du Québec avec leur date d’ouverture quand Wikidata la connaît (P571), leur saint patron (P825) ¦ Quebecin katoliset kirkot ja seurakunnat avajaispäivineen, kun Wikidata sen tuntee (P571), ja niiden suojeluspyhimys (P825) ¦ Quebec katolikus templomai és plébániái, a megnyitás dátumával, ha a Wikidata ismeri (P571), és védőszentjükkel (P825)
+Cadastres napoléoniens publiés en données ouvertes (départements, villes) : le catalogue et l’adresse des fichiers, pas les images ¦ Napoleonin katastereita avoimena datana julkaistuna (departementit, kaupungit): luettelo ja tiedostojen osoite, ei kuvia ¦ Nyílt adatként közzétett napóleoni kataszterek (megyék, városok): a katalógus és a fájlok címe, nem a képek
+Noms de lieux du Québec, avec leur statut (officiel, remplacé, ancien) ¦ Quebecin paikannimet tilansa kanssa (virallinen, korvattu, entinen) ¦ Quebec helynevei állapotukkal (hivatalos, lecserélt, régi)
+# oublie-telech_g
+Les députés aux États généraux et à l’Assemblée constituante (1789-1791) et les conventionnels (1792-1795) connus de Wikidata, avec leur lieu de naissance ¦ Yleisten säätyjen ja perustavan kansalliskokouksen (1789–1791) sekä konventin (1792–1795) edustajat, jotka Wikidata tuntee, syntymäpaikkoineen ¦ Az 1789–1791-es Államgyűlés és Alkotmányozó Nemzetgyűlés képviselői, valamint az 1792–1795-ös Konvent tagjai, akiket a Wikidata ismer, születési helyükkel
+Les pilotes brevetés par l’Aéro-Club de France de 1909 à 1911 (n° 1 à 705 environ) : numéro, nom, date, pays, mort en vol ; les années 1912-1914 n’ont pas de liste ouverte ¦ Aéro-Club de Francen vuosina 1909–1911 myöntämät lentäjätodistukset (n:o 1–noin 705): numero, nimi, päivämäärä, maa, kuolema lennolla; vuosilta 1912–1914 ei ole avointa luetteloa ¦ Az Aéro-Club de France által 1909 és 1911 között igazolt pilóták (1-től mintegy 705-ig): sorszám, név, dátum, ország, repülés közbeni halál; az 1912–1914 évekről nincs nyílt lista
+Les volumes numérisés du Lloyd’s Register of Shipping de 1764 à 1900 (un ou deux par an) : l’app ouvre le bon volume, rien n’est copié ¦ Lloyd's Register of Shippingin digitoidut vuosikirjat vuosilta 1764–1900 (yksi tai kaksi vuodessa): sovellus avaa oikean vuosikirjan, mitään ei kopioida ¦ A Lloyd's Register of Shipping digitalizált kötetei 1764-től 1900-ig (évente egy vagy kettő): az app a megfelelő kötetet nyitja meg, semmi nem másolódik
+Forts Séré de Rivières, ligne Maginot, fortifications de Vauban connus de Wikidata, avec leur position et leurs dates ¦ Séré de Rivièresin linnoitukset, Maginot-linja ja Vauban-linnoitukset, jotka Wikidata tuntee, sijainteineen ja päivämäärineen ¦ Séré de Rivières-erődök, Maginot-vonal, Vauban-erődítmények, amelyeket a Wikidata ismer, helyzetükkel és dátumaikkal
+Forts, ouvrages Maginot et Séré de Rivières (OpenStreetMap) ¦ Linnoitukset, Maginot- ja Séré de Rivières -työt (OpenStreetMap) ¦ Erődök, Maginot- és Séré de Rivières-művek (OpenStreetMap)
+Poudrières et poudreries connues de Wikidata, avec leur position et leurs dates ¦ Ruutivarastot ja ruutitehtaat, jotka Wikidata tuntee, sijainteineen ja päivämäärineen ¦ Lőporraktárak és lőporgyárak, amelyeket a Wikidata ismer, helyzetükkel és dátumaikkal
+Poudrières et poudreries (OpenStreetMap) ¦ Ruutivarastot ja ruutitehtaat (OpenStreetMap) ¦ Lőporraktárak és lőporgyárak (OpenStreetMap)
+Sémaphores de la Marine connus de Wikidata, avec leur position et leurs dates ¦ Laivaston merkinantoasemat, jotka Wikidata tuntee, sijainteineen ja päivämäärineen ¦ A haditengerészet jelzőállomásai, amelyeket a Wikidata ismer, helyzetükkel és dátumaikkal
+Lazarets (quarantaine) connus de Wikidata, avec leur position et leurs dates ¦ Lazaretit (karanteeni), jotka Wikidata tuntee, sijainteineen ja päivämäärineen ¦ Lazaretták (karantén), amelyeket a Wikidata ismer, helyzetükkel és dátumaikkal
+Lazarets et lieux de quarantaine (OpenStreetMap) ¦ Lazaretit ja karanteenipaikat (OpenStreetMap) ¦ Lazaretták és karanténhelyek (OpenStreetMap)
+Fontaines Wallace connues de Wikidata, avec leur position et leurs dates ¦ Wallace-suihkulähteet, jotka Wikidata tuntee, sijainteineen ja päivämäärineen ¦ Wallace-kutak, amelyeket a Wikidata ismer, helyzetükkel és dátumaikkal
+# oublie-telech_h
+Kiosques à musique et sociétés de musique (fanfares, harmonies) connus de Wikidata ¦ Soittolavat ja musiikkiseurat (torvisoittokunnat, puhallinorkesterit), jotka Wikidata tuntee ¦ Zenepavilonok és zenekarok (fúvószenekarok, harmóniák), amelyeket a Wikidata ismer
+Monuments à la République, statues et bustes de Marianne connus de Wikidata ¦ Tasavallan muistomerkit, Marianne-patsaat ja -rintakuvat, jotka Wikidata tuntee ¦ A Köztársaság emlékművei, Marianne-szobrok és -mellszobrok, amelyeket a Wikidata ismer
+Halles et marchés couverts connus de Wikidata ¦ Katetut torit ja kauppahallit, jotka Wikidata tuntee ¦ Fedett piacok és csarnokok, amelyeket a Wikidata ismer
+Halles et marchés couverts (OpenStreetMap) ¦ Katetut torit ja kauppahallit (OpenStreetMap) ¦ Fedett piacok és csarnokok (OpenStreetMap)
+Fours à pain communaux et pigeonniers (Wikidata) : France, Belgique, Suisse, Luxembourg, Monaco, Andorre ¦ Kunnalliset leipäuunit ja kyyhkyslinnut (Wikidata): Ranska, Belgia, Sveitsi, Luxemburg, Monaco, Andorra ¦ Községi kenyérsütők és galambdúcok (Wikidata): Franciaország, Belgium, Svájc, Luxemburg, Monaco, Andorra
+Fours à pain communaux et pigeonniers (OpenStreetMap) : France ¦ Kunnalliset leipäuunit ja kyyhkyslinnut (OpenStreetMap): Ranska ¦ Községi kenyérsütők és galambdúcok (OpenStreetMap): Franciaország
+Funiculaires et ponts transbordeurs connus de Wikidata ¦ Köysiradat ja siirtosillat, jotka Wikidata tuntee ¦ Sikló vasutak és transzporter-hidak, amelyeket a Wikidata ismer
+Maisons éclusières et gares d’eau connues de Wikidata ¦ Sulkuvahdin talot ja kanavasatamat, jotka Wikidata tuntee ¦ Zsilipházak és vízi kikötők, amelyeket a Wikidata ismer
+Maisons éclusières et gares d’eau (OpenStreetMap) ¦ Sulkuvahdin talot ja kanavasatamat (OpenStreetMap) ¦ Zsilipházak és vízi kikötők (OpenStreetMap)
+Tramways, chemins de fer secondaires et lignes disparues (fermés avant 1975) connus de Wikidata ¦ Raitiotiet, sekundaariset rautatiet ja kadonneet linjat (suljettu ennen 1975), jotka Wikidata tuntee ¦ Villamosok, helyiérdekű vasutak és megszűnt vonalak (1975 előtt bezártak), amelyeket a Wikidata ismer
+Voies ferrées et de tramway disparues, tracés simplifiés (OpenStreetMap) ¦ Kadonneet rautatie- ja raitiotieradat, yksinkertaistetut reitit (OpenStreetMap) ¦ Megszűnt vasúti és villamos pályák, egyszerűsített nyomvonalakkal (OpenStreetMap)
+Planches de l’Atlas de Trudaine (1745-1780) déposées sur Wikimedia Commons, par commune nommée dans le titre (seulement le titre et le lien : l’image n’est pas copiée) ¦ Trudainen atlasin kartat (1745–1780), jotka on ladattu Wikimedia Commonsiin, kunnan mukaan, joka mainitaan otsikossa (vain otsikko ja linkki: kuvaa ei kopioida) ¦ A Trudaine-atlasz (1745–1780) táblái, amelyeket a Wikimedia Commonsra töltöttek fel, a címben megnevezett település szerint (csak a cím és a link: a kép nem másolódik)
+Les bastides du Sud-Ouest : commune, année de fondation, fondateur (liste non exhaustive ; dates variables selon les auteurs) ¦ Lounais-Ranskan bastidit: kunta, perustamisvuosi, perustaja (luettelo ei ole tyhjentävä; päivämäärät vaihtelevat kirjoittajittain) ¦ A délnyugati bastide-ok: település, alapítási év, alapító (nem teljes lista; az évszámok szerzőnként eltérnek)
+Coutelleries, ganteries, mégisseries, vanneries, chocolateries, biscuiteries et conserveries connues de Wikidata ¦ Veitsi-, hanska-, parkitus-, kori-, suklaa-, keksi- ja säilyketehtaat, jotka Wikidata tuntee ¦ Késgyárak, kesztyűgyárak, cserzők, kosárfonók, csokoládégyárak, kekszgyárak és konzervgyárak, amelyeket a Wikidata ismer
+Phrases de Wikipédia qui nomment une commune : coutellerie, ganterie, vannerie, chocolat et biscuits, conserveries, terre-neuvas, la mer nourricière, plantes à teinture (lieux : Wikidata, CC0) ¦ Wikipedian lauseita, jotka mainitsevat kunnan: veitsenvalmistus, hanskanvalmistus, korinvalmistus, suklaa ja keksit, säilykkeet, Newfoundlandin kalastajat, ravitseva meri, väriainekasvit (paikat: Wikidata, CC0) ¦ A Wikipédia mondatai, amelyek településeket neveznek meg: késgyártás, kesztyűgyártás, kosárfonás, csokoládé és keksz, konzervgyártás, újfundlandi halászok, a tápláló tenger, festőnövények (helyek: Wikidata, CC0)
+# oublie-divers
+Fiche enregistrée : {nom} ¦ Kortti tallennettu: {nom} ¦ Adatlap mentve: {nom}
+{a} ou {b} ¦ {a} tai {b} ¦ {a} vagy {b}
+MP4 (⚡ export rapide du montage) ¦ MP4 (⚡ editoinnin pikavienti) ¦ MP4 (⚡ a vágás gyors exportálása)
+# oublie-divers
+WebM (⚡ export rapide du montage) ¦ WebM (⚡ leikkauksen pikavienti) ¦ WebM (⚡ a vágás gyors exportálása)
+# Français : ce que veut dire un mot des vieux actes
+lecture|ledit, ladite, lesdits : la personne ou la chose déjà nommée plus haut ¦ ledit, ladite, lesdits: edellä jo mainittu henkilö tai asia ¦ ledit, ladite, lesdits: a személy vagy dolog, akit már fentebb említettek
+lecture|dudit, desdits ¦ dudit, desdits: mainitusta ¦ dudit, desdits: az említetté
+lecture|susdit, susdite : la personne nommée ci-dessus ¦ susdit, susdite: edellä mainittu henkilö ¦ susdit, susdite: a fent említett személy
+lecture|surnom ou nom de terre : « Jean Martin dit Lafleur » ¦ lempinimi tai maanimi: ”Jean Martin dit Lafleur” ¦ dit, dite: becenév vagy birtoknév: „Jean Martin dit Lafleur”
+lecture|veuve ¦ veuve: leski ¦ veuve: özvegy
+lecture|femme (épouse) ¦ femme (épouse): vaimo (puoliso) ¦ feleség
+lecture|époux, épouse ¦ époux, épouse: aviomies, vaimo (puolisot) ¦ férj, feleség
+lecture|maître (notaire, avocat, chirurgien, artisan reçu maître) ¦ maître (notaari, asianajaja, kirurgi, käsityöläinen joka on hyväksytty mestariksi): mestari (notaari, asianajaja, kirurgi, käsityöläinen joka on hyväksytty mestariksi) ¦ maître: mester (közjegyző, ügyvéd, sebész, mesterré avatott iparos)
+lecture|messire (noble ou prêtre) ¦ messire (aatelinen tai pappi): herra (aatelinen tai pappi) ¦ messire: úr (nemes vagy pap)
+lecture|sieur : homme de condition (bourgeois, marchand, officier) ¦ sieur: arvokkaampi mies (porvari, kauppias, upseeri) ¦ sieur: előkelő férfi (polgár, kereskedő, tiszt)
+lecture|seigneur ¦ seigneur: feodaaliherra ¦ seigneur: úr, földesúr
+lecture|écuyer (titre de noblesse) ¦ écuyer: aatelisarvo (alempi aatelisto) ¦ écuyer: nemesi cím (lovagi rang)
+lecture|demoiselle : femme de rang, même mariée, sous l’Ancien Régime ¦ demoiselle: korkeampaa säätyä oleva nainen, myös naimisissa oleva, Ancien Régimen aikana ¦ demoiselle: rangos nő, férjezett is, a régi rendben
+lecture|honnête (« honnête homme ») : qualificatif social ¦ honnête (”honnête homme”): yhteiskunnallinen määre: kunniallinen mies, yhteiskunnallisen aseman merkki ¦ honnête („honnête homme”): társadalmi jelző
+lecture|marchand ¦ marchand: kauppias ¦ kereskedő
+lecture|laboureur (paysan qui possède un attelage) ¦ laboureur (talonpoika, jolla on vetoeläimet): viljelijä, vetoeläinten omistaja ¦ laboureur: paraszt, aki fogattal rendelkezik
+lecture|manouvrier, journalier ¦ manouvrier, journalier: päiväpalkkainen, palkkatyöläinen ¦ manouvrier, journalier: napszámos
+lecture|paroisse ¦ paroisse: seurakunta ¦ plébánia
+lecture|baptisé, baptême ¦ baptisé, baptême: kastettu, kaste ¦ megkeresztelt, keresztelő
+lecture|inhumé ¦ inhumé: haudattu ¦ eltemetett
+lecture|présent, présents ¦ présent, présents: läsnä oleva, läsnä olevat ¦ jelen, jelenlévők
+lecture|soussignés ¦ soussignés: allekirjoittaneet ¦ az alulírottak
+lecture|n’a pas su signer (ne savait pas écrire) ¦ n'a pas su signer (ne savait pas écrire): ei osannut kirjoittaa nimeään (ei osannut kirjoittaa) ¦ nem tudott aláírni (nem tudott írni)
+lecture|âgé de ¦ âgé de: ikäinen ¦ éves
+lecture|septembre, octobre, novembre, décembre ¦ septembre, octobre, novembre, décembre: syyskuu, lokakuu, marraskuu, joulukuu ¦ szeptember, október, november, december
+lecture|et, et cetera ¦ et, et cetera: ja, ja niin edelleen ¦ és, és így tovább
+lecture|à la date déjà écrite en tête de l’acte ¦ päivämäärä, joka on jo kirjoitettu asiakirjan alkuun ¦ a fejlécben már leírt dátumon
+lecture|date du calendrier républicain (🪙 Convertisseur d’autrefois → Calendrier républicain) ¦ vallankumouskalenterin päivämäärä (🪙 Entisaikojen muunnin → Vallankumouskalenteri) ¦ a köztársasági naptár szerinti dátum (🪙 Convertisseur d'autrefois → Calendrier républicain)
+lecture|décédé ¦ †, +: kuollut ¦ elhunyt
+lecture|monsieur, maître, mademoiselle (lettres en exposant) ¦ herra, mestari, neiti (kirjoitettu ylähakasessa) ¦ monsieur, maître, mademoiselle: úr, mester, kisasszony (felső indexű betűkkel)
+lecture|ledit, ladite (lettres en exposant) ¦ ledit, ladite (kirjoitettu ylähakasessa) ¦ ledit, ladite (felső indexű betűkkel): az említett
+lecture|que, qui, que ¦ joka, joka, että ¦ que, qui, que: hogy, aki, hogy
+lecture|notaire (ou notre, selon la phrase) ¦ notaari (tai notre: meidän, lauseesta riippuen) ¦ közjegyző (vagy „notre”, vagyis „mi”, a mondattól függően)
+lecture|pour (p barré : par, per) ¦ varten (p läpiviivattu: par, per) ¦ számára (áthúzott p: par, per)
+lecture|témoin ¦ todistaja ¦ tanú
+lecture|notaire royal ¦ kuninkaallinen notaari ¦ királyi közjegyző
+lecture|cultivateur ¦ viljelijä ¦ gazdálkodó
+lecture|cultivatrice ¦ viljelijä (nainen) ¦ gazdálkodónő
+lecture|journalier, journalière ¦ päiväpalkkainen, päiväpalkkainen (nainen) ¦ napszámos, napszámos nő
+lecture|idem : « la même chose que la ligne au-dessus » ¦ idem: ”sama kuin yllä olevalla rivillä” ¦ id.: „ugyanaz, mint a fenti sor”
+lecture|dito : « comme au-dessus » (même valeur que la ligne précédente) ¦ dito: ”kuten yllä” (sama arvo kuin edellisellä rivillä) ¦ dito: „mint fent” (ugyanaz az érték, mint az előző sorban)
+lecture|même chose que la ligne au-dessus (comme id. et d°) ¦ ″, 〃 (toistomerkit): sama kuin yllä olevalla rivillä ¦ ugyanaz, mint a fenti sor (mint az id. és a d°)
+lecture|propriétaire ¦ omistaja, maanomistaja ¦ tulajdonos, földbirtokos
+lecture|domestique ¦ palvelija ¦ cseléd
+lecture|servante ¦ palvelijatar ¦ szolgálólány
+lecture|ménagère ¦ emäntä ¦ háztartásbeli
+lecture|sans profession ¦ ei ammattia ¦ foglalkozás nélkül
+lecture|chef de ménage ¦ perheen pää ¦ háztartásfő
+lecture|fils, fille (ou femme, selon la colonne) ¦ poika, tytär (tai vaimo, sarakkeen mukaan) ¦ fiú, lány (vagy feleség, az oszloptól függően)
+lecture|beau-fils, beau-père ¦ vävy tai puolison poika, appi tai isäpuoli ¦ vő vagy mostohafiú, após vagy mostohaapa
+lecture|petit-fils, petite-fille ¦ pojan- tai tyttärenpoika, pojan- tai tyttärentytär ¦ unokafiú, unokalány
+lecture|veuf, veuve ¦ leski (mies), leski (nainen) ¦ özvegy férfi, özvegy
+lecture|célibataire ¦ naimaton ¦ nőtlen, hajadon
+lecture|instituteur ¦ koulunopettaja ¦ tanító
+lecture|tisserand ¦ kutoja ¦ takács
+lecture|menuisier ¦ puuseppä ¦ asztalos
+lecture|négociant ¦ suurkauppias ¦ nagykereskedő
+lecture|pensionnaire ¦ vuokralainen, kostgaasi ¦ bentlakó
+lecture|l’enfant a reçu le baptême (souvent le jour même ou le lendemain de la naissance) ¦ lapsi kastettiin (usein jo syntymäpäivänä tai seuraavana päivänä) ¦ a gyermeket megkeresztelték (gyakran a születés napján vagy másnap)
+lecture|né la veille, né le jour même ¦ syntynyt edellisenä päivänä, syntynyt samana päivänä ¦ előző nap született, ugyanazon a napon született
+lecture|enfant de parents mariés entre eux ¦ lapsi, jonka vanhemmat ovat naimisissa keskenään ¦ szülei egymással házasok voltak
+lecture|enfant né hors mariage ¦ avioliiton ulkopuolella syntynyt lapsi ¦ házasságon kívül született gyermek
+lecture|le père n’est pas nommé ¦ isää ei ole mainittu ¦ az apa nincs megnevezve
+lecture|ceux qui ont tenu l’enfant sur les fonts : souvent des grands-parents, oncles ou tantes ¦ ne, jotka pitivät lasta kasteen aikana: usein isovanhemmat, sedät tai tädit ¦ akik a keresztelőn tartották a gyermeket: gyakran nagyszülők, nagybácsik vagy nagynénik
+lecture|porté au baptême par (le parrain, la marraine) ¦ kasteelle vieneet (kummisetä, kummitäti) ¦ a keresztelőre vitte (keresztapa, keresztanya)
+lecture|baptisé en urgence par la sage-femme ou un parent, l’enfant risquant de mourir ¦ kiireellisesti kotona kastettu hengenvaarassa, kätilön tai sukulaisen toimesta ¦ sürgősen megkeresztelte bába vagy rokon, mert a gyermek életveszélyben volt
+lecture|le prêtre a fait plus tard les rites du baptême d’un enfant déjà ondoyé ¦ pappi suoritti myöhemmin kastetoimitukset lapselle, joka oli jo kiireellisesti kastettu ¦ a pap később elvégezte a keresztelés szertartásait egy már sürgősen megkeresztelt gyermeken
+lecture|baptisé une seconde fois « au cas où » le premier baptême n’aurait pas été valable ¦ ehdollisesti kastettu: kastettiin uudelleen ”varmuuden vuoksi”, jos ensimmäinen kaste ei olisi ollut pätevä ¦ feltételes keresztelés: másodszor is megkeresztelték „arra az esetre”, ha az első nem lett volna érvényes
+lecture|ils ne savaient pas écrire leur nom ; le curé le leur a demandé ¦ jotka ilmoittivat, etteivät osanneet kirjoittaa; pappi kysyi heiltä ¦ nem tudták leírni a nevüket; a plébános kérdezte meg tőlük
+lecture|enfant né après la mort de son père ¦ postuumi: lapsi, joka syntyi isän kuoleman jälkeen ¦ apja halála után született gyermek
+lecture|enfant abandonné, recueilli (souvent sans parents nommés) ¦ hylätty lapsi, löydetty lapsi: otettu hoitoon (usein ilman mainittuja vanhempia) ¦ elhagyott, befogadott gyermek (gyakran szülők megnevezése nélkül)
+lecture|deux enfants nés de la même couche ¦ kaksoset: kaksi samassa synnytyksessä syntynyttä lasta ¦ két gyermek, akik ugyanabban a szülésben születtek
+lecture|le mariage a été annoncé trois dimanches de suite à la messe ¦ avioliitto kuulutettiin kolmena peräkkäisenä sunnuntaina messussa ¦ a házasságot három egymást követő vasárnapon hirdették ki a misén
+lecture|personne ne s’y est opposé, aucune raison ne l’interdisait ¦ ilman vastaväitteitä ja esteitä: kukaan ei vastustanut, mikään ei kieltänyt sitä ¦ senki sem tiltakozott, semmi sem akadályozta
+lecture|l’évêque a permis de ne publier qu’un ban (mariage pressé) ¦ vapautus kahdesta kuulutuksesta: piispa salli vain yhden kuulutuksen (kiireellinen avioliitto) ¦ a püspök engedélyt adott, hogy csak egy hirdetést tegyenek közzé (sürgős házasság)
+lecture|les époux étaient parents (cousins issus de germains) ; l’Église l’a permis ¦ kolmannen asteen sukulaisuuden vapautus: puolisot olivat sukulaisia (serkkuja); kirkko salli sen ¦ a házastársak rokonok voltak (unokatestvérek); az Egyház engedélyezte
+lecture|les époux étaient parents par alliance (par exemple le veuf épouse la sœur de sa femme) ¦ sukulaisuuden vapautus: puolisot olivat sukulaisia avioliiton kautta (esim. leski naimisiin edesmenneen vaimonsa sisaren kanssa) ¦ a házastársak sógorság révén voltak rokonok (például az özvegy a felesége húgát veszi el)
+lecture|ils ont été mariés à l’église ¦ saivat avioliiton siunauksen: vihittiin kirkossa ¦ templomban házasságot kötöttek
+lecture|ils se sont mariés ¦ solmivat avioliiton: menivät naimisiin ¦ összeházasodtak
+lecture|promesse de mariage, souvent la veille ou quelques jours avant ¦ kihloissa: lupaus avioliitosta, usein edellisenä päivänä tai muutama päivä aiemmin ¦ házassági ígéret, gyakran egy-két nappal korábban
+lecture|âgé de plus de 25 ans : peut se marier sans l’accord de ses parents (avant 1792) ¦ täysi-ikäinen 25-vuotiaana: voi mennä naimisiin ilman vanhempien suostumusta (ennen vuotta 1792) ¦ huszonöt évnél idősebb: a szülők hozzájárulása nélkül is házasodhat (1792 előtt)
+lecture|n’a pas encore l’âge de la majorité : le consentement des parents ou du tuteur est cité ¦ alaikäinen: ei vielä täyttänyt täysi-ikäisyyttä; vanhempien tai holhoojan suostumus on kirjattu ¦ még nem nagykorú: a szülők vagy a gyám beleegyezését feljegyezték
+lecture|les parents sont d’accord (souvent présents) ¦ isänsä ja äitinsä suostumuksella: vanhemmat ovat samaa mieltä (usein läsnä) ¦ a szülők beleegyeznek (gyakran jelen vannak)
+lecture|dont le conjoint précédent est mort : cherche ce premier mariage ¦ leski, jonka edellinen puoliso on kuollut: etsi tämä ensimmäinen avioliitto ¦ akinek korábbi házastársa meghalt: keresd ezt az első házasságot
+lecture|premier mariage, deuxième mariage ¦ ensimmäinen tai toinen avioliitto ¦ első házasság, második házasság
+lecture|jamais marié(e) auparavant ¦ poika, tyttö: ei ole koskaan aiemmin ollut naimisissa ¦ korábban soha nem volt házas
+lecture|en se mariant, les parents reconnaissent un enfant né avant le mariage ¦ avioliitolla vanhemmat tunnustavat ennen avioliittoa syntyneen lapsen ¦ a házasságkötéssel a szülők elismerik a házasság előtt született gyermeket
+lecture|a été enterré au cimetière de la paroisse ¦ haudattu hautausmaalle: haudattiin seurakunnan hautausmaalle ¦ a temetőben temették el
+lecture|enterré dans l’église : souvent un notable, un prêtre ou un bienfaiteur ¦ haudattu kirkkoon: usein merkittävä henkilö, pappi tai hyväntekijä ¦ a templomban temették el: gyakran előkelő, pap vagy jótevő
+lecture|mort la veille, mort le jour même ¦ kuoli edellisenä päivänä, kuoli samana päivänä ¦ előző nap halt meg, ugyanazon a napon halt meg
+lecture|il a reçu les derniers sacrements avant de mourir ¦ varustettu sakramenteilla: sai viimeiset sakramentit ennen kuolemaansa ¦ halála előtt megkapta az utolsó szentségeket
+lecture|l’âge est une estimation, souvent fausse de quelques années ¦ noin ... ikäinen: ikä on arvio, usein muutaman vuoden verran väärin ¦ a kor becslés, gyakran pár évvel téves
+lecture|mort sans avoir pu recevoir les sacrements ¦ kuoli äkillisesti: kuoli ilman mahdollisuutta saada sakramentteja ¦ hirtelen halt meg, szentségek nélkül
+lecture|son corps a été enterré ¦ hänen ruumiinsa haudattiin ¦ testét eltemették
+lecture|les témoins de l’enterrement (souvent des fils, gendres, voisins) ¦ vanhempiensa ja ystäviensä läsnä ollessa: hautajaisten todistajat (usein pojat, vävyt, naapurit) ¦ a temetés tanúi (gyakran fiai, vejei, szomszédai)
+lecture|mort par accident : il y a parfois un rapport du juge ¦ löydettiin hukkuneena, löydettiin kuolleena: kuolema onnettomuudessa; joskus on tuomarin raportti ¦ balesetben halt meg: néha bírói jelentés is készült
+lecture|enfant mort tout petit : très fréquent avant 1850 ¦ ... päivän ikäisenä: hyvin pienenä kuollut lapsi; hyvin yleistä ennen vuotta 1850 ¦ nagyon kicsi gyermek halála: 1850 előtt igen gyakori
+lecture|défunt, défunte : « fils de feu Jean » = son père Jean est déjà mort ¦ edesmennyt: ”edesmenneen Jeanin poika” = hänen isänsä Jean on jo kuollut ¦ elhunyt, elhunyt: „feu Jean fia” = apja, Jean, már halott
+lecture|mort : même sens que feu ¦ défunt: kuollut, sama merkitys kuin feu ¦ halott: ugyanaz, mint a feu
+lecture|celui (celle, ceux) dont on vient de parler ¦ ne, joista juuri puhuttiin ¦ aki(k)ről éppen szó esett
+lecture|du lieu qu’on vient de nommer (le même village) ¦ juuri mainittu paikka (sama kylä) ¦ az éppen említett helységből (ugyanabból a faluból)
+lecture|de la paroisse où l’acte est écrit ¦ tästä seurakunnasta: seurakunnasta, jossa asiakirja on kirjoitettu ¦ abból a plébániából, ahol az iratot írták
+lecture|d’une autre paroisse : cherche aussi dans ses registres ¦ toisesta seurakunnasta: etsi myös sen rekistereistä ¦ más plébániáról: nézd meg annak anyakönyveit is
+lecture|né à ¦ syntynyt, kotoisin: syntynyt ¦ született:
+lecture|qui habite à ¦ asuva: joka asuu ¦ lakik:
+lecture|celui-ci, celle-ci ¦ tämä, tämä tässä ¦ ez, ez a
+lecture|aujourd’hui ¦ tänään ¦ ma
+lecture|l’année (de l’ère chrétienne) ¦ Herran vuosi: vuosi (kristillisestä ajanlaskusta) ¦ az év (a keresztény korszak)
+lecture|qui signe(nt) en bas de l’acte ¦ allekirjoittaneet: joka allekirjoittaa asiakirjan alareunaan ¦ aki az irat alján aláír
+lecture|pour attester ce qui précède (fin d’acte) ¦ todistukseksi edellä sanotusta (asiakirjan loppu) ¦ a fentiek igazolására (az irat végén)
+lecture|né après un aîné, cadet ¦ nuorempi: syntynyt vanhemman veljen tai sisaren jälkeen ¦ idősebb testvér után született, fiatalabb
+lecture|le jour déjà écrit plus haut ¦ päivä, joka on jo mainittu ylempänä ¦ a már fent leírt nap
+lecture|l’officier d’état civil (le maire ou son adjoint), après 1792 ¦ virkamies: siviilirekisterin virkailija (pormestari tai hänen sijaisensa), vuoden 1792 jälkeen ¦ anyakönyvi tisztviselő (a polgármester vagy helyettese), 1792 után
+lecture|qui se présente devant l’officier ou le notaire ¦ saapuu virkailijan tai notaarin eteen ¦ aki a tisztviselő vagy a közjegyző előtt jelenik meg
+lecture|ne savait pas écrire son nom ¦ ilmoitti, ettei osaa kirjoittaa: ei osannut kirjoittaa nimeään ¦ nem tudta leírni a nevét
+lecture|sans testament ¦ ilman testamenttia ¦ végrendelet nélkül
+lecture|grand-père (aïeule : grand-mère) ¦ isoisä (isoäiti) ¦ nagyapa (aïeule: nagymama)
+lecture|année de l’ère chrétienne ¦ kristillisen ajanlaskun vuosi ¦ a keresztény korszak éve
+lecture|parent par alliance ¦ sukulainen avioliiton kautta ¦ sógorság révén rokon
+lecture|annonce publique d’un mariage, faite trois dimanches de suite ¦ kuulutukset: julkinen ilmoitus avioliitosta, tehty kolmena peräkkäisenä sunnuntaina ¦ a házasság nyilvános kihirdetése, három egymást követő vasárnap
+lecture|petit exploitant qui tient une borde (petite ferme) ¦ pieni viljelijä, joka hoitaa bordea (pientä tilaa) ¦ kistermelő, aki bordát (kis gazdaságot) vezet
+lecture|ouvrier agricole qui n’a que ses bras ¦ maatyöläinen, jolla ei ole muuta kuin kätensä ¦ mezőgazdasági munkás, akinek csak a keze van
+lecture|habitant d’une ville jouissant de droits particuliers ¦ kaupungin asukas, jolla on erityisiä oikeuksia ¦ városlakó, aki különleges jogokkal rendelkezik
+lecture|tenancier d’un débit de boissons ¦ kapakan pitäjä ¦ italmérő tulajdonosa
+lecture|artisan qui fabrique roues et charrettes ¦ käsityöläinen, joka valmistaa pyöriä ja vaunuja ¦ kerekeket és szekereket készítő iparos
+lecture|redevance annuelle due au seigneur pour une terre ¦ vuosittainen maksu, joka maksetaan herralle maasta ¦ a földesúrnak fizetett éves szolgáltatás egy földért
+lecture|employé d’un notaire, ou homme d’Église ¦ notaarin kirjuri tai kirkon mies ¦ közjegyző írnoka vagy egyházi személy
+lecture|métayer, cultivateur d’une terre d’autrui ¦ vuokraviljelijä, joka viljelee toisen maata ¦ részes gazdálkodó (métayer), más földjét műveli
+lecture|parrain (commère : marraine) ¦ kummisetä (kummitäti) ¦ keresztapa (commère: keresztanya)
+lecture|parenté par le sang (empêchement au mariage, dispense à demander) ¦ veriside: avioliiton este, lupa on haettava ¦ vérrokonság (házassági akadály, felmentést kell kérni)
+lecture|acte chez le notaire fixant les biens des époux ¦ notaarin laatima asiakirja, jossa määritellään puolisoiden omaisuus ¦ a közjegyző előtt készült okirat, amely rögzíti a házastársak vagyonát
+lecture|enfant de l’oncle ou de la tante ¦ sedän, enon tai tädin lapsi ¦ nagybácsi vagy nagynéni gyermeke
+lecture|prêtre chargé d’une paroisse ¦ seurakunnasta vastaava pappi ¦ plébánia élén álló pap
+lecture|qui habite ¦ asuva (paikassa) ¦ lakik
+lecture|autorisation de l’Église de se marier malgré un empêchement (parenté, temps de l’Avent ou du Carême) ¦ kirkon lupa mennä naimisiin esteestä huolimatta (sukulaisuus, adventti- tai paastoaika) ¦ az Egyház engedélye, hogy akadály (rokonság, advent vagy böjt ideje) ellenére házasodhassanak
+lecture|serviteur logé chez son maître ¦ palvelija, joka asuu isäntänsä talossa ¦ gazdájánál lakó szolga
+lecture|biens apportés par l’épouse au mariage ¦ omaisuus, jonka vaimo tuo avioliittoon ¦ a feleség által a házasságba hozott vagyon
+lecture|part des biens du mari réservée à la veuve ¦ osa miehen omaisuudesta, joka on varattu lesken käyttöön ¦ a férj vagyonának az özvegy számára fenntartott része
+lecture|magistrat municipal ¦ kaupunginvaltuuston jäsen ¦ városi tanácsnok
+lecture|titre de petite noblesse ¦ pienaatelin arvonimi ¦ kisebb nemesi cím
+lecture|mineur rendu capable d’agir seul ¦ alaikäinen, joka on saanut oikeuden toimia itsenäisesti ¦ kiskorú, aki önállóan cselekedhet
+lecture|enfant abandonné (déposé à l’hospice, au tour) ¦ hylätty lapsi (jätetty hospitaaliin tai kääntyvään kehtoon) ¦ elhagyott gyermek (kórházba vagy forgóba tették)
+lecture|qui loue une terre contre un loyer fixe ¦ joka vuokraa maata kiinteää vuokraa vastaan ¦ aki fix bérleti díjért bérel földet
+lecture|promesse de mariage, souvent la veille ¦ avioliittolupaus, usein edellisenä päivänä ¦ házassági ígéret, gyakran egy nappal korábban
+lecture|enfant reconnu par le mariage de ses parents ¦ lapsi, joka on tunnustettu vanhempien avioliiton kautta ¦ szülei házassága által elismert gyermek
+lecture|enterré ¦ haudattu ¦ eltemetett
+lecture|ouvrier payé à la journée ¦ työläinen, joka saa palkkansa päivittäin ¦ napszámos
+lecture|paysan qui possède charrue et attelage : un notable du village ¦ viljelijä, jolla on aura ja vetoeläimet: kylän arvostettu henkilö ¦ ekével és fogattal rendelkező paraszt: a falu tekintélyes embere
+lecture|majeur de 25 ans pour se marier sans accord (avant 1792), puis 21 ans ¦ 25-vuotias avioitumaan ilman suostumusta (ennen 1792), sitten 21 ¦ huszonöt éves kortól házasodhat hozzájárulás nélkül (1792 előtt), azután huszonegy
+lecture|ouvrier agricole qui travaille de ses mains ¦ maatyöläinen, joka työskentelee käsillään ¦ kezével dolgozó mezőgazdasági munkás
+lecture|laïc chargé des biens de la paroisse ¦ maallikko, joka hoitaa seurakunnan omaisuutta ¦ világi személy, aki a plébánia vagyonáért felel
+lecture|cultivateur qui partage la récolte avec le propriétaire ¦ viljelijä, joka jakaa sadon omistajan kanssa ¦ a termést a tulajdonossal megosztó gazdálkodó
+# Français : ce que veut dire un mot des vieux actes
+lecture|qui tient le moulin ¦ se, joka pyörittää myllyä ¦ aki a malmot működteti
+lecture|qui n’a pas l’âge de la majorité ¦ se, joka ei vielä ole täysi-ikäinen ¦ aki még nem nagykorú
+lecture|baptisé en urgence à la naissance, sans cérémonie ¦ kastettu hätäkasteella syntymän yhteydessä, ilman seremoniaa ¦ születéskor, sürgősen, szertartás nélkül megkeresztelt
+lecture|circonscription du curé, et ses habitants ¦ papin seurakunta ja sen asukkaat ¦ a plébános kerülete és annak lakói
+lecture|celui qui tient l’enfant au baptême ¦ mies, joka pitää lasta kasteessa ¦ aki a keresztelőn tartja a gyermeket
+lecture|celle qui tient l’enfant au baptême ¦ nainen, joka pitää lasta kasteessa ¦ aki a keresztelőn tartja a gyermeket (nő)
+lecture|quart d’une mesure ; ou un quart de cent (25) ¦ neljännes mitasta; tai neljännes sadasta (25) ¦ egy mérték negyede; vagy száz negyede (25)
+lecture|curé (en Bretagne) ¦ kirkkoherra (Bretagnessa) ¦ plébános (Bretagne-ban)
+lecture|bénédiction de la mère après l’accouchement ¦ äidin siunaus synnytyksen jälkeen ¦ az anya áldása a szülés után
+lecture|fabricant de sabots ¦ puukenkien valmistaja ¦ klumpakészítő
+lecture|accoucheuse ¦ kätilö ¦ szülésznő
+lecture|nommé plus haut (susnommé) ¦ mainittu yllä (edellä mainittu) ¦ fentebb említett (fentnevezett)
+lecture|notaire seigneurial ¦ feodaalinen notaari ¦ földesúri közjegyző
+lecture|qui tisse la toile ¦ se, joka kutoo kangasta ¦ aki a vásznat szövi
+lecture|fabricant de tonneaux ¦ tynnyrinvalmistaja ¦ hordókészítő
+lecture|qui a la garde d’un mineur orphelin (curateur : qui l’assiste) ¦ se, joka huolehtii orvoksi jääneestä alaikäisestä (curateur: se, joka avustaa häntä) ¦ aki egy árva kiskorú gondviselője (curateur: aki segíti)
+lecture|dont l’épouse est morte (veuve) ¦ jonka puoliso on kuollut (veuve: leski) ¦ akinek a felesége meghalt (veuve: özvegy)
+lecture|prêtre qui assiste le curé ¦ pappi, joka avustaa kirkkoherraa ¦ káplán, a plébános segédje
+lecture|qui cultive la vigne ¦ se, joka viljelee viiniköynnöksiä ¦ aki szőlőt termeszt
+lecture|calendrier républicain : l’an I commence le 22 septembre 1792 ¦ vallankumouskalenteri: vuosi I alkaa 22. syyskuuta 1792 ¦ köztársasági naptár: az I. év 1792. szeptember 22-én kezdődik
+lecture|1er mois républicain (sept.-oct.) ¦ 1. vallankumouskuukausi (syysk.–lokak.) ¦ az 1. köztársasági hónap (szept.–okt.)
+lecture|2e mois républicain (oct.-nov.) ¦ 2. vallankumouskuukausi (lokak.–marrask.) ¦ a 2. köztársasági hónap (okt.–nov.)
+lecture|3e mois républicain (nov.-déc.) ¦ 3. vallankumouskuukausi (marrask.–jouluk.) ¦ a 3. köztársasági hónap (nov.–dec.)
+lecture|4e mois républicain (déc.-janv.) ¦ 4. vallankumouskuukausi (jouluk.–tammik.) ¦ a 4. köztársasági hónap (dec.–jan.)
+lecture|5e mois républicain (janv.-févr.) ¦ 5. vallankumouskuukausi (tammik.–helmik.) ¦ az 5. köztársasági hónap (jan.–febr.)
+lecture|6e mois républicain (févr.-mars) ¦ 6. vallankumouskuukausi (helmik.–maalisk.) ¦ a 6. köztársasági hónap (febr.–márc.)
+lecture|7e mois républicain (mars-avril) ¦ 7. vallankumouskuukausi (maalisk.–huhtik.) ¦ a 7. köztársasági hónap (márc.–ápr.)
+lecture|8e mois républicain (avril-mai) ¦ 8. vallankumouskuukausi (huhtik.–toukok.) ¦ a 8. köztársasági hónap (ápr.–máj.)
+lecture|9e mois républicain (mai-juin) ¦ 9. vallankumouskuukausi (toukok.–kesäk.) ¦ a 9. köztársasági hónap (máj.–jún.)
+lecture|10e mois républicain (juin-juillet) ¦ 10. vallankumouskuukausi (kesäk.–heinäk.) ¦ a 10. köztársasági hónap (jún.–júl.)
+lecture|11e mois républicain (juillet-août) ¦ 11. vallankumouskuukausi (heinäk.–elok.) ¦ a 11. köztársasági hónap (júl.–aug.)
+lecture|12e mois républicain (août-sept.) ¦ 12. vallankumouskuukausi (elok.–syysk.) ¦ a 12. köztársasági hónap (aug.–szept.)
+lecture|10e jour de la décade républicaine (jour de repos) ¦ vallankumouksellisen kymmenpäiväisen viikon 10. päivä (lepopäivä) ¦ a köztársasági tíznapos hét 10. napja (pihenőnap)
+lecture|qui assiste et signe l’acte ¦ se, joka on paikalla ja allekirjoittaa asiakirjan ¦ aki jelen van, és aláírja a bejegyzést
+lecture|acte qui remplace un acte de naissance introuvable, sur témoignages ¦ asiakirja, joka korvaa löytymättömän syntymätodistuksen todistajien lausuntojen perusteella ¦ pótkivonat: olyan okirat, amely egy meg nem található születési anyakönyvi bejegyzést pótol, tanúvallomások alapján
+lecture|index des actes d’état civil par période de dix ans ¦ siviilirekisterien hakemisto kymmenen vuoden jaksoittain ¦ tízéves mutató: az anyakönyvi bejegyzések mutatója tízéves időszakonként
+lecture|note dans la marge (mariage, divorce, décès ajoutés ensuite) ¦ reunamerkintä (avioliitto, avioero, kuolema, lisätty myöhemmin) ¦ margójegyzet: a margón szereplő megjegyzés (házasság, válás, halál, utólag hozzáadva)
+lecture|don par testament ¦ testamentilla annettu lahja ¦ végrendeletben tett ajándék
+lecture|liste des biens d’un défunt, dressée par le notaire ¦ kuolleen omaisuusluettelo, jonka notaari laatii ¦ hagyatéki leltár: az elhunyt vagyontárgyainak jegyzéke, amelyet a közjegyző készít
+lecture|qui doit le cens au seigneur ¦ se, joka maksaa herralle cens-veroa ¦ aki a földesúrnak cenzust fizet
+lecture|impôt (environ un dixième des récoltes) dû à l’Église ¦ vero (noin kymmenes sadosta), joka on maksettava kirkolle ¦ tized: adó (a termés körülbelül tizede), amelyet az Egyháznak kellett fizetni
+lecture|impôt direct d’Ancien Régime ¦ suora vero vanhassa hallinnossa ¦ taille: közvetlen adó a régi rendben
+lecture|travail gratuit dû au seigneur ou au roi ¦ palkaton työ, joka on tehtävä herralle tai kuninkaalle ¦ robot: fizetés nélküli munka, amellyel a földesúrnak vagy a királynak tartoztak
+lecture|foyer, unité de compte pour l’impôt ¦ talous, verotuksen laskentayksikkö ¦ fiskális tűzhely: háztartás, az adó számítási egysége
+lecture|mesure de surface (environ un demi-hectare, selon les lieux) ¦ pinta-alayksikkö (noin puoli hehtaaria paikasta riippuen) ¦ arpent: területmérték (kb. fél hektár, helyenként eltérően)
+lecture|mesure de grains (et de surface ensemencée) ¦ viljan mitta (ja kylvetyn alan mitta) ¦ setier: gabonamérték (és vetett terület mértéke)
+lecture|mesure de longueur, environ 1,95 m ¦ pituusmitta, noin 1,95 m ¦ toise: hosszmérték, kb. 1,95 m
+lecture|environ 32,5 cm ¦ noin 32,5 cm ¦ láb: kb. 32,5 cm
+lecture|environ 2,7 cm ¦ noin 2,7 cm ¦ hüvelyk (pouce): kb. 2,7 cm
+lecture|mesure de tissu, environ 1,19 m ¦ kankaan mitta, noin 1,19 m ¦ aune: szövetmérték, kb. 1,19 m
+lecture|monnaie de compte : 20 sous, 240 deniers ¦ laskentaraha: 20 soolia, 240 denaaria ¦ livre tournois: számolási pénznem: 20 sous, 240 denier
+lecture|1/20 de livre (ou de franc) ¦ 1/20 livrestä (tai frangista) ¦ sous: 1/20 livre (vagy frank)
+lecture|1/12 de sou ¦ 1/12 soolista ¦ denier: 1/12 sous
+lecture|pièce de 3 livres (puis 6) ¦ kolikko, jonka arvo on 3 livreä (myöhemmin 6) ¦ écu: 3 livres érme (később 6)
+lecture|pièce d’or de 24 livres (puis 20 francs) ¦ kultakolikko, jonka arvo on 24 livreä (myöhemmin 20 frangia) ¦ louis d'or: 24 livres (később 20 frank) értékű aranyérme
+lecture|jeune homme appelé au service militaire ¦ nuori mies, joka kutsutaan asepalvelukseen ¦ sorozott: fiatal férfi, akit katonai szolgálatra hívtak be
+lecture|qui refuse de rejoindre l’armée ¦ se, joka kieltäytyy liittymästä armeijaan ¦ megtagadó: aki nem akar csatlakozni a hadsereghez
+lecture|mention officielle d’un mort au service du pays ¦ virallinen merkintä maansa palveluksessa kuolleesta miehestä ¦ mort pour la France: hivatalos megjelölés az ország szolgálatában elesettekről
+lecture|homme payé pour faire le service militaire à la place d’un autre ¦ mies, jolle maksetaan asepalveluksen suorittamisesta toisen sijasta ¦ helyettes: férfi, akit azért fizetnek, hogy más helyett teljesítse a katonai szolgálatot
+lecture|registre militaire d’un homme (signalement, campagnes) ¦ miehen sotilasrekisteri (kuvaus, sotaretket) ¦ katonai törzskönyv: egy férfi katonai nyilvántartása (leírás, hadjáratok)
+lecture|description physique (taille, cheveux, yeux…) d’un conscrit ou d’un voyageur ¦ ruumiinkuvaus (pituus, hiukset, silmät …) asevelvollisesta tai matkustajasta ¦ leírás: a sorozott vagy utazó külső jegyei (magasság, haj, szem…)
+lecture|papier exigé pour voyager en France (1792-1860 environ) ¦ asiakirja, jota vaadittiin matkustamiseen Ranskassa (noin 1792–1860) ¦ belföldi útlevél: a Franciaországon belüli utazáshoz szükséges okmány (kb. 1792–1860)
+lecture|carnet obligatoire de l’ouvrier, visé par ses patrons ¦ työläisen pakollinen kirja, jonka työnantajat vahvistavat ¦ munkáskönyv: a munkás kötelező könyvecskéje, amelyet a munkaadói vizsgáznak
+lecture|monsieur ¦ herra ¦ úr
+# Français : le nom d’une lettre ancienne
+lecture|s long (ſ) ¦ pitkä s (ſ) ¦ hosszú s (ſ)
+# Français : l’explication d’une lettre
+lecture|Au début et au milieu des mots ; il descend sous la ligne et n’a qu’une petite pointe à gauche. Le f, lui, est barré des deux côtés. « ſœur » = sœur, « eſté » = esté. ¦ Sanojen alussa ja keskellä; se laskeutuu rivin alle ja sen vasemmalla puolella on vain pieni piikki. F on yliviivattu molemmilta puolilta. ”ſœur” = sœur, ”eſté” = esté. ¦ A szavak elején és közepén; a sor alá nyúlik, és bal oldalán csak egy kis csúcsa van. Az f viszont mindkét oldalán át van húzva. „ſœur” = sœur, „eſté” = esté.
+# Français : le nom d’une lettre ancienne
+lecture|r rond (ꝛ) ¦ pyöreä r (ꝛ) ¦ kerek r (ꝛ)
+# Français : l’explication d’une lettre
+lecture|Après o, b, p (et souvent ailleurs) : il ressemble à un 2 ou à un z. « oꝛ » = or. ¦ o:n, b:n ja p:n jälkeen (ja usein muualla): muistuttaa numeroa 2 tai kirjainta z. ”oꝛ” = or. ¦ o, b, p után (és gyakran máshol): egy 2-esre vagy egy z-re hasonlít. „oꝛ” = or.
+# Français : le nom d’une lettre ancienne
+lecture|e et c ¦ e ja c ¦ e és c
+# Français : l’explication d’une lettre
+lecture|La boucle du e est parfois si petite qu’il devient un c ; regarde le sens de la phrase. « ceux » et « eeux » : un seul existe. ¦ e:n silmukka on joskus niin pieni, että siitä tulee c; katso lauseen merkitystä. ”ceux” ja ”eeux”: vain toinen on olemassa. ¦ Az e köre néha olyan kicsi, hogy c lesz belőle; nézd a mondat értelmét. „ceux” és „eeux”: csak az egyik létezik.
+# Français : le nom d’une lettre ancienne
+lecture|u et n (jambages) ¦ u ja n (pystyviivat) ¦ u és n (függőleges vonások)
+# Français : l’explication d’une lettre
+lecture|Même nombre de petits traits (jambages) : u est ouvert en haut, n en bas. « m » = 3 jambages, « in », « ui », « ni » aussi : compte-les. ¦ Sama määrä lyhyitä viivoja: u on auki ylhäältä, n alhaalta. ”m” = 3 viivaa; samoin ”in”, ”ui”, ”ni”: laske ne. ¦ Ugyanannyi rövid vonás (jambage): az u felül nyitott, az n alul. „m” = 3 vonás, ugyanígy az „in”, „ui”, „ni” is: számold meg.
+# Français : le nom d’une lettre ancienne
+lecture|i et j, I et J ¦ i ja j, I ja J ¦ i és j, I és J
+# Français : comment se lit une lettre
+lecture|i ou j ¦ i tai j ¦ i vagy j
+# Français : l’explication d’une lettre
+lecture|Même lettre jusqu’au XVIIe siècle : « iour » = jour, « Iean » = Jean. Le i n’a pas toujours son point. ¦ 17. vuosisadalle asti sama kirjain: ”iour” = jour, ”Iean” = Jean. i:ssä ei aina ole pistettä. ¦ A XVII. századig ugyanaz a betű: „iour” = jour, „Iean” = Jean. Az i-nek nem mindig van pontja.
+# Français : le nom d’une lettre ancienne
+lecture|u et v ¦ u ja v ¦ u és v
+# Français : comment se lit une lettre
+lecture|u ou v ¦ u tai v ¦ u vagy v
+# Français : l’explication d’une lettre
+lecture|v au début du mot, u ailleurs, quel que soit le son : « vne » = une, « auoir » = avoir. ¦ v sanan alussa, muualla u, äänteestä riippumatta: ”vne” = une, ”auoir” = avoir. ¦ v a szó elején, máshol u, a hangtól függetlenül: „vne” = une, „auoir” = avoir.
+# Français : le nom d’une lettre ancienne
+lecture|d oncial (∂) ¦ d oncial (∂) ¦ unciális d (∂)
+# Français : l’explication d’une lettre
+lecture|La hampe se recourbe vers la gauche, comme ∂. ¦ Varsi kaartuu vasemmalle, kuten ∂. ¦ A szár balra kanyarodik, mint a ∂.
+# Français : le nom d’une lettre ancienne
+lecture|h bouclé et z ¦ silmukallinen h ja z ¦ hurkos h és z
+# Français : l’explication d’une lettre
+lecture|Le h descend sous la ligne avec une boucle ; le z aussi : « hz » se confondent. « nez » peut valoir « nés ». ¦ h laskeutuu rivin alle silmukalla; samoin z: ”hz” sekoittuvat. ”nez” voi tarkoittaa ”nés”. ¦ A h hurokkal a sor alá nyúlik; a z is: a „hz” összekeveredik. A „nez” jelentheti a „született” szót.
+# Français : le nom d’une lettre ancienne
+lecture|ff au début d’un nom ¦ ff nimen alussa ¦ ff egy név elején
+# Français : l’explication d’une lettre
+lecture|Deux f minuscules = un F majuscule : « ffrançois » = François, « ffontaine » = Fontaine. ¦ Kaksi pientä f:ää = yksi iso F: ”ffrançois” = François, ”ffontaine” = Fontaine. ¦ Két kisbetűs f = egy nagy F: „ffrançois” = François, „ffontaine” = Fontaine.
+# Français : le nom d’une lettre ancienne
+lecture|trait ou tilde sur une voyelle ¦ viiva tai tildi vokaalin päällä ¦ vonás vagy tilde egy magánhangzón
+# Français : comment se lit une lettre
+lecture|om, on ¦ om, on ¦ om, on
+# Français : l’explication d’une lettre
+lecture|Le trait remplace un m ou un n : « cõme » = comme, « mõsieur » = monsieur. ¦ Viiva korvaa m:n tai n:n: ”cõme” = comme, ”mõsieur” = monsieur. ¦ A vonás m-et vagy n-t helyettesít: „cõme” = comme, „mõsieur” = monsieur.
+# Français : le nom d’une lettre ancienne
+lecture|p barré (ꝑ) ¦ yliviivattu p (ꝑ) ¦ áthúzott p (ꝑ)
+# Français : comment se lit une lettre
+lecture|per, par ¦ per, par ¦ per, par
+# Français : l’explication d’une lettre
+lecture|Trait à travers la queue du p : « ꝑoisse » = paroisse, « ꝑsonne » = personne. ¦ Viiva p:n hännän läpi: ”ꝑoisse” = paroisse, ”ꝑsonne” = personne. ¦ Vonás a p farkán át: „ꝑoisse” = paroisse, „ꝑsonne” = personne.
+# Français : le nom d’une lettre ancienne
+lecture|p bouclé (ꝓ) ¦ silmukallinen p (ꝓ) ¦ hurkos p (ꝓ)
+# Français : comment se lit une lettre
+lecture|pro ¦ pro ¦ pro
+# Français : l’explication d’une lettre
+lecture|Boucle autour de la queue du p : « ꝓcureur » = procureur. ¦ Silmukka p:n hännän ympärillä: ”ꝓcureur” = procureur. ¦ Hurok a p farka körül: „ꝓcureur” = procureur.
+# Français : le nom d’une lettre ancienne
+lecture|q surmonté (q̃) ¦ q, jonka päällä on merkki (q̃) ¦ felső jelű q (q̃)
+# Français : comment se lit une lettre
+lecture|que, qui ¦ que, qui ¦ que, qui
+# Français : l’explication d’une lettre
+lecture|Un signe sur le q : « q̃ » = que, « qͥ » = qui. ¦ Merkki q:n päällä: ”q̃” = que, ”qͥ” = qui. ¦ Egy jel a q fölött: „q̃” = que, „qͥ” = qui.
+# Français : le nom d’une lettre ancienne
+lecture|9 au début (ꝯ) ¦ 9 alussa (ꝯ) ¦ 9 alakú jel a szó elején (ꝯ)
+# Français : comment se lit une lettre
+lecture|con, com ¦ con, com ¦ con, com
+# Français : l’explication d’une lettre
+lecture|Le signe en forme de 9 sur la ligne : « ꝯtrat » = contrat. ¦ Rivillä oleva 9:n muotoinen merkki: ”ꝯtrat” = contrat. ¦ A sorban álló 9 alakú jel: „ꝯtrat” = contrat.
+# Français : le nom d’une lettre ancienne
+lecture|9 en haut (ꝰ) ¦ kohotettu 9 (ꝰ) ¦ felemelt 9 (ꝰ)
+# Français : comment se lit une lettre
+lecture|-us ¦ -us ¦ -us
+# Français : l’explication d’une lettre
+lecture|Petit 9 en fin de mot, en haut : « filiꝰ » = filius (latin). ¦ Pieni kohotettu 9 sanan lopussa: ”filiꝰ” = filius (latinaa). ¦ Kis, felemelt 9 a szó végén: „filiꝰ” = filius (latin).
+# Français : le nom d’une lettre ancienne
+lecture|et (& et ⁊) ¦ ja (& ja ⁊) ¦ et (& et ⁊)
+# Français : comment se lit une lettre
+lecture|et ¦ et ¦ et
+# Français : l’explication d’une lettre
+lecture|« & » et le signe en forme de 7 (⁊) valent « et » ; « &c » = et cetera. ¦ ”&” ja 7:n muotoinen merkki (⁊) tarkoittavat ”et” (ja); ”&c” = et cetera. ¦ Az „&” és a 7 alakú jel (⁊) az „et” jelentésű; „&c” = et cetera.
+# Français : le nom d’une lettre ancienne
+lecture|ligature c-t ¦ c-t-ligatuuri ¦ c-t ligatúra
+# Français : comment se lit une lettre
+lecture|ct ¦ ct ¦ ct
+# Français : l’explication d’une lettre
+lecture|Un arc relie le c au t : « acte », « fait » (faict). Ne lis pas une lettre en plus. ¦ Kaari yhdistää c:n ja t:n: ”acte”, ”fait” (faict). Älä lue ylimääräistä kirjainta. ¦ Egy ív köti össze a c-t és a t-t: „anyakönyvi bejegyzés”, „tény” (faict). Ne olvass plusz betűt.
+# Français : le nom d’une lettre ancienne
+lecture|ligature s long-t ¦ pitkän s:n ja t:n ligatuuri ¦ hosszú s-t ligatúra
+# Français : comment se lit une lettre
+lecture|st ¦ st ¦ st
+# Français : l’explication d’une lettre
+lecture|Le s long et le t sont liés par un arc : « eſté » = esté (été), « eſt » = est. ¦ Pitkä s ja t on yhdistetty kaarella: ”eſté” = esté (kesä), ”eſt” = est. ¦ A hosszú s és a t ívvel vannak összekötve: „eſté” = esté (nyár), „eſt” = est.
+# Français : le nom d’une lettre ancienne
+lecture|lettres en exposant ¦ yläindeksikirjaimet ¦ felső index betűk
+# Français : comment se lit une lettre
+lecture|abréviation ¦ lyhenne ¦ rövidítés
+# Français : l’explication d’une lettre
+lecture|La fin du mot est écrite en petit, en haut : « Mʳ » = monsieur, « ledᵗ » = ledit, « 7ᵇʳᵉ » = septembre. ¦ Sanan loppu on kirjoitettu pienenä ylhäälle: ”Mʳ” = monsieur, ”ledᵗ” = ledit, ”7ᵇʳᵉ” = septembre. ¦ A szó vége kicsiben, felülre írva: „Mʳ” = monsieur, „ledᵗ” = ledit, „7ᵇʳᵉ” = szeptember.
+# Français : le nom d’une lettre ancienne
+lecture|7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre
+# Français : comment se lit une lettre
+lecture|septembre… ¦ syyskuu… ¦ szeptember…
+# Français : l’explication d’une lettre
+lecture|Les mois en chiffres : 7bre = septembre, 8bre = octobre, 9bre = novembre, Xbre = décembre (le 7e, 8e, 9e, 10e mois du calendrier romain). ¦ Kuukaudet numeroina: 7bre = syyskuu, 8bre = lokakuu, 9bre = marraskuu, Xbre = joulukuu (roomalaisen kalenterin 7., 8., 9. ja 10. kuukausi). ¦ A hónapok számokkal: 7bre = szeptember, 8bre = október, 9bre = november, Xbre = december (a római naptár 7., 8., 9., 10. hónapja).
+# Français : le nom d’une lettre ancienne
+lecture|y en fin de mot ¦ y sanan lopussa ¦ y a szó végén
+# Français : l’explication d’une lettre
+lecture|« cecy », « luy », « icy », « may » : y = i. ¦ ”cecy”, ”luy”, ”icy”, ”may”: y = i. ¦ „cecy”, „luy”, „icy”, „may”: y = i.
+# Français : le nom d’une lettre ancienne
+lecture|s muet devant consonne ¦ mykkä s konsonantin edessä ¦ néma s mássalhangzó előtt
+# Français : l’explication d’une lettre
+lecture|Il est devenu un accent circonflexe : « eſtoit » = était, « teſte » = tête, « maiſtre » = maître. ¦ Siitä tuli sirkumfleksi-merkki: ”eſtoit” = était, ”teſte” = tête, ”maiſtre” = maître. ¦ Körmöcske lett belőle: „eſtoit” = était, „teſte” = tête, „maiſtre” = maître.
+# Français : le nom d’une lettre ancienne
+lecture|chiffres romains en j ¦ j:llä päättyvät roomalaiset numerot ¦ római számok j-vel
+# Français : l’explication d’une lettre
+lecture|Le dernier i s’allonge en j : « iiij » = 4, « vj » = 6, « iiijxx » = quatre-vingts. ¦ Viimeinen i venyy j:ksi: ”iiij” = 4, ”vj” = 6, ”iiijxx” = kahdeksankymmentä. ¦ Az utolsó i j-re nyúlik: „iiij” = 4, „vj” = 6, „iiijxx” = nyolcvan.
+# Français : le nom d’une lettre ancienne
+lecture|pas de ponctuation ni d’accent ¦ ei välimerkkejä eikä aksentteja ¦ nincs írásjel és ékezet
+# Français : l’explication d’une lettre
+lecture|Les phrases s’enchaînent et les mots sont coupés en fin de ligne sans tiret : lis à voix haute. ¦ Lauseet liittyvät toisiinsa ja sanat katkaistaan rivin lopussa ilman yhdysviivaa: lue ääneen. ¦ A mondatok egybefolynak, a szavakat a sor végén kötőjel nélkül törik: olvasd hangosan.
+# Français : le titre d’un exercice de lecture
+lecture|Un baptême de 1742 ¦ Kaste vuodelta 1742 ¦ Egy 1742-es keresztelő
+# Français : le conseil d’un exercice
+lecture|Repère le s long (ſ), l’esperluette (&) et l’abréviation de paroisse. ¦ Etsi pitkä s (ſ), et-merkki (&) ja seurakunnan lyhenne. ¦ Keresd meg a hosszú s-t (ſ), az &-jelet és a plébánia rövidítését.
+# Français : le titre d’un exercice de lecture
+lecture|Un mariage de 1768 ¦ Vihkiminen vuodelta 1768 ¦ Egy 1768-as házasságkötés
+# Français : le conseil d’un exercice
+lecture|Ici : le p barré (ꝑ), « led. », « Vve », « dud. » et un mois en chiffres. ¦ Tässä: yliviivattu p (ꝑ), ”led.”, ”Vve”, ”dud.” ja kuukausi numeroina. ¦ Itt: az áthúzott p (ꝑ), „led.”, „Vve”, „dud.” és egy hónap számokkal írva.
+# Français : le titre d’un exercice de lecture
+lecture|Une sépulture de 1781 ¦ Hautaus vuodelta 1781 ¦ Egy 1781-es temetés
+# Français : le conseil d’un exercice
+lecture|Le tilde (õ, ã) remplace un m ou un n ; « aagé » = âgé. ¦ Tildi (õ, ã) korvaa m:n tai n:n; ”aagé” = âgé. ¦ A tilde (õ, ã) egy m-et vagy n-t helyettesít; „aagé” = âgé.
+# Français : le titre d’un exercice de lecture
+lecture|Une naissance en l’an X ¦ Syntymä vuonna X ¦ Egy születés az X. évben
+# Français : le conseil d’un exercice
+lecture|Calendrier républicain : brumaire an X = octobre-novembre 1801 (🪙 Convertisseur d’autrefois). ¦ Vallankumouskalenteri: brumaire vuosi X = lokakuu–marraskuu 1801 (🪙 Entisaikojen muunnin) ¦ Köztársasági naptár: X. évi brumaire = 1801. október–november (🪙 Convertisseur d’autrefois).
+# Français : le titre d’un exercice de lecture
+lecture|Une page de recensement (1836) ¦ Väestönlaskennan sivu (1836) ¦ Egy népszámlálási lap (1836)
+# Français : le conseil d’un exercice
+lecture|Les abréviations des recensements : cult., fe, fs, Vve, jlière, id., d° (développe-les). ¦ Väestönlaskennan lyhenteet: cult., fe, fs, Vve, jlière, id., d° (kirjoita auki) ¦ A népszámlálási rövidítések: cult., fe, fs, Vve, jlière, id., d° (fejtsd ki őket).
+# Arabe : présentation
+lecture|Surtout les tombes et les documents (Algérie, Maroc, Tunisie, Liban, Syrie, Égypte…) : formules religieuses, noms « fils de », dates de l’hégire. L’arabe s’écrit de droite à gauche, sans voyelles, mais ses chiffres (⁨١٢٣⁩) se lisent de gauche à droite. Année de l’hégire → la nôtre : ≈ H − H/33 + 622 (1300 H ≈ 1882-1883). ¦ Erityisesti hautakivet ja asiakirjat (Algeria, Marokko, Tunisia, Libanon, Syyria, Egypti …): uskonnolliset kaavat, nimet ”fils de” (poika, jonka isä on …), hidžra-päivämäärät. Arabia kirjoitetaan oikealta vasemmalle ilman vokaaleja, mutta sen numerot (⁨١٢٣⁩) luetaan vasemmalta oikealle. Hidžra-vuosi → meidän vuotemme: ≈ H − H/33 + 622 (1300 H ≈ 1882–1883). ¦ Főleg sírokon és iratokon (Algéria, Marokkó, Tunézia, Libanon, Szíria, Egyiptom…): vallásos formulák, „fia” előtagú nevek, hidzsra-dátumok. Az arab jobbról balra íródik, magánhangzók nélkül, de számjegyei (⁨١٢٣⁩) balról jobbra olvashatók. Hidzsra-év → a mi évünk: ≈ H − H/33 + 622 (1300 H ≈ 1882–1883).
+# Arabe : nombres
+lecture|Abjad (lettres-nombres) et chiffres d’Orient ¦ Abjad (kirjainluvut) ja itämaiset numerot ¦ Abdzsad (betűszámok) és keleti számjegyek
+# Arabe : ce que veut dire un mot des vieux actes
+lecture|Au nom de Dieu, le Tout Miséricordieux, le Très Miséricordieux (en tête des tombes et des actes) ¦ Jumalan nimeen, Armahtavan, Laupiaan (hautojen ja asiakirjojen alussa) ¦ Az Isten nevében, a Könyörületes, az Irgalmas (sírok és okiratok élén)
+lecture|Ceci est la tombe de … ¦ Tässä on … hauta … ¦ Ez … sírja …
+lecture|Ceci est le mausolée de … ¦ Tämä on … mausoleumi … ¦ Ez … mauzóleuma …
+lecture|le défunt, la défunte (« celui à qui Dieu a fait miséricorde ») ¦ vainaja, ”se, jolle Jumala on osoittanut armoa” ¦ az elhunyt („akire Isten irgalmat gyakorolt”)
+lecture|le défunt, la défunte (« celui qui a reçu le pardon ») ¦ vainaja, ”se, joka on saanut anteeksiannon” ¦ az elhunyt („aki megbocsátást nyert”)
+lecture|est décédé, est décédée ¦ on kuollut ¦ elhunyt
+lecture|est passé à la miséricorde de Dieu (est mort) ¦ on siirtynyt Jumalan armoon (on kuollut) ¦ Isten irgalmához költözött (meghalt)
+lecture|que Dieu lui fasse miséricorde ¦ Jumala armahtakoon häntä ¦ Isten irgalmazzon neki
+lecture|« Tout ce qui est sur la terre est périssable » (Coran 55, 26) ¦ ”Kaikki maan päällä on katoavaista” (Koraani 55:26) ¦ „Mindaz, ami a földön van, elmúlandó” (Korán 55, 26)
+lecture|« Nous sommes à Dieu et à Lui nous retournons » (Coran 2, 156) ¦ ”Me kuulumme Jumalalle ja hänen luokseen me palaamme” (Koraani 2:156) ¦ „Istené vagyunk, és hozzá térünk vissza” (Korán 2, 156)
+lecture|« Ô toi, âme apaisée » (Coran 89, 27) ¦ ”Oi sinä rauhoittunut sielu” (Koraani 89:27) ¦ „Ó, nyugodt lélek” (Korán 89, 27)
+lecture|la Fatiha : « récitez la Fatiha » pour le défunt ¦ Fatiha: ”lausukaa Fatiha” vainajan puolesta ¦ Fátiha: „mondjátok a Fátihát” az elhunytért
+lecture|à l’âge d’environ … ¦ noin … vuoden iässä … ¦ körülbelül … éves korában …
+lecture|est né, est née ¦ on syntynyt ¦ született
+lecture|né, née (le, la) ¦ syntynyt ¦ született
+lecture|date de naissance ¦ syntymäaika ¦ születési dátum
+lecture|lieu de naissance ¦ syntymäpaikka ¦ születési hely
+lecture|mariage ¦ avioliitto ¦ házasság
+lecture|contrat de mariage ¦ avioliittosopimus ¦ házassági szerződés
+lecture|l’époux ¦ aviomies ¦ férj
+lecture|l’épouse ¦ puoliso ¦ feleség
+lecture|le marié, la mariée ¦ sulhanen, morsian ¦ vőlegény, menyasszony
+lecture|témoin, témoins ¦ todistaja, todistajat ¦ tanú, tanúk
+lecture|la dot versée à l’épouse (« sadaq » au Maghreb) ¦ morsiamelle maksettava myötäjäinen (”sadaq” Magrebissä) ¦ a feleségnek fizetett hozomány („szadak” a Maghrebben)
+lecture|divorce ¦ avioero ¦ válás
+lecture|décès ¦ kuolema ¦ halál
+lecture|tombe ¦ hauta ¦ sír
+lecture|cimetière ¦ hautausmaa ¦ temető
+lecture|enterré ; l’enterrement ¦ haudattu; hautaus ¦ eltemetett; a temetés
+lecture|les funérailles ¦ hautajaiset ¦ temetés
+lecture|el-hadj, el-hadja : qui a fait le pèlerinage à La Mecque ¦ el-hadj, el-hadja: henkilö, joka on tehnyt pyhiinvaellusmatkan Mekkaan ¦ el-hadzsi, el-hadzsa: aki elzarándokolt Mekkába
+lecture|Monsieur (« Sidi », « Si » au Maghreb) ¦ herra (”Sidi”, ”Si” Magrebissä) ¦ Úr („Szidi”, „Szi” a Maghrebben)
+lecture|le cheikh : l’ancien, le chef, le maître ¦ šeikki: vanhin, päämies, mestari ¦ seik: az idős, a vezető, a mester
+lecture|descendant(e) du Prophète ¦ profeetan jälkeläinen ¦ a Próféta leszármazottja
+lecture|Lalla : titre de respect pour une femme (Maghreb) ¦ Lalla: kunnioitusnimitys naiselle (Magreb) ¦ Lalla: tiszteletcím nőknek (Maghreb)
+lecture|de l’hégire (année musulmane) ¦ hidžran jälkeen (muslimikalenterin vuosi) ¦ hidzsra (muszlim év)
+lecture|de l’ère chrétienne (année « milâdî ») ¦ kristillisen ajanlaskun mukaan (”milādī”-vuosi) ¦ keresztény korszak („miládi” év)
+lecture|correspondant à (la date dans l’autre calendrier) ¦ vastaa (päivämäärä toisessa kalenterissa) ¦ megfelel (a dátum a másik naptárban)
+lecture|année (« ⁨سنة ١٣٢٠⁩ » = en l’an 1320) ¦ vuosi (”⁨سنة ١٣٢٠⁩” = vuonna 1320) ¦ év („⁨سنة ١٣٢٠⁩” = 1320-ban)
+lecture|année ¦ vuosi ¦ év
+lecture|mois ¦ kuukausi ¦ hónap
+lecture|jour ¦ päivä ¦ nap
+lecture|l’état civil ¦ siviilirekisteri ¦ anyakönyvi nyilvántartás
+lecture|dimanche, lundi, mardi ¦ sunnuntai, maanantai, tiistai ¦ vasárnap, hétfő, kedd
+lecture|mercredi, jeudi, vendredi, samedi ¦ keskiviikko, torstai, perjantai, lauantai ¦ szerda, csütörtök, péntek, szombat
+lecture|fils, fils de (« ⁨محمد بن أحمد⁩ » = Mohamed fils d’Ahmed) ¦ poika, poika (”⁨محمد بن أحمد⁩” = Mohamed, Ahmedin poika) ¦ fia, … fia („⁨محمد بن أحمد⁩” = Mohamed, Ahmed fia)
+lecture|fille, fille de ¦ tytär, tytär ¦ lánya, … lánya
+lecture|père ¦ isä ¦ apa
+lecture|mère ¦ äiti ¦ anya
+lecture|père de (surnom « Abou … » d’après le fils aîné) ¦ isä (lempinimi ”Abu …” vanhimman pojan mukaan) ¦ … apja (az „Abu …” becenév a legidősebb fia után)
+lecture|mère de (« Oum … ») ¦ äiti (”Um …”) ¦ … anyja („Um …”)
+lecture|Ould : fils de (Mauritanie, Algérie) ¦ Ould: poika (Mauritania, Algeria) ¦ Ould: … fia (Mauritánia, Algéria)
+lecture|Aït : les gens de, la famille de (noms berbères) ¦ Aït: ihmiset, perhe (berberinimet) ¦ Ait: … emberei, … családja (berber nevek)
+lecture|frère ¦ veli ¦ testvér
+lecture|sœur ¦ sisar ¦ nővér
+lecture|grand-père ¦ isoisä ¦ nagyapa
+lecture|grand-mère ¦ isoäiti ¦ nagyanya
+lecture|oncle, tante du côté du père ¦ isän puolen setä, täti ¦ nagybácsi, nagynéni apai ágon
+lecture|oncle, tante du côté de la mère ¦ eno, täti äidin puolelta ¦ nagybácsi, nagynéni anyai ágon
+lecture|mari ¦ aviomies ¦ férj
+lecture|épouse ¦ vaimo ¦ feleség
+lecture|Mouharram : 1er mois de l’hégire ¦ Muharram: hidžran ensimmäinen kuukausi ¦ Muharram: a hidzsra év 1. hónapja
+lecture|Safar : 2e mois ¦ Safar: toinen kuukausi ¦ Szafar: 2. hónap
+lecture|Rabi‘ al-awwal : 3e mois ¦ Rabi al-awwal: kolmas kuukausi ¦ Rabí' al-avval: 3. hónap
+lecture|Rabi‘ al-thani : 4e mois ¦ Rabi al-thani: neljäs kuukausi ¦ Rabí' al-szání: 4. hónap
+lecture|Joumada al-oula : 5e mois ¦ Džumada al-ula: viides kuukausi ¦ Dzsumádá al-ula: 5. hónap
+lecture|Joumada al-akhira : 6e mois ¦ Džumada al-akhira: kuudes kuukausi ¦ Dzsumádá al-ahira: 6. hónap
+lecture|Rajab : 7e mois ¦ Radžab: seitsemäs kuukausi ¦ Radzsab: 7. hónap
+lecture|Cha‘bane : 8e mois ¦ Shaʿban: kahdeksas kuukausi ¦ Sa'bán: 8. hónap
+lecture|Ramadan : 9e mois ¦ Ramadan: yhdeksäs kuukausi ¦ Ramadán: 9. hónap
+lecture|Chawwal : 10e mois ¦ Shawwal: kymmenes kuukausi ¦ Savvál: 10. hónap
+lecture|Dhou al-qi‘da : 11e mois ¦ Dhu al-qaʿda: yhdestoista kuukausi ¦ Dhú al-ka'da: 11. hónap
+lecture|Dhou al-hijja : 12e mois (pèlerinage) ¦ Dhu al-hijja: kahdestoista kuukausi (pyhiinvaellus) ¦ Dhú al-hidzsa: 12. hónap (zarándoklat)
+lecture|janvier, février, mars, avril (Liban, Syrie, Irak) ¦ tammikuu, helmikuu, maaliskuu, huhtikuu (Libanon, Syyria, Irak) ¦ január, február, március, április (Libanon, Szíria, Irak)
+lecture|mai, juin, juillet, août (Liban, Syrie, Irak) ¦ toukokuu, kesäkuu, heinäkuu, elokuu (Libanon, Syyria, Irak) ¦ május, június, július, augusztus (Libanon, Szíria, Irak)
+lecture|septembre, octobre, novembre, décembre (Liban, Syrie, Irak) ¦ syyskuu, lokakuu, marraskuu, joulukuu (Libanon, Syyria, Irak) ¦ szeptember, október, november, december (Libanon, Szíria, Irak)
+lecture|janvier, février, mars, avril (Algérie, Tunisie) ¦ tammikuu, helmikuu, maaliskuu, huhtikuu (Algeria, Tunisia) ¦ január, február, március, április (Algéria, Tunézia)
+lecture|mai, juin, juillet, août (Algérie, Tunisie) ¦ toukokuu, kesäkuu, heinäkuu, elokuu (Algeria, Tunisia) ¦ május, június, július, augusztus (Algéria, Tunézia)
+lecture|janvier, février, avril (Égypte, Maroc) ¦ tammikuu, helmikuu, huhtikuu (Egypti, Marokko) ¦ január, február, április (Egyiptom, Marokkó)
+lecture|juillet, août, septembre, novembre, décembre (Maroc) ¦ heinäkuu, elokuu, syyskuu, marraskuu, joulukuu (Marokko) ¦ július, augusztus, szeptember, november, december (Marokkó)
+lecture|0 1 2 3 4 (chiffres d’Orient ; on les lit de gauche à droite) ¦ ٠ ١ ٢ ٣ ٤ (itämaiset numerot; luetaan vasemmalta oikealle) ¦ 0 1 2 3 4 (keleti számjegyek; balról jobbra olvassuk)
+lecture|5 6 7 8 9 (⁨٥⁩ = 5 ressemble à un 0 ; ⁨٠⁩ = 0 est un point) ¦ ⁨٥⁩ ٦ ٧ ٨ ٩ (⁨٥⁩ muistuttaa 0:aa; ⁨٠⁩ on piste) ¦ 5 6 7 8 9 (⁨٥⁩ = az 5 a 0-ra hasonlít; ⁨٠⁩ = a 0 egy pont)
+lecture|4 5 6 (forme persane et ottomane) ¦ ۴ ۵ ۶ (persialainen ja osmanien muoto) ¦ 4 5 6 (perzsa és oszmán forma)
+lecture|un ¦ yksi ¦ egy
+lecture|deux ¦ kaksi ¦ kettő
+lecture|trois ¦ kolme ¦ három
+lecture|quatre ¦ neljä ¦ négy
+lecture|cinq ¦ viisi ¦ öt
+lecture|six ¦ kuusi ¦ hat
+lecture|sept ¦ seitsemän ¦ hét
+lecture|huit ¦ kahdeksan ¦ nyolc
+lecture|neuf ¦ yhdeksän ¦ kilenc
+lecture|dix ¦ kymmenen ¦ tíz
+lecture|vingt ¦ kaksikymmentä ¦ húsz
+lecture|trente ¦ kolmekymmentä ¦ harminc
+lecture|quarante ¦ neljäkymmentä ¦ negyven
+lecture|cinquante ¦ viisikymmentä ¦ ötven
+lecture|soixante ¦ kuusikymmentä ¦ hatvan
+lecture|soixante-dix ¦ seitsemänkymmentä ¦ hetven
+lecture|quatre-vingts ¦ kahdeksankymmentä ¦ nyolcvan
+lecture|quatre-vingt-dix ¦ yhdeksänkymmentä ¦ kilencven
+lecture|cent ¦ sata ¦ száz
+lecture|mille ¦ tuhat ¦ ezer
+lecture|an, ans (âge) ¦ vuosi, vuotta (ikä) ¦ év, évek (életkor)
+lecture|son âge ¦ hänen ikänsä ¦ életkora
+lecture|paysan, cultivateur (fellah) ¦ talonpoika, viljelijä (fellah) ¦ paraszt, földműves (fellah)
+lecture|khammès : métayer payé au cinquième de la récolte (Maghreb) ¦ khammès: vuokraviljelijä, joka saa viidesosan sadosta (Magreb) ¦ khammès: a termés ötödét kapó részes művelő (Maghreb)
+lecture|commerçant ¦ kauppias ¦ kereskedő
+lecture|forgeron ¦ seppä ¦ kovács
+lecture|tailleur ¦ räätäli ¦ szabó
+lecture|cordonnier ¦ suutari ¦ cipész
+lecture|boulanger ¦ leipuri ¦ pék
+lecture|boucher ¦ teurastaja ¦ mészáros
+lecture|maçon ¦ muurari ¦ kőműves
+lecture|pêcheur, chasseur ¦ kalastaja, metsästäjä ¦ halász, vadász
+lecture|berger ¦ paimen ¦ pásztor
+lecture|imam ¦ imaami ¦ imám
+lecture|cadi : juge ¦ kadi: tuomari ¦ kádi: bíró
+lecture|adel : notaire, témoin officiel (Maghreb) ¦ adel: notaari, virallinen todistaja (Magreb) ¦ adel: közjegyző, hivatalos tanú (Maghreb)
+lecture|maître (artisan ou d’école) ¦ mestari (käsityöläinen tai koulunopettaja) ¦ mester (iparos vagy iskolamester)
+lecture|soldat ¦ sotilas ¦ katona
+# Arabe : le nom d’une lettre ancienne
+lecture|⁨ب ت ث ن⁩ : seuls les points changent ¦ ⁨ب ت ث ن⁩: vain pisteet muuttuvat ¦ ⁨ب ت ث ن⁩: csak a pontok változnak
+# Arabe : comment se lit une lettre
+lecture|b, t, th, n ¦ b, t, th, n ¦ b, t, th, n
+# Arabe : l’explication d’une lettre
+lecture|La même forme porte un point dessous (⁨ب⁩ = b), deux dessus (⁨ت⁩ = t), trois dessus (⁨ث⁩ = th) ; ⁨ن⁩ (n) est plus creux, un point dessus. Sur une pierre usée, compte les points (ou cherche le mot entier). ¦ Sama muoto saa yhden pisteen alle (⁨ب⁩ = b), kaksi päälle (⁨ت⁩ = t), kolme päälle (⁨ث⁩ = th); ⁨ن⁩ (n) on syvempi ja siinä on yksi piste päällä. Kuluneessa kivessä laske pisteet (tai etsi koko sana). ¦ Ugyanannak az alaknak egy pont van alatta (⁨ب⁩ = b), kettő fölötte (⁨ت⁩ = t), három fölötte (⁨ث⁩ = th); ⁨ن⁩ (n) mélyebb, egy pont fölötte. Kopott kövön számold a pontokat (vagy keresd meg az egész szót).
+# Arabe : comment se lit une lettre
+lecture|dj, h, kh ¦ dj, h, kh ¦ dzs, h, kh
+# Arabe : l’explication d’une lettre
+lecture|Un point dedans : ⁨ج⁩ (dj) ; aucun : ⁨ح⁩ (h fort) ; un point dessus : ⁨خ⁩ (kh). ¦ Piste sisällä: ⁨ج⁩ (dj); ei pistettä: ⁨ح⁩ (vahva h); piste päällä: ⁨خ⁩ (kh). ¦ Egy pont belül: ⁨ج⁩ (dzs); nincs: ⁨ح⁩ (erős h); egy pont fölött: ⁨خ⁩ (kh).
+# Arabe : le nom d’une lettre ancienne
+lecture|chiffres d’Orient : ⁨٠ ٥ ٧ ٨⁩ ¦ Itämaiset numerot: ⁨٠ ٥ ٧ ٨⁩ ¦ keleti számjegyek: ⁨٠ ٥ ٧ ٨⁩
+# Arabe : l’explication d’une lettre
+lecture|⁨٠⁩ (un point) = 0 ; ⁨٥⁩ (un rond) = 5 ; ⁨٧⁩ (en V) = 7 ; ⁨٨⁩ (en Λ) = 8. Les nombres se lisent de gauche à droite, même au milieu du texte arabe : ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (piste) = 0; ⁨٥⁩ (ympyrä) = 5; ⁨٧⁩ (V-muotoinen) = 7; ⁨٨⁩ (Λ-muotoinen) = 8. Luvut luetaan vasemmalta oikealle, myös arabialaisen tekstin keskellä: ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (egy pont) = 0; ⁨٥⁩ (egy kör) = 5; ⁨٧⁩ (V alakú) = 7; ⁨٨⁩ (Λ alakú) = 8. A számokat balról jobbra olvassuk, még az arab szöveg közepén is: ⁨١٣٢٠⁩ = 1320.
+# Arabe : le nom d’une lettre ancienne
+lecture|une lettre, quatre formes ¦ yksi kirjain, neljä muotoa ¦ egy betű, négy alak
+# Arabe : l’explication d’une lettre
+lecture|Chaque lettre change de forme selon sa place : seule, au début, au milieu, à la fin du mot (le tableau 🔤 montre la forme du milieu du mot). Six lettres (⁨ا د ذ ر ز و⁩) ne s’attachent jamais à la suivante. ¦ Jokainen kirjain muuttaa muotoaan sijaintinsa mukaan: yksinään, sanan alussa, keskellä tai lopussa (taulukko 🔤 näyttää sanan keskiasennon muodon). Kuusi kirjainta (⁨ا د ذ ر ز و⁩) ei koskaan liity seuraavaan. ¦ Minden betű alakja a helyétől függ: önállóan, szó elején, közepén vagy végén (a 🔤 táblázat a szó közepi alakot mutatja). Hat betű (⁨ا د ذ ر ز و⁩) soha nem kapcsolódik a következőhöz.
+# Arabe : le titre d’un exercice de lecture
+lecture|Une tombe de 1320 de l’hégire (1902-1903) ¦ Hauta hidžran vuodelta 1320 (1902–1903) ¦ Egy sír a hidzsra 1320. évéből (1902–1903)
+# Arabe : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Recopie en lettres arabes (sans les hamzas si tu veux) ou en lettres latines ; les chiffres ⁨١٢⁩ marchent aussi en 12. ¦ Harjoitukseen kirjoitettu malliteksti (kuvitteelliset henkilöt). Kopioi arabialaisin kirjaimin (halutessasi ilman hamzoja) tai latinalaisin kirjaimin; numerot ⁨١٢⁩ toimivat myös muodossa 12. ¦ Gyakorlathoz írt mintaszöveg (kitalált személyek). Másold arab betűkkel (ha akarod, hamza nélkül) vagy latin betűkkel; a ⁨١٢⁩ számjegyek 12-ként is működnek.
+# Arabe : la note d’un exercice
+lecture|bismi : « au nom de » (début de la basmala) ¦ bismi: ”nimeen” (basmalan alku) ¦ bismi: „… nevében” (a basmala eleje)
+lecture|al-marhoum : le défunt ¦ al-marhum: vainaja ¦ al-marhúm: az elhunyt
+lecture|ben : fils de ¦ ben: poika, jonka isä on ¦ ben: … fia
+lecture|est décédé ¦ on kuollut ¦ elhunyt
+lecture|⁨١٢⁩ = 12 (chiffres d’Orient, de gauche à droite) ¦ ⁨١٢⁩ = 12 (itämaiset numerot, vasemmalta oikealle) ¦ ⁨١٢⁩ = 12 (keleti számjegyek, balról jobbra)
+lecture|⁨١٣٢٠⁩ = 1320 de l’hégire ≈ 1902-1903 ¦ ⁨١٣٢٠⁩ = 1320 hidžra ≈ 1902–1903 ¦ ⁨١٣٢٠⁩ = 1320 a hidzsra szerint ≈ 1902–1903
+# Arabe : le nom d’une lettre de l’alphabet
+lecture|alif ¦ alif ¦ alif
+lecture|ba ¦ ba ¦ ba
+lecture|ta ¦ ta ¦ ta
+lecture|tha ¦ tha ¦ tha
+lecture|jim ¦ jim ¦ dzsim
+lecture|ha ¦ ha ¦ ha
+lecture|kha ¦ kha ¦ kha
+lecture|dal ¦ dal ¦ dal
+lecture|dhal ¦ dhal ¦ dhal
+lecture|ra ¦ ra ¦ ra
+lecture|zay ¦ zay ¦ zaj
+lecture|sin ¦ sin ¦ szín
+lecture|chin ¦ shin ¦ sín
+lecture|sad ¦ sad ¦ szád
+lecture|dad ¦ dad ¦ dád
+lecture|dha ¦ za ¦ dha
+lecture|ayn ¦ ayn ¦ ajn
+lecture|ghayn ¦ ghayn ¦ ghajn
+lecture|fa ¦ fa ¦ fa
+lecture|qaf ¦ qaf ¦ kaf
+lecture|kaf ¦ kaf ¦ kaf
+lecture|lam ¦ lam ¦ lam
+lecture|mim ¦ mim ¦ mim
+lecture|noun ¦ nun ¦ noun
+lecture|waw ¦ waw ¦ vav
+lecture|ya ¦ ya ¦ já
+# Breton : présentation
+lecture|Rare dans les actes : les registres de Basse-Bretagne sont en latin puis en français. Le breton se lit surtout dans les noms de lieux et de villages (Ker-, Plou-, Lan-, Loc-, Tre-), les surnoms, les inscriptions des tombes et des calvaires, quelques notes de recteur et les cantiques. Les mots changent de première lettre selon ce qui les précède (mutations : « tad » → « e dad », « bloaz » → « daou vloaz ») : cherche aussi la forme de base. ¦ Harvinaista asiakirjoissa: Alä-Bretagnen kirkonkirjat ovat ensin latinaksi, sitten ranskaksi. Bretonia tavataan lähinnä paikka- ja kylännimissä (Ker-, Plou-, Lan-, Loc-, Tre-), lempinimissä, hautojen ja ristien kirjoituksissa, joidenkin kirkkoherrojen muistiinpanoissa ja virsissä. Sanat vaihtavat alkukirjaimensa sen mukaan, mikä niitä edeltää (muutokset: ”tad” → ”e dad”, ”bloaz” → ”daou vloaz”): etsi myös perusmuoto. ¦ Ritkán fordul elő az anyakönyvekben: Alsó-Bretagne anyakönyvei előbb latinul, később franciául íródtak. A breton főleg helynevekben és falunevekben él (Ker-, Plou-, Lan-, Loc-, Tre-), becenevekben, sírok és kálváriák feliratain, néhány plébánosi feljegyzésben és énekekben. A szavak kezdőbetűje a megelőző szótól függ (mutációk: „tad” → „e dad”, „bloaz” → „daou vloaz”): keresd az alapalakot is.
+# Breton : ce que veut dire un mot des vieux actes
+lecture|né ; il (elle) est né(e) ¦ syntynyt; hän on syntynyt ¦ született; ő született
+lecture|baptisé ¦ kastettu ¦ megkeresztelt
+lecture|baptême ¦ kaste ¦ keresztelés
+lecture|parrain ¦ kummisetä ¦ keresztapa
+lecture|marraine ¦ kummitäti ¦ keresztanya
+lecture|enfant, enfants ¦ lapsi, lapset ¦ gyermek, gyermekek
+lecture|garçon ¦ poika ¦ fiú
+lecture|fille, jeune fille ¦ tyttö, nuori nainen ¦ lány, fiatal nő
+lecture|marié ¦ naimisissa oleva ¦ házas
+lecture|se marier ¦ mennä naimisiin ¦ házasságot köt
+lecture|noces ¦ häät ¦ lakodalom
+lecture|épouse, femme ¦ puoliso, nainen ¦ feleség, asszony
+lecture|homme, mari ¦ mies, aviomies ¦ férfi, férj
+lecture|veuf ¦ leskimies ¦ özvegy
+lecture|demoiselle ¦ neiti ¦ kisasszony
+lecture|mort, décédé ¦ kuollut, vainaa ¦ halott, elhunyt
+lecture|mort (la mort, ou mort) ¦ kuolema (tai kuollut) ¦ halál (vagy halott)
+lecture|Ici repose (début d’une inscription funéraire) ¦ Tässä lepää (hautakirjoituksen alku) ¦ Itt nyugszik (temetési felirat eleje)
+lecture|Que Dieu lui pardonne (sur les tombes) ¦ Jumala antakoon hänelle anteeksi (haudoilla) ¦ Isten bocsássa meg neki (sírokon)
+lecture|Priez pour son âme ¦ Rukoilkaa hänen sielunsa puolesta ¦ Imádkozzatok lelkéért
+lecture|village, hameau, lieu habité (Kerbiriou, Kermadec…) ; « kêr » = aussi la ville ¦ kylä, kylä, asuttu paikka (Kerbiriou, Kermadec …); ”kêr” = myös kaupunki ¦ falu, településrész, lakott hely (Kerbiriou, Kermadec…); a „kêr” a várost is jelenti
+lecture|paroisse (Plougastel, Pleumeur, Plumelec…) ¦ seurakunta (Plougastel, Pleumeur, Plumelec …) ¦ plébánia (Plougastel, Pleumeur, Plumelec…)
+lecture|lieu consacré, ermitage (Landévennec, Lannion…) ¦ pyhitetty paikka, erakkomaja (Landévennec, Lannion …) ¦ szent hely, remeteség (Landévennec, Lannion…)
+# Breton : ce que veut dire un mot des vieux actes
+lecture|lieu saint, prieuré (Locronan, Locmaria…) ¦ pyhä paikka, priorikunta (Locronan, Locmaria…) ¦ szent hely, priorátus (Locronan, Locmaria…)
+lecture|trève : partie d’une paroisse avec sa chapelle (Trégastel…) ¦ kappeliseurakunta: osa seurakuntaa omine kappeleineen (Trégastel…) ¦ trève: plébánia egy része, saját kápolnával (Trégastel…)
+lecture|maison (Ty Nevez = maison neuve) ¦ talo (Ty Nevez = uusi talo) ¦ ház (Ty Nevez = új ház)
+lecture|bois (Coatmeur, Penhoat) ¦ metsä (Coatmeur, Penhoat) ¦ erdő (Coatmeur, Penhoat)
+lecture|tête, bout (Penmarc’h, Penhoat) ¦ pää, loppu (Penmarc’h, Penhoat) ¦ fej, csúcs (Penmarc’h, Penhoat)
+lecture|vallée, le bas ¦ laakso, alaosa ¦ völgy, az alsó rész
+lecture|montagne ¦ vuori ¦ hegy
+lecture|mare, trou d’eau ¦ lampi, vesikuoppa ¦ tócsa, vízgödör
+lecture|fontaine ¦ lähde, kaivo ¦ forrás
+lecture|moulin ¦ mylly ¦ malom
+lecture|église ¦ kirkko ¦ templom
+lecture|chapelle ¦ kappeli ¦ kápolna
+lecture|recteur (le curé de la paroisse) ¦ kirkkoherra (seurakunnan pappi) ¦ plébános (a plébánia papja)
+lecture|vicaire ¦ kaplaani ¦ káplán
+lecture|le, la, les ¦ määräinen artikkeli ¦ határozott névelő
+lecture|de ¦ genetiivin merkki ¦ birtokjel (-i)
+lecture|neuf, nouveau ¦ uusi ¦ új
+lecture|vieux ¦ vanha ¦ öreg, régi
+lecture|surnom : grand ¦ lempinimi: iso ¦ becenév: nagy
+lecture|surnom : petit ¦ lempinimi: pieni ¦ becenév: kicsi
+lecture|surnom : rouge, roux ¦ lempinimi: punainen, punatukka ¦ becenév: vörös, vöröses hajú
+lecture|surnom : noir ¦ lempinimi: musta ¦ becenév: fekete
+lecture|surnom : blanc, blond ¦ lempinimi: valkoinen, vaaleatukka ¦ becenév: fehér, szőke
+lecture|surnom : le vieux, l’aîné ¦ lempinimi: vanha, vanhin ¦ becenév: az öreg, az idősebb
+lecture|surnom : jeune ¦ lempinimi: nuori ¦ becenév: fiatal
+lecture|surnom : chauve ¦ lempinimi: kalju ¦ becenév: kopasz
+lecture|surnom : écuyer, page ¦ lempinimi: aatelisen palvelija, paasi ¦ becenév: lovagi inas, paizs
+lecture|surnom : le Français (l’étranger, celui du pays gallo) ¦ lempinimi: ranskalainen (muukalainen, Gallo-alueen mies) ¦ becenév: a francia (az idegen, a gall vidékről való)
+lecture|parents, gens ¦ vanhemmat, ihmiset ¦ rokonok, emberek
+lecture|fils ¦ poika ¦ fiú
+lecture|fille ¦ tytär ¦ lány
+lecture|oncle ¦ setä / eno ¦ nagybácsi
+lecture|tante ¦ täti ¦ nagynéni
+lecture|neveu ¦ veljenpoika / sisarenpoika ¦ unokaöcs
+lecture|nièce ¦ veljentytär / sisarentytär ¦ unokahúg
+lecture|cousin ¦ serkku ¦ unokatestvér (fiú)
+lecture|cousine ¦ serkku (naisesta) ¦ unokatestvér (lány)
+lecture|beau-père ¦ appi ¦ após
+lecture|belle-mère ¦ anoppi ¦ anyós
+lecture|gendre ¦ vävy ¦ vő
+lecture|belle-fille ¦ miniä ¦ meny
+lecture|orphelin ¦ orpo ¦ árva
+lecture|janvier ¦ tammikuu ¦ január
+lecture|février ¦ helmikuu ¦ február
+lecture|mars ¦ maaliskuu ¦ március
+lecture|avril ¦ huhtikuu ¦ április
+lecture|mai ¦ toukokuu ¦ május
+lecture|juin ¦ kesäkuu ¦ június
+lecture|juillet ¦ heinäkuu ¦ július
+lecture|août (aussi : la moisson) ¦ elokuu (myös: sato) ¦ augusztus (és: aratás)
+lecture|septembre ¦ syyskuu ¦ szeptember
+lecture|octobre ¦ lokakuu ¦ október
+lecture|novembre (« le mois noir ») ¦ marraskuu (”musta kuukausi”) ¦ november („a fekete hónap”)
+lecture|décembre ¦ joulukuu ¦ december
+lecture|mois (« miz Mae » = le mois de mai ; « a viz Mae » = de mai) ¦ kuukausi (”miz Mae” = toukokuu; ”a viz Mae” = toukokuulta) ¦ hónap („miz Mae” = május hónap; „a viz Mae” = májusi)
+lecture|dimanche ¦ sunnuntai ¦ vasárnap
+lecture|an, année ¦ vuosi ¦ év
+lecture|quarante (deux vingts) ¦ neljäkymmentä (kaksi kahtakymmentä) ¦ negyven (két húsz)
+lecture|cinquante (demi-cent) ¦ viisikymmentä (puoli sataa) ¦ ötven (fél száz)
+lecture|soixante (trois vingts) ¦ kuusikymmentä (kolme kahtakymmentä) ¦ hatvan (három húsz)
+lecture|an, ans (« daou vloaz » = deux ans) ¦ vuosi, vuotta (”daou vloaz” = kaksi vuotta) ¦ év, évek („daou vloaz” = két év)
+lecture|âge ¦ ikä ¦ kor
+lecture|métayer, fermier ¦ vuokraviljelijä ¦ részes gazda, bérlő
+lecture|tailleur (d’où Le Quéméner) ¦ räätäli (josta Le Quéméner) ¦ szabó (ebből: Le Quéméner)
+lecture|forgeron (d’où Le Goff) ¦ seppä (josta Le Goff) ¦ kovács (ebből: Le Goff)
+lecture|meunier ¦ mylläri ¦ molnár
+lecture|pêcheur ¦ kalastaja ¦ halász
+lecture|marin, matelot ¦ merimies ¦ tengerész, matróz
+lecture|valet de ferme ¦ renki ¦ cseléd, béres
+lecture|clerc, séminariste ¦ kleerikko, seminaristi ¦ klerikus, szemináriumi hallgató
+lecture|Ici repose … ¦ Tässä lepää … ¦ Itt nyugszik …
+lecture|mort le … du mois de … ¦ kuoli … kuukauden … päivänä … ¦ elhunyt … hó … napján …
+lecture|à l’âge de … ans ¦ … vuoden iässä ¦ … éves korában
+lecture|Que Dieu lui pardonne ¦ Jumala armahtakoon häntä ¦ Isten irgalmazzon neki
+lecture|le … du mois de … (« d’an 3 a viz Meurzh » = le 3 mars) ¦ … kuukauden … päivä (”d’an 3 a viz Meurzh” = 3. maaliskuuta) ¦ … hó … napján („d’an 3 a viz Meurzh” = március 3.)
+# Breton : le titre d’un exercice de lecture
+lecture|Une tombe de 1890 ¦ Hauta vuodelta 1890 ¦ Egy 1890-es sír
+# Breton : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une croix de cimetière. « a viz » = du mois de ; « bloaz » = ans. ¦ Mallitekstin harjoitusta varten kirjoitettu (kuvitteellinen henkilö), kuten hautaristissä. ”a viz” = kuukauden; ”bloaz” = vuotta. ¦ Mintaszöveg a gyakorlathoz (kitalált személy), mint egy temetői kereszten. „a viz” = … hónapból; „bloaz” = év.
+# Breton : la note d’un exercice
+lecture|Amañ e c’hourvez = ici repose ¦ Amañ e c’hourvez = tässä lepää ¦ Amañ e c’hourvez = itt nyugszik
+lecture|a viz = du mois de (miz après une mutation) ¦ a viz = kuukauden (miz mutaation jälkeen) ¦ a viz = … hónapból (miz, mutáció után)
+lecture|Meurzh = mars ¦ Meurzh = maaliskuu ¦ Meurzh = március
+lecture|Doue d’e bardono = Dieu lui pardonne ¦ Doue d’e bardono = Jumala armahtakoon häntä ¦ Doue d’e bardono = Isten irgalmazzon neki
+# Catalan : présentation
+lecture|Registres de Catalogne, d’Andorre, des Baléares, de Valence et du Roussillon (Pyrénées-Orientales, en catalan jusqu’au début du XVIIIe siècle). Beaucoup de registres mêlent le catalan et le latin ; après 1830 environ, le castillan les remplace en Espagne. ¦ Katalonian, Andorran, Baleaarien, Valencian ja Roussillonin rekisterit (Pyrénées-Orientales, katalaaniksi 1700-luvun alkuun asti). Monet rekisterit sekoittavat katalaania ja latinaa; noin vuoden 1830 jälkeen Espanjassa kastilia korvaa ne. ¦ Anyakönyvek Katalóniából, Andorrából, a Baleár-szigetekről, Valenciából és Roussillonból (Pyrénées-Orientales; katalánul a 18. század elejéig). Sok anyakönyv katalánt és latint keveri; 1830 körül Spanyolországban a kasztíliai nyelv váltja fel őket.
+# Catalan : ce que veut dire un mot des vieux actes
+lecture|baptisé, baptisée ¦ kastettu ¦ megkeresztelt
+lecture|j’ai baptisé ¦ minä kastoin ¦ megkereszteltem
+lecture|né, née ¦ syntynyt ¦ született
+lecture|fils, fille ¦ poika, tytär ¦ fiú, lány
+lecture|fils légitime et naturel (né de parents mariés) ¦ avioliitossa syntynyt laillinen ja luonnollinen poika ¦ törvényes és természetes fiú (házasságban született szülőktől)
+lecture|enfant trouvé, abandonné ¦ löytölapsi, hylätty lapsi ¦ talált, elhagyott gyermek
+lecture|parrain et marraine ¦ kummisetä ja kummitäti ¦ keresztapa és keresztanya
+lecture|filleul, filleule ¦ kummilapsi ¦ keresztfiú, keresztlány
+lecture|grands-parents du côté du père ¦ isän puolen isovanhemmat ¦ apai nagyszülők
+lecture|grands-parents du côté de la mère ¦ äidin puolen isovanhemmat ¦ anyai nagyszülők
+lecture|fonts baptismaux ¦ kastemalja ¦ keresztelőmedence
+lecture|jumeaux ¦ kaksoset ¦ ikrek
+lecture|contractèrent mariage (se sont mariés) ¦ menivät naimisiin ¦ házasságot kötöttek
+lecture|fiançailles, mariage ¦ kihlaus, avioliitto ¦ eljegyzés, házasság
+lecture|garçon, jeune homme jamais marié ¦ poika, nuori mies, joka ei ole koskaan naimisissa ¦ legény, soha meg nem házasodott fiatal férfi
+lecture|jeune fille jamais mariée ¦ nuori nainen, joka ei ole koskaan naimisissa ¦ soha meg nem házasodott lány
+lecture|les bans (annonces du mariage) ¦ kuulutukset (avioliiton ilmoitukset) ¦ házassági kihirdetések
+lecture|bénédiction nuptiale ¦ vihkisiunaus ¦ házassági áldás
+lecture|dispense ¦ dispensaatio ¦ felmentés
+lecture|témoins ¦ todistajat ¦ tanúk
+lecture|héritier, héritière d’une maison (souvent une fille unique qui garde le bien) ¦ talon perijä (usein ainoa tytär, joka pitää omaisuuden) ¦ a ház örököse (gyakran egyetlen lány, aki megőrzi a birtokot)
+lecture|l’héritier (d’ordinaire le fils aîné qui reçoit la maison) ¦ perijä (yleensä vanhin poika, joka saa talon) ¦ az örökös (rendszerint az idősebb fiú, aki megkapja a házat)
+lecture|mourut, est mort ¦ kuoli, on kuollut ¦ meghalt, elhunyt
+lecture|mort, morte ¦ kuollut ¦ halott
+lecture|défunt, défunte (aussi « feu » : « fill del difunt Joan ») ¦ edesmennyt (myös ”feu”: ”fill del difunt Joan”) ¦ elhunyt (és „feu”-ként is: „fill del difunt Joan”)
+lecture|enterré(e) ¦ haudattu ¦ eltemetve
+lecture|sépulture ¦ hautaus ¦ temetés
+lecture|le corps (du défunt) ¦ vainaja (vainajan ruumis) ¦ a holttest (az elhunyté)
+lecture|après avoir reçu les saints sacrements ¦ saatuaan pyhät sakramentit ¦ miután megkapta a szentségeket
+lecture|petit enfant mort avant l’âge de raison (enterré comme un « petit ange ») ¦ pieni lapsi, joka kuoli ennen järjen ikää (haudattu ”pieni enkeli”) ¦ kisgyermek, aki az értelem kora előtt halt meg („kis angyalként” temetve)
+lecture|testament ¦ testamentti ¦ végrendelet
+lecture|curé ¦ kirkkoherra ¦ plébános
+lecture|prêtre ¦ pappi ¦ pap
+lecture|diocèse ¦ hiippakunta ¦ egyházmegye
+lecture|né à, originaire de ¦ syntynyt, kotoisin ¦ született, származik innen
+lecture|voisin, habitant (de la commune) ¦ naapuri, kunnan asukas ¦ szomszéd, lakos (a településen)
+lecture|de cette paroisse ¦ tästä seurakunnasta ¦ ebből a plébániából
+lecture|ledit, ladite ¦ kyseinen ¦ ledit, ladite (az említett)
+lecture|ferme isolée, mas ¦ eristetty maatila, mas ¦ magányos tanya, mas
+lecture|maison (et famille qui y vit) ¦ talo (ja siinä asuva perhe) ¦ ház (és az ott élő család)
+lecture|ville, village ¦ kaupunki, kylä ¦ város, falu
+lecture|« en », « na » devant un prénom : monsieur, madame (ancien usage) ¦ ”en”, ”na” etunimen edessä: herra, rouva (vanha käytäntö) ¦ „en”, „na” keresztnév előtt: úr, asszony (régi használat)
+lecture|parents (père et mère) ¦ vanhemmat (isä ja äiti) ¦ szülők (apa és anya)
+lecture|frère, sœur ¦ veli, sisar ¦ testvér (fiú, lány)
+lecture|grand-père, grand-mère ¦ isoisä, isoäiti ¦ nagyapa, nagyanya
+lecture|arrière-grand-père, arrière-grand-mère ¦ isoisoisä, isoisoäiti ¦ dédapa, dédanya
+lecture|oncle, tante ¦ setä tai eno, täti ¦ nagybácsi, nagynéni
+lecture|neveu, nièce ¦ veljen- tai sisarenpoika, veljen- tai sisarentytär ¦ unokaöcs, unokahúg
+lecture|cousin, cousine ¦ serkku ¦ unokatestvér
+lecture|épouse (femme) ¦ vaimo (nainen) ¦ feleség (asszony)
+lecture|beau-père, belle-mère (parents du conjoint) ¦ appi, anoppi (puolison vanhemmat) ¦ após, anyós (a házastárs szülei)
+lecture|belle-fille (épouse du fils) ¦ miniä (pojan vaimo) ¦ meny (a fiú felesége)
+lecture|beau-frère, belle-sœur ¦ lanko, käly ¦ sógor, sógornő
+lecture|beau-fils, belle-fille (enfant du conjoint) ¦ poikapuoli, tytärpuoli (puolison lapsi) ¦ mostohafiú, mostohalány (a házastárs gyermeke)
+lecture|beau-père, belle-mère (nouveau conjoint du parent) ¦ isäpuoli, äitipuoli (vanhemman uusi puoliso) ¦ mostohaapa, mostohaanya (a szülő új házastársa)
+lecture|août ¦ elokuu ¦ augusztus
+lecture|novembre ¦ marraskuu ¦ november, 9bre
+lecture|un, une ¦ yksi ¦ egy
+lecture|onze ¦ yksitoista ¦ tizenegy
+lecture|douze ¦ kaksitoista ¦ tizenkettő
+lecture|treize ¦ kolmetoista ¦ tizenhárom
+lecture|quatorze ¦ neljätoista ¦ tizennégy
+lecture|quinze ¦ viisitoista ¦ tizenöt
+lecture|seize ¦ kuusitoista ¦ tizenhat
+lecture|dix-sept ¦ seitsemäntoista ¦ tizenhét
+lecture|dix-huit ¦ kahdeksantoista ¦ tizennyolc
+lecture|dix-neuf ¦ yhdeksäntoista ¦ tizenkilenc
+lecture|sept cents, six cents, huit cents ¦ seitsemänsataa, kuusisataa, kahdeksansataa ¦ hétszáz, hatszáz, nyolcszáz
+lecture|premier, deuxième, troisième ¦ ensimmäinen, toinen, kolmas ¦ első, második, harmadik
+lecture|âgé de … ans ¦ … vuoden ikäinen ¦ … éves
+lecture|ans, mois, jours ¦ vuotta, kuukautta, päivää ¦ év, hónap, nap
+lecture|paysan, cultivateur (qui a ses terres) ¦ talonpoika, viljelijä (jolla on omaa maata) ¦ paraszt, földműves (saját földdel)
+lecture|journalier ¦ päivätyöläinen ¦ napszámos
+lecture|métayer qui tient le mas ¦ vuokraviljelijä, joka hoitaa masia ¦ a masot bérlő részes gazda
+lecture|cardeur, apprêteur de laine ¦ villan kardaaja, villan viimeistelijä ¦ gyapjúcsaholó, gyapjúfinomító
+lecture|forgeron, maréchal-ferrant ¦ seppä, takoja ¦ kovács, patkolókovács
+lecture|menuisier, charpentier ¦ puuseppä, tekijä ¦ asztalos, ács
+lecture|muletier, transporteur ¦ muulinajaja, kuljettaja ¦ szamárhajcsár, fuvaros
+lecture|marin ¦ merimies ¦ tengerész
+lecture|boutiquier ¦ kauppias (pienen kaupan pitäjä) ¦ boltos
+lecture|propriétaire (qui vit de ses biens) ¦ omistaja (joka elää omaisuudestaan) ¦ tulajdonos (vagyonából élő)
+lecture|artisan ¦ käsityöläinen ¦ kézműves
+lecture|notaire ¦ notaari ¦ közjegyző
+lecture|médecin ¦ lääkäri ¦ orvos
+lecture|chirurgien ¦ kirurgi ¦ sebész
+lecture|setembre, octubre, novembre, desembre : septembre, octobre, novembre, décembre (7e, 8e, 9e et 10e mois du calendrier romain) ¦ setembre, ottobre, novembre, desembre: syyskuu, lokakuu, marraskuu, joulukuu (roomalaisen kalenterin 7., 8., 9. ja 10. kuukausi) ¦ setembre, octubre, novembre, desembre: szeptember, október, november, december (a római naptár 7., 8., 9. és 10. hónapja)
+lecture|que (« q. » ou q surmonté d’un trait) ¦ että (”q.” tai q, jonka päällä on viiva) ¦ hogy („q.” vagy vízszintes vonással ellátott q)
+lecture|Le … de … de l’an …, moi … curé, j’ai baptisé solennellement … ¦ Vuoden … … päivänä … minä, … kirkkoherra, juhlallisesti kastoin … ¦ … év … hó …-án, én, … plébános, ünnepélyesen megkereszteltem …
+lecture|fils légitime et naturel de … et de …, époux ¦ laillinen ja luonnollinen poika … ja …, puolisot ¦ … és … törvényes és természetes fia, házastársak
+lecture|les parrains furent … ¦ kummit olivat … ¦ a keresztszülők … voltak …
+lecture|après les trois bans ¦ kolmen kuulutuksen jälkeen ¦ a három kihirdetés után
+lecture|se sont mariés par paroles de présent (l’échange des consentements) ¦ menivät naimisiin nykyhetken sanoin (suostumuksen vaihto) ¦ jelenidejű szavakkal házasságot kötöttek (a beleegyezés kicserélése)
+lecture|fut enterré le corps de … ¦ … ruumis haudattiin … ¦ … holttestét eltemették …
+lecture|est mort après avoir reçu les saints sacrements ¦ kuoli saatuaan pyhät sakramentit ¦ az utolsó kenetet megkapva halt meg
+# Catalan : le titre d’un exercice de lecture
+lecture|Un bateig (baptême) de 1785 ¦ Kaste (bateig) vuodelta 1785 ¦ Egy bateig (keresztelő) 1785-ből
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « pagès » = paysan ; « foren padrins » = les parrains furent. ¦ Mallitekstin harjoitusta varten kirjoitettu (kuvitteelliset henkilöt). ”pagès” = talonpoika; ”foren padrins” = kummit olivat. ¦ Mintaszöveg a gyakorlathoz (példa-személyek). „pagès” = paraszt; „foren padrins” = a keresztszülők voltak.
+# Catalan : la note d’un exercice
+lecture|pagès = paysan, cultivateur ¦ pagès = talonpoika, viljelijä ¦ pagès = paraszt, földműves
+# Catalan : le titre d’un exercice de lecture
+lecture|Un matrimoni (mariage) de 1760 ¦ Avioliitto (matrimoni) vuodelta 1760 ¦ Egy matrimoni (házasság) 1760-ból
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « fadrí » = garçon jamais marié ; « donzella » = jeune fille. ¦ Mallitekstin harjoitusta varten kirjoitettu (kuvitteelliset henkilöt). ”fadrí” = naimaton poika; ”donzella” = nuori tyttö. ¦ Mintaszöveg a gyakorlathoz (példa-személyek). „fadrí” = soha meg nem házasodott legény; „donzella” = fiatal lány.
+# Catalan : la note d’un exercice
+lecture|fadrí = garçon jamais marié ¦ fadrí = naimaton poika ¦ fadrí = soha meg nem házasodott legény
+lecture|donzella = jeune fille jamais mariée ¦ donzella = nuori nainen, joka ei ole koskaan naimisissa ¦ donzella = soha meg nem házasodott fiatal lány
+# Tchèque : présentation
+lecture|Registres paroissiaux (matriky) de Bohême, de Moravie et de Silésie autrichienne. Jusqu’en 1784 souvent en latin ; ensuite des registres à colonnes imprimées, en allemand, en latin ou en tchèque selon la paroisse et l’époque (le tchèque devient courant après 1860). Les trois langues se mélangent souvent dans la même page : passe aussi par les onglets Latin et Allemand. Les maisons sont numérotées (č. p.). ¦ Seurakuntarekisterit (matriky) Böömistä, Mähristä ja Itävallan Sleesiasta. Vuoteen 1784 usein latinaksi; sen jälkeen rekisterit, joissa on painetut sarakkeet, saksaksi, latinaksi tai tšekiksi seurakunnasta ja ajasta riippuen (tšekki yleistyy vuoden 1860 jälkeen). Kolme kieltä sekoittuvat usein samalle sivulle: katso myös välilehdet Latina ja Saksa. Talot on numeroitu (č. p.). ¦ Plébániai anyakönyvek (matriky) Csehországból, Morvaországból és az osztrák Sziléziából. 1784-ig gyakran latinul; azután nyomtatott rovatos anyakönyvek, németül, latinul vagy csehül, plébániától és kortól függően (a cseh 1860 után lesz általános). A három nyelv gyakran keveredik ugyanazon az oldalon: nézd meg a Latin és a Német füleket is. A házak számozottak (č. p.).
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|celui qui baptise (le prêtre) ¦ kastaja (pappi) ¦ az, aki megkeresztel (a pap)
+lecture|légitime (enfant de parents mariés) ¦ laillinen (vanhempien avioliitosta syntynyt lapsi) ¦ törvényes (házasságban született szülők gyermeke)
+lecture|illégitime, né hors mariage ¦ avioton, avioliiton ulkopuolella syntynyt ¦ törvénytelen, házasságon kívül született
+lecture|sage-femme (« babička » veut dire aussi grand-mère) ¦ kätilö (”babička” tarkoittaa myös isoäitiä) ¦ bába („babička” jelentése nagymama is)
+lecture|mort-né ¦ kuolleena syntynyt ¦ holtan született
+lecture|baptisé d’urgence (ondoyé) ¦ hätäkastettu (ondoyé) ¦ sürgősségi keresztelésben részesült (ideiglenesen megkeresztelt)
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|enfant ¦ lapsi ¦ gyermek
+lecture|fille (enfant) ¦ tyttölapsi ¦ lány (gyermek)
+lecture|sexe (colonne) ¦ sukupuoli (sarake) ¦ nem (oszlop)
+lecture|masculin, féminin ¦ mies, nainen ¦ férfi, nő
+lecture|marié, mariée, mariés (à l’église) ¦ naimisissa (kirkossa) ¦ egyházilag összeházasított
+lecture|mariage (la cérémonie) ¦ vihkiminen (seremonia) ¦ házasság (a szertartás)
+lecture|le marié ¦ sulhanen ¦ vőlegény
+lecture|la mariée (aussi : belle-fille) ¦ morsian (myös: miniä) ¦ a menyasszony (meny is)
+lecture|célibataire (jamais marié) ¦ naimaton (ei koskaan naimisissa) ¦ agglegény, hajadon (soha nem házasodott)
+lecture|les époux ¦ aviopuolisot ¦ házastársak
+lecture|dispense (de l’Église) ¦ dispensaatio (kirkolta) ¦ felmentés (az Egyháztól)
+lecture|majeur, mineur ¦ täysi-ikäinen, alaikäinen ¦ nagykorú, kiskorú
+lecture|est mort, est morte ¦ on kuollut ¦ meghalt
+lecture|la mort ¦ kuolema ¦ halál
+lecture|enterré, enterrée ¦ haudattu ¦ eltemetett
+lecture|enterrement ¦ hautajaiset, hautaus ¦ temetés
+lecture|maladie, cause de la mort ¦ sairaus, kuolinsyy ¦ betegség, a halál oka
+lecture|vieillesse ¦ vanhuus ¦ aggkor
+lecture|tuberculose (consomption) ¦ tuberkuloosi (kulutus) ¦ tüdővész (tuberkulózis)
+lecture|variole ¦ isorokko ¦ himlő
+lecture|pneumonie ¦ keuhkokuume ¦ tüdőgyulladás
+lecture|convulsions (mort des nourrissons) ¦ kouristukset (lapsikuolemat) ¦ görcsök (csecsemőhalál)
+lecture|hydropisie ¦ vesipöhö ¦ vízkór
+lecture|attaque, apoplexie ¦ aivohalvaus, halvaus ¦ szélütés, apoplexia
+lecture|a reçu les derniers sacrements ¦ sai viimeiset sakramentit ¦ megkapta az utolsó szentségeket
+lecture|le défunt ¦ vainaja ¦ az elhunyt
+lecture|registre paroissial ¦ kirkonkirja ¦ anyakönyv
+lecture|cure, paroisse ¦ pappila, seurakunta ¦ plébánia, egyházközség
+lecture|commune ¦ kunta ¦ település
+lecture|village ¦ kylä ¦ falu
+lecture|ville ¦ kaupunki ¦ város
+lecture|numéro de la maison (číslo popisné) ¦ talon numero (číslo popisné) ¦ házszám (číslo popisné)
+lecture|domicile ¦ asuinpaikka ¦ lakóhely
+lecture|religion (colonne) ¦ uskonto (sarake) ¦ vallás (oszlop)
+lecture|catholique ¦ katolinen ¦ katolikus
+lecture|protestant ¦ protestantti ¦ evangélikus (protestáns)
+lecture|juif ¦ juutalainen ¦ zsidó
+lecture|à, dans ¦ -ssa, -ssä ¦ -ban, -ben
+lecture|de (« z Lhoty » = de Lhota) ¦ kotoisin (”z Lhoty” = Lhotasta) ¦ -ból, -ből („z Lhoty” = Lhotából)
+lecture|le (devant une date : « dne 5. března ») ¦ (ennen päivämäärää: ”dne 5. března”) ¦ (dátum előtt: „dne 5. března”)
+lecture|en l’an ¦ vuonna ¦ az évben
+lecture|idem : comme au-dessus ¦ idem: kuten yllä ¦ ugyanaz, mint fent
+lecture|parents ¦ vanhemmat ¦ szülők
+lecture|fille, de la fille ¦ tytär, tyttären ¦ lány, a lány lánya
+lecture|petit-fils ¦ pojanpoika / tyttärenpoika ¦ unoka (fiú)
+lecture|petite-fille ¦ pojantytär / tyttärentytär ¦ unoka (lány)
+lecture|beau-père (père du conjoint) ¦ appi (puolison isä) ¦ após (a házastárs apja)
+lecture|belle-mère (mère du conjoint) ¦ anoppi (puolison äiti) ¦ anyós (a házastárs anyja)
+lecture|beau-frère ¦ lanko ¦ sógor
+lecture|belle-sœur ¦ käly ¦ sógornő
+lecture|beau-père (second mari de la mère) ¦ isäpuoli (äidin toinen mies) ¦ mostohaapa (az anya második férje)
+lecture|belle-mère (seconde femme du père) ¦ äitipuoli (isän toinen vaimo) ¦ mostohaanya (az apa második felesége)
+lecture|tuteur ¦ holhooja ¦ gyám
+lecture|nom de femme : Nováková = femme ou fille de Novák ; « rozená, roz. » = née (nom de jeune fille) ¦ naisen sukunimi: Nováková = Novákin vaimo tai tytär; ”rozená, roz.” = syntynyt (tyttönimi) ¦ női név: Nováková = Novák felesége vagy lánya; „rozená, roz.” = született (leánykori név)
+lecture|janvier (« ledna » : « 5. ledna » = le 5 janvier) ¦ tammikuu (”5. ledna” = 5. tammikuuta) ¦ január („5. ledna” = január 5.)
+lecture|novembre (attention : en croate, listopad = octobre) ¦ marraskuu (varoitus: kroatiassa listopad = lokakuu) ¦ november (figyelem: horvátul a listopad = október)
+lecture|semaine ¦ viikko ¦ hét
+lecture|ans ¦ vuotta ¦ év
+lecture|mois, semaines, jours (âge d’un enfant) ¦ kuukautta, viikkoa, päivää (lapsen ikä) ¦ hónap, hét, nap (gyermek kora)
+lecture|paysan aisé, propriétaire d’une grande ferme ¦ varakas talonpoika, suuren tilan omistaja ¦ jómódú paraszt, nagy gazdaság tulajdonosa
+lecture|petit paysan (une chaumière et un peu de terre) ¦ pieni talonpoika (mökki ja vähän maata) ¦ kistermelő (egy kunyhó és egy kis föld)
+lecture|petit propriétaire d’une maisonnette, presque sans terre ¦ pienen mökin omistaja, lähes ilman maata ¦ kisbirtokos, egy kis házikó tulajdonosa, szinte föld nélkül
+lecture|logé chez un autre, journalier sans maison ¦ toisen talossa asuva, koditon päiväläinen ¦ más házában lakó, saját ház nélküli napszámos
+lecture|charpentier ¦ puuseppä ¦ ács
+lecture|charron ¦ pyöräseppä ¦ kerékgyártó
+lecture|tonnelier ¦ tynnyrintekijä ¦ kádár
+lecture|brasseur (maître de la brasserie) ¦ panimomestari (panimon isäntä) ¦ sörfőző (a sörfőzde mestere)
+lecture|aubergiste ¦ kapakoitsija ¦ fogadós
+lecture|garde-chasse ¦ metsänvartija ¦ vadőr
+lecture|paysan retiré qui vit de la pension (výměnek) laissée par la ferme cédée ¦ eläkkeellä oleva talonpoika, joka elää (výměnek) -eläkkeestä, joka jäi tilan luovutuksessa ¦ nyugalmazott paraszt, aki az átadott gazdaság által biztosított járadékból (výměnek) él
+lecture|ancienne orthographe : w = v, g = j, j = í, au = ou (« Wáclaw » = Václav, « Gan » = Jan, « Daubrawa » = Doubrava) ¦ vanha kirjoitusasu: w = v, g = j, j = í, au = ou (”Wáclaw” = Václav, ”Gan” = Jan, ”Daubrawa” = Doubrava) ¦ régi helyesírás: w = v, g = j, j = í, au = ou („Wáclaw” = Václav, „Gan” = Jan, „Daubrawa” = Doubrava)
+lecture|ancienne orthographe : ſſ = š, cž = č, rž = ř ¦ vanha kirjoitusasu: ſſ = š, cž = č, rž = ř ¦ régi helyesírás: ſſ = š, cž = č, rž = ř
+lecture|číslo popisné : numéro de la maison ¦ číslo popisné: talon numero ¦ házszám: číslo popisné
+lecture|narozen : né ¦ narozen: syntynyt ¦ született
+lecture|rozená : née (nom de jeune fille) ¦ rozená: syntynyt (tyttönimi) ¦ született (leánykori név)
+lecture|zemřel : mort ¦ zemřel: kuoli ¦ meghalt
+lecture|catholique, protestant ¦ katolinen, protestantti ¦ katolikus, evangélikus
+lecture|légitime, illégitime ¦ avioliiton lapsi, avioton ¦ törvényes, törvénytelen
+lecture|roku : en l’an ¦ roku: vuonna ¦ az évben
+lecture|est né et a été baptisé ¦ syntyi ja kastettiin ¦ született és megkeresztelték
+lecture|fils légitime de … ¦ avioliiton poika … ¦ … törvényes fia …
+lecture|fille de … et de la mère … ¦ tytär … ja äidin … ¦ … lánya és … anyja …
+lecture|après trois publications des bans ¦ kolmen kuulutuksen jälkeen ¦ három kihirdetés után
+lecture|ont été mariés ¦ vihittiin ¦ összeházasodtak
+lecture|est mort et a été enterré ¦ kuoli ja haudattiin ¦ meghalt és eltemették
+# Tchèque : le nom d’une lettre ancienne
+lecture|le háček (č, ř, š, ž, ě) ¦ háček (č, ř, š, ž, ě) ¦ háček (č, ř, š, ž, ě)
+# Tchèque : l’explication d’une lettre
+lecture|Le petit « v » au-dessus de la lettre est souvent réduit à un point ou un trait, ou oublié. La recherche n’en tient pas compte : tape « brezna » pour « března ». ¦ Pieni ”v” kirjaimen päällä supistuu usein pisteeksi tai viivaksi, tai se unohtuu. Haku ei ota sitä huomioon: kirjoita ”brezna” sanalle ”března”. ¦ A betű fölötti kis „v” gyakran pontra vagy vonásra csökken, vagy el is marad. A keresés nem veszi figyelembe: a „března” helyett írd be a „brezna”-t.
+# Tchèque : le nom d’une lettre ancienne
+lecture|w = v, g = j (orthographe d’avant 1849) ¦ w = v, g = j (kirjoitusasu ennen vuotta 1849) ¦ w = v, g = j (1849 előtti helyesírás)
+# Tchèque : l’explication d’une lettre
+lecture|Avant le milieu du XIXe siècle : w se lit v, g se lit j, j se lit í, au se lit ou, ſſ se lit š, cž se lit č. « Wáclaw » = Václav, « Gan » = Jan, « Pjsek » = Písek. ¦ Ennen 1800-luvun puoliväliä: w luetaan v, g luetaan j, j luetaan í, au luetaan ou, ſſ luetaan š, cž luetaan č. ”Wáclaw” = Václav, ”Gan” = Jan, ”Pjsek” = Písek. ¦ A XIX. század közepe előtt: w v-nek, g j-nek, j í-nek, au ou-nak, ſſ š-nek, cž č-nek olvasandó. „Wáclaw” = Václav, „Gan” = Jan, „Pjsek” = Písek.
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un baptême de 1850 (Bohême) ¦ Kaste vuonna 1850 (Böömi) ¦ Egy 1850-es keresztelő (Csehország)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Les mois sont au génitif (« března » = de mars) ; « č. » = numéro de maison. Tu peux taper sans accents. ¦ Harjoitusta varten kirjoitettu malliteksti (kuvitellut henkilöt). Kuukaudet ovat genetiivissä (”března” = maaliskuun); ”č.” = talon numero. Voit kirjoittaa ilman tarkkeita. ¦ A gyakorlathoz írt mintaszöveg (kitalált személyek). A hónapok birtokos esetben vannak („března” = márciusi); „č.” = házszám. Ékezetek nélkül is írhatsz.
+# Tchèque : la note d’un exercice
+lecture|března = de mars (génitif de březen) ¦ března = maaliskuun (genetiivi sanasta březen) ¦ března = márciusi (a březen birtokos esete)
+lecture|č. = číslo : numéro de la maison ¦ č. = číslo: talon numero ¦ č. = číslo: házszám
+lecture|chalupník = petit paysan ¦ chalupník = pieni talonpoika ¦ chalupník = kistermelő
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un décès de 1878 (Moravie) ¦ Kuolema vuonna 1878 (Mähren) ¦ Egy 1878-as haláleset (Morvaország)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « -ová » = la femme de ; « roz. » = née. ¦ Harjoitusta varten kirjoitettu malliteksti (kuvitellut henkilöt). ”-ová” = ... vaimo; ”roz.” = syntynyt. ¦ A gyakorlathoz írt mintaszöveg (kitalált személyek). „-ová” = … felesége; „roz.” = született.
+# Tchèque : la note d’un exercice
+lecture|listopad = novembre en tchèque ¦ listopad = marraskuu tšekin kielessä ¦ listopad = november csehül
+lecture|roz. = rozená : née ¦ roz. = rozená: syntynyt ¦ roz. = rozená: született
+lecture|vdova po … = veuve de … ¦ vdova po … = … leski … ¦ vdova po … = … özvegye …
+# Danois : présentation
+lecture|Registres paroissiaux luthériens (kirkebøger) du Danemark depuis le XVIIe siècle, du Schleswig, et de la Norvège jusqu’en 1814 (écrits en danois). Écriture gothique (comme la Kurrent allemande) jusque vers 1875, noms communs avec une majuscule, « aa » pour å jusqu’en 1948, mois souvent en latin. Les nombres comptent par vingtaines : halvtreds = 50. ¦ Luterilaiset kirkonkirjat (kirkebøger) Tanskasta 1600-luvulta, Schleswigistä ja Norjasta vuoteen 1814 (kirjoitettu tanskaksi). Gootti käsiala (kuten saksan Kurrent) noin vuoteen 1875, substantiivit isolla alkukirjaimella, ”aa” å:n sijaan vuoteen 1948, kuukaudet usein latinaksi. Luvut lasketaan kahdenkymmenen mukaan: halvtreds = 50. ¦ Dán evangélikus anyakönyvek (kirkebøger) Dániából a XVII. századtól, Schleswigből, és Norvégiából 1814-ig (dánul íródtak). Gótikus írás (mint a német Kurrent) körülbelül 1875-ig, főnevek nagybetűvel, „aa” å helyett 1948-ig, a hónapok gyakran latinul. A számok húszasával számolnak: halvtreds = 50.
+# Danois : nombres
+lecture|Nombres danois (par vingtaines) ¦ tanskan luvut (laskettuna kahdenkymmenen mukaan) ¦ Dán számok (húszasával számolva)
+# Danois : ce que veut dire un mot des vieux actes
+lecture|né, née ; « Fødte » = les naissances ¦ syntynyt; ”Fødte” = syntymät ¦ született; „Fødte” = születések
+lecture|baptisé ; « Døbte » = les baptêmes ¦ kastettu; ”Døbte” = kasteet ¦ megkeresztelt; „Døbte” = keresztelések
+lecture|baptisé à la maison (ondoyé), souvent parce que l’enfant était faible ¦ kastettu kotona (hätäkaste), usein koska lapsi oli heikko ¦ otthon megkeresztelt (sürgősségi keresztelés), gyakran azért, mert a gyermek gyenge volt
+lecture|présenté à l’église (le baptême à la maison est confirmé à l’église) ¦ esitelty kirkossa (kotikaste vahvistetaan kirkossa) ¦ a templomba bemutatva (az otthoni keresztelést a templomban megerősítik)
+lecture|parrains et marraines, témoins ¦ kummit, todistajat ¦ keresztszülők, tanúk
+lecture|porté (au baptême) par : la marraine qui tenait l’enfant ¦ kannettu (kasteeseen): kummitäti, joka piti lapsesta ¦ (keresztelőn) hordozta: a gyermeket tartó keresztanya
+lecture|légitime ¦ avioliitosta syntynyt ¦ törvényes
+lecture|père désigné (d’un enfant illégitime) ¦ nimetty isä (avioton lapsi) ¦ megnevezett apa (törvénytelen gyermeké)
+lecture|garçon, garçons ¦ poika, pojat ¦ fiú, fiúk
+lecture|fille, filles ¦ tyttö, tytöt ¦ lány, lányok
+lecture|sage-femme ¦ kätilö ¦ bábaasszony
+lecture|relevailles : la mère revient à l’église après la naissance ¦ kirkkoon paluu: äiti palaa kirkkoon synnytyksen jälkeen ¦ gyermekágyi áldás: az anya a szülés után visszatér a templomba
+lecture|confirmé, confirmation (vers 14-15 ans) ¦ konfirmoitu, konfirmaatio (noin 14–15-vuotiaana) ¦ megbérmált, bérmálás (kb. 14-15 évesen)
+lecture|marié ; « Viede » = les mariages ; la cérémonie ¦ naimisissa; ”Viede” = vihkimiset; vihkiäiset ¦ házasságot kötött; „Viede” = házasságok; a szertartás
+lecture|mariés (mot latin des registres) ¦ vihitty (latinankielinen sana rekistereissä) ¦ összeházasították (latin szó az anyakönyvekben)
+lecture|fiancé, fiançailles ¦ kihloissa, kihlaus ¦ eljegyzett, eljegyzés
+lecture|témoins garants du mariage (deux hommes qui garantissent qu’il n’y a pas d’empêchement) ¦ avioliiton todistajat (kaksi miestä, jotka takaavat ettei ole esteitä) ¦ a házasság tanúi, kezesei (két férfi, akik jótállnak, hogy nincs akadály)
+lecture|les bans publiés ¦ julkaistut kuulutukset ¦ kihirdetett házassági hirdetmények
+lecture|la mariée ¦ morsian ¦ a menyasszony
+lecture|garçon, jamais marié ¦ poikamies, ei koskaan naimisissa ¦ agglegény, soha nem nősült
+lecture|jeune fille, jamais mariée ¦ nuori nainen, ei koskaan naimisissa ¦ fiatal nő, soha nem ment férjhez
+lecture|permission du roi (se marier sans bans, à la maison…) ¦ kuninkaan lupa (mennä naimisiin ilman kuulutuksia, kotona …) ¦ a király engedélye (házasságkötés hirdetés nélkül, otthon…)
+lecture|mort ; « Døde » = les décès ¦ kuollut; ”Døde” = kuolemat ¦ halott, meghalt; „Døde” = halálesetek
+lecture|cause de la mort ¦ kuolinsyy ¦ a halál oka
+lecture|maladie de poitrine ¦ keuhkotauti ¦ tüdőbetegség
+lecture|consomption (souvent la tuberculose) ¦ kulutus (usein tuberkuloosi) ¦ tüdővész (gyakran tuberkulózis)
+lecture|rougeole ¦ tuhkarokko ¦ kanyaró
+lecture|couches (la mère meurt de l’accouchement) ¦ lapsivuodekuume (äiti kuolee synnytykseen) ¦ gyermekágyi láz (az anya a szüléstől hal meg)
+lecture|noyé ¦ hukkunut ¦ vízbe fulladt
+lecture|feu, défunt (« sal. Hans Jensen ») ¦ edesmennyt, vainaja (”sal. Hans Jensen”) ¦ néhai, elhunyt („sal. Hans Jensen”)
+lecture|recensement ¦ väestönlaskenta ¦ népszámlálás
+lecture|canton ¦ kihlakunta (sata) ¦ járás
+lecture|département (comté) ¦ lääni (kreivikunta) ¦ megye
+lecture|village, le village ¦ kylä, kylä ¦ falu, a falu
+lecture|ferme ¦ maatila ¦ gazdaság
+lecture|maison (petite, sans grande terre) ¦ talo (pieni, ilman paljon maata) ¦ ház (kicsi, kevés földdel)
+lecture|champ ¦ pelto ¦ mező
+lecture|de (« af Lunde » = de Lunde) ¦ kotoisin (”af Lunde” = Lundesta) ¦ -ból, -ből („af Lunde” = Lunde-ből)
+lecture|le (devant une date) ¦ (ennen päivämäärää) ¦ (dátum előtt)
+lecture|arrivés, partis (listes de la paroisse) ¦ saapuneet, lähteneet (seurakuntaluettelot) ¦ érkezettek, távozottak (plébániai listák)
+lecture|pasteur de la paroisse ¦ seurakunnan kirkkoherra ¦ a plébánia lelkésze
+lecture|sacristain et chantre (souvent maître d’école) ¦ kanttori ja lukkari (usein koulunopettaja) ¦ kántortanító (gyakran az iskolamester)
+lecture|grand-père paternel ¦ isoisä isän puolelta ¦ apai nagyapa
+lecture|grand-père maternel ¦ isoisä äidin puolelta ¦ anyai nagyapa
+lecture|grand-mère paternelle ¦ isoäiti isän puolelta ¦ apai nagymama
+lecture|grand-mère maternelle ¦ isoäiti äidin puolelta ¦ anyai nagymama
+lecture|oncle paternel ¦ setä isän puolelta ¦ apai nagybácsi
+lecture|oncle maternel ¦ eno ¦ anyai nagybácsi
+lecture|tante paternelle ¦ täti isän puolelta ¦ apai nagynéni
+lecture|tante maternelle ¦ täti äidin puolelta ¦ anyai nagynéni
+lecture|petit-enfant ¦ lapsenlapsi ¦ unoka
+lecture|beau-père, belle-mère (second mari, seconde femme) ¦ isäpuoli, äitipuoli (toinen mies, toinen vaimo) ¦ mostohaapa, mostohaanya (második férj, második feleség)
+lecture|beau-fils, belle-fille ¦ poikapuoli, tytärpuoli ¦ mostohafiú, mostohalány
+lecture|enfant placé ¦ kasvattilapsi ¦ nevelt gyermek
+lecture|patronyme : « fils de », « fille de » (Hans Pedersen = fils de Peder ; Karen Hansdatter = fille de Hans), jusque vers 1850-1900 ¦ isännimi: ”poika”, ”tytär” (Hans Pedersen = Pederin poika; Karen Hansdatter = Hansin tytär), noin vuoteen 1850–1900 ¦ családnév-képző: „fia”, „lánya” (Hans Pedersen = Peder fia; Karen Hansdatter = Hans lánya), kb. 1850–1900-ig
+lecture|janvier (ancien nom danois, rare dans les registres) ¦ tammikuu (vanha tanskalainen nimi, harvinainen rekistereissä) ¦ január (régi dán név, ritkán az anyakönyvekben)
+lecture|février (ancien nom) ¦ helmikuu (vanha nimi) ¦ február (régi név)
+lecture|mars (ancien nom) ¦ maaliskuu (vanha nimi) ¦ március (régi név)
+lecture|avril (ancien nom) ¦ huhtikuu (vanha nimi) ¦ április (régi név)
+lecture|juin (ancien nom) ¦ kesäkuu (vanha nimi) ¦ június (régi név)
+lecture|juillet (ancien nom) ¦ heinäkuu (vanha nimi) ¦ július (régi név)
+lecture|août (ancien nom) ¦ elokuu (vanha nimi) ¦ augusztus (régi név)
+lecture|septembre (ancien nom) ¦ syyskuu (vanha nimi) ¦ szeptember (régi név)
+lecture|octobre (ancien nom) ¦ lokakuu (vanha nimi) ¦ október (régi név)
+lecture|novembre (ancien nom) ¦ marraskuu (vanha nimi) ¦ november (régi név)
+lecture|décembre (ancien nom) ¦ joulukuu (vanha nimi) ¦ december (régi név)
+lecture|le 3e dimanche après la Trinité (date donnée par les fêtes de l’Église : compte depuis Pâques) ¦ kolmas sunnuntai helluntaista (kirkkojuhlien antama päivämäärä: laskettu pääsiäisestä) ¦ a Szentháromság utáni 3. vasárnap (egyházi ünnepek adják meg: húsvéttól számolva)
+lecture|cinquante (deux vingtaines et demie) ¦ viisikymmentä (kaksi ja puoli kahtakymmentä) ¦ ötven (két és fél húszas)
+lecture|soixante (trois vingtaines) ¦ kuusikymmentä (kolme kahtakymmentä) ¦ hatvan (három húszas)
+lecture|soixante-dix (trois vingtaines et demie) ¦ seitsemänkymmentä (kolme ja puoli kahtakymmentä) ¦ hetven (három és fél húszas)
+lecture|quatre-vingts (quatre vingtaines) ¦ kahdeksankymmentä (neljä kahtakymmentä) ¦ nyolcvan (négy húszas)
+lecture|quatre-vingt-dix (quatre vingtaines et demie) ¦ yhdeksänkymmentä (neljä ja puoli kahtakymmentä) ¦ kilencven (négy és fél húszas)
+lecture|vingt et un, trente-deux : l’unité vient d’abord (« un et vingt ») ¦ kaksikymmentäyksi, kolmekymmentäkaksi: yksikkö tulee ensin (”yksi ja kaksikymmentä”) ¦ huszonegy, harminckettő: az egység jön előbb („egy és húsz”)
+lecture|an, ans ¦ vuosi, vuodet ¦ év, évek
+lecture|mois, semaines, jours ¦ kuukaudet, viikot, päivät ¦ hónapok, hetek, napok
+lecture|fermier d’une ferme (gaard) ¦ gaardin talonpoika ¦ egy gazdaság (gaard) gazdája
+lecture|paysan propriétaire de sa ferme ¦ talonpoika, joka omistaa tilansa ¦ saját birtokán gazdálkodó paraszt
+lecture|fermier à bail (fæste) sur la terre d’un seigneur ¦ vuokraviljelijä (fæste-vuokra) herran maalla ¦ bérlő gazda (fæste bérlet) úri földön
+lecture|petit paysan : une maison avec peu ou pas de terre ¦ pieni talonpoika: talo, jossa vähän maata tai ei lainkaan ¦ kistermelő: ház kevés vagy semmi földdel
+lecture|logé chez un autre, sans maison à soi ¦ toisen talossa asuva, ilman omaa taloa ¦ más házában lakó, saját ház nélkül
+lecture|régisseur d’un domaine ¦ kartanon isännöitsijä ¦ birtok intézője
+# Danois : ce que veut dire un mot des vieux actes
+lecture|den : le (devant une date) ; ou død : mort ¦ den: määräinen artikkeli (päivämäärän edessä); tai død: kuollut ¦ den: a „le” (dátum előtt); vagy død: halott
+lecture|født : né ¦ født: syntynyt ¦ født: született
+lecture|salig : feu, défunt ¦ salig: edesmennyt ¦ salig: néhai, elhunyt
+lecture|gammel : âgé de ¦ gammel: ikäinen ¦ gammel: … éves
+lecture|å (avant 1948 : « Aar » = år, « Gaard » = gård) ¦ å (ennen vuotta 1948: ”Aar” = år, ”Gaard” = gård) ¦ å (1948 előtt: „Aar” = år, „Gaard” = gård)
+lecture|baptisé à la maison puis présenté à l’église ¦ kastettu kotona, sitten esitelty kirkossa ¦ otthon keresztelték, majd a templomban mutatták be
+lecture|le fils du fermier … et de sa femme … ¦ talollisen … ja hänen vaimonsa … poika … ¦ a gazdálkodó … fia és felesége …
+lecture|l’enfant fut porté par … (la marraine) ¦ lapsen kantoi … (kummitäti) ¦ a gyermeket … (a keresztanya) vitte
+lecture|témoins garants : … ¦ avioliiton takaajat: … ¦ tanú-kezesek: …
+lecture|après les bans publiés en chaire ¦ kuulutusten jälkeen saarnastuolista ¦ a szószékről felolvasott közzététel után
+lecture|mort le …, enterré le … ¦ kuoli …, haudattu … ¦ elhunyt …, eltemették …
+lecture|tel dimanche après la Trinité : beaucoup de dates sont données par les dimanches de l’année religieuse ¦ jokin sunnuntai pyhän kolminaisuuden jälkeen: monet päivämäärät ilmoitetaan kirkkovuoden sunnuntaiden mukaan ¦ Trinitatis utáni … vasárnap: sok dátumot az egyházi év vasárnapjai adnak meg
+# Danois : le nom d’une lettre ancienne
+lecture|e gothique ¦ gootti e ¦ gótikus e
+# Danois : l’explication d’une lettre
+lecture|Dans l’écriture gothique des kirkebøger (jusque vers 1875), le e ressemble à un petit n pointu, comme dans la Kurrent allemande. ¦ Kirkonkirjojen goottilaisessa käsialassa (noin vuoteen 1875 asti) e muistuttaa pientä terävää n:ää, kuten saksalaisessa Kurrent-kirjoituksessa. ¦ A kirkebøger gótikus írásában (kb. 1875-ig) az e egy kis, hegyes n-re hasonlít, mint a német Kurrent írásban.
+# Danois : le nom d’une lettre ancienne
+lecture|aa = å ¦ aa = å ¦ aa = å
+# Danois : l’explication d’une lettre
+lecture|Jusqu’en 1948, å s’écrivait « aa » : « Aar » = år, « Gaard » = gård, « Daab » = dåb. Cherche les deux formes. ¦ Vuoteen 1948 asti å kirjoitettiin ”aa”: ”Aar” = år, ”Gaard” = gård, ”Daab” = dåb. Etsi molemmat muodot. ¦ 1948-ig az å-t „aa”-ként írták: „Aar” = år, „Gaard” = gård, „Daab” = dåb. Keresd mindkét alakot.
+# Danois : le nom d’une lettre ancienne
+lecture|ø (o barré) ¦ ø (viistoviivallinen o) ¦ ø (áthúzott o)
+# Danois : l’explication d’une lettre
+lecture|Le trait est parfois un petit tréma (ö) ou oublié. La recherche accepte « o » et « oe » : tape « son » ou « soen » pour « Søn ». ¦ Viiva on joskus pieni umlaut (ö) tai se on jätetty pois. Haku hyväksyy ”o” ja ”oe”: kirjoita ”ääni” tai ”soen” hakeaksesi ”Søn”. ¦ A vonás néha egy kis umlaut (ö), vagy elmarad. A keresés elfogadja az „o”-t és az „oe”-t: „son” vagy „soen” a „Søn”-höz.
+# Danois : le titre d’un exercice de lecture
+lecture|Un baptême de 1802 ¦ Kaste vuodelta 1802 ¦ Egy 1802-es keresztelő
+# Danois : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). L’enfant, baptisé à la maison, est ensuite présenté à l’église ; « aa » = å. ¦ Harjoitusta varten kirjoitettu mallipätkä (kuvitteellisia henkilöitä). Lapsi, joka on kastettu kotona, esitellään sen jälkeen kirkossa; ”aa” = å. ¦ Gyakorlathoz írt mintaszöveg (kitalált személyek). A gyermeket otthon keresztelték, majd a templomban mutatták be; „aa” = å.
+# Danois : la note d’un exercice
+lecture|aa = å : Gaardmand = gårdmand, fermier ¦ aa = å: Gaardmand = gårdmand, talollinen ¦ aa = å: Gaardmand = gårdmand, gazdálkodó
+lecture|Søn = fils ¦ Søn = poika ¦ Søn = fiú
+lecture|kaldet = appelé (le prénom donné) ¦ kaldet = nimetty (annettu etunimi) ¦ kaldet = nevezett (a kapott keresztnév)
+# Allemand : présentation
+lecture|Registres d’Allemagne, d’Autriche, de Suisse alémanique, d’Alsace-Moselle (1871-1918) et des colonies allemandes d’Europe de l’Est. Écriture le plus souvent en Kurrent (onglet ✍️ Les lettres). ¦ Rekisterit Saksasta, Itävallasta, saksankielisestä Sveitsistä, Elsass-Lothringenista (1871–1918) ja Itä-Euroopan saksalaisista siirtokunnista. Käsiala on useimmiten Kurrent (välilehti ✍️ Kirjaimet). ¦ Németország, Ausztria, a német nyelvű Svájc, Elzász-Lotaringia (1871–1918) és Kelet-Európa német gyarmatainak anyakönyvei. Az írás legtöbbször Kurrent (✍️ A betűk fül).
+# Allemand : ce que veut dire un mot des vieux actes
+lecture|né, née (et aussi « née » devant le nom de jeune fille : « Anna geb. Schmidt ») ¦ syntynyt (ja myös ”syntynyt” tyttönimen edessä: ”Anna geb. Schmidt”) ¦ született (és „született” a leánykori név előtt: „Anna geb. Schmidt”)
+lecture|l’enfant baptisé ¦ kastettu lapsi ¦ a megkeresztelt gyermek
+lecture|parrain (ou témoin du baptême) ¦ kummisetä (tai kasteen todistaja) ¦ keresztapa (vagy keresztelési tanú)
+lecture|témoins du baptême (les parrains) ¦ kasteen todistajat (kummit) ¦ keresztelési tanúk (a keresztszülők)
+lecture|enfant trouvé ¦ löytölapsi ¦ talált gyermek
+lecture|baptême d’urgence (ondoiement) : l’enfant risquait de mourir ¦ hätäkaste (ondoiement): lapsi oli hengenvaarassa ¦ sürgős keresztelés (házi keresztelő): a gyermek életveszélyben volt
+lecture|garçon (enfant) ¦ poika (lapsi) ¦ fiú (gyermek)
+lecture|marié (à l’église) ¦ vihitty (kirkossa) ¦ templomban összeházasodott
+lecture|mariage (l’union) ¦ avioliitto (liitto) ¦ házasság (a frigy)
+lecture|marié (mot latin des registres) ¦ vihitty (latinankielinen sana rekistereissä) ¦ összeházasodott (latin szó az anyakönyvekben)
+lecture|fiancé, le marié ¦ kihlattu, sulhanen ¦ vőlegény, a férj
+lecture|fiancée, la mariée ¦ morsian, kihlattu ¦ menyasszony, a feleség
+lecture|les bans (annonces du mariage) ; publié ¦ kuulutukset (avioliiton ilmoitukset); julkaistu ¦ házassági közzététel; közzétett
+lecture|les époux, le couple ¦ puolisot, pari ¦ a házastársak, a pár
+lecture|époux, conjoint ¦ puoliso, aviopuoliso ¦ házastárs
+lecture|témoins du mariage ¦ avioliiton todistajat ¦ házassági tanúk
+lecture|mourut ¦ kuoli ¦ meghalt
+lecture|décédé, défunt ¦ kuollut, edesmennyt ¦ elhunyt, néhai
+lecture|enterrement, sépulture ¦ hautajaiset, hautaus ¦ temetés, sírhely
+lecture|feu, défunt (« des sel. Johann » = de feu Jean) ¦ edesmennyt (”des sel. Johann” = edesmenneen Johannin) ¦ néhai, elhunyt („des sel. Johann” = néhai Johann)
+lecture|feu, défunt (autrefois) ¦ edesmennyt (ennen) ¦ néhai, elhunyt (régebben)
+lecture|corps (du défunt) ¦ vainaja (kuolleen ruumis) ¦ az elhunyt holtteste
+lecture|attaque, apoplexie (cause de mort) ¦ aivohalvaus, apopleksia (kuolinsyy) ¦ szélütés, apoplexia (halálok)
+lecture|consomption, souvent la tuberculose ¦ kulutustauti, usein tuberkuloosi ¦ tüdővész, gyakran tuberkulózis
+lecture|vieillesse, faiblesse de l’âge ¦ vanhuus, iän aiheuttama heikkous ¦ öregkor, kor okozta gyengeség
+lecture|hydropisie (ventre gonflé d’eau) ¦ vesipöhö (vatsa täynnä vettä) ¦ vízkór (vízzel dagadt has)
+lecture|laisse (après sa mort : une veuve, des enfants) ¦ jättää jälkeensä (kuoltuaan: leskensä, lapsia) ¦ hátrahagy (halála után: özvegy, gyermekek)
+lecture|curé (catholique) ou pasteur (protestant) ¦ kirkkoherra (katolinen) tai pappi (protestanttinen) ¦ katolikus plébános vagy protestáns lelkész
+lecture|luthérien ¦ luterilainen ¦ evangélikus
+lecture|réformé (calviniste) ¦ reformoitu (kalvinisti) ¦ református (kálvinista)
+lecture|d’ici, de ce lieu ¦ täältä, tästä paikasta ¦ innen, erről a helyről
+lecture|d’ici, de cette paroisse ¦ täältä, tästä seurakunnasta ¦ innen, ebből a plébániáról
+lecture|demeurant ¦ asuva ¦ lakó
+lecture|habitant ¦ asukas ¦ lakos
+lecture|bourgeois (habitant reconnu d’une ville) ¦ kaupunkilainen (tunnustettu kaupungin asukas) ¦ polgár (a város elismert lakosa)
+lecture|commune (ou paroisse) ¦ kunta (tai seurakunta) ¦ község (vagy plébánia)
+lecture|ferme, cour ¦ talo, pihapiiri ¦ gazdaság, udvar
+lecture|maison numéro ¦ talon numero ¦ házszám
+lecture|bureau de l’état civil (à partir de 1874-1876) ¦ siviilirekisteritoimisto (vuodesta 1874–1876) ¦ anyakönyvi hivatal (1874–1876-tól)
+lecture|officier de l’état civil ¦ siviilirekisterinpitäjä ¦ anyakönyvvezető
+lecture|le même, la même, de celui-ci ¦ sama, samaa, tämän ¦ ugyanaz, ugyanaz a, ennek a
+lecture|sans ¦ ilman ¦ nélkül
+lecture|du, de la (« Sohn des Michael » = fils de Michel) ¦ ... (”Sohn des Michael” = Mikaelin poika) ¦ a(z) („Sohn des Michael” = Michael fia)
+lecture|parents (le père et la mère) ¦ vanhemmat (isä ja äiti) ¦ szülők (apa és anya)
+lecture|janvier (Jänner : Autriche, Bavière) ¦ tammikuu (Jänner: Itävalta, Baijeri) ¦ január (Jänner: Ausztria, Bajorország)
+lecture|juin (Brachmonat : ancien nom) ¦ kesäkuu (Brachmonat: vanha nimi) ¦ június (Brachmonat: régi név)
+lecture|juillet (Heumonat : ancien nom) ¦ heinäkuu (Heumonat: vanha nimi) ¦ július (Heumonat: régi név)
+lecture|septembre (Herbstmonat : ancien nom) ¦ syyskuu (Herbstmonat: vanha nimi) ¦ szeptember (Herbstmonat: régi név)
+lecture|octobre (Weinmonat : ancien nom) ¦ lokakuu (Weinmonat: vanha nimi) ¦ október (Weinmonat: régi név)
+lecture|novembre (Wintermonat : ancien nom) ¦ marraskuu (Wintermonat: vanha nimi) ¦ november (Wintermonat: régi név)
+lecture|décembre (Christmonat : ancien nom) ¦ joulukuu (Christmonat: vanha nimi) ¦ december (Christmonat: régi név)
+lecture|septembre, octobre, novembre, décembre (7e, 8e, 9e, 10e mois du calendrier romain) ¦ syyskuu, lokakuu, marraskuu, joulukuu (roomalaisen kalenterin 7., 8., 9. ja 10. kuukausi) ¦ szeptember, október, november, december (a római naptár 7., 8., 9., 10. hónapja)
+lecture|mil huit cent (1800) ¦ tuhat kahdeksansataa (1800) ¦ ezernyolcszáz (1800)
+lecture|mil sept cent (1700) ¦ tuhat seitsemänsataa (1700) ¦ ezerhétszáz (1700)
+lecture|le premier, le deuxième, le troisième (jour) ¦ ensimmäinen, toinen, kolmas (päivä) ¦ az első, a második, a harmadik (nap)
+lecture|vingt et un (on dit « un et vingt ») ¦ kaksikymmentäyksi (sanotaan ”yksi ja kaksikymmentä”) ¦ huszonegy (úgy mondják: „egy és húsz”)
+lecture|heure ¦ tunti ¦ óra
+lecture|paysan, cultivateur ¦ talonpoika, viljelijä ¦ paraszt, gazdálkodó
+lecture|laboureur ¦ maanviljelijä, auralla kyntäjä ¦ szántóvető
+lecture|petit paysan qui a une maison mais presque pas de terre ¦ pieni talonpoika, jolla on talo mutta lähes ei lainkaan maata ¦ kisparaszt, akinek van háza, de szinte nincs földje
+lecture|pâtre, gardien de troupeau ¦ paimen, karjapaimen ¦ pásztor, juhász
+lecture|marchand, négociant ¦ kauppias, kauppamies ¦ kereskedő, üzletember
+lecture|petit commerçant, épicier ¦ pienkauppias, kauppias ¦ kiskereskedő, fűszeres
+lecture|voiturier, charretier ¦ ajuri, rahtikuski ¦ fuvaros, szekeres
+lecture|garde forestier ¦ metsänvartija ¦ erdész
+lecture|geboren, geborene : né, née (nom de jeune fille) ¦ geboren, geborene: syntynyt (tyttönimi) ¦ geboren, geborene: született (leánykori név)
+lecture|getauft : baptisé ¦ getauft: kastettu ¦ getauft: megkeresztelt
+lecture|gestorben : mort ¦ gestorben: kuollut ¦ gestorben: meghalt
+lecture|begraben : enterré ¦ begraben: haudattu ¦ begraben: eltemetett
+lecture|copuliert : marié ¦ copuliert: vihitty ¦ copuliert: összeházasodott
+lecture|selig : feu, défunt ¦ selig: edesmennyt ¦ selig: néhai, elhunyt
+lecture|Witwe, Witwer : veuve, veuf ¦ Witwe, Witwer: leski (nainen), leski (mies) ¦ Witwe, Witwer: özvegy asszony, özvegyember
+lecture|evangelisch, katholisch : protestant, catholique ¦ evangelisch, katholisch: protestantti, katolinen ¦ evangelisch, katholisch: protestáns, katolikus
+lecture|mm, nn : la lettre est doublée (« kom̄en » = kommen) ¦ mm, nn: kirjain on kaksinkertainen (”kom̄en” = kommen) ¦ mm, nn: a betű kettőzött („kom̄en” = kommen)
+lecture|En l’an du Christ …, le … ¦ Kristuksen vuonna …, päivänä … ¦ Krisztus urunk évében …, a(z) …
+lecture|est né et a été baptisé le … ¦ syntyi ja kastettiin … ¦ született és megkeresztelték …
+lecture|fils légitime de … et de … (« der » : la mère, souvent suivie de « geb. » et son nom de jeune fille) ¦ avioliittoon syntynyt poika …:n ja …:n (”der”: äiti, usein seuraa ”geb.” ja tyttönimi) ¦ … törvényes fia és … (a „der” az anyát jelöli, gyakran a „geb.” és a leánykori név követi)
+lecture|furent unis par le mariage ¦ vihittiin avioliittoon ¦ házasságot kötöttek
+lecture|mourut … et fut enterré le … ¦ kuoli … ja haudattiin … ¦ meghalt … és eltemették …
+lecture|âgé de … ans … mois … jours ¦ … vuotias, … kuukautta, … päivää ¦ … éves, … hónapos, … napos
+lecture|Devant l’officier de l’état civil soussigné a comparu aujourd’hui (état civil après 1874-1876) ¦ Allekirjoittaneen siviilirekisterinpitäjän eteen saapui tänään (siviilirekisteri vuosien 1874–1876 jälkeen) ¦ Az alulírott anyakönyvvezető előtt ma megjelent (anyakönyvezés 1874–1876 után)
+lecture|connu personnellement (de l’officier) ¦ henkilökohtaisesti tuttu (virkamiehelle) ¦ személyesen ismert (a tisztviselő által)
+lecture|et a déclaré que … ¦ ja ilmoitti, että … ¦ és kijelentette, hogy …
+lecture|lu, approuvé et signé (fin d’un acte d’état civil) ¦ Luettu, hyväksytty ja allekirjoitettu ¦ felolvasva, jóváhagyva és aláírva (anyakönyvi bejegyzés vége)
+# Allemand : le nom d’une lettre ancienne
+lecture|e de la Kurrent ¦ e Kurrentissa ¦ Kurrent e
+# Allemand : l’explication d’une lettre
+lecture|En Kurrent (écriture allemande ancienne), le e ressemble à un petit n étroit : deux petits traits pointus. C’est le piège le plus courant. ¦ Kurrent-kirjoituksessa (vanha saksalainen käsiala) e muistuttaa kapeaa pientä n:ää: kaksi terävää viivaa. Tämä on yleisin sudenkuoppa. ¦ A Kurrent (régi német írás) e-je egy keskeny n-re hasonlít: két kis hegyes vonás. Ez a leggyakoribb csapda.
+# Allemand : le nom d’une lettre ancienne
+lecture|u avec son petit arc ¦ u pienellä kaarella ¦ u kis ívvel
+# Allemand : l’explication d’une lettre
+lecture|Le u et le n se ressemblent (des petits traits) : le u porte un petit arc au-dessus (« u-Bogen ») pour le reconnaître. ¦ u ja n näyttävät samalta (lyhyitä viivoja): u:n yllä on pieni kaari (”u-Bogen”), jonka avulla sen tunnistaa. ¦ Az u és az n hasonlít (rövid vonások): az u fölött kis ív van („u-Bogen”), ezzel ismerhető fel.
+# Allemand : le nom d’une lettre ancienne
+lecture|h bouclé sous la ligne ¦ h silmukalla rivin alapuolella ¦ h hurokkal a sor alatt
+# Allemand : l’explication d’une lettre
+lecture|Le h de la Kurrent descend sous la ligne en faisant une boucle. ¦ Kurrentin h laskeutuu rivin alle silmukkaan. ¦ A Kurrent h-ja hurokkal a sor alá nyúlik.
+# Allemand : le nom d’une lettre ancienne
+lecture|s de fin de mot ¦ s sanan lopussa ¦ szóvégi s
+# Allemand : l’explication d’une lettre
+lecture|Au début et au milieu du mot : le s long (ſ). À la fin du mot : un petit s rond, fermé comme un 6 couché. ¦ Sanan alussa ja keskellä: pitkä s (ſ). Sanan lopussa: pieni pyöreä s, suljettu kuin makaava 6. ¦ A szó elején és közepén: hosszú s (ſ). A szó végén: kis, kerek s, zárva, mint egy fekvő 6-os.
+# Allemand : le nom d’une lettre ancienne
+lecture|ß (eszett) ¦ ß (eszett) ¦ ß (eszett)
+# Allemand : comment se lit une lettre
+lecture|ss ¦ ss ¦ ss
+# Allemand : l’explication d’une lettre
+lecture|Le ß vient d’un s long suivi d’un z : « Fuß » = Fuss. Dans la recherche, ß et ss sont pareils. ¦ ß syntyy pitkästä s:stä, jota seuraa z: ”Fuß” = Fuss. Haussa ß ja ss ovat samat. ¦ A ß egy hosszú s-ből és egy z-ből származik: „Fuß” = Fuss. A keresésben a ß és az ss egyformák.
+# Allemand : le nom d’une lettre ancienne
+lecture|trait sur m ou n ¦ viiva m:n tai n:n päällä ¦ vonás m vagy n fölött
+# Allemand : comment se lit une lettre
+lecture|mm, nn ¦ mm, nn ¦ mm, nn
+# Allemand : l’explication d’une lettre
+lecture|Un trait au-dessus du m ou du n veut dire qu’il est doublé : « kom̄en » = kommen. ¦ Viiva m:n tai n:n päällä tarkoittaa, että se on kaksinkertainen: ”kom̄en” = kommen. ¦ Az m vagy n fölötti vonás azt jelenti, hogy kettőződik: „kom̄en” = kommen.
+# Allemand : le nom d’une lettre ancienne
+lecture|trémas ä, ö, ü ¦ umlautit ä, ö, ü ¦ umlaut ä, ö, ü
+# Allemand : l’explication d’une lettre
+lecture|Les trémas s’écrivent souvent comme deux petits traits, ou un petit e au-dessus ; on trouve aussi « ae, oe, ue » (Mueller = Müller). La recherche ne tient pas compte des trémas. ¦ Umlautit kirjoitetaan usein kahtena lyhyenä viivana tai pienenä e:nä kirjaimen päällä; esiintyy myös ”ae, oe, ue” (Mueller = Müller). Haku ei huomioi umlauteja. ¦ Az umlautot gyakran két kis vonással vagy egy kis e-vel jelölik a betű fölött; előfordul az „ae, oe, ue” is (Mueller = Müller). A keresés nem veszi figyelembe az umlautokat.
+# Allemand : le nom d’une lettre ancienne
+lecture|Kurrent et Sütterlin ¦ Kurrent ja Sütterlin ¦ Kurrent és Sütterlin
+# Allemand : l’explication d’une lettre
+lecture|La Kurrent est penchée et pointue (jusqu’au début du XXe siècle). La Sütterlin, plus droite et arrondie, a été enseignée en Allemagne à partir de 1915 et abandonnée en 1941. Les mêmes pièges (e / n, u / n) valent pour les deux. ¦ Kurrent on kallellaan ja terävä (1900-luvun alkuun asti). Sütterlin, pystympi ja pyöreämpi, opetettiin Saksassa vuodesta 1915 ja se hylättiin vuonna 1941. Samat sudenkuopat (e/n, u/n) koskevat molempia. ¦ A Kurrent dőlt és hegyes (a XX. század elejéig). A Sütterlin egyenesebb és lekerekítettebb; Németországban 1915-től tanították, 1941-ben hagyták el. Ugyanazok a csapdák (e / n, u / n) érvényesek mindkettőre.
+# Allemand : le titre d’un exercice de lecture
+lecture|Une Taufe (baptême) de 1823 ¦ Taufe (kaste) vuodelta 1823 ¦ Egy Taufe (keresztelő) 1823-ból
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Hornung » est l’ancien nom de février ; « geb. » = née. ¦ Harjoitusta varten kirjoitettu mallipätkä (kuvitteellisia henkilöitä). ”Hornung” on helmikuun vanha nimi; ”geb.” = syntynyt. ¦ Gyakorlathoz írt mintaszöveg (kitalált személyek). A „Hornung” a február régi neve; a „geb.” = született.
+# Allemand : la note d’un exercice
+lecture|Hornung = février (ancien nom allemand) ¦ Hornung = helmikuu (vanha saksankielinen nimi) ¦ Hornung = február (régi német név)
+lecture|geb. = geborene : née (son nom de jeune fille suit) ¦ geb. = geborene: syntynyt (tyttönimi seuraa) ¦ geb. = geborene: született (utána a leánykori név következik)
+lecture|ſ (s long) = s ¦ ſ (pitkä s) = s ¦ ſ (hosszú s) = s
+lecture|Pathe, Pathen : parrain(s), ancienne orthographe de Pate ¦ Pathe, Pathen: kummisetä/kummisedät, Pate-sanan vanha kirjoitusasu ¦ Pathe, Pathen: keresztapa, keresztapák (a Pate régi helyesírása)
+# Allemand : le titre d’un exercice de lecture
+lecture|Un décès de 1867 ¦ Kuolema vuodelta 1867 ¦ Egy 1867-es haláleset
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Wittwe » = veuve, « alt » = âgée de. ¦ Harjoitusta varten kirjoitettu mallipätkä (kuvitteellisia henkilöitä). ”Wittwe” = leski; ”alt” = ikäinen. ¦ Gyakorlathoz írt mintaszöveg (kitalált személyek). A „Wittwe” = özvegy, „alt” = … éves.
+# Allemand : la note d’un exercice
+lecture|Jänner = janvier (Autriche, Bavière) ¦ Jänner = tammikuu (Itävalta, Baijeri) ¦ Jänner = január (Ausztria, Bajorország)
+lecture|Wittwe = Witwe : veuve ¦ Wittwe = Witwe: leski ¦ Wittwe = Witwe: özvegy
+# Anglais : présentation
+lecture|Registres paroissiaux anglais (« parish registers », Church of England), état civil britannique et irlandais, recensements (Royaume-Uni dès 1841, États-Unis dès 1790, Canada), listes de passagers d’Ellis Island (1892-1924). Les registres catholiques d’Irlande sont souvent en latin (choisis la langue « Latin »). ¦ Englantilaiset seurakuntarekisterit (”parish registers”, Englannin kirkko), brittiläinen ja irlantilainen siviilirekisteröinti, väestönlaskennat (Yhdistynyt kuningaskunta vuodesta 1841, Yhdysvallat vuodesta 1790, Kanada), Ellis Islandin matkustajaluettelot (1892-1924). Irlannin katolisten rekisterit ovat usein latinaksi (valitse kieleksi ”Latina”). ¦ Angol egyházi anyakönyvek („parish registers”, Church of England), brit és ír polgári anyakönyvezés, népszámlálások (az Egyesült Királyságban 1841-től, az Egyesült Államokban 1790-től, Kanadában), az Ellis Island-i utaslisták (1892–1924). Az ír katolikus anyakönyvek gyakran latin nyelvűek (válassza a „Latin” nyelvet).
+# Anglais : ce que veut dire un mot des vieux actes
+lecture|baptisé (« christened » : a reçu le baptême et son prénom) ¦ kastettu (”christened”: on saanut kasteen ja etunimen) ¦ megkeresztelt („christened”: megkapta a keresztséget és a keresztnevét)
+lecture|naissance ¦ syntymä ¦ születés
+lecture|fils de ¦ …:n poika ¦ fia
+lecture|fille de ¦ …:n tytär ¦ lánya
+lecture|né hors mariage ¦ syntynyt avioliiton ulkopuolella ¦ házasságon kívül született
+lecture|enfant naturel (né hors mariage) ¦ avioton lapsi (syntynyt avioliiton ulkopuolella) ¦ természetes gyermek (házasságon kívül született)
+lecture|père présumé (d’un enfant né hors mariage) ¦ oletettu isä (avioliiton ulkopuolella syntyneen lapsen) ¦ feltételezett apa (házasságon kívül született gyermeké)
+lecture|illégitime (mot ancien) ¦ avioton (vanha sana) ¦ törvénytelen (régi szó)
+lecture|parrain, marraine ¦ kummisetä, kummitäti ¦ keresztapa, keresztanya
+lecture|ondoyé à la maison (baptême d’urgence), parfois « received into the church » plus tard ¦ kastettu kotona (hätäkaste), joskus myöhemmin ”received into the church” ¦ házi keresztelésben részesült (sürgősségi keresztelés), később néha „received into the church” (az egyházba fogadva)
+lecture|baptême terminé à l’église après un ondoiement ¦ kaste suoritettu kirkossa hätäkasteen jälkeen ¦ a keresztelés az egyházban fejeződött be a házi keresztelés után
+lecture|marié(e) ¦ naimisissa ¦ házas
+lecture|après publication des bans ¦ kuulutusten jälkeen ¦ a házassági kihirdetések után
+lecture|avec une licence (dispense des bans, souvent payée) ¦ erityisluvalla (vapautus kuulutuksista, usein maksullinen) ¦ engedéllyel (a kihirdetések alól felmentve, gyakran fizetve)
+lecture|célibataire (homme jamais marié) ¦ naimaton (mies, joka ei ole koskaan mennyt naimisiin) ¦ nőtlen (soha nem házasodott férfi)
+lecture|célibataire (femme jamais mariée) — pas une fileuse ! ¦ naimaton (nainen, joka ei ole koskaan mennyt naimisiin) — ei kehrääjä! ¦ hajadon (soha nem házasodott nő) — nem fonónő!
+lecture|veuve (« relict of John » = veuve de John) ¦ leski (”relict of John” = Johnin leski) ¦ özvegy („relict of John” = John özvegye)
+lecture|majeur (21 ans ou plus) ¦ täysi-ikäinen (21-vuotias tai vanhempi) ¦ nagykorú (21 éves vagy idősebb)
+lecture|mineur (moins de 21 ans) ¦ alaikäinen (alle 21-vuotias) ¦ kiskorú (21 évnél fiatalabb)
+lecture|la mariée, le marié ¦ morsian, sulhanen ¦ a menyasszony, a vőlegény
+lecture|en présence de ¦ läsnä ollessa ¦ jelenlétében
+lecture|condition ou métier (colonne de l’acte) ¦ sääty tai ammatti (asiakirjan sarake) ¦ állapot vagy foglalkozás (az anyakönyv rovata)
+lecture|sa marque : la personne ne savait pas signer ¦ hänen merkkinsä: henkilö ei osannut kirjoittaa ¦ keresztjele: a személy nem tudott aláírni
+lecture|feu (« son of the late John » = fils de feu John) ¦ edesmennyt (”son of the late John” = edesmenneen Johnin poika) ¦ néhai („son of the late John” = néhai John fia)
+lecture|domicile (colonne de l’acte de sépulture) ¦ asuinpaikka (hautausasiakirjan sarake) ¦ lakóhely (temetési bejegyzés rovata)
+lecture|petit enfant ¦ pikkulapsi ¦ kisgyermek
+lecture|indigent (enterré aux frais de la paroisse) ¦ köyhä (haudattu seurakunnan kustannuksella) ¦ szegény (a plébánia költségén temetve)
+lecture|hospice des pauvres (maison de travail) ¦ köyhäintalo (työlaitos) ¦ szegényház (munkaház)
+lecture|cause du décès ¦ kuoleman syy ¦ a halál oka
+lecture|déclarant (qui est venu déclarer le décès) ¦ ilmoittaja (joka tuli ilmoittamaan kuolemasta) ¦ bejelentő (aki bejelentette a halálesetet)
+lecture|cimetière autour de l’église ¦ kirkkomaa kirkon ympärillä ¦ a templom körüli temető
+lecture|dépérissement (souvent la tuberculose) ¦ hiipuminen (usein tuberkuloosi) ¦ sorvadás (gyakran tuberkulózis)
+lecture|prêtre de la paroisse (titres anglicans) ¦ seurakunnan pappi (anglikaaniset arvonimet) ¦ a plébánia papja (anglikán címek)
+lecture|officier de l’état civil (Angleterre dès 1837, Irlande dès 1864) ¦ siviilirekisterinpitäjä (Englanti vuodesta 1837, Irlanti vuodesta 1864) ¦ anyakönyvvezető (Angliában 1837-től, Írországban 1864-től)
+lecture|commune, canton (Nord de l’Angleterre, États-Unis, Canada) ¦ kunta, kihlakunta (Pohjois-Englanti, Yhdysvallat, Kanada) ¦ település, járás (Észak-Anglia, Egyesült Államok, Kanada)
+lecture|comté ¦ piirikunta (county) ¦ megye
+lecture|le même, la même chose ¦ sama, samaa ¦ ugyanaz, ugyanaz a dolog
+lecture|paysan propriétaire de sa terre ¦ talonpoika, joka omistaa maansa ¦ saját földjének tulajdonában lévő paraszt
+lecture|écuyer (homme de rang) ¦ esquire (arvostettu mies) ¦ esquire (nemes rangú férfi)
+lecture|gentilhomme, homme de bonne condition ¦ herrasmies, hyvässä asemassa oleva mies ¦ gentleman, jó családból származó férfi
+lecture|ancien style : calendrier julien (Angleterre jusqu’en 1752) ¦ vanha tyyli: juliaaninen kalenteri (Englannissa vuoteen 1752) ¦ régi stílus: julián naptár (Angliában 1752-ig)
+lecture|nouveau style : calendrier grégorien ¦ uusi tyyli: gregoriaaninen kalenteri ¦ új stílus: gergely-naptár
+lecture|avant 1752, l’année commençait le 25 mars en Angleterre : janvier à mars 1723/4 = 1724 pour nous ¦ ennen vuotta 1752 vuosi alkoi Englannissa 25. maaliskuuta: tammi–maaliskuu 1723/4 = 1724 meidän laskutavallamme ¦ 1752 előtt Angliában március 25-én kezdődött az év: 1723/4 januárjától márciusig = számunkra 1724
+lecture|père, mère ¦ isä, äiti ¦ apa, anya
+lecture|petit-fils, petite-fille, petit-enfant ¦ pojan- tai tyttärenpoika, pojan- tai tyttärentytär, lapsenlapsi ¦ unokafiú, unokalány, unoka
+lecture|cousin, cousine (autrefois aussi neveu ou nièce) ¦ serkku (ennen myös veljen tai sisaren poika tai tytär) ¦ unokatestvér (régen unokaöcs vagy unokahúg is)
+lecture|mari, épouse ¦ aviomies, vaimo ¦ férj, feleség
+lecture|beau-père, belle-mère (autrefois aussi pour le second conjoint d’un parent) ¦ appi, anoppi (ennen myös vanhemman toinen puoliso) ¦ após, anyós (régen szülő második házastársát is)
+lecture|gendre, belle-fille (autrefois aussi beau-fils : l’enfant du conjoint) ¦ vävy, miniä (ennen myös puolison lapsi) ¦ vő, menye (régen mostohafiú is: a házastárs gyermeke)
+lecture|chef de famille (recensement) ¦ perheen pää (väestönlaskenta) ¦ családfő (népszámlálás)
+lecture|instant : de ce mois-ci (« the 5th inst. ») ¦ tämän kuun (”the 5th inst.”) ¦ instant: e hónapbeli („the 5th inst.”)
+lecture|ultimo : du mois dernier ¦ viime kuun (ultimo) ¦ ultimo: az előző hónapé
+lecture|un, deux, trois ¦ yksi, kaksi, kolme ¦ egy, kettő, három
+lecture|quatre, cinq, six ¦ neljä, viisi, kuusi ¦ négy, öt, hat
+lecture|sept, huit, neuf, dix ¦ seitsemän, kahdeksan, yhdeksän, kymmenen ¦ hét, nyolc, kilenc, tíz
+lecture|onze, douze ¦ yksitoista, kaksitoista ¦ tizenegy, tizenkettő
+lecture|vingt, trente, quarante ¦ kaksikymmentä, kolmekymmentä, neljäkymmentä ¦ húsz, harminc, negyven
+lecture|cinquante à quatre-vingt-dix ¦ viisikymmentä–yhdeksänkymmentä ¦ ötven-kilencven
+lecture|cent, mille ¦ sata, tuhat ¦ száz, ezer
+lecture|vingt (« three score and ten » = 70) ¦ kaksikymmentä (”three score and ten” = 70) ¦ húsz („three score and ten” = 70)
+lecture|le 4 (du mois) ¦ kuukauden 4. päivä ¦ a hónap 4. napja
+lecture|la …e année du règne de (date par le règne du roi ou de la reine) ¦ …. hallitusvuosi (ajanlasku kuninkaan tai kuningattaren hallituskauden mukaan) ¦ uralkodásának …. évében (dátum a király vagy a királynő uralkodása szerint)
+lecture|ouvrier agricole ¦ maatyöläinen ¦ mezőgazdasági munkás
+lecture|petit cultivateur ¦ pieni viljelijä ¦ kistermelő
+lecture|fermier, cultivateur ¦ vuokraviljelijä, viljelijä ¦ bérlő gazda, földműves
+lecture|cordonnier (qui fait des chaussures neuves) ¦ suutari (tekee uusia kenkiä) ¦ cipész (aki új cipőt készít)
+lecture|mineur de charbon ¦ kivihiilikaivosmies ¦ szénbányász
+lecture|cabaretier, aubergiste ¦ kapakoitsija, majatalonpitäjä ¦ kocsmáros, fogadós
+lecture|couturière ¦ ompelija ¦ varrónő
+lecture|blanchisseuse ¦ pesijä ¦ mosónő
+lecture|charretier ¦ ajuri ¦ szekeres
+lecture|employé de bureau ; aussi clerc d’église ¦ toimistovirkailija; myös kirkkoneuvoston kirjuri ¦ irodai alkalmazott; egyházi jegyző is
+lecture|chef du ménage (recensement) ¦ talouden päämies (väestönlaskenta) ¦ háztartásfő (népszámlálás)
+lecture|épouse, fils, fille (lien avec le chef) ¦ vaimo, poika, tytär (suhde päämieheen) ¦ feleség, fiú, lány (kapcsolat a családfővel)
+lecture|domestique ; female servant, male servant (1841) ¦ palvelija; palvelijatar, renki (1841) ¦ cseléd; női cseléd, férfi cseléd (1841)
+lecture|locataire d’une chambre, pensionnaire, en visite ¦ huoneenvuokraaja, kostaja, vieras ¦ szobabérlő, albérlő, vendég
+lecture|independent : vit de ses rentes (1841) ¦ itsenäinen: elää tuloillaan (1841) ¦ független: rentierből él (1841)
+lecture|apprenti ¦ oppipoika ¦ tanonc
+lecture|écolier, écolière (enfant qui va à l’école) ¦ koululainen, koulutyttö (lapsi, joka käy koulua) ¦ iskolás (iskolába járó gyermek)
+lecture|compagnon (ouvrier qualifié) ¦ kisälli (pätevä työntekijä) ¦ legény (képzett munkás)
+lecture|not known : inconnu ¦ tuntematon ¦ ismeretlen
+lecture|unmarried : célibataire ¦ naimaton ¦ nőtlen / hajadon
+lecture|married : marié(e) ¦ naimisissa ¦ házas
+lecture|widow(er) : veuf, veuve ¦ leski ¦ özvegy
+lecture|né dans ce comté : yes / no (recensement de 1841) ¦ syntynyt tässä läänissä: kyllä / ei (väestönlaskenta 1841) ¦ ebben a megyében született: igen / nem (1841-es népszámlálás)
+lecture|né en Écosse, en Irlande, à l’étranger (« Foreign parts ») ¦ syntynyt Skotlannissa, Irlannissa, ulkomailla (”Foreign parts”) ¦ Skóciában, Írországban, külföldön született („Foreign parts”)
+lecture|en 1841, les âges des plus de 15 ans sont arrondis aux 5 ans en dessous : « 40 » = de 40 à 44 ans ¦ vuonna 1841 yli 15-vuotiaiden ikä pyöristettiin alaspäin 5 vuoden tarkkuudella: ”40” = 40–44-vuotias ¦ 1841-ben a 15 év felettiek korát lefelé kerekítették az 5 évesre: „40” = 40–44 év
+lecture|naturalisé, étranger (alien), premiers papiers déposés (recensements 1900-1930) ¦ naturalisoitu, ulkomaalainen (alien), ensimmäiset paperit jätetty (väestönlaskennat 1900–1930) ¦ honosított, külföldi (alien), első iratok benyújtva (1900–1930-as népszámlálások)
+lecture|lien avec le chef de famille (colonne du recensement) ¦ suhde perheen päähän (väestönlaskennan sarake) ¦ kapcsolat a családfővel (népszámlálási rovat)
+lecture|année d’arrivée aux États-Unis ¦ saapumisvuosi Yhdysvaltoihin ¦ az Egyesült Államokba érkezés éve
+lecture|liste des passagers étrangers (Ellis Island) ¦ ulkomaisten matkustajien luettelo (Ellis Island) ¦ külföldi utasok listája (Ellis Island)
+lecture|dernière résidence (avant le départ) ¦ viimeisin asuinpaikka (ennen lähtöä) ¦ utolsó lakhely (az indulás előtt)
+lecture|destination finale ¦ lopullinen määränpää ¦ végső úti cél
+lecture|nationalité ; peuple (« Hebrew », « Polish »… colonne d’Ellis Island) ¦ kansalaisuus; kansa (”Hebrew”, ”Polish” … Ellis Islandin sarake) ¦ nemzetiség; nép („Hebrew”, „Polish”… Ellis Island rovata)
+lecture|métier ¦ ammatti ¦ foglalkozás
+lecture|sait lire, écrire ¦ osaa lukea ja kirjoittaa ¦ tud olvasni, írni
+lecture|qui a payé le voyage ¦ kuka maksoi matkan ¦ ki fizette az utat
+lecture|va-t-il rejoindre un parent ou un ami (nom et adresse suivent) ¦ meneekö tapaamaan sukulaista tai ystävää (nimi ja osoite seuraavat) ¦ rokont vagy barátot keres-e fel (a név és a cím következik)
+lecture|le parent le plus proche resté au pays (souvent le père, la mère ou l’épouse) ¦ lähin sukulainen tai ystävä lähtömaassa (usein isä, äiti tai puoliso) ¦ a legközelebbi rokon, aki hazájában maradt (gyakran az apa, az anya vagy a feleség)
+lecture|retenu pour une audience (« enquête spéciale ») à Ellis Island ¦ pidätetty kuulemista varten (”special inquiry”) Ellis Islandilla ¦ meghallgatásra visszatartva („special inquiry”) Ellis Islanden
+lecture|likely to become a public charge : risque de tomber à la charge du public (motif de refus) ¦ todennäköisesti yhteiskunnan elätettävä: vaarana joutua julkisen avun varaan (hylkäyksen syy) ¦ közteherré válás veszélye (az elutasítás oka)
+lecture|retenu à Ellis Island ¦ pidätetty Ellis Islandilla ¦ Ellis Islanden visszatartva
+lecture|renvoyé dans son pays ¦ palautettu kotimaahansa ¦ visszaküldve hazájába
+lecture|a été baptisé … fils de … et de … sa femme ¦ kastettiin … …:n poika ja … hänen vaimonsa ¦ megkeresztelték … fia … és … feleségének
+lecture|se sont mariés dans cette église après les bans ¦ vihittiin tässä kirkossa kuulutusten jälkeen ¦ ebben a templomban házasságot kötöttek a kihirdetések után
+lecture|tous deux de cette paroisse ¦ molemmat tästä seurakunnasta ¦ mindketten ebből a plébániából
+lecture|mariés en présence de ¦ vihitty läsnä ollessa ¦ házasságot kötöttek … jelenlétében
+lecture|a été enterré(e) ¦ haudattiin ¦ eltemették
+lecture|est mort le … de … (cause) ¦ kuoli … … vuoksi (syy) ¦ meghalt … -án … (ok) miatt
+lecture|la marque de … (ne savait pas signer) ¦ …:n merkki (ei osannut kirjoittaa) ¦ … keresztjele (nem tudott aláírni)
+lecture|signature, qualité et domicile du déclarant (état civil anglais) ¦ ilmoittajan allekirjoitus, kuvaus ja asuinpaikka (englantilainen siviilirekisteröinti) ¦ a bejelentő aláírása, minősége és lakhelye (angol polgári anyakönyv)
+# Anglais : l’explication d’une lettre
+lecture|Comme en français, « ff » au début d’un mot vaut un F majuscule : « ffrancis » = Francis. ¦ Kuten ranskassa, sanan alussa ”ff” tarkoittaa isoa F-kirjainta: ”ffrancis” = Francis. ¦ Mint franciául, a szó elején álló „ff” nagy F-et jelent: „ffrancis” = Francis.
+# Anglais : le nom d’une lettre ancienne
+lecture|ye pour « the » ¦ ye tarkoittaa ”the” ¦ „ye” a „the” helyett
+# Anglais : comment se lit une lettre
+lecture|the ¦ the ¦ the
+# Anglais : l’explication d’une lettre
+lecture|Le y avec un petit e au-dessus (yᵉ) est l’ancienne lettre thorn (þ) : il se lit « the » ; « yᵗ » = that. ¦ Y, jonka päällä on pieni e (yᵉ), on vanha kirjain thorn (þ): se luetaan ”the”; ”yᵗ” = that. ¦ Az y kis e-vel a tetején (yᵉ) a régi thorn (þ) betű: „the”-nek olvassuk; „yᵗ” = „that”.
+# Anglais : le nom d’une lettre ancienne
+lecture|d bouclé de la secrétaire ¦ sihteerin kiemurteleva d ¦ a secretary-írás hurkos d-je
+# Anglais : l’explication d’une lettre
+lecture|Dans l’écriture « secretary hand » (XVIe-XVIIe siècle), la hampe du d se recourbe en arrière en grande boucle. ¦ ”secretary hand” -kirjoituksessa (1500–1600-luku) d:n nouseva viiva kääntyy taaksepäin suureksi silmukaksi. ¦ A „secretary hand” írásmódban (16–17. század) a d szára hátrafelé nagy hurokban görbül.
+# Anglais : le nom d’une lettre ancienne
+lecture|s long ¦ pitkä s ¦ hosszú s
+# Anglais : l’explication d’une lettre
+lecture|Le s long (ſ) est employé en anglais jusque vers 1800 : « Elizabeth Muſgrave » = Musgrave ; « ſs » = ss. ¦ Pitkää s-kirjainta (ſ) käytettiin englannissa noin vuoteen 1800: ”Elizabeth Muſgrave” = Musgrave; ”ſs” = ss. ¦ A hosszú s (ſ) az angolban 1800 táján még használatos: „Elizabeth Muſgrave” = Musgrave; „ſs” = ss.
+# Anglais : le titre d’un exercice de lecture
+lecture|A baptism (baptême) of 1795 ¦ Kaste vuodelta 1795 ¦ Egy keresztelés (baptême) 1795-ből
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Repère le s long (ſ), « Feby » = février et « dau. » = daughter. ¦ Esimerkkiteksti harjoitusta varten (keksityt henkilöt). Etsi pitkä s (ſ), ”Feby” = helmikuu ja ”dau.” = daughter. ¦ Gyakorlathoz írt mintaszöveg (kitalált személyek). Keresd meg a hosszú s-t (ſ), „Feby” = február és „dau.” = daughter.
+# Anglais : la note d’un exercice
+lecture|Feby = February : février ¦ Feby = February: helmikuu ¦ Feby = February: február
+lecture|dau. = daughter : fille ¦ dau. = daughter: tytär ¦ dau. = daughter: lány
+# Anglais : le titre d’un exercice de lecture
+lecture|A census page (recensement) of 1851 ¦ Väestönlaskennan sivu vuodelta 1851 ¦ Egy népszámlálási oldal (recensement) 1851-ből
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Développe les abréviations du recensement : Mar., Unm., Ag. Lab., Dau., Do. ¦ Esimerkkiteksti harjoitusta varten (keksityt henkilöt). Avaa väestönlaskennan lyhenteet: Mar., Unm., Ag. Lab., Dau., Do. ¦ Gyakorlathoz írt mintaszöveg (kitalált személyek). Bontsd ki a népszámlálás rövidítéseit: Mar., Unm., Ag. Lab., Dau., Do.
+# Anglais : la note d’un exercice
+lecture|Mar. = married : marié(e) ¦ Mar. = married: naimisissa ¦ Mar. = married: házas
+lecture|Unm. = unmarried : célibataire ¦ Unm. = unmarried: naimaton ¦ Unm. = unmarried: nőtlen / hajadon
+lecture|Ag. Lab. = agricultural labourer : ouvrier agricole ¦ Ag. Lab. = agricultural labourer: maatyöläinen ¦ Ag. Lab. = agricultural labourer: mezőgazdasági munkás
+lecture|Do. = ditto : comme au-dessus ¦ Do. = ditto: kuten yllä ¦ Do. = ditto: fent említettek szerint
+# Espagnol : présentation
+lecture|Registres d’Espagne, d’Amérique latine, des Philippines et d’Algérie (colons espagnols). Les baptêmes espagnols nomment souvent les quatre grands-parents (« abuelos paternos… maternos »). ¦ Rekisterit Espanjasta, Latinalaisesta Amerikasta, Filippiineiltä ja Algeriasta (espanjalaissiirtolaiset). Espanjalaiset kasteet mainitsevat usein kaikki neljä isovanhempaa (”abuelos paternos… maternos”). ¦ Spanyolországi, latin-amerikai, Fülöp-szigeteki és algériai anyakönyvek (spanyol telepesek). A spanyol keresztelők gyakran mind a négy nagyszülőt megnevezik („abuelos paternos… maternos”).
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je baptisai (le curé parle) ¦ ”bauticé” = minä kastoin (pappi puhuu) ¦ megkereszteltem (a pap beszél)
+lecture|naquit, né, née ¦ syntyi, syntynyt, syntynyt ¦ született, született, született
+lecture|enfant naturel : né hors mariage (attention : « natural de » veut dire « né à ») ¦ ”hijo natural, hija natural”: avioton lapsi, syntynyt avioliiton ulkopuolella (varo: ”natural de” tarkoittaa ”syntynyt paikassa”) ¦ természetes gyermek: házasságon kívül született (figyelem: „natural de” jelentése: született (hely))
+lecture|de parents inconnus ¦ ”de padres no conocidos” = vanhemmat tuntemattomat ¦ ismeretlen szülőktől
+lecture|le lien spirituel entre les parrains et l’enfant, que le curé leur rappelle ¦ ”parentesco espiritual”: hengellinen side kummien ja lapsen välillä, josta pappi heille muistuttaa ¦ a keresztszülők és a gyermek közötti lelki rokonság, amelyre a pap emlékezteti őket
+lecture|j’ai mis l’huile et le saint chrême (rites du baptême) ¦ voitelin öljyllä ja pyhällä kriismalla (kasteen toimitukset) ¦ az olajat és a szent krizmát kentem fel (a keresztség szertartásai)
+lecture|je lui donnai le nom de ¦ annoin hänelle nimen ¦ a nevét ... -nak adtam
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je mariai (le curé parle) ¦ vihin (pappi puhuu) ¦ összeadtam (a pap beszél)
+lecture|mariés ¦ vihityt ¦ házasok
+lecture|ils se marièrent ¦ he menivät naimisiin ¦ összeházasodtak
+lecture|bénédiction nuptiale (cérémonie des voiles), qui a reçu cette bénédiction ¦ vihkimys (huntujen siunaus), joka sai tämän siunauksen ¦ áldás a házasságra (fátyolszertartás), aki megkapta ezt az áldást
+lecture|par paroles de présent (échange des consentements) ¦ nykyisin lausutuin sanoin (suostumusten vaihto) ¦ jelen idejű szavakkal (a beleegyezés cseréje)
+lecture|époux, épouse ; les époux ¦ puoliso; puolisot ¦ házastárs, feleség; a házaspár
+lecture|épouse (« su legítima mujer » = sa femme légitime) ¦ vaimo (”su legítima mujer” = laillinen vaimo) ¦ feleség („su legítima mujer” = törvényes felesége)
+lecture|défunt, défunte (« hijo de Juan, difunto » = fils de feu Jean) ¦ edesmennyt (”hijo de Juan, difunto” = edesmenneen Juanin poika) ¦ elhunyt férfi, elhunyt nő („hijo de Juan, difunto” = néhai Juan fia)
+lecture|décéda, décédé ¦ kuoli, kuollut ¦ meghalt, elhunyt
+lecture|sépulture ; on lui donna la sépulture ¦ hautaus; hänet haudattiin ¦ temetés; eltemették
+lecture|enterré, enterrement ¦ haudattu, hautajaiset ¦ eltemetve, temetés
+lecture|il reçut les saints sacrements ¦ sai pyhät sakramentit ¦ megkapta a szentségeket
+lecture|il n’a pas fait de testament ¦ ei tehnyt testamenttia ¦ nem hagyott végrendeletet
+lecture|il a fait son testament devant (un notaire) ¦ teki testamentin (notaarin) edessä ¦ végrendeletet tett (közjegyző) előtt
+lecture|curé de la paroisse ¦ seurakunnan pappi ¦ plébános
+lecture|vicaire (aide du curé) ¦ kappalainen (papin apulainen) ¦ káplán (a plébános segédje)
+lecture|église paroissiale ¦ seurakunnan kirkko ¦ plébániatemplom
+lecture|paroissien, paroissienne ¦ seurakuntalainen ¦ egyházközségi hívő
+lecture|habitant de, domicilié à ¦ asukas paikassa ¦ lakos, lakik itt
+lecture|bourg, petite ville ¦ kylä, pieni kaupunki ¦ falu, kisváros
+lecture|diocèse (évêché) ¦ hiippakunta ¦ egyházmegye (püspökség)
+lecture|je certifie ¦ vakuutan ¦ tanúsítom
+lecture|titre de respect (monsieur, madame) ¦ kunnioitusnimike (herra, rouva) ¦ tiszteletcím (úr, asszony)
+lecture|état civil (à partir de 1870-1871) ¦ siviilirekisteri (vuodesta 1870–1871) ¦ polgári anyakönyv (1870–1871-től)
+lecture|juge municipal (tenait l’état civil) ¦ kunnantuomari (piti siviilirekisteriä) ¦ községi bíró (ő vezette az anyakönyvet)
+lecture|dicho, dicha, dichos : ledit, ladite, lesdits ¦ dicho, dicha, dichos: ledit, ladite, lesdits (mainittu) ¦ dicho, dicha, dichos: a szóban forgó
+lecture|Don ¦ Don ¦ Don
+lecture|Doña ¦ Doña ¦ Doña
+lecture|Cristóbal (Christophe) ¦ Cristóbal (Kristoffer) ¦ Cristóbal (Kristóf)
+lecture|Francisco, Francisca ¦ Francisco, Francisca ¦ Francisco, Francisca
+lecture|María ¦ María ¦ María
+lecture|nuestro, nuestra : notre ¦ nuestro, nuestra: meidän ¦ nuestro, nuestra: mi
+lecture|que ¦ que (että) ¦ que
+lecture|enfants ¦ lapset ¦ gyermekek
+lecture|janvier (henero : ancienne orthographe) ¦ tammikuu (henero: vanha kirjoitusasu) ¦ január (henero: régi helyesírás)
+lecture|jour, jours ¦ päivä, päivät ¦ nap, napok
+lecture|seize (on écrivait « dix et six ») ¦ kuusitoista (kirjoitettiin ”kymmenen ja kuusi”) ¦ tizenhat (régen: „tíz és hat” volt írva)
+lecture|sept cents (« mil setecientos » = 1700) ¦ seitsemänsataa (”mil setecientos” = 1700) ¦ hétszáz („mil setecientos” = 1700)
+lecture|huit cents (« mil ochocientos » = 1800) ¦ kahdeksansataa (”mil ochocientos” = 1800) ¦ nyolcszáz („mil ochocientos” = 1800)
+lecture|ans, années ¦ vuosi, vuotta ¦ év, évek
+lecture|cultivateur, laboureur ¦ viljelijä, maanviljelijä ¦ földműves, szántóvető
+lecture|charpentier, menuisier ¦ puuseppä ¦ ács, asztalos
+lecture|muletier (transporte avec des mules) ¦ muulinajaja (kuljettaa muuleilla) ¦ öszvérhajtó (öszvérekkel szállít)
+lecture|marchand, commerçant ¦ kauppias ¦ kereskedő
+lecture|noble (petite noblesse) ¦ aatelismies (pieni aatelisto) ¦ nemes (kisnemesség)
+lecture|notaire, greffier ¦ notaari, tuomioistuimen kirjuri ¦ közjegyző, bíróági jegyző
+lecture|Dans le bourg de …, le … du mois de …, l’an mil … ¦ Kaupungissa …, … päivänä … kuuta, vuonna tuhat … ¦ A(z) … községben, a … hónap … napján, az ezer … évben …
+lecture|moi, le curé …, je baptisai solennellement … ¦ minä, pappi …, kastoin juhlallisesti … ¦ én, a plébános, …, ünnepélyesen megkereszteltem …
+lecture|fils légitime de … et de … sa femme légitime ¦ laillinen poika … ja … laillisen vaimon ¦ … és … törvényes feleségének törvényes fia
+lecture|ses parrains furent …, à qui j’ai rappelé le lien spirituel (avec l’enfant) ¦ hänen kummivanhempansa olivat …, joille muistutin hengellisestä sukulaisuudesta (lapsen kanssa) ¦ keresztszülei … voltak, akiknek emlékeztettem a lelki rokonságra (a gyermekkel)
+lecture|après les trois bans que demande le saint concile de Trente ¦ kolmen kuulutuksen jälkeen, joita Trenton pyhä kirkolliskokous vaatii ¦ a szent Trenti zsinat által előírt három egyházi kihirdetés után
+lecture|j’ai donné la sépulture chrétienne au corps de … ¦ annoin kristillisen hautauksen …:n ruumiille … ¦ egyházi temetést adtam … holttestének …
+lecture|en foi de quoi je signe ¦ mikä vakuudeksi allekirjoitan ¦ ennek hitelesítéseként aláírom
+# Espagnol : le titre d’un exercice de lecture
+lecture|Un bautismo (baptême) de 1790 ¦ Un bautismo (kaste) vuodelta 1790 ¦ Egy bautismo (keresztelő) 1790-ből
+# Espagnol : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple, village imaginaire). « dha » = dicha (ladite), « muger » = mujer (épouse). ¦ Harjoitusta varten kirjoitettu malliteksti (kuvitteelliset henkilöt, kuvitteellinen kylä). ”dha” = dicha (ladite; mainittu), ”muger” = mujer (vaimo). ¦ Mintaszöveg, a gyakorlathoz írva (példaszemélyek, kitalált falu). „dha” = dicha (a szóban forgó), „muger” = mujer (feleség).
+# Espagnol : la note d’un exercice
+lecture|dha = dicha : ladite ¦ dha = dicha: ladite (mainittu) ¦ dha = dicha: a szóban forgó
+lecture|muger = mujer : épouse (ancienne orthographe) ¦ muger = mujer: vaimo (vanha kirjoitusasu) ¦ muger = mujer: feleség (régi helyesírás)
+# Basque : présentation
+lecture|Les registres du Pays basque sont presque toujours en français, en espagnol ou en latin : le basque y est rare. On le rencontre surtout dans les noms de maisons (la maison donnait son nom à la famille), les lieux-dits, les surnoms, les stèles et inscriptions funéraires, et parfois une note du curé. Écriture ancienne à la française ou à l’espagnole : « Etcheverry » ou « Echeverría » = Etxeberri (maison neuve). ¦ Baskimaan rekisterit ovat lähes aina ranskaksi, espanjaksi tai latinaksi: baski on niissä harvinaista. Sitä tapaa lähinnä talojen nimissä (talo antoi nimensä suvulle), paikannimissä, lempinimissä, hautakivissä ja hautakirjoituksissa sekä joskus papin huomautuksissa. Vanha kirjoitusasu noudattaa ranskalaisia tai espanjalaisia tapoja: ”Etcheverry” tai ”Echeverría” = Etxeberri (uusi talo). ¦ A Baszkföld anyakönyvei szinte mindig franciául, spanyolul vagy latinul íródtak: a baszk ritka bennük. Leginkább házneveken találjuk (a ház adta nevét a családnak), helynéveken, becenéveken, síremlékeken és sírfeliratokon, és néha a plébános egy megjegyzésében. A régi írásmód francia vagy spanyol szokásokat követ: „Etcheverry” vagy „Echeverría” = Etxeberri (új ház).
+# Basque : ce que veut dire un mot des vieux actes
+lecture|né ¦ syntynyt ¦ született
+lecture|né (dans les dialectes du nord : « sortua ») ¦ syntynyt (pohjoisissa murteissa: ”sortua”) ¦ született (az északi nyelvjárásokban: „sortua”)
+lecture|mort ¦ kuollut ¦ halott
+lecture|il est mort, elle est morte ¦ kuoli ¦ meghalt (férfi), meghalt (nő)
+lecture|pierre tombale, stèle ¦ hautakivi, stele ¦ sírkő, sztélé
+lecture|Qu’il (elle) repose au ciel : l’équivalent de R.I.P. ¦ Levätköön taivaassa: vastaa R.I.P.:tä ¦ Nyugodjon a mennyben: a R.I.P. megfelelője
+lecture|maison, la maison (la maison donne souvent son nom à la famille) ¦ talo, talo (talo antaa usein nimensä suvulle) ¦ ház, a ház (a ház gyakran adja nevét a családnak)
+lecture|le maître de maison ¦ talon isäntä ¦ a ház ura
+lecture|la maîtresse de maison ¦ talon emäntä ¦ a ház asszonya
+lecture|l’héritier de la maison (l’aîné qui la reçoit entière) ¦ talon perijä (vanhin, joka saa sen kokonaisena) ¦ a ház örököse (a legidősebb, aki egészben kapja)
+lecture|le village, le pays ¦ kylä, maa ¦ falu, ország
+lecture|de (« Etxeberriko » = de la maison Etxeberri) ¦ -sta (”Etxeberriko” = Etxeberrin talosta) ¦ -é („Etxeberriko” = Etxeberri házé)
+lecture|l’année ; en l’année ¦ vuosi; vuonna ¦ év; abban az évben
+lecture|neuf, nouvelle (Etxeberri = maison neuve) ¦ uusi (Etxeberri = uusi talo) ¦ új (Etxeberri = új ház)
+lecture|vieux (Etxezahar = vieille maison) ¦ vanha (Etxezahar = vanha talo) ¦ régi (Etxezahar = régi ház)
+lecture|du haut ¦ ylempi ¦ felső
+lecture|du bas ¦ alempi ¦ alsó
+lecture|le lieu de, l’endroit où (finales de noms de lieux) ¦ paikka, jossa (paikannimien päätteet) ¦ hely, ahol (helynevek végződései)
+lecture|vallée ¦ laakso ¦ völgy
+lecture|source ¦ lähde ¦ forrás
+lecture|large, plateau ¦ leveä, tasanko ¦ széles, fennsík
+lecture|côté, quartier ¦ puoli, kortteli ¦ oldal, negyed
+lecture|bergerie, grange (maison secondaire) ¦ navetta, aitta (toissijainen talo) ¦ juhakol, csűr (másodlagos ház)
+lecture|frère (d’un homme) ¦ veli (miehen) ¦ fivér (egy férfi testvére)
+lecture|sœur (d’un homme) ¦ sisar (miehen) ¦ nővér (egy férfi testvére)
+lecture|frère (d’une femme) ¦ veli (naisen) ¦ fivér (egy nő testvére)
+lecture|sœur (d’une femme) ¦ sisar (naisen) ¦ nővér (egy nő testvére)
+lecture|mars ; de mars (« martxoaren 3an » = le 3 mars) ¦ maaliskuu; maaliskuussa (”martxoaren 3an” = 3. maaliskuuta) ¦ március; márciusi („martxoaren 3an” = március 3.)
+lecture|août (agorrila dans le nord) ¦ elokuu (agorrila pohjoisessa) ¦ augusztus (agorrila északon)
+lecture|trente (vingt et dix) ¦ kolmekymmentä (kaksikymmentä ja kymmenen) ¦ harminc (húsz és tíz)
+lecture|quarante (deux vingt) ¦ neljäkymmentä (kaksi kertaa kaksikymmentä) ¦ negyven (két húsz)
+lecture|soixante (trois vingt) ¦ kuusikymmentä (kolme kertaa kaksikymmentä) ¦ hatvan (három húsz)
+lecture|quatre-vingts (quatre vingt) ¦ kahdeksankymmentä (neljä kertaa kaksikymmentä) ¦ nyolcvan (négy húsz)
+lecture|forgeron (arotz : aussi charpentier selon les vallées) ¦ seppä (arotz: joissakin laaksoissa myös puuseppä) ¦ kovács (arotz: völgyenként ács is)
+lecture|tailleur, couturière ¦ räätäli, ompelija ¦ szabó, varrónő
+lecture|valet, servante (dans une maison) ¦ palvelija, piika (talossa) ¦ inas, szolgálólány (egy háznál)
+lecture|instituteur, maître ¦ opettaja, mestari ¦ tanító, mester
+lecture|… est mort en l’année … ¦ … kuoli vuonna … ¦ … abban az évben halt meg …
+lecture|Qu’il (elle) repose au ciel ¦ Levätköön taivaassa ¦ Nyugodjon a mennyben
+lecture|le maître de la maison … (un homme est souvent désigné par sa maison) ¦ talon isäntä … (mies mainitaan usein talonsa mukaan) ¦ a(z) … háza ura (a férfit gyakran a házáról nevezik meg)
+lecture|le son « tch » : Etxeberri, Etcheverry, Echeverría sont le même nom ¦ ”tch”-ääni: Etxeberri, Etcheverry ja Echeverría ovat sama nimi ¦ a „tch” hang: Etxeberri, Etcheverry, Echeverría ugyanaz a név
+lecture|Goian bego : qu’il repose au ciel ¦ Goian bego: levätköön taivaassa ¦ Goian bego: nyugodjon a mennyben
+# Basque : le titre d’un exercice de lecture
+lecture|Une stèle de 1850 ¦ Stele vuodelta 1850 ¦ Egy 1850-es sztélé
+# Basque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une stèle discoïdale. L’homme est désigné par sa maison ; « Goian bego » = qu’il repose au ciel. ¦ Malliteksti harjoitusta varten (esimerkkihenkilö), kuten kiekkomaisessa hautakivessä. Henkilö mainitaan talonsa mukaan; ”Goian bego” = levätköön taivaassa. ¦ Mintaszöveg a gyakorlathoz írva (példaszemély), mint egy korongos sírkövön. A férfit a házáról nevezik meg; „Goian bego” = nyugodjon a mennyben.
+# Basque : la note d’un exercice
+lecture|-ko : de (la maison) Etxeberri ¦ -ko: Etxeberri-talosta ¦ -ko: (a) Etxeberri házából
+lecture|martxoa = mars ; « martxoaren 3an » = le 3 mars ¦ martxoa = maaliskuu; ”martxoaren 3an” = 3. maaliskuuta ¦ martxoa = március; „martxoaren 3an” = március 3.
+lecture|« 70 urte zituela » = à 70 ans ¦ ”70 urte zituela” = 70-vuotiaana ¦ „70 urte zituela” = 70 évesen
+# Grec : présentation
+lecture|Registres des paroisses orthodoxes (Grèce, îles Ioniennes, Asie Mineure, communautés grecques de Marseille, de Corse — Cargèse —, de Trieste…) en grec d’Église ou en katharévousa, très proche du grec ancien ; aussi les inscriptions. Tu peux chercher en lettres grecques, sans accents ni esprits, ou en lettres latines (« huios », « yios »). ¦ Ortodoksisten seurakuntien rekisterit (Kreikka, Jooniset saaret, Vähä-Aasia, kreikkalaisyhteisöt Marseillessa, Korsikalla – Cargèse – ja Triestessä …) kirkkokreikaksi tai katharévousaksi, hyvin lähellä muinaiskreikkaa; myös kirjoitukset. Voit etsiä kreikkalaisin kirjaimin, ilman aksentteja ja henkeytyksiä, tai latinalaisin kirjaimin (”huios”, ”yios”). ¦ Ortodox egyházi anyakönyvek (Görögország, Ióniai-szigetek, Kis-Ázsia, a marseille-i, korzikai – Cargèse – és triesztei görög közösségek…) egyházi görögül vagy katharévuszában, amely nagyon közel áll az ógöröghöz; feliratok is. Görög betűkkel kereshetsz, ékezetek és lehelet nélkül, vagy latin betűkkel („huios”, „yios”).
+# Grec : nombres
+lecture|Nombres grecs ⇄ chiffres ¦ Kreikkalaiset luvut ⇄ numerot ¦ Görög számok ⇄ számjegyek
+# Grec : ce que veut dire un mot des vieux actes
+lecture|fut baptisé, a été baptisé ¦ kastettiin ¦ megkeresztelték
+lecture|j’ai baptisé (le prêtre parle) ¦ minä kastoin (pappi puhuu) ¦ megkereszteltem (a pap beszél)
+lecture|légitime, légitimes (« νομίμων συζύγων » = époux légitimes) ¦ laillinen, laillisten (”νομίμων συζύγων” = laillisia puolisoita) ¦ törvényes, törvényesek („νομίμων συζύγων” = törvényes házastársak)
+lecture|parrain ou marraine (celui qui « reçoit » l’enfant au sortir des fonts) ¦ kummisetä tai kummitäti (joka ”ottaa vastaan” lapsen kastealtaasta) ¦ keresztapa vagy keresztanya (aki a gyermeket a keresztelőkútból kiemelve „fogadja”)
+lecture|parrain, marraine (mots de tous les jours) ¦ kummisetä, kummitäti (arkisanoja) ¦ keresztapa, keresztanya (mindennapi szavak)
+lecture|nom, prénom ¦ nimi ¦ név, keresztnév
+lecture|fut appelé (reçut le prénom de) ¦ sai nimen (nimettiin) ¦ elnevezték (megkapta a keresztnevet)
+lecture|j’ai couronné, j’ai marié (le mariage orthodoxe pose des couronnes sur les mariés) ¦ kruunasin, vihin (ortodoksisessa vihkimisessä kruunut asetetaan vihittäville) ¦ megkoszorúztam, összeadtam (az ortodox házasságban koszorút tesznek a házasokra)
+lecture|les couronnes : le mariage ¦ kruunut: vihkiminen ¦ a koszorúk: a házasság
+lecture|j’ai béni (le mariage) ¦ siunasin (avioliiton) ¦ megáldottam (a házasságot)
+lecture|fiançailles ¦ kihlaus ¦ jegyesség
+lecture|le marié, le fiancé ¦ sulhanen, kihlattu ¦ a vőlegény, a jegyes
+lecture|la mariée (aussi : la belle-fille) ¦ morsian (myös miniä) ¦ a menyasszony (is: a meny)
+lecture|époux ou épouse ¦ puoliso ¦ házastárs
+lecture|les époux (le couple) ¦ puolisot (pari) ¦ a házastársak (a pár)
+lecture|mari, homme ¦ aviomies, mies ¦ férj, férfi
+lecture|femme, épouse ¦ nainen, vaimo ¦ feleség, nő
+lecture|célibataire, non marié ¦ naimaton ¦ agglegény, nőtlen
+lecture|témoin du mariage ¦ vihkimisen todistaja ¦ a házasság tanúja
+lecture|témoin du mariage, parrain (mot de tous les jours) ¦ vihkimisen todistaja, kummi (arkisana) ¦ a házasság tanúja, keresztapa (mindennapi szó)
+lecture|dot ¦ myötäjäiset ¦ hozomány
+lecture|permission (de l’évêque, pour célébrer le mariage) ¦ piispan lupa (vihkimiseen) ¦ engedély (a püspöktől, a házasság megtartásához)
+lecture|décéda ¦ kuoli ¦ meghalt
+lecture|s’est endormi (dans le Seigneur) : est mort ¦ nukkui pois (Herrassa): kuoli ¦ elaludt (az Úrban): meghalt
+lecture|fut enterré ¦ haudattiin ¦ eltemették
+lecture|j’ai enterré (le prêtre parle) ¦ haudoin (pappi puhuu) ¦ eltemettem (a pap beszél)
+lecture|funérailles ¦ hautajaiset ¦ temetés
+lecture|feu, le défunt (« le bienheureux ») ¦ edesmennyt (”autuas”) ¦ néhai, az elhunyt („az áldott”)
+lecture|âgé de … ans (« ἐτῶν ξʹ » = âgé de 60 ans) ¦ … vuotias (”ἐτῶν ξʹ” = 60-vuotias) ¦ … éves korában („ἐτῶν ξʹ” = 60 éves)
+lecture|maladie ¦ sairaus ¦ betegség
+lecture|prêtre (titre) ¦ presbyteeri (arvonimi) ¦ pap (cím)
+lecture|métropole (diocèse d’un archevêque) ¦ metropoli (arkkipiispan hiippakunta) ¦ metropolisz (érsek egyházmegyéje)
+lecture|évêque ¦ piispa ¦ püspök
+lecture|diacre ¦ diakoni ¦ diakónus
+lecture|le soussigné ¦ allekirjoittanut ¦ az alulírott
+lecture|de, originaire de ¦ kotoisin ¦ -ból, -ből, származó
+lecture|commune (dème) ¦ kunta (deemi) ¦ község (demosz)
+lecture|bureau de l’état civil ¦ siviilirekisteritoimisto ¦ anyakönyvi hivatal
+lecture|acte d’état civil ¦ siviilirekisteriasiakirja ¦ anyakönyvi bejegyzés
+lecture|le serviteur de Dieu, la servante de Dieu (avant le nom du baptisé ou du défunt) ¦ Jumalan palvelija, Jumalan palvelijatar (kastetun tai edesmenneen nimen edessä) ¦ Isten szolgája, Isten szolgálóleánya (a megkeresztelt vagy elhunyt neve előtt)
+lecture|du, de la (« τοῦ Γεωργίου » = de Georges : le père est souvent au génitif) ¦ genetiivi (”τοῦ Γεωργίου” = Yrjön: isä on usein genetiivissä) ¦ -é („τοῦ Γεωργίου” = Györgyé: az apa gyakran birtokos esetben áll)
+lecture|an, de l’an ¦ vuosi, vuoden ¦ év, az év
+lecture|depuis la création du monde (ère byzantine : retire 5508 ans, ou 5509 pour septembre à décembre, l’année commençant le 1er septembre) ¦ maailman luomisesta (bysanttilainen ajanlasku: vähennä 5508 vuotta, tai 5509 syys–joulukuulle, koska vuosi alkoi 1. syyskuuta) ¦ a világ teremtésétől (bizánci időszámítás: vonj le 5508 évet, szeptembertől decemberig 5509-et, mert az év szeptember 1-jén kezdődött)
+lecture|en l’an du salut (notre ère) ¦ pelastuksen vuonna (meidän ajanlaskumme) ¦ az üdvösség évében (a mi korszakunk)
+lecture|de l’indiction (cycle de 15 ans des dates byzantines) ¦ indiktion (bysanttilaisten päivämäärien 15 vuoden sykli) ¦ az indikció (a bizánci dátumok 15 éves ciklusa)
+lecture|neveu (en grec ancien : cousin) ¦ veljen- tai sisarenpoika (muinaiskreikassa: serkku) ¦ unokaöcs (ógörögül: unokatestvér)
+lecture|gendre (aussi beau-frère) ¦ vävy (myös lanko) ¦ vő (sógor is)
+lecture|janvier, de janvier ¦ tammikuu, tammikuuta ¦ január, januári
+lecture|mois, du mois, au mois de ¦ kuukausi, kuukauden, kuussa ¦ hónap, a hónap, a hónapban
+lecture|jour, le jour ¦ päivä, päivänä ¦ nap, a napon
+lecture|mille, un millier ¦ tuhat, noin tuhat ¦ ezer, egy ezer
+lecture|1, 2, 3 … 9 en lettres (numération grecque : 🔢 le convertisseur au-dessus) ¦ 1, 2, 3 … 9 sanoin (kreikkalainen numerointi: 🔢 muunnin yllä) ¦ 1, 2, 3 … 9 betűvel (görög számozás: 🔢 a fenti átváltó)

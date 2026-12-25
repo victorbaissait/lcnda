@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Spojiť body skupiny v poradí
 Noms des points ¦ Názvy bodov ¦ Punktenes navn
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Pridaj obdobia: dátum, otváraciu, záverečnú, najnižšiu a najvyššiu cenu. ¦ Legg til perioder: dato, åpnings-, slutt-, laveste og høyeste pris.
 ouverture ¦ otvorenie ¦ åpning
-clôture ¦ záver ¦ slutt
+clôture ¦ plot ¦ gjerde
 plus bas ¦ minimum ¦ laveste
 plus haut ¦ maximum ¦ høyeste
 Hausse (clôture plus haute) ¦ Rast (vyšší záver) ¦ Oppgang (høyere slutt)
@@ -109,7 +109,7 @@ Moyenne mobile sur {n} périodes ¦ Kĺzavý priemer za {n} období ¦ Glidende 
 Chandeliers : {n}, de {a} à {b} ({p} %). ¦ Sviečky: {n}, od {a} do {b} ({p} %). ¦ Lys: {n}, fra {a} til {b} ({p} %).
 Prix du setier de blé au marché de {name} ¦ Cena korca pšenice na trhu v {name} ¦ Prisen på en tønne hvete på markedet i {name}
 Disette ¦ Nedostatok ¦ Knapphet
-Guerre des farines ¦ Múčna vojna ¦ Melkrigen
+Guerre des farines ¦ Múčna vojna ¦ Melopprøret
 Chandeliers (prix du blé, mercuriales) ¦ Sviečky (cena pšenice, trhové cenníky) ¦ Lys (hvetepris, markedspriser)
 Pour chaque période : le prix au début (ouverture), à la fin (clôture), le plus bas et le plus haut. Vert si le prix monte, rouge s’il baisse ; les années de disette en bandes. ¦ Pre každé obdobie: cena na začiatku (otvorenie), na konci (záver), najnižšia a najvyššia. Zelená, keď stúpa, červená, keď klesá; roky nedostatku ako pásy. ¦ For hver periode: prisen i starten (åpning), på slutten (slutt), laveste og høyeste. Grønn hvis prisen stiger, rød hvis den faller; knapphetsår som bånd.
 Les périodes (date, ouverture, clôture, plus bas, plus haut) ¦ Obdobia (dátum, otvorenie, záver, minimum, maximum) ¦ Periodene (dato, åpning, slutt, laveste, høyeste)
@@ -135,7 +135,7 @@ intervalle à 95 % ¦ 95 % interval ¦ 95 %-intervall
 mes ancêtres ¦ moji predkovia ¦ mine aner
 📏 Moyenne et marge : {x} ¦ 📏 Priemer a rozpätie: {x} ¦ 📏 Gjennomsnitt og margin: {x}
 Pas assez de personnes datées (au moins 3 par période). ¦ Málo datovaných osôb (aspoň 3 na obdobie). ¦ For få daterte personer (minst 3 per periode).
-Basse ¦ Dolná ¦ Lav
+Basse ¦ Nízka ¦ Lav
 Haute ¦ Horná ¦ Høy
 {x} : moyenne et marge ¦ {x}: priemer a rozpätie ¦ {x}: gjennomsnitt og margin
 Marge : un écart-type de part et d’autre, par quart de siècle de naissance ¦ Rozpätie: jedna smerodajná odchýlka na obe strany, podľa štvrťstoročia narodenia ¦ Margin: ett standardavvik til hver side, per kvart århundre for fødsel
@@ -154,7 +154,7 @@ Couleur de la marge ¦ Farba rozpätia ¦ Marginens farge
 Axe : minimum ¦ Os: minimum ¦ Akse: minimum
 Axe : maximum ¦ Os: maximum ¦ Akse: maksimum
 (axe de droite) ¦ (pravá os) ¦ (høyre akse)
-Clôture ¦ Záver ¦ Slutt
+Clôture ¦ Záver ¦ Lukking
 {name} : de {a} à {b}, le plus en {peak} ({v}) ¦ {name}: od {a} do {b}, najviac v {peak} ({v}) ¦ {name}: fra {a} til {b}, høyest i {peak} ({v})
 Le plus bas ¦ Najnižšie ¦ Lavest
 Le plus haut ¦ Najvyššie ¦ Høyest

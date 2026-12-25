@@ -10,10 +10,10 @@ fr ¦ sk ¦ nb
 =fichier ¦ súbor|súbory|súborov ¦ fil|filer
 =nouveau fichier ¦ nový súbor|nové súbory|nových súborov ¦ ny fil|nye filer
 =décès ajouté ¦ pridané úmrtie|pridané úmrtia|pridaných úmrtí ¦ dødsfall lagt til|dødsfall lagt til
-=étape ¦ zastávka|zastávky|zastávok ¦ etappe|etapper
+=étape ¦ zastávka|zastávky|zastávky ¦ etappe|etapper
 =faite ¦ hotová|hotové|hotových ¦ utført|utført
 =point ¦ bod|body|bodov ¦ punkt|punkter
-=ensemble ¦ súprava|súpravy|súprav ¦ sett|sett
+=ensemble ¦ súprava|súpravy|súpravy ¦ sett|sett
 =petit ¦ mláďa|mláďatá|mláďat ¦ unge|unger
 =animal disparu ¦ zmiznuté zviera|zmiznuté zvieratá|zmiznutých zvierat ¦ forsvunnet dyr|forsvunne dyr
 =bloc ¦ blok|bloky|blokov ¦ blokk|blokker
@@ -415,7 +415,7 @@ Nouvel événement de santé ¦ Nová zdravotná udalosť ¦ Ny helsehendelse
 quitte ¦ odchádza ¦ forlater
 quitte « {nm} » ¦ odchádza z „{nm}“ ¦ forlater «{nm}»
 👥 Groupe de {nm} ¦ 👥 Skupina: {nm} ¦ 👥 Gruppen til {nm}
-Sortie ¦ Odchod ¦ Utmelding
+Sortie ¦ Východ ¦ Utgang
 Sortie (facultatif) ¦ Odchod (nepovinné) ¦ Utmelding (valgfritt)
 {what} (une sortie = un trajet) ¦ {what} (jedna výprava = jedna trasa) ¦ {what} (én tur = én rute)
 plus loin {x} ¦ najďalej {x} ¦ lengst unna {x}
@@ -436,7 +436,7 @@ née le ¦ narodená ¦ født den
 né(e) le ¦ narodený(-á) ¦ født den
 naissance le ¦ narodenie ¦ født den
 ? date incertaine ¦ ? neistý dátum ¦ ? usikker dato
-Union ¦ Zväzok ¦ Forbindelse
+Union ¦ Zväzok ¦ Parforhold
 Cette fiche n’existe plus : une autre est affichée. ¦ Táto karta už neexistuje: zobrazuje sa iná. ¦ Oppføringen finnes ikke lenger: en annen vises.
 Pas de conjoint ¦ Bez partnera ¦ Ingen partner
 Pas d’enfant ¦ Bez detí ¦ Ingen barn
@@ -670,7 +670,7 @@ Source indirecte ¦ Nepriamy prameň ¦ Indirekte kilde
 Source directe ¦ Priamy prameň ¦ Direkte kilde
 Sources concordantes ¦ Zhodné pramene ¦ Samsvarende kilder
 Faible ¦ Nízka ¦ Lav
-Moyenne ¦ Stredná ¦ Middels
+Moyenne ¦ Priemer ¦ Gjennomsnitt
 Forte ¦ Vysoká ¦ Høy
 Ce qui est complet ¦ Čo je úplné ¦ Det som er fullstendig
 Ce qui est incomplet ¦ Čo je neúplné ¦ Det som er ufullstendig
@@ -759,7 +759,7 @@ Aucun parrain ou marraine ajouté. ¦ Nepridaný žiadny krstný otec ani krstn�
 Retirer ce parrain ou cette marraine ¦ Odobrať tohto krstného otca alebo túto krstnú matku ¦ Fjern denne fadderen
 Parrain ¦ Krstný otec ¦ Gudfar
 Marraine ¦ Krstná matka ¦ Gudmor
-Précision ¦ Spresnenie ¦ Presisering
+Précision ¦ Spresnenie ¦ Detalj
 Précision éventuelle ¦ Prípadné spresnenie ¦ Eventuell presisering
 Cette personne est déjà témoin. ¦ Táto osoba už je svedkom. ¦ Personen er allerede vitne.
 Rôle ¦ Rola ¦ Rolle
@@ -969,7 +969,7 @@ Fiche ¦ Karta ¦ Oppføring
 Famille ¦ Rodina ¦ Familie
 Vie ¦ Život ¦ Liv
 Bagues et marques ¦ Krúžky a značky ¦ Ringer og merker
-Observations ¦ Pozorovania ¦ Observasjoner
+Observations ¦ Poznámky ¦ Merknader
 Santé ¦ Zdravie ¦ Helse
 Sans section ¦ Bez sekcie ¦ Uten seksjon
 Sections de la fiche ¦ Sekcie karty ¦ Oppføringens seksjoner
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Veterinár ¦ Veterinær
 Santé (texte) ¦ Zdravie (text) ¦ Helse (tekst)
 Vaccins et traitements ¦ Očkovania a liečba ¦ Vaksiner og behandlinger
 Les moments de sa vie ¦ Okamihy jeho života ¦ Øyeblikkene i livet
-Caractère ¦ Povaha ¦ Temperament
+Caractère ¦ Písmo ¦ Tegn
 Son histoire ¦ Jeho príbeh ¦ Historien
 Photos et documents ¦ Fotky a dokumenty ¦ Bilder og dokumenter
 Case oui / non ¦ Pole áno / nie ¦ Ja / nei-felt
@@ -1141,8 +1141,8 @@ Stérilisé(e) ¦ Kastrované ¦ Kastrert
 Cause du décès ¦ Príčina úhynu ¦ Dødsårsak
 À compléter avec « ✎ Modifier ». ¦ Doplň cez „✎ Upraviť“. ¦ Fyll ut med «✎ Rediger».
 Coefficient de Wright, d’après les ancêtres connus ¦ Wrightov koeficient podľa známych predkov ¦ Wrights koeffisient ut fra kjente aner
-consanguinité : ¦ príbuzenská plemenitba: ¦ innavl:
-Consanguinité ¦ Príbuzenská plemenitba ¦ Innavl
+consanguinité : ¦ pokrvná príbuznosť: ¦ innavl:
+Consanguinité ¦ Pokrvná príbuznosť ¦ Innavl
 son père ¦ jeho otec ¦ faren
 sa mère ¦ jeho matka ¦ moren
 Aucun petit dans la base ¦ V databáze nie sú žiadne mláďatá ¦ Ingen unger i databasen
@@ -1161,7 +1161,7 @@ Générations ¦ Generácie ¦ Generasjoner
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Horná časť každého bloku: strana otca; dolná: strana matky. Jedna farba = predok, ktorý sa opakuje. Klikni na meno a otvorí sa jeho karta. ¦ Øverst i hver blokk: farens side; nederst: morens side. Én farge = en ane som forekommer flere ganger. Klikk på et navn for å åpne oppføringen.
 Génération ¦ Generácia ¦ Generasjon
 Position (P = père, M = mère) ¦ Pozícia (O = otec, M = matka) ¦ Posisjon (F = far, M = mor)
-maître ¦ majiteľ ¦ eier
+maître ¦ majster ¦ mester
 Fiche (ou nom) ¦ Karta (alebo meno) ¦ Oppføring (eller navn)
 Jusqu’à ¦ Až do ¦ Til
 vaccin ou traitement ¦ očkovanie alebo liečba ¦ vaksine eller behandling
@@ -1400,7 +1400,7 @@ Nez ¦ Nos ¦ Nese
 Bouche ¦ Ústa ¦ Munn
 Menton ¦ Brada ¦ Hake
 Visage ¦ Tvár ¦ Ansikt
-Taille ¦ Výška ¦ Høyde
+Taille ¦ Veľkosť ¦ Størrelse
 châtain, brun… ¦ gaštanové, hnedé… ¦ kastanjebrunt, brunt…
 châtain clair… ¦ svetlé gaštanové… ¦ lys kastanjebrunt…
 rond, carré… ¦ okrúhly, hranatý… ¦ rund, firkantet…
@@ -2324,7 +2324,7 @@ Style des sections : ¦ Štýl oddielov: ¦ Stil på seksjonene:
 Programme ¦ Program ¦ Program
 Profil des marques ¦ Profil značiek ¦ Merkeprofil
 FUSIONNER UN ARBRE ¦ ZLÚČIŤ RODOKMEŇ ¦ SLÅ SAMMEN ET SLEKTSTRE
-Fusionner l’arbre d’un cousin ¦ Zlúčiť rodokmeň bratranca ¦ Slå sammen slektstreet til en fetter
+Fusionner l’arbre d’un cousin ¦ Zlúčiť rodokmeň bratranca ¦ Slå sammen slektstreet til en slektning
 Fichier GEDCOM reçu (.ged) ¦ Prijatý súbor GEDCOM (.ged) ¦ Mottatt GEDCOM-fil (.ged)
 De qui vient cet arbre ? ¦ Od koho je tento rodokmeň? ¦ Hvem kommer dette slektstreet fra?
 Comparer avec ma base ¦ Porovnať s mojou databázou ¦ Sammenlign med databasen min
@@ -2535,7 +2535,7 @@ Marque d’aile ¦ Krídlová značka ¦ Vingemerke
 Balise GPS ¦ Vysielačka GPS ¦ GPS-sender
 Tatouage ¦ Tetovanie ¦ Tatovering
 Collier ¦ Obojok ¦ Halsbånd
-Médaille ¦ Známka ¦ Navneskilt
+Médaille ¦ Medaila ¦ Medalje
 Collier GPS ¦ Obojok GPS ¦ GPS-halsbånd
 Boucle d’oreille ¦ Ušná známka ¦ Øremerke
 Transpondeur PIT ¦ Transpondér PIT ¦ PIT-transponder
@@ -2571,7 +2571,7 @@ Décédé texte ¦ Zosnulý – text ¦ Avdød – tekst
 À vérifier texte ¦ Na overenie – text ¦ Må sjekkes – tekst
 Hors gén. fond ¦ Mimo rodokmeňa – pozadie ¦ Utenfor slektstreet – bakgrunn
 Hors gén. texte ¦ Mimo rodokmeňa – text ¦ Utenfor slektstreet – tekst
-Ton ¦ Odtieň ¦ Tone
+Ton ¦ Tón ¦ Tone
 Position sur la carte (défaut) ¦ Poloha na mape (predvolené) ¦ Posisjon på kartet (standard)
 Réorganisez les catégories et les fonds. Décochez pour masquer. ¦ Preusporiadaj kategórie a podklady. Zrušením začiarknutia ich skryješ. ¦ Omorganiser kategoriene og bakgrunnene. Fjern haken for å skjule.
 Supprimer ce module ¦ Vymazať tento modul ¦ Slett denne modulen

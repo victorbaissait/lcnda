@@ -233,7 +233,7 @@ Lumière Y ¦ Světlo Y ¦ Ljus Y ¦ Lys Y
 Lumière ambiante ¦ Okolní světlo ¦ Omgivningsljus ¦ Omgivende lys
 Halo de lumière (flare) ¦ Odlesk objektivu (flare) ¦ Linsreflex ¦ Linserefleks
 À partir de (luminosité) ¦ Od (jasu) ¦ Från (ljusstyrka) ¦ Fra (lysstyrke)
-Déformation ¦ Deformace ¦ Förvräng ¦ Forvræng
+Déformation ¦ Deformace ¦ Förvrängning ¦ Forvrængning
 Pincement / sphérisation ¦ Stažení / sféra ¦ Nyp / sfärisk ¦ Klem / kugle
 Force (− sphère, + pincement) ¦ Síla (− sféra, + stažení) ¦ Styrka (− sfär, + nyp) ¦ Styrke (− kugle, + klem)
 Longueur d’onde ¦ Vlnová délka ¦ Våglängd ¦ Bølgelængde
@@ -293,7 +293,7 @@ Aérographe ¦ Airbrush ¦ Airbrush ¦ Airbrush
 Carré net ¦ Ostrý čtverec ¦ Skarp fyrkant ¦ Skarp firkant
 Étoiles semées ¦ Rozeseté hvězdy ¦ Utströdda stjärnor ¦ Spredte stjerner
 Éclaboussures ¦ Cákance ¦ Stänk ¦ Stænk
-Superposition (Écran) ¦ Závoj ¦ Raster ¦ Skærm
+Superposition (Écran) ¦ Obrazovka ¦ Raster ¦ Skærm
 ⌗ Cadrer et redresser ¦ ⌗ Oříznout a narovnat ¦ ⌗ Beskär och räta upp ¦ ⌗ Beskær og ret op
 Une photo scannée de travers, avec ses bords blancs ou abîmés : on la redresse, puis on garde ce qui compte. ¦ Fotka naskenovaná nakřivo, s bílými nebo poškozenými okraji: narovnáme ji a ponecháme, co je důležité. ¦ Ett foto som skannats snett, med vita eller skadade kanter: räta upp det och behåll det som är viktigt. ¦ Et foto, der er scannet skævt, med hvide eller beskadigede kanter: ret det op, og behold det, der betyder noget.
 📐 Redresser tout seul ¦ 📐 Narovnat automaticky ¦ 📐 Räta upp automatiskt ¦ 📐 Ret op automatisk
@@ -854,7 +854,7 @@ Chevrons ¦ Krokve ¦ Sparrar ¦ Chevroner
 Losanges ¦ Kosočtverce ¦ Romber ¦ Romber
 Vagues ¦ Vlny ¦ Vågor ¦ Bølger
 Toile ¦ Plátno ¦ Duk ¦ Lærred
-Croix ¦ Křížky ¦ Kors ¦ Kryds
+Croix ¦ Křížek ¦ Kors ¦ Kors
 Fleurs de lys ¦ Liliové květy ¦ Liljor ¦ Liljer
 Clique maintenant à l’endroit à recopier. ¦ Teď klikni na místo ke kopírování. ¦ Klicka nu på punkten att kopiera. ¦ Klik nu på stedet at kopiere.
 Ce calque est verrouillé : déverrouille-le dans Calques. ¦ Tato vrstva je zamčená: odemkni ji ve Vrstvách. ¦ Lagret är låst: lås upp det i Lager. ¦ Laget er låst: lås det op i Lag.
@@ -1228,7 +1228,7 @@ Motif {num} ¦ Vzorek {num} ¦ Mönster {num} ¦ Mønster {num}
 Bruit ¦ Šum ¦ Brus ¦ Støj
 Artistiques ¦ Umělecké ¦ Konstnärliga ¦ Kunstneriske
 Pixellisation ¦ Pixelizace ¦ Pixla ¦ Pixelér
-Rendu ¦ Vykreslení ¦ Rendera ¦ Gengiv
+Rendu ¦ Vykreslení ¦ Rendera ¦ Gengivelse
 Autres ¦ Ostatní ¦ Övrigt ¦ Andre
 Flou gaussien ¦ Gaussovské rozostření ¦ Gaussisk oskärpa ¦ Gaussisk sløring
 Flou de mouvement ¦ Pohybové rozostření ¦ Rörelseoskärpa ¦ Bevægelsessløring
@@ -1237,7 +1237,7 @@ Flou rotatif ¦ Rotační rozostření ¦ Rotationsoskärpa ¦ Rotationssløring
 Accentuation (masque flou) ¦ Doostření (maska neostrosti) ¦ Oskarp mask ¦ Uskarp maske
 Estampage (relief) ¦ Reliéf ¦ Relief ¦ Relief
 Solarisation ¦ Solarizace ¦ Solarisera ¦ Solarisér
-Diffusion ¦ Difúze ¦ Diffusion ¦ Diffusion
+Diffusion ¦ Vysílání ¦ Sändning ¦ Udsendelse
 Vent ¦ Vítr ¦ Vind ¦ Vind
 Aquarelle ¦ Akvarel ¦ Akvarell ¦ Akvarel
 Vieux film ¦ Starý film ¦ Gammal film ¦ Gammel film
@@ -1254,11 +1254,11 @@ Seuil ¦ Práh ¦ Tröskel ¦ Tærskel
 Bande nette, hauteur ¦ Ostrý pás, výška ¦ Skarpt band, höjd ¦ Skarpt bånd, højde
 Points lumineux ¦ Světlé body ¦ Ljuspunkter ¦ Lyspunkter
 Monochrome (0 / 1) ¦ Jednobarevné (0 / 1) ¦ Monokrom (0 / 1) ¦ Monokrom (0 / 1)
-Gain ¦ Míra ¦ Mängd ¦ Mængde
+Gain ¦ Zesílení ¦ Förstärkning ¦ Forstærkning
 Niveaux ¦ Úrovně ¦ Nivåer ¦ Niveauer
 Longueur ¦ Délka ¦ Längd ¦ Længde
 Contours ¦ Obrysy ¦ Kanter ¦ Kanter
-Trait ¦ Tah ¦ Drag ¦ Streg
+Trait ¦ Čára ¦ Linje ¦ Streg
 Traits noirs ¦ Černé čáry ¦ Svarta linjer ¦ Sorte linjer
 Usure ¦ Opotřebení ¦ Slitage ¦ Slid
 Position X ¦ Poloha X ¦ Position X ¦ Position X

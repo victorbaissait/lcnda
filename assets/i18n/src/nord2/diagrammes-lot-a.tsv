@@ -3,10 +3,10 @@ fr ¦ sk ¦ nb
 (deviné) ¦ (odhadnuté) ¦ (gjettet)
 1 (enfants) ¦ 1 (deti) ¦ 1 (barn)
 1 (parents) ¦ 1 (rodičia) ¦ 1 (foreldre)
-16 quartiers ¦ 16 štvrtí ¦ 16 anevåpen
+16 quartiers ¦ 16 predkov ¦ 16 anevåpen
 20 ans ¦ 20 rokov ¦ 20 år
-32 quartiers ¦ 32 štvrtí ¦ 32 anevåpen
-8 quartiers (arrière-grands-parents) ¦ 8 štvrtí (prarodičia rodičov) ¦ 8 anevåpen (oldeforeldre)
+32 quartiers ¦ 32 predkov ¦ 32 anevåpen
+8 quartiers (arrière-grands-parents) ¦ 8 predkov (prastarí rodičia) ¦ 8 kvartaler (oldeforeldre)
 Actes comptés ¦ Počítané záznamy ¦ Talte akter
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Pridaj predkov (č. Sosa, meno) a ich erby. ¦ Legg til aner (Sosa-nr., navn) og våpnene deres.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Pridaj podoby mena: podoba, jej roky, počet záznamov. ¦ Legg til navnets former: formen, årene, antall akter.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Krížové stĺpce (UpSet) ¦ Kryssede søyler (UpSe
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Krížové stĺpce (množiny: {n}, zobrazené kombinácie: {k}). ¦ Kryssede søyler (mengder: {n}, viste kombinasjoner: {k}).
 Blason absent ¦ Chýbajúci erb ¦ Manglende våpen
 Blasonnement en note (en bas) ¦ Blazón v poznámke (dole) ¦ Blasonering som note (nederst)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Slučky straty predkov (cesty: {n}), F = {f}. ¦ Anetapsløyfer (veier: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Slučky implexu (cesty: {n}), F = {f}. ¦ Anetapsløyfer (veier: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Vzdialenejšie slučky nenakreslené: {n} (započítané do F). ¦ Fjernere sløyfer ikke tegnet: {n} (talt med i F).
 Branche (paternelle, maternelle) ¦ Vetva (otcovská, materská) ¦ Gren (farside, morside)
 Branche maternelle ¦ Materská vetva ¦ Morsiden
@@ -47,12 +47,12 @@ Choisis un groupe de noms ou écris un nom. ¦ Vyber skupinu mien alebo napíš 
 Choisis un recensement (commune et année). ¦ Vyber sčítanie (obec a rok). ¦ Velg en folketelling (kommune og år).
 Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Vyber osobu („Z aplikácie“) alebo napíš slučky ručne. ¦ Velg en person («Fra appen») eller skriv sløyfene for hånd.
 Coefficient aussi en fraction ¦ Koeficient aj ako zlomok ¦ Koeffisient også som brøk
-Coefficient de consanguinité de {name} : F = {f} ¦ Koeficient príbuzenskej plemenitby {name}: F = {f} ¦ Innavlskoeffisient for {name}: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ Koeficient pokrvnej príbuznosti osoby {name}: F = {f} ¦ Innavlskoeffisient for {name}: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Zobrazené kombinácie (najväčšie) ¦ Viste kombinasjoner (de største)
 Combinaisons pas montrées : {n} ¦ Nezobrazené kombinácie: {n} ¦ Kombinasjoner som ikke vises: {n}
 Commune (titre) ¦ Obec (názov) ¦ Kommune (tittel)
 Comparer avec le recensement de ¦ Porovnať so sčítaním z roku ¦ Sammenlign med folketellingen fra
-Consanguinité de l’ancêtre ¦ Príbuzenská plemenitba predka ¦ Anens innavl
+Consanguinité de l’ancêtre ¦ Pokrvná príbuznosť predka ¦ Anens innavl
 Couleur de l’écu (sans image) ¦ Farba štítu (bez obrázka) ¦ Skjoldets farge (uten bilde)
 Couleur des parts ¦ Farba dielov ¦ Delenes farge
 Couleur du côté maternel ¦ Farba materskej strany ¦ Farge for morsiden
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Len najbližší ¦ Bare den nærmeste
 Le prénom (2 lettres) ¦ Krstné meno (2 písmená) ¦ Fornavnet (2 bokstaver)
 Le recensement de {place} ¦ Sčítanie v {place} ¦ Folketellingen i {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ 8, 16 alebo 32 predkov jednej generácie, každý so svojím erbom; prázdny štít: erb na nájdenie. ¦ De 8, 16 eller 32 anene i én generasjon, hver med sitt våpen; tomt skjold: våpen som skal finnes.
-Les boucles d’implexe (entre les deux parents) ¦ Slučky straty predkov (medzi rodičmi) ¦ Anetapsløyfer (mellom foreldrene)
-Les boucles d’implexe de {name} ¦ Slučky straty predkov: {name} ¦ Anetapsløyfer for {name}
+Les boucles d’implexe (entre les deux parents) ¦ Slučky implexu (medzi rodičmi) ¦ Anetapsløyfer (mellom foreldrene)
+Les boucles d’implexe de {name} ¦ Slučky implexu osoby {name} ¦ Anetapsløyfer for {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Obaja rodičia tejto osoby nie sú známi. ¦ Begge foreldrene til personen er ikke kjent.
 Les ensembles (2 à 8) : A, B, C… H ¦ Množiny (2 až 8): A, B, C… H ¦ Mengdene (2 til 8): A, B, C… H
 Les formes du nom ¦ Podoby mena ¦ Navnets former
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Podľa storočia (sobáša) ¦ Etter århundre (for 
 Un point par couple ¦ Jeden bod na pár ¦ Ett punkt per par
 Un point par personne ¦ Jeden bod na osobu ¦ Ett punkt per person
 🕸 Les liens de ma base ¦ 🕸 Väzby z mojej databázy ¦ 🕸 Forbindelsene i databasen min
-Quartiers ¦ Štvrte ¦ Anevåpen
+Quartiers ¦ Štvrte ¦ Nabolag
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Rodičia nemajú spoločného predka: príbuzenstvo medzi nimi nie je známe (F = 0). ¦ Foreldrene har ingen felles ane: ingen kjent innavl (F = 0).

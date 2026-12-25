@@ -367,7 +367,7 @@ Copier des cellules dans Excel, LibreOffice, Numbers… et les coller ici ¦ Sko
 Un classeur déjà fait dans le Tableur : une feuille, une plage, copiée une fois ou liée ¦ Zošit už vytvorený v Tabuľkovom editore: hárok, oblasť, skopírovaná raz alebo prepojená ¦ En arbeidsbok som allerede er laget i Regnearket: et ark, et område, kopiert én gang eller koblet
 Relevés paroissiaux ¦ Výpisy z farských matrík ¦ Registreringer fra kirkebøker
 Visite aux AD ¦ Návšteva archívu ¦ Besøk i arkivet
-Déplacement ¦ Cesta ¦ Reise
+Déplacement ¦ Výlet ¦ Tur
 Rédaction ¦ Písanie ¦ Skriving
 Planning de recherche ¦ Plán výskumu ¦ Forskningsplan
 Style, annotations, lignes de repère, petits multiples, lecture dans le temps ¦ Štýl, poznámky, referenčné čiary, malé násobky, prehrávanie v čase ¦ Stil, merknader, referanselinjer, små multipler, avspilling over tid
@@ -749,7 +749,7 @@ Notaires (contrats de mariage) ¦ Notári (svadobné zmluvy) ¦ Notarer (ektepak
 Recensements 1836-1936 ¦ Sčítania obyvateľov 1836-1936 ¦ Folketellinger 1836-1936
 Registres matricules ¦ Vojenské kmeňové listy ¦ Militære rulleregistre
 Visite à Arnac-la-Poste ¦ Návšteva v Arnac-la-Poste ¦ Besøk i Arnac-la-Poste
-Terrain ¦ Terén ¦ Feltarbeid
+Terrain ¦ Pozemok ¦ Jord
 Mon idée ¦ Môj nápad ¦ Min idé
 Ajoute des branches (et, à côté, leurs idées). ¦ Pridaj vetvy (a vedľa nich ich nápady). ¦ Legg til grener (og ved siden av dem idéene deres).
 Carte mentale « {name} » : {n} branches. ¦ Myšlienková mapa „{name}“: {n} vetiev. ¦ Tankekart «{name}»: {n} grener.
@@ -783,7 +783,7 @@ Anneaux d’avancement : {n} objectifs, de {a} à {b} %. ¦ Krúžky postupu: {n
 Grands-parents trouvés ¦ Nájdení starí rodičia ¦ Besteforeldre funnet
 Actes de naissance sourcés ¦ Záznamy o narodení s prameňom ¦ Fødselsdokumenter med kilde
 Photos identifiées ¦ Identifikované fotografie ¦ Identifiserte bilder
-Quadrisaïeuls ¦ Prapraprarodičia ¦ Tipp-tippoldeforeldre
+Quadrisaïeuls ¦ Prapraprastarí rodičia ¦ Tipptippoldeforeldre
 Génération 6 ¦ Generácia 6 ¦ Generasjon 6
 Génération 7 ¦ Generácia 7 ¦ Generasjon 7
 Génération +4 ¦ Generácia +4 ¦ Generasjon +4
@@ -880,7 +880,7 @@ Relie des correspondances ADN à leur fiche (onglet ADN), puis « Depuis l’app
 =mention ¦ zmienka|zmienky|zmienok ¦ omtale|omtaler
 =recherche vue ¦ vykonané hľadanie|vykonané hľadania|vykonaných hľadaní ¦ gjennomført søk|gjennomførte søk
 =à faire ou à revoir ¦ na urobenie alebo revíziu|na urobenie alebo revíziu|na urobenie alebo revíziu ¦ å gjøre eller se over|å gjøre eller se over
-Carte des cousins ADN : {n}. ¦ Mapa bratrancov podľa DNA: {n}. ¦ Kart over DNA-søskenbarn: {n}.
+Carte des cousins ADN : {n}. ¦ Mapa bratrancov podľa DNA: {n}. ¦ Kart over DNA-slektninger: {n}.
 En partie, à revoir ¦ Čiastočne, na revíziu ¦ Delvis, må ses over
 Prévu, pas fait ¦ Plánované, neurobené ¦ Planlagt, ikke gjort
 Toutes les sortes d’actes ¦ Všetky druhy záznamov ¦ Alle typer dokumenter
@@ -958,8 +958,8 @@ Les lieux des ancêtres communs ¦ Miesta spoločných predkov ¦ Stedene til de
 Selon le groupe ¦ Podľa skupiny ¦ Etter gruppe
 Selon les cM partagés ¦ Podľa zdieľaných cM ¦ Etter delte cM
 Là où plusieurs correspondances ¦ Tam, kde je viac zhôd ¦ Der det er flere treff
-Mes cousins ADN : où vivaient nos ancêtres communs ¦ Moji bratranci podľa DNA: kde žili naši spoloční predkovia ¦ Mine DNA-søskenbarn: hvor de felles anene våre bodde
-Carte des cousins ADN : {n} lieux. ¦ Mapa bratrancov podľa DNA: {n} miest. ¦ Kart over DNA-søskenbarn: {n} steder.
+Mes cousins ADN : où vivaient nos ancêtres communs ¦ Moji bratranci podľa DNA: kde žili naši spoloční predkovia ¦ Mine DNA-slektninger: hvor de felles anene våre bodde
+Carte des cousins ADN : {n} lieux. ¦ Mapa bratrancov podľa DNA: {n} miest. ¦ Kart over DNA-slektninger: {n} steder.
 Les recherches, commune par commune ¦ Výskum, obec po obci ¦ Forskningen, kommune for kommune
 Noms des communes ¦ Názvy obcí ¦ Kommunenavn
 Les trous et les plus remplies ¦ Medzery a najúplnejšie ¦ Hullene og de mest utfylte
@@ -1097,7 +1097,7 @@ Segments d’au moins 10 cM ¦ Segmenty aspoň 10 cM ¦ Segmenter på minst 10 c
 Gros segments (20 cM et plus) ¦ Veľké segmenty (20 cM a viac) ¦ Store segmenter (20 cM og mer)
 Toutes les correspondances (150 au plus) ¦ Všetky zhody (najviac 150) ¦ Alle treff (høyst 150)
 Au moins 20 cM (150 au plus) ¦ Aspoň 20 cM (najviac 150) ¦ Minst 20 cM (høyst 150)
-Cousins proches (90 cM et plus) ¦ Blízki bratranci (90 cM a viac) ¦ Nære søskenbarn (90 cM og mer)
+Cousins proches (90 cM et plus) ¦ Blízki bratranci (90 cM a viac) ¦ Nære slektninger (90 cM og mer)
 Au moins 50 cM, toutes ¦ Aspoň 50 cM, všetky ¦ Minst 50 cM, alle
 Graphique : un point de départ tout prêt ¦ Graf: hotový východiskový bod ¦ Diagram: et ferdig utgangspunkt
 ✏️ Sur mesure (les réglages ci-dessous) ¦ ✏️ Na mieru (nastavenia nižšie) ¦ ✏️ Skreddersydd (innstillingene nedenfor)

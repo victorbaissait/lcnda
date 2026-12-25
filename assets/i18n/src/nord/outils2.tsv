@@ -67,7 +67,7 @@ Matrice trop grande (au plus {mat} × {mat2}). ¦ Matice je příliš velká (ne
 (« {text} » est un résultat écrit en mots) ¦ („{text}“ je výsledek zapsaný slovy) ¦ (”{text}” är ett resultat skrivet med ord) ¦ (»{text}« er et resultat skrevet med ord)
 Les deux listes n’ont pas la même longueur ({n} et {n2}). ¦ Oba seznamy nemají stejnou délku ({n} a {n2}). ¦ De två listorna är inte lika långa ({n} och {n2}). ¦ De to lister er ikke lige lange ({n} og {n2}).
 On ne peut pas ajouter un nombre et une matrice. ¦ Číslo a matici nelze sečíst. ¦ Man kan inte addera ett tal och en matris. ¦ Man kan ikke lægge et tal og en matrix sammen.
-Pour multiplier chaque case, utilise « × ». ¦ Chceš-li násobit každé pole, použij „ד. ¦ Använd ”×” för att multiplicera varje ruta. ¦ Brug »×« for at gange hver celle.
+Pour multiplier chaque case, utilise « × ». ¦ Chceš-li násobit každé pole, použij „×“. ¦ Använd ”×” för att multiplicera varje ruta. ¦ Brug »×« for at gange hver celle.
 Les deux matrices n’ont pas la même taille ({r} × {c} et {r2} × {c2}). ¦ Obě matice nemají stejnou velikost ({r} × {c} a {r2} × {c2}). ¦ De två matriserna har inte samma storlek ({r} × {c} och {r2} × {c2}). ¦ De to matricer har ikke samme størrelse ({r} × {c} og {r2} × {c2}).
 Signe moins ¦ Znaménko minus ¦ Minustecken ¦ Minustegn
 Addition ¦ Sčítání ¦ Addition ¦ Addition
@@ -123,7 +123,7 @@ Le signe « {v} » sépare les nombres d’une fonction, comme pgcd(12 ; 18). ¦
 Pour un nombre à virgule, colle la virgule aux chiffres : 2,5. ¦ U desetinného čísla napiš čárku hned k číslicím: 2,5. ¦ För ett decimaltal, skriv kommat direkt intill siffrorna: 2,5. ¦ For et decimaltal skal kommaet stå lige op ad cifrene: 2,5.
 Je ne comprends pas « {raw} » ici. ¦ Tady nerozumím „{raw}“. ¦ Jag förstår inte ”{raw}” här. ¦ Jeg forstår ikke »{raw}« her.
 Il manque un signe entre « {raw} » et « {raw2} ». ¦ Mezi „{raw}“ a „{raw2}“ chybí znak. ¦ Det saknas ett tecken mellan ”{raw}” och ”{raw2}”. ¦ Der mangler et tegn mellem »{raw}« og »{raw2}«.
-Par exemple « × » ou « + ». ¦ Například „ד nebo „+“. ¦ Till exempel ”×” eller ”+”. ¦ For eksempel »×« eller »+«.
+Par exemple « × » ou « + ». ¦ Například „×“ nebo „+“. ¦ Till exempel ”×” eller ”+”. ¦ For eksempel »×« eller »+«.
 Il manque une parenthèse fermante « ) » après {name}(…). ¦ Za {name}(…) chybí zavírací závorka „)“. ¦ Det saknas en avslutande parentes ”)” efter {name}(…). ¦ Der mangler en afsluttende parentes »)« efter {name}(…).
 Ajoute « ) » à la fin. ¦ Přidej „)“ na konec. ¦ Lägg till ”)” i slutet. ¦ Tilføj »)« til sidst.
 Je ne comprends pas « {raw} » dans {name}(…). ¦ Nerozumím „{raw}“ v {name}(…). ¦ Jag förstår inte ”{raw}” i {name}(…). ¦ Jeg forstår ikke »{raw}« i {name}(…).
@@ -265,7 +265,7 @@ calc|Étendue ¦ Rozpětí ¦ Variationsbredd ¦ Variationsbredde
 Quartile ¦ Kvartil ¦ Kvartil ¦ Kvartil
 3e quartile ¦ 3. kvartil ¦ 3:e kvartilen ¦ 3. kvartil
 Combien de nombres dans la liste ¦ Kolik čísel je v seznamu ¦ Hur många tal listan har ¦ Hvor mange tal der er i listen
-Effectif ¦ Četnost ¦ Antal ¦ Antal
+Effectif ¦ Stav zaměstnanců ¦ Huvudräkning ¦ Bemanding
 Range la liste du plus petit au plus grand ¦ Seřadí seznam od nejmenšího po největší ¦ Sorterar listan från minst till störst ¦ Sorterer listen fra mindst til størst
 Tri ¦ Řazení ¦ Sortering ¦ Sortering
 Déterminant d’une matrice carrée ¦ Determinant čtvercové matice ¦ Determinanten för en kvadratisk matris ¦ Determinanten for en kvadratisk matrix
@@ -326,7 +326,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Veličinu {x} nelze přev
 Je ne connais pas l’unité de « {left} ». ¦ Neznám jednotku „{left}“. ¦ Jag känner inte till enheten för ”{left}”. ¦ Jeg kender ikke enheden for »{left}«.
 angle en {x} : passe en RAD pour calculer avec π ¦ úhel ve {x}: přepni na RAD, chceš-li počítat s π ¦ vinkel i {x}: byt till RAD för att räkna med π ¦ vinkel i {x}: skift til RAD for at regne med π
 degrés ¦ stupních ¦ grader ¦ grader
-grades ¦ gradech ¦ gon ¦ gon
+grades ¦ stupně ¦ grader ¦ grader
 Ce calcul est trop gros pour être fait. ¦ Tento výpočet je příliš velký. ¦ Den här beräkningen är för stor för att göras. ¦ Denne beregning er for stor til at blive udført.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Písmeno „{x}“ nemá hodnotu: graf funkce se píše jen s x, například sin(x). ¦ Bokstaven ”{x}” har inget värde: en kurva skrivs bara med x, till exempel sin(x). ¦ Bogstavet »{x}« har ingen værdi: en kurve skrives kun med x, for eksempel sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Napiš jen vzorec pro y, například x^2 − 1 (bez „=“). ¦ Skriv bara formeln för y, till exempel x^2 − 1 (utan ”=”). ¦ Skriv kun formlen for y, for eksempel x^2 − 1 (uden »=«).
@@ -1069,12 +1069,12 @@ en vigueur ¦ v platnosti ¦ i kraft ¦ i kraft
 tombé (domaine public) ¦ propadlé (volné dílo) ¦ förfallet (allmän egendom) ¦ bortfaldet (offentlig ejendom)
 expiré ¦ vypršelo ¦ utgånget ¦ udløbet
 abandonné ¦ opuštěno ¦ övergivet ¦ opgivet
-annulé ¦ zrušeno ¦ upphävt ¦ annulleret
+annulé ¦ zrušeno ¦ avbrutet ¦ annulleret
 idée, croquis ¦ nápad, náčrt ¦ idé, skiss ¦ idé, skitse
 breveté ¦ patentováno ¦ patenterad ¦ patenteret
 fabriqué, vendu ¦ vyrobeno, prodáno ¦ tillverkad, såld ¦ fremstillet, solgt
 on ne sait pas ¦ nevíme ¦ okänt ¦ ved ikke
-donné ¦ darováno ¦ skänkt ¦ givet væk
+donné ¦ zadáno ¦ given ¦ givet
 cassé ¦ rozbito ¦ trasig ¦ i stykker
 détruit ¦ zničeno ¦ förstörd ¦ ødelagt
 antériorité opposée ¦ namítnuté dřívější řešení ¦ invänd tidigare teknik ¦ indsigelse om tidligere kendt teknik
@@ -1601,7 +1601,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Hledá v textu jména (s jejich rolí: kmotr, svědek…), data (i vypsaná slovy nebo v republikánském kalendáři), místa a povolání, aby je propojil s kartami. ¦ Söker i texten efter namn (med deras roll: gudfar, vittne…), datum (även utskrivna med ord eller i republikansk kalender), platser och yrken, för att koppla dem till posterna. ¦ Søger i teksten efter navne (med deres rolle: gudfar, vidne…), datoer (også skrevet med bogstaver eller i republikansk kalender), steder og erhverv for at forbinde dem med posterne.
 Mots des actes ¦ Slova ze záznamů ¦ Ord i handlingarna ¦ Ord i dokumenterne
 Abréviations ¦ Zkratky ¦ Förkortningar ¦ Forkortelser
-Mois ¦ Měsíce ¦ Månader ¦ Måneder
+Mois ¦ Měsíc ¦ Månad ¦ Måned
 Nombres et âges ¦ Čísla a věky ¦ Tal och åldrar ¦ Tal og aldre
 Parenté ¦ Příbuzenství ¦ Släktskap ¦ Slægtskab
 Vieux mots ¦ Stará slova ¦ Gamla ord ¦ Gamle ord

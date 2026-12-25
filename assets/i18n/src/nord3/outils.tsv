@@ -348,7 +348,7 @@ parente|petit-fils ¦ nepot (de bunic)
 parente|petite-fille ¦ nepoată (de bunic)
 parente|arrière-petit-fils ¦ strănepot
 parente|neveu ¦ nepot (de unchi)
-parente|petit-neveu ¦ strănepot (de unchi)
+parente|petit-neveu ¦ nepot de gradul doi (de unchi)
 parente|parent ¦ rudă
 parente|frères et sœurs ¦ frați și surori
 parente|cousins germains ¦ veri primari
@@ -356,7 +356,7 @@ parente|cousins issus de germains ¦ veri de gradul doi
 parente|cousins issus d’issus de germains ¦ veri de gradul trei
 parente|parent et enfant ¦ părinte și copil
 parente|oncle ou tante et neveu ou nièce ¦ unchi sau mătușă și nepot sau nepoată
-parente|à la mode de Bretagne ¦ „în stil breton” (legătură dublă)
+parente|à la mode de Bretagne ¦ „după moda Bretaniei” (legătură dublă)
 parente|époux ¦ soți
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Adaugă legături: două persoane și legătura lor (veri primari…), sau ia-le din baza ta.
 Ajoute au moins deux personnes, puis ce que chacune est pour l’autre (ou prends-les dans ta base). ¦ Adaugă cel puțin două persoane, apoi ce este fiecare pentru cealaltă (sau ia-le din baza ta).

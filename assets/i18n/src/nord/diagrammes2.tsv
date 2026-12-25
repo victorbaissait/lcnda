@@ -259,7 +259,7 @@ Notaires (contrats de mariage) ¦ Notáři (svatební smlouvy) ¦ Notarier (äkt
 Recensements 1836-1936 ¦ Sčítání lidu 1836-1936 ¦ Folkräkningar 1836-1936 ¦ Folketællinger 1836-1936
 Registres matricules ¦ Vojenské kmenové listy ¦ Militära rullor ¦ Militære lægdsruller
 Visite à Arnac-la-Poste ¦ Návštěva v Arnac-la-Poste ¦ Besök i Arnac-la-Poste ¦ Besøg i Arnac-la-Poste
-Terrain ¦ Terén ¦ Fältarbete ¦ Feltarbejde
+Terrain ¦ Pozemek ¦ Mark ¦ Jord
 Mon idée ¦ Můj nápad ¦ Min idé ¦ Min idé
 Ajoute des branches (et, à côté, leurs idées). ¦ Přidej větve (a vedle nich jejich nápady). ¦ Lägg till grenar (och, bredvid, deras idéer). ¦ Tilføj grene (og, ved siden af, deres idéer).
 Carte mentale « {name} » : {n} branches. ¦ Myšlenková mapa „{name}“: {n} větví. ¦ Tankekarta ”{name}”: {n} grenar. ¦ Mindmap »{name}«: {n} grene.
@@ -293,7 +293,7 @@ Anneaux d’avancement : {n} objectifs, de {a} à {b} %. ¦ Kroužky postupu: {n
 Grands-parents trouvés ¦ Nalezení prarodiče ¦ Hittade mor- och farföräldrar ¦ Fundne bedsteforældre
 Actes de naissance sourcés ¦ Záznamy o narození s pramenem ¦ Födelsehandlingar med källa ¦ Fødselsdokumenter med kilde
 Photos identifiées ¦ Identifikované fotografie ¦ Identifierade foton ¦ Identificerede fotos
-Quadrisaïeuls ¦ Prapraprapradědové ¦ Fyrfaldiga mor- och farföräldrar ¦ Tipoldeforældre i 5. led
+Quadrisaïeuls ¦ Praprapraprarodiče ¦ Gammelgammelgammelföräldrar ¦ Tip-tipoldeforældre
 Génération 6 ¦ Generace 6 ¦ Generation 6 ¦ Generation 6
 Génération 7 ¦ Generace 7 ¦ Generation 7 ¦ Generation 7
 Génération +4 ¦ Generace +4 ¦ Generation +4 ¦ Generation +4
@@ -547,9 +547,9 @@ Qui vit aujourd’hui ¦ Kdo dnes žije ¦ Vem som lever i dag ¦ Hvem der lever
 Qui vivait en {y} ¦ Kdo žil v roce {y} ¦ Vem som levde {y} ¦ Hvem der levede i {y}
 Ses frères et sœurs (1 génération) ¦ Sourozenci (1 generace) ¦ Hens syskon (1 generation) ¦ Vedkommendes søskende (1 generation)
 Ses cousins germains (2 générations) ¦ Bratranci a sestřenice (2 generace) ¦ Hens kusiner (2 generationer) ¦ Vedkommendes fætre og kusiner (2 generationer)
-Ses cousins issus de germains (3 générations) ¦ Bratranci a sestřenice z druhého kolena (3 generace) ¦ Hens sysslingar (3 generationer) ¦ Vedkommendes halvfætre og halvkusiner (3 generationer)
+Ses cousins issus de germains (3 générations) ¦ Bratranci a sestřenice z druhého kolena (3 generace) ¦ Hens tremänningar (3 generationer) ¦ Vedkommendes tremænninger (3 generationer)
 Les cousins germains (2 générations) ¦ Bratranci a sestřenice (2 generace) ¦ Kusinerna (2 generationer) ¦ Fætre og kusiner (2 generationer)
-Les cousins issus de germains (3 générations) ¦ Bratranci a sestřenice z druhého kolena (3 generace) ¦ Sysslingarna (3 generationer) ¦ Halvfætre og halvkusiner (3 generationer)
+Les cousins issus de germains (3 générations) ¦ Bratranci a sestřenice z druhého kolena (3 generace) ¦ Tremänningarna (3 generationer) ¦ Tremænninger (3 generationer)
 Jusqu’à 4 générations, tous les liens ¦ Až 4 generace, všechny vazby ¦ Upp till 4 generationer, alla kopplingar ¦ Op til 4 generationer, alle forbindelser
 Jusqu’à 6 générations, tous les liens ¦ Až 6 generací, všechny vazby ¦ Upp till 6 generationer, alla kopplingar ¦ Op til 6 generationer, alle forbindelser
 Moi, mes parents et mes grands-parents ¦ Já, moji rodiče a prarodiče ¦ Jag, mina föräldrar och mor- och farföräldrar ¦ Mig, mine forældre og bedsteforældre
@@ -927,7 +927,7 @@ Distance au {ref}. ¦ Vzdálenost od: {ref}. ¦ Avstånd till {ref}. ¦ Afstand 
 Loin du berceau ¦ Daleko od kolébky ¦ Långt från ursprungsorten ¦ Langt fra vuggen
 Note qui a signé : dans « Modifier un événement », « ✍️ A signé » pour les époux et chaque témoin. ¦ Zaznamenej, kdo se podepsal: v „Upravit událost“ zvol „✍️ Podepsal(a)“ u manželů a každého svědka. ¦ Anteckna vem som skrev under: i ”Redigera en händelse”, ”✍️ Skrev under” för makarna och varje vittne. ¦ Notér, hvem der skrev under: i »Rediger en begivenhed«, »✍️ Skrev under« for ægtefællerne og hvert vidne.
 Hommes (époux…) ¦ Muži (ženichové…) ¦ Män (makar…) ¦ Mænd (ægtemænd…)
-Femmes (épouses…) ¦ Ženy (nevěsty…) ¦ Kvinnor (hustrur…) ¦ Kvinder (hustruer…)
+Femmes (épouses…) ¦ Ženy (manželky…) ¦ Kvinnor (hustrur…) ¦ Kvinder (hustruer…)
 {a} ont signé sur {b} ¦ podepsalo se {a} z {b} ¦ {a} skrev under av {b} ¦ {a} skrev under ud af {b}
 Part de ceux qui savaient signer ¦ Podíl těch, kdo se uměli podepsat ¦ Andel som kunde skriva sitt namn ¦ Andel, der kunne skrive deres navn
 Ajoute des générations : pour chaque acte, combien sont sourcés, sans source, manquants. ¦ Přidej generace: u každého záznamu, kolik jich má pramen, kolik je bez pramene a kolik chybí. ¦ Lägg till generationer: för varje handling, hur många har källa, saknar källa, saknas. ¦ Tilføj generationer: for hvert dokument, hvor mange har kilde, er uden kilde, mangler.
@@ -1568,7 +1568,7 @@ Copier des cellules dans Excel, LibreOffice, Numbers… et les coller ici ¦ Zko
 Un classeur déjà fait dans le Tableur : une feuille, une plage, copiée une fois ou liée ¦ Sešit už vytvořený v Tabulkovém editoru: list, oblast, zkopírovaná jednou nebo propojená ¦ En arbetsbok som redan gjorts i Kalkylarket: ett blad, ett område, kopierat en gång eller länkat ¦ En projektmappe, der allerede er lavet i Regnearket: et ark, et område, kopieret én gang eller forbundet
 Relevés paroissiaux ¦ Výpisy z farních matrik ¦ Kyrkboksregister ¦ Kirkebogsregistreringer
 Visite aux AD ¦ Návštěva archivu ¦ Besök i arkivet ¦ Besøg i arkivet
-Déplacement ¦ Cesta ¦ Resa ¦ Rejse
+Déplacement ¦ Výlet ¦ Resa ¦ Tur
 Rédaction ¦ Psaní ¦ Skrivande ¦ Skrivning
 Planning de recherche ¦ Plán výzkumu ¦ Forskningsplan ¦ Forskningsplan
 Style, annotations, lignes de repère, petits multiples, lecture dans le temps ¦ Styl, poznámky, referenční čáry, malé násobky, přehrávání v čase ¦ Stil, anteckningar, referenslinjer, små multiplar, uppspelning över tid ¦ Stil, annotationer, referencelinjer, små multipler, afspilning over tid
@@ -1641,7 +1641,7 @@ Ajoute des mots (noms, prénoms, lieux…) et leur poids. ¦ Přidej slova (př�
 Texte au centre (sinon le total) ¦ Text uprostřed (jinak součet) ¦ Text i mitten (annars summan) ¦ Tekst i midten (ellers summen)
 Total au centre ¦ Součet uprostřed ¦ Summa i mitten ¦ Sum i midten
 Les groupes (de gauche à droite) ¦ Skupiny (zleva doprava) ¦ Grupperna (från vänster till höger) ¦ Grupperne (fra venstre mod højre)
-Côté (Westminster) ¦ Strana (Westminster) ¦ Sida (Westminster) ¦ Side (Westminster)
+Côté (Westminster) ¦ Strana (Westminster) ¦ Sida (Westminster) ¦ Fløj (Westminster)
 Salle (rangées face à la tribune) ¦ Sál (řady naproti řečnickému pultu) ¦ Sal (rader mot talarstolen) ¦ Sal (rækker vendt mod talerstolen)
 Angle de l’arc ¦ Úhel oblouku ¦ Bågens vinkel ¦ Buens vinkel
 Nombre de rangées (0 = automatique) ¦ Počet řad (0 = automaticky) ¦ Antal rader (0 = automatiskt) ¦ Antal rækker (0 = automatisk)

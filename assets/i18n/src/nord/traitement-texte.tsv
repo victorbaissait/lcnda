@@ -444,7 +444,7 @@ Supprimer le tableau ¦ Smazat tabulku ¦ Radera tabellen ¦ Slet tabellen
 Supprimer l’image ¦ Smazat obrázek ¦ Radera bilden ¦ Slet billedet
 Supprimer l’onglet ? ¦ Smazat kartu? ¦ Radera fliken? ¦ Slet fanen?
 Supprimer… ¦ Smazat… ¦ Radera… ¦ Slet…
-Surlignage ¦ Zvýraznění textu ¦ Överstrykning ¦ Fremhævning
+Surlignage ¦ Zvýraznění textu ¦ Textmarkering ¦ Fremhævning
 Surlignage… ¦ Zvýraznění textu… ¦ Överstrykning… ¦ Fremhævning…
 Symboles et flèches ¦ Symboly a šipky ¦ Symboler och pilar ¦ Symboler og pile
 Séparer la cellule ¦ Rozdělit buňku ¦ Dela cellen ¦ Opdel cellen
@@ -771,7 +771,7 @@ un ancêtre ¦ předek ¦ en anfader ¦ en ane
 =remplacement ¦ náhrada|náhrady|náhrad ¦ ersättning|ersättningar ¦ erstatning|erstatninger
 =commentaire ¦ komentář|komentáře|komentářů ¦ kommentar|kommentarer ¦ kommentar|kommentarer
 =modification suivie ¦ sledovaná změna|sledované změny|sledovaných změn ¦ spårad ändring|spårade ändringar ¦ sporet ændring|sporede ændringer
-=tableau ¦ tabulka|tabulky|tabulek ¦ tabell|tabeller ¦ tabel|tabeller
+=tableau ¦ tabulka|tabulky|tabulky ¦ tabell|tabeller ¦ tabel|tabeller
 =style ¦ styl|styly|stylů ¦ format|format ¦ typografi|typografier
 =paragraphe ¦ odstavec|odstavce|odstavců ¦ stycke|stycken ¦ afsnit|afsnit
 =champ rempli ¦ vyplněné pole|vyplněná pole|vyplněných polí ¦ ifyllt fält|ifyllda fält ¦ udfyldt felt|udfyldte felter

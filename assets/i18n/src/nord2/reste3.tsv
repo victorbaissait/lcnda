@@ -2,7 +2,7 @@ fr ¦ sk ¦ nb
 Raconté par ¦ Rozpráva ¦ Fortalt av
 Résumé, transcription ¦ Zhrnutie, prepis ¦ Sammendrag, transkripsjon
 Souvenirs racontés par un proche. ¦ Spomienky, ktoré rozpráva blízky človek. ¦ Minner fortalt av en nærstående.
-Témoignage enregistré ¦ Nahrané svedectvo ¦ Innspilt vitnemål
+Témoignage enregistré ¦ Nahrané svedectvo ¦ Innspilt vitnesbyrd
 L’essentiel sur la personne. ¦ To podstatné o osobe. ¦ Det viktigste om personen.
 Le père et la mère. ¦ Otec a matka. ¦ Far og mor.
 Remarques sur la filiation ¦ Poznámky k pôvodu ¦ Merknader om slektskapet
@@ -27,7 +27,7 @@ résolue ¦ vyriešená ¦ løst
 Les signatures relevées. ¦ Zaznamenané podpisy. ¦ Underskriftene som er funnet.
 Ce que la personne a créé. ¦ Čo osoba vytvorila. ¦ Det personen har skapt.
 Où elle se trouve ¦ Kde sa nachádza ¦ Hvor det er
-écrit ¦ písané ¦ skrevet
+écrit ¦ písané ¦ skrift
 Les biens inventoriés. ¦ Inventarizovaný majetok. ¦ Eiendelene som er registrert.
 Le garde ¦ Uchováva ¦ Oppbevares av
 Les originaux gardés dans la famille. ¦ Originály uchovávané v rodine. ¦ Originalene som oppbevares i familien.
@@ -149,23 +149,23 @@ Dernière copie confiée il y a {n} : pense à en envoyer une nouvelle. ¦ Posle
 Dernière copie confiée il y a {n}. ¦ Posledná zverená kópia pred {n}. ¦ Siste betrodde kopi for {n} siden.
 Créer la copie chiffrée ¦ Vytvoriť šifrovanú kópiu ¦ Opprett den krypterte kopien
 Mot de passe (12 caractères au moins : une petite phrase est idéale) ¦ Heslo (aspoň 12 znakov: ideálna je krátka veta) ¦ Passord (minst 12 tegn: en kort setning er ideelt)
-Pour (cousin) ¦ Pre (bratranec) ¦ Til (fetter)
+Pour (cousin) ¦ Pre (bratranec) ¦ Til (slektning)
 Puis envoie le fichier « .lcnda-coffre » à ton cousin (clé USB, WeTransfer, courriel…). Il le range dans son LCNDA : Réglages → Copie chez un cousin → « Ranger la copie d’un cousin ». ¦ Potom pošli súbor „.lcnda-coffre“ bratrancovi (USB kľúč, WeTransfer, e-mail…). Uloží si ho do svojho LCNDA: Nastavenia → Kópia u bratranca → „Uložiť kópiu bratranca“. ¦ Send deretter filen «.lcnda-coffre» til fetteren din (minnepinne, WeTransfer, e-post…). Han legger den i sin LCNDA: Innstillinger → Kopi hos en fetter → «Legg inn en fetters kopi».
 sans lui, la copie est illisible, même pour toi ¦ bez neho je kópia nečitateľná, aj pre teba ¦ uten det er kopien uleselig, selv for deg
 Le mot de passe n’est enregistré nulle part ¦ Heslo sa nikde neukladá ¦ Passordet lagres ingen steder
 Déchiffrer ¦ Dešifrovať ¦ Dekrypter
 Elles restent chiffrées : tu ne peux pas les lire, seulement les rendre. On garde les 3 dernières de chaque cousin. ¦ Zostávajú šifrované: nemôžeš ich čítať, iba vrátiť. Uchovávajú sa posledné 3 od každého bratranca. ¦ De forblir krypterte: du kan ikke lese dem, bare gi dem tilbake. De 3 siste fra hver fetter beholdes.
 Mon fichier « .lcnda-coffre » ¦ Môj súbor „.lcnda-coffre“ ¦ Min fil «.lcnda-coffre»
-Ranger la copie d’un cousin ¦ Uložiť kópiu bratranca ¦ Legg inn en fetters kopi
+Ranger la copie d’un cousin ¦ Uložiť kópiu bratranca ¦ Legg inn en slektnings kopi
 Ton cousin t’a rendu ton fichier : il est déchiffré et rangé dans tes sauvegardes (Réglages → Sauvegarde), d’où tu peux le rouvrir. ¦ Bratranec ti vrátil tvoj súbor: je dešifrovaný a uložený v tvojich zálohách (Nastavenia → Záloha), odkiaľ ho môžeš znova otvoriť. ¦ Fetteren din har gitt deg filen tilbake: den dekrypteres og legges blant sikkerhetskopiene dine (Innstillinger → Sikkerhetskopi), der du kan åpne den igjen.
 Récupérer ma copie ¦ Získať späť svoju kópiu ¦ Hent kopien min
-Les copies que je garde pour mes cousins ¦ Kópie, ktoré uchovávam pre bratrancov ¦ Kopiene jeg oppbevarer for fetterne mine
+Les copies que je garde pour mes cousins ¦ Kópie, ktoré uchovávam pre bratrancov ¦ Kopiene jeg oppbevarer for slektningene mine
 Copies déjà confiées ({n}) ¦ Už zverené kópie ({n}) ¦ Allerede betrodde kopier ({n})
 Lui rendre (télécharger) ¦ Vrátiť mu ju (stiahnuť) ¦ Gi den tilbake (last ned)
 Aucune copie gardée pour l’instant ¦ Zatiaľ žiadna uchovávaná kópia ¦ Ingen oppbevarte kopier ennå
 Quand un cousin te confie sa copie chiffrée, range-la avec le bouton ci-dessus. ¦ Keď ti bratranec zverí svoju šifrovanú kópiu, ulož ju tlačidlom vyššie. ¦ Når en fetter betror deg sin krypterte kopi, legg den inn med knappen ovenfor.
 ancienne ({n}) : demande-lui une copie récente ¦ stará ({n}): požiadaj ho o novšiu kópiu ¦ gammel ({n}): be om en nyere kopi
-Copie chiffrée créée : envoie-la à ton cousin. ¦ Šifrovaná kópia vytvorená: pošli ju bratrancovi. ¦ Kryptert kopi opprettet: send den til fetteren din.
+Copie chiffrée créée : envoie-la à ton cousin. ¦ Šifrovaná kópia vytvorená: pošli ju bratrancovi. ¦ Kryptert kopi opprettet: send den til slektningen din.
 Copie de {name} rangée dans le coffre. ¦ Kópia od {name} uložená do trezoru. ¦ Kopien fra {name} er lagt i safen.
 Copie déchiffrée ({n}, du {date}) : elle est rangée dans tes sauvegardes sous le nom « {file} ». Pour la rouvrir : Réglages → Sauvegarde. ¦ Kópia dešifrovaná ({n}, z {date}): je uložená v tvojich zálohách pod názvom „{file}“. Ak ju chceš znova otvoriť: Nastavenia → Záloha. ¦ Kopien er dekryptert ({n}, fra {date}): den ligger blant sikkerhetskopiene dine under navnet «{file}». For å åpne den igjen: Innstillinger → Sikkerhetskopi.
 Supprimer cette copie du coffre ? Ton cousin ne pourra plus te la demander. ¦ Vymazať túto kópiu z trezoru? Bratranec si ju od teba už nebude môcť vyžiadať. ¦ Slette denne kopien fra safen? Fetteren din kan ikke lenger be deg om den.
@@ -638,7 +638,7 @@ Format non reconnu. ¦ Formát nebol rozpoznaný. ¦ Formatet gjenkjennes ikke.
 Action proposée ¦ Navrhovaná akcia ¦ Foreslått handling
 Prévisualisation d'import ¦ Náhľad importu ¦ Forhåndsvisning av import
 Analyse sans modifier la base : {a}, {b}, {c}. ¦ Analýza bez zmeny databázy: {a}, {b}, {c}. ¦ Analyse uten å endre databasen: {a}, {b}, {c}.
-=création ¦ vytvorenie|vytvorenia|vytvorení ¦ oppretting|opprettinger
+=création ¦ vytvorenie|vytvorenia|vytvorenia ¦ oppretting|opprettinger
 =fusion possible ¦ možné zlúčenie|možné zlúčenia|možných zlúčení ¦ mulig sammenslåing|mulige sammenslåinger
 Fusion possible ¦ Možné zlúčenie ¦ Mulig sammenslåing
 Résultat de comparaison ¦ Výsledok porovnania ¦ Sammenligningsresultat
@@ -1394,7 +1394,7 @@ Circuit remis à faire. ¦ Okruh vrátený na absolvovanie. ¦ Rundturen er satt
 cette personne seulement ¦ len táto osoba ¦ bare denne personen
 et ses ascendants ¦ a jej predkovia ¦ og personens aner
 et ses descendants ¦ a jej potomkovia ¦ og personens etterkommere
-sur ¦ na ¦ over
+sur ¦ z ¦ av
 Modifier le circuit ¦ Upraviť okruh ¦ Rediger rundturen
 Nouveau circuit ¦ Nový okruh ¦ Ny rundtur
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Brive-la-Gaillarde (hotel, penzión…) ¦ Brive-la-Gaillarde (hotell, feriebolig…)
@@ -1573,7 +1573,7 @@ générations ¦ generácií ¦ generasjoner
 Les journaux des marches et opérations (JMO) sont les carnets où chaque unité notait jour après jour où elle était et ce qu’elle faisait. Ils sont numérisés sur Mémoire des hommes (rubrique « Journaux des unités, 1914-1918 »). Colle l’adresse exacte du journal dans la fiche pour l’ouvrir en un clic. ¦ Vojnové denníky (JMO) sú zápisníky, do ktorých každá jednotka deň po dni zapisovala, kde bola a čo robila. Sú digitalizované na Mémoire des hommes (oddiel „Journaux des unités, 1914-1918“). Vlož presnú adresu denníka do karty a otvoríš ho jedným klikom. ¦ Krigsdagbøkene (JMO) er notatbøkene der hver enhet skrev ned dag for dag hvor den var og hva den gjorde. De er digitalisert på Mémoire des hommes (delen «Journaux des unités, 1914-1918»). Lim inn dagbokens nøyaktige adresse i oppføringen for å åpne den med ett klikk.
 Retirer l’étiquette ¦ Odobrať štítok ¦ Fjern etiketten
 Tape pour chercher ou créer une étiquette ¦ Píš a hľadaj alebo vytvor štítok ¦ Skriv for å søke etter eller opprette en etikett
-Autre (cousin, collatéral…) ¦ Iný (bratranec, pobočný príbuzný…) ¦ Annen (fetter, sidebeslektet…)
+Autre (cousin, collatéral…) ¦ Iný (bratranec, pobočný príbuzný…) ¦ Annen (søskenbarn, sidebeslektet…)
 Communicable à tous ¦ Prístupné všetkým ¦ Tilgjengelig for alle
 Ouvert à tous depuis {date} ¦ Prístupné všetkým od {date} ¦ Åpen for alle siden {date}
 Réservé à la famille directe jusqu’au {date} ¦ Vyhradené priamej rodine do {date} ¦ Forbeholdt nærmeste familie til {date}
@@ -1636,7 +1636,7 @@ Aucune étape : ajoute son parcours jour par jour (missions, caches, arrestation
 Aussi dans le parcours de ¦ Aj v odbojovej ceste ¦ Også i motstandsforløpet til
 Cité(e) dans le parcours de ¦ Uvedený/uvedená v odbojovej ceste ¦ Nevnt i motstandsforløpet til
 le parcours de résistant ¦ odbojovú cestu ¦ motstandsforløpet
-Supprimer le parcours ¦ Vymazať odbojovú cestu ¦ Slett motstandsforløpet
+Supprimer le parcours ¦ Vymazať trasu ¦ Slett ruten
 Supprimer tout le parcours de résistant de cette fiche ? ¦ Vymazať celú odbojovú cestu z tejto karty? ¦ Slette hele motstandsforløpet fra denne oppføringen?
 Parcours effacé. ¦ Cesta vymazaná. ¦ Forløpet er slettet.
 Du ¦ Od ¦ Fra
@@ -1667,7 +1667,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Hľadať… (meno, kryci
 Déporté ¦ Deportovaný ¦ Deportert
 Date d’entrée en résistance ¦ Dátum vstupu do odboja ¦ Dato for inntreden i motstanden
 =résistant ¦ odbojár|odbojári|odbojárov ¦ motstandsmann|motstandsfolk
-arrêté ¦ zatknutý ¦ arrestert
+arrêté ¦ zastavené ¦ stoppet
 Aucun résistant ne correspond ¦ Žiadny odbojár nezodpovedá ¦ Ingen motstandsfolk passer
 Un nom, une cote, un titre ¦ Meno, signatúra, názov ¦ Et navn, en signatur, en tittel
 Un récit, une transcription, des souvenirs ¦ Rozprávanie, prepis, spomienky ¦ En fortelling, en transkripsjon, minner

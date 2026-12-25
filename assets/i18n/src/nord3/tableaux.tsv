@@ -245,10 +245,10 @@ Dans l’Atelier ¦ În Atelier
 ＋ Nouveau tableau ici ¦ ＋ Panou nou aici
 Un tableau libre pour cette recherche : notes, flèches, photos, fiches… Tu peux en faire plusieurs (une « partie » chacun). ¦ Un panou liber pentru această cercetare: note, săgeți, fotografii, fișe… Poți face mai multe (câte o „parte” fiecare).
 enquêtes ¦ investigații
-TABLEAU ¦ PANOU
+TABLEAU ¦ TABLĂ
 TABLEAUX ¦ PANOURI
 Ranger le tableau ¦ Pune panoul la locul lui
-Ranger ¦ Pune la loc
+Ranger ¦ Clasează
 Laquelle ¦ Care
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (opțional: pentru a avea mai multe panouri, „Pista 1”, „Martorii”…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (opțional: pista 1, martorii, ramura paternă…)
@@ -631,7 +631,7 @@ Maison et objets ¦ Casă și obiecte
 Vêtements et parures ¦ Haine și podoabe
 Métiers et outils ¦ Meserii și unelte
 Transports et voyages ¦ Transporturi și călătorii
-Nature ¦ Natură
+Nature ¦ Tip
 Météo et ciel ¦ Vreme și cer
 Cuisine et repas ¦ Bucătărie și mese
 Musique, jeux et sport ¦ Muzică, jocuri și sport
@@ -703,7 +703,7 @@ pointe|□ carré vide ¦ □ pătrat gol
 pointe|◆ losange ¦ ◆ romb
 pointe|◇ losange vide ¦ ◇ romb gol
 pointe|| barre ¦ | bară
-pointe|⋔ patte d’oie ¦ ⋔ labă de gâscă
+pointe|⋔ patte d’oie ¦ ⋔ labă de corb
 pointe|» plumes ¦ » pene
 pointe|▷ triangle vide ¦ ▷ triunghi gol
 pointe|⟶ flèche longue ¦ ⟶ săgeată lungă
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Caută o formă (săgeată, i
 ⬠ À partir d’une forme ¦ ⬠ Pornind de la o formă
 ✒️ Tracée à la plume ¦ ✒️ Desenat cu penița
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Desenează vârful îndreptat spre dreapta (→): clic pentru un colț, clic și tragere pentru o curbă, clic pe primul punct pentru a închide.
-Accrochée ¦ Prins
+Accrochée ¦ Atârnată
 par la pointe (au bout du trait) ¦ de vârf (la capătul liniei)
 presque au bout ¦ aproape de capăt
 par le milieu ¦ de mijloc
@@ -1971,7 +1971,7 @@ forme|Fauteuil ¦ Fotoliu
 forme|Table ¦ Masă
 forme|Armoire ¦ Dulap
 forme|Lampe de bureau ¦ Lampă de birou
-forme|Lustre ¦ Candelabru
+forme|Lustre ¦ Lustră
 forme|Clé ancienne ¦ Cheie veche
 forme|Cadenas ¦ Lacăt
 forme|Cadenas ouvert ¦ Lacăt deschis
@@ -2112,7 +2112,7 @@ forme|Cravate ¦ Cravată
 forme|Nœud papillon ¦ Papion
 forme|Chaussure de ville ¦ Pantof de oraș
 forme|Escarpin ¦ Pantof cu toc
-forme|Basket ¦ Adidas
+forme|Basket ¦ Adidași
 forme|Chausson de danse ¦ Poantă de balet
 forme|Lunettes de soleil ¦ Ochelari de soare
 forme|Diamant ¦ Diamant
@@ -2880,7 +2880,7 @@ forme|Pistolet ¦ Pistol
 forme|Munitions ¦ Muniție
 forme|Char d’assaut ¦ Tanc
 forme|Lien ¦ Link
-forme|Maillon ¦ Za
+forme|Maillon ¦ Verigă
 forme|Empreinte digitale ¦ Amprentă digitală
 forme|Drapeau à hampe ¦ Steag pe catarg
 forme|Marque déposée ¦ Marcă înregistrată
@@ -3390,7 +3390,7 @@ forme|Pantalon ¦ Pantaloni
 forme|Avion en papier ¦ Avion de hârtie
 forme|Avion en papier penché ¦ Avion de hârtie înclinat
 forme|Trombone couché ¦ Agrafă culcată
-forme|Pied-de-mouche ¦ Semn de paragraf
+forme|Pied-de-mouche ¦ Semn de alineat
 forme|Parc ¦ Parc
 forme|Chemin ¦ Cărare
 forme|Empreinte de patte ¦ Urmă de labă
@@ -3720,7 +3720,7 @@ forme|ville ¦ oraș
 forme|Heaume ¦ Coif
 forme|Lambrequins ¦ Lambrechini
 forme|manteau ¦ mantie
-forme|Listel ¦ Eșarfă
+forme|Listel ¦ Panglică
 forme|devise ¦ deviză
 forme|Cadre double ¦ Ramă dublă
 forme|Cadre épais ¦ Ramă groasă

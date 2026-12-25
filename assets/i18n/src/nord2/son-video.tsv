@@ -582,7 +582,7 @@ Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les média
 Fichiers ¦ Súbory ¦ Filer
 Fort ¦ Silný ¦ Sterk
 Moyen ¦ Stredný ¦ Middels
-Garde ¦ Držanie ¦ Hold
+Garde ¦ Stráženie detí ¦ Barnepass
 Garder seulement la sélection ¦ Ponechať len výber ¦ Behold bare markeringen
 Gardée dans les versions, le son affiché ne change pas ¦ Uložené vo verziách, zobrazený zvuk sa nemení ¦ Lagret i versjonene, lyden som vises endres ikke
 Insérer un son… ¦ Vložiť zvuk… ¦ Sett inn en lyd…
@@ -688,7 +688,7 @@ Passe-haut ¦ Horná priepusť ¦ Høypass
 Passe-bas ¦ Dolná priepusť ¦ Lavpass
 Compresseur ¦ Kompresor ¦ Kompressor
 Dynamique ¦ Dynamika ¦ Dynamikk
-Rapport ¦ Pomer ¦ Forhold
+Rapport ¦ Správa ¦ Rapport
 Attaque ¦ Nábeh ¦ Attack
 Relâche ¦ Uvoľnenie ¦ Release
 Gain de sortie ¦ Výstupný zisk ¦ Utgangsforsterkning
@@ -710,7 +710,7 @@ Voix plus claire ¦ Jasnejší hlas ¦ Klarere stemme
 Égaliseur (moins de grondement, plus de présence) et compresseur. ¦ Ekvalizér (menej hukotu, viac prítomnosti) a kompresor. ¦ Equalizer (mindre rumling, mer nærvær) og kompressor.
 Réverbération ¦ Dozvuk ¦ Romklang
 Ambiance ¦ Atmosféra ¦ Atmosfære
-Vitesse et hauteur ¦ Rýchlosť a výška ¦ Hastighet og tonehøyde
+Vitesse et hauteur ¦ Rýchlosť a výška tónu ¦ Hastighet og tonehøyde
 Temps ¦ Čas ¦ Tid
 Pour une cassette lue trop vite (voix « de canard ») : 96 % la remet à sa vraie vitesse. ¦ Pre kazetu prehrávanú príliš rýchlo („kačací“ hlas): 96 % ju vráti na skutočnú rýchlosť. ¦ For en kassett som spilles av for fort («andestemme»): 96 % setter den tilbake til riktig hastighet.
 Vitesse ¦ Rýchlosť ¦ Hastighet
@@ -790,8 +790,8 @@ Clic sur une diapositive : la régler à droite · glisse-les pour les ranger ·
 Album ancien ¦ Starý album ¦ Gammelt album
 Clair ¦ Svetlý ¦ Lys
 Lire / pause ¦ Prehrať / pauza ¦ Spill av / pause
-Lire ¦ Prehrať ¦ Spill av
-Regarder ¦ Pozerať ¦ Se
+Lire ¦ Čítať ¦ Les
+Regarder ¦ Zobraziť ¦ Se
 📺 Regarder ¦ 📺 Pozerať ¦ 📺 Se
 Musique de fond ¦ Hudba na pozadí ¦ Bakgrunnsmusikk
 🎵 Musique ¦ 🎵 Hudba ¦ 🎵 Musikk

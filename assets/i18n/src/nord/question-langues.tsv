@@ -100,9 +100,9 @@ lien|grand-oncle ou grand-tante ¦ gammelfarbror/-morbror eller gammelfaster/-mo
 lien|neveu ou nièce ¦ brorson/systerson eller brorsdotter/systerdotter ¦ nevø eller niece
 lien|petit-neveu ou petite-nièce ¦ syskonbarnsbarn ¦ grandnevø eller grandniece
 lien|cousin germain ou cousine germaine ¦ kusin ¦ fætter eller kusine
-lien|cousin au {n}e degré ¦ kusin i {n}:e led ¦ fætter i {n}. led
-lien|cousine au {n}e degré ¦ kusin i {n}:e led ¦ kusine i {n}. led
-lien|cousin ou cousine au {n}e degré ¦ kusin i {n}:e led ¦ fætter eller kusine i {n}. led
+lien|cousin au {n}e degré ¦ kusin i {n}:e led ¦ {n}. grads fætter
+lien|cousine au {n}e degré ¦ kusin i {n}:e led ¦ {n}. grads kusine
+lien|cousin ou cousine au {n}e degré ¦ kusin i {n}:e led ¦ fætter eller kusine i {n}. grad
 lien|la même personne ¦ samma person ¦ samme person
 lien|demi- ¦ halv ¦ halv
 avec {n} génération(s) d’écart ¦ ({n} generation(er) ifrån) ¦ ({n} generation(er) forskudt)

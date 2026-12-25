@@ -11,7 +11,7 @@ fr ¦ fi ¦ hu
 =modèle ¦ malli|mallia ¦ modell|modell
 =millésime ¦ vuosikerta|vuosikertaa ¦ évjárat|évjárat
 =lauréat ¦ voittaja|voittajaa ¦ díjazott|díjazott
-Création ¦ Kantaesitys ¦ Ősbemutató
+Création ¦ Luominen ¦ Alkotás
 Représentations ¦ Esitykset ¦ Előadások
 🎟 Représentations ¦ 🎟 Esitykset ¦ 🎟 Előadások
 Ajouter une représentation ¦ Lisää esitys ¦ Előadás hozzáadása
@@ -33,7 +33,7 @@ Où est la matrice ¦ Missä laatta on ¦ Hol van a lemez
 chez l’imprimeur, rayée en 1950… ¦ painajalla, mitätöity 1950… ¦ a nyomdásznál, 1950-ben érvénytelenítve…
 vélin d’Arches, Japon… ¦ Arches-velliini, japaninpaperi… ¦ Arches velin, japánpapír…
 1er état ¦ 1. tila ¦ 1. állapot
-Épreuves ¦ Koevedokset ¦ Próbanyomatok
+Épreuves ¦ Lajit ¦ Versenyszámok
 Un état ¦ Tila ¦ Egy állapot
 Signé ¦ Signeerattu ¦ Szignált
 Œuvre → présentations successives ¦ Teos → peräkkäiset esillepanot ¦ Mű → egymást követő bemutatások
@@ -165,7 +165,7 @@ Album de la troupe ¦ Näyttelijäkaartin albumi ¦ A társulat albuma
 Numéros musicaux ¦ Musiikkinumerot ¦ Zenei számok
 Chanté par ¦ Laulaja ¦ Énekli
 Spectacles d’humour ¦ Komiikkaesitykset ¦ Humoros műsorok
-Première ¦ Ensi-ilta ¦ Bemutató
+Première ¦ Ensimmäinen ¦ Első
 Un sketch ¦ Sketsi ¦ Egy szkeccs
 Numéro de cirque ¦ Sirkusnumero ¦ Cirkuszi szám
 Numéro → spectacles → dates ¦ Numero → esitykset → päivämäärät ¦ Szám → műsorok → időpontok
@@ -179,17 +179,17 @@ Fabriquée par ¦ Valmistaja ¦ Készítette
 Matière ¦ Materiaali ¦ Anyag
 Une marionnette ¦ Nukke ¦ Egy báb
 Cabarets et revues ¦ Kabaree ja revyyt ¦ Kabarék és revük
-Établissement ¦ Esityspaikka ¦ Intézmény
+Établissement ¦ Laitos ¦ Intézmény
 À l’affiche ¦ Ohjelmistossa ¦ Műsoron
 Costumes, plumes, décors ¦ Puvut, höyhenet, lavastus ¦ Jelmezek, tollak, díszletek
-Tableaux, numéros ¦ Kuvaelmat, numerot ¦ Képek, számok
+Tableaux, numéros ¦ Kuvaelmat, numerot ¦ Jelenetek, számok
 Contes et récits ¦ Sadut ja kertomukset ¦ Mesék és elbeszélések
 collecté ¦ kerätty ¦ gyűjtött
-création ¦ alkuperäinen ¦ saját alkotás
+création ¦ luominen ¦ alkotás
 Recueilli auprès de ¦ Kerätty henkilöltä ¦ Gyűjtve tőle:
 Numéro de magie ¦ Taikanumero ¦ Bűvészszám
 Magie et illusion ¦ Taikuus ja illuusio ¦ Bűvészet és illúzió
-scène ¦ lava ¦ színpad
+scène ¦ lava ¦ jelenet
 Note (le secret reste dans la famille) ¦ Huomautus (salaisuus pysyy suvussa) ¦ Megjegyzés (a titok a családban marad)
 Un effet ¦ Efekti ¦ Egy trükk
 déambulation, théâtre, échasses ¦ kulkue, teatteri, puujalat ¦ felvonulás, színház, gólyaláb
@@ -218,7 +218,7 @@ nécrologie ¦ muistokirjoitus ¦ gyászjelentés
 courrier des lecteurs ¦ mielipidekirjoitukset ¦ olvasói levelek
 Essais, thèses, mémoires ¦ Esseet, väitöskirjat, opinnäytteet ¦ Esszék, disszertációk, szakdolgozatok
 thèse ¦ väitöskirja ¦ disszertáció
-mémoire ¦ opinnäyte ¦ szakdolgozat
+mémoire ¦ muisti ¦ memória
 conférence publiée ¦ julkaistu luento ¦ megjelent előadás
 Université, école, éditeur ¦ Yliopisto, koulu, kustantaja ¦ Egyetem, iskola, kiadó
 directeur de thèse ¦ väitöskirjan ohjaaja ¦ témavezető
@@ -228,11 +228,11 @@ Dépôt (SACEM…) ¦ Rekisteröinti (SACEM…) ¦ Bejelentés (SACEM…)
 Scénarios ¦ Käsikirjoitukset ¦ Forgatókönyvek
 Coscénaristes ¦ Käsikirjoittajat ¦ Társ-forgatókönyvírók
 Dépôt (SACD…) ¦ Rekisteröinti (SACD…) ¦ Bejelentés (SACD…)
-Tourné ¦ Kuvattu ¦ Forgatva
+Tourné ¦ Käännetty ¦ Elforgatva
 tourné ¦ kuvattu ¦ forgatva
 Bandes dessinées ¦ Sarjakuvat ¦ Képregények
 Série → albums → planches ¦ Sarja → albumit → sivut ¦ Sorozat → albumok → oldalak
-Prépublication ¦ Ennakkojulkaisu ¦ Előzetes közlés
+Prépublication ¦ Jatkojulkaisu ¦ Folytatásos közlés
 Tirage de tête ¦ Numeroitu loistopainos ¦ Díszkiadás
 Albums de la série ¦ Sarjan albumit ¦ A sorozat albumai
 Une planche ¦ Sivu ¦ Egy oldal
@@ -458,7 +458,7 @@ pose d’ouvriers, enchères ¦ työläisten sijoittelu, huutokaupat ¦ munkásl
 Une extension ¦ Lisäosa ¦ Egy kiegészítő
 Jeux de rôle ¦ Roolipelit ¦ Szerepjátékok
 Jeu, système ¦ Peli, järjestelmä ¦ Játék, rendszer
-scénario ¦ seikkailu ¦ kaland
+scénario ¦ käsikirjoitus ¦ forgatókönyv
 supplément ¦ lisäosa ¦ kiegészítő
 jeu de rôle grandeur nature ¦ liveroolipeli ¦ élő szerepjáték
 écriture, illustration ¦ kirjoitus, kuvitus ¦ írás, illusztráció
@@ -507,7 +507,7 @@ poiré ¦ päärynäsiideri ¦ körtebor
 bière ¦ olut ¦ sör
 apéritif ¦ aperitiivi ¦ aperitif
 Cépages, fruits ¦ Rypälelajikkeet, hedelmät ¦ Szőlőfajták, gyümölcsök
-Degré ¦ Alkoholipitoisuus ¦ Alkoholfok
+Degré ¦ Aste ¦ Fok
 Millésimes ¦ Vuosikerrat ¦ Évjáratok
 Millésime ¦ Vuosikerta ¦ Évjárat
 Médailles ¦ Mitalit ¦ Érmek
@@ -617,7 +617,7 @@ Elle annonçait ¦ Se mainosti ¦ Ezt hirdette
 Dates annoncées ¦ Ilmoitetut päivämäärät ¦ Meghirdetett időpontok
 législatives 1958 · Henri BORIE ¦ parlamenttivaalit 1958 · Henri BORIE ¦ 1958-as parlamenti választás · Henri BORIE
 existe aussi en 40 × 60 cm ¦ on myös koossa 40 × 60 cm ¦ 40 × 60 cm-es változatban is létezik
-Affichée ¦ Esillä ¦ Kiragasztva
+Affichée ¦ Näkyvissä ¦ Megjelenítve
 du 1er au 24 juin 1952 ¦ 1.–24. kesäkuuta 1952 ¦ 1952. június 1-től 24-ig
 « Imp. Mazeyrie » · timbre fiscal · visa n° 52-118 ¦ ”Imp. Mazeyrie” · veromerkki · hyväksyntä nro 52-118 ¦ „Imp. Mazeyrie” · illetékbélyeg · engedélyszám: 52-118
 État 1 ¦ Tila 1 ¦ 1. állapot
@@ -645,7 +645,7 @@ Radio-Limoges (ORTF) · lettre du 3 fév. 1961 ¦ Radio-Limoges (ORTF) · kirje 
 Grand-Théâtre ¦ Grand-Théâtre ¦ Grand-Théâtre
 accordéon, soprano… ¦ harmonikka, sopraano… ¦ harmonika, szoprán…
 « La Montagne » ¦ ”La Montagne” ¦ „La Montagne”
-mesure ¦ tahti ¦ ütem
+mesure ¦ mitta ¦ mérték
 Interprétations ¦ Tulkinnat ¦ Előadások
 Une interprétation ¦ Tulkinta ¦ Egy előadás
 Interprétation → enregistrement → parution : la même chaîne que le morceau. ¦ Tulkinta → äänite → julkaisu: sama ketju kuin kappaleella. ¦ Előadás → felvétel → kiadvány: ugyanaz a lánc, mint egy dalnál.
@@ -687,7 +687,7 @@ metteur en scène ¦ ohjaaja ¦ rendező
 décors, costumes, lumières, musique… ¦ lavastus, puvut, valot, musiikki… ¦ díszlet, jelmez, fények, zene…
 Maquette du décor ¦ Lavastuksen pienoismalli ¦ Díszletmakett
 Dates du remplaçant ¦ Varanäyttelijän päivät ¦ A beugró időpontjai
-première ¦ ensi-ilta ¦ bemutató
+première ¦ ensimmäinen ¦ első
 dernière ¦ viimeinen esitys ¦ utolsó előadás
 captée ¦ tallennettu ¦ rögzítve
 annulée ¦ peruttu ¦ elmaradt
@@ -708,7 +708,7 @@ Label (Patrimoine du XXe s.…) ¦ Merkki (1900-luvun perintö…) ¦ Címke (20
 en place ¦ paikallaan ¦ a helyén
 en réserve ¦ varastossa ¦ raktárban
 au musée ¦ museossa ¦ múzeumban
-Classée ¦ Luokiteltu ¦ Védett
+Classée ¦ Suojeltu ¦ Védett
 État : {nm} ¦ Kunto: {nm} ¦ Állapot: {nm}
 Sorte de pièce ¦ Kappaleen laji ¦ A darab fajtája
 Ferronnier d’art ¦ Taideseppä ¦ Díszműkovács
@@ -732,8 +732,8 @@ Un dessin ¦ Piirustus ¦ Egy rajz
 Atelier et compagnons ¦ Paja ja kisällit ¦ Műhely és legények
 👥 Atelier et compagnons ¦ 👥 Paja ja kisällit ¦ 👥 Műhely és legények
 maître, compagnon, apprenti ¦ mestari, kisälli, oppipoika ¦ mester, legény, inas
-Arrêté ¦ Päätös ¦ Határozat
-Délais ¦ Määräajat ¦ Határidők
+Arrêté ¦ Pysäytetty ¦ Leállítva
+Délais ¦ Aikataulu ¦ Időkeret
 Protégée (MH) ¦ Suojeltu (MH) ¦ Védett (MH)
 Pièces de ferronnerie ¦ Taontatyöt ¦ Díszkovácsolt darabok
 rampe d’escalier ¦ porraskaide ¦ lépcsőkorlát
@@ -904,7 +904,7 @@ tour de France · {nm} ¦ Tour de France · {nm} ¦ Tour de France · {nm}
 clients : {nm} ¦ asiakkaat: {nm} ¦ ügyfelek: {nm}
 =importé ¦ tuotu|tuotua ¦ importálva|importálva
 =déjà présent ¦ jo olemassa|jo olemassa ¦ már megvan|már megvan
-Chœurs ¦ Kuoro ¦ Kórus
+Chœurs ¦ Taustalaulu ¦ Vokál
 Guitare électrique ¦ Sähkökitara ¦ Elektromos gitár
 Accordéon ¦ Harmonikka ¦ Harmonika
 Flûte ¦ Huilu ¦ Fuvola
@@ -1046,7 +1046,7 @@ Une année ¦ Vuosi ¦ Egy év
 Commerçant · artisan ¦ Kauppias · käsityöläinen ¦ Kereskedő · kézműves
 Commerce, atelier, métier ¦ Kauppa, paja, ammatti ¦ Üzlet, műhely, szakma
 postes, usines, dépôts ¦ toimipaikat, tehtaat, varastot ¦ beosztások, gyárak, telephelyek
-Poste, usine, dépôt ¦ Toimipaikka, tehdas, varasto ¦ Beosztás, gyár, telephely
+Poste, usine, dépôt ¦ Toimipaikka, tehdas, varasto ¦ Posta, gyár, telephely
 Émigré · expatrié ¦ Siirtolainen · ulkomailla asuva ¦ Kivándorló · külföldön élő
 départs, pays, adresses, retours ¦ lähdöt, maat, osoitteet, paluut ¦ távozások, országok, címek, hazatérések
 Pays, ville, raison du départ ¦ Maa, kaupunki, lähdön syy ¦ Ország, város, a távozás oka
@@ -1222,9 +1222,9 @@ Position de départ ¦ Lähtöpaikka ¦ Rajtpozíció
 Équipage ¦ Miehistö ¦ Legénység
 Temps compensé ¦ Tasoitettu aika ¦ Korrigált idő
 Régates ¦ Purjehduskilpailut ¦ Vitorlásversenyek
-Premières ¦ Ensinousut ¦ Első megmászások
+Premières ¦ Ensimmäiset saavutukset ¦ Elsőségek
 Pénalités ¦ Rangaistukset ¦ Büntetések
-Arrêts ¦ Torjunnat ¦ Védések
+Arrêts ¦ Pysähdykset ¦ Megállók
 Pénalités (min) ¦ Jäähyminuutit ¦ Kiállítási percek
 Football américain ¦ Amerikkalainen jalkapallo ¦ Amerikai futball
 Rugby à XV ¦ Rugby union (15) ¦ Rögbi (15 fős)
@@ -1261,7 +1261,7 @@ Pétanque ¦ Petanque ¦ Petanque
 Fléchettes ¦ Tikanheitto ¦ Darts
 Pêche sportive ¦ Urheilukalastus ¦ Sporthorgászat
 — Choisis le sport — ¦ — Valitse urheilulaji — ¦ — Válaszd ki a sportágat —
-Champs du sport ¦ Urheilulajin kentät ¦ A sportág mezői
+Champs du sport ¦ Urheilulajin kentät ¦ Űrlapmezők
 — les champs changent avec le sport choisi ¦ — kentät vaihtuvat valitun lajin mukaan ¦ — a mezők a választott sportágtól függenek
 Choisis le sport : ses colonnes s’affichent ¦ Valitse laji: sen sarakkeet tulevat näkyviin ¦ Válaszd ki a sportágat: megjelennek az oszlopai
 colonnes réglables dans la page (📊 → ⚙️ Colonnes) ¦ sarakkeet säädettävissä sivulla (📊 → ⚙️ Sarakkeet) ¦ az oszlopok az oldalon állíthatók (📊 → ⚙️ Oszlopok)
@@ -1273,7 +1273,7 @@ formé au club ¦ seuran kasvatti ¦ a klub nevelése
 prêt ¦ laina ¦ kölcsön
 Club, équipe ¦ Seura, joukkue ¦ Klub, csapat
 Clubs et équipes ¦ Seurat ja joukkueet ¦ Klubok és csapatok
-Sélection ¦ Edustusjoukkue ¦ Válogatott
+Sélection ¦ Valinta ¦ Kijelölés
 Le club ¦ Seura ¦ A klub
 CA Brive, Équipe de France XV… ¦ CA Brive, Équipe de France XV… ¦ CA Brive, Équipe de France XV…
 Organisation (fiche) ¦ Organisaatio (kortti) ¦ Szervezet (adatlap)
@@ -1396,11 +1396,11 @@ Sénatoriales ¦ Senaatinvaalit ¦ Szenátusi választás
 Élection partielle ¦ Täydennysvaali ¦ Időközi választás
 Interne au parti ¦ Puolueen sisäinen ¦ Pártbelső
 en tête ¦ johdossa ¦ az élen
-retiré ¦ vetäytyi ¦ visszalépett
+retiré ¦ poistettu ¦ eltávolítva
 Question écrite ou orale ¦ Kirjallinen tai suullinen kysymys ¦ Írásbeli vagy szóbeli kérdés
 Décret ¦ Asetus ¦ Rendelet
 Délibération municipale ¦ Kunnanvaltuuston päätös ¦ Önkormányzati határozat
-adopté ¦ hyväksytty ¦ elfogadva
+adopté ¦ adoptoitu ¦ örökbefogadott
 rejeté ¦ hylätty ¦ elutasítva
 Mandats et fonctions ¦ Luottamustehtävät ja virat ¦ Tisztségek és megbízatások
 La fonction ¦ Tehtävä ¦ A tisztség
@@ -1694,7 +1694,7 @@ Ses {n} personnes relevées ¦ Sen {n} merkittyä henkilöä ¦ A(z) {n} feljegy
 Sa personne relevée ¦ Sen merkitty henkilö ¦ A feljegyzett személye
 ses {n} lignes de transcription ¦ sen {n} litterointiriviä ¦ a(z) {n} átiratsora
 sa ligne de transcription ¦ sen litterointirivi ¦ az átiratsora
-Relevé ¦ Merkitty ¦ Feljegyezve
+Relevé ¦ Hakemisto ¦ Mutató
 Rue non précisée ¦ Katua ei ole ilmoitettu ¦ Nincs megadva utca
 Ajouter une personne à ce foyer ¦ Lisää henkilö tähän talouteen ¦ Személy hozzáadása ehhez a háztartáshoz
 Changer le numéro de CE foyer ¦ Vaihda TÄMÄN talouden numero ¦ EZEN háztartás számának módosítása
@@ -2005,7 +2005,7 @@ Jury, équipiers, partenaires ¦ Tuomaristo, joukkuetoverit, kumppanit ¦ Zsűri
 président du jury ¦ tuomariston puheenjohtaja ¦ a zsűri elnöke
 équipier ¦ joukkuetoveri ¦ csapattárs
 remis par ¦ luovuttaja ¦ átadta
-promotion du 14 juillet 1955 ¦ promotion du 14 juillet 1955 ¦ promotion du 14 juillet 1955
+promotion du 14 juillet 1955 ¦ Kunniamerkkinimitykset 14. heinäkuuta 1955 ¦ promotion du 14 juillet 1955
 Journal officiel ¦ Journal officiel ¦ Journal officiel
 décret du 12 juillet 1955, JO p. 7012 ¦ décret du 12 juillet 1955, JO p. 7012 ¦ décret du 12 juillet 1955, JO p. 7012
 Dossier (base Léonore…) ¦ Asiakirjakansio (Léonore-tietokanta…) ¦ Dosszié (Léonore adatbázis…)
@@ -2016,7 +2016,7 @@ Un animal 🐾 (ou une autre personne) ¦ Eläin 🐾 (tai toinen henkilö) ¦ E
 récompensé ¦ palkittu ¦ díjazott
 Où c’est écrit ¦ Missä se on kirjoitettu ¦ Hol van leírva
 La Montagne, 17 août 1971 · JO n°, page ¦ La Montagne, 17 août 1971 · JO n°, sivu ¦ La Montagne, 17 août 1971 · JO n°, oldal
-performance ¦ suoritus ¦ teljesítmény
+performance ¦ performanssi ¦ performansz
 organisateur ¦ järjestäjä ¦ szervező
 Seulement les premières places (or, 1er) ¦ Vain ensimmäiset sijat (kulta, 1.) ¦ Csak az első helyek (arany, 1.)
 concours, titre, lieu, organisateur ¦ kilpailu, titteli, paikka, järjestäjä ¦ verseny, cím, hely, szervező
@@ -2105,7 +2105,7 @@ diplôme, spécialité, établissement ¦ tutkinto, erikoisala, oppilaitos ¦ ok
 « ＋ Nouveau diplôme » : certificat d’études, CAP, bac, permis de conduire, brevet militaire… ¦ ”＋ Uusi tutkinto”: päästötodistus, ammattitutkinto, ylioppilastutkinto, ajokortti, sotilastodistus… ¦ „＋ Új oklevél”: elemi iskolai bizonyítvány, szakmunkás-bizonyítvány, érettségi, jogosítvány, katonai bizonyítvány…
 Établissements ¦ Oppilaitokset ¦ Intézmények
 école ¦ koulu ¦ iskola
-concours ¦ pääsykoe ¦ felvételi versenyvizsga
+concours ¦ kilpailu ¦ felvételi versenyvizsga
 Il faut le nom de l’établissement. ¦ Oppilaitoksen nimi tarvitaan. ¦ Meg kell adni az intézmény nevét.
 À la fiche de qui ranger cet établissement ? (une personne qui y est passée) ¦ Kenen kortille tämä oppilaitos sijoitetaan? (henkilön, joka on käynyt siellä) ¦ Kinek az adatlapjára kerüljön ez az intézmény? (valakiére, aki ott tanult)
 L’établissement ¦ Oppilaitos ¦ Az intézmény
@@ -2119,7 +2119,7 @@ années pas encore notées ¦ vuosia ei vielä merkitty ¦ az évek még nincsen
 Aucune école, aucun diplôme pour l’instant ¦ Ei vielä kouluja eikä tutkintoja ¦ Még nincs iskola és oklevél
 L’école du village, le certificat d’études, l’apprentissage, le service militaire, les photos de classe et les camarades… ¦ Kyläkoulu, päästötodistus, oppisopimus, asepalvelus, luokkakuvat ja luokkatoverit… ¦ A falusi iskola, az elemi iskolai bizonyítvány, az inasévek, a katonai szolgálat, az osztályképek és az osztálytársak…
 ＋ Une étape de scolarité ¦ ＋ Koulunkäynnin vaihe ¦ ＋ Iskolai szakasz
-Maître ¦ Opettaja ¦ Tanító
+Maître ¦ Mestari ¦ Mester
 📒 Livrets et bulletins ¦ 📒 Todistukset ja arvioinnit ¦ 📒 Ellenőrzők és bizonyítványok
 👥 Camarade, maître… chez d’autres ¦ 👥 Luokkatoveri, opettaja… muilla ¦ 👥 Osztálytárs, tanító… másoknál
 Parcours scolaire et formation ¦ Koulupolku ja koulutus ¦ Iskolai pálya és képzés

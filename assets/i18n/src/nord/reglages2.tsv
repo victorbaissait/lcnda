@@ -218,8 +218,8 @@ lien|arrière-arrière-petite-nièce ¦ praprapraneteř ¦ syskonbarnsbarnsbarns
 lien|arrière-arrière-petit-neveu ¦ prapraprasynovec ¦ syskonbarnsbarnsbarnsbarn ¦ tipoldenevø
 lien|cousin germain ¦ bratranec ¦ kusin ¦ fætter
 lien|cousine germaine ¦ sestřenice ¦ kusin ¦ kusine
-lien|cousin issu de germains ¦ bratranec z druhého kolena ¦ syssling ¦ halvfætter
-lien|cousine issue de germains ¦ sestřenice z druhého kolena ¦ syssling ¦ halvkusine
+lien|cousin issu de germains ¦ bratranec z druhého kolena ¦ tremänning ¦ tremænning
+lien|cousine issue de germains ¦ sestřenice z druhého kolena ¦ tremänning ¦ tremænning
 lien|cousin éloigné ¦ vzdálený bratranec ¦ avlägsen kusin ¦ fjern fætter
 lien|cousine éloignée ¦ vzdálená sestřenice ¦ avlägsen kusin ¦ fjern kusine
 lien|cousin ¦ bratranec ¦ kusin ¦ fætter
@@ -1010,8 +1010,8 @@ Ton mari ¦ Tvůj manžel ¦ Din man ¦ Din mand
 Tes parents ¦ Tvoji rodiče ¦ Dina föräldrar ¦ Dine forældre
 Tes grands-parents ¦ Tvoji prarodiče ¦ Dina far- och morföräldrar ¦ Dine bedsteforældre
 Tes enfants ¦ Tvoje děti ¦ Dina barn ¦ Dine børn
-Tes petits-enfants ¦ Tvoja vnoučata ¦ Dina barnbarn ¦ Dine børnebørn
-Tes arrière-petits-enfants ¦ Tvoja pravnoučata ¦ Dina barnbarnsbarn ¦ Dine oldebørn
+Tes petits-enfants ¦ Tvoje vnoučata ¦ Dina barnbarn ¦ Dine børnebørn
+Tes arrière-petits-enfants ¦ Tvoje pravnoučata ¦ Dina barnbarnsbarn ¦ Dine oldebørn
 Personne n’est encore relié dans l’arbre. ¦ Ve stromu zatím nikdo není propojen. ¦ Ingen är kopplad i trädet än. ¦ Ingen er forbundet i træet endnu.
 Ton anniversaire ¦ Tvoje narozeniny ¦ Din födelsedag ¦ Din fødselsdag
 Les anniversaires qui arrivent ¦ Nadcházející narozeniny ¦ Kommande födelsedagar ¦ Kommende fødselsdage

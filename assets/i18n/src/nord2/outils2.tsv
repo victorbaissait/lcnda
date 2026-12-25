@@ -66,7 +66,7 @@ Matrice trop grande (au plus {mat} × {mat2}). ¦ Matica je príliš veľká (na
 (« {text} » est un résultat écrit en mots) ¦ („{text}“ je výsledok zapísaný slovami) ¦ («{text}» er et resultat skrevet med ord)
 Les deux listes n’ont pas la même longueur ({n} et {n2}). ¦ Oba zoznamy nemajú rovnakú dĺžku ({n} a {n2}). ¦ De to listene er ikke like lange ({n} og {n2}).
 On ne peut pas ajouter un nombre et une matrice. ¦ Číslo a maticu nemožno sčítať. ¦ Man kan ikke legge sammen et tall og en matrise.
-Pour multiplier chaque case, utilise « × ». ¦ Ak chceš násobiť každé pole, použi „ד. ¦ Bruk «×» for å gange hver celle.
+Pour multiplier chaque case, utilise « × ». ¦ Ak chceš násobiť každé pole, použi „×“. ¦ Bruk «×» for å gange hver celle.
 Les deux matrices n’ont pas la même taille ({r} × {c} et {r2} × {c2}). ¦ Obe matice nemajú rovnakú veľkosť ({r} × {c} a {r2} × {c2}). ¦ De to matrisene har ikke samme størrelse ({r} × {c} og {r2} × {c2}).
 Signe moins ¦ Znamienko mínus ¦ Minustegn
 Addition ¦ Sčítanie ¦ Addisjon
@@ -122,7 +122,7 @@ Le signe « {v} » sépare les nombres d’une fonction, comme pgcd(12 ; 18). ¦
 Pour un nombre à virgule, colle la virgule aux chiffres : 2,5. ¦ Pri desatinnom čísle napíš čiarku hneď k číslicam: 2,5. ¦ I et desimaltall skal kommaet stå rett inntil sifrene: 2,5.
 Je ne comprends pas « {raw} » ici. ¦ Tu nerozumiem „{raw}“. ¦ Jeg forstår ikke «{raw}» her.
 Il manque un signe entre « {raw} » et « {raw2} ». ¦ Medzi „{raw}“ a „{raw2}“ chýba znak. ¦ Det mangler et tegn mellom «{raw}» og «{raw2}».
-Par exemple « × » ou « + ». ¦ Napríklad „ד alebo „+“. ¦ For eksempel «×» eller «+».
+Par exemple « × » ou « + ». ¦ Napríklad „×“ alebo „+“. ¦ For eksempel «×» eller «+».
 Il manque une parenthèse fermante « ) » après {name}(…). ¦ Za {name}(…) chýba zatváracia zátvorka „)“. ¦ Det mangler en avsluttende parentes «)» etter {name}(…).
 Ajoute « ) » à la fin. ¦ Pridaj „)“ na koniec. ¦ Legg til «)» på slutten.
 Je ne comprends pas « {raw} » dans {name}(…). ¦ Nerozumiem „{raw}“ v {name}(…). ¦ Jeg forstår ikke «{raw}» i {name}(…).
@@ -264,7 +264,7 @@ calc|Étendue ¦ Rozpätie ¦ Variasjonsbredde
 Quartile ¦ Kvartil ¦ Kvartil
 3e quartile ¦ 3. kvartil ¦ 3. kvartil
 Combien de nombres dans la liste ¦ Koľko čísel je v zozname ¦ Hvor mange tall det er i listen
-Effectif ¦ Počet ¦ Antall
+Effectif ¦ Počet zamestnancov ¦ Antall ansatte
 Range la liste du plus petit au plus grand ¦ Zoradí zoznam od najmenšieho po najväčšie ¦ Sorterer listen fra minst til størst
 Tri ¦ Zoradenie ¦ Sortering
 Déterminant d’une matrice carrée ¦ Determinant štvorcovej matice ¦ Determinanten til en kvadratisk matrise
@@ -325,7 +325,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Veličinu {x} nemožno pr
 Je ne connais pas l’unité de « {left} ». ¦ Nepoznám jednotku „{left}“. ¦ Jeg kjenner ikke enheten til «{left}».
 angle en {x} : passe en RAD pour calculer avec π ¦ uhol v {x}: prepni na RAD, ak chceš počítať s π ¦ vinkel i {x}: bytt til RAD for å regne med π
 degrés ¦ stupňoch ¦ grader
-grades ¦ gradoch ¦ gon
+grades ¦ gradoch ¦ grader
 Ce calcul est trop gros pour être fait. ¦ Tento výpočet je príliš veľký na vykonanie. ¦ Denne beregningen er for stor til å utføres.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Písmeno „{x}“ nemá hodnotu: krivka sa píše len s x, napríklad sin(x). ¦ Bokstaven «{x}» har ingen verdi: en kurve skrives bare med x, for eksempel sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Napíš len vzorec pre y, napríklad x^2 − 1 (bez „=“). ¦ Skriv bare formelen for y, for eksempel x^2 − 1 (uten «=»).
@@ -1068,12 +1068,12 @@ en vigueur ¦ platné ¦ i kraft
 tombé (domaine public) ¦ zaniknuté (voľné dielo) ¦ bortfalt (fritt tilgjengelig)
 expiré ¦ uplynula platnosť ¦ utløpt
 abandonné ¦ opustené ¦ oppgitt
-annulé ¦ zrušené ¦ opphevet
+annulé ¦ zrušené ¦ avbrutt
 idée, croquis ¦ nápad, náčrt ¦ idé, skisse
 breveté ¦ patentované ¦ patentert
 fabriqué, vendu ¦ vyrobené, predané ¦ produsert, solgt
 on ne sait pas ¦ nevieme ¦ vet ikke
-donné ¦ darované ¦ gitt bort
+donné ¦ zadané ¦ gitt
 cassé ¦ rozbité ¦ ødelagt
 détruit ¦ zničené ¦ tilintetgjort
 antériorité opposée ¦ namietnuté skoršie riešenie ¦ innsigelse om tidligere kjent teknikk
@@ -1525,7 +1525,7 @@ Commencer le travail à deux ¦ Začať prácu vo dvojici ¦ Begynn å jobbe to 
 Ce qui est échangé : fiches, unions, liens parents-enfants, événements, lieux, notes, sources et citations, fiches des médias et leurs liens. Les fichiers des photos et des scans voyagent seulement avec 🔄 Deux ordinateurs (dossier partagé). ¦ Čo sa vymieňa: karty, zväzky, vzťahy rodič – dieťa, udalosti, miesta, poznámky, pramene a citácie, karty médií a ich prepojenia. Súbory fotiek a skenov sa prenášajú len cez 🔄 Dva počítače (zdieľaný priečinok). ¦ Dette utveksles: oppføringer, forbindelser, foreldre–barn-koblinger, hendelser, steder, notater, kilder og sitater, medieoppføringer og koblingene deres. Filene med bilder og skanninger følger bare med via 🔄 To datamaskiner (delt mappe).
 depuis le dernier paquet. ¦ od posledného balíčka. ¦ siden forrige pakke.
 Préparer le paquet ¦ Pripraviť balíček ¦ Klargjør pakken
-Copie de la base pour un cousin ¦ Kópia databázy pre bratranca ¦ Kopi av databasen til en fetter eller kusine
+Copie de la base pour un cousin ¦ Kópia databázy pre bratranca ¦ Kopi av databasen til en slektning
 Le paquet est un fichier « .lcnda-changes.json » à envoyer à ton cousin. Une fois préparé, ces modifications ne seront plus remises dans le paquet suivant : garde-le jusqu’à ce qu’il l’ait reçu. ¦ Balíček je súbor „.lcnda-changes.json“, ktorý pošleš bratrancovi. Keď je pripravený, tieto zmeny už nebudú v ďalšom balíčku: uschovaj ho, kým ho nedostane. ¦ Pakken er en fil «.lcnda-changes.json» som du sender til fetteren eller kusinen din. Når den er klargjort, kommer disse endringene ikke med i neste pakke: ta vare på den til vedkommende har mottatt den.
 Je signe mes paquets ¦ Podpisujem svoje balíčky ¦ Jeg signerer pakkene mine
 Recevoir un paquet ¦ Prijať balíček ¦ Motta en pakke
@@ -1600,7 +1600,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Hľadá v texte mená (s ich rolou: krstný otec, svedok…), dátumy (aj vypísané slovami alebo v republikánskom kalendári), miesta a povolania, aby ich prepojil s kartami. ¦ Søker i teksten etter navn (med rollen deres: gudfar, vitne…), datoer (også skrevet med bokstaver eller i den republikanske kalenderen), steder og yrker for å koble dem til oppføringene.
 Mots des actes ¦ Slová zo záznamov ¦ Ord i dokumentene
 Abréviations ¦ Skratky ¦ Forkortelser
-Mois ¦ Mesiace ¦ Måneder
+Mois ¦ Mesiac ¦ Måned
 Nombres et âges ¦ Čísla a veky ¦ Tall og aldre
 Parenté ¦ Príbuzenstvo ¦ Slektskap
 Vieux mots ¦ Staré slová ¦ Gamle ord
