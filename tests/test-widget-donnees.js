@@ -263,10 +263,10 @@ const FAKE = () => {
             await p.selectOption('dialog[open] select[name=kind]', 'data');
             const D = 'dialog[open]';
             await p.fill(`${D} [data-ld-ov-q]`, 'savon'); await sleep(200); await kbTo(D, 'test_caisses'); await p.press(`${D} [data-ld-ov-q]`, 'Enter');
-            await p.waitForSelector(`${D} .atd-chosen`);
-            await p.fill(`${D} [data-atd-f="to"]`, '1780'); await p.dispatchEvent(`${D} [data-atd-f="to"]`, 'change');
-            await p.waitForSelector(`${D} [data-atd-pick]`, {timeout: 20000});
+            await p.waitForSelector(`${D} .atd-chosen`); await p.waitForSelector(`${D} [data-atd-pick]`, {timeout: 20000}); // la liste entière est montrée
             await p.fill(`${D} [name=notes]`, 'Le décor de l’enfance');
+            // un filtre, et « Ajouter » aussitôt : c'est la liste filtrée qui est gardée, pas celle qu'on voyait encore
+            await p.fill(`${D} [data-atd-f="to"]`, '1780'); await p.dispatchEvent(`${D} [data-atd-f="to"]`, 'change');
             await p.locator(`${D} button`, {hasText: 'Ajouter'}).last().click();
             await p.waitForFunction(() => !document.querySelector('dialog[open] [data-atd-cfg]'), null, {timeout: 15000});
             const it = (await items(pid)).find(x => x.data?.kind === 'data' && x.data.ds?.mode === 'all');

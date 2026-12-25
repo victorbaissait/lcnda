@@ -1685,7 +1685,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-columns.js?v=12" defer></script>
 <script src="assets/js/heritage-atelier-widgets.js?v=17" defer></script>
 
-<script src="assets/js/heritage-atelier-donnees.js?v=7" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
+<script src="assets/js/heritage-atelier-donnees.js?v=8" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
 <script src="assets/js/heritage-voters.js?v=14" defer></script>
 <script src="assets/js/heritage-widgets.js?v=69" defer></script>
 <script src="assets/js/heritage-shortcuts.js?v=26" defer></script>
@@ -2294,7 +2294,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-telech-m.js?v=6" defer></script>
 <script src="assets/js/app-lot-n-archives.js?v=4" defer></script>
 <script src="assets/js/app-lot-n2-chiffres.js?v=5" defer></script>
-<script src="assets/js/app-grands-packs.js?v=19" defer></script><!-- 📦 grands packs des lots K, L, U (métros, trams et gares), V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
+<script src="assets/js/app-grands-packs.js?v=20" defer></script><!-- 📦 grands packs des lots K, L, U (métros, trams et gares), V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
 <script src="assets/js/heritage-communes-monde.js?v=5" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
 <script src="assets/js/heritage-metros.js?v=15" defer></script><!-- 🚇 métros, trams et gares du monde, téléchargés ville par ville et pays par pays (🧰 Données, fiche d’une station, plan de métro d’un vrai réseau, près de chez l’ancêtre) -->
 <script src="assets/js/heritage-telech-k.js?v=8" defer></script>

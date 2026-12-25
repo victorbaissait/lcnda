@@ -293,6 +293,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
                     await p.waitForSelector('.tree.lc-sol-on li[data-sol="proved"]', { timeout: 15000 });
                     const sols = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.tree li[data-sol]')].map(li => [li.querySelector('.tree-card')?.dataset.treePerson, li.dataset.sol])));
                     assert.equal(sols['2'], 'proved'); assert.equal(sols['3'], 'proved'); assert.equal(sols['4'], 'probable'); assert.equal(sols['6'], 'supposed');
+                    await p.waitForSelector('.tree li[data-sol="supposed"]', { timeout: 15000 }); // l'arbre a pu être redessiné entre les deux lectures
                     const color = await p.evaluate(() => { const li = document.querySelector('.tree li[data-sol="supposed"]'); return getComputedStyle(li, '::after').borderTopStyle + '|' + getComputedStyle(li, '::before').borderTopStyle; });
                     assert.match(color, /dashed/, color);
                     assert.ok(await p.locator('[data-pv-legend] .lc-sol-key').count() === 5);

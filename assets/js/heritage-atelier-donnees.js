@@ -327,12 +327,13 @@
             setTimeout(() => { try { pk.querySelector('[data-ld-ov-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30);
         };
         /* ☑ les lignes, à cocher (élément de l'Atelier) */
-        let rt = 0;
+        let rt = 0, asked = '', rowsFor = ''; // asked : la dernière recherche demandée ; rowsFor : celle que montre rowsRes
         const refreshRows = () => { const box = q('[data-atd-rows]'); if (!box) return; clearTimeout(rt); rt = setTimeout(async () => {
-            const cur = read(); if (!cur.src && !cur.ask) { box.innerHTML = ''; return; }
+            const cur = read(), mine = asked = JSON.stringify(cur); if (!cur.src && !cur.ask) { box.innerHTML = ''; return; }
             box.innerHTML = spin('On cherche…');
-            try { rowsRes = await run(cur, 50); } catch (e) { box.innerHTML = emptyLine('⚠️', esc(e.message)); return; }
-            if (!box.isConnected) return;
+            let res; try { res = await run(cur, 50); } catch (e) { if (mine === asked) box.innerHTML = emptyLine('⚠️', esc(e.message)); return; }
+            if (mine !== asked || !box.isConnected) return; // un filtre a changé entre-temps : cette réponse arrive en retard
+            rowsRes = res; rowsFor = mine;
             const d = rowsRes.d;
             if (!d || !rowsRes.total) { box.innerHTML = view(rowsRes, cur); return; }
             box.innerHTML = `<small class="muted">${esc(T('{a} sur {n} lignes', {a: nf(rowsRes.rows.length), n: nf(rowsRes.total)}))}</small><ul class="atd-pickrows">${rowsRes.rows.map((r, i) => { const k = rowKey(d, r), u = rowUrl(d, r), sub = rowSub(d, r); return `<li><label><input type="checkbox" data-atd-pick="${i}" ${picked.has(k) ? 'checked' : ''}> <span>${esc(rowTitle(d, r) || '—')}${sub ? ` <small class="muted">${esc(sub)}</small>` : ''}</span></label>${u ? ` <a class="atd-src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(T('source'))}</a>` : ''}</li>`; }).join('')}</ul>`;
@@ -382,7 +383,7 @@
         /** pour l'élément de l'Atelier : {key, label, extra, ds} (null : rien de choisi) */
         const collect = async () => {
             const cur = read(); if (!cur.src && !cur.ask) return null;
-            const r = rowsRes && rowsRes.d ? rowsRes : await run(cur, 50); const d = r.d; if (!d) return null;
+            const r = rowsRes && rowsRes.d && rowsFor === JSON.stringify(cur) ? rowsRes : await run(cur, 50); const d = r.d; if (!d) return null; // filtre changé à l'instant : la liste montrée n'est plus la bonne
             const rows = (mode === 'rows' ? r.rows.filter(x => picked.has(rowKey(d, x))) : r.rows.slice(0, 20)).map(x => ({k: rowKey(d, x), t: rowTitle(d, x), s: rowSub(d, x), u: rowUrl(d, x)}));
             if (mode === 'rows' && !rows.length) throw new Error(T('Coche au moins une ligne, ou garde toute la liste filtrée.'));
             const label = mode === 'rows' && rows.length === 1 ? `${rows[0].t} — ${T(d.label)}` : [T(d.label), cur.ask && !cur.src ? `« ${cur.ask} »` : filtersText(cur)].filter(Boolean).join(' · ');

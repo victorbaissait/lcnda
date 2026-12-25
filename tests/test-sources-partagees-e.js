@@ -173,7 +173,8 @@ const serve = async dir => {
             assert.match(await p.textContent('.sacte-dialog button[type=submit]'), /Enregistrer \(\d+ faits\)/);
             await p.click('.sacte-dialog button[type=submit]');
             await p.waitForFunction(() => !document.querySelector('.sacte-dialog[open]'), null, { timeout: 20000 });
-            await p.locator('.ui-toast', { hasText: /(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/ }).first().waitFor({ timeout: 8000 });
+            const dit = p.locator('.ui-toast', { hasText: /(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/ }).first();
+            await dit.waitFor({ timeout: 8000 }); await dit.hover(); // la souris posée dessus garde le message (6 s sinon) : son « ↶ Annuler » sert à la fin
 
             // le métier de Jean existait : cité, pas recréé
             assert.equal(n(`SELECT count(*) AS n FROM source_links WHERE entity_type='event' AND entity_id=${EV.occu} AND source_record_id=${EV.s1} AND page='vue 42'`), 1, 'le métier existant reçoit la citation');

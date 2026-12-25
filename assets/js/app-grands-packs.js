@@ -85,7 +85,7 @@
      *  scripts/fleuves-bassins/osm.py) : le nom du pays et le poids du fichier déposé (25 décembre 2026 ; les ruisseaux comptent, sauf us, ca, br, au, ru)
      *  — heritage-diagram-fleuves.js les propose */
     const FLEUVES_OSM = {be: ['Belgique', 750000], ch: ['Suisse', 1300000], lu: ['Luxembourg', 110000], it: ['Italie', 4400000], es: ['Espagne', 4100000], de: ['Allemagne', 6400000],
-        pt: ['Portugal', 1200000], nl: ['Pays-Bas', 570000], gb: ['Royaume-Uni', 4600000], ie: ['Irlande', 760000], ca: ['Canada', 4500000], dz: ['Algérie', 1100000], ma: ['Maroc', 1200000],
+        pt: ['Portugal', 1200000], nl: ['Pays-Bas', 570000], gb: ['Royaume-Uni', 4600000], ie: ['Irlande', 760000], ca: ['Canada', 4800000], dz: ['Algérie', 1100000], ma: ['Maroc', 1200000],
         tn: ['Tunisie', 140000], ar: ['Argentine', 3600000], us: ['États-Unis', 10000000], pl: ['Pologne', 3300000], at: ['Autriche', 2500000], cz: ['Tchéquie', 2200000], hu: ['Hongrie', 430000],
         ro: ['Roumanie', 990000], ua: ['Ukraine', 2300000], gr: ['Grèce', 590000], tr: ['Turquie', 1600000], am: ['Arménie', 230000], lb: ['Liban', 23000], vn: ['Viêt Nam', 960000],
         sn: ['Sénégal et Gambie', 400000], mg: ['Madagascar', 2500000], br: ['Brésil', 7200000], cl: ['Chili', 1600000], mx: ['Mexique', 3100000], au: ['Australie', 2300000],
