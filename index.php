@@ -1890,7 +1890,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-meta-ecrire.js?v=3" defer></script><!-- 🏷 Écrire dans le fichier (visionneuse), 🕐 décaler la date (Lot) -->
 <script src="assets/js/app-infos-fichier-lire.js?v=3" defer></script><!-- ℹ️ lire toutes les infos cachées d’une image (exifr à la demande : assets/vendor/exifr) -->
 <script src="assets/js/app-infos-fichier.js?v=3" defer></script><!-- ℹ️ Infos du fichier : volet sous l’image, 🔎 Tout voir, ⋯, clic droit, Réglages → Visionneuse d’images -->
-<script src="assets/js/heritage-caviardage.js?v=1" defer></script><!-- ⬛ Caviardage avant de partager (Retouche, Lot, PDF, Envoyer vers) -->
+<script src="assets/js/heritage-caviardage.js?v=2" defer></script><!-- ⬛ Caviardage avant de partager (Retouche, Lot, PDF, Envoyer vers) -->
 <script src="assets/js/heritage-pdf-editor.js?v=5" defer></script><!-- 📄 Éditeur de PDF (pdf.js et pdf-lib chargés à la demande : assets/vendor) -->
 <script src="assets/js/app-image-prints.js?v=1" defer></script>
 <script src="assets/js/heritage-images-similaires.js?v=2" defer></script>
@@ -2108,7 +2108,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-desk-widgets.js?v=10" defer></script>
 <script src="assets/js/app-signaler.js?v=2" defer></script>
 <script src="assets/js/app-mises-a-jour.js?v=3" defer></script>
-<script src="assets/js/heritage-lot.js?v=12" defer></script>
+<script src="assets/js/heritage-lot.js?v=13" defer></script>
 <script src="assets/js/app-outils-scan-engine.js?v=1" defer></script><!-- 📠 🔦 📏 calculs du Scanner, du Révélateur et de la Mesure (aussi pour Node) -->
 <script src="assets/js/heritage-outils-scan.js?v=4" defer></script><!-- 📠 Scanner de documents, 🔦 Révélateur d’acte, 📏 Mesurer sur une image (Outils de modification) -->
 <script src="assets/js/heritage-house-vides.js?v=1" defer></script>

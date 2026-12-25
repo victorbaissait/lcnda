@@ -175,7 +175,7 @@
         <p class="h-lot-hint">${esc(i18n('Les mêmes zones (en proportion de l’image) sur chaque image du lot. Les métadonnées partent aussi.'))}</p>`;
     document.addEventListener('click', async e => {
         const b = e.target.closest?.('[data-cv-lot]'); if (!b) return;
-        const card = b.closest('.h-lot-card'), dlg = b.closest('dialog'), inp = card?.querySelector('[data-k=zones]'); if (!inp) return;
+        const card = b.closest('.h-lot-card'), dlg = b.closest('dialog'), inp = card?.querySelector('[data-k=zones]'), cid = card?.dataset.cid; if (!inp) return;
         const it = (dlg?._lot?.files || []).find(f => f.kind === 'image');
         if (!it) return toast(i18n('Ajoute d’abord une image au lot : les zones se dessinent dessus.'), 'error');
         const url = it.file ? URL.createObjectURL(it.file) : `media/${encodeURIComponent(it.filename)}`;
@@ -185,7 +185,11 @@
         ext.openDialog({eyebrow: i18n('TRAITEMENTS PAR LOT'), title: `⬛ ${i18n('Les zones à caviarder')}`, wide: true, submitLabel: i18n('Garder ces zones'),
             body: `<div data-cv-host></div><p class="muted">${esc(i18n('Sur « {name} ». Les autres images du lot reçoivent les mêmes zones, à la même place en proportion.', {name: it.name}))}</p>`,
             onOpen: dg => { ed = redactEditor(dg.querySelector('[data-cv-host]'), {image: img, zones, mode: card.querySelector('[data-k=mode]')?.value || lastMode()}); dg.addEventListener('close', () => { if (it.file) URL.revokeObjectURL(url); }); },
-            onSubmit: () => { inp.value = JSON.stringify(ed.zones()); inp.dispatchEvent(new Event('input', {bubbles: true})); }});
+            onSubmit: () => { // la carte a pu être redessinée pendant qu'on dessinait : on écrit dans celle qui est à l'écran
+                const live = inp.isConnected ? inp : [...dlg.querySelectorAll('.h-lot-card')].find(x => x.dataset.cid === cid)?.querySelector('[data-k=zones]');
+                if (!live) { toast(i18n('Cette action n’existe plus.'), 'error'); return false; }
+                live.value = JSON.stringify(ed.zones()); live.dispatchEvent(new Event('input', {bubbles: true}));
+            }});
     });
 
     const ensureCss = () => { if (document.getElementById('h-cv-css')) return; const st = document.createElement('style'); st.id = 'h-cv-css'; st.textContent = `

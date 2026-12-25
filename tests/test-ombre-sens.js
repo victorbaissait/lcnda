@@ -28,7 +28,7 @@ const shots = process.env.OS_SHOTS || '';
     await T('une ombre prête, « Aucune ombre » (le réglage disparaît), ↶ Annuler remet, et tout est encore là après un rechargement', async () => {
         await p.locator('[data-lck-sh="creusee"]').click(); let c = await col(); assert.strictEqual(c.shp[0].i, true); assert.match((await cote()).vu, /inset/); assert.strictEqual(await p.locator('#lck-c-sh .is-active').getAttribute('data-lck-sh'), 'creusee');
         await p.locator('[data-lck-sh="aucune"]').click(); c = await col(); assert.strictEqual(c.sh, 'aucune'); assert.strictEqual(await p.locator('#lck-c-shp').isVisible(), false); assert.strictEqual((await cote()).vu, 'none');
-        const u = p.locator('.toast-region .ui-toast-btn').last(); await u.waitFor(); await u.click(); for (let i = 0; i < 30 && (await col())?.sh !== 'perso'; i++) await p.waitForTimeout(150); assert.strictEqual((await col()).shp[0].i, true, 'l’ombre creusée est revenue');
+        const u = p.locator('.toast-region .ui-toast', {hasText: 'Aucune ombre'}).locator('.ui-toast-btn').last(); /* le ↶ de « Aucune ombre », pas celui du choix d'avant */ await u.waitFor(); await u.click(); for (let i = 0; i < 30 && (await col())?.sh !== 'perso'; i++) await p.waitForTimeout(150); assert.strictEqual((await col()).shp[0].i, true, 'l’ombre creusée est revenue');
         await p.reload(); await p.locator('#sidebar-content .side-menu-item').first().waitFor(); await B.quiet(300).catch(() => {}); assert.match((await cote()).vu, /inset/);
     });
     await T('une valeur abîmée ou piégée : jamais écrite telle quelle, la colonne reste comme avant', async () => {

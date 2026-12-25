@@ -207,7 +207,8 @@ echo json_encode(['tul' => $tul, 'ids' => $ids]);`], {cwd: root, encoding: 'utf8
 
         await t('un écran d’onglet garde l’organisation de son onglet (le panneau le dit, sans rien changer)', async () => {
             await p.evaluate(() => { window.LCNDA_SCREEN_LAYOUT = {kind: 'monograph', order: ['filters', 'metrics', 'jobs', 'events'], hidden: ['family']}; });
-            await open(); await p.waitForSelector('.place-monograph-sections[data-mp-mounted] [data-mp="family"]', {state: 'attached'});
+            await p.evaluate(() => document.querySelector('.place-monograph-sections')?.setAttribute('data-avant', '')); // on attend la nouvelle page, pas celle d'avant
+            await open(); await p.waitForSelector('.place-monograph-sections[data-mp-mounted]:not([data-avant]) [data-mp="family"]', {state: 'attached'});
             const o = await ids(); assert.strictEqual(o[0], 'jobs'); assert.ok(!o.includes('family'));
             await p.click('[data-mp-custom]'); assert.match(await p.textContent('.mp-panel'), /propre organisation/);
             assert.strictEqual(await p.locator('.mp-panel [data-mp-show]:not([disabled])').count(), 0);

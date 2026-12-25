@@ -255,8 +255,7 @@ echo json_encode($ids);`).trim().split('\n').pop());
         await t('🧺 Prendre la date : dans le panier, « probable » (jamais « certaine »)', async () => {
             await page.click(`${BOX} [data-if-line="date"]`); await page.waitForSelector('.ui-actmenu .ui-actmenu-i');
             assert.ok(await pick(page, /Prendre/));
-            await page.waitForFunction(() => window.LCNDA_APP.api('cx_basket').then(r => (r.items || []).length > 0), null, { timeout: 8000, polling: 400 });
-            const b = await page.evaluate(() => window.LCNDA_APP.api('cx_basket'));
+            let b; for (let i = 0; i < 40; i++) { b = await page.evaluate(() => window.LCNDA_APP.api('cx_basket')); if ((b.items || []).length) break; await sleep(200); } // (waitForFunction n’attend pas une promesse)
             const x = b.items.at(-1); assert.match(x.value, /^14 août 1998, 16 h 22 \(probable : l’horloge de l’appareil peut être fausse/); assert.match(x.title, /Prise le/);
             assert.ok(!/certain/.test(x.value));
             await closeAll(page);

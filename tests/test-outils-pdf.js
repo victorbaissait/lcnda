@@ -293,7 +293,9 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await p.click('dialog.h-lot [data-cv-lot]'); await p.waitForSelector('dialog[open] [data-cv-layer]');
             const b = await p.$eval('dialog[open] [data-cv-layer]', e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; });
             await p.mouse.move(b.x + b.w * .1, b.y + b.h * .1); await p.mouse.down(); await p.mouse.move(b.x + b.w * .5, b.y + b.h * .6, {steps: 4}); await p.mouse.up(); await sleep(200);
-            await p.click('dialog[open]:has([data-cv-layer]) button[type=submit]'); await sleep(400);
+            // la carte se redessine pendant qu'on dessine (les formats de l'ordinateur viennent d'être reconnus…) : la zone n'est pas perdue
+            await p.evaluate(() => { const c = document.querySelector('dialog.h-lot .h-lot-card'); c.replaceWith(c.cloneNode(true)); });
+            await p.click('dialog[open]:has([data-cv-layer]) button[type=submit]'); await p.waitForFunction(() => !document.querySelector('dialog[open] [data-cv-layer]'), null, {timeout: 5000}); await sleep(100);
             const z = await p.evaluate(() => document.querySelector('dialog.h-lot')._lot.recipe.cards[0].p.zones);
             assert.strictEqual(z.length, 1); assert.ok(Math.abs(z[0].x - .1) < .02 && Math.abs(z[0].w - .4) < .03, JSON.stringify(z));
             await p.evaluate(() => document.querySelector('dialog.h-lot')._lot.run()); await p.waitForFunction(() => document.querySelector('dialog.h-lot')?.dataset.lotDone, null, {timeout: 20000});

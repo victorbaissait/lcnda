@@ -251,7 +251,7 @@ echo json_encode(['n' => $n, 'b' => $b, 'est' => INSEE_MAJ_ROW_BYTES]);`);
             await p.click('[data-im-box] [data-im-all]');
             await p.click('.confirm-box-dialog [data-cb-ok]');
             await p.waitForSelector('[data-im-box] [data-im-job] progress', {timeout: 15000});
-            await p.waitForFunction(() => /Fichier \d sur 4/.test(document.querySelector('[data-im-job]')?.textContent || '') && /Mo sur .* téléchargés/.test(document.querySelector('[data-im-job]').textContent), null, {timeout: 15000});
+            await p.waitForFunction(() => /Fichier \d sur 4/.test(document.querySelector('[data-im-job]')?.textContent || '') && /Mo sur .* téléchargés?/.test(document.querySelector('[data-im-job]').textContent), null, {timeout: 15000});
             await p.waitForFunction(() => Number(document.querySelector('[data-im-job] progress')?.value) > 5, null, {timeout: 30000});
             await p.click('[data-im-box] [data-im-pause]');
             await p.waitForSelector('[data-im-box] [data-im-resume]', {timeout: 20000});

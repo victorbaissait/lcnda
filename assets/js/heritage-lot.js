@@ -392,9 +392,12 @@
 
         /* — la chaîne — */
         function drawCards() {
-            const box = $('[data-lot-cards]');
+            const box = $('[data-lot-cards]'), was = document.activeElement, k = box.contains(was) && was.dataset.k ? was.dataset.k : '', cid = k && was.closest('[data-cid]')?.dataset.cid; // redessiné pendant qu'on tape : le curseur reste où il était
+            let sel = null; try { if (k) sel = [was.selectionStart, was.selectionEnd]; } catch (_) {}
             box.innerHTML = recipe.cards.length ? recipe.cards.map(cardHtml).join('') : A().empty(i18n('Aucune action : ajoute-en une'), {icon: '⚙️', action: {label: `＋ ${i18n('Ajouter une action')}`, attrs: 'data-empty-click="[data-lot-add]"'}});
             box.querySelectorAll('.h-lot-card').forEach(showFields);
+            const now = cid && [...box.querySelectorAll('.h-lot-card')].find(x => x.dataset.cid === cid)?.querySelector(`[data-k="${k}"]`);
+            if (now) { now.focus({preventScroll: true}); try { if (sel && sel[0] != null) now.setSelectionRange(sel[0], sel[1]); } catch (_) {} }
         }
         const cardOf = el => recipe.cards.find(c => c.id === el.closest('[data-cid]')?.dataset.cid);
         function showFields(el) { const c = cardOf(el); if (c?.type !== 'resize') return; el.querySelectorAll('[data-show]').forEach(s => { s.hidden = !s.dataset.show.split(' ').includes(c.p.by); }); }
@@ -590,7 +593,7 @@
 
         drawFiles(); drawCards(); drawOut(); drawPlan();
         dlg.showModal();
-        canAvif().then(() => { if (dlg.isConnected) { drawCards(); schedule(); } });
+        canAvif().then(ok => { if (!dlg.isConnected) return; if (!ok && recipe.cards.some(c => c.type === 'format')) drawCards(); schedule(); }); // seule la carte « format » change (AVIF retiré du choix)
         if (o.media?.length) addFiles(o.media.map(fromMedia));
         // ext.openBatch({items: [ids des médias]}) : ces médias de la base, déjà dans le lot (Médias, Envoyer vers…)
         const itemIds = [...new Set((Array.isArray(o.items) ? o.items : []).map(x => Number(typeof x === 'object' && x ? x.id : x)).filter(x => x > 0))].slice(0, 500);

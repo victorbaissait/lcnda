@@ -227,6 +227,8 @@ const browserPart = async () => {
             const cl = await p.$eval('.h-dg-dlg [data-dgp-sec="facet"] > summary', s => getComputedStyle(s).backgroundColor);
             assert.notEqual(op, cl, 'la section ouverte mise en valeur');
             await p.uncheck('.h-dg-dlg [data-dgl="openx"]');
+            // la couleur change en douceur : on lit la couleur d'arrivée, une fois le fondu fini
+            await p.waitForFunction(() => !document.querySelector('.h-dg-dlg [data-dgp-sec="refs"] > summary').getAnimations().some(a => a.playState === 'running'), null, {timeout: 5000});
             assert.equal(await p.$eval('.h-dg-dlg [data-dgp-sec="refs"] > summary', s => getComputedStyle(s).backgroundColor), cl);
             await shot(p, '04-favoris');
             await done(p);

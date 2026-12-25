@@ -45,9 +45,11 @@ const FAKE = () => {
         const overview = async () => { await B.go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, atelier: {project: pid, node: 'overview', sel: []}}); await p.waitForSelector('.h-atw-box [data-atw-add]', {timeout: 20000}); await p.waitForSelector('.h-atw-box .atd', {timeout: 4000}).catch(() => {}); await p.evaluate(() => document.querySelector('.h-atw-box .atd')?.scrollIntoView({block: 'center'})); }; // lu quand c'est visible : on y va
         const W = '.h-atw-box [data-atw] .atd';
         /** ↓ jusqu'à la carte voulue (la carte « au clavier » est marquée .is-kb) */
-        const kbTo = async (S, id) => { const ids = await p.$$eval(`${S} [data-ld-pick]`, a => a.map(x => x.dataset.ldPick)); const i = ids.indexOf(id); assert.ok(i >= 0, ids.join(','));
-            for (let k = 0; k <= i; k++) await p.press(`${S} [data-ld-ov-q]`, 'ArrowDown');
-            assert.strictEqual(await p.$eval(`${S} .ldt-pick-card.is-kb`, x => x.dataset.ldPick), id); };
+        const kbTo = async (S, id) => {
+            const all = await p.$$eval(`${S} [data-ld-pick]`, a => a.map(x => x.dataset.ldPick)); assert.ok(all.includes(id), all.join(','));
+            // la liste peut se compléter pendant qu'on descend (« le mot est dans ses valeurs » arrive un instant après) : on suit la marque, comme la personne
+            for (let k = 0; k < 400; k++) { await p.press(`${S} [data-ld-ov-q]`, 'ArrowDown'); if (await p.evaluate(s => document.querySelector(s)?.dataset.ldPick, `${S} .ldt-pick-card.is-kb`) === id) return; }
+            assert.fail(`${id} : jamais atteinte au clavier`); };
 
         await t('« ＋ Widget » propose « 📊 Données téléchargées » ; il se règle DANS le widget (pas de fenêtre)', async () => {
             await overview();

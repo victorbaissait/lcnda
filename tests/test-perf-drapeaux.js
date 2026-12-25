@@ -100,11 +100,12 @@ require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(id,fir
         });
 
         await t('recharger, 📊 Données → 🚩 ; 300 ms après (le pack encore en lecture), clic sur Personnes → l’onglet change et se redessine en moins de 1,5 s, moins de 1 s de tâches longues ensuite', async () => {
+            await p.evaluate(() => window.LCNDA_APP.setModule('dashboard')); await sleep(800); // (sinon la page rechargée rouvre 🚩 toute seule et le pack est déjà lu)
             await boot(); // rien en cache
             await p.evaluate(() => window.LCNDA_APP.setModule('dashboard')); await sleep(500);
             const r = await p.evaluate(async () => {
                 window.LCNDA_APP.setModule('donnees'); window.LCNDA_EXT.dataListsEngine.open('epg_flags', { q: '' }); // (comme un clic sur 🚩 dans la colonne)
-                await new Promise(res => setTimeout(res, 300));
+                const t0 = performance.now(); do { await new Promise(res => setTimeout(res, performance.now() - t0 < 300 ? 300 : 20)); } while (!document.querySelector('.ld-page[data-ld-page="epg_flags"]') && performance.now() - t0 < 15000); // (machine chargée : la page met plus de 300 ms à s’ouvrir)
                 const opened = !!document.querySelector('.ld-page[data-ld-page="epg_flags"]') && !document.querySelector('.ld-page[data-ld-page="epg_flags"] .ld-table'); // 🚩 ouvert, le pack encore en lecture
                 window.__lt.length = 0; const t1 = performance.now(); document.querySelector('.nav-item[data-module="personnes"]').click();
                 await new Promise((res, rej) => { const f = () => (window.LCNDA_APP.state.module === 'personnes' && !document.querySelector('.ld-page') ? res() : performance.now() - t1 > 60000 ? rej(new Error('pas changé')) : setTimeout(f, 5)); f(); });
