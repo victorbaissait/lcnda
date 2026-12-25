@@ -67,7 +67,7 @@ pas encore conçu ¦ nach net gezeegt
 écarté ¦ ausgeschloss
 par représentation ¦ duerch Vertriedung
 de son chef, s’il vit ¦ aus eegenem Recht, wann nach lieweg
-Retenu ¦ Beruff
+Retenu ¦ Ausgewielt
 Écarté par le conjoint ¦ Duerch den Ehepartner ausgeschloss
 Écarté ¦ Ausgeschloss
 {name} : {share} (art. {art}). ¦ {name}: {share} (Art. {art}).
@@ -99,7 +99,7 @@ Les ordres d’héritiers (art. 734) : le premier qui a quelqu’un prend tout �
 Les héritiers trouvés ¦ Déi fonnten Ierwen
 🗂 Tables des successions (AD)… ¦ 🗂 Ierfschaftslëschten (Archiven)…
 Lien avec le défunt ¦ Verwandtschaft mam Verstuerwenen
-Vient ¦ Kënnt
+Vient ¦ Ierft
 Part ¦ Undeel
 Statut retenu ¦ Statut
 ↔ Faire glisser le tableau pour voir les parts. ¦ ↔ Tabell réckelen, fir d’Undeeler ze gesinn.
@@ -210,7 +210,7 @@ Le temps passé, les frais, les honoraires des contrats ¦ Opgewannen Zäit, Kä
 ＋ Temps ¦ ＋ Zäit
 ＋ Frais ¦ ＋ Käschten
 ＋ Honoraires d’un contrat ¦ ＋ Honorar vun engem Kontrakt
-🖨 Relevé ¦ 🖨 Opstellung
+🖨 Relevé ¦ 🖨 Oprechnung
 {h} h {m} min passées ¦ {h} St. {m} Min. opgewannt
 Frais : {s} ¦ Käschten: {s}
 {n} contrats ¦ Kontrakter: {n}
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ wann {name} virdru ouni Nokomme gest
 Enfants et descendants, avec représentation ¦ Kanner an Nokommen, mat Vertriedung
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Papp a Mamm, Geschwëster an hir Nokommen („privilegéiert Verwandter“)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Aner Viirfahren (Grousselteren…), Deelung Pappe- / Mammesäit
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Monnen, Tatten, Koséngen… bis zum 6. Grad (Art. 745)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Onkelen, Tanten, Cousinen… bis zum 6. Grad (Art. 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Lieweg beim Doud? Virdru gestuerwen? Kanner? D’Äntwert ännert d’Undeeler vun deenen aneren.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Virum Verstuerwene gestuerwen, keng bekannt Nokommen: e Kand, och spéit unerkannt, géif d’Deelung änneren.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ Kee Kand vum Verstuerwenen an der Datebank: ze kontrolléieren (Randvermierker um Gebuertsakt, Familljebuch).
@@ -379,30 +379,30 @@ arrière-petite-fille ¦ Urenkelin
 arrière-arrière-petit-fils ¦ Ururenkel
 arrière-arrière-petite-fille ¦ Ururenkelin
 nièce ¦ Niess
-petit-neveu ¦ Grousssneveu
+petit-neveu ¦ Groussneveu
 petite-nièce ¦ Groussniess
 arrière-petit-neveu ¦ Urgroussneveu
 arrière-petite-nièce ¦ Urgroussniess
 arrière-arrière-petit-neveu ¦ Ururgroussneveu
 arrière-arrière-petite-nièce ¦ Ururgroussniess
-cousin germain ¦ Kousin
-cousine germaine ¦ Kusinn
-fils de cousin germain ¦ Jong vun engem Kousin
-fille de cousin germain ¦ Duechter vun engem Kousin
-petit-fils de cousin germain ¦ Enkel vun engem Kousin
-petite-fille de cousin germain ¦ Enkelin vun engem Kousin
-grand-oncle ¦ Grousmonni
-grand-tante ¦ Groustatta
-cousin germain d’un parent ¦ Kousin vun engem Elterendeel
-cousine germaine d’un parent ¦ Kusinn vun engem Elterendeel
-cousin issu de germains ¦ Kousin zweete Grads
-cousine issue de germains ¦ Kusinn zweete Grads
-arrière-grand-oncle ¦ Urgrousmonni
-arrière-grand-tante ¦ Urgroustatta
-cousin germain d’un grand-parent ¦ Kousin vun engem Grousselterendeel
-cousine germaine d’un grand-parent ¦ Kusinn vun engem Grousselterendeel
-arrière-arrière-grand-oncle ¦ Ururgrousmonni
-arrière-arrière-grand-tante ¦ Ururgroustatta
+cousin germain ¦ Cousin
+cousine germaine ¦ Cousine
+fils de cousin germain ¦ Jong vun engem Cousin
+fille de cousin germain ¦ Duechter vun engem Cousin
+petit-fils de cousin germain ¦ Enkel vun engem Cousin
+petite-fille de cousin germain ¦ Enkelin vun engem Cousin
+grand-oncle ¦ Groussmonni
+grand-tante ¦ Grousstatta
+cousin germain d’un parent ¦ Cousin vun engem Elterendeel
+cousine germaine d’un parent ¦ Cousine vun engem Elterendeel
+cousin issu de germains ¦ Cousin zweete Grads
+cousine issue de germains ¦ Cousine zweete Grads
+arrière-grand-oncle ¦ Urgroussmonni
+arrière-grand-tante ¦ Urgrousstatta
+cousin germain d’un grand-parent ¦ Cousin vun engem Grousselterendeel
+cousine germaine d’un grand-parent ¦ Cousine vun engem Grousselterendeel
+arrière-arrière-grand-oncle ¦ Ururgroussmonni
+arrière-arrière-grand-tante ¦ Ururgrousstatta
 frère germain ¦ Vollbrudder
 sœur germaine ¦ Vollschwëster
 demi-frère (même père) ¦ Hallefbrudder (selwechte Papp)
@@ -412,9 +412,9 @@ demi-sœur (même mère) ¦ Hallefschwëster (selwecht Mamm)
 Père, mère, enfant ¦ Papp, Mamm, Kand
 Frère, sœur, grand-parent, petit-enfant ¦ Brudder, Schwëster, Grousselterendeel, Enkelkand
 Neveu, nièce, oncle, tante ¦ Neveu, Niess, Monni, Tatta
-Cousin germain, petit-neveu, grand-oncle ¦ Kousin, Grousssneveu, Grousmonni
-Enfant de cousin germain ¦ Kand vun engem Kousin
-Cousin issu de germains (limite) ¦ Kousin zweete Grads (Grenz)
+Cousin germain, petit-neveu, grand-oncle ¦ Cousin, Groussneveu, Groussmonni
+Enfant de cousin germain ¦ Kand vun engem Cousin
+Cousin issu de germains (limite) ¦ Cousin zweete Grads (Grenz)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Vermutung vun Ofwiesenheet: d’Geriicht stellt se fest, wann eng Persoun ouni Noriicht net méi opdaucht. Si gëllt als lieweg; hiren Undeel gëtt reservéiert a verwalt.
 Déclaration d’absence : 10 ans après le jugement de présomption (ou 20 ans sans nouvelles), le tribunal judiciaire la déclare ; le jugement a les effets d’un décès. ¦ Erklärung vun der Ofwiesenheet: 10 Joer nom Uerteel iwwer d’Vermutung (oder 20 Joer ouni Noriicht) erkläert d’Geriicht se; d’Uerteel huet d’Effekter vun engem Doud.
 Jugement déclaratif de décès : pour une disparition dans des circonstances qui mettent la vie en danger (naufrage, catastrophe), sans attendre. ¦ Doudeserklärung: bei engem Verschwanne ënner liewensgeféierlechen Ëmstänn (Schëffbroch, Katastroph), ouni ze waarden.
@@ -706,7 +706,7 @@ Le défunt reste dans son dossier. ¦ De Verstuerwene bleift a sengem Dossier.
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Persounen
 Dossiers de succession (usage successoral seulement) ¦ Ierfschaftsdossieren (nëmme bei der Notzung als Ierwesicher)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Net ze fannen
+Introuvable ¦ Net fonnt
 Ne répond pas ¦ Äntwert net
 introuvable ¦ net ze fannen
 ne répond pas ¦ äntwert net
@@ -798,7 +798,7 @@ Passer à « Remis au notaire » ¦ Op „Dem Notaire iwwerginn“ setzen
 🖨 Imprimer quand même ¦ 🖨 Trotzdeem drécken
 Montant ¦ Betrag
 non signé ¦ net ënnerschriwwen
-Commission ¦ Kommissioun
+Commission ¦ Provisioun
 Reste à l’héritier ¦ Bleift dem Ierwen
 Arrondi au centime : chaque part est arrondie au centime inférieur, puis les centimes qui restent vont aux parts qui en ont perdu le plus. Le total tombe juste. ¦ Op de Cent ofgerënnt: all Deel gëtt op de Cent erofgerënnt, déi iwwreg Cente ginn un d’Deeler, déi am meeschte verluer hunn. D’Zomm stëmmt genee.
 Tape l’actif net en euros pour voir la part de chacun. ¦ Tipp dat nett Verméigen an Euro an, fir den Deel vun all Persoun ze gesinn.
@@ -943,7 +943,7 @@ Listes → Médias et documents ¦ Lëschten → Medien an Dokumenter
 Questionnaires pour recueillir les souvenirs. ¦ Questionnairen, fir Erënnerungen ze sammelen.
 Les maisons, pièce par pièce, et qui y a vécu. ¦ D’Haiser, Zëmmer fir Zëmmer, a wien do gewunnt huet.
 Listes → Lieux et maisons ¦ Lëschten → Plazen an Haiser
-Adresses et contacts des cousins vivants. ¦ Adressen a Kontakter vu liewege Koséngen.
+Adresses et contacts des cousins vivants. ¦ Adressen a Kontakter vu liewege Cousinen.
 Listes → Personnes et familles ¦ Lëschten → Persounen a Famillen
 Les dépôts, leurs cotes, leurs horaires. ¦ D’Archiven, hir Cotten, hir Ëffnungszäiten.
 Le planificateur : quoi consulter, où, quand. ¦ De Planer: wat kucken, wou, wéini.

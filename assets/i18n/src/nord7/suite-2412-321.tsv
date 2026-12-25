@@ -1,0 +1,540 @@
+fr ¦ is
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Þysja að héraði…
+Suisse entière ¦ Öll Sviss
+📍 Zoomer sur un canton… ¦ 📍 Þysja að kantónu…
+Luxembourg entier ¦ Allt Lúxemborg
+Europe entière ¦ Öll Evrópa
+Scandinavie ¦ Skandinavía
+Europe centrale ¦ Mið-Evrópa
+Balkans ¦ Balkanskaginn
+Limites des départements par-dessus les communes ¦ Mörk umdæma yfir sveitarfélögunum
+Limites des provinces par-dessus les communes ¦ Mörk fylkja yfir sveitarfélögunum
+Limites des cantons par-dessus les communes ¦ Mörk kantóna yfir sveitarfélögunum
+Mes deux couleurs… ¦ Mínir tveir litir…
+Couleur de la classe 1 ¦ Litur flokks 1
+Couleur de la classe 2 ¦ Litur flokks 2
+Couleur de la classe 3 ¦ Litur flokks 3
+Couleur de la classe 4 ¦ Litur flokks 4
+Couleur de la classe 5 ¦ Litur flokks 5
+Couleur de la classe 6 ¦ Litur flokks 6
+Couleur de la classe 7 ¦ Litur flokks 7
+Couleur de la classe 8 ¦ Litur flokks 8
+Couleur de la classe 9 ¦ Litur flokks 9
+Mes seuils… ¦ Mín þrep…
+Mes seuils (ex. 5; 10; 50) ¦ Mín þrep (t.d. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Hópur (litur, valfrjálst)
+Lien (cousins germains…) ¦ Tengsl (systkinabörn…)
+A (ligne) ¦ A (röð)
+B (colonne) ¦ B (dálkur)
+Couleur de A ¦ Litur A
+Lissage (vide = automatique) ¦ Mýking (autt = sjálfvirkt)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Hringir (km, t.d. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Mögulegir forfeður (autt = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Tvöföldun (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Dó ungur: fyrir … ára
+Morts avant 1 an ¦ Dóu fyrir eins árs aldur
+Morts jeunes ¦ Ungir létust
+Tranches de ¦ Bil á
+Distance moyenne ¦ Meðalfjarlægð
+Naissance : sourcée ¦ Fæðing: með heimild
+Naissance : sans source ¦ Fæðing: án heimildar
+Naissance : manquante ¦ Fæðing: vantar
+Mariage : sourcée ¦ Hjónaband: með heimild
+Mariage : sans source ¦ Hjónaband: án heimildar
+Mariage : manquante ¦ Hjónaband: vantar
+Décès : sourcée ¦ Andlát: með heimild
+Décès : sans source ¦ Andlát: án heimildar
+Décès : manquante ¦ Andlát: vantar
+# oublie-option
+Couleur « Dépouillé » ¦ Litur „Skráð“
+Couleur « Vu, rien trouvé » ¦ Litur „Skoðað, ekkert fannst“
+Couleur « À faire » ¦ Litur „Á að gera“
+Couleur « Acte trouvé (source) » ¦ Litur „Skjal fundið (heimild)“
+Correspondance (cousin) ¦ Samsvörun (frændi)
+Logarithmique (petits cM lisibles) ¦ Lógaritmískt (lítil cM læsileg)
+Lissage (0 = automatique) ¦ Mýking (0 = sjálfvirkt)
+Trait de chaque ligne ¦ Strik hverrar línu
+Chiffre (facultatif) ¦ Tala (valfrjálst)
+Toujours (sans se chevaucher) ¦ Alltaf (án skörunar)
+Chaque image montre ¦ Hver mynd sýnir
+Grand secteur (12) ¦ Stór geiri (12)
+Nombre de mentions ¦ Fjöldi tilvísana
+Elles se rencontrent ¦ Greinarnar mætast
+Curseur ▶ ¦ Sleði ▶
+Bleu / rose ¦ Blátt / bleikt
+Premier chiffre (↑) ¦ Fyrsta tala (↑)
+Commune (sans regrouper) ¦ Sveitarfélag (án samtöku)
+Dates de vie ¦ Lífsdagsetningar
+Quartier (0, 1, 2…) ¦ Fjórðungur (0, 1, 2…)
+Combien de quartiers ¦ Hversu margir fjórðungar
+Ancienne commune ¦ Fyrrverandi sveitarfélag
+Disparue (fusion) ¦ Horfið (sameining)
+Autre valeur ¦ Annað gildi
+Couleurs bien distinctes ¦ Greinilega ólíkir litir
+Archives municipales ¦ Bæjarskjalasöfn
+De face ¦ Framanfrá
+Nombre de billes ¦ Fjöldi kúlna
+pers. ¦ pers.
+Égale ¦ Jöfn
+Rail gris sous chaque barre ¦ Grátt spor undir hverri súlu
+Proportion (courbes comparables) ¦ Hlutfall (sambærilegar ferlar)
+Tige ¦ Stilkur
+Bien droit ¦ Alveg beint
+Nom (mois, heure…) ¦ Heiti (mánuður, klukkustund…)
+Autres liens (implexe : doubles cousins…) ¦ Önnur tengsl (forfeðrahrun: tvöfaldir frændur…)
+Possibles (vide = 1, 2, 4…) ¦ Möguleg (autt = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Kemur frá (autt = giskað)
+Hauteur du dessin (vide = toute seule) ¦ Hæð teikningar (autt = sjálfvirkt)
+Testeur ¦ Prófandi
+Des ronds (taille = valeur) ¦ Hringir (stærð = gildi)
+Légende : case normale ¦ Skýring: venjulegur reitur
+Légende : bleu clair ¦ Skýring: ljósblátt
+Légende : bleu ¦ Skýring: blátt
+# oublie-option
+Légende : noir ¦ Skýringar: svart
+Légende : pointillé ¦ Skýringar: punktað
+Légende : rayé ¦ Skýringar: röndótt
+# oublie-app-js-211
+Archive papier ¦ Pappírsskjalasafn
+Archive bleu ¦ Blátt skjalasafn
+Archive vert ¦ Grænt skjalasafn
+Archive rouge ¦ Rautt skjalasafn
+Archive violet ¦ Fjólublátt skjalasafn
+Archive orange ¦ Appelsínugult skjalasafn
+Saumon clair ¦ Ljóslaxableikt
+Jaune doux ¦ Mjúkt gult
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Leikari, leikkona, flytjandi
+Architecte ¦ Arkitekt
+Écrivain · journaliste ¦ Rithöfundur · blaðamaður
+Alpiniste ¦ Fjallgöngumaður
+Explorateur ¦ Landkönnuður
+Savoir ¦ Fræðimennska
+Inventeur ¦ Uppfinningamaður
+Vie publique ¦ Opinbert líf
+Homme / femme politique ¦ Stjórnmálamaður / stjórnmálakona
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Bókamerki (eftirlæti)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Stöðupunktar (Sosa, lifandi, fylgt…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ TEXTI
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Hnappar án skugga
+Onglets de classeur ¦ Flipar á möppu
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 SocFace-manntöl (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ fim.
+ven. ¦ fös.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Mínar rannsóknatölur
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Endurheimtur (endurfang)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Sporðdreki
+Lyre ¦ Lýra
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Þyngdarmiðja eftir kynslóðum
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Berklahæli
+Hippodromes ¦ Veðhlaupabrautir
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Gallerí: fánar Vestur-Evrópu
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Gallerí: fánar Norður-Evrópu
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Gallerí: fánar Mið-Evrópu
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Gallerí: fánar Suður-Evrópu og Balkanskaga
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Gallerí: fánar Austur-Evrópu
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Gallerí: fánar Ameríku
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Gallerí: fánar Asíu
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Gallerí: fánar Afríku
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Gallerí: fánar Eyjaálfu
+# oublie-heritage-lot8-ciel-m
+thermes ¦ hveraböð
+# oublie-heritage-telech-b-vi
+fontaine ¦ brunnur
+# oublie-heritage-telech-b-vi
+lavoir ¦ þvottahús
+puits ¦ brunnur
+# oublie-app-ui-js-8
+recueils ¦ söfn
+# oublie-heritage-telech-b-vi
+calvaire ¦ vegkross
+oratoire ¦ vegakapella
+pigeonnier ¦ dúfnahús
+borne ¦ mílusteinn
+douane ¦ tollur
+octroi ¦ aðflutningsgjald
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Litningar
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Rannsóknatölur mínar
+# oublie-look_formes
+Pleins ¦ Fyllt
+# oublie-raccourcis
+clic ¦ smellur
+# oublie-design_sheets
+Bandeau photo large ¦ Breiður myndaborði
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Röð reitanna hægra megin við opnu myndina. Falinn reitur geymir það sem skrifað er í honum: hann er bara ekki sýndur lengur.
+# oublie-controle
+alertes ¦ viðvaranir
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged) er skráarsnið sem öll ættfræðiforrit geta lesið: það er það sem þarf til að senda ættartréð þitt til frænda eða setja það á Geneanet.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Afrit af trénu sem opnast með tvísmelli, án forritsins og án nets. Ekki er hægt að breyta neinu í því; lifandi einstaklingar og trúnaðarspjöld eru ekki með.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Önnur forrit og vefsíður lesa ættfræðina þína: Geneanet, Gramps, FamilySearch, dagatalið þitt, tengiliðirnir þínir, Google Earth, Obsidian, Gephi. Fyrir skrá til deilingar eru lifandi einstaklingar og trúnaðarspjöld falin eins og í GEDCOM-skránni „til deilingar“.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Allar heimildir í gagnagrunninum þínum, fyrir Zotero, EndNote, JabRef eða ritvinnslu: titill, höfundar, útgefandi eða skjalasafn, dagsetning, heimilisfang, safnmark, athugasemdir. Broddstafir haldast broddstafir.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Röð trésins fylgir Sosa-númerum (forfeður) eða d'Aboville-númerum (afkomendur): einstaklingurinn, foreldrarnir, afar og ömmur …
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Eitt spjald á síðu: hver einstaklingur byrjar efst á síðu. Á eftir: spjöldin halda áfram og bókin hefur færri síður.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Skráin er fyrst lesin: þú sérð hversu marga einstaklinga, fjölskyldur, staði og heimildir hún bætir við og hvaðan hún kemur (Gramps, Ancestry, MyHeritage …). Allt er bætt við hliðina á gagnagrunninum þínum; strax á eftir fjarlægir „↶ Afturkalla“ allt. Fyrir tré frænda ber „Sameina tré“ fyrst saman spjald fyrir spjald.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Skrár sem eru ekki tré: skrár yfir fundi félags, Excel-tafla um fjölskylduna þína, tilvísanir í heimildir, staðir úr Google Earth. Hver er fyrst lesin: þú sérð hvað kemur inn, lagfærir dálkana og strax á eftir fjarlægir „↶ Afturkalla“ allt.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ „Gagnagrunnur“ er skrá sem geymir alla ættfræði. Þú getur átt nokkrar (þína, vinar þíns) og skipt á milli þeirra; ekkert blandast saman.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Skráin er lesin án þess að flytja inn neitt og listar upp það sem er ekki í lagi (brotnir tenglar, stafakóðun, útgáfa): gagnlegt þegar innflutningur mistekst eða virðist ófullkominn.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Skráin er fyrst greind: þú sérð hversu marga einstaklinga, fjölskyldur og heimildir hún inniheldur áður en þú staðfestir. Til að bæta tré frænda við gagnagrunninn þinn án tvíteknings notaðu „Sameina tré“ frekar.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ .ged-skrá flutt út úr forriti frænda (Geneanet, Heredis, Ancestry …). Hún er aðeins borin saman: ekkert fer inn í gagnagrunninn þinn fyrr en þú hefur athugað og staðfest allt.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Rannsóknarbreytar
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ Í gagnagrunnsathugun
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Staðir atburða sem voru ekki (eða voru ekki lengur) sveitarfélag á þessum degi, í 📍 Staðir.
+📅 Dans la fenêtre d’un événement ¦ 📅 Í glugga atburðar
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Lítil aðvörun undir reitnum „Staður“, með sveitarfélagi þess tíma.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 Í „Það sem varðar hann“
+Les communes de l’époque des actes de la personne. ¦ Sveitarfélög frá tíma skjala einstaklingsins.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Engin áminning
+Tous les mois ¦ Á hverjum mánuði
+Tous les 3 mois ¦ Á 3 mánaða fresti
+Tous les 6 mois ¦ Á 6 mánaða fresti
+Tous les ans ¦ Á hverju ári
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Á Geneanet, opnaðu „Ættartréð mitt“ og síðan „Flytja inn GEDCOM-skrá“ (uppfærsla Gedcom).
+Choisis le fichier que l’app vient de préparer. ¦ Veldu skrána sem forritið var rétt í þessu að útbúa.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Varaðu þig á valinu sem Geneanet býður: „Skipta út trénu“ eyðir því sem þar er; „Bæta við grein“ heldur því. Ef þú ert í vafa skaltu biðja Geneanet um hjálp.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Lifandi manneskjur og trúnaðarspjöld haldast falin („Lifandi manneskja“).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Á Geneanet, opnaðu „Ættartréð mitt“ og síðan „Flytja út tréð mitt“ á GEDCOM-sniði.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Sæktu skrána þegar hún er tilbúin (Geneanet getur sent hana með tölvupósti).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Komdu hingað aftur og veldu þessa skrá: forritið ber hana saman við gagnagrunninn þinn, og ekkert er bætt við án samþykkis þíns.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Loftsteinar
+🌡️ Climat ¦ 🌡️ Loftslag
+🏔️ Glaciers ¦ 🏔️ Jöklar
+🏺 Sites anciens ¦ 🏺 Fornir staðir
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Spjald einstaklings: lávarður, sóknarprestur, prestur … byggingar sem hefur spjald (aðeins ef til eru).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ dansar, hljóðfæri, söngvar; uppsprettur og dýrlingar; minnisvarðar um fallna; fyrrverandi nemendur grandes écoles
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ hljóð, myndbönd og myndir (sýnt frá Commons); gamlar kvikmyndir sveitarfélagsins (á netinu)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ upptökupunktar „La bise et le soleil“ (heiti, staðsetning, hljóðskrá)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ vísbendingar um úlfa (og birni, bjóra, gaupur úr öðrum gagnasöfnum) eftir umdæmum og áratugum
+départements dont les cahiers de doléances sont en ligne ¦ umdæmi þar sem cahiers de doléances (kvörtunarskrár) eru á netinu
+transcriptions de cahiers de doléances (lien) ¦ uppskriftir af cahiers de doléances (tengill)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ gamlar kvikmyndir í almenningseign eða með frjálsu leyfi (á netinu)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Mannfjöldi heimsins, CO₂, hitastig
+Wikipédia (listes des novae et des supernovae) ¦ Wikipedia (skrár yfir novae og supernovae)
+Premières ascensions datées ¦ Fyrstu dagsettu tindaupptökur
+Résidences datées des écrivains, artistes, savants ¦ Dagsettir dvalarstaðir rithöfunda, listamanna og fræðimanna
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipedia (Route Napoléon, flóttinn til Varennes, ferð Karls IX. um Frakkland …)
+Étapes datées des grands voyages ¦ Dagsettir áfangar mikilla ferðalaga
+Les papes et leurs dates ¦ Páfarnir og tímasetningar þeirra
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipedia, Wikisource, Internet Archive (texti í almenningseign), atlasar gamla stjórnarfarsins
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Sveinar (compagnons), orður, hjónaband, sorg, fóstrur, saltskattur (gabelle), bæjartollur, lýsing
+Gravures d’uniformes du domaine public ¦ Gamlar myndir af einkennisbúningum í almenningseign
+licence de chaque image ¦ leyfi hverrar myndar
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (eldri staðbundin blöð)
+Les journaux anciens des départements ¦ Gömul dagblöð umdæmanna
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Dagsett og staðsett snjóflóð í sögunni
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipedia (nákvæmar setningar) og NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Eldgos sem eyðilögðu uppskeruna
+Épaves et naufrages des côtes d’Europe ¦ Flök og skipsskaðar við strendur Evrópu
+Relais de poste aux chevaux (incomplet) ¦ Póstskiptistöðvar með hestum (ófullkomið)
+Biens patrimoniaux du Québec : nom, position, date ¦ Menningararfur Quebec: heiti, staðsetning, dagsetning
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, neðanjarðarhellar), á netinu
+Mouvements de terrain et cavités d’une commune ¦ Landhreyfingar og hellar í sveitarfélagi
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (RGE ALTI® hæðir, BD TOPO® staðarnöfn, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Landslag fyrir göngutíma; staðarnafnið og reiturinn þess
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, skrá yfir látna (þegar flutt inn í forritið)
+La carte de son nom ¦ Kort af ættarnafni þeirra
+Tous les relais de chaque route (lien) ¦ Allar póststöðvar hverrar leiðar (tengill)
+Enquête permanente sur les avalanches (INRAE) ¦ Varanleg könnun á snjóflóðum (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Vefsvæðið næst ekki frá byggingarvinnustofunni (net lokað): leyfi ekki staðfest, ekkert er afritað; aðeins tengill.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Vefsvæðið og opin gögn (donneesquebec.ca) ná ekki sambandi: leyfi ekki staðfest; skrár eru ekki afritaðar, hver eign vísar á sína skrá.
+Dictionnaire historique de la Suisse (DHS) ¦ Söguleg orðabók Sviss (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Vefsvæði næst ekki: leyfi ekki staðfest; aðeins tengill.
+Recensement des États-Unis de 1950 (NARA) ¦ Manntal Bandaríkjanna 1950 (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Almenningseign, en ekkert er afritað: leitartengill undir „Hvar á að leita“.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (neðansjávarfornleifafræði)
+Pas de données ouvertes trouvées : non utilisé. ¦ Engin opin gögn fundust: ekki notað.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Vefsvæðið svarar ekki: leyfi ekki staðfest; gagnagrunnur NOAA (almenningseign) er notaður í staðinn.
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Siðir, lokunartímar veiða, salt, vindar, lönd, ritunarfyrirmyndir
+Wikipédia, les 366 pages des jours ¦ Wikipedia, 366 síður um dagana
+Dictons et saints du jour ¦ Málshættir og dýrlingar dagsins
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), PDF-skjal frá Wikimedia Commons (texti lesinn af Internet Archive)
+Abréviations latines et leur page ¦ Latnar skammstafanir og blaðsíða þeirra
+domaine public (PD-old-70, marque du domaine public) ¦ almenningseign (PD-old-70, merki almenningseignar)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Skólabækur
+🧸 Jouets ¦ 🧸 Leikföng
+🍬🚗 Marques et voitures ¦ 🍬🚗 Vörumerki og bílar
+🔊 Les sons de son époque ¦ 🔊 Hljóðin á þeim tíma
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Það sem heyrðist í grammófóni árið sem viðkomandi varð 20 ára (ókeypis 78-snúninga plötur og hólkar frá Internet Archive; Europeana með þínum lykli).
+🎼 Les chansons de son enfance ¦ 🎼 Lögin úr æsku
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Lögin sem komu út þegar viðkomandi var barn, með ókeypis nótum frá IMSLP þegar þær eru til.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Bréf og minjar frá 14-18
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Bréf, myndir og hlutir frá 1914-1918 úr sveitarfélaginu á Europeana 1914-1918 (ókeypis Europeana-lykill).
+📷 Photos anciennes sur Europeana ¦ 📷 Gamlar ljósmyndir á Europeana
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Gamlar ljósmyndir sveitarfélagsins með frjálsu leyfi, til að geyma í miðlum (ókeypis Europeana-lykill).
+🐦 Les oiseaux de son village ¦ 🐦 Fuglar þorpsins
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Algengir fuglar sem sjást nálægt sveitarfélaginu (GBIF) og söngur þeirra (xeno-canto, ókeypis lykill).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Villiblóm á svæðinu
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Algeng villiblóm sem sjást nálægt sveitarfélaginu (GBIF), með mynd.
+📚 Les livres d’école de son enfance ¦ 📚 Skólabækur úr æsku
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Kennslubækur frá 7 til 13 ára aldri, til lestrar á Wikisource eða Internet Archive.
+🧸 Les jouets de son enfance ¦ 🧸 Leikföng úr æsku
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Leikföng áratugarins þegar viðkomandi var 6 ára (myndir frá Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Vörumerki sem urðu til á ævi viðkomandi
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, Hlæjandi kýrin, Ripolin… og hversu gamall viðkomandi var þegar hvert þeirra fæddist.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Bílar frá þrítugsaldri
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Bílar og tvíhjól sem komu út um þrítugt.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Matreiðslubók þess tíma
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Uppskriftir úr matreiðslubók þess tíma (almenningseign), til að bæta við uppskriftabók fjölskyldunnar.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Bjöllur
+🌿 Herbiers ¦ 🌿 Grasasöfn
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Krossar og vegakrossar (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Krossar og vegakrossar (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Þvottahús, brunnar og gosbrunnar (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Þvottahús, brunnar og gosbrunnar (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Brauðofnar og dúfnakofar (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Brauðofnar og dúfnakofar (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Landamerkjasteinar, aðflutningsgjöld og tollstöðvar (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Landamerkjasteinar, aðflutningsgjöld og tollstöðvar (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Fjallrekstur og hirðakofar (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Fjallrekstur og hirðakofar (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Mótmælendakirkjur og samkundur (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Mótmælendakirkjur og samkundur (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Hefðbundnir leikir
+📜 Latin (Wiktionnaire) ¦ 📜 Latína (Wiktionary)
+📅 Almanachs ¦ 📅 Almanök
+# oublie-telech_k
+Lien. ¦ Tengill.
+# oublie-telech_l
+Liens. ¦ Tenglar.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Þeir gætu hafa séð … — stórar halastjörnur og mikil norðurljós.
+Intitulés de métiers historiques et leur code HISCO ¦ Söguleg starfsheiti og HISCO-kóðar þeirra.
+Décès, mortalité et espérance de vie à la naissance par département ¦ Andlát, dánartíðni og væntanlegur lífaldur við fæðingu eftir umdæmum.
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Fæðingar og andlát eftir lögheimili í sveitarfélögum, 2008 → 2025.
+Métiers et lieux de travail ¦ Störf og vinnustaðir.
+Le monde autour — grands événements de France et du monde ¦ Heimurinn í kring — stórir viðburðir í Frakklandi og heiminum.
+Prix et salaires de référence ¦ Viðmiðunarverð og laun.
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Sveitarfélög Frakklands: staða og aðalbær kantónu fyrir 2015.
+Liste des inventaires d’archives ¦ Listi yfir skjalaskrár í skjalasöfnum.
+Fours à pain communaux et pigeonniers ¦ Sameiginlegir brauðofnar þorpa og dúfnakofar.
+Clarté artificielle du ciel la nuit ¦ Gervibirta næturhimins.
+Température de chaque hiver ¦ Hitastig hvers vetrar.
+Sécheresse ou humidité de chaque été ¦ Þurrkur eða raki hvers sumars.
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Það sem heyrðist í þorpinu: setningar úr Wikipedia, afritaðar …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Fyrsta setning greina á Wikipedia um hvert efni í hópnum …
+Suisse : le lieu d'origine ¦ Sviss: upprunastaður.
+Ce que disaient les tables de mortalité anciennes ¦ Það sem gömul dánartöflur sögðu.
+Noms de lieux du Québec, avec leur statut ¦ Staðarnöfn í Quebec með stöðu þeirra.
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Sigurvegarar áfanga í Tour de France og gula treyjan í lok …
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Reiturinn „🤝 Tengslanet einstaklings“ á spjaldinu
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Vinir, nágrannar, félagar, meistarar, forráðamenn … einstaklingsins, með dagsetningum, stað og heimild.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Listinn í Listar → 🧰 Gögn
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Öll tengsl utan fjölskyldu, til að raða, sía og flytja út.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 Í skýringarmyndinni „Félagsnet“
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Tengsl bætt við votta, guðforeldra og nágranna í manntali.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Tilfinningatengsl á ættarriti
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Mjög náin, í átökum, fjarlæg, slitin, vinir: lína milli reitanna tveggja.
+# oublie--dashboard
+Écrire aux archives ¦ Skrifa til skjalasafna
+# oublie--agenda
+Anniversaires des animaux ¦ Afmæli gæludýra
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (núverandi landslag og myndir)
+# oublie-viewer_prefs
+Note sur le média ¦ Athugasemd um miðilinn
+# oublie-montage_prefs
+Modifier le son ¦ Breyta hljóði
+Traitement de texte (à la Word) ¦ Ritvinnsla (eins og Word)
+Tableur (à la Excel) ¦ Töflureiknir (eins og Excel)
+Bâtiments et symboles ¦ Byggingar og tákn
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Hakaðu við það sem á að sýna, raðaðu með ↑ ↓ (eða með því að draga ⠿). Þetta er líka í hverjum ritli: „⚙️ Sérsníða“. Settin hér að ofan eru þau sem eru í „🎬 Myndbandsklipping“.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Mælingar á þyngd og hæð
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Setja upp vélina og ráðlagða líkanið
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — handrit frá 16. til 21. aldar
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Franskar sóknar- og borgaralegar bækur (17.–19. öld), bréf, minnisbækur, póstkort; virkar einnig á nútímaskrift og prentaðan texta.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Aðallega franska, og önnur tungumál með latnesku letri (enska, spænska …)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Latína í gömlum bókum og skjölum, konungsbréf. Fyrir bók á latínu frá 17. eða 18. öld, reyndu einnig McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latína, forn og miðaldafranska, spænska, ítalska …
+Registres germanophones du XIXᵉ siècle. ¦ Þýskar bækur frá 19. öld.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Búðu til þínar eigin græjur fyrir stjórnborðið, án forritunar: frá grunni, út frá græju úr forritinu, einni af þínum eigin eða dæmi. Þær birtast síðan í vinstri dálki stjórnborðsins. Fyrir stórt graf á flipanum Gröf: Grafritill.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Búðu til þína eigin flipa í efstu stikunni, án forritunar: síðu með græjum eins og á stjórnborðinu (græjur forritsins, þínar græjur, þína lista, þín gröf), eða flýtileið á skjá forritsins. Byrjaðu á engu, á fyrirliggjandi flipa eða á sniðmáti.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Staðir og 👥 Tvítök
+# oublie-export
+Agenda des anniversaires ¦ Afmælisdagatal
+le titre, le sous-titre, l’auteur ¦ titillinn, undirtitillinn, höfundurinn
+une par personne ¦ ein fyrir hvern einstakling
+toutes les dates de la branche ¦ allar dagsetningar ættgreinarinnar
+ton texte d’introduction ¦ inngangstextinn þinn
+personnes, périodes, noms les plus portés ¦ einstaklingar, tímabil, algengustu ættarnöfnin
+ton texte de conclusion ¦ lokatextinn þinn
+écrite d’après les événements ¦ skrifuð út frá atburðunum
+les événements datés ¦ dagsettir atburðir
+portrait et photos liées ¦ portrett og tengdar myndir
+les notes de la fiche ¦ athugasemdirnar á spjaldinu
+Ouvrir pour imprimer ou PDF ¦ Opna til prentunar eða sem PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Stöðvar í Þýskalandi, Hollandi, Danmörku, Bretlandi, Spáni, Póllandi, Tékklandi, Ítalíu, Portúgal og Slóvakíu + endurgerð 20CR (1836–1939) og ERA5 yfir alla Evrópu
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 stöðvar (með Rússlandi austan Úralfjalla, Tyrklandi og Kákasus)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 stöðvar (Ástralía, Nýja-Sjáland, Kyrrahafseyjar)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 stöðvar í löndum sem Evrópupakkinn nær ekki yfir (Austurríki, Skandinavía, Austur-Evrópa, Rússland upp að Úralfjöllum …)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Fornheiti staða: dagsettar fornar myndir með heimild, fyrir umdæmi þar sem orðabókin er útgefin
+Livré avec l’app ¦ Fylgir forritinu
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Byggð örnefni (smábýli, bæir, myllur …) og óbyggð, með staðsetningu
+Pack « Lieux-dits » de chaque département ¦ Pakkinn „Örnefni“ fyrir hvert umdæmi
+Noms et codes des communes ¦ Heiti og númer sveitarfélaga
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Friðlýstar minjar (kirkjur, kastalar, krossar …)
+Pack « Patrimoine » de chaque département ¦ Pakkinn „Arfleifð“ fyrir hvert umdæmi
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Friðlýstir munir (klukkur, skírnarfontar, málverk, styttur …)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (frá 22. sept. til 21. okt.)
+(du 22 oct. au 20 nov.) ¦ (frá 22. okt. til 20. nóv.)
+(du 21 nov. au 20 déc.) ¦ (frá 21. nóv. til 20. des.)
+(du 21 déc. au 19 janv.) ¦ (frá 21. des. til 19. jan.)
+(du 20 janv. au 18 févr.) ¦ (frá 20. jan. til 18. feb.)
+(du 19 févr. au 20 mars) ¦ (frá 19. feb. til 20. mars)
+(du 21 mars au 19 avr.) ¦ (frá 21. mars til 19. apr.)
+(du 20 avr. au 19 mai) ¦ (frá 20. apr. til 19. maí)
+(du 20 mai au 18 juin) ¦ (frá 20. maí til 18. jún.)
+(du 19 juin au 18 juil.) ¦ (frá 19. jún. til 18. júl.)
+(du 19 juil. au 17 août) ¦ (frá 19. júl. til 17. ágú.)
+(du 18 août au 16 sept.) ¦ (frá 18. ágú. til 16. sept.)
+(du 17 sept. au 21 sept.) ¦ (frá 17. sept. til 21. sept.)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ langt s (í upphafi eða miðju orðs), allt til um 1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ og (og-merki; „&c.“ = et cetera)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Smáorð: „le, la, les, de, du, des, et, ledit, ladite“.
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ Í skjölum: „skírður, sonur, kona, guðfaðir, guðmóðir, jarðsettur“.
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Fyrir 1800: langt s (ſ) og frjáls stafsetning („nay“ í stað né; „batizé“).
+pied du roi ¦ konungsfótur
+perche des eaux et forêts (22 pieds) ¦ stika vatna og skóga (22 fet)
+Dimanche de la Passion ¦ Passíusunnudagur
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ hröð útflutningur klippingar)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ hröð útflutningur klippingar)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 þrívítt tré, 🌐 360° skoðunarferð, 🏛️ skjalasalur)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Uppfærslur eru leitaðar og sóttar í skjáborðsforritinu LCNDA (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Almenningseign (gögn frá stjórnvöldum Bandaríkjanna)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Frjáls gögn frá NOAA NCEI / WDS Paleoclimatology (skal vitna í); almenningseign (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Frjáls gögn, skal vitna í (skilmálar PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ frjálst og ókeypis, skal vitna í (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Opinber gögn (NOAA, stjórnvöld Bandaríkjanna); óskað er eftir tilvísun
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ sérstök leyfi fyrir hverja mynd (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ tenglar á hverja heimildarsíðu
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Leyfi hvers gagnasetts (Licence Ouverte, ODbL), lesið af data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ sjá Nöfn héðan og annars staðar
+Copernicus, accès libre et gratuit ¦ Copernicus, opinn og ókeypis aðgangur
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ tenglar og ár (ekkert afritað); réttindayfirlýsing hvers bindis
+une source par mot ¦ ein heimild fyrir hvert orð
+Licence Ouverte et licences des offices ¦ Licence Ouverte og leyfi stofnana
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Kortagrunnar skýringarmynda „Kort“ (kort litað eftir svæðum, farandkort)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Gögn fyrir „🗺 Lönd á þeim tíma“, „🌍 Lönd í tölum“ og „💶 Annars staðar í Evrópu“
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Lögun taflna — assets/data/shapes-lib.json og assets/data/shapes-more/ (index.json + c-….json hlutar)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Svæði fyrri tíma og kastalar Evrópu (LCNDA) — heimildir og leyfi
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Gögn fyrir „🧺 Daglegt líf“ (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Íbúafjöldi sveitarfélaga í Frakklandi sem fylgir forritinu (skýringarmynd „Frakkland um nótt, áður fyrr“)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Léttar myndir af jörðinni sem fylgja forritinu (skýringarmyndir „séð að ofan“)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Fornar landamæri LCNDA — skrár frá INSEE sem fylgja forritinu
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Tímar í alheimstíma; forritið gefur þá upp í sólartíma staðarins. Áætlun með útreikningi (veður, vindur og þrýstingur breyta raunverulegu sjávarfalli).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Störf í forritinu tengd við Wikidata eftir franska heitinu þeirra (heiti eða samheiti). Verk: P180 „sýnir“, gerð fyrir 1926 eða eftir höfund sem lést fyrir 1956, frjálst leyfi á Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Þekkt áhætta sumra starfa, samkvæmt tilvitnaðri grein; jobs = viðkomandi störf (án broddstafa). Þetta er aldrei greining.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Setningar afritaðar orði til orðs af Wikipedia-síðum (og heimildum þeirra). Héruð hvers svæðis eru lesin af forritinu út frá stöðunum sem setningin nefnir.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Brýr, skurðir, skipastigar, göng og vatnsleiðslur í Frakklandi, Belgíu, Sviss, Lúxemborg og Mónakó, tímasett (stofnun P571 eða tekið í notkun P1619) og staðsett (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Tískumyndir og ljósmyndir af Wikimedia Commons, raðað eftir áratugum (flokkarnir „1860s fashion plates“, „Male fashion in the 1860s“). Myndirnar eru ekki í forritinu: þær birtast frá Commons þegar netið er tiltækt.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Bókmenntaverk (skáldsaga, leikrit, ljóð, safn, smásaga, ritgerð …) úr Wikidata með útgáfudag (P577) og að minnsta kosti 20 greinum í Wikipediu heimsins; mest 15 á ári, þau þekktustu.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Frumsýningar óperna, óperetta, ballettverka og leikrita í Evrópu (Wikidata: „frumsýningardagur“ P1191 og „frumsýningarstaður“ P4647; verk sem eru í að minnsta kosti 4 Wikipedíum)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Íþróttafélög í Frakklandi með stofndegi (Wikidata: tegund = íþróttafélag Q847017 eða undirflokkur; P571; höfuðstöðvar P159 eða sveitarfélag P131).
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Áfangar Tour de France 1903–2025 (Wikidata: útgáfur Q33881, P527 „inniheldur“, brottför P1427, mark P1444, dagsetning P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Heimssýningar, alþjóðlegar og nýlendusýningar (listi valinn fyrir LCNDA); fjöldi gesta og það sem þar var séð er afritað úr setningu greinar á frönsku Wikipediu (setningin er valin handvirkt, talan er lesin úr setningunni)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Nákvæmur dagur atburða í „Heimurinn í kring“ (assets/data/monde-autour.json): grein á Wikipediu → Wikidata-atriði → dagsetning með nákvæmni niður á dag (P585 dagsetning, P580 upphaf, P582 lok, P571 stofnun, P1619 opnun). Aðeins gregoríska tímatalið.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Lávarðar, barónar, greifar … á stað í Frakklandi fyrir 1800 (Wikidata: aðalstitill P97 með staðnum P1001 / P276, eða P1001 titilsins; dagsetningar P580 / P582, annars fæðing og andlát)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Markaðir í Frakklandi: Wikidata-atriði „foire“ (Q288514 og undirflokkar) með stað, og greinar í flokknum „Foire en France“ á Wikipediu (fyrsta setning greinar)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Hljóðið er áfram á archive.org: forritið spilar það á netinu. Árið er það sem skrifað er á skráninguna (oft ár upptökunnar eða plötunnar).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Dánardagur höfundarins finnst hvorki í Wikidata né á Wikipedia: sleppt af varúð (bók frá 1927 gæti enn verið vernduð).
+livre québécois : pas un livre de France ¦ Kanadísk bók: ekki bók frá Frakklandi.
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Staðurinn kemur úr setningu textans („Sagt af …, frá …“); ef hana vantar er aðeins vitað um safnið og svæði þess.
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Þjóðargrafreitir og stríðskirkjugarðar í Frakklandi og Belgíu með staðsetningu (Wikidata), og tengill á lista yfir hermennina sem þar eru grafnir (MémorialGenWeb).
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Fangabúðir og millilendingarbúðir í Frakklandi (og í Alsír og Marokkó) sem voru opnaðar milli 1939 og 1946, og nokkur barnaheimili sem földu gyðingabörn (Wikidata).
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Hefðbundnir og svæðisbundnir leikir (keilur, boules, pallar, pelota …): heiti, fyrsta setning greinarinnar á Wikipedia, upprunasvæði (Wikidata).
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Latneskur orðaforði sóknarskráa (skírn, hjónaband, greftrun, ættartengsl, dagsetningar, tölur, störf): skilgreiningar úr Wiktionary.
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Stafræn eldri almanök og skrár (allt til 1925), ár fyrir ár: tenglar á Internet Archive og leitir á Gallica eftir árum.
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Ljósmyndir merktar „No known restrictions on publication“ og dagsettar 1925 í síðasta lagi; réttindi endurskoðuð á hverri skráningu.
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ Loftbelgirnir 67 sem fóru frá umsetnu París (september 1870 – janúar 1871): dagsetning, lendingarstaður sem sýndur er á kortinu, hvað þeir báru.
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Hengibrýr í Frakklandi (þar á meðal Seguin-brýrnar, frá 1823): byggingarár, á, verkfræðingur, hvað þær leystu af hólmi þegar það er skráð.
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Gamlar smiðjur, háofnar, hamrar og járnsteypur sem Wikidata þekkir.
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Gamlar smiðjur og háofnar (OpenStreetMap).
+Salines et marais salants connus de Wikidata ¦ Saltvinnslur og saltmýrar sem Wikidata þekkir.
+Salines et marais salants (OpenStreetMap) ¦ Saltvinnslur og saltmýrar (OpenStreetMap).
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Vagnstjóraskilti og Michelin-vegamerki (OpenStreetMap).
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Grænmeti og afbrigði sem Vilmorin lýsti árið 1883; þau sem bera nafn sveitarfélags eru sett á kortið.
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Sveitarfélög sem hafa krýnt eða krýna enn „rosière“ (dyggðadrottningu), með setningunni af Wikipedia sem segir það (listinn er ekki tæmandi).
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Það sem heyrðist í þorpinu: setningar af Wikipedia, afritaðar óbreyttar og yfirfarnar við hverja smíði.
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Árin þegar aska frá fjarlægum eldfjöllum huldi himin norðurhvelsins (1600–2000): þykkt úðaefna og eldfjallið sem olli því, þegar það er þekkt.
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Skipasmíðastöðvar, reipagerðir og vopnabúr sem Wikidata þekkir.
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Bílaframleiðendur stofnaðir fyrir 1914 og borg þeirra (Wikidata).
+Sucreries et raffineries de sucre connues de Wikidata ¦ Sykurverksmiðjur og sykurhreinsunarstöðvar sem Wikidata þekkir.
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Meðalsjávarstaða á ári í Brest og Marseille (mm, endurskoðað staðbundið viðmið).
+Ponts et aqueducs romains connus de Wikidata ¦ Rómverskar brýr og vatnsveitugöng sem Wikidata þekkir.
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Borgirnar sem André og Julien fara um, með setningu kaflans sem nefnir þær.
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Skilgreining frá 1860 á störfunum í orðabók forritsins; Petit Larousse (1911, skönnun á Internet Archive) aðeins sem tengill.
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Lítið úrval af dictées og textum um prófskírteini barnaskóla (certificat d'études), afritað óbreytt ásamt heimild.
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Fyrsta setning greinanna á Wikipedia um hvert efni í hópnum, afrituð óbreytt.
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Útgáfur helstu íþróttamóta: dagsetningar, staður, sigurvegari (Wikidata P1346; „ekki veitt“ = titli skilað).
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Sigurvegarar áfanga í Tour de France og gula treyjan í lok áfangans (P1346 áfanganna, eiginleiki P2501); áfangarnir sjálfir eru í l8c-tour.
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Landsleikir í knattspyrnu (karlar, A-landslið) frá 1872: dagsetning, úrslit, mót, borg; franskar borgir settar á sitt sveitarfélag.
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Ólympíuverðlaun íþróttamanna með franskan ríkisborgararétt (Wikidata: P1344 keppni + eiginleiki P166 verðlaun); fæðingarsveitarfélag þeirra.
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Íþróttamenn fæddir í frönsku sveitarfélagi (Wikidata: P19 fæðingarstaður með INSEE-kóða, P641 íþrótt; að minnsta kosti 5 vefsíðutengingar).
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Heims-, alþjóðlegar, nýlendu-, þjóðar- og héraðssýningar; sýningar á franskri iðnaðarframleiðslu (1798–1849); skrár yfir sýnendur (tenglar).
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Fyrri staðarheiti utan Frakklands (Wikidata): dagsett opinber heiti (P1448 + P580/P582); fyrir borgir með yfir 30.000 íbúa, önnur heiti þeirra á frönsku, þýsku, pólsku og latínu (merkimiðar og samheiti, án dagsetninga).
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Sveitarfélög (og aðrir staðir) sem hurfu við sameiningu, með sveitarfélaginu sem tók við þeim (Wikidata: P576 lok, P1366 leyst af hólmi af) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI.
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Fornheiti (rómönsk mynd) staða úr Pleiades, með árunum sem nafnið er vottað á milli og staðsetningu staðarins.
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Fellibylir og hitabeltisstormar sem fóru nálægt Antillaeyjum, Louisiana, Réunion, Máritíus, Madagaskar, Mayotte, Nýju-Kaledóníu, Pólýnesíu, Frönsku Gvæjana og Saint-Pierre-et-Miquelon (NA, SI, SP-svæðin), frá 1842; punktar á 6 klukkustunda fresti (dagsetning ÁÁÁÁMMDDKK UTC, breiddargráða, lengdargráða, mesti vindur í hnútum).
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Þorp og borgir stofnaðar utan Frakklands af frönskum útlögum, flóttamönnum eða landnemum (listi valinn handvirkt); fyrsta setning greinarinnar.
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ 64 sóknir Louisiana (staðsetning miðju, stofnár, sóknarsetur); 22 sóknir Acadiana, Cajun-landsins.
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Meðlimir leiðangra Jean-Baptiste Charcot (1903–1905, 1908–1910) og áhafnar „Pourquoi-Pas?“ sem Wikidata þekkir.
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Oberämter konungsríkisins Württemberg (Wikidata) og tengill á „Beschreibung des Oberamts“ þeirra (1824–1886, almenningseign) á þýska Wikisource; leit á Wikisource þegar Wikidata þekkir ekki síðuna.
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Stjórnarform Frakklands; fyrri ríki og þjóðhöfðingjar þeirra frá 1500 (fyrir „Hver stjórnaði?“).
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Stórir stormar í Evrópu og Norður-Afríku frá 1500 (án hitabeltisfellibylja, sem eru þegar í forritinu).

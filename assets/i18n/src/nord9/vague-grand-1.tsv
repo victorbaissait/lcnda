@@ -616,7 +616,7 @@ Fiche matricule (registres matricules des archives départementales) ¦ Matrikel
 Forte (île, communauté très fermée) ¦ Staark (Insel, ganz zou Gemeinschaft)
 Journal des marches et opérations (JMO) de son régiment ¦ Journal vun de Marschen an Operatiounen (JMO) vu sengem Regiment
 Listes de passagers (port de départ, port d’arrivée) ¦ Passagéierlëschten (Depart-Hafen, Ukunfts-Hafen)
-Légère (quelques mariages entre cousins) ¦ Liicht (e puer Hochzäiten tëscht Kosengen)
+Légère (quelques mariages entre cousins) ¦ Liicht (e puer Hochzäiten tëscht Cousinen)
 Moyenne (village ou vallée assez fermés) ¦ Mëttel (zimlech zouent Duerf oder Dall)
 Nom du phasage (ex. « Fratrie DURAND ») ¦ Numm vun der Phaséierung (z. B. „Geschwëster DURAND“)
 Passeports et registres de départ (archives départementales, série M) ¦ Päss an Departs-Registeren (Departementsarchiven, Serie M)
@@ -686,7 +686,7 @@ Les moins citées ¦ Déi mannst zitéiert
 {n} sur {t} ¦ {n} vu(n) {t}
 Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ D’Quelle ginn op enger Fiche derbäigesat (Block Quellen) oder hei mat „＋ Nei Quell“.
 Aucune source ne correspond ¦ Keng Quell passt
-Citations ¦ Zitatiounen
+Citations ¦ Quellenugaben
 Même titre ou même lien qu’une autre source ¦ Selwechten Titel oder selwechte Link wéi eng aner Quell
 doublon ? ¦ Duplikat?
 source cochée ¦ ugekräizt Quell
@@ -809,7 +809,7 @@ Paroisse ¦ Por
 Registre (ex. Baptêmes, mariages, sépultures) ¦ Register (z. B. Daf, Hochzäiten, Begriefnisser)
 Quartier, rue ¦ Quartier, Strooss
 Page ou folio ¦ Säit oder Folio
-Foyer de ¦ Stot vu(n)
+Foyer de ¦ Haushalt vu(n)
 Résidence du notaire ¦ Residenz vum Notaire
 Nature de l’acte ¦ Aart vum Akt
 Bureau de recrutement ¦ Rekrutéierungsbüro

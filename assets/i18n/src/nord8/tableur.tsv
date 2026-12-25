@@ -105,7 +105,7 @@ choisis ▾ ¦ seç ▾
 Relier à {name} ({meta}) ¦ Bağla: {name} ({meta})
 Laisser de côté ¦ Kenarda bırak
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Bazı satırlar birden çok karta benziyor: doğru olanı seç (yoksa kenarda bırakılırlar).
-Ligne ¦ Satır
+Ligne ¦ Çizgi
 Ce qui va se passer ¦ Ne olacak
 Impossible d’envoyer : {error} ¦ Gönderilemedi: {error}
 contient « {text} » : compté comme {n} ¦ “{text}” içeriyor: {n} olarak sayıldı
@@ -166,7 +166,7 @@ Les figer ¦ Sabitle
 TABLEUR ¦ TABLO
 Nom du classeur… ¦ Çalışma kitabının adı…
 Plage illisible : écris par exemple A1:C12. ¦ Aralık okunamıyor: örneğin A1:C12 yaz.
-Feuille ¦ Sayfa
+Feuille ¦ Yaprak
 Plage ¦ Aralık
 Copier une fois (les chiffres ne bougent plus) ¦ Bir kez kopyala (rakamlar artık değişmez)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Bağlantıyı koru: diyagram çalışma kitabını izler (güncel tutulur)
@@ -310,7 +310,7 @@ Sans bordure ¦ Kenarlık yok
 Graphique ¦ Grafik
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Seçimdeki rakamlarla bir diyagram: bu aralık için önerilen türler
 Choisir une fonction ¦ Bir işlev seç
-Fonction ¦ İşlev
+Fonction ¦ Görev
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, yazdırma
 ✓ Enregistrer et revenir ¦ ✓ Kaydet ve geri dön
 Plein écran (⛶) ¦ Tam ekran (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Çalışma sayfası
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Çalışma sayfası: seçili hücreye yazmak için yaz
 Écrire dans la cellule ¦ Hücreye yaz
 Panneau de droite ¦ Sağ panel
-Feuilles ¦ Sayfalar
+Feuilles ¦ Yapraklar
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Burada ne görüneceğini seçmek için tıkla (toplam, ortalama…)
 Enregistrer une copie dans le Tableur… ¦ Bir kopyasını Tablo’ya kaydet…
 Enregistrer une copie… ¦ Bir kopyasını kaydet…
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Ağaç haritası
 initiale ¦ baş harf
 MAJUSCULES ¦ BÜYÜK HARF
 minuscules ¦ küçük harf
-Capitale ¦ Baş harfi büyük
+Capitale ¦ Başkent
 Plus petit ¦ En küçük
 Plus grand ¦ En büyük
 ✨ Remplissage instantané ¦ ✨ Anında doldurma

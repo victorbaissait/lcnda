@@ -116,7 +116,7 @@ Une critique ¦ Kritika ¦ Kritika
 Œuvres citées ¦ Citirana djela ¦ Citirana dela
 Une œuvre citée ¦ Citirano djelo ¦ Citirano delo
 Œuvre, disque, film ¦ Djelo, ploča, film ¦ Delo, plošča, film
-Rangé ¦ Pospremljeno ¦ Pospravljeno
+Rangé ¦ Spremljeno ¦ Spravljeno
 Dédicacé à ¦ Posvećeno ¦ Posvečeno
 Un exemplaire de plus ¦ Još jedan primjerak ¦ Še en izvod
 Résumé, notes ¦ Sažetak, bilješke ¦ Povzetek, opombe
@@ -148,7 +148,7 @@ En public ¦ Uživo ¦ V živo
 Réédition ¦ Reizdanje ¦ Ponatis
 réédition ¦ reizdanje ¦ ponatis
 Très bon (VG+) ¦ Vrlo dobro (VG+) ¦ Zelo dobro (VG+)
-Intérieur ¦ Unutrašnjost ¦ Notranjost
+Intérieur ¦ Unutra ¦ Znotraj
 (toutes éditions) ¦ (sva izdanja) ¦ (vse izdaje)
 Artiste crédité ¦ Navedeni izvođač ¦ Navedeni izvajalec
 Format et détails ¦ Format i pojedinosti ¦ Format in podrobnosti
@@ -433,7 +433,7 @@ les cartes d’électeur ¦ biračke iskaznice ¦ volilne izkaznice
 ＋ Carte, votes ¦ ＋ Iskaznica, glasovi ¦ ＋ Izkaznica, glasovi
 Supprimer les cartes d’électeur et les votes de cette fiche ? ¦ Izbrisati biračke iskaznice i glasove ovog zapisa? ¦ Izbrisati volilne izkaznice in glasove tega zapisa?
 Supprimer les cartes et votes ¦ Izbriši iskaznice i glasove ¦ Izbriši izkaznice in glasove
-Cartes effacées. ¦ Iskaznice izbrisane. ¦ Izkaznice izbrisane.
+Cartes effacées. ¦ Kartice izbrisane. ¦ Izkaznice izbrisane.
 n° 2, école des garçons ¦ br. 2, dječačka škola ¦ št. 2, deška šola
 Adresse de l’électeur ¦ Adresa birača ¦ Naslov volivca
 Naissance écrite ¦ Upisano rođenje ¦ Zapisano rojstvo
@@ -1037,7 +1037,7 @@ Aucun acte de succession pour l’instant ¦ Zasad nema ostavinskih isprava ¦ Z
 =image reliée ¦ povezana snimka|povezane snimke|povezanih snimaka ¦ povezan posnetek|povezana posnetka|povezani posnetki|povezanih posnetkov
 copropriétaire ¦ suvlasnik ¦ solastnik
 métayer ¦ napoličar ¦ polovinar
-géomètre ¦ geodet ¦ geometer
+géomètre ¦ geodet ¦ geodet
 Propriétaires ¦ Vlasnici ¦ Lastniki
 ★ Propriétaires ¦ ★ Vlasnici ¦ ★ Lastniki
 Propriétaire ¦ Vlasnik ¦ Lastnik
@@ -2441,7 +2441,7 @@ Date et lieu du mariage à recopier. ¦ Datum i mjesto vjenčanja za prepisati. 
 👶 Les enfants ¦ 👶 Djeca ¦ 👶 Otroci
 Enfant n°{nm} ¦ Dijete br. {nm} ¦ Otrok št. {nm}
 garçon ¦ dječak ¦ deček
-fille ¦ djevojčica ¦ deklica
+fille ¦ kći ¦ hči
 Aucun enfant recopié. ¦ Nijedno dijete nije prepisano. ¦ Noben otrok ni prepisan.
 👥 Autres personnes citées ¦ 👥 Druge navedene osobe ¦ 👥 Druge navedene osebe
 Témoin / autre ¦ Svjedok / drugo ¦ Priča / drugo
@@ -2631,7 +2631,7 @@ Chaînes : Gravure → états → tirages · Sculpture → modèle → fontes ·
 Chaîne : Œuvre → mouvements → interprétations → enregistrements → parutions ¦ Lanac: Djelo → stavci → izvedbe → snimke → izdanja ¦ Veriga: Delo → stavki → izvedbe → posnetki → izdaje
 Scène ¦ Pozornica ¦ Oder
 Chaîne : Œuvre → mise en scène / production → représentations (setlist, distribution du soir) → tournée ¦ Lanac: Djelo → režija / produkcija → izvedbe (setlist, podjela uloga te večeri) → turneja ¦ Veriga: Delo → uprizoritev / produkcija → predstave (setlist, zasedba večera) → turneja
-Écrit ¦ Pisana riječ ¦ Pisana beseda
+Écrit ¦ Napisano ¦ Napisano
 Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales ¦ Lanci: Tekst → izdanja → primjerci · Strip: serijal → albumi → originalne table ¦ Verige: Besedilo → izdaje → izvodi · Strip: serija → albumi → izvirne table
 Image animée et son ¦ Pokretna slika i zvuk ¦ Gibljiva slika in zvok
 Chaîne : Série → saisons → épisodes → diffusions ¦ Lanac: Serija → sezone → epizode → emitiranja ¦ Veriga: Serija → sezone → epizode → predvajanja
@@ -2708,7 +2708,7 @@ Commande · mécène ¦ Narudžba · mecena ¦ Naročilo · mecen
 Calculé (ligne) ¦ Izračunato (redak) ¦ Izračunano (vrstica)
 calculé tout seul ¦ izračunato automatski ¦ izračunano samodejno
 Personnes et rôles (en ligne) ¦ Osobe i uloge (u retku) ¦ Osebe in vloge (v vrstici)
-nommé ¦ nominiran ¦ nominiran
+nommé ¦ imenovan ¦ imenovan
 médaille d’or ¦ zlatna medalja ¦ zlata medalja
 médaille d’argent ¦ srebrna medalja ¦ srebrna medalja
 médaille de bronze ¦ brončana medalja ¦ bronasta medalja

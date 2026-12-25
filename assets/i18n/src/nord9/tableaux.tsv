@@ -437,7 +437,7 @@ Répartir ¦ Verdeelen
 Dégrouper ¦ Gruppéierung ophiewen
 Faire de ce dessin une forme à toi (réutilisable) ¦ Aus dëser Zeechnung eng eege Form maachen (erëm ze benotzen)
 ✏️ En faire une forme ¦ ✏️ Eng Form draus maachen
-Devant ¦ No vir
+Devant ¦ Vir
 Derrière ¦ No hannen
 Image du web ¦ Bild aus dem Internet
 Lien web ¦ Internetlink
@@ -631,7 +631,7 @@ Maison et objets ¦ Haus an Objeten
 Vêtements et parures ¦ Kleeder a Bijouen
 Métiers et outils ¦ Beruffer a Geschir
 Transports et voyages ¦ Transport a Reesen
-Nature ¦ Natur
+Nature ¦ Aart
 Météo et ciel ¦ Wieder an Himmel
 Cuisine et repas ¦ Kiche an Iessen
 Musique, jeux et sport ¦ Musek, Spiller a Sport
@@ -663,7 +663,7 @@ Légendes des traits : bord du cadre ¦ Legende vun de Sträicher: Rand vum Rumm
 Bord / contour ¦ Rand / Kontur
 Couleur du texte ou du trait ¦ Faarf vum Text oder vum Strich
 Épaisseur et style du trait ¦ Déckt a Stil vum Strich
-Arrondi ¦ Ofrondung
+Arrondi ¦ Ofronnung
 Taille et style du texte ¦ Gréisst a Stil vum Text
 Pointes des flèches ¦ Spëtzte vun de Feiler
 Forme du trait et légende ¦ Form vum Strich a Legend
@@ -703,7 +703,7 @@ pointe|□ carré vide ¦ □ eidel Quadrat
 pointe|◆ losange ¦ ◆ Raut
 pointe|◇ losange vide ¦ ◇ eidel Raut
 pointe|| barre ¦ | Bar
-pointe|⋔ patte d’oie ¦ ⋔ Gänsfouss
+pointe|⋔ patte d’oie ¦ ⋔ Kräifouss
 pointe|» plumes ¦ » Fiederen
 pointe|▷ triangle vide ¦ ▷ eidelen Dräieck
 pointe|⟶ flèche longue ¦ ⟶ laange Feil
@@ -1219,7 +1219,7 @@ Couleur d’accent du thème ¦ Akzentfaarf vum Thema
 Texte dans la forme ¦ Text an der Form
 Couleur (fond et bordure) ¦ Faarf (Hannergrond a Rand)
 Bordure ¦ Rand
-Points ¦ Punkten
+Points ¦ Pünktercher
 Coins ¦ Ecken
 Forme sans fond. ¦ Form ouni Hannergrond.
 Pas de fond (∅). ¦ Keen Hannergrond (∅).
@@ -1397,7 +1397,7 @@ forme|Flèche fine ¦ Dënne Feil
 forme|Pavé flèche ¦ Feilblock
 forme|Flèche ronde ¦ Ronne Feil
 forme|Bulle ronde ¦ Ronn Spriechblos
-forme|Encadré ¦ Legend
+forme|Encadré ¦ Rumm
 forme|Pensée ¦ Gedanken
 forme|Cri ¦ Ruff
 forme|gauche ¦ lénks
@@ -1577,7 +1577,7 @@ forme|Table à langer ¦ Wéckeldësch
 forme|contour ¦ Kontur
 forme|Adulte et enfant ¦ Erwuessenen a Kand
 forme|rond ¦ ronn
-forme|Tuteur ¦ Tuteur
+forme|Tuteur ¦ Virmond
 forme|Deux personnes ¦ Zwou Persounen
 forme|Maison familiale ¦ Familljenhaus
 forme|Registre de personnes ¦ Register vu Persounen
@@ -1917,7 +1917,7 @@ forme|Frites ¦ Fritten
 forme|Hot-dog ¦ Hot-Dog
 forme|Steak ¦ Steak
 forme|Dinde rôtie ¦ Gebrode Kalkun
-forme|Restauration ¦ Restauratioun
+forme|Restauration ¦ Gastronomie
 forme|Plat à emporter ¦ Iessen zum Mathuelen
 forme|Halal ¦ Halal
 forme|Casher ¦ Koscher
@@ -2141,7 +2141,7 @@ forme|Sèche-cheveux ¦ Fön
 forme|Rasoir de sûreté ¦ Rasierhuwwel
 forme|Lame de rasoir ¦ Rasierklapp
 forme|Lotion ¦ Lotioun
-forme|Loup ¦ Lärchen
+forme|Loup ¦ Maske
 forme|Masques de théâtre ¦ Theatermasken
 forme|Masque de Guy Fawkes ¦ Guy-Fawkes-Mask
 forme|Voiture ¦ Auto
@@ -2234,7 +2234,7 @@ forme|Station spatiale ¦ Raumstatioun
 forme|Sous-marin ¦ U-Boot
 forme|Naufrage ¦ Schëffbroch
 forme|Bouée de sauvetage ¦ Rettungsrank
-forme|Rame ¦ Rudder
+forme|Rame ¦ Ruder
 forme|Jetée ¦ Steeg
 forme|Grue portuaire ¦ Hafekran
 forme|Kayak ¦ Kajak
@@ -2345,7 +2345,7 @@ forme|Pinceau ¦ Pinsel
 forme|Palette de peintre ¦ Molerpalett
 forme|Stéthoscope ¦ Stethoskop
 forme|Trousse médicale ¦ Medezinesch Täsch
-forme|Balance ¦ Wo
+forme|Balance ¦ Waog
 forme|Marteau de juge ¦ Riichterhummer
 forme|Billets ¦ Geldscheiner
 forme|Euro ¦ Euro
@@ -2481,7 +2481,7 @@ forme|Demi-soupir ¦ Aachtelspaus
 forme|Recueil de chansons ¦ Liddersammlung
 forme|Écouteurs ¦ Ouerstécker
 forme|Danse de salon ¦ Gesellschaftsdanz
-forme|Billet ¦ Geldschäin
+forme|Billet ¦ Ticket
 forme|Jeu de cartes ¦ Kaartespill
 forme|Carte de cœur ¦ Häerzkaart
 forme|Carte de pique ¦ Schëppkaart
@@ -3110,7 +3110,7 @@ forme|Flèches qui se séparent ¦ Feiler, déi sech trennen
 forme|Article ¦ Artikel
 forme|Article illustré ¦ Illustréierten Artikel
 forme|Bâton d’Asclépios ¦ Asklepiosstaf
-forme|Avocat ¦ Avocat
+forme|Avocat ¦ Avocado
 forme|fruit ¦ Uebst
 forme|Sac simple ¦ Einfachen Tut
 forme|Ballon de baudruche ¦ Loftballon

@@ -78,7 +78,7 @@ Support souhaité ¦ Gewënschte Format
 Détail utile, référence de dossier… ¦ Nëtzlecht Detail, Dossiersreferenz…
 Générer le bordereau ¦ De Bordereau erstellen
 Rechercher une personne de l’arbre… ¦ Eng Persoun aus dem Stammbam sichen…
-Ex. cousine de la branche Martin, ami de la famille… ¦ Z. B. Kusinn aus dem Martin-Zweig, Frënd vun der Famill…
+Ex. cousine de la branche Martin, ami de la famille… ¦ Z. B. Cousine aus dem Martin-Zweig, Frënd vun der Famill…
 Rue, lieu-dit… ¦ Strooss, Lieu-dit…
 Préférences de contact, enfants, informations utiles pour la réunion… ¦ Kontaktvirléiften, Kanner, nëtzlech Infoe fir d’Treffen…
 Fiche généalogique liée ¦ Verbonne genealogesch Fiche
@@ -88,7 +88,7 @@ Téléphone portable ¦ Handy
 Téléphone fixe ¦ Festnetz
 Réunion de famille ¦ Familljentreffen
 Pas encore contacté ¦ Nach net kontaktéiert
-Invité ¦ Invitéiert
+Invité ¦ Gaascht
 Présence confirmée ¦ Presenz confirméiert
 Ne participe pas ¦ Hëlt net deel
 À contacter ¦ Ze kontaktéieren
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ D’Ännerungen ersetzen dëse Link.
 Pays lié, si utile ¦ Verbonnent Land, wann nëtzlech
 France, Belgique… ¦ Frankräich, Belsch…
 Accès ¦ Zougang
-Public ¦ Ëffentlech
+Public ¦ Publikum
 privé ¦ privat
 Privé ¦ Privat
 Coût ¦ Käschten
@@ -410,7 +410,7 @@ Lien direct vers l’archive ¦ Direkte Link op d’Archiv
 Période / année ¦ Period / Joer
 Nom, famille, acte, hypothèse… ¦ Numm, Famill, Akt, Hypothees…
 Ce que je cherche ¦ Wat ech sichen
-Homonyme, cousin possible, rien trouvé… ¦ Homonym, méiglechen Koseng, näischt fonnt…
+Homonyme, cousin possible, rien trouvé… ¦ Homonym, méiglechen Cousin, näischt fonnt…
 Ce que j’ai trouvé ¦ Wat ech fonnt hunn
 À revoir, lacune, table incomplète, piste annexe… ¦ Nach eng Kéier ze kucken, Lück, onvollstänneg Tabell, Niewespur…
 Personnes cherchées ¦ Gesichte Persounen
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Astellungen → Rechercheatelier
 ENQUÊTES ¦ ËNNERSICHUNGEN
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Fir eng Thees, e Buch, en Artikel ze schreiwen oder eng Ausstellung virzebereeden: e Projet, seng Dossieren an Ënnerdossieren ouni Limit (Deeler, Kapitelen, Quellen…), an alles, wat s du dohinner leés — Referenzen, Archiver, Gravuren, Zitater, Notizen, Persounen aus denger Datebank, Plazen, Datumen, Aufgaben, Entwërf. Fäerdeg Bibliographie, Chronologie, Kaart.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Zum Beispill „Les montreurs de vues d’optique, XVIIIe-XIXe siècles“.
-Mémoire ¦ Mémoire
+Mémoire ¦ Erënnerung
 Exposition ¦ Ausstellung
 Nouveau projet ¦ Neie Projet
 Modifier le projet ¦ De Projet änneren
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ e Wuert, en Numm…
 Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ Numm vum Dossier (mat sengen Ënnerdossieren)
 Inverser : tout sauf ça ¦ Ëmdréinen: alles ausser dat
-pas ¦ net
+pas ¦ Schrëtt
 Nouvelle vue ¦ Nei Usiicht
 Une vue est un filtre ¦ Eng Usiicht ass e Filter
 Tu veux plutôt ¦ Wëlls du éischter
@@ -1530,7 +1530,7 @@ cote {c} ¦ Archivnummer {c}
 prévue le {date} ¦ virgesinn den {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Fir de Moment näischt bei hinne consultéiert. D’Auszich, gemaach Besichen an Ufroen, deenen hire Service „{name}“ ass (oder ee vu sengen aneren Nimm), ginn hei ugewisen.
 Résolu ¦ Geléist
-Abandonné ¦ Opginn
+Abandonné ¦ Ausgesat
 ses deux parents ¦ seng zwee Elteren
 rien (marqué à la main) ¦ näischt (vun Hand markéiert)
 {service} — état civil et registres paroissiaux ¦ {service} — Ziviltand a Parregisteren

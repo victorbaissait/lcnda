@@ -42,7 +42,7 @@ Places connues ¦ Bilinen yerler
 places connues ¦ bilinen yer
 Personnes différentes ¦ Farklı kişiler
 Implexe ¦ Implex
-IMPLEXE ¦ IMPLEX
+IMPLEXE ¦ Implex
 Implexe cumulé ¦ Toplam implex
 implexe global ¦ genel implex
 ancêtres différents ¦ farklı ata
@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Bir grafik, b
 Seulement ceux posés quelque part ¦ Yalnızca bir yere konmuş olanlar
 Posés quelque part ¦ Bir yere konmuş
 Posé nulle part pour l’instant ¦ Henüz hiçbir yere konmamış
-Courbe ¦ Eğri
+Courbe ¦ Çizgi
 Aire ¦ Alan
 Anneau ¦ Halka
 Camembert ¦ Pasta
@@ -175,7 +175,7 @@ Personne liée (facultatif) ¦ Bağlı kişi (isteğe bağlı)
 Réglages du widget ¦ Widget ayarları
 Statistique affichée ¦ Gösterilen istatistik
 Dernière fiche consultée ¦ Son bakılan kart
-Les descendants ¦ Torunlar
+Les descendants ¦ Soyundan gelenler
 Les ascendants ¦ Atalar
 Sites affichés ¦ Gösterilen alanlar
 Prendre cette image ¦ Bu görseli al
@@ -234,7 +234,7 @@ Bloc surtout utile pour une fiche féminine. ¦ Bu blok daha çok bir kadının 
 Aucune enquête ou battue liée. ¦ Bağlı inceleme veya tarama yok.
 Aucun détail ¦ Ayrıntı yok
 Décision ¦ Karar
-Bureau ¦ Masa
+Bureau ¦ Ofis
 Œuvre ¦ Eser
 Ouvrir fiche ¦ Kartı aç
 Tous les événements récents ont une source. ¦ Son eklenen tüm olayların bir kaynağı var.
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ boş kutuları sayma
 Les étapes viennent ¦ Duraklar nereden geliyor
 écrites à la main ¦ elle yazılmış
 des événements d’une personne ¦ bir kişinin olaylarından
-Présentation ¦ Sunum
+Présentation ¦ Düzen
 par date ¦ tarihe göre
 dans l’ordre écrit ¦ yazıldığı sırayla
 Hauteur de la carte ¦ Haritanın yüksekliği
@@ -563,7 +563,7 @@ Opacité ¦ Opaklık
 Année de ¦ Yıl:
 Âge de ¦ Yaş:
 Famille / groupe ¦ Aile / grup
-Fond ¦ Zemin
+Fond ¦ Arka plan
 Recentrer ¦ Yeniden ortala
 carte|sépulture ¦ defin
 carte|évt ¦ olay
@@ -853,7 +853,7 @@ Aucune observation. ¦ Gözlem yok.
 Zone fréquentée ¦ Sık gidilen bölge
 enveloppe des points vus ¦ görülen noktaların zarfı
 Il faut au moins 3 points pour une zone. ¦ Bir bölge için en az 3 nokta gerekir.
-Délai ¦ Süre
+Délai ¦ Geçen süre
 Ce qu’il faisait ¦ Ne yapıyordu
 Vu par ¦ Gören
 Avec qui ¦ Kiminle
@@ -1521,7 +1521,7 @@ Les jauges ¦ Göstergeler
 Les lignes ¦ Satırlar
 Un symbole vaut ¦ Bir sembolün değeri
 Taille des symboles ¦ Sembollerin boyutu
-Légende ¦ Açıklama
+Légende ¦ Altyazı
 En bas ¦ Altta
 Couleurs par défaut ¦ Varsayılan renkler
 Sépia (ancien) ¦ Sepya (eski)
@@ -1685,7 +1685,7 @@ Départ (lieu) ¦ Çıkış (yer)
 Arrivée (lieu) ¦ Varış (yer)
 Hauteur au plus ¦ En fazla yükseklik
 Clic : ouvrir la fiche ¦ Tıkla: kartı aç
-Oncle ou tante ¦ Amca, dayı veya teyze, hala
+Oncle ou tante ¦ Amca/dayı veya hala/teyze
 Père ou mère ¦ Baba veya anne
 Autre lien (ou inconnu) ¦ Başka bağ (veya bilinmiyor)
 Autre prénom ¦ Başka ad

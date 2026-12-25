@@ -264,14 +264,14 @@ calc|Étendue ¦ Raspon ¦ Razpon
 Quartile ¦ Kvartil ¦ Kvartil
 3e quartile ¦ 3. kvartil ¦ 3. kvartil
 Combien de nombres dans la liste ¦ Koliko je brojeva u popisu ¦ Koliko števil je v seznamu
-Effectif ¦ Broj elemenata ¦ Število elementov
+Effectif ¦ Broj osoba ¦ Število zaposlenih
 Range la liste du plus petit au plus grand ¦ Slaže popis od najmanjeg do najvećeg ¦ Razvrsti seznam od najmanjšega do največjega
 Tri ¦ Poredak ¦ Razvrščanje
 Déterminant d’une matrice carrée ¦ Determinanta kvadratne matrice ¦ Determinanta kvadratne matrike
 Matrice inverse ¦ Inverzna matrica ¦ Inverzna matrika
 Transposée (lignes ↔ colonnes) ¦ Transponirana (retci ↔ stupci) ¦ Transponirana (vrstice ↔ stolpci)
 Trace : somme de la diagonale ¦ Trag: zbroj dijagonale ¦ Sled: vsota diagonale
-Trace ¦ Trag ¦ Sled
+Trace ¦ Staza ¦ Sled
 La trace demande une matrice carrée. ¦ Trag traži kvadratnu matricu. ¦ Sled zahteva kvadratno matriko.
 Matrice identité n × n ¦ Jedinična matrica n × n ¦ Enotska matrika n × n
 La taille va de 1 à {mat}. ¦ Veličina ide od 1 do {mat}. ¦ Velikost je od 1 do {mat}.
@@ -324,7 +324,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Veličina {x} ne može se
 Je ne connais pas l’unité de « {left} ». ¦ Ne poznajem jedinicu od „{left}”. ¦ Ne poznam enote za »{left}«.
 angle en {x} : passe en RAD pour calculer avec π ¦ kut u {x}: prebaci na RAD za računanje s π ¦ kot v {x}: preklopi na RAD za računanje s π
 degrés ¦ stupnjevima ¦ stopinjah
-grades ¦ gradima ¦ gradih
+grades ¦ stupnjevi ¦ stopnje
 Ce calcul est trop gros pour être fait. ¦ Ovaj je izračun prevelik da bi se napravio. ¦ Ta izračun je prevelik, da bi ga lahko naredil.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Slovo „{x}” nema vrijednost: krivulja se piše samo s x, na primjer sin(x). ¦ Črka »{x}« nima vrednosti: krivulja se piše samo z x, na primer sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Napiši samo formulu za y, na primjer x^2 − 1 (bez „=”). ¦ Napiši samo formulo za y, na primer x^2 − 1 (brez »=«).
@@ -1067,12 +1067,12 @@ en vigueur ¦ na snazi ¦ veljaven
 tombé (domaine public) ¦ istekao (javno dobro) ¦ prenehal (javna last)
 expiré ¦ istekao ¦ potekel
 abandonné ¦ napušten ¦ opuščen
-annulé ¦ poništen ¦ razveljavljen
+annulé ¦ otkazan ¦ preklican
 idée, croquis ¦ ideja, skica ¦ zamisel, skica
 breveté ¦ patentiran ¦ patentiran
 fabriqué, vendu ¦ proizveden, prodan ¦ izdelan, prodan
 on ne sait pas ¦ ne zna se ¦ ne vemo
-donné ¦ poklonjen ¦ podarjen
+donné ¦ zadano ¦ dano
 cassé ¦ slomljen ¦ zlomljen
 détruit ¦ uništen ¦ uničen
 antériorité opposée ¦ istaknuto ranije stanje tehnike ¦ uveljavljeno predhodno stanje tehnike
@@ -1099,7 +1099,7 @@ brevet ultérieur ¦ kasniji patent ¦ poznejši patent
 brevets ultérieurs ¦ kasniji patenti ¦ poznejši patenti
 Voir en ligne ¦ Prikaži na internetu ¦ Prikaži na spletu
 Ajouter un brevet ¦ Dodaj patent ¦ Dodaj patent
-Délivrance ¦ Priznanje ¦ Podelitev
+Délivrance ¦ Izdavanje ¦ Podelitev
 Déposant ¦ Podnositelj prijave ¦ Prijavitelj
 Fabriqués ¦ Proizvedeno ¦ Izdelano
 (aussi dans « 🏆 Concours et récompenses » de la personne) ¦ (i u „🏆 Natjecanja i nagrade” osobe) ¦ (tudi v »🏆 Tekmovanja in nagrade« osebe)
@@ -1599,7 +1599,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Traži u tekstu imena (s njihovom ulogom: kum, svjedok…), datume (i napisane slovima ili po republikanskom kalendaru), mjesta i zanimanja, kako bi ih povezao sa zapisima. ¦ V besedilu poišče imena (z vlogo: boter, priča…), datume (tudi zapisane z besedami ali po republikanskem koledarju), kraje in poklice, da jih poveže z zapisi.
 Mots des actes ¦ Riječi iz matičnih zapisa ¦ Besede iz matičnih vpisov
 Abréviations ¦ Kratice ¦ Okrajšave
-Mois ¦ Mjeseci ¦ Meseci
+Mois ¦ Mjesec ¦ Mesec
 Nombres et âges ¦ Brojevi i dob ¦ Števila in starost
 Parenté ¦ Srodstvo ¦ Sorodstvo
 Vieux mots ¦ Stare riječi ¦ Stare besede

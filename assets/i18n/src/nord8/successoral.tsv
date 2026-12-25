@@ -49,7 +49,7 @@ A des descendants ¦ Altsoyu var
 Sans descendant dans la base ¦ Veritabanında altsoy yok
 Le défunt ¦ Ölen
 fiche n° {n} ¦ kayıt no. {n}
-Le mandat ¦ Görev
+Le mandat ¦ Vekâlet
 Droit actuel (décès après le 1er janvier 2007) ¦ Yürürlükteki hukuk (1 Ocak 2007’den sonraki ölüm)
 Échéances ¦ Süreler
 ＋ Échéance ¦ ＋ Süre
@@ -67,7 +67,7 @@ pas encore conçu ¦ henüz ana rahmine düşmemiş
 écarté ¦ dışlandı
 par représentation ¦ halefiyet yoluyla
 de son chef, s’il vit ¦ kendi hakkıyla, sağsa
-Retenu ¦ Çağrıldı
+Retenu ¦ Seçildi
 Écarté par le conjoint ¦ Eş tarafından dışlandı
 Écarté ¦ Dışlandı
 {name} : {share} (art. {art}). ¦ {name}: {share} (md. {art}).
@@ -99,7 +99,7 @@ Les ordres d’héritiers (art. 734) : le premier qui a quelqu’un prend tout �
 Les héritiers trouvés ¦ Bulunan mirasçılar
 🗂 Tables des successions (AD)… ¦ 🗂 Tereke kütükleri (arşivler)…
 Lien avec le défunt ¦ Ölenle akrabalık
-Vient ¦ Geliş
+Vient ¦ Mirasçı olur
 Part ¦ Pay
 Statut retenu ¦ Esas alınan durum
 ↔ Faire glisser le tableau pour voir les parts. ¦ ↔ Payları görmek için tabloyu kaydır.
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ {name} altsoysuz olarak önce öldü
 Enfants et descendants, avec représentation ¦ Çocuklar ve altsoy, halefiyetle
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Anne ve baba, kardeşler ve altsoyları (“imtiyazlı hısımlar”)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Diğer üstsoy (büyükanne ve büyükbabalar…), baba / anne kolu paylaşımı
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Amcalar, teyzeler, kuzenler… 6. dereceye kadar (md. 745)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Amcalar/dayılar, halalar/teyzeler, kuzenler… 6. dereceye kadar (md. 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Ölüm anında sağ mı? Önce mi öldü? Çocukları? Yanıt diğerlerinin payını değiştirir.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Muristen önce öldü, bilinen altsoyu yok: geç tanınmış olsa bile bir çocuk paylaşımı değiştirirdi.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ Veritabanında ölenin çocuğu yok: kontrol edilmeli (doğum kaydındaki şerhler, aile cüzdanı).
@@ -387,22 +387,22 @@ arrière-arrière-petit-neveu ¦ kardeşin torununun torunu (erkek)
 arrière-arrière-petite-nièce ¦ kardeşin torununun torunu (kız)
 cousin germain ¦ birinci dereceden kuzen (erkek)
 cousine germaine ¦ birinci dereceden kuzen (kız)
-fils de cousin germain ¦ kuzenin oğlu
-fille de cousin germain ¦ kuzenin kızı
+fils de cousin germain ¦ birinci dereceden kuzenin oğlu
+fille de cousin germain ¦ birinci dereceden kuzenin kızı
 petit-fils de cousin germain ¦ kuzenin torunu (erkek)
 petite-fille de cousin germain ¦ kuzenin torunu (kız)
 grand-oncle ¦ büyük amca / büyük dayı
 grand-tante ¦ büyük hala / büyük teyze
-cousin germain d’un parent ¦ bir ebeveynin kuzeni (erkek)
-cousine germaine d’un parent ¦ bir ebeveynin kuzeni (kız)
+cousin germain d’un parent ¦ bir ebeveynin birinci dereceden kuzeni (erkek)
+cousine germaine d’un parent ¦ bir ebeveynin birinci dereceden kuzeni (kız)
 cousin issu de germains ¦ ikinci dereceden kuzen (erkek)
 cousine issue de germains ¦ ikinci dereceden kuzen (kız)
-arrière-grand-oncle ¦ büyük büyük amca
-arrière-grand-tante ¦ büyük büyük hala
-cousin germain d’un grand-parent ¦ bir büyük ebeveynin kuzeni (erkek)
-cousine germaine d’un grand-parent ¦ bir büyük ebeveynin kuzeni (kız)
-arrière-arrière-grand-oncle ¦ büyük büyük büyük amca
-arrière-arrière-grand-tante ¦ büyük büyük büyük hala
+arrière-grand-oncle ¦ büyük büyük amca / dayı
+arrière-grand-tante ¦ büyük büyük hala / teyze
+cousin germain d’un grand-parent ¦ bir büyük ebeveynin birinci dereceden kuzeni (erkek)
+cousine germaine d’un grand-parent ¦ bir büyük ebeveynin birinci dereceden kuzeni (kız)
+arrière-arrière-grand-oncle ¦ büyük büyük büyük amca / dayı
+arrière-arrière-grand-tante ¦ büyük büyük büyük hala / teyze
 frère germain ¦ öz erkek kardeş
 sœur germaine ¦ öz kız kardeş
 demi-frère (même père) ¦ baba bir erkek kardeş
@@ -411,9 +411,9 @@ demi-frère (même mère) ¦ anne bir erkek kardeş
 demi-sœur (même mère) ¦ anne bir kız kardeş
 Père, mère, enfant ¦ Baba, anne, çocuk
 Frère, sœur, grand-parent, petit-enfant ¦ Kardeş, büyük ebeveyn, torun
-Neveu, nièce, oncle, tante ¦ Yeğen, amca, teyze
-Cousin germain, petit-neveu, grand-oncle ¦ Kuzen, kardeşin torunu, büyük amca
-Enfant de cousin germain ¦ Kuzenin çocuğu
+Neveu, nièce, oncle, tante ¦ Yeğen, amca/dayı, hala/teyze
+Cousin germain, petit-neveu, grand-oncle ¦ Birinci dereceden kuzen, kardeşin torunu, büyük amca / dayı
+Enfant de cousin germain ¦ Birinci dereceden kuzenin çocuğu
 Cousin issu de germains (limite) ¦ İkinci dereceden kuzen (sınır)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Gaiplik karinesi: bir kişi haber vermeden ortadan kaybolduğunda mahkeme bunu tespit eder. Sağ kabul edilir; payı ayrılır ve yönetilir.
 Déclaration d’absence : 10 ans après le jugement de présomption (ou 20 ans sans nouvelles), le tribunal judiciaire la déclare ; le jugement a les effets d’un décès. ¦ Gaiplik kararı: karine kararından 10 yıl sonra (veya 20 yıl haber alınamazsa) mahkeme ilan eder; karar ölümün sonuçlarını doğurur.
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Yalnızca kapalı bir dosya arşivl
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Görüntüleme modu: miras dosyaları gösterilmez.
 Rien à noter. ¦ Kaydedilecek bir şey yok.
 Calcul manquant. ¦ Hesap eksik.
-Dossiers ¦ Dosyalar
+Dossiers ¦ Klasörler
 Héritiers à contacter ¦ İletişime geçilecek mirasçılar
 Que montrer ¦ Ne gösterilsin
 Lecture des héritiers… ¦ Mirasçılar okunuyor…
@@ -706,9 +706,9 @@ Le défunt reste dans son dossier. ¦ Ölen kişi kendi dosyasında kalır.
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Kişiler
 Dossiers de succession (usage successoral seulement) ¦ Miras dosyaları (yalnızca miras kullanımında)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Bulunamıyor
+Introuvable ¦ Bulunamadı
 Ne répond pas ¦ Yanıt vermiyor
-introuvable ¦ bulunamıyor
+introuvable ¦ izi bulunamıyor
 ne répond pas ¦ yanıt vermiyor
 rien de noté ¦ not yok
 depuis le {d} ¦ {d} tarihinden beri
@@ -922,7 +922,7 @@ Les parts ne totalisent pas 1 : à revoir ¦ Paylar toplamı 1 değil: gözden g
 Aucune échéance en retard ¦ Geciken süre yok
 Remis au notaire avec {miss} manque(s) et {warn} point(s) à revoir ({what}) ¦ Notere teslim edildi, eksik: {miss}, gözden geçirilecek: {warn} ({what})
 Madame ¦ Hanımefendi
-Monsieur ¦ Beyefendi
+Monsieur ¦ Bay
 Tes photos, actes, lettres de A à Z, rangés en dossiers. ¦ Fotoğrafların, belgelerin, mektupların A’dan Z’ye, klasörlerde.
 Lettres à ouvrir plus tard, recettes, musée de famille. ¦ Daha sonra açılacak mektuplar, tarifler, aile müzesi.
 Fiches thématiques : un métier, une guerre, un village. ¦ Konu kartları: bir meslek, bir savaş, bir köy.

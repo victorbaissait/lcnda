@@ -78,7 +78,7 @@ Tour de {name} ¦ {name} ass drun
 Partie terminée ¦ Spill eriwwer
 Cases choisies ¦ Gewielte Felder
 Avancer, reculer ou retour au départ. ¦ Virgoen, zréckgoen oder zréck op de Start.
-Case ¦ Feld
+Case ¦ Këschtchen
 Effet ¦ Effekt
 Avancer vers… ¦ Virgoen op…
 Revenir à… ¦ Zréckgoen op…
@@ -872,8 +872,8 @@ gardé ¦ gehalen
 À {name} : lance les dés. ¦ {name} ass drun: wierfel.
 {name} joue… ¦ {name} spillt…
 Les dés ¦ D’Wierfelen
-Relancer ¦ Nach eng Kéier wierfelen
-Lancer ¦ Wierfelen
+Relancer ¦ Nohaken
+Lancer ¦ Geheien
 =lancer ¦ Wuerf|Würf
 =lancer restant ¦ Wuerf, dee bleift|Würf, déi bleiwen
 =partie gagnée ¦ gewonnent Partie|gewonne Parteien
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Schlofkapp
 a besoin de plus de sommeil ¦ brauch méi Schlof
 Sociable ¦ Gesellegt
 se fait vite des amis ¦ mécht séier Frënn
-Solitaire ¦ Eenzelgänger
+Solitaire ¦ Solitaire
 la foule lui pèse ; dehors, se débrouille mieux ¦ d’Mënschemass dréckt op hien; dobausse kënnt e besser eens
 Maniaque ¦ Pingeleg
 être sale lui mine le moral ¦ dreckeg ze sinn dréckt op seng Moral
@@ -1726,7 +1726,7 @@ Tout est visible dès le départ : la réflexion compte plus que la chance. ¦ A
 On fait des suites complètes du Roi à l’As dans une même couleur, elles s’en vont toutes seules. ¦ Et ginn komplett Reie vum Kinnek bis zum Ass an enger Faarf gemaach, déi ginn eleng ewech.
 🏔 La famille Yukon ¦ 🏔 D’Famill Yukon
 On peut déplacer n’importe quel groupe de cartes visibles. ¦ Een däerf all Grupp vu siichtbare Kaarten deplacéieren.
-🧺 Les quarante voleurs et leurs cousins ¦ 🧺 Déi véierzeg Déif an hir Koseng
+🧺 Les quarante voleurs et leurs cousins ¦ 🧺 Déi véierzeg Déif an hir Cousinen
 Deux jeux de cartes, beaucoup de colonnes, une seule pioche. ¦ Zwee Kaartespiller, vill Kolonnen, ee Stapel.
 🏰 Châteaux et jardins ¦ 🏰 Schlässer a Gäert
 Pas de pioche : tout est sur la table, il faut trouver le bon ordre. ¦ Kee Stapel: alles läit um Dësch, een muss déi richteg Reiefolleg fannen.
@@ -2158,7 +2158,7 @@ sens inverse ↺ ¦ ëmgedréint Richtung ↺
 {names} passe ¦ {names} passt
 Qui prend à {sym} {suit} ? ¦ Wee hëlt bei {sym} {suit}?
 Second tour : on peut choisir une autre couleur. ¦ Zweet Ronn: een kann eng aner Faarf wielen.
-Le chien ¦ De Chien
+Le chien ¦ D'Reserv
 Le chien (6 cartes). ¦ De Chien (6 Kaarten).
 Contrat demandé : {contract} ({name}). ¦ Gefrote Kontrakt: {contract} ({name}).
 Personne n’a encore pris. ¦ Nach keen huet geholl.

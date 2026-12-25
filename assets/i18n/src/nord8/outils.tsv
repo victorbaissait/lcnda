@@ -46,9 +46,9 @@ Arrière-arrière-arrière-grands-parents ¦ Büyük büyük büyük büyükanne
 Les cartes ne sont pas chargées. ¦ Haritalar yüklenmedi.
 Ancêtres connus ¦ Bilinen atalar
 Grand-père paternel ¦ Baba tarafından büyükbaba
-Grand-mère paternelle ¦ Baba tarafından büyükanne
+Grand-mère paternelle ¦ Babaanne
 Grand-père maternel ¦ Anne tarafından büyükbaba
-Grand-mère maternelle ¦ Anne tarafından büyükanne
+Grand-mère maternelle ¦ Anneanne
 Fêtes des prénoms ¦ Ad günleri
 Âge au 1er enfant ¦ İlk çocukta yaş
 Les métiers ¦ Meslekler
@@ -321,7 +321,7 @@ Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Kişi ekle (doğum, ölüm, cinsiyet) ya da veritabanındakileri al (“Uygulamadan”).
 Issus d’issus de germains ¦ Üçüncü dereceden kuzenler
 Ligne directe ¦ Doğrudan soy
-Oncles, tantes, neveux ¦ Amcalar, teyzeler, yeğenler
+Oncles, tantes, neveux ¦ Amcalar/dayılar, halalar/teyzeler, yeğenler
 Cousins germains ¦ Birinci dereceden kuzenler
 Cousins issus de germains ¦ İkinci dereceden kuzenler
 Sans lien de sang ¦ Kan bağı yok
@@ -346,7 +346,7 @@ parente|fils ¦ oğul
 parente|fille ¦ kız
 parente|petit-fils ¦ erkek torun
 parente|petite-fille ¦ kız torun
-parente|arrière-petit-fils ¦ erkek torunun çocuğu
+parente|arrière-petit-fils ¦ torunun oğlu
 parente|neveu ¦ yeğen
 parente|petit-neveu ¦ yeğenin oğlu
 parente|parent ¦ akraba
@@ -355,7 +355,7 @@ parente|cousins germains ¦ birinci dereceden kuzenler
 parente|cousins issus de germains ¦ ikinci dereceden kuzenler
 parente|cousins issus d’issus de germains ¦ üçüncü dereceden kuzenler
 parente|parent et enfant ¦ anne baba ve çocuk
-parente|oncle ou tante et neveu ou nièce ¦ amca ya da teyze ve yeğen
+parente|oncle ou tante et neveu ou nièce ¦ amca/dayı ya da hala/teyze ve yeğen
 parente|à la mode de Bretagne ¦ “Bretanya usulü” (çifte bağ)
 parente|époux ¦ eşler
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Bağ ekle: iki kişi ve aralarındaki bağ (birinci dereceden kuzenler…) ya da veritabanından al.
@@ -765,7 +765,7 @@ parente|arrière-arrière-grand-parent ¦ büyük büyük büyükanne / büyükb
 parente|arrière-arrière-arrière-grand-père ¦ büyük büyük büyük büyükbaba
 parente|arrière-arrière-arrière-grand-mère ¦ büyük büyük büyük büyükanne
 parente|arrière-arrière-arrière-grand-parent ¦ büyük büyük büyük büyükanne / büyükbaba
-parente|arrière-petite-fille ¦ kız torunun çocuğu
+parente|arrière-petite-fille ¦ torunun kızı
 parente|arrière-petit-enfant ¦ torunun çocuğu
 parente|arrière-arrière-petit-fils ¦ torunun torunu (erkek)
 parente|arrière-arrière-petite-fille ¦ torunun torunu (kız)

@@ -42,7 +42,7 @@ Places connues ¦ Bekannte Plazen
 places connues ¦ bekannte Plazen
 Personnes différentes ¦ Verschidde Persounen
 Implexe ¦ Implex
-IMPLEXE ¦ IMPLEX
+IMPLEXE ¦ Implex
 Implexe cumulé ¦ Kumuléierten Implex
 implexe global ¦ globalen Implex
 ancêtres différents ¦ verschidde Virfahren
@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Eng Grafik, e
 Seulement ceux posés quelque part ¦ Nëmmen déi, déi iergendwou plazéiert sinn
 Posés quelque part ¦ Iergendwou plazéiert
 Posé nulle part pour l’instant ¦ Nach néierens plazéiert
-Courbe ¦ Kurv
+Courbe ¦ Linn
 Aire ¦ Fläch
 Anneau ¦ Rank
 Camembert ¦ Kuch
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ eidel Felder net zielen
 Les étapes viennent ¦ D'Etappe kommen
 écrites à la main ¦ mat der Hand geschriwwen
 des événements d’une personne ¦ aus den Evenementer vun enger Persoun
-Présentation ¦ Presentatioun
+Présentation ¦ Layout
 par date ¦ no Datum
 dans l’ordre écrit ¦ an der geschriwwener Reiefolleg
 Hauteur de la carte ¦ Héicht vun der Kaart
@@ -853,7 +853,7 @@ Aucune observation. ¦ Keng Observatioun.
 Zone fréquentée ¦ Besicht Zon
 enveloppe des points vus ¦ Ëmrandung vun de gesinne Punkten
 Il faut au moins 3 points pour une zone. ¦ Fir eng Zon brauch een op d'mannst 3 Punkten.
-Délai ¦ Delai
+Délai ¦ Zäitspan
 Ce qu’il faisait ¦ Wat et fir e Wieder war
 Vu par ¦ Gesi vum
 Avec qui ¦ Mat wiem
@@ -1101,7 +1101,7 @@ Demi-frère ou demi-sœur ¦ Hallefbrudder oder Hallefschwëster
 Grand-parent / petit-enfant ¦ Grousselterendeel / Enkelkand
 Oncle, tante / neveu, nièce ¦ Monni, Tatta / Neveu, Niess
 Arrière-grand-parent ¦ Urgrousselterendeel
-Grand-oncle, grand-tante ¦ Grousspätter, Groussmätter
+Grand-oncle, grand-tante ¦ Groussmonni, Grousstatta
 Cousin germain (1C) ¦ Cousin éischte Grads (1C)
 Cousin germain, une génération d’écart (1C1R) ¦ Cousin éischte Grads, eng Generatioun Ënnerscheed (1C1R)
 Cousin germain, deux générations d’écart (1C2R) ¦ Cousin éischte Grads, zwou Generatiounen Ënnerscheed (1C2R)
@@ -1252,10 +1252,10 @@ Une idée au centre, des branches autour, et les idées de chaque branche. ¦ En
 Carte mentale (une idée, ses branches) ¦ Mindmap (eng Iddi, hir Äscht)
 Éventail d’ascendance (mes chiffres) ¦ Virfahrefächer (meng Zuelen)
 Soleil des lignées (anneaux) ¦ Sonn vun de Lignéeën (Réng)
-Réseau de relations (témoins, parrains…) ¦ Relatiounsnetz (Zeien, Pättere…)
+Réseau de relations (témoins, parrains…) ¦ Relatiounsnetz (Zeien, Pätter…)
 Diagramme de Venn (2 à 4 ensembles) ¦ Venn-Diagramm (2 bis 4 Ensemblen)
-Arbre en accordéon (cousins) ¦ Akkordeon-Stammbam (Koseng)
-Graphe des cousinages ¦ Graf vun de Kosengschaften
+Arbre en accordéon (cousins) ¦ Akkordeon-Stammbam (Cousinen)
+Graphe des cousinages ¦ Graf vun de Cousin-Verbindungen
 Matrice de parenté (qui est quoi pour qui) ¦ Verwandtschaftsmatrix (wien ass wat fir wien)
 Arbre des patronymes (transmission du nom) ¦ Bam vun de Familljennimm (Weidergi vum Numm)
 Quadrillage des ancêtres (une case par Sosa) ¦ Gitter vun de Virfahren (eng Zell pro Sosa)
@@ -1266,7 +1266,7 @@ Rayon des mariages (distance entre les villages des époux) ¦ Radius vun de Bes
 Par génération : les ancêtres qu’on devrait avoir (2, 4, 8…), les places trouvées et les personnes différentes. ¦ Pro Generatioun: d’Virfahren, déi een hätt misse hunn (2, 4, 8…), déi fonnte Plazen an déi verschidde Persounen.
 Implexe (ancêtres théoriques et réels) ¦ Implex (theoretesch a reell Virfahren)
 Descendance en rectangles (icicle) ¦ Nokomme a Rechtecker (Icicle)
-Prénoms transmis (parrain, marraine → filleul) ¦ Weiderginn Virnimm (Pätter, Gotta → Patekand)
+Prénoms transmis (parrain, marraine → filleul) ¦ Weiderginn Virnimm (Pätter, Gotta → Pätterkand)
 Causes de décès en anneaux (familles puis détail) ¦ Doudesursaachen a Réng (Haaptgruppen, dann Detail)
 Une personne au milieu ; ses parents, grands-parents… au-dessus ; ses enfants, petits-enfants… au-dessous. ¦ Eng Persoun an der Mëtt; hir Elteren, Grousselteren… driwwer; hir Kanner, Enkelkanner… drënner.
 Sablier (ascendants et descendants d’une personne) ¦ Sanduhr (Virfahren an Nokomme vun enger Persoun)
@@ -1289,7 +1289,7 @@ Carte déformée (zones grossies selon leur chiffre) ¦ Verzerrt Kaart (Zonen no
 Carte qui raconte (une vie étape par étape) ¦ Kaart, déi erzielt (e Liewen Etapp fir Etapp)
 Carte des patronymes (siècle par siècle) ¦ Kaart vun de Familljennimm (Joerhonnert fir Joerhonnert)
 Carte de chaleur dans le temps (décennie par décennie) ¦ Wäermtkaart an der Zäit (Joerzéngt fir Joerzéngt)
-Carte des cousins ADN (lieux des ancêtres communs) ¦ Kaart vun den ADN-Koseng (Plaze vun de gemeinsame Virfahren)
+Carte des cousins ADN (lieux des ancêtres communs) ¦ Kaart vun den DNA-Cousinen (Plaze vun de gemeinsame Virfahren)
 Carte de tes recherches (vu, en partie, trous) ¦ Kaart vun denge Recherchen (gesinn, deelweis, Lächer)
 Le point moyen des lieux de naissance de chaque génération, et le chemin qu’il a fait jusqu’à toi. ¦ De Mëttelpunkt vun de Gebuertsplaze vun all Generatioun, an de Wee, deen e bis bei dech gemaach huet.
 Centre de gravité de la famille par génération ¦ Schwéierpunkt vun der Famill pro Generatioun
@@ -1521,7 +1521,7 @@ Les jauges ¦ D’Jaugen
 Les lignes ¦ D’Linnen
 Un symbole vaut ¦ Ee Symbol ass wäert
 Taille des symboles ¦ Gréisst vun de Symboler
-Légende ¦ Legend
+Légende ¦ Bildënnerschrëft
 En bas ¦ Ënnen
 Couleurs par défaut ¦ Standardfaarwen
 Sépia (ancien) ¦ Sepia (al)
@@ -1745,7 +1745,7 @@ Les plus grandes familles d’abord ¦ Déi gréisste Familljen als éischt
 Traits blancs entre les cases ¦ Wäiss Stricher tëscht den Zellen
 Traits blancs entre les parts ¦ Wäiss Stricher tëscht den Deeler
 Seulement les prénoms transmis ¦ Nëmmen déi weiderginn Virnimm
-Aussi les filleuls au prénom différent ¦ Och d’Patekanner mat engem anere Virnumm
+Aussi les filleuls au prénom différent ¦ Och d’Pätterkanner mat engem anere Virnumm
 Hauteur d’une ligne ¦ Héicht vun enger Linn
 Noms sous les ronds ¦ Nimm ënner de Kreeser
 Quand il y a la place ¦ Wann et Plaz huet

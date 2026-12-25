@@ -25,8 +25,8 @@ Trop de pages dans un même document (200 au plus). ¦ Previše stranica u jedno
 Plusieurs pages ¦ Više stranica ¦ Več strani
 Sur la page affichée ¦ Na prikazanoj stranici ¦ Na prikazani strani
 Sur toutes les pages ¦ Na svim stranicama ¦ Na vseh straneh
-Un seul texte, coupé par « — page 2 — » ¦ Jedan tekst, podijeljen s „— stranica 2 —“ ¦ En sam besedilo, razdeljeno z »— stran 2 —«
-Un seul texte, coupé par « — page 2 — » (conseillé) ¦ Jedan tekst, podijeljen s „— stranica 2 —“ (preporučeno) ¦ En sam besedilo, razdeljeno z »— stran 2 —« (priporočeno)
+Un seul texte, coupé par « — page 2 — » ¦ Jedan tekst, podijeljen s „— stranica 2 —” ¦ En sam besedilo, razdeljeno z »— stran 2 —«
+Un seul texte, coupé par « — page 2 — » (conseillé) ¦ Jedan tekst, podijeljen s „— stranica 2 —” (preporučeno) ¦ En sam besedilo, razdeljeno z »— stran 2 —« (priporočeno)
 Un texte par page ¦ Jedan tekst po stranici ¦ En besedilo na stran
 — page {n} — ¦ — stranica {n} — ¦ — stran {n} —
 Toutes les pages sont lues (à relire) ¦ Sve su stranice pročitane (za provjeru) ¦ Vse strani so prebrane (za pregled)
@@ -40,7 +40,7 @@ page {n}, ligne {line} ¦ stranica {n}, redak {line} ¦ stran {n}, vrstica {line
 Un texte par page : la lecture rapide et la lecture d’un imprimé se font page par page ; la lecture approfondie peut lire toutes les pages. ¦ Jedan tekst po stranici: brzo čitanje i čitanje tiska idu stranicu po stranicu; temeljito čitanje može pročitati sve stranice. ¦ En besedilo na stran: hitro branje in branje tiska gresta stran za stranjo; temeljito branje lahko prebere vse strani.
 Lecture approfondie : page {i} sur {n}… ¦ Temeljito čitanje: stranica {i} od {n}… ¦ Temeljito branje: stran {i} od {n}…
 Lire toutes les pages avec ce modèle ({n}) ¦ Pročitaj sve stranice ovim modelom ({n}) ¦ Preberi vse strani s tem modelom ({n})
-Ce document a plusieurs pages : pour changer l’image d’une page, ouvre « 📑 Pages du document », retire l’ancienne page puis relie la nouvelle. ¦ Ovaj dokument ima više stranica: da promijeniš sliku stranice, otvori „📑 Stranice dokumenta“, ukloni staru stranicu pa poveži novu. ¦ Ta dokument ima več strani: če želiš zamenjati sliko strani, odpri »📑 Strani dokumenta«, odstrani staro stran in nato poveži novo.
+Ce document a plusieurs pages : pour changer l’image d’une page, ouvre « 📑 Pages du document », retire l’ancienne page puis relie la nouvelle. ¦ Ovaj dokument ima više stranica: da promijeniš sliku stranice, otvori „📑 Stranice dokumenta”, ukloni staru stranicu pa poveži novu. ¦ Ta dokument ima več strani: če želiš zamenjati sliko strani, odpri »📑 Strani dokumenta«, odstrani staro stran in nato poveži novo.
 {zones} sur cette page ({n} en tout) ¦ {zones} na ovoj stranici (ukupno {n}) ¦ {zones} na tej strani (skupaj {n})
 {page} ({i} sur {n}) ¦ {page} ({i} od {n}) ¦ {page} ({i} od {n})
 Lignes déjà écrites ¦ Već napisani retci ¦ Že napisane vrstice

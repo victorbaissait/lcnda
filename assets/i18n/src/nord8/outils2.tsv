@@ -264,7 +264,7 @@ calc|Étendue ¦ Açıklık
 Quartile ¦ Çeyrek
 3e quartile ¦ 3. çeyrek
 Combien de nombres dans la liste ¦ Listede kaç sayı var
-Effectif ¦ Sayı
+Effectif ¦ Personel sayısı
 Range la liste du plus petit au plus grand ¦ Listeyi küçükten büyüğe sıralar
 Tri ¦ Sıralama
 Déterminant d’une matrice carrée ¦ Kare matrisin determinantı
@@ -324,7 +324,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Dönüştürülemez: {x} 
 Je ne connais pas l’unité de « {left} ». ¦ Birimini tanımıyorum: “{left}”.
 angle en {x} : passe en RAD pour calculer avec π ¦ açı birimi: {x}; π ile hesap yapmak için RAD’a geç
 degrés ¦ derece
-grades ¦ grad
+grades ¦ rütbeler
 Ce calcul est trop gros pour être fait. ¦ Bu hesap yapılamayacak kadar büyük.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ “{x}” harfinin değeri yok: bir eğri yalnızca x ile yazılır, örneğin sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Yalnızca y’nin formülünü yaz, örneğin x^2 − 1 (“=” olmadan).
@@ -1072,7 +1072,7 @@ idée, croquis ¦ fikir, taslak
 breveté ¦ patentli
 fabriqué, vendu ¦ üretildi, satıldı
 on ne sait pas ¦ bilinmiyor
-donné ¦ verildi (hediye)
+donné ¦ verilmiş
 cassé ¦ kırık
 détruit ¦ yok edildi
 antériorité opposée ¦ önceki teknik ileri sürüldü
@@ -1599,7 +1599,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Metinde adları (rolleriyle: vaftiz babası, tanık…), tarihleri (yazıyla ya da Cumhuriyet takvimiyle yazılmış olsalar bile), yerleri ve meslekleri arar, kartlara bağlamak için.
 Mots des actes ¦ Belgelerdeki kelimeler
 Abréviations ¦ Kısaltmalar
-Mois ¦ Aylar
+Mois ¦ Ay
 Nombres et âges ¦ Sayılar ve yaşlar
 Parenté ¦ Akrabalık
 Vieux mots ¦ Eski kelimeler

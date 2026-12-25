@@ -105,7 +105,7 @@ choisis ▾ ¦ pasirink ▾ ¦ izvēlies ▾ ¦ vali ▾
 Relier à {name} ({meta}) ¦ Susieti su {name} ({meta}) ¦ Sasaistīt ar {name} ({meta}) ¦ Seo isikuga {name} ({meta})
 Laisser de côté ¦ Praleisti ¦ Izlaist ¦ Jäta kõrvale
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Kai kurios eilutės panašios į kelias korteles: pasirink tinkamą (kitaip jos bus praleistos). ¦ Dažas rindas līdzinās vairākām kartītēm: izvēlies pareizo (citādi tās tiks izlaistas). ¦ Mõned read sarnanevad mitme kaardiga: vali õige (muidu jäetakse need kõrvale).
-Ligne ¦ Eilutė ¦ Rinda ¦ Rida
+Ligne ¦ Linija ¦ Līnija ¦ Joon
 Ce qui va se passer ¦ Kas įvyks ¦ Kas notiks ¦ Mis juhtub
 Impossible d’envoyer : {error} ¦ Nepavyko išsiųsti: {error} ¦ Neizdevās nosūtīt: {error} ¦ Saatmine ebaõnnestus: {error}
 contient « {text} » : compté comme {n} ¦ turi „{text}“: laikoma {n} ¦ satur „{text}“: ieskaitīts kā {n} ¦ sisaldab „{text}“: arvestatud kui {n}
@@ -158,7 +158,7 @@ Choisis une plage avec des nombres (par exemple : Décennie, Hommes, Femmes). ¦
 Tous les types de diagrammes… ¦ Visi schemų tipai… ¦ Visi shēmu veidi… ¦ Kõik diagrammitüübid…
 Conseillés pour {range} ¦ Siūlomi sričiai {range} ¦ Ieteicamie diapazonam {range} ¦ Soovitatud vahemikule {range}
 🔗 Données : « {name} » ! {range} ¦ 🔗 Duomenys: „{name}“ ! {range} ¦ 🔗 Dati: „{name}“ ! {range} ¦ 🔗 Andmed: „{name}“ ! {range}
-Classeur ¦ Sąsiuvinis ¦ Darbgrāmata ¦ Töövihik
+Classeur ¦ Darbaknygė ¦ Darbgrāmata ¦ Töövihik
 (feuille « {name} ») ¦ (lapas „{name}“) ¦ (lapa „{name}“) ¦ (leht „{name}“)
 tenu à jour ¦ nuolat atnaujinamas ¦ uzturēts aktuāls ¦ ajakohasena hoitud
 Les figer ¦ Užfiksuoti juos ¦ Iesaldēt tos ¦ Külmuta need
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: formulė duoda {target}. ↶, kad anuliuotum. ¦ 🎯 {cell} = {value}: formula dod {target}. ↶, lai atsauktu. ¦ 🎯 {cell} = {value}: valem annab {target}. ↶ tagasivõtmiseks.
 INSERTION ¦ ĮTERPIMAS ¦ IEVIETOŠANA ¦ LISAMINE
 📈 Mini-graphique ¦ 📈 Mini diagrama ¦ 📈 Minidiagramma ¦ 📈 Minigraafik
-Poser ¦ Įterpti ¦ Ievietot ¦ Lisa
+Poser ¦ Padėti ¦ Nolikt ¦ Aseta
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Maža diagrama langelyje, sekanti skaičius. Pasirinkus kelias eilutes: po diagramą kiekvienai eilutei (sritis slenka žemyn kartu). ¦ Neliela diagramma šūnā, kas seko skaitļiem. Atlasot vairākas rindas: pa diagrammai katrai rindai (diapazons pārvietojas līdzi uz leju). ¦ Väike graafik lahtris, mis järgib arve. Mitu rida valitud: üks graafik rea kohta (vahemik liigub nendega alla).
 Les nombres (plage de la 1re ligne) ¦ Skaičiai (1-osios eilutės sritis) ¦ Skaitļi (1. rindas diapazons) ¦ Arvud (1. rea vahemik)
 Gagné / perdu ¦ Laimėta / pralaimėta ¦ Uzvarēts / zaudēts ¦ Võit / kaotus
@@ -310,7 +310,7 @@ Sans bordure ¦ Be kraštinių ¦ Bez apmalēm ¦ Ääriseta
 Graphique ¦ Diagrama ¦ Diagramma ¦ Graafik
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Schema su pasirinkimo skaičiais: šiai sričiai siūlomi tipai ¦ Shēma ar atlases skaitļiem: šim diapazonam ieteicamie veidi ¦ Diagramm valiku arvudega: sellele vahemikule soovitatud tüübid
 Choisir une fonction ¦ Pasirinkti funkciją ¦ Izvēlēties funkciju ¦ Vali funktsioon
-Fonction ¦ Funkcija ¦ Funkcija ¦ Funktsioon
+Fonction ¦ Pareigos ¦ Amats ¦ Ametikoht
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, spausdinimas ¦ XLSX, ODS, CSV, TSV, JSON, PDF, druka ¦ XLSX, ODS, CSV, TSV, JSON, PDF, printimine
 ✓ Enregistrer et revenir ¦ ✓ Išsaugoti ir grįžti ¦ ✓ Saglabāt un atgriezties ¦ ✓ Salvesta ja mine tagasi
 Plein écran (⛶) ¦ Visas ekranas (⛶) ¦ Pilnekrāns (⛶) ¦ Täisekraan (⛶)
@@ -537,7 +537,7 @@ Pas encore de modèle à toi : dans un classeur, Fichier → « Enregistrer comm
 séparateur « {sep} » ¦ skyriklis „{sep}“ ¦ atdalītājs „{sep}“ ¦ eraldaja „{sep}“
 Classeur importé ¦ Importuotas sąsiuvinis ¦ Importētā darbgrāmata ¦ Imporditud töövihik
 Classeur « {name} » créé ({rows}) ¦ Sąsiuvinis „{name}“ sukurtas ({rows}) ¦ Darbgrāmata „{name}“ izveidota ({rows}) ¦ Töövihik „{name}“ loodud ({rows})
-classeur ¦ sąsiuvinis ¦ darbgrāmata ¦ töövihik
+classeur ¦ darbaknygė ¦ darbgrāmata ¦ töövihik
 ＋ Nouveau classeur ¦ ＋ Naujas sąsiuvinis ¦ ＋ Jauna darbgrāmata ¦ ＋ Uus töövihik
 Relevé de recensement, registre paroissial, budget de la recherche, suivi des courriers… ¦ Surašymo išrašas, parapijos registras, tyrimų biudžetas, laiškų sekimas… ¦ Tautas skaitīšanas izraksts, draudzes reģistrs, pētniecības budžets, vēstuļu uzskaite… ¦ Rahvaloenduse väljavõte, kihelkonnaregister, uurimise eelarve, kirjade jälgimine…
 Tu divises par zéro : {ref} est vide ou vaut 0. Astuce : =SI.ERREUR(…;"") laisse la case vide. ¦ Dalijai iš nulio: {ref} tuščias arba lygus 0. Patarimas: =SI.ERREUR(…;"") palieka langelį tuščią. ¦ Tu dali ar nulli: {ref} ir tukšs vai vienāds ar 0. Padoms: =SI.ERREUR(…;"") atstāj šūnu tukšu. ¦ Jagad nulliga: {ref} on tühi või võrdub 0-ga. Nõuanne: =SI.ERREUR(…;"") jätab lahtri tühjaks.
@@ -678,7 +678,7 @@ Graphique avec les chiffres de la sélection ¦ Diagrama su pasirinkimo skaičia
 Tape pour écrire · = pour calculer · double-clic pour modifier · clic droit pour les actions · glisse le petit carré pour recopier ¦ Rašyk, kad įvestum · = skaičiuoti · dukart spustelėk, kad redaguotum · dešiniuoju pelės mygtuku – veiksmai · tempk mažą kvadratėlį, kad nukopijuotum ¦ Raksti, lai ievadītu · = aprēķinam · dubultklikšķis rediģēšanai · labais klikšķis darbībām · velc mazo kvadrātiņu, lai kopētu ¦ Kirjuta sisestamiseks · = arvutamiseks · topeltklõps muutmiseks · paremklõps toimingute jaoks · lohista väikest ruutu kopeerimiseks
 Entrée valide · Tab : case à droite · Échap annule · pendant une formule, clique ou glisse sur des cellules pour les y mettre ¦ Enter patvirtina · Tab: langelis dešinėje · Esc atšaukia · rašydamas formulę spustelėk arba tempk per langelius, kad juos įterptum ¦ Enter apstiprina · Tab: šūna pa labi · Esc atceļ · rakstot formulu, noklikšķini vai velc pāri šūnām, lai tās ievietotu ¦ Enter kinnitab · Tab: lahter paremal · Esc tühistab · valemi kirjutamisel klõpsa või lohista üle lahtrite, et need lisada
 Σ Somme ¦ Σ Suma ¦ Σ Summa ¦ Σ Summa
-Nombre ¦ Kiekis ¦ Skaits ¦ Arv
+Nombre ¦ Skaičius ¦ Skaits ¦ Arv
 Minimum ¦ Minimumas ¦ Minimums ¦ Miinimum
 Maximum ¦ Maksimumas ¦ Maksimums ¦ Maksimum
 Somme ¦ Suma ¦ Summa ¦ Summa
@@ -774,7 +774,7 @@ Ce que le graphique attend ¦ Ko tikisi diagrama ¦ Ko gaida diagramma ¦ Mida g
 Ce que le tableau attend ¦ Ko tikisi lenta ¦ Ko gaida tāfele ¦ Mida tahvel ootab
 Ce que le recueil attend ¦ Ko tikisi rinkinys ¦ Ko gaida krājums ¦ Mida kogumik ootab
 Pyramide des âges ¦ Amžiaus piramidė ¦ Vecuma piramīda ¦ Vanusepüramiid
-Courbes ¦ Kreivės ¦ Līknes ¦ Jooned
+Courbes ¦ Kreivės ¦ Līknes ¦ Kõverad
 Radar ¦ Radaras ¦ Radars ¦ Radar
 Barres groupées ¦ Sugrupuotos juostos ¦ Grupētas joslas ¦ Rühmitatud tulbad
 Camembert (une seule série) ¦ Skritulinė (tik viena serija) ¦ Sektoru (tikai viena sērija) ¦ Sektordiagramm (ainult üks seeria)
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Proporciniai stačiakampiai ¦ Proporcionāli taisn
 initiale ¦ inicialas ¦ iniciālis ¦ initsiaal
 MAJUSCULES ¦ DIDŽIOSIOS ¦ LIELIE BURTI ¦ SUURTÄHED
 minuscules ¦ mažosios ¦ mazie burti ¦ väiketähed
-Capitale ¦ Pirma didžioji ¦ Ar lielo sākumburtu ¦ Suur algustäht
+Capitale ¦ Sostinė ¦ Galvaspilsēta ¦ Pealinn
 Plus petit ¦ Mažiausias ¦ Mazākais ¦ Väikseim
 Plus grand ¦ Didžiausias ¦ Lielākais ¦ Suurim
 ✨ Remplissage instantané ¦ ✨ Momentinis užpildymas ¦ ✨ Zibensaizpilde ¦ ✨ Välktäide

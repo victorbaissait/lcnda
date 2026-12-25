@@ -178,7 +178,7 @@ Métal, acier ¦ Metall, Stol
 Fonte, fer forgé ¦ Goss, Schmiddeisen
 Laiton, bronze, doré ¦ Messing, Bronze, vergëllt
 Zinc, fer-blanc ¦ Zénk, Blech
-Pierre ¦ Steen
+Pierre ¦ Pierre
 Marbre ¦ Marmer
 Grès, terre cuite ¦ Steegut, Terrakotta
 Faïence, porcelaine, émail ¦ Fayence, Porzeläin, Email
@@ -337,7 +337,7 @@ Dans la largeur ¦ Der Breet no
 Est – ouest ¦ Osten – Westen
 Nord – sud ¦ Norden – Süden
 Débord ¦ Iwwerstand
-Couverture ¦ Daachbedeckung
+Couverture ¦ Cover
 Tuiles canal ¦ Huelzillen
 Tuiles plates ¦ Flaach Zillen
 Tuiles vernissées ¦ Glaséiert Zillen
@@ -870,7 +870,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ D’Kategorien an d’O
 Ne montrer que le mobilier et les objets d’autrefois ¦ Just d’Miwwelen an Objete vu fréier weisen
 ＋ Créer un objet ¦ ＋ En Objet erstellen
 📦 Bibliothèque en ligne ¦ 📦 Online-Bibliothéik
-⚙️ Ranger ¦ ⚙️ Sortéieren
+⚙️ Ranger ¦ ⚙️ Uerdnen
 🕰 Ancien seulement ¦ 🕰 Just al
 Ovale ¦ Oval
 Triangle ¦ Dräieck
@@ -1228,7 +1228,7 @@ Buffet ¦ Buffet
 Vaisselier ¦ Geschier-Schaf
 Horloge comtoise ¦ Comtoise-Auer
 Piano droit ¦ Klavier
-Bibliothèque ¦ Bicherschaf
+Bibliothèque ¦ Bibliothéik
 Cheminée ¦ Kamäin
 Poêle à bois ¦ Holzuewen
 Tapis ¦ Teppech
@@ -1319,7 +1319,7 @@ Chaise cannée ¦ Stull mat Rouer
 Jardinière ¦ Blummebac
 Cage à oiseaux ¦ Vullekeefeg
 Aquarium ¦ Aquarium
-Console ¦ Konsol
+Console ¦ Konsolendësch
 Bonheur-du-jour ¦ Bonheur-du-jour
 Canapé-lit, clic-clac ¦ Bettkanapee, Klickklack
 Potager (fourneau maçonné) ¦ Gemauerten Hiert (Potager)
@@ -1843,7 +1843,7 @@ Violon sur son support ¦ Gei op hirem Stänner
 Violoncelle ¦ Cello
 Contrebasse ¦ Kontrabass
 Harpe ¦ Harf
-Batterie ¦ Batterie
+Batterie ¦ Schlagzeug
 Clavier électronique sur pied ¦ Keyboard op engem Stänner
 Pupitre à musique ¦ Notepult
 Tuba ¦ Tuba

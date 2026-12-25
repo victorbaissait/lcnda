@@ -3,10 +3,10 @@ fr ¦ tr
 (deviné) ¦ (tahmin)
 1 (enfants) ¦ 1 (çocuklar)
 1 (parents) ¦ 1 (ebeveynler)
-16 quartiers ¦ 16 ata arması
+16 quartiers ¦ 16 çeyrek
 20 ans ¦ 20 yıl
-32 quartiers ¦ 32 ata arması
-8 quartiers (arrière-grands-parents) ¦ 8 ata arması (büyük dedeler ve nineler)
+32 quartiers ¦ 32 çeyrek
+8 quartiers (arrière-grands-parents) ¦ 8 çeyrek (büyük büyükanne-büyükbabalar)
 Actes comptés ¦ Sayılan kayıtlar
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Ataları (Sosa no., ad) ve armalarını ekle.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Adın biçimlerini ekle: biçim, yılları, kayıt sayısı.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Çapraz çubuklar (UpSet)
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Çapraz çubuklar (kümeler: {n}, gösterilen birleşimler: {k}).
 Blason absent ¦ Arma yok
 Blasonnement en note (en bas) ¦ Arma tanımı notta (altta)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Ata kaybı döngüleri (yollar: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Implex döngüleri (yollar: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Çizilmeyen uzak döngüler: {n} (F’ye dahil).
 Branche (paternelle, maternelle) ¦ Kol (baba, anne)
 Branche maternelle ¦ Anne tarafı
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Yalnızca en yakını
 Le prénom (2 lettres) ¦ Ad (2 harf)
 Le recensement de {place} ¦ {place} nüfus sayımı
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ Bir kuşağın 8, 16 ya da 32 atası, her biri armasıyla; boş kalkan: bulunacak arma.
-Les boucles d’implexe (entre les deux parents) ¦ Ata kaybı döngüleri (iki ebeveyn arasında)
-Les boucles d’implexe de {name} ¦ {name} ata kaybı döngüleri
+Les boucles d’implexe (entre les deux parents) ¦ Implex döngüleri (iki ebeveyn arasında)
+Les boucles d’implexe de {name} ¦ {name} implex döngüleri
 Les deux parents de cette personne ne sont pas connus. ¦ Bu kişinin iki ebeveyni de bilinmiyor.
 Les ensembles (2 à 8) : A, B, C… H ¦ Kümeler (2–8): A, B, C… H
 Les formes du nom ¦ Adın biçimleri
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Yüzyıla göre (evliliğin)
 Un point par couple ¦ Her çift için bir nokta
 Un point par personne ¦ Her kişi için bir nokta
 🕸 Les liens de ma base ¦ 🕸 Veritabanımdaki bağlar
-Quartiers ¦ Ata armaları
+Quartiers ¦ Mahalleler
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Anne ve babanın ortak atası yok: bilinen bir akrabalık yok (F = 0).

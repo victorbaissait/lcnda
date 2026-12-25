@@ -61,7 +61,7 @@ Rien ¦ Nieko ¦ Nekā ¦ Mitte midagi
 Sans titre ¦ Be pavadinimo ¦ Bez nosaukuma ¦ Pealkirjata
 Échap ¦ Esc ¦ Esc ¦ Esc
 Entrée ¦ Enter ¦ Enter ¦ Enter
-Début ¦ Home ¦ Home ¦ Home
+Début ¦ Pradžia ¦ Sākums ¦ Algus
 retour arrière ¦ backspace ¦ backspace ¦ backspace
 ⚠️ ATTENTION ¦ ⚠️ DĖMESIO ¦ ⚠️ UZMANĪBU ¦ ⚠️ TÄHELEPANU
 CONFIRMER ¦ PATVIRTINTI ¦ APSTIPRINĀT ¦ KINNITA
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Šis .json failas sug
 Ajuster à la fenêtre ¦ Pritaikyti prie lango ¦ Pielāgot logam ¦ Sobita aknaga
 Zoom arrière ¦ Tolinti ¦ Tālināt ¦ Suumi välja
 Zoom avant ¦ Artinti ¦ Tuvināt ¦ Suumi sisse
-Règles ¦ Liniuotės ¦ Lineāli ¦ Joonlauad
+Règles ¦ Taisyklės ¦ Noteikumi ¦ Reeglid
 Règles : montrer ou cacher ¦ Liniuotės: rodyti arba slėpti ¦ Lineāli: rādīt vai paslēpt ¦ Joonlauad: näita või peida
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Pritraukti: objektai limpa vienas prie kito ir prie tinklelio (Alt – kad tempiant to išvengtum) ¦ Piesaistīt: objekti pielīp cits citam un režģim (Alt, lai velkot no tā izvairītos) ¦ Haaku: objektid kleepuvad üksteise ja ruudustiku külge (Alt, et lohistades sellest loobuda)
 Les autres façons d’enregistrer ¦ Kiti išsaugojimo būdai ¦ Citi saglabāšanas veidi ¦ Muud salvestamise viisid

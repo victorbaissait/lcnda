@@ -3,10 +3,10 @@ fr ¦ is
 (deviné) ¦ (ágiskað)
 1 (enfants) ¦ 1 (börn)
 1 (parents) ¦ 1 (foreldrar)
-16 quartiers ¦ 16 skjaldarmerki
+16 quartiers ¦ 16 ættarhlutar
 20 ans ¦ 20 ár
-32 quartiers ¦ 32 skjaldarmerki
-8 quartiers (arrière-grands-parents) ¦ 8 skjaldarmerki (langafar og langömmur)
+32 quartiers ¦ 32 ættarhlutar
+8 quartiers (arrière-grands-parents) ¦ 8 ættarhlutar (langafar og langömmur)
 Actes comptés ¦ Taldar færslur
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Bættu við forfeðrum (Sosa-nr., nafn) og skjaldarmerkjum þeirra.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Bættu við myndum nafnsins: myndin, árin, fjöldi færslna.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Krosssúlur (UpSet)
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Krosssúlur (mengi: {n}, samsetningar sýndar: {k}).
 Blason absent ¦ Skjaldarmerki vantar
 Blasonnement en note (en bas) ¦ Skjaldarlýsing í neðanmálsgrein
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Lykkjur forfeðrafækkunar (leiðir: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Lykkjur forfeðrahruns (leiðir: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Fjarlægari lykkjur ekki teiknaðar: {n} (taldar í F).
 Branche (paternelle, maternelle) ¦ Grein (föðurætt, móðurætt)
 Branche maternelle ¦ Móðurætt
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Aðeins sá næsti
 Le prénom (2 lettres) ¦ Fornafnið (2 stafir)
 Le recensement de {place} ¦ Manntalið í {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ 8, 16 eða 32 forfeður einnar kynslóðar, hver með sitt merki; auður skjöldur: merki ófundið.
-Les boucles d’implexe (entre les deux parents) ¦ Lykkjur forfeðrafækkunar (milli foreldra)
-Les boucles d’implexe de {name} ¦ Lykkjur forfeðrafækkunar: {name}
+Les boucles d’implexe (entre les deux parents) ¦ Lykkjur forfeðrahruns (milli foreldra)
+Les boucles d’implexe de {name} ¦ Lykkjur forfeðrahruns: {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Báðir foreldrar þessarar manneskju eru ekki þekktir.
 Les ensembles (2 à 8) : A, B, C… H ¦ Mengin (2 til 8): A, B, C… H
 Les formes du nom ¦ Myndir nafnsins
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Eftir öld (hjónavígslu)
 Un point par couple ¦ Einn punktur á hjón
 Un point par personne ¦ Einn punktur á manneskju
 🕸 Les liens de ma base ¦ 🕸 Tengslin í gagnagrunninum mínum
-Quartiers ¦ Skjaldarmerki forfeðra
+Quartiers ¦ Hverfi
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Foreldrarnir eiga engan sameiginlegan forföður: engin þekkt skyldleikarækt (F = 0).

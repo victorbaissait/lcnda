@@ -185,8 +185,8 @@ kin|son ancêtre ({n} générations) ¦ jo protėvis ({n} kartos) ¦ viņa senci
 kin|sa fille ¦ jo duktė ¦ viņa meita ¦ tema tütar
 kin|son fils ¦ jo sūnus ¦ viņa dēls ¦ tema poeg
 kin|son enfant ¦ jo vaikas ¦ viņa bērns ¦ tema laps
-kin|sa petite-fille ¦ jo anūkė ¦ viņa mazmeita ¦ tema lapselaps (tütar)
-kin|son petit-fils ¦ jo anūkas ¦ viņa mazdēls ¦ tema lapselaps (poeg)
+kin|sa petite-fille ¦ jo anūkė ¦ viņa mazmeita ¦ tema lapselaps (tüdruk)
+kin|son petit-fils ¦ jo anūkas ¦ viņa mazdēls ¦ tema lapselaps (poiss)
 kin|son petit-enfant ¦ jo anūkas ¦ viņa mazbērns ¦ tema lapselaps
 kin|son descendant ({n} générations) ¦ jo palikuonis ({n} kartos) ¦ viņa pēcnācējs ({n} paaudzes) ¦ tema järeltulija ({n} põlvkonda)
 {name} marié à {kin} ¦ {name} vedė {kin} ¦ {name} precējies ar: {kin} ¦ {name} abiellus: {kin}

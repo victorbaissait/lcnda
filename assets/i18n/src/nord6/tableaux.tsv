@@ -247,8 +247,8 @@ Un tableau libre pour cette recherche : notes, flèches, photos, fiches… Tu pe
 enquêtes ¦ tyrimai ¦ izpētes ¦ uurimused
 TABLEAU ¦ LENTA ¦ TĀFELE ¦ TAHVEL
 TABLEAUX ¦ LENTOS ¦ TĀFELES ¦ TAHVLID
-Ranger le tableau ¦ Priskirti lentą ¦ Novietot tāfeli ¦ Paiguta tahvel
-Ranger ¦ Priskirti ¦ Novietot ¦ Paiguta
+Ranger le tableau ¦ Archyvuoti lentą ¦ Novietot tāfeli ¦ Paiguta tahvel
+Ranger ¦ Įsegti ¦ Arhivēt ¦ Pane kausta
 Laquelle ¦ Kuri ¦ Kura ¦ Milline
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (neprivaloma: norint turėti kelias lentas, „Pėdsakas 1“, „Liudytojai“…) ¦ (nav obligāti: lai būtu vairākas tāfeles, „Pavediens 1“, „Liecinieki“…) ¦ (valikuline: et oleks mitu tahvlit, „Jälg 1“, „Tunnistajad“…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (neprivaloma: pėdsakas 1, liudytojai, tėvo šaka…) ¦ (nav obligāti: pavediens 1, liecinieki, tēva atzars…) ¦ (valikuline: jälg 1, tunnistajad, isapoolne haru…)
@@ -437,7 +437,7 @@ Répartir ¦ Paskirstyti ¦ Sadalīt ¦ Jaota
 Dégrouper ¦ Išgrupuoti ¦ Atgrupēt ¦ Lõhu rühm
 Faire de ce dessin une forme à toi (réutilisable) ¦ Paversti šį piešinį savo figūra (daugkartine) ¦ Pārvērst šo zīmējumu par savu formu (atkārtoti izmantojamu) ¦ Muuda see joonistus oma kujundiks (korduvkasutatav)
 ✏️ En faire une forme ¦ ✏️ Padaryti figūra ¦ ✏️ Padarīt par formu ¦ ✏️ Tee sellest kujund
-Devant ¦ Priekyje ¦ Priekšā ¦ Ette
+Devant ¦ Priekis ¦ Priekšpuse ¦ Too esiplaanile
 Derrière ¦ Gale ¦ Aizmugurē ¦ Taha
 Image du web ¦ Vaizdas iš interneto ¦ Attēls no tīmekļa ¦ Veebipilt
 Lien web ¦ Interneto nuoroda ¦ Tīmekļa saite ¦ Veebilink
@@ -631,7 +631,7 @@ Maison et objets ¦ Namai ir daiktai ¦ Māja un priekšmeti ¦ Kodu ja esemed
 Vêtements et parures ¦ Drabužiai ir papuošalai ¦ Apģērbs un rotas ¦ Rõivad ja ehted
 Métiers et outils ¦ Amatai ir įrankiai ¦ Amati un rīki ¦ Ametid ja tööriistad
 Transports et voyages ¦ Transportas ir kelionės ¦ Transports un ceļojumi ¦ Transport ja reisid
-Nature ¦ Gamta ¦ Daba ¦ Loodus
+Nature ¦ Tipas ¦ Veids ¦ Tüüp
 Météo et ciel ¦ Orai ir dangus ¦ Laikapstākļi un debesis ¦ Ilm ja taevas
 Cuisine et repas ¦ Virtuvė ir valgiai ¦ Virtuve un maltītes ¦ Köök ja söögid
 Musique, jeux et sport ¦ Muzika, žaidimai ir sportas ¦ Mūzika, spēles un sports ¦ Muusika, mängud ja sport
@@ -703,7 +703,7 @@ pointe|□ carré vide ¦ □ tuščias kvadratas ¦ □ tukšs kvadrāts ¦ □
 pointe|◆ losange ¦ ◆ rombas ¦ ◆ rombs ¦ ◆ romb
 pointe|◇ losange vide ¦ ◇ tuščias rombas ¦ ◇ tukšs rombs ¦ ◇ tühi romb
 pointe|| barre ¦ | brūkšnys ¦ | svītra ¦ | kriips
-pointe|⋔ patte d’oie ¦ ⋔ žąsies pėda ¦ ⋔ zosspēda ¦ ⋔ hanejalg
+pointe|⋔ patte d’oie ¦ ⋔ žąsies pėda ¦ ⋔ vārnas pēda ¦ ⋔ hanejalg
 pointe|» plumes ¦ » plunksnos ¦ » spalvas ¦ » suled
 pointe|▷ triangle vide ¦ ▷ tuščias trikampis ¦ ▷ tukšs trijstūris ¦ ▷ tühi kolmnurk
 pointe|⟶ flèche longue ¦ ⟶ ilga rodyklė ¦ ⟶ gara bulta ¦ ⟶ pikk nool
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Ieškoti figūros (rodyklė, 
 ⬠ À partir d’une forme ¦ ⬠ Iš figūros ¦ ⬠ No formas ¦ ⬠ Kujundist
 ✒️ Tracée à la plume ¦ ✒️ Nubrėžtas plunksna ¦ ✒️ Zīmēts ar spalvu ¦ ✒️ Sulega joonistatud
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Nubrėžk smaigalį, nukreiptą į dešinę (→): spustelėk kampui, spustelėk ir vilk lenkimui, spustelėk pirmąjį tašką, kad uždarytum. ¦ Uzzīmē bultas galu, kas vērsts pa labi (→): klikšķis – stūris, noklikšķini un velc – līkne, klikšķis uz pirmā punkta – noslēgt. ¦ Joonista paremale (→) suunatud nooleots: klõps teeb nurga, klõpsa ja lohista kõvera jaoks, sulgemiseks klõpsa esimest punkti.
-Accrochée ¦ Pritvirtintas ¦ Piestiprināts ¦ Kinnitatud
+Accrochée ¦ Pakabinta ¦ Pakārta ¦ Üles riputatud
 par la pointe (au bout du trait) ¦ smaigaliu (linijos gale) ¦ ar smaili (līnijas galā) ¦ tipust (joone otsas)
 presque au bout ¦ beveik gale ¦ gandrīz galā ¦ peaaegu otsas
 par le milieu ¦ per vidurį ¦ pa vidu ¦ keskelt
@@ -790,7 +790,7 @@ Imposer une couleur ¦ Priverstinė spalva ¦ Uzspiest krāsu ¦ Sunni värv pea
 plein ¦ ištisinė ¦ nepārtraukta ¦ pidev
 tirets ¦ brūkšniai ¦ svītras ¦ kriipsud
 longs tirets ¦ ilgi brūkšniai ¦ garas svītras ¦ pikad kriipsud
-points ¦ taškai ¦ punkti ¦ täpid
+points ¦ taškai ¦ punkti ¦ punktid
 tiret-point ¦ brūkšnys-taškas ¦ svītra-punkts ¦ kriips-punkt
 ＋ Nouveau pinceau ¦ ＋ Naujas teptukas ¦ ＋ Jauna ota ¦ ＋ Uus pintsel
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Kiekvienos dalies vieta, tada visko, ką matai lentoje, tvarka; nužymėk, kad paslėptum. Vilk eilutes arba ↑ ↓. ¦ Katras daļas vieta, tad visa, ko redzi tāfelē, secība; noņem atzīmi, lai paslēptu. Velc rindas vai ↑ ↓. ¦ Iga osa koht, siis kõige tahvlil nähtava järjekord; peitmiseks eemalda märge. Lohista ridu või ↑ ↓.
@@ -1219,7 +1219,7 @@ Couleur d’accent du thème ¦ Temos akcento spalva ¦ Motīva akcenta krāsa �
 Texte dans la forme ¦ Tekstas formoje ¦ Teksts formā ¦ Tekst kujundis
 Couleur (fond et bordure) ¦ Spalva (fonas ir kraštinė) ¦ Krāsa (fons un apmale) ¦ Värv (taust ja ääris)
 Bordure ¦ Kraštinė ¦ Apmale ¦ Ääris
-Points ¦ Taškai ¦ Punkti ¦ Punktid
+Points ¦ Taškai ¦ Punkti ¦ Täpid
 Coins ¦ Kampai ¦ Stūri ¦ Nurgad
 Forme sans fond. ¦ Forma be fono. ¦ Forma bez fona. ¦ Taustata kujund.
 Pas de fond (∅). ¦ Be fono (∅). ¦ Bez fona (∅). ¦ Taust puudub (∅).
@@ -2365,7 +2365,7 @@ forme|Marteau et faucille ¦ Kūjis ir pjautuvas ¦ Āmurs un sirpis ¦ Sirp ja 
 forme|Clé à tube ¦ Galinis raktas ¦ Galatslēga ¦ Padrunvõti
 forme|Pince ¦ Replės ¦ Knaibles ¦ Tangid
 forme|Scie circulaire ¦ Diskinis pjūklas ¦ Ripzāģis ¦ Ketassaag
-forme|Cutter ¦ Laužomų geležčių peilis ¦ Līmlentes nazis ¦ Tapeedinuga
+forme|Cutter ¦ Laužomų geležčių peilis ¦ Universālais nazis ¦ Tapeedinuga
 forme|Équerre et compas ¦ Kampainis ir skriestuvas ¦ Stūrenis un cirkulis ¦ Nurgik ja sirkel
 forme|Compas ¦ Skriestuvas ¦ Cirkulis ¦ Sirkel
 forme|Mètre ruban ¦ Ruletė ¦ Mērlente ¦ Mõõdulint
@@ -2430,7 +2430,7 @@ forme|Micro ancien ¦ Senovinis mikrofonas ¦ Vecs mikrofons ¦ Vanaaegne mikrof
 forme|Casque audio ¦ Ausinės ¦ Austiņas ¦ Kõrvaklapid
 forme|Roi ¦ Karalius ¦ Karalis ¦ Kuningas
 forme|échecs ¦ šachmatai ¦ šahs ¦ male
-forme|Dame ¦ Valdovė ¦ Dāma ¦ Lipp
+forme|Dame ¦ Valdovė ¦ Dāma ¦ Daam
 forme|Fou ¦ Rikis ¦ Laidnis ¦ Oda
 forme|Pion ¦ Pėstininkas ¦ Bandinieks ¦ Ettur
 forme|Cartes à jouer ¦ Žaidimo kortos ¦ Spēļu kārtis ¦ Mängukaardid
@@ -2491,7 +2491,7 @@ forme|Jeton de poker ¦ Pokerio žetonas ¦ Pokera žetons ¦ Pokkerižetoon
 forme|Machine à sous ¦ Lošimo automatas ¦ Spēļu automāts ¦ Mänguautomaat
 forme|Dés ¦ Kauliukai ¦ Spēļu kauliņi ¦ Täringud
 forme|Dé à vingt faces ¦ Dvidešimtsienis kauliukas ¦ Divdesmitskaldņu kauliņš ¦ Kahekümnetahuline täring
-forme|Damier ¦ Šaškių lenta ¦ Dambretes galdiņš ¦ Kabelaud
+forme|Damier ¦ Šaškių lenta ¦ Dambretes galdiņš ¦ Dambrett
 forme|Pièce de puzzle et cœur ¦ Dėlionės detalė ir širdis ¦ Puzles gabaliņš un sirds ¦ Pusletükk ja süda
 forme|Tangram ¦ Tangramas ¦ Tangrams ¦ Tangram
 forme|Moulin à vent ¦ Vėjo malūnėlis ¦ Vējdzirnaviņas ¦ Tuuleveski
@@ -2588,7 +2588,7 @@ forme|Carnet ¦ Užrašų knygelė ¦ Piezīmju grāmatiņa ¦ Märkmik
 forme|Journal ¦ Laikraštis ¦ Avīze ¦ Ajaleht
 forme|Gazette ¦ Žinių lapelis ¦ Vēstnesis ¦ Teataja
 forme|Lettre {x} ¦ Raidė {x} ¦ Burts {x} ¦ Täht {x}
-forme|Timbre ¦ Pašto ženklas ¦ Pastmarka ¦ Postmark
+forme|Timbre ¦ Pašto ženklas ¦ Pastmarka ¦ Mark
 forme|Archives ¦ Archyvas ¦ Arhīvs ¦ Arhiiv
 forme|Dossier ¦ Aplankas ¦ Mape ¦ Kaust
 forme|Dossier ouvert ¦ Atidarytas aplankas ¦ Atvērta mape ¦ Avatud kaust
@@ -2645,7 +2645,7 @@ forme|Calendrier vierge ¦ Tuščias kalendorius ¦ Tukšs kalendārs ¦ Tühi k
 forme|Mois ¦ Mėnuo ¦ Mēnesis ¦ Kuu
 forme|Aujourd’hui ¦ Šiandien ¦ Šodien ¦ Täna
 forme|Période ¦ Laikotarpis ¦ Periods ¦ Ajavahemik
-forme|Agenda ¦ Darbotvarkė ¦ Dienasgrāmata ¦ Päevik
+forme|Agenda ¦ Dienoraštis ¦ Dienasgrāmata ¦ Päevik
 forme|Date et heure ¦ Data ir laikas ¦ Datums un laiks ¦ Kuupäev ja kellaaeg
 forme|Date inconnue ¦ Nežinoma data ¦ Nezināms datums ¦ Teadmata kuupäev
 forme|Date incertaine ¦ Neaiški data ¦ Neskaidrs datums ¦ Ebakindel kuupäev
@@ -2777,7 +2777,7 @@ forme|Fantôme ¦ Vaiduoklis ¦ Spoks ¦ Kummitus
 forme|Robot ¦ Robotas ¦ Robots ¦ Robot
 forme|Hexagones ¦ Šešiakampiai ¦ Sešstūri ¦ Kuusnurgad
 forme|Cible ¦ Taikinys ¦ Mērķis ¦ Märklaud
-forme|Mille ¦ Dešimtukas ¦ Desmitnieks ¦ Kümme
+forme|Mille ¦ Taikinio centras ¦ Mērķa centrs ¦ Keskpunkt
 forme|Engrenage ¦ Krumpliaratis ¦ Zobrats ¦ Hammasratas
 forme|Aimant ¦ Magnetas ¦ Magnēts ¦ Magnet
 forme|Ondes ¦ Bangos ¦ Viļņi ¦ Lained
@@ -3772,7 +3772,7 @@ forme|Pastille festonnée ¦ Banguotas ženkliukas ¦ Viļņota nozīmīte ¦ Ka
 forme|Pastille « nouveau » ¦ Ženkliukas „nauja“ ¦ Nozīmīte „jauns“ ¦ Märk „uus“
 forme|Rosette à rubans ¦ Rozetė su kaspinais ¦ Rozete ar lentēm ¦ Paeltega rosett
 forme|Étiquette suspendue ¦ Kabanti etiketė ¦ Piekarama birka ¦ Rippuv silt
-forme|Onglet ¦ Skirtukas ¦ Cilne ¦ Sakk
+forme|Onglet ¦ Skirtukas ¦ Cilne ¦ Vahekaart
 forme|Cartouche ¦ Kartušas ¦ Kartušs ¦ Kartušš
 forme|Cartouche à bord ¦ Kartušas su apvadu ¦ Kartušs ar apmali ¦ Äärisega kartušš
 forme|Gommette ¦ Lipdukas ¦ Uzlīme ¦ Kleebis

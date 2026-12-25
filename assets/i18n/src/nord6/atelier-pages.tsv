@@ -25,8 +25,8 @@ Trop de pages dans un même document (200 au plus). ¦ Per daug puslapių vienam
 Plusieurs pages ¦ Keli puslapiai ¦ Vairākas lapas ¦ Mitu lehte
 Sur la page affichée ¦ Rodomame puslapyje ¦ Parādītajā lapā ¦ Kuvatud lehel
 Sur toutes les pages ¦ Visuose puslapiuose ¦ Visās lapās ¦ Kõigil lehtedel
-Un seul texte, coupé par « — page 2 — » ¦ Vienas tekstas, padalytas žymomis „— puslapis 2 —“ ¦ Viens teksts, sadalīts ar “— lapa 2 —” ¦ Üks tekst, jaotatud märgiga „— lehekülg 2 —“
-Un seul texte, coupé par « — page 2 — » (conseillé) ¦ Vienas tekstas, padalytas žymomis „— puslapis 2 —“ (rekomenduojama) ¦ Viens teksts, sadalīts ar “— lapa 2 —” (ieteicams) ¦ Üks tekst, jaotatud märgiga „— lehekülg 2 —“ (soovitatav)
+Un seul texte, coupé par « — page 2 — » ¦ Vienas tekstas, padalytas žymomis „— puslapis 2 —“ ¦ Viens teksts, sadalīts ar „— lapa 2 —“ ¦ Üks tekst, jaotatud märgiga „— lehekülg 2 —“
+Un seul texte, coupé par « — page 2 — » (conseillé) ¦ Vienas tekstas, padalytas žymomis „— puslapis 2 —“ (rekomenduojama) ¦ Viens teksts, sadalīts ar „— lapa 2 —“ (ieteicams) ¦ Üks tekst, jaotatud märgiga „— lehekülg 2 —“ (soovitatav)
 Un texte par page ¦ Po vieną tekstą puslapiui ¦ Viens teksts katrai lapai ¦ Üks tekst lehe kohta
 — page {n} — ¦ — puslapis {n} — ¦ — lapa {n} — ¦ — lehekülg {n} —
 Toutes les pages sont lues (à relire) ¦ Visi puslapiai perskaityti (reikia patikrinti) ¦ Visas lapas ir nolasītas (jāpārbauda) ¦ Kõik lehed on loetud (vaata üle)
@@ -40,7 +40,7 @@ page {n}, ligne {line} ¦ {n} puslapis, {line} eilutė ¦ {n}. lapa, {line}. rin
 Un texte par page : la lecture rapide et la lecture d’un imprimé se font page par page ; la lecture approfondie peut lire toutes les pages. ¦ Vienas tekstas puslapiui: greitas skaitymas ir spausdinto teksto skaitymas vyksta puslapis po puslapio; išsamus skaitymas gali perskaityti visus puslapius. ¦ Viens teksts katrai lapai: ātrā lasīšana un iespieduma lasīšana notiek lapu pa lapai; padziļinātā lasīšana var izlasīt visas lapas. ¦ Üks tekst lehe kohta: kiirlugemine ja trükiteksti lugemine käivad leht lehe haaval; põhjalik lugemine oskab lugeda kõiki lehti.
 Lecture approfondie : page {i} sur {n}… ¦ Išsamus skaitymas: puslapis {i} iš {n}… ¦ Padziļinātā lasīšana: lapa {i} no {n}… ¦ Põhjalik lugemine: leht {i}/{n}…
 Lire toutes les pages avec ce modèle ({n}) ¦ Perskaityti visus puslapius šiuo modeliu ({n}) ¦ Izlasīt visas lapas ar šo modeli ({n}) ¦ Loe kõik lehed selle mudeliga ({n})
-Ce document a plusieurs pages : pour changer l’image d’une page, ouvre « 📑 Pages du document », retire l’ancienne page puis relie la nouvelle. ¦ Šis dokumentas turi kelis puslapius: norėdamas pakeisti puslapio vaizdą, atverk „📑 Dokumento puslapiai“, pašalink seną puslapį ir tada susiek naują. ¦ Šim dokumentam ir vairākas lappuses: lai nomainītu lappuses attēlu, atver “📑 Dokumenta lappuses”, noņem veco lappusi un tad piesaisti jauno. ¦ Sellel dokumendil on mitu lehekülge: lehekülje pildi vahetamiseks ava „📑 Dokumendi leheküljed“, eemalda vana lehekülg ja seo siis uus.
+Ce document a plusieurs pages : pour changer l’image d’une page, ouvre « 📑 Pages du document », retire l’ancienne page puis relie la nouvelle. ¦ Šis dokumentas turi kelis puslapius: norėdamas pakeisti puslapio vaizdą, atverk „📑 Dokumento puslapiai“, pašalink seną puslapį ir tada susiek naują. ¦ Šim dokumentam ir vairākas lappuses: lai nomainītu lappuses attēlu, atver „📑 Dokumenta lappuses“, noņem veco lappusi un tad piesaisti jauno. ¦ Sellel dokumendil on mitu lehekülge: lehekülje pildi vahetamiseks ava „📑 Dokumendi leheküljed“, eemalda vana lehekülg ja seo siis uus.
 {zones} sur cette page ({n} en tout) ¦ {zones} šiame puslapyje (iš viso {n}) ¦ {zones} šajā lappusē (kopā {n}) ¦ {zones} sellel leheküljel (kokku {n})
 {page} ({i} sur {n}) ¦ {page} ({i} iš {n}) ¦ {page} ({i} no {n}) ¦ {page} ({i}/{n})
 Lignes déjà écrites ¦ Jau parašytos eilutės ¦ Jau uzrakstītās rindas ¦ Juba kirjutatud read

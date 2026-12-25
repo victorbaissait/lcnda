@@ -264,7 +264,7 @@ calc|Étendue ¦ Spannbreet
 Quartile ¦ Quartil
 3e quartile ¦ 3. Quartil
 Combien de nombres dans la liste ¦ Wéi vill Zuelen an der Lëscht
-Effectif ¦ Unzuel
+Effectif ¦ Personalbestand
 Range la liste du plus petit au plus grand ¦ Sortéiert d’Lëscht vum klengsten zum gréissten
 Tri ¦ Sortéieren
 Déterminant d’une matrice carrée ¦ Determinant vun enger quadratescher Matrix
@@ -324,7 +324,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Et kann een eng {x} net a
 Je ne connais pas l’unité de « {left} ». ¦ Ech kennen d’Eenheet vu „{left}“ net.
 angle en {x} : passe en RAD pour calculer avec π ¦ Wénkel an {x}: wiessel op RAD, fir mat π ze rechnen
 degrés ¦ Grad
-grades ¦ Gon
+grades ¦ Graden
 Ce calcul est trop gros pour être fait. ¦ Dës Rechnung ass ze grouss, fir gemaach ze ginn.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ De Buschtaf „{x}“ huet kee Wäert: eng Kurv schreift een nëmme mat x, zum Beispill sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Schreif just d’Formel vun y, zum Beispill x^2 − 1 (ouni „=“).
@@ -1067,12 +1067,12 @@ en vigueur ¦ a Kraaft
 tombé (domaine public) ¦ ofgelaf (ëffentlech Domän)
 expiré ¦ ofgelaf
 abandonné ¦ opginn
-annulé ¦ annuléiert
+annulé ¦ ofgebrach
 idée, croquis ¦ Iddi, Skizz
 breveté ¦ patentéiert
 fabriqué, vendu ¦ hiergestallt, verkaaft
 on ne sait pas ¦ mir wëssen et net
-donné ¦ verschenkt
+donné ¦ virginn
 cassé ¦ futti
 détruit ¦ zerstéiert
 antériorité opposée ¦ Virveröffentlechung entgéintgehalen
@@ -1524,7 +1524,7 @@ Commencer le travail à deux ¦ Zu zwee schaffen ufänken
 Ce qui est échangé : fiches, unions, liens parents-enfants, événements, lieux, notes, sources et citations, fiches des médias et leurs liens. Les fichiers des photos et des scans voyagent seulement avec 🔄 Deux ordinateurs (dossier partagé). ¦ Wat ausgetosch gëtt: Fichen, Partnerschaften, Elteren-Kand-Verbindungen, Evenementer, Plazen, Notizen, Quellen an Zitater, Medienfichen an hir Verbindungen. D’Fichiere vun de Fotoen an de Scane reese just mat 🔄 Zwee Computeren (gedeelten Dossier).
 depuis le dernier paquet. ¦ zënter dem leschte Pak.
 Préparer le paquet ¦ De Pak preparéieren
-Copie de la base pour un cousin ¦ Kopie vun der Datebank fir e Koseng
+Copie de la base pour un cousin ¦ Kopie vun der Datebank fir e Cousin
 Le paquet est un fichier « .lcnda-changes.json » à envoyer à ton cousin. Une fois préparé, ces modifications ne seront plus remises dans le paquet suivant : garde-le jusqu’à ce qu’il l’ait reçu. ¦ De Pak ass e Fichier „.lcnda-changes.json“, deen s du dengem Koseng schécks. Wann e preparéiert ass, kommen dës Ännerungen net méi an den nächste Pak: behal en, bis hien en kritt huet.
 Je signe mes paquets ¦ Ech ënnerschreiwe meng Päck
 Recevoir un paquet ¦ E Pak kréien
@@ -1599,7 +1599,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Sicht am Text no Nimm (mat hirer Roll: Pätter, Zeien…), Datumen (och a Buschtawe geschriwwen oder am republikanesche Kalenner), Plazen a Beruffer, fir se mat de Fichen ze verbannen.
 Mots des actes ¦ Wierder aus den Akten
 Abréviations ¦ Ofkierzungen
-Mois ¦ Méint
+Mois ¦ Mount
 Nombres et âges ¦ Zuelen an Alter
 Parenté ¦ Verwandtschaft
 Vieux mots ¦ Al Wierder

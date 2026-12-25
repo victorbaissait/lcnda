@@ -4,7 +4,7 @@ Les dossiers de succession ne se montrent pas en mode consultation ni en mode si
 Successions ¦ Paveldėjimai ¦ Mantojumi ¦ Pärandid
 Listes · Recherche et organisation ¦ Sąrašai · Tyrimai ir organizavimas ¦ Saraksti · Izpēte un organizēšana ¦ Loendid · Uurimine ja korraldamine
 Dossiers de succession ¦ Paveldėjimo bylos ¦ Mantojuma lietas ¦ Pärimistoimikud
-Retrouver les héritiers d’une personne décédée, pour un notaire : un dossier par défunt. À ne pas confondre avec « 🏠 Héritages et successions » (les actes anciens des ancêtres). ¦ Surasti mirusio asmens įpėdinius notarui: viena byla vienam mirusiajam. Nepainioti su „🏠 Palikimai ir paveldėjimai“ (senieji protėvių dokumentai). ¦ Atrast mirušas personas mantiniekus notāram: viena lieta katram mirušajam. Nejaukt ar “🏠 Mantojumi un mantojuma lietas” (senču vecie dokumenti). ¦ Lahkunu pärijate otsimine notarile: üks toimik iga lahkunu kohta. Mitte segi ajada loendiga „🏠 Pärandid ja pärimised” (esivanemate vanad dokumendid).
+Retrouver les héritiers d’une personne décédée, pour un notaire : un dossier par défunt. À ne pas confondre avec « 🏠 Héritages et successions » (les actes anciens des ancêtres). ¦ Surasti mirusio asmens įpėdinius notarui: viena byla vienam mirusiajam. Nepainioti su „🏠 Palikimai ir paveldėjimai“ (senieji protėvių dokumentai). ¦ Atrast mirušas personas mantiniekus notāram: viena lieta katram mirušajam. Nejaukt ar „🏠 Mantojumi un mantojuma lietas“ (senču vecie dokumenti). ¦ Lahkunu pärijate otsimine notarile: üks toimik iga lahkunu kohta. Mitte segi ajada loendiga „🏠 Pärandid ja pärimised“ (esivanemate vanad dokumendid).
 ＋ Ouvrir un dossier ¦ ＋ Atidaryti bylą ¦ ＋ Atvērt lietu ¦ ＋ Ava toimik
 Lecture des dossiers… ¦ Skaitomos bylos… ¦ Lasa lietas… ¦ Toimikute lugemine…
 Aucun dossier de succession pour l’instant ¦ Paveldėjimo bylų dar nėra ¦ Vēl nav nevienas mantojuma lietas ¦ Pärimistoimikuid veel pole
@@ -67,7 +67,7 @@ pas encore conçu ¦ dar nepradėtas ¦ vēl nav ieņemts ¦ veel eostamata
 écarté ¦ pašalintas ¦ izslēgts ¦ välja jäetud
 par représentation ¦ atstovavimo teise ¦ pārstāvības kārtā ¦ esindusõiguse alusel
 de son chef, s’il vit ¦ savo vardu, jei gyvas ¦ savā vārdā, ja dzīvs ¦ omal õigusel, kui elus
-Retenu ¦ Pašauktas ¦ Aicināts ¦ Kutsutud
+Retenu ¦ Pasirinkta ¦ Izvēlēts ¦ Valitud
 Écarté par le conjoint ¦ Pašalintas dėl sutuoktinio ¦ Izslēgts laulātā dēļ ¦ Abikaasa jätab välja
 Écarté ¦ Pašalintas ¦ Izslēgts ¦ Välja jäetud
 {name} : {share} (art. {art}). ¦ {name}: {share} ({art} str.). ¦ {name}: {share} ({art}. pants). ¦ {name}: {share} (§ {art}).
@@ -108,7 +108,7 @@ Les calculs restent tant que la branche n’est pas tranchée. ¦ Skaičiavimai 
 Les branches à chercher ¦ Šakos paieškai ¦ Meklējamie zari ¦ Otsitavad harud
 L’hypothèse retenue ¦ Priimta hipotezė ¦ Pieņemtā hipotēze ¦ Valitud oletus
 Ex. : André MAZAUD décédé à Lyon en 1990 sans enfant (acte reçu le 5 déc.). ¦ Pvz.: André MAZAUD mirė Lione 1990 m., vaikų neturėjo (dokumentas gautas gruod. 5 d.). ¦ Piem.: André MAZAUD miris Lionā 1990. gadā bez bērniem (dokuments saņemts 5. dec.). ¦ Nt: André MAZAUD suri Lyonis 1990 lastetuna (dokument saadud 5. dets.).
-Demandée avant « Remis au notaire » si un héritier reste inconnu. ¦ Reikalaujama prieš „Perduota notarui“, jei įpėdinis lieka nežinomas. ¦ Prasīts pirms “Nodots notāram”, ja mantinieks paliek nezināms. ¦ Nõutakse enne olekut „Notarile üle antud”, kui pärija jääb tundmatuks.
+Demandée avant « Remis au notaire » si un héritier reste inconnu. ¦ Reikalaujama prieš „Perduota notarui“, jei įpėdinis lieka nežinomas. ¦ Prasīts pirms „Nodots notāram“, ja mantinieks paliek nezināms. ¦ Nõutakse enne olekut „Notarile üle antud“, kui pärija jääb tundmatuks.
 Les degrés civils (art. 741-743) : on compte les générations jusqu’à l’ancêtre commun, puis on redescend ¦ Giminystės laipsniai (741–743 str.): skaičiuojamos kartos iki bendro protėvio, paskui žemyn ¦ Radniecības pakāpes (741.–743. pants): skaita paaudzes līdz kopējam sencim, tad atpakaļ lejup ¦ Sugulusastmed (§ 741–743): loetakse põlvkonnad ühise esivanemani, siis tagasi alla
 LE DÉFUNT ¦ MIRUSYSIS ¦ MIRUŠAIS ¦ LAHKUNU
 à retrouver ¦ surasti ¦ jāatrod ¦ leida
@@ -120,7 +120,7 @@ Arbre de dévolution ¦ Paveldėjimo medis ¦ Mantošanas koks ¦ Pärimispuu
 Le défunt au centre, chaque héritier avec sa part ¦ Mirusysis centre, kiekvienas įpėdinis su savo dalimi ¦ Mirušais centrā, katrs mantinieks ar savu daļu ¦ Lahkunu keskel, iga pärija oma osaga
 ⤓ SVG ¦ ⤓ SVG ¦ ⤓ SVG ¦ ⤓ SVG
 ↔ Faire glisser le dessin. ¦ ↔ Paslink piešinį. ¦ ↔ Velc zīmējumu. ¦ ↔ Lohista joonist.
-Clic sur une case : la fiche ; clic droit : « 🛡 Solidité de ce lien ». Le dessin suit les fiches. ¦ Spustelėjus langelį – įrašas; dešiniuoju – „🛡 Šio ryšio tvirtumas“. Piešinys seka įrašus. ¦ Klikšķis uz lodziņa: ieraksts; labais klikšķis: “🛡 Šīs saites stiprums”. Zīmējums seko ierakstiem. ¦ Klõps kastil: kirje; paremklõps: „🛡 Selle seose tugevus”. Joonis järgib kirjeid.
+Clic sur une case : la fiche ; clic droit : « 🛡 Solidité de ce lien ». Le dessin suit les fiches. ¦ Spustelėjus langelį – įrašas; dešiniuoju – „🛡 Šio ryšio tvirtumas“. Piešinys seka įrašus. ¦ Klikšķis uz lodziņa: ieraksts; labais klikšķis: „🛡 Šīs saites stiprums“. Zīmējums seko ierakstiem. ¦ Klõps kastil: kirje; paremklõps: „🛡 Selle seose tugevus“. Joonis järgib kirjeid.
 le {d} ¦ {d} ¦ {d} ¦ {d}
 État de la pièce ¦ Dokumento būsena ¦ Dokumenta stāvoklis ¦ Dokumendi olek
 D’après la fiche ¦ Pagal įrašą ¦ Pēc ieraksta ¦ Kirje järgi
@@ -130,7 +130,7 @@ Par héritier ¦ Pagal įpėdinį ¦ Pa mantiniekiem ¦ Pärijate kaupa
 Par acte ¦ Pagal dokumentą ¦ Pa dokumentiem ¦ Dokumentide kaupa
 Ce qu’il faut prouver ¦ Ką reikia įrodyti ¦ Kas jāpierāda ¦ Mida tuleb tõendada
 ↔ Faire glisser le tableau. ¦ ↔ Paslink lentelę. ¦ ↔ Velc tabulu. ¦ ↔ Lohista tabelit.
-Rangée dans le Registre de courriers, une demande d’acte met la pièce à « Demandé » ; l’acte attaché à la fiche la met à « En main ». ¦ Laiškų registre išsaugotas dokumento užklausimas nustato būseną „Užsakyta“; prie įrašo pridėtas dokumentas – „Turima“. ¦ Vēstuļu reģistrā saglabāts dokumenta pieprasījums iestata stāvokli “Pieprasīts”; ierakstam pievienots dokuments – “Rokā”. ¦ Kirjaregistrisse salvestatud dokumenditellimus seab dokumendi olekusse „Tellitud”; kirjele lisatud dokument olekusse „Käes”.
+Rangée dans le Registre de courriers, une demande d’acte met la pièce à « Demandé » ; l’acte attaché à la fiche la met à « En main ». ¦ Laiškų registre išsaugotas dokumento užklausimas nustato būseną „Užsakyta“; prie įrašo pridėtas dokumentas – „Turima“. ¦ Vēstuļu reģistrā saglabāts dokumenta pieprasījums iestata stāvokli „Pieprasīts“; ierakstam pievienots dokuments – „Rokā“. ¦ Kirjaregistrisse salvestatud dokumenditellimus seab dokumendi olekusse „Tellitud“; kirjele lisatud dokument olekusse „Käes“.
 Je suis mandaté(e) par {notary}, notaire, pour établir la dévolution de la succession de {name} (dossier {n}, réf. {ref}). ¦ Esu įgaliotas (-a) notaro {notary} nustatyti paveldėjimo tvarką po {name} mirties (byla {n}, nuor. {ref}). ¦ Esmu pilnvarots(-a) no notāra {notary} noteikt mantošanas kārtību pēc {name} nāves (lieta {n}, atsauce {ref}). ¦ Olen notar {notary} volitusel määramas pärimise korda {name} pärandis (toimik {n}, viide {ref}).
 À retrouver ¦ Surasti ¦ Jāatrod ¦ Leida
 Adresse ? ¦ Adresas? ¦ Adrese? ¦ Aadress?
@@ -152,12 +152,12 @@ Pour le vérifier, pourriez-vous me confirmer votre date et votre lieu de naissa
 Cette démarche ne vous engage à rien. ¦ Šis žingsnis jūsų niekuo neįpareigoja. ¦ Šis solis jūs ne pie kā nesaista. ¦ See samm ei kohusta teid millekski.
 Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées. ¦ Pagarbiai ¦ Ar cieņu ¦ Lugupidamisega
 CONTRAT DE RÉVÉLATION DE SUCCESSION ¦ PALIKIMO ATSKLEIDIMO SUTARTIS ¦ MANTOJUMA ATKLĀŠANAS LĪGUMS ¦ PÄRANDI AVALDAMISE LEPING
-Entre {heir}, ci-après « l’héritier », et {sender}, généalogiste successoral. ¦ Tarp {heir}, toliau – „įpėdinis“, ir {sender}, paveldėjimo genealogo. ¦ Starp {heir}, turpmāk “mantinieks”, un {sender}, mantojuma ģenealogu. ¦ {heir}, edaspidi „pärija”, ja {sender}, pärimisgenealoog, vahel.
+Entre {heir}, ci-après « l’héritier », et {sender}, généalogiste successoral. ¦ Tarp {heir}, toliau – „įpėdinis“, ir {sender}, paveldėjimo genealogo. ¦ Starp {heir}, turpmāk „mantinieks“, un {sender}, mantojuma ģenealogu. ¦ {heir}, edaspidi „pärija“, ja {sender}, pärimisgenealoog, vahel.
 Le généalogiste a découvert une succession en cours dans laquelle l’héritier pourrait avoir des droits. Il s’engage à lui en révéler l’origine (le nom de la personne décédée, l’étude notariale chargée du règlement) dès la signature du présent contrat, et à réunir les actes qui prouvent sa qualité d’héritier. ¦ Genealogas aptiko vykstantį paveldėjimą, kuriame įpėdinis gali turėti teisių. Jis įsipareigoja pasirašius šią sutartį atskleisti jo kilmę (mirusiojo vardą, atsakingą notarų biurą) ir surinkti dokumentus, įrodančius įpėdinio statusą. ¦ Ģenealogs ir atklājis notiekošu mantojumu, kurā mantiniekam var būt tiesības. Viņš apņemas, parakstot šo līgumu, atklāt tā izcelsmi (mirušā vārdu, atbildīgo notāra biroju) un savākt dokumentus, kas pierāda mantinieka statusu. ¦ Genealoog on avastanud käimasoleva pärimise, milles pärijal võivad olla õigused. Ta kohustub lepingu allkirjastamisel avaldama selle päritolu (lahkunu nime, vastutava notaribüroo) ja koguma dokumendid, mis tõendavad pärija staatust.
 En contrepartie, l’héritier s’engage à verser au généalogiste des honoraires de ____ % (hors taxes) de l’actif net qui lui reviendra, payables seulement s’il reçoit effectivement une part de la succession. Les frais de recherche sont compris. ¦ Mainais įpėdinis įsipareigoja sumokėti genealogui ____ % (be mokesčių) jam tenkančio grynojo turto atlygį, mokamą tik tuo atveju, jei jis iš tikrųjų gaus palikimo dalį. Paieškos išlaidos įskaičiuotos. ¦ Pretī mantinieks apņemas samaksāt ģenealogam atlīdzību ____ % (bez nodokļiem) apmērā no viņam pienākošās neto mantas, maksājamu tikai tad, ja viņš patiešām saņem daļu no mantojuma. Izpētes izdevumi ir iekļauti. ¦ Vastutasuks kohustub pärija maksma genealoogile tasu ____ % (maksudeta) talle langevast netovarast, ainult juhul, kui ta tegelikult saab osa pärandist. Uurimiskulud on hinnas.
 Cette proposition est valable jusqu’au ____________. ¦ Šis pasiūlymas galioja iki ____________. ¦ Šis piedāvājums ir spēkā līdz ____________. ¦ See pakkumine kehtib kuni ____________.
 Fait en deux exemplaires, à ____________, le ____________. ¦ Sudaryta dviem egzemplioriais, ____________, ____________. ¦ Sastādīts divos eksemplāros, ____________, ____________. ¦ Koostatud kahes eksemplaris, ____________, ____________.
-L’héritier (« Lu et approuvé », signature) — Le généalogiste ¦ Įpėdinis („Perskaičiau ir sutinku“, parašas) — Genealogas ¦ Mantinieks (“Izlasīts un apstiprināts”, paraksts) — Ģenealogs ¦ Pärija („Loetud ja heaks kiidetud”, allkiri) — Genealoog
+L’héritier (« Lu et approuvé », signature) — Le généalogiste ¦ Įpėdinis („Perskaičiau ir sutinku“, parašas) — Genealogas ¦ Mantinieks („Izlasīts un apstiprināts“, paraksts) — Ģenealogs ¦ Pärija („Loetud ja heaks kiidetud“, allkiri) — Genealoog
 Je me permets de revenir vers vous au sujet de mon courrier du {sent}, resté sans réponse. Une succession en cours pourrait vous concerner : pourriez-vous me contacter ? ¦ Grįžtu prie savo {sent} laiško, į kurį neatsakėte. Vykstantis paveldėjimas gali jus liesti: ar galėtumėte susisiekti? ¦ Atgriežos pie savas {sent} vēstules, kas palikusi bez atbildes. Notiekošs mantojums var skart jūs: vai varētu ar mani sazināties? ¦ Pöördun tagasi oma {sent} kirja juurde, millele vastust ei tulnud. Käimasolev pärimine võib teid puudutada: kas saaksite minuga ühendust võtta?
 ✉️ HÉRITIERS CONTACTÉS ¦ ✉️ SUSISIEKTI ĮPĖDINIAI ¦ ✉️ UZRUNĀTIE MANTINIEKI ¦ ✉️ KONTAKTEERITUD PÄRIJAD
 Relance ¦ Priminimas ¦ Atgādinājums ¦ Meeldetuletus
@@ -238,7 +238,7 @@ Courrier rangé dans le Registre de courriers ¦ Laiškas išsaugotas Laiškų r
 ❔ ABSENTS ET DISPARUS ¦ ❔ NESANTYS IR DINGĘ ¦ ❔ PROMBŪTNĒ ESOŠIE UN PAZUDUŠIE ¦ ❔ EEMALVIIBIVAD JA KADUNUD
 {name} : absent ou disparu ? ¦ {name}: nesantis ar dingęs? ¦ {name}: prombūtnē vai pazudis? ¦ {name}: eemalviibiv või kadunud?
 art. {a} ¦ {a} str. ¦ {a}. pants ¦ § {a}
-Le calcul lit ce statut : un présumé absent est compté vivant, sa part est « réservée » ; un déclaré absent est compté comme mort avant. ¦ Skaičiavimas skaito šią būseną: tariamai nesantis laikomas gyvu, jo dalis „rezervuojama“; paskelbtas nesančiu laikomas mirusiu anksčiau. ¦ Aprēķins ņem vērā šo stāvokli: iespējami prombūtnē esošs tiek uzskatīts par dzīvu, viņa daļa “rezervēta”; par prombūtnē esošu atzīts tiek uzskatīts par mirušu agrāk. ¦ Arvutus arvestab seda olekut: eeldatavalt eemalviibiv loetakse elavaks, tema osa „reserveeritakse”; eemalviibivaks tunnistatu loetakse varem surnuks.
+Le calcul lit ce statut : un présumé absent est compté vivant, sa part est « réservée » ; un déclaré absent est compté comme mort avant. ¦ Skaičiavimas skaito šią būseną: tariamai nesantis laikomas gyvu, jo dalis „rezervuojama“; paskelbtas nesančiu laikomas mirusiu anksčiau. ¦ Aprēķins ņem vērā šo stāvokli: iespējami prombūtnē esošs tiek uzskatīts par dzīvu, viņa daļa „rezervēta“; par prombūtnē esošu atzīts tiek uzskatīts par mirušu agrāk. ¦ Arvutus arvestab seda olekut: eeldatavalt eemalviibiv loetakse elavaks, tema osa „reserveeritakse“; eemalviibivaks tunnistatu loetakse varem surnuks.
 Présumé absent ¦ Tariamai nesantis ¦ Iespējami prombūtnē ¦ Eeldatavalt eemalviibiv
 Déclaré absent ou jugement de décès ¦ Paskelbtas nesančiu ar mirusiu ¦ Atzīts par prombūtnē esošu vai mirušu ¦ Tunnistatud eemalviibivaks või surnuks
 {name} : statut retenu changé, dévolution recalculée ¦ {name}: priimta būsena pakeista, paveldėjimas perskaičiuotas ¦ {name}: pieņemtais stāvoklis mainīts, mantošana pārrēķināta ¦ {name}: arvestatud olek muudetud, pärimine ümber arvutatud
@@ -251,14 +251,14 @@ Piste ajoutée : Recherche → 🗓 Journal des recherches ¦ Pėdsakas pridėta
 🗂 TABLES DES SUCCESSIONS DES AD ¦ 🗂 ARCHYVŲ PAVELDĖJIMŲ SĄRAŠAI ¦ 🗂 ARHĪVU MANTOJUMU SARAKSTI ¦ 🗂 ARHIIVIDE PÄRANDIREGISTRID
 Dépouiller les tables de successions et absences ¦ Peržiūrėti paveldėjimų ir nebuvimo sąrašus ¦ Pārskatīt mantojumu un prombūtnes sarakstus ¦ Läbi töötada pärandite ja eemalviibimise registrid
 Ajouter au suivi ¦ Įtraukti į stebėseną ¦ Pievienot uzraudzībai ¦ Lisa jälgimisse
-Les tables de successions et absences et les mutations par décès (série Q des Archives départementales) donnent la date et le bureau de chaque succession. Coche les personnes à chercher : une ligne « à faire » chacune. ¦ Paveldėjimų ir nebuvimo sąrašai bei turto perėjimo mirties atveju registrai (departamentų archyvų Q serija) nurodo kiekvieno paveldėjimo datą ir įstaigą. Pažymėk ieškomus asmenis: kiekvienam po eilutę „atlikti“. ¦ Mantojumu un prombūtnes saraksti un nāves gadījuma pārejas reģistri (departamentu arhīvu Q sērija) norāda katra mantojuma datumu un iestādi. Atzīmē meklējamās personas: katrai rinda “jāizdara”. ¦ Pärandite ja eemalviibimise registrid ning surmajärgsete üleminekute registrid (departemangu arhiivide Q-seeria) annavad iga pärandi kuupäeva ja ameti. Märgi otsitavad isikud: igaühele rida „teha”.
+Les tables de successions et absences et les mutations par décès (série Q des Archives départementales) donnent la date et le bureau de chaque succession. Coche les personnes à chercher : une ligne « à faire » chacune. ¦ Paveldėjimų ir nebuvimo sąrašai bei turto perėjimo mirties atveju registrai (departamentų archyvų Q serija) nurodo kiekvieno paveldėjimo datą ir įstaigą. Pažymėk ieškomus asmenis: kiekvienam po eilutę „atlikti“. ¦ Mantojumu un prombūtnes saraksti un nāves gadījuma pārejas reģistri (departamentu arhīvu Q sērija) norāda katra mantojuma datumu un iestādi. Atzīmē meklējamās personas: katrai rinda „jāizdara“. ¦ Pärandite ja eemalviibimise registrid ning surmajärgsete üleminekute registrid (departemangu arhiivide Q-seeria) annavad iga pärandi kuupäeva ja ameti. Märgi otsitavad isikud: igaühele rida „teha“.
 Coche au moins une personne. ¦ Pažymėk bent vieną asmenį. ¦ Atzīmē vismaz vienu personu. ¦ Märgi vähemalt üks isik.
 Tables des successions et absences, mutations par décès (série Q) : {name}{d} ¦ Paveldėjimų ir nebuvimo sąrašai, perėjimai mirties atveju (Q serija): {name}{d} ¦ Mantojumu un prombūtnes saraksti, pārejas nāves gadījumā (Q sērija): {name}{d} ¦ Pärandite ja eemalviibimise registrid, surmajärgsed üleminekud (Q-seeria): {name}{d}
 Tables des successions : {n} à dépouiller ¦ Paveldėjimų sąrašai: {n} peržiūrėti ¦ Mantojumu saraksti: {n} pārskatāmi ¦ Pärandiregistrid: {n} läbi töötada
 {n} ajoutés aux dépouillements ¦ Įtraukta į peržiūras: {n} ¦ Pievienots pārskatiem: {n} ¦ Läbitöötamistesse lisatud: {n}
 État : {s} ¦ Būsena: {s} ¦ Stāvoklis: {s} ¦ Olek: {s}
 📋 LISTE DE CONTRÔLE ¦ 📋 KONTROLINIS SĄRAŠAS ¦ 📋 PĀRBAUDES SARAKSTS ¦ 📋 KONTROLLNIMEKIRI
-Avant « Remis au notaire » ¦ Prieš „Perduota notarui“ ¦ Pirms “Nodots notāram” ¦ Enne olekut „Notarile üle antud”
+Avant « Remis au notaire » ¦ Prieš „Perduota notarui“ ¦ Pirms „Nodots notāram“ ¦ Enne olekut „Notarile üle antud“
 Remis au notaire ¦ Perduota notarui ¦ Nodots notāram ¦ Notarile üle antud
 Remettre quand même ¦ Vis tiek perduoti ¦ Tomēr nodot ¦ Anna siiski üle
 Tout n’est pas prêt : corrige d’abord, ou remets quand même (ce sera noté au journal). ¦ Ne viskas paruošta: pirmiau pataisyk arba vis tiek perduok (bus užrašyta žurnale). ¦ Ne viss ir gatavs: vispirms izlabo vai tomēr nodod (tiks pierakstīts žurnālā). ¦ Kõik pole valmis: paranda esmalt või anna siiski üle (see märgitakse logisse).
@@ -271,7 +271,7 @@ Remise au notaire ¦ Perdavimas notarui ¦ Nodošana notāram ¦ Üleandmine not
 Rendez-vous ¦ Susitikimas ¦ Tikšanās ¦ Kohtumine
 Échéance ajoutée ¦ Terminas pridėtas ¦ Termiņš pievienots ¦ Tähtaeg lisatud
 Échéance supprimée ¦ Terminas ištrintas ¦ Termiņš dzēsts ¦ Tähtaeg kustutatud
-Répertoire des vivants : « ＋ Contact », puis relie la fiche de l’héritier. ¦ Gyvųjų adresynas: „＋ Kontaktas“, paskui susiek įpėdinio įrašą. ¦ Dzīvo adrešu grāmata: “＋ Kontakts”, pēc tam sasaisti mantinieka ierakstu. ¦ Elavate kataloog: „＋ Kontakt”, seejärel seo pärija kirje.
+Répertoire des vivants : « ＋ Contact », puis relie la fiche de l’héritier. ¦ Gyvųjų adresynas: „＋ Kontaktas“, paskui susiek įpėdinio įrašą. ¦ Dzīvo adrešu grāmata: „＋ Kontakts“, pēc tam sasaisti mantinieka ierakstu. ¦ Elavate kataloog: „＋ Kontakt“, seejärel seo pärija kirje.
 Relevé de temps et de frais — {n} ¦ Laiko ir išlaidų ataskaita — {n} ¦ Laika un izdevumu pārskats — {n} ¦ Aja ja kulude aruanne — {n}
 Arbre de dévolution — {n} ¦ Paveldėjimo medis — {n} ¦ Mantošanas koks — {n} ¦ Pärimispuu — {n}
 Arbre de dévolution imprimé ¦ Paveldėjimo medis išspausdintas ¦ Mantošanas koks izdrukāts ¦ Pärimispuu prinditud
@@ -315,7 +315,7 @@ si {name} n’était pas marié avec le défunt (PACS ou union libre) ¦ jei {na
 si {name} est mort avant, représenté par ses descendants ¦ jei {name} mirė anksčiau, jam atstovauja palikuonys ¦ ja {name} nomira agrāk, viņu pārstāv pēcnācēji ¦ kui {name} suri varem, teda esindavad järeltulijad
 si {name} est mort avant sans descendant ¦ jei {name} mirė anksčiau be palikuonių ¦ ja {name} nomira agrāk bez pēcnācējiem ¦ kui {name} suri varem järeltulijateta
 Enfants et descendants, avec représentation ¦ Vaikai ir palikuonys, su atstovavimu ¦ Bērni un pēcnācēji, ar pārstāvību ¦ Lapsed ja järeltulijad, esindusõigusega
-Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Tėvas ir motina, broliai ir seserys bei jų palikuonys („privilegijuoti giminaičiai“) ¦ Tēvs un māte, brāļi un māsas un viņu pēcnācēji (“priviliģētie radinieki”) ¦ Isa ja ema, õed-vennad ja nende järeltulijad („privilegeeritud sugulased”)
+Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Tėvas ir motina, broliai ir seserys bei jų palikuonys („privilegijuoti giminaičiai“) ¦ Tēvs un māte, brāļi un māsas un viņu pēcnācēji („priviliģētie radinieki“) ¦ Isa ja ema, õed-vennad ja nende järeltulijad („privilegeeritud sugulased“)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Kiti protėviai (seneliai…), tėvo / motinos šakų dalijimas ¦ Citi senči (vecvecāki…), tēva / mātes zaru dalīšana ¦ Teised esivanemad (vanavanemad…), isa- / emapoolne jagamine
 Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Dėdės, tetos, pusbroliai… iki 6 laipsnio (745 str.) ¦ Tēvoči, tantes, brālēni… līdz 6. pakāpei (745. pants) ¦ Onud, tädid, nõod… kuni 6. astmeni (§ 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Gyvas mirties metu? Miręs anksčiau? Vaikai? Atsakymas keičia kitų dalis. ¦ Dzīvs nāves brīdī? Miris agrāk? Bērni? Atbilde maina citu daļas. ¦ Elus surma ajal? Suri varem? Lapsed? Vastus muudab teiste osi.
@@ -353,8 +353,8 @@ Chaque héritier a ses actes. ¦ Kiekvienas įpėdinis turi savo dokumentus. ¦ 
 Chaque prédécédé a son acte de décès : {n} manquent. ¦ Kiekvienas anksčiau miręs turi mirties įrašą: trūksta {n}. ¦ Katram agrāk mirušajam ir miršanas reģistrs: trūkst {n}. ¦ Igal varem surnul on surmaakt: puudu {n}.
 Chaque prédécédé a son acte de décès. ¦ Kiekvienas anksčiau miręs turi mirties įrašą. ¦ Katram agrāk mirušajam ir miršanas reģistrs. ¦ Igal varem surnul on surmaakt.
 Les branches inconnues ont une explication. ¦ Nežinomos šakos turi paaiškinimą. ¦ Nezināmajiem zariem ir paskaidrojums. ¦ Tundmatutel harudel on selgitus.
-{n} héritiers ou branches restent « inconnus » sans explication. ¦ „Nežinomų“ įpėdinių ar šakų be paaiškinimo: {n}. ¦ “Nezināmu” mantinieku vai zaru bez paskaidrojuma: {n}. ¦ Selgituseta „tundmatuid” pärijaid või harusid: {n}.
-Aucune branche « inconnue ». ¦ Nėra „nežinomų“ šakų. ¦ Nav “nezināmu” zaru. ¦ „Tundmatut” haru pole.
+{n} héritiers ou branches restent « inconnus » sans explication. ¦ „Nežinomų“ įpėdinių ar šakų be paaiškinimo: {n}. ¦ „Nezināmu“ mantinieku vai zaru bez paskaidrojuma: {n}. ¦ Selgituseta „tundmatuid“ pärijaid või harusid: {n}.
+Aucune branche « inconnue ». ¦ Nėra „nežinomų“ šakų. ¦ Nav „nezināmu“ zaru. ¦ „Tundmatut“ haru pole.
 L’hypothèse retenue est écrite. ¦ Priimta hipotezė užrašyta. ¦ Pieņemtā hipotēze ir pierakstīta. ¦ Valitud oletus on kirja pandud.
 Plusieurs hypothèses : écris celle qui est retenue. ¦ Kelios hipotezės: užrašyk, kuri priimta. ¦ Vairākas hipotēzes: ieraksti, kura pieņemta. ¦ Mitu oletust: kirjuta, milline on valitud.
 Une seule hypothèse. ¦ Viena hipotezė. ¦ Viena hipotēze. ¦ Üks oletus.
@@ -391,18 +391,18 @@ fils de cousin germain ¦ pusbrolio sūnus ¦ brālēna dēls ¦ nõbu poeg
 fille de cousin germain ¦ pusbrolio duktė ¦ brālēna meita ¦ nõbu tütar
 petit-fils de cousin germain ¦ pusbrolio vaikaitis ¦ brālēna mazdēls ¦ nõbu lapselaps (poiss)
 petite-fille de cousin germain ¦ pusbrolio vaikaitė ¦ brālēna mazmeita ¦ nõbu lapselaps (tüdruk)
-grand-oncle ¦ senelio brolis ¦ vectēva brālis ¦ vanaonu
-grand-tante ¦ senelio sesuo ¦ vectēva māsa ¦ vanatädi
+grand-oncle ¦ senelio brolis ¦ vecvecāku brālis ¦ vanaonu
+grand-tante ¦ senelio sesuo ¦ vecvecāku māsa ¦ vanatädi
 cousin germain d’un parent ¦ vieno iš tėvų pusbrolis ¦ viena no vecākiem brālēns ¦ vanema nõbu
 cousine germaine d’un parent ¦ vieno iš tėvų pusseserė ¦ viena no vecākiem māsīca ¦ vanema nõbu
 cousin issu de germains ¦ antros eilės pusbrolis ¦ otrās pakāpes brālēns ¦ teise astme nõbu
 cousine issue de germains ¦ antros eilės pusseserė ¦ otrās pakāpes māsīca ¦ teise astme nõbu
-arrière-grand-oncle ¦ prosenelio brolis ¦ vecvectēva brālis ¦ vanavanaonu
-arrière-grand-tante ¦ prosenelio sesuo ¦ vecvectēva māsa ¦ vanavanatädi
+arrière-grand-oncle ¦ prosenelio brolis ¦ vecvecvecāku brālis ¦ vanavanaonu
+arrière-grand-tante ¦ prosenelio sesuo ¦ vecvecvecāku māsa ¦ vanavanatädi
 cousin germain d’un grand-parent ¦ senelio pusbrolis ¦ vecvecāka brālēns ¦ vanavanema nõbu
 cousine germaine d’un grand-parent ¦ senelio pusseserė ¦ vecvecāka māsīca ¦ vanavanema nõbu
-arrière-arrière-grand-oncle ¦ proprosenelio brolis ¦ vecvecvectēva brālis ¦ vanavanavanaonu
-arrière-arrière-grand-tante ¦ proprosenelio sesuo ¦ vecvecvectēva māsa ¦ vanavanavanatädi
+arrière-arrière-grand-oncle ¦ proprosenelio brolis ¦ vecvecvecvecāku brālis ¦ vanavanavanaonu
+arrière-arrière-grand-tante ¦ proprosenelio sesuo ¦ vecvecvecvecāku māsa ¦ vanavanavanatädi
 frère germain ¦ tikras brolis ¦ īstais brālis ¦ täisvend
 sœur germaine ¦ tikra sesuo ¦ īstā māsa ¦ täisõde
 demi-frère (même père) ¦ įbrolis (tas pats tėvas) ¦ pusbrālis (tas pats tēvs) ¦ poolvend (sama isa)
@@ -411,8 +411,8 @@ demi-frère (même mère) ¦ įbrolis (ta pati motina) ¦ pusbrālis (tā pati m
 demi-sœur (même mère) ¦ įseserė (ta pati motina) ¦ pusmāsa (tā pati māte) ¦ poolõde (sama ema)
 Père, mère, enfant ¦ Tėvas, motina, vaikas ¦ Tēvs, māte, bērns ¦ Isa, ema, laps
 Frère, sœur, grand-parent, petit-enfant ¦ Brolis, sesuo, senelis, vaikaitis ¦ Brālis, māsa, vecvecāks, mazbērns ¦ Vend, õde, vanavanem, lapselaps
-Neveu, nièce, oncle, tante ¦ Sūnėnas, dukterėčia, dėdė, teta ¦ Brāļadēls, māsasmeita, tēvocis, tante ¦ Vennapoeg, õetütar, onu, tädi
-Cousin germain, petit-neveu, grand-oncle ¦ Pusbrolis, brolio vaikaitis, senelio brolis ¦ Brālēns, brāļa mazdēls, vectēva brālis ¦ Nõbu, õe-venna lapselaps, vanaonu
+Neveu, nièce, oncle, tante ¦ Sūnėnas, dukterėčia, dėdė, teta ¦ Brāļadēls / māsasdēls, brāļameita / māsasmeita, tēvocis, tante ¦ Õe- või vennapoeg, õe- või vennatütar, onu, tädi
+Cousin germain, petit-neveu, grand-oncle ¦ Pusbrolis, brolio vaikaitis, senelio brolis ¦ Brālēns, brāļa vai māsas mazdēls, vecvecāku brālis ¦ Nõbu, õe-venna lapselaps, vanaonu
 Enfant de cousin germain ¦ Pusbrolio vaikas ¦ Brālēna bērns ¦ Nõbu laps
 Cousin issu de germains (limite) ¦ Antros eilės pusbrolis (riba) ¦ Otrās pakāpes brālēns (robeža) ¦ Teise astme nõbu (piir)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Nebuvimo prezumpcija: teismas ją nustato, kai asmuo nustojo pasirodyti ir neduoda žinių. Jis laikomas gyvu; jo dalis rezervuojama ir valdoma. ¦ Prombūtnes prezumpcija: tiesa to konstatē, ja persona vairs neparādās un nedod ziņas. Viņu uzskata par dzīvu; viņa daļa tiek rezervēta un pārvaldīta. ¦ Eemalviibimise eeldus: kohus tuvastab selle, kui isik on lakanud ilmumast ja teateid andmast. Teda peetakse elavaks; tema osa reserveeritakse ja seda hallatakse.
@@ -459,7 +459,7 @@ Sans objet ¦ Netaikoma ¦ Neattiecas ¦ Ei kohaldu
 02 — HÉRITIERS ¦ 02 — ĮPĖDINIAI ¦ 02 — MANTINIEKI ¦ 02 — PÄRIJAD
 Généalogiste successoral ¦ Paveldėjimo genealogas ¦ Mantojuma ģenealogs ¦ Pärimisgenealoog
 Retrouver les héritiers d’une personne décédée, pour un notaire. ¦ Surasti mirusio asmens įpėdinius notarui. ¦ Atrast mirušas personas mantiniekus notāram. ¦ Lahkunu pärijate otsimine notarile.
-+ ⚖️ Successions (Dossiers · Héritiers à contacter · Courriers). Premier écran : « Ouvrir un dossier ». ¦ + ⚖️ Palikimai (Bylos · Įpėdiniai, su kuriais susisiekti · Laiškai). Pirmas ekranas: „Atidaryti bylą“. ¦ + ⚖️ Mantojumi (Lietas · Sazināmie mantinieki · Vēstules). Pirmais ekrāns: “Atvērt lietu”. ¦ + ⚖️ Pärandid (Toimikud · Pärijad, kellega ühendust võtta · Kirjad). Esimene ekraan: „Ava toimik”.
++ ⚖️ Successions (Dossiers · Héritiers à contacter · Courriers). Premier écran : « Ouvrir un dossier ». ¦ + ⚖️ Palikimai (Bylos · Įpėdiniai, su kuriais susisiekti · Laiškai). Pirmas ekranas: „Atidaryti bylą“. ¦ + ⚖️ Mantojumi (Lietas · Sazināmie mantinieki · Vēstules). Pirmais ekrāns: „Atvērt lietu“. ¦ + ⚖️ Pärandid (Toimikud · Pärijad, kellega ühendust võtta · Kirjad). Esimene ekraan: „Ava toimik“.
 ⚖️ Successions : dossiers, héritiers à contacter, courriers. ¦ ⚖️ Palikimai: bylos, įpėdiniai, su kuriais susisiekti, laiškai. ¦ ⚖️ Mantojumi: lietas, sazināmie mantinieki, vēstules. ¦ ⚖️ Pärandid: toimikud, pärijad, kellega ühendust võtta, kirjad.
 ⚖️ Successions ¦ ⚖️ Paveldėjimai ¦ ⚖️ Mantojumi ¦ ⚖️ Pärandid
 Vivants ¦ Gyvieji ¦ Dzīvie ¦ Elavad
@@ -472,7 +472,7 @@ premier contact, sans nommer le défunt ¦ pirmasis kontaktas, neįvardijant mir
 Il y a déjà un dossier pour cette personne. ¦ Šiam asmeniui byla jau yra. ¦ Šai personai jau ir lieta. ¦ Sellele isikule on juba toimik.
 Date d’ouverture incorrecte. ¦ Neteisinga atidarymo data. ¦ Nepareizs atvēršanas datums. ¦ Vale avamiskuupäev.
 Notaire introuvable. ¦ Notaras nerastas. ¦ Notārs nav atrasts. ¦ Notarit ei leitud.
-Passe d’abord par la liste de contrôle avant « Remis au notaire ». ¦ Pirmiau pereik kontrolinį sąrašą prieš „Perduota notarui“. ¦ Vispirms izej cauri pārbaudes sarakstam pirms “Nodots notāram”. ¦ Läbi esmalt kontrollnimekiri enne olekut „Notarile üle antud”.
+Passe d’abord par la liste de contrôle avant « Remis au notaire ». ¦ Pirmiau pereik kontrolinį sąrašą prieš „Perduota notarui“. ¦ Vispirms izej cauri pārbaudes sarakstam pirms „Nodots notāram“. ¦ Läbi esmalt kontrollnimekiri enne olekut „Notarile üle antud“.
 Ce dossier est archivé. ¦ Ši byla archyvuota. ¦ Šī lieta ir arhivēta. ¦ See toimik on arhiveeritud.
 Valeur inconnue. ¦ Nežinoma reikšmė. ¦ Nezināma vērtība. ¦ Tundmatu väärtus.
 Pièce inconnue. ¦ Nežinomas dokumentas. ¦ Nezināms dokuments. ¦ Tundmatu dokument.
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Archyvuoti galima tik uždarytą by
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Peržiūros režimas: paveldėjimo bylos nerodomos. ¦ Skatīšanas režīms: mantojuma lietas netiek rādītas. ¦ Vaatamisrežiim: pärimistoimikuid ei näidata.
 Rien à noter. ¦ Nėra ko užrašyti. ¦ Nav ko pierakstīt. ¦ Pole midagi märkida.
 Calcul manquant. ¦ Trūksta skaičiavimo. ¦ Trūkst aprēķina. ¦ Arvutus puudub.
-Dossiers ¦ Bylos ¦ Lietas ¦ Toimikud
+Dossiers ¦ Aplankai ¦ Mapes ¦ Kaustad
 Héritiers à contacter ¦ Įpėdiniai, su kuriais susisiekti ¦ Sazināmie mantinieki ¦ Pärijad, kellega ühendust võtta
 Que montrer ¦ Ką rodyti ¦ Ko rādīt ¦ Mida näidata
 Lecture des héritiers… ¦ Skaitomi įpėdiniai… ¦ Lasa mantiniekus… ¦ Pärijate lugemine…
@@ -706,9 +706,9 @@ Le défunt reste dans son dossier. ¦ Palikėjas lieka savo byloje. ¦ Mantojuma
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Asmenys ¦ 🧑‍🤝‍🧑 Personas ¦ 🧑‍🤝‍🧑 Isikud
 Dossiers de succession (usage successoral seulement) ¦ Paveldėjimo bylos (tik paveldėjimo naudojimui) ¦ Mantojuma lietas (tikai mantojuma lietojumam) ¦ Pärimistoimikud (ainult pärimisgenealoogi kasutuses)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Nerandamas ¦ Nav atrodams ¦ Leidmatu
+Introuvable ¦ Nerasta ¦ Nav atrasts ¦ Leidmatu
 Ne répond pas ¦ Neatsako ¦ Neatbild ¦ Ei vasta
-introuvable ¦ nerandamas ¦ nav atrodams ¦ leidmatu
+introuvable ¦ nesurandamas ¦ nav atrodams ¦ leidmatu
 ne répond pas ¦ neatsako ¦ neatbild ¦ ei vasta
 rien de noté ¦ nieko nepažymėta ¦ nekas nav atzīmēts ¦ midagi pole märgitud
 depuis le {d} ¦ nuo {d} ¦ kopš {d} ¦ alates {d}
@@ -793,7 +793,7 @@ Points prêts : {n} sur {m} ¦ Paruošti punktai: {n} iš {m} ¦ Gatavie punkti:
 Manque : {n} ¦ Trūksta: {n} ¦ Trūkst: {n} ¦ Puudub: {n}
 📋 AVANT DE REMETTRE ¦ 📋 PRIEŠ PERDUODANT ¦ 📋 PIRMS NODOŠANAS ¦ 📋 ENNE ÜLEANDMIST
 Avant de remettre · {n} ¦ Prieš perduodant · {n} ¦ Pirms nodošanas · {n} ¦ Enne üleandmist · {n}
-Passer à « Remis au notaire » ¦ Perjungti į „Perduota notarui“ ¦ Pārslēgt uz “Nodots notāram” ¦ Lülita olekusse „Notarile üle antud”
+Passer à « Remis au notaire » ¦ Perjungti į „Perduota notarui“ ¦ Pārslēgt uz „Nodots notāram“ ¦ Lülita olekusse „Notarile üle antud“
 Ça avertit, ça n’empêche pas : tu peux remettre quand même, ce sera noté au journal. ¦ Įspėja, nedraudžia: vis tiek gali perduoti, tai bus užrašyta žurnale. ¦ Brīdina, neliedz: vari tomēr nodot, tas tiks pierakstīts žurnālā. ¦ See hoiatab, ei takista: võid ikkagi üle anda, see märgitakse logisse.
 🖨 Imprimer quand même ¦ 🖨 Vis tiek spausdinti ¦ 🖨 Tomēr drukāt ¦ 🖨 Prindi ikkagi
 Montant ¦ Suma ¦ Summa ¦ Summa
@@ -814,7 +814,7 @@ Fractions ¦ Trupmenos ¦ Daļskaitļi ¦ Murrud
 Actif net à partager (tapé par toi) ¦ Dalijamas grynasis turtas (įrašytas tavęs) ¦ Sadalāmie tīrie aktīvi (ierakstīti tevis) ¦ Jagatav netovara (sinu sisestatud)
 D’après le notaire. Pas gardé : effacé quand tu fermes le dossier. ¦ Pagal notarą. Nesaugoma: ištrinama, kai uždarai bylą. ¦ Pēc notāra. Netiek saglabāts: dzēsts, kad aizver lietu. ¦ Notari järgi. Ei salvestata: kustutatakse, kui toimiku sulged.
 Hors droits de succession et frais : l’app ne calcule pas l’impôt. Ces montants sont un ordre d’idée, à faire vérifier par le notaire. ¦ Be paveldėjimo mokesčio ir išlaidų: programėlė mokesčio neskaičiuoja. Šios sumos yra apytikslės, jas turi patikrinti notaras. ¦ Bez mantojuma nodokļa un izdevumiem: lietotne nodokli nerēķina. Šīs summas ir aptuvenas, tās jāpārbauda notāram. ¦ Ilma pärandimaksu ja kuludeta: rakendus maksu ei arvuta. Need summad on ligikaudsed, notar peab need üle kontrollima.
-Commission = le % écrit dans « ＋ Honoraires d’un contrat » × le montant, arrondie au centime le plus proche, sans TVA ajoutée ; reste = montant − commission. ¦ Komisinis = procentas, įrašytas „＋ Sutarties atlygis“ × suma, suapvalinta iki artimiausio cento, be pridėto PVM; lieka = suma − komisinis. ¦ Komisija = “＋ Līguma atlīdzība” ierakstītais % × summa, noapaļota līdz tuvākajam centam, bez pievienota PVN; paliek = summa − komisija. ¦ Vahendustasu = „＋ Lepingu tasu” alla kirjutatud % × summa, ümardatud lähima sendini, ilma lisatud käibemaksuta; jääb = summa − vahendustasu.
+Commission = le % écrit dans « ＋ Honoraires d’un contrat » × le montant, arrondie au centime le plus proche, sans TVA ajoutée ; reste = montant − commission. ¦ Komisinis = procentas, įrašytas „＋ Sutarties atlygis“ × suma, suapvalinta iki artimiausio cento, be pridėto PVM; lieka = suma − komisinis. ¦ Komisija = „＋ Līguma atlīdzība“ ierakstītais % × summa, noapaļota līdz tuvākajam centam, bez pievienota PVN; paliek = summa − komisija. ¦ Vahendustasu = „＋ Lepingu tasu“ alla kirjutatud % × summa, ümardatud lähima sendini, ilma lisatud käibemaksuta; jääb = summa − vahendustasu.
 Tableau copié. ¦ Lentelė nukopijuota. ¦ Tabula nokopēta. ¦ Tabel kopeeritud.
 Parts en euros — {n} ¦ Dalys eurais — {n} ¦ Daļas eiro — {n} ¦ Osad eurodes — {n}
 Parts en euros imprimées ¦ Dalys eurais išspausdintos ¦ Daļas eiro izdrukātas ¦ Osad eurodes prinditud
@@ -869,7 +869,7 @@ Taux horaire pour le relevé (facultatif, pas gardé) ¦ Valandinis įkainis ata
 ✎ Modifier la ligne ¦ ✎ Keisti eilutę ¦ ✎ Mainīt rindu ¦ ✎ Muuda rida
 Ligne modifiée ¦ Eilutė pakeista ¦ Rinda mainīta ¦ Rida muudetud
 Temps × taux horaire ({r} € / h) : {s} ¦ Laikas × valandinis įkainis ({r} € / h): {s} ¦ Laiks × stundas likme ({r} € / h): {s} ¦ Aeg × tunnihind ({r} € / h): {s}
-Ajouté depuis « ＋ Ajouter un onglet ». ¦ Pridėta per „＋ Pridėti kortelę“. ¦ Pievienots no “＋ Pievienot cilni”. ¦ Lisatud kohast „＋ Lisa vahekaart”.
+Ajouté depuis « ＋ Ajouter un onglet ». ¦ Pridėta per „＋ Pridėti kortelę“. ¦ Pievienots no „＋ Pievienot cilni“. ¦ Lisatud kohast „＋ Lisa vahekaart“.
 ✓ Onglet « {name} » ajouté ¦ ✓ Kortelė „{name}“ pridėta ¦ ✓ Cilne „{name}“ pievienota ¦ ✓ Vahekaart „{name}“ lisatud
 Onglet « {name} » caché ¦ Kortelė „{name}“ paslėpta ¦ Cilne „{name}“ paslēpta ¦ Vahekaart „{name}“ peidetud
 conseillé pour toi ¦ rekomenduojama tau ¦ ieteikta tev ¦ soovitatud sulle
@@ -914,7 +914,7 @@ Aucun héritier vivant à joindre ¦ Nėra gyvo įpėdinio, su kuriuo susisiekti
 Contrats signés (ou refus noté) : {n} sur {m} ¦ Pasirašytos sutartys (arba užrašytas atsisakymas): {n} iš {m} ¦ Parakstīti līgumi (vai pierakstīts atteikums): {n} no {m} ¦ Allkirjastatud lepingud (või märgitud keeldumine): {n}/{m}
 Aucun contrat à faire signer ¦ Nėra sutarties pasirašyti ¦ Nav līguma, ko parakstīt ¦ Pole lepingut allkirjastamiseks
 Contrats pas encore signés : {n} ¦ Dar nepasirašytos sutartys: {n} ¦ Vēl neparakstīti līgumi: {n} ¦ Veel allkirjastamata lepingud: {n}
-{name} a répondu « oui », pas de date de signature ¦ {name} atsakė „taip“, be pasirašymo datos ¦ {name} atbildēja “jā”, bez paraksta datuma ¦ {name} vastas „jah”, allkirjastamise kuupäev puudub
+{name} a répondu « oui », pas de date de signature ¦ {name} atsakė „taip“, be pasirašymo datos ¦ {name} atbildēja „jā“, bez paraksta datuma ¦ {name} vastas „jah“, allkirjastamise kuupäev puudub
 Héritiers introuvables ou silencieux : {n} ¦ Nerandami arba neatsakantys įpėdiniai: {n} ¦ Neatrodami vai neatbildoši mantinieki: {n} ¦ Leidmata või mittevastavad pärijad: {n}
 Parts : le total fait bien 1 ¦ Dalys: suma tikrai lygi 1 ¦ Daļas: kopsumma tiešām ir 1 ¦ Osad: kogusumma on tõesti 1
 Les parts ne totalisent pas 1 : à revoir ¦ Dalys nesudaro 1: peržiūrėti ¦ Daļas nedod 1: jāpārskata ¦ Osad ei anna kokku 1: üle vaadata
@@ -922,7 +922,7 @@ Les parts ne totalisent pas 1 : à revoir ¦ Dalys nesudaro 1: peržiūrėti ¦ 
 Aucune échéance en retard ¦ Nėra vėluojančių terminų ¦ Nav nokavētu termiņu ¦ Hilinenud tähtaegu pole
 Remis au notaire avec {miss} manque(s) et {warn} point(s) à revoir ({what}) ¦ Perduota notarui, trūksta: {miss}, peržiūrėti: {warn} ({what}) ¦ Nodots notāram, trūkst: {miss}, jāpārskata: {warn} ({what}) ¦ Notarile üle antud, puudub: {miss}, üle vaadata: {warn} ({what})
 Madame ¦ Ponia ¦ Kundze ¦ Proua
-Monsieur ¦ Pone ¦ Kungs ¦ Härra
+Monsieur ¦ Ponas ¦ Kungs ¦ Härra
 Tes photos, actes, lettres de A à Z, rangés en dossiers. ¦ Tavo nuotraukos, dokumentai, laiškai nuo A iki Ž, sudėti į aplankus. ¦ Tavas fotogrāfijas, dokumenti, vēstules no A līdz Ž, sakārtoti mapēs. ¦ Sinu fotod, dokumendid, kirjad A-st Ö-ni, kaustadesse sorditud.
 Lettres à ouvrir plus tard, recettes, musée de famille. ¦ Vėliau atidaromi laiškai, receptai, šeimos muziejus. ¦ Vēstules atvēršanai vēlāk, receptes, ģimenes muzejs. ¦ Hiljem avatavad kirjad, retseptid, perekonna muuseum.
 Fiches thématiques : un métier, une guerre, un village. ¦ Teminės kortelės: amatas, karas, kaimas. ¦ Tematiskās kartītes: amats, karš, ciems. ¦ Teemakaardid: amet, sõda, küla.
@@ -963,7 +963,7 @@ Listes → Employeurs ¦ Sąrašai → Darbdaviai ¦ Saraksti → Darba devēji 
 Des parties de l’app, cachées au départ ¦ Programėlės dalys, iš pradžių paslėptos ¦ Lietotnes daļas, sākumā paslēptas ¦ Rakenduse osad, alguses peidetud
 Elles existent déjà : cocher les montre dans le menu. ¦ Jos jau yra: pažymėjus jos rodomos meniu. ¦ Tās jau pastāv: atzīmējot tās parādās izvēlnē. ¦ Need on juba olemas: märkimine näitab neid menüüs.
 Un raccourci vers une liste ¦ Nuoroda į sąrašą ¦ Saīsne uz sarakstu ¦ Otsetee loendisse
-Il devient un « onglet à soi » (Éditeur d’onglets). ¦ Ji tampa „tavo kortele“ (Kortelių redaktorius). ¦ Tā kļūst par “tavu cilni” (Cilņu redaktors). ¦ Sellest saab „oma vahekaart” (Vahekaartide redaktor).
+Il devient un « onglet à soi » (Éditeur d’onglets). ¦ Ji tampa „tavo kortele“ (Kortelių redaktorius). ¦ Tā kļūst par „tavu cilni“ (Cilņu redaktors). ¦ Sellest saab „oma vahekaart“ (Vahekaartide redaktor).
 Un raccourci vers un outil ¦ Nuoroda į įrankį ¦ Saīsne uz rīku ¦ Otsetee tööriista juurde
 Chaîne par héritier ¦ Kiekvieno įpėdinio grandinė ¦ Katra mantinieka ķēde ¦ Iga pärija ahel
 ✉️ Contactés ¦ ✉️ Susisiekta ¦ ✉️ Sazinātie ¦ ✉️ Kontakteeritud

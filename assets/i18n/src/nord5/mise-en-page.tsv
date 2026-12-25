@@ -20,7 +20,7 @@ Lumière crue ¦ Tvrdo svjetlo ¦ Trda svetloba
 Densité couleur − ¦ Zatamnjenje boje ¦ Zatemnitev barve
 Densité couleur + ¦ Posvjetljenje boje ¦ Posvetlitev barve
 Différence ¦ Razlika ¦ Razlika
-Luminosité ¦ Svjetlina ¦ Svetilnost
+Luminosité ¦ Svjetlina ¦ Svetlost
 Pointillés ¦ Točkasto ¦ Pikčasto
 Aucun habillage ¦ Bez obtjecanja ¦ Brez obtekanja
 Autour du cadre ¦ Oko okvira ¦ Okoli okvirja
@@ -313,7 +313,7 @@ QR code modifié ¦ QR kod izmijenjen ¦ Koda QR spremenjena
 QR code inséré ¦ QR kod umetnut ¦ Koda QR vstavljena
 ▦ QR code : tire un coin pour la taille (il reste carré) ; double-clic pour le modifier. ¦ ▦ QR kod: povuci kut za veličinu (ostaje kvadratan); dvostruki klik za uređivanje. ¦ ▦ Koda QR: povleci vogal za velikost (ostane kvadratna); dvoklikni za urejanje.
 🪪 Son identité en texte : « {x} » ¦ 🪪 Njezin identitet kao tekst: „{x}” ¦ 🪪 Identiteta kot besedilo: »{x}«
-Repères ¦ Vodilice ¦ Vodila
+Repères ¦ Prekretnice ¦ Mejniki
 Page modèle de publipostage ¦ Predložak stranice za cirkularno pismo ¦ Vzorčna stran za spajanje dokumentov
 📨 Page modèle posée : change la mise en forme à ton goût, puis Page → « Publipostage ». ¦ 📨 Predložak stranice postavljen: promijeni oblikovanje po svojem ukusu, zatim Stranica → „Cirkularno pismo”. ¦ 📨 Vzorčna stran postavljena: oblikovanje spremeni po svojem okusu, nato Stran → »Spajanje dokumentov«.
 Gabarit « {name} » ¦ Predložak „{name}” ¦ Predloga »{name}«
@@ -893,7 +893,7 @@ un baptême ¦ krštenje ¦ krst
 un décès ¦ smrt ¦ smrt
 une inhumation ¦ pokop ¦ pokop
 un mariage ¦ vjenčanje ¦ poroko
-Produit ¦ Množenje ¦ Množenje
+Produit ¦ Pomnoži ¦ Pomnoži
 Incrustation ¦ Preklapanje ¦ Prekrivanje
 Obscurcir ¦ Zatamni ¦ Potemni
 Exclusion ¦ Isključivanje ¦ Izključitev
@@ -906,7 +906,7 @@ Tirets longs ¦ Duge crtice ¦ Dolge črtice
 Sobre (simple trait) ¦ Jednostavno (jedna crta) ¦ Preprosto (ena črta)
 Cartouche (double filet) ¦ Kartuša (dvostruka crta) ¦ Kartuša (dvojna črta)
 Calques ¦ Slojevi ¦ Plasti
-Objet ¦ Objekt ¦ Predmet
+Objet ¦ Predmet ¦ Predmet
 Liens ¦ Poveznice ¦ Povezave
 Historique ¦ Povijest ¦ Zgodovina
 Premier plan ¦ Prvi plan ¦ Ospredje
@@ -954,7 +954,7 @@ Pages simples ¦ Pojedinačne stranice ¦ Posamezne strani
 Traits de coupe ¦ Oznake za rezanje ¦ Rezalne oznake
 Gabarits ¦ Predlošci ¦ Predloge
 Page sans gabarit ¦ Stranica bez predloška ¦ Stran brez predloge
-↑ Avancer ¦ ↑ Pomakni naprijed ¦ ↑ Premakni naprej
+↑ Avancer ¦ ↑ Ranije ¦ ↑ Prej
 ↓ Reculer ¦ ↓ Pomakni natrag ¦ ↓ Premakni nazaj
 Cacher ¦ Sakrij ¦ Skrij
 Montrer ¦ Prikaži ¦ Prikaži
@@ -962,7 +962,7 @@ Angle ¦ Kut ¦ Kot
 ⇋ Miroir H ¦ ⇋ Zrcali vodoravno ¦ ⇋ Zrcali vodoravno
 ⇵ Miroir V ¦ ⇵ Zrcali okomito ¦ ⇵ Zrcali navpično
 Bouts ¦ Krajevi ¦ Konci
-Droits ¦ Ravni ¦ Ravni
+Droits ¦ Prava ¦ Pravice
 Arrondis ¦ Zaobljeni ¦ Zaobljeni
 Angles ¦ Kutovi ¦ Vogali
 Pointus ¦ Šiljasti ¦ Koničasti
@@ -975,7 +975,7 @@ Courbe douce ¦ Glatka krivulja ¦ Gladka krivulja
 Distance ¦ Udaljenost ¦ Razdalja
 🌳 Arbre (objet dynamique) ¦ 🌳 Stablo (dinamički objekt) ¦ 🌳 Drevo (dinamični predmet)
 🔗 Objet dynamique ¦ 🔗 Dinamički objekt ¦ 🔗 Dinamični predmet
-Vider ¦ Isprazni ¦ Izprazni
+Vider ¦ Očisti ¦ Počisti
 Ajustement ¦ Prilagodba ¦ Prilagoditev
 Bloc de texte ¦ Tekstni okvir ¦ Besedilni okvir
 Vertical ¦ Okomito ¦ Navpično
@@ -991,7 +991,7 @@ Interlignage ¦ Prored ¦ Razmik med vrsticami
 Approche ¦ Razmak slova ¦ Razmik črk
 Ligne de base ¦ Osnovna linija ¦ Osnovnica
 Capitales ¦ Velika slova ¦ Velike črke
-Normales ¦ Normalna ¦ Navadne
+Normales ¦ Normalno ¦ Navadno
 Couleur libre ¦ Slobodna boja ¦ Prosta barva
 Retrait droit ¦ Desna uvlaka ¦ Desni zamik
 Nuancier ¦ Paleta ¦ Paleta

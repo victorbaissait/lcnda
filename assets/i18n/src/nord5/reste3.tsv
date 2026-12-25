@@ -874,7 +874,7 @@ Circuit remis à faire. ¦ Putovanje je vraćeno u za napraviti. ¦ Krožno poto
 cette personne seulement ¦ samo ova osoba ¦ samo ta oseba
 et ses ascendants ¦ i njezini preci ¦ in njeni predniki
 et ses descendants ¦ i njezini potomci ¦ in njeni potomci
-sur ¦ na ¦ na
+sur ¦ od ¦ od
 Modifier le circuit ¦ Uredi putovanje ¦ Uredi krožno potovanje
 Nouveau circuit ¦ Novo putovanje ¦ Novo krožno potovanje
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Brive-la-Gaillarde (hotel, kuća za odmor…) ¦ Brive-la-Gaillarde (hotel, počitniška hiša …)
@@ -1147,7 +1147,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Traži… (ime, ratno im
 Déporté ¦ Deportiran ¦ Deportiran
 Date d’entrée en résistance ¦ Datum ulaska u pokret otpora ¦ Datum vstopa v odporniško gibanje
 =résistant ¦ pripadnik pokreta otpora|pripadnika pokreta otpora|pripadnika pokreta otpora ¦ pripadnik odporniškega gibanja|pripadnika odporniškega gibanja|pripadniki odporniškega gibanja|pripadnikov odporniškega gibanja
-arrêté ¦ uhićen ¦ aretiran
+arrêté ¦ zaustavljen ¦ ustavljen
 Aucun résistant ne correspond ¦ Nijedan pripadnik pokreta otpora ne odgovara ¦ Noben pripadnik odporniškega gibanja ne ustreza
 Un nom, une cote, un titre ¦ Ime, signatura, naslov ¦ Ime, signatura, naslov
 Un récit, une transcription, des souvenirs ¦ Priča, prijepis, uspomene ¦ Zgodba, prepis, spomini
@@ -1227,7 +1227,7 @@ résolue ¦ riješen ¦ rešena
 Les signatures relevées. ¦ Zabilježeni potpisi. ¦ Zabeleženi podpisi.
 Ce que la personne a créé. ¦ Što je osoba stvorila. ¦ Kar je oseba ustvarila.
 Où elle se trouve ¦ Gdje se nalazi ¦ Kje se nahaja
-écrit ¦ pisano ¦ pisno
+écrit ¦ pisanje ¦ pisanje
 Les biens inventoriés. ¦ Popisana imovina. ¦ Popisano premoženje.
 Le garde ¦ Čuva ga ¦ Hrani ga
 Les originaux gardés dans la famille. ¦ Izvornici koji se čuvaju u obitelji. ¦ Izvirniki, ki jih hrani družina.

@@ -88,7 +88,7 @@ Téléphone portable ¦ Farsími
 Téléphone fixe ¦ Heimasími
 Réunion de famille ¦ Ættarmót
 Pas encore contacté ¦ Ekki haft samband enn
-Invité ¦ Boðið
+Invité ¦ Gestur
 Présence confirmée ¦ Mæting staðfest
 Ne participe pas ¦ Tekur ekki þátt
 À contacter ¦ Á eftir að hafa samband
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Breytingarnar koma í stað þessa tengil
 Pays lié, si utile ¦ Tengt land, ef gagnlegt
 France, Belgique… ¦ Frakkland, Belgía…
 Accès ¦ Aðgangur
-Public ¦ Opinn
+Public ¦ Áhorfendur
 privé ¦ lokaður
 Privé ¦ Lokaður
 Coût ¦ Kostnaður
@@ -692,7 +692,7 @@ Document d’archives ¦ Skjalasafnsgagn
 📖 en cours de lecture ¦ 📖 í lestri
 ✅ exploité ¦ ✅ nýtt
 idée ¦ hugmynd
-plan ¦ efnisgrind
+plan ¦ áætlun
 premier jet ¦ fyrsta uppkast
 relu ¦ yfirlesið
 fini ¦ lokið
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Stillingar → Rannsóknarsmiðja
 ENQUÊTES ¦ ATHUGANIR
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Til að skrifa doktorsritgerð, bók, grein eða undirbúa sýningu: verkefni, möppur þess og undirmöppur án takmarka (hlutar, kaflar, heimildir…) og allt sem þú setur í þær — tilvísanir, skjöl, koparstungur, tilvitnanir, athugasemdir, einstaklingar úr gagnagrunninum þínum, staðir, dagsetningar, verkefni, uppköst. Tilbúin heimildaskrá, tímalína, kort.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Til dæmis „Les montreurs de vues d’optique, XVIIIe-XIXe siècles“.
-Mémoire ¦ Lokaritgerð
+Mémoire ¦ Minni
 Exposition ¦ Sýning
 Nouveau projet ¦ Nýtt verkefni
 Modifier le projet ¦ Breyta verkefninu
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ orð, nafn…
 Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ heiti möppu (með undirmöppum hennar)
 Inverser : tout sauf ça ¦ Snúa við: allt nema þetta
-pas ¦ ekki
+pas ¦ skref
 Nouvelle vue ¦ Ný sýn
 Une vue est un filtre ¦ Sýn er sía
 Tu veux plutôt ¦ Viltu frekar
@@ -1155,7 +1155,7 @@ Battue supprimée. ¦ Leit eytt.
 Retirer ce média de la piste ¦ Fjarlægja þennan miðil úr vísbendingunni
 Aucun média lié ¦ Enginn tengdur miðill
 Renommer le dossier ¦ Endurnefna möppuna
-Pièces ¦ Gögn
+Pièces ¦ Skjöl
 au total ¦ alls
 Voir l’arborescence complète des dossiers ¦ Skoða allt möpputréð
 Racine des pièces ¦ Rót gagnanna
@@ -1355,7 +1355,7 @@ Colle le lien de la fiche (ou son texte, plus bas). ¦ Límdu tengil spjaldsins 
 Montrer ce site dans la fenêtre de recherche ¦ Sýna þennan vef í leitarglugganum
 📒 Mon cercle généalogique, par département ¦ 📒 Ættfræðifélagið mitt, eftir sýslu
 Le n° du département puis l’adresse du site de son cercle (ses relevés). Une ligne par département. ¦ Númer sýslunnar og síðan slóð á vef ættfræðifélags hennar (skráningar þess). Ein lína fyrir hverja sýslu.
-Adresse du cercle ¦ Slóð félagsins
+Adresse du cercle ¦ Heimilisfang félagsins
 ⭐ Mes sites ¦ ⭐ Vefirnir mínir
 Ajoute ici le site d’une association, d’une bibliothèque ou d’un relevé que tu connais. ¦ Bættu hér við vef félags, bókasafns eða skráningar sem þú þekkir.
 Cercle généalogique du Finistère ¦ Cercle généalogique du Finistère
@@ -1530,7 +1530,7 @@ cote {c} ¦ safnmark {c}
 prévue le {date} ¦ áætlað {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Ekkert skoðað þar enn. Skráningar, heimsóknir og beiðnir þar sem skjalasafnið er „{name}“ (eða eitt af öðrum nöfnum þess) birtast hér.
 Résolu ¦ Leyst
-Abandonné ¦ Hætt við
+Abandonné ¦ Yfirgefið
 ses deux parents ¦ báðir foreldrar
 rien (marqué à la main) ¦ ekkert (merkt handvirkt)
 {service} — état civil et registres paroissiaux ¦ {service} — þjóðskrá og kirkjubækur

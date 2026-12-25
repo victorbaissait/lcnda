@@ -56,10 +56,10 @@ Un autre cousin a donné la même réponse ¦ Drugi je rođak dao isti odgovor �
 Désaccord ¦ Neslaganje ¦ Neujemanje
 Un autre cousin a répondu autre chose ¦ Drugi je rođak odgovorio nešto drugo ¦ Drug sorodnik je odgovoril nekaj drugega
 selon {who} ¦ prema: {who} ¦ po: {who}
-ton cousin ¦ tvoj rođak ¦ tvoj sorodnik
+ton cousin ¦ tvoj rođak ¦ tvoj bratranec
 ✓ Pareil pour {list} ¦ ✓ Isto za {list} ¦ ✓ Enako za {list}
-un cousin ¦ rođak ¦ sorodnik
-Un cousin ¦ Rođak ¦ Sorodnik
+un cousin ¦ rođak ¦ bratranec
+Un cousin ¦ Rođak ¦ Bratranec
 Aujourd’hui sur la photo : <b>{name}</b> ¦ Sada na fotografiji: <b>{name}</b> ¦ Zdaj na fotografiji: <b>{name}</b>
 Peut-être : ¦ Možda: ¦ Morda:
 Que faire de cette réponse ? ¦ Što s ovim odgovorom? ¦ Kaj s tem odgovorom?
@@ -75,7 +75,7 @@ Des cousins ne sont pas d’accord sur certains visages (⚠️) : regarde bien 
 Choisis la fiche de cette personne (ou « Plus tard »). ¦ Odaberi zapis ove osobe (ili „Kasnije”). ¦ Izberi zapis te osebe (ali »Pozneje«).
 {faces} (réponses de {who}) ¦ {faces} (odgovori od {who}) ¦ {faces} (odgovori od {who})
 Réponses de {who} gardées avec la demande. ¦ Odgovori od {who} spremljeni su uz zahtjev. ¦ Odgovori od {who} so shranjeni s prošnjo.
-cousins ¦ rođaci ¦ sorodniki
+cousins ¦ rođaci ¦ bratranci in sestrične
 Envoyé, en attente des réponses ¦ Poslano, čeka se na odgovore ¦ Poslano, čaka na odgovore
 Demande « {title} » supprimée ¦ Zahtjev „{title}” je izbrisan ¦ Prošnja »{title}« je izbrisana
 Demander qui c’est ¦ Pitaj tko je to ¦ Vprašaj, kdo je to
@@ -149,7 +149,7 @@ Corbeille : les autres photos sont retirées de la liste des médias (le fichier
 Plus haut : l’app propose aussi des photos plus retouchées ou plus recadrées (plus de fausses alertes). Plus bas : seulement les doublons évidents. ¦ Više: aplikacija predlaže i jače obrađene ili jače izrezane fotografije (više lažnih uzbuna). Niže: samo očiti duplikati. ¦ Višje: aplikacija predlaga tudi bolj retuširane ali bolj obrezane fotografije (več lažnih alarmov). Nižje: samo očitni dvojniki.
 Pas des doublons ¦ Nisu duplikati ¦ Niso dvojniki
 Corbeille des doublons ¦ Koš duplikata ¦ Koš dvojnikov
-＝ Parfaits ¦ ＝ Savršeni ¦ ＝ Popolni
+＝ Parfaits ¦ ＝ Točni ¦ ＝ Natančni
 🎨 Retouchés ¦ 🎨 Obrađeni ¦ 🎨 Retuširani
 ⬚ Recadrés / zoomés ¦ ⬚ Izrezani / uvećani ¦ ⬚ Obrezani / povečani
 ↔ Redimensionnés ¦ ↔ Promijenjene veličine ¦ ↔ S spremenjeno velikostjo

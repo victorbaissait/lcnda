@@ -105,7 +105,7 @@ choisis ▾ ¦ odaberi ▾ ¦ izberi ▾
 Relier à {name} ({meta}) ¦ Poveži sa: {name} ({meta}) ¦ Poveži z: {name} ({meta})
 Laisser de côté ¦ Izostavi ¦ Izpusti
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Neki retci nalikuju na više zapisa: odaberi pravi (inače se izostavljaju). ¦ Nekatere vrstice so podobne več zapisom: izberi pravega (sicer bodo izpuščene).
-Ligne ¦ Redak ¦ Vrstica
+Ligne ¦ Linija ¦ Črta
 Ce qui va se passer ¦ Što će se dogoditi ¦ Kaj se bo zgodilo
 Impossible d’envoyer : {error} ¦ Slanje nije uspjelo: {error} ¦ Pošiljanje ni uspelo: {error}
 contient « {text} » : compté comme {n} ¦ sadrži „{text}”: računa se kao {n} ¦ vsebuje »{text}«: šteje se kot {n}
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: formula daje {target}. ↶ za poništavanje. ¦ 🎯 {cell} = {value}: formula da {target}. ↶ za razveljavitev.
 INSERTION ¦ UMETANJE ¦ VSTAVLJANJE
 📈 Mini-graphique ¦ 📈 Mini-grafikon ¦ 📈 Mini graf
-Poser ¦ Umetni ¦ Vstavi
+Poser ¦ Stavi ¦ Položi
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Mali grafikon u ćeliji koji prati brojke. Više odabranih redaka: jedan grafikon po retku (raspon se spušta s njima). ¦ Majhen graf v celici, ki sledi številkam. Več izbranih vrstic: en graf na vrstico (obseg se pomika navzdol z njimi).
 Les nombres (plage de la 1re ligne) ¦ Brojevi (raspon 1. retka) ¦ Števila (obseg 1. vrstice)
 Gagné / perdu ¦ Dobitak / gubitak ¦ Zmaga / poraz
@@ -310,7 +310,7 @@ Sans bordure ¦ Bez obruba ¦ Brez obrobe
 Graphique ¦ Grafikon ¦ Graf
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Dijagram s brojkama iz odabira: preporučene vrste za ovaj raspon ¦ Diagram s številkami iz izbire: priporočene vrste za ta obseg
 Choisir une fonction ¦ Odaberi funkciju ¦ Izberi funkcijo
-Fonction ¦ Funkcija ¦ Funkcija
+Fonction ¦ Dužnost ¦ Položaj
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, ispis ¦ XLSX, ODS, CSV, TSV, JSON, PDF, tiskanje
 ✓ Enregistrer et revenir ¦ ✓ Spremi i vrati se ¦ ✓ Shrani in se vrni
 Plein écran (⛶) ¦ Cijeli zaslon (⛶) ¦ Celozaslonski način (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Radni list ¦ Delovni list
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Radni list: tipkaj za pisanje u odabranu ćeliju ¦ Delovni list: tipkaj za pisanje v izbrano celico
 Écrire dans la cellule ¦ Piši u ćeliju ¦ Piši v celico
 Panneau de droite ¦ Desna ploča ¦ Desna plošča
-Feuilles ¦ Listovi ¦ Listi
+Feuilles ¦ Lišće ¦ Listi
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Klikni da odabereš što se ovdje prikazuje (zbroj, prosjek…) ¦ Klikni, da izbereš, kaj je prikazano tukaj (vsota, povprečje …)
 Enregistrer une copie dans le Tableur… ¦ Spremi kopiju u Proračunsku tablicu… ¦ Shrani kopijo v Preglednico …
 Enregistrer une copie… ¦ Spremi kopiju… ¦ Shrani kopijo …
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Proporcionalni pravokutnici ¦ Sorazmerni pravokotn
 initiale ¦ početno slovo ¦ začetnica
 MAJUSCULES ¦ VELIKA SLOVA ¦ VELIKE ČRKE
 minuscules ¦ mala slova ¦ male črke
-Capitale ¦ Veliko početno slovo ¦ Velika začetnica
+Capitale ¦ Glavni grad ¦ Glavno mesto
 Plus petit ¦ Najmanje ¦ Najmanjše
 Plus grand ¦ Najveće ¦ Največje
 ✨ Remplissage instantané ¦ ✨ Trenutačno popunjavanje ¦ ✨ Hitro izpolnjevanje

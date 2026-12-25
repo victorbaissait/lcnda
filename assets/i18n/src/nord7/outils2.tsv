@@ -264,14 +264,14 @@ calc|Étendue ¦ Spönn
 Quartile ¦ Fjórðungsmark
 3e quartile ¦ 3. fjórðungsmark
 Combien de nombres dans la liste ¦ Hve margar tölur eru á listanum
-Effectif ¦ Fjöldi
+Effectif ¦ Starfsmannafjöldi
 Range la liste du plus petit au plus grand ¦ Raðar listanum frá minnstu til stærstu
 Tri ¦ Röðun
 Déterminant d’une matrice carrée ¦ Ákveða ferningsfylkis
 Matrice inverse ¦ Andhverft fylki
 Transposée (lignes ↔ colonnes) ¦ Bylt fylki (línur ↔ dálkar)
 Trace : somme de la diagonale ¦ Spor: summa hornalínunnar
-Trace ¦ Spor
+Trace ¦ Slóð
 La trace demande une matrice carrée. ¦ Sporið krefst ferningsfylkis.
 Matrice identité n × n ¦ Einingarfylki n × n
 La taille va de 1 à {mat}. ¦ Stærðin er frá 1 til {mat}.
@@ -294,7 +294,7 @@ Valeur approchée de la limite en a ¦ Nálgunargildi markgildisins í a
 Je ne trouve pas de limite (à gauche et à droite ce n’est pas pareil, ou ça part à l’infini). ¦ Ég finn ekkert markgildi (vinstra og hægra megin er ekki það sama, eða það stefnir á óendanlegt).
 pas un nombre ¦ ekki tala
 longueur ¦ lengd
-surface ¦ flatarmál
+surface ¦ svæði
 volume ¦ rúmmál
 poids ¦ þyngd
 monnaie ¦ gjaldmiðill
@@ -325,7 +325,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Ekki er hægt að breyta 
 Je ne connais pas l’unité de « {left} ». ¦ Ég þekki ekki eininguna í „{left}“.
 angle en {x} : passe en RAD pour calculer avec π ¦ horn í {x}: skiptu yfir í RAD til að reikna með π
 degrés ¦ gráður
-grades ¦ nýgráður
+grades ¦ gráður
 Ce calcul est trop gros pour être fait. ¦ Þessi útreikningur er of stór til að framkvæma.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Bókstafurinn „{x}“ hefur ekkert gildi: ferill er skrifaður aðeins með x, til dæmis sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Skrifaðu aðeins formúlu y, til dæmis x^2 − 1 (án „=“).
@@ -345,7 +345,7 @@ Grades (un tour = 400 gr) ¦ Nýgráður (einn hringur = 400 gr)
 Fonctions ¦ Föll
 Sinus ¦ Sínus
 Au carré ¦ Í öðru veldi
-Puissance ¦ Veldi
+Puissance ¦ Veldisvísir
 Racine carrée ¦ Kvaðratrót
 Arc sinus ¦ Arkarsínus
 Au cube ¦ Í þriðja veldi
@@ -1068,7 +1068,7 @@ en vigueur ¦ í gildi
 tombé (domaine public) ¦ fallið niður (almenningseign)
 expiré ¦ útrunnið
 abandonné ¦ yfirgefið
-annulé ¦ ógilt
+annulé ¦ hætt við
 idée, croquis ¦ hugmynd, skissa
 breveté ¦ með einkaleyfi
 fabriqué, vendu ¦ framleitt, selt
@@ -1600,7 +1600,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Leitar í textanum að nöfnum (með hlutverki: guðfaðir, vottur…), dagsetningum (líka skrifuðum með bókstöfum eða í byltingartímatalinu), stöðum og störfum, til að tengja þau við spjöldin.
 Mots des actes ¦ Orð úr skjölum
 Abréviations ¦ Skammstafanir
-Mois ¦ Mánuðir
+Mois ¦ Mánuður
 Nombres et âges ¦ Tölur og aldur
 Parenté ¦ Skyldleiki
 Vieux mots ¦ Gömul orð

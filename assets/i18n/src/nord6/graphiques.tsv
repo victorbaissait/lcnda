@@ -42,7 +42,7 @@ Places connues ¦ Žinomos vietos ¦ Zināmās vietas ¦ Teadaolevad kohad
 places connues ¦ žinomos vietos ¦ zināmās vietas ¦ teadaolevat kohta
 Personnes différentes ¦ Skirtingi asmenys ¦ Dažādas personas ¦ Erinevad isikud
 Implexe ¦ Implexas ¦ Implekss ¦ Implex
-IMPLEXE ¦ IMPLEXAS ¦ IMPLEKSS ¦ IMPLEX
+IMPLEXE ¦ Implexas ¦ Implekss ¦ Implex
 Implexe cumulé ¦ Sukauptas implexas ¦ Kumulatīvais implekss ¦ Kumulatiivne implex
 implexe global ¦ bendras implexas ¦ kopējais implekss ¦ üldine implex
 ancêtres différents ¦ skirtingi protėviai ¦ dažādi senči ¦ erinevat esivanemat
@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Ieškoti diag
 Seulement ceux posés quelque part ¦ Tik kur nors įdėtos ¦ Tikai kaut kur novietotās ¦ Ainult kuhugi paigutatud
 Posés quelque part ¦ Įdėtos kur nors ¦ Novietotas kaut kur ¦ Kuhugi paigutatud
 Posé nulle part pour l’instant ¦ Kol kas niekur neįdėta ¦ Pagaidām nekur nav novietota ¦ Veel kuhugi paigutamata
-Courbe ¦ Kreivė ¦ Līkne ¦ Joon
+Courbe ¦ Linija ¦ Līnija ¦ Joon
 Aire ¦ Plotas ¦ Laukums ¦ Ala
 Anneau ¦ Žiedas ¦ Gredzens ¦ Rõngas
 Camembert ¦ Skritulinė diagrama ¦ Sektoru diagramma ¦ Sektordiagramm
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ neskaičiuoti tuščių langelių ¦ neskaitī
 Les étapes viennent ¦ Etapai gaunami ¦ Posmi tiek ņemti ¦ Etapid tulevad
 écrites à la main ¦ įrašyti rankomis ¦ ierakstīti ar roku ¦ käsitsi kirjutatuna
 des événements d’une personne ¦ iš asmens įvykių ¦ no personas notikumiem ¦ isiku sündmustest
-Présentation ¦ Išdėstymas ¦ Izkārtojums ¦ Esitusviis
+Présentation ¦ Išdėstymas ¦ Izkārtojums ¦ Paigutus
 par date ¦ pagal datą ¦ pēc datuma ¦ kuupäeva järgi
 dans l’ordre écrit ¦ įrašyta tvarka ¦ ierakstītajā secībā ¦ kirjutatud järjekorras
 Hauteur de la carte ¦ Žemėlapio aukštis ¦ Kartes augstums ¦ Kaardi kõrgus
@@ -718,7 +718,7 @@ Rien n’est envoyé sur Internet : toutes ces données sont dans l’app ou dan
 Comment les obtenir ¦ Kaip juos gauti ¦ Kā tos iegūt ¦ Kuidas neid saada
 Comment l’obtenir ¦ Kaip jį gauti ¦ Kā to iegūt ¦ Kuidas seda saada
 (avant 1940, la météo montre la journée) ¦ (iki 1940 m. orai rodo visą dieną) ¦ (pirms 1940. gada laikapstākļi rāda visu dienu) ¦ (enne aastat 1940 näitab ilm kogu päeva)
-Socle inclus ¦ Pagrindas įtrauktas ¦ Pamatdati iekļauti ¦ Põhiandmed kaasas
+Socle inclus ¦ Pagrindas įtrauktas ¦ Pamatdati iekļauti ¦ Alus kaasas
 Pack complet ¦ Pilnas paketas ¦ Pilnā pakotne ¦ Täispakett
 Pack Europe ¦ Paketas „Europa“ ¦ Pakotne „Eiropa“ ¦ Euroopa pakett
 Pack ¦ Paketas ¦ Pakotne ¦ Pakett
@@ -853,7 +853,7 @@ Aucune observation. ¦ Stebėjimų nėra. ¦ Nav novērojumu. ¦ Vaatlusi pole.
 Zone fréquentée ¦ Lankoma sritis ¦ Apmeklētā teritorija ¦ Kasutatud ala
 enveloppe des points vus ¦ matytų taškų apvadas ¦ redzēto punktu aprises ¦ nähtud punktide piirjoon
 Il faut au moins 3 points pour une zone. ¦ Sričiai reikia bent 3 taškų. ¦ Teritorijai vajag vismaz 3 punktus. ¦ Ala jaoks on vaja vähemalt 3 punkti.
-Délai ¦ Terminas ¦ Termiņš ¦ Tähtaeg
+Délai ¦ Laiko tarpas ¦ Laika posms ¦ Ajavahemik
 Ce qu’il faisait ¦ Ką jis darė ¦ Ko tas darīja ¦ Mida ta tegi
 Vu par ¦ Matė ¦ Redzēja ¦ Nägi
 Avec qui ¦ Su kuo ¦ Ar ko ¦ Kellega
@@ -1044,7 +1044,7 @@ En France, l’examen des caractéristiques génétiques d’une personne n’es
 <b>Personnes vivantes</b> : les noms, cM et contacts de correspondances sont des données personnelles. Garde-les pour ta recherche, ne les publie pas sans accord. ¦ <b>Gyvi asmenys</b>: atitikmenų vardai, cM ir kontaktai yra asmens duomenys. Laikyk juos savo tyrimams, neskelbk be sutikimo. ¦ <b>Dzīvas personas</b>: sakritību vārdi, cM un kontakti ir personas dati. Glabā tos savai pētniecībai, nepublicē bez piekrišanas. ¦ <b>Elavad isikud</b>: vastete nimed, cM-id ja kontaktid on isikuandmed. Hoia neid oma uurimistöö jaoks, ära avalda neid ilma nõusolekuta.
 Textes officiels ¦ Oficialūs tekstai ¦ Oficiālie teksti ¦ Ametlikud tekstid
 Lire la mise en garde complète et les textes officiels → ¦ Skaityti visą įspėjimą ir oficialius tekstus → ¦ Lasīt visu brīdinājumu un oficiālos tekstus → ¦ Loe kogu hoiatust ja ametlikke tekste →
-Commencer ¦ Pradžia ¦ Sākums ¦ Alustamine
+Commencer ¦ Pradėti ¦ Sākt ¦ Alusta
 Lis la <button type="button" class="link-button" data-dna-go="law">mise en garde sur la loi française</button>. ¦ Perskaityk <button type="button" class="link-button" data-dna-go="law">įspėjimą apie Prancūzijos įstatymus</button>. ¦ Izlasi <button type="button" class="link-button" data-dna-go="law">brīdinājumu par Francijas likumiem</button>. ¦ Loe <button type="button" class="link-button" data-dna-go="law">hoiatust Prantsusmaa seaduse kohta</button>.
 « 🧬 Mes tests » : ajoute le test d’une personne (société, type, haplogroupes, origines). ¦ „🧬 Mano testai“: pridėk asmens testą (bendrovė, tipas, haplogrupės, kilmė). ¦ „🧬 Mani testi“: pievieno personas testu (uzņēmums, veids, haplogrupas, izcelsme). ¦ „🧬 Minu testid“: lisa isiku test (ettevõte, tüüp, haplorühmad, päritolu).
 « 👥 Correspondances » : importe le fichier CSV de la société, ou ajoute-les à la main. ¦ „👥 Atitikmenys“: importuok bendrovės CSV failą arba pridėk juos rankomis. ¦ „👥 Sakritības“: importē uzņēmuma CSV failu vai pievieno tās ar roku. ¦ „👥 Vasted“: impordi ettevõtte CSV-fail või lisa need käsitsi.
@@ -1099,9 +1099,9 @@ Parent / enfant ¦ Tėvas ar motina / vaikas ¦ Vecāks / bērns ¦ Vanem / laps
 Frère ou sœur ¦ Brolis ar sesuo ¦ Brālis vai māsa ¦ Vend või õde
 Demi-frère ou demi-sœur ¦ Įbrolis ar įseserė ¦ Pusbrālis vai pusmāsa ¦ Poolvend või poolõde
 Grand-parent / petit-enfant ¦ Senelis / anūkas ¦ Vecvecāks / mazbērns ¦ Vanavanem / lapselaps
-Oncle, tante / neveu, nièce ¦ Dėdė, teta / sūnėnas, dukterėčia ¦ Tēvocis, tante / brāļadēls, māsasmeita ¦ Onu, tädi / vennapoeg, õetütar
-Arrière-grand-parent ¦ Prosenelis ¦ Vecvecvecāks ¦ Vanavanavanem
-Grand-oncle, grand-tante ¦ Senelio brolis, senelio sesuo ¦ Vectēvoceis, vectante ¦ Vanaonu, vanatädi
+Oncle, tante / neveu, nièce ¦ Dėdė, teta / sūnėnas, dukterėčia ¦ Tēvocis, tante / brāļa vai māsas dēls, meita ¦ Onu, tädi / õe- või vennapoeg, õe- või vennatütar
+Arrière-grand-parent ¦ Prosenelis ar prosenelė ¦ Vecvecvecāks ¦ Vanavanavanem
+Grand-oncle, grand-tante ¦ Senelio brolis, senelio sesuo ¦ Vecvecāku brālis, vecvecāku māsa ¦ Vanaonu, vanatädi
 Cousin germain (1C) ¦ Pusbrolis ar pusseserė (1C) ¦ Brālēns vai māsīca (1C) ¦ Esimese astme nõbu (1C)
 Cousin germain, une génération d’écart (1C1R) ¦ Pusbrolis ar pusseserė, vienos kartos skirtumas (1C1R) ¦ Brālēns vai māsīca, vienas paaudzes atšķirība (1C1R) ¦ Esimese astme nõbu, ühe põlvkonna vahe (1C1R)
 Cousin germain, deux générations d’écart (1C2R) ¦ Pusbrolis ar pusseserė, dviejų kartų skirtumas (1C2R) ¦ Brālēns vai māsīca, divu paaudžu atšķirība (1C2R) ¦ Esimese astme nõbu, kahe põlvkonna vahe (1C2R)
@@ -1521,7 +1521,7 @@ Les jauges ¦ Matuokliai ¦ Mērītāji ¦ Näidikud
 Les lignes ¦ Eilutės ¦ Rindas ¦ Read
 Un symbole vaut ¦ Vienas simbolis lygus ¦ Viens simbols ir vienāds ar ¦ Üks sümbol võrdub
 Taille des symboles ¦ Simbolių dydis ¦ Simbolu izmērs ¦ Sümbolite suurus
-Légende ¦ Legenda ¦ Leģenda ¦ Legend
+Légende ¦ Parašas ¦ Paraksts ¦ Pildiallkiri
 En bas ¦ Apačioje ¦ Apakšā ¦ All
 Couleurs par défaut ¦ Numatytosios spalvos ¦ Noklusējuma krāsas ¦ Vaikevärvid
 Sépia (ancien) ¦ Sepija (senovinė) ¦ Sēpija (sena) ¦ Seepia (vana)
@@ -1551,7 +1551,7 @@ Je ne sais pas (barres ou colonnes) ¦ Nežinau (juostos ar stulpeliai) ¦ Nezin
 Hémicycle (sièges) ¦ Pusratis (vietos) ¦ Puslokis (vietas) ¦ Poolring (kohad)
 Valeur du haut (la plus grande barre, ou 100 %) ¦ Viršutinė reikšmė (didžiausias stulpelis arba 100 %) ¦ Augšējā vērtība (lielākais stabiņš vai 100 %) ¦ Ülemine väärtus (suurim tulp või 100 %)
 D’après une image ¦ Pagal paveikslėlį ¦ Pēc attēla ¦ Pildi põhjal
-Président ¦ Pirmininkas ¦ Priekšsēdētājs ¦ Esimees
+Président ¦ Prezidentas ¦ Prezidents ¦ President
 Majorité ¦ Dauguma ¦ Vairākums ¦ Enamus
 Indépendants ¦ Nepriklausomi ¦ Neatkarīgie ¦ Sõltumatud
 Liste du maire ¦ Mero sąrašas ¦ Mēra saraksts ¦ Linnapea nimekiri

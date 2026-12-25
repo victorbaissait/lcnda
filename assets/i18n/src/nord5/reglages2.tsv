@@ -564,13 +564,13 @@ lien|arrière-arrière-petit-fils ¦ prapraunuk ¦ prapravnuk
 lien|sœur ¦ sestra ¦ sestra
 lien|frère ¦ brat ¦ brat
 lien|tante ¦ teta ¦ teta
-lien|oncle ¦ ujak ¦ stric
+lien|oncle ¦ stric/ujak ¦ stric
 lien|grand-tante ¦ prateta ¦ prateta
-lien|grand-oncle ¦ praujak ¦ prastric
+lien|grand-oncle ¦ prastric/praujak ¦ prastric
 lien|arrière-grand-tante ¦ praprateta ¦ praprateta
-lien|arrière-grand-oncle ¦ prapraujak ¦ praprastric
+lien|arrière-grand-oncle ¦ praprastric/prapraujak ¦ praprastric
 lien|arrière-arrière-grand-tante ¦ prapraprateta ¦ prapraprateta
-lien|arrière-arrière-grand-oncle ¦ praprapraujak ¦ prapraprastric
+lien|arrière-arrière-grand-oncle ¦ prapraprastric/praprapraujak ¦ prapraprastric
 lien|nièce ¦ nećakinja ¦ nečakinja
 lien|neveu ¦ nećak ¦ nečak
 lien|petite-nièce ¦ pranećakinja ¦ pranečakinja
@@ -581,8 +581,8 @@ lien|arrière-arrière-petite-nièce ¦ praprapranećakinja ¦ praprapranečakin
 lien|arrière-arrière-petit-neveu ¦ praprapranećak ¦ praprapranečak
 lien|cousin germain ¦ prvi bratić ¦ prvi bratranec
 lien|cousine germaine ¦ prva sestrična ¦ prva sestrična
-lien|cousin issu de germains ¦ drugi bratić ¦ drugi bratranec
-lien|cousine issue de germains ¦ druga sestrična ¦ druga sestrična
+lien|cousin issu de germains ¦ drugi bratić ¦ bratranec v drugem kolenu
+lien|cousine issue de germains ¦ druga sestrična ¦ sestrična v drugem kolenu
 lien|cousin éloigné ¦ daljnji bratić ¦ daljni bratranec
 lien|cousine éloignée ¦ daljnja sestrična ¦ daljna sestrična
 lien|cousin ¦ bratić ¦ bratranec
@@ -1052,7 +1052,7 @@ Plus d’espace : on touche moins souvent le bouton d’à côté. ¦ Više pros
 Plus grandes, elles se voient de loin ; plus petites, les barres d’outils prennent moins de place. ¦ Veće se vide izdaleka; s manjima alatne trake zauzimaju manje mjesta. ¦ Večje se vidijo od daleč; z manjšimi orodne vrstice zavzamejo manj prostora.
 Plus haut, la photo se voit mieux ; plus bas, la fiche commence plus tôt. Seulement pour le bandeau photo. ¦ Više: fotografija se bolje vidi; niže: zapis počinje ranije. Samo za traku s fotografijom. ¦ Višje: fotografija se bolje vidi; nižje: zapis se začne prej. Samo za pasico s fotografijo.
 Police des cadres ¦ Font okvira ¦ Pisava okvirjev
-Portée ¦ Doseg ¦ Obseg
+Portée ¦ Opseg ¦ Obseg
 Pour la dyslexie : choisis celle qui te va ¦ Za disleksiju: odaberi onaj koji ti odgovara ¦ Za disleksijo: izberi tisto, ki ti ustreza
 Pour quitter ¦ Za izlaz ¦ Za izhod
 Pour tout le monde ¦ Za sve ¦ Za vse

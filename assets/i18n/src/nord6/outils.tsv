@@ -41,8 +41,8 @@ Filles ¦ Mergaitės ¦ Meitenes ¦ Tüdrukud
 Garçons ¦ Berniukai ¦ Zēni ¦ Poisid
 {n} noms sur {p} périodes. ¦ Vardų: {n}, laikotarpių: {p}. ¦ Vārdi: {n}, periodi: {p}. ¦ Nimesid: {n}, perioode: {p}.
 {n} personnes comptées, {y} années. ¦ Suskaičiuota asmenų: {n}, metų: {y}. ¦ Saskaitītas personas: {n}, gadi: {y}. ¦ Loendatud isikuid: {n}, aastaid: {y}.
-Arrière-arrière-grands-parents ¦ Proproseneliai ¦ Vecvecvecāki ¦ Vanavanavanavanemad
-Arrière-arrière-arrière-grands-parents ¦ Proproproseneliai ¦ Vecvecvecvecāki ¦ Vanavanavanavanavanemad
+Arrière-arrière-grands-parents ¦ Proproseneliai ¦ Vecvecvecvecāki ¦ Vanavanavanavanemad
+Arrière-arrière-arrière-grands-parents ¦ Proproproseneliai ¦ Vecvecvecvecvecāki ¦ Vanavanavanavanavanemad
 Les cartes ne sont pas chargées. ¦ Žemėlapiai neįkelti. ¦ Kartes nav ielādētas. ¦ Kaardid pole laaditud.
 Ancêtres connus ¦ Žinomi protėviai ¦ Zināmie senči ¦ Teadaolevad esivanemad
 Grand-père paternel ¦ Tėvo tėvas ¦ Tēva tēvs ¦ Isapoolne vanaisa
@@ -207,7 +207,7 @@ Montrer les personnes différentes (implexe) ¦ Rodyti skirtingus asmenis (imple
 Phrase de résumé ¦ Santraukos sakinys ¦ Kopsavilkuma teikums ¦ Kokkuvõtlik lause
 Couleur des connus ¦ Žinomų spalva ¦ Zināmo krāsa ¦ Teadaolevate värv
 Couleur des manquants ¦ Trūkstamų spalva ¦ Trūkstošo krāsa ¦ Puuduvate värv
-Couleur de l’implexe ¦ Implexo spalva ¦ Implekss krāsa ¦ Implexi värv
+Couleur de l’implexe ¦ Implexo spalva ¦ Impleksa krāsa ¦ Implexi värv
 Ce que je connais de mon arbre ¦ Ką žinau apie savo medį ¦ Ko es zinu par savu koku ¦ Mida ma oma sugupuust tean
 Correspondances en commun (séparées par ;) ¦ Bendri atitikmenys (atskirti ;) ¦ Kopīgās sakritības (atdalītas ar ;) ¦ Ühised vasted (eraldatud ;-ga)
 Groupes de couleur au plus ¦ Daugiausia spalvų grupių ¦ Krāsu grupas ne vairāk kā ¦ Värvirühmi kuni
@@ -321,7 +321,7 @@ Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Pridėk asmenų (gimimas, mirtis, lytis) arba paimk juos iš savo bazės („Iš programėlės“). ¦ Pievieno personas (dzimšana, nāve, dzimums) vai paņem tās no savas datubāzes („No lietotnes“). ¦ Lisa isikud (sünd, surm, sugu) või võta need oma andmebaasist („Rakendusest“).
 Issus d’issus de germains ¦ Trečios eilės pusbroliai ¦ Trešās pakāpes brālēni ¦ Kolmanda astme nõod
 Ligne directe ¦ Tiesioginė linija ¦ Tiešā līnija ¦ Otseliin
-Oncles, tantes, neveux ¦ Dėdės, tetos, sūnėnai ¦ Tēvoči, tantes, brāļadēli ¦ Onud, tädid, õepojad
+Oncles, tantes, neveux ¦ Dėdės, tetos, sūnėnai ¦ Tēvoči, tantes, brāļu un māsu bērni ¦ Onud, tädid, õe- ja vennapojad
 Cousins germains ¦ Pirmos eilės pusbroliai ¦ Pirmās pakāpes brālēni ¦ Esimese astme nõod
 Cousins issus de germains ¦ Antros eilės pusbroliai ¦ Otrās pakāpes brālēni ¦ Teise astme nõod
 Sans lien de sang ¦ Be kraujo ryšio ¦ Bez asinsradniecības ¦ Veresuguluseta
@@ -344,18 +344,18 @@ parente|cousin issu de germains ¦ antros eilės pusbrolis ¦ otrās pakāpes br
 parente|cousine issue de germains ¦ antros eilės pusseserė ¦ otrās pakāpes māsīca ¦ teise astme nõbu
 parente|fils ¦ sūnus ¦ dēls ¦ poeg
 parente|fille ¦ duktė ¦ meita ¦ tütar
-parente|petit-fils ¦ anūkas ¦ mazdēls ¦ pojapoeg
-parente|petite-fille ¦ anūkė ¦ mazmeita ¦ pojatütar
+parente|petit-fils ¦ anūkas ¦ mazdēls ¦ lapselaps (poiss)
+parente|petite-fille ¦ anūkė ¦ mazmeita ¦ lapselaps (tüdruk)
 parente|arrière-petit-fils ¦ proanūkis ¦ mazmazdēls ¦ lapselapse poeg
-parente|neveu ¦ sūnėnas ¦ brāļadēls ¦ vennapoeg
-parente|petit-neveu ¦ sūnėno sūnus ¦ brāļadēla dēls ¦ vennapoja poeg
+parente|neveu ¦ sūnėnas ¦ brāļa vai māsas dēls ¦ õe- või vennapoeg
+parente|petit-neveu ¦ brolio ar sesers anūkas ¦ brāļa vai māsas mazdēls ¦ õe-venna lapselaps (poiss)
 parente|parent ¦ giminaitis ¦ radinieks ¦ sugulane
 parente|frères et sœurs ¦ broliai ir seserys ¦ brāļi un māsas ¦ õed-vennad
 parente|cousins germains ¦ pirmos eilės pusbroliai ¦ pirmās pakāpes brālēni ¦ esimese astme nõod
 parente|cousins issus de germains ¦ antros eilės pusbroliai ¦ otrās pakāpes brālēni ¦ teise astme nõod
 parente|cousins issus d’issus de germains ¦ trečios eilės pusbroliai ¦ trešās pakāpes brālēni ¦ kolmanda astme nõod
 parente|parent et enfant ¦ tėvas ar motina ir vaikas ¦ vecāks un bērns ¦ vanem ja laps
-parente|oncle ou tante et neveu ou nièce ¦ dėdė ar teta ir sūnėnas ar dukterėčia ¦ tēvocis vai tante un brāļadēls vai brāļameita ¦ onu või tädi ja õepoeg või õetütar
+parente|oncle ou tante et neveu ou nièce ¦ dėdė ar teta ir sūnėnas ar dukterėčia ¦ tēvocis vai tante un brāļa vai māsas bērns ¦ onu või tädi ja õe- või vennapoeg või -tütar
 parente|à la mode de Bretagne ¦ „bretoniškai“ (dvigubas ryšys) ¦ „bretoņu stilā“ (dubulta saite) ¦ „Bretagne’i moodi“ (kahekordne seos)
 parente|époux ¦ sutuoktiniai ¦ laulātie ¦ abikaasad
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Pridėk ryšių: du asmenis ir jų ryšį (pirmos eilės pusbroliai…) arba paimk juos iš savo bazės. ¦ Pievieno saites: divas personas un to radniecību (pirmās pakāpes brālēni…) vai paņem tās no savas datubāzes. ¦ Lisa seosed: kaks isikut ja nende sugulus (esimese astme nõod…) või võta need oma andmebaasist.
@@ -951,7 +951,7 @@ Tableau par siècle ¦ Lentelė pagal šimtmetį ¦ Tabula pa gadsimtiem ¦ Tabe
 Nom du centre ¦ Centro pavadinimas ¦ Centra nosaukums ¦ Keskpunkti nimi
 Les générations ¦ Kartos ¦ Paaudzes ¦ Põlvkonnad
 Génération (1 = la personne) ¦ Karta (1 = asmuo) ¦ Paaudze (1 = persona) ¦ Põlvkond (1 = isik)
-Taux d’implexe à droite ¦ Implexo rodiklis dešinėje ¦ Implekss rādītājs pa labi ¦ Implexi määr paremal
+Taux d’implexe à droite ¦ Implexo rodiklis dešinėje ¦ Impleksa rādītājs labajā pusē ¦ Implexi määr paremal
 Couleur des possibles ¦ Galimų spalva ¦ Iespējamo krāsa ¦ Võimalike värv
 Couleur des places trouvées ¦ Rastų vietų spalva ¦ Atrasto vietu krāsa ¦ Leitud kohtade värv
 Couleur des personnes différentes ¦ Skirtingų asmenų spalva ¦ Dažādo personu krāsa ¦ Erinevate isikute värv

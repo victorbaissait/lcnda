@@ -137,7 +137,7 @@ Aucun sous-titre reconnu (fichier .srt ou .vtt). ¦ Nije prepoznat nijedan podna
 Aucune (taille d’origine) ¦ Nijedna (izvorna veličina) ¦ Brez (izvirna velikost)
 Aussi ⌘ + et ⌘ −, ⌘ 0 pour revenir ¦ Također ⌘ + i ⌘ −, ⌘ 0 za povratak ¦ Tudi ⌘ + in ⌘ −, ⌘ 0 za vrnitev
 Avancer le morceau dans la piste 1 ¦ Pomakni skladbu naprijed na traci 1 ¦ Premakni skladbo naprej na sledi 1
-← Avancer ¦ ← Naprijed ¦ ← Naprej
+← Avancer ¦ ← Ranije ¦ ← Prej
 Reculer → ¦ Natrag → ¦ Nazaj →
 Bord adouci ¦ Omekšani rub ¦ Omehčan rob
 Boutons remis comme au départ. ¦ Gumbi su vraćeni na početno. ¦ Gumbi so ponastavljeni na začetno.
@@ -268,7 +268,7 @@ Nouveau ⚡ Son rapide ¦ Novi ⚡ Brzi zvuk ¦ Nov ⚡ Hitri zvok
 Nouvelle version montrée partout. L’original est gardé. ¦ Nova verzija prikazana posvuda. Izvornik se čuva. ¦ Nova različica prikazana povsod. Izvirnik je ohranjen.
 Nouvelle vidéo enregistrée, rattachée aux mêmes fiches. ¦ Novi videozapis je spremljen, povezan s istim zapisima. ¦ Nov video je shranjen, povezan z istimi zapisi.
 Version enregistrée (l’ancienne reste montrée). ¦ Verzija je spremljena (stara se i dalje prikazuje). ¦ Različica je shranjena (stara je še vedno prikazana).
-Ordre d’arrivée ¦ Redoslijed dolaska ¦ Vrstni red prihoda
+Ordre d’arrivée ¦ Redoslijed dodavanja ¦ Vrstni red prihoda
 Trier les rushes ¦ Poredaj sirove snimke ¦ Razvrsti surove posnetke
 Outils du montage ¦ Alati montaže ¦ Orodja montaže
 Outils du son ¦ Alati zvuka ¦ Orodja zvoka
@@ -582,7 +582,7 @@ Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les média
 Fichiers ¦ Datoteke ¦ Datoteke
 Fort ¦ Jako ¦ Močno
 Moyen ¦ Srednje ¦ Srednje
-Garde ¦ Zadrži ¦ Obdrži
+Garde ¦ Čuvanje djece ¦ Varstvo otrok
 Garder seulement la sélection ¦ Zadrži samo odabir ¦ Obdrži samo izbor
 Gardée dans les versions, le son affiché ne change pas ¦ Sačuvano u verzijama, prikazani zvuk se ne mijenja ¦ Ohranjeno med različicami, prikazani zvok se ne spremeni
 Insérer un son… ¦ Umetni zvuk… ¦ Vstavi zvok …
@@ -688,7 +688,7 @@ Passe-haut ¦ Visokopropusni ¦ Visokoprepustni
 Passe-bas ¦ Niskopropusni ¦ Nizkoprepustni
 Compresseur ¦ Kompresor ¦ Kompresor
 Dynamique ¦ Dinamika ¦ Dinamika
-Rapport ¦ Omjer ¦ Razmerje
+Rapport ¦ Izvještaj ¦ Poročilo
 Attaque ¦ Napad ¦ Napad
 Relâche ¦ Otpuštanje ¦ Sprostitev
 Gain de sortie ¦ Izlazno pojačanje ¦ Izhodno ojačanje
@@ -790,8 +790,8 @@ Clic sur une diapositive : la régler à droite · glisse-les pour les ranger ·
 Album ancien ¦ Stari album ¦ Star album
 Clair ¦ Svijetlo ¦ Svetlo
 Lire / pause ¦ Reproduciraj / pauza ¦ Predvajaj / premor
-Lire ¦ Reproduciraj ¦ Predvajaj
-Regarder ¦ Gledaj ¦ Glej
+Lire ¦ Čitaj ¦ Preberi
+Regarder ¦ Pregledaj ¦ Poglej
 📺 Regarder ¦ 📺 Gledaj ¦ 📺 Glej
 Musique de fond ¦ Pozadinska glazba ¦ Glasba v ozadju
 🎵 Musique ¦ 🎵 Glazba ¦ 🎵 Glasba

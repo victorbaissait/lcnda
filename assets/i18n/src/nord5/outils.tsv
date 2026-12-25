@@ -2,7 +2,7 @@ fr ¦ hr ¦ sl
 Génération {g} ¦ Generacija {g} ¦ Rod {g}
 ★ ancêtre commun ¦ ★ zajednički predak ¦ ★ skupni prednik
 Comment sont-ils parents ? ¦ Kako su u srodstvu? ¦ Kako sta v sorodu?
-cousins issus de germains aussi par {name} (implexe) ¦ bratići u drugom koljenu i preko {name} (implex) ¦ sestrični v drugem kolenu tudi prek {name} (implex)
+cousins issus de germains aussi par {name} (implexe) ¦ bratići u drugom koljenu i preko {name} (implex) ¦ bratranci in sestrične v drugem kolenu tudi prek {name} (implex)
 ⚠ Lieux sans position : {list} — écris « Nom 48.11, -1.68 » ¦ ⚠ Mjesta bez položaja: {list} — napiši „Naziv 48.11, -1.68” ¦ ⚠ Kraji brez položaja: {list} — napiši »Ime 48.11, -1.68«
 De la génération {a} à la génération {b}, le centre de la famille s’est déplacé de {km} km. ¦ Od generacije {a} do generacije {b} središte obitelji pomaknulo se za {km} km. ¦ Od rodu {a} do rodu {b} se je središče družine premaknilo za {km} km.
 Centre de gravité de {n} générations, {km} km parcourus. ¦ Težište generacija: {n}, prijeđeno {km} km. ¦ Težišče rodov: {n}, prepotovanih {km} km.
@@ -41,8 +41,8 @@ Filles ¦ Djevojčice ¦ Deklice
 Garçons ¦ Dječaci ¦ Dečki
 {n} noms sur {p} périodes. ¦ Imena: {n}, razdoblja: {p}. ¦ Imen: {n}, obdobij: {p}.
 {n} personnes comptées, {y} années. ¦ Prebrojeno osoba: {n}, godina: {y}. ¦ Preštetih oseb: {n}, let: {y}.
-Arrière-arrière-grands-parents ¦ Pra-prabake i pra-pradjedovi ¦ Prapra-stari starši
-Arrière-arrière-arrière-grands-parents ¦ Pra-pra-prabake i pra-pra-pradjedovi ¦ Praprapra-stari starši
+Arrière-arrière-grands-parents ¦ Prapradjedovi i praprabake ¦ Prapra-stari starši
+Arrière-arrière-arrière-grands-parents ¦ Prapraprabake i praprapradjedovi ¦ Praprapra-stari starši
 Les cartes ne sont pas chargées. ¦ Karte nisu učitane. ¦ Zemljevidi niso naloženi.
 Ancêtres connus ¦ Poznati preci ¦ Znani predniki
 Grand-père paternel ¦ Djed po ocu ¦ Dedek po očetu
@@ -291,7 +291,7 @@ Aucune naissance ni aucun décès daté à {place}. ¦ Nema datiranog rođenja n
 Qui vivait en … ? ¦ Tko je živio …? ¦ Kdo je živel …?
 Qui vivait en {year} ? ¦ Tko je živio {year}.? ¦ Kdo je živel leta {year}?
 {n} personnes prises dans ta base. ¦ Osobe uzete iz tvoje baze: {n}. ¦ Osebe iz tvoje baze: {n}.
-Les cousins de {name} ¦ Rođaci osobe {name} ¦ Sorodniki osebe {name}
+Les cousins de {name} ¦ Rođaci osobe {name} ¦ Bratranci in sestrične osebe {name}
 {n} personnes prises dans ta base (les 1 500 premières). ¦ Osobe uzete iz tvoje baze: {n} (prvih 1 500). ¦ Osebe iz tvoje baze: {n} (prvih 1 500).
 Les cousinages ¦ Rodbinske veze ¦ Sorodstvene povezave
 {n} personnes et {l} liens pris dans ta base. ¦ Osobe ({n}) i veze ({l}) uzete iz tvoje baze. ¦ Osebe ({n}) in povezave ({l}) iz tvoje baze.
@@ -319,11 +319,11 @@ Plus de décès que de naissances ¦ Više smrti nego rođenja ¦ Več smrti kot
 {b} naissances et {d} décès de {from} à {to}, {c} crise marquée. ¦ Rođenja: {b}, smrti: {d} od {from} do {to}, označenih kriza: {c}. ¦ Rojstva: {b}, smrti: {d} od {from} do {to}, označenih kriz: {c}.
 Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs enfants). ¦ Dodaj djecu: ime, rođenje, smrt (i njihova vjenčanja, njihovu djecu). ¦ Dodaj otroke: ime, rojstvo, smrt (in njihove poroke, njihove otroke).
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Dodaj osobe (rođenje, smrt, spol) ili uzmi one iz svoje baze („Iz aplikacije”). ¦ Dodaj osebe (rojstvo, smrt, spol) ali vzemi tiste iz svoje baze (»Iz aplikacije«).
-Issus d’issus de germains ¦ Bratići u trećem koljenu ¦ Sorodniki v tretjem kolenu
+Issus d’issus de germains ¦ Bratići u trećem koljenu ¦ Bratranci v tretjem kolenu
 Ligne directe ¦ Izravna loza ¦ Neposredna linija
-Oncles, tantes, neveux ¦ Ujaci, strine, nećaci ¦ Strici, tete, nečaki
+Oncles, tantes, neveux ¦ Stričevi, ujaci, tete, nećaci ¦ Strici, tete, nečaki
 Cousins germains ¦ Bratići i sestrične ¦ Bratranci in sestrične
-Cousins issus de germains ¦ Bratići u drugom koljenu ¦ Sorodniki v drugem kolenu
+Cousins issus de germains ¦ Bratići i sestrične u drugom koljenu ¦ Bratranci v drugem kolenu
 Sans lien de sang ¦ Bez krvnog srodstva ¦ Brez krvnega sorodstva
 Ajoute des personnes : un nom, la personne au-dessus (vide pour le haut), les années, le lien. ¦ Dodaj osobe: ime, osobu iznad (prazno za vrh), godine, vezu. ¦ Dodaj osebe: ime, osebo nad njo (prazno za vrh), leta, povezavo.
 Arbre en accordéon : {n} personnes, {r} sommets. ¦ Harmonika-stablo: osoba {n}, vrhova {r}. ¦ Drevo harmonika: oseb {n}, vrhov {r}.
@@ -335,10 +335,10 @@ parente|moi ¦ ja ¦ jaz
 parente|sœur ¦ sestra ¦ sestra
 parente|frère ¦ brat ¦ brat
 parente|tante ¦ teta ¦ teta
-parente|oncle ¦ stric ¦ stric
+parente|oncle ¦ stric/ujak ¦ stric
 parente|cousin germain ¦ bratić ¦ bratranec
 parente|cousine germaine ¦ sestrična ¦ sestrična
-parente|grand-oncle ¦ prastric ¦ prastric
+parente|grand-oncle ¦ prastric/praujak ¦ prastric
 parente|cousin germain de mon père ¦ očev bratić ¦ očetov bratranec
 parente|cousin issu de germains ¦ bratić u drugom koljenu ¦ bratranec v drugem kolenu
 parente|cousine issue de germains ¦ sestrična u drugom koljenu ¦ sestrična v drugem kolenu
@@ -348,14 +348,14 @@ parente|petit-fils ¦ unuk ¦ vnuk
 parente|petite-fille ¦ unuka ¦ vnukinja
 parente|arrière-petit-fils ¦ praunuk ¦ pravnuk
 parente|neveu ¦ nećak ¦ nečak
-parente|petit-neveu ¦ prenećak ¦ pranečak
+parente|petit-neveu ¦ pranećak ¦ pranečak
 parente|parent ¦ rođak ¦ sorodnik
 parente|frères et sœurs ¦ braća i sestre ¦ bratje in sestre
 parente|cousins germains ¦ bratići i sestrične ¦ bratranci in sestrične
 parente|cousins issus de germains ¦ bratići u drugom koljenu ¦ bratranci v drugem kolenu
 parente|cousins issus d’issus de germains ¦ bratići u trećem koljenu ¦ bratranci v tretjem kolenu
 parente|parent et enfant ¦ roditelj i dijete ¦ starš in otrok
-parente|oncle ou tante et neveu ou nièce ¦ stric ili teta i nećak ili nećakinja ¦ stric ali teta in nečak ali nečakinja
+parente|oncle ou tante et neveu ou nièce ¦ stric/ujak ili teta i nećak ili nećakinja ¦ stric ali teta in nečak ali nečakinja
 parente|à la mode de Bretagne ¦ „na bretonski način” (dvostruka veza) ¦ »po bretonsko« (dvojna povezava)
 parente|époux ¦ supružnici ¦ zakonca
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Dodaj veze: dvije osobe i njihovu vezu (bratići…) ili ih uzmi iz svoje baze. ¦ Dodaj povezave: dve osebi in njuno povezavo (bratranca…) ali ju vzemi iz svoje baze.
@@ -750,8 +750,8 @@ descendant ({k} générations) ¦ potomak ({k} generacija) ¦ potomec (rodov: {k
 descendante ({k} générations) ¦ potomkinja ({k} generacija) ¦ potomka (rodov: {k})
 {k} générations au-dessus ¦ generacija iznad: {k} ¦ rodov višje: {k}
 {k} générations en dessous ¦ generacija ispod: {k} ¦ rodov nižje: {k}
-Arrière-arrière-petits-enfants ¦ Pra-praunuci ¦ Prapravnuki
-Arrière-arrière-arrière-petits-enfants ¦ Pra-pra-praunuci ¦ Praprapravnuki
+Arrière-arrière-petits-enfants ¦ Prapraunuci ¦ Prapravnuki
+Arrière-arrière-arrière-petits-enfants ¦ Praprapraunuci ¦ Praprapravnuki
 parente|mère ¦ majka ¦ mati
 parente|grand-mère ¦ baka ¦ babica
 parente|grand-parent ¦ djed ili baka ¦ stari starš
@@ -759,20 +759,20 @@ parente|enfant ¦ dijete ¦ otrok
 parente|petit-enfant ¦ unuče ¦ vnuk
 parente|arrière-grand-mère ¦ prabaka ¦ prababica
 parente|arrière-grand-parent ¦ pradjed ili prabaka ¦ prastari starš
-parente|arrière-arrière-grand-père ¦ pra-pradjed ¦ prapraded
-parente|arrière-arrière-grand-mère ¦ pra-prabaka ¦ praprababica
-parente|arrière-arrière-grand-parent ¦ pra-pradjed ili pra-prabaka ¦ praprastari starš
-parente|arrière-arrière-arrière-grand-père ¦ pra-pra-pradjed ¦ praprapraded
-parente|arrière-arrière-arrière-grand-mère ¦ pra-pra-prabaka ¦ prapraprababica
-parente|arrière-arrière-arrière-grand-parent ¦ pra-pra-pradjed ili pra-pra-prabaka ¦ prapraprastari starš
+parente|arrière-arrière-grand-père ¦ prapradjed ¦ prapraded
+parente|arrière-arrière-grand-mère ¦ praprabaka ¦ praprababica
+parente|arrière-arrière-grand-parent ¦ prapradjed ili praprabaka ¦ praprastari starš
+parente|arrière-arrière-arrière-grand-père ¦ praprapradjed ¦ praprapraded
+parente|arrière-arrière-arrière-grand-mère ¦ prapraprabaka ¦ prapraprababica
+parente|arrière-arrière-arrière-grand-parent ¦ praprapradjed ili prapraprabaka ¦ prapraprastari starš
 parente|arrière-petite-fille ¦ praunuka ¦ pravnukinja
 parente|arrière-petit-enfant ¦ praunuče ¦ pravnuk
-parente|arrière-arrière-petit-fils ¦ pra-praunuk ¦ prapravnuk
-parente|arrière-arrière-petite-fille ¦ pra-praunuka ¦ prapravnukinja
-parente|arrière-arrière-petit-enfant ¦ pra-praunuče ¦ prapravnuk
-parente|arrière-arrière-arrière-petit-fils ¦ pra-pra-praunuk ¦ praprapravnuk
-parente|arrière-arrière-arrière-petite-fille ¦ pra-pra-praunuka ¦ praprapravnukinja
-parente|arrière-arrière-arrière-petit-enfant ¦ pra-pra-praunuče ¦ praprapravnuk
+parente|arrière-arrière-petit-fils ¦ prapraunuk ¦ prapravnuk
+parente|arrière-arrière-petite-fille ¦ prapraunuka ¦ prapravnukinja
+parente|arrière-arrière-petit-enfant ¦ prapraunuče ¦ prapravnuk
+parente|arrière-arrière-arrière-petit-fils ¦ praprapraunuk ¦ praprapravnuk
+parente|arrière-arrière-arrière-petite-fille ¦ praprapraunuka ¦ praprapravnukinja
+parente|arrière-arrière-arrière-petit-enfant ¦ praprapraunuče ¦ praprapravnuk
 {n} générations en vie en même temps : {a} – {b} ¦ Generacija živih u isto vrijeme: {n}: {a} – {b} ¦ Rodov, živih hkrati: {n}: {a} – {b}
 (en vie) ¦ (živ/živa) ¦ (živ/živa)
 (décès inconnu : vie supposée) ¦ (smrt nepoznata: pretpostavljeni život) ¦ (smrt neznana: predpostavljeno življenje)
@@ -849,7 +849,7 @@ Ajoute des personnes : un nom, la naissance, le décès et la génération (0 = 
 Ajoute des lignes : un groupe (siècle, sexe, branche…), un âge, et « décédé » ou « encore en vie ». ¦ Dodaj retke: skupinu (stoljeće, spol, grana…), dob i „preminuo” ili „još živ”. ¦ Dodaj vrstice: skupino (stoletje, spol, veja…), starost in »umrl« ali »še živ«.
 Aucune personne de la liste n’a une date de naissance et une date de décès. ¦ Nijedna osoba s popisa nema datum rođenja i datum smrti. ¦ Nobena oseba s seznama nima datuma rojstva in datuma smrti.
 Trisaïeul ¦ Pra-pradjed ¦ Prapraded
-Trisaïeuls ¦ Pra-pradjedovi i pra-prabake ¦ Praprastari starši
+Trisaïeuls ¦ Prapradjedovi i praprabake ¦ Praprastari starši
 Arrière-grand-père ¦ Pradjed ¦ Praded
 Grand-père ¦ Djed ¦ Ded
 Ajoute des lignées : le métier de l’ancêtre, puis de son fils, de son petit-fils… et combien de fois. ¦ Dodaj loze: zanimanje pretka, zatim njegova sina, unuka… i koliko puta. ¦ Dodaj linije: poklic prednika, nato njegovega sina, vnuka… in kolikokrat.

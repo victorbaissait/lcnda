@@ -178,7 +178,7 @@ Métal, acier ¦ Metalas, plienas ¦ Metāls, tērauds ¦ Metall, teras
 Fonte, fer forgé ¦ Ketus, kalta geležis ¦ Čuguns, kalta dzelzs ¦ Malm, sepistatud raud
 Laiton, bronze, doré ¦ Žalvaris, bronza, paauksuota ¦ Misiņš, bronza, zeltīts ¦ Messing, pronks, kullatud
 Zinc, fer-blanc ¦ Cinkas, skarda ¦ Cinks, skārds ¦ Tsink, plekk
-Pierre ¦ Akmuo ¦ Akmens ¦ Kivi
+Pierre ¦ Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Marmuras ¦ Marmors ¦ Marmor
 Grès, terre cuite ¦ Akmens masė, terakota ¦ Akmens masa, terakota ¦ Kivikeraamika, terrakota
 Faïence, porcelaine, émail ¦ Fajansas, porcelianas, emalė ¦ Fajanss, porcelāns, emalja ¦ Fajanss, portselan, email
@@ -244,7 +244,7 @@ Murs coupés ¦ Pjautos sienos ¦ Grieztas sienas ¦ Lõigatud seinad
 Vue de dessus ¦ Vaizdas iš viršaus ¦ Skats no augšas ¦ Pealtvaade
 Vue de face ¦ Vaizdas iš priekio ¦ Skats no priekšas ¦ Eestvaade
 Vue de côté ¦ Vaizdas iš šono ¦ Skats no sāniem ¦ Küljevaade
-Dessus ¦ Viršus ¦ Augša ¦ Pealt
+Dessus ¦ Virš ¦ Virs ¦ Üleval
 Face ¦ Priekis ¦ Priekša ¦ Eest
 Le soleil selon l’heure, la date et le lieu ; la nuit, les lampes ¦ Saulė pagal laiką, datą ir vietą; naktį – lempos ¦ Saule pēc laika, datuma un vietas; naktī – lampas ¦ Päike kellaaja, kuupäeva ja koha järgi; öösel lambid
 Visiter la maison à hauteur d’yeux ¦ Apžiūrėti namą akių aukštyje ¦ Apskatīt māju acu augstumā ¦ Külasta maja silmade kõrguselt
@@ -337,7 +337,7 @@ Dans la largeur ¦ Skersai ¦ Šķērsām ¦ Põiki
 Est – ouest ¦ Rytai – vakarai ¦ Austrumi – rietumi ¦ Ida – lääs
 Nord – sud ¦ Šiaurė – pietūs ¦ Ziemeļi – dienvidi ¦ Põhi – lõuna
 Débord ¦ Iškyša ¦ Pārkare ¦ Räästa üleulatus
-Couverture ¦ Danga ¦ Segums ¦ Katusekate
+Couverture ¦ Viršelis ¦ Vāks ¦ Kaas
 Tuiles canal ¦ Lovinės čerpės ¦ Rievotie dakstiņi ¦ Mungakivid
 Tuiles plates ¦ Plokščios čerpės ¦ Plakanie dakstiņi ¦ Lamekivid
 Tuiles vernissées ¦ Glazūruotos čerpės ¦ Glazētie dakstiņi ¦ Glasuuritud kivid
@@ -870,7 +870,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Rodyti, slėpti, rūši
 Ne montrer que le mobilier et les objets d’autrefois ¦ Rodyti tik senovinius baldus ir daiktus ¦ Rādīt tikai senlaicīgas mēbeles un priekšmetus ¦ Näita ainult vanaaegset mööblit ja esemeid
 ＋ Créer un objet ¦ ＋ Sukurti objektą ¦ ＋ Izveidot objektu ¦ ＋ Loo objekt
 📦 Bibliothèque en ligne ¦ 📦 Internetinė biblioteka ¦ 📦 Tiešsaistes bibliotēka ¦ 📦 Veebiteek
-⚙️ Ranger ¦ ⚙️ Rūšiuoti ¦ ⚙️ Kārtot ¦ ⚙️ Sorteeri
+⚙️ Ranger ¦ ⚙️ Tvarkyti ¦ ⚙️ Sakārtot ¦ ⚙️ Korrasta
 🕰 Ancien seulement ¦ 🕰 Tik senoviniai ¦ 🕰 Tikai senlaicīgie ¦ 🕰 Ainult vanad
 Ovale ¦ Ovalas ¦ Ovāls ¦ Ovaal
 Triangle ¦ Trikampis ¦ Trīsstūris ¦ Kolmnurk
@@ -1144,7 +1144,7 @@ Ombres portées ¦ Krintantys šešėliai ¦ Krītošās ēnas ¦ Langevad varju
 🚶 Visite ¦ 🚶 Apžiūra ¦ 🚶 Apskate ¦ 🚶 Külastus
 Monter à l’étage du dessus (E ou Page ↑) ¦ Užlipti į viršutinį aukštą (E arba Page ↑) ¦ Uzkāpt augšējā stāvā (E vai Page ↑) ¦ Mine ülemisele korrusele (E või Page ↑)
 Descendre à l’étage du dessous (C ou Page ↓) ¦ Nulipti į apatinį aukštą (C arba Page ↓) ¦ Nokāpt apakšējā stāvā (C vai Page ↓) ¦ Mine alumisele korrusele (C või Page ↓)
-Yeux à ¦ Akys ¦ Acis ¦ Silmad
+Yeux à ¦ Akys ¦ Acis ¦ Silmade kõrgusel
 Un arrêt de la visite guidée, ici, regardant par là (avec un texte lu à voix haute) ¦ Ekskursijos su gidu stotelė čia, žiūrint ta kryptimi (su garsiai skaitomu tekstu) ¦ Gida ekskursijas pietura šeit, skatoties tajā virzienā (ar skaļi lasāmu tekstu) ¦ Giidiga ringkäigu peatus siin, vaatega sinnapoole (ettelooetava tekstiga)
 Une photo ancienne prise de cet endroit, dans cette direction : on la compare avec la maison d’aujourd’hui ¦ Sena nuotrauka, daryta iš šios vietos šia kryptimi: lyginama su šiandienos namu ¦ Veca fotogrāfija, kas uzņemta no šīs vietas šajā virzienā: to salīdzina ar mūsdienu māju ¦ Vana foto, mis on tehtud siit selles suunas: seda võrreldakse tänase majaga
 📍 Arrêt ici ¦ 📍 Stotelė čia ¦ 📍 Pietura šeit ¦ 📍 Peatus siia
@@ -1154,7 +1154,7 @@ Z Q S D, W A S D ou flèches : marcher · Maj : courir · la souris regarde · �
 Le rond en bas à gauche : marcher · glisser sur la vue : regarder · ✦ : toucher pour voir le souvenir ¦ Apskritimas apačioje kairėje: eiti · tempk per vaizdą: žvalgytis · ✦: paliesk, kad pamatytum prisiminimą ¦ Aplis apakšā pa kreisi: staigāt · velc pa skatu: skatīties · ✦: pieskaries, lai redzētu atmiņu ¦ Ring all vasakul: kõnni · lohista vaatel: vaata ringi · ✦: puuduta mälestuse nägemiseks
 Z Q S D, W A S D ou flèches : marcher · clic sur la vue : regarder avec la souris · ✦ : clic pour voir le souvenir · Échap : sortir ¦ W A S D arba rodyklės: eiti · spustelėk vaizdą: žvalgytis pele · ✦: spustelėk, kad pamatytum prisiminimą · Esc: išeiti ¦ W A S D vai bultiņas: staigāt · noklikšķini uz skata: skatīties ar peli · ✦: noklikšķini, lai redzētu atmiņu · Esc: iziet ¦ W A S D või nooled: kõnni · klõpsa vaatel: vaata hiirega ringi · ✦: klõpsa mälestuse nägemiseks · Esc: välju
 ✋ Arrêter la visite ¦ ✋ Baigti apžiūrą ¦ ✋ Beigt apskati ¦ ✋ Lõpeta külastus
-Autrefois ¦ Anksčiau ¦ Agrāk ¦ Siis
+Autrefois ¦ Seniau ¦ Senāk ¦ Vanasti
 Autrefois ou aujourd’hui ¦ Anksčiau ar dabar ¦ Agrāk vai tagad ¦ Siis või nüüd
 Arrêt suivant ¦ Kita stotelė ¦ Nākamā pietura ¦ Järgmine peatus
 Arrêter la visite guidée ¦ Baigti ekskursiją su gidu ¦ Beigt gida ekskursiju ¦ Lõpeta giidiga ringkäik
@@ -1228,7 +1228,7 @@ Buffet ¦ Bufetas ¦ Bufete ¦ Puhvetkapp
 Vaisselier ¦ Indauja ¦ Trauku skapis ¦ Nõudekapp
 Horloge comtoise ¦ Pastatomas laikrodis (Comtoise) ¦ Grīdas pulkstenis (Comtoise) ¦ Kappkell (Comtoise)
 Piano droit ¦ Pianinas ¦ Pianīns ¦ Pianiino
-Bibliothèque ¦ Knygų spinta ¦ Grāmatplaukts ¦ Raamaturiiul
+Bibliothèque ¦ Biblioteka ¦ Bibliotēka ¦ Raamatukogu
 Cheminée ¦ Židinys ¦ Kamīns ¦ Kamin
 Poêle à bois ¦ Malkinė krosnelė ¦ Malkas krāsns ¦ Puuahi
 Tapis ¦ Kilimas ¦ Paklājs ¦ Vaip
@@ -1316,7 +1316,7 @@ Lustre ¦ Sietynas ¦ Lustra ¦ Lühter
 Tapis rond ¦ Apvalus kilimas ¦ Apaļš paklājs ¦ Ümmargune vaip
 Bibliothèque vitrée ¦ Įstiklinta knygų spinta ¦ Grāmatu skapis ar stikla durvīm ¦ Klaasustega raamatukapp
 Chaise cannée ¦ Kėdė su pinta nendrių sėdyne ¦ Krēsls ar niedru pinumu ¦ Punutud tool
-Jardinière ¦ Gėlių stovas ¦ Puķu statīvs ¦ Lillealus
+Jardinière ¦ Lovelis augalams ¦ Augu kaste ¦ Lillealus
 Cage à oiseaux ¦ Paukščių narvas ¦ Putnu būris ¦ Linnupuur
 Aquarium ¦ Akvariumas ¦ Akvārijs ¦ Akvaarium
 Console ¦ Konsolinis staliukas ¦ Konsoles galdiņš ¦ Konsoollaud

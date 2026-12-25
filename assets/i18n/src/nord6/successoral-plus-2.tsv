@@ -284,7 +284,7 @@ Fonds par héritier ¦ Lėšos pagal įpėdinį ¦ Līdzekļi pēc mantinieka ¦
 Aucun montant de succession : l’app ne connaît ni l’actif, ni le passif. On note seulement des mouvements réels que tu as vus passer. ¦ Jokios palikimo sumos: programa nežino nei turto, nei skolų. Užrašai tik tikrus judėjimus, kuriuos matei. ¦ Nav mantojuma summas: lietotne nezina ne aktīvus, ne pasīvus. Pieraksti tikai reālās kustības, ko esi redzējis. ¦ Pärandi summat pole: rakendus ei tea varasid ega kohustusi. Märgid ainult tegelikud liikumised, mida oled näinud.
 Reçu du notaire ¦ Gauta iš notaro ¦ Saņemts no notāra ¦ Saadud notarilt
 Frais refacturés ¦ Perfaktūruotos išlaidos ¦ Pārrēķinātie izdevumi ¦ Edasi arveldatud kulud
-Reversé ¦ Išmokėta ¦ Izmaksāts ¦ Välja makstud
+Reversé ¦ Pervesta ¦ Pārskaitīts ¦ Üle kantud
 Reste dû ¦ Liko sumokėti ¦ Atlikums maksājams ¦ Maksta jäänud
 pas de contrat ¦ be sutarties ¦ bez līguma ¦ lepinguta
 reversé de trop : {s} ¦ permokėta: {s} ¦ pārmaksāts: {s} ¦ üle makstud: {s}
@@ -432,7 +432,7 @@ La page .html remplie ¦ Užpildytas .html puslapis ¦ Aizpildītā .html lapa �
 Pré-rempli : son nom et sa naissance seulement, jamais le défunt ni un montant. ¦ Iš anksto užpildyta: tik jo vardas ir gimimas, niekada palikėjas ar suma. ¦ Iepriekš aizpildīts: tikai viņa vārds un dzimšana, nekad mantojuma atstājējs vai summa. ¦ Eeltäidetud: ainult tema nimi ja sünd, mitte kunagi pärandaja ega summa.
 Pré-rempli (ce qui le concerne) ¦ Iš anksto užpildyta (kas jam aktualu) ¦ Iepriekš aizpildīts (kas attiecas uz viņu) ¦ Eeltäidetud (mis puudutab teda)
 Tout vide ¦ Viskas tuščia ¦ Viss tukšs ¦ Kõik tühi
-📞 Échanges ¦ 📞 Kontaktai ¦ 📞 Kontakti ¦ 📞 Kontaktid
+📞 Échanges ¦ 📞 Kontaktai ¦ 📞 Saziņa ¦ 📞 Kontaktid
 Où noter et relire les appels, courriels et visites. ¦ Kur užrašomi ir skaitomi skambučiai, el. laiškai ir apsilankymai. ¦ Kur pierakstīt un lasīt zvanus, e-pastus un apmeklējumus. ¦ Kus kõnesid, e-kirju ja külastusi märgitakse ja loetakse.
 Un onglet du dossier et un raccourci dans 👥 Héritiers ¦ Bylos skirtukas ir nuoroda 👥 Įpėdiniuose ¦ Lietas cilne un saīsne 👥 Mantiniekos ¦ Toimiku vahekaart ja otsetee 👥 Pärijates
 Seulement dans 👥 Héritiers ¦ Tik 👥 Įpėdiniuose ¦ Tikai 👥 Mantiniekos ¦ Ainult 👥 Pärijates

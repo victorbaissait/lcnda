@@ -228,13 +228,13 @@ lien|cousine ¦ pusseserė ¦ māsīca ¦ nõbu
 lien|femme ¦ žmona ¦ sieva ¦ naine
 lien|mari ¦ vyras ¦ vīrs ¦ mees
 lien|conjoint ¦ sutuoktinis ¦ dzīvesbiedrs ¦ elukaaslane
-lien|belle-mère ¦ uošvė ¦ vīramāte ¦ ämm
-lien|beau-père ¦ uošvis ¦ vīratēvs ¦ äi
+lien|belle-mère ¦ uošvė ¦ sievasmāte / vīramāte ¦ ämm
+lien|beau-père ¦ uošvis ¦ sievastēvs / vīratēvs ¦ äi
 lien|belle-fille ¦ marti ¦ vedekla ¦ minia
 lien|gendre ¦ žentas ¦ znots ¦ väimees
 lien|beau-fils ¦ posūnis ¦ padēls ¦ kasupoeg
-lien|belle-sœur ¦ svainė ¦ svaine ¦ käli
-lien|beau-frère ¦ svainis ¦ svainis ¦ käli
+lien|belle-sœur ¦ svainė ¦ svaine ¦ abikaasa õde / vennanaine
+lien|beau-frère ¦ svainis ¦ svainis ¦ õemees / abikaasa vend
 ⚙️ Gérer les formes ({n}) ¦ ⚙️ Tvarkyti figūras ({n}) ¦ ⚙️ Pārvaldīt formas ({n}) ¦ ⚙️ Halda kujundeid ({n})
 Forme « {name} » supprimée ¦ Figūra „{name}“ ištrinta ¦ Forma „{name}“ dzēsta ¦ Kujund „{name}“ kustutatud
 Forme « {name} » importée : elle est dans le menu « Forme des avatars ». ¦ Figūra „{name}“ importuota: ji yra meniu „Avatarų forma“. ¦ Forma „{name}“ importēta: tā ir izvēlnē „Avatāru forma“. ¦ Kujund „{name}“ imporditud: see on menüüs „Avatari kuju“.
@@ -464,7 +464,7 @@ Celle de l’app ¦ Programėlės ¦ Lietotnes ¦ Rakenduse oma
 Celle du thème ¦ Temos ¦ Motīva ¦ Teema oma
 Cette personne était… (ses profils) ¦ Šis asmuo buvo… (jo profiliai) ¦ Šī persona bija… (tās profili) ¦ See isik oli… (tema profiilid)
 Ceux qui arrivent ¦ Artėjantys ¦ Gaidāmie ¦ Tulekul
-Champs œuvre ¦ Kūrinio laukai ¦ Darba lauki ¦ Teose väljad
+Champs œuvre ¦ Kūrinio laukai ¦ Mākslas darbu lauki ¦ Teose väljad
 Changer la couleur ¦ Keisti spalvą ¦ Mainīt krāsu ¦ Muuda värvi
 Changer le pictogramme ¦ Keisti piktogramą ¦ Mainīt piktogrammu ¦ Muuda ikooni
 Chaque choix se voit : clique, l’aperçu suit. Pour les outils Graphiques, Carte, Enquêtes, Recherche, Personnes, Listes, Réglages… ¦ Kiekvienas pasirinkimas matomas: spustelėk, peržiūra seka. Įrankiams Diagramos, Žemėlapis, Tyrimai, Tyrimai, Asmenys, Sąrašai, Nustatymai… ¦ Katra izvēle ir redzama: noklikšķini, priekšskatījums seko. Rīkiem Diagrammas, Karte, Izpētes, Pētniecība, Personas, Saraksti, Iestatījumi… ¦ Iga valik on näha: klõpsa, eelvaade järgneb. Tööriistadele Graafikud, Kaart, Uurimused, Uurimine, Isikud, Loendid, Seaded…
@@ -571,7 +571,7 @@ Fratrie étalée ¦ Išskleisti broliai ir seserys ¦ Izvērsti brāļi un māsa
 GEDCOM de référence ¦ Etaloninis GEDCOM ¦ Atsauces GEDCOM ¦ Võrdlus-GEDCOM
 Garder les dernières ¦ Laikyti paskutines ¦ Paturēt pēdējās ¦ Hoia viimased alles
 Gouvernement du Québec ¦ Gouvernement du Québec ¦ Gouvernement du Québec ¦ Gouvernement du Québec
-Gravité ¦ Svarba ¦ Nopietnība ¦ Raskusaste
+Gravité ¦ Sunkumas ¦ Nopietnība ¦ Raskusaste
 Grosse flèche de souris ¦ Didelė pelės rodyklė ¦ Liela peles bultiņa ¦ Suur hiirekursor
 Grégorien ¦ Grigaliaus ¦ Gregora ¦ Gregoriuse
 Hauteur des boutons ¦ Mygtukų aukštis ¦ Pogu augstums ¦ Nuppude kõrgus
@@ -826,7 +826,7 @@ coins arrondis, ombres légères ¦ apvalūs kampai, lengvi šešėliai ¦ noapa
 dans LCNDA (écran de démarrage → Importer un fichier, ou une nouvelle généalogie vide), puis ici même, choisis le même dossier. ¦ LCNDA programoje (pradžios ekranas → Importuoti failą arba nauja tuščia genealogija), tada čia pat pasirink tą patį aplanką. ¦ LCNDA (sākuma ekrāns → Importēt failu vai jauna tukša ģenealoģija), tad tepat izvēlies to pašu mapi. ¦ LCNDA-s (avaekraan → Impordi fail või uus tühi sugupuu), siis vali siinsamas sama kaust.
 de départ ¦ pradinis ¦ sākotnējais ¦ vaikimisi
 dossier partagé ¦ bendrinamas aplankas ¦ koplietota mape ¦ jagatud kaust
-du nom ¦ vardo ¦ vārda ¦ nime
+du nom ¦ pavardės ¦ vārda ¦ nime
 décédé ¦ miręs ¦ miris ¦ surnud
 décédée ¦ mirusi ¦ mirusi ¦ surnud
 ex. Dimensions, Technique, Lieu de conservation ¦ pvz., Matmenys, Technika, Saugojimo vieta ¦ piem., Izmēri, Tehnika, Glabāšanas vieta ¦ nt Mõõtmed, Tehnika, Hoiukoht

@@ -11,7 +11,7 @@ fr ¦ lt ¦ lv ¦ et
 =modèle ¦ modelis|modeliai|modelių ¦ modeļi|modelis|modeļi ¦ mudel|mudelit
 =millésime ¦ derlius|derliai|derlių ¦ ražas gadi|ražas gads|ražas gadi ¦ aastakäik|aastakäiku
 =lauréat ¦ laureatas|laureatai|laureatų ¦ laureāti|laureāts|laureāti ¦ laureaat|laureaati
-Création ¦ Premjera ¦ Pirmizrāde ¦ Esietendus
+Création ¦ Sukūrimas ¦ Radīšana ¦ Loomine
 Représentations ¦ Vaidinimai ¦ Izrādes ¦ Etendused
 🎟 Représentations ¦ 🎟 Vaidinimai ¦ 🎟 Izrādes ¦ 🎟 Etendused
 Ajouter une représentation ¦ Pridėti vaidinimą ¦ Pievienot izrādi ¦ Lisa etendus
@@ -33,7 +33,7 @@ Où est la matrice ¦ Kur yra matrica ¦ Kur atrodas matrica ¦ Kus plaat asub
 chez l’imprimeur, rayée en 1950… ¦ pas spaustuvininką, panaikinta 1950 m.… ¦ pie iespiedēja, anulēta 1950. gadā… ¦ trükkali juures, tühistatud aastal 1950…
 vélin d’Arches, Japon… ¦ Arches veleninis popierius, japoniškas… ¦ Arches velīnpapīrs, japāņu… ¦ Arches’i veliinpaber, jaapani…
 1er état ¦ 1-oji būsena ¦ 1. stāvoklis ¦ 1. seisund
-Épreuves ¦ Bandomieji atspaudai ¦ Provesnovilkumi ¦ Proovitõmmised
+Épreuves ¦ Rungtys ¦ Disciplīnas ¦ Alad
 Un état ¦ Būsena ¦ Stāvoklis ¦ Seisund
 Signé ¦ Pasirašyta ¦ Parakstīts ¦ Signeeritud
 Œuvre → présentations successives ¦ Kūrinys → paeiliui vykę pristatymai ¦ Darbs → secīgas izstādīšanas ¦ Teos → järjestikused esitlused
@@ -165,7 +165,7 @@ Album de la troupe ¦ Trupės albumas ¦ Trupas albums ¦ Trupi album
 Numéros musicaux ¦ Muzikiniai numeriai ¦ Muzikālie numuri ¦ Muusikanumbrid
 Chanté par ¦ Dainavo ¦ Dzied ¦ Laulab
 Spectacles d’humour ¦ Humoro pasirodymai ¦ Humora izrādes ¦ Huumorietendused
-Première ¦ Premjera ¦ Pirmizrāde ¦ Esietendus
+Première ¦ Pirmas ¦ Pirmais ¦ Esimene
 Un sketch ¦ Skečas ¦ Skečs ¦ Sketš
 Numéro de cirque ¦ Cirko numeris ¦ Cirka numurs ¦ Tsirkusenumber
 Numéro → spectacles → dates ¦ Numeris → pasirodymai → datos ¦ Numurs → izrādes → datumi ¦ Number → etendused → kuupäevad
@@ -182,14 +182,14 @@ Cabarets et revues ¦ Kabaretai ir reviu ¦ Kabarē un revijas ¦ Kabareed ja re
 Établissement ¦ Įstaiga ¦ Iestāde ¦ Asutus
 À l’affiche ¦ Repertuare ¦ Afišā ¦ Kavas
 Costumes, plumes, décors ¦ Kostiumai, plunksnos, dekoracijos ¦ Kostīmi, spalvas, dekorācijas ¦ Kostüümid, suled, dekoratsioonid
-Tableaux, numéros ¦ Paveikslai, numeriai ¦ Ainas, numuri ¦ Pildid, numbrid
+Tableaux, numéros ¦ Scenos, numeriai ¦ Ainas, numuri ¦ Stseenid, numbrid
 Contes et récits ¦ Pasakos ir pasakojimai ¦ Pasakas un stāsti ¦ Muinasjutud ja jutustused
 collecté ¦ užrašyta ¦ pierakstīts ¦ kogutud
-création ¦ originalus kūrinys ¦ oriģināldarbs ¦ algupärand
+création ¦ sukūrimas ¦ radīšana ¦ loomine
 Recueilli auprès de ¦ Užrašyta iš ¦ Pierakstīts no ¦ Kogutud isikult
 Numéro de magie ¦ Magijos numeris ¦ Burvju numurs ¦ Mustkunstinumber
 Magie et illusion ¦ Magija ir iliuzija ¦ Burvju māksla un ilūzija ¦ Mustkunst ja illusioon
-scène ¦ scena ¦ skatuve ¦ lava
+scène ¦ scena ¦ aina ¦ stseen
 Note (le secret reste dans la famille) ¦ Pastaba (paslaptis lieka šeimoje) ¦ Piezīme (noslēpums paliek ģimenē) ¦ Märkus (saladus jääb perekonda)
 Un effet ¦ Efektas ¦ Efekts ¦ Efekt
 déambulation, théâtre, échasses ¦ eisena, teatras, kojūkai ¦ gājiens, teātris, koki ¦ rongkäik, teater, kõrkjalad
@@ -218,7 +218,7 @@ nécrologie ¦ nekrologas ¦ nekrologs ¦ järelehüüe
 courrier des lecteurs ¦ skaitytojų laiškai ¦ lasītāju vēstules ¦ lugejakirjad
 Essais, thèses, mémoires ¦ Esė, disertacijos, baigiamieji darbai ¦ Esejas, disertācijas, noslēguma darbi ¦ Esseed, väitekirjad, lõputööd
 thèse ¦ disertacija ¦ disertācija ¦ väitekiri
-mémoire ¦ baigiamasis darbas ¦ noslēguma darbs ¦ lõputöö
+mémoire ¦ atmintis ¦ atmiņa ¦ mälu
 conférence publiée ¦ paskelbta paskaita ¦ publicēta lekcija ¦ avaldatud loeng
 Université, école, éditeur ¦ Universitetas, mokykla, leidėjas ¦ Universitāte, skola, izdevējs ¦ Ülikool, kool, kirjastaja
 directeur de thèse ¦ disertacijos vadovas ¦ disertācijas vadītājs ¦ väitekirja juhendaja
@@ -228,11 +228,11 @@ Dépôt (SACEM…) ¦ Registravimas (SACEM…) ¦ Reģistrācija (SACEM…) ¦ R
 Scénarios ¦ Scenarijai ¦ Scenāriji ¦ Stsenaariumid
 Coscénaristes ¦ Scenarijaus bendraautoriai ¦ Scenārija līdzautori ¦ Kaasstsenaristid
 Dépôt (SACD…) ¦ Registravimas (SACD…) ¦ Reģistrācija (SACD…) ¦ Registreerimine (SACD…)
-Tourné ¦ Nufilmuota ¦ Nofilmēts ¦ Filmitud
+Tourné ¦ Pasukta ¦ Pagriezts ¦ Pööratud
 tourné ¦ nufilmuota ¦ nofilmēts ¦ filmitud
 Bandes dessinées ¦ Komiksai ¦ Komiksi ¦ Koomiksid
 Série → albums → planches ¦ Serija → albumai → lapai ¦ Sērija → albumi → lapas ¦ Sari → albumid → lehed
-Prépublication ¦ Išankstinė publikacija ¦ Priekšpublikācija ¦ Eelavaldamine
+Prépublication ¦ Publikacija dalimis ¦ Publikācija turpinājumos ¦ Järjejutuna avaldamine
 Tirage de tête ¦ Prabangus leidimas ¦ Luksusizdevums ¦ Luksusväljaanne
 Albums de la série ¦ Serijos albumai ¦ Sērijas albumi ¦ Sarja albumid
 Une planche ¦ Lapas ¦ Lapa ¦ Leht
@@ -507,7 +507,7 @@ poiré ¦ kriaušių sidras ¦ bumbieru sidrs ¦ pirnisiider
 bière ¦ alus ¦ alus ¦ õlu
 apéritif ¦ aperityvas ¦ aperitīvs ¦ aperitiiv
 Cépages, fruits ¦ Vynuogių veislės, vaisiai ¦ Vīnogu šķirnes, augļi ¦ Viinamarjasordid, puuviljad
-Degré ¦ Stiprumas ¦ Stiprums ¦ Kangus
+Degré ¦ Laipsnis ¦ Pakāpe ¦ Kraad
 Millésimes ¦ Derliaus metai ¦ Ražas gadi ¦ Aastakäigud
 Millésime ¦ Derliaus metai ¦ Ražas gads ¦ Aastakäik
 Médailles ¦ Medaliai ¦ Medaļas ¦ Medalid
@@ -578,7 +578,7 @@ Avec une fonte posthume ¦ Su pomirtiniu liejiniu ¦ Ar pēcnāves lējumu ¦ Po
 (limite légale : 8 + 4 EA = 12) ¦ (teisinė riba: 8 + 4 EA = 12) ¦ (likumīgā robeža: 8 + 4 EA = 12) ¦ (seaduslik piir: 8 + 4 EA = 12)
 Toutes {n} ¦ Visi {n} ¦ Visi {n} ¦ Kõik {n}
 Du vivant {n} ¦ Gyvam esant {n} ¦ Dzīves laikā {n} ¦ Eluajal {n}
-Posthumes {n} ¦ Pomirtiniai {n} ¦ Pēcnāves {n} ¦ Postuumsed {n}
+Posthumes {n} ¦ Gimę po tėvo mirties: {n} ¦ Pēcnāves {n} ¦ Postuumsed {n}
 Du vivant ¦ Gyvam esant ¦ Dzīves laikā ¦ Eluajal
 Ajouter une fonte ¦ Pridėti liejinį ¦ Pievienot lējumu ¦ Lisa valand
 Enregistre d’abord la sculpture, puis ajoute ses fontes. ¦ Pirmiausia išsaugok skulptūrą, tada pridėk jos liejinius. ¦ Vispirms saglabā skulptūru, tad pievieno tās lējumus. ¦ Salvesta kõigepealt skulptuur, siis lisa selle valandid.
@@ -617,7 +617,7 @@ Elle annonçait ¦ Ji skelbė ¦ Tā vēstīja ¦ See kuulutas
 Dates annoncées ¦ Paskelbtos datos ¦ Izziņotie datumi ¦ Väljakuulutatud kuupäevad
 législatives 1958 · Henri BORIE ¦ 1958 m. parlamento rinkimai · Henri BORIE ¦ 1958. gada parlamenta vēlēšanas · Henri BORIE ¦ 1958. aasta parlamendivalimised · Henri BORIE
 existe aussi en 40 × 60 cm ¦ yra ir 40 × 60 cm ¦ ir arī 40 × 60 cm ¦ olemas ka 40 × 60 cm
-Affichée ¦ Iškabinta ¦ Izlikts ¦ Välja pandud
+Affichée ¦ Rodoma ¦ Parādīta ¦ Kuvatud
 du 1er au 24 juin 1952 ¦ du 1er au 24 juin 1952 ¦ du 1er au 24 juin 1952 ¦ du 1er au 24 juin 1952
 « Imp. Mazeyrie » · timbre fiscal · visa n° 52-118 ¦ „Imp. Mazeyrie“ · žyminis ženklas · leidimo Nr. 52-118 ¦ „Imp. Mazeyrie“ · nodevas marka · atļaujas Nr. 52-118 ¦ „Imp. Mazeyrie“ · maksumärk · loa nr 52-118
 État 1 ¦ 1 būsena ¦ 1. stāvoklis ¦ Seisund 1
@@ -645,7 +645,7 @@ Radio-Limoges (ORTF) · lettre du 3 fév. 1961 ¦ Radio-Limoges (ORTF) · 1961 m
 Grand-Théâtre ¦ Didysis teatras ¦ Lielais teātris ¦ Suur teater
 accordéon, soprano… ¦ akordeonas, sopranas… ¦ akordeons, soprāns… ¦ akordion, sopran…
 « La Montagne » ¦ „La Montagne“ ¦ „La Montagne“ ¦ „La Montagne“
-mesure ¦ taktas ¦ takts ¦ takt
+mesure ¦ matas ¦ mērs ¦ mõõt
 Interprétations ¦ Atlikimai ¦ Atskaņojumi ¦ Esitused
 Une interprétation ¦ Atlikimas ¦ Atskaņojums ¦ Esitus
 Interprétation → enregistrement → parution : la même chaîne que le morceau. ¦ Atlikimas → įrašas → leidimas: ta pati grandinė kaip kūrinio. ¦ Atskaņojums → ieraksts → izdevums: tā pati ķēde kā skaņdarbam. ¦ Esitus → salvestis → väljaanne: sama ahel nagu loo puhul.
@@ -687,7 +687,7 @@ metteur en scène ¦ režisierius ¦ režisors ¦ lavastaja
 décors, costumes, lumières, musique… ¦ dekoracijos, kostiumai, apšvietimas, muzika… ¦ dekorācijas, kostīmi, gaismas, mūzika… ¦ dekoratsioonid, kostüümid, valgus, muusika…
 Maquette du décor ¦ Dekoracijų maketas ¦ Dekorāciju makets ¦ Dekoratsiooni makett
 Dates du remplaçant ¦ Pakaitinio aktoriaus datos ¦ Aizvietotāja datumi ¦ Asendaja kuupäevad
-première ¦ premjera ¦ pirmizrāde ¦ esietendus
+première ¦ pirmasis ¦ pirmais ¦ esimene
 dernière ¦ paskutinis ¦ pēdējā ¦ viimane
 captée ¦ įrašyta ¦ ierakstīta ¦ salvestatud
 annulée ¦ atšaukta ¦ atcelta ¦ ära jäänud
@@ -719,7 +719,7 @@ Pour le commanditaire ¦ Užsakovui ¦ Pasūtītājam ¦ Tellijale
 maire, curé, client… ¦ meras, klebonas, klientas… ¦ mērs, mācītājs, klients… ¦ linnapea, preester, klient…
 Installée ¦ Įrengta ¦ Uzstādīts ¦ Paigaldatud
 Où exactement ¦ Kur tiksliai ¦ Kur tieši ¦ Kus täpselt
-cour d’honneur ¦ parade kiemas ¦ parādes pagalms ¦ peaõu
+cour d’honneur ¦ parade kiemas ¦ priekšpagalms ¦ peaõu
 dessin et forge… ¦ piešinys ir kalimas… ¦ zīmējums un kalšana… ¦ kavand ja sepistamine…
 Décor ¦ Dekoras ¦ Dekors ¦ Kaunistus
 Poinçon / marque ¦ Praba / ženklas ¦ Prove / zīme ¦ Tempel / märk
@@ -732,8 +732,8 @@ Un dessin ¦ Piešinys ¦ Zīmējums ¦ Joonistus
 Atelier et compagnons ¦ Dirbtuvės ir pameistriai ¦ Darbnīca un zeļļi ¦ Töökoda ja sellid
 👥 Atelier et compagnons ¦ 👥 Dirbtuvės ir pameistriai ¦ 👥 Darbnīca un zeļļi ¦ 👥 Töökoda ja sellid
 maître, compagnon, apprenti ¦ meistras, pameistrys, mokinys ¦ meistars, zellis, māceklis ¦ meister, sell, õpipoiss
-Arrêté ¦ Įsakymas ¦ Rīkojums ¦ Määrus
-Délais ¦ Terminai ¦ Termiņi ¦ Tähtajad
+Arrêté ¦ Sustabdyta ¦ Apturēts ¦ Peatatud
+Délais ¦ Trukmė ¦ Termiņš ¦ Tähtaeg
 Protégée (MH) ¦ Saugoma (IP) ¦ Aizsargāts (VP) ¦ Kaitse all (AM)
 Pièces de ferronnerie ¦ Kalvystės dirbiniai ¦ Kalēja izstrādājumi ¦ Sepatooted
 rampe d’escalier ¦ laiptų turėklai ¦ kāpņu margas ¦ trepipiire
@@ -904,7 +904,7 @@ tour de France · {nm} ¦ Tour de France · {nm} ¦ Tour de France · {nm} ¦ To
 clients : {nm} ¦ klientai: {nm} ¦ klienti: {nm} ¦ kliendid: {nm}
 =importé ¦ importuotas|importuoti|importuotų ¦ importēti|importēts|importēti ¦ imporditud|imporditud
 =déjà présent ¦ jau yra|jau yra|jau yra ¦ jau ir|jau ir|jau ir ¦ juba olemas|juba olemas
-Chœurs ¦ Choras ¦ Koris ¦ Koor
+Chœurs ¦ Pritariantys vokalai ¦ Pavadošie vokāli ¦ Taustalaul
 Guitare électrique ¦ Elektrinė gitara ¦ Elektriskā ģitāra ¦ Elektrikitarr
 Accordéon ¦ Akordeonas ¦ Akordeons ¦ Akordion
 Flûte ¦ Fleita ¦ Flauta ¦ Flööt
@@ -1046,7 +1046,7 @@ Une année ¦ Metai ¦ Gads ¦ Aasta
 Commerçant · artisan ¦ Prekybininkas · amatininkas ¦ Tirgotājs · amatnieks ¦ Kaupmees · käsitööline
 Commerce, atelier, métier ¦ Parduotuvė, dirbtuvės, amatas ¦ Veikals, darbnīca, amats ¦ Kauplus, töökoda, amet
 postes, usines, dépôts ¦ pareigos, gamyklos, sandėliai ¦ amati, rūpnīcas, depo ¦ ametikohad, vabrikud, depood
-Poste, usine, dépôt ¦ Pareigos, gamykla, sandėlis ¦ Amats, rūpnīca, depo ¦ Ametikoht, vabrik, depoo
+Poste, usine, dépôt ¦ Paštas, gamykla, sandėlis ¦ Pasts, rūpnīca, depo ¦ Postkontor, vabrik, depoo
 Émigré · expatrié ¦ Emigrantas · užsienyje gyvenantis ¦ Emigrants · ārzemēs dzīvojošais ¦ Väljarändaja · välismaal elav
 départs, pays, adresses, retours ¦ išvykimai, šalys, adresai, grįžimai ¦ izbraukšanas, valstis, adreses, atgriešanās ¦ lahkumised, riigid, aadressid, tagasitulekud
 Pays, ville, raison du départ ¦ Šalis, miestas, išvykimo priežastis ¦ Valsts, pilsēta, izbraukšanas iemesls ¦ Riik, linn, lahkumise põhjus
@@ -1201,7 +1201,7 @@ Minutes jouées ¦ Sužaistos minutės ¦ Nospēlētās minūtes ¦ Mängitud mi
 Passes déc. ¦ Rez. perdavimai ¦ Rez. piespēles ¦ Resultatiivsed söödud
 Classement à ce moment ¦ Vieta tuo metu ¦ Vieta tajā brīdī ¦ Koht sel hetkel
 Défaites ¦ Pralaimėjimai ¦ Zaudējumi ¦ Kaotused
-Épreuve ¦ Rungtis ¦ Disciplīna ¦ Ala
+Épreuve ¦ Rungtis ¦ Sacensības ¦ Ala
 Catégorie d’âge ¦ Amžiaus grupė ¦ Vecuma grupa ¦ Vanuseklass
 Compétitions ¦ Varžybos ¦ Sacensības ¦ Võistlused
 Maillot (jaune, à pois…) ¦ Marškinėliai (geltoni, taškuoti…) ¦ Krekls (dzeltenais, punktotais…) ¦ Särk (kollane, täpiline…)
@@ -1216,15 +1216,15 @@ décision ¦ teisėjų sprendimas ¦ tiesnešu lēmums ¦ kohtunike otsus
 Échecs · jeux ¦ Šachmatai · žaidimai ¦ Šahs · spēles ¦ Male · mängud
 Elo de l’adversaire ¦ Varžovo Elo ¦ Pretinieka Elo ¦ Vastase Elo
 Véhicule ¦ Transporto priemonė ¦ Transportlīdzeklis ¦ Sõiduk
-Écurie ¦ Komanda (lenktynių) ¦ Komanda (sacīkšu) ¦ Meeskond (võidusõidu)
+Écurie ¦ Arklidė ¦ Stallis ¦ Tall
 Tour le plus rapide ¦ Greičiausias ratas ¦ Ātrākais aplis ¦ Kiireim ring
 Position de départ ¦ Starto pozicija ¦ Starta pozīcija ¦ Stardikoht
 Équipage ¦ Įgula ¦ Ekipāža ¦ Meeskond
 Temps compensé ¦ Koreguotas laikas ¦ Koriģētais laiks ¦ Korrigeeritud aeg
 Régates ¦ Regatos ¦ Regates ¦ Regatid
-Premières ¦ Pirmosios vietos ¦ Pirmās vietas ¦ Esikohad
+Premières ¦ Pirmieji pasiekimai ¦ Pirmie sasniegumi ¦ Esmasaavutused
 Pénalités ¦ Baudos ¦ Sodi ¦ Karistused
-Arrêts ¦ Atremti smūgiai ¦ Atvairītie metieni ¦ Tõrjed
+Arrêts ¦ Sustojimai ¦ Pieturas ¦ Peatused
 Pénalités (min) ¦ Baudos minutės ¦ Soda minūtes ¦ Karistusminutid
 Football américain ¦ Amerikietiškasis futbolas ¦ Amerikāņu futbols ¦ Ameerika jalgpall
 Rugby à XV ¦ Regbis-15 ¦ Regbijs (15) ¦ Ragbi (15)
@@ -1261,7 +1261,7 @@ Pétanque ¦ Petankė ¦ Petanks ¦ Petank
 Fléchettes ¦ Smiginis ¦ Šautriņas ¦ Noolemäng
 Pêche sportive ¦ Sportinė žvejyba ¦ Sporta makšķerēšana ¦ Sportkalapüük
 — Choisis le sport — ¦ — Pasirink sporto šaką — ¦ — Izvēlies sporta veidu — ¦ — Vali spordiala —
-Champs du sport ¦ Sporto šakos laukai ¦ Sporta veida lauki ¦ Spordiala väljad
+Champs du sport ¦ Sporto šakų laukeliai ¦ Sporta veidlapas lauki ¦ Spordiala väljad
 — les champs changent avec le sport choisi ¦ — laukai keičiasi pagal pasirinktą sporto šaką ¦ — lauki mainās atkarībā no izvēlētā sporta veida ¦ — väljad muutuvad valitud spordiala järgi
 Choisis le sport : ses colonnes s’affichent ¦ Pasirink sporto šaką: bus rodomi jos stulpeliai ¦ Izvēlies sporta veidu: parādīsies tā kolonnas ¦ Vali spordiala: kuvatakse selle veerud
 colonnes réglables dans la page (📊 → ⚙️ Colonnes) ¦ stulpelius galima nustatyti puslapyje (📊 → ⚙️ Stulpeliai) ¦ kolonnas var iestatīt lapā (📊 → ⚙️ Kolonnas) ¦ veerge saab seadistada lehel (📊 → ⚙️ Veerud)
@@ -1270,10 +1270,10 @@ Sélection régionale ¦ Regiono rinktinė ¦ Reģiona izlase ¦ Piirkonnakoondi
 Université, école ¦ Universitetas, mokykla ¦ Universitāte, skola ¦ Ülikool, kool
 Franchise, équipe pro ¦ Franšizė, profesionalų komanda ¦ Franšīze, profesionāļu komanda ¦ Frantsiis, proffmeeskond
 formé au club ¦ klubo auklėtinis ¦ kluba audzēknis ¦ klubi kasvandik
-prêt ¦ išnuomotas ¦ izīrēts ¦ laenul
+prêt ¦ paskola ¦ aizdevums ¦ laen
 Club, équipe ¦ Klubas, komanda ¦ Klubs, komanda ¦ Klubi, meeskond
 Clubs et équipes ¦ Klubai ir komandos ¦ Klubi un komandas ¦ Klubid ja meeskonnad
-Sélection ¦ Rinktinė ¦ Izlase ¦ Koondis
+Sélection ¦ Atranka ¦ Atlase ¦ Valik
 Le club ¦ Klubas ¦ Klubs ¦ Klubi
 CA Brive, Équipe de France XV… ¦ CA Brive, Équipe de France XV… ¦ CA Brive, Équipe de France XV… ¦ CA Brive, Équipe de France XV…
 Organisation (fiche) ¦ Organizacija (kortelė) ¦ Organizācija (kartīte) ¦ Organisatsioon (kaart)
@@ -1396,11 +1396,11 @@ Sénatoriales ¦ Senato rinkimai ¦ Senāta vēlēšanas ¦ Senativalimised
 Élection partielle ¦ Papildomi rinkimai ¦ Papildvēlēšanas ¦ Täiendvalimised
 Interne au parti ¦ Vidiniai partijos ¦ Partijas iekšējās ¦ Erakonnasisesed
 en tête ¦ pirmauja ¦ vadībā ¦ eesotsas
-retiré ¦ pasitraukė ¦ atsaukts ¦ loobunud
+retiré ¦ pašalinta ¦ noņemts ¦ eemaldatud
 Question écrite ou orale ¦ Rašytinis arba žodinis klausimas ¦ Rakstisks vai mutisks jautājums ¦ Kirjalik või suuline küsimus
 Décret ¦ Dekretas ¦ Dekrēts ¦ Määrus
 Délibération municipale ¦ Savivaldybės tarybos sprendimas ¦ Pašvaldības domes lēmums ¦ Volikogu otsus
-adopté ¦ priimtas ¦ pieņemts ¦ vastu võetud
+adopté ¦ įvaikintas ¦ adoptēts ¦ lapsendatud
 rejeté ¦ atmestas ¦ noraidīts ¦ tagasi lükatud
 Mandats et fonctions ¦ Mandatai ir pareigos ¦ Mandāti un amati ¦ Mandaadid ja ametid
 La fonction ¦ Pareigos ¦ Amats ¦ Amet
@@ -1694,7 +1694,7 @@ Ses {n} personnes relevées ¦ Užrašyti asmenys ({n}) ¦ Pierakstītās person
 Sa personne relevée ¦ Užrašytas asmuo ¦ Pierakstītā persona ¦ Üles märgitud isik
 ses {n} lignes de transcription ¦ transkripcijos eilutės ({n}) ¦ transkripcijas rindas ({n}) ¦ transkriptsiooni read ({n})
 sa ligne de transcription ¦ transkripcijos eilutė ¦ transkripcijas rinda ¦ transkriptsiooni rida
-Relevé ¦ Užrašyta ¦ Pierakstīts ¦ Üles märgitud
+Relevé ¦ Sąvadas ¦ Rādītājs ¦ Register
 Rue non précisée ¦ Gatvė nenurodyta ¦ Iela nav norādīta ¦ Tänav täpsustamata
 Ajouter une personne à ce foyer ¦ Pridėti asmenį į šį namų ūkį ¦ Pievienot personu šai mājsaimniecībai ¦ Lisa isik sellesse leibkonda
 Changer le numéro de CE foyer ¦ Pakeisti ŠIO namų ūkio numerį ¦ Mainīt ŠĪS mājsaimniecības numuru ¦ Muuda SELLE leibkonna numbrit
@@ -2016,7 +2016,7 @@ Un animal 🐾 (ou une autre personne) ¦ Gyvūnas 🐾 (arba kitas asmuo) ¦ Dz
 récompensé ¦ apdovanotas ¦ apbalvots ¦ autasustatud
 Où c’est écrit ¦ Kur tai parašyta ¦ Kur tas rakstīts ¦ Kus see on kirjas
 La Montagne, 17 août 1971 · JO n°, page ¦ La Montagne, 17 août 1971 · JO nr., puslapis ¦ La Montagne, 17 août 1971 · JO nr., lappuse ¦ La Montagne, 17 août 1971 · JO nr, lehekülg
-performance ¦ pasiekimas ¦ sniegums ¦ sooritus
+performance ¦ performansas ¦ sniegums ¦ performance
 organisateur ¦ organizatorius ¦ organizators ¦ korraldaja
 Seulement les premières places (or, 1er) ¦ Tik pirmosios vietos (auksas, 1-a) ¦ Tikai pirmās vietas (zelts, 1.) ¦ Ainult esikohad (kuld, 1.)
 concours, titre, lieu, organisateur ¦ konkursas, titulas, vieta, organizatorius ¦ konkurss, tituls, vieta, organizators ¦ võistlus, tiitel, koht, korraldaja
@@ -2105,7 +2105,7 @@ diplôme, spécialité, établissement ¦ diplomas, specialybė, įstaiga ¦ dip
 « ＋ Nouveau diplôme » : certificat d’études, CAP, bac, permis de conduire, brevet militaire… ¦ „＋ Naujas diplomas“: pradinės mokyklos pažymėjimas, CAP, bakalaureatas, vairuotojo pažymėjimas, karinis pažymėjimas… ¦ „＋ Jauns diploms“: pamatskolas apliecība, CAP, bakalaurāts, autovadītāja apliecība, militārā apliecība… ¦ „＋ Uus diplom“: algkooli tunnistus, CAP, bakalaureus, juhiluba, sõjaväetunnistus…
 Établissements ¦ Įstaigos ¦ Iestādes ¦ Õppeasutused
 école ¦ mokykla ¦ skola ¦ kool
-concours ¦ konkursinis egzaminas ¦ konkursa eksāmens ¦ konkursieksam
+concours ¦ konkursas ¦ konkursa eksāmens ¦ konkursieksam
 Il faut le nom de l’établissement. ¦ Reikia įstaigos pavadinimo. ¦ Vajag iestādes nosaukumu. ¦ Vaja on õppeasutuse nime.
 À la fiche de qui ranger cet établissement ? (une personne qui y est passée) ¦ Kieno kortelėje laikyti šią įstaigą? (asmens, kuris joje mokėsi) ¦ Kura kartītē glabāt šo iestādi? (personas, kas tajā mācījās) ¦ Kelle kaardile see õppeasutus panna? (isiku, kes seal õppis)
 L’établissement ¦ Įstaiga ¦ Iestāde ¦ Õppeasutus
@@ -2119,7 +2119,7 @@ années pas encore notées ¦ metai dar neįrašyti ¦ gadi vēl nav atzīmēti 
 Aucune école, aucun diplôme pour l’instant ¦ Kol kas nėra nei mokyklų, nei diplomų ¦ Pagaidām nav ne skolu, ne diplomu ¦ Koole ega diplomeid veel pole
 L’école du village, le certificat d’études, l’apprentissage, le service militaire, les photos de classe et les camarades… ¦ Kaimo mokykla, pradinės mokyklos pažymėjimas, amato mokymasis, karo tarnyba, klasės nuotraukos ir draugai… ¦ Ciema skola, pamatskolas apliecība, amata apguve, karadienests, klases fotoattēli un biedri… ¦ Külakool, algkooli tunnistus, õpipoisiaeg, sõjaväeteenistus, klassipildid ja kaaslased…
 ＋ Une étape de scolarité ¦ ＋ Mokslo etapas ¦ ＋ Izglītības posms ¦ ＋ Kooliteetapp
-Maître ¦ Mokytojas ¦ Skolotājs ¦ Õpetaja
+Maître ¦ Meistras ¦ Meistars ¦ Meister
 📒 Livrets et bulletins ¦ 📒 Knygelės ir pažymių knygelės ¦ 📒 Grāmatiņas un liecības ¦ 📒 Õpinguraamatud ja tunnistused
 👥 Camarade, maître… chez d’autres ¦ 👥 Draugas, mokytojas… kitų kortelėse ¦ 👥 Biedrs, skolotājs… citu kartītēs ¦ 👥 Kaaslane, õpetaja… teiste juures
 Parcours scolaire et formation ¦ Mokslo kelias ir išsilavinimas ¦ Izglītības gaitas un apmācība ¦ Koolitee ja haridus

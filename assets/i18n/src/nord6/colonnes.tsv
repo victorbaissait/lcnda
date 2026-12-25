@@ -113,12 +113,12 @@ Transmission des métiers ¦ Amatų perdavimas ¦ Amatu nodošana ¦ Ametite eda
 Arbre des métiers ¦ Profesijų medis ¦ Nodarbošanos koks ¦ Ametite puu
 Migrations d’une branche ¦ Šakos migracijos ¦ Atzara migrācijas ¦ Haru rändamised
 Maisonnée et recensements ¦ Namų ūkis ir surašymai ¦ Mājsaimniecība un tautas skaitīšanas ¦ Leibkond ja rahvaloendused
-Carré ¦ Kvadratinis ¦ Kvadrātveida ¦ Ruut
+Carré ¦ Kvadratas ¦ Kvadrāts ¦ Ruut
 Circulaire ¦ Apskritas ¦ Apļveida ¦ Ringikujuline
 Symétrique ¦ Simetriškas ¦ Simetrisks ¦ Sümmeetriline
 Arbre fractal ¦ Fraktalinis medis ¦ Fraktāļu koks ¦ Fraktaalpuu
 Génogramme détaillé ¦ Išsami genograma ¦ Detalizēta genogramma ¦ Üksikasjalik genogramm
-Distribution ¦ Pasiskirstymas ¦ Sadalījums ¦ Jaotus
+Distribution ¦ Atlikėjai ¦ Lomās ¦ Osatäitjad
 Monographie de commune ¦ Komunos monografija ¦ Komūnas monogrāfija ¦ Kommuuni monograafia
 Statistiques ¦ Statistika ¦ Statistika ¦ Statistika
 Noms ¦ Pavardės ¦ Uzvārdi ¦ Perekonnanimed
@@ -155,7 +155,7 @@ Enfants par famille ¦ Vaikai šeimoje ¦ Bērni ģimenē ¦ Lapsi pere kohta
 Métiers dans le temps ¦ Profesijos laike ¦ Nodarbošanās laika gaitā ¦ Ametid ajas
 Métiers par génération ¦ Profesijos pagal kartas ¦ Nodarbošanās pa paaudzēm ¦ Ametid põlvkonniti
 Métiers par branche ¦ Profesijos pagal šakas ¦ Nodarbošanās pa atzariem ¦ Ametid harude kaupa
-Endogamie / consanguinité ¦ Endogamija / kraujomaiša ¦ Endogāmija / asinsradniecība ¦ Endogaamia / veresugulus
+Endogamie / consanguinité ¦ Endogamija / giminingumas ¦ Endogāmija / asinsradniecība ¦ Endogaamia / veresugulus
 Moyennes de la famille (mariage, naissances) ¦ Šeimos vidurkiai (santuoka, gimimai) ¦ Ģimenes vidējie rādītāji (laulība, dzimšanas) ¦ Pere keskmised (abielu, sünnid)
 Transmission des prénoms ¦ Vardų perdavimas ¦ Vārdu nodošana ¦ Eesnimede edasiandmine
 Ta famille et l’histoire de France ¦ Tavo šeima ir Prancūzijos istorija ¦ Tava ģimene un Francijas vēsture ¦ Sinu pere ja Prantsusmaa ajalugu

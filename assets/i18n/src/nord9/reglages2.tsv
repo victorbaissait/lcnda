@@ -212,19 +212,19 @@ lien|arrière-arrière-grand-oncle ¦ Ururgroussmonni
 lien|nièce ¦ Niess
 lien|neveu ¦ Neveu
 lien|petite-nièce ¦ Groussniess
-lien|petit-neveu ¦ Grousneveu
+lien|petit-neveu ¦ Groussneveu
 lien|arrière-petite-nièce ¦ Urgroussniess
-lien|arrière-petit-neveu ¦ Urgrousneveu
+lien|arrière-petit-neveu ¦ Urgroussneveu
 lien|arrière-arrière-petite-nièce ¦ Ururgroussniess
-lien|arrière-arrière-petit-neveu ¦ Ururgrousneveu
-lien|cousin germain ¦ Koséng éischte Grad
-lien|cousine germaine ¦ Kusinn éischte Grad
-lien|cousin issu de germains ¦ Koséng zweete Grad
-lien|cousine issue de germains ¦ Kusinn zweete Grad
-lien|cousin éloigné ¦ wäitleefege Koséng
-lien|cousine éloignée ¦ wäitleefeg Kusinn
-lien|cousin ¦ Koséng
-lien|cousine ¦ Kusinn
+lien|arrière-arrière-petit-neveu ¦ Ururgroussneveu
+lien|cousin germain ¦ Cousin éischte Grads
+lien|cousine germaine ¦ Cousine éischte Grads
+lien|cousin issu de germains ¦ Cousin zweete Grads
+lien|cousine issue de germains ¦ Cousine zweete Grads
+lien|cousin éloigné ¦ wäitleefege Cousin
+lien|cousine éloignée ¦ wäitleefeg Cousine
+lien|cousin ¦ Cousin
+lien|cousine ¦ Cousine
 lien|femme ¦ Fra
 lien|mari ¦ Mann
 lien|conjoint ¦ Partner
@@ -233,7 +233,7 @@ lien|beau-père ¦ Schwéierpapp
 lien|belle-fille ¦ Schwéierduechter
 lien|gendre ¦ Schwéierjong
 lien|beau-fils ¦ Stéifjong
-lien|belle-sœur ¦ Schwéierschwëster
+lien|belle-sœur ¦ Schwéiesch
 lien|beau-frère ¦ Schwoer
 ⚙️ Gérer les formes ({n}) ¦ ⚙️ Formen verwalten ({n})
 Forme « {name} » supprimée ¦ Form „{name}“ geläscht
@@ -1249,7 +1249,7 @@ Formes de la bibliothèque ¦ Forme vun der Bibliothéik
 Cadre de dessin du polygone ¦ Zeechefeld vum Polygon
 📚 Bibliothèque ¦ 📚 Bibliothéik
 ✏️ Dessiner un polygone ¦ ✏️ E Polygon zeechnen
-Modèles ¦ Modeller
+Modèles ¦ Virlagen
 ↶ Enlever le dernier point ¦ ↶ De leschte Punkt ewechhuelen
 ou colle le code SVG ici ¦ oder fëg de SVG-Code hei an
 Lire ce SVG ¦ Dësen SVG liesen

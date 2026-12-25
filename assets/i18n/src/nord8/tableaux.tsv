@@ -248,7 +248,7 @@ enquêtes ¦ incelemeler
 TABLEAU ¦ PANO
 TABLEAUX ¦ PANOLAR
 Ranger le tableau ¦ Panoyu yerleştir
-Ranger ¦ Yerleştir
+Ranger ¦ Dosyala
 Laquelle ¦ Hangisi
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (isteğe bağlı: birkaç panon olsun diye, “İz 1”, “Tanıklar”…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (isteğe bağlı: iz 1, tanıklar, baba kolu…)
@@ -631,7 +631,7 @@ Maison et objets ¦ Ev ve eşyalar
 Vêtements et parures ¦ Giysiler ve süsler
 Métiers et outils ¦ Meslekler ve aletler
 Transports et voyages ¦ Ulaşım ve yolculuk
-Nature ¦ Doğa
+Nature ¦ Tür
 Météo et ciel ¦ Hava ve gökyüzü
 Cuisine et repas ¦ Mutfak ve yemekler
 Musique, jeux et sport ¦ Müzik, oyunlar ve spor
@@ -663,7 +663,7 @@ Légendes des traits : bord du cadre ¦ Çizgi açıklamaları: kutunun kenarı
 Bord / contour ¦ Kenar / çerçeve
 Couleur du texte ou du trait ¦ Metnin ya da çizginin rengi
 Épaisseur et style du trait ¦ Çizginin kalınlığı ve stili
-Arrondi ¦ Köşe yuvarlaklığı
+Arrondi ¦ Yuvarlama
 Taille et style du texte ¦ Metnin boyutu ve stili
 Pointes des flèches ¦ Okların uçları
 Forme du trait et légende ¦ Çizginin şekli ve açıklaması
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Bir şekil ara (ok, kalp, yı
 ⬠ À partir d’une forme ¦ ⬠ Bir şekilden
 ✒️ Tracée à la plume ¦ ✒️ Kalemle çizilmiş
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Ucu sağa dönük çiz (→): köşe için tıkla, eğri için tıkla ve sürükle, kapatmak için ilk noktaya tıkla.
-Accrochée ¦ Tutturulduğu yer
+Accrochée ¦ Asılı
 par la pointe (au bout du trait) ¦ ucundan (çizginin sonunda)
 presque au bout ¦ neredeyse sonda
 par le milieu ¦ ortasından
@@ -790,7 +790,7 @@ Imposer une couleur ¦ Bir rengi zorunlu kıl
 plein ¦ düz
 tirets ¦ kesik çizgiler
 longs tirets ¦ uzun kesik çizgiler
-points ¦ noktalar
+points ¦ puanlar
 tiret-point ¦ çizgi-nokta
 ＋ Nouveau pinceau ¦ ＋ Yeni fırça
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Her bölümün yeri, sonra panoda gördüğün her şeyin sırası; gizlemek için işareti kaldır. Satırları sürükle ya da ↑ ↓.
@@ -2585,7 +2585,7 @@ forme|Documents ¦ Belgeler
 forme|Note écrite ¦ Yazılı not
 forme|Livres ¦ Kitaplar
 forme|Carnet ¦ Defter
-forme|Journal ¦ Günlük
+forme|Journal ¦ Gazete
 forme|Gazette ¦ Gazete
 forme|Lettre {x} ¦ Harf {x}
 forme|Timbre ¦ Pul
@@ -2777,7 +2777,7 @@ forme|Fantôme ¦ Hayalet
 forme|Robot ¦ Robot
 forme|Hexagones ¦ Altıgenler
 forme|Cible ¦ Hedef
-forme|Mille ¦ Bin
+forme|Mille ¦ Hedef merkezi
 forme|Engrenage ¦ Dişli
 forme|Aimant ¦ Mıknatıs
 forme|Ondes ¦ Dalgalar

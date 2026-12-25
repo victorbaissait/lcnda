@@ -124,7 +124,7 @@ Date du mariage (ou PACS) ¦ Datum vun der Hochzäit (oder vum Partenariat)
 Adresse, téléphone, courriel ¦ Adress, Telefon, E-Mail
 Code postal ¦ Postcode
 Autres membres de la famille connus ¦ Aner bekannt Familljememberen
-Frères, sœurs, cousins…, avec un moyen de les joindre ¦ Bridder, Schwësteren, Koseng…, mat engem Wee, fir se ze erreechen
+Frères, sœurs, cousins…, avec un moyen de les joindre ¦ Bridder, Schwësteren, Cousinen…, mat engem Wee, fir se ze erreechen
 Documents que vous pouvez fournir ¦ Dokumenter, déi Dir liwwere kënnt
 livret de famille ¦ Familljebuch
 acte de naissance ¦ Gebuertsakt
@@ -277,14 +277,14 @@ Aperçu pour un héritier ¦ Virschau fir den Ierwen
 {defunt} n’existe pas : le nom du défunt n’est jamais dans un courrier envoyé avant signature. {pourcentage} vient de 💶 « Honoraires d’un contrat ». ¦ {defunt} gëtt et net: den Numm vum Verstuerwenen ass ni an engem Bréif, deen virun der Ënnerschrëft geschéckt gëtt. {pourcentage} kënnt aus 💶 „Honorar vum Kontrakt“.
 version {n} ¦ Versioun {n}
 Champ inconnu : {f} (ligne {l}). Corrige-le avant d’enregistrer. ¦ Onbekannt Feld: {f} (Linn {l}). Korrigéier et ier s du späichers.
-% à noter ¦ % anzedroen
+% à noter ¦ % aginn
 Champ vide : {f} ¦ Eidelt Feld: {f}
 Version {n} enregistrée (Mes modèles) ¦ Versioun {n} gespäichert (Meng Modeller)
 Fonds par héritier ¦ Fonge pro Ierwen
 Aucun montant de succession : l’app ne connaît ni l’actif, ni le passif. On note seulement des mouvements réels que tu as vus passer. ¦ Kee Betrag vun der Ierfschaft: d’App kennt weder Aktiva nach Passiva. Du notéiers nëmmen déi richteg Beweegungen, déi s du gesinn hues.
 Reçu du notaire ¦ Vum Notaire kritt
 Frais refacturés ¦ Weiderverrechent Fraisen
-Reversé ¦ Ausbezuelt
+Reversé ¦ Weiderbezuelt
 Reste dû ¦ Nach ze bezuelen
 pas de contrat ¦ ouni Kontrakt
 reversé de trop : {s} ¦ ze vill ausbezuelt: {s}

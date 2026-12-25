@@ -619,7 +619,7 @@ Le temps qui reste ¦ Tími sem eftir er
 Échec ! ¦ Skák!
 Pièces prises ¦ Drepnir menn
 L’échiquier ¦ Skákborðið
-Promotion ¦ Uppvakning
+Promotion ¦ Upphefð
 <b>Ton pion arrive au bout :</b> choisis ce qu’il devient. ¦ <b>Peðið þitt er komið á enda:</b> veldu hvað það verður.
 {a} prend {b}. ¦ {a} drepur {b}.
 Les coups joués ¦ Leiknir leikir
@@ -872,7 +872,7 @@ gardé ¦ haldið
 À {name} : lance les dés. ¦ {name}: kastaðu teningunum.
 {name} joue… ¦ {name} leikur…
 Les dés ¦ Teningarnir
-Relancer ¦ Kasta aftur
+Relancer ¦ Fylgja eftir
 Lancer ¦ Kasta
 =lancer ¦ kast|köst
 =lancer restant ¦ kast eftir|köst eftir
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Svefnpurka
 a besoin de plus de sommeil ¦ þarf meiri svefn
 Sociable ¦ Félagslyndur/félagslynd
 se fait vite des amis ¦ eignast fljótt vini
-Solitaire ¦ Einfari
+Solitaire ¦ Kapall
 la foule lui pèse ; dehors, se débrouille mieux ¦ mannfjöldinn íþyngir honum; úti bjargar hann sér betur
 Maniaque ¦ Snyrtipinni
 être sale lui mine le moral ¦ að vera skítugur dregur úr honum kjarkinn
@@ -1530,7 +1530,7 @@ Montre quelques cases du bon chemin (H) ¦ Sýnir nokkra reiti á réttu leiðin
 Flèches ou Z Q S D · glisse le pion · Espace : pause ¦ Örvar eða W A S D · dragðu peðið · Bil: hlé
 H : un indice ¦ H: vísbending
 Labyrinthe « {name} » ¦ Völundarhús „{name}“
-arrivé ¦ komst í mark
+arrivé ¦ lentur
 D’abord l’étape {a}, puis celle-ci (la {b}). ¦ Fyrst áfangi {a}, svo þessi (nr. {b}).
 {name} a trouvé ¦ {name} fann
 Trouvé ! ¦ Fundið!

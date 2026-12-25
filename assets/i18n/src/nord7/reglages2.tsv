@@ -201,14 +201,14 @@ lien|arrière-arrière-petite-fille ¦ barnabarnabarnabarn
 lien|arrière-arrière-petit-fils ¦ barnabarnabarnabarn
 lien|sœur ¦ systir
 lien|frère ¦ bróðir
-lien|tante ¦ frænka
-lien|oncle ¦ frændi
+lien|tante ¦ föðursystir / móðursystir
+lien|oncle ¦ föðurbróðir / móðurbróðir
 lien|grand-tante ¦ ömmusystir / afasystir
 lien|grand-oncle ¦ ömmubróðir / afabróðir
-lien|arrière-grand-tante ¦ langömmusystir / langafasystir
-lien|arrière-grand-oncle ¦ langömmubróðir / langafabróðir
-lien|arrière-arrière-grand-tante ¦ langalangömmusystir / langalangafasystir
-lien|arrière-arrière-grand-oncle ¦ langalangömmubróðir / langalangafabróðir
+lien|arrière-grand-tante ¦ langafasystir / langömmusystir
+lien|arrière-grand-oncle ¦ langafabróðir / langömmubróðir
+lien|arrière-arrière-grand-tante ¦ langalangafasystir / langalangömmusystir
+lien|arrière-arrière-grand-oncle ¦ langalangafabróðir / langalangömmubróðir
 lien|nièce ¦ bróðurdóttir / systurdóttir
 lien|neveu ¦ bróðursonur / systursonur
 lien|petite-nièce ¦ systkinabarnabarn (stúlka)

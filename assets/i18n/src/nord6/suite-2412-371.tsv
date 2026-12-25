@@ -1,0 +1,688 @@
+fr ¦ lt ¦ lv ¦ et
+# vector
+Carte pliée en 3 volets ¦ Kortelė, sulankstyta į 3 dalis ¦ Karte salocīta 3 daļās ¦ Kolmeks volditud kaart
+Carte pliée en 4 volets (accordéon) ¦ Kortelė, sulankstyta į 4 dalis (akordeonas) ¦ Karte salocīta 4 daļās (harmonika) ¦ Neljaks volditud kaart (harmoonika)
+Émaux en couleur ¦ Heraldinės spalvos ¦ Krāsainas emaljas ¦ Värvilised emailid
+Texte sur la courbe ¦ Tekstas ant kreivės ¦ Teksts uz līknes ¦ Tekst kõveral
+Arc (en haut) ¦ Lankas (viršuje) ¦ Loks (augšā) ¦ Kaar (üleval)
+Arc (en bas) ¦ Lankas (apačioje) ¦ Loks (apakšā) ¦ Kaar (all)
+Modèle : devise autour d’un sceau ¦ Šablonas: šūkis aplink antspaudą ¦ Veidne: devīze ap zīmogu ¦ Mall: deviis pitsati ümber
+Modèle : nom sur un ruban ¦ Šablonas: vardas ant juostelės ¦ Veidne: vārds uz lentes ¦ Mall: nimi lindil
+Texte sur une courbe ¦ Tekstas ant kreivės ¦ Teksts uz līknes ¦ Tekst kõveral
+Sorte de remplissage ¦ Užpildymo rūšis ¦ Aizpildījuma veids ¦ Täitmise tüüp
+Dégradé linéaire ¦ Tiesinis gradientas ¦ Lineārs krāsu pāreja ¦ Lineaarne gradient
+Motif (hachures, points…) ¦ Raštas (brūkšniai, taškai…) ¦ Raksts (šrafējums, punkti…) ¦ Muster (kriipsud, punktid …)
+Sur la courbe ¦ Ant kreivės ¦ Uz līknes ¦ Kõveral
+Calque renommé ¦ Sluoksnis pervadintas ¦ Slānis pārdēvēts ¦ Kiht ümber nimetatud
+Forme du masque ¦ Kaukės forma ¦ Maskas forma ¦ Maski kuju
+Calque monté ¦ Sluoksnis pakeltas aukštyn ¦ Slānis pacelts augšup ¦ Kiht liigutatud üles
+Blasonnement copié. ¦ Herbo aprašymas nukopijuotas. ¦ Blazonējums nokopēts. ¦ Heraldiline kirjeldus kopeeritud.
+Couleur libre (hors des émaux du blason) ¦ Laisvas atspalvis (ne herbo emalių) ¦ Brīva krāsa (ārpus ģerboņa emaljām) ¦ Vaba värv (väljaspool vapi emaile)
+Forme introuvable. ¦ Forma nerasta. ¦ Forma nav atrasta. ¦ Kuju ei leitud.
+Meuble ajouté ¦ Herbo figūra pridėta ¦ Figūra pievienota ¦ Kujund lisatud
+Point supprimé ¦ Taškas ištrintas ¦ Punkts dzēsts ¦ Punkt kustutatud
+Ancien masque ¦ Sena kaukė ¦ Vecā maska ¦ Vana mask
+Contour → forme ¦ Kontūras → forma ¦ Kontūra → forma ¦ Kontuur → kuju
+Tourner chaque copie ¦ Pasukti kiekvieną kopiją ¦ Pagriezt katru kopiju ¦ Pööra iga koopiat
+Mélange de formes ¦ Formų mišinys ¦ Formu sajaukums ¦ Kujude segamine
+Taille de travail ¦ Darbinis dydis ¦ Darba izmērs ¦ Töö suurus
+Rapide (600 px) ¦ Greitas (600 px) ¦ Ātrs (600 px) ¦ Kiire (600 px)
+Normale (1000 px) ¦ Įprastas (1000 px) ¦ Parasts (1000 px) ¦ Tavaline (1000 px)
+À la taille exacte de la feuille ¦ Tiksliai pagal lapo dydį ¦ Precīzā lapas izmērā ¦ Täpselt lehe suuruses
+Ajuster à la feuille choisie ¦ Pritaikyti prie pasirinkto lapo ¦ Pielāgot izvēlētajai lapai ¦ Sobita valitud lehele
+Dessin importé ¦ Importuotas piešinys ¦ Importēts zīmējums ¦ Imporditud joonis
+Dessin ouvert ¦ Atidarytas piešinys ¦ Zīmējums atvērts ¦ Avatud joonis
+Nouvelles armoiries ¦ Nauji herbai ¦ Jauns ģerbonis ¦ Uus vapp
+Nom (si nouvelles) ¦ Pavadinimas (jei nauji) ¦ Nosaukums (ja jauns) ¦ Nimi (kui uus)
+Blasonnement (si nouvelles) ¦ Herbo aprašymas (jei nauji) ¦ Blazonējums (ja jauns) ¦ Heraldiline kirjeldus (kui uus)
+Objet remplacé ¦ Objektas pakeistas ¦ Objekts aizstāts ¦ Asendatud objekt
+Le tracé choisi ({nom}) ¦ Pasirinktas kelias ({nom}) ¦ Izvēlētā līnija ({nom}) ¦ Valitud joon ({nom})
+{x} pages · ¦ {x} psl. · ¦ {x} lappuses · ¦ Lehekülgi: {x} ·
+# vie famille b
+Espérance de vie à la naissance, France ¦ Vidutinė gyvenimo trukmė gimus, Prancūzija ¦ Dzīves ilgums dzimstot, Francijā ¦ Oodatav eluiga sünnihetkel, Prantsusmaa
+# vie famille
+Le journal de grossesse ¦ Nėštumo dienoraštis ¦ Grūtniecības dienasgrāmata ¦ Rasedusepäevik
+# voters
+Remarques ¦ Pastabos ¦ Piezīmes ¦ Märkused
+Tampon, case ¦ Antspaudas, langelis ¦ Zīmogs, lodziņš ¦ Templ, lahter
+3 mars 1919 ¦ 1919 m. kovo 3 d. ¦ 1919. gada 3. martā ¦ 3 mars 1919
+1er tour ¦ 1-as turas ¦ 1. kārta ¦ 1. voor
+2e tour ¦ 2-as turas ¦ 2. kārta ¦ 2. voor
+11 mai 1924 ¦ 1924 m. gegužės 11 d. ¦ 1924. gada 11. maijā ¦ 11 mai 1924
+Tampon, case n° ¦ Antspaudas, langelio Nr. ¦ Zīmogs, lodziņa nr. ¦ Templ, lahter nr
+Commune(s) ¦ Komuna(os) ¦ Komūna(s) ¦ Vald(ad)
+# widgets
+Graphique pas encore enregistré dans la base ¦ Diagrama dar neįrašyta į duomenų bazę ¦ Diagramma vēl nav saglabāta datubāzē ¦ Graafik pole veel andmebaasi salvestatud
+Barres (horizontales) ¦ Stulpeliai (horizontalūs) ¦ Stieņi (horizontāli) ¦ Ribad (horisontaalsed)
+Morts avant 1900 ¦ Mirę iki 1900 m. ¦ Miruši pirms 1900. gada ¦ Surnud enne 1900
+dans Graphiques ¦ Diagramose ¦ sadaļā Diagrammas ¦ menüüs Graafikud
+Copie modifiable ¦ Redaguojama kopija ¦ Labojama kopija ¦ Redigeeritav koopia
+Couleur de chaque valeur ¦ Kiekvienos reikšmės spalva ¦ Katras vērtības krāsa ¦ Iga väärtuse värv
+croissant (A → Z, 1 → 9) ¦ didėjimo tvarka (A → Z, 1 → 9) ¦ augoši (A → Z, 1 → 9) ¦ kasvav (A → Z, 1 → 9)
+Partie principale ¦ Pagrindinė dalis ¦ Galvenā daļa ¦ Põhiosa
+Monographie — ¦ Monografija — ¦ Monogrāfija — ¦ Monograafia —
+Valeur;Nombre;Part (%) ¦ Reikšmė;Skaičius;Dalis (%) ¦ Vērtība;Skaits;Daļa (%) ¦ Väärtus;Arv;Osa (%)
+(par tranche de {x}) ¦ (po {x} intervalais) ¦ (pa {x} intervāliem) ¦ (vahemikes {x})
+{nom}, ligne {x} ¦ {nom}, eilutė {x} ¦ {nom}, rinda {x} ¦ {nom}, rida {x}
+Série {x}{y} ¦ Serija {x}{y} ¦ Sērija {x}{y} ¦ Seeria {x}{y}
+{x} Partie principale ¦ {x} Pagrindinė dalis ¦ {x} Galvenā daļa ¦ {x} Põhiosa
+# wikidata
+déjà sur ta fiche ({x}) : rien n’est changé ¦ jau tavo kortelėje ({x}): niekas nekeičiama ¦ jau tavā kartītē ({x}): nekas nav mainīts ¦ juba su kaardil ({x}): midagi ei muudetud
+déjà sur ta fiche ({x}) ¦ jau tavo kortelėje ({x}) ¦ jau tavā kartītē ({x}) ¦ juba su kaardil ({x})
+# heritage
+Partis ensemble ¦ Išvyko kartu ¦ Aizgāja kopā ¦ Lahkusid koos
+24 mai 1885 ¦ 1885 m. gegužės 24 d. ¦ 1885. gada 24. maijā ¦ 24 mai 1885
+Orphelinat ¦ Našlaitynas ¦ Bērnunams ¦ Lastekodu
+Mois de nourrice / pension ¦ Žindyvės / pensiono mėnesiai ¦ Barošanas / pansijas mēneši ¦ Kuud amme juures / pansionis
+Nourrice / famille ¦ Žindyvė / šeima ¦ Auklīte / ģimene ¦ Amm / perekond
+N° matricule / registre ¦ Tarnybos Nr. / knyga ¦ Matr. nr. / reģistrs ¦ Registrinumber / register
+Registre, collier, carnet, lettres, photos ¦ Knyga, karoliai, užrašinė, laiškai, nuotraukos ¦ Reģistrs, kaklarota, piezīmju grāmatiņa, vēstules, fotoattēli ¦ Register, kaelakee, märkmik, kirjad, fotod
+Chef de nom, branche cadette ¦ Giminės vadas, jaunesnioji šaka ¦ Dzimtas vadītājs, jaunākais atzars ¦ Nimeliini pea, noorem haru
+Journal de marche ¦ Karo dienoraštis ¦ Kara dienasgrāmata ¦ Lahingupäevik
+Linge ¦ Patalynė ¦ Veļa ¦ Linad
+Vaisselle, cuisine ¦ Indai, virtuvė ¦ Trauki, virtuve ¦ Nõud, köök
+Maisons, terres ¦ Namai, žemės ¦ Mājas, zemes ¦ Majad, maad
+Livres, papiers ¦ Knygos, popieriai ¦ Grāmatas, papīri ¦ Raamatud, paberid
+Porteur ¦ Nešėjas ¦ Nesējs ¦ Kandja
+Prisonnier ¦ Kalinys ¦ Gūsteknis ¦ Vang
+Francs ¦ Frankai ¦ Franki ¦ Francs
+Livres tournois ¦ Tūro livrai ¦ Turu liras ¦ Livres tournois
+Nouveaux francs ¦ Naujieji frankai ¦ Jaunie franki ¦ Nouveaux francs
+Livres tournois (l, s, d) ¦ Tūro livrai (l, s, d) ¦ Turu liras (l, s, d) ¦ Livres tournois (l, s, d)
+Nouveaux francs (1960-2001) ¦ Naujieji frankai (1960–2001) ¦ Jaunie franki (1960-2001) ¦ Nouveaux francs (1960-2001)
+5 lignes ¦ 5 eilutės ¦ 5 rindas ¦ 5 rida
+12 mars 1782 ¦ 1782 m. kovo 12 d. ¦ 1782. gada 12. martā ¦ 12 mars 1782
+Livret militaire ¦ Karo knygelė ¦ Militārā grāmatiņa ¦ Sõjaväeraamat
+Livre de comptes ¦ Apskaitos knyga ¦ Grāmatvedības grāmata ¦ Arvepidamise raamat
+Sans sorte ¦ Be rūšies ¦ Bez veida ¦ Tüübita
+N° de classement ¦ Įrašo Nr. ¦ Klasifikācijas nr. ¦ Liigitusnumber
+Chez moi, chez tante Monique ¦ Pas mane, pas tetą Monique ¦ Mājās, pie tantes Monikas ¦ Minu juures, tädi Monique'i juures
+Horaires de passage ¦ Lankymo laikas ¦ Apmeklējuma laiks ¦ Külastusajad
+Archives : horaires ¦ Archyvas: darbo laikas ¦ Arhīvs: darba laiks ¦ Arhiivid: lahtiolekuajad
+Carnet de route — ¦ Kelionių dienoraštis — ¦ Ceļa grāmata — ¦ Reisipäevik —
+Sans maison ¦ Be namo ¦ Bez mājas ¦ Ilma majata
+Caler / placer ¦ Priderinti / padėti ¦ Georeferencēt / novietot ¦ Georefereeri / paiguta
+Chaque inventaire ¦ Kiekviena inventorizacija ¦ Katrs inventārs ¦ Iga inventuur
+Placé à{x} ¦ Padėta ties{x} ¦ Novietots: {x} ¦ Paigutatud{x}
+Jour {x}{y} ¦ {x}{y} diena ¦ Diena {x}{y} ¦ Päev {x}{y}
+Carnet de route — {nom} ¦ Kelionių dienoraštis — {nom} ¦ Ceļa grāmata — {nom} ¦ Reisipäevik — {nom}
+# plus famille latin
+le {x}ᵉ jour ¦ {x}-oji diena ¦ {x}. dienā ¦ {x}. päev
+# app-actions.js
+Le document n’a que {pages} : les pages {liste} n’existent pas. ¦ Dokumente tik {pages}: puslapių {liste} nėra. ¦ Dokumentam ir tikai {pages}: lapas {liste} neeksistē. ¦ Dokumendil on ainult {pages}: lehti {liste} pole.
+Le document n’a que {pages} : la page {page} n’existe pas. ¦ Dokumente tik {pages}: puslapio {page} nėra. ¦ Dokumentam ir tikai {pages}: lapa {page} neeksistē. ¦ Dokumendil on ainult {pages}: lehte {page} pole.
+# app-autrefois-engine.js
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base}) ¦ 1 {monnaie} ({year} m.) ≈ {euros} € šiandien (INSEE indeksas {indice} {annee} m., 100 {base} m.) ¦ 1 {monnaie} no {year} ≈ {euros} € šodien (INSEE indekss {indice} {annee}, 100 {base}) ¦ 1 {monnaie} aastast {year} ≈ {euros} € tänapäeval (INSEE indeks {indice} aastal {annee}, 100 aastal {base})
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901) ¦ 1 {monnaie} ({year} m.) ≈ {euros} € šiandien (apytikslis įvertis: INSEE indekso iki 1901 m. nėra) ¦ 1 {monnaie} no {year} ≈ {euros} € šodien (aptuveni: INSEE indeksa pirms 1901. gada nav) ¦ 1 {monnaie} aastast {year} ≈ {euros} € tänapäeval (suurusjärk: INSEE indeksit enne 1901 pole)
+nouveau franc ¦ naujasis frankas ¦ jaunais franks ¦ uus frank
+# app-designs.js
+Extrait de la fiche de {nom} ¦ Kortelės {nom} ištrauka ¦ Izraksts no {nom} kartītes ¦ Väljavõte isiku {nom} kaardist
+Extrait de la fiche ¦ Kortelės ištrauka ¦ Izraksts no kartītes ¦ Väljavõte kaardist
+Groupe {groupe} ¦ Grupė {groupe} ¦ Grupa {groupe} ¦ Rühm {groupe}
+＋ Ajouter un enfant ¦ ＋ Pridėti vaiką ¦ ＋ Pievienot bērnu ¦ ＋ Lisa laps
+# app-icones.js
+Choisir un {what}… ¦ Pasirinkti {what}… ¦ Izvēlēties {what}… ¦ Vali {what}…
+Retirer le {what} ¦ Pašalinti {what} ¦ Noņemt {what} ¦ Eemalda {what}
+# app-jeu-yams.js
+Partie {n} · feuille américaine (Yahtzee) · {joueurs} ¦ Žaidimas {n} · amerikietiškas lapas (Yahtzee) · {joueurs} ¦ Spēle {n} · amerikāņu lapa (Yahtzee) · {joueurs} ¦ Mäng {n} · ameerika leht (Yahtzee) · {joueurs}
+Partie {n} · feuille française · {joueurs} ¦ Žaidimas {n} · prancūziškas lapas · {joueurs} ¦ Spēle {n} · franču lapa · {joueurs} ¦ Mäng {n} · prantsuse leht · {joueurs}
+# app-maintenance.js
+{jour} {mois} de l’an {annee} de l’ère {ere} ¦ {jour} {mois}, {annee} m. {ere} eroje ¦ {jour} {mois}, {annee}. gads {ere} ērā ¦ {jour} {mois}, aasta {annee} ({ere} ajastu)
+— Texte détecté par HTR ({modele}, à relire) — ¦ — Tekstas atpažintas HTR ({modele}, patikrinti) — ¦ — Teksts atpazīts ar HTR ({modele}, jāpārbauda) — ¦ — Tekst tuvastatud HTR-iga ({modele}, tuleb üle lugeda) —
+— Texte détecté par OCR (à relire) — ¦ — Tekstas atpažintas OCR (patikrinti) — ¦ — Teksts atpazīts ar OCR (jāpārbauda) — ¦ — Tekst tuvastatud OCR-iga (tuleb üle lugeda) —
+# app-media-picker.js
+Utiliser ces {n} images ¦ Naudoti šiuos paveikslėlius: {n} ¦ Izmantot šos {n} attēlus ¦ Kasuta neid {n} pilti
+＋ Ajouter une image… ¦ ＋ Pridėti paveikslėlį… ¦ ＋ Pievienot attēlu… ¦ ＋ Lisa pilt…
+Utiliser ces {n} sons ¦ Naudoti šiuos garsus: {n} ¦ Izmantot šīs {n} skaņas ¦ Kasuta neid {n} heli
+Utiliser ces {n} vidéos ¦ Naudoti šiuos vaizdo įrašus: {n} ¦ Izmantot šos {n} videoklipus ¦ Kasuta neid {n} videot
+Choisir une vidéo… ¦ Pasirinkti vaizdo įrašą… ¦ Izvēlēties videoklipu… ¦ Vali video…
+＋ Ajouter une vidéo… ¦ ＋ Pridėti vaizdo įrašą… ¦ ＋ Pievienot videoklipu… ¦ ＋ Lisa video…
+Utiliser ces {n} documents ¦ Naudoti šiuos dokumentus: {n} ¦ Izmantot šos {n} dokumentus ¦ Kasuta neid {n} dokumenti
+Utiliser ces {n} médias ¦ Naudoti šias medijas: {n} ¦ Izmantot šos {n} medijus ¦ Kasuta neid {n} meediat
+Choisir un média… ¦ Pasirinkti mediją… ¦ Izvēlēties mediju… ¦ Vali meedia…
+# app-metiers-carte-core.js
+{c}er siècle ¦ {c} amžiaus ¦ {c}. gadsimts ¦ {c}. sajand
+# app-mode-simple.js
+tu auras {n} ans ¦ tau bus {n} m. ¦ tev būs {n} gadi ¦ sul saab {n} aastat
+elle aura {n} ans ¦ jai bus {n} m. ¦ viņai būs {n} gadi ¦ temast saab {n} aastat
+il aura {n} ans ¦ jam bus {n} m. ¦ viņam būs {n} gadi ¦ temast saab {n} aastat
+Les prochains anniversaires : {liste}. ¦ Artimiausios gimimo dienos: {liste}. ¦ Tuvākās dzimšanas dienas: {liste}. ¦ Lähenevad sünnipäevad: {liste}.
+Les photos de ¦ Nuotraukos iš ¦ Fotogrāfijas no ¦ Fotod isikult
+cousin éloigné ¦ tolimas giminaitis ¦ tāls brālēns ¦ kauge sugulane
+cousine éloignée ¦ tolima giminaitė ¦ tāla māsīca ¦ kauge sugulane
+# app-premier.js
+✓ Fiche « {nom} » créée. ¦ ✓ Kortelė „{nom}“ sukurta. ¦ ✓ Kartīte „{nom}“ izveidota. ¦ ✓ Kaart „{nom}“ loodud.
+✓ Base créée pour « {usage} » : tu peux commencer. ¦ ✓ Duomenų bazė „{usage}“ sukurta: gali pradėti. ¦ ✓ Datubāze „{usage}“ izveidota: vari sākt. ¦ ✓ Andmebaas loodud kasutusele „{usage}“: võid alustada.
+✓ Base créée : tu peux commencer. ¦ ✓ Duomenų bazė sukurta: gali pradėti. ¦ ✓ Datubāze izveidota: vari sākt. ¦ ✓ Andmebaas loodud: võid alustada.
+# app-recherche.js
+acte n°{a} à {b} ¦ įrašas Nr. {a} – {b} ¦ dokuments Nr. {a} līdz {b} ¦ kirje nr {a} kuni {b}
+acte n°{a} ¦ įrašas Nr. {a} ¦ dokuments Nr. {a} ¦ kirje nr {a}
+à {b} ¦ iki {b} ¦ līdz {b} ¦ kuni {b}
+# app-reglages-recherche.js
+Rien pour « {q} » dans cette page. ¦ Šiame puslapyje nieko pagal „{q}“. ¦ Šajā lapā nav nekā par „{q}“. ¦ Sellel lehel pole otsingule „{q}“ tulemusi.
+# app-sections.js
+Ouvre un animal pour créer une exception propre à sa fiche. ¦ Atidaryk gyvūną, kad sukurtum išimtį jo kortelei. ¦ Atver dzīvnieku, lai izveidotu izņēmumu tā kartītei. ¦ Ava loom, et luua tema kaardile erand.
+# app-sources-ouvertes-3-core.js
+Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page}) ¦ Įregistruota {trimestre} {year} m., {district} apskritis (t. {vol}, p. {page}) ¦ Reģistrēts {trimestre} {year}, {district} apgabals (sēj. {vol}, lpp. {page}) ¦ Registreeritud {trimestre} {year}, {district} piirkond (köide {vol}, lk {page})
+Déclaré au {year}, district de {district} (vol. {vol}, page {page}) ¦ Įregistruota {year} m., {district} apskritis (t. {vol}, p. {page}) ¦ Reģistrēts {year}, {district} apgabals (sēj. {vol}, lpp. {page}) ¦ Registreeritud {year}, {district} piirkond (köide {vol}, lk {page})
+1er trimestre (janvier-mars) ¦ 1-as ketvirtis (sausis–kovas) ¦ 1. ceturksnis (janvāris–marts) ¦ 1. kvartal (jaanuar–märts)
+2e trimestre (avril-juin) ¦ 2-as ketvirtis (balandis–birželis) ¦ 2. ceturksnis (aprīlis–jūnijs) ¦ 2. kvartal (aprill–juuni)
+3e trimestre (juillet-septembre) ¦ 3-ias ketvirtis (liepa–rugsėjis) ¦ 3. ceturksnis (jūlijs–septembris) ¦ 3. kvartal (juuli–september)
+âge ou naissance : {valeur} ¦ amžius arba gimimas: {valeur} ¦ vecums vai dzimšana: {valeur} ¦ vanus või sünd: {valeur}
+conjoint : {valeur} ¦ sutuoktinis: {valeur} ¦ laulātais: {valeur} ¦ abikaasa: {valeur}
+nom de la mère : {valeur} ¦ motinos vardas: {valeur} ¦ mātes vārds: {valeur} ¦ ema nimi: {valeur}
+# app-sources-ouvertes-5-core.js
+Mariage au Canada : {date} ¦ Santuoka Kanadoje: {date} ¦ Laulība Kanādā: {date} ¦ Abielu Kanadas: {date}
+Mariage au Canada : {date} à {lieu} ¦ Santuoka Kanadoje: {date}, {lieu} ¦ Laulība Kanādā: {date} ({lieu}) ¦ Abielu Kanadas: {date}, {lieu}
+Mariage au Canada : {date} avec {nom} ¦ Santuoka Kanadoje: {date}, su {nom} ¦ Laulība Kanādā: {date} ar {nom} ¦ Abielu Kanadas: {date} koos {nom}
+Mariage au Canada : {date} à {lieu} avec {nom} ¦ Santuoka Kanadoje: {date}, {lieu}, su {nom} ¦ Laulība Kanādā: {date} ({lieu}) ar {nom} ¦ Abielu Kanadas: {date}, {lieu}, koos {nom}
+Notice de {auteur}. ¦ Įrašas: {auteur}. ¦ Ieraksts, autors {auteur}. ¦ Märge autorilt {auteur}.
+# app-ui.js
+(environ, ± quelques jours) ¦ (apytiksliai, ± keletas dienų) ¦ (aptuveni, ± dažas dienas) ¦ (umbes, ± mõni päev)
+(environ, ± quelques semaines) ¦ (apytiksliai, ± keletas savaičių) ¦ (aptuveni, ± dažas nedēļas) ¦ (umbes, ± mõni nädal)
+(environ, ± 1 an) ¦ (apytiksliai, ± 1 metai) ¦ (aptuveni, ± 1 gads) ¦ (umbes, ± 1 aasta)
+📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur ¦ 📁 <b>Įvilk čia</b> nuotrauką, garsą ar dokumentą, <b>įklijuok</b> (⌘V) arba <b>pasirink</b> kompiuteryje ¦ 📁 <b>Ievelc šeit</b> fotogrāfiju, skaņu vai dokumentu, <b>ieliec to</b> (⌘V) vai <b>izvēlies to</b> datorā ¦ 📁 <b>Lohista siia</b> foto, heli või dokument, <b>kleebi see</b> (⌘V) või <b>vali</b> arvutist
+# app.js
+Historique de {name} ¦ {name} istorija ¦ {name} vēsture ¦ Ajalugu: {name}
+# heritage-addrmap.js
+🏛️ BAN : {adresses} d’aujourd’hui pour {nom} ¦ 🏛️ BAN: {adresses} šiandieninių adresų, {nom} ¦ 🏛️ BAN: {adresses} šodien {nom} ¦ 🏛️ BAN: {adresses} tänapäeval isikule {nom}
+🏛️ Le fichier des adresses du département {dept} est là : ¦ 🏛️ {dept} departamento adresų failas yra čia: ¦ 🏛️ Departamenta {dept} adrešu fails ir šeit: ¦ 🏛️ Departemangu {dept} aadressifail asub siin:
+Lire les adresses de {commune} ¦ Skaityti {commune} adresus ¦ Lasīt {commune} adreses ¦ Loe aadressid: {commune}
+Rues de {commune} ¦ {commune} gatvės ¦ {commune} ielas ¦ {commune} tänavad
+✏️ Retracer la rue sur la carte ¦ ✏️ Perbraižyti gatvę žemėlapyje ¦ ✏️ Pārzīmēt ielu kartē ¦ ✏️ Joonista tänav kaardil uuesti
+✏️ Tracer la rue sur la carte ¦ ✏️ Nubraižyti gatvę žemėlapyje ¦ ✏️ Zīmēt ielu kartē ¦ ✏️ Joonista tänav kaardile
+# heritage-artist-catalogue.js
+Comme « 👪 Livre d’après la famille » : le livre est fait page par page dans la mise en page (textes chaînés, sommaire, index automatiques) ; chaque notice est un <b>objet dynamique</b> lié à la fiche de l’œuvre : « ↻ Mettre à jour les objets dynamiques » reprend une provenance corrigée. ¦ Kaip „👪 Knyga pagal šeimą“: knyga kuriama puslapis po puslapio maketavime (susietos teksto dėžės, turinys, automatiniai rodyklės); kiekvienas įrašas yra <b>dinaminis objektas</b>, susietas su kūrinio kortele: „↻ Atnaujinti dinaminius objektus“ perima pataisytą kilmę. ¦ Kā „👪 Grāmata pēc ģimenes“: grāmata tiek veidota lappusi pēc lappuses maketā (saistīti teksta rāmji, satura rādītājs, automātiski rādītāji); katrs ieraksts ir <b>dinamisks objekts</b>, kas saistīts ar darba kartīti: „↻ Atjaunināt dinamiskos objektus“ pārņem labotu izcelsmi. ¦ Nagu „👪 Raamat perekonna järgi“: raamat koostatakse lehekülgede kaupa paigutuses (seotud tekstiraamid, sisukord, automaatsed registrid); iga kanne on <b>dünaamiline objekt</b>, mis on seotud teose kaardiga: „↻ Uuenda dünaamilisi objekte“ võtab parandatud päritolu.
+# heritage-artist-page.js
+élève de {name} ¦ {name} mokinys ¦ {name} audzēknis/-e ¦ {name} õpilane
+# heritage-artist-panel.js
+Pour toutes les fiches « {type} » de tous les artistes ¦ Visoms „{type}“ kortelėms visų menininkų ¦ Visām „{type}“ kartītēm visiem māksliniekiem ¦ Kõigi kunstnike kõigi „{type}“ kaartide jaoks
+# heritage-atelier-widgets.js
+tâches avant le {date} ¦ užduotys iki {date} ¦ uzdevumi ar termiņu līdz {date} ¦ ülesanded tähtajaga enne {date}
+tâche avant le {date} ¦ užduotis iki {date} ¦ uzdevums ar termiņu līdz {date} ¦ ülesanne tähtajaga enne {date}
+Rien à te rappeler d’ici {n} jours. ¦ Per artimiausias {n} dienų nėra ką priminti. ¦ Nav nekā, ko atgādināt nākamajās {n} dienās. ¦ Järgmise {n} päeva jooksul pole sulle midagi meelde tuletada.
+Rien de prévu pour ce projet d’ici {n} jours. ¦ Per artimiausias {n} dienų šiam projektui nieko neplanuota. ¦ Šim projektam nākamajās {n} dienās nekas nav ieplānots. ¦ Sellele projektile pole järgmise {n} päeva jooksul midagi planeeritud.
+# heritage-audio-multi.js
+Volume de {nom} ¦ {nom} garsumas ¦ {nom} skaļums ¦ {nom} helitugevus
+Panoramique de {nom} ¦ {nom} panoramavimas ¦ {nom} panorāmas kustība ¦ {nom} panoraam
+# heritage-biographie.js
+Biographie de {nom} ¦ {nom} biografija ¦ {nom} biogrāfija ¦ {nom} elulugu
+# heritage-blocs-press.js
+dans la fiche de {nom} ¦ {nom} kortelėje ¦ {nom} kartītē ¦ isiku {nom} kaardil
+… et {passages} : « Tout voir ». ¦ … ir {passages}: „Žiūrėti viską“. ¦ … un {passages}: „Skatīt visu“. ¦ … ja {passages}: „Vaata kõiki“.
+# heritage-calendars.js
+il y a {n} ans ({annee}) ¦ prieš {n} m. ({annee}) ¦ pirms {n} gadiem ({annee}) ¦ {n} aastat tagasi ({annee})
+# heritage-dates-feter.js
+💍 Anniversaire de mariage de {nom} ¦ 💍 {nom} vestuvių metinės ¦ 💍 {nom} kāzu gadadiena ¦ 💍 {nom} abielu aastapäev
+🎂 Anniversaire de {nom} ¦ 🎂 {nom} gimtadienis ¦ 🎂 {nom} dzimšanas diena ¦ 🎂 {nom} sünnipäev
+🎂 {nom} a <b>{n} ans</b> aujourd’hui ¦ 🎂 {nom} šiandien sukanka <b>{n} m.</b> ¦ 🎂 {nom} šodien kļūst par <b>{n} gadu</b> vecu ¦ 🎂 {nom} saab täna <b>{n} aastaseks</b>
+🎂 {nom} aura <b>{n} ans</b> ¦ 🎂 {nom} sukaks <b>{n} m.</b> ¦ 🎂 {nom} būs <b>{n} gadi</b> ¦ 🎂 {nom} saab <b>{n} aastaseks</b>
+👶 Naissance de {nom} ¦ 👶 {nom} gimimas ¦ 👶 {nom} dzimšana ¦ 👶 {nom} sünd
+💍 {noms} : <b>{n} ans de mariage</b> ¦ 💍 {noms}: <b>{n} m. santuokos</b> ¦ 💍 {noms}: <b>{n} gadi laulībā</b> ¦ 💍 {noms}: <b>{n} aastat abielus</b>
+💍 Mariage de {nom} ¦ 💍 {nom} santuoka ¦ 💍 {nom} kāzas ¦ 💍 {nom} abielu
+🕯 Décès de {nom} ¦ 🕯 {nom} mirtis ¦ 🕯 {nom} nāve ¦ 🕯 {nom} surm
+Anniversaire de {noms} ({n} ans) ¦ {noms} gimtadienis ({n} m.) ¦ {noms} dzimšanas diena ({n} gadi) ¦ {noms} sünnipäev ({n})
+Anniversaire de {noms} ¦ {noms} gimtadienis ¦ {noms} dzimšanas diena ¦ {noms} sünnipäev
+{n} ans de la naissance de {noms} ¦ {n} m. nuo {noms} gimimo ¦ {n} gadi kopš {noms} dzimšanas ¦ {noms} sünnist möödas {n} aastat
+{n} ans de mariage de {noms} ¦ {n} m. {noms} santuokos ¦ {n} gadi {noms} laulībā ¦ {noms} abielu {n} aastat
+Anniversaire de mariage de {noms} ¦ {noms} vestuvių metinės ¦ {noms} kāzu gadadiena ¦ {noms} abielu aastapäev
+{n} ans du mariage de {noms} ¦ {n} m. nuo {noms} santuokos ¦ {n} gadi kopš {noms} kāzām ¦ {noms} abielust möödas {n} aastat
+{n} ans du décès de {noms} ¦ {n} m. nuo {noms} mirties ¦ {n} gadi kopš {noms} nāves ¦ {noms} surmast möödas {n} aastat
+# heritage-depouillements.js
+📷 Le scan en ligne fait {champ} vues ¦ 📷 Internetinis skenavimas turi {champ} kadrų ¦ 📷 Tiešsaistes skenējumā ir {champ} attēli ¦ 📷 Veebiskaneeringul on {champ} pilti
+📄 Le document fait {champ} pages ¦ 📄 Dokumente {champ} puslapių ¦ 📄 Dokumentā ir {champ} lapas ¦ 📄 Dokumendil on {champ} lehekülge
+{pages} sur {total} vues ({pct} %) ¦ {pages} iš {total} kadrų ({pct} %) ¦ {pages} no {total} attēliem ({pct} %) ¦ {pages} / {total} pilti ({pct} %)
+Ouvrir la fiche de {nom} ¦ Atidaryti {nom} kortelę ¦ Atvērt {nom} kartīti ¦ Ava {nom} kaart
+# heritage-diagram-cartes2.js
+Descendance de {nom} ¦ {nom} palikuonys ¦ {nom} pēcnācēji ¦ {nom} järeltulijad
+# heritage-diagram-famille.js
+Implexe de {name} ¦ {name} implexas ¦ {name} implekss ¦ Implex: {name}
+# heritage-diagram-genea.js
+Ascendance de {nom} — {critere} ¦ {nom} protėviai — {critere} ¦ {nom} senči — {critere} ¦ {nom} esivanemad — {critere}
+# heritage-genealogies.js
+Tu es dans « {nom} », encore vide. Pour revenir à une autre : ¦ Esi „{nom}“, dar tuščia. Norėdamas grįžti į kitą: ¦ Tu esi „{nom}“, kas vēl ir tukša. Lai atgrieztos pie citas: ¦ Oled kaardil „{nom}“, veel tühi. Tagasi teise juurde:
+# heritage-hypotheses.js
+✓ Retenir « {nom} » ¦ ✓ Palikti „{nom}“ ¦ ✓ Paturēt „{nom}“ ¦ ✓ Jäta „{nom}“ alles
+# heritage-imports-plus.js
+Fichier <b>Nimègue</b> sans ligne de titres ({type}, plusieurs sortes d’actes) ¦ <b>Nimègue</b> failas be antraščių eilutės ({type}, keletas įrašų rūšių) ¦ <b>Nimègue</b> fails bez virsrakstu rindas ({type}, vairāki dokumentu veidi) ¦ <b>Nimègue</b>-fail ilma pealkirjarealta ({type}, mitut liiki kirjed)
+Fichier <b>Nimègue</b> sans ligne de titres ({type}) ¦ <b>Nimègue</b> failas be antraščių eilutės ({type}) ¦ <b>Nimègue</b> fails bez virsrakstu rindas ({type}) ¦ <b>Nimègue</b>-fail ilma pealkirjarealta ({type})
+Colonnes reconnues ({n}) — à corriger si besoin ¦ Atpažinti stulpeliai ({n}) — pataisyk, jei reikia ¦ Atpazītās kolonnas ({n}) — ja vajag, izlabo ¦ Tuvastatud veerud ({n}) — vajadusel paranda
+{n} ont peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} galbūt jau turi kortelę: „ar tai tas pats asmuo?“ ¦ {n} varbūt jau ir kartīte: „vai tā ir tā pati persona?“ ¦ {n} võib juba kaardi omada: „kas see on sama inimene?“
+{n} a peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} galbūt jau turi kortelę: „ar tai tas pats asmuo?“ ¦ {n} varbūt jau ir kartīte: „vai tā ir tā pati persona?“ ¦ {n} võib juba kaardi omada: „kas see on sama inimene?“
+⚠️ {remarques} sur les liens ¦ ⚠️ {remarques} dėl nuorodų ¦ ⚠️ {remarques} par saitēm ¦ ⚠️ {remarques} seoste kohta
+aujourd’hui à {km} km de là ¦ šiuo metu {km} km nuo čia ¦ šodien {km} km attālumā ¦ praegu {km} km kaugusel
+{n} à créer ¦ {n} sukurti ¦ {n} jāizveido ¦ {n} luua
+{n} avec d’autres coordonnées ¦ {n} su kitais duomenimis ¦ {n} ar citām koordinātēm ¦ {n} teiste koordinaatidega
+{n} à choisir ¦ {n} pasirinkti ¦ {n} jāizvēlas ¦ {n} valida
+{n} déjà justes ¦ {n} jau teisingi ¦ {n} jau pareizi ¦ {n} juba õiged
+{n} déjà juste ¦ {n} jau teisingas ¦ {n} jau pareizs ¦ {n} juba õige
+({lieux} dans le fichier {format}) ¦ ({lieux} faile {format}) ¦ ({lieux} failā {format}) ¦ ({lieux} failis formaadis {format})
+# heritage-keynote.js
+Envoi de {nom}… ¦ Įkeliama {nom}… ¦ Augšupielāde: {nom}… ¦ {nom} üleslaadimine…
+# heritage-lecture-autrefois.js
+se lit {son} ¦ skaitoma kaip {son} ¦ lasās {son} ¦ loetakse kui {son}
+# heritage-meteo.js
+variable ¦ kintama ¦ mainīgi ¦ muutlik
+très froid ¦ labai šalta ¦ ļoti auksti ¦ väga külm
+froid ¦ šalta ¦ auksti ¦ külm
+frais ¦ išlaidos ¦ izdevumi ¦ kulud
+doux ¦ švelnu ¦ maigi ¦ pehme
+chaud ¦ šilta ¦ silti ¦ soe
+très chaud ¦ labai karšta ¦ ļoti karsti ¦ väga soe
+Sans doute {temps} ¦ greičiausiai {temps} ¦ Droši vien {temps} ¦ Tõenäoliselt {temps}
+Entre {a} et {b}, peut-être de la pluie. ¦ Tarp {a} ir {b}, galbūt šiek tiek lietaus. ¦ Starp {a} un {b}, iespējams, neliels lietus. ¦ {a} ja {b} vahel, võimalik vihm.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil. ¦ 📊 Iš {total} svarbių dienų: {gris} pilkų ar lietingų, nė viena saulėta. ¦ 📊 No {total} svarīgām dienām: {gris} pelēkas vai lietainas, nevienas saulainas. ¦ 📊 Oma {total} suurest päevast: {gris} hallid või vihmased, ühtegi päikeselist.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil. ¦ 📊 Iš {total} svarbių dienų: {gris} pilkų ar lietingų, viena saulėta. ¦ 📊 No {total} svarīgām dienām: {gris} pelēkas vai lietainas, viena saulaina. ¦ 📊 Oma {total} suurest päevast: {gris} hallid või vihmased, üks päikeseline.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil. ¦ 📊 Iš {total} svarbių dienų: {gris} pilkų ar lietingų, {soleil} saulėtų. ¦ 📊 No {total} svarīgām dienām: {gris} pelēkas vai lietainas, {soleil} saulainas. ¦ 📊 Oma {total} suurest päevast: {gris} hallid või vihmased, {soleil} päikeselist.
+⤒ Importer le socle ¦ ⤒ Importuoti pagrindą ¦ ⤒ Importēt pamatkomplektu ¦ ⤒ Impordi põhikomplekt
+⤒ Importer le pack ¦ ⤒ Importuoti paketą ¦ ⤒ Importēt komplektu ¦ ⤒ Impordi pakett
+il faisait sans doute {temps} ¦ greičiausiai buvo {temps} ¦ laiks, visticamāk, bija {temps} ¦ ilm oli tõenäoliselt {temps}
+Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} gimimo dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, dienā, kad dzimis {nom}, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} sünnipäeval, {temps} kohas <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} krikšto dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, dienā, kad kristīts {nom}, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} ristimispäeval, {temps} kohas <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} santuokos dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, {nom} kāzu dienā, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} abielupäeval, {temps} kohas <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} mirties dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, dienā, kad miris {nom}, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} surmapäeval, {temps} kohas <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} laidojimo dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, {nom} apbedīšanas dienā, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} matmispäeval, {temps} kohas <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} surašymo dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, {nom} tautas skaitīšanas dienā, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} rahvaloenduse päeval, {temps} kohas <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} išvykimo dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, {nom} aizbraukšanas dienā, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} lahkumise päeval, {temps} kohas <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prieš <b>{ans}</b>, {nom} įvykio dieną, {temps} vietovėje <b>{lieu}</b>{mesures}. ¦ Pirms <b>{ans}</b>, {nom} notikuma dienā, bija {temps} (<b>{lieu}</b>){mesures}. ¦ <b>{ans}</b> tagasi, {nom} sündmuse päeval, {temps} kohas <b>{lieu}</b>{mesures}.
+# heritage-metiers-anciens.js
+↗ Fiche « {nom} » ¦ ↗ Kortelė „{nom}“ ¦ ↗ Kartīte „{nom}“ ¦ ↗ Kaart „{nom}“
+# heritage-monde.js
+Frise de la vie de {nom} ({debut}–{fin}) et des événements ¦ {nom} gyvenimo ir įvykių laiko juosta ({debut}–{fin}) ¦ {nom} dzīves ({debut}–{fin}) un notikumu laika līnija ¦ {nom} elu ajajoon ({debut}–{fin}) ja sündmused
+De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale. ¦ Nuo {debut} iki {fin}: {evenements} per {nom} gyvenimą, tarp jų {locaux} vietos istorijos. ¦ No {debut} līdz {fin}: {evenements} {nom} dzīves laikā, tostarp {locaux} no vietējās vēstures. ¦ {debut}–{fin}: {evenements} {nom} elu jooksul, sh {locaux} kohalikust ajaloost.
+De {debut} à {fin} : {evenements} pendant la vie de {nom}. ¦ Nuo {debut} iki {fin}: {evenements} per {nom} gyvenimą. ¦ No {debut} līdz {fin}: {evenements} {nom} dzīves laikā. ¦ {debut}–{fin}: {evenements} {nom} elu jooksul.
+# heritage-more.js
+✉️ courrier {statut} ¦ ✉️ laiškas {statut} ¦ ✉️ vēstule {statut} ¦ ✉️ kiri {statut}
+Copie de {nom} ¦ {nom} kopija ¦ {nom} kopija ¦ {nom} koopia
+La personne du champ « {champ} » ¦ Asmuo lauke „{champ}“ ¦ Persona laukā „{champ}“ ¦ Isik väljal „{champ}“
+Modifier « {nom} » ¦ Redaguoti „{nom}“ ¦ Rediģēt „{nom}“ ¦ Muuda „{nom}“
+# heritage-oeuvres-wizard.js
+(une {partie}) ¦ (viena {partie}) ¦ (viens {partie}) ¦ (üks {partie})
+# heritage-ou-chercher.js
+Voir les {n} autres ↗ ¦ Rodyti kitus {n} ↗ ¦ Skatīt citus {n} ↗ ¦ Vaata teisi ({n}) ↗
+# heritage-photomaps.js
+📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur ¦ 📁 <b>Įvilk čia</b> nuotraukas ir vaizdo įrašus, <b>įklijuok juos</b> (⌘V) arba <b>pasirink juos</b> kompiuteryje ¦ 📁 <b>Ievelc šeit</b> fotogrāfijas un videoklipus, <b>ieliec tos</b> (⌘V) vai <b>izvēlies tos</b> datorā ¦ 📁 <b>Lohista siia</b> fotod ja videod, <b>kleebi need</b> (⌘V) või <b>vali</b> arvutist
+# heritage-press-ads.js
+<b>{n}</b> mots ¦ <b>{n}</b> žodžių ¦ <b>{n}</b> vārdi ¦ <b>{n}</b> sõna
+<b>{n}</b> caractères (sans espaces) ¦ <b>{n}</b> ženklų (be tarpų) ¦ <b>{n}</b> rakstzīmes (bez atstarpēm) ¦ <b>{n}</b> tähemärki (ilma tühikuteta)
+<b>{n}</b> caractères ¦ <b>{n}</b> ženklų ¦ <b>{n}</b> rakstzīmes ¦ <b>{n}</b> tähemärki
+<b>{n}</b> lignes de {max} ¦ <b>{n}</b> eilučių iš {max} ¦ <b>{n}</b> rindas no {max} ¦ <b>{n}</b> rida {max}-st
+# heritage-profils.js
+🧩 Profils de {nom} ¦ 🧩 {nom} profiliai ¦ 🧩 {nom} profili ¦ 🧩 {nom} profiilid
+# heritage-records.js
+Remettre à venir ¦ Grąžinti į artėjančius ¦ Atgriezt uz gaidāmajiem ¦ Tagasi tulevaste hulka
+Remettre {etat} ¦ Grąžinti: {etat} ¦ Atgriezt uz {etat} ¦ Tagasi: {etat}
+# heritage-recueils.js
+📷 Choisis la photo ¦ 📷 Pasirink nuotrauką ¦ 📷 Izvēlies fotogrāfiju ¦ 📷 Vali foto
+📷 Choisis les photos (dans l’ordre des pages : le nom du fichier compte) ¦ 📷 Pasirink nuotraukas (puslapių tvarka: svarbus failo pavadinimas) ¦ 📷 Izvēlies fotogrāfijas (lappušu secībā: svarīgs faila nosaukums) ¦ 📷 Vali fotod (lehekülgede järjekorras: failinimi loeb)
+# heritage-sante.js
+<b>{personnes}</b> avec « {label} » : ¦ <b>{personnes}</b> su „{label}“: ¦ <b>{personnes}</b> ar „{label}“: ¦ <b>{personnes}</b> „{label}“-ga:
+# heritage-scene-actor.js
+↗ Ouvrir « {titre} » ¦ ↗ Atidaryti „{titre}“ ¦ ↗ Atvērt „{titre}“ ¦ ↗ Ava „{titre}“
+Le profil « {profil} » n’est pas coché sur la fiche de {nom} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page. ¦ Profilis „{profil}“ neparinktas {nom} kortelėje: jo skyriai (filmografija, teatro vaidmenys, statistika…) puslapyje nerodomi. ¦ Profils „{profil}“ nav atzīmēts {nom} kartītē: tā sadaļas (filmogrāfija, teātra lomas, statistika…) lapā nerādās. ¦ Profiil „{profil}“ pole isiku {nom} kaardil märgitud: selle jaotised (filmograafia, teatriroll, statistika …) ei ilmu lehele.
+🎬 Cocher le profil « {profil} » ¦ 🎬 Pažymėti profilį „{profil}“ ¦ 🎬 Atzīmēt profilu „{profil}“ ¦ 🎬 Märgi profiil „{profil}“
+Actrice ¦ Aktorė ¦ Aktrise ¦ Näitleja
+Acteur, actrice ¦ Aktorius, aktorė ¦ Aktieris, aktrise ¦ Näitleja
+# heritage-scene-series.js
+Ouvrir la fiche de la {periode} ¦ Atidaryti {periode} kortelę ¦ Atvērt {periode} lapu ¦ Ava {periode} leht
+{nom} dans l’{element} {numero} ¦ {nom} {element} {numero} ¦ {nom} {element} {numero} ¦ {nom} {element} {numero}-s
+{nom} dans cet {element} (Maj+clic : toute une plage) ¦ {nom} šiame {element} (Shift+paspaudimas: visas intervalas) ¦ {nom} šajā {element} (Shift+klikšķis: visu diapazonu) ¦ {nom} selles {element}-s (Shift+klõps: terve vahemik)
+👤 {nom} dans cette œuvre ¦ 👤 {nom} šiame kūrinyje ¦ 👤 {nom} šajā darbā ¦ 👤 {nom} selles teoses
+👤 {nom} dans cette série ¦ 👤 {nom} šioje serijoje ¦ 👤 {nom} šajā sērijā ¦ 👤 {nom} selles sarjas
+toute la {periode} ¦ visa {periode} ¦ visa {periode} ¦ kogu {periode}
+Cachet par {element} ¦ Honoraras už {element} ¦ Honorārs par {element} ¦ Tasu {element} kohta
+Sur la fiche de {nom} : « {texte} ». ¦ {nom} kortelėje: „{texte}“. ¦ {nom} kartītē: „{texte}“. ¦ Isiku {nom} kaardil: „{texte}“.
+＋ Ajouter une {periode} ¦ ＋ Pridėti {periode} ¦ ＋ Pievienot {periode} ¦ ＋ Lisa {periode}
+Pas encore de {periode} ¦ Dar nėra {periode} ¦ Vēl nav {periode} ¦ Veel pole {periode}
+Ajoute une {periode}, puis ses {elements}. ¦ Pridėk {periode}, tada jos {elements}. ¦ Pievieno {periode}, tad tās {elements}. ¦ Lisa {periode}, seejärel selle {elements}.
+{periode} {numero} ajoutée ¦ {periode} {numero} pridėta ¦ {periode} {numero} pievienota ¦ Lisatud: {periode} {numero}
+＋ Plusieurs {elements} ¦ ＋ Keli {elements} ¦ ＋ Vairāki {elements} ¦ ＋ Mitu {elements}
+Combien d’{elements} ajouter ? Ils sont numérotés à la suite ; tu écris ensuite leur titre, leur date… ¦ Kiek {elements} pridėti? Jie numeruojami iš eilės; tada įrašysi jų pavadinimą, datą… ¦ Cik {elements} pievienot? Tie tiek numurēti pēc kārtas; pēc tam ieraksti to nosaukumus, datumus… ¦ Mitu {elements} lisada? Need nummerdatakse järjest; seejärel kirjutad pealkirja, kuupäeva …
+saison ¦ sezonas ¦ sezona ¦ hooaeg
+cycle ¦ ciklas ¦ cikls ¦ tsükkel
+tome ¦ tomas ¦ sējums ¦ köide
+émission ¦ laida ¦ raidījums ¦ saade
+saisons ¦ sezonai ¦ sezonas ¦ hooajad
+séries ¦ serijos ¦ sērijas ¦ sarjad
+cycles ¦ ciklai ¦ cikli ¦ tsüklid
+épisodes ¦ serijos ¦ epizodes ¦ episoodid
+volumes ¦ tomai ¦ sējumi ¦ köited
+tomes ¦ tomai ¦ sējumi ¦ köited
+émissions ¦ laidos ¦ raidījumi ¦ saated
+Cycle ¦ Ciklas ¦ Cikls ¦ Tsükkel
+# heritage-scene.js
+Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger. ¦ Kiekviena eilutė veda į {element} kortelę: nežinomas pavadinimas sukuria kortelę vienu paspaudimu („＋ Sukurti“) arba lieka kaip tekstas. 📝 eilutėje: pakartojimas, svečiai, dedikacija, pirmas kartas, trukmė… · ⠿ arba ↑ ↓ perrikiavimui. ¦ Katra rindiņa ved uz {element} kartīti: nezināms nosaukums saņem kartīti ar vienu klikšķi („＋ Izveidot“), vai paliek kā teksts. 📝 rindiņā: vāks, viesi, veltījums, pirmoreiz, ilgums… · ⠿ vai ↑ ↓ kārtošanai. ¦ Iga rida viib {element} kaardile: tundmatu pealkiri saab oma kaardi ühe klõpsuga („＋ Loo“) või jääb tekstiks. 📝 rea juures: kaas, külalised, pühendus, esimene kord, kestus … · ⠿ või ↑ ↓ ümberpaigutamiseks.
+à {heure} de la captation ¦ įrašo metu {heure} ¦ {heure} ierakstā ¦ salvestuse {heure} juures
+conte ¦ pasaka ¦ pasaka ¦ muinasjutt
+# heritage-shortcuts.js
+Rien pour « {q} ». Vérifie l’orthographe, ou cherche dans ta base (premier onglet). ¦ Nieko pagal „{q}“. Patikrink rašybą arba ieškok savo duomenų bazėje (pirmas skirtukas). ¦ Nekas par „{q}“. Pārbaudi pareizrakstību vai meklē savā datubāzē (pirmajā cilnē). ¦ Otsingule „{q}“ pole midagi. Kontrolli õigekirja või otsi oma andmebaasist (esimene vahekaart).
+# heritage-socface.js
+📋 Recensement de {year} ¦ 📋 {year} m. surašymas ¦ 📋 {year} tautas skaitīšana ¦ 📋 {year} rahvaloendus
+🧾 Recensement de {year} ¦ 🧾 {year} m. surašymas ¦ 🧾 {year} tautas skaitīšana ¦ 🧾 {year} rahvaloendus
+# heritage-sources-ouvertes-4.js
+👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut} ¦ 👥 <b>{pop}</b> gyventojų {annee} m. · {avant} {debut} m. ¦ 👥 <b>{pop}</b> iedzīvotāji {annee} · {avant} {debut} ¦ 👥 <b>{pop}</b> elanikku {annee} · {avant} {debut}
+# heritage-sources-ouvertes-5.js
+✓ Compris : actif de {debut} à {fin} ¦ ✓ Supratau: aktyvus nuo {debut} iki {fin} ¦ ✓ Sapratu: aktīvs no {debut} līdz {fin} ¦ ✓ Selge: aktiivne {debut}–{fin}
+✓ Compris : actif à partir de {debut} ¦ ✓ Supratau: aktyvus nuo {debut} ¦ ✓ Sapratu: aktīvs no {debut} ¦ ✓ Selge: aktiivne alates {debut}
+# heritage-studio-av.js
+Son « {nom} » enlevé de la frise ¦ Garsas „{nom}“ pašalintas iš juostos ¦ Skaņa „{nom}“ noņemta no laika līnijas ¦ Heli „{nom}“ eemaldatud ajajoonelt
+« {nom} » enlevé de la frise ¦ „{nom}“ pašalintas iš juostos ¦ „{nom}“ noņemts no laika līnijas ¦ „{nom}“ eemaldatud ajajoonelt
+⌨️ Raccourcis de « {nom} » ¦ ⌨️ „{nom}“ klavišų kombinacijos ¦ ⌨️ „{nom}“ īsceļi ¦ ⌨️ „{nom}“ kiirklahvid
+# heritage-widgets.js
+pas :  ¦ ne: ¦ nē: ¦ ei:
+à moins de {km} km de {lieu} ¦ ne toliau kaip {km} km nuo {lieu} ¦ līdz {km} km no {lieu} ¦ {km} km kaugusel kohast {lieu}
+nés à partir du {debut} jusqu’au {fin} ¦ gimę nuo {debut} iki {fin} ¦ dzimuši no {debut} līdz {fin} ¦ sündinud {debut}–{fin}
+nés à partir du {debut} ¦ gimę nuo {debut} ¦ dzimuši no {debut} ¦ sündinud alates {debut}
+nés jusqu’au {fin} ¦ gimę iki {fin} ¦ dzimuši līdz {fin} ¦ sündinud kuni {fin}
+D’après ma liste « {nom} », comptée par {colonne}. ¦ Pagal mano sąrašą „{nom}“, skaičiuota pagal: {colonne}. ¦ No mans saraksts „{nom}“, skaitīts pēc {colonne}. ¦ Minu nimekirjast „{nom}“, loendatud veeru {colonne} järgi.
+D’après ma liste « {nom} ». ¦ Pagal mano sąrašą „{nom}“. ¦ No mans saraksts „{nom}“. ¦ Minu nimekirjast „{nom}“.
+comptées par {colonne} ¦ skaičiuota pagal: {colonne} ¦ skaitīts pēc {colonne} ¦ loendatud veeru {colonne} järgi
+par tranche de {n} ¦ po {n} ¦ pa {n} ¦ {n}-kaupa
+du {debut} au {fin} ¦ nuo {debut} iki {fin} ¦ no {debut} līdz {fin} ¦ {debut}–{fin}
+# heritage.js
+Modifier {element} ¦ Redaguoti {element} ¦ Rediģēt {element} ¦ Muuda {element}
+Supprimer {element} ¦ Ištrinti {element} ¦ Dzēst {element} ¦ Kustuta {element}
+cet inventaire ¦ šį inventorių ¦ šo inventāru ¦ see inventuur
+📜 Inventaire du {date} ¦ 📜 Inventorius {date} ¦ 📜 {date} inventārs ¦ 📜 {date} inventuur
+📜 Inventaire ¦ 📜 Inventorius ¦ 📜 Inventārs ¦ 📜 Inventuur
+# heritage-meteo.js
+il neigeait ¦ snigo ¦ sniga ¦ lumi sadas
+il y avait de l’orage ¦ buvo perkūnija ¦ bija vētra ¦ oli äike
+il pleuvait ¦ lijo ¦ lija ¦ vihma sadas
+il pleuvait un peu ¦ lijo šiek tiek ¦ lija nedaudz ¦ vihma sadas veidi
+il y a eu quelques gouttes ¦ pasirodė keli lašai ¦ nokrita daži pilieni ¦ paar tilka sadas
+il y avait du brouillard ¦ buvo rūkas ¦ bija migla ¦ oli udu
+il faisait très froid ¦ buvo labai šalta ¦ bija ļoti auksts ¦ oli väga külm
+il faisait très chaud ¦ buvo labai karšta ¦ bija ļoti karsts ¦ oli väga palav
+le ciel était gris ¦ dangus buvo pilkas ¦ debesis bija pelēkas ¦ taevas oli hall
+le temps était mitigé ¦ oras buvo kintamas ¦ laiks bija mainīgs ¦ ilm oli segane
+il faisait beau ¦ oras buvo gražus ¦ bija skaists laiks ¦ ilm oli ilus
+il a plu dans la région ¦ regione lijo ¦ apvidū lija ¦ piirkonnas sadas vihma
+# heritage-scene-series.js
+récurrent ¦ pasikartojantis ¦ atkārtojas ¦ korduv
+figuration ¦ statistas ¦ statists ¦ statist
+caméo ¦ kameo ¦ kamejas loma ¦ külalisroll
+cascade ¦ kaskadininkas ¦ dublieris ¦ trikk
+présentation ¦ vedėjas ¦ vadītājs ¦ saatejuht
+# ranger
+{k}, à vérifier ¦ {k}, reikia patikrinti ¦ {k}, jāpārbauda ¦ {k}, kontrollimiseks
+{n} est dans l’app ¦ {n} yra programėlėje ¦ {n} ir lietotnē ¦ {n} on rakenduses
+{n} est dans l’app ({s}) ¦ {n} yra programėlėje ({s}) ¦ {n} ir lietotnē ({s}) ¦ {n} on rakenduses ({s})
+{n} étaient déjà dans l’app. ¦ {n} jau buvo programėlėje. ¦ {n} jau bija lietotnē. ¦ {n} oli rakenduses juba.
+{n} était déjà dans l’app. ¦ {n} jau buvo programėlėje. ¦ {n} jau bija lietotnē. ¦ {n} oli rakenduses juba.
+{n} manque : {l} ¦ {n} trūksta: {l} ¦ Trūkst {n}: {l} ¦ {n} puudub: {l}
+{n} manquent : {l} ¦ {n} trūksta: {l} ¦ Trūkst {n}: {l} ¦ {n} puudub: {l}
+{n} photo n’a pas pu être envoyée : {e} ¦ Nepavyko išsiųsti {n} nuotrauką: {e} ¦ {n} fotoattēlu nevarēja nosūtīt: {e} ¦ Fotot ({n}) ei saanud saata: {e}
+{n} photo rangée dans Documents. ¦ {n} nuotrauka įrašyta į Dokumentus. ¦ {n} fotoattēls saglabāts mapē Dokumenti. ¦ {n} foto salvestati kausta Dokumendid.
+{n} photos n’ont pas pu être envoyées : {e} ¦ Nepavyko išsiųsti {n} nuotraukų: {e} ¦ {n} fotoattēlu nevarēja nosūtīt: {e} ¦ Fotot ({n}) ei saanud saata: {e}
+{n} photos rangées dans Documents. ¦ {n} nuotraukų įrašyta į Dokumentus. ¦ {n} fotoattēli saglabāti mapē Dokumenti. ¦ Fotod ({n}) salvestati kausta Dokumendid.
+{n} sont dans l’app ¦ {n} yra programėlėje ¦ {n} ir lietotnē ¦ {n} on rakenduses
+{n} sont dans l’app ({s}) ¦ {n} yra programėlėje ({s}) ¦ {n} ir lietotnē ({s}) ¦ {n} on rakenduses ({s})
+{p} de {t} ¦ {p} iš {t} ¦ {p} no {t} ¦ {p} / {t}
+{r}, et le reste de l’app ¦ {r} ir likusi programėlės dalis ¦ {r} un pārējā lietotnes daļa ¦ {r} ja ülejäänud rakendus
+📚 Des photos, un PDF, une page web, un tableau ¦ 📚 Nuotraukos, PDF, tinklalapis, lentelė ¦ 📚 Fotoattēli, PDF, tīmekļa lapa, tabula ¦ 📚 Fotod, PDF, veebileht, tabel
+🧺 Créer un panier avec ce dossier ¦ 🧺 Sukurti krepšelį su šiuo aplanku ¦ 🧺 Izveidot grozu ar šo mapi ¦ 🧺 Loo selle kaustaga korv
+🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans. ¦ 🧺 Krepšelis „{n}“ sukurtas. Asmenys, kuriuos įdėsi į šį aplanką, taip pat į jį pateks. ¦ 🧺 Grozs „{n}“ izveidots. Personas, ko ievietosi šajā mapē, arī nonāks tajā. ¦ 🧺 Korv „{n}“ loodud. Isikud, mille paned sellesse kausta, lähevad ka sinna.
+Ajouter autre chose, ou recommencer ¦ Pridėti ką nors kita arba pradėti iš naujo ¦ Pievienot kaut ko citu vai sākt no jauna ¦ Lisa veel midagi või alusta uuesti
+alphabet|Les lettres ¦ Raidės ¦ Burti ¦ Tähed
+alphabet|Lettre ¦ Raidė ¦ Burts ¦ Täht
+alphabet|Lettres ¦ Raidės ¦ Burti ¦ Tähed
+Aucune photo dans ce que tu as donné. ¦ Tame, ką pateikei, nėra nė vienos nuotraukos. ¦ Tajā, ko iedevi, nav neviena fotoattēla. ¦ Selles, mida andsid, pole ühtegi fotot.
+Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes. ¦ Kiek nori, kaip žymas. Jas rasi ir Sąrašai › Žymos. ¦ Cik vēlies, kā birkas. Tās atradīsi arī sadaļā Saraksti › Birkas. ¦ Nii palju kui soovid, nagu sildid. Need leiad ka jaotisest Loendid › Sildid.
+Avec les photos du recueil « {title} » ¦ Su nuotraukomis iš rinkinio „{title}“ ¦ Ar fotoattēliem no krājuma „{title}“ ¦ Kogumiku „{title}“ fotodega
+C’est bien elle ¦ Taip, tai ji ¦ Tieši viņa ¦ Just see
+Ce document cite {n}. ¦ Šiame dokumente minimas: {n}. ¦ Šajā dokumentā minēts {n}. ¦ See dokument mainib {n}.
+Ce document cite trop de photos ({n} au plus). ¦ Šiame dokumente minima per daug nuotraukų (daugiausiai {n}). ¦ Šajā dokumentā minēts pārāk daudz fotoattēlu (ne vairāk kā {n}). ¦ See dokument mainib liiga palju fotosid (kõige rohkem {n}).
+Ce document ne cite aucune photo. ¦ Šiame dokumente nėra minimos nė vienos nuotraukos. ¦ Šajā dokumentā nav minēts neviens fotoattēls. ¦ See dokument ei maini ühtegi fotot.
+Ce dossier a son panier. ¦ Šis aplankas jau turi savo krepšelį. ¦ Šai mapei ir savs grozs. ¦ Sellel kaustal on oma korv.
+Ce fichier .zip est abîmé ou coupé. ¦ Šis .zip failas sugadintas arba nepilnas. ¦ Šis .zip fails ir bojāts vai nepilnīgs. ¦ See .zip-fail on rikutud või katkine.
+Ce qu’en disent tes documents ¦ Ką apie tai sako tavo dokumentai ¦ Ko par to saka tavi dokumenti ¦ Mida sinu dokumendid sellest räägivad
+Ces papiers seulement ¦ Tik šie popieriai ¦ Tikai šie papīri ¦ Ainult need paberid
+Chaque nom du tableau retrouve sa photo. Tu vérifies pas à pas, puis le recueil est fait. ¦ Kiekvienas lentelės vardas randa savo nuotrauką. Tikrini žingsnis po žingsnio, tada rinkinys paruoštas. ¦ Katrs tabulas vārds atrod savu fotoattēlu. Pārbaudi soli pa solim, tad krājums ir gatavs. ¦ Tabeli iga nimi leiab oma foto. Kontrollid samm-sammult ja kogumik on valmis.
+citée {n} fois, {l} ¦ minima {n} kartų, {l} ¦ minēta {n} reizes, {l} ¦ mainitud {n} korda, {l}
+Combiner des photos, un PDF, une page web et un tableau ¦ Sujungti nuotraukas, PDF, tinklalapį ir lentelę ¦ Apvienot fotoattēlus, PDF, tīmekļa lapu un tabulu ¦ Ühenda fotod, PDF, veebileht ja tabel
+Créer un panier avec ce dossier… ¦ Sukurti krepšelį su šiuo aplanku… ¦ Izveidot grozu ar šo mapi… ¦ Loo selle kaustaga korv…
+D’après sa fiche : ¦ Pagal kortelę: ¦ Pēc viņa kartītes: ¦ Kaardi järgi:
+Dépose ici ce qui parle de ces photos : le PDF, la page web, le tableau ¦ Įdėk čia tai, kas kalba apie šias nuotraukas: PDF, tinklalapį, lentelę ¦ Ievieto šeit to, kas runā par šiem fotoattēliem: PDF, tīmekļa lapu, tabulu ¦ Pane siia see, mis räägib nendest fotodest: PDF, veebileht, tabel
+Dépose ici tout ce que tu as, même mélangé ¦ Įdėk čia viską, ką turi, net sumaišyta ¦ Ievieto šeit visu, kas tev ir, pat sajauktu ¦ Pane siia kõik, mis sul on, isegi segamini
+Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi. ¦ Duok viską, ką turi, net sumaišyta: programėlė surūšiuos ir pasakys, ką su kuo daryti. ¦ Iedod visu, kas tev ir, pat sajauktu: lietotne to sakārtos un pateiks, ko ar ko darīt. ¦ Anna kõik, mis sul on, isegi segamini: rakendus sorteerib ja ütleb, mida millega teha.
+Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit. ¦ Duok viską iškart, net sumaišyta: programėlė pasakys, kas kam priklauso, ir susies kiekvieną nuotrauką su tuo, kas apie ją sakoma. ¦ Iedod visu uzreiz, pat sajauktu: lietotne parāda, kas ar ko saistās, un pēc tam sasaista katru fotoattēlu ar to, kas par to teikts. ¦ Anna kõik korraga, isegi segamini: rakendus ütleb, mis kokku käib, ja seob iga foto sellega, mis sellest räägitakse.
+Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre. ¦ Duok viską kartu, net sumaišyta: programėlė susies kiekvieną nuotrauką su tuo, kas apie ją sakoma, ir tu patikrinsi, prieš įtraukdama bet ką. ¦ Iedod visu kopā, pat sajauktu: lietotne sasaista katru fotoattēlu ar to, kas par to teikts, un tu pārbaudi, pirms kaut kas tiek ievietots. ¦ Anna kõik koos, isegi segamini: rakendus seob iga foto sellega, mis sellest räägitakse, ja sina kontrollid enne, kui midagi sisse läheb.
+Donner les photos ¦ Pateikti nuotraukas ¦ Dot fotoattēlus ¦ Anna fotod
+Donner un dossier ¦ Pateikti aplanką ¦ Dot mapi ¦ Anna kaust
+Dossier « {n} » créé, avec son panier 🧺 ¦ Aplankas „{n}“ sukurtas kartu su krepšeliu 🧺 ¦ Mape „{n}“ izveidota kopā ar grozu 🧺 ¦ Kaust „{n}“ loodud koos oma korviga 🧺
+Étiquettes : {l} ¦ Žymos: {l} ¦ Birkas: {l} ¦ Sildid: {l}
+Faire le recueil ¦ Sudaryti rinkinį ¦ Izveidot krājumu ¦ Koosta kogumik
+=fichier de données ¦ duomenų failas|duomenų failai|duomenų failų ¦ datu failu|datu fails|datu faili ¦ andmefail|andmefailid
+Il ne parle d’aucune de ces photos. ¦ Jis nekalba apie nė vieną iš šių nuotraukų. ¦ Tas nemin nevienu no šiem fotoattēliem. ¦ Ta ei maini neist ühtegi fotot.
+Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages. ¦ Jis įtraukiamas į sąrašą po „Kita“. Gali jį pašalinti nustatymuose. ¦ Tas tiek pievienots sarakstam zem „Kaut kas cits“. To vari noņemt iestatījumos. ¦ See lisatakse loendisse jaotisesse „Midagi muud“. Selle saad seadetest eemaldada.
+Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit. ¦ Ar jie apie tą patį? Programėlė gali juos susieti: kiekvieną nuotrauką su tuo, kas apie ją sakoma. ¦ Vai tie ir par vienu un to pašu? Lietotne var tos sasaistīt: katru fotoattēlu ar to, kas par to teikts. ¦ Kas need räägivad samast asjast? Rakendus saab need siduda: iga foto selle juurde, mis sellest räägitakse.
+Ils s’ajoutent à la liste « L’ajouter pour ». ¦ Jie pridedami į sąrašą „Pridėti ją“. ¦ Tie tiek pievienoti sarakstam „Pievienot to priekš“. ¦ Need lisatakse loendisse „Lisa see“.
+Je cherche les photos dont il parle… ¦ Ieškau nuotraukų, apie kurias jis kalba… ¦ Meklēju fotoattēlus, par kuriem tas runā… ¦ Otsin fotosid, millest ta räägib…
+Je n’ai rien trouvé à lire ¦ Nieko skaityti nerandu. ¦ Nav ko lasīt ¦ Lugeda ei leitud midagi
+je n’arrive pas à le lire : {err} ¦ nepavyksta jo perskaityti: {err} ¦ Nevaru to izlasīt: {err} ¦ ei saa seda lugeda: {err}
+Je n’arrive pas à ouvrir : {l}. ¦ Nepavyksta atidaryti: {l}. ¦ Nevaru atvērt: {l}. ¦ Ei saa avada: {l}.
+Je ne m’en sers pas : {l}. ¦ Nenaudoju: {l}. ¦ Netiek izmantots: {l}. ¦ Ei kasuta: {l}.
+Je regarde « {nom} »… ¦ Žiūriu „{nom}“… ¦ Skatos „{nom}“… ¦ Vaatan „{nom}“…
+Je regarde les fichiers… ¦ Žiūriu failus… ¦ Skatos failus… ¦ Vaatan faile…
+Joindre ces photos à la fiche ¦ Pridėti šias nuotraukas prie kortelės ¦ Pievienot šos fotoattēlus kartītei ¦ Lisa need fotod kaardile
+Joindre cette photo à la fiche ¦ Pridėti šią nuotrauką prie kortelės ¦ Pievienot šo fotoattēlu kartītei ¦ Lisa see foto kaardile
+L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent. ¦ Programėlė parodo, kas kam priklauso: nuotraukos ir lentelė sudaro rinkinį, PDF ir tinklalapis skaitomi šalia nuotraukų, apie kurias jie kalba. ¦ Lietotne parāda, kas ar ko saistās: fotoattēli un tabula veido krājumu, PDF un tīmekļa lapu lasa blakus fotoattēliem, par kuriem tie runā. ¦ Rakendus ütleb, mis kokku käib: fotod ja tabel moodustavad kogumiku, PDF ja veebileht loetakse fotode kõrval, millest need räägivad.
+L’app propose ce qui y est écrit, avec la page et la phrase. ¦ Programėlė pasiūlys, kas ten parašyta, su puslapiu ir sakiniu. ¦ Lietotne piedāvā to, kas tur rakstīts, ar lappusi un teikumu. ¦ Rakendus pakub välja, mis seal kirjas on, koos lehekülje ja lausega.
+L’app propose ce qui y est écrit, avec la page, la phrase, et la photo dont elle parle. ¦ Programėlė pasiūlys, kas ten parašyta, su puslapiu, sakiniu ir nuotrauka, apie kurią kalbama. ¦ Lietotne piedāvā to, kas tur rakstīts, ar lappusi, teikumu un fotoattēlu, par kuru tas runā. ¦ Rakendus pakub välja, mis seal kirjas on, koos lehekülje, lause ja fotoga, millest see räägib.
+l’armée et les guerres ¦ armija ir karai ¦ armija un kari ¦ armee ja sõjad
+l’assistance ¦ socialinė parama ¦ valsts palīdzība ¦ sotsiaalabi
+l’assistance et les hôpitaux ¦ socialinė parama ir ligoninės ¦ valsts palīdzība un slimnīcas ¦ sotsiaalabi ja haiglad
+l’enregistrement ¦ registracija ¦ reģistrācijas birojs ¦ registriamet
+l’enseignement ¦ švietimas ¦ izglītība ¦ haridus
+L’hôpital, l’hospice ¦ Ligoninė, prieglauda ¦ Slimnīca, patversme ¦ Haigla, hospits
+La guerre : victime, prisonnier, dommages ¦ Karas: auka, belaisvis, nuostoliai ¦ Karš: upuris, gūsteknis, zaudējumi ¦ Sõda: ohver, vang, kahjud
+la justice ¦ teisingumas ¦ tiesas ¦ kohtud
+La liste est vide. Ce qui est déjà rangé dans l’app y reste. ¦ Sąrašas tuščias. Tai, kas jau įrašyta programėlėje, ten ir liks. ¦ Saraksts ir tukšs. Tas, kas lietotnē jau ir saglabāts, paliek tur. ¦ Loend on tühi. See, mis on rakenduses juba salvestatud, jääb sinna.
+la page web « {nom} » et ses données ¦ tinklalapis „{nom}“ ir jo duomenys ¦ tīmekļa lapa „{nom}“ un tās dati ¦ veebileht „{nom}“ ja selle andmed
+la police et les passeports ¦ policija ir pasai ¦ policija un pases ¦ politsei ja passid
+La réponse d’une IA ou d’un cousin : vérifiée ligne par ligne ¦ Atsakymas iš DI ar giminaičio: patikrintas eilutė po eilutės ¦ AI vai radinieka atbilde: pārbaudīta rindu pa rindai ¦ Tehisintellekti või sugulase vastus: kontrollitud rida rea haaval
+La vie de sa commune ¦ Komunos gyvenimas ¦ Dzīve viņa pašvaldībā ¦ Valla elu
+le cadastre ¦ kadastras ¦ kadastrs ¦ kataster
+Le panier du dossier de personnes « {n} » ¦ Krepšelis asmenų aplanko „{n}“ ¦ Personu mapes „{n}“ grozs ¦ Isikute kausta „{n}“ korv
+le tableau {l} ¦ lentelė {l} ¦ tabula {l} ¦ tabel {l}
+le travail ¦ darbas ir amatai ¦ darbs un amati ¦ töö
+les biens nationaux ¦ nacionalinis turtas ¦ valsts īpašums ¦ riigivara
+Les biens nationaux, un émigré ¦ Nacionalinis turtas, emigrantas ¦ Valsts īpašums, revolūcijas emigrants ¦ Riigivara, Revolutsiooni emigrant
+les cultes ¦ religija ¦ reliģiskas lietas ¦ usundid
+Les dossiers sont au-dessus de la liste ¦ Aplankai yra virš sąrašo ¦ Mapes ir virs saraksta ¦ Kaustad on loendist kõrgemal
+Les dossiers sont en dessous de la liste ¦ Aplankai yra po sąrašu ¦ Mapes ir zem saraksta ¦ Kaustad on loendi all
+les élections ¦ rinkimai ¦ vēlēšanas ¦ valimised
+les familles et les seigneuries d’avant 1790 ¦ šeimos ir valdos iki 1790 m. ¦ dzimtas un muižas pirms 1790. gada ¦ perekonnad ja mõisad enne 1790. aastat
+les hypothèques ¦ hipotekos ¦ hipotēkas ¦ hüpoteegid
+les justices de paix ¦ taikos teismai ¦ miertiesas ¦ rahukohtud
+Les listes d’électeurs ¦ Rinkėjų sąrašai ¦ Vēlētāju saraksti ¦ Valijate nimekirjad
+Les noms du tableau, sur les photos du recueil ¦ Lentelės vardai ant rinkinio nuotraukų ¦ Tabulas vārdi uz krājuma fotoattēliem ¦ Tabeli nimed kogumiku fotodel
+Les papiers d’une famille, d’une seigneurie ¦ Šeimos, valdos popieriai ¦ Dzimtu, muižu papīri ¦ Perekonna või mõisa paberid
+les papiers des communes ¦ komunų popieriai ¦ pašvaldību papīri ¦ valdade paberid
+Les photos dont il parle ¦ Nuotraukos, apie kurias jis kalba ¦ Fotoattēli, par kuriem tas runā ¦ Fotod, millest ta räägib
+les photos du recueil « {title} » ¦ nuotraukos iš rinkinio „{title}“ ¦ krājuma fotoattēli „{title}“ ¦ kogumiku „{title}“ fotod
+Les photos et le tableau : un recueil ¦ Nuotraukos ir lentelė: rinkinys ¦ Fotoattēli un tabula: krājums ¦ Fotod ja tabel: kogumik
+Les ranger ensemble ¦ Įrašyti juos kartu ¦ Sakārtot kopā ¦ Pane need koos
+les tableaux {l} ¦ lentelės {l} ¦ tabulas {l} ¦ tabelid {l}
+les tribunaux de première instance ¦ pirmosios instancijos teismai ¦ pirmās instances tiesas ¦ esimese astme kohtud
+Lire « {nom} » ¦ Skaityti „{nom}“ ¦ Lasīt „{nom}“ ¦ Loe „{nom}“
+Lire avec les photos ¦ Skaityti su nuotraukomis ¦ Lasīt ar fotoattēliem ¦ Loe fotodega
+Manquantes ¦ Trūkstamos ¦ Trūkstošie ¦ Puuduvad
+Mes documents ¦ Mano dokumentai ¦ Mani dokumenti ¦ Minu dokumendid
+Mettre les dossiers au-dessus de la liste ¦ Aplankus padėti virš sąrašo ¦ Likt mapes virs saraksta ¦ Pane kaustad loendi kohale
+Mettre les dossiers en dessous de la liste ¦ Aplankus padėti po sąrašu ¦ Likt mapes zem saraksta ¦ Pane kaustad loendi alla
+Mettre les noms ¦ Įrašyti vardus ¦ Pievienot vārdus ¦ Lisa nimed
+Montrer les dossiers qui ont cette étiquette ¦ Rodyti aplankus su šia žyma ¦ Rādīt mapes ar šo birku ¦ Näita selle sildiga kaustu
+ne cite aucune de tes photos ¦ nemini nė vienos tavo nuotraukos ¦ nemin nevienu no taviem fotoattēliem ¦ ei maini ühtegi sinu fotot
+Nom, couleur, étiquettes, note… ¦ Pavadinimas, spalva, žymos, pastaba… ¦ Nosaukums, krāsa, birkas, piezīme… ¦ Nimi, värv, sildid, märkus…
+Où montrer tous tes dossiers ¦ Kur rodyti visus tavo aplankus ¦ Kur rādīt visas tavas mapes ¦ Kus näidata kõiki sinu kaustu
+Ouvrir Documents ¦ Atidaryti Dokumentus ¦ Atvērt Dokumentus ¦ Ava Dokumendid
+Ouvrir la photo {k} ¦ Atidaryti nuotrauką {k} ¦ Atvērt fotoattēlu {k} ¦ Ava foto {k}
+Ouvrir son panier ¦ Atidaryti krepšelį ¦ Atvērt tā grozu ¦ Ava selle korv
+parle de tes photos ({l}…) ¦ kalba apie tavo nuotraukas ({l}…) ¦ runā par taviem fotoattēliem ({l}…) ¦ räägib sinu fotodest ({l}…)
+Passer à la nouvelle fenêtre ¦ Perjungti į naują langą ¦ Pāriet uz jauno logu ¦ Lülitu uude aknasse
+personnes|Dossier ¦ Aplankas ¦ Mape ¦ Kaust
+personnes|Dossiers ¦ Aplankai ¦ Mapes ¦ Kaustad
+personnes|Tous les dossiers ¦ Visi aplankai ¦ Visas mapes ¦ Kõik kaustad
+Photo {k} : c’est bien elle. ¦ Nuotrauka {k}: taip, tai ji. ¦ Fotoattēls {k}: tieši viņa. ¦ Foto {k}: just see.
+Photo {k} : ce n’est pas elle. ¦ Nuotrauka {k}: tai ne ji. ¦ Fotoattēls {k}: nav viņa. ¦ Foto {k}: pole see.
+=photo déjà là ¦ nuotrauka jau yra|nuotraukos jau yra|nuotraukų jau yra ¦ fotoattēlu jau ir|fotoattēls jau ir|fotoattēli jau ir ¦ foto on juba olemas|fotod on juba olemas
+Photos d’un document ¦ Dokumento nuotraukos ¦ Fotoattēli dokumentam ¦ Dokumendi fotod
+Photos, PDF, page web (.html), Word, tableau Excel ou LibreOffice, ou un .zip avec tout dedans. L’app les trie ici, sur ton ordinateur : rien ne part, et rien n’est ajouté sans toi. ¦ Nuotraukos, PDF, tinklalapis (.html), Word, Excel ar LibreOffice lentelė arba .zip su viskuo viduje. Programėlė juos surūšiuoja čia, tavo kompiuteryje: niekas nesiunčiama ir nieko nepridedama be tavęs. ¦ Fotoattēli, PDF, tīmekļa lapa (.html), Word, Excel vai LibreOffice tabula vai .zip ar visu iekšā. Lietotne tos sakārto šeit, tavā datorā: nekas netiek sūtīts, un nekas netiek pievienots bez tevis. ¦ Fotod, PDF, veebileht (.html), Word, Exceli või LibreOffice'i tabel või .zip, kus on kõik sees. Rakendus sorteerib need siin, sinu arvutis: midagi ei saadeta ja midagi ei lisata ilma sinuta.
+Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit. ¦ Nuotraukos, PDF, tinklalapis, lentelė: programėlė surūšiuoja ir susieja kiekvieną nuotrauką su tuo, kas apie ją sakoma. ¦ Fotoattēli, PDF, tīmekļa lapa, tabula: lietotne sakārto un sasaista katru fotoattēlu ar to, kas par to teikts. ¦ Fotod, PDF, veebileht, tabel: rakendus sorteerib ja seob iga foto sellega, mis sellest räägitakse.
+Photos, PDF, page web, tableau : tout est trié et relié. ¦ Nuotraukos, PDF, tinklalapis, lentelė: viskas surūšiuota ir susieta. ¦ Fotoattēli, PDF, tīmekļa lapa, tabula: viss ir sakārtots un sasaistīts. ¦ Fotod, PDF, veebileht, tabel: kõik on sorteeritud ja seotud.
+Pour la fiche de {name} ¦ Kortelei {name} ¦ Kartītei „{name}“ ¦ Kaardi jaoks: {name}
+Pourquoi absents ? La liste officielle ne contient que les inventaires que les services d’archives départementales ont fournis à FranceArchives (version du 27 août 2025), et elle n’en a aucun pour eux. Leurs archives ont quand même leur propre site. ¦ Kodėl jų nėra? Oficialiame sąraše yra tik tos inventorinės knygos, kurias departamentų archyvai pateikė FranceArchives (2025 m. rugpjūčio 27 d. versija), o jų archyvams nėra nė vienos. Vis dėlto jų archyvai turi savo tinklalapį. ¦ Kāpēc viņi trūkst? Oficiālajā sarakstā ir tikai tie inventāri, ko departamentu arhīvi nodrošināja FranceArchives (2025. gada 27. augusta versija), un viņiem tādu nav. Viņu arhīviem tomēr ir sava tīmekļa vietne. ¦ Miks need puuduvad? Ametlik loend sisaldab ainult neid inventare, mille departemangu arhiivid on FranceArchivesile esitanud (27. augusti 2025 versioon), ja nende kohta pole seal ühtegi. Nende arhiividel on siiski oma veebileht.
+Prendre aussi celles dont il ne parle pas ¦ Imti ir tas, apie kurias jis nekalba ¦ Ņemt arī tās, par kurām tas nerunā ¦ Võta ka need, millest ta ei räägi
+Ranger ce qu’on a trouvé (photos, PDF, page web) ¦ Įrašyti tai, ką radome (nuotraukas, PDF, tinklalapį) ¦ Sakārtot atrasto (fotoattēlus, PDF, tīmekļa lapu) ¦ Salvesta leitu (fotod, PDF, veebileht)
+Ranger sans partir de là ¦ Įrašyti nepradedant nuo čia ¦ Sakārtot, nesākot no šejienes ¦ Salvesta, alustamata siit
+Regarde là pour : {acte} ¦ Ieškok ten: {acte} ¦ Skaties šeit: {acte} ¦ Vaata siit: {acte}
+Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès. ¦ Kortelėje dar nėra Prancūzijos komunos: įrašyk gimimo, santuokos ar mirties vietą. ¦ Viņa kartītē vēl nav franču pašvaldības: pievieno dzimšanas, laulību vai miršanas vietu. ¦ Kaardil pole veel Prantsuse valda: lisa sünni-, abielu- või surmakoht.
+Ses achats, ses ventes, ses dettes ¦ Pirkimai, pardavimai, skolos ¦ Viņa pirkumi, pārdošana, parādi ¦ Ostud, müügid, võlad
+Ses terres, sa maison ¦ Žemės, namas ¦ Viņa zemes, viņa māja ¦ Maa, maja
+Son divorce ¦ Skyrybos ¦ Viņa šķiršanās ¦ Lahutus
+Son école ¦ Mokykla ¦ Viņa skola ¦ Kool
+Son métier, son entreprise ¦ Amatas, įmonė ¦ Viņa nodarbošanās, viņa uzņēmums ¦ Amet, ettevõte
+Son testament ¦ Testamentas ¦ Viņa testaments ¦ Testament
+Sujet retiré de la liste. ¦ Tema pašalinta iš sąrašo. ¦ Tēma noņemta no saraksta. ¦ Teema eemaldati loendist.
+Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle. ¦ Tavo {n} neturi nei lentelės, nei teksto. Įrašyk juos Dokumentuose arba pridėk čia tai, kas apie juos kalba. ¦ Tavi {n} nav ne tabulas, ne teksta. Ieliec tos mapē Dokumenti vai pievieno šeit to, kas par tiem runā. ¦ Sinu {n} ei ole tabelit ega teksti. Salvesta need kausta Dokumendid või lisa siia see, mis neist räägib.
+Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres. ¦ Tavo {n} keliauja kartu su dokumentu: programėlė pasilieka tas, apie kurias jis kalba, ir klausia tavęs dėl kitų. ¦ Tavi {n} iet kopā ar dokumentu: lietotne paturēs tos, par kuriem tas runā, un pajautās par pārējiem. ¦ Sinu {n} lähevad dokumendiga kaasa: rakendus jätab alles need, millest see räägib, ja küsib teiste kohta.
+Tes sujets ¦ Tavo temos ¦ Tavas tēmas ¦ Sinu teemad
+Tout d’un coup ¦ Viskas iškart ¦ Viss uzreiz ¦ Kõik korraga
+Tout enlever d’ici ¦ Pašalinti viską iš čia ¦ Notīrīt visu šeit ¦ Eemalda kõik siit
+Tout ira dans l’enquête « {title} » ¦ Viskas bus įtraukta į tyrimą „{title}“ ¦ Viss nonāks izpētē „{title}“ ¦ Kõik läheb uurimisse „{title}“
+toutes mes photos ¦ visos mano nuotraukos ¦ visi mani fotoattēli ¦ kõik minu fotod
+Tu donnes tout : tes photos, le PDF, la page web, le tableau. ¦ Duodi viską: savo nuotraukas, PDF, tinklalapį, lentelę. ¦ Tu dod visu: savus fotoattēlus, PDF, tīmekļa lapu, tabulu. ¦ Sa annad kõik: oma fotod, PDF-i, veebilehe, tabeli.
+Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase. ¦ Tikrini informaciją po vienos. Ji patenka į tinkamą kortelę su nuotrauka, puslapiu ir sakiniu. ¦ Pārbaudi pa vienai informācijai. Tā nonāk pareizajā kartītē ar savu fotoattēlu, lappusi un teikumu. ¦ Kontrollid ühe info korraga. See läheb õigele kaardile, koos oma foto, lehekülje ja lausega.
+Un autre papier ¦ Kitas popierius ¦ Cits papīrs ¦ Teine paber
+Un enfant trouvé, un enfant assisté ¦ Pamestinis vaikas, globojamas vaikas ¦ Atrasts bērns, aprūpējamais bērns ¦ Leitud laps, hoolealune laps
+un livre en images : « {nom} » ¦ knyga paveikslėliais: „{nom}“ ¦ attēlu grāmata: „{nom}“ ¦ pildiraamat: „{nom}“
+Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher. ¦ Krepšelis tuo pačiu pavadinimu, su aplanko asmenimis: kad atskirtum tai, ko dar reikia ieškoti. ¦ Grozs ar tādu pašu nosaukumu, ar mapes personām: lai atliktu malā to, kas vēl jāmeklē. ¦ Sama nimega korv, isikutega kaustast: et panna kõrvale see, mida veel otsida tuleb.
+Un passeport, une naturalisation ¦ Pasas, natūralizacija ¦ Pase, naturalizācija ¦ Pass, naturalisatsioon
+Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier. ¦ Ar PDF, tinklalapis ar lentelė kalba apie šias nuotraukas? Programėlė gali viską susieti. ¦ Vai PDF, tīmekļa lapa vai tabula runā par šiem fotoattēliem? Lietotne var visu sasaistīt. ¦ Kas PDF, veebileht või tabel räägib nendest fotodest? Rakendus saab kõik siduda.
+Un prêtre, une religieuse, une confrérie ¦ Kunigas, vienuolė, brolija ¦ Priesteris, mūķene, brālība ¦ Preester, nunn, vennaskond
+Un procès, une condamnation, la prison ¦ Procesas, nuosprendis, kalėjimas ¦ Tiesas process, notiesājums, cietums ¦ Kohtuprotsess, karistus, vangla
+Un sujet à toi ¦ Tavo tema ¦ Tava pašas tēma ¦ Sinu teema
+Un sujet à toi… ¦ Tavo tema… ¦ Tava pašas tēma… ¦ Sinu teema…
+Une médaille, un moulin, un naufrage… ¦ Medalis, malūnas, laivo katastrofa… ¦ Medaļa, dzirnavas, kuģa avārija… ¦ Medal, veski, laevahukk…
+Une tutelle, un conseil de famille ¦ Globa, šeimos taryba ¦ Aizbilstība, ģimenes padome ¦ Eestkoste, sugulaste nõukogu
+Voici l’ordre à suivre ¦ Štai tvarka, kurios laikytis ¦ Lūk, kāda ir kārtība ¦ Siin on järjekord
+Voici quoi faire ¦ Štai, ką daryti ¦ Lūk, ko darīt ¦ Siin on, mida teha
+Y mettre aussi les personnes que je rangerai plus tard dans ce dossier ¦ Įtraukti čia ir asmenis, kuriuos vėliau įdėsiu į šį aplanką ¦ Pievienot arī personas, ko vēlāk ievietošu šajā mapē ¦ Pane siia ka isikud, kelle hiljem sellesse kausta lisan
+# serveur
+Impossible de supprimer {file} ¦ Nepavyko ištrinti {file} ¦ Nevar izdzēst {file} ¦ Kustutamine ebaõnnestus: {file}
+Suppression globale INSEE interrompue : {err} ¦ INSEE duomenų visuotinis ištrynimas nutrauktas: {err} ¦ Visu INSEE datu dzēšana pārtraukta: {err} ¦ INSEE andmete üldkustutamine katkestati: {err}
+Snapshot incomplet pour {nom}. ¦ Neužbaigta momentinė {nom} kopija. ¦ Nepilnīgs momentuzņēmums {nom}. ¦ Puudulik tõmmis: {nom}.
+Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« {nom} ») : elle n’est pas ouverte. ¦ Šiame archyve yra pažeistas failas arba failas didesnis nei nurodyta („{nom}“): jis neatidarytas. ¦ Šis arhīvs satur bojātu vai lielāku par norādīto failu („{nom}“): tas nav atvērts. ¦ See arhiiv sisaldab kahjustatud faili või faili, mis on suurem kui väidetud („{nom}“): seda ei avata.
+Cette archive contient un chemin interdit (« {nom} ») : elle n’est pas ouverte. ¦ Šiame archyve yra draudžiamas kelias („{nom}“): jis neatidarytas. ¦ Šis arhīvs satur aizliegtu ceļu („{nom}“): tas nav atvērts. ¦ See arhiiv sisaldab keelatud teed („{nom}“): seda ei avata.
+Cette archive contient un fichier anormal (« {nom} ») : elle n’est pas ouverte. ¦ Šiame archyve yra neįprastas failas („{nom}“): jis neatidarytas. ¦ Šis arhīvs satur neparastu failu („{nom}“): tas nav atvērts. ¦ See arhiiv sisaldab ebatavalist faili („{nom}“): seda ei avata.
+Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint). ¦ Negalima atšaukti: ši kortelė tuo tarpu buvo susieta su asmenimis (tėvais, vaikais ar sutuoktiniu). ¦ Nevar atsaukt: šī kartīte jau ir saistīta ar personām (vecākiem, bērniem vai laulāto). ¦ Tagasivõtmine pole võimalik: see kaart on vahepeal seotud isikutega (vanemate, laste või abikaasaga).
+Téléchargement interrompu. Vérifie la connexion à Internet. ¦ Atsisiuntimas nutrauktas. Patikrink interneto ryšį. ¦ Lejupielāde pārtraukta. Pārbaudi interneta savienojumu. ¦ Allalaadimine katkes. Kontrolli internetiühendust.
+Téléchargement interrompu ({err}). Vérifie la connexion à Internet. ¦ Atsisiuntimas nutrauktas ({err}). Patikrink interneto ryšį. ¦ Lejupielāde pārtraukta ({err}). Pārbaudi interneta savienojumu. ¦ Allalaadimine katkes ({err}). Kontrolli internetiühendust.
+Ce fichier n’est pas un fichier d’adresses de la BAN (colonne « {nom} » absente). ¦ Tai nėra BAN adresų failas (trūksta stulpelio „{nom}“). ¦ Šis fails nav BAN adrešu fails (trūkst kolonnas „{nom}“). ¦ See fail ei ole BAN-i aadressifail (veerg „{nom}“ puudub).
+Le site ne répond pas : vérifie la connexion à internet. ¦ Svetainė neatsako: patikrink interneto ryšį. ¦ Vietne neatbild: pārbaudi interneta savienojumu. ¦ Sait ei vasta: kontrolli internetiühendust.
+Le site ne répond pas ({err}) : vérifie la connexion à internet. ¦ Svetainė neatsako ({err}): patikrink interneto ryšį. ¦ Vietne neatbild ({err}): pārbaudi interneta savienojumu. ¦ Sait ei vasta ({err}): kontrolli internetiühendust.
+Chiffrement impossible : {file} ¦ Šifruoti nepavyko: {file} ¦ Šifrēšana neizdevās: {file} ¦ Krüptimine ebaõnnestus: {file}
+Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : {nom}). ¦ Tai nėra „Carnet numérique des ancêtres“ duomenų bazė (trūksta lentelių: {nom}). ¦ Šis fails nav Carnet numérique des ancêtres datubāze (trūkst tabulas: {nom}). ¦ See fail ei ole Carnet numérique des ancêtres’i andmebaas (puuduvad tabelid: {nom}).
+La base est abîmée (contrôle d’intégrité : {err}). ¦ Duomenų bazė pažeista (vientisumo patikra: {err}). ¦ Datubāze ir bojāta (integritātes pārbaude: {err}). ¦ Andmebaas on kahjustatud (terviklikkuse kontroll: {err}).
+Copie impossible : {file} ¦ Kopijuoti nepavyko: {file} ¦ Kopēšana neizdevās: {file} ¦ Kopeerimine ebaõnnestus: {file}
+Tableau trop lourd. ¦ Lentelė per didelė. ¦ Tabula ir pārāk liela. ¦ Tabel on liiga suur.
+Trop de liens sur une seule parcelle ({n} au plus). ¦ Per daug nuorodų į vieną sklypą (ne daugiau kaip {n}). ¦ Pārāk daudz saišu uz vienu zemes gabalu (ne vairāk kā {n}). ¦ Ühel krundil on liiga palju linke (kuni {n}).
+Carnet introuvable. ¦ Užrašų knygelė nerasta. ¦ Piezīmju grāmatiņa nav atrasta. ¦ Märkmik ei leitud.
+Sorte de ligne impossible. ¦ Tokia eilutės rūšis negalima. ¦ Šāda veida rinda nav iespējama. ¦ Seda tüüpi rida pole võimalik.
+Fichier trop gros (4 Mo au plus). ¦ Failas per didelis (ne daugiau kaip 4 MB). ¦ Fails ir pārāk liels (ne vairāk kā 4 MB). ¦ Fail on liiga suur (kuni 4 MB).
+Partie inconnue. ¦ Nežinoma dalis. ¦ Nezināma daļa. ¦ Tundmatu osa.
+Trop de formes dans une couche ({n} au plus). ¦ Per daug formų viename sluoksnyje (ne daugiau kaip {n}). ¦ Pārāk daudz formu vienā slānī (ne vairāk kā {n}). ¦ Ühes kihis on liiga palju kujundeid (kuni {n}).
+Trop de couches sur une carte ({n} au plus). ¦ Per daug sluoksnių viename žemėlapyje (ne daugiau kaip {n}). ¦ Pārāk daudz slāņu vienā kartē (ne vairāk kā {n}). ¦ Ühel kaardil on liiga palju kihte (kuni {n}).
+Ce fichier n’a pas les colonnes attendues ({nom} manque) : rien n’a été installé. ¦ Šiame faile nėra numatytų stulpelių (trūksta {nom}): nieko neįdiegta. ¦ Šim failam nav sagaidāmo kolonnu (trūkst {nom}): nekas nav instalēts. ¦ Failil pole oodatud veerge ({nom} puudub): midagi ei paigaldatud.
+La base est trop grande pour cet export (plus de {n} fiches). ¦ Duomenų bazė per didelė šiam eksportui (daugiau nei {n} kortelių). ¦ Datubāze ir pārāk liela šim eksportam (vairāk nekā {n} kartīšu). ¦ Andmebaas on selle ekspordi jaoks liiga suur (rohkem kui {n} kaarti).
+Annuaire des entreprises injoignable. ¦ Įmonių katalogas nepasiekiamas. ¦ Uzņēmumu katalogs nav sasniedzams. ¦ Ettevõtete register pole kättesaadav.
+Annuaire des entreprises injoignable : {err}. ¦ Įmonių katalogas nepasiekiamas: {err}. ¦ Uzņēmumu katalogs nav sasniedzams: {err}. ¦ Ettevõtete register pole kättesaadav: {err}.
+Copie illisible. ¦ Neskaitoma kopija. ¦ Nelasāma kopija. ¦ Loetamatu koopia.
+Fichier Hérédis non reconnu (table « {nom} » absente). Les fichiers Hérédis antérieurs à 2019 doivent être exportés en GEDCOM. ¦ Hérédis failas neatpažintas (trūksta lentelės „{nom}“). Hérédis failus, sukurtus iki 2019 m., reikia eksportuoti į GEDCOM. ¦ Hérédis fails nav atpazīts (trūkst tabula „{nom}“). Hérédis faili, kas veidoti pirms 2019. gada, jāeksportē GEDCOM formātā. ¦ Hérédise faili ei tunta ära (tabel „{nom}“ puudub). 2019. aastast vanemad Hérédise failid tuleb eksportida GEDCOM-vormingus.
+copie illisible ({err}) : disque ou clé à vérifier ¦ neskaitoma kopija ({err}): patikrink diską arba USB atmintuką ¦ nelasāma kopija ({err}): pārbaudi disku vai USB atmiņu ¦ loetamatu koopia ({err}): kontrolli kettat või USB-mäluseadet
+Fichier manquant dans le modèle : {file} ¦ Šablone trūksta failo: {file} ¦ Modelī trūkst faila: {file} ¦ Mallist puudub fail: {file}
+Ce modèle utilise une compression ({nom}) que le plan ne sait pas encore lire. ¦ Šis šablonas naudoja suspaudimą ({nom}), kurio planas dar nemoka skaityti. ¦ Šis modelis izmanto saspiešanu ({nom}), ko plāns vēl nevar nolasīt. ¦ See mall kasutab pakkimist ({nom}), mida plaan veel lugeda ei oska.
+Fichier manquant dans le pack : {file} ¦ Pakete trūksta failo: {file} ¦ Paketē trūkst faila: {file} ¦ Paketist puudub fail: {file}
+Fichier trop gros dans le pack : {file} ¦ Pakete per didelis failas: {file} ¦ Paketē fails ir pārāk liels: {file} ¦ Paketis on fail liiga suur: {file}
+Lecture impossible : {file} ¦ Nepavyksta skaityti: {file} ¦ Nevar nolasīt: {file} ¦ Lugemine ebaõnnestus: {file}
+Pas de réponse de {nom} : vérifie la connexion à Internet. ¦ Nėra atsakymo iš {nom}: patikrink interneto ryšį. ¦ Nav atbildes no {nom}: pārbaudi interneta savienojumu. ¦ {nom} ei vasta: kontrolli internetiühendust.
+La source a répondu « {err} » pour {nom}. ¦ Šaltinis atsakė „{err}“ dėl {nom}. ¦ Avots atbildēja „{err}“ priekš {nom}. ¦ Allikas vastas isiku {nom} kohta: „{err}“.
+Ce fichier n’est pas une base RootsMagic : la table {nom} manque. ¦ Tai nėra RootsMagic duomenų bazė: trūksta lentelės {nom}. ¦ Šis fails nav RootsMagic datubāze: trūkst tabulas {nom}. ¦ See fail ei ole RootsMagicu andmebaas: tabel {nom} puudub.
+Ce fichier n’est pas une base RootsMagic lisible : la table {nom} n’a pas ses colonnes habituelles. ¦ Tai nėra skaitoma RootsMagic duomenų bazė: lentelė {nom} neturi įprastų stulpelių. ¦ Šis fails nav lasāma RootsMagic datubāze: tabulai {nom} nav parasto kolonnu. ¦ See fail ei ole loetav RootsMagicu andmebaas: tabelil {nom} pole tavalisi veerge.
+Ce fichier Gramps est anormalement gros une fois ouvert (plus de {n} Mo) : il n’est pas ouvert. ¦ Šis Gramps failas išskleidus neįprastai didelis (daugiau nei {n} MB): jis neatidarytas. ¦ Šis Gramps fails pēc atvēršanas ir neparasti liels (vairāk nekā {n} MB): tas nav atvērts. ¦ See Gramps-fail on lahti pakitud anormaalselt suur (rohkem kui {n} MB): seda ei avata.
+Ce fichier Gramps est trop gros (plus de {n} Mo). ¦ Šis Gramps failas per didelis (daugiau nei {n} MB). ¦ Šis Gramps fails ir pārāk liels (vairāk nekā {n} MB). ¦ See Gramps-fail on liiga suur (rohkem kui {n} MB).
+Ce paquet Gramps contient un chemin interdit (« {nom} ») : il n’est pas ouvert. ¦ Šis Gramps paketas turi draudžiamą kelią („{nom}“): jis neatidarytas. ¦ Šī Gramps pakete satur aizliegtu ceļu („{nom}“): tā nav atvērta. ¦ See Gramps-pakett sisaldab keelatud teed („{nom}“): seda ei avata.
+Impossible d’annuler : le lieu n° {n} existe de nouveau. ¦ Negalima atšaukti: vieta Nr. {n} vėl egzistuoja. ¦ Nevar atsaukt: vieta Nr. {n} atkal eksistē. ¦ Tagasivõtmine pole võimalik: koht nr {n} on uuesti olemas.
+Pas assez de place sur le disque pour ce pack (il faut environ {n} Go de libres). ¦ Diske nepakanka vietos šiam paketui (reikia apie {n} GB laisvos vietos). ¦ Šai paketei diskā nepietiek vietas (vajadzīgi aptuveni {n} GB brīvas vietas). ¦ Pakile pole kettal piisavalt ruumi (vaja on umbes {n} GB vaba ruumi).
+Impossible d’écrire la copie de sécurité « {file} ». ¦ Nepavyko įrašyti atsarginės kopijos „{file}“. ¦ Nevar ierakstīt drošības kopiju „{file}“. ¦ Turvakoopiat „{file}“ ei saa kirjutada.
+Projet vide. ¦ Tuščias projektas. ¦ Tukšs projekts. ¦ Tühi projekt.
+L’aperçu léger n’a pas pu être fait. ¦ Lengvasis peržiūros vaizdas nepavyko. ¦ Vieglo priekšskatījumu nevarēja izveidot. ¦ Kerget eelvaadet ei õnnestunud luua.
+L’aperçu léger n’a pas pu être fait ({err}). ¦ Lengvasis peržiūros vaizdas nepavyko ({err}). ¦ Vieglo priekšskatījumu nevarēja izveidot ({err}). ¦ Kerget eelvaadet ei õnnestunud luua ({err}).
+Fichier de réponses refusé : il contient du HTML (« {nom} »). ¦ Atsakymų failas atmestas: jame yra HTML („{nom}“). ¦ Atbilžu fails noraidīts: tas satur HTML („{nom}“). ¦ Vastusefail on tagasi lükatud: see sisaldab HTML-i („{nom}“).
+Ce fichier est trop gros pour un fichier de réponses ({n} Ko au plus). ¦ Šis failas per didelis atsakymų failui (ne daugiau kaip {n} KB). ¦ Šis fails ir pārāk liels atbilžu failam (ne vairāk kā {n} KB). ¦ See fail on vastusefaili jaoks liiga suur (kuni {n} KB).
+Fichier de réponses refusé : il contient des données inattendues (« {nom} »). ¦ Atsakymų failas atmestas: jame netikėti duomenys („{nom}“). ¦ Atbilžu fails noraidīts: tas satur neparedzētus datus („{nom}“). ¦ Vastusefail on tagasi lükatud: see sisaldab ootamatuid andmeid („{nom}“).
+Fichier de réponses incomplet : « {nom} » manque. ¦ Neužbaigtas atsakymų failas: trūksta „{nom}“. ¦ Atbilžu fails nepilnīgs: trūkst „{nom}“. ¦ Vastusefail on puudulik: „{nom}“ puudub.
+Une carte garde {n} photos et vidéos au plus. ¦ Vienoje kortelėje saugoma ne daugiau kaip {n} nuotraukų ir vaizdo įrašų. ¦ Kartē var būt ne vairāk kā {n} fotogrāfijas un video. ¦ Kaart hoiab kuni {n} fotot ja videot.
+Relation introuvable. ¦ Ryšys nerastas. ¦ Saistība nav atrasta. ¦ Seost ei leitud.
+la copie n’a pas passé le contrôle d’intégrité ({err}) ¦ kopija neišlaikė vientisumo patikros ({err}) ¦ kopija neizturēja integritātes pārbaudi ({err}) ¦ koopia ei läbinud terviklikkuse kontrolli ({err})
+Cette copie est abîmée (contrôle d’intégrité : {err}) : choisis-en une autre. ¦ Ši kopija pažeista (vientisumo patikra: {err}): pasirink kitą. ¦ Šī kopija ir bojāta (integritātes pārbaude: {err}): izvēlies citu. ¦ See koopia on kahjustatud (terviklikkuse kontroll: {err}): vali teine.
+Trop de personnes sur un seul acte ({n} au plus). ¦ Per daug asmenų viename dokumente (ne daugiau kaip {n}). ¦ Pārāk daudz personu vienā dokumentā (ne vairāk kā {n}). ¦ Ühel aktil on liiga palju isikuid (kuni {n}).
+Trop de biens sur un seul acte ({n} au plus). ¦ Per daug turto viename dokumente (ne daugiau kaip {n}). ¦ Pārāk daudz īpašumu vienā dokumentā (ne vairāk kā {n}). ¦ Ühel aktil on liiga palju vara (kuni {n}).
+Table inconnue. ¦ Nežinoma lentelė. ¦ Nezināma tabula. ¦ Tundmatu tabel.
+Sorte de soin inconnue. ¦ Nežinoma priežiūros rūšis. ¦ Nezināma veida aprūpe. ¦ Tundmatu hooldusliik.
+Donne une note entre 1 et {n}. ¦ Įvertink nuo 1 iki {n}. ¦ Ieraksti vērtējumu no 1 līdz {n}. ¦ Anna hinne vahemikus 1 kuni {n}.
+Page inconnue. ¦ Nežinomas puslapis. ¦ Nezināma lapa. ¦ Tundmatu leht.
+Plan introuvable. ¦ Planas nerastas. ¦ Plāns nav atrasts. ¦ Plaani ei leitud.
+Case inconnue. ¦ Nežinomas langelis. ¦ Nezināms lodziņš. ¦ Tundmatu lahter.
+Accueil introuvable. ¦ Globėjų namai nerasti. ¦ Aprūpes māja nav atrasta. ¦ Hooldekodu ei leitud.
+Dis quel soin. ¦ Pasakyk, kokia priežiūra suteikta. ¦ Pasaki, kāda aprūpe tika sniegta. ¦ Ütle, milline hooldus osutati.
+Petit introuvable. ¦ Jauniklis nerastas. ¦ Mazais dzīvnieks nav atrasts. ¦ Noort looma ei leitud.
+Sorte de ligne inconnue. ¦ Nežinoma eilutės rūšis. ¦ Nezināma veida rinda. ¦ Tundmatu rea liik.
+Professionnel introuvable. ¦ Specialistas nerastas. ¦ Speciālists nav atrasts. ¦ Spetsialisti ei leitud.
+Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Eksportuoti neįmanoma: konfidencialių elementų nepavyko pašalinti. Bandyk dar kartą po akimirkos. ¦ Eksports nav iespējams: konfidenciālos vienumus nevarēja noņemt. Mēģini vēlreiz pēc brīža. ¦ Eksport pole võimalik: konfidentsiaalseid elemente ei õnnestunud eemaldada. Proovi hetke pärast uuesti.
+Ce dossier ne peut pas être modifié : {file} ¦ Šio aplanko pakeisti negalima: {file} ¦ Šo mapi nevar mainīt: {file} ¦ Seda kausta ei saa muuta: {file}
+Rien n’a été fusionné : {err} ¦ Nieko nesujungta: {err} ¦ Nekas netika apvienots: {err} ¦ Midagi ei ühendatud: {err}
+Annulation impossible : {err} ¦ Atšaukti neįmanoma: {err} ¦ Nevar atsaukt: {err} ¦ Tagasivõtmine pole võimalik: {err}
+Mesure introuvable. ¦ Matavimas nerastas. ¦ Mērījums nav atrasts. ¦ Mõõtu ei leitud.
+Impossible de créer le dossier {file}. ¦ Nepavyko sukurti aplanko {file}. ¦ Nevar izveidot mapi {file}. ¦ Kausta {file} ei saa luua.
+Le service a répondu par une erreur ({n}). ¦ Paslauga atsakė klaida ({n}). ¦ Pakalpojums atbildēja ar kļūdu ({n}). ¦ Teenus vastas veaga ({n}).
+Le service a répondu par une erreur ({n}) : {err}. ¦ Paslauga atsakė klaida ({n}): {err}. ¦ Pakalpojums atbildēja ar kļūdu ({n}): {err}. ¦ Teenus vastas veaga ({n}): {err}.
+Un classeur a de 1 à {n} feuilles. ¦ Darbaknygėje yra nuo 1 iki {n} lapų. ¦ Darbgrāmatā ir no 1 līdz {n} lapām. ¦ Töövihikus on 1 kuni {n} lehte.
+lecture automatique ¦ automatinis skaitymas ¦ automātiska lasīšana ¦ automaatne lugemine
+lecture|facile ¦ lengvas ¦ viegls ¦ lihtne
+lecture|moyen ¦ vidutinis ¦ vidējs ¦ keskmine
+lecture|difficile ¦ sunkus ¦ grūts ¦ raske
+Meilleur : {n} % ¦ Geriausias: {n} % ¦ Labākais: {n} % ¦ Parim: {n} %
+lecture|« le 3e 7bre » = le 3 septembre ¦ „le 3e 7bre“ = 3 rugsėjo ¦ „le 3e 7bre“ = 3. septembris ¦ „le 3e 7bre“ = 3. september
+lecture|« Martin Pierre id. » = même métier, même lieu… ¦ „Martin Pierre id.“ = ta pati profesija, ta pati vieta… ¦ „Martin Pierre id.“ = tā pati nodarbošanās, tā pati vieta… ¦ „Martin Pierre id.“ = sama amet, sama koht…
+lecture|« d° » dans la colonne du lieu = même lieu ¦ „d°“ vietos stulpelyje = ta pati vieta ¦ „d°“ vietas kolonnā = tā pati vieta ¦ „d°“ kohtu veerus = sama koht
+lecture|« baptizatus est » = a été baptisé ¦ „baptizatus est“ = buvo pakrikštytas ¦ „baptizatus est“ = ir kristīts ¦ „baptizatus est“ = ristiti
+lecture|« natus heri » = né hier ¦ „natus heri“ = gimė vakar ¦ „natus heri“ = dzimis vakar ¦ „natus heri“ = sündis eile
+lecture|« filius defuncti Joannis » = fils de feu Jean ¦ „filius defuncti Joannis“ = velionio Jono sūnus ¦ „filius defuncti Joannis“ = mirušā Jāņa dēls ¦ „filius defuncti Joannis“ = hilise Johanni poeg
+lecture|« filius Petri » = fils de Pierre ¦ „filius Petri“ = Petro sūnus ¦ „filius Petri“ = Pētera dēls ¦ „filius Petri“ = Petruse poeg
+lecture|« die prima », « die decima » : le jour peut aussi être au féminin ¦ „die prima“, „die decima“: diena taip pat gali būti moteriškosios giminės. ¦ „die prima“, „die decima“: diena var būt arī sieviešu dzimtē ¦ „die prima“, „die decima“: päev võib olla ka naissoost
+lecture|« ἀναδόχου ὄντος τοῦ … » = le parrain étant … ¦ „ἀναδόχου ὄντος τοῦ …“ = krikšto tėvui esant … ¦ „ἀναδόχου ὄντος τοῦ …“ = krusttēvs būdams … ¦ „ἀναδόχου ὄντος τοῦ …“ = ristiisa, kes oli …
+lecture|« ist getauft worden » = a été baptisé ¦ „ist getauft worden“ = buvo pakrikštytas ¦ „ist getauft worden“ = ir kristīts ¦ „ist getauft worden“ = ristiti
+lecture|« alt 72 Jahre » = âgé de 72 ans ¦ „alt 72 Jahre“ = 72 metų amžiaus ¦ „alt 72 Jahre“ = 72 gadu vecumā ¦ „alt 72 Jahre“ = 72-aastane
+lecture|« den 3ten » = le 3 ¦ „den 3ten“ = 3-ią ¦ „den 3ten“ = 3. ¦ „den 3ten“ = 3.
+lecture|« en oad a 70 bloaz » = à l’âge de 70 ans ¦ „en oad a 70 bloaz“ = 70 metų amžiaus ¦ „en oad a 70 bloaz“ = 70 gadu vecumā ¦ „en oad a 70 bloaz“ = 70-aastaselt
+lecture|« dia vint de maig de l’any mil set-cents » = le 20 mai 1700 ¦ „dia vint de maig de l’any mil set-cents“ = 1700 m. gegužės 20 d. ¦ „dia vint de maig de l’any mil set-cents“ = 1700. gada 20. maijs ¦ „dia vint de maig de l’any mil set-cents“ = 20. mai 1700
+lecture|« 70 godina » = 70 ans ¦ „70 godina“ = 70 metų ¦ „70 godina“ = 70 gadi ¦ „70 godina“ = 70 aastat
+lecture|« 72 Aar gammel » = âgé de 72 ans ¦ „72 Aar gammel“ = 72 metų amžiaus ¦ „72 Aar gammel“ = 72 gadu vecumā ¦ „72 Aar gammel“ = 72-aastane
+lecture|« 64 éves » = âgé de 64 ans ¦ „64 éves“ = 64 metų amžiaus ¦ „64 éves“ = 64 gadu vecumā ¦ „64 éves“ = 64-aastane
+lecture|« nato ieri » = né hier ¦ „nato ieri“ = gimė vakar ¦ „nato ieri“ = dzimis vakar ¦ „nato ieri“ = sündis eile
+lecture|« 70 metų » = 70 ans ¦ „70 metų“ = 70 metų ¦ „70 metų“ = 70 gadi ¦ „70 metų“ = 70 aastat
+lecture|« is gedoopt » = a été baptisé ¦ „is gedoopt“ = buvo pakrikštytas ¦ „is gedoopt“ = ir kristīts ¦ „is gedoopt“ = ristiti
+lecture|« oud zestig jaren » = âgé de soixante ans ¦ „oud zestig jaren“ = šešiasdešimties metų amžiaus ¦ „oud zestig jaren“ = sešdesmit gadu vecumā ¦ „oud zestig jaren“ = kuuekümneaastane
+lecture|« 26 Aar » = 26 ans ¦ „26 Aar“ = 26 metai ¦ „26 Aar“ = 26 gadi ¦ „26 Aar“ = 26 aastat
+lecture|« na chrzcie świętym » = au saint baptême ¦ „na chrzcie świętym“ = per šventąjį krikštą ¦ „na chrzcie świętym“ = svētajā kristībā ¦ „na chrzcie świętym“ = püha ristimise ajal
+lecture|« z jego małżonki » = de son épouse ¦ „z jego małżonki“ = iš jo žmonos ¦ „z jego małżonki“ = no sievas ¦ „z jego małżonki“ = tema abikaasalt
+lecture|« aos vinte dias do mês de maio » = le 20 mai ¦ „aos vinte dias do mês de maio“ = gegužės 20 d. ¦ „aos vinte dias do mês de maio“ = 20. maijs ¦ „aos vinte dias do mês de maio“ = 20. mai
+lecture|« mil oitocentos e vinte » = 1820 ¦ „mil oitocentos e vinte“ = 1820 ¦ „mil oitocentos e vinte“ = 1820 ¦ „mil oitocentos e vinte“ = 1820
+lecture|« de 70 ani » = âgé de 70 ans ¦ „de 70 ani“ = 70 metų amžiaus ¦ „de 70 ani“ = 70 gadu vecumā ¦ „de 70 ani“ = 70-aastane
+lecture|« 60 rokov » = 60 ans ¦ „60 rokov“ = 60 metų ¦ „60 rokov“ = 60 gadi ¦ „60 rokov“ = 60 aastat
+lecture|« 68 let » = 68 ans ¦ „68 let“ = 68 metų ¦ „68 let“ = 68 gadi ¦ „68 let“ = 68 aastat
+lecture|« 74 år gammal » = âgé de 74 ans ¦ „74 år gammal“ = 74 metų amžiaus ¦ „74 år gammal“ = 74 gadu vecumā ¦ „74 år gammal“ = 74-aastane
+lecture|« 64 let » = 64 ans ¦ „64 let“ = 64 metų ¦ „64 let“ = 64 gadi ¦ „64 let“ = 64 aastat

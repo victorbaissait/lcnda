@@ -1,0 +1,540 @@
+fr ¦ tr
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Bir eyalete yakınlaştır…
+Suisse entière ¦ Tüm İsviçre
+📍 Zoomer sur un canton… ¦ 📍 Bir kantona yakınlaştır…
+Luxembourg entier ¦ Tüm Lüksemburg
+Europe entière ¦ Tüm Avrupa
+Scandinavie ¦ İskandinavya
+Europe centrale ¦ Orta Avrupa
+Balkans ¦ Balkanlar
+Limites des départements par-dessus les communes ¦ Département sınırları, belediyelerin üstünde
+Limites des provinces par-dessus les communes ¦ Eyalet sınırları, belediyelerin üstünde
+Limites des cantons par-dessus les communes ¦ Kanton sınırları, belediyelerin üstünde
+Mes deux couleurs… ¦ İki rengim…
+Couleur de la classe 1 ¦ 1. sınıfın rengi
+Couleur de la classe 2 ¦ 2. sınıfın rengi
+Couleur de la classe 3 ¦ 3. sınıfın rengi
+Couleur de la classe 4 ¦ 4. sınıfın rengi
+Couleur de la classe 5 ¦ 5. sınıfın rengi
+Couleur de la classe 6 ¦ 6. sınıfın rengi
+Couleur de la classe 7 ¦ 7. sınıfın rengi
+Couleur de la classe 8 ¦ 8. sınıfın rengi
+Couleur de la classe 9 ¦ 9. sınıfın rengi
+Mes seuils… ¦ Eşiklerim…
+Mes seuils (ex. 5; 10; 50) ¦ Eşiklerim (örn. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Grup (renk, isteğe bağlı)
+Lien (cousins germains…) ¦ Bağ (birinci kuzenler…)
+A (ligne) ¦ A (satır)
+B (colonne) ¦ B (sütun)
+Couleur de A ¦ A'nın rengi
+Lissage (vide = automatique) ¦ Yumuşatma (boş = otomatik)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Daireler (km, örn. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Olası atalar (boş = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ İkiye katlanma (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Genç ölüm: … yaşından önce
+Morts avant 1 an ¦ 1 yaşından önce ölenler
+Morts jeunes ¦ Genç ölenler
+Tranches de ¦ Aralıklar:
+Distance moyenne ¦ Ortalama mesafe
+Naissance : sourcée ¦ Doğum: kaynaklı
+Naissance : sans source ¦ Doğum: kaynaksız
+Naissance : manquante ¦ Doğum: eksik
+Mariage : sourcée ¦ Evlilik: kaynaklı
+Mariage : sans source ¦ Evlilik: kaynaksız
+Mariage : manquante ¦ Evlilik: eksik
+Décès : sourcée ¦ Ölüm: kaynaklı
+Décès : sans source ¦ Ölüm: kaynaksız
+Décès : manquante ¦ Ölüm: eksik
+# oublie-option
+Couleur « Dépouillé » ¦ Renk “Dökümü yapıldı”
+Couleur « Vu, rien trouvé » ¦ Renk “Bakıldı, bir şey bulunamadı”
+Couleur « À faire » ¦ Renk “Yapılacak”
+Couleur « Acte trouvé (source) » ¦ Renk “Belge bulundu (kaynak)”
+Correspondance (cousin) ¦ Eşleşme (kuzen)
+Logarithmique (petits cM lisibles) ¦ Logaritmik (küçük cM'ler okunabilir)
+Lissage (0 = automatique) ¦ Yumuşatma (0 = otomatik)
+Trait de chaque ligne ¦ Her çizginin kalınlığı
+Chiffre (facultatif) ¦ Rakam (isteğe bağlı)
+Toujours (sans se chevaucher) ¦ Her zaman (üst üste binmeden)
+Chaque image montre ¦ Her resim şunu gösterir
+Grand secteur (12) ¦ Büyük sektör (12)
+Nombre de mentions ¦ Anma sayısı
+Elles se rencontrent ¦ Buluşurlar
+Curseur ▶ ¦ Kaydırıcı ▶
+Bleu / rose ¦ Mavi / pembe
+Premier chiffre (↑) ¦ İlk rakam (↑)
+Commune (sans regrouper) ¦ Yerleşim yeri (gruplamadan)
+Dates de vie ¦ Yaşam tarihleri
+Quartier (0, 1, 2…) ¦ Dörtlük (0, 1, 2…)
+Combien de quartiers ¦ Kaç dörtlük
+Ancienne commune ¦ Eski yerleşim yeri
+Disparue (fusion) ¦ Kaldırıldı (birleşme)
+Autre valeur ¦ Diğer değer
+Couleurs bien distinctes ¦ Birbirinden iyi ayrılan renkler
+Archives municipales ¦ Belediye arşivi
+De face ¦ Önden
+Nombre de billes ¦ Top sayısı
+pers. ¦ kişi
+Égale ¦ Eşit
+Rail gris sous chaque barre ¦ Her çubuğun altında gri ray
+Proportion (courbes comparables) ¦ Oran (karşılaştırılabilir eğriler)
+Tige ¦ Çubuk
+Bien droit ¦ Tamamen düz
+Nom (mois, heure…) ¦ Ad (ay, saat…)
+Autres liens (implexe : doubles cousins…) ¦ Diğer bağlar (implex: çift kuzenler…)
+Possibles (vide = 1, 2, 4…) ¦ Olası (boş = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Kaynağı (boş = tahmin)
+Hauteur du dessin (vide = toute seule) ¦ Çizim yüksekliği (boş = otomatik)
+Testeur ¦ Test yaptıran
+Des ronds (taille = valeur) ¦ Daireler (boyut = değer)
+Légende : case normale ¦ Açıklama: normal hücre
+Légende : bleu clair ¦ Açıklama: açık mavi
+Légende : bleu ¦ Açıklama: mavi
+# oublie-option
+Légende : noir ¦ Açıklama: siyah
+Légende : pointillé ¦ Açıklama: noktalı
+Légende : rayé ¦ Açıklama: çizgili
+# oublie-app-js-211
+Archive papier ¦ Kağıt arşiv
+Archive bleu ¦ Mavi arşiv
+Archive vert ¦ Yeşil arşiv
+Archive rouge ¦ Kırmızı arşiv
+Archive violet ¦ Mor arşiv
+Archive orange ¦ Turuncu arşiv
+Saumon clair ¦ Açık somon
+Jaune doux ¦ Yumuşak sarı
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Aktör, aktris, performans sanatçısı
+Architecte ¦ Mimar
+Écrivain · journaliste ¦ Yazar · gazeteci
+Alpiniste ¦ Dağcı
+Explorateur ¦ Kaşif
+Savoir ¦ Bilim
+Inventeur ¦ Mucit
+Vie publique ¦ Kamusal hayat
+Homme / femme politique ¦ Siyasetçi
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Yer imi (favori)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Durum işaretleri (Sosa, yaşıyor, takip edilen…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ METİN
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Gölgesiz düğmeler
+Onglets de classeur ¦ Klasör sekmeleri
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 SocFace nüfus sayımları (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ Per
+ven. ¦ Cum
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Araştırma rakamlarım
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Geri dönüşler (yeniden yakalama)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Akrep
+Lyre ¦ Lir
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Nesile göre ağırlık merkezi
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Sanatoryumlar
+Hippodromes ¦ Hipodromlar
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Galeri: Batı Avrupa bayrakları
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Galeri: Kuzey Avrupa bayrakları
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Galeri: Orta Avrupa bayrakları
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Galeri: Güney Avrupa ve Balkan bayrakları
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Galeri: Doğu Avrupa bayrakları
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Galeri: Amerika kıtası bayrakları
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Galeri: Asya bayrakları
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Galeri: Afrika bayrakları
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Galeri: Okyanusya bayrakları
+# oublie-heritage-lot8-ciel-m
+thermes ¦ termal banyolar
+# oublie-heritage-telech-b-vi
+fontaine ¦ çeşme
+# oublie-heritage-telech-b-vi
+lavoir ¦ ortak çamaşırhane
+puits ¦ kuyu
+# oublie-app-ui-js-8
+recueils ¦ derlemeler
+# oublie-heritage-telech-b-vi
+calvaire ¦ yol kenarı haçı
+oratoire ¦ yol kenarı şapeli
+pigeonnier ¦ güvercinlik
+borne ¦ kilometre taşı
+douane ¦ gümrük
+octroi ¦ şehir giriş vergisi
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Kromozomlar
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Araştırma rakamlarım
+# oublie-look_formes
+Pleins ¦ Dolu
+# oublie-raccourcis
+clic ¦ tıklama
+# oublie-design_sheets
+Bandeau photo large ¦ Geniş fotoğraf şeridi
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Açık resmin sağındaki bölümlerin sırası. Gizlenen bir bölüm, içinde yazılanı saklar: yalnızca artık gösterilmez.
+# oublie-controle
+alertes ¦ uyarı
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged), tüm soy ağacı yazılımlarının okuyabildiği biçimdir: ağacını bir kuzenine göndermek ya da Geneanet'e koymak için bunu kullanman gerekir.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Ağacın, uygulama ya da internet olmadan çift tıklamayla açılacak bir kopyası. İçinde hiçbir şey değiştirilemez; yaşayan kişiler ve gizli kartlar yer almaz.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Soy ağacını okuyan diğer yazılım ve siteler: Geneanet, Gramps, FamilySearch, takvimin, kişilerin, Google Earth, Obsidian, Gephi. Paylaşılacak bir dosya için yaşayan kişiler ve gizli kartlar, “paylaşım için” GEDCOM'da olduğu gibi gizlenir.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Zotero, EndNote, JabRef ya da bir metin editörü için veritabanındaki tüm kaynaklar: başlık, yazarlar, yayıncı ya da arşiv servisi, tarih, adres, arşiv numarası, notlar. Aksan işaretleri korunur.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Ağacın sırası Sosa numaralarını (atalar) ya da d'Aboville numaralarını (torunlar) izler: kişi, anne babası, büyük anne babaları…
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Sayfa başına bir kart: her kişi bir sayfanın üstünde başlar. Art arda: kartlar birbirini izler, kitabın sayfa sayısı azalır.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Dosya önce okunur: kaç kişi, aile, yer ve kaynak ekleyeceğini ve nereden geldiğini (Gramps, Ancestry, MyHeritage…) görürsün. Her şey veritabanının yanına eklenir; hemen ardından “↶ Geri al” hepsini kaldırır. Bir kuzenin ağacı için “Bir ağacı birleştir” önce kart kart karşılaştırır.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Ağaç olmayan dosyalar: bir derneğin döküm listeleri, ailenin Excel tablosu, kaynakça referansları, Google Earth yerleri. Her biri önce okunur: neyin gireceğini görürsün, sütunları düzeltirsin ve hemen ardından “↶ Geri al” hepsini kaldırır.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ Bir “veritabanı”, tüm bir soy ağacını içeren dosyadır. Birden fazla sahip olabilirsin (kendininki, bir arkadaşınınki) ve aralarında geçiş yapabilirsin; hiçbir şey karışmaz.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Dosyayı hiçbir şey içe aktarmadan okur ve yanlış olanları listeler (kırık bağlantılar, kodlama, sürüm): bir içe aktarma başarısız olduğunda ya da eksik göründüğünde işe yarar.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Dosya önce analiz edilir: onaylamadan önce kaç kişi, aile ve kaynak içerdiğini görürsün. Bir kuzenin ağacını veritabanına kopya olmadan eklemek için bunun yerine “Bir ağacı birleştir” kullan.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Kuzeninin yazılımından (Geneanet, Heredis, Ancestry…) dışa aktarılan .ged dosyası. Yalnızca karşılaştırılır: her şeyi kontrol edip onaylayana kadar veritabanına hiçbir şey girmez.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Araştırma dönüştürücüleri
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ Veritabanı denetiminde
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Bu tarihte bir belediye olmayan (ya da artık olmayan) olay yerleri, 📍 Yerler'de.
+📅 Dans la fenêtre d’un événement ¦ 📅 Bir olayın penceresinde
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ “Yer” kutusunun altında, o dönemdeki belediyeyle birlikte küçük bir uyarı.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 “Onu ilgilendiren” bölümünde
+Les communes de l’époque des actes de la personne. ¦ Kişinin belgelerinin döneminin belediyeleri.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Hatırlatma yok
+Tous les mois ¦ Her ay
+Tous les 3 mois ¦ Her 3 ayda bir
+Tous les 6 mois ¦ Her 6 ayda bir
+Tous les ans ¦ Her yıl
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Geneanet'te “Ağacım” bölümünü aç, sonra “GEDCOM dosyası içe aktar” seçeneğini (Gedcom güncellemesi) seç.
+Choisis le fichier que l’app vient de préparer. ¦ Uygulamanın az önce hazırladığı dosyayı seç.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Geneanet'in sunduğu seçime dikkat et: “Ağacı değiştir” oradakini siler; “Dal ekle” onu korur. Emin değilsen Geneanet'ten yardım iste.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Yaşayan kişiler ve gizli kartlar gizli kalır (“Yaşayan kişi”).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Geneanet'te “Ağacım” bölümünü aç, sonra GEDCOM biçiminde “Ağacımı dışa aktar” seçeneğini seç.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Dosya hazır olduğunda indir (Geneanet onu e-posta ile de gönderebilir).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Buraya dön ve bu dosyayı seç: uygulama onu veritabanınla karşılaştırır, senin onayın olmadan hiçbir şey eklenmez.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Göktaşları
+🌡️ Climat ¦ 🌡️ İklim
+🏔️ Glaciers ¦ 🏔️ Buzullar
+🏺 Sites anciens ¦ 🏺 Antik alanlar
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Bir kişinin kaydı: bir yapının (kaydı varsa) lordu, kürü, papazı… (yalnızca varsa).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ danslar, çalgılar, şarkılar; kaynaklar ve azizler; savaş anıtları; büyük okulların eski öğrencileri
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ sesler, videolar ve fotoğraflar (Commons'tan gösterilir); kasabanın eski filmleri (çevrimiçi)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ “Kuzey Rüzgârı ile Güneş”in kayıt noktaları (ad, konum, ses dosyası)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ kurt kayıtları (ve diğer veri kümelerinden ayı, kunduz, vaşak) departman ve on yıla göre
+départements dont les cahiers de doléances sont en ligne ¦ şikâyet defterleri (cahiers de doléances) çevrimiçi olan departmanlar
+transcriptions de cahiers de doléances (lien) ¦ şikâyet defterlerinin transkripsiyonları (bağlantı)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ kamu malı ya da özgür lisanslı eski filmler (çevrimiçi)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Dünya nüfusu, CO₂, sıcaklık
+Wikipédia (listes des novae et des supernovae) ¦ Vikipedi (novalar ve süpernovalar listeleri)
+Premières ascensions datées ¦ Tarihli ilk tırmanışlar
+Résidences datées des écrivains, artistes, savants ¦ Yazarların, sanatçıların, bilim insanlarının tarihli ikametgâhları
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Vikipedi (Route Napoléon, Varennes'e kaçış, IX. Charles'ın Fransa turu…)
+Étapes datées des grands voyages ¦ Büyük yolculukların tarihli durakları
+Les papes et leurs dates ¦ Papalar ve tarihleri
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Vikipedi, Wikisource, Internet Archive (kamu malı metinler), Eski Rejim atlasları
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Kalfalar (compagnons), nişanlar, evlilik, yas, sütanneler, tuz vergisi (gabelle), şehir gümrüğü (octroi), aydınlatma
+Gravures d’uniformes du domaine public ¦ Kamu malı üniforma gravürleri
+licence de chaque image ¦ her görselin lisansı
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (eski yerel basın)
+Les journaux anciens des départements ¦ Departmanların eski gazeteleri
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Tarihli ve konumlu tarihi çığlar
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Vikipedi (birebir cümleler) ve NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Hasadı mahveden patlamalar
+Épaves et naufrages des côtes d’Europe ¦ Avrupa kıyılarındaki enkazlar ve gemi batıkları
+Relais de poste aux chevaux (incomplet) ¦ At postası menzilleri (eksik)
+Biens patrimoniaux du Québec : nom, position, date ¦ Quebec'in miras mülkleri: ad, konum, tarih
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, yeraltı boşlukları), çevrimiçi
+Mouvements de terrain et cavités d’une commune ¦ Bir kasabanın yer hareketleri ve boşlukları
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (RGE ALTI® yükseklikleri, BD TOPO® yer adları, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Yürüme süresi için rölyef; yer adı ve parseli
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, ölenlerin dosyası (uygulamaya zaten aktarıldı)
+La carte de son nom ¦ Soyadının haritası
+Tous les relais de chaque route (lien) ¦ Her yolun tüm menzilleri (bağlantı)
+Enquête permanente sur les avalanches (INRAE) ¦ Kalıcı çığ araştırması (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Site, yapım atölyesinden erişilemiyor (ağ reddedildi): lisans doğrulanmadı, hiçbir şey kopyalanmadı; yalnızca bağlantı.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Site ve açık veriler (donneesquebec.ca) erişilemiyor: lisans doğrulanmadı; kayıtlar kopyalanmadı, her mülk kendi kaydına bağlanır.
+Dictionnaire historique de la Suisse (DHS) ¦ İsviçre Tarih Sözlüğü (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Site erişilemiyor: lisans doğrulanmadı; yalnızca bağlantı.
+Recensement des États-Unis de 1950 (NARA) ¦ 1950 ABD Nüfus Sayımı (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Kamu malı, ama hiçbir şey kopyalanmadı: “Nerede aranacak” bölümündeki arama bağlantısı.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (sualtı arkeolojisi)
+Pas de données ouvertes trouvées : non utilisé. ¦ Açık veri bulunamadı: kullanılmadı.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Site erişilemiyor: lisans doğrulanmadı; bunun yerine NOAA veritabanı (kamu malı) kullanılıyor.
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Gelenekler, yasak dönemler, tuz, rüzgârlar, bölgeler, yazı modelleri
+Wikipédia, les 366 pages des jours ¦ Vikipedi, günlerin 366 sayfası
+Dictons et saints du jour ¦ Atasözleri ve günün azizleri
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), Wikimedia Commons'taki PDF dosyası (Internet Archive'ın okuduğu metin)
+Abréviations latines et leur page ¦ Latince kısaltmalar ve sayfaları
+domaine public (PD-old-70, marque du domaine public) ¦ kamu malı (PD-old-70, kamu malı işareti)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Okul kitapları
+🧸 Jouets ¦ 🧸 Oyuncaklar
+🍬🚗 Marques et voitures ¦ 🍬🚗 Markalar ve arabalar
+🔊 Les sons de son époque ¦ 🔊 Döneminin sesleri
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Yirmi yaşına bastığı yıl fonografta dinlenenler (Internet Archive'ın ücretsiz 78'likleri ve silindirleri; Europeana senin anahtarınla).
+🎼 Les chansons de son enfance ¦ 🎼 Çocukluğunun şarkıları
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Çocukken çıkan şarkılar; varsa IMSLP'nin ücretsiz notasıyla.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 14-18 mektupları ve anıları
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Kasabasının 1914-1918'den mektupları, fotoğrafları ve nesneleri Europeana 1914-1918'de (ücretsiz Europeana anahtarı).
+📷 Photos anciennes sur Europeana ¦ 📷 Europeana'da eski fotoğraflar
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Kasabanın özgür lisanslı eski fotoğrafları, medyada saklanacak (ücretsiz Europeana anahtarı).
+🐦 Les oiseaux de son village ¦ 🐦 Köyünün kuşları
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Kasaba yakınında görülen yaygın kuşlar (GBIF) ve ötüşleri (xeno-canto, ücretsiz anahtar).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Bölgesinin yabani çiçekleri
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Kasaba yakınında görülen yaygın yabani çiçekler (GBIF), resimle birlikte.
+📚 Les livres d’école de son enfance ¦ 📚 Çocukluğunun okul kitapları
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ 7-13 yaş arası sınıf kitapları; Wikisource veya Internet Archive'da okunabilir.
+🧸 Les jouets de son enfance ¦ 🧸 Çocukluğunun oyuncakları
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ 6 yaşındayken içinde bulunulan on yılın oyuncakları (Wikimedia Commons görselleri).
+🍬 Les marques nées de son vivant ¦ 🍬 Yaşadığı dönemde doğan markalar
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, Gülen İnek, Ripolin… ve doğduklarında kaç yaşında olduğu.
+🚗 Les voitures de ses 30 ans ¦ 🚗 30'lu yaşlarının arabaları
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ 30 yaşı civarında çıkan arabalar ve iki tekerlekliler.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Döneminin yemek kitabı
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Döneminden bir yemek kitabının tarifleri (kamu malı), aile tarif defterine eklenmek üzere.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Çanlar
+🌿 Herbiers ¦ 🌿 Herbaryumlar
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Kalvaryalar ve yol kenarı haçları (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Kalvaryalar ve yol kenarı haçları (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Çamaşırhaneler, kuyular ve çeşmeler (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Çamaşırhaneler, kuyular ve çeşmeler (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Fırınlar ve güvercinlikler (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Fırınlar ve güvercinlikler (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Hudut taşları, şehir vergi kapıları ve gümrükler (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Hudut taşları, şehir vergi kapıları ve gümrükler (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Göçer hayvancılık ve çoban kulübeleri (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Göçer hayvancılık ve çoban kulübeleri (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Protestan kiliseleri ve sinagoglar (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Protestan kiliseleri ve sinagoglar (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Geleneksel oyunlar
+📜 Latin (Wiktionnaire) ¦ 📜 Latince (Wiktionary)
+📅 Almanachs ¦ 📅 Takvimler
+# oublie-telech_k
+Lien. ¦ Bağlantı.
+# oublie-telech_l
+Liens. ¦ Bağlantılar.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Görmüş olabilir… — büyük kuyruklu yıldızlar ve büyük kutup ışıkları
+Intitulés de métiers historiques et leur code HISCO ¦ Tarihî meslek unvanları ve HISCO kodları
+Décès, mortalité et espérance de vie à la naissance par département ¦ Departmanlara göre ölüm, ölüm oranı ve doğumda beklenen yaşam süresi
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ İkamet ettikleri belediyeye göre doğumlar ve ölümler, 2008 → 2025
+Métiers et lieux de travail ¦ Meslekler ve çalışma yerleri
+Le monde autour — grands événements de France et du monde ¦ Çevredeki dünya — Fransa ve dünyadaki büyük olaylar
+Prix et salaires de référence ¦ Referans fiyatlar ve ücretler
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Fransa belediyeleri: 2015 öncesi konum ve kanton merkezi
+Liste des inventaires d’archives ¦ Arşiv envanterlerinin listesi
+Fours à pain communaux et pigeonniers ¦ Belediye ekmek fırınları ve güvercinlikler
+Clarté artificielle du ciel la nuit ¦ Gece gökyüzünün yapay parlaklığı
+Température de chaque hiver ¦ Her kışın sıcaklığı
+Sécheresse ou humidité de chaque été ¦ Her yazın kuraklığı veya nemi
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Köyde duyulanlar: Vikipedi cümleleri, kopyalanmış …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Partideki her konu için Vikipedi maddelerinin ilk cümlesi…
+Suisse : le lieu d'origine ¦ İsviçre: köken yeri
+Ce que disaient les tables de mortalité anciennes ¦ Eski ölüm tablolarının söyledikleri
+Noms de lieux du Québec, avec leur statut ¦ Quebec yer adları ve statüleri
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Tour de France etap galipleri ve … sonundaki sarı forma…
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Kayıttaki “🤝 Onun ağı” bloğu
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Kişinin arkadaşları, komşuları, ortakları, ustaları, vasileri… tarih, yer ve kaynakla.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Listeler → 🧰 Veriler içindeki liste
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Aile dışındaki tüm ilişkiler; sırala, filtrele, dışa aktar.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 “Sosyal ağ” diyagramında
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Tanıklara, vaftiz babalarına ve nüfus sayımı komşularına eklenen ilişkiler.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Genogramdaki duygusal bağlar
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Çok yakın, çatışmalı, uzak, küs, arkadaş: iki kutu arasında bir çizgi.
+# oublie--dashboard
+Écrire aux archives ¦ Arşivlere yaz
+# oublie--agenda
+Anniversaires des animaux ¦ Evcil hayvanların doğum günleri
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (topografya ve güncel görüntüler)
+# oublie-viewer_prefs
+Note sur le média ¦ Medya hakkında not
+# oublie-montage_prefs
+Modifier le son ¦ Sesi düzenle
+Traitement de texte (à la Word) ¦ Kelime işlemci (Word gibi)
+Tableur (à la Excel) ¦ Elektronik tablo (Excel gibi)
+Bâtiments et symboles ¦ Binalar ve semboller
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Gösterilecekleri işaretle, ↑ ↓ ile sırala (ya da ⠿'yi sürükleyerek). Her düzenleyicide de var: “⚙️ Kişiselleştir”. Yukarıdaki kümeler “🎬 Video kurgusu” kümeleridir.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Kilo ve boy ölçümleri
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Önerilen motoru ve modeli yükle
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — 16. yüzyıldan 21. yüzyıla el yazıları
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Fransız cemaat ve nüfus sicil defterleri (17.–19. yüzyıl), mektuplar, defterler, kartpostallar; bugünkü el yazısı ve basılı metinde de çalışır.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Çoğunlukla Fransızca, ve Latin alfabesiyle yazılan diğer diller (İngilizce, İspanyolca…)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Sicil defterlerinin ve eski kayıtların Latincesi, berat ve senetler. 17. veya 18. yüzyıla ait Latince bir sicil için McCATMuS'u da dene.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latince, Eski ve Orta Fransızca, İspanyolca, İtalyanca…
+Registres germanophones du XIXᵉ siècle. ¦ 19. yüzyıla ait Almanca sicil defterleri.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Programlama gerektirmeden gösterge paneli için kendi widget'larını oluştur: sıfırdan, uygulamanın bir widget'ından, kendi widget'ından veya bir örnekten. Sonra gösterge panelinin sol sütununda görünürler. Grafikler sekmesinde büyük bir grafik için: Grafik düzenleyici.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Programlama gerektirmeden üst çubukta kendi sekmelerini oluştur: gösterge paneli gibi bir widget sayfası (uygulama widget'ları, senin widget'ların, listelerin, grafiklerin) ya da uygulamanın bir ekranına kısayol. Sıfırdan başla, mevcut bir sekmeden veya bir şablondan.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Yerler ve 👥 Mükerrerler
+# oublie-export
+Agenda des anniversaires ¦ Doğum günü takvimi
+le titre, le sous-titre, l’auteur ¦ başlık, alt başlık, yazar
+une par personne ¦ kişi başına bir tane
+toutes les dates de la branche ¦ soyun tüm tarihleri
+ton texte d’introduction ¦ giriş metnin
+personnes, périodes, noms les plus portés ¦ kişiler, dönemler, en yaygın soyadları
+ton texte de conclusion ¦ sonuç metnin
+écrite d’après les événements ¦ olaylardan yazılmış
+les événements datés ¦ tarihli olaylar
+portrait et photos liées ¦ portre ve bağlı fotoğraflar
+les notes de la fiche ¦ kartın notları
+Ouvrir pour imprimer ou PDF ¦ Yazdırmak veya PDF için aç
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Almanya, Hollanda, Danimarka, Birleşik Krallık, İspanya, Polonya, Çekya, İtalya, Portekiz ve Slovakya'daki istasyonlar + 20CR (1836–1939) ve tüm Avrupa için ERA5 yeniden yapılandırması
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 istasyon (Ural'ın doğusundaki Rusya, Türkiye ve Kafkasya dahil)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 istasyon (Avustralya, Yeni Zelanda, Pasifik adaları)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 istasyon, Avrupa paketinin kapsamadığı ülkelerde (Avusturya, İskandinavya, Doğu Avrupa, Ural'a kadar Rusya…)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Yerlerin eski adları: tarihli eski biçimler, kaynaklarıyla birlikte, sözlüğü yayımlanmış departmanlar için
+Livré avec l’app ¦ Uygulamayla birlikte gelir
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Yerleşik yerler (mezralar, çiftlikler, değirmenler…) ve yerleşik olmayanlar, konumlarıyla
+Pack « Lieux-dits » de chaque département ¦ Her departmanın “Yer adları” paketi
+Noms et codes des communes ¦ Belediye adları ve kodları
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Tarihi Anıt statüsündeki korunan yapılar (kiliseler, kaleler, haçlar…)
+Pack « Patrimoine » de chaque département ¦ Her departmanın “Miras” paketi
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Tarihi Anıt statüsündeki korunan nesneler (çanlar, vaftiz leğenleri, tablolar, heykeller…)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (22 Eylül – 21 Ekim)
+(du 22 oct. au 20 nov.) ¦ (22 Ekim – 20 Kasım)
+(du 21 nov. au 20 déc.) ¦ (21 Kasım – 20 Aralık)
+(du 21 déc. au 19 janv.) ¦ (21 Aralık – 19 Ocak)
+(du 20 janv. au 18 févr.) ¦ (20 Ocak – 18 Şubat)
+(du 19 févr. au 20 mars) ¦ (19 Şubat – 20 Mart)
+(du 21 mars au 19 avr.) ¦ (21 Mart – 19 Nisan)
+(du 20 avr. au 19 mai) ¦ (20 Nisan – 19 Mayıs)
+(du 20 mai au 18 juin) ¦ (20 Mayıs – 18 Haziran)
+(du 19 juin au 18 juil.) ¦ (19 Haziran – 18 Temmuz)
+(du 19 juil. au 17 août) ¦ (19 Temmuz – 17 Ağustos)
+(du 18 août au 16 sept.) ¦ (18 Ağustos – 16 Eylül)
+(du 17 sept. au 21 sept.) ¦ (17 Eylül – 21 Eylül)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ uzun s (kelimenin başında veya ortasında), 1800 civarına kadar
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ ve (ampersand; “&c.” = vesaire)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Küçük sözcükler: “le, la, les, de, du, des, et, ledit, ladite”.
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ Belgelerde: “vaftiz edildi, oğlu, eşi, vaftiz babası, vaftiz annesi, defnedildi”.
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ 1800 öncesi: uzun s (ſ) ve serbest yazım (“nay” né yerine, “batizé”).
+pied du roi ¦ kralın ayağı
+perche des eaux et forêts (22 pieds) ¦ Su ve Orman direği (22 fit)
+Dimanche de la Passion ¦ Passion Pazarı
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ kurgunun hızlı dışa aktarımı)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ kurgunun hızlı dışa aktarımı)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 3D ağaç, 🌐 360° tur, 🏛️ arşiv odası)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Güncellemeler LCNDA masaüstü uygulamasında (Mac, Windows, Linux) aranır ve indirilir.
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Kamu malı (Amerika Birleşik Devletleri hükümeti verileri)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ NOAA NCEI / WDS Paleoclimatology’den serbest veriler (alıntılanmalı); kamu malı (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Serbest veriler, alıntılanmalı (PSMSL koşulları)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ özgür ve ücretsiz, alıntılanmalı (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Kamuya açık veriler (NOAA, Amerika Birleşik Devletleri hükümeti); alıntı istenmektedir
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ her fotoğrafın kendi lisansı (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ her kaynak sayfaya bağlantılar
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Her veri kümesinin lisansı (Licence Ouverte, ODbL), data.gouv.fr’den okunur
+voir Prénoms d’ici et d’ailleurs ¦ bkz. Buradan ve başka yerlerden adlar
+Copernicus, accès libre et gratuit ¦ Copernicus, serbest ve ücretsiz erişim
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ bağlantılar ve yıllar (hiçbir şey kopyalanmadı); her cildin hak bildirimi
+une source par mot ¦ kelime başına bir kaynak
+Licence Ouverte et licences des offices ¦ Licence Ouverte ve kurumların lisansları
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ “Haritalar” grafiklerinin harita zeminleri (bölgelere göre renklendirilmiş harita, göç haritası)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ “🗺 O dönemdeki ülkeler”, “🌍 Rakamlarla ülkeler” ve “💶 Avrupa’da başka yerler” verileri
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Tablo şekilleri — assets/data/shapes-lib.json ve assets/data/shapes-more/ (index.json + c-….json parçaları)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Eski topraklar ve Avrupa kaleleri (LCNDA) — kaynaklar ve lisanslar
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ “🧺 Günlük yaşam” verileri (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Uygulamayla birlikte gelen Fransa belediyelerinin nüfusu (“Fransa geceleri, o zamanlar” grafiği)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Uygulamayla birlikte gelen hafif Dünya görüntüleri (“yukarıdan görünüm” grafikleri)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ LCNDA’nın eski sınırları — uygulamayla birlikte gelen INSEE dosyaları
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Saatler evrensel saate göre; uygulama bunları yerin güneş saatiyle verir. Hesapla tahmin (hava durumu, rüzgâr ve basınç gerçek gelgiti değiştirir).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Uygulamadaki meslekler Fransızca adlarıyla (etiket veya takma ad) Wikidata’ya bağlıdır. Eserler: P180 “tasvir eder”, 1926’dan önce yapılmış veya 1956’dan önce ölmüş bir yazarın eserleri, Commons’ta özgür lisans.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Bazı mesleklerin bilinen riskleri, anılan makaleye göre; jobs = ilgili meslekler (aksansız). Bu asla bir teşhis değildir.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Wikipedia sayfalarından (ve alıntılanan kaynaklarından) kelimesi kelimesine kopyalanmış cümleler. Her bölgenin departmanları, uygulama tarafından cümlenin andığı yerlerden okunur.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Fransa, Belçika, İsviçre, Lüksemburg ve Monako’nun köprüleri, kanalları, kilitleri, tünelleri ve su kemerleri; tarihli (P571 kuruluş veya P1619 hizmete giriş) ve konumlu (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Wikimedia Commons’tan moda gravürleri ve fotoğraflar, on yıllara göre sıralanmış (“1860s fashion plates”, “Male fashion in the 1860s” kategorileri). Görseller uygulamada değildir: internet olduğunda Commons’tan gösterilir.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Wikidata’dan, yayın tarihi (P577) olan ve dünya Wikipedia’larında en az 20 makalesi bulunan edebi eserler (roman, oyun, şiir, derleme, öykü, deneme…); yılda en fazla 15, en bilinenler.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Avrupa’da opera, operet, bale ve tiyatro oyunlarının prömiyerleri (Wikidata: “ilk gösteri tarihi” P1191 ve “ilk gösterim yeri” P4647; en az 4 Wikipedia’da bulunan eserler)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Fransa’daki spor kulüpleri, kuruluş tarihleriyle (Wikidata: türü = spor kulübü Q847017 veya alt sınıfı; P571; merkez P159 veya belediye P131)
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Tour de France 1903–2025 etapları (Wikidata: baskılar Q33881, P527 “içerir”, başlangıç P1427, bitiş P1444, tarih P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Dünya, uluslararası ve sömürge sergileri (LCNDA için seçilmiş liste); ziyaretçi sayısı ve orada görülenler Fransızca Wikipedia makalesindeki cümleden alınmıştır (cümle elle seçilir, rakam cümleden okunur)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ “Etraftaki dünya” olaylarının kesin günü (assets/data/monde-autour.json): Wikipedia makalesi → Wikidata öğesi → gün hassasiyetinde tarih (P585 tarih, P580 başlangıç, P582 bitiş, P571 kuruluş, P1619 açılış). Yalnızca Gregoryen takvim.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ 1800 öncesi Fransa’daki bir yerin derebeyleri, baronları, kontları… (Wikidata: soylu unvanı P97 ile unvanın yeri P1001 / P276, ya da unvanın P1001’i; tarihler P580 / P582, yoksa doğum ve ölüm)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Fransa panayırları: bir yeri olan “panayır” Wikidata öğeleri (Q288514 ve alt sınıfları) ile Wikipedia’nın “Fransa’da panayır” kategorisindeki makaleler (makalenin ilk cümlesi)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Ses archive.org'da kalır: uygulama onu çevrimiçi oynatır. Yıl, katalog kaydında yazılı yıldır (çoğu zaman kaydın ya da plağın yılı).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Yazarın ölüm tarihi Wikidata ve Vikipedi'de bulunamadı: ihtiyat gereği çıkarıldı (1927 tarihli bir kitap hâlâ korunuyor olabilir)
+livre québécois : pas un livre de France ¦ Quebec kitabı: Fransa'dan bir kitap değil
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Yer, metindeki cümleden alındı (“… anlatan, …”); cümle yoksa yalnızca koleksiyon ve bölgesi bilinir
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Fransa ve Belçika'daki ulusal mezarlıklar ve savaş mezarlıkları, konumlarıyla (Wikidata) ve oraya gömülü askerlerin listesine bağlantı (MémorialGenWeb)
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ 1939 ile 1946 arasında açık olan Fransa'daki (ve Cezayir, Fas'taki) toplama ve geçiş kampları ile Yahudi çocukları saklayan birkaç çocuk evi (Wikidata)
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Geleneksel ve bölgesel oyunlar (bowling, bocce, pelota…): ad, Vikipedi maddesinin ilk cümlesi, kökeni olan bölge (Wikidata)
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Nüfus defterlerinin Latince sözcükleri (vaftiz, evlilik, defin, akrabalık, tarihler, sayılar, meslekler): Vikisözlük tanımları
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Dijitalleştirilmiş eski takvimler ve rehberler (1925'e kadar), yıl yıl: Internet Archive bağlantıları ve yıla göre Gallica aramaları
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ “No known restrictions on publication” olarak işaretli ve en geç 1925 tarihli fotoğraflar; haklar her kayıtta yeniden kontrol edilir
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ Kuşatılmış Paris'ten havalanan 67 balon (Eylül 1870 – Ocak 1871): tarih, haritada gösterilen iniş yeri, taşıdıkları şeyler
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Fransa'nın asma köprüleri (1823'ten itibaren Seguin köprüleri dahil): yapım tarihi, nehir, mühendis, yazılıysa yerine geçtikleri
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Wikidata'nın bildiği eski demirhaneler, yüksek fırınlar, tokmak değirmenleri ve dökümhaneler
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Eski demirhaneler ve yüksek fırınlar (OpenStreetMap)
+Salines et marais salants connus de Wikidata ¦ Wikidata'nın bildiği tuzlalar ve tuzlu bataklıklar
+Salines et marais salants (OpenStreetMap) ¦ Tuzlalar ve tuzlu bataklıklar (OpenStreetMap)
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Araba levhaları ve Michelin yol işaretleri (OpenStreetMap)
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Vilmorin'in 1883'te tarif ettiği sebzeler ve çeşitler; bir kasabanın adını taşıyanlar haritada yer alır
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Bir rosière (erdem kraliçesi) taçlandırmış ya da hâlâ taçlandıran kasabalar, bunu söyleyen Vikipedi cümlesiyle (kapsamlı olmayan liste)
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Köyde duyulanlar: Vikipedi'den cümleler, olduğu gibi kopyalanmış ve her derlemede yeniden kontrol edilmiş
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Uzak yanardağların küllerinin kuzey yarımkürenin gökyüzünü örttüğü yıllar (1600-2000): aerosol kalınlığı ve biliniyorsa sorumlu yanardağ
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Wikidata'nın bildiği tersaneler, halatçılar ve tersane arsenalleri
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ 1914'ten önce kurulan otomobil üreticileri ve kentleri (Wikidata)
+Sucreries et raffineries de sucre connues de Wikidata ¦ Wikidata'nın bildiği şeker fabrikaları ve şeker rafinerileri
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Brest ve Marsilya'da yıllık ortalama deniz seviyesi (mm, yerel referansı gözden geçirilmiş)
+Ponts et aqueducs romains connus de Wikidata ¦ Wikidata'nın bildiği Roma köprüleri ve su kemerleri
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ André ve Julien'in geçtiği kentler, onları adlandıran bölüm cümlesiyle
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Uygulamanın sözlüğündeki mesleklerin 1860 tanımı; Petit Larousse (1911, Internet Archive taraması) yalnızca bağlantı olarak
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Certificat d’études (ilkokul bitirme belgesi) hakkında birkaç dikte ve metin seçkisi, olduğu gibi, kaynağıyla birlikte kopyalanmış
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Gruptaki her konu hakkındaki Vikipedi maddelerinin ilk cümlesi, olduğu gibi kopyalanmış
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Büyük spor müsabakalarının düzenlemeleri: tarihler, yer, kazanan (Wikidata P1346; “atanmadı” = unvan geri alındı)
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Tour de France etap galipleri ve etap sonunda sarı forma (etapların P1346'sı, P2501 niteleyicisi); etapların kendisi l8c-tour'dadır
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ 1872'den beri uluslararası erkek futbol maçları (A takımları): tarih, skor, turnuva, şehir; Fransa'daki kentler kendi belediyelerinde yer alır
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Fransız uyruklu sporcuların olimpiyat madalyaları (Wikidata: P1344 branş + P166 madalya niteleyicisi); doğum belediyeleri
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Fransa'da bir belediyede doğmuş sporcular (Wikidata: INSEE kodlu P19 doğum yeri, P641 spor; en az 5 site bağlantısı)
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Dünya, uluslararası, sömürge, ulusal ve bölgesel sergiler; Fransız sanayi ürünlerinin sergileri (1798-1849); sergiye katılanların kataloğları (bağlantılar)
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Fransa dışındaki eski yer adları (Wikidata): tarihli resmî adlar (P1448 + P580/P582); 30.000'den fazla nüfuslu kentler için Fransızca, Almanca, Lehçe ve Latince diğer adları (etiketler ve takma adlar, tarihsiz)
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Birleşmede kaybolan belediyeler (ve diğer yerler), onları devralan belediye ile (Wikidata: P576 son, P1366 yerine geçen) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Pleiades yerlerinin antik adları (Latinceleştirilmiş biçim), adın tanıklandığı yıl aralığı ve yerin konumuyla
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Antiller, Louisiana, Réunion, Mauritius, Madagaskar, Mayotte, Yeni Kaledonya, Polinezya, Fransız Guyanası ve Saint-Pierre-et-Miquelon yakınından 1842'den beri geçen siklon ve tropikal fırtınalar (NA, SI, SP havzaları); her 6 saatte bir noktalar (tarih YYYYAAGGSS UTC, enlem, boylam, en yüksek rüzgâr düğüm olarak)
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Fransız göçmenler, mülteciler ya da sömürgeciler tarafından Fransa dışında kurulan köyler ve kentler (elle seçilmiş liste); maddenin ilk cümlesi
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ Louisiana'nın 64 ilçesi (merkez konumu, kuruluş tarihi, merkez kasaba); Acadiana'nın 22 ilçesi, Cajun ülkesi
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Jean-Baptiste Charcot'nun seferlerinin (1903-1905, 1908-1910) ve “Pourquoi-Pas?” gemisinin mürettebatından Wikidata'nın bildiği üyeler
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Württemberg Krallığı'nın Oberamt'ları (Wikidata) ve bunların Almanca Vikikaynak'taki “Beschreibung des Oberamts” (1824-1886, kamu malı) bağlantısı; Wikidata sayfayı bilmediğinde Vikikaynak'ta arama
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Fransa'nın rejimleri; 1500'den beri eski devletler ve hükümdarları (“Kim yönetiyordu?” için)
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ 1500'den beri Avrupa ve Kuzey Afrika'daki büyük fırtınalar (tropikal siklonlar hariç, bunlar zaten uygulamada)

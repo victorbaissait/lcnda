@@ -78,7 +78,7 @@ Tour de {name} ¦ {name} ėjimas ¦ {name} gājiens ¦ {name} käik
 Partie terminée ¦ Žaidimas baigtas ¦ Spēle beigusies ¦ Mäng läbi
 Cases choisies ¦ Pasirinkti langeliai ¦ Izvēlētie lauciņi ¦ Valitud ruudud
 Avancer, reculer ou retour au départ. ¦ Eiti pirmyn, atgal arba grįžti į startą. ¦ Virzīties uz priekšu, atpakaļ vai atgriezties startā. ¦ Liigu edasi, tagasi või tagasi starti.
-Case ¦ Langelis ¦ Lauciņš ¦ Ruut
+Case ¦ Langelis ¦ Lauciņš ¦ Lahter
 Effet ¦ Poveikis ¦ Efekts ¦ Mõju
 Avancer vers… ¦ Eiti pirmyn iki… ¦ Virzīties uz priekšu līdz… ¦ Liigu edasi ruudule…
 Revenir à… ¦ Grįžti į… ¦ Atgriezties uz… ¦ Mine tagasi ruudule…
@@ -600,7 +600,7 @@ mat en {n} coups ¦ matas per {n} ėj. ¦ mats {n} gājienos ¦ matt {n} käigug
 🏆 Nouveau record ! ¦ 🏆 Naujas rekordas! ¦ 🏆 Jauns rekords! ¦ 🏆 Uus rekord!
 Aux blancs ¦ Baltųjų ėjimas ¦ Baltajiem jāiet ¦ Valge käik
 Aux noirs ¦ Juodųjų ėjimas ¦ Melnajiem jāiet ¦ Musta käik
-échec ¦ šachas ¦ šahs ¦ tuli
+échec ¦ šachas ¦ šahs ¦ šahh
 Coups copiés. ¦ Ėjimai nukopijuoti. ¦ Gājieni nokopēti. ¦ Käigud kopeeritud.
 🤖 L’ordinateur refuse la nulle : il croit encore pouvoir gagner. ¦ 🤖 Kompiuteris atsisako lygiųjų: jis dar tiki, kad gali laimėti. ¦ 🤖 Dators atsakās no neizšķirta: tas vēl tic, ka var uzvarēt. ¦ 🤖 Arvuti keeldub viigist: ta usub, et võib veel võita.
 {name} abandonne : la partie est perdue. ¦ {name} pasiduoda: žaidimas pralaimėtas. ¦ {name} padodas: spēle zaudēta. ¦ {name} annab alla: mäng on kaotatud.
@@ -616,7 +616,7 @@ Le temps qui reste ¦ Likęs laikas ¦ Atlikušais laiks ¦ Järelejäänud aeg
 {name} gagne : {why} ! ¦ {name} laimi: {why}! ¦ {name} uzvar: {why}! ¦ {name} võidab: {why}!
 À {name} de jouer (l’ordinateur réfléchit…) ¦ {name} eilė (kompiuteris galvoja…) ¦ {name} gājiens (dators domā…) ¦ {name} kord (arvuti mõtleb…)
 À {name} de jouer ¦ {name} eilė ¦ {name} gājiens ¦ {name} kord
-Échec ! ¦ Šachas! ¦ Šahs! ¦ Tuli!
+Échec ! ¦ Šachas! ¦ Šahs! ¦ Šah!
 Pièces prises ¦ Nukirstos figūros ¦ Nosistās figūras ¦ Löödud nupud
 L’échiquier ¦ Šachmatų lenta ¦ Šaha galdiņš ¦ Malelaud
 Promotion ¦ Paaukštinimas ¦ Paaugstināšana ¦ Muundamine
@@ -724,7 +724,7 @@ dames|pion blanc ¦ balta šaškė ¦ baltais kauliņš ¦ valge nupp
 dames|pion noir ¦ juoda šaškė ¦ melnais kauliņš ¦ must nupp
 dames|dame blanc ¦ balta damka ¦ baltā dāma ¦ valge tamm
 dames|dame noir ¦ juoda damka ¦ melnā dāma ¦ must tamm
-dames|Dame ¦ Damka ¦ Dāma ¦ Tamm
+dames|Dame ¦ Damka ¦ Dāma ¦ Kuningas
 dames|Pion ¦ Šaškė ¦ Kauliņš ¦ Nupp
 DOMINOS ¦ DOMINO ¦ DOMINO ¦ DOOMINO
 Les dominos double-six, avec ou sans pioche : contre 1 à 3 ordinateurs, ou entre vous sur le même écran. Le comptage se fait tout seul. ¦ Dvigubo šešeto domino, su atsarga arba be jos: prieš 1–3 kompiuterius arba tarpusavyje tame pačiame ekrane. Taškai skaičiuojami automatiškai. ¦ Dubultsešinieka domino ar rezervi vai bez tās: pret 1 līdz 3 datoriem vai savā starpā vienā ekrānā. Punkti tiek skaitīti automātiski. ¦ Topeltkuuega doomino, varuga või ilma: 1–3 arvuti vastu või omavahel samal ekraanil. Punktid loetakse automaatselt.
@@ -872,8 +872,8 @@ gardé ¦ pasilikta ¦ paturēts ¦ alles hoitud
 À {name} : lance les dés. ¦ {name}: mesk kauliukus. ¦ {name}: met kauliņus. ¦ {name}: veereta täringuid.
 {name} joue… ¦ {name} žaidžia… ¦ {name} spēlē… ¦ {name} mängib…
 Les dés ¦ Kauliukai ¦ Kauliņi ¦ Täringud
-Relancer ¦ Permesti ¦ Pārmest ¦ Veereta uuesti
-Lancer ¦ Mesti ¦ Mest ¦ Veereta
+Relancer ¦ Priminti ¦ Atgādināt ¦ Võta uuesti ühendust
+Lancer ¦ Mesti ¦ Mest ¦ Viska
 =lancer ¦ metimas|metimai|metimų ¦ metieni|metiens|metieni ¦ veeretus|veeretust
 =lancer restant ¦ likęs metimas|likę metimai|likusių metimų ¦ atlikuši metieni|atlicis metiens|atlikuši metieni ¦ jäänud veeretus|jäänud veeretust
 =partie gagnée ¦ laimėtas žaidimas|laimėti žaidimai|laimėtų žaidimų ¦ uzvarētas spēles|uzvarēta spēle|uzvarētas spēles ¦ võidetud mäng|võidetud mängu
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Mėgstantis(-i) pamiegoti ¦ Liels(-a) gulētājs(-a) ¦
 a besoin de plus de sommeil ¦ reikia daugiau miego ¦ vajag vairāk miega ¦ vajab rohkem und
 Sociable ¦ Draugiškas(-a) ¦ Sabiedrisks(-a) ¦ Seltskondlik
 se fait vite des amis ¦ greitai susiranda draugų ¦ ātri iegūst draugus ¦ leiab kiiresti sõpru
-Solitaire ¦ Vienišius ¦ Vientuļnieks ¦ Üksiklane
+Solitaire ¦ Pasjansas ¦ Pasjanss ¦ Solitaire
 la foule lui pèse ; dehors, se débrouille mieux ¦ minia jį slegia; lauke susitvarko geriau ¦ pūlis viņu nomāc; ārā tiek galā labāk ¦ rahvamass rõhub teda; väljas saab paremini hakkama
 Maniaque ¦ Pedantas ¦ Pedants ¦ Pedant
 être sale lui mine le moral ¦ būti nešvariam jam gadina nuotaiką ¦ būt netīram viņam bojā garastāvokli ¦ mustus rikub tal tuju
@@ -1530,7 +1530,7 @@ Montre quelques cases du bon chemin (H) ¦ Parodo kelis teisingo kelio langelius
 Flèches ou Z Q S D · glisse le pion · Espace : pause ¦ Rodyklės arba W A S D · vilk figūrą · Tarpas: pauzė ¦ Bultiņas vai W A S D · velc kauliņu · Atstarpe: pauze ¦ Nooled või W A S D · lohista nuppu · Tühik: paus
 H : un indice ¦ H: užuomina ¦ H: padoms ¦ H: vihje
 Labyrinthe « {name} » ¦ Labirintas „{name}“ ¦ Labirints „{name}“ ¦ Labürint „{name}“
-arrivé ¦ atvyko ¦ ieradās ¦ jõudis kohale
+arrivé ¦ atvyko ¦ ieradās ¦ saabunud
 D’abord l’étape {a}, puis celle-ci (la {b}). ¦ Pirma {a} etapas, tada šis ({b}). ¦ Vispirms {a}. posms, tad šis ({b}.). ¦ Kõigepealt etapp {a}, siis see ({b}.).
 {name} a trouvé ¦ {name} rado ¦ {name} atrada ¦ {name} leidis
 Trouvé ! ¦ Rasta! ¦ Atrasts! ¦ Leitud!
@@ -2084,7 +2084,7 @@ Garde sans le chien ¦ Sargyba be šuns ¦ Sardze bez suņa ¦ Valve ilma koerat
 Garde contre le chien ¦ Sargyba prieš šunį ¦ Sardze pret suni ¦ Valve koera vastu
 Vice-président ¦ Viceprezidentas ¦ Viceprezidents ¦ Asepresident
 Vice-clochard ¦ Viceelgeta ¦ Viceubags ¦ Asekerjus
-Clochard ¦ Elgeta ¦ Ubags ¦ Kerjus
+Clochard ¦ Paskutinis ¦ Pēdējais ¦ Viimane
 Neutre ¦ Neutralus ¦ Neitrāls ¦ Neutraalne
 Carré de Valets ¦ Keturi Valetai ¦ Četri Kalpi ¦ Neli Poissi
 Carré de 9 ¦ Keturi 9 ¦ Četri 9 ¦ Neli 9
@@ -2106,7 +2106,7 @@ Une seule personne à la table, les autres joueurs sont l’ordinateur. Clique u
 Ex : La belote du dimanche ¦ Pvz.: Sekmadienio belote ¦ Piem.: Svētdienas belote ¦ Nt: Pühapäevane belote
 Belote ¦ Belote ¦ Belote ¦ Belote
 Tarot à 4 ¦ Taro keturiems ¦ Taro četriem ¦ Taro neljale
-Dame de pique ¦ Vynų dama ¦ Pīķa dāma ¦ Poti emand
+Dame de pique ¦ Pikų dama ¦ Pīķa dāma ¦ Poti emand
 Huit américain ¦ Amerikietiškas aštuonetas ¦ Amerikāņu astotnieks ¦ Ameerika kaheksa
 Rami (gin) ¦ Remis (gin) ¦ Rummy (gin) ¦ Rummi (gin)
 Crapette ¦ Crapette ¦ Crapette ¦ Crapette
@@ -2158,7 +2158,7 @@ sens inverse ↺ ¦ atvirkštine kryptimi ↺ ¦ pretējā virzienā ↺ ¦ vast
 {names} passe ¦ {names} praleidžia ¦ {names} izlaiž ¦ {names} passib
 Qui prend à {sym} {suit} ? ¦ Kas ima {sym} {suit}? ¦ Kurš ņem {sym} {suit}? ¦ Kes võtab {sym} {suit}?
 Second tour : on peut choisir une autre couleur. ¦ Antrasis ratas: galima pasirinkti kitą mastį. ¦ Otrā kārta: var izvēlēties citu mastu. ¦ Teine ring: võib valida teise masti.
-Le chien ¦ Šuo ¦ Suns ¦ Koer
+Le chien ¦ Atidėtos kortos ¦ Atliktās kārtis ¦ Koer
 Le chien (6 cartes). ¦ Šuo (6 kortos). ¦ Suns (6 kārtis). ¦ Koer (6 kaarti).
 Contrat demandé : {contract} ({name}). ¦ Paskelbtas kontraktas: {contract} ({name}). ¦ Pieteiktais kontrakts: {contract} ({name}). ¦ Pakutud leping: {contract} ({name}).
 Personne n’a encore pris. ¦ Dar niekas neėmė. ¦ Neviens vēl nav ņēmis. ¦ Keegi pole veel võtnud.

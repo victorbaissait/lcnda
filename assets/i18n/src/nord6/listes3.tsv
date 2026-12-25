@@ -2050,7 +2050,7 @@ Date et lieu du mariage à recopier. ¦ Santuokos datą ir vietą reikia perraš
 👶 Les enfants ¦ 👶 Vaikai ¦ 👶 Bērni ¦ 👶 Lapsed
 Enfant n°{nm} ¦ Vaikas Nr. {nm} ¦ Bērns Nr. {nm} ¦ Laps nr {nm}
 garçon ¦ berniukas ¦ zēns ¦ poiss
-fille ¦ mergaitė ¦ meitene ¦ tüdruk
+fille ¦ dukra ¦ meita ¦ tütar
 Aucun enfant recopié. ¦ Neperrašyta nė vieno vaiko. ¦ Nav pārrakstīts neviens bērns. ¦ Ühtegi last pole ümber kirjutatud.
 👥 Autres personnes citées ¦ 👥 Kiti minimi asmenys ¦ 👥 Citas minētās personas ¦ 👥 Teised mainitud isikud
 Témoin / autre ¦ Liudytojas / kitas ¦ Liecinieks / cits ¦ Tunnistaja / muu
@@ -2240,7 +2240,7 @@ Chaînes : Gravure → états → tirages · Sculpture → modèle → fontes ·
 Chaîne : Œuvre → mouvements → interprétations → enregistrements → parutions ¦ Grandinė: Kūrinys → dalys → atlikimai → įrašai → leidimai ¦ Ķēde: Darbs → daļas → izpildījumi → ieraksti → izdevumi ¦ Ahel: Teos → osad → esitused → salvestised → väljaanded
 Scène ¦ Scena ¦ Skatuve ¦ Lava
 Chaîne : Œuvre → mise en scène / production → représentations (setlist, distribution du soir) → tournée ¦ Grandinė: Kūrinys → pastatymas / produkcija → spektakliai (setlist, vakaro sudėtis) → turas ¦ Ķēde: Darbs → iestudējums / producējums → izrādes (setlist, vakara sastāvs) → turneja ¦ Ahel: Teos → lavastus / produktsioon → etendused (setlist, õhtu koosseis) → turnee
-Écrit ¦ Rašytinis kūrinys ¦ Rakstītais darbs ¦ Kirjasõna
+Écrit ¦ Parašyta ¦ Uzrakstīts ¦ Kirjutatud
 Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales ¦ Grandinės: Tekstas → leidimai → egzemplioriai · Komiksai: serija → albumai → originalūs lapai ¦ Ķēdes: Teksts → izdevumi → eksemplāri · Komiksi: sērija → albumi → oriģinālās lapas ¦ Ahelad: Tekst → väljaanded → eksemplarid · Koomiksid: sari → albumid → originaallehed
 Image animée et son ¦ Judantis vaizdas ir garsas ¦ Kustīgs attēls un skaņa ¦ Liikuv pilt ja heli
 Chaîne : Série → saisons → épisodes → diffusions ¦ Grandinė: Serialas → sezonai → serijos → transliacijos ¦ Ķēde: Seriāls → sezonas → sērijas → pārraides ¦ Ahel: Sari → hooajad → osad → saated
@@ -2317,7 +2317,7 @@ Commande · mécène ¦ Užsakymas · mecenatas ¦ Pasūtījums · mecenāts ¦ 
 Calculé (ligne) ¦ Apskaičiuota (eilutė) ¦ Aprēķināts (rinda) ¦ Arvutatud (rida)
 calculé tout seul ¦ apskaičiuojama automatiškai ¦ aprēķināts automātiski ¦ arvutatakse automaatselt
 Personnes et rôles (en ligne) ¦ Asmenys ir vaidmenys (eilutėje) ¦ Personas un lomas (rindā) ¦ Isikud ja rollid (reas)
-nommé ¦ nominuotas ¦ nominēts ¦ nomineeritud
+nommé ¦ paskirtas ¦ iecelts ¦ ametisse nimetatud
 médaille d’or ¦ aukso medalis ¦ zelta medaļa ¦ kuldmedal
 médaille d’argent ¦ sidabro medalis ¦ sudraba medaļa ¦ hõbemedal
 médaille de bronze ¦ bronzos medalis ¦ bronzas medaļa ¦ pronksmedal
@@ -2471,7 +2471,7 @@ Personnes et rôles ¦ Asmenys ir vaidmenys ¦ Personas un lomas ¦ Isikud ja ro
 Image / son ¦ Vaizdas / garsas ¦ Attēls / skaņa ¦ Pilt / heli
 🖼 Image / son ¦ 🖼 Vaizdas / garsas ¦ 🖼 Attēls / skaņa ¦ 🖼 Pilt / heli
 Ce son ne se lit pas (fichier introuvable ?). ¦ Šis garsas neatkuriamas (failas nerastas?). ¦ Šo skaņu nevar atskaņot (datne nav atrasta?). ¦ Seda heli ei saa esitada (faili ei leitud?).
-légende ¦ antraštė ¦ paraksts ¦ pildiallkiri
+légende ¦ parašas ¦ paraksts ¦ pildiallkiri
 L’image n’a pas été rapatriée : réessayer ¦ Vaizdas nebuvo parsisiųstas: bandyti dar kartą ¦ Attēls netika lejupielādēts: mēģināt vēlreiz ¦ Pilti ei toodud üle: proovi uuesti
 ↻ Réessayer de rapatrier ¦ ↻ Bandyti parsisiųsti dar kartą ¦ ↻ Mēģināt lejupielādēt vēlreiz ¦ ↻ Proovi uuesti üle tuua
 La fenêtre des images : choisir dans la base, ou glisser, coller, importer depuis l’ordinateur ¦ Vaizdų langas: pasirinkti iš bazės arba vilkti, įklijuoti, importuoti iš kompiuterio ¦ Attēlu logs: izvēlēties no datubāzes vai vilkt, ielīmēt, importēt no datora ¦ Piltide aken: vali andmebaasist või lohista, kleebi, impordi arvutist
@@ -2516,7 +2516,7 @@ Une critique ¦ Recenzija ¦ Recenzija ¦ Arvustus
 Œuvres citées ¦ Cituojami kūriniai ¦ Citētie darbi ¦ Viidatud teosed
 Une œuvre citée ¦ Cituojamas kūrinys ¦ Citēts darbs ¦ Viidatud teos
 Œuvre, disque, film ¦ Kūrinys, plokštelė, filmas ¦ Darbs, plate, filma ¦ Teos, plaat, film
-Rangé ¦ Padėta ¦ Novietots ¦ Paigutatud
+Rangé ¦ Įsegta ¦ Arhivēts ¦ Arhiveeritud
 Dédicacé à ¦ Dedikuota ¦ Veltīts ¦ Pühendatud
 Un exemplaire de plus ¦ Dar vienas egzempliorius ¦ Vēl viens eksemplārs ¦ Veel üks eksemplar
 Résumé, notes ¦ Santrauka, pastabos ¦ Kopsavilkums, piezīmes ¦ Kokkuvõte, märkmed
@@ -2561,7 +2561,7 @@ Coller une liste de titres ¦ Įklijuoti pavadinimų sąrašą ¦ Ielīmēt nosa
 Crédits de la piste ¦ Takelio kreditai ¦ Celiņa kredīti ¦ Loo tegijad
 Crédits, paroles, notes de la piste ¦ Takelio kreditai, žodžiai, pastabos ¦ Celiņa kredīti, vārdi, piezīmes ¦ Loo tegijad, sõnad, märkmed
 Crédits du disque ¦ Plokštelės kreditai ¦ Plates kredīti ¦ Plaadi tegijad
-Un crédit ¦ Kreditas ¦ Kredīts ¦ Tegija
+Un crédit ¦ Kreditas ¦ Līdzdalībnieka vārds ¦ Tegija
 crédit ¦ kreditas ¦ kredīts ¦ tegija
 Éditions et pressages ¦ Leidimai ir tiražai ¦ Izdevumi un preses ¦ Väljaanded ja pressingud
 Une édition ¦ Leidimas ¦ Izdevums ¦ Väljaanne

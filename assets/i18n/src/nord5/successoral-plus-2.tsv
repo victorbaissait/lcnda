@@ -39,10 +39,10 @@ Pas la même personne ¦ Nije ista osoba ¦ Ni ista oseba
 Nom de naissance inconnu : cherché sous {n}, pistes moins sûres ¦ Rođeno prezime nepoznato: traženo kao {n}, manje sigurni tragovi ¦ Rojstni priimek neznan: iskano kot {n}, manj zanesljive sledi
 Deux personnes se ressemblent : demande l’acte avant de choisir ¦ Dvije osobe sliče: zatraži ispravu prije odabira ¦ Dve osebi sta si podobni: zahtevaj listino, preden izbereš
 rien trouvé dans le fichier ¦ u datoteci ništa nije pronađeno ¦ v datoteki ni ničesar
-« Rien trouvé » ne veut pas dire « vivant » (un décès à l’étranger manque souvent). ¦ „Ništa pronađeno“ ne znači „živ“ (smrt u inozemstvu često nedostaje). ¦ „Nič najdeno“ ne pomeni „živ“ (smrt v tujini pogosto manjka).
-Les héritiers « vivants » comparés au fichier des décès ¦ „Živi“ nasljednici uspoređeni s datotekom umrlih ¦ „Živi“ dediči, primerjani z datoteko umrlih
+« Rien trouvé » ne veut pas dire « vivant » (un décès à l’étranger manque souvent). ¦ „Ništa pronađeno” ne znači „živ” (smrt u inozemstvu često nedostaje). ¦ „Nič najdeno“ ne pomeni „živ“ (smrt v tujini pogosto manjka).
+Les héritiers « vivants » comparés au fichier des décès ¦ „Živi” nasljednici uspoređeni s datotekom umrlih ¦ „Živi“ dediči, primerjani z datoteko umrlih
 pistes à partir de {n} ¦ tragovi od {n} ¦ sledi od {n}
-Aucun héritier « vivant » à vérifier dans ce dossier. ¦ U ovom predmetu nema „živog“ nasljednika za provjeru. ¦ V tej zadevi ni „živega“ dediča za preverjanje.
+Aucun héritier « vivant » à vérifier dans ce dossier. ¦ U ovom predmetu nema „živog” nasljednika za provjeru. ¦ V tej zadevi ni „živega“ dediča za preverjanje.
 Comment c’est calculé ¦ Kako se računa ¦ Kako se izračuna
 Le nom de naissance, sans accents ni tirets ; jamais le nom d’épouse (l’INSEE donne le nom de naissance). ¦ Rođeno prezime, bez naglasaka i crtica; nikad prezime po braku (INSEE vodi rođeno prezime). ¦ Rojstni priimek, brez naglasov in vezajev; nikoli priimek po poroki (INSEE vodi rojstni priimek).
 Le premier prénom de la fiche parmi les prénoms INSEE ; Jean-Pierre = Jean Pierre. ¦ Prvo ime s kartice među imenima iz INSEE-a; Jean-Pierre = Jean Pierre. ¦ Prvo ime s kartice med imeni INSEE; Jean-Pierre = Jean Pierre.
@@ -51,8 +51,8 @@ La commune ; même département 10 ; né à l’étranger : le pays (plafond 80)
 Différent : la piste est écartée. ¦ Inače: trag se odbacuje. ¦ Sicer: sled se zavrže.
 Pistes écartées ({n}) ¦ Odbačeni tragovi ({n}) ¦ Zavržene sledi ({n})
 Piste remise ¦ Trag vraćen ¦ Sled obnovljena
-« Pas la même personne » retenu : cette piste ne reviendra plus ¦ „Nije ista osoba“ zapamćeno: ovaj se trag neće vratiti ¦ „Ni ista oseba“ zapomnjeno: ta sled se ne bo vrnila
-Sur la fiche de {n} : un décès le {d}, source « Fichier des personnes décédées (INSEE) », avec la date du relevé. ¦ Na kartici za {n}: smrt {d}, izvor „Datoteka umrlih osoba (INSEE)“, s datumom provjere. ¦ Na kartici {n}: smrt {d}, vir „Datoteka umrlih oseb (INSEE)“, z datumom preverjanja.
+« Pas la même personne » retenu : cette piste ne reviendra plus ¦ „Nije ista osoba” zapamćeno: ovaj se trag neće vratiti ¦ „Ni ista oseba“ zapomnjeno: ta sled se ne bo vrnila
+Sur la fiche de {n} : un décès le {d}, source « Fichier des personnes décédées (INSEE) », avec la date du relevé. ¦ Na kartici za {n}: smrt {d}, izvor „Datoteka umrlih osoba (INSEE)”, s datumom provjere. ¦ Na kartici {n}: smrt {d}, vir „Datoteka umrlih oseb (INSEE)“, z datumom preverjanja.
 Dans ce dossier : statut retenu « {s} » ; le calcul est refait. ¦ U ovom predmetu: status „{s}” zadržan; izračun se ponavlja. ¦ V tej zadevi: status »{s}« ohranjen; izračun se ponovi.
 Ce qui va changer ¦ Što se mijenja ¦ Kaj se spremeni
 {n} marqué(e) décédé(e) (INSEE). Calcul refait. ¦ {n} označen(a) kao preminuo/la (INSEE). Izračun ponovljen. ¦ {n} označen(a) kot umrl(a) (INSEE). Izračun ponovljen.
@@ -85,7 +85,7 @@ C’est une recherche (va dans 🕵️ Recherches) ¦ To je istraživanje (ide u
 Avec une date, une échéance va dans le dossier et dans la 🔔 cloche (jamais le résumé). ¦ S datumom rok ide u predmet i u 🔔 zvono (nikad sažetak). ¦ Z datumom gre rok v zadevo in v 🔔 zvonček (nikoli povzetek).
 Échange corrigé (noté au 🕓 Journal) ¦ Kontakt ispravljen (upisan u 🕓 Dnevnik) ¦ Stik popravljen (vpisan v 🕓 Dnevnik)
 Échange noté ¦ Kontakt zabilježen ¦ Stik zapisan
-Trois fois « ne répond pas » de suite : noter 🔇 ne répond pas ? ¦ Tri puta zaredom „ne odgovara“: zabilježiti 🔇 ne odgovara? ¦ Trikrat zapored „ne odgovarja“: zapišem 🔇 ne odgovarja?
+Trois fois « ne répond pas » de suite : noter 🔇 ne répond pas ? ¦ Tri puta zaredom „ne odgovara”: zabilježiti 🔇 ne odgovara? ¦ Trikrat zapored „ne odgovarja“: zapišem 🔇 ne odgovarja?
 Recommandé ¦ Preporučeno ¦ Priporočeno
 Envoyé en recommandé ¦ Poslano preporučeno ¦ Poslano priporočeno
 N° du recommandé ¦ Br. preporučene pošiljke ¦ Št. priporočene pošiljke
@@ -138,7 +138,7 @@ Ce qu’on demande ¦ Što pitamo ¦ Kaj sprašujemo
 Ta question ¦ Tvoje pitanje ¦ Tvoje vprašanje
 Comment l’envoyer ¦ Kako ga poslati ¦ Kako ga poslati
 Ce qui est pré-rempli ¦ Što je unaprijed ispunjeno ¦ Kaj je vnaprej izpolnjeno
-Jamais le nom du défunt ni un montant : « au sujet d’une succession ». Le fichier s’ouvre d’un double-clic, sans internet ; l’héritier renvoie un petit fichier. ¦ Nikad ime ostavitelja ni iznos: „u vezi s ostavinom“. Datoteka se otvara dvoklikom, bez interneta; nasljednik vraća malu datoteku. ¦ Nikoli ime zapustnika ali znesek: „v zvezi z zapuščino“. Datoteka se odpre z dvoklikom, brez interneta; dedič vrne majhno datoteko.
+Jamais le nom du défunt ni un montant : « au sujet d’une succession ». Le fichier s’ouvre d’un double-clic, sans internet ; l’héritier renvoie un petit fichier. ¦ Nikad ime ostavitelja ni iznos: „u vezi s ostavinom”. Datoteka se otvara dvoklikom, bez interneta; nasljednik vraća malu datoteku. ¦ Nikoli ime zapustnika ali znesek: „v zvezi z zapuščino“. Datoteka se odpre z dvoklikom, brez interneta; dedič vrne majhno datoteko.
 {n} prêts, rangés au Registre de courriers ¦ {n} pripremljeno, spremljeno u upisnik dopisa ¦ {n} pripravljenih, vloženih v evidenco dopisov
 Ce fichier ne vient pas d’un questionnaire de ce dossier. ¦ Ova datoteka ne potječe iz upitnika ovog predmeta. ¦ Ta datoteka ne izvira iz vprašalnika te zadeve.
 Revoir avant d’écrire ¦ Pregledaj prije unosa ¦ Preglej pred vnosom
@@ -148,9 +148,9 @@ Réponses de {n} ¦ Odgovori od {n} ¦ Odgovori od {n}
 Écrire les changements cochés ¦ Unesi označene promjene ¦ Vnesi označene spremembe
 Une réponse a déjà été importée le {d} : compare avec celle-ci. ¦ Odgovor je već uvezen {d}: usporedi ga s ovim. ¦ Odgovor je bil že uvožen {d}: primerjaj ga s tem.
 fichier vérifié ✓ (bon questionnaire, pas modifié) ¦ datoteka provjerena ✓ (pravi upitnik, neizmijenjen) ¦ datoteka preverjena ✓ (pravi vprašalnik, nespremenjen)
-Coche ce qui doit aller dans le dossier. Rien n’est écrit sans ta revue ; « source : déclaration de l’héritier » accompagne tout ce qui est écrit. ¦ Označi što ide u predmet. Ništa se ne unosi bez tvoje provjere; sve uneseno nosi „izvor: izjava nasljednika“. ¦ Označi, kaj gre v zadevo. Nič se ne vnese brez tvojega pregleda; vse vneseno nosi „vir: izjava dediča“.
+Coche ce qui doit aller dans le dossier. Rien n’est écrit sans ta revue ; « source : déclaration de l’héritier » accompagne tout ce qui est écrit. ¦ Označi što ide u predmet. Ništa se ne unosi bez tvoje provjere; sve uneseno nosi „izvor: izjava nasljednika”. ¦ Označi, kaj gre v zadevo. Nič se ne vnese brez tvojega pregleda; vse vneseno nosi „vir: izjava dediča“.
 Dans la base ¦ U bazi ¦ V bazi
-« Famille connue » va en note du dossier, jamais en fiches. Les enfants créent des fiches reliées à l’héritier. Les documents promis deviennent une échéance. ¦ „Poznata obitelj“ ide u bilješku predmeta, nikad u kartice. Djeca stvaraju kartice povezane s nasljednikom. Obećani dokumenti postaju rok. ¦ „Znana družina“ gre v opombo zadeve, nikoli v kartice. Otroci ustvarijo kartice, povezane z dedičem. Obljubljeni dokumenti postanejo rok.
+« Famille connue » va en note du dossier, jamais en fiches. Les enfants créent des fiches reliées à l’héritier. Les documents promis deviennent une échéance. ¦ „Poznata obitelj” ide u bilješku predmeta, nikad u kartice. Djeca stvaraju kartice povezane s nasljednikom. Obećani dokumenti postaju rok. ¦ „Znana družina“ gre v opombo zadeve, nikoli v kartice. Otroci ustvarijo kartice, povezane z dedičem. Obljubljeni dokumenti postanejo rok.
 {n} écrits. Calcul refait. ¦ {n} uneseno. Izračun ponovljen. ¦ {n} vneseno. Izračun ponovljen.
 passée ¦ prošlo ¦ preteklo
 dans {n} j ¦ za {n} d ¦ čez {n} d
@@ -176,14 +176,14 @@ valable jusqu’au {d} ¦ vrijedi do {d} ¦ velja do {d}
 📅 Date de délivrance ¦ 📅 Datum izdavanja ¦ 📅 Datum izdaje
 Chaque maillon : combien de pièces le prouvent ¦ Svaka karika: koliko je dokaza potvrđuje ¦ Vsak člen: koliko dokazov ga dokazuje
 Héritier concerné ¦ Dotični nasljednik ¦ Zadevni dedič
-dossier de preuve « prouvé » ¦ dokazni spis „dokazano“ ¦ dokazni spis „dokazano“
+dossier de preuve « prouvé » ¦ dokazni spis „dokazano” ¦ dokazni spis „dokazano“
 1 pièce, jugée suffisante le {d} ¦ 1 dokaz, smatran dovoljnim {d} ¦ 1 dokaz, ocenjen kot zadosten {d}
 Demander l’acte ¦ Zatraži ispravu ¦ Zahtevaj listino
 ✓ Une pièce me suffit ici ¦ ✓ Ovdje mi je dovoljan jedan dokaz ¦ ✓ Tukaj mi zadostuje en dokaz
-Une « pièce » = une source citée sur l’acte (deux copies du même acte comptent pour une) ; un dossier de preuve « prouvé » compte pour une de plus. ¦ „Dokaz“ = izvor naveden uz događaj (dvije kopije iste isprave broje se kao jedna); dokazni spis „dokazano“ broji se kao još jedan. ¦ „Dokaz“ = vir, naveden pri dogodku (dve kopiji iste listine štejeta kot ena); dokazni spis „dokazano“ šteje kot še eden.
+Une « pièce » = une source citée sur l’acte (deux copies du même acte comptent pour une) ; un dossier de preuve « prouvé » compte pour une de plus. ¦ „Dokaz” = izvor naveden uz događaj (dvije kopije iste isprave broje se kao jedna); dokazni spis „dokazano” broji se kao još jedan. ¦ „Dokaz“ = vir, naveden pri dogodku (dve kopiji iste listine štejeta kot ena); dokazni spis „dokazano“ šteje kot še eden.
 Noté au 🕓 Journal ¦ Upisano u 🕓 Dnevnik ¦ Vpisano v 🕓 Dnevnik
 Remise bloquée (réglage) ¦ Predaja blokirana (postavka) ¦ Predaja blokirana (nastavitev)
-Des liens ont trop peu de pièces : la remise est bloquée tant qu’ils ne sont pas complétés (ou « Une pièce me suffit ici »). ¦ Neke veze imaju premalo dokaza: predaja je blokirana dok se ne dopune (ili „Ovdje mi je dovoljan jedan dokaz“). ¦ Nekatere povezave imajo premalo dokazov: predaja je blokirana, dokler jih ne dopolniš (ali „Tukaj mi zadostuje en dokaz“).
+Des liens ont trop peu de pièces : la remise est bloquée tant qu’ils ne sont pas complétés (ou « Une pièce me suffit ici »). ¦ Neke veze imaju premalo dokaza: predaja je blokirana dok se ne dopune (ili „Ovdje mi je dovoljan jedan dokaz”). ¦ Nekatere povezave imajo premalo dokazov: predaja je blokirana, dokler jih ne dopolniš (ali „Tukaj mi zadostuje en dokaz“).
 Pour une recherche, je vous serais reconnaissant(e) de m’adresser une copie des actes suivants : ¦ Za potrebe istraživanja bio bih vam zahvalan da mi pošaljete presliku sljedećih isprava: ¦ Za potrebe poizvedbe bi vam bil hvaležen, če bi mi poslali kopijo naslednjih listin:
 Les actes manquants, regroupés ¦ Isprave koje nedostaju, grupirane ¦ Manjkajoče listine, združene
 Une seule lettre par service au lieu d’une par acte : moins de timbres, moins de relances. Relis et corrige chaque lettre. ¦ Jedno pismo po uredu umjesto jednog po ispravi: manje marki, manje podsjetnika. Pročitaj i ispravi svako pismo. ¦ Eno samo pismo na urad namesto enega na listino: manj znamk, manj opomnikov. Preberi in popravi vsako pismo.
@@ -193,16 +193,16 @@ Durée de validité demandée par ton notaire (mois) ¦ Rok valjanosti koji tra�
 Aucune durée par défaut : c’est toi qui la tapes. La 🔔 cloche prévient avant qu’elle ne soit trop ancienne. ¦ Nema zadanog roka: upisuješ ga ti. 🔔 Zvono upozorava prije nego što postane prestar. ¦ Ni privzetega roka: vpišeš ga ti. 🔔 Zvonček opozori, preden postane prestara.
 Date de délivrance notée ¦ Datum izdavanja zabilježen ¦ Datum izdaje zapisan
 recherches négatives : {n} ¦ {n} istraživanja bez rezultata ¦ {n} poizvedb brez rezultata
-« Rien trouvé » est un résultat utile : il montre la diligence au notaire. ¦ „Ništa pronađeno“ koristan je rezultat: javnom bilježniku pokazuje tvoju temeljitost. ¦ „Nič najdeno“ je koristen rezultat: notarju pokaže tvojo temeljitost.
+« Rien trouvé » est un résultat utile : il montre la diligence au notaire. ¦ „Ništa pronađeno” koristan je rezultat: javnom bilježniku pokazuje tvoju temeljitost. ¦ „Nič najdeno“ je koristen rezultat: notarju pokaže tvojo temeljitost.
 Aucune recherche notée pour cette personne. ¦ Za ovu osobu nije zabilježeno nijedno istraživanje. ¦ Za to osebo ni zapisana nobena poizvedba.
-Rien n’est recopié : les lignes viennent du 🗓 Journal des recherches, des ⚰️ vérifications INSEE et des 📞 échanges marqués « recherche ». ¦ Ništa se ne kopira: retci dolaze iz 🗓 Dnevnika istraživanja, ⚰️ provjera INSEE-a i 📞 kontakata označenih „istraživanje“. ¦ Nič se ne kopira: vrstice prihajajo iz 🗓 Dnevnika raziskav, ⚰️ preverjanj INSEE in 📞 stikov, označenih „poizvedba“.
+Rien n’est recopié : les lignes viennent du 🗓 Journal des recherches, des ⚰️ vérifications INSEE et des 📞 échanges marqués « recherche ». ¦ Ništa se ne kopira: retci dolaze iz 🗓 Dnevnika istraživanja, ⚰️ provjera INSEE-a i 📞 kontakata označenih „istraživanje”. ¦ Nič se ne kopira: vrstice prihajajo iz 🗓 Dnevnika raziskav, ⚰️ preverjanj INSEE in 📞 stikov, označenih „poizvedba“.
 Noter une recherche ¦ Zabilježi istraživanje ¦ Zapiši poizvedbo
 Pour le notaire ¦ Za javnog bilježnika ¦ Za notarja
 Recherches faites — {n} ¦ Provedena istraživanja — {n} ¦ Opravljene poizvedbe — {n}
 ＋ Noter une recherche ¦ ＋ Zabilježi istraživanje ¦ ＋ Zapiši poizvedbo
 Où (service, site, mairie…) ¦ Gdje (arhiv, web-mjesto, općina…) ¦ Kje (arhiv, spletišče, občina…)
 Ce qui a été trouvé ¦ Što je pronađeno ¦ Kaj je bilo najdeno
-Écrit un dépouillement dans le 🗓 Journal des recherches (comme « Où chercher »). ¦ Upisuje bilješku u 🗓 Dnevnik istraživanja (kao „Gdje tražiti“). ¦ Vpiše zapisek v 🗓 Dnevnik raziskav (kot „Kje iskati“).
+Écrit un dépouillement dans le 🗓 Journal des recherches (comme « Où chercher »). ¦ Upisuje bilješku u 🗓 Dnevnik istraživanja (kao „Gdje tražiti”). ¦ Vpiše zapisek v 🗓 Dnevnik raziskav (kot „Kje iskati“).
 Recherche notée ¦ Istraživanje zabilježeno ¦ Poizvedba zapisana
 Carte des héritiers ¦ Karta nasljednika ¦ Zemljevid dedičev
 au numéro (BAN) ¦ do kućnog broja (BAN) ¦ do hišne številke (BAN)
@@ -274,7 +274,7 @@ Versions ¦ Verzije ¦ Različice
 Écris ou importe ton contrat ¦ Napiši ili uvezi svoj ugovor ¦ Napiši ali uvozi svojo pogodbo
 Importer un .docx / .txt ¦ Uvezi .docx / .txt ¦ Uvozi .docx / .txt
 Aperçu pour un héritier ¦ Pregled za nasljednika ¦ Predogled za dediča
-{defunt} n’existe pas : le nom du défunt n’est jamais dans un courrier envoyé avant signature. {pourcentage} vient de 💶 « Honoraires d’un contrat ». ¦ {defunt} ne postoji: ime ostavitelja nikad nije u pismu poslanom prije potpisa. {pourcentage} dolazi iz 💶 „Naknada iz ugovora“. ¦ {defunt} ne obstaja: ime zapustnika nikoli ni v pismu, poslanem pred podpisom. {pourcentage} prihaja iz 💶 „Honorar iz pogodbe“.
+{defunt} n’existe pas : le nom du défunt n’est jamais dans un courrier envoyé avant signature. {pourcentage} vient de 💶 « Honoraires d’un contrat ». ¦ {defunt} ne postoji: ime ostavitelja nikad nije u pismu poslanom prije potpisa. {pourcentage} dolazi iz 💶 „Naknada iz ugovora”. ¦ {defunt} ne obstaja: ime zapustnika nikoli ni v pismu, poslanem pred podpisom. {pourcentage} prihaja iz 💶 „Honorar iz pogodbe“.
 version {n} ¦ verzija {n} ¦ različica {n}
 Champ inconnu : {f} (ligne {l}). Corrige-le avant d’enregistrer. ¦ Nepoznato polje: {f} (redak {l}). Ispravi ga prije spremanja. ¦ Neznano polje: {f} (vrstica {l}). Popravi ga pred shranjevanjem.
 % à noter ¦ % za upisati ¦ % za vpis
@@ -418,7 +418,7 @@ Copie protégée par un mot de passe. ¦ Preslika zaštićena lozinkom. ¦ Kopij
 Copie v{n} fabriquée ¦ Preslika v{n} izrađena ¦ Kopija v{n} ustvarjena
 Mouvement supprimé ¦ Kretanje izbrisano ¦ Premik izbrisan
 ⚰️ Décès d’un héritier ¦ ⚰️ Smrt nasljednika ¦ ⚰️ Smrt dediča
-Ce que « ✓ C’est lui » écrit : la fiche sert aussi aux autres dossiers. ¦ Što upisuje „✓ To je ta osoba“: kartica služi i drugim predmetima. ¦ Kaj vpiše „✓ To je ta oseba“: kartica služi tudi drugim zadevam.
+Ce que « ✓ C’est lui » écrit : la fiche sert aussi aux autres dossiers. ¦ Što upisuje „✓ To je ta osoba”: kartica služi i drugim predmetima. ¦ Kaj vpiše „✓ To je ta oseba“: kartica služi tudi drugim zadevam.
 Le décès sur la fiche et le statut du dossier ¦ Smrt na kartici i status u predmetu ¦ Smrt na kartici in status v zadevi
 Seulement le statut du dossier ¦ Samo status u predmetu ¦ Samo status v zadevi
 Les pistes sont montrées à partir de ce score (sur 100). Plus haut : moins de bruit, risque d’en rater. ¦ Tragovi se prikazuju od ovog rezultata (od 100). Više: manje šuma, rizik da se neki propusti. ¦ Sledi se prikažejo od tega rezultata (od 100). Višje: manj šuma, tveganje, da kakšno zgrešiš.
@@ -453,7 +453,7 @@ Un seul registre pour le cabinet ¦ Jedan upisnik za ured ¦ Ena evidenca za pis
 Dans la généalogie des dossiers ¦ U stablu predmeta ¦ V drevesu zadev
 F-2026-0042 (remis à 1 chaque année) ¦ F-2026-0042 (od 1 svake godine) ¦ F-2026-0042 (vsako leto od 1)
 Compteur unique (F-0042) ¦ Jedinstveni brojač (F-0042) ¦ En sam števec (F-0042)
-La ligne « temps passé » proposée sur la facture. ¦ Redak „utrošeno vrijeme“ predložen na računu. ¦ Vrstica „porabljen čas“, predlagana na računu.
+La ligne « temps passé » proposée sur la facture. ¦ Redak „utrošeno vrijeme” predložen na računu. ¦ Vrstica „porabljen čas“, predlagana na računu.
 Temps décoché quand il y a une commission ¦ Vrijeme nije označeno ako postoji provizija ¦ Čas ni označen, če je provizija
 Temps toujours coché ¦ Vrijeme uvijek označeno ¦ Čas vedno označen
 Préfixe des factures. ¦ Prefiks računa. ¦ Predpona računov.
@@ -479,7 +479,7 @@ Les notaires de tes dossiers et contacts ¦ Javni bilježnici tvojih predmeta i 
 Pas de notaires ¦ Bez javnih bilježnika ¦ Brez notarjev
 Le brouillon de contrat écrit par l’app. Un contrat t’engage : fais-le écrire ou relire par ton conseil. ¦ Nacrt ugovora koji je sastavila aplikacija. Ugovor te obvezuje: neka ga sastavi ili provjeri tvoj savjetnik. ¦ Osnutek pogodbe, ki ga je sestavila aplikacija. Pogodba te zavezuje: naj jo sestavi ali preveri tvoj svetovalec.
 Retiré : page vide avec les champs ¦ Uklonjen: prazna stranica s poljima ¦ Odstranjen: prazna stran s polji
-Gardé, marqué « exemple non juridique » ¦ Zadržan, označen „nepravni primjer“ ¦ Ohranjen, označen „nepravni primer“
+Gardé, marqué « exemple non juridique » ¦ Zadržan, označen „nepravni primjer” ¦ Ohranjen, označen „nepravni primer“
 Chaque contrat rangé retient la version utilisée. ¦ Svaki spremljeni ugovor pamti korištenu verziju. ¦ Vsaka vložena pogodba si zapomni uporabljeno različico.
 Toutes les versions gardées ¦ Sve verzije zadržane ¦ Vse različice ohranjene
 Seulement la dernière ¦ Samo posljednja ¦ Samo zadnja
@@ -493,9 +493,9 @@ Décompte imprimable ¦ Obračun za ispis ¦ Obračun za tisk
 🔗 Double preuve ¦ 🔗 Dvostruki dokaz ¦ 🔗 Dvojni dokaz
 Le seuil d’un lien solide. ¦ Prag čvrste veze. ¦ Prag trdne povezave.
 Deux pièces par lien ¦ Dva dokaza po vezi ¦ Dva dokaza na povezavo
-Une seule (signaler seulement « aucune ») ¦ Samo jedan (signaliziraj samo „nijedan“) ¦ Samo eden (opozori samo na „nobenega“)
-Dans la liste « avant de remettre ». ¦ Na popisu „prije predaje“. ¦ Na seznamu „pred predajo“.
-« À revoir » (n’empêche rien) ¦ „Za pregled“ (ništa ne blokira) ¦ „Za pregled“ (nič ne blokira)
+Une seule (signaler seulement « aucune ») ¦ Samo jedan (signaliziraj samo „nijedan”) ¦ Samo eden (opozori samo na „nobenega“)
+Dans la liste « avant de remettre ». ¦ Na popisu „prije predaje”. ¦ Na seznamu „pred predajo“.
+« À revoir » (n’empêche rien) ¦ „Za pregled” (ništa ne blokira) ¦ „Za pregled“ (nič ne blokira)
 Bloquant ¦ Blokirajuće ¦ Blokirajoče
 🗓 Dates importantes ¦ 🗓 Važni datumi ¦ 🗓 Pomembni datumi
 Les rappels proposés pour une nouvelle date (réglables pour chaque date). L’app ne calcule aucun délai légal. ¦ Podsjetnici predloženi za novi datum (podesivi po datumu). Aplikacija ne računa nikakav zakonski rok. ¦ Opomniki, predlagani za nov datum (nastavljivi po datumu). Aplikacija ne računa nobenega zakonskega roka.
@@ -595,10 +595,10 @@ Où as-tu cherché ? ¦ Gdje si tražio? ¦ Kje si iskal?
 Quelque chose a été ajouté depuis la fusion : elle ne peut plus être annulée. ¦ Nešto je dodano nakon spajanja: više se ne može poništiti. ¦ Od združitve je bilo nekaj dodano: ni je več mogoče razveljaviti.
 Seule une facture émise peut être payée. ¦ Platiti se može samo izdani račun. ¦ Plačati je mogoče le izdan račun.
 Taux de TVA incorrect (ex. : le taux que t’a indiqué ton comptable). ¦ Neispravna stopa PDV-a (npr.: stopa koju ti je dao knjigovođa). ¦ Neveljavna stopnja DDV (npr.: stopnja, ki ti jo je dal računovodja).
-Type d’événement « Décès » introuvable. ¦ Vrsta događaja „Smrt“ nije pronađena. ¦ Vrste dogodka „Smrt“ ni bilo mogoče najti.
+Type d’événement « Décès » introuvable. ¦ Vrsta događaja „Smrt” nije pronađena. ¦ Vrste dogodka „Smrt“ ni bilo mogoče najti.
 Un avoir corrige une facture émise. ¦ Odobrenje ispravlja izdani račun. ¦ Dobropis popravi izdan račun.
 Un devis accepté ne se modifie plus. ¦ Prihvaćena ponuda više se ne mijenja. ¦ Sprejeta ponudba se ne spreminja več.
-« D’où vient cette date » est obligatoire. ¦ „Odakle je ovaj datum“ je obavezno. ¦ „Od kod je ta datum“ je obvezno.
+« D’où vient cette date » est obligatoire. ¦ „Odakle je ovaj datum” je obavezno. ¦ „Od kod je ta datum“ je obvezno.
 Échange introuvable. ¦ Kontakt nije pronađen. ¦ Stik ni najden.
 💶 Un reversement reste en attente : archiver quand même ? ¦ 💶 Isplata još čeka: ipak arhivirati? ¦ 💶 Izplačilo še čaka: vseeno arhiviram?
 🔐 Archive protégée : tape son mot de passe. ¦ 🔐 Zaštićena arhiva: upiši njezinu lozinku. ¦ 🔐 Zaščiten arhiv: vpiši njegovo geslo.
@@ -607,8 +607,8 @@ J−{n} ¦ D−{n} ¦ D−{n}
 =descendant rattaché ¦ pridruženi potomak|pridružena potomka|pridruženih potomaka ¦ pripeti potomec|pripeta potomca|pripeti potomci|pripetih potomcev
 =échange noté ¦ zabilježeni kontakt|zabilježena kontakta|zabilježenih kontakata ¦ zapisan stik|zapisana stika|zapisani stiki|zapisanih stikov
 # corrections : préfixes, émission datée du jour, INSEE, fiches verrouillées, registre partagé
-le même jour que le défunt, ou une date incomplète : l’ordre des décès n’est pas connu ; le statut reste « Inconnu », à vérifier sur les actes. ¦ isti dan kao ostavitelj ili nepotpun datum: redoslijed smrti nije poznat; status ostaje „Nepoznato”, provjeri u ispravama. ¦ isti dan kot zapustnik ali nepopoln datum: vrstni red smrti ni znan; stanje ostane «Neznano«, preveri v listinah.
-Sur la fiche de {n} : un décès en {d} (date incomplète dans le fichier), source « Fichier des personnes décédées (INSEE) », avec la date du relevé. ¦ Na zapisu za {n}: smrt {d}. (nepotpun datum u datoteci), izvor „Datoteka umrlih osoba (INSEE)”, s datumom očitanja. ¦ Na kartici {n}: smrt leta {d} (nepopoln datum v datoteki), vir «Datoteka umrlih oseb (INSEE)«, z datumom odčitka.
+le même jour que le défunt, ou une date incomplète : l’ordre des décès n’est pas connu ; le statut reste « Inconnu », à vérifier sur les actes. ¦ isti dan kao ostavitelj ili nepotpun datum: redoslijed smrti nije poznat; status ostaje „Nepoznato”, provjeri u ispravama. ¦ isti dan kot zapustnik ali nepopoln datum: vrstni red smrti ni znan; stanje ostane »Neznano«, preveri v listinah.
+Sur la fiche de {n} : un décès en {d} (date incomplète dans le fichier), source « Fichier des personnes décédées (INSEE) », avec la date du relevé. ¦ Na zapisu za {n}: smrt {d}. (nepotpun datum u datoteci), izvor „Datoteka umrlih osoba (INSEE)”, s datumom očitanja. ¦ Na kartici {n}: smrt leta {d} (nepopoln datum v datoteki), vir »Datoteka umrlih oseb (INSEE)«, z datumom odčitka.
 Ce préfixe est déjà celui des factures, des avoirs ou des devis : choisis-en un autre (les trois doivent être différents). ¦ Taj prefiks već imaju računi, odobrenja ili ponude: odaberi drugi (sva tri moraju biti različita). ¦ To predpono že imajo računi, dobropisi ali ponudbe: izberi drugo (vse tri morajo biti različne).
 Préfixe refusé : de 1 à 6 lettres ou chiffres, sans accent. ¦ Prefiks odbijen: od 1 do 6 slova ili znamenki, bez dijakritika. ¦ Predpona zavrnjena: od 1 do 6 črk ali številk, brez strešic.
 Un seul registre : numérotation continue même si les dossiers sont dans plusieurs généalogies. Passer de l’un à l’autre repartirait d’un autre compteur (numéros en double) : ce choix est bloqué dès la première facture émise. ¦ Jedan registar: neprekinuto numeriranje i kad su predmeti u više rodoslovlja. Prelazak bi krenuo od drugog brojača (dvostruki brojevi): izbor se zaključava čim se izda prvi račun. ¦ En register: neprekinjeno številčenje, tudi ko so zadeve v več rodovnikih. Prehod bi začel z drugim števcem (podvojene številke): izbira se zaklene ob prvem izdanem računu.
@@ -622,14 +622,14 @@ La dernière pièce émise est datée après aujourd’hui : vérifie la date de
 Une facture émise ne peut plus être modifiée ni supprimée. Pour corriger : un avoir. Émettre la facture ? Elle prend la date du jour et le prochain numéro du registre. ¦ Izdani račun više se ne može mijenjati ni brisati. Za ispravak: odobrenje. Izdati račun? Dobiva današnji datum i sljedeći broj iz registra. ¦ Izdanega računa ni več mogoče spremeniti ali izbrisati. Za popravek: dobropis. Izdam račun? Dobi današnji datum in naslednjo številko registra.
 {n} émise le {d} ¦ {n} izdano {d} ¦ {n} izdano {d}
 Ce devis a déjà sa facture (brouillon ou émise) : ouvre-la dans le registre. ¦ Ova ponuda već ima svoj račun (nacrt ili izdan): otvori ga u registru. ¦ Ta ponudba že ima svoj račun (osnutek ali izdan): odpri ga v registru.
-Fiche verrouillée : le décès n’est pas écrit. Déverrouille la fiche d’abord, ou choisis « Seulement le statut du dossier » dans les réglages. ¦ Zaključan zapis: smrt se ne upisuje. Najprije otključaj zapis ili u postavkama odaberi „Samo status predmeta”. ¦ Zaklenjena kartica: smrt se ne zapiše. Najprej odkleni kartico ali v nastavitvah izberi «Samo stanje zadeve«.
+Fiche verrouillée : le décès n’est pas écrit. Déverrouille la fiche d’abord, ou choisis « Seulement le statut du dossier » dans les réglages. ¦ Zaključan zapis: smrt se ne upisuje. Najprije otključaj zapis ili u postavkama odaberi „Samo status predmeta”. ¦ Zaklenjena kartica: smrt se ne zapiše. Najprej odkleni kartico ali v nastavitvah izberi »Samo stanje zadeve«.
 Fiche verrouillée : les réponses ne sont pas écrites sur la fiche. Déverrouille-la d’abord. ¦ Zaključan zapis: odgovori se ne upisuju. Najprije ga otključaj. ¦ Zaklenjena kartica: odgovori se ne zapišejo na kartico. Najprej jo odkleni.
 Fiche verrouillée : les réponses ne sont pas retirées. Déverrouille-la d’abord. ¦ Zaključan zapis: odgovori se ne uklanjaju. Najprije ga otključaj. ¦ Zaklenjena kartica: odgovori se ne odstranijo. Najprej jo odkleni.
 💶 Un reversement reste en attente, et un héritier a été trop payé (plus reversé que reçu) : archiver quand même ? ¦ 💶 Isplata još čeka, a jedan je nasljednik preplaćen (isplaćeno više nego primljeno): ipak arhivirati? ¦ 💶 Izplačilo še čaka, en dedič pa je dobil preveč (izplačano več kot prejeto): vseeno arhiviram?
 💶 Trop versé : un héritier a reçu plus que ce que le notaire a versé pour lui (reste négatif) : archiver quand même ? ¦ 💶 Preplaćeno: nasljednik je primio više nego što je bilježnik uplatio za njega (negativan ostatak): ipak arhivirati? ¦ 💶 Preveč izplačano: dedič je dobil več, kot je notar nakazal zanj (negativen ostanek): vseeno arhiviram?
 Cette pièce appartient à une généalogie verrouillée par un mot de passe : ouvre-la d’abord. ¦ Ovaj dokument pripada rodoslovlju zaključanom lozinkom: najprije ga otvori. ¦ Ta dokument spada v rodovnik, zaklenjen z geslom: najprej ga odpri.
 Cette généalogie est protégée par un mot de passe : l’archive doit être chiffrée. Choisis un mot de passe pour l’archive. ¦ Ovo je rodoslovlje zaštićeno lozinkom: arhiva mora biti šifrirana. Odaberi lozinku za arhivu. ¦ Ta rodovnik je zaščiten z geslom: arhiv mora biti šifriran. Izberi geslo za arhiv.
-Cette généalogie est protégée par un mot de passe : la copie pour le notaire doit être chiffrée (coche « Mot de passe »). ¦ Ovo je rodoslovlje zaštićeno lozinkom: kopija za bilježnika mora biti šifrirana (označi „Lozinka”). ¦ Ta rodovnik je zaščiten z geslom: kopija za notarja mora biti šifrirana (označi «Geslo«).
+Cette généalogie est protégée par un mot de passe : la copie pour le notaire doit être chiffrée (coche « Mot de passe »). ¦ Ovo je rodoslovlje zaštićeno lozinkom: kopija za bilježnika mora biti šifrirana (označi „Lozinka”). ¦ Ta rodovnik je zaščiten z geslom: kopija za notarja mora biti šifrirana (označi »Geslo«).
 Cette généalogie est protégée par un mot de passe : ce qui en sort est toujours chiffré. ¦ Ovo je rodoslovlje zaštićeno lozinkom: ono što iz njega izlazi uvijek je šifrirano. ¦ Ta rodovnik je zaščiten z geslom: kar zapusti rodovnik, je vedno šifrirano.
 Copie chiffrée · {n} ¦ Šifrirana kopija · {n} ¦ Šifrirana kopija · {n}
 Pièce introuvable. ¦ Dokument nije pronađen. ¦ Dokumenta ni mogoče najti.

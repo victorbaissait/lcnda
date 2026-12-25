@@ -78,7 +78,7 @@ Tour de {name} ¦ Na redu je {name} ¦ Na vrsti je {name}
 Partie terminée ¦ Igra je završena ¦ Igra je končana
 Cases choisies ¦ Odabrana polja ¦ Izbrana polja
 Avancer, reculer ou retour au départ. ¦ Naprijed, natrag ili povratak na start. ¦ Naprej, nazaj ali vrnitev na start.
-Case ¦ Polje ¦ Polje
+Case ¦ Okvir ¦ Okvirček
 Effet ¦ Učinak ¦ Učinek
 Avancer vers… ¦ Naprijed do… ¦ Naprej do…
 Revenir à… ¦ Natrag na… ¦ Nazaj na…
@@ -261,11 +261,11 @@ Est-elle morte à {town} ? ¦ Je li umrla u {town}? ¦ Je umrla v {town}?
 Est-ce du côté de ton père ? ¦ Je li s očeve strane? ¦ Je z očetove strani?
 Est-ce un parent ? ¦ Je li to roditelj? ¦ Je to starš?
 Est-ce un grand-parent ? ¦ Je li to djed ili baka? ¦ Je to stari starš?
-Est-ce un arrière-grand-parent ? ¦ Je li to pradjed ili prabaka? ¦ Je to prastarš?
+Est-ce un arrière-grand-parent ? ¦ Je li to pradjed ili prabaka? ¦ Je to prastari starš?
 Est-ce un ancêtre de la génération {n} ? ¦ Je li to predak iz generacije {n}? ¦ Je to prednik iz rodu {n}?
 Son nom commence-t-il par {letter} ? ¦ Počinje li prezime slovom {letter}? ¦ Se priimek začne s črko {letter}?
 un grand-parent ¦ djed ili baka ¦ stari starš
-un arrière-grand-parent ¦ pradjed ili prabaka ¦ prastarš
+un arrière-grand-parent ¦ pradjed ili prabaka ¦ prastari starš
 un ancêtre de la génération {n} ¦ predak iz generacije {n} ¦ prednik iz rodu {n}
 Naissance de {name} ¦ Rođenje osobe {name} ¦ Rojstvo osebe {name}
 Décès de {name} ¦ Smrt osobe {name} ¦ Smrt osebe {name}
@@ -872,7 +872,7 @@ gardé ¦ zadržana ¦ obdržana
 À {name} : lance les dés. ¦ Na redu je {name}: baci kockice. ¦ Na vrsti je {name}: vrzi kocke.
 {name} joue… ¦ {name} igra… ¦ {name} igra…
 Les dés ¦ Kockice ¦ Kocke
-Relancer ¦ Baci ponovno ¦ Vrzi znova
+Relancer ¦ Podsjeti ¦ Ponovno povprašaj
 Lancer ¦ Baci ¦ Vrzi
 =lancer ¦ bacanje|bacanja|bacanja ¦ met|meta|meti|metov
 =lancer restant ¦ preostalo bacanje|preostala bacanja|preostalih bacanja ¦ preostali met|preostala meta|preostali meti|preostalih metov
@@ -1179,7 +1179,7 @@ les repas nourrissent davantage ¦ obroci više hrane ¦ obroki bolj nasitijo
 le moral de départ est meilleur ¦ početno raspoloženje je bolje ¦ začetno razpoloženje je boljše
 l’histoire du loup qui avait peur du noir ¦ priča o vuku koji se bojao mraka ¦ zgodba o volku, ki se je bal teme
 la légende de la dame blanche du moulin ¦ legenda o bijeloj gospi iz mlina ¦ legenda o beli gospe iz mlina
-le jour où l’oncle a vendu la vache deux fois ¦ dan kad je ujak dvaput prodao kravu ¦ dan, ko je stric dvakrat prodal kravo
+le jour où l’oncle a vendu la vache deux fois ¦ dan kad je stric/ujak dvaput prodao kravu ¦ dan, ko je stric dvakrat prodal kravo
 la grande crue, quand l’eau est montée jusqu’à l’église ¦ velika poplava, kad je voda došla do crkve ¦ velika poplava, ko je voda segla do cerkve
 le bal du 14 juillet où tout le monde s’est rencontré ¦ ples 14. srpnja na kojem su se svi upoznali ¦ ples 14. julija, kjer so se vsi spoznali
 la recette perdue du gâteau de la grand-mère ¦ izgubljeni recept bakina kolača ¦ izgubljeni recept babičinega kolača
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Pospanko/pospanka ¦ Zaspanec/zaspanka
 a besoin de plus de sommeil ¦ treba više sna ¦ potrebuje več spanja
 Sociable ¦ Društven/društvena ¦ Družaben/družabna
 se fait vite des amis ¦ brzo stječe prijatelje ¦ hitro dobi prijatelje
-Solitaire ¦ Samotnjak ¦ Samotar
+Solitaire ¦ Pasijans ¦ Pasjansa
 la foule lui pèse ; dehors, se débrouille mieux ¦ gužva mu teško pada; vani se bolje snalazi ¦ gneča mu je odveč; zunaj se bolje znajde
 Maniaque ¦ Pedant ¦ Pedant
 être sale lui mine le moral ¦ prljavština mu kvari raspoloženje ¦ umazanija mu kvari voljo
@@ -2084,7 +2084,7 @@ Garde sans le chien ¦ Čuvam bez talona ¦ Varujem brez talona
 Garde contre le chien ¦ Čuvam protiv talona ¦ Varujem proti talonu
 Vice-président ¦ Potpredsjednik ¦ Podpredsednik
 Vice-clochard ¦ Podskitnica ¦ Podklošar
-Clochard ¦ Skitnica ¦ Klošar
+Clochard ¦ Zadnji u igri ¦ Hlapec
 Neutre ¦ Neutralno ¦ Nevtralno
 Carré de Valets ¦ Četiri Dečka ¦ Štirje Fantje
 Carré de 9 ¦ Četiri devetke ¦ Štiri devetke

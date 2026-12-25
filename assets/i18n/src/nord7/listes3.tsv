@@ -2050,7 +2050,7 @@ Date et lieu du mariage à recopier. ¦ Dagsetning og staður hjónabandsins sem
 👶 Les enfants ¦ 👶 Börnin
 Enfant n°{nm} ¦ Barn nr. {nm}
 garçon ¦ drengur
-fille ¦ stúlka
+fille ¦ dóttir
 Aucun enfant recopié. ¦ Ekkert barn skrifað upp.
 👥 Autres personnes citées ¦ 👥 Aðrir einstaklingar sem nefndir eru
 Témoin / autre ¦ Vottur / annað
@@ -2240,7 +2240,7 @@ Chaînes : Gravure → états → tirages · Sculpture → modèle → fontes ·
 Chaîne : Œuvre → mouvements → interprétations → enregistrements → parutions ¦ Keðja: Verk → kaflar → flutningar → upptökur → útgáfur
 Scène ¦ Svið
 Chaîne : Œuvre → mise en scène / production → représentations (setlist, distribution du soir) → tournée ¦ Keðja: Verk → uppsetning / framleiðsla → sýningar (lagalisti, leikarar kvöldsins) → tónleikaferð
-Écrit ¦ Ritverk
+Écrit ¦ Skrifað
 Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales ¦ Keðjur: Texti → útgáfur → eintök · Myndasögur: sería → bækur → frumteikningar
 Image animée et son ¦ Hreyfimyndir og hljóð
 Chaîne : Série → saisons → épisodes → diffusions ¦ Keðja: Þáttaröð → seríur → þættir → útsendingar
@@ -2317,7 +2317,7 @@ Commande · mécène ¦ Pöntun · velunnari
 Calculé (ligne) ¦ Reiknað (lína)
 calculé tout seul ¦ reiknað sjálfkrafa
 Personnes et rôles (en ligne) ¦ Einstaklingar og hlutverk (í línu)
-nommé ¦ tilnefnd(ur)
+nommé ¦ skipaður
 médaille d’or ¦ gullverðlaun
 médaille d’argent ¦ silfurverðlaun
 médaille de bronze ¦ bronsverðlaun
@@ -2516,7 +2516,7 @@ Une critique ¦ Gagnrýni
 Œuvres citées ¦ Verk sem vitnað er í
 Une œuvre citée ¦ Verk sem vitnað er í
 Œuvre, disque, film ¦ Verk, plata, kvikmynd
-Rangé ¦ Geymt
+Rangé ¦ Í möppu
 Dédicacé à ¦ Tileinkað
 Un exemplaire de plus ¦ Eitt eintak í viðbót
 Résumé, notes ¦ Ágrip, athugasemdir
@@ -2548,7 +2548,7 @@ En public ¦ Á tónleikum
 Réédition ¦ Endurútgáfa
 réédition ¦ endurútgáfa
 Très bon (VG+) ¦ Mjög gott (VG+)
-Intérieur ¦ Innra umslag
+Intérieur ¦ Að innan
 (toutes éditions) ¦ (allar útgáfur)
 Artiste crédité ¦ Skráður flytjandi
 Format et détails ¦ Snið og nánar

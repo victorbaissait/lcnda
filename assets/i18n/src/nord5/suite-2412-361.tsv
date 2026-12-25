@@ -1,0 +1,1766 @@
+fr ¦ hr ¦ sl
+# diagram source
+Une image annotée : pas de chiffres. ¦ Slika s oznakama: bez brojki. ¦ Označena slika: brez številk.
+# diagram vie
+Fratries ¦ Skupine braće i sestara ¦ Skupine bratov in sester
+Veufs (hommes) ¦ Udovci (muškarci) ¦ Vdovci (moški)
+Veuves (femmes) ¦ Udovice (žene) ¦ Vdove (ženske)
+# diagrams render
+Droite nationale ¦ Nacionalna desnica ¦ Nacionalna desnica
+Non-inscrits ¦ Nepridruženi članovi ¦ Nevključeni
+Premier album ¦ Prvi album ¦ Prvi album
+Dernier album ¦ Posljednji album ¦ Zadnji album
+Dessin impossible ¦ Crtanje nije moguće ¦ Risanje ni mogoče
+{x} (axe de droite) ¦ {x} (desna os) ¦ {x} (desna os)
+Dessin impossible : {x} ¦ Crtanje nije moguće: {x} ¦ Risanje ni mogoče: {x}
+# diagrams
+Couleur choisie ¦ Odabrana boja ¦ Izbrana barva
+Couleur automatique ¦ Automatska boja ¦ Samodejna barva
+Cercle complet (conseil) ¦ Puni krug (vijeće) ¦ Poln krog (svet)
+Petits partis ¦ Male stranke ¦ Majhne stranke
+# dna
+Puce / version ¦ Čip / verzija ¦ Čip / različica
+Consentement, cadre ¦ Pristanak, okvir ¦ Privolitev, okvir
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} i {v} ¦ Sosa {x}-{y}: {z} & {v}
+Grappe {x} ({nom}) ¦ Skupina {x} ({nom}) ¦ Skupina {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Njihovi svjedoci su istog zanimanja ¦ Priče so istega poklica.
+# donnees ouvertes plus
+Romans ¦ Romani ¦ Romani
+# echanges
+Correspondants (registre de courriers) ¦ Dopisnici (registar pošte) ¦ Dopisniki (register pošte)
+Trop gros ¦ Preveliko ¦ Preveliko
+Fichier .ics : naissances, mariages, décès, fêtes ¦ Datoteka .ics: rođenja, vjenčanja, smrti, blagdani ¦ Datoteka .ics: rojstva, poroke, smrti, prazniki
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} odloženo: u njemu se nalazi živa osoba ili povjerljiv zapis. ¦ {x} postavljeno ob stran: vanjo je vključena živa oseba ali zaupen zapis.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} u tvojim medijima: zapis medija se uklanja, bez datoteke. ¦ {x} v tvojih medijih: zapis medija gre, datoteke ni.
+# editorkeys
+Avancer de 10 s ¦ Preskoči 10 s naprijed ¦ Naprej za 10 s
+Reculer de 10 s ¦ Vrati 10 s natrag ¦ Nazaj za 10 s
+Plus fort ¦ Glasnije ¦ Glasneje
+Moins fort ¦ Tiše ¦ Tiše
+Saut de page ¦ Prijelom stranice ¦ Prelom strani
+Tabulation, case suivante, niveau de liste ¦ Tabulator, sljedeća ćelija, razina popisa ¦ Tabulator, naslednja celica, raven seznama
+Coller les valeurs ¦ Zalijepi vrijednosti ¦ Prilepi vrednosti
+Une personne dans la cellule ¦ Jedna osoba u ćeliji ¦ Ena oseba v celici
+Écrire dans la case ¦ Upiši u ćeliju ¦ Piši v celico
+Somme automatique ¦ Automatski zbroj ¦ Samodejna vsota
+Valider et descendre ¦ Potvrdi i idi dolje ¦ Potrdi in pojdi navzdol
+Valider et aller à droite ¦ Potvrdi i idi desno ¦ Potrdi in pojdi desno
+Annuler la saisie ¦ Odustani od unosa ¦ Prekliči vnos
+Lire depuis cette diapositive ¦ Reproduciraj od ovog slajda ¦ Predvajaj od tega diapozitiva
+Lire depuis le début ¦ Reproduciraj od početka ¦ Predvajaj od začetka
+Écrire dans l’objet choisi ¦ Upiši u odabrani objekt ¦ Piši v izbrani predmet
+Ne rien choisir / finir d’écrire ¦ Ništa ne odaberi / završi pisanje ¦ Ne izberi ničesar / končaj pisanje
+Déplacer de 1 point (⇧ : 10) ¦ Pomakni za 1 točku (⇧: 10) ¦ Premakni za 1 točko (⇧: 10)
+Décaler de 1 cm ¦ Pomakni za 1 cm ¦ Zamakni za 1 cm
+Main (en restant appuyé) ¦ Ruka (dok držiš) ¦ Roka (med pritiskom)
+Arrêter le tracé, ne rien choisir ¦ Prekini crtanje, ništa ne odaberi ¦ Ustavi risanje, ne izberi ničesar
+Finir le tracé ¦ Završi putanju ¦ Dokončaj obris
+Pièce (ou tourner l’objet choisi) ¦ Prostorija (ili zakreni odabrani objekt) ¦ Soba (ali zasukaj izbrani predmet)
+Pièce de forme libre ¦ Prostorija slobodnog oblika ¦ Soba prostih oblik
+Reculer (plusieurs fois : plus vite) ¦ Vrati unatrag (više puta: brže) ¦ Nazaj (večkrat: hitreje)
+Arrêter (tenu + J ou L : une image) ¦ Zaustavi (držanje + J ili L: jedan kadar) ¦ Ustavi (držanje + J ali L: en kader)
+Écouter / pause ¦ Slušaj / pauza ¦ Poslušaj / pavza
+Couper la sélection ¦ Izreži odabir ¦ Izreži izbor
+Enregistrer une copie du projet ¦ Spremi kopiju projekta ¦ Shrani kopijo projekta
+Insérer l’heure (transcription) ¦ Umetni vrijeme (transkripcija) ¦ Vstavi čas (prepis)
+Reculer (⇧ : agrandir la sélection) ¦ Natrag (⇧: proširi odabir) ¦ Nazaj (⇧: razširi izbor)
+Avancer (⇧ : agrandir la sélection) ¦ Naprijed (⇧: proširi odabir) ¦ Naprej (⇧: razširi izbor)
+Valider (recadrage, plume) ¦ Potvrdi (kadriranje, pero) ¦ Potrdi (kadriranje, pero)
+Pinceau plus petit ¦ Manji kist ¦ Manjši čopič
+Pinceau plus grand ¦ Veći kist ¦ Večji čopič
+Lasso ¦ Lasso ¦ Lasso
+Réparer (plis, déchirures) ¦ Popravi (nabore, poderotine) ¦ Popravi (gube, raztrganine)
+Déplacer l’objet ¦ Pomakni objekt ¦ Premakni predmet
+Fond / contour ¦ Ispuna / obrub ¦ Ozadje / obris
+Tout le plan de travail ¦ Cijela radna površina ¦ Celotna delovna površina
+Ne rien sélectionner / sortir du groupe ¦ Ništa ne odaberi / izađi iz grupe ¦ Ne izberi ničesar / zapusti skupino
+Terminer le tracé ¦ Završi putanju ¦ Zaključi črto
+Sélection directe ¦ Izravni odabir ¦ Neposredni izbor
+Retourner horizontalement ¦ Okreni vodoravno ¦ Obrni vodoravno
+Retourner verticalement ¦ Okreni okomito ¦ Obrni navpično
+Page suivante › ¦ Sljedeća stranica › ¦ Naslednja stran ›
+Enregistrer le son fini ¦ Spremi gotov zvuk ¦ Shrani dokončan zvok
+Réglages et courbe ¦ Postavke i krivulja ¦ Nastavitve in krivulja
+Redresser l’horizon (tracer une ligne) ¦ Ispravi horizont (povuci liniju) ¦ Poravnaj horizont (nariši črto)
+PDF avec fond perdu et traits de coupe ¦ PDF s prelijevanjem i oznakama reza ¦ PDF z odrezom in oznakami za rez
+Repères et marges ¦ Vodilice i margine ¦ Vodila in robovi
+Autres boutons ¦ Ostali gumbi ¦ Drugi gumbi
+Mon raccourci ¦ Moj prečac ¦ Svoja bližnjica
+# elections
+{x} élections ¦ {x} izbora ¦ {x} volitev
+# employers
+Dirigeants ¦ Rukovoditelji ¦ Vodstvo
+Usine, atelier, magasin ¦ Tvornica, radionica, trgovina ¦ Tovarna, delavnica, trgovina
+Raison sociale complète ¦ Puni registrirani naziv tvrtke ¦ Polno poslovno ime
+Autres noms, enseigne ¦ Ostali nazivi, trgovački naziv ¦ Drugi nazivi, firma
+Forme juridique ¦ Pravni oblik ¦ Pravna oblika
+Site internet ¦ Web-mjesto ¦ Spletna stran
+Logo (adresse d’une image) ¦ Logotip (adresa slike) ¦ Logotip (naslov slike)
+Au moins 3 lettres. ¦ Najmanje 3 slova. ¦ Vsaj 3 črke.
+créée le {x} ¦ osnovana {x} ¦ ustanovljeno {x}
+# enquete photo aides
+Pochoir ¦ Šablona ¦ Šablona
+Reflets ¦ Odsjaji ¦ Odsevi
+Exercices ¦ Vježbe ¦ Vaje
+# enquete photo guides2 data
+Cerceau ¦ Obruč ¦ Obroč
+# enquete photo plaques data
+Je me souviens ¦ Je me souviens ¦ Spominjam se
+# enquete photo plaques
+Coque ¦ Trup ¦ Trup
+# enquete photo
+Visages (sur l’ordinateur) ¦ Lica (na računalu) ¦ Obrazi (v računalniku)
+Essai de police ¦ Test fonta ¦ Preizkus pisave
+# epoque travail
+Les fléaux des cultures ¦ Štetočine usjeva ¦ Nadlege pridelkov
+Grèves des alentours ¦ Štrajkovi u okolici ¦ Stavke v okolici
+# faces
+Impossible de charger le modèle ¦ Model nije moguće učitati ¦ Modela ni mogoče naložiti
+# fiches plus
+12 mars 1916 ¦ 12. ožujka 1916. ¦ 12. marec 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Odlomci, naslovi, popisi, podebljano, kurziv, poveznice ¦ Odstavki, naslovi, seznami, krepko, ležeče, povezave
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Ažurira se sam: zanimanje, mjesto, razdoblje ¦ Samodejno posodobljeno: poklic, kraj, obdobje
+Politique ¦ Politika ¦ Politika
+Bloc indisponible. ¦ Blok nije dostupan. ¦ Blok ni na voljo.
+citation · --- trait ¦ citat · --- crta ¦ citat · --- črta
+{nom} (nouvelle) ¦ {nom} (novo) ¦ {nom} (nova)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ Zračne snimke {x} (IGN, jedna godina) ¦ Zračne fotografije: {x} (IGN, samo eno leto)
+Limites des communes en {x} (IGN, à superposer) ¦ Granice općina {x} (IGN, za preklapanje) ¦ Meje občin v {x} (IGN, za prekrivanje)
+Vienne — photos aériennes de {x} ¦ Beč — zračne snimke {x} ¦ Dunaj — zračne fotografije: {x}
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Bruxelles — zračne snimke {x} (Bruciel) ¦ Bruselj — zračne fotografije: {x} (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Južni Tirol — zračne snimke {x} ¦ Južni Tirol — zračne fotografije {x}
+# genealogies
+Mettre de côté ¦ Odloži ¦ Odloži
+(ouverte : {nom}) ¦ (otvoreno: {nom}) ¦ (odprto: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Grafikoni → Moji grafikoni ¦ Grafi → Moji grafi
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Nema poznate bitke unutar 15 km od ovog mjesta. ¦ V 15 km od tega kraja ni znanih bitk.
+Aucune voie romaine connue à moins de 2 km. ¦ Nema poznatog rimskog puta unutar 2 km. ¦ V 2 km ni znanih rimskih cest.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Nema svjetionika čija je svjetlost dopirala dovde. ¦ Ni svetilnika, čigar svetloba je segala sem.
+# house lib
+Portes ¦ Vrata ¦ Vrata
+Tiroirs ¦ Ladice ¦ Predali
+ex. vers 1880 ¦ npr. oko 1880. ¦ npr. okoli 1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — 3D paketi (namještaj, farma, priroda…) ¦ Quaternius — paketi 3D (pohištvo, kmetija, narava…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Veliko platno 100 F (162 × 130) ¦ Veliko platno 100 F (162 × 130)
+Toile posée à plat au sol ¦ Platno položeno na pod ¦ Platno, položeno na tla
+Toiles empilées contre le mur ¦ Platna složena uz zid ¦ Platna, zložena ob steni
+Porte-toiles (casier à toiles) ¦ Stalak za platna ¦ Stojalo za platna
+Boîte de peinture (ouverte) ¦ Kutija s bojama (otvorena) ¦ Škatla s barvami (odprta)
+Pot de pinceaux ¦ Posuda s kistovima ¦ Lonček s čopiči
+Selle de sculpteur (terre en cours) ¦ Kiparski stalak (glina u radu) ¦ Kiparsko stojalo (glina v delu)
+Sellette de sculpteur avec sculpture ¦ Kiparski taburet s kipom ¦ Kiparski podstavek s kipom
+Établi de menuisier (avec valet) ¦ Stolarski radni stol (sa stezaljkom) ¦ Mizarska miza (s stiskalom)
+Panneau d’outils de menuisier ¦ Ploča sa stolarskim alatom ¦ Plošča z mizarskim orodjem
+Établi bas de cordonnier ¦ Niski radni stol postolara ¦ Nizka mizica čevljarja
+Pied de fer (enclume de cordonnier) ¦ Željezni kalup postolara ¦ Železna noga (čevljarsko kopito)
+Étagère à formes et chaussures ¦ Polica s kalupima i cipelama ¦ Polica s kalupi in čevlji
+Fer à repasser à braises ¦ Pegla na žar ¦ Likalnik na žerjavico
+Planche à repasser ancienne ¦ Stara daska za glačanje ¦ Stara deska za likanje
+Barre à crochets (viande) ¦ Šipka s kukama (meso) ¦ Palica s kavlji (meso)
+Étagère à bocaux de bonbons ¦ Polica s staklenkama bombona ¦ Polica s kozarci bonbonov
+Sacs de grains et de farine ¦ Vreće žita i brašna ¦ Vreče žita in moke
+Établi d’horloger (avec loupe) ¦ Radni stol urara (s lupom) ¦ Urarska miza (z lupo)
+Mur d’horloges en réparation ¦ Zid satova u popravku ¦ Stena ur v popravilu
+Presse à bras (imprimerie) ¦ Ručna preša (tiskara) ¦ Ročna tiskarska stiskalnica
+Casse à caractères (sur son rang) ¦ Kasa sa slovima (na svom mjestu) ¦ Tipkarnica (na svojem mestu)
+Presse à relier (à vis) ¦ Preša za uvez (vijčana) ¦ Stiskalnica za vezavo (vijačna)
+Fauteuil de pose avec appui-tête ¦ Fotelja za pozu s naslonom za glavu ¦ Fotelj za pozo z naslonom za glavo
+Tableau noir sur chevalet ¦ Ploča na stalku ¦ Tabla na stojalu
+Vitrine à instruments ¦ Vitrina s instrumentima ¦ Vitrina z instrumenti
+Miroir et tablette de barbier ¦ Brijačevo zrcalo i polica ¦ Ogledalo in polička brivca
+Paire de meules (moulin) ¦ Par mlinskih kamenova (mlin) ¦ Par mlinskih kamnov (mlin)
+Ruche en paille sur son banc ¦ Slamnata košnica na klupi ¦ Slamnati panj na klopi
+Carreau à dentelle sur pied ¦ Jastuk za čipku na stalku ¦ Blazinica za čipke na stojalu
+Bureau de notaire ¦ Bilježnikov stol ¦ Notarjeva miza
+Lampe de mineur ¦ Rudarska svjetiljka ¦ Rudarska svetilka
+Filets de pêche à sécher ¦ Ribarske mreže na sušenju ¦ Ribiške mreže za sušenje
+Coffre de marin ¦ Pomorski sanduk ¦ Pomorska skrinja
+Tambour du garde champêtre ¦ Bubanj seoskog stražara ¦ Boben poljskega čuvaja
+Affiche encadrée ¦ Uokvireni plakat ¦ Uokvirjen plakat
+Grande affiche encadrée ¦ Veliki uokvireni plakat ¦ Velik uokvirjen plakat
+# house pics
+Cadre peint ¦ Oslikani okvir ¦ Poslikan okvir
+# house plus
+Impossible de lire {x} ¦ Nije moguće pročitati {x} ¦ Ni mogoče brati {x}
+# house
+Choisir, déplacer (V) ¦ Odaberi, pomakni (V) ¦ Izberi, premakni (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Pomakni pogled ili razmaknicu (H) ¦ Premakni pogled ali preslednica (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Pravokutna soba, uključujući zidove (R): povuci ¦ Pravokotna soba, vključno z stenami (R): povleci
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Prazno, stubište, dvostruka visina (O): povuci, bez zidova ¦ Prazno, stopnišče, dvojna višina (O): povleci, brez sten
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Soba slobodnog oblika, bez zidova (P): jedan klik po kutu ¦ Soba poljubne oblike, brez sten (P): en klik na vsak vogal
+Porte (D) : clic sur un mur ¦ Vrata (D): klikni na zid ¦ Vrata (D): klikni na steno
+Fenêtre (F) : clic sur un mur ¦ Prozor (F): klikni na zid ¦ Okno (F): klikni na steno
+Cote, mesure (M) : deux clics ¦ Dimenzija, mjera (M): dva klika ¦ Mera, merjenje (M): dva klika
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Oznaka sa strelicom (E): klikni na točku, pa klikni gdje želiš pisati ¦ Puščična oznaka (E): klikni na točko, nato kam napisati
+Heure (vue 3D) ¦ Vrijeme (3D prikaz) ¦ Čas (3D pogled)
+Mur · ¦ Zid · ¦ Stena ·
+Aile {x} ¦ Krilo {x} ¦ Krilo {x}
+Recensement {x}{y}{z} ¦ Popis stanovništva {x}{y}{z} ¦ Popis {x}{y}{z}
+{x} m sous plafond ¦ {x} m do stropa ¦ {x} m do stropa
+{nom} (couleurs) ¦ {nom} (boje) ¦ {nom} (barve)
+# hypotheses
+Relation familiale ¦ Obiteljska veza ¦ Družinska povezava
+pas de lieu choisi ¦ nije odabrano mjesto ¦ ni izbran kraj
+Retenue ¦ Prihvaćeno ¦ Sprejeto
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Ovaj zapis je zaključan: usporedba se može samo čitati. ¦ Ta zapis je zaklenjen: primerjavo je mogoče samo brati.
+Retenue {x} ¦ Prihvaćeno {x} ¦ Sprejeto {x}
+— fiche mise à jour ({x}) ¦ — zapis ažuriran ({x}) ¦ — zapis posodobljen ({x})
+Réponse « {x} » retirée ¦ Odgovor „{x}” uklonjen ¦ Odgovor »{x}« odstranjen
+Preuve « {nom} » retirée ¦ Dokaz „{nom}” uklonjen ¦ Dokaz »{nom}« odstranjen
+# ia en ligne
+Traduction d’une page du site ¦ Prijevod stranice web-mjesta ¦ Prevod strani spletnega mesta
+# images similaires
+Image vide ¦ Prazna slika ¦ Prazna slika
+Fichier introuvable ({x}) ¦ Datoteka nije pronađena ({x}) ¦ Datoteka ni najdena ({x})
+# imports plus
+Colonne du fichier ¦ Stupac datoteke ¦ Stolpec datoteke
+Je cherche les fiches qui leur ressemblent ¦ Tražim zapise koji im nalikuju ¦ Iščem zapise, ki so jim podobni
+Je cherche si ces personnes sont déjà dans ta base ¦ Provjeravam jesu li ove osobe već u tvojoj bazi ¦ Preverjam, ali so te osebe že v tvoji bazi
+Ligne du tableau ¦ Redak tablice ¦ Vrstica tabele
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Čini se da nijedna od ovih osoba već nije u tvojoj bazi. ¦ Nobena od teh oseb se ne zdi, da je že v tvoji bazi.
+Déjà juste ¦ Već točno ¦ Že pravilno
+Ajouter les coordonnées ¦ Dodaj koordinate ¦ Dodaj koordinate
+Remplacer les coordonnées ¦ Zamijeni koordinate ¦ Zamenjaj koordinate
+? Plusieurs lieux de ce nom ¦ ? Više mjesta s tim nazivom ¦ ? Več krajev s tem imenom
+— lequel ? — ¦ — koje? — ¦ — kateri? —
+Impossible de chercher les fiches : {x} ¦ Nije moguće pretražiti zapise: {x} ¦ Zapisov ni mogoče iskati: {x}
+{x} sur les liens ¦ {x} o poveznicama ¦ {x} o povezavah
+(ligne {x}) ¦ (redak {x}) ¦ (vrstica {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Ništa novo: {x} već je u tvojoj bazi. ¦ Nič novega: {x} je že v tvoji bazi.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} u datoteci {z}) ¦ {x} ({y} v datoteki {z})
+{x} avec d’autres coordonnées ¦ {x} s drugim koordinatama ¦ {x} z drugimi koordinatami
+{x} à choisir ¦ {x} za odabir ¦ {x} za izbiro
+# inattendues3 b
+Temps (minutes) ¦ Vrijeme (minute) ¦ Čas (minute)
+# inattendues3
+Mon enfance ¦ Moje djetinjstvo ¦ Moje otroštvo
+Mon premier travail, mon premier salaire. ¦ Moj prvi posao, moja prva plaća. ¦ Moja prva služba, moja prva plača.
+Notre mariage, notre installation. ¦ Naše vjenčanje, useljenje. ¦ Naša poroka, ustalitev doma.
+Disparu ¦ Nestao ¦ Pogrešan
+# journee
+De la fiche ¦ Iz zapisa ¦ Iz zapisa
+Fiche du métier ¦ Zapis o zanimanju ¦ Zapis poklica
+Le récit s’écrit ¦ Priča se piše ¦ Zgodba se piše
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Orijentiri: {z} ✓ iz zapisa · 📚 referenca (citirani izvor) · 💭 izmišljena rečenica ¦ {nom} {x} {y} Mejniki: {z} ✓ iz zapisa · 📚 sklic (naveden vir) · 💭 izmišljen stavek
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} možda je još među živima: ova priča govori o živoj osobi. Prije dijeljenja zatraži dopuštenje te osobe. ¦ {x} je morda še živ/a: ta zgodba govori o živi osebi. Pred deljenjem prosi za dovoljenje.
+# keynote
+Ligne droite ¦ Ravna crta ¦ Ravna črta
+Voile ¦ Jedrenje ¦ Jadranje
+{x} · {y} × {z} points ¦ {x} · {y} × {z} točaka ¦ {x} · {y} × {z} točk
+{nom} — diapositive {x} ¦ {nom} — slajd {x} ¦ {nom} — diapozitiv {x}
+# layout
+Texte courant ¦ Osnovni tekst ¦ Besedilo
+Titre courant ¦ Tekuće zaglavlje ¦ Tekoča glava
+A-Gabarit ¦ A-predložak ¦ A-Predloga
+Sur-titre ¦ Nadnaslov ¦ Nadnaslov
+Filet haut ¦ Gornja linija ¦ Zgornja črta
+Filet bas ¦ Donja linija ¦ Spodnja črta
+Arbre (suite) ¦ Stablo (nastavak) ¦ Drevo (nadaljevanje)
+Repères (suite) ¦ Orijentiri (nastavak) ¦ Mejniki (nadaljevanje)
+La famille en photos ¦ Obitelj u fotografijama ¦ Družina v slikah
+Le chef de famille ¦ Glava obitelji ¦ Glava družine
+Les enfants (suite) ¦ Djeca (nastavak) ¦ Otroci (nadaljevanje)
+Notre ancêtre commun ¦ Naš zajednički predak ¦ Naš skupni prednik
+Souvenirs de la journée ¦ Uspomene s dana ¦ Spomini na dan
+automatique si vide ¦ automatski ako je prazno ¦ samodejno, če je prazno
+Rectangle (M) ¦ Pravokutnik (M) ¦ Pravokotnik (M)
+Ellipse (L) ¦ Elipsa (L) ¦ Elipsa (L)
+Polygone (Y) ¦ Poligon (Y) ¦ Mnogokotnik (Y)
+Main (H) ¦ Ruka (H) ¦ Roka (H)
+7 mai 1850 ¦ 7. svibnja 1850. ¦ 7. maj 1850
+A Texte ¦ A Tekst ¦ A Besedilo
+Sommaire : styles ¦ Sadržaj: stilovi ¦ Kazalo: slogi
+mm · fond perdu ¦ mm · obrez ¦ mm · rob za obrez
+réf. {x} ¦ ozn. {x} ¦ sklic {x}
+fond perdu {x} mm ¦ obrez {x} mm ¦ rob za obrez {x} mm
+page {x} · ¦ stranica {x} · ¦ stran {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · stranica {x} · {y} × {z} mm · obrez {v} mm · {w} ¦ {nom} · stran {x} · {y} × {z} mm · rob za obrez {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Rječnik ¦ Slovar
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livara 10 sous, 1 200 franaka, 45 NF ¦ 12 livrov 10 soldov, 1 200 frankov, 45 NF
+Meilleur : {a} % ¦ Najbolje: {a} % ¦ Najboljše: {a} %
+# lieux a placer
+Toujours me demander sans proposer ¦ Uvijek me pitaj, bez predlaganja ¦ Vedno me vprašaj, brez predlogov
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Poveži St / Saint, naglaske, crtice, velika slova ¦ Ujemaj St / Saint, naglasna znamenja, vezaje, velike črke
+Plusieurs communes ¦ Više općina ¦ Več občin
+# lightbox layout
+Cote, registre, lien, pages ¦ Signatura, registar, poveznica, stranice ¦ Signatura, register, povezava, strani
+Transcription (OCR, manuscrit, atelier) ¦ Transkripcija (OCR, rukopis, radionica) ¦ Prepis (OCR, rokopis, delavnica)
+Boutons (comparer, tourner, retoucher…) ¦ Gumbi (usporedi, okreni, retuširaj…) ¦ Gumbi (primerjaj, zavrti, retuširaj …)
+Colonne de droite ¦ Desni stupac ¦ Desni stolpec
+Ma visionneuse ¦ Moj preglednik ¦ Moj pregledovalnik
+# links
+marquer comme vues ¦ označi kao viđeno ¦ označi kot ogledano
+Nom de famille seulement (facultatif) ¦ Samo prezime (neobavezno) ¦ Samo priimek (neobvezno)
+40 secondes ¦ 40 sekundi ¦ 40 sekund
+# livrets
+Depuis 2003 (parents, enfants) ¦ Od 2003. (roditelji, djeca) ¦ Od leta 2003 (starši, otroci)
+Mariage religieux ¦ Vjenčanje u crkvi ¦ Cerkvena poroka
+Livret bleu (1877) ¦ Plavi obiteljski list (1877.) ¦ Modra knjižica (1877)
+Livret vert (1975) ¦ Zeleni obiteljski list (1975.) ¦ Zelena knjižica (1975)
+Polices ¦ Fontovi ¦ Pisave
+arrondis ¦ zaobljeni ¦ zaobljeno
+Filets, cadres ¦ Linije, okviri ¦ Črte, okvirji
+Mon livret ¦ Moj obiteljski list ¦ Moja knjižica
+Fiche reliée ¦ Povezani zapis ¦ Vezan zapis
+Mention de mariage ¦ Napomena o vjenčanju ¦ Zaznamek o poroki
+Devant (officier) ¦ Prije (matičar) ¦ Pred (uradnik)
+Page 1 ¦ Stranica 1 ¦ Stran 1
+Enfant n°{x}{y} ¦ Dijete br. {x}{y} ¦ Otrok št. {x}{y}
+Titres {x} ¦ Naslovi {x} ¦ Naslovi {x}
+# lot
+Espaces ¦ Razmaci ¦ Presledki
+Selon ¦ Prema ¦ Po
+Miroir (gauche ↔ droite) ¦ Zrcalo (lijevo ↔ desno) ¦ Zrcalno (levo ↔ desno)
+Retourner (haut ↕ bas) ¦ Okreni (gore ↕ dolje) ¦ Obrni (zgoraj ↕ spodaj)
+# lot10 regles actes
+Les mariages par mois ¦ Vjenčanja po mjesecima ¦ Poroke po mesecih
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Klizišta, odroni, šupljine ¦ Plazovi, usadi, votline
+Les relais de poste autour ¦ Obližnje poštanske postaje ¦ Poštne postaje v bližini
+Avalanches historiques ¦ Povijesne lavine ¦ Zgodovinski plazovi
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (poveznice na Dictionnaire historique de la Suisse) ¦ Wikidata (povezave na Zgodovinski slovar Švice)
+# lot10 voir village
+Sites officiels (liens) ¦ Službene stranice (poveznice) ¦ Uradna spletna mesta (povezave)
+# lot8 ciel metier
+Le jour de son baptême ¦ Na dan krštenja ¦ Na dan njihovega krsta
+Le jour de sa naissance ¦ Na dan rođenja ¦ Na dan njihovega rojstva
+Le jour de son mariage ¦ Na dan vjenčanja ¦ Na dan njihove poroke
+Le jour de sa mort ¦ Na dan smrti ¦ Na dan njihove smrti
+Le jour de son enterrement ¦ Na dan sprovoda ¦ Na dan njihovega pogreba
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0) ¦ {nom} (Wikipedija, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Za ovu općinu nije poznat nijedan vlastelin (u Wikidati). ¦ Za to občino ni znanega gospoda (v Wikidati).
+Aucune foire connue à moins de 15 km. ¦ Nijedan poznati sajam unutar 15 km. ¦ V 15 km ni znanega sejma.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Tour de France nikada nije ovdje startao niti završio. ¦ Tour de France tu nikoli ni startal ali končal.
+Pas d’Exposition universelle ici. ¦ Ovdje nema Svjetske izložbe. ¦ Tu ni bilo svetovne razstave.
+Aucune création connue ici. ¦ Ovdje nije poznata nijedna praizvedba. ¦ Tu ni znane premiere.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedija, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0 ¦ {x} — Wikipedija, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), „kaže se da je isto što” (P460) {x} ¦ Wikidata (CC0), »naj bi bil enak kot« (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Diplomski rad iz farmacije ¦ Doktorska teza iz farmacije
+Thèse de droit ¦ Diplomski rad iz prava ¦ Doktorska teza iz prava
+Thèse vétérinaire ¦ Veterinarski diplomski rad ¦ Veterinarska teza
+Les grands voyages ¦ Velika putovanja ¦ Velika potovanja
+Le prix du sel (avant 1790) ¦ Cijena soli (prije 1790.) ¦ Cena soli (pred 1790)
+L’octroi ¦ Gradska trošarina ¦ Mestna trošarina
+Les journaux du département ¦ Novine departmana ¦ Časopisi departmaja
+Son nom dans toutes les langues ¦ Ime u svim jezicima ¦ Njegovo ime v vseh jezikih
+La planète de son vivant (humains, CO₂, température) ¦ Planet za vremena života (ljudi, CO₂, temperatura) ¦ Planet v njegovem času (ljudje, CO₂, temperatura)
+Les étoiles nouvelles qu’il a pu voir ¦ Nove zvijezde koje su se mogle vidjeti ¦ Nove zvezde, ki jih je morda videl
+Les premières ascensions de son vivant (100 km) ¦ Prvi usponi za vremena života (100 km) ¦ Prvi vzponi v njegovem času (100 km)
+Les célébrités de passage dans ses communes ¦ Poznati posjetitelji u općinama ¦ Znane osebnosti, ki so obiskale njegove občine
+Napoléon, les rois et les grands voyages chez lui ¦ Napoleon, kraljevi i velika putovanja u blizini doma ¦ Napoleon, kralji in velika potovanja v njegovi bližini
+Les compagnons du Tour de France ¦ Compagnons du Tour de France (zanatlije) ¦ Potujoči obrtniki (compagnons) Tour de France
+Ses décorations expliquées ¦ Odlikovanja objašnjena ¦ Njegova odlikovanja, pojasnjena
+Les uniformes de son époque ¦ Uniforme tog vremena ¦ Uniforme njegovega časa
+Les coutumes du mariage dans sa région ¦ Običaji vjenčanja u tom kraju ¦ Poročne navade v njegovi pokrajini
+Le deuil de son temps ¦ Žalovanje u to vrijeme ¦ Žalovanje njegovega časa
+Les nourrices ¦ Dojilje ¦ Dojilje
+Le prix du sel (gabelle) de son pays ¦ Cijena soli (gabela) u tom kraju ¦ Cena soli (gabela) v njegovi deželi
+L’éclairage de sa rue ¦ Rasvjeta ulice ¦ Razsvetljava njegove ulice
+La planète cette année-là ¦ Planet te godine ¦ Planet tistega leta
+Le pape cette année-là ¦ Papa te godine ¦ Papež tistega leta
+Une étoile nouvelle cette année-là ¦ Nova zvijezda te godine ¦ Nova zvezda tistega leta
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Stare fotografije na Europeani ¦ Stare fotografije na Europeani
+Les fleurs sauvages du pays ¦ Lokalno divlje cvijeće ¦ Divje cvetlice naših krajev
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Što se slušalo na fonografu u dvadesetoj godini života ¦ Kaj so slišali na fonografu pri dvajsetih letih
+Les chansons de son enfance ¦ Pjesme iz djetinjstva ¦ Pesmi iz otroštva
+Ses livres d’école ¦ Školske knjige ¦ Šolske knjige iz otroštva
+Les jouets de son enfance ¦ Igračke iz djetinjstva ¦ Igrače iz otroštva
+Les marques nées de son vivant ¦ Marke nastale za života ¦ Znamke, nastale v času življenja
+Les voitures de ses 30 ans ¦ Automobili iz tridesete godine života ¦ Avtomobili tridesetih let
+Le livre de cuisine de son époque ¦ Kuharica iz tog doba ¦ Kuharska knjiga tistega časa
+Lettres et souvenirs de 14-18 de sa commune ¦ Pisma i uspomene iz 1914.–18. iz općine ¦ Pisma in spomini iz let 1914–18 iz občine
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Prevedi pismo. Šalje se: tekst za prijevod. ¦ Prevedi pismo. Poslano: besedilo za prevod.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Pročitaj moju Zotero biblioteku. Ništa se ne šalje. ¦ Preberi mojo knjižnico Zotero. Nič ne odide.
+Un mot de passe d’application de ton agenda. ¦ Lozinka za aplikaciju tvog kalendara. ¦ Aplikacijsko geslo za tvoj koledar.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Pošalji pozivnice za obiteljski susret putem tvoje e-pošte. ¦ Pošlji vabila na srečanje sorodnikov prek tvojega poštnega predala.
+Transcription sur mon serveur ¦ Prijepis na mom poslužitelju ¦ Prepis na mojem strežniku
+Clé de secours de la copie en ligne ¦ Rezervni ključ online kopije ¦ Rezervni ključ spletne kopije
+# meteo
+Gris, de la pluie dans la région ¦ Sivo, u regiji pada kiša ¦ Sivo, v regiji dežuje
+Matin ¦ Jutro ¦ Jutro
+vent ¦ vjetar ¦ veter
+Entre −450 et 8 900 m. ¦ Između −450 i 8 900 m. ¦ Med −450 in 8 900 m.
+Altitude impossible. ¦ Nemoguća nadmorska visina. ¦ Nemogoča višina.
+Inhumé ¦ Pokopan ¦ Pokopan
+carreaux ¦ kvadrati mreže ¦ kvadrati
+vent {x} km/h ¦ vjetar {x} km/h ¦ veter {x} km/h
+{x} l’après-midi ¦ {x} poslijepodne ¦ {x} popoldne
+À l’heure de l’acte (≈ {x}) : {y}. ¦ U vrijeme zapisa (≈ {x}): {y}. ¦ V času zapisa (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — tvoje mjesto {x}{y} ¦ — tvoj kraj {x}{y}
+Carreau {x} ¦ Kvadrat {x} ¦ Kvadrat {x}
+{x} (carte du relief) ¦ {x} (reljefna karta) ¦ {x} (reliefna karta)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (cijela Europa) · ¦ 20CR {x}–{y} (vsa Evropa) ·
+heures depuis {x} ¦ satni podaci od {x} ¦ urni podatki od {x}
+altitudes : {x} de 1°{y} ¦ nadmorske visine: {x} od 1°{y} ¦ višine: {x} od 1°{y}
+# metiers anciens
+Images libres ¦ Slobodne slike ¦ Prosto dostopne slike
+Du même domaine ¦ Iz istog područja ¦ Iz istega področja
+Prendre ces images ¦ Preuzmi ove slike ¦ Vzemi te slike
+Pas dans le dictionnaire ¦ Nema u rječniku ¦ Ni v slovarju
+Exercé par un ancêtre ¦ Obavljao predak ¦ Opravljal predniki
+Ma famille d’abord ¦ Prvo moja obitelj ¦ Najprej moja družina
+Le plus d’ancêtres ¦ Najviše predaka ¦ Največ prednikov
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ „{nom}” još nije u rječniku starih zanimanja. Možeš sam upisati što je radio pomoću „✎ Dopuni zapis”. ¦ »{nom}« še ni v slovarju starih poklicev. Sam lahko zapišeš, s čim se je ukvarjal, s pomočjo »✎ Dopolni zapis«.
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Ovo je i današnje umjetničko zanimanje (službeni popis iz 2015., područje „{x}”). ¦ Je tudi obrt današnjega časa (uradni seznam iz leta 2015, področje »{x}«).
+Fiche « {x} » ¦ Zapis „{x}” ¦ Zapis »{x}«
+**Ses outils** : {x}. ¦ **Alati**: {x}. ¦ **Orodja**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Drugo zanimanje od roditelja ¦ Drug poklic kot pri staršu
+Fils qui reprennent le métier de leur père ¦ Sinovi koji nastavljaju očevo zanimanje ¦ Sinovi, ki nadaljujejo očetov poklic
+Filles qui reprennent le métier de leur mère ¦ Kćeri koje nastavljaju majčino zanimanje ¦ Hčere, ki nadaljujejo materin poklic
+{x} sur {y} ({z} %) ¦ {x} od {y} ({z} %) ¦ {x} od {y} ({z} %)
+# modeles blocs
+Lien avec la personne ¦ Veza s osobom ¦ Odnos do osebe
+Lieu de l’enregistrement ¦ Mjesto upisa ¦ Kraj zapisa
+Militaire (registre matricule) ¦ Vojnik (vojni matični registar) ¦ Vojak (vojaški matični register)
+Parcours sur la carte ¦ Ruta na karti ¦ Pot na zemljevidu
+Blessures, maladies ¦ Ozljede, bolesti ¦ Rane, bolezni
+Compagnon d’armes ¦ Suborac ¦ Soborec
+Premier lieu de vie à l’arrivée ¦ Prvo mjesto boravka po dolasku ¦ Prvi kraj bivanja ob prihodu
+Nationalité notée ¦ Zabilježeno državljanstvo ¦ Zabeleženo državljanstvo
+Ménage (qui vit avec lui ou elle) ¦ Kućanstvo (tko živi s osobom) ¦ Gospodinjstvo (kdo živi skupaj)
+Part reçue ¦ Primljeni udio ¦ Prejeti delež
+Valeur de la part ¦ Vrijednost udjela ¦ Vrednost deleža
+Biens transmis ¦ Preneseno imanje ¦ Prenesena posest
+Témoin (2) ¦ Svjedok (2) ¦ Priča (2)
+Dispense ¦ Oslobođenje ¦ Oprostitev
+Récit de la noce ¦ Opis vjenčanja ¦ Opis poroke
+Baptême le ¦ Krštenje dana ¦ Krst dne
+Église, paroisse ¦ Crkva, župa ¦ Cerkev, župnija
+Sage-femme, déclarant ¦ Babica, prijavitelj ¦ Babica, prijavitelj
+Prénoms donnés ¦ Dana imena ¦ Podeljena imena
+Pêche, campagne ¦ Ribolov, plovidba ¦ Ribolov, plovba
+Rôle d’équipage, photos ¦ Popis posade, fotografije ¦ Seznam posadke, fotografije
+Usine, atelier ¦ Tvornica, radionica ¦ Tovarna, delavnica
+Livret ouvrier, matricule ¦ Radna knjižica, matični broj ¦ Delavska knjižica, matična številka
+Syndicat, mutuelle ¦ Sindikat, uzajamno društvo ¦ Sindikat, društvo za pomoč
+Accidents, grèves, souvenirs ¦ Nesreće, štrajkovi, uspomene ¦ Nesreče, stavke, spomini
+Photos, fiches de paie ¦ Fotografije, platne liste ¦ Fotografije, plačilne liste
+Terres (telles qu’écrites) ¦ Zemlje (kako su zapisane) ¦ Zemljišča (kot so zapisana)
+Ferme, lieu-dit ¦ Farma, zaselak ¦ Kmetija, zaselek
+Cultures, bêtes ¦ Usjevi, stoka ¦ Pridelki, živina
+Parcelles du cadastre ¦ Katastarske čestice ¦ Parcele katastra
+Récoltes, années difficiles ¦ Žetve, teške godine ¦ Pridelki, težka leta
+Photos, baux ¦ Fotografije, zakupni ugovori ¦ Fotografije, najemne pogodbe
+Charge ¦ Dužnost ¦ Služba
+Nommé le ¦ Imenovan dana ¦ Imenovan dne
+Lieu, ressort, paroisse ¦ Mjesto, nadležnost, župa ¦ Kraj, pristojnost, župnija
+Vue de la carte, cachet de la poste ¦ Prikaz na razglednici, poštanski žig ¦ Pogled na razglednico, poštni žig
+Candidat A ¦ Kandidat A ¦ Kandidat A
+Candidat B ¦ Kandidat B ¦ Kandidat B
+Lieu supposé ¦ Pretpostavljeno mjesto ¦ Domnevni kraj
+Registres vus ¦ Pregledani registri ¦ Pregledani registri
+Depuis quand ¦ Od kada ¦ Od kdaj
+Pays, région d’origine ¦ Zemlja, regija podrijetla ¦ Država, regija izvora
+Arrivé vers ¦ Doselio približno ¦ Prispel okoli
+Raison du départ ¦ Razlog odlaska ¦ Razlog za odhod
+Le régiment ¦ Pukovnija ¦ Polk
+Soldats de la famille ¦ Vojnici u obitelji ¦ Vojaki v družini
+Diocèse, département ¦ Biskupija, departman ¦ Škofija, departma
+Registres depuis ¦ Registri od ¦ Registri od
+Le domaine ¦ Imanje ¦ Posest
+Victimes ¦ Žrtve ¦ Žrtve
+Conditions d’accès ¦ Uvjeti pristupa ¦ Pogoji dostopa
+Enseigne, raison sociale ¦ Natpis, tvrtka ¦ Napis, firma
+Adresse de la boutique ou de l’atelier ¦ Adresa dućana ili radionice ¦ Naslov trgovine ali delavnice
+Patente (classe, montant) ¦ Porez na obrt (razred, iznos) ¦ Obrtno dovoljenje (razred, znesek)
+Registre du commerce (numéro, greffe) ¦ Trgovački registar (broj, sud) ¦ Trgovinski register (številka, sodišče)
+Apprenti ¦ Šegrt ¦ Vajenec
+Clients, produits, souvenirs ¦ Kupci, proizvodi, uspomene ¦ Stranke, izdelki, spomini
+Photos, factures, en-têtes ¦ Fotografije, računi, zaglavlja ¦ Fotografije, računi, glave dopisov
+Postes ¦ Pošta ¦ Pošta
+Instruction publique ¦ Javno obrazovanje ¦ Javno šolstvo
+Gendarmerie ¦ Žandarmerija ¦ Orožniki
+Douanes ¦ Carina ¦ Carina
+Eaux et forêts ¦ Vode i šume ¦ Vode in gozdovi
+Chemins de fer ¦ Željeznice ¦ Železnice
+Préfecture, mairie ¦ Prefektura, općina ¦ Prefektura, občinska hiša
+Poste, résidence ¦ Radno mjesto, mjesto boravka ¦ Delovno mesto, prebivališče
+Dossier de carrière (cote) ¦ Dosje službe (signatura) ¦ Karierna mapa (signatura)
+Ses postes sur la carte ¦ Njegove službe na karti ¦ Njegove službene postaje na zemljevidu
+Arrêtés, photos ¦ Rješenja, fotografije ¦ Odloki, fotografije
+Société ¦ Društvo ¦ Društvo
+Nom de la société ¦ Naziv društva ¦ Ime društva
+Fêtes, concours, souvenirs ¦ Svečanosti, natjecanja, uspomene ¦ Prireditve, tekmovanja, spomini
+Photos, cartes de membre, programmes ¦ Fotografije, članske iskaznice, programi ¦ Fotografije, članske izkaznice, programi
+Relevé le ¦ Zabilježeno dana ¦ Prebrano dne
+Peine, décision ¦ Kazna, odluka ¦ Kazen, odločitev
+Jugement, articles ¦ Presuda, članci ¦ Sodba, članki
+Surface (telle qu’écrite) ¦ Površina (kako je zapisana) ¦ Površina (kot je zapisana)
+Acheteur ou vendeur ¦ Kupac ili prodavatelj ¦ Kupec ali prodajalec
+Camp, centre, lieu d’accueil ¦ Logor, centar, prihvatilište ¦ Taborišče, center, sprejemni kraj
+Parti ou pris le ¦ Otišao ili uzet dana ¦ Odšel ali prevzet dne
+Revenu le ¦ Vratio se dana ¦ Vrnil se dne
+Matricule, numéro ¦ Matični broj, broj ¦ Matična številka, številka
+Les lieux étape par étape ¦ Mjesta korak po korak ¦ Kraji korak za korakom
+Lettres, récit, conditions ¦ Pisma, priča, uvjeti ¦ Pisma, zgodba, pogoji
+Fiches, lettres, photos ¦ Kartoteke, pisma, fotografije ¦ Kartoteke, pisma, fotografije
+Valeur telle qu’écrite ¦ Vrijednost kako je zapisana ¦ Vrednost, kot je zapisana
+Apports de l’époux ¦ Ženidbeni prilog mladoženje ¦ Prispevek ženina
+Apports de l’épouse ¦ Ženidbeni prilog mlade ¦ Prispevek neveste
+Apprentissage du ¦ Naukovanje od ¦ Vajeništvo od
+Apprentissage jusqu’au ¦ Naukovanje do ¦ Vajeništvo do
+Outils et gestes ¦ Alati i postupci ¦ Orodja in postopki
+Corporation, compagnonnage, livret ¦ Ceh, bratstvo kalfi, knjižica ¦ Ceh, pomočništvo, knjižica
+Explication (lien) ¦ Objašnjenje (poveznica) ¦ Pojasnilo (povezava)
+Acte, certificat ¦ Zapis, potvrda ¦ Akt, potrdilo
+Voisin ou voisine ¦ Susjed(ka) ¦ Sosed ali soseda
+Maison, numéro ¦ Kuća, broj ¦ Hiša, številka
+Ce qu’on sait de lui ou d’elle ¦ Što se zna o toj osobi ¦ Kaj vemo o tej osebi
+Comment il l’a reçu ¦ Kako je to dobiveno ¦ Kako je to prejela
+Puis transmis à ¦ Zatim prenesen na ¦ Nato predano
+Qui est qui (n° 1, n° 2…) ¦ Tko je tko (br. 1, br. 2…) ¦ Kdo je kdo (št. 1, št. 2…)
+# monde
+Tout son département ¦ Cijeli departman ¦ Ves njegov departma
+On cherche ce qui se passait autour ¦ Tražimo što se događalo u okolini ¦ Iščemo, kaj se je dogajalo okoli
+Supprimer cet événement ¦ Izbriši ovaj događaj ¦ Izbriši ta dogodek
+7 mai 1925, vers 1784 ¦ 7. svibnja 1925., oko 1784. ¦ 7 maj 1925, okoli 1784
+Monographie communale, journal ¦ Općinska monografija, časopis ¦ Občinska monografija, časopis
+Ma commune ¦ Moja općina ¦ Moja občina
+Les plus anciens d’abord ¦ Najstariji prvo ¦ Najprej najstarejši
+Les plus récents d’abord ¦ Najnoviji prvo ¦ Najprej najnovejši
+# montage plus
+Comme il est (pas de changement) ¦ Kako jest (bez promjene) ¦ Kot je (brez sprememb)
+Synchronisation {a}/{b}… ¦ Sinkronizacija {a}/{b}… ¦ Sinhronizacija {a}/{b}…
+# more
+Famines ¦ Gladi ¦ Lakote
+Hivers terribles ¦ Strašne zime ¦ Strašne zime
+Arrestation ¦ Uhićenje ¦ Aretacija
+# more
+12 mars 1943 ¦ 12. ožujka 1943. ¦ 12. marec 1943
+20 mars 1943 ¦ 20. ožujka 1943. ¦ 20. marec 1943
+Devenir ¦ Što je bilo s njima ¦ Kaj se je zgodilo z njimi
+agent P2, chef de groupe, agent de liaison ¦ agent P2, voditelj skupine, kurir za vezu ¦ agent P2, vodja skupine, vezni agent
+juin 1941 ¦ lipnja 1941. ¦ junij 1941
+septembre 1944 ¦ rujna 1944. ¦ september 1944
+Quel graphique ? ¦ Koji grafikon? ¦ Kateri graf?
+Commune, adresse ¦ Općina, adresa ¦ Občina, naslov
+Motif, citation ¦ Razlog dodjele, citat ¦ Razlog, citat
+Contrat de mariage (notaire) ¦ Bračni ugovor (kod bilježnika) ¦ Poročna pogodba (notar)
+Acte, photos ¦ Matični zapis, fotografije ¦ Listina, fotografije
+Correspondant ¦ Dopisnik ¦ Dopisnik
+Page, vue ¦ Stranica, prikaz ¦ Stran, pogled
+Technique, dimensions ¦ Tehnika, dimenzije ¦ Tehnika, dimenzije
+Escales ¦ Luke pristajanja ¦ Postaje
+Nourrice, hospice, Assistance publique. ¦ Dojilja, dom za nahočad, Javna skrb. ¦ Dojilja, zavetišče, javna pomoč.
+Assistance publique ¦ Javna skrb ¦ Javna pomoč
+Dossier, photos ¦ Mapa, fotografije ¦ Mapa, fotografije
+Armoiries, devise, titre. ¦ Grb, geslo, naslov. ¦ Grb, geslo, naslov.
+Photos, lettres ¦ Fotografije, pisma ¦ Fotografije, pisma
+Sorti ¦ Datum odlaska ¦ Odšel
+Compagnon ¦ Suborac ¦ Tovariš
+Cache ¦ Skrovište ¦ Skrivališče
+Cheveux, yeux ¦ Kosa, oči ¦ Lasje, oči
+Recettes, expressions, chansons, surnoms. ¦ Recepti, izreke, pjesme, nadimci. ¦ Recepti, izrazi, pesmi, vzdevki.
+Adresse, quartier ¦ Adresa, četvrt ¦ Naslov, četrt
+Sons seulement ¦ Samo zvukovi ¦ Samo zvoki
+Mon mot de passe ¦ Moja lozinka ¦ Moje geslo
+Copie du ¦ Kopija od ¦ Kopija z dne
+Chiffrement… (quelques secondes) ¦ Šifriranje… (nekoliko sekundi) ¦ Šifriranje… (nekaj sekund)
+recensement particulier ¦ posebni popis stanovništva ¦ posebno popisovanje prebivalstva
+Recensement particulier ¦ Posebni popis stanovništva ¦ Posebno popisovanje prebivalstva
+Commune A → Z ¦ Općina A → Ž ¦ Občina A → Z
+Autres fonds ¦ Ostale podloge ¦ Druge podlage
+Foyers ¦ Kućanstva ¦ Gospodinjstva
+Quel Python utiliser ? ¦ Koji Python koristiti? ¦ Kateri Python uporabiti?
+Nom contient ¦ Ime sadrži ¦ Ime vsebuje
+Divorces 1850–1920 ¦ Razvodi 1850.–1920. ¦ Razveze 1850–1920
+une recherche de la barre de « Tout chercher » ¦ pretraga upisana u traku „Traži sve” ¦ iskanje, vpisano v vrstico »Išči povsod«
+Colonnes à glisser ¦ Povlačenje stupaca ¦ Stolpci za vlečenje
+Retirer de la liste (la fiche n’est pas touchée) ¦ Ukloni s popisa (zapis se ne dira) ¦ Odstrani s seznama (zapis ni prizadet)
+ajoutée à la main ¦ dodano ručno ¦ dodano ročno
+Graphique de ¦ Grafikon od ¦ Graf za
+{nom} (mon bloc) ¦ {nom} (moj blok) ¦ {nom} (moj blok)
+La personne du champ « {x} » ¦ Osoba u polju „{x}” ¦ Oseba v polju »{x}«
+Les {x} mesures ¦ Sva {x} mjerenja ¦ Vseh {x} meritev
+({x} lieux) ¦ ({x} mjesta) ¦ ({x} krajev)
+— installé{x} ¦ — instaliran{x} ¦ — nameščen{x}
+(version {x}) ¦ (verzija {x}) ¦ (različica {x})
+liste « {x} » ¦ popis „{x}” ¦ seznam »{x}«
+{x}. Les colonnes ¦ {x}. Stupci ¦ {x}. Stolpci
+# museum
+Texte au mur ¦ Tekst na zidu ¦ Besedilo na steni
+Mur de gauche ¦ Lijevi zid ¦ Leva stena
+Mur de droite ¦ Desni zid ¦ Desna stena
+Nouvelle salle ¦ Nova dvorana ¦ Nova dvorana
+Petite (10 × 8 m) ¦ Mala (10 × 8 m) ¦ Majhna (10 × 8 m)
+Moyenne (14 × 10 m) ¦ Srednja (14 × 10 m) ¦ Srednja (14 × 10 m)
+Grande (18 × 12 m) ¦ Velika (18 × 12 m) ¦ Velika (18 × 12 m)
+Vu de dessus. ¦ Pogled odozgo. ¦ Pogled od zgoraj.
+Aucune salle pour l’instant ¦ Još nema dvorana ¦ Še ni nobene dvorane
+Supprimer le musée ¦ Izbriši muzej ¦ Izbriši muzej
+Retirer le son ¦ Ukloni zvuk ¦ Odstrani zvok
+Son ajouté. ¦ Zvuk dodan. ¦ Zvok dodan.
+Choisir un objet de famille ¦ Odaberi obiteljski predmet ¦ Izberi družinski predmet
+Ajouter du décor ¦ Dodaj ukras ¦ Dodaj okras
+Ajouter une image ¦ Dodaj sliku ¦ Dodaj sliko
+Cartel ¦ Natpis ¦ Napis
+# musique b
+Artiste de l’album ¦ Izvođač albuma ¦ Izvajalec albuma
+Numéro de piste ¦ Broj zapisa ¦ Številka skladbe
+# oeuvres fiches
+Taille directe ¦ Izravno klesanje ¦ Neposredno klesanje
+Sculptures ¦ Skulpture ¦ Kipi
+Marbre vert de mer, H. 8 cm ¦ Zeleni morski mramor, V. 8 cm ¦ Morsko zeleni marmor, V. 8 cm
+Cachet ¦ Žig ¦ Žig
+Esquisse ¦ Skica ¦ Skica
+Fondeur ¦ Ljevač ¦ Livar
+Fontes ¦ Odljevci ¦ Ulitki
+Fondue ¦ Odliveno ¦ Uliti
+Fonte, tirage ¦ Odljev, naklada ¦ Odlitek, naklada
+Fonte ¦ Odljev ¦ Odlitek
+Fonte posthume ¦ Posmrtni odljev ¦ Posmrtni odlitek
+Affiches ¦ Plakati ¦ Plakati
+Annonce ¦ Najava ¦ Napoved
+Imprimeur ¦ Tiskar ¦ Tiskar
+Autres formats ¦ Ostali formati ¦ Drugi formati
+Exemplaires connus ¦ Poznati primjerci ¦ Znani izvodi
+Affiche de campagne · ¦ Plakat kampanje · ¦ Predvolilni plakat ·
+Musique savante ¦ Ozbiljna glazba ¦ Resna glasba
+Manuscrit ¦ Rukopis ¦ Rokopis
+Partition, manuscrit ¦ Partitura, rukopis ¦ Partitura, rokopis
+Orchestre, ensemble ¦ Orkestar, ansambl ¦ Orkester, zasedba
+Titre, tempo ¦ Naslov, tempo ¦ Naslov, tempo
+Captation ¦ Snimka predstave ¦ Posnetek predstave
+Reprise ¦ Repriza ¦ Ponovitev
+Setlist ¦ Popis skladbi ¦ Seznam skladb
+Inscrite ¦ Upisana ¦ Vpisana
+Techniques ¦ Tehnike ¦ Tehnike
+Dessin, gabarit, devis ¦ Crtež, predložak, predračun ¦ Risba, šablona, predračun
+Affiche de campagne · {x} ¦ Plakat kampanje · {x} ¦ Predvolilni plakat · {x}
+Mise en scène {x} · {y} ¦ Postava {x} · {y} ¦ Režija {x} · {y}
+# oeuvres metiers
+Devoir ¦ Ceh (Devoir) ¦ Cehovsko društvo (Devoir)
+Nom de compagnon ¦ Ime pomoćnika ¦ Vzdevek pomočnika
+Autres titres ¦ Ostali naslovi ¦ Drugi naslovi
+Atelier · entreprise ¦ Radionica · tvrtka ¦ Delavnica · podjetje
+Clients ¦ Kupci ¦ Stranke
+Registre de commandes ¦ Narudžbenica ¦ Register naročil
+# oeuvres types
+Compagnie, troupe ¦ Družina, trupa ¦ Družba, trupa
+Carnet, album ¦ Bilježnica, album ¦ Skicirka, album
+Dimensions (cuvette) ¦ Dimenzije (otisak ploče) ¦ Mere (odtis)
+Cachet, timbre sec ¦ Žig, suhi žig ¦ Žig, suhi žig
+Tirages ¦ Otisci ¦ Odtisi
+Installations ¦ Instalacije ¦ Instalacije
+N° / tirage ¦ Br. / naklada ¦ Št. / naklada
+Collage · assemblage ¦ Kolaž · asemblaž ¦ Kolaž · sestavljanka
+Chantier ¦ Razdoblje rada na gradilištu ¦ Gradbišče
+Adresse, mur ¦ Adresa, zid ¦ Naslov, zid
+Carton de ¦ Karikatura od ¦ Karikatura po
+Donateur ¦ Donator ¦ Donator
+Salle, galerie ¦ Dvorana, galerija ¦ Dvorana, galerija
+Bande originale (disque) ¦ Glazba iz filma (ploča) ¦ Glasba iz filma (plošča)
+Ballets ¦ Baleti ¦ Baleti
+Notation ¦ Notacija ¦ Notacija
+Salles ¦ Dvorane ¦ Prizorišča
+Partenaires ¦ Partneri ¦ Partnerji
+Cirque, compagnie ¦ Cirkus, družina ¦ Cirkus, družba
+Marionnettes ¦ Lutkarstvo ¦ Lutke
+Spectacle de marionnettes ¦ Lutkarska predstava ¦ Lutkovna predstava
+Troupe ¦ Trupa ¦ Trupa
+Langue, parler ¦ Jezik, govor ¦ Jezik, narečje
+Lectures ¦ Čitanja ¦ Branja
+Textes lus ¦ Pročitani tekstovi ¦ Prebrana besedila
+Lecteurs ¦ Čitatelji ¦ Bralci
+Spectacle de rue ¦ Ulična predstava ¦ Uličen nastop
+Spectacles de rue ¦ Ulične predstave ¦ Ulični nastopi
+Nombre de vers ¦ Broj stihova ¦ Število verzov
+Articles ¦ Članci ¦ Članki
+Coupure ¦ Isječak ¦ Izrezek
+Jury ¦ Žiri ¦ Žirija
+Paroles de chanson ¦ Tekst pjesme ¦ Besedilo pesmi
+Livrets ¦ Libreti ¦ Libreti
+Vente, prix ¦ Prodaja, cijena ¦ Prodaja, cena
+Traductions ¦ Prijevodi ¦ Prevodi
+Correspondants ¦ Dopisnici ¦ Dopisniki
+Discours ¦ Govori ¦ Govori
+Discours (texte) ¦ Govor (tekst) ¦ Govor (besedilo)
+Documentaires ¦ Dokumentarni filmovi ¦ Dokumentarni filmi
+Horaire ¦ Termin emitiranja ¦ Termin
+Premier emploi ¦ Prva upotreba ¦ Prva uporaba
+Maison, atelier ¦ Kuća, radionica ¦ Hiša, delavnica
+Cuisson ¦ Pečenje ¦ Žganje
+Broderie · dentelle ¦ Vez · čipka ¦ Vezenje · čipka
+Fils, support ¦ Niti, podloga ¦ Niti, podlaga
+Reliure ¦ Uvez ¦ Vezava
+Relieur ¦ Knjigovezac ¦ Knjigovez
+Instruments ¦ Instrumenti ¦ Instrumenti
+Horloger ¦ Urar ¦ Urar
+Médaille · sceau ¦ Medalja · pečat ¦ Medalja · pečat
+Graveur ¦ Graver ¦ Graver
+Empreinte ¦ Otisak ¦ Odtis
+Module ¦ Promjer ¦ Premer
+Frappe ¦ Udaranje ¦ Kovanje
+# oeuvres types
+Tranche ¦ Rub ¦ Rob
+Transformations ¦ Pretvorbe ¦ Pretvorbe
+Jardin · paysage ¦ Vrt · krajolik ¦ Vrt · krajina
+Jardins ¦ Vrtovi ¦ Vrtovi
+Jardin remarquable ¦ Značajan vrt ¦ Izjemen vrt
+Monuments ¦ Spomenici ¦ Spomeniki
+Sculpteur, architecte ¦ Kipar, arhitekt ¦ Kipar, arhitekt
+Fournisseurs, artisans ¦ Dobavljači, obrtnici ¦ Dobavitelji, obrtniki
+Travaux, mobilier ¦ Radovi, namještaj ¦ Dela, pohištvo
+Entreprise ¦ Tvrtka ¦ Podjetje
+Extension ¦ Proširenje ¦ Razširitev
+Logiciel · application ¦ Softver · aplikacija ¦ Program · aplikacija
+Logiciels ¦ Softveri ¦ Programi
+Heures de travail ¦ Radni sati ¦ Delovne ure
+Marque, sculpteur ¦ Marka, kipar ¦ Znamka, kipar
+Tricot · couture (patron) ¦ Pletivo · šivanje (uzorak) ¦ Pletenje · šivanje (vzorec)
+Fil, tissu ¦ Konac, tkanina ¦ Preja, tkanina
+Fleur, feuillage ¦ Cvijet, lišće ¦ Cvet, listje
+Tenue de ¦ Naslijeđeno od ¦ Izročeno od
+Bouteilles ¦ Boce ¦ Steklenice
+Concentration ¦ Koncentracija ¦ Koncentracija
+Inscription, protection ¦ Upis, zaštita ¦ Vpis, zaščita
+Prix · concours ¦ Nagrada · natječaj ¦ Nagrada · natečaj
+# oeuvres wizard
+Tableau (lignes) ¦ Tablica (retci) ¦ Tabela (vrstice)
+Liens possibles ¦ Moguće veze ¦ Možne povezave
+Premier choix ¦ Prvi izbor ¦ Prva izbira
+m, kg, heures ¦ m, kg, sati ¦ m, kg, ure
+Sous chaque vignette ¦ Ispod svake sličice ¦ Pod vsako sličico
+# oeuvres
+Vitrail ¦ Vitraj ¦ Vitraž
+Morceau · chanson ¦ Skladba · pjesma ¦ Skladba · pesem
+Parution (disque) ¦ Izdanje (ploča) ¦ Izdaja (plošča)
+Autre musique savante ¦ Ostala klasična glazba ¦ Druga klasična glasba
+Organisme, entreprise ¦ Organizacija, tvrtka ¦ Organizacija, podjetje
+Prix, concours ¦ Nagrada, natječaj ¦ Nagrada, natečaj
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Popis umjetnika nije se mogao učitati. ¦ Seznam umetnikov ni bilo mogoče naložiti.
+Par chansons ¦ Po pjesmama ¦ Po pesmih
+Par genre ¦ Po žanru ¦ Po zvrsti
+Par technique ¦ Po tehnici ¦ Po tehniki
+Par lieu de conservation ¦ Po mjestu čuvanja ¦ Po kraju hrambe
+Par sorte de fiche ¦ Po vrsti zapisa ¦ Po vrsti zapisa
+Sans valeur ¦ Bez vrijednosti ¦ Brez vrednosti
+Sans technique ¦ Bez tehnike ¦ Brez tehnike
+Artiste introuvable ¦ Umjetnik nije pronađen ¦ Umetnika ni bilo mogoče najti.
+Choisis un artiste dans la colonne de gauche. ¦ Odaberi umjetnika u lijevom stupcu. ¦ Izberi umetnika v levem stolpcu.
+Mur d’images ¦ Zid slika ¦ Zid slik
+Chanson de {x} ¦ Pjesma iz {x} ¦ Pesem iz {x}
+# onglets documents
+Déjà transcrits ¦ Već prijepisano ¦ Že prepisano
+Pas encore transcrits ¦ Još nije prijepisano ¦ Še ni prepisano
+Transcrit ¦ Prijepisano ¦ Prepisano
+# ou chercher
+Deux parents ¦ Oba roditelja ¦ Oba starša
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — predložio „Gdje tražiti?” ¦ {nom}{x} — {y}{z} — predlagano z »Kje iskati?«
+Chercher sur {x} ¦ Traži na {x} ¦ Išči na {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — predložio „🌍 Gdje tražiti?” za {nom}. ¦ {x}. — predlagano z »🌍 Kje iskati?« za {nom}.
+Voir les {x} autres ¦ Pogledaj ostalih {x} ¦ Poglej še {x}
+# partage
+Sorte de branche ¦ Vrsta grane ¦ Vrsta veje
+Aucune personne vivante dans ce choix ¦ Nema živih osoba u ovom izboru ¦ V tem izboru ni žive osebe
+un fichier .zip à décompresser, puis ouvrir ¦ datoteka .zip koju treba raspakirati, zatim otvoriti ¦ datoteka .zip za razpakiranje, nato odpri
+Ajouter une branche ¦ Dodaj granu ¦ Dodaj vejo
+Je regarde ce qui partirait ¦ Gledam što bi se poslalo ¦ Preverjam, kaj bi bilo poslano
+Je fabrique la copie (les photos sont réduites) ¦ Izrađujem kopiju (fotografije se smanjuju) ¦ Izdelujem kopijo (fotografije so zmanjšane)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} sa strane: u vezi s njima je živa ili povjerljiva osoba ¦ {x} ob strani: z njim je povezana živa ali zaupna oseba
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} sa strane (PDF, zvuk, video ili datoteka nije pronađena) ¦ {x} ob strani (PDF, zvok, video ali datoteka ni najdena)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} iz tekstova (zamijenjeno s „[ime uklonjeno]”) ¦ {nom} iz besedil (zamenjano z »[ime odstranjeno]«)
+# periodicals
+Chapitre, passage ¦ Poglavlje, odlomak ¦ Poglavje, odlomek
+Chapitres, passages ¦ Poglavlja, odlomci ¦ Poglavja, odlomki
+Minutage ¦ Vremenska oznaka ¦ Časovna oznaka
+Pages, minutage ¦ Stranice, vremenska oznaka ¦ Strani, časovna oznaka
+Articles, chapitres, moments ¦ Članci, poglavlja, trenuci ¦ Članki, poglavja, trenutki
+Pages / minutage ¦ Stranice / vremenska oznaka ¦ Strani / časovna oznaka
+acheter ¦ kupi ¦ kupi
+Association, cercle ¦ Udruga, krug ¦ Društvo, krožek
+Sommaire (texte libre) ¦ Sadržaj (slobodan tekst) ¦ Povzetek (prosto besedilo)
+Affiche, vignette ¦ Plakat, sličica ¦ Plakat, sličica
+Annoter ¦ Anotiraj ¦ Opomba
+T Texte ¦ T Tekst ¦ T Besedilo
+Moment (minutage) ¦ Trenutak (vremenska oznaka) ¦ Trenutek (časovna oznaka)
+Dossier, Histoire locale, Entraide ¦ Dosje, lokalna povijest, pomoć čitatelja ¦ Dosje, lokalna zgodovina, pomoč bralcem
+Revues, livres, documentaires ¦ Časopisi, knjige, dokumentarci ¦ Revije, knjige, dokumentarni filmi
+{x} (facultatif) ¦ {x} (neobavezno) ¦ {x} (neobvezno)
+Moment {x} ¦ Trenutak {x} ¦ Trenutek {x}
+# pets
+Élevage ¦ Uzgoj ¦ Vzreja
+† Disparu ¦ † Nestao ¦ † Pogrešan
+Disparus ¦ Nestali ¦ Pogrešani
+Base de famille. ¦ Obiteljska baza. ¦ Družinska baza podatkov.
+Repose ¦ Počiva ¦ Počiva
+Ancêtres communs au père et à la mère ¦ Zajednički preci oca i majke ¦ Skupni predniki očeta in matere
+Titres, expositions, concours ¦ Titule, izložbe, natjecanja ¦ Naslovi, razstave, tekmovanja
+Exposition / concours ¦ Izložba / natjecanje ¦ Razstava / tekmovanje
+Vaccin / traitement ¦ Cjepivo / tretman ¦ Cepivo / zdravljenje
+Laboratoire / lecteur ¦ Laboratorij / čitač ¦ Laboratorij / bralnik
+pas dans la base ¦ nije u bazi ¦ ni v bazi
+Nom officiel ¦ Službeno ime ¦ Uradno ime
+Exposition, concours ¦ Izložba, natjecanje ¦ Razstava, tekmovanje
+Laboratoire, lecteur ¦ Laboratorij, čitač ¦ Laboratorij, bralnik
+Berger allemand ¦ Njemački ovčar ¦ Nemški ovčar
+Habitudes, jeux, tours appris ¦ Navike, igre, naučeni trikovi ¦ Navade, igre, naučeni triki
+Titres et concours ¦ Titule i natjecanja ¦ Naslovi in tekmovanja
+# photo ask
+Visage {x} ¦ Lice {x} ¦ Obraz {x}
+# photo compare
+Clique ¦ Klikni ¦ Klikni
+# photomaps
+1 mois 12 j 3 h ¦ 1 mjesec 12 d 3 h ¦ 1 mesec 12 d 3 h
+Vignettes rondes ¦ Okrugle sličice ¦ Okrogle sličice
+rondes ¦ okrugle ¦ okrogle
+Nombre de pastilles ¦ Broj točkica ¦ Število pik
+Vides ¦ Prazne ¦ Prazne
+Avancer de {x} ¦ Pomakni za {x} ¦ Pomakni naprej za {x}
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} bez datuma: upiši datum (✎) da ih vidiš kroz vrijeme. ¦ {x} brez datuma: vpiši datum (✎), da jih vidiš skozi čas.
+# place photos
+Gravure, dessin ¦ Graviranje, crtež ¦ Graviranje, risba
+Petites annonces ¦ Male oglasi ¦ Male oglasi
+Point {x}, {y} ¦ Točka {x}, {y} ¦ Točka {x}, {y}
+# postcards
+Recto · verso ¦ Lice · poleđina ¦ Sprednja · zadnja stran
+Texte transcrit ¦ Prijepis teksta ¦ Prepisano besedilo
+Envoyée {x} ¦ Poslana {x} ¦ Poslana {x}
+# press ads
+Frais fixes ¦ Fiksne naknade ¦ Fiksne pristojbine
+Premiers mots / lignes gratuits ¦ Prve riječi / retci besplatno ¦ Prve besede / vrstice brezplačno
+Option titre ¦ Opcija naslova ¦ Možnost naslova
+Option gras ¦ Opcija podebljanja ¦ Možnost krepkega tiska
+Remise ¦ Popust ¦ Popust
+Nom (journal, rubrique) ¦ Naziv (list, rubrika) ¦ Ime (časopis, rubrika)
+Recherche de renseignements ¦ Traženje podataka ¦ Iskanje informacij
+Soldat, militaire ¦ Vojnik ¦ Vojak, vojaška oseba
+Paiement ¦ Plaćanje ¦ Plačilo
+{x} parutions × {y} ¦ {x} objava × {y} ¦ {x} objav × {y}
+adhérent {x} ¦ član {x} ¦ član {x}
+# preuve
+Recherches faites ¦ Provedene pretrage ¦ Opravljena iskanja
+originale ¦ original ¦ izvirnik
+Nouvel indice contre ¦ Novi dokaz protiv ¦ Nov dokaz proti
+Comment raisonner ¦ Kako zaključivati ¦ Kako sklepati
+Autre question (dossier de preuve) ¦ Drugo pitanje (dosje dokaza) ¦ Drugo vprašanje (dosje dokazov)
+Sorte de question ¦ Vrsta pitanja ¦ Vrsta vprašanja
+# profils liste
+Nombre de profils ¦ Broj profila ¦ Število profilov
+Profils (ordre, couleur, visibles) ¦ Profili (redoslijed, boja, vidljivi) ¦ Profili (vrstni red, barva, vidnost)
+# profils politique
+Ministre ¦ Ministar ¦ Minister
+Autre fonction ¦ Druga funkcija ¦ Druga funkcija
+Maire ¦ Gradonačelnik ¦ Župan
+Premier ministre ¦ Premijer ¦ Predsednik vlade
+Municipales ¦ Općinski izbori ¦ Občinske volitve
+Syndicat ¦ Sindikat ¦ Sindikat
+Courant, tendance ¦ Struja, tendencija ¦ Struja, smer
+Proposition de loi ¦ Zakonski prijedlog (zastupnički) ¦ Poslanski predlog zakona
+Projet de loi ¦ Vladin zakonski prijedlog ¦ Vladni predlog zakona
+Mandats ¦ Mandati ¦ Mandati
+Mandat, fonction ¦ Mandat, funkcija ¦ Mandat, funkcija
+Circonscription, canton ¦ Izborna jedinica, kanton ¦ Volilna enota, kanton
+Groupe, parti ¦ Skupina, stranka ¦ Skupina, stranka
+Circonscription, commune ¦ Izborna jedinica, općina ¦ Volilna enota, občina
+Adversaires ¦ Protivnici ¦ Nasprotniki
+Profession de foi ¦ Izborni program ¦ Volilni program
+Partis, groupes, commissions ¦ Stranke, skupine, odbori ¦ Stranke, skupine, komisije
+Parti, groupe, commission ¦ Stranka, skupina, odbor ¦ Stranka, skupina, komisija
+Partis ¦ Stranke ¦ Stranke
+Titre, objet ¦ Naslov, predmet ¦ Naslov, predmet
+Femme politique ¦ Političarka ¦ Političarka
+Homme politique ¦ Političar ¦ Politik
+Parcours politique ¦ Politička karijera ¦ Politična pot
+Famille politique ¦ Politička obitelj ¦ Politična družina
+Autres liens ¦ Ostale veze ¦ Druge povezave
+Ouvrages ¦ Djela ¦ Knjige
+Profil politique ¦ Politički profil ¦ Politični profil
+Groupes, commissions ¦ Skupine, odbori ¦ Skupine, komisije
+# profils sport
+Matchs ¦ Utakmice ¦ Tekme
+# profils sport
+Buts ¦ Postignuti golovi ¦ Goli
+Jours de course ¦ Dani utrka ¦ Dnevi tekmovanj
+Sans-faute ¦ Bez pogrešaka ¦ Brez napake
+Combat ¦ Borba ¦ Boj
+KO technique ¦ Tehnički nokaut ¦ Tehnični nokaut
+Courses ¦ Utrke ¦ Dirke
+Meilleurs tours ¦ Najbrži krugovi ¦ Najhitrejši krogi
+Ascensions ¦ Uspona ¦ Vzponi
+Sommets ¦ Vrhovi ¦ Vrhovi
+E-sport ¦ E-sport ¦ E-šport
+Tournois ¦ Turniri ¦ Turnirji
+Essais ¦ Pokušaji ¦ Poskusi
+Pelote basque ¦ Pelota baskijska ¦ Baskovska pelota
+Jeu de paume ¦ Real tennis ¦ Kraljevi tenis
+Concours complet ¦ Concours complet ¦ Konjeniški troboj
+Attelage ¦ Vožnja zaprege ¦ Vožnja s konjsko vprego
+Tarot ¦ Tarot ¦ Tarot
+Moto (vitesse) ¦ Moto (brzina) ¦ Motociklizem (hitrost)
+Cascade de glace ¦ Penjanje po ledu ¦ Plezanje po ledenih slapovih
+Jeux de combat ¦ Borbene igre ¦ Borilne igre
+Tir sportif ¦ Sportsko streljaštvo ¦ Športno streljanje
+Quilles ¦ Kuglanje ¦ Keglji
+— Sport — ¦ — Sport — ¦ — Šport —
+Maillot ¦ Dres ¦ Dres
+Buts, essais, points ¦ Golovi, pokušaji, bodovi ¦ Goli, poskusi, točke
+Capitaine ¦ Kapetan ¦ Kapetan
+Tour, phase ¦ Krug, faza ¦ Krog, faza
+Profil sportif ¦ Sportski profil ¦ Športni profil
+Sportif ¦ Sportaš ¦ Športnik
+Discipline, poste ¦ Disciplina, pozicija ¦ Disciplina, položaj
+Surnoms ¦ Nadimci ¦ Vzdevki
+Colonnes · ¦ Stupci · ¦ Stolpci ·
+Points / Matchs ¦ Bodovi / Utakmice ¦ Točke / Tekme
+# profils
+Mes profils ¦ Moji profili ¦ Moji profili
+Fonction, poste ¦ Funkcija, položaj ¦ Funkcija, položaj
+Militaire · ancien combattant ¦ Vojnik · bivši borac ¦ Vojak · veteran
+Matricule, classe, bureau de recrutement ¦ Matični broj, razred, regrutni ured ¦ Matična številka, letnik, vojaška evidenca
+Blessures, citations ¦ Ozljede, citati ¦ Ranjenci, navedbe
+Blessure, maladie ¦ Ozljeda, bolest ¦ Rana, bolezen
+Corps, centre ¦ Tijelo, centar ¦ Korpus, center
+Exploitation ¦ Gospodarstvo ¦ Kmetija
+Exploitation, ferme ¦ Gospodarstvo, farma ¦ Posestvo, kmetija
+Produits, marques ¦ Proizvodi, marke ¦ Izdelki, znamke
+Syndicat, mouvement, mandat ¦ Sindikat, pokret, mandat ¦ Sindikat, gibanje, mandat
+Poste, administration ¦ Pošta, uprava ¦ Pošta, uprava
+Journal, revue, rubrique ¦ Novine, časopis, rubrika ¦ Časopis, revija, rubrika
+Appareil, navire, ligne ¦ Uređaj, brod, linija ¦ Letalo, ladja, proga
+Voie ¦ Smjer ¦ Pot
+Quoi · De · À ¦ Što · Od · Do ¦ Kaj · Od · Do
+Commun ¦ Zajedničko ¦ Skupno
+1 · Nom ¦ 1 · Ime ¦ 1 · Ime
+3 · Page ¦ 3 · Stranica ¦ 3 · Stran
+Frise de vie ¦ Vremenska crta života ¦ Življenjski trak
+profil ¦ profil ¦ profil
+{x} Page ¦ {x} Stranica ¦ {x} Stran
+{x} PROFILS · SA PAGE ¦ {x} PROFILA · NJIHOVA STRANICA ¦ {x} PROFILI · STRAN
+# questions
+Version imprimable ¦ Verzija za ispis ¦ Različica za tisk
+(relance {x}) ¦ (podsjetnik {x}) ¦ (opomnik {x})
+# records
+Choisie dans un calendrier ¦ Odabrano u kalendaru ¦ Izbrano v koledarju
+Un coût, une durée, un nombre ¦ Trošak, trajanje, broj ¦ Strošek, trajanje ali število
+Une page d’archives, un site ¦ Stranica arhiva ili web-mjesto ¦ Stran arhiva, spletno mesto
+Une fiche de la base ¦ Zapis iz baze ¦ Zapis iz baze
+Plusieurs personnes ¦ Više osoba ¦ Več oseb
+Autant de fiches que l’on veut ¦ Koliko god zapisa želiš ¦ Poljubno število zapisov
+Étapes (sous-liste) ¦ Faze (potpopis) ¦ Faze (podseznam)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Za razdvajanje obrasca („Za koga?”, „Faze”…) ¦ Za ločitev obrazca (»Za koga?«, »Faze«…)
+Ancêtres ou personnes ¦ Preci ili osobe ¦ Predniki ali osebe
+Compte rendu ¦ Izvješće ¦ Poročilo
+Projets de recherche ¦ Istraživački projekti ¦ Raziskovalni projekti
+Marquer résolu ¦ Označi kao riješeno ¦ Označi kot rešeno
+Marquer passé ¦ Označi kao prošlo ¦ Označi kot opravljeno
+Nouveau rendez-vous ¦ Novi termin ¦ Nov sestanek
+(obligatoire) ¦ (obavezno) ¦ (obvezno)
+fait le ¦ izvršeno ¦ opravljeno dne
+C’est dans « {x} ». ¦ Nalazi se u „{x}”. ¦ Je v »{x}«.
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Odaberi više ćelija (klik, zatim Shift + klik) ¦ Izberi več celic (klik, nato Shift + klik)
+Ordre verrouillé ¦ Zaključani redoslijed ¦ Zaklenjen vrstni red
+Ordre libre (glisser) ¦ Slobodan redoslijed (povlačenje) ¦ Prosto razvrščanje (povleci)
+# recueils
+Photos 2015 ¦ Fotografije 2015 ¦ Fotografije 2015
+Rattachements ¦ Poveznice ¦ Povezave
+Transcrite ¦ Prepisano ¦ Prepisano
+Dossier de tri ¦ Mapa za razvrstavanje ¦ Mapa za razvrščanje
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, stranica 3, slovo B ¦ f° 12 r°, stran 3, črka B
+Assembler ¦ Spoji ¦ Združi
+Ligne vide ¦ Prazan redak ¦ Prazna vrstica
+mars 2015 ¦ ožujak 2015 ¦ marec 2015
+Appareil, conditions, pages manquantes ¦ Uređaj, uvjeti, nedostajuće stranice ¦ Aparat, pogoji, manjkajoče strani
+Quelles pages ? ¦ Koje stranice? ¦ Katere strani?
+Pages manquantes ¦ Nedostajuće stranice ¦ Manjkajoče strani
+Chapitres et sous-chapitres, avec leur avancement ¦ Poglavlja i potpoglavlja s napretkom ¦ Poglavja in podpoglavja z napredkom
+pages · ⭐ ¦ stranice · ⭐ ¦ strani · ⭐
+Photos {x} ¦ Fotografije {x} ¦ Fotografije {x}
+LIGNE {x}{y} ¦ REDAK {x}{y} ¦ VRSTICA {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} stranica · ⭐ {z} ¦ {x} / {y} strani · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Pronađi web-mjesto arhiva ¦ Poišči spletno mesto arhivov
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Web poveznice ¦ Spletne povezave
+Page internet ¦ Web stranica ¦ Spletna stran
+Chapitre 1 ¦ Poglavlje 1 ¦ Poglavje 1
+Chapitre 2 ¦ Poglavlje 2 ¦ Poglavje 2
+Chapitre 3 ¦ Poglavlje 3 ¦ Poglavje 3
+Partie 1 ¦ Dio 1 ¦ Del 1
+Chapitre 4 ¦ Poglavlje 4 ¦ Poglavje 4
+Chapitre 5 ¦ Poglavlje 5 ¦ Poglavje 5
+Chapitre 6 ¦ Poglavlje 6 ¦ Poglavje 6
+Entretiens ¦ Razgovori ¦ Pogovori
+Documentation ¦ Dokumentacija ¦ Dokumentacija
+Salle 1 ¦ Dvorana 1 ¦ Dvorana 1
+Salle 2 ¦ Dvorana 2 ¦ Dvorana 2
+Salle 3 ¦ Dvorana 3 ¦ Dvorana 3
+Textes de salle ¦ Tekstovi za dvoranu ¦ Besedila dvoran
+Sorte de projet ¦ Vrsta projekta ¦ Vrsta projekta
+format ¦ format ¦ oblika
+Aucun projet pour l’instant ¦ Još nema projekata ¦ Zaenkrat še ni projektov
+Texte contenu ¦ Sadržani tekst ¦ Vsebovano besedilo
+Titre : A → Z ¦ Naslov: A → Z ¦ Naslov: A → Z
+Titre : Z → A ¦ Naslov: Z → A ¦ Naslov: Z → A
+Auteur : A → Z ¦ Autor: A → Z ¦ Avtor: A → Z
+mots · ¦ riječi · ¦ besed ·
+Derniers changements ¦ Posljednje promjene ¦ Zadnje spremembe
+Sites internet ¦ Web-mjesta ¦ Spletna mesta
+Auteur, graveur ¦ Autor, graver ¦ Avtor, graver
+Fichiers joints (PDF, scans, photos) ¦ Priložene datoteke (PDF, skenovi, fotografije) ¦ Priloge (PDF, skeni, fotografije)
+Nom, titre, commune ¦ Ime, naslov, općina ¦ Ime, naslov, občina
+Personne de ta base ¦ Osoba iz tvoje baze ¦ Oseba iz tvoje baze
+Commune, adresse, monument ¦ Općina, adresa, spomenik ¦ Občina, naslov, spomenik
+Impression impossible ¦ Ispis nije moguć ¦ Tiskanje ni mogoče
+Auteur(s) ¦ Autor(i) ¦ Avtor(ji)
+masquer ¦ sakrij ¦ skrij
+Mon plan ¦ Moj plan ¦ Moj načrt
+Titre, Sujet, Nom ¦ Naslov, tema, ime ¦ Naslov, tema, ime
+{x}{y} mots · {z} ¦ {x}{y} riječi · {z} ¦ {x}{y} besed · {z}
+Champs ({x}) ¦ Polja ({x}) ¦ Polja ({x})
+Dossier ouvert {x} ¦ Otvorena mapa {x} ¦ Odprta mapa {x}
+# retouch gomme
+Gomme magique ¦ Magična gumica ¦ Čarobni radirka
+# retouch simple
+Retoucher celle-ci ¦ Retuširaj ovu ¦ Retuširaj to
+Retouche rapide ¦ Brzo retuširanje ¦ Hitro retuširanje
+Pivoter de 180° ¦ Zakreni za 180° ¦ Zavrti za 180°
+# sante
+Page, cote, passage ¦ Stranica, signatura, odlomak ¦ Stran, signatura, mesto
+acte n° 12, lettre de 1921 ¦ zapis br. 12, pismo iz 1921. ¦ zapis št. 12, pismo iz leta 1921
+Listes · Personnes et familles ¦ Popisi · Osobe i obitelji ¦ Seznami · Osebe in družine
+Grande famille de maladies ¦ Velika obitelj bolesti ¦ Velika skupina bolezni
+# sauvegarde
+Aussi à la fermeture ¦ Također pri zatvaranju ¦ Tudi ob zaprtju
+Sauvegarde automatique impossible. ¦ Automatska sigurnosna kopija nije moguća. ¦ Samodejno shranjevanje ni mogoče.
+Partenaire 1 ¦ Partner 1 ¦ Partner 1
+Partenaire 2 ¦ Partner 2 ¦ Partner 2
+Cet ordinateur ¦ Ovo računalo ¦ Ta računalnik
+Deux ordinateurs {x} ¦ Dva računala {x} ¦ Dva računalnika {x}
+# scene actor
+Le rôle ¦ Uloga ¦ Vloga
+Campagne, produit ¦ Kampanja, proizvod ¦ Kampanja, izdelek
+Anecdote, souvenirs ¦ Anegdota, uspomene ¦ Anekdota, spomini
+Personnage A → Z ¦ Lik A → Z ¦ Lik A → Z
+Rôles du soir (représentations) ¦ Večernje uloge (predstave) ¦ Večerne vloge (predstave)
+cachet ¦ žig ¦ žig
+Tournage ¦ Snimanje ¦ Snemanje
+Voix de ¦ Glas ¦ Glas:
+Venu de ¦ Došao iz ¦ Prihaja iz
+Aucun rôle pour l’instant ¦ Još nema uloga ¦ Zaenkrat še ni vlog
+Professeur ¦ Profesor ¦ Učitelj
+Troupes, compagnies ¦ Trupe, kompanije ¦ Enote, družbe
+# scene actor
+Accents ¦ Naglasci ¦ Naglasi
+Danse ¦ Ples ¦ Ples
+Domaines ¦ Područja ¦ Področja
+Principal / sec. ¦ Glavni / sporedni ¦ Glavni / stranski
+Syndicat : {x} ¦ Sindikat: {x} ¦ Sindikat: {x}
+# scene list
+Sans setlist ¦ Bez popisa pjesama ¦ Brez seznama skladb
+(reprise) ¦ (obrada) ¦ (priredba)
+Seulement ¦ Samo ¦ Samo
+Chefs et solistes les plus fréquents ¦ Najčešći dirigenti i solisti ¦ Najpogostejši dirigenti in solisti
+Chefs ¦ Dirigenti ¦ Dirigenti
+Le plus souvent sur scène ¦ Najčešće na sceni ¦ Najpogosteje na odru
+Seulement {x} ({y}) ¦ Samo {x} ({y}) ¦ Samo {x} ({y})
+# scene series
+Série animée ¦ Animirana serija ¦ Animirana serija
+Émission ¦ Emisija ¦ Oddaja
+1re diffusion ¦ Prvo emitiranje ¦ Prvo predvajanje
+Saisons en tout ¦ Ukupno sezona ¦ Skupaj sezon
+Épisodes en tout ¦ Ukupno epizoda ¦ Skupaj epizod
+Saison 3 ¦ Sezona 3 ¦ Sezona 3
+Tournage, musique ¦ Snimanje, glazba ¦ Snemanje, glasba
+Avec {x} {y} ¦ S {x} {y} ¦ Z {x} {y}
+# scene
+Scène et spectacle ¦ Scena i predstava ¦ Oder in predstava
+Spectacle de danse ¦ Plesna predstava ¦ Plesna predstava
+Spectacle de cirque ¦ Cirkuska predstava ¦ Cirkuška predstava
+Ajouter un numéro ¦ Dodaj točku ¦ Dodaj točko
+Orchestre (programme) ¦ Orkestar (program) ¦ Orkester (program)
+Conte ¦ Pripovijetka ¦ Pravljica
+Soirée de contes ¦ Večer pripovijedanja ¦ Večer pravljic
+Contes dits ¦ Ispričane priče ¦ Pripovedovane pravljice
+Autre spectacle ¦ Druga predstava ¦ Druga predstava
+reprise ¦ obrada ¦ priredba
+de plus (tout voir) ¦ još (prikaži sve) ¦ več (pokaži vse)
+début : 20 h 45 ¦ početak: 20:45 ¦ začetek: 20.45
+fin : 22 h 17 ¦ kraj: 22:17 ¦ konec: 22.17
+Salle de spectacle ¦ Dvorana ¦ Dvorana
+Plein air ¦ Na otvorenom ¦ Na prostem
+Spectacle, programme ¦ Predstava, program ¦ Predstava, program
+Setlist, programme ¦ Popis skladbi, program ¦ Seznam skladb, program
+Sur scène · dans la salle ¦ Na sceni · u dvorani ¦ Na odru · v dvorani
+Sur scène ¦ Na sceni ¦ Na odru
+Sorte de salle ¦ Vrsta dvorane ¦ Vrsta dvorane
+Autre captation ¦ Druga snimka ¦ Drug posnetek
+Ville A → Z ¦ Grad A → Z ¦ Mesto A → Z
+Le plus de titres ¦ Najviše skladbi ¦ Največ naslovov
+Tournée d’été 1958 ¦ Ljetna turneja 1958 ¦ Poletna turneja 1958
+Artiste, formation ¦ Izvođač, sastav ¦ Izvajalec, zasedba
+Sorte de spectacle ¦ Vrsta predstave ¦ Vrsta predstave
+Organisateur, tourneur ¦ Organizator, impresario ¦ Organizator, turnejski vodja
+Scène de théâtre ¦ Kazališna scena ¦ Gledališki oder
+Tour de magie ¦ Magijski trik ¦ Čarovniški trik
+1re fois ¦ Prvi put ¦ Prvič
+Derniers soirs ¦ Posljednje večeri ¦ Zadnji večeri
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · prvi put: {y} · posljednji put: {z} ¦ {x} · prvič: {y} · zadnjič: {z}
+tournée {nom} ¦ turneja {nom} ¦ turneja {nom}
+1re fois : {x} · dernière : {y} ¦ prvi put: {x} · posljednji put: {y} ¦ prvič: {x} · zadnjič: {y}
+Fiche « {x} » créée et reliée ¦ Zapis „{x}” stvoren i povezan ¦ Zapis »{x}« je ustvarjen in povezan
+# sciences explore
+Sommet, point fort ¦ Vrhunac, jača strana ¦ Vrh, prednost
+Moyens ¦ Sredstva ¦ Sredstva
+Distinctions ¦ Odlikovanja ¦ Odlikovanja
+# sciences profile
+Dr ès sciences 1962 ¦ Dr. znanosti 1962 ¦ Dr. znanosti 1962
+Devenu ¦ Postao/postala ¦ Postal
+Association des inventeurs et fabricants français ¦ Udruga francuskih izumitelja i proizvođača ¦ Združenje francoskih izumiteljev in proizvajalcev
+Directeur ¦ Mentor ¦ Mentor
+mention {x} ¦ s pohvalom {x} ¦ naziv {x}
+# sciences
+Autre pays ¦ Druga zemlja ¦ Druga država
+Prototype ¦ Prototip ¦ Prototip
+Dessin, croquis ¦ Crtež, skica ¦ Risba, skica
+Principe ¦ Načelo ¦ Načelo
+Atelier (nom) ¦ Radionica (naziv) ¦ Delavnica (ime)
+Inventeurs ¦ Izumitelji ¦ Izumitelji
+Concours, prix ¦ Natječaj, nagrada ¦ Tekmovanje, nagrada
+Brevets ¦ Patenti ¦ Patenti
+Maladie, traitement ¦ Bolest, liječenje ¦ Bolezen, zdravljenje
+Nom scientifique complet ¦ Puni znanstveni naziv ¦ Polno znanstveno ime
+Cause, agent ¦ Uzrok, uzročnik ¦ Vzrok, povzročitelj
+Premiers malades ¦ Prvi oboljeli ¦ Prvi bolniki
+Fouilles (campagnes) ¦ Iskapanja (sezone) ¦ Izkopavanja (sezone)
+Ressource ¦ Resurs ¦ Vir
+Altitude, taille ¦ Nadmorska visina, veličina ¦ Nadmorska višina, velikost
+Nom commun ¦ Zajednički naziv ¦ Splošno ime
+Altitude, profondeur ¦ Nadmorska visina, dubina ¦ Nadmorska višina, globina
+BREVET {x} ¦ PATENT {x} ¦ PATENT {x}
+# series archives
+E-dépôt ¦ E-dépôt (deponirani spisi) ¦ E-depozit
+# services cle b
+Langue reconnue toute seule ¦ Jezik se prepoznaje sam ¦ Jezik se samodejno prepozna
+# services cle2
+En voiture ¦ Automobilom ¦ Z avtomobilom
+À vélo ¦ Biciklom ¦ S kolesom
+# shortcuts
+Tuiles en grille ¦ Pločice u mreži ¦ Ploščice v mreži
+Petits boutons sur une ligne ¦ Mali gumbi u jednom retku ¦ Majhni gumbi v eni vrstici
+Visages (reconnaissance) ¦ Lica (prepoznavanje) ¦ Obrazi (prepoznavanje)
+Calculette (simple, scientifique, courbes) ¦ Kalkulator (jednostavni, znanstveni, krivulje) ¦ Računalo (preprosto, znanstveno, grafi)
+Jeux et puzzle ¦ Igre i slagalice ¦ Igre in sestavljanka
+Outils de modification (tous les projets) ¦ Alati za uređivanje (svi projekti) ¦ Orodja za urejanje (vsi projekti)
+Sauvegarde tout de suite ¦ Odmah spremi sigurnosnu kopiju ¦ Takoj naredi varnostno kopijo
+Nouvelle présentation ou diaporama ¦ Nova prezentacija ili dijaprojekcija ¦ Nova predstavitev ali diaprojekcija
+Raccourci ¦ Prečac ¦ Bližnjica
+Onglets à toi ¦ Tvoje kartice ¦ Tvoji zavihki
+Ajouter des raccourcis ¦ Dodaj prečace ¦ Dodaj bližnjice
+Écrans et outils ¦ Zasloni i alati ¦ Zasloni in orodja
+Site ajouté à ta sélection. ¦ Stranica dodana u tvoj odabir. ¦ Spletno mesto je dodano v tvoj izbor.
+Nouveau projet ({x}) ¦ Novi projekt ({x}) ¦ Nov projekt ({x})
+Projet ({x}) ¦ Projekt ({x}) ¦ Projekt ({x})
+{x} (nouvel onglet) ¦ {x} (nova kartica) ¦ {x} (nov zavihek)
+Partie {x}{y} ¦ Dio {x}{y} ¦ Del {x}{y}
+Raccourci « {x} » retiré ¦ Prečac „{x}” uklonjen ¦ Bližnjica »{x}« odstranjena
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Prečac dodan u novi widget „{x}” (nadzorna ploča) ¦ Bližnjica dodana v nov gradnik »{x}« (nadzorna plošča)
+Raccourci ajouté dans « {nom} » ¦ Prečac dodan u „{nom}” ¦ Bližnjica dodana v »{nom}«
+# site web avance
+Contenu de l’onglet ¦ Sadržaj kartice ¦ Vsebina zavihka
+Où a lieu la cousinade ? ¦ Gdje je obiteljski susret? ¦ Kje bo srečanje sorodnikov?
+Qui contacter ? ¦ Koga kontaktirati? ¦ Koga kontaktirati?
+Avant après ¦ Prije i poslije ¦ Pred in po
+L’arbre de qui ? ¦ Čije je stablo? ¦ Čigavo drevo?
+La frise de qui ? ¦ Čija je vremenska crta? ¦ Čigava je časovnica?
+Le mariage de 1912 ¦ Vjenčanje 1912. ¦ Poroka leta 1912
+14 mai 1912 · ¦ 14. svibnja 1912 · ¦ 14. maj 1912 ·
+vers 1880 ¦ oko 1880. ¦ okoli 1880
+bois, laiton ¦ drvo, mjed ¦ les, medenina
+Samedi ¦ Subota ¦ Sobota
+Dimanche ¦ Nedjelja ¦ Nedelja
+Dis-nous combien vous serez ¦ Javi nam koliko vas dolazi ¦ Povej nam, koliko vas bo
+{nom} et les siens dans l’histoire ¦ {nom} i obitelj u povijesti ¦ {nom} in njegovi v zgodovini
+Les nôtres à {x} ¦ Naši u {x} ¦ Naši v {x}
+# site web blocs
+Quel diagramme ? ¦ Koji dijagram? ¦ Kateri diagram?
+Graphiques → Mes diagrammes ¦ Grafikoni → Moji dijagrami ¦ Grafi → Moji diagrami
+Trois colonnes ¦ Tri stupca ¦ Tri stolpci
+L’image du site ¦ Slika stranice ¦ Slika spletnega mesta
+Les images de la galerie ¦ Slike iz galerije ¦ Slike iz galerije
+De quelle famille parle le site ? (la personne de départ) ¦ O kojoj obitelji govori stranica? (polazna osoba) ¦ O kateri družini govori spletno mesto? (izhodiščna oseba)
+Quel ancêtre ? ¦ Koji predak? ¦ Kateri prednik?
+Son arbre ¦ Stablo te osobe ¦ Drevo te osebe
+Mon atelier ¦ Moja radionica ¦ Moja delavnica
+Titre {x} ¦ Naslov {x} ¦ Naslov {x}
+Diagramme {nom} ¦ Dijagram {nom} ¦ Diagram {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Odaberi sljedeću istu riječ ¦ Izberi naslednjo enako besedo
+Déplacer la ligne ¦ Pomakni redak ¦ Premakni vrstico
+Retrait de la ligne ¦ Uvlačenje retka ¦ Zamik vrstice
+Remplacer (⌥⌘F) ¦ Zamijeni (⌥⌘F) ¦ Zamenjaj (⌥⌘F)
+Remplacer celui-ci ¦ Zamijeni ovo ¦ Zamenjaj tega
+Commenter (⌘/) ¦ Komentiraj (⌘/) ¦ Komentiraj (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Bez rizika: samo malo sporije drugdje. ¦ Brez tveganja: drugje je lahko nekoliko počasneje.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Bez rizika: drugdje više panela može ostati otvoreno. ¦ Brez tveganja: drugje lahko ostane odprtih več plošč.
+# site web
+Entre … et … px ¦ Između … i … px ¦ Med … in … px
+Écran tactile (sans souris) ¦ Zaslon osjetljiv na dodir (bez miša) ¦ Dotikalni zaslon (brez miške)
+Requête écrite à la main ¦ Ručno napisan upit ¦ Ročno napisana poizvedba
+Contenu principal ¦ Glavni sadržaj ¦ Glavna vsebina
+Menu (tenu à jour) ¦ Izbornik (ažuran) ¦ Meni (posodobljen)
+Panneau de gauche ¦ Lijevi panel ¦ Levi panel
+Blocs · Pages · Styles ¦ Blokovi · Stranice · Stilovi ¦ Bloki · Strani · Slogi
+Navigateurs ¦ Preglednici ¦ Brskalniki
+Fichiers ouverts ¦ Otvorene datoteke ¦ Odprte datoteke
+Deux fichiers ¦ Dvije datoteke ¦ Dve datoteki
+Visuel ¦ Vizualno ¦ Vizualno
+Panneau de gauche (Blocs, Pages, Styles) ¦ Lijevi panel (Blokovi, Stranice, Stilovi) ¦ Levi panel (Bloki, Strani, Slogi)
+Bloc impossible à remplir ¦ Blok koji se ne može popuniti ¦ Blok ni mogoče izpolniti
+Tablette paysage ¦ Tablet, vodoravno ¦ Tablica v ležečem položaju
+Chercher : clic, cacher, charger, liste ¦ Traži: klik, sakrij, učitaj, popis ¦ Iskanje: klik, skrij, naloži, seznam
+Attributs ¦ Atributi ¦ Atributi
+/ Écrire dans le code ¦ / Piši u kod ¦ / Piši v kodo
+Norme ¦ Standard ¦ Standard
+/ Écrire dans le JS ¦ / Piši u JS ¦ / Piši v JS
+Sans fond (dessin simple) ¦ Bez pozadine (jednostavan crtež) ¦ Brez ozadja (preprosta risba)
+Droite ⟹ ¦ Desno ⟹ ¦ Desno ⟹
+# site web
+Changer de site ¦ Promijeni web-stranicu ¦ Zamenjaj spletno mesto
+Enregistrer et changer ¦ Spremi i promijeni ¦ Shrani in zamenjaj
+Chemin copié. ¦ Put je kopiran. ¦ Pot kopirana.
+Feuille de styles (.css) ¦ Datoteka stilova (.css) ¦ Slogovna predloga (.css)
+Supprimer le fichier ¦ Izbriši datoteku ¦ Izbriši datoteko
+J’envoie le site ¦ Šaljem web-stranicu ¦ Pošiljam spletno mesto
+{x}/ supprimé ({y}) ¦ {x}/ izbrisano ({y}) ¦ {x}/ izbrisano ({y})
+« {x} » retiré de la page ¦ „{x}” uklonjeno sa stranice ¦ »{x}« odstranjeno s strani
+Mes sites ({x}) ¦ Moje web-stranice ({x}) ¦ Moja spletna mesta ({x})
+{x} (format) ¦ {x} (format) ¦ {x} (oblika)
+{x} (plus de 1 Mo) ¦ {x} (više od 1 MB) ¦ {x} (več kot 1 MB)
+{x} (8 Mo en tout au plus) ¦ {x} (najviše 8 MB ukupno) ¦ {x} (največ 8 MB skupaj)
+{x} (illisible) ¦ {x} (nečitljivo) ¦ {x} (neberljivo)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Dodaj mjesta na trasu (desni panel) ¦ Dodaj kraje na pot (desna plošča)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Dodaj fotografije, naslov ili kartu (lijevo) ¦ Dodaj fotografije, naslov ali zemljevid (levo)
+Mon diaporama ¦ Moj slajdshow ¦ Moja predstavitev
+Titre sur la carte ¦ Naslov na karti ¦ Naslov na zemljevidu
+Texte (légende) ¦ Tekst (opis) ¦ Besedilo (podnapis)
+Enregistrement… (⏹ pour arrêter) ¦ Snimanje… (⏹ za zaustavljanje) ¦ Snemanje… (⏹ za ustavitev)
+Planche (6 par page) ¦ Kontaktni list (6 po stranici) ¦ Stran s predogledi (6 na stran)
+Les lieux de la vie de qui ? ¦ Mjesta iz čijeg života? ¦ Čigavi so kraji življenja?
+{x} Diapositive {y} ¦ {x} Slajd {y} ¦ {x} Diapozitiv {y}
+Envoi de {a}… ¦ Slanje {a}… ¦ Pošiljanje {a}…
+Voix — {nom} — diapositive {x} ¦ Glas — {nom} — slajd {x} ¦ Glas — {nom} — diapozitiv {x}
+Préparation {a} / {b}… ¦ Priprema {a} / {b}… ¦ Priprava {a} / {b}…
+{x} — diaporama ¦ {x} — slajdshow ¦ {x} — predstavitev
+# socface
+Ligne suivante › ¦ Sljedeći redak › ¦ Naslednja vrstica ›
+Recherche · Archives en ligne ¦ Pretraga · Arhivi na mreži ¦ Iskanje · Spletni arhivi
+Relier à {x}{y} · {z} % · {v} ¦ Poveži s {x}{y} · {z} % · {v} ¦ Poveži z {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Popis stanovništva {x}{y}{z} {v} ¦ Popis prebivalstva {x}{y}{z} {v}
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Svako kućanstvo ostaje „Za provjeru” dok ne označiš „Provjereno na snimci”. ¦ {x}. Vsako gospodinjstvo ostane »Za preverjanje«, dokler ne obkljukaš »Preverjeno na posnetku«.
+Recensement de {x}{y} ¦ Popis stanovništva {x}{y} ¦ Popis prebivalstva {x}{y}
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Aplikacija se nikada ne povezuje s FranceArchives: otvara web-stranicu u tvom pregledniku i čita samo datoteke koje joj daš. ¦ {x}. Aplikacija se nikoli ne poveže s FranceArchives: odpre spletno mesto v brskalniku in bere le datoteke, ki jih ji daš.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Vojni, zarobljenici ¦ Vojaki, ujetniki
+Sortie, corps ¦ Odlazak, tijelo ¦ Odhod, korpus
+Rubriques ({x}) ¦ Rubrike ({x}) ¦ Rubrike ({x})
+# sources ouvertes 4
+Acte, registre ¦ Zapis, registar ¦ Akt, register
+Monument de (commune) ¦ Spomenik (općina) ¦ Spomenik v (občina)
+Page, image ¦ Stranica, slika ¦ Stran, slika
+# sources ouvertes 5
+Militaire, gendarme ¦ Vojnik, žandar ¦ Vojak, orožnik
+Domicile vers 1857 ¦ Prebivalište oko 1857. ¦ Prebivališče okoli leta 1857
+Services, campagnes ¦ Službe, kampanje ¦ Službe, pohodi
+Entreprise (employeur) ¦ Poduzeće (poslodavac) ¦ Podjetje (delodajalec)
+# sources ouvertes 7
+Naissance lue ¦ Rođenje pročitano ¦ Prebran rojstni vpis
+Déjà sur la fiche ¦ Već na zapisu ¦ Že na zapisu
+# sources ouvertes
+N° de dossier (cote) ¦ Broj spisa (signatura) ¦ Št. spisa (signatura)
+# studio av
+Ajouter des rushes ¦ Dodaj snimke ¦ Dodaj posnetke
+Ajouter un rush ¦ Dodaj snimku ¦ Dodaj posnetek
+Ajouter un son ¦ Dodaj zvuk ¦ Dodaj zvok
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Dio bez glasa služi kao primjer šuma koji treba ukloniti svugdje. ¦ Odlomek brez glasu služi kot vzorec šuma, ki ga odstranimo povsod.
+Fixe (pas de mouvement) ¦ Statično (bez pokreta) ¦ Mirno (brez gibanja)
+Apparaît en fondu ¦ Pojavljuje se postupno ¦ Pojavi se postopno
+Descend depuis le haut ¦ Spušta se odozgo ¦ Spusti se od zgoraj
+Monte depuis le bas ¦ Diže se odozdo ¦ Dvigne se od spodaj
+Grandit ¦ Raste ¦ Raste
+Arrive de loin (rapetisse) ¦ Dolazi izdaleka (smanjuje se) ¦ Prihaja od daleč (se manjša)
+Arrive en tournant ¦ Dolazi rotirajući ¦ Prihaja z vrtenjem
+Se dévoile de gauche à droite ¦ Otkriva se slijeva udesno ¦ Razkrije se od leve proti desni
+Aucune (disparaît d’un coup) ¦ Nijedan (nestaje odjednom) ¦ Brez (takoj izgine)
+Disparaît en fondu ¦ Nestaje postupno ¦ Postopno izgine
+Rapetisse ¦ Smanjuje se ¦ Manjša se
+Part en tournant ¦ Odlazi rotirajući ¦ Odhaja z vrtenjem
+Devient flou ¦ Postaje mutan ¦ Postane zamegljen
+S’efface de gauche à droite ¦ Briše se slijeva udesno ¦ Izbriše se od leve proti desni
+Bat doucement ¦ Lagano pulsira ¦ Rahlo utripa
+Flotte ¦ Plutače ¦ Plovci
+Grossit lentement ¦ Polako raste ¦ Počasi raste
+Défile de droite à gauche (bandeau) ¦ Pomiče se zdesna ulijevo (traka) ¦ Drsi od desne proti levi (trak)
+Défile vers le haut (générique) ¦ Pomiče se prema gore (završne špice) ¦ Drsi navzgor (zaključne napise)
+Légère (petit fichier) ¦ Lagana (mala datoteka) ¦ Lahka (majhna datoteka)
+Très haute (gros fichier) ¦ Vrlo visoka (velika datoteka) ¦ Zelo visoka (velika datoteka)
+Vidéo principale (Vidéo 1) ¦ Glavni video (Video 1) ¦ Glavni video (Video 1)
+Vitesse exacte ¦ Točna brzina ¦ Natančna hitrost
+Agrandir (cache les bords) ¦ Povećaj (skriva rubove) ¦ Povečaj (skrije robove)
+cadre blanc ¦ bijeli okvir ¦ bel okvir
+Boutons de vitesse ¦ Gumbi za brzinu ¦ Gumbi za hitrost
+Rushes dedans (sous-dossiers compris) ¦ Snimke unutra (uključujući potmape) ¦ Posnetki znotraj (tudi podmape)
+Mon titre ¦ Moj naslov ¦ Moj naslov
+Mon montage ¦ Moja montaža ¦ Moja montaža
+Mise en page (livres de famille) ¦ Prijelom stranice (obiteljske knjige) ¦ Postavitev strani (družinske knjige)
+À droite de l’image ¦ Desno od slike ¦ Desno od slike
+À gauche de l’image ¦ Lijevo od slike ¦ Levo od slike
+À gauche (comme dans tous les éditeurs) ¦ Lijevo (kao u svim uređivačima) ¦ Levo (kot v vseh urejevalnikih)
+À côté de l’image (entre l’image et le panneau) ¦ Uz sliku (između slike i panela) ¦ Ob sliki (med sliko in ploščo)
+Tout à droite (après le panneau) ¦ Krajnje desno (iza panela) ¦ Skrajno desno (za ploščo)
+Comme avant (🎧 Modifier le son) ¦ Kao prije (🎧 Uredi zvuk) ¦ Kot prej (🎧 Uredi zvok)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Kao prije, posloženo (alati lijevo, traka dolje) ¦ Kot prej, urejeno (orodja levo, vrstica spodaj)
+Le Son rapide ¦ Brzi zvuk ¦ Hitri zvok
+{nom} (montage) ¦ {nom} (montaža) ¦ {nom} (montaža)
+Envoi ({x} Mo) ¦ Slanje ({x} MB) ¦ Pošiljanje ({x} MB)
+Textes {x} ¦ Tekstovi {x} ¦ Besedila {x}
+Suivi… {x} % ¦ Praćenje… {x} % ¦ Sledenje… {x} %
+Suivi impossible : {x} ¦ Praćenje nemoguće: {x} ¦ Sledenje ni mogoče: {x}
+Temps introuvables : {x} ¦ Vremena nisu pronađena: {x} ¦ Časov ni mogoče najti: {x}
+Enregistrement… {x} % ¦ Snimanje… {x} % ¦ Snemanje… {x} %
+{x} (son) ¦ {x} (zvuk) ¦ {x} (zvok)
+Taille {x} ¦ Veličina {x} ¦ Velikost {x}
+Format {x}/{y} ({z}) — ¦ Format {x}/{y} ({z}) — ¦ Oblika {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Spremanje videa (zadano){x} ¦ Shranjevanje videoposnetkov (privzeto){x}
+# studio
+G Gras ¦ G Podebljano ¦ G Krepko
+I Italique ¦ I Kurziv ¦ I Ležeče
+Menu Fichier ¦ Izbornik Datoteka ¦ Meni Datoteka
+Menu Objet ¦ Izbornik Objekt ¦ Meni Predmet
+Menu Affichage ¦ Izbornik Prikaz ¦ Meni Prikaz
+T Texte (T) ¦ T Tekst (T) ¦ T Besedilo (T)
+Barre d’outils · Police et taille (E5) ¦ Alatna traka · Font i veličina (E5) ¦ Orodna vrstica · Pisava in velikost (E5)
+Barre d’outils · Gras, italique ¦ Alatna traka · Podebljano, kurziv ¦ Orodna vrstica · Krepko, ležeče
+Pᴄ Petites capitales ¦ Pᴄ Male kapitale ¦ Pᴄ Male kapitelke
+Barre d’outils · Couleur et surlignage (C2) ¦ Alatna traka · Boja i isticanje (C2) ¦ Orodna vrstica · Barva in označevanje (C2)
+Barre d’outils · Paragraphe ¦ Alatna traka · Odlomak ¦ Orodna vrstica · Odstavek
+Barre d’outils · Insérer ¦ Alatna traka · Umetni ¦ Orodna vrstica · Vstavi
+Barre d’outils · Relecture ¦ Alatna traka · Pregled ¦ Orodna vrstica · Pregled
+Barre d’outils · Police et gras ¦ Alatna traka · Font i podebljano ¦ Orodna vrstica · Pisava in krepko
+Barre d’outils · Couleurs (C2) ¦ Alatna traka · Boje (C2) ¦ Orodna vrstica · Barve (C2)
+Barre d’outils · Format de cellule ¦ Alatna traka · Format ćelije ¦ Orodna vrstica · Oblika celice
+.0 Une décimale de moins ¦ .0 Jedna decimala manje ¦ .0 Ena decimalka manj
+.00 Une décimale de plus ¦ .00 Jedna decimala više ¦ .00 Ena decimalka več
+Barre d’outils · Bordures ¦ Alatna traka · Okviri ¦ Orodna vrstica · Obrobe
+Barre d’outils · Trier, filtrer, Σ ¦ Alatna traka · Poredaj, filtriraj, Σ ¦ Orodna vrstica · Razvrsti, filtriraj, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Zbroj, prosjek, broj ¦ Σ ▾ Vsota, povprečje, število
+Barre d’outils · Graphique ¦ Alatna traka · Grafikon ¦ Orodna vrstica · Graf
+Menu Aligner ¦ Izbornik Poravnaj ¦ Meni Poravnaj
+Menu Blason ¦ Izbornik Grb ¦ Meni Grb
+Plume (clic : point, glisser : courbe) (P) ¦ Pero (klik: točka, povlačenje: krivulja) (P) ¦ Pero (klik: točka, vlečenje: krivulja) (P)
+100 %+Ajuster1:1 ¦ 100 %+Prilagodi 1:1 ¦ 100 %+Prilagodi 1:1
+Taille 18 [ ] ¦ Veličina 18 [ ] ¦ Velikost 18 [ ]
+Opacité 100 % ¦ Neprozirnost 100 % ¦ Neprosojnost 100 %
+Gomme (E) ¦ Gumica (E) ¦ Radirka (E)
+Exposition 0 ¦ Ekspozicija 0 ¦ Izpostavitev 0
+Luminosité 0 ¦ Svjetlina 0 ¦ Svetlost 0
+Contraste 0 ¦ Kontrast 0 ¦ Kontrast 0
+Ombres 0 ¦ Sjene 0 ¦ Sence 0
+Hautes lumières 0 ¦ Svjetla 0 ¦ Svetle površine 0
+Saturation 0 ¦ Zasićenje 0 ¦ Nasičenost 0
+Chaleur 0 ¦ Toplina 0 ¦ Toplota 0
+Noir et blanc Sépia Négatif ¦ Crno-bijelo Sepija Negativ ¦ Črno-belo Sepija Negativ
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Klik na krivulju: dodaj točku · povuci: pomakni je ¦ Klik na krivuljo: dodaj točko · vlečenje: jo premakne
+Onglets de droite ¦ Kartice desno ¦ Zavihki na desni
+Menu Page ¦ Izbornik Stranica ¦ Meni Stran
+utiliser ¦ koristi ¦ uporabi
+Filtre dynamique ¦ Pametni filtar ¦ Pametni filter
+Calque de texte ¦ Tekstni sloj ¦ Besedilna plast
+Calque de motif ¦ Sloj uzorka ¦ Sloj vzorca
+fx Effets ¦ fx Efekti ¦ fx Učinki
+Gamme agrandie ¦ Prošireni gamut ¦ Razširjeni obseg
+Calque de colorisation ¦ Sloj kolorizacije ¦ Sloj obarvanja
+Calque de couleurs (pinceau) ¦ Sloj boje (kist) ¦ Barvna plast (čopič)
+Ma retouche ¦ Moja retuša ¦ Moja retuša
+Projets de retouche ¦ Projekti retuširanja ¦ Projekti retuširanja
+Utiliser comme portraits ({x}) ¦ Koristi kao portrete ({x}) ¦ Uporabi kot portrete ({x})
+({x} touches) ¦ ({x} dodira) ¦ ({x} dotikov)
+# successions
+Meubles, linge, outils ¦ Namještaj, posteljina, alati ¦ Pohištvo, perilo, orodja
+Autre bien ¦ Druga imovina ¦ Drugo premoženje
+Transmission ¦ Prijenos ¦ Prenos
+Nouvel acte ¦ Novi akt ¦ Nov akt
+1 200 livres 5 sols ¦ 1 200 livres 5 sols ¦ 1 200 livrov 5 solov
+{x} L’acte ¦ {x} Akt ¦ {x} Akt
+# successoral dossiers
+Dans une généalogie à part ¦ U zasebnom rodoslovlju ¦ V ločenem rodovniku
+# successoral droit
+Voisins, mairie ¦ Susjedi, općina ¦ Sosedje, občina
+Mort avant ¦ Prije smrti ¦ Umrl prej
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Umro prije ili se odrekao: zastupljen ¦ Predhodno umrl ali se odpovedal: zastopan
+# successoral plus7
+Valide ¦ Valjana ¦ Veljavna
+Bientôt expirée ¦ Uskoro ističe ¦ Kmalu poteče
+Expirée ¦ Istekla ¦ Potekla
+Pas notée ¦ Nije zabilježeno ¦ Ni zabeležena
+# suivi fiche
+Patte gauche ¦ Lijeva noga ¦ Leva noga
+Patte droite ¦ Desna noga ¦ Desna noga
+Baguage ¦ Prstenovanje ¦ Obročkanje
+Adulte ¦ Odrasla ¦ Odrasel
+15 chiffres ¦ 15 znamenki ¦ 15 številk
+Nom scientifique ¦ Znanstveni naziv ¦ Znanstveno ime
+12 mai 2025 ¦ 12. svibnja 2025. ¦ 12. maj 2025
+Perdu de vue ¦ Izgubljen iz vida ¦ Izgubljen iz vida
+Gauche, en bas ¦ Lijevo, dolje ¦ Levo, spodaj
+Oreille gauche ¦ Lijevo uho ¦ Levo uho
+Couleurs seules ¦ Samo boje ¦ Samo barve
+Autre cause ¦ Drugi uzrok ¦ Drug vzrok
+depuis ¦ od ¦ od
+parcourus ¦ prijeđeno ¦ prepotovani
+Retirer les points ¦ Ukloni točke ¦ Odstrani točke
+{x} MARQUE ¦ {x} OZNAKA ¦ {x} OZNAKA
+depuis {x}{y} ¦ od {x}{y} ¦ od {x}{y}
+{nom} · observations ¦ {nom} · opažanja ¦ {nom} · opažanja
+# suivi partage
+Les photos et les sons ¦ Fotografije i zvukovi ¦ Fotografije in zvoki
+Conflits ¦ Sukobi ¦ Konflikti
+Garder le mien ¦ Zadrži moje ¦ Obdrži svoje
+Prendre le sien ¦ Uzmi njihovo ¦ Vzemi njihovo
+Garder le mien (« {x} ») ¦ Zadrži moje („{x}”) ¦ Obdrži svoje (»{x}«)
+Prendre le sien (« {x} ») ¦ Uzmi njihovo („{x}”) ¦ Vzemi njihovo (»{x}«)
+# suivi soins
+Dernier poids (g) ¦ Posljednja težina (g) ¦ Zadnja teža (g)
+Yeux ouverts ¦ Oči otvorene ¦ Oči odprte
+# suivi
+Lue en entier ¦ Pročitano u cijelosti ¦ Prebrano v celoti
+Lecture partielle ¦ Djelomično čitanje ¦ Delno branje
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Kada, gdje, tko je viđen i je li prsten ispravno pročitan. ¦ Kdaj, kje, kdo je bil viden in ali je bil obroček pravilno odčitan.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Datirani brojevi na lokalitetu (spavalište, gnijezda…) i njihova krivulja. ¦ Datirana štetja na mestu (prenočišče, gnezda …) in njihova krivulja.
+animaux vus par mois ¦ životinje viđene po mjesecu ¦ živali, videne po mesecih
+Causes de blessures les plus fréquentes ¦ Najčešći uzroci ozljeda ¦ Najpogostejši vzroki poškodb
+Dortoir ¦ Spavalište ¦ Prenočišče
+Jeunes ¦ Mladi ¦ Mladiči
+Espèce et site de la page enregistrés. ¦ Vrsta i lokalitet stranice su spremljeni. ¦ Vrsta in mesto strani sta shranjena.
+Page renommée. ¦ Stranica preimenovana. ¦ Stran preimenovana.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Blok dodan na nadzornu ploču, stranica „Pregled” ¦ Blok dodan na nadzorno ploščo, stran »Pregled«
+animaux suivis ¦ praćene životinje ¦ spremljane živali
+observations · ¦ opažanja · ¦ opažanja ·
+Animaux vus par mois · ¦ Životinje viđene po mjesecu · ¦ Živali, videne po mesecih ·
+Jamais revus depuis ¦ Nije viđen od ¦ Ni bil več viden od
+Site de suivi (facultatif) ¦ Lokalitet praćenja (neobavezno) ¦ Mesto spremljanja (neobvezno)
+Code lu ¦ Pročitani kod ¦ Prebrana koda
+Photos, sons ¦ Fotografije, zvukovi ¦ Fotografije, zvoki
+Listes · Animaux ¦ Popisi · Životinje ¦ Seznami · Živali
+Sites ¦ Lokaliteti ¦ Mesta
+Pas revus depuis 6 mois ¦ Nije viđen 6 mjeseci ¦ Ni viden že 6 mesecev
+Vus il y a longtemps ¦ Viđeni davno ¦ Nazadnje videni pred davnim
+Listes · Recensement ¦ Popisi · Brojanje ¦ Seznami · Popis prebivalstva
+Comptages ¦ Brojanja ¦ Štetja
+observations ¦ opažanja ¦ opažanja
+Suivi depuis ¦ Praćeno od ¦ Spremljano od
+mars 2024 ¦ ožujka 2024. ¦ marec 2024
+2 janvier 2026 ¦ 2. siječnja 2026. ¦ 2. januar 2026
+Membres actuels ¦ Trenutni članovi ¦ Trenutni člani
+« {nom} » s’affichera à l’ouverture. ¦ „{nom}” će se prikazati pri otvaranju. ¦ »{nom}« bo prikazano ob odprtju.
+observations · {x} ¦ opažanja · {x} ¦ opažanja · {x}
+{nom} — observations ¦ {nom} — opažanja ¦ {nom} — opažanja
+Tous les points ({x}) ¦ Sve točke ({x}) ¦ Vse točke ({x})
+# tableur base
+Ne plus tenir à jour ¦ Više ne ažuriraj ¦ Ne posodabljaj več
+N° maison ¦ Kućni broj ¦ Št. hiše
+N° ménage ¦ Broj kućanstva ¦ Št. gospodinjstva
+Patron ¦ Poslodavac ¦ Delodajalec
+# tableur cibles
+Fiche (se relie dans la page) ¦ Zapis (povezuje se na stranici) ¦ Zapis (se poveže na strani)
+# tableur outils
+Remplissage instantané ¦ Brza ispuna ¦ Takojšnje izpolnjevanje
+Sous-totaux ¦ Međuzbrojevi ¦ Vmesne vsote
+Replier le détail ¦ Sažmi pojedinosti ¦ Skrij podrobnosti
+Déplier le détail ¦ Raširi pojedinosti ¦ Pokaži podrobnosti
+Valeur cible ¦ Ciljana vrijednost ¦ Ciljna vrednost
+Mini-graphique ¦ Mini-grafikon ¦ Mini grafikon
+Sous-totaux {x} ¦ Međuzbrojevi {x} ¦ Vmesne vsote {x}
+# tableur plus
+Tableau croisé dynamique ¦ Zaokretna tablica ¦ Vrtilna tabela
+# tableur v1a
+Revenir à une version ¦ Vrati se na verziju ¦ Vrni se na različico
+Doublons approchants ¦ Slični duplikati ¦ Podobni dvojniki
+# tableur
+N° foyer ¦ Broj kućanstva ¦ Št. gospodinjstva
+Parrain / témoin ¦ Kum / svjedok ¦ Boter / priča
+Abonnements ¦ Pretplate ¦ Naročnine
+Acte de mariage (AD) ¦ Matični zapis o vjenčanju (AD) ¦ Poročni vpis (AD)
+Abonnement en ligne ¦ Pretplata na internetu ¦ Spletna naročnina
+Sols ¦ Sols ¦ Sols
+En deniers ¦ U denarima ¦ V deniers
+Soit (livres, sols, deniers) ¦ Odnosno (livres, sols, deniers) ¦ To je (livres, sols, deniers)
+Matricules ¦ Vojni matični zapisi ¦ Vojaški registri
+Saisie ¦ Unos ¦ Vnos
+Mise en forme effacée ¦ Oblikovanje obrisano ¦ Oblikovanje odstranjeno
+Effacer tout ¦ Obriši sve ¦ Izbriši vse
+Recopie ¦ Ispuna ¦ Kopiranje
+Texte en colonnes ¦ Tekst u stupce ¦ Besedilo v stolpce
+Nouvelle feuille ¦ Novi list ¦ Nov list
+Ranger les feuilles ¦ Poredaj listove ¦ Razporedi liste
+# tabs
+Diagrammes (Graphiques) ¦ Dijagrami (Grafikoni) ¦ Diagrami (Grafi)
+Statistiques (Graphiques) ¦ Statistika (Grafikoni) ¦ Statistika (Grafi)
+Mes graphiques (Graphiques) ¦ Moji grafikoni (Grafikoni) ¦ Moji grafi (Grafi)
+largeur habituelle ¦ uobičajena širina ¦ običajna širina
+Mon bureau de recherche ¦ Moj istraživački stol ¦ Moja raziskovalna miza
+Le coin de la famille ¦ Obiteljski kutak ¦ Družinski kotiček
+dupliquer ¦ duplicirati ¦ podvojiti
+Fichier d’onglet illisible ¦ Datoteka kartice nečitljiva ¦ Datoteka zavihka ni berljiva
+Raccourci vers un écran ¦ Prečac do zaslona ¦ Bližnjica do zaslona
+Copie du tableau de bord ¦ Kopija nadzorne ploče ¦ Kopija nadzorne plošče
+Un de mes onglets ¦ Jedna od mojih kartica ¦ Eden od mojih zavihkov
+Mon tableau de bord ¦ Moja nadzorna ploča ¦ Moja nadzorna plošča
+À moi ¦ Moje ¦ Moje
+un graphique ¦ jedan grafikon ¦ en grafikon
+Onglet importé ¦ Uvezena kartica ¦ Uvožen zavihek
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ Ovih {x} widgeta nadzorne ploče, istim redom, rasporedi kako želiš. ¦ Vseh {x} gradnikov nadzorne plošče, v istem vrstnem redu, razporedi po svoje.
+après « {x} » ¦ nakon „{x}” ¦ za »{x}«
+# telech i
+Sucreries ¦ Cukrana ¦ Sladkorni obrati
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); poveznice na službene registre ¦ Wikidata (CC0); povezave do uradnih registrov
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · spomenici palim borcima ¦ Wikidata · spomeniki padlim
+Vaut ¦ Vrijednost ¦ Vrednost
+# terre mots
+Son nom et ses habitants ¦ Naziv i stanovnici ¦ Njegovo ime in prebivalci
+Sorte de mot ¦ Vrsta riječi ¦ Vrsta besede
+Citation (anglais) ¦ Citat (engleski) ¦ Citat (angleški)
+# tools
+Depuis (si connu) ¦ Od (ako je poznato) ¦ Od (če je znano)
+Envoyer mes modifications ¦ Pošalji moje izmjene ¦ Pošlji svoje spremembe
+Paquet illisible ¦ Nečitljiv paket ¦ Nečitljiv paket
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Označi što prihvaćaš. Sukobi (ti si također promijenio istu stvar) nisu označeni: pogledaj ih. ¦ {x}{y}. Označi, kar sprejmeš. Konflikti (isto je bilo spremenjeno tudi na tvoji strani) so odznačeni: preglej jih.
+# traitement texte cmd
+Clic ¦ Klik ¦ Klik
+# traitement texte fichiers
+Compte rendu de recherche ¦ Izvješće o istraživanju ¦ Poročilo o raziskavi
+# traitement texte fusion
+Fiche d’identité ¦ Identifikacijski zapis ¦ Osebni zapis
+Ce que je sais d’autre ¦ Što drugo znam ¦ Kar še vem
+# traitement texte outils
+Ce que la famille raconte ¦ Što priča obitelj ¦ Kar pripoveduje družina
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Sjećanja, anegdote, ono što se govorilo o toj osobi ¦ Spomini, anekdote, kaj so o njej ali o njem govorili
+Les questions de départ, les personnes ¦ Početna pitanja, osobe ¦ Izhodiščna vprašanja, osebe
+Prochaine cote à voir ¦ Sljedeća signatura za pregledati ¦ Naslednja signatura za pregled
+Une lettre à écrire ¦ Pismo koje treba napisati ¦ Pismo, ki ga bo treba napisati
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Što želim saznati, u jednoj ili dvije rečenice. ¦ Kaj želim izvedeti, v enem ali dveh stavkih.
+Ce que l’on sait déjà ¦ Što se već zna ¦ Kar že vemo
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Što se slaže, što se proturječi, hipoteze. ¦ Kar se ujema, kar si nasprotuje, hipoteze
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Što zaključujem i što još treba istražiti. ¦ Kar zaključujem in kaj je še treba poiskati.
+Le texte de l’acte, ligne à ligne ¦ Tekst matičnog zapisa, redak po redak ¦ Besedilo vpisa, vrstica za vrstico
+Un sous-titre ¦ Podnaslov ¦ Podnaslov
+Diagramme illisible. ¦ Nečitljiv dijagram. ¦ Diagram ni berljiv.
+# transcribe
+Grec ancien ¦ Starogrčki ¦ Stara grščina
+Avant « Mettre dans la {x} » ¦ Prije „Stavi u {x}” ¦ Pred »Daj v {x}«
+# tresors ciel
+Croix du Sud ¦ Južni križ ¦ Južni križ
+# tresors listes
+Bougies ¦ Svijeće ¦ Sveče
+Sans mot de passe ¦ Bez lozinke ¦ Brez gesla
+Actes manquants ¦ Nedostajući zapisi ¦ Manjkajoči vpisi
+Listes › Actes manquants ¦ Popisi › Nedostajući zapisi ¦ Seznami › Manjkajoči vpisi
+# tresors lot21b
+Cuisine bretonne ¦ Bretonska kuhinja ¦ Bretonska kuhinja
+Cuisine provençale ¦ Provansalska kuhinja ¦ Provansalska kuhinja
+Cuisine normande ¦ Normanska kuhinja ¦ Normandijska kuhinja
+Cuisine française ¦ Francuska kuhinja ¦ Francoska kuhinja
+{x} (Wikipédia) — {y} ¦ {x} (Wikipedija) — {y} ¦ {x} (Wikipedija) — {y}
+{x} (Wikipédia) ¦ {x} (Wikipedija) ¦ {x} (Wikipedija)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Rođen sam davno ¦ Rojstvo je bilo že zelo davno
+Je suis née il y a bien longtemps ¦ Rođena sam davno ¦ Rojstvo je bilo že zelo davno
+# tresors lot28d
+Sol♯ ¦ G♯ ¦ G♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Gdje si rođen·a i u kojoj kući si odrastao·la? ¦ Kje je tvoj rojstni kraj in v kateri hiši je potekalo tvoje otroštvo?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Tko ti je u djetinjstvu bio najvažniji? ¦ Kdo ti je v otroštvu pomenil največ?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Do koje dobi si pohađao·la školu i zašto? ¦ Do katere starosti je trajalo tvoje šolanje in zakaj?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Čime si u svom poslu najviše ponosan·na? ¦ Kaj ti v poklicu prinaša največ ponosa?
+# tresors t2 livret
+Sommaire (titre) ¦ Sadržaj (naslov) ¦ Kazalo (naslov)
+# tresors widgets
+Il y a 100 ans ¦ Prije 100 godina ¦ Pred 100 leti
+Gros titre ¦ Naslov ¦ Velik naslov
+Autres nouvelles ¦ Ostale vijesti ¦ Druge novice
+# tresors
+Tampons ¦ Pečati ¦ Žigi
+# vector cards
+Menu 10 × 25 cm ¦ Jelovnik 10 × 25 cm ¦ Meni 10 × 25 cm
+Marque-page 5 × 15 cm ¦ Oznaka za knjigu 5 × 15 cm ¦ Zaznamovalnik 5 × 15 cm
+Affiche A4 (21 × 29,7 cm) ¦ Plakat A4 (21 × 29,7 cm) ¦ Plakat A4 (21 × 29,7 cm)
+Affiche A3 (29,7 × 42 cm) ¦ Plakat A3 (29,7 × 42 cm) ¦ Plakat A3 (29,7 × 42 cm)
+Affiche 40 × 60 cm ¦ Plakat 40 × 60 cm ¦ Plakat 40 × 60 cm
+Affiche A2 (42 × 59,4 cm) ¦ Plakat A2 (42 × 59,4 cm) ¦ Plakat A2 (42 × 59,4 cm)
+Affiche 50 × 70 cm ¦ Plakat 50 × 70 cm ¦ Plakat 50 × 70 cm
+Affiche A1 (59,4 × 84,1 cm) ¦ Plakat A1 (59,4 × 84,1 cm) ¦ Plakat A1 (59,4 × 84,1 cm)
+Affiche 60 × 80 cm ¦ Plakat 60 × 80 cm ¦ Plakat 60 × 80 cm
+Écran et réseaux ¦ Zaslon i društvene mreže ¦ Zaslon in družbeni omrežji
+Carré (1080 × 1080 px) ¦ Kvadrat (1080 × 1080 px) ¦ Kvadrat (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ E-pošta (600 × 800 px) ¦ E-pošta (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ Zaslon 16:9 (1920 × 1080 px) ¦ Zaslon 16:9 (1920 × 1080 px)
+Deuil (bordure noire) ¦ Žalost (crni obrub) ¦ Žalovanje (črna obroba)
+Poids, taille ¦ Težina, visina ¦ Teža, višina
+La cérémonie sera suivie d’un repas en famille ¦ Nakon ceremonije slijedi obiteljski ručak ¦ Obred bo sledil družinskemu kosilu
+Les mariés (grand) ¦ Mladenci (veliko) ¦ Poročenca (velika)
+La famille (grand) ¦ Obitelj (veliko) ¦ Družina (velika)
+Noces (anniversaire de mariage) ¦ Obljetnica vjenčanja ¦ Poročna obletnica
+Les époux (grand) ¦ Supružnici (veliko) ¦ Zakonca (velika)
+Texte de l’avis ¦ Tekst obavijesti ¦ Besedilo obvestila
+Vous êtes invités ¦ Pozvani ste ¦ Vabljeni ste
+Menu, programme ¦ Jelovnik, program ¦ Meni, program
+Filets ¦ Linije ¦ Črte
+Quatre-feuilles ¦ Četverolist ¦ Štirilist
+Rosace double ¦ Dvostruka rozeta ¦ Dvojna rozeta
+Filet double ¦ Dvostruka linija ¦ Dvojna črta
+Recto-verso ¦ Dvostrano ¦ Obojestransko
+Dos (4e de couverture) ¦ Straga (4. korica) ¦ Hrbet (4. stran ovitka)
+Rabat (se replie dedans) ¦ Preklop (savija se unutra) ¦ Zavihek (se zloži navznoter)
+Volet 4 ¦ Panel 4 ¦ Zavihek 4
+Volet 3 ¦ Panel 3 ¦ Zavihek 3
+Ses enfants et toute la famille ¦ Njihova djeca i cijela obitelj ¦ Njuni otroci in vsa družina
+Noces de diamant ¦ Dijamantni pir ¦ Diamantna poroka
+Noces ¦ Godišnjice braka ¦ Poroka
+De la part de la famille. ¦ Od obitelji. ¦ Od družine.
+Pliage ¦ Savijanje ¦ Zlaganje
+# vector map
+Plan ancien (parchemin) ¦ Stara karta (pergament) ¦ Star zemljevid (pergament)
+Voies ¦ Ceste ¦ Ceste
+Grande route (nationale) ¦ Glavna cesta (državna) ¦ Glavna cesta (državna)
+Courbe de niveau ¦ Izohipsa ¦ Višinska krivulja
+Limite de province, de région ¦ Granica pokrajine, regije ¦ Meja pokrajine, regije
+Limite de département ¦ Granica departmana ¦ Meja departmaja
+Limite de canton ¦ Granica kantona ¦ Meja kantona
+Limite de commune ¦ Granica općine ¦ Meja občine
+Limite de paroisse ¦ Granica župe ¦ Meja župnije
+Limite de domaine, de seigneurie ¦ Granica posjeda, vlastelinstva ¦ Meja posestva, graščine
+Parc, jardin ¦ Park, vrt ¦ Park, vrt
+Parcelle (cadastre) ¦ Parcela (katastar) ¦ Parcela (kataster)
+Usine, manufacture ¦ Tvornica, pogon ¦ Tovarna, obrat
+Fontaine, lavoir ¦ Fontana, perilište ¦ Vodnjak, pralnica
+Arbre remarquable ¦ Znamenito stablo ¦ Znamenito drevo
+Pont (symbole) ¦ Most (simbol) ¦ Most (simbol)
+Port, quai ¦ Luka, obala ¦ Pristanišče, nabrežje
+Repère (famille) ¦ Oznaka (obitelj) ¦ Oznaka (družina)
+Ville (rond) ¦ Grad (krug) ¦ Mesto (krog)
+Hameau (point) ¦ Zaselak (točka) ¦ Zaselek (točka)
+Rue (texte libre) ¦ Ulica (slobodan tekst) ¦ Ulica (prosto besedilo)
+Cartouche (titre) ¦ Kartuš (naslov) ¦ Kartuša (naslov)
+Légende (automatique) ¦ Legenda (automatska) ¦ Legenda (samodejna)
+Cadre de carte (tout autour) ¦ Okvir karte (sa svih strana) ¦ Okvir zemljevida (vse naokoli)
+Routes et chemins ¦ Ceste i staze ¦ Ceste in poti
+Habillage (échelle, légende…) ¦ Ukras (mjerilo, legenda…) ¦ Okrasje (merilo, legenda …)
+Mon élément ¦ Moj element ¦ Moj element
+Zones (forêt, champ, lac, bourg…) ¦ Površine (šuma, polje, jezero, selo…) ¦ Območja (gozd, polje, jezero, naselje …)
+Bâtiment (glisser un rectangle) ¦ Zgrada (povuci pravokutnik) ¦ Stavba (povleci pravokotnik)
+Limites, murs, haies, relief ¦ Granice, zidovi, živice, reljef ¦ Meje, zidovi, živice, reliefi
+Bâtiment (rectangle) ¦ Zgrada (pravokutnik) ¦ Stavba (pravokotnik)
+Trait (route, rivière, limite…) ¦ Crta (cesta, rijeka, granica…) ¦ Črta (cesta, reka, meja …)
+Zone (forêt, champ, lac…) ¦ Površina (šuma, polje, jezero…) ¦ Območje (gozd, polje, jezero …)
+Nom de lieu ¦ Naziv mjesta ¦ Ime kraja
+Montrer le groupe ¦ Prikaži skupinu ¦ Pokaži skupino
+A3 paysage ¦ A3 vodoravno ¦ A3 ležeče
+A2 paysage ¦ A2 vodoravno ¦ A2 ležeče
+un carreau ¦ jedno polje ¦ en kvadratek
+Plan de ¦ Karta od ¦ Načrt
+Relier à un lieu ¦ Poveži s mjestom ¦ Poveži s krajem
+Largeur couverte ¦ Prekrivena širina ¦ Pokrita širina
+Fichier de l’ordinateur ¦ Datoteka s računala ¦ Datoteka iz računalnika
+Poser sur le plan ¦ Postavi na kartu ¦ Postavi na načrt
+Image de référence retirée ¦ Referentna slika uklonjena ¦ Referenčna slika odstranjena
+Prendre le papier ¦ Uzmi papir ¦ Vzemi papir
+Garder mon fond ¦ Zadrži moju pozadinu ¦ Ohrani moje ozadje
+Plan : réglage ¦ Karta: postavke ¦ Načrt: nastavitev
+Habillage : un clic pour le poser ¦ Ukras: jedan klik za postavljanje ¦ Okrasje: en klik za postavitev
+Glisse l’image de référence pour la caler sous le dessin ¦ Povuci referentnu sliku da je poravnaš ispod crteža ¦ Povleci referenčno sliko, da jo poravnaš pod risbo
+{x} · un carreau ¦ {x} · jedno polje ¦ {x} · en kvadratek
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: jedan klik po točki (povlačenje: krivulja slobodnom rukom) · dvostruki klik ili Enter za završetak · krivulje se same zaglađuju ¦ {x}: en klik na točko (povleci: krivulja iz proste roke) · dvojni klik ali Enter za konec · krivulje se same zgladijo
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: jedan klik po kutu · klik na prvu točku, dvostruki klik ili Enter za zatvaranje ¦ {x}: en klik na vogal · klik na prvo točko, dvojni klik ali Enter za zaprtje
+# vector plus
+Ligne de cote ¦ Kota (dimenzija) ¦ Kotna črta
+Grille de perspective ¦ Perspektivna mreža ¦ Perspektivna mreža
+Point de fuite gauche ¦ Lijeva nestajuća točka ¦ Levo točka pobega
+Point de fuite droit ¦ Desna nestajuća točka ¦ Desna točka pobega
+Grille de perspective cachée ¦ Skrivena perspektivna mreža ¦ Skrita perspektivna mreža
+Plume (épais au milieu) ¦ Pero (deblje u sredini) ¦ Pero (debelo na sredini)
+Pinceau (irrégulier) ¦ Kist (nepravilan) ¦ Čopič (nepravilen)
+# vector seal
+Encre rouge ¦ Crvena tinta ¦ Rdeče črnilo
+Couleur d’origine ¦ Izvorna boja ¦ Izvirna barva
+Capitales romaines ¦ Rimska velika slova ¦ Rimske velike črke
+— Lettres seules ¦ — Samo slova ¦ — Samo črke
+Cire rouge ¦ Crveni vosak ¦ Rdeč vosek
+Cire verte ¦ Zeleni vosak ¦ Zelen vosek
+Cire noire (deuil) ¦ Crni vosak (žalost) ¦ Pečatni vosek
+Cire ¦ Vosak ¦ Vosek
+Reflet de l’empreinte ¦ Sjaj otiska ¦ Odsev odtisa
+Filet intérieur ¦ Unutarnja linija ¦ Notranja črta
+Bout du ruban ¦ Kraj vrpce ¦ Konec traku
+Monogramme, cachet, tampon ¦ Monogram, pečat, žig ¦ Monogram, pečat, žig
+Encre ↔ papier ¦ Tinta ↔ papir ¦ Črnilo ↔ papir
+Monogramme, cachet ¦ Monogram, pečat ¦ Monogram, pečat
+{x} (ombre) ¦ {x} (sjena) ¦ {x} (senca)
+{x} (reflet) ¦ {x} (sjaj) ¦ {x} (odsev)
+Monogramme {x} ¦ Monogram {x} ¦ Monogram {x}
+Sceau {x} ¦ Pečat {x} ¦ Pečat {x}
+# vector tree
+Parchemin ancien ¦ Stari pergament ¦ Star pergament
+Moderne (pastel) ¦ Moderno (pastel) ¦ Moderno (pastel)
+Aquarelle (doux) ¦ Akvarel (nježno) ¦ Akvarel (mehko)
+Cadre 30 × 40 ¦ Okvir 30 × 40 ¦ Okvir 30 × 40
+Cadre 40 × 50 ¦ Okvir 40 × 50 ¦ Okvir 40 × 50
+Affiche 50 × 70 ¦ Plakat 50 × 70 ¦ Plakat 50 × 70
+Affiche 60 × 80 ¦ Plakat 60 × 80 ¦ Plakat 60 × 80
+Affiche 70 × 100 ¦ Plakat 70 × 100 ¦ Plakat 70 × 100
+Grande affiche 100 × 140 ¦ Veliki plakat 100 × 140 ¦ Velik plakat 100 × 140
+Rouleau 90 × 200 ¦ Svitak 90 × 200 ¦ Zvitek 90 × 200
+Roue (cercle complet) ¦ Kotač (puni krug) ¦ Kolo (poln krog)
+Tronc ¦ Deblo ¦ Deblo
+Tronc et branches ¦ Deblo i grane ¦ Deblo in veje
+Papier (fond) ¦ Papir (pozadina) ¦ Papir (ozadje)
+Encre (textes, traits) ¦ Tinta (tekst, linije) ¦ Črnilo (besedila, črte)
+Case de la personne ¦ Okvir osobe ¦ Okvirček osebe
+Côté paternel (2e teinte) ¦ Očeva strana (2. nijansa) ¦ Očetova stran (2. odtenek)
+Côté maternel (2e teinte) ¦ Majčina strana (2. nijansa) ¦ Materina stran (2. odtenek)
+Cases vides ¦ Prazni okviri ¦ Prazni okvirčki
+Tronc, branches, liens ¦ Deblo, grane, veze ¦ Deblo, veje, povezave
+Feuilles (2e teinte) ¦ Lišće (2. nijansa) ¦ Listi (2. odtenek)
+Feuilles (3e teinte) ¦ Lišće (3. nijansa) ¦ Listi (3. odtenek)
+Mes formats ¦ Moji formati ¦ Moji formati
+Côté paternel / maternel ¦ Očeva / majčina strana ¦ Očetova / materina stran
+Hommes / femmes ¦ Muškarci / žene ¦ Moški / ženske
+Dégradé par génération ¦ Gradijent po generaciji ¦ Prehod po rodovih
+Prénom NOM sur une ligne ¦ Ime PREZIME u jednom retku ¦ Ime PRIIMEK v eni vrstici
+{x}. (à trouver) ¦ {x}. (za pronaći) ¦ {x}. (za najti)
+Lien {x} ¦ Veza {x} ¦ Povezava {x}
+Ornement {x} ¦ Ukras {x} ¦ Okrasek {x}
+# vector
+Parti %a et %b ¦ Podijeljen po stupu: %a i %b ¦ Pokončno razdeljen %a in %b
+Coupé %a et %b ¦ Podijeljen vodoravno: %a i %b ¦ Vodoravno razdeljen %a in %b
+Tranché %a et %b ¦ Podijeljen dijagonalno: %a i %b ¦ Diagonalno razdeljen %a in %b
+Taillé %a et %b ¦ Podijeljen obrnuto dijagonalno: %a i %b ¦ Diagonalno razdeljen (levo) %a in %b
+Or : points ¦ Zlato: točkice ¦ Zlato: pike
+Argent : uni (blanc) ¦ Srebro: jednobojno (bijelo) ¦ Srebro: enobarvno (belo)
+Gueules : traits verticaux ¦ Crveno: okomite crte ¦ Rdeče: navpične črte
+Azur : traits horizontaux ¦ Plavo: vodoravne crte ¦ Modro: vodoravne črte
+Remplissage ⇄ contour ¦ Ispuna ⇄ obrub ¦ Zapolnitev ⇄ obris
+Converti en tracé ¦ Pretvoreno u putanju ¦ Pretvorjeno v pot
+Couleur prise ¦ Boja odabrana ¦ Barva izbrana
+Image de référence déplacée ¦ Referentna slika premještena ¦ Referenčna slika premaknjena

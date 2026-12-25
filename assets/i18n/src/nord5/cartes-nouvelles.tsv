@@ -39,16 +39,16 @@ EN LIGNE ¦ NA MREŽI ¦ NA SPLETU
 En ligne… ¦ Na mreži… ¦ Na spletu…
 Chercher « {name} » en ligne ? ¦ Tražiti „{name}” na mreži? ¦ Iskati »{name}« na spletu?
 Seul le nom du lieu « {name} » est envoyé au service de recherche d’adresses de l’IGN (Géoplateforme). Aucun nom de personne, aucune date. ¦ Usluzi za traženje adresa IGN-a (Géoplateforme) šalje se samo naziv mjesta „{name}”. Nikakvo ime osobe, nikakav datum. ¦ Storitvi za iskanje naslovov IGN (Géoplateforme) se pošlje samo ime kraja »{name}«. Nobeno ime osebe, noben datum.
-La réponse est une proposition de plus dans la liste ; tu la choisis ou non. Sans internet : « Pas de réseau : rien n’a été envoyé ». ¦ Odgovor je još jedan prijedlog na popisu; izabereš ga ili ne. Bez interneta: „Nema mreže: ništa nije poslano“. ¦ Odgovor je še en predlog na seznamu; izbereš ga ali ne. Brez interneta: »Ni omrežja: nič ni bilo poslano«.
+La réponse est une proposition de plus dans la liste ; tu la choisis ou non. Sans internet : « Pas de réseau : rien n’a été envoyé ». ¦ Odgovor je još jedan prijedlog na popisu; izabereš ga ili ne. Bez interneta: „Nema mreže: ništa nije poslano”. ¦ Odgovor je še en predlog na seznamu; izbereš ga ali ne. Brez interneta: »Ni omrežja: nič ni bilo poslano«.
 Ne plus me demander pour cette séance ¦ Ne pitaj više u ovoj sesiji ¦ V tej seji ne sprašuj več
 Lieu tapé ¦ Upisano mjesto ¦ Vpisan kraj
 Pourquoi ¦ Zašto ¦ Zakaj
 Distance au reste ¦ Udaljenost od ostalih ¦ Razdalja do ostalih
 Év. ¦ Dog. ¦ Dog.
 {n} km ¦ {n} km ¦ {n} km
-Les « rien trouvé » ne sont pas dans la revue. Un lieu à plus de {km} km du reste n’est jamais coché tout seul. ¦ „Ništa pronađeno“ nisu u pregledu. Mjesto udaljenije od {km} km od ostalih nikad se ne označava samo. ¦ »Nič najdeno« ni v pregledu. Kraj, ki je od ostalih oddaljen več kot {km} km, se nikoli ne označi sam.
+Les « rien trouvé » ne sont pas dans la revue. Un lieu à plus de {km} km du reste n’est jamais coché tout seul. ¦ „Ništa pronađeno” nisu u pregledu. Mjesto udaljenije od {km} km od ostalih nikad se ne označava samo. ¦ »Nič najdeno« ni v pregledu. Kraj, ki je od ostalih oddaljen več kot {km} km, se nikoli ne označi sam.
 Seulement les sûrs ¦ Samo sigurna ¦ Samo zanesljive
-Seulement les « sûrs » ¦ Samo „sigurna“ ¦ Samo »zanesljive«
+Seulement les « sûrs » ¦ Samo „sigurna” ¦ Samo »zanesljive«
 Revoir avant de placer ¦ Pregledaj prije smještanja ¦ Preglej pred umestitvijo
 Placer les cochés ¦ Smjesti označena ¦ Umesti označene
 Coche au moins un lieu. ¦ Označi barem jedno mjesto. ¦ Označi vsaj en kraj.
@@ -58,7 +58,7 @@ Les lieux sans position, regroupés par commune probable : les placer en un clic
 Cochés au départ dans la revue ¦ Unaprijed označena u pregledu ¦ Vnaprej označeni v pregledu
 Les sûrs et les probables ¦ Sigurna i vjerojatna ¦ Zanesljive in verjetne
 Un lieu-dit ¦ Zaselak ¦ Zaselek
-Au lieu-dit s’il est connu, sinon au centre de sa commune marqué « approché » ¦ U zaselak ako je poznat, inače u središte općine označeno „približno“ ¦ V zaselek, če je znan, sicer v središče občine z oznako »približno«
+Au lieu-dit s’il est connu, sinon au centre de sa commune marqué « approché » ¦ U zaselak ako je poznat, inače u središte općine označeno „približno” ¦ V zaselek, če je znan, sicer v središče občine z oznako »približno«
 Toujours au centre de la commune ¦ Uvijek u središte općine ¦ Vedno v središče občine
 Ne pas le placer ¦ Ne smještaj ga ¦ Ne umesti ga
 Plusieurs communes du même nom ¦ Više općina istog imena ¦ Več občin z istim imenom
@@ -69,15 +69,15 @@ Ce qui est repris ¦ Što se preuzima ¦ Kaj se prevzame
 Position, code INSEE et département ¦ Položaj, INSEE kod i departman ¦ Položaj, koda INSEE in departma
 La position seulement ¦ Samo položaj ¦ Samo položaj
 Jamais : le bouton est caché ¦ Nikad: gumb je skriven ¦ Nikoli: gumb je skrit
-Un bouton « 🌐 En ligne… » par lieu, avec le message à chaque fois (jamais en lot, jamais toute seule) ¦ Jedan gumb „🌐 Na mreži…“ po mjestu, svaki put s porukom (nikad skupno, nikad samo) ¦ En gumb »🌐 Na spletu…« na kraj, vsakič s sporočilom (nikoli skupaj, nikoli samo)
-Alerte « loin du reste » ¦ Upozorenje „daleko od ostalih“ ¦ Opozorilo »daleč od ostalih«
+Un bouton « 🌐 En ligne… » par lieu, avec le message à chaque fois (jamais en lot, jamais toute seule) ¦ Jedan gumb „🌐 Na mreži…” po mjestu, svaki put s porukom (nikad skupno, nikad samo) ¦ En gumb »🌐 Na spletu…« na kraj, vsakič s sporočilom (nikoli skupaj, nikoli samo)
+Alerte « loin du reste » ¦ Upozorenje „daleko od ostalih” ¦ Opozorilo »daleč od ostalih«
 À partir de 200 km ¦ Od 200 km ¦ Od 200 km
 Même nom et même département que dans le référentiel des communes : une seule commune « {name} ». Centre de la commune, code INSEE et département repris. ¦ Isti naziv i isti departman kao u popisu općina: samo jedna općina „{name}”. Preuzimaju se središte, INSEE kod i departman. ¦ Isto ime in isti departma kot v seznamu občin: ena sama občina »{name}«. Prevzamejo se središče, koda INSEE in departma.
 Une seule commune « {name} » en France, mais pas de département écrit. ¦ Samo jedna općina „{name}” u Francuskoj, ali bez upisanog departmana. ¦ Ena sama občina »{name}« v Franciji, a brez vpisanega departmaja.
 {n} communes de ce nom en France. Les plus proches des autres lieux de ces événements sont proposées, jamais cochées toutes seules. ¦ Općina tog imena u Francuskoj: {n}. Predlažu se one najbliže ostalim mjestima ovih događaja, nikad same označene. ¦ Občin s tem imenom v Franciji: {n}. Predlagajo se tiste, ki so najbližje drugim krajem teh dogodkov, nikoli same označene.
 {n} communes de ce nom en France : choisis la bonne. ¦ Općina tog imena u Francuskoj: {n}. Izaberi pravu. ¦ Občin s tem imenom v Franciji: {n}. Izberi pravo.
 Lieu-dit connu dans le référentiel (GeoNames) dans la commune de {name}. ¦ Zaselak poznat u popisu (GeoNames) u općini {name}. ¦ Zaselek je znan v seznamu (GeoNames) v občini {name}.
-Lieu-dit inconnu du référentiel : au centre de {name}, marqué « position approchée ». ¦ Zaselak nepoznat u popisu: u središte općine {name}, označeno „približan položaj“. ¦ Zaselek ni znan v seznamu: v središče občine {name}, z oznako »približen položaj«.
+Lieu-dit inconnu du référentiel : au centre de {name}, marqué « position approchée ». ¦ Zaselak nepoznat u popisu: u središte općine {name}, označeno „približan položaj”. ¦ Zaselek ni znan v seznamu: v središče občine {name}, z oznako »približen položaj«.
 Pas une commune d’aujourd’hui ; l’historique INSEE (🏛 Frontières anciennes) dit : réunie à {to} en {year}. ¦ Nije današnja općina; povijest INSEE-a (🏛 Stare granice) kaže: pripojena općini {to} {year}. ¦ Ni današnja občina; zgodovina INSEE (🏛 Stare meje) pravi: leta {year} združena z {to}.
 Ville du monde livrée avec l’app, départagée par le pays écrit ({country}). ¦ Grad svijeta isporučen s aplikacijom, odabran prema upisanoj zemlji ({country}). ¦ Mesto sveta, ki je priloženo aplikaciji, izbrano po vpisani državi ({country}).
 Pas trouvé parmi les villes du monde livrées pour ce pays ({country}). ¦ Nije pronađeno među isporučenim gradovima svijeta za tu zemlju ({country}). ¦ Ni najdeno med priloženimi mesti sveta za to državo ({country}).
@@ -90,13 +90,13 @@ sûr ¦ sigurno ¦ zanesljivo
 Dans chaque menu, le premier choix est celui conseillé : il est réglé au départ. ¦ U svakom izborniku prvi je izbor preporučeni: postavljen je od početka. ¦ V vsakem meniju je prva izbira priporočena: nastavljena je od začetka.
 Les métiers sur la carte (par secteur, siècle par siècle) ¦ Zanimanja na karti (po sektoru, stoljeće po stoljeće) ¦ Poklici na zemljevidu (po sektorjih, stoletje za stoletjem)
 Les métiers notés (un par ligne) ¦ Zabilježena zanimanja (jedno po retku) ¦ Zapisani poklici (eden v vrstici)
-Lieu (« Tulle », « Tulle 45.27, 1.77 ») ¦ Mjesto („Tulle“, „Tulle 45.27, 1.77“) ¦ Kraj (»Tulle«, »Tulle 45.27, 1.77«)
+Lieu (« Tulle », « Tulle 45.27, 1.77 ») ¦ Mjesto („Tulle”, „Tulle 45.27, 1.77”) ¦ Kraj (»Tulle«, »Tulle 45.27, 1.77«)
 Classer par ¦ Razvrstaj po ¦ Razvrsti po
 Famille de métiers du dictionnaire (18) ¦ Obitelj zanimanja iz rječnika (18) ¦ Družina poklicev iz slovarja (18)
 Un seul métier et ses variantes ¦ Jedno zanimanje i njegove inačice ¦ En sam poklic in njegove različice
 Un métier et ses variantes ¦ Zanimanje i njegove inačice ¦ Poklic in njegove različice
 Mes couleurs à moi par métier ¦ Moje boje po zanimanju ¦ Moje barve po poklicih
-Mes couleurs (« tisserand=#aa3300 ; meunier=#3355aa ») ¦ Moje boje („tisserand=#aa3300; meunier=#3355aa“) ¦ Moje barve (»tisserand=#aa3300; meunier=#3355aa«)
+Mes couleurs (« tisserand=#aa3300 ; meunier=#3355aa ») ¦ Moje boje („tisserand=#aa3300; meunier=#3355aa”) ¦ Moje barve (»tisserand=#aa3300; meunier=#3355aa«)
 Camembert par commune ¦ Tortni grafikon po općini ¦ Tortni grafikon po občini
 Un rond de la couleur du plus fréquent ¦ Krug u boji najčešćeg ¦ Krog v barvi najpogostejšega
 Siècle par siècle ¦ Stoljeće po stoljeće ¦ Stoletje za stoletjem
@@ -119,7 +119,7 @@ Carte des métiers : {n}. ¦ Karta zanimanja: {n}. ¦ Zemljevid poklicev: {n}.
 Clic : les métiers de ce lieu ¦ Klikni: zanimanja ovog mjesta ¦ Klikni: poklici tega kraja
 Aucun métier noté au {when}. ¦ Nema zabilježenih zanimanja u razdoblju: {when}. ¦ V obdobju {when} ni zapisanih poklicev.
 Aucun métier pour ce choix. ¦ Nema zanimanja za ovaj odabir. ¦ Za to izbiro ni poklicev.
-Prends les métiers de ta généalogie (« Depuis l’app »). ¦ Uzmi zanimanja iz svoje genealogije („Iz aplikacije“). ¦ Vzemi poklice iz svojega rodoslovja (»Iz aplikacije«).
+Prends les métiers de ta généalogie (« Depuis l’app »). ¦ Uzmi zanimanja iz svoje genealogije („Iz aplikacije”). ¦ Vzemi poklice iz svojega rodoslovja (»Iz aplikacije«).
 LES MÉTIERS SUR LA CARTE ¦ ZANIMANJA NA KARTI ¦ POKLICI NA ZEMLJEVIDU
 Un clic sur un métier ouvre sa fiche (🛠️ Métiers anciens). ¦ Klik na zanimanje otvara njegovu karticu (🛠️ Stara zanimanja). ¦ Klik na poklic odpre njegovo kartico (🛠️ Stari poklici).
 Les métiers de ta généalogie ¦ Zanimanja u tvojoj genealogiji ¦ Poklici v tvojem rodoslovju
@@ -130,7 +130,7 @@ Toutes les époques ¦ Sva razdoblja ¦ Vsa obdobja
 Aucun métier ¦ Nema zanimanja ¦ Ni poklicev
 Aucun métier avec un lieu pour ce choix. ¦ Nema zanimanja s mjestom za ovaj odabir. ¦ Za to izbiro ni poklicev s krajem.
 Où on était {trade} ¦ Gdje su bili {trade} ¦ Kje so bili {trade}
-{a} notés · {b} classés · {c} « ❔ autre » à classer ¦ Zabilježeno: {a} · razvrstano: {b} · „❔ ostalo“ za razvrstati: {c} ¦ Zapisanih: {a} · razvrščenih: {b} · »❔ drugo« za razvrstiti: {c}
+{a} notés · {b} classés · {c} « ❔ autre » à classer ¦ Zabilježeno: {a} · razvrstano: {b} · „❔ ostalo” za razvrstati: {c} ¦ Zapisanih: {a} · razvrščenih: {b} · »❔ drugo« za razvrstiti: {c}
 Mes ancêtres seulement ¦ Samo moji preci ¦ Samo moji predniki
 Par famille de métiers du dictionnaire (18) ¦ Po obitelji zanimanja iz rječnika (18) ¦ Po družini poklicev iz slovarja (18)
 Par grand secteur (12) ¦ Po glavnom sektoru (12) ¦ Po glavnih sektorjih (12)
@@ -179,7 +179,7 @@ Même commune à la même époque ¦ Ista općina u isto vrijeme ¦ Ista občina
 Où elles se rencontrent ¦ Gdje se susreću ¦ Kje se srečata
 Par 25 ans ¦ Po 25 godina ¦ Po 25 let
 Position du trait ¦ Položaj crte ¦ Položaj črte
-Prends les deux lignées de ta personne de départ (« Depuis l’app »). ¦ Uzmi obje loze svoje polazne osobe („Iz aplikacije“). ¦ Vzemi obe veji svoje izhodiščne osebe (»Iz aplikacije«).
+Prends les deux lignées de ta personne de départ (« Depuis l’app »). ¦ Uzmi obje loze svoje polazne osobe („Iz aplikacije”). ¦ Vzemi obe veji svoje izhodiščne osebe (»Iz aplikacije«).
 Selon le nombre d’événements ¦ Prema broju događaja ¦ Glede na število dogodkov
 Ses deux lignées sur la carte ¦ Njezine dvije loze na karti ¦ Njeni dve veji na zemljevidu
 Seulement la période ¦ Samo razdoblje ¦ Samo obdobje
@@ -194,7 +194,7 @@ mariage de {a} et {b} ¦ vjenčanje: {a} i {b} ¦ poroka: {a} in {b}
 L’aire de vie, génération par génération ¦ Životni prostor, generacija po generacija ¦ Življenjski prostor, rod za rodom
 L’aire de vie de tes ancêtres ¦ Životni prostor tvojih predaka ¦ Življenjski prostor tvojih prednikov
 Pour chaque génération, la zone qui tient l’essentiel de leurs naissances, mariages et décès. Mêmes distances que 🧭 Loin du berceau. Jamais un vivant ni une fiche confidentielle. ¦ Za svaku generaciju zona u kojoj je većina njihovih rođenja, vjenčanja i smrti. Iste udaljenosti kao 🧭 Daleko od kolijevke. Nikad živa osoba ni povjerljiva kartica. ¦ Za vsak rod območje, kjer je večina njihovih rojstev, porok in smrti. Enake razdalje kot 🧭 Daleč od zibelke. Nikoli živa oseba ali zaupna kartica.
-Prends les ancêtres de ta personne de départ (« Depuis l’app »). ¦ Uzmi pretke svoje polazne osobe („Iz aplikacije“). ¦ Vzemi prednike svoje izhodiščne osebe (»Iz aplikacije«).
+Prends les ancêtres de ta personne de départ (« Depuis l’app »). ¦ Uzmi pretke svoje polazne osobe („Iz aplikacije”). ¦ Vzemi prednike svoje izhodiščne osebe (»Iz aplikacije«).
 Génération d’ancêtres ¦ Generacija predaka ¦ Rod prednikov
 Siècle (toute la base) ¦ Stoljeće (cijela baza) ¦ Stoletje (vsa baza)
 Une vie (les étapes d’une personne) ¦ Jedan život (etape jedne osobe) ¦ Eno življenje (postaje ene osebe)
@@ -274,7 +274,7 @@ Ouvrir dans le Réseau ¦ Otvori u Mreži ¦ Odpri v Omrežju
 PARRAINS ET TÉMOINS ¦ KUMOVI I SVJEDOCI ¦ BOTRI IN PRIČE
 Parrains et marraines ¦ Kumovi i kume ¦ Botri in botre
 Parrains, marraines et témoins ¦ Kumovi, kume i svjedoci ¦ Botri, botre in priče
-Prends les parrains, marraines et témoins de ta généalogie (« Depuis l’app »). ¦ Uzmi kumove i svjedoke iz svoje genealogije („Iz aplikacije“). ¦ Vzemi botre in priče iz svojega rodoslovja (»Iz aplikacije«).
+Prends les parrains, marraines et témoins de ta généalogie (« Depuis l’app »). ¦ Uzmi kumove i svjedoke iz svoje genealogije („Iz aplikacije”). ¦ Vzemi botre in priče iz svojega rodoslovja (»Iz aplikacije«).
 Les liens du 🕸 Réseau de relations, sur la carte : le village de l’acte et celui d’où vient le témoin. Les témoins vivants ne sont jamais comptés. ¦ Veze iz 🕸 Mreže odnosa, na karti: selo isprave i ono iz kojeg dolazi svjedok. Živi svjedoci se nikad ne broje. ¦ Vezi iz 🕸 Omrežja odnosov na zemljevidu: vas listine in tista, od koder prihaja priča. Živih prič nikoli ne šteje.
 Aucun lien avec un lieu pour ce choix. ¦ Nema veze s mjestom za ovaj odabir. ¦ Za to izbiro ni vezi s krajem.
 Aucun lien pour ce choix (rôles, période, lieux). ¦ Nema veza za ovaj odabir (uloge, razdoblje, mjesta). ¦ Za to izbiro ni vezi (vloge, obdobje, kraji).
@@ -283,10 +283,10 @@ curé ¦ župnik ¦ župnik
 Curé ¦ Župnik ¦ Župnik
 tuteur ¦ skrbnik ¦ skrbnik
 Voisin ¦ Susjed ¦ Sosed
-Officier ¦ Matičar ¦ Matičar
+Officier ¦ Časnik ¦ Častnik
 bapt. ¦ krst. ¦ krst
 naiss. ¦ rođ. ¦ roj.
-mar. ¦ vjenč. ¦ por.
+mar. ¦ uto. ¦ tor.
 inh. ¦ pokop ¦ pokop
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Krize i epidemije (godine kad raste broj smrti) ¦ Krize in epidemije (leta, ko se smrti povečajo)
@@ -329,7 +329,7 @@ Toutes les crises de l’année ¦ Sve krize te godine ¦ Vse krize tega leta
 Pas du temps ¦ Vremenski korak ¦ Časovni korak
 Pas assez de décès placés : moins de ¦ Premalo smještenih smrti: manje od ¦ Premalo umeščenih smrti: manj kot
 Pas assez de décès placés pour repérer des crises. ¦ Premalo smještenih smrti za otkrivanje kriza. ¦ Premalo umeščenih smrti za odkrivanje kriz.
-Prends les décès de ta généalogie (« Depuis l’app »). ¦ Uzmi smrti iz svoje genealogije („Iz aplikacije“). ¦ Vzemi smrti iz svojega rodoslovja (»Iz aplikacije«).
+Prends les décès de ta généalogie (« Depuis l’app »). ¦ Uzmi smrti iz svoje genealogije („Iz aplikacije”). ¦ Vzemi smrti iz svojega rodoslovja (»Iz aplikacije«).
 LES ANNÉES DE CRISE ¦ KRIZNE GODINE ¦ KRIZNA LETA
 Les années de crise de la famille ¦ Krizne godine obitelji ¦ Krizna leta družine
 Les années de crise sur la carte ¦ Krizne godine na karti ¦ Krizna leta na zemljevidu

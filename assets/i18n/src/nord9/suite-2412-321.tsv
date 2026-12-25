@@ -1,0 +1,540 @@
+fr ¦ lb
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Op eng Provënz zoumen…
+Suisse entière ¦ Ganz Schwäiz
+📍 Zoomer sur un canton… ¦ 📍 Op e Kanton zoumen…
+Luxembourg entier ¦ Ganz Lëtzebuerg
+Europe entière ¦ Ganz Europa
+Scandinavie ¦ Skandinavien
+Europe centrale ¦ Mëtteleuropa
+Balkans ¦ Balkan
+Limites des départements par-dessus les communes ¦ Grenze vun de Départementer iwwer de Gemengen
+Limites des provinces par-dessus les communes ¦ Grenze vun de Provënzen iwwer de Gemengen
+Limites des cantons par-dessus les communes ¦ Grenze vun de Kantoner iwwer de Gemengen
+Mes deux couleurs… ¦ Meng zwou Faarwen…
+Couleur de la classe 1 ¦ Faarf vun der Klass 1
+Couleur de la classe 2 ¦ Faarf vun der Klass 2
+Couleur de la classe 3 ¦ Faarf vun der Klass 3
+Couleur de la classe 4 ¦ Faarf vun der Klass 4
+Couleur de la classe 5 ¦ Faarf vun der Klass 5
+Couleur de la classe 6 ¦ Faarf vun der Klass 6
+Couleur de la classe 7 ¦ Faarf vun der Klass 7
+Couleur de la classe 8 ¦ Faarf vun der Klass 8
+Couleur de la classe 9 ¦ Faarf vun der Klass 9
+Mes seuils… ¦ Meng Schwellen…
+Mes seuils (ex. 5; 10; 50) ¦ Meng Schwellen (z.B. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Gruppe (Faarf, fakultativ)
+Lien (cousins germains…) ¦ Verbindung (Cousinen…)
+A (ligne) ¦ A (Zeil)
+B (colonne) ¦ B (Kolonn)
+Couleur de A ¦ Faarf vun A
+Lissage (vide = automatique) ¦ Glättung (eidel = automatesch)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Kreesser (km, z.B. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Méiglech (eidel = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Verduebelung (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Jonk gestuerwen: virun … Joer
+Morts avant 1 an ¦ Gestuerwen virun 1 Joer
+Morts jeunes ¦ Jonk gestuerwen
+Tranches de ¦ Intervalle vun
+Distance moyenne ¦ Duerchschnëttlech Distanz
+Naissance : sourcée ¦ Gebuert: mat Quell
+Naissance : sans source ¦ Gebuert: ouni Quell
+Naissance : manquante ¦ Gebuert: fehlend
+Mariage : sourcée ¦ Bestietnes: mat Quell
+Mariage : sans source ¦ Bestietnes: ouni Quell
+Mariage : manquante ¦ Bestietnes: fehlend
+Décès : sourcée ¦ Doud: mat Quell
+Décès : sans source ¦ Doud: ouni Quell
+Décès : manquante ¦ Doud: fehlend
+# oublie-option
+Couleur « Dépouillé » ¦ Faarf „Ausgezunn“
+Couleur « Vu, rien trouvé » ¦ Faarf „Gekuckt, näischt fonnt“
+Couleur « À faire » ¦ Faarf „Ze maachen“
+Couleur « Acte trouvé (source) » ¦ Faarf „Akt fonnt (Quell)“
+Correspondance (cousin) ¦ Iwwereneestëmmung (Cousin)
+Logarithmique (petits cM lisibles) ¦ Logarithmesch (kleng cM liesbar)
+Lissage (0 = automatique) ¦ Glattung (0 = automatesch)
+Trait de chaque ligne ¦ Strich vun all Linn
+Chiffre (facultatif) ¦ Zuel (fakultativ)
+Toujours (sans se chevaucher) ¦ Ëmmer (ouni sech ze iwwerlappen)
+Chaque image montre ¦ All Bild weist
+Grand secteur (12) ¦ Grousse Sektor (12)
+Nombre de mentions ¦ Zuel vun den Erwähnungen
+Elles se rencontrent ¦ Si treffen sech
+Curseur ▶ ¦ Schieber ▶
+Bleu / rose ¦ Blo / rosa
+Premier chiffre (↑) ¦ Éischt Zuel (↑)
+Commune (sans regrouper) ¦ Gemeng (ouni ze gruppéieren)
+Dates de vie ¦ Liewensdatume
+Quartier (0, 1, 2…) ¦ Quartier (0, 1, 2…)
+Combien de quartiers ¦ Wéivill Quartieren
+Ancienne commune ¦ Fréier Gemeng
+Disparue (fusion) ¦ Verschwonnen (Fusioun)
+Autre valeur ¦ Anere Wäert
+Couleurs bien distinctes ¦ Ganz kloer Faarwen
+Archives municipales ¦ Gemengenarchiven
+De face ¦ Vu vir
+Nombre de billes ¦ Zuel vun de Kugelen
+pers. ¦ Pers.
+Égale ¦ Gläich
+Rail gris sous chaque barre ¦ Gro Schinn ënner all Balk
+Proportion (courbes comparables) ¦ Proportioun (vergläichbar Kurven)
+Tige ¦ Stengel
+Bien droit ¦ Ganz riicht
+Nom (mois, heure…) ¦ Numm (Mount, Stonn…)
+Autres liens (implexe : doubles cousins…) ¦ Aner Linken (Implex: Duebel-Cousinen…)
+Possibles (vide = 1, 2, 4…) ¦ Méiglech (eidel = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Kënnt vun (eidel = geroden)
+Hauteur du dessin (vide = toute seule) ¦ Héicht vun der Zeechnung (eidel = automatesch)
+Testeur ¦ Tester
+Des ronds (taille = valeur) ¦ Kreesercher (Gréisst = Wäert)
+Légende : case normale ¦ Legend: normal Zell
+Légende : bleu clair ¦ Legend: hellblo
+Légende : bleu ¦ Legend: blo
+# oublie-option
+Légende : noir ¦ Legend: schwaarz
+Légende : pointillé ¦ Legend: gepunktelt
+Légende : rayé ¦ Legend: gestreift
+# oublie-app-js-211
+Archive papier ¦ Pabeier-Archiv
+Archive bleu ¦ Blo Archiv
+Archive vert ¦ Gréng Archiv
+Archive rouge ¦ Rout Archiv
+Archive violet ¦ Violett Archiv
+Archive orange ¦ Orange Archiv
+Saumon clair ¦ Hellt Lachs
+Jaune doux ¦ Mëllt Giel
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Schauspiller, Performer
+Architecte ¦ Architekt
+Écrivain · journaliste ¦ Schrëftsteller · Journalist
+Alpiniste ¦ Bergsteiger
+Explorateur ¦ Entdecker
+Savoir ¦ Wëssenschaft
+Inventeur ¦ Erfinder
+Vie publique ¦ Ëffentlecht Liewen
+Homme / femme politique ¦ Politiker
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Bookmark (Favoriten)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Statuspunkten (Sosa, lieweg, verfollegt…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ TEXT
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Knäppchen ouni Schatt
+Onglets de classeur ¦ Klasseur-Reiter
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 SocFace-Vollekszielungen (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ Do.
+ven. ¦ Fr.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Meng Recherchenzuelen
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Retouren (Recapture)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Skorpioun
+Lyre ¦ Lyra
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Schwéierpunkt pro Generatioun
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Sanatoriumen
+Hippodromes ¦ Rennbunnen
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Galerie: Fändelen vu Westeuropa
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Galerie: Fändelen vun Nordeuropa
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Galerie: Fändelen vu Zentraleuropa
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Galerie: Fändelen vu Südeuropa an de Balkan
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Galerie: Fändelen vun Osteuropa
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Galerie: Fändelen vun Amerika
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Galerie: Fändelen vun Asien
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Galerie: Fändelen vun Afrika
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Galerie: Fändelen vun Ozeanien
+# oublie-heritage-lot8-ciel-m
+thermes ¦ Thermen
+# oublie-heritage-telech-b-vi
+fontaine ¦ Bronn
+# oublie-heritage-telech-b-vi
+lavoir ¦ Wäschhaus
+puits ¦ Brunnen
+# oublie-app-ui-js-8
+recueils ¦ Sammlungen
+# oublie-heritage-telech-b-vi
+calvaire ¦ Kalvarienberg
+oratoire ¦ Kapellchen
+pigeonnier ¦ Taubenhaus
+borne ¦ Miliärsteen
+douane ¦ Zoll
+octroi ¦ Octroi
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Chromosomen
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Meng Rechercheszuelen
+# oublie-look_formes
+Pleins ¦ Voll
+# oublie-raccourcis
+clic ¦ Klick
+# oublie-design_sheets
+Bandeau photo large ¦ Breet Fotobanner
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ D’Reiefolleg vun den Rubriken rechts vum opene Bild. Eng verstoppt Rubrik behält, wat dran steet: si gëtt just net méi gewisen.
+# oublie-controle
+alertes ¦ Alarmen
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ De GEDCOM (.ged) ass d’Format, dat all Genealogiesoftware liese kann: dat ass deen, deen s du brauchs, fir däi Bam engem Cousin ze schécken oder op Geneanet ze stellen.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Eng Kopie vum Bam, déi ee mam Duebelklick opmaacht, ouni d’App an ouni Internet. Dran kann näischt geännert ginn; d’Lieweg an d’vertraulech Fiche sinn net dran.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Anerer Software an Websäiten liesen deng Genealogie: Geneanet, Gramps, FamilySearch, dä Kalenner, d’Kontakter, Google Earth, Obsidian, Gephi. Fir eng Datei zum Deelen sinn d’Lieweg an d’vertraulech Fiche verstoppt, wéi am GEDCOM „fir ze deelen“.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ All d’Quelle vun denger Datebank, fir Zotero, EndNote, JabRef oder e Textverarbechtungsprogramm: Titel, Auteuren, Verlag oder Archivservice, Datum, Adress, Cote, Notizen. D’Akzenter bleiwen Akzenter.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ D’Uerdnung vum Bam follegt de Sosa-Nummeren (Virfahren) oder de d’Aboville-Nummeren (Nokommen): d’Persoun, hir Elteren, hir Grousselteren…
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Eng Fiche pro Säit: all Persoun fänkt uewen op enger Säit un. Duerno: d’Fichen follegen op, d’Buch huet manner Säiten.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ D’Fichier gëtt als Éischt gelies: du gesäis, wéivill Persounen, Famillen, Plazen a Quellen en derbäisetzt, an vun wou en kënnt (Gramps, Ancestry, MyHeritage…). Alles gëtt nieft denger Datebank bäigesat; direkt duerno huet „↶ Réckgängeg“ alles erëm ewech. Fir de Bam vun engem Cousin ass „E Stammbam zesummeleeën“ besser: dee vergläicht Fiche fir Fiche.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Dateien, déi keng Bäim sinn: d’Indexer vun engem Verain, eng Excel-Tabell vun denger Famill, Bibliografie-Referenzen, Plazen aus Google Earth. All Datei gëtt als Éischt gelies: du gesäis, wat erakënnt, du korrigéiers d’Kolonnen, an direkt duerno huet „↶ Réckgängeg“ alles erëm ewech.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ Eng „Datebank“ ass e Fichier, dat eng ganz Genealogie enthält. Du kanns der méi hunn (deng eegen, dee vun engem Frënd) a vun enger zur anerer wiesselen; näischt gëtt vermëscht.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Lies d’Fichier ouni eppes ze importéieren, a lëscht op, wat net stëmmt (futti Linken, Kodéierung, Versioun): nëtzlech, wann en Import feelt oder onvollstänneg schéngt.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ D’Fichier gëtt als Éischt analyséiert: du gesäis, wéivill Persounen, Famillen a Quellen en enthält, ier s de bestätegst. Fir den Bam vun engem Cousin ouni Doublonen an denger Datebank derbäi ze setzen, benotz liewer „E Stammbam zesummeleeën“.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ D’.ged-Fichier, dat aus der Software vun dengem Cousin exportéiert gouf (Geneanet, Heredis, Ancestry…). Et gëtt just verglach: näischt kënnt an déi Datebank, ier s de alles nogekuckt an bestätegt hues.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Recherchekonverter
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ Bei der Kontroll vun der Datebank
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ D’Plazen vun Evenementer, déi zu deem Datum keng Gemeng waren (oder net méi), an 📍 Plazen.
+📅 Dans la fenêtre d’un événement ¦ 📅 Bannent dem Fënster vun engem Evenement
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ E klenge Warnhiweis ënner dem Feld „Plaz“, mat der Gemeng vun deemools.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 An „Wat hien ugeet“
+Les communes de l’époque des actes de la personne. ¦ D’Gemengen vun der Zäit vun den Akten vun der Persoun.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Keng Erënnerung
+Tous les mois ¦ All Mount
+Tous les 3 mois ¦ All 3 Méint
+Tous les 6 mois ¦ All 6 Méint
+Tous les ans ¦ All Joer
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Op Geneanet, maach „Mäi Bam“ op, dann „GEDCOM-Datei importéieren“ (GEDCOM-Update).
+Choisis le fichier que l’app vient de préparer. ¦ Wiel d’Fichier, dat d’App grad preparéiert huet.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Oppassen op d’Wiel, déi Geneanet proposéiert: „Bam ersetzen“ läscht, wat dran ass; „Zweig derbäisetzen“ behält et. Am Zweiwel frees Geneanet ëm Hëllef.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ D’Lieweg an d’vertraulech Fiche bleiwen verstoppt („Lieweg Persoun“).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Op Geneanet, maach „Mäi Bam“ op, dann „Mäi Bam exportéieren“ am GEDCOM-Format.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Lued d’Fichier erof, wann en prett ass (Geneanet kann en iwwer Mail schécken).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Komm hei zréck a wiel dës Datei aus: d’App vergläicht se mat denger Datebank, a näischt gëtt bäigesat ouni däi Accord.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Meteoriten
+🌡️ Climat ¦ 🌡️ Klima
+🏔️ Glaciers ¦ 🏔️ Gletscher
+🏺 Sites anciens ¦ 🏺 Al Standorter
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Fiche vun enger Persoun: Grondherr, Paschtouer, Pasteur… vun engem Gebai, dat eng Fiche huet (nëmmen wann et der gëtt).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ Danzen, Instrumenter, Gesank; Brunnen a Helleg; Monumenter fir d’Gefalenen; al Schüler vun de Grandes Écoles
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ Kläng, Videoen a Fotoen (gewise vun Commons); al Filmer vun der Gemeng (online)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ Opnamspunkten vun „D’Wand an d’Sonn“ (Numm, Positioun, Tounndatei)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ Wollefsnennungen (an Bäre, Biewer, Luchsen aus anere Datesätz) no Departement an Dekad
+départements dont les cahiers de doléances sont en ligne ¦ Departementer, deenen hir Cahiers de doléances online sinn
+transcriptions de cahiers de doléances (lien) ¦ Transkriptioune vun Cahiers de doléances (Link)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ al Filmer aus dem ëffentlechen Domän oder ënner enger fräier Lizenz (online)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Weltbevëlkerung, CO₂, Temperatur
+Wikipédia (listes des novae et des supernovae) ¦ Wikipedia (Lëschten vun den Novae an de Supernovae)
+Premières ascensions datées ¦ Datéiert éischt Bestigungen
+Résidences datées des écrivains, artistes, savants ¦ Datéiert Wunnsëtzer vu Schrëftsteller, Kënschtler, Wëssenschaftler
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipedia (Route Napoléon, Fluucht vu Varennes, Rees vum Charles IX. a Frankräich…)
+Étapes datées des grands voyages ¦ Datéiert Etappen vun de grousse Rees
+Les papes et leurs dates ¦ D’Päpst an hir Datumen
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipedia, Wikisource, Internet Archive (Texter aus dem ëffentlechen Domän), Atlanten vum Ancien Régime
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Compagnonen, Dekoratiounen, Bestietnes, Trauer, Ammen, Gabelle, Octroi, Beliichtung
+Gravures d’uniformes du domaine public ¦ Gravuren vun Uniformen aus dem ëffentlechen Domän
+licence de chaque image ¦ Lizenz vun all Bild
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (al Lokalpress)
+Les journaux anciens des départements ¦ D’Al Zeitungen vun de Departementer
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Datéiert a lokaliséiert historesch Lawinen
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipedia (exakt Sätz) an NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ D’Ausbréch, déi d’Ernte ruinéiert hunn
+Épaves et naufrages des côtes d’Europe ¦ Wracken an Schëffbréch un de Küste vun Europa
+Relais de poste aux chevaux (incomplet) ¦ Poste-Relaisstatiounen fir Päerd (onvollstänneg)
+Biens patrimoniaux du Québec : nom, position, date ¦ Patrimoine vu Québec: Numm, Positioun, Datum
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, ënnerierdesch Héichlächer), online
+Mouvements de terrain et cavités d’une commune ¦ Bodenbewegungen an Héichlächer vun enger Gemeng
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (Héichten RGE ALTI®, Lieu-dits BD TOPO®, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ De Relief fir d’Gangzäit; de Lieu-dit an seng Parzell
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, Fichier vun de verstuerwene Persounen (schonn an d’App importéiert)
+La carte de son nom ¦ D’Kaart vum Numm
+Tous les relais de chaque route (lien) ¦ All d’Relaisse vun all Strooss (Link)
+Enquête permanente sur les avalanches (INRAE) ¦ Permanent Ënnersuchung iwwer d’Lawinen (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Site net erreechbar aus dem Bau-Atelier (Netz refuséiert): Lizenz net iwwerpréift, näischt gëtt kopéiert; nëmmen de Link.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Site an oppen Donnéeën (donneesquebec.ca) net erreechbar: Lizenz net iwwerpréift; d’Fichen ginn net kopéiert, all Bien verweist op seng eegen Fiche.
+Dictionnaire historique de la Suisse (DHS) ¦ Historescht Lexikon vun der Schwäiz (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Site net erreechbar: Lizenz net iwwerpréift; nëmmen de Link.
+Recensement des États-Unis de 1950 (NARA) ¦ Vollekszielung vun den USA 1950 (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Ëffentlecht Domän, awer näischt gëtt kopéiert: Sichlink an „Wou sichen“.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (Ënnerwaasserarchäologie)
+Pas de données ouvertes trouvées : non utilisé. ¦ Keng oppen Donnéeën fonnt: net benotzt.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Site net erreechbar: Lizenz net nogekuckt; amplaz gëtt d'Datebank vun der NOAA benotzt (Public Domain).
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Bräicher, Jagdverbuchszäiten, Salz, Wand, Regiounen, Schrëftmodeller
+Wikipédia, les 366 pages des jours ¦ Wikipedia, déi 366 Säiten iwwer d'Deeg
+Dictons et saints du jour ¦ Bauereegelen a Hellegen vum Dag
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), PDF-Datei vun Wikimedia Commons (Text gelies vun Internet Archive)
+Abréviations latines et leur page ¦ Latäinesch Ofkierzungen mat hirer Säit
+domaine public (PD-old-70, marque du domaine public) ¦ Public Domain (PD-old-70, Public-Domain-Mark)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Schoulbicher
+🧸 Jouets ¦ 🧸 Spillsaachen
+🍬🚗 Marques et voitures ¦ 🍬🚗 Marken a Autoen
+🔊 Les sons de son époque ¦ 🔊 D'Kläng vun deenen Zäiten
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Wat ee mam Fonograf héieren huet am Joer, wou een 20 Joer alt gouf (gratis 78-Touren a Zylinder vun Internet Archive; Europeana mat Dengem Schlëssel).
+🎼 Les chansons de son enfance ¦ 🎼 D'Lidder aus der Kandheet
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ D'Lidder, di erauskoumen, wéi een nach Kand war, mat der fräier Partitur vun IMSLP wann et eng gëtt.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Bréiwer a Erënnerungen vun 14-18
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ D'Bréiwer, Fotoen an Objeten aus 14-18 vun der Gemeng op Europeana 1914-1918 (gratis Europeana-Schlëssel).
+📷 Photos anciennes sur Europeana ¦ 📷 Al Fotoen op Europeana
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ D'Al Fotoen vun der Gemeng ënner fräier Lizenz, fir an de Medien ze behalen (gratis Europeana-Schlëssel).
+🐦 Les oiseaux de son village ¦ 🐦 D'Vigel vum Duerf
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ D'Gewéinlech Vigel, di no bei der Gemeng gesi goufen (GBIF), an hiren Gesank (xeno-canto, gratis Schlëssel).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 D'Wëll Blummen vun der Géigend
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ D'Wëll Blummen, di no bei der Gemeng gesi goufen (GBIF), mat engem Bild.
+📚 Les livres d’école de son enfance ¦ 📚 D'Schoulbicher aus der Kandheet
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ D'Klassebicher vu 7 bis 13 Joer, fir op Wikisource oder Internet Archive ze liesen.
+🧸 Les jouets de son enfance ¦ 🧸 D'Spillsaachen aus der Kandheet
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ D'Spillsaachen aus dem Joerzéngt, wou ee 6 Joer al war (Biller vun Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Marken, déi während der Liewensdauer gebuer goufen
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, La Vache qui rit, Ripolin… a wéi al ee bei hirer Gebuert war.
+🚗 Les voitures de ses 30 ans ¦ 🚗 D'Autoen aus de Joeren, wou ee 30 war
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ D'Autoen an d'Zweiräder, di ronderëm 30 Joer eraus koumen.
+🍰 Le livre de cuisine de son époque ¦ 🍰 D'Kachbuch vun där Zäit
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ D'Rezepter aus engem Kachbuch vun där Zäit (Public Domain), fir an d'Rezeptbuch vun der Famill dobäi ze setzen.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Klacken
+🌿 Herbiers ¦ 🌿 Herbarien
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Kalvarien a Wee-Kräiz (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Kalvarien a Wee-Kräiz (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Wäschbrunnen, Puiten a Fontainen (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Wäschbrunnen, Puiten a Fontainen (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Brout-Ueweng a Taubenhaiser (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Brout-Ueweng a Taubenhaiser (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Grenzsteng, Octroi a Zollstatiounen (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Grenzsteng, Octroi a Zollstatiounen (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Transhumanz a Schäferhütten (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Transhumanz a Schäferhütten (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Protestantesch Kierchen a Synagogen (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Protestantesch Kierchen a Synagogen (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Traditionell Spiller
+📜 Latin (Wiktionnaire) ¦ 📜 Latäin (Wiktionnaire)
+📅 Almanachs ¦ 📅 Almanacher
+# oublie-telech_k
+Lien. ¦ Link.
+# oublie-telech_l
+Liens. ¦ Linken.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Hien huet kënne gesinn… — grouss Komeeten a grouss Polarliichter
+Intitulés de métiers historiques et leur code HISCO ¦ Historesch Beruffsbezeechnungen mat hirem HISCO-Code
+Décès, mortalité et espérance de vie à la naissance par département ¦ Doudesfäll, Stierflechkeet a Liewenserwaardung bei der Gebuert no Departement
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Gebuerten a Stierfäll no Wunnuertsgemeng, 2008 → 2025
+Métiers et lieux de travail ¦ Berufer a Aarbechtsplazen
+Le monde autour — grands événements de France et du monde ¦ D'Welt ronderëm — grouss Eventementer a Frankräich an op der Welt
+Prix et salaires de référence ¦ Präisser a Referenzléinen
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Gemengen a Frankräich: Lag an Kantonshaaptplaz vu virun 2015
+Liste des inventaires d’archives ¦ Lëscht vun den Archivinventairen
+Fours à pain communaux et pigeonniers ¦ Gemeng Brout-Ueweger an Taubenhaiser
+Clarté artificielle du ciel la nuit ¦ Kënschtlech Hellegkeet vum Nuechtshimmel
+Température de chaque hiver ¦ Temperatur vun all Wanter
+Sécheresse ou humidité de chaque été ¦ Dréchent oder Fiichtegkeet vun all Summer
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Wat am Dorf ze héieren war: Sätz aus Wikipedia, kopéiert …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Den éischte Saz vun den Wikipedia-Artikelen iwwer all Sujet vum Lot…
+Suisse : le lieu d'origine ¦ Schwäiz: den Hierkunftsplaz
+Ce que disaient les tables de mortalité anciennes ¦ Wat déi al Stierftabellen gesot hunn
+Noms de lieux du Québec, avec leur statut ¦ Quebecer Plazennimm, mat hirem Statut
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Etappesieger vun der Tour de France a giele Maillot um Enn vun der …
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 De Block „🤝 Säin Netz“ op der Fiche
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ D'Frënn, Nopere, Associéierten, Meeschteren, Tutoren… vun der Persoun, mat Datume, Plaz an Quell.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 D'Lëscht ënner Lëschten → 🧰 Daten
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ All Bezéiungen ausserhalb vun der Famill, zum Sortéieren, Filteren, Exportéieren.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 Am Diagramm „Sozialt Netz“
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ D'Bezéiunge bäigesat bei Zeien, Pätter a Vollekszielung-Nopere.
+💞 Les liens affectifs sur le génogramme ¦ 💞 D'affektiv Bande um Genogramm
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Ganz no beieneen, a Konflikt, wäit ewech, zerstridden, Frënn: eng Linn tëscht den zwou Kästercher.
+# oublie--dashboard
+Écrire aux archives ¦ Un d’Archive schreiwen
+# oublie--agenda
+Anniversaires des animaux ¦ Gebuertsdeeg vun de Hausdéieren
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (Topographie a aktuell Biller)
+# oublie-viewer_prefs
+Note sur le média ¦ Notiz iwwer d'Medium
+# oublie-montage_prefs
+Modifier le son ¦ Den Toun änneren
+Traitement de texte (à la Word) ¦ Textverarbechtung (wéi Word)
+Tableur (à la Excel) ¦ Tabellekalkulatioun (wéi Excel)
+Bâtiments et symboles ¦ Gebaier a Symboler
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Ukräizen wat ee weise wëll, ordnen mat ↑ ↓ (oder duerch Zéien ⠿). Et ass och an all Editeur: „⚙️ Upassen“. Déi uewe genannte Gruppen sinn déi vum „🎬 Videomontage“.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Gewiicht- a Gréisstmiessungen
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Den Moteur an dat recommandéiert Modell installéieren
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — Handschrëften vum 16. bis 21. Joerhonnert
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Franséisch Kierch- a Zivilstandsregistere (XVIIᵉ – XIXᵉ), Bréiwer, Notizbicher, Postkaarten; funktionéiert och mat der haiteger Handschrëft an dem gedréckten Text.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Franséisch virun allem, an anerer Sproochen a lateinescher Schrëft (Englesch, Spuenesch…)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Dat Latäin vun de Registere a viregen Akten, d’Chartes. Fir e Register op Latäin vum XVIIᵉ oder XVIIIᵉ Joerhonnert, probéier och McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latäin, Alt- a Mëttelfranséisch, Spuenesch, Italienesch…
+Registres germanophones du XIXᵉ siècle. ¦ Däitschsproocheg Registere vum XIXᵉ Joerhonnert.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Maach deng eegen Widgets fir de Dashboard, ouni ze programméieren: vun Null un, vun engem Widget vun der App, engem vun denge oder engem Beispill. Si erschéngen dann an der lénkser Kolonn vum Dashboard. Fir eng grouss Grafik am Reiter Grafiken: Grafikeditor.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Maach deng eegen Reiter an der Bannerleescht, ouni ze programméieren: eng Säit mat Widgets wéi de Dashboard (Widgets vun der App, deng Widgets, deng Lëschten, deng Grafiken), oder eng Ofkierzung op e Bildschierm vun der App. Fänk vun Null un, vun engem existente Reiter oder vun enger Schabloun.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Plazen an 👥 Duebelen
+# oublie-export
+Agenda des anniversaires ¦ Gebuertsdagskalenner
+le titre, le sous-titre, l’auteur ¦ den Titel, den Ënnertitel, den Auteur
+une par personne ¦ een pro Persoun
+toutes les dates de la branche ¦ all d’Datume vum Zweig
+ton texte d’introduction ¦ däi Aleedungstext
+personnes, périodes, noms les plus portés ¦ Persounen, Periodden, dës meescht gedroe Familljennimm
+ton texte de conclusion ¦ däi Schlosstext
+écrite d’après les événements ¦ geschriwwen no den Evenementer
+les événements datés ¦ d’datéiert Evenementer
+portrait et photos liées ¦ Porträit an d’verbonne Fotoen
+les notes de la fiche ¦ d’Notize vun der Fiche
+Ouvrir pour imprimer ou PDF ¦ Opmaachen fir ze drécken oder als PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Statiounen aus Däitschland, den Niederlanden, Dänemark, dem Vereenegte Kinnekräich, Spuenien, Polen, Tschechien, Italien, Portugal an der Slowakei + Rekonstruktioun 20CR (1836–1939) an ERA5 iwwer ganz Europa
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 Statiounen (mat Russland ëstlech vum Ural, der Tierkei an dem Kaukasus)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 Statiounen (Australien, Neiseeland, Pazifik-Inselen)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 Statiounen aus de Länner, déi de Pack Europa net huet (Éisträich, Skandinavien, Osteuropa, Russland bis zum Ural…)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Al Nimm vun de Plazen: datéiert al Formen, mat hirer Quell, fir d’Departementer, deenen hiert Wierderbuch publizéiert ass
+Livré avec l’app ¦ Mat der App geliwwert
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Bewunnte Lieux-dits (Weiler, Bauerenhaff, Millen…) an onbewunnte, mat hirer Positioun
+Pack « Lieux-dits » de chaque département ¦ Pack „Lieux-dits“ vun all Departement
+Noms et codes des communes ¦ Nimm an Codë vun de Gemengen
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Gebaier geschützt als Monument historique (Kierchen, Schlässer, Kräiz…)
+Pack « Patrimoine » de chaque département ¦ Pack „Kulturierfgoss“ vun all Departement
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Objeten geschützt als Monument historique (Gleckelen, Daafbecken, Biller, Statuen…)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (vum 22. Sept. bis de 21. Okt.)
+(du 22 oct. au 20 nov.) ¦ (vum 22. Okt. bis de 20. Nov.)
+(du 21 nov. au 20 déc.) ¦ (vum 21. Nov. bis de 20. Dez.)
+(du 21 déc. au 19 janv.) ¦ (vum 21. Dez. bis de 19. Jan.)
+(du 20 janv. au 18 févr.) ¦ (vum 20. Jan. bis de 18. Febr.)
+(du 19 févr. au 20 mars) ¦ (vum 19. Febr. bis de 20. Mäerz)
+(du 21 mars au 19 avr.) ¦ (vum 21. Mäerz bis de 19. Apr.)
+(du 20 avr. au 19 mai) ¦ (vum 20. Apr. bis de 19. Mee)
+(du 20 mai au 18 juin) ¦ (vum 20. Mee bis de 18. Juni)
+(du 19 juin au 18 juil.) ¦ (vum 19. Juni bis de 18. Jul.)
+(du 19 juil. au 17 août) ¦ (vum 19. Jul. bis de 17. Aug.)
+(du 18 août au 16 sept.) ¦ (vum 18. Aug. bis de 16. Sept.)
+(du 17 sept. au 21 sept.) ¦ (vum 17. Sept. bis de 21. Sept.)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ Laangt s (um Ufank oder an der Mëtt vum Wuert), bis ëm 1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ an (Ampersand; „&c.“ = et cetera)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Kleng Wierder: „le, la, les, de, du, des, et, ledit, ladite“
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ An den Akten: „gedeeft, Jong vun, Fra vun, Pätter, Gotta, begruewen“
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Virun 1800: laangt s (ſ) an fräi Orthografie („nay“ fir „né“, „batizé“)
+pied du roi ¦ Pied du roi
+perche des eaux et forêts (22 pieds) ¦ Perche des eaux et forêts (22 pieds)
+Dimanche de la Passion ¦ Passiounssonndeg
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ séieren Export vum Montage)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ séieren Export vum Montage)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 Bam am 3D, 🌐 360°-Visite, 🏛️ Archivraum)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ D’Updates ginn gesicht an erofgelueden an der LCNDA-Desktop-Applikatioun (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Domaine public (Donnéeën vun der Regierung vun den USA)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Gratis Donnéeën vun NOAA NCEI / WDS Paleoclimatology (ze zitéieren); Domaine public (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Gratis Donnéeën, ze zitéieren (Konditiounen vum PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ gratis a fräi benotzbar, ze zitéieren (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Ëffentlech Donnéeën (NOAA, Regierung vun den USA); Zitat gefrot
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ eegen Lizenz fir all Foto (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ Linken op all Quellesäit
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Lizenz vun all Datesatz (Licence Ouverte, ODbL), gelies op data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ kuckt Virnimm vun hei a vun anzwousch
+Copernicus, accès libre et gratuit ¦ Copernicus, fräie Zougang a gratis
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ Linken a Joreszuelen (näischt kopéiert); Rechtsvermierk vun all Band
+une source par mot ¦ eng Quell pro Wuert
+Licence Ouverte et licences des offices ¦ Licence Ouverte an d’Lizenze vun den Ämteren
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Kaartenhannergrond vun de Diagrammer „Kaarten“ (Kaart faarweg no Zonen, Migratiounskaart)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Donnéeën vun „🗺 Länner an der Zäit“, „🌍 Länner a Zuelen“ an „💶 Anescht a Europa“
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Formen vun de Tablaen — assets/data/shapes-lib.json an assets/data/shapes-more/ (index.json + c-….json Stécker)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Territoiren vun Dacks an Schlässer vun Europa (LCNDA) — Quelle an Lizenzen
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Donnéeën vun „🧺 Alldeeglecht Liewen“ (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Bevëlkerung vun de franséische Gemengen, mat der App geliwwert (Diagramm „Frankräich bei Nuecht, dat war“)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Liicht Biller vun der Äerd, mat der App geliwwert (Diagrammer „vu uewen gesinn“)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Al Grenzen vun LCNDA — INSEE-Dateien, mat der Applikatioun geliwwert
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Auerzäiten an Weltzäit; d’App gëtt se an der Sonnenzäit vum Ort. Schätzung duerch Berechnung (Wieder, Wand an Drock änneren d’Gezei wierklech).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Berufer vun der App mat Wikidata verbonnen iwwer hire franséische Numm (Label oder Alias). Wierker: P180 „stellt duer“, virun 1926 gemaach oder vun engem Auteur, deen virun 1956 gestuerwen ass, fräi Lizenz op Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Bekannt Risiken vu verschiddene Berufer, no dem zitéierte Artikel; jobs = déi betraffe Berufer (ouni Akzenter). Et ass ni eng Diagnos.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Sätz Wuert fir Wuert aus de Wikipedia-Säiten kopéiert (an hir zitéiert Quellen). D’App liest d’Departementer vun all Zone aus de Plazen, déi de Saz nennt.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Bréckelen, Kanäl, Schleusen, Tunnelen an Aquedukter a Frankräich, Belsch, der Schwäiz, Lëtzebuerg a Monaco, datéiert (Grënnung P571 oder Indienststellung P1619) a plazéiert (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Modestiche an Fotoe vu Wikimedia Commons, no Joerzéngt sortéiert (Kategorien „1860s fashion plates“, „Male fashion in the 1860s“). D’Biller sinn net an der App: si ginn vu Commons gewisen, wann Internet do ass.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Literaresch Wierker (Roman, Theaterstéck, Gedicht, Recueil, Nouvell, Essai…) aus Wikidata mat engem Verëffentlechungsdatum (P577) an op d’mannst 20 Artikelen a Wikipedien vun der Welt; héchstens 15 pro Joer, déi bekanntst.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Premièren vun Opären, Operetten, Ballett an Theaterstécker a Europa (Wikidata: „Datum vun der éischter Opféierung“ P1191 an „Ort vun der Premièr“ P4647; Wierker a mindestens 4 Wikipedien)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Sportclubs a Frankräich mat hirem Grënnungsdatum (Wikidata: Natur = Sportclub Q847017 oder Ënnerklass; P571; Sëtz P159 oder Gemeng P131)
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Etappen vum Tour de France 1903–2025 (Wikidata: Editiounen Q33881, P527 „huet dran“, Start P1427, Zil P1444, Datum P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Weltausstellungen, international a kolonial (Lëscht fir LCNDA erausgesicht); d’Zuel vun de Visiteuren a wat do gesi gouf, sinn aus dem Saz vum franséische Wikipedia-Artikel kopéiert (de Saz gëtt vun Hand gewielt, d’Zuel gëtt aus dem Saz gelies)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ De genaue Dag vun de Begeebenheeten vun „D’Welt ronderëm“ (assets/data/monde-autour.json): Wikipedia-Artikel → Wikidata-Element → Datum um Dag genau (P585 Datum, P580 Ufank, P582 Enn, P571 Grënnung, P1619 Ouverture). Nëmmen gregorianeschen Kalenner.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Seigneuren, Baronen, Grof… vun enger Plaz a Frankräich virun 1800 (Wikidata: Adelstitel P97 mat der Plaz vum Titel P1001 / P276, oder P1001 vum Titel; Datumer P580 / P582, soss Gebuert an Doud)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Foiren a Frankräich: Wikidata-Elementer „Foire“ (Q288514 an Ënnerklassen) mat enger Plaz, an d’Artikelen aus der Kategorie „Foire en France“ vun der Wikipedia (éischte Saz vum Artikel)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ De Son bleift op archive.org: D'App spillt en online of. D'Joer ass déi, déi um Katalogeintrag steet (dacks d'Joer vun der Opnam oder vun der Schallplack).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ D'Stierfdatum vun der Autorin ass op Wikidata an Wikipedia net ze fannen: aus Virsiicht ewechgelooss (e Buch vun 1927 kann nach geschützt sinn).
+livre québécois : pas un livre de France ¦ Québecer Buch: kee Buch aus Frankräich.
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ D'Plaz kënnt aus dem Saz vum Text („Conté par …, de …“); wann et keen gëtt, sinn nëmmen d'Sammlung an hir Regioun bekannt.
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Nekropolen nationaal a Kriichsfriedhéiser a Frankräich an a Belsch mat enger Positioun (Wikidata), an de Link op d'Lëscht vun de begruewe Zaldoten (MémorialGenWeb).
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Interniérungs- a Transitlager a Frankräich (an Algerien, a Marokko), opgemaach tëscht 1939 a 1946, an e puer Kannerheemer, déi jiddesch Kanner versteckt hunn (Wikidata).
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Traditionell a regional Spiller (Kegelen, Boules, Palets, Pelota…): Numm, éischte Saz vum Wikipedia-Artikel, Hierkonftsregioun (Wikidata).
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Latäinescht Vokabular vun de Kierchebicher (Daf, Bestietnes, Begriefnes, Verwandtschaft, Datumen, Zuelen, Beruffer): Definitioune vum Wiktionnaire.
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Digitaliséiert al Almanache a Adressbicher (bis 1925), Joer fir Joer: Linken op Internet Archive, an Gallica-Sichen no Joer.
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Fotoen mat der Markéierung „No known restrictions on publication“ an datéiert op 1925 zréck; Rechter nach eng Kéier iwwerpréift op all Eintrag.
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ Déi 67 Ballonen, déi aus dem belagerte Paräis fortgaange sinn (September 1870 – Januar 1871): Datum, Landungsplaz op der Kaart, wat se mat hinne gedroen hunn.
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ D'Hängebréck a Frankräich (dorënner d'Seguin-Bréckelen, vun 1823 un): Datum vum Bau, Floss, Ingenieur, wat se ersetzen, wann dat geschriwwen ass.
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Al Schmieden, Héichöfen, Hammerwierker a Gisserten, déi Wikidata kennt.
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Al Schmieden a Héichöfen (OpenStreetMap).
+Salines et marais salants connus de Wikidata ¦ Salinen a Salzmarschen, déi Wikidata kennt.
+Salines et marais salants (OpenStreetMap) ¦ Salinen a Salzmarschen (OpenStreetMap).
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Kutscherplacken an Michelin-Miljöesteen (OpenStreetMap).
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ D'Geméis an d'Sorten, déi Vilmorin 1883 beschriwwen huet; déi, déi de Numm vun enger Gemeng droen, sinn op der Kaart plazéiert.
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ D'Gemengen, déi eng Rosière gekréint hunn oder nach kréinen, mat dem Saz vun der Wikipedia, dee dat seet (Lëscht net ganz vollstänneg).
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Wat ee am Duerf héieren huet: Sätz aus der Wikipedia, sou wéi se sinn kopéiert an bei all Erstellung nogelies.
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ D'Joren, an deenen d'Aschen vun wäite Vulkaner den Himmel vun der Nordhalschent verschleiert hunn (1600-2000): Dicke vun den Aerosolen an de verantwortleche Vulkan, wann e bekannt ass.
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Schiffsbaacheren, Seilereien an Arsenaler, déi Wikidata kennt.
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Automobilbauer, déi virun 1914 gegrënnt goufen, an hir Stad (Wikidata).
+Sucreries et raffineries de sucre connues de Wikidata ¦ Zockerfabriken a Zockerraffinerien, déi Wikidata kennt.
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Mëttel Joresniveau vum Mier zu Brest an zu Marseille (mm, iwwerschafft lokal Referenz).
+Ponts et aqueducs romains connus de Wikidata ¦ Réimesch Bréckelen an Aquädukter, déi Wikidata kennt.
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ D'Stied, wou den André an de Julien duerchkommen, mat dem Saz vum Kapitel, dee se nennt.
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ D'Definitioun vun 1860 vun den Beruffer aus dem Wierderbuch vun der App; de Petit Larousse (1911, Scan vun Internet Archive) nëmmen als Link.
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Eng kleng Auswiel vun Diktéeën an Texter iwwer de Certificat d'études (Primärschoulofschloss), kopéiert wéi se sinn, mat hirer Quell.
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ D'éischt Saz vun de Wikipedia-Artikele iwwer all Sujet vun der Partie, kopéiert wéi se sinn.
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ D'Editioune vun de grousse Sportwettbewerber: Datum, Plaz, Gewënner (Wikidata P1346; „net zougesprach“ = Titel zréckgezunn).
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ D'Etappesgewënner vun der Tour de France an den Gielen Trikot no der Etapp (P1346 vun den Etappen, Qualifizéierer P2501); d'Etappe selwer sinn am l8c-tour.
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Internationale Foussballmatcher (Männer, A-Equipen) zënter 1872: Datum, Score, Turnéier, Stad; d'Stied a Frankräich op hirer Gemeng plazéiert.
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Olympesch Medailen vu franséischen Sportler (Wikidata: P1344 Disziplin + Qualifizéierer P166 Medail); hir Gebuertsgemeng.
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Sportler, déi an enger Gemeng a Frankräich gebuer sinn (Wikidata: P19 Gebuertsplaz mat engem INSEE-Code, P641 Sport; op d'mannst 5 Sitelinks).
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Weltausstellungen, international, kolonial, national a regional Expositiounen; Expositiounen vun de Produkter vun der franséischer Industrie (1798-1849); Ausstellerkatalogen (Linken).
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Fréier Plaznimm ausserhalb vu Frankräich (Wikidata): datéiert offiziell Nimm (P1448 + P580/P582); fir d'Stied mat méi wéi 30 000 Awunner hir aner Nimm op Franséisch, Däitsch, Polnesch a Latäin (Labelen an Alias, ouni Datum).
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Gemengen (an aner Plazen), déi duerch eng Fusioun verschwonnen sinn, mat der Gemeng, déi se iwwerholl huet (Wikidata: P576 Enn, P1366 ersat duerch) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Antik Nimm (romaniséiert Form) vun de Plazen aus Pleiades, mat de Joren, tëscht deenen den Numm bezeecht ass, an der Positioun vun der Plaz.
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Zyklonen an tropesch Stierm, déi no bei den Antillen, Louisiana, Réunion, Mauritius, Madagaskar, Mayotte, Neikaledonien, Polynesien, Guyana an Saint-Pierre-et-Miquelon (Becken NA, SI, SP) virbeigaangen sinn, zënter 1842; Punkten all 6 Stonnen (Datum JJJJMMDDHH UTC, lat, lon, maximalen Wand a Knueden).
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Dierfer a Stied, déi ausserhalb vu Frankräich vun Émigréen, Flüchtlingen oder franséische Kolonisten gegrënnt goufen (Lëscht vun Hand ausgewielt); den éischte Saz vum Artikel.
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ D'64 Parishen vu Louisiana (Positioun vum Zentrum, Grënnungsdatum, Haaptstad); d'22 Parishen vun Acadiana, dem Cajun-Land.
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ D'Membere vun de Jean-Baptiste-Charcot-Expeditiounen (1903-1905, 1908-1910) an vun der Besatzung vum „Pourquoi-Pas?“, déi Wikidata kennt.
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ D'Oberämter vum Kinnekräich Württemberg (Wikidata) an de Link op hir „Beschreibung des Oberamts“ (1824-1886, ëffentlech Domän) op der däitscher Wikisource; eng Sich op Wikisource, wann Wikidata d'Säit net kennt.
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ D'Regimer vu Frankräich; fréier Staaten an hir Herrscher zënter 1500 (fir „Wien huet regéiert?“).
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Grouss Stierm a Europa an a Nordafrika zënter 1500 (ausser tropesch Zyklonen, déi schonn an der App sinn).

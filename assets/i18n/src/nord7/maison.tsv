@@ -170,7 +170,7 @@ Herbe (extérieur) ¦ Gras (úti)
 Gravier, cour ¦ Möl, garður
 Bois clair (hêtre, pin) ¦ Ljós viður (beyki, fura)
 Chêne ¦ Eik
-Noyer ¦ Valhnota
+Noyer ¦ Valhnetutré
 Merisier ¦ Kirsuberjaviður
 Bois foncé (ébène, bois ciré) ¦ Dökkur viður (íbenholt, bónaður viður)
 Bois peint ¦ Málaður viður
@@ -178,7 +178,7 @@ Métal, acier ¦ Málmur, stál
 Fonte, fer forgé ¦ Steypujárn, smíðajárn
 Laiton, bronze, doré ¦ Messing, brons, gyllt
 Zinc, fer-blanc ¦ Sink, blikk
-Pierre ¦ Steinn
+Pierre ¦ Pierre
 Marbre ¦ Marmari
 Grès, terre cuite ¦ Steinleir, terrakotta
 Faïence, porcelaine, émail ¦ Fajansi, postulín, glerungur
@@ -244,7 +244,7 @@ Murs coupés ¦ Skornir veggir
 Vue de dessus ¦ Sýn ofan frá
 Vue de face ¦ Sýn að framan
 Vue de côté ¦ Sýn frá hlið
-Dessus ¦ Ofan frá
+Dessus ¦ Ofan
 Face ¦ Framan
 Le soleil selon l’heure, la date et le lieu ; la nuit, les lampes ¦ Sólin eftir tíma, dagsetningu og stað; á nóttunni lamparnir
 Visiter la maison à hauteur d’yeux ¦ Skoða húsið í augnhæð
@@ -337,7 +337,7 @@ Dans la largeur ¦ Á breiddina
 Est – ouest ¦ Austur – vestur
 Nord – sud ¦ Norður – suður
 Débord ¦ Þakskegg
-Couverture ¦ Þakklæðning
+Couverture ¦ Kápa
 Tuiles canal ¦ Kúpusteinn
 Tuiles plates ¦ Flatir þaksteinar
 Tuiles vernissées ¦ Gljáðir þaksteinar
@@ -870,7 +870,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Sýna, fela, raða flok
 Ne montrer que le mobilier et les objets d’autrefois ¦ Sýna aðeins húsgögn og hluti frá fyrri tíð
 ＋ Créer un objet ¦ ＋ Búa til hlut
 📦 Bibliothèque en ligne ¦ 📦 Netsafn
-⚙️ Ranger ¦ ⚙️ Raða
+⚙️ Ranger ¦ ⚙️ Skipuleggja
 🕰 Ancien seulement ¦ 🕰 Aðeins gamalt
 Ovale ¦ Sporöskjulaga
 Triangle ¦ Þríhyrningur
@@ -1154,7 +1154,7 @@ Z Q S D, W A S D ou flèches : marcher · Maj : courir · la souris regarde · �
 Le rond en bas à gauche : marcher · glisser sur la vue : regarder · ✦ : toucher pour voir le souvenir ¦ Hringurinn neðst til vinstri: ganga · dragðu á sýninni: horfa · ✦: snertu til að sjá minninguna
 Z Q S D, W A S D ou flèches : marcher · clic sur la vue : regarder avec la souris · ✦ : clic pour voir le souvenir · Échap : sortir ¦ W A S D eða örvar: ganga · smelltu á sýnina: horfa með músinni · ✦: smelltu til að sjá minninguna · Esc: hætta
 ✋ Arrêter la visite ¦ ✋ Stöðva skoðunina
-Autrefois ¦ Áður
+Autrefois ¦ Áður fyrr
 Autrefois ou aujourd’hui ¦ Áður eða nú
 Arrêt suivant ¦ Næsti viðkomustaður
 Arrêter la visite guidée ¦ Stöðva leiðsögnina
@@ -1228,7 +1228,7 @@ Buffet ¦ Skenkur
 Vaisselier ¦ Leirtausskápur
 Horloge comtoise ¦ Comtoise-klukka
 Piano droit ¦ Upprétt píanó
-Bibliothèque ¦ Bókaskápur
+Bibliothèque ¦ Bókasafn
 Cheminée ¦ Arinn
 Poêle à bois ¦ Viðarofn
 Tapis ¦ Teppi
@@ -1316,7 +1316,7 @@ Lustre ¦ Ljósakróna
 Tapis rond ¦ Kringlótt teppi
 Bibliothèque vitrée ¦ Glerjaður bókaskápur
 Chaise cannée ¦ Tágastóll
-Jardinière ¦ Blómastandur
+Jardinière ¦ Blómaker
 Cage à oiseaux ¦ Fuglabúr
 Aquarium ¦ Fiskabúr
 Console ¦ Veggborð
@@ -1447,7 +1447,7 @@ Plaque commémorative ¦ Minningarskjöldur
 Malle aux souvenirs ¦ Minningakista
 Croix de bois au mur ¦ Trékross á vegg
 Retable, armoire d’église ¦ Altaristafla, kirkjuskápur
-Forge (foyer) ¦ Smiðja (afl)
+Forge (foyer) ¦ Smiðja (eldstæði)
 Soufflet de forge ¦ Smiðjubelgur
 Tour à bois ¦ Trérennibekkur
 Presse à imprimer ¦ Prentvél
@@ -1674,7 +1674,7 @@ Cheminée moderne à insert ¦ Nútímalegur arinn með innsetningu
 Poêle à granulés ¦ Kögglaofn
 Porte-revues ¦ Tímaritastandur
 Table d’échecs ¦ Skákborð
-Billard ¦ Billjarðborð
+Billard ¦ Billjarð
 Pare-feu de cheminée ¦ Neistahlíf
 Panier à bûches ¦ Eldiviðarkarfa
 Table de salle à manger (8 couverts) ¦ Borðstofuborð (8 manna)

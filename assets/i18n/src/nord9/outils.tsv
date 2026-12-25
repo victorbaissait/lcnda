@@ -265,7 +265,7 @@ Degré {d} ¦ Grad {d}
 Déplier {name} ¦ {name} opklappen
 Plier {name} ¦ {name} zouklappen
 Déplier ({n} personnes) ¦ Opklappen ({n} Persounen)
-Graphe des cousinages : {n} personnes, {l} liens. ¦ Graf vun de Cousinagen: {n} Persounen, {l} Verbindungen.
+Graphe des cousinages : {n} personnes, {l} liens. ¦ Graf vun de Cousin-Verbindungen: {n} Persounen, {l} Verbindungen.
 {a} est {kin} de {b} ¦ {a} ass {kin} vun {b}
 (degré {d}) ¦ (Grad {d})
 {a} et {b} : pas de lien trouvé ¦ {a} an {b}: keng Verwandtschaft fonnt
@@ -291,9 +291,9 @@ Aucune naissance ni aucun décès daté à {place}. ¦ Keng datéiert Gebuert a 
 Qui vivait en … ? ¦ Wien huet am Joer … gelieft?
 Qui vivait en {year} ? ¦ Wien huet am Joer {year} gelieft?
 {n} personnes prises dans ta base. ¦ {n} Persounen aus denger Datebank geholl.
-Les cousins de {name} ¦ D’Cousine vun {name}
+Les cousins de {name} ¦ D’Cousinen vun {name}
 {n} personnes prises dans ta base (les 1 500 premières). ¦ {n} Persounen aus denger Datebank geholl (déi éischt 1 500).
-Les cousinages ¦ D’Cousinagen
+Les cousinages ¦ D’Cousin-Verbindungen
 {n} personnes et {l} liens pris dans ta base. ¦ {n} Persounen an {l} Verbindungen aus denger Datebank geholl.
 {n} personnes, {l} liens trouvés. ¦ {n} Persounen, {l} Verbindunge fonnt.
 Les noms de famille de {name} ¦ D’Familljennimm vun {name}
@@ -321,7 +321,7 @@ Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Setz Persounen derbäi (Gebuert, Doud, Geschlecht) oder huel déi aus denger Datebank („Aus der App“).
 Issus d’issus de germains ¦ Cousinen drëtte Grads
 Ligne directe ¦ Direkt Linn
-Oncles, tantes, neveux ¦ Monnecher, Tattaen, Neveuen
+Oncles, tantes, neveux ¦ Onkelen, Tanten, Neveuen
 Cousins germains ¦ Cousinen éischte Grads
 Cousins issus de germains ¦ Cousinen zweete Grads
 Sans lien de sang ¦ Ouni Bluttsverwandtschaft
@@ -338,7 +338,7 @@ parente|tante ¦ Tatta
 parente|oncle ¦ Monni
 parente|cousin germain ¦ Cousin éischte Grads
 parente|cousine germaine ¦ Cousine éischte Grads
-parente|grand-oncle ¦ Grousmonni
+parente|grand-oncle ¦ Groussmonni
 parente|cousin germain de mon père ¦ Cousin éischte Grads vu mengem Papp
 parente|cousin issu de germains ¦ Cousin zweete Grads
 parente|cousine issue de germains ¦ Cousine zweete Grads
@@ -348,14 +348,14 @@ parente|petit-fils ¦ Enkel
 parente|petite-fille ¦ Enkelin
 parente|arrière-petit-fils ¦ Urenkel
 parente|neveu ¦ Neveu
-parente|petit-neveu ¦ Grousneveu
+parente|petit-neveu ¦ Groussneveu
 parente|parent ¦ Verwandten
 parente|frères et sœurs ¦ Geschwëster
 parente|cousins germains ¦ Cousinen éischte Grads
 parente|cousins issus de germains ¦ Cousinen zweete Grads
 parente|cousins issus d’issus de germains ¦ Cousinen drëtte Grads
 parente|parent et enfant ¦ Elterendeel a Kand
-parente|oncle ou tante et neveu ou nièce ¦ Monni oder Tatta an Neveu oder Niècce
+parente|oncle ou tante et neveu ou nièce ¦ Monni oder Tatta an Neveu oder Niess
 parente|à la mode de Bretagne ¦ „op Bretonesch“ (duebel Verwandtschaft)
 parente|époux ¦ Ehepartner
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Setz Verbindungen derbäi: zwou Persounen an hir Verwandtschaft (Cousinen éischte Grads…), oder huel se aus denger Datebank.
@@ -473,7 +473,7 @@ Les liens (deux personnes et leur lien) ¦ D’Verbindungen (zwou Persounen an h
 Les personnes (facultatif : famille pour la couleur) ¦ D’Persounen (fakultativ: Famill fir d’Faarf)
 Noms des liens sur les traits ¦ Nimm vun de Verbindungen op de Stréchen
 Si pas trop nombreux (60) ¦ Wann et net ze vill sinn (60)
-Les cousinages de la famille ¦ D’Cousinage vun der Famill
+Les cousinages de la famille ¦ D’Cousin-Verbindunge vun der Famill
 Les personnes (lignes et colonnes, 40 au plus) ¦ D’Persounen (Zeilen a Kolonnen, maximal 40)
 Les cases : ce que B est pour A ¦ D’Felder: wat B fir A ass
 Lien (père, cousin germain…) ¦ Verwandtschaft (Papp, Cousin éischte Grads…)

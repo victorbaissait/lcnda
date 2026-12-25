@@ -677,7 +677,7 @@ Date de départ ¦ Datum vum Depart
 Qui part ? Nom, prénom ¦ Wie geet fort? Numm, Virnumm
 Nom du navire ¦ Numm vum Schëff
 (une par ligne) ¦ (eng pro Linn)
-Deux cousins du village ¦ Zwee Kosengen aus dem Duerf
+Deux cousins du village ¦ Zwee Cousinen aus dem Duerf
 Partis avec (texte libre, si pas de fiche) ¦ Fortgaange mat (fräien Text, wa keng Fiche do ass)
 (si elle est ailleurs que le port) ¦ (wa se net um Hafen ass)
 Référence (archive, registre, page) ¦ Referenz (Archiv, Register, Säit)
@@ -874,7 +874,7 @@ Circuit remis à faire. ¦ Rundrees nees op „ze maachen“ gesat.
 cette personne seulement ¦ nëmmen dës Persoun
 et ses ascendants ¦ an hir Virfahren
 et ses descendants ¦ an hir Nokommen
-sur ¦ iwwer
+sur ¦ vun
 Modifier le circuit ¦ D’Rundrees änneren
 Nouveau circuit ¦ Nei Rundrees
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Brive-la-Gaillarde (Hotel, Gîte…)
@@ -1053,7 +1053,7 @@ générations ¦ Generatiounen
 Les journaux des marches et opérations (JMO) sont les carnets où chaque unité notait jour après jour où elle était et ce qu’elle faisait. Ils sont numérisés sur Mémoire des hommes (rubrique « Journaux des unités, 1914-1918 »). Colle l’adresse exacte du journal dans la fiche pour l’ouvrir en un clic. ¦ D’Kriichsdagebicher (JMO) sinn d’Hefter, an deenen all Unitéit Dag fir Dag notéiert huet, wou se war a wat se gemaach huet. Si sinn op Mémoire des hommes digitaliséiert (Rubrik „Journaux des unités, 1914-1918“). Fëg déi genee Adress vum Dagebuch an d’Fiche an, fir et mat engem Klick opzemaachen.
 Retirer l’étiquette ¦ D’Etikett ewechhuelen
 Tape pour chercher ou créer une étiquette ¦ Tipp, fir en Etikett ze sichen oder ze erstellen
-Autre (cousin, collatéral…) ¦ Anerer (Koseng, Säiteverwandten…)
+Autre (cousin, collatéral…) ¦ Anerer (Cousin, Säiteverwandten…)
 Communicable à tous ¦ Fir jiddereen zougänglech
 Ouvert à tous depuis {date} ¦ Fir jiddereen op zanter dem {date}
 Réservé à la famille directe jusqu’au {date} ¦ Fir déi direkt Famill reservéiert bis den {date}
@@ -1147,7 +1147,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Sichen… (Numm, Kampfnu
 Déporté ¦ Deportéiert
 Date d’entrée en résistance ¦ Datum vum Agang an de Widderstand
 =résistant ¦ Widderstandskämpfer|Widderstandskämpfer
-arrêté ¦ festgeholl
+arrêté ¦ gestoppt
 Aucun résistant ne correspond ¦ Kee Widderstandskämpfer passt
 Un nom, une cote, un titre ¦ En Numm, eng Archivnummer, en Titel
 Un récit, une transcription, des souvenirs ¦ Eng Erzielung, eng Transkriptioun, Erënnerungen
@@ -1227,7 +1227,7 @@ résolue ¦ geléist
 Les signatures relevées. ¦ Déi fonnten Ënnerschrëften.
 Ce que la personne a créé. ¦ Wat d’Persoun geschaf huet.
 Où elle se trouve ¦ Wou et sech befënnt
-écrit ¦ geschriwwen
+écrit ¦ Schrëft
 Les biens inventoriés. ¦ D’inventariséiert Gidder.
 Le garde ¦ Opbewaart vun
 Les originaux gardés dans la famille. ¦ D’Originaler, déi an der Famill opbewaart ginn.

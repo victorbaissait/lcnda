@@ -261,7 +261,7 @@ Sa vie en quelques mots ¦ Birkaç sözle hayatı
 Ta version de la biographie (📖 sur la fiche). ¦ Biyografinin senin yazdığın hâli (kartta 📖).
 Biographie écrite par l’app d’après la fiche. ¦ Biyografiyi uygulama karttan yola çıkarak yazdı.
 Les lieux de sa vie ¦ Hayatının geçtiği yerler
-Sa descendance ¦ Torunları
+Sa descendance ¦ Soyu
 {list} dans la généalogie. ¦ Soy ağacında: {list}.
 Récit d’une vie — {name} ¦ Bir hayat hikâyesi — {name}
 =petit-enfant ¦ torun|torun
@@ -483,7 +483,7 @@ Marque-page ¦ Kitap ayracı
 Celle du style ¦ Stilinki
 Écriture à la plume ¦ Dolma kalem yazısı
 Élégante (Didot) ¦ Zarif (Didot)
-Bâton ¦ Düz yazı
+Bâton ¦ Serifsiz
 Les ornements ¦ Süslemeler
 Ceux du style ¦ Stilinkiler
 Mes couleurs ¦ Renklerim
@@ -654,9 +654,9 @@ Gémeaux ¦ İkizler
 Bouvier ¦ Çoban
 Taureau ¦ Boğa
 Petite Ourse ¦ Küçükayı
-Cocher ¦ Arabacı
+Cocher ¦ İşaretle
 Grand Chien ¦ Büyükköpek
-Vierge ¦ Başak
+Vierge ¦ Boş
 boussole|N ¦ K
 boussole|E ¦ D
 boussole|S ¦ G
@@ -937,7 +937,7 @@ Prix : {price} ¦ Fiyat: {price}
 {n} membres de la famille en vie ¦ Hayatta olan {n} aile üyesi
 Carnet ¦ Duyurular
 Nouvelles des nôtres ¦ Bizimkilerden haberler
-Anniversaires ¦ Doğum günleri
+Anniversaires ¦ Yıl dönümleri
 {n} centimes ¦ {n} santim
 Le kilo de pain : environ {price}. ¦ Ekmeğin kilosu: yaklaşık {price}.
 Qui fait quoi ¦ Kim ne yapıyor
@@ -1275,7 +1275,7 @@ monnaie|{n} livres ¦ {n} livre
 {n} francs ¦ {n} frank
 {n} euro ¦ {n} avro
 unité|en ¦ cinsinden
-année|à ¦ ile
+année|à ¦ ila
 date|Le ¦ Tarih:
 force|faible ¦ zayıf
 force|correct ¦ orta

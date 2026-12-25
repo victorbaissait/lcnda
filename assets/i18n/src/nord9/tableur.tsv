@@ -105,7 +105,7 @@ choisis ▾ ¦ wielen ▾
 Relier à {name} ({meta}) ¦ Mat {name} verbannen ({meta})
 Laisser de côté ¦ Op der Säit loossen
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ E puer Zeile gläiche méi Fichen: wiel déi richteg (soss gi se op der Säit gelooss).
-Ligne ¦ Zeil
+Ligne ¦ Linn
 Ce qui va se passer ¦ Wat geschitt
 Impossible d’envoyer : {error} ¦ Schécken net méiglech: {error}
 contient « {text} » : compté comme {n} ¦ enthält „{text}“: als {n} gezielt
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: d’Formel gëtt {target}. ↶ fir réckgängeg ze maachen.
 INSERTION ¦ ASETZEN
 📈 Mini-graphique ¦ 📈 Mini-Grafik
-Poser ¦ Asetzen
+Poser ¦ Leeën
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Eng kleng Grafik an der Zell, déi den Zuele follegt. Méi Zeile gewielt: eng Grafik pro Zeil (de Beräich geet mat hinnen erof).
 Les nombres (plage de la 1re ligne) ¦ D’Zuelen (Beräich vun der 1. Zeil)
 Gagné / perdu ¦ Gewonnen / verluer
@@ -678,7 +678,7 @@ Graphique avec les chiffres de la sélection ¦ Grafik mat den Zuele vun der Aus
 Tape pour écrire · = pour calculer · double-clic pour modifier · clic droit pour les actions · glisse le petit carré pour recopier ¦ Tipp fir ze schreiwen · = fir ze rechnen · Duebelklick fir z’änneren · Rietsklick fir d’Aktiounen · zéi dat klengt Quadrat fir ze kopéieren
 Entrée valide · Tab : case à droite · Échap annule · pendant une formule, clique ou glisse sur des cellules pour les y mettre ¦ Entrée bestätegt · Tab: Zell op der rietser Säit · Esc brécht of · während enger Formel klick oder zéi iwwer Zellen, fir se anzesetzen
 Σ Somme ¦ Σ Zomm
-Nombre ¦ Unzuel
+Nombre ¦ Zuel
 Minimum ¦ Minimum
 Maximum ¦ Maximum
 Somme ¦ Zomm
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Proportional Rechtecker
 initiale ¦ Initial
 MAJUSCULES ¦ GROUSS BUSCHTAWEN
 minuscules ¦ kleng Buschtawen
-Capitale ¦ Grouss am Ufank
+Capitale ¦ Haaptstad
 Plus petit ¦ Dat Klengst
 Plus grand ¦ Dat Gréisst
 ✨ Remplissage instantané ¦ ✨ Direkt ausfëllen

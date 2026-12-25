@@ -39,7 +39,7 @@ Fond léger ¦ Hafif arka plan
 Dégradé du livre ¦ Kitabın renk geçişi
 Dégradé ¦ Renk geçişi
 Ascendance (les ancêtres) ¦ Atalar
-Descendance (les enfants, petits-enfants…) ¦ Torunlar (çocuklar, torunlar…)
+Descendance (les enfants, petits-enfants…) ¦ Altsoy (çocuklar, torunlar…)
 Sablier (ancêtres en haut, descendants en bas) ¦ Kum saati (atalar üstte, torunlar altta)
 Éventail (roue des ancêtres) ¦ Yelpaze (ataların çarkı)
 Classique (cases arrondies, couleur du livre) ¦ Klasik (yuvarlak kutular, kitabın rengi)
@@ -313,7 +313,7 @@ QR code modifié ¦ QR kod düzenlendi
 QR code inséré ¦ QR kod eklendi
 ▦ QR code : tire un coin pour la taille (il reste carré) ; double-clic pour le modifier. ¦ ▦ QR kod: boyut için bir köşeyi çek (kare kalır); düzenlemek için çift tıkla.
 🪪 Son identité en texte : « {x} » ¦ 🪪 Metin olarak kimliği: “{x}”
-Repères ¦ Kılavuzlar
+Repères ¦ Kilometre taşları
 Page modèle de publipostage ¦ Toplu belge şablon sayfası
 📨 Page modèle posée : change la mise en forme à ton goût, puis Page → « Publipostage ». ¦ 📨 Şablon sayfa kondu: biçimini istediğin gibi değiştir, sonra Sayfa → “Toplu belge”.
 Gabarit « {name} » ¦ “{name}” şablonu
@@ -520,7 +520,7 @@ Les éléments du gabarit deviennent modifiables sur cette page ¦ Şablon öğe
 ＋ Nouveau gabarit ¦ ＋ Yeni şablon
 Détacher les éléments ¦ Öğeleri ayır
 Avancer la page ¦ Sayfayı öne al
-Reculer la page ¦ Sayfayı geri al
+Reculer la page ¦ Sayfayı geri taşı
 ＋ Page à la fin ¦ ＋ Sona sayfa
 ＋ Insérer… ¦ ＋ Ekle…
 Aller à ¦ Git
@@ -910,7 +910,7 @@ Objet ¦ Nesne
 Liens ¦ Bağlantılar
 Historique ¦ Geçmiş
 Premier plan ¦ En öne
-Avancer ¦ Öne al
+Avancer ¦ İlerlet
 Reculer ¦ Geri al
 🙈 Masquer ¦ 🙈 Gizle
 Masquer ¦ Gizle
@@ -954,15 +954,15 @@ Pages simples ¦ Tek sayfalar
 Traits de coupe ¦ Kesim işaretleri
 Gabarits ¦ Şablonlar
 Page sans gabarit ¦ Şablonsuz sayfa
-↑ Avancer ¦ ↑ Öne al
-↓ Reculer ¦ ↓ Geri al
+↑ Avancer ¦ ↑ Daha önce
+↓ Reculer ¦ ↓ Geriye gönder
 Cacher ¦ Gizle
 Montrer ¦ Göster
 Angle ¦ Açı
 ⇋ Miroir H ¦ ⇋ Yatay ayna
 ⇵ Miroir V ¦ ⇵ Dikey ayna
 Bouts ¦ Uçlar
-Droits ¦ Düz
+Droits ¦ Haklar
 Arrondis ¦ Yuvarlak
 Angles ¦ Köşeler
 Pointus ¦ Sivri
@@ -975,7 +975,7 @@ Courbe douce ¦ Yumuşak eğri
 Distance ¦ Mesafe
 🌳 Arbre (objet dynamique) ¦ 🌳 Ağaç (dinamik nesne)
 🔗 Objet dynamique ¦ 🔗 Dinamik nesne
-Vider ¦ Boşalt
+Vider ¦ Temizle
 Ajustement ¦ Sığdırma
 Bloc de texte ¦ Metin bloğu
 Vertical ¦ Dikey
@@ -998,7 +998,7 @@ Nuancier ¦ Renk paleti
 Cadre vide ¦ Boş çerçeve
 Petit fond ¦ İç kenar
 Grand fond ¦ Dış kenar
-Ligne-bloc ¦ Not alanı
+Ligne-bloc ¦ Satır bloğu
 Notes de bas de page ¦ Dipnotlar
 Commentaire rouvert ¦ Yorum yeniden açıldı
 Ascendance ¦ Atalar

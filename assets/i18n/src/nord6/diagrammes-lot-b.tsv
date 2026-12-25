@@ -67,14 +67,14 @@ Au foyer, sans profession ¦ Namų ūkis, be profesijos ¦ Mājsaimniecība, bez
 Autre métier ¦ Kita profesija ¦ Cita nodarbošanās ¦ Muu amet
 Tous les autres métiers ¦ Visos kitos profesijos ¦ Visas citas nodarbošanās ¦ Kõik muud ametid
 🔺 Les métiers de ma base ¦ 🔺 Profesijos mano duomenų bazėje ¦ 🔺 Nodarbošanās manā datubāzē ¦ 🔺 Ametid minu andmebaasis
-Les métiers (fiche, événements « Profession », recensements) rangés en grands secteurs ; un point par commune de naissance, par décennie ou par famille, placé selon ses trois parts. ¦ Profesijos (kortelė, įvykiai „Profesija“, surašymai) suskirstytos į didelius sektorius; vienas taškas gimimo savivaldybei, dešimtmečiui ar šeimai, padėtas pagal jo tris dalis. ¦ Nodarbošanās (kartīte, notikumi “Profesija”, tautas skaitīšanas) sakārtotas lielās nozarēs; viens punkts katrai dzimšanas pašvaldībai, desmitgadei vai ģimenei, novietots pēc tā trim daļām. ¦ Ametid (kaart, sündmused „Amet“, rahvaloendused) suurte sektorite kaupa; üks punkt sünnivalla, kümnendi või perekonna kohta, paigutatud kolme osa järgi.
+Les métiers (fiche, événements « Profession », recensements) rangés en grands secteurs ; un point par commune de naissance, par décennie ou par famille, placé selon ses trois parts. ¦ Profesijos (kortelė, įvykiai „Profesija“, surašymai) suskirstytos į didelius sektorius; vienas taškas gimimo savivaldybei, dešimtmečiui ar šeimai, padėtas pagal jo tris dalis. ¦ Nodarbošanās (kartīte, notikumi „Profesija“, tautas skaitīšanas) sakārtotas lielās nozarēs; viens punkts katrai dzimšanas pašvaldībai, desmitgadei vai ģimenei, novietots pēc tā trim daļām. ¦ Ametid (kaart, sündmused „Amet“, rahvaloendused) suurte sektorite kaupa; üks punkt sünnivalla, kümnendi või perekonna kohta, paigutatud kolme osa järgi.
 Un point par ¦ Vienas taškas ¦ Viens punkts katrai ¦ Üks punkt kohta
 Décennie de naissance (reliées dans le temps) ¦ Gimimo dešimtmetis (sujungta laike) ¦ Dzimšanas desmitgade (savienotas laikā) ¦ Sünnikümnend (ajas ühendatud)
 Combien de points au plus ¦ Daugiausia kiek taškų ¦ Ne vairāk kā cik punkti ¦ Kõige rohkem mitu punkti
 Part du haut ¦ Viršutinė dalis ¦ Augšējā daļa ¦ Ülemine osa
 Part de gauche ¦ Kairioji dalis ¦ Kreisā daļa ¦ Vasak osa
 Part de droite ¦ Dešinioji dalis ¦ Labā daļa ¦ Parem osa
-« Tous les autres métiers » ne peut servir qu’une fois. ¦ „Visos kitos profesijos“ galima naudoti tik kartą. ¦ “Visas citas nodarbošanās” var izmantot tikai vienreiz. ¦ „Kõik muud ametid“ saab kasutada vaid korra.
+« Tous les autres métiers » ne peut servir qu’une fois. ¦ „Visos kitos profesijos“ galima naudoti tik kartą. ¦ „Visas citas nodarbošanās“ var izmantot tikai vienreiz. ¦ „Kõik muud ametid“ saab kasutada vaid korra.
 Décennies ¦ Dešimtmečiai ¦ Desmitgades ¦ Kümnendid
 Aucun métier connu pour ces personnes. ¦ Šiems asmenims profesija nežinoma. ¦ Šīm personām nav zināmas nodarbošanās. ¦ Nende isikute amet pole teada.
 Les métiers de ma base, en trois parts ¦ Mano duomenų bazės profesijos trimis dalimis ¦ Manas datubāzes nodarbošanās trijās daļās ¦ Minu andmebaasi ametid kolmes osas
@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Sujungti grupės taškus iš e
 Noms des points ¦ Taškų pavadinimai ¦ Punktu nosaukumi ¦ Punktide nimed
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Pridėk laikotarpių: datą, atidarymo, uždarymo, žemiausią ir aukščiausią kainą. ¦ Pievieno periodus: datumu, sākuma, beigu, zemāko un augstāko cenu. ¦ Lisa perioode: kuupäev, avamis-, sulgemis-, madalaim ja kõrgeim hind.
 ouverture ¦ atidarymas ¦ sākums ¦ avamine
-clôture ¦ uždarymas ¦ beigas ¦ sulgemine
+clôture ¦ tvora ¦ žogs ¦ tara
 plus bas ¦ žemiausia ¦ zemākā ¦ madalaim
 plus haut ¦ aukščiausia ¦ augstākā ¦ kõrgeim
 Hausse (clôture plus haute) ¦ Kilimas (aukštesnis uždarymas) ¦ Kāpums (augstākas beigas) ¦ Tõus (kõrgem sulgemine)
@@ -135,7 +135,7 @@ intervalle à 95 % ¦ 95 % intervalas ¦ 95 % intervāls ¦ 95% vahemik
 mes ancêtres ¦ mano protėviai ¦ mani senči ¦ minu esivanemad
 📏 Moyenne et marge : {x} ¦ 📏 Vidurkis ir paklaida: {x} ¦ 📏 Vidējais un robeža: {x} ¦ 📏 Keskmine ja vahemik: {x}
 Pas assez de personnes datées (au moins 3 par période). ¦ Per mažai datuotų asmenų (bent 3 laikotarpiui). ¦ Par maz datētu personu (vismaz 3 periodā). ¦ Liiga vähe dateeritud isikuid (vähemalt 3 perioodi kohta).
-Basse ¦ Apatinė ¦ Apakšējā ¦ Madal
+Basse ¦ Žema ¦ Zema ¦ Madal
 Haute ¦ Viršutinė ¦ Augšējā ¦ Kõrge
 {x} : moyenne et marge ¦ {x}: vidurkis ir paklaida ¦ {x}: vidējais un robeža ¦ {x}: keskmine ja vahemik
 Marge : un écart-type de part et d’autre, par quart de siècle de naissance ¦ Paklaida: vienas standartinis nuokrypis į abi puses, pagal gimimo ketvirtį amžiaus ¦ Robeža: viena standartnovirze uz abām pusēm, pēc dzimšanas ceturtdaļgadsimta ¦ Vahemik: üks standardhälve mõlemale poole, sünni veerandsajandi kaupa
@@ -154,7 +154,7 @@ Couleur de la marge ¦ Paklaidos spalva ¦ Robežas krāsa ¦ Vahemiku värv
 Axe : minimum ¦ Ašis: minimumas ¦ Ass: minimums ¦ Telg: miinimum
 Axe : maximum ¦ Ašis: maksimumas ¦ Ass: maksimums ¦ Telg: maksimum
 (axe de droite) ¦ (dešinė ašis) ¦ (labā ass) ¦ (parem telg)
-Clôture ¦ Uždarymas ¦ Beigas ¦ Sulgemine
+Clôture ¦ Uždarymas ¦ Aizvēršana ¦ Sulgemine
 {name} : de {a} à {b}, le plus en {peak} ({v}) ¦ {name}: nuo {a} iki {b}, daugiausia {peak} ({v}) ¦ {name}: no {a} līdz {b}, visvairāk {peak} ({v}) ¦ {name}: {a}–{b}, kõige rohkem {peak} ({v})
 Le plus bas ¦ Žemiausia ¦ Zemākais ¦ Madalaim
 Le plus haut ¦ Aukščiausia ¦ Augstākais ¦ Kõrgeim

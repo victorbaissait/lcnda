@@ -239,7 +239,7 @@ Mes ancêtres, 8 générations ¦ Meng Virfahren, 8 Generatiounen
 Toute ma base, siècle par siècle ¦ Meng ganz Datebank, Joerhonnert fir Joerhonnert
 =aire ¦ Raum|Raim
 # 🕸 Parrains, marraines et témoins sur la carte (partie 2)
-Parrains, marraines et témoins sur la carte ¦ Gotten, Patten an Zeien op der Kaart
+Parrains, marraines et témoins sur la carte ¦ Pätter, Gotten an Zeien op der Kaart
 Les liens (un par ligne) ¦ D’Bezéiungen (eng pro Zeil)
 D’où vient le témoin ¦ Wou den Zeien hierkënnt
 D’où vient le parrain ¦ Wou de Pätter hierkënnt
@@ -252,7 +252,7 @@ Liens dans le même village ¦ Bezéiungen am selwechten Duerf
 Anneau autour du point ¦ Rank ëm de Punkt
 Un chiffre seulement ¦ Nëmmen eng Zuel
 Rôles montrés ¦ Gewise Rollen
-Parrain, marraine, témoin ¦ Pätter, Gotten, Zeien
+Parrain, marraine, témoin ¦ Pätter, Gotta, Zeien
 Tous sauf curé et officier ¦ All ausser Paschtouer a Beamten
 Traits montrés ¦ Gewise Sträich
 À partir de 1 lien ¦ Vun 1 Bezéiung un
@@ -266,14 +266,14 @@ La phrase sous la carte ¦ De Saz ënner der Kaart
 Clic : les liens derrière ce trait ¦ Klick: d’Bezéiungen hannert dësem Strich
 {place} : {p} % des liens sont du village même ; les autres viennent surtout de {others}. ¦ {place}: {p} % vun de Bezéiungen sinn aus dem Duerf selwer; déi aner kommen haaptsächlech aus {others}.
 Calculé sur {a} dont le village est connu ; {b} sans lieu ne sont pas dessinés. ¦ Gerechent op {a} mat bekanntem Duerf; {b} ouni Plaz ginn net gezeechent.
-Parrains et témoins : {a} entre {b}. ¦ Gotten, Patten an Zeien: {a} tëscht {b}.
-Parrains et témoins : {n}. ¦ Gotten, Patten an Zeien: {n}.
+Parrains et témoins : {a} entre {b}. ¦ Pätter, Gotten an Zeien: {a} tëscht {b}.
+Parrains et témoins : {n}. ¦ Pätter, Gotten an Zeien: {n}.
 Filleul ou époux ¦ Fëllche oder Partner
 {n} autres · triés par date ¦ Nach {n} · no Datum
 Ouvrir dans le Réseau ¦ Am Netz opmaachen
 PARRAINS ET TÉMOINS ¦ GOTTEN, PATTEN AN ZEIEN
 Parrains et marraines ¦ Pätter a Gotten
-Parrains, marraines et témoins ¦ Gotten, Patten an Zeien
+Parrains, marraines et témoins ¦ Pätter, Gotten an Zeien
 Prends les parrains, marraines et témoins de ta généalogie (« Depuis l’app »). ¦ Huel d’Gotten, Patten an Zeien aus denger Genealogie („Aus der App“).
 Les liens du 🕸 Réseau de relations, sur la carte : le village de l’acte et celui d’où vient le témoin. Les témoins vivants ne sont jamais comptés. ¦ D’Bezéiunge vum 🕸 Bezéiungsnetz op der Kaart: d’Duerf vum Akt an dat, aus deem den Zeien hierkënnt. Lieweg Zeie ginn ni gezielt.
 Aucun lien avec un lieu pour ce choix. ¦ Keng Bezéiung mat enger Plaz fir dës Auswiel.
@@ -281,12 +281,12 @@ Aucun lien pour ce choix (rôles, période, lieux). ¦ Keng Bezéiung fir dës A
 Curé, officier ¦ Paschtouer, Beamten
 curé ¦ Paschtouer
 Curé ¦ Paschtouer
-tuteur ¦ Tuteur
+tuteur ¦ Virmond
 Voisin ¦ Noper
-Officier ¦ Beamten
+Officier ¦ Offizéier
 bapt. ¦ Daf
 naiss. ¦ Gebuert
-mar. ¦ Hochz.
+mar. ¦ Dë.
 inh. ¦ Begr.
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Krisen an Epidemien (d’Joren, wou d’Doudesfäll klammen)
@@ -352,9 +352,9 @@ plus de ×5 ¦ méi wéi ×5
 Écrire la commune et l’année près des ronds ¦ D’Gemeng an d’Joer nieft d’Kreesser schreiwen
 À lire avec prudence : l’app compare des nombres de décès, elle ne sait pas pourquoi ils montent. Le repère est ce qui se passait à la même époque : une piste à vérifier dans les actes (cause notée, âge, mois). Sur de petits nombres, le hasard suffit parfois. ¦ Mat Virsiicht liesen: d’App vergläicht Zuele vun Doudesfäll, si weess net, firwat se klammen. Den Uhaltspunkt ass dat, wat zur selwechter Zäit geschitt ass: eng Spuer, fir an den Akten nozekucken (notéiert Ursaach, Alter, Mount). Bei klengen Zuelen duer de Zoufall heiansdo.
 Autour de mes ancêtres ¦ Ronderëm meng Virfahren
-Parrains et marraines des baptêmes ¦ Gotten a Patten bei den Daf
+Parrains et marraines des baptêmes ¦ Pätter a Gotte bei den Daafen
 Témoins des mariages ¦ Hochzäitszeien
-Tous les liens (parrains, témoins, déclarants…) ¦ All Bezéiungen (Gotten, Patten, Zeien, Deklarante…)
+Tous les liens (parrains, témoins, déclarants…) ¦ All Bezéiungen (Pätter, Gotten, Zeien, Deklaranten…)
 années à voir ¦ Joer ze kucken
 année à voir ¦ Joer ze kucken
 Ce qu’on prend ¦ Wat geholl gëtt

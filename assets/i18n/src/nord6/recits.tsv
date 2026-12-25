@@ -400,7 +400,7 @@ Jeu des 7 familles ¦ Žaidimas „7 šeimos“ ¦ Spēle „7 ģimenes“ ¦ M�
 Les cartes faites depuis ton arbre : la photo de chacun au choix et recadrée, six styles de cartes, les couleurs, le dos ; à imprimer et découper. ¦ Kortos, sukurtos iš tavo medžio: kiekvieno nuotrauka pasirinktinai ir apkarpyta, šeši kortų stiliai, spalvos, nugarėlė; spausdinti ir iškirpti. ¦ Kārtis, kas veidotas no tava koka: katra foto pēc izvēles un apgriezts, seši kāršu stili, krāsas, mugurpuse; drukāt un izgriezt. ¦ Sinu sugupuu põhjal tehtud kaardid: igaühe foto valikuliselt ja kärbitud, kuus kaardistiili, värvid, tagakülg; prindi ja lõika välja.
 Les familles ¦ Šeimos ¦ Ģimenes ¦ Perekonnad
 par nom de famille ¦ pagal pavardę ¦ pēc uzvārda ¦ perekonnanime järgi
-par branche (arrière-grands-parents) ¦ pagal šaką (proseneliai) ¦ pēc atzara (vecvecvecāki) ¦ haru järgi (vaarvanemad)
+par branche (arrière-grands-parents) ¦ pagal šaką (proseneliai) ¦ pēc atzara (vecvecvecāki) ¦ haru järgi (vanavanavanemad)
 Le style ¦ Stilius ¦ Stils ¦ Stiil
 🃏 Classique ¦ 🃏 Klasikinis ¦ 🃏 Klasisks ¦ 🃏 Klassikaline
 📜 Ancien (papier jauni) ¦ 📜 Senovinis (pageltęs popierius) ¦ 📜 Senlaicīgs (dzeltējis papīrs) ¦ 📜 Vanaaegne (kolletanud paber)
@@ -626,7 +626,7 @@ Noir et or ¦ Juoda ir auksas ¦ Melns un zelts ¦ Must ja kuld
 Encre sur papier (à imprimer) ¦ Rašalas ant popieriaus (spausdinti) ¦ Tinte uz papīra (drukāšanai) ¦ Tint paberil (printimiseks)
 Aube (rose et bleu) ¦ Aušra (rožinė ir mėlyna) ¦ Rītausma (rozā un zila) ¦ Koit (roosa ja sinine)
 Vert forêt ¦ Miško žalia ¦ Meža zaļa ¦ Metsaroheline
-Ronde ¦ Apvali ¦ Apaļa ¦ Ümmargune
+Ronde ¦ Apvali ¦ Raunds ¦ Ümmargune
 Carrée ¦ Kvadratinė ¦ Kvadrātveida ¦ Ruudukujuline
 Fenêtre en arc ¦ Arkos formos langas ¦ Arkveida logs ¦ Kaarakend
 Affiche ¦ Plakatas ¦ Plakāts ¦ Plakat
@@ -654,9 +654,9 @@ Gémeaux ¦ Dvyniai ¦ Dvīņi ¦ Kaksikud
 Bouvier ¦ Jaučiaganis ¦ Vēršu dzinējs ¦ Karjane
 Taureau ¦ Jautis ¦ Vērsis ¦ Sõnn
 Petite Ourse ¦ Mažieji Grįžulo Ratai ¦ Mazais Lācis ¦ Väike Vanker
-Cocher ¦ Vežėjas ¦ Vedējs ¦ Veomees
+Cocher ¦ Žymėti ¦ Atzīmēt ¦ Märgi
 Grand Chien ¦ Didysis Šuo ¦ Lielais Suns ¦ Suur Peni
-Vierge ¦ Mergelė ¦ Jaunava ¦ Neitsi
+Vierge ¦ Tuščias ¦ Tukšs ¦ Tühi
 boussole|N ¦ Š ¦ Z ¦ P
 boussole|E ¦ R ¦ A ¦ I
 boussole|S ¦ P ¦ D ¦ Lõ
@@ -937,7 +937,7 @@ Prix : {price} ¦ Kaina: {price} ¦ Cena: {price} ¦ Hind: {price}
 {n} membres de la famille en vie ¦ Gyvų šeimos narių: {n} ¦ Dzīvi ģimenes locekļi: {n} ¦ Elus pereliikmeid: {n}
 Carnet ¦ Pranešimai ¦ Paziņojumi ¦ Teadaanded
 Nouvelles des nôtres ¦ Mūsiškių naujienos ¦ Mūsējo ziņas ¦ Omade uudised
-Anniversaires ¦ Gimtadieniai ¦ Dzimšanas dienas ¦ Sünnipäevad
+Anniversaires ¦ Sukaktys ¦ Gadadienas ¦ Aastapäevad
 {n} centimes ¦ {n} cnt. ¦ {n} sant. ¦ {n} sent.
 Le kilo de pain : environ {price}. ¦ Duonos kilogramas: apie {price}. ¦ Maizes kilograms: ap {price}. ¦ Kilo leiba: umbes {price}.
 Qui fait quoi ¦ Kas ką daro ¦ Kurš ko dara ¦ Kes mida teeb
@@ -960,7 +960,7 @@ Selon l’époque de l’ancêtre ¦ Pagal protėvio epochą ¦ Pēc senča laik
 Crème et encre ¦ Kreminė ir rašalas ¦ Krēmkrāsa un tinte ¦ Kreem ja tint
 Vert sauge ¦ Šalavijo žalia ¦ Salvijas zaļa ¦ Salveiroheline
 Océan ¦ Vandenynas ¦ Okeāns ¦ Ookean
-Poudre ¦ Pudros ¦ Pūdera ¦ Puuder
+Poudre ¦ Pudros ¦ Pūdera ¦ Puuderroosa
 Le dégradé ¦ Perėjimas ¦ Krāsu pāreja ¦ Üleminek
 En biais ¦ Įstrižai ¦ Slīpi ¦ Diagonaalne
 De haut en bas ¦ Iš viršaus į apačią ¦ No augšas uz leju ¦ Ülalt alla
@@ -1278,7 +1278,7 @@ unité|en ¦ vienetais ¦ vienībās ¦ ühikutes
 année|à ¦ iki ¦ līdz ¦ kuni
 date|Le ¦ Dieną ¦ Dienā ¦ Kuupäeval
 force|faible ¦ silpnas ¦ vāja ¦ nõrk
-force|correct ¦ vidutinis ¦ pieņemama ¦ rahuldav
+force|correct ¦ vidutinis ¦ vidēja ¦ rahuldav
 force|solide ¦ stiprus ¦ stipra ¦ tugev
 aucune|personne ¦ niekas ¦ neviens ¦ mitte keegi
 signalement|1 m 65 ¦ 1,65 m ¦ 1,65 m ¦ 1,65 m

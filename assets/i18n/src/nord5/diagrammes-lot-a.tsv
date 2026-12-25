@@ -3,10 +3,10 @@ fr ¦ hr ¦ sl
 (deviné) ¦ (pretpostavljeno) ¦ (domnevno)
 1 (enfants) ¦ 1 (djeca) ¦ 1 (otroci)
 1 (parents) ¦ 1 (roditelji) ¦ 1 (starši)
-16 quartiers ¦ 16 četvrti ¦ 16 četrtin
+16 quartiers ¦ 16 predaka ¦ 16 četrtin
 20 ans ¦ 20 godina ¦ 20 let
-32 quartiers ¦ 32 četvrti ¦ 32 četrtin
-8 quartiers (arrière-grands-parents) ¦ 8 četvrti (pradjedovi i prabake) ¦ 8 četrtin (prastarši)
+32 quartiers ¦ 32 predaka ¦ 32 četrtin
+8 quartiers (arrière-grands-parents) ¦ 8 četvrti (pradjedovi i prabake) ¦ 8 četrtin (prastari starši)
 Actes comptés ¦ Brojeni zapisi ¦ Šteti zapisi
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Dodaj pretke (Sosa br., ime) i njihove grbove. ¦ Dodaj prednike (št. Sosa, ime) in njihove grbe.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Dodaj oblike imena: oblik, godine, broj zapisa. ¦ Dodaj oblike imena: oblika, leta, število zapisov.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Ukrštene trake (UpSet) ¦ Prekrižani stolpci (UpSe
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Ukrštene trake (skupovi: {n}, prikazane kombinacije: {k}). ¦ Prekrižani stolpci (množice: {n}, prikazane kombinacije: {k}).
 Blason absent ¦ Nedostaje grb ¦ Manjkajoč grb
 Blasonnement en note (en bas) ¦ Opis grba u bilješci (dolje) ¦ Opis grba v opombi (spodaj)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Petlje gubitka predaka (putovi: {n}), F = {f}. ¦ Zanke izgube prednikov (poti: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Petlje implexa (putovi: {n}), F = {f}. ¦ Zanke implexa (poti: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Udaljenije petlje nisu nacrtane: {n} (uračunate u F). ¦ Bolj oddaljene zanke niso narisane: {n} (štete v F).
 Branche (paternelle, maternelle) ¦ Grana (očeva, majčina) ¦ Veja (očetova, materina)
 Branche maternelle ¦ Majčina grana ¦ Materina veja
@@ -47,12 +47,12 @@ Choisis un groupe de noms ou écris un nom. ¦ Odaberi skupinu imena ili upiši 
 Choisis un recensement (commune et année). ¦ Odaberi popis (općina i godina). ¦ Izberi popis (občina in leto).
 Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Odaberi osobu („Iz aplikacije”) ili ručno upiši petlje. ¦ Izberi osebo (»Iz aplikacije«) ali ročno vpiši zanke.
 Coefficient aussi en fraction ¦ Koeficijent i kao razlomak ¦ Koeficient tudi kot ulomek
-Coefficient de consanguinité de {name} : F = {f} ¦ Koeficijent srodstva za {name}: F = {f} ¦ Koeficient sorodstva za {name}: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ Koeficijent krvnog srodstva za {name}: F = {f} ¦ Koeficient krvnega sorodstva za {name}: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Prikazane kombinacije (najveće) ¦ Prikazane kombinacije (največje)
 Combinaisons pas montrées : {n} ¦ Neprikazane kombinacije: {n} ¦ Neprikazane kombinacije: {n}
 Commune (titre) ¦ Općina (naslov) ¦ Občina (naslov)
 Comparer avec le recensement de ¦ Usporedi s popisom iz ¦ Primerjaj s popisom iz leta
-Consanguinité de l’ancêtre ¦ Srodstvo pretka ¦ Sorodstvo prednika
+Consanguinité de l’ancêtre ¦ Krvno srodstvo pretka ¦ Krvno sorodstvo pri predniku
 Couleur de l’écu (sans image) ¦ Boja štita (bez slike) ¦ Barva ščita (brez slike)
 Couleur des parts ¦ Boja dijelova ¦ Barva delov
 Couleur du côté maternel ¦ Boja majčine strane ¦ Barva materine strani
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Samo najbliži ¦ Samo najbližji
 Le prénom (2 lettres) ¦ Ime (2 slova) ¦ Ime (2 črki)
 Le recensement de {place} ¦ Popis u {place} ¦ Popis v {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ 8, 16 ili 32 pretka jedne generacije, svaki sa svojim grbom; prazan štit: grb koji treba naći. ¦ 8, 16 ali 32 prednikov ene generacije, vsak s svojim grbom; prazen ščit: grb, ki ga je treba najti.
-Les boucles d’implexe (entre les deux parents) ¦ Petlje gubitka predaka (između roditelja) ¦ Zanke izgube prednikov (med staršema)
-Les boucles d’implexe de {name} ¦ Petlje gubitka predaka: {name} ¦ Zanke izgube prednikov: {name}
+Les boucles d’implexe (entre les deux parents) ¦ Petlje implexa (između roditelja) ¦ Zanke implexa (med staršema)
+Les boucles d’implexe de {name} ¦ Petlje implexa: {name} ¦ Zanke implexa: {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Oba roditelja ove osobe nisu poznata. ¦ Oba starša te osebe nista znana.
 Les ensembles (2 à 8) : A, B, C… H ¦ Skupovi (2 do 8): A, B, C… H ¦ Množice (2 do 8): A, B, C… H
 Les formes du nom ¦ Oblici imena ¦ Oblike imena
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Po stoljeću (vjenčanja) ¦ Po stoletju (poroke)
 Un point par couple ¦ Jedna točka po paru ¦ Ena pika na par
 Un point par personne ¦ Jedna točka po osobi ¦ Ena pika na osebo
 🕸 Les liens de ma base ¦ 🕸 Veze iz moje baze ¦ 🕸 Povezave iz moje zbirke
-Quartiers ¦ Četvrti ¦ Četrtine
+Quartiers ¦ Četvrti ¦ Soseske
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Roditelji nemaju zajedničkog pretka: krvno srodstvo nije poznato (F = 0). ¦ Starša nimata skupnega prednika: krvno sorodstvo ni znano (F = 0).

@@ -78,7 +78,7 @@ Support souhaité ¦ Pageidaujama laikmena ¦ Vēlamais nesējs ¦ Soovitud kand
 Détail utile, référence de dossier… ¦ Naudinga informacija, bylos nuoroda… ¦ Noderīga informācija, lietas atsauce… ¦ Kasulik teave, toimiku viide…
 Générer le bordereau ¦ Sukurti lydraštį ¦ Izveidot pavadzīmi ¦ Loo saateleht
 Rechercher une personne de l’arbre… ¦ Ieškoti asmens medyje… ¦ Meklēt personu kokā… ¦ Otsi isikut puust…
-Ex. cousine de la branche Martin, ami de la famille… ¦ Pvz., pusseserė iš Martin šakos, šeimos draugas… ¦ Piem., brālēnu māsa no Martin atzara, ģimenes draugs… ¦ Nt nõbu Martini harust, pere sõber…
+Ex. cousine de la branche Martin, ami de la famille… ¦ Pvz., pusseserė iš Martin šakos, šeimos draugas… ¦ Piem., māsīca no Martin atzara, ģimenes draugs… ¦ Nt nõbu Martini harust, pere sõber…
 Rue, lieu-dit… ¦ Gatvė, vietovė… ¦ Iela, vietvārds… ¦ Tänav, paik…
 Préférences de contact, enfants, informations utiles pour la réunion… ¦ Susisiekimo pageidavimai, vaikai, naudinga informacija susitikimui… ¦ Saziņas vēlmes, bērni, noderīga informācija salidojumam… ¦ Kontakteerumise eelistused, lapsed, kasulik teave kokkutulekuks…
 Fiche généalogique liée ¦ Susieta genealogijos kortelė ¦ Sasaistītā ģenealoģijas kartīte ¦ Seotud sugupuu kaart
@@ -88,7 +88,7 @@ Téléphone portable ¦ Mobilusis telefonas ¦ Mobilais tālrunis ¦ Mobiiltelef
 Téléphone fixe ¦ Laidinis telefonas ¦ Fiksētais tālrunis ¦ Lauatelefon
 Réunion de famille ¦ Giminės susitikimas ¦ Dzimtas salidojums ¦ Suguvõsa kokkutulek
 Pas encore contacté ¦ Dar nesusisiekta ¦ Vēl nav sazināts ¦ Pole veel ühendust võetud
-Invité ¦ Pakviestas ¦ Uzaicināts ¦ Kutsutud
+Invité ¦ Svečias ¦ Viesis ¦ Külaline
 Présence confirmée ¦ Dalyvavimas patvirtintas ¦ Dalība apstiprināta ¦ Osalemine kinnitatud
 Ne participe pas ¦ Nedalyvauja ¦ Nepiedalās ¦ Ei osale
 À contacter ¦ Reikia susisiekti ¦ Jāsazinās ¦ Võtta ühendust
@@ -101,7 +101,7 @@ Utiliser la personne actuellement ouverte ¦ Naudoti šiuo metu atvertą asmenį
 Utiliser la fiche ouverte ¦ Naudoti atvertą kortelę ¦ Izmantot atvērto kartīti ¦ Kasuta avatud kaarti
 ↺ Remettre le Sosa 1 de la base ¦ ↺ Grąžinti bazės Sosa 1 ¦ ↺ Atjaunot datubāzes Sosa 1 ¦ ↺ Taasta andmebaasi Sosa 1
 Racine (n°1) de cette liste d’Aboville ¦ Šio d’Aboville sąrašo pradžia (nr. 1) ¦ Šī d’Aboville saraksta sākums (nr. 1) ¦ Selle d’Aboville’i loendi juur (nr 1)
-Retirer la racine ¦ Pašalinti pradžią ¦ Noņemt sākumu ¦ Eemalda juur
+Retirer la racine ¦ Pašalinti šaknį ¦ Noņemt sakni ¦ Eemalda juur
 Pages photographiées dans l’ordre : registres, listes, cahiers… ¦ Puslapiai, nufotografuoti iš eilės: knygos, sąrašai, sąsiuviniai… ¦ Lapas, nofotografētas pēc kārtas: grāmatas, saraksti, burtnīcas… ¦ Järjest pildistatud leheküljed: raamatud, nimekirjad, vihikud…
 Choisir une photo de l’app ou en importer une, puis la retoucher ¦ Pasirink nuotrauką iš programėlės arba importuok ją, tada pataisyk ¦ Izvēlies fotogrāfiju no lietotnes vai importē to, tad uzlabo ¦ Vali foto rakendusest või impordi see, siis töötle
 Les mêmes photos rangées plusieurs fois, même retouchées, recadrées, zoomées ou dans un autre format : garder la meilleure et réunir leurs liens ¦ Tos pačios nuotraukos, išsaugotos kelis kartus, net pataisytos, apkirptos, padidintos ar kitu formatu: palik geriausią ir sujunk jų ryšius ¦ Tās pašas fotogrāfijas, saglabātas vairākas reizes, pat uzlabotas, apgrieztas, palielinātas vai citā formātā: patur labāko un apvieno to saites ¦ Samad fotod mitu korda salvestatuna, ka töödeldud, kärbitud, suurendatud või teises vormingus: jäta parim alles ja ühenda nende seosed
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Pakeitimai pakeis šią nuorodą. ¦ Izma
 Pays lié, si utile ¦ Susijusi šalis, jei reikia ¦ Saistītā valsts, ja vajag ¦ Seotud riik, kui vaja
 France, Belgique… ¦ Prancūzija, Belgija… ¦ Francija, Beļģija… ¦ Prantsusmaa, Belgia…
 Accès ¦ Prieiga ¦ Piekļuve ¦ Juurdepääs
-Public ¦ Vieša ¦ Publiska ¦ Avalik
+Public ¦ Auditorija ¦ Auditorija ¦ Publik
 privé ¦ privati ¦ privāta ¦ privaatne
 Privé ¦ Privati ¦ Privāta ¦ Privaatne
 Coût ¦ Kaina ¦ Cena ¦ Hind
@@ -265,7 +265,7 @@ Piste, lien ou source ¦ Užuomina, nuoroda ar šaltinis ¦ Pavediens, saite vai
 Envoyé le ¦ Išsiųsta ¦ Nosūtīts ¦ Saadetud
 Envoyé le {date} ¦ Išsiųsta {date} ¦ Nosūtīts {date} ¦ Saadetud {date}
 Coordonnées ¦ Kontaktiniai duomenys ¦ Kontaktinformācija ¦ Kontaktandmed
-Réunion ¦ Susitikimas ¦ Salidojums ¦ Kokkutulek
+Réunion ¦ Giminių susibūrimas ¦ Salidojums ¦ Taaskohtumine
 N° d’Aboville ¦ d’Aboville nr. ¦ d’Aboville nr. ¦ d’Aboville’i nr
 Résumé ¦ Santrauka ¦ Kopsavilkums ¦ Kokkuvõte
 Personne non rattachée ¦ Nesusietas asmuo ¦ Nesaistīta persona ¦ Sidumata isik
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Nustatymai → Tyrimų dirbtuvės ¦ Iesta
 ENQUÊTES ¦ TYRIMAI ¦ IZPĒTES ¦ UURIMUSED
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Disertacijai, knygai, straipsniui rašyti ar parodai rengti: projektas, jo aplankai ir poaplankiai be apribojimų (dalys, skyriai, šaltiniai…) ir viskas, ką ten sudedi – nuorodos, archyvai, graviūros, citatos, pastabos, tavo bazės asmenys, vietos, datos, užduotys, juodraščiai. Paruošta bibliografija, chronologija, žemėlapis. ¦ Lai rakstītu disertāciju, grāmatu, rakstu vai sagatavotu izstādi: projekts, tā mapes un apakšmapes bez ierobežojuma (daļas, nodaļas, avoti…) un viss, ko tajās noliec – atsauces, arhīvi, gravīras, citāti, piezīmes, tavas datubāzes personas, vietas, datumi, uzdevumi, melnraksti. Gatava bibliogrāfija, hronoloģija, karte. ¦ Väitekirja, raamatu, artikli kirjutamiseks või näituse ettevalmistamiseks: projekt, selle kaustad ja alamkaustad piiranguteta (osad, peatükid, allikad…) ning kõik, mida sinna paned – viited, arhiivid, gravüürid, tsitaadid, märkmed, sinu andmebaasi isikud, kohad, kuupäevad, ülesanded, mustandid. Valmis bibliograafia, ajajoon, kaart.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Pavyzdžiui, „Les montreurs de vues d’optique, XVIII–XIX a.“. ¦ Piemēram, „Les montreurs de vues d’optique, 18.–19. gs.“. ¦ Näiteks „Les montreurs de vues d’optique, 18.–19. sajand“.
-Mémoire ¦ Baigiamasis darbas ¦ Noslēguma darbs ¦ Lõputöö
+Mémoire ¦ Atmintis ¦ Atmiņa ¦ Mälu
 Exposition ¦ Paroda ¦ Izstāde ¦ Näitus
 Nouveau projet ¦ Naujas projektas ¦ Jauns projekts ¦ Uus projekt
 Modifier le projet ¦ Redaguoti projektą ¦ Rediģēt projektu ¦ Muuda projekti
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ žodis, vardas… ¦ vārds, nosaukums… ¦ sõna, nimi…
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ aplanko pavadinimas (su poaplankiais) ¦ mapes nosaukums (ar apakšmapēm) ¦ kausta nimi (koos alamkaustadega)
 Inverser : tout sauf ça ¦ Apversti: viskas, išskyrus tai ¦ Apgriezt: viss, izņemot to ¦ Pööra ümber: kõik peale selle
-pas ¦ ne ¦ ne ¦ mitte
+pas ¦ žingsniai ¦ soļi ¦ sammud
 Nouvelle vue ¦ Naujas vaizdas ¦ Jauns skats ¦ Uus vaade
 Une vue est un filtre ¦ Vaizdas – tai filtras ¦ Skats ir filtrs ¦ Vaade on filter
 Tu veux plutôt ¦ Gal verčiau nori ¦ Varbūt tu drīzāk vēlies ¦ Kas tahad pigem
@@ -1530,7 +1530,7 @@ cote {c} ¦ šifras {c} ¦ šifrs {c} ¦ säilikutähis {c}
 prévue le {date} ¦ numatyta {date} ¦ paredzēts {date} ¦ planeeritud {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Kol kas pas juos nieko neperžiūrėta. Čia rodomos įrašų rodyklės, atlikti apsilankymai ir prašymai, kurių tarnyba yra „{name}“ (ar vienas iš kitų jos pavadinimų). ¦ Pagaidām pie viņiem nekas nav skatīts. Šeit tiek rādīti ierakstu rādītāji, veiktie apmeklējumi un pieprasījumi, kuru dienests ir „{name}“ (vai kāds no tā citiem nosaukumiem). ¦ Seni pole nende juures midagi vaadatud. Siin kuvatakse kirjete registrid, tehtud külastused ja päringud, mille asutus on „{name}“ (või mõni selle muu nimi).
 Résolu ¦ Išspręsta ¦ Atrisināts ¦ Lahendatud
-Abandonné ¦ Atsisakyta ¦ Pamests ¦ Loobutud
+Abandonné ¦ Paliktas ¦ Pamests ¦ Loobutud
 ses deux parents ¦ abu jo tėvai ¦ abi vecāki ¦ mõlemad vanemad
 rien (marqué à la main) ¦ nieko (pažymėta rankiniu būdu) ¦ nekas (atzīmēts ar roku) ¦ mitte midagi (käsitsi märgitud)
 {service} — état civil et registres paroissiaux ¦ {service} — civilinė metrikacija ir parapijų registrai ¦ {service} — civilstāvokļa akti un draudžu reģistri ¦ {service} — perekonnaseis ja kirikuraamatud
@@ -1639,7 +1639,7 @@ protestant ¦ protestantas ¦ protestants ¦ protestant
 famille juive ¦ žydų šeima ¦ ebreju ģimene ¦ juudi perekond
 cheminot ¦ geležinkelininkas ¦ dzelzceļnieks ¦ raudteelane
 gendarme, policier ¦ žandaras, policininkas ¦ žandarms, policists ¦ sandarm, politseinik
-élu ¦ išrinktasis ¦ ievēlētais ¦ valitud esindaja
+élu ¦ išrinktas pareigūnas ¦ ievēlēta amatpersona ¦ valitud esindaja
 médecin ¦ gydytojas ¦ ārsts ¦ arst
 photographe ¦ fotografas ¦ fotogrāfs ¦ fotograaf
 religieux ¦ dvasininkas ¦ garīdznieks ¦ vaimulik
@@ -1747,7 +1747,7 @@ Visite faite ¦ Apsilankymas atliktas ¦ Apmeklējums veikts ¦ Külastus tehtud
 Visites faites ¦ Atlikti apsilankymai ¦ Veiktie apmeklējumi ¦ Tehtud külastused
 — pas encore noté — ¦ — dar neužrašyta — ¦ — vēl nav pierakstīts — ¦ — veel märkimata —
 Déjà dans ton suivi : ¦ Jau tavo sekime: ¦ Jau tavā uzskaitē: ¦ Juba sinu jälgimises:
-(relevé) ¦ (rodyklė) ¦ (rādītājs) ¦ (register)
+(relevé) ¦ (rodyklė) ¦ ieraksts ¦ (register)
 lignes exportées en CSV. ¦ eilutės eksportuotos į CSV. ¦ rindas eksportētas CSV formātā. ¦ rida eksporditud CSV-vormingusse.
 Tout ce que tu as déjà cherché, du plus récent au plus ancien : pour ne pas chercher deux fois au même endroit. ¦ Viskas, ko jau ieškojai, nuo naujausio iki seniausio: kad neieškotum dukart toje pačioje vietoje. ¦ Viss, ko jau esi meklējis, no jaunākā līdz vecākajam: lai nemeklētu divreiz vienā vietā. ¦ Kõik, mida oled juba otsinud, uuemast vanemani: et sa ei otsiks kaks korda samast kohast.
 Un compte rendu des recherches montrées (avec les filtres), dans le traitement de texte ¦ Rodomų tyrimų ataskaita (su filtrais) teksto rengyklėje ¦ Parādīto meklējumu pārskats (ar filtriem) teksta apstrādē ¦ Kuvatud otsingute aruanne (koos filtritega) tekstitöötluses

@@ -415,7 +415,7 @@ Nouvel événement de santé ¦ Novi zdravstveni događaj ¦ Nov zdravstveni dog
 quitte ¦ napušta ¦ zapusti
 quitte « {nm} » ¦ napušta „{nm}” ¦ zapusti »{nm}«
 👥 Groupe de {nm} ¦ 👥 Skupina: {nm} ¦ 👥 Skupina: {nm}
-Sortie ¦ Izlazak ¦ Izhod
+Sortie ¦ Izlaz ¦ Izhod
 Sortie (facultatif) ¦ Izlazak (neobavezno) ¦ Izhod (neobvezno)
 {what} (une sortie = un trajet) ¦ {what} (jedan izlazak = jedna putanja) ¦ {what} (en izhod = ena pot)
 plus loin {x} ¦ najdalje {x} ¦ najdlje {x}
@@ -670,7 +670,7 @@ Source indirecte ¦ Neizravni izvor ¦ Posreden vir
 Source directe ¦ Izravni izvor ¦ Neposreden vir
 Sources concordantes ¦ Podudarni izvori ¦ Skladni viri
 Faible ¦ Slaba ¦ Nizka
-Moyenne ¦ Srednja ¦ Srednja
+Moyenne ¦ Prosjek ¦ Povprečje
 Forte ¦ Jaka ¦ Visoka
 Ce qui est complet ¦ Što je potpuno ¦ Kaj je popolno
 Ce qui est incomplet ¦ Što je nepotpuno ¦ Kaj je nepopolno
@@ -969,7 +969,7 @@ Fiche ¦ Zapis ¦ Zapis
 Famille ¦ Obitelj ¦ Družina
 Vie ¦ Život ¦ Življenje
 Bagues et marques ¦ Prstenovi i oznake ¦ Obročki in oznake
-Observations ¦ Opažanja ¦ Opažanja
+Observations ¦ Napomene ¦ Opombe
 Santé ¦ Zdravlje ¦ Zdravje
 Sans section ¦ Bez odjeljka ¦ Brez razdelka
 Sections de la fiche ¦ Odjeljci zapisa ¦ Razdelki zapisa
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Veterinar ¦ Veterinar
 Santé (texte) ¦ Zdravlje (tekst) ¦ Zdravje (besedilo)
 Vaccins et traitements ¦ Cjepiva i liječenja ¦ Cepiva in zdravljenja
 Les moments de sa vie ¦ Trenuci njegova života ¦ Trenutki njenega življenja
-Caractère ¦ Narav ¦ Značaj
+Caractère ¦ Vrsta slova ¦ Znak
 Son histoire ¦ Njegova priča ¦ Njena zgodba
 Photos et documents ¦ Fotografije i dokumenti ¦ Fotografije in dokumenti
 Case oui / non ¦ Polje da / ne ¦ Polje da / ne
@@ -1141,8 +1141,8 @@ Stérilisé(e) ¦ Steriliziran/a ¦ Steriliziran/a
 Cause du décès ¦ Uzrok uginuća ¦ Vzrok pogina
 À compléter avec « ✎ Modifier ». ¦ Treba dopuniti s „✎ Uredi”. ¦ Dopolni z »✎ Uredi«.
 Coefficient de Wright, d’après les ancêtres connus ¦ Wrightov koeficijent, prema poznatim precima ¦ Wrightov koeficient, po znanih prednikih
-consanguinité : ¦ srodstveno parenje: ¦ sorodstvena vzreja:
-Consanguinité ¦ Srodstveno parenje ¦ Sorodstvena vzreja
+consanguinité : ¦ krvno srodstvo: ¦ krvno sorodstvo:
+Consanguinité ¦ Krvno srodstvo ¦ Krvno sorodstvo
 son père ¦ njezin otac ¦ njen oče
 sa mère ¦ njezina majka ¦ njena mati
 Aucun petit dans la base ¦ U bazi nema mladunčadi ¦ V bazi ni mladičev
@@ -1161,7 +1161,7 @@ Générations ¦ Generacije ¦ Rodovi
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Vrh svakog bloka: očeva strana; dno: majčina strana. Jedna boja = predak koji se pojavljuje više puta. Klikni na ime da otvoriš njegov zapis. ¦ Vrh vsakega bloka: očetova stran; dno: materina stran. Ena barva = prednik, ki se pojavi večkrat. Klikni ime, da odpreš njegov zapis.
 Génération ¦ Generacija ¦ Rod
 Position (P = père, M = mère) ¦ Položaj (O = otac, M = majka) ¦ Položaj (O = oče, M = mati)
-maître ¦ vlasnik ¦ lastnik
+maître ¦ majstor ¦ mojster
 Fiche (ou nom) ¦ Zapis (ili ime) ¦ Zapis (ali ime)
 Jusqu’à ¦ Do ¦ Do
 vaccin ou traitement ¦ cjepivo ili liječenje ¦ cepivo ali zdravljenje
@@ -1400,7 +1400,7 @@ Nez ¦ Nos ¦ Nos
 Bouche ¦ Usta ¦ Usta
 Menton ¦ Brada ¦ Brada
 Visage ¦ Lice ¦ Obraz
-Taille ¦ Visina ¦ Višina
+Taille ¦ Veličina ¦ Velikost
 châtain, brun… ¦ kestenjasta, smeđa… ¦ kostanjevi, rjavi…
 châtain clair… ¦ svijetlokestenjasta… ¦ svetlo kostanjevi…
 rond, carré… ¦ okruglo, četvrtasto… ¦ okrogel, oglat…
@@ -1435,7 +1435,7 @@ Choisis une personne de l'arbre (tombe familiale accueillant plusieurs personnes
 ÉVÉNEMENT ¦ DOGAĐAJ ¦ DOGODEK
 Cette personne ¦ Ova osoba ¦ Ta oseba
 Le couple / une union ¦ Par / zajednica ¦ Par / zveza
-Union concernée ¦ Zajednica o kojoj je riječ ¦ Zadevna zveza
+Union concernée ¦ Veza o kojoj je riječ ¦ Zadevna zveza
 Prénom tel qu’il est dans l’acte ¦ Ime kako je napisano u matičnom zapisu ¦ Ime, kot je zapisano v matičnem vpisu
 Prénom relevé ¦ Zabilježeno ime ¦ Zapisano ime
 Nom tel qu’il est dans l’acte ¦ Prezime kako je napisano u matičnom zapisu ¦ Priimek, kot je zapisan v matičnem vpisu
@@ -2535,7 +2535,7 @@ Marque d’aile ¦ Oznaka na krilu ¦ Oznaka na krilu
 Balise GPS ¦ GPS odašiljač ¦ Oddajnik GPS
 Tatouage ¦ Tetovaža ¦ Tetovaža
 Collier ¦ Ogrlica ¦ Ovratnica
-Médaille ¦ Pločica ¦ Ploščica
+Médaille ¦ Medalja ¦ Medalja
 Collier GPS ¦ GPS ogrlica ¦ Ovratnica GPS
 Boucle d’oreille ¦ Ušna markica ¦ Ušesna znamka
 Transpondeur PIT ¦ PIT transponder ¦ Transponder PIT

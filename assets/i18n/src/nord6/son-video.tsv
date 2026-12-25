@@ -582,7 +582,7 @@ Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les média
 Fichiers ¦ Failai ¦ Faili ¦ Failid
 Fort ¦ Stiprus ¦ Spēcīgs ¦ Tugev
 Moyen ¦ Vidutinis ¦ Vidējs ¦ Keskmine
-Garde ¦ Išlaikymas ¦ Noturēšana ¦ Hoidmine
+Garde ¦ Vaiko priežiūra ¦ Bērnu pieskatīšana ¦ Lapsehoid
 Garder seulement la sélection ¦ Palikti tik pažymėtą dalį ¦ Paturēt tikai atlasi ¦ Jäta alles ainult valik
 Gardée dans les versions, le son affiché ne change pas ¦ Išsaugota versijose, rodomas garsas nesikeičia ¦ Saglabāta versijās, rādītā skaņa nemainās ¦ Hoitakse versioonides, näidatav heli ei muutu
 Insérer un son… ¦ Įterpti garsą… ¦ Ievietot skaņu… ¦ Lisa heli…
@@ -688,7 +688,7 @@ Passe-haut ¦ Aukštų dažnių filtras ¦ Augšfrekvenču filtrs ¦ Kõrgpääs
 Passe-bas ¦ Žemų dažnių filtras ¦ Zemfrekvenču filtrs ¦ Madalpääs
 Compresseur ¦ Kompresorius ¦ Kompresors ¦ Kompressor
 Dynamique ¦ Dinamika ¦ Dinamika ¦ Dünaamika
-Rapport ¦ Santykis ¦ Attiecība ¦ Suhe
+Rapport ¦ Ataskaita ¦ Pārskats ¦ Aruanne
 Attaque ¦ Ataka ¦ Uzbrukums ¦ Rünnak
 Relâche ¦ Atleidimas ¦ Atlaidums ¦ Vabastus
 Gain de sortie ¦ Išvesties stiprinimas ¦ Izejas pastiprinājums ¦ Väljundvõimendus
@@ -790,8 +790,8 @@ Clic sur une diapositive : la régler à droite · glisse-les pour les ranger ·
 Album ancien ¦ Senas albumas ¦ Vecs albums ¦ Vana album
 Clair ¦ Šviesus ¦ Gaišs ¦ Hele
 Lire / pause ¦ Leisti / pauzė ¦ Atskaņot / pauze ¦ Esita / paus
-Lire ¦ Leisti ¦ Atskaņot ¦ Esita
-Regarder ¦ Žiūrėti ¦ Skatīties ¦ Vaata
+Lire ¦ Skaityti ¦ Lasīt ¦ Loe
+Regarder ¦ Žiūrėti ¦ Skatīt ¦ Vaata
 📺 Regarder ¦ 📺 Žiūrėti ¦ 📺 Skatīties ¦ 📺 Vaata
 Musique de fond ¦ Foninė muzika ¦ Fona mūzika ¦ Taustamuusika
 🎵 Musique ¦ 🎵 Muzika ¦ 🎵 Mūzika ¦ 🎵 Muusika

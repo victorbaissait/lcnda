@@ -41,7 +41,7 @@ Filles ¦ Stúlkur
 Garçons ¦ Drengir
 {n} noms sur {p} périodes. ¦ {n} nöfn á {p} tímabilum.
 {n} personnes comptées, {y} années. ¦ {n} einstaklingar taldir, {y} ár.
-Arrière-arrière-grands-parents ¦ Langalangafar og -ömmur
+Arrière-arrière-grands-parents ¦ Langalangafar og langalangömmur
 Arrière-arrière-arrière-grands-parents ¦ Langalangalangafar og -ömmur
 Les cartes ne sont pas chargées. ¦ Kortin hafa ekki verið hlaðin.
 Ancêtres connus ¦ Þekktir forfeður
@@ -321,7 +321,7 @@ Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Bættu við einstaklingum (fæðing, andlát, kyn) eða taktu þá úr gagnagrunninum þínum („Úr appinu“).
 Issus d’issus de germains ¦ Fjórmenningar
 Ligne directe ¦ Beinn karl- og kvenleggur
-Oncles, tantes, neveux ¦ Föðurbræður, frænkur, systkinabörn
+Oncles, tantes, neveux ¦ Föður- og móðursystkini, bróður- og systurbörn
 Cousins germains ¦ Systkinabörn
 Cousins issus de germains ¦ Þremenningar
 Sans lien de sang ¦ Án blóðtengsla
@@ -334,20 +334,20 @@ parente|père ¦ faðir
 parente|moi ¦ ég
 parente|sœur ¦ systir
 parente|frère ¦ bróðir
-parente|tante ¦ frænka
-parente|oncle ¦ frændi
+parente|tante ¦ föðursystir / móðursystir
+parente|oncle ¦ föðurbróðir / móðurbróðir
 parente|cousin germain ¦ systkinabarn
 parente|cousine germaine ¦ systkinabarn
-parente|grand-oncle ¦ afabróðir
+parente|grand-oncle ¦ afabróðir / ömmubróðir
 parente|cousin germain de mon père ¦ systkinabarn föður míns
 parente|cousin issu de germains ¦ þremenningur
 parente|cousine issue de germains ¦ þremenningur
 parente|fils ¦ sonur
 parente|fille ¦ dóttir
-parente|petit-fils ¦ sonarsonur / dótturson
+parente|petit-fils ¦ sonarsonur / dóttursonur
 parente|petite-fille ¦ sonardóttir / dótturdóttir
 parente|arrière-petit-fils ¦ barnabarnabarn
-parente|neveu ¦ systkinabarn (frændi)
+parente|neveu ¦ bróðursonur / systursonur
 parente|petit-neveu ¦ systkinabarnabarn
 parente|parent ¦ ættingi
 parente|frères et sœurs ¦ systkini
@@ -355,7 +355,7 @@ parente|cousins germains ¦ systkinabörn
 parente|cousins issus de germains ¦ þremenningar
 parente|cousins issus d’issus de germains ¦ fjórmenningar
 parente|parent et enfant ¦ foreldri og barn
-parente|oncle ou tante et neveu ou nièce ¦ föður- eða móðursystkini og systkinabarn
+parente|oncle ou tante et neveu ou nièce ¦ föður- eða móðursystkini og bróður- eða systurbarn
 parente|à la mode de Bretagne ¦ að „bretónskum sið“ (tvöföld tengsl)
 parente|époux ¦ hjón
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Bættu við tengslum: tveimur einstaklingum og tengslum þeirra (systkinabörn…), eða taktu þau úr gagnagrunninum þínum.

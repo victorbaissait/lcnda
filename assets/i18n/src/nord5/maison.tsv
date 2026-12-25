@@ -28,7 +28,7 @@ Buffet ¦ Kredenac ¦ Kredenca
 Vaisselier ¦ Kredenac s policama za posuđe ¦ Kredenca s policami za posodo
 Horloge comtoise ¦ Sat iz Franche-Comtéa ¦ Ura iz Franche-Comtéja
 Piano droit ¦ Pianino ¦ Pianino
-Bibliothèque ¦ Polica za knjige ¦ Knjižna omara
+Bibliothèque ¦ Knjižnica ¦ Knjižnica
 Cheminée ¦ Kamin ¦ Kamin
 Poêle à bois ¦ Peć na drva ¦ Peč na drva
 Tapis ¦ Tepih ¦ Preproga
@@ -116,7 +116,7 @@ Lustre ¦ Luster ¦ Lestenec
 Tapis rond ¦ Okrugli tepih ¦ Okrogla preproga
 Bibliothèque vitrée ¦ Ostakljena polica za knjige ¦ Zastekljena knjižna omara
 Chaise cannée ¦ Stolica s pletenim sjedalom od trske ¦ Stol s sedežem iz trstičja
-Jardinière ¦ Stalak za cvijeće ¦ Stojalo za rože
+Jardinière ¦ Korito za cvijeće ¦ Stojalo za rože
 Cage à oiseaux ¦ Krletka ¦ Ptičja kletka
 Aquarium ¦ Akvarij ¦ Akvarij
 Console ¦ Konzolni stolić ¦ Konzolna mizica
@@ -1098,7 +1098,7 @@ Métal, acier ¦ Metal, čelik ¦ Kovina, jeklo
 Fonte, fer forgé ¦ Lijevano željezo, kovano željezo ¦ Lito železo, kovano železo
 Laiton, bronze, doré ¦ Mjed, bronca, pozlata ¦ Medenina, bron, pozlata
 Zinc, fer-blanc ¦ Cink, bijeli lim ¦ Cink, bela pločevina
-Pierre ¦ Kamen ¦ Kamen
+Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Mramor ¦ Marmor
 Grès, terre cuite ¦ Kamenina, terakota ¦ Kamenina, terakota
 Faïence, porcelaine, émail ¦ Fajansa, porculan, emajl ¦ Fajansa, porcelan, emajl
@@ -1164,7 +1164,7 @@ Murs coupés ¦ Presječeni zidovi ¦ Prerezane stene
 Vue de dessus ¦ Pogled odozgo ¦ Pogled od zgoraj
 Vue de face ¦ Pogled sprijeda ¦ Pogled od spredaj
 Vue de côté ¦ Pogled sa strane ¦ Pogled s strani
-Dessus ¦ Odozgo ¦ Zgoraj
+Dessus ¦ Iznad ¦ Zgoraj
 Face ¦ Sprijeda ¦ Spredaj
 Le soleil selon l’heure, la date et le lieu ; la nuit, les lampes ¦ Sunce prema satu, datumu i mjestu; noću svjetiljke ¦ Sonce glede na uro, datum in kraj; ponoči svetilke
 Visiter la maison à hauteur d’yeux ¦ Obiđi kuću u visini očiju ¦ Oglej si hišo v višini oči
@@ -1257,7 +1257,7 @@ Dans la largeur ¦ Po širini ¦ Po širini
 Est – ouest ¦ Istok – zapad ¦ Vzhod – zahod
 Nord – sud ¦ Sjever – jug ¦ Sever – jug
 Débord ¦ Prepust ¦ Napušč
-Couverture ¦ Pokrov ¦ Kritina
+Couverture ¦ Korice ¦ Platnica
 Tuiles canal ¦ Kanalice ¦ Korita
 Tuiles plates ¦ Ravni crijep ¦ Bobrovci
 Tuiles vernissées ¦ Glazirani crijep ¦ Glazirana opeka
@@ -1790,7 +1790,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Prikaži, sakrij, razvr
 Ne montrer que le mobilier et les objets d’autrefois ¦ Prikaži samo namještaj i predmete iz prošlosti ¦ Prikaži samo pohištvo in predmete iz preteklosti
 ＋ Créer un objet ¦ ＋ Stvori predmet ¦ ＋ Ustvari predmet
 📦 Bibliothèque en ligne ¦ 📦 Mrežna knjižnica ¦ 📦 Spletna knjižnica
-⚙️ Ranger ¦ ⚙️ Razvrstaj ¦ ⚙️ Razvrsti
+⚙️ Ranger ¦ ⚙️ Rasporedi ¦ ⚙️ Uredi
 🕰 Ancien seulement ¦ 🕰 Samo staro ¦ 🕰 Samo staro
 Ovale ¦ Ovalno ¦ Ovalno
 Triangle ¦ Trokut ¦ Trikotnik

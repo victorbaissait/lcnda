@@ -67,7 +67,7 @@ pas encore conçu ¦ ekki enn getinn
 écarté ¦ útilokaður
 par représentation ¦ með staðgönguerfð
 de son chef, s’il vit ¦ í eigin rétti, ef á lífi
-Retenu ¦ Kallaður
+Retenu ¦ Valið
 Écarté par le conjoint ¦ Útilokaður af maka
 Écarté ¦ Útilokaður
 {name} : {share} (art. {art}). ¦ {name}: {share} (gr. {art}).
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ ef {name} lést áður án afkomenda
 Enfants et descendants, avec représentation ¦ Börn og afkomendur, með staðgönguerfð
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Faðir og móðir, systkini og afkomendur þeirra („forréttindaættingjar“)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Aðrir forfeður (afar og ömmur…), skipting föður- / móðurgreinar
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Föðurbræður, frænkur, frændsystkin… upp að 6. lið (gr. 745)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Föður- og móðursystkini, frændsystkini… upp að 6. lið (gr. 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Á lífi við andlátið? Lést áður? Börn? Svarið breytir hlut annarra.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Lést á undan arfleifanda, engir þekktir afkomendur: barn, jafnvel seint viðurkennt, myndi breyta skiptingunni.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ Engin börn hins látna í gagnagrunninum: kanna (spássíufærslur á fæðingarvottorði, fjölskyldubók).
@@ -389,20 +389,20 @@ cousin germain ¦ systkinabarn (frændi)
 cousine germaine ¦ systkinabarn (frænka)
 fils de cousin germain ¦ sonur systkinabarns
 fille de cousin germain ¦ dóttir systkinabarns
-petit-fils de cousin germain ¦ sonarsonur systkinabarns
-petite-fille de cousin germain ¦ sonardóttir systkinabarns
+petit-fils de cousin germain ¦ sonar- eða dóttursonur systkinabarns
+petite-fille de cousin germain ¦ sonar- eða dótturdóttir systkinabarns
 grand-oncle ¦ afabróðir / ömmubróðir
 grand-tante ¦ afasystir / ömmusystir
 cousin germain d’un parent ¦ systkinabarn foreldris (frændi)
 cousine germaine d’un parent ¦ systkinabarn foreldris (frænka)
 cousin issu de germains ¦ þremenningur
 cousine issue de germains ¦ þremenningur
-arrière-grand-oncle ¦ langafabróðir
-arrière-grand-tante ¦ langafasystir
+arrière-grand-oncle ¦ langafabróðir / langömmubróðir
+arrière-grand-tante ¦ langafasystir / langömmusystir
 cousin germain d’un grand-parent ¦ systkinabarn afa eða ömmu (frændi)
 cousine germaine d’un grand-parent ¦ systkinabarn afa eða ömmu (frænka)
-arrière-arrière-grand-oncle ¦ langalangafabróðir
-arrière-arrière-grand-tante ¦ langalangafasystir
+arrière-arrière-grand-oncle ¦ langalangafabróðir / langalangömmubróðir
+arrière-arrière-grand-tante ¦ langalangafasystir / langalangömmusystir
 frère germain ¦ albróðir
 sœur germaine ¦ alsystir
 demi-frère (même père) ¦ hálfbróðir (samfeðra)
@@ -411,8 +411,8 @@ demi-frère (même mère) ¦ hálfbróðir (sammæðra)
 demi-sœur (même mère) ¦ hálfsystir (sammæðra)
 Père, mère, enfant ¦ Faðir, móðir, barn
 Frère, sœur, grand-parent, petit-enfant ¦ Bróðir, systir, afi eða amma, barnabarn
-Neveu, nièce, oncle, tante ¦ Bróðursonur, systurdóttir, frændi, frænka
-Cousin germain, petit-neveu, grand-oncle ¦ Systkinabarn, systkinabarnabarn, afabróðir
+Neveu, nièce, oncle, tante ¦ Bróður- eða systursonur, bróður- eða systurdóttir, föður- eða móðurbróðir, föður- eða móðursystir
+Cousin germain, petit-neveu, grand-oncle ¦ Systkinabarn, systkinabarnabarn, afa- eða ömmubróðir
 Enfant de cousin germain ¦ Barn systkinabarns
 Cousin issu de germains (limite) ¦ Þremenningur (mörk)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Ætluð fjarvist: dómstóll staðfestir hana þegar einstaklingur hættir að láta sjá sig án þess að gefa fréttir. Hann telst á lífi; hlutur hans er frátekinn og honum stjórnað.
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Aðeins lokað mál má setja í sk
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Skoðunarhamur: dánarbúsmál eru ekki sýnd.
 Rien à noter. ¦ Ekkert að skrá.
 Calcul manquant. ¦ Útreikning vantar.
-Dossiers ¦ Skrár
+Dossiers ¦ Möppur
 Héritiers à contacter ¦ Erfingjar til að hafa samband við
 Que montrer ¦ Hvað á að sýna
 Lecture des héritiers… ¦ Les erfingjana…
@@ -708,7 +708,7 @@ Dossiers de succession (usage successoral seulement) ¦ Dánarbúsmál (aðeins 
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
 Introuvable ¦ Finnst ekki
 Ne répond pas ¦ Svarar ekki
-introuvable ¦ finnst ekki
+introuvable ¦ órekjanlegur
 ne répond pas ¦ svarar ekki
 rien de noté ¦ ekkert skráð
 depuis le {d} ¦ frá {d}
@@ -922,7 +922,7 @@ Les parts ne totalisent pas 1 : à revoir ¦ Hlutirnir ná ekki 1: til yfirferð
 Aucune échéance en retard ¦ Enginn liðinn frestur
 Remis au notaire avec {miss} manque(s) et {warn} point(s) à revoir ({what}) ¦ Afhent lögbókanda, vantar: {miss}, til yfirferðar: {warn} ({what})
 Madame ¦ Frú
-Monsieur ¦ Herra
+Monsieur ¦ Hr.
 Tes photos, actes, lettres de A à Z, rangés en dossiers. ¦ Myndirnar þínar, skjöl, bréf frá A til Ö, flokkuð í möppur.
 Lettres à ouvrir plus tard, recettes, musée de famille. ¦ Bréf til að opna síðar, uppskriftir, fjölskyldusafn.
 Fiches thématiques : un métier, une guerre, un village. ¦ Þemaspjöld: iðn, stríð, þorp.

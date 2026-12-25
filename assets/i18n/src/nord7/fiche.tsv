@@ -415,7 +415,7 @@ Nouvel événement de santé ¦ Nýr heilsuatburður
 quitte ¦ yfirgefur
 quitte « {nm} » ¦ yfirgefur „{nm}“
 👥 Groupe de {nm} ¦ 👥 Hópur: {nm}
-Sortie ¦ Útganga
+Sortie ¦ Útgangur
 Sortie (facultatif) ¦ Útganga (valfrjálst)
 {what} (une sortie = un trajet) ¦ {what} (ein ferð = einn ferill)
 plus loin {x} ¦ lengst {x}
@@ -670,7 +670,7 @@ Source indirecte ¦ Óbein heimild
 Source directe ¦ Bein heimild
 Sources concordantes ¦ Samhljóða heimildir
 Faible ¦ Lítil
-Moyenne ¦ Miðlungs
+Moyenne ¦ Meðaltal
 Forte ¦ Mikil
 Ce qui est complet ¦ Það sem er fullgert
 Ce qui est incomplet ¦ Það sem er ófullgert
@@ -969,7 +969,7 @@ Fiche ¦ Spjald
 Famille ¦ Fjölskylda
 Vie ¦ Ævi
 Bagues et marques ¦ Hringir og merki
-Observations ¦ Athuganir
+Observations ¦ Athugasemdir
 Santé ¦ Heilsa
 Sans section ¦ Án hluta
 Sections de la fiche ¦ Hlutar spjaldsins
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Dýralæknir
 Santé (texte) ¦ Heilsa (texti)
 Vaccins et traitements ¦ Bólusetningar og meðferðir
 Les moments de sa vie ¦ Stundir úr ævi þess
-Caractère ¦ Skapgerð
+Caractère ¦ Stafur
 Son histoire ¦ Saga þess
 Photos et documents ¦ Myndir og skjöl
 Case oui / non ¦ Já / nei reitur
@@ -1141,8 +1141,8 @@ Stérilisé(e) ¦ Geld(ur)
 Cause du décès ¦ Dánarorsök
 À compléter avec « ✎ Modifier ». ¦ Fylltu út með „✎ Breyta“.
 Coefficient de Wright, d’après les ancêtres connus ¦ Stuðull Wrights, út frá þekktum forfeðrum
-consanguinité : ¦ skyldleikarækt:
-Consanguinité ¦ Skyldleikarækt
+consanguinité : ¦ skyldleiki:
+Consanguinité ¦ Skyldleiki
 son père ¦ faðir þess
 sa mère ¦ móðir þess
 Aucun petit dans la base ¦ Engin afkvæmi í gagnagrunninum
@@ -1161,7 +1161,7 @@ Générations ¦ Kynslóðir
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Efst í hverjum kubbi: föðurhlið; neðst: móðurhlið. Einn litur = forfaðir sem kemur oftar en einu sinni fyrir. Smelltu á nafn til að opna spjaldið.
 Génération ¦ Kynslóð
 Position (P = père, M = mère) ¦ Staða (F = faðir, M = móðir)
-maître ¦ eigandi
+maître ¦ meistari
 Fiche (ou nom) ¦ Spjald (eða nafn)
 Jusqu’à ¦ Til
 vaccin ou traitement ¦ bólusetning eða meðferð
@@ -1247,7 +1247,7 @@ Pas de bague métal. ¦ Enginn málmhringur.
 Pas de puce, de collier, de marque d’aile ni de balise. ¦ Ekkert örmerki, hálsband, vængmerki né sendir.
 🧬 Les marques proposées suivent l’espèce : ¦ 🧬 Merkin í boði fara eftir tegundinni:
 Émet ¦ Sendir
-Fait ¦ Gert
+Fait ¦ Lokið
 Marque supprimée. ¦ Merki eytt.
 Marque ¦ Merki
 Photo de référence ¦ Viðmiðunarmynd
@@ -1400,7 +1400,7 @@ Nez ¦ Nef
 Bouche ¦ Munnur
 Menton ¦ Haka
 Visage ¦ Andlit
-Taille ¦ Hæð
+Taille ¦ Stærð
 châtain, brun… ¦ jarpur, dökkhærður…
 châtain clair… ¦ ljósjarpur…
 rond, carré… ¦ kringlótt, ferkantað…
@@ -2535,7 +2535,7 @@ Marque d’aile ¦ Vængmerki
 Balise GPS ¦ GPS-sendir
 Tatouage ¦ Húðflúr
 Collier ¦ Hálsól
-Médaille ¦ Nafnspjald á ól
+Médaille ¦ Verðlaunapeningur
 Collier GPS ¦ GPS-hálsól
 Boucle d’oreille ¦ Eyrnamerki
 Transpondeur PIT ¦ PIT-merki

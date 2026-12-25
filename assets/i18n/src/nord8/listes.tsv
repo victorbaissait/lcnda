@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Değişiklikler bu bağlantının yerine 
 Pays lié, si utile ¦ İlgili ülke, gerekirse
 France, Belgique… ¦ Fransa, Belçika…
 Accès ¦ Erişim
-Public ¦ Herkese açık
+Public ¦ İzleyiciler
 privé ¦ özel
 Privé ¦ Özel
 Coût ¦ Ücret
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Ayarlar → Araştırma atölyesi
 ENQUÊTES ¦ İNCELEMELER
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Bir tez, kitap, makale yazmak veya bir sergi hazırlamak için: bir proje, sınırsız klasörleri ve alt klasörleri (kısımlar, bölümler, kaynaklar…) ve içine koyduğun her şey — referanslar, arşivler, gravürler, alıntılar, notlar, veritabanındaki kişiler, yerler, tarihler, görevler, taslaklar. Hazır bibliyografya, kronoloji, harita.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Örneğin “Les montreurs de vues d’optique, XVIIIe-XIXe siècles”.
-Mémoire ¦ Bitirme tezi
+Mémoire ¦ Bellek
 Exposition ¦ Sergi
 Nouveau projet ¦ Yeni proje
 Modifier le projet ¦ Projeyi düzenle
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ bir kelime, bir ad…
 Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ klasör adı (alt klasörleriyle)
 Inverser : tout sauf ça ¦ Tersine çevir: bu hariç her şey
-pas ¦ değil
+pas ¦ adım
 Nouvelle vue ¦ Yeni görünüm
 Une vue est un filtre ¦ Bir görünüm bir filtredir
 Tu veux plutôt ¦ Bunun yerine şunu mu istersin:
@@ -1530,7 +1530,7 @@ cote {c} ¦ arşiv numarası {c}
 prévue le {date} ¦ planlanan tarih: {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Orada henüz bakılan bir şey yok. Kurumu “{name}” (veya diğer adlarından biri) olan dökümler, yapılan ziyaretler ve talepler burada görünür.
 Résolu ¦ Çözüldü
-Abandonné ¦ Bırakıldı
+Abandonné ¦ Terk edilmiş
 ses deux parents ¦ anne-babasının ikisi
 rien (marqué à la main) ¦ hiçbir şey (elle işaretlendi)
 {service} — état civil et registres paroissiaux ¦ {service} — nüfus kayıtları ve kilise defterleri
@@ -1639,7 +1639,7 @@ protestant ¦ Protestan
 famille juive ¦ Yahudi aile
 cheminot ¦ demiryolcu
 gendarme, policier ¦ jandarma, polis
-élu ¦ seçilmiş kişi
+élu ¦ seçilmiş temsilci
 médecin ¦ doktor
 photographe ¦ fotoğrafçı
 religieux ¦ din adamı

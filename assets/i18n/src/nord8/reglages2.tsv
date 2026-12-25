@@ -233,8 +233,8 @@ lien|beau-père ¦ kayınpeder
 lien|belle-fille ¦ gelin
 lien|gendre ¦ damat
 lien|beau-fils ¦ üvey oğul
-lien|belle-sœur ¦ görümce / baldız
-lien|beau-frère ¦ kayınbirader / bacanak
+lien|belle-sœur ¦ görümce / baldız / yenge
+lien|beau-frère ¦ kayınbirader / enişte / bacanak
 ⚙️ Gérer les formes ({n}) ¦ ⚙️ Şekilleri yönet ({n})
 Forme « {name} » supprimée ¦ Şekil silindi: “{name}”
 Forme « {name} » importée : elle est dans le menu « Forme des avatars ». ¦ Şekil içe aktarıldı: “{name}”. “Avatar şekli” menüsünde.
@@ -874,7 +874,7 @@ un trait fin, fond transparent ¦ ince çizgi, saydam arka plan
 Ère d’Espagne ¦ İspanya çağı
 Écart entre deux naissances ¦ İki doğum arasındaki süre
 Écouter ¦ Dinle
-Édition ¦ Düzen
+Édition ¦ Düzenleme
 Émojis ¦ Emojiler
 Énorme (62 px) ¦ Kocaman (62 px)
 Épaisseur des traits ¦ Çizgilerin kalınlığı

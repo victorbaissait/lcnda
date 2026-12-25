@@ -2,7 +2,7 @@ fr ¦ lt ¦ lv ¦ et
 # 🏛⚠️📋📱 Compléments aux outils existants (docs/design/complements-existants.html) : C tous les doutes, D visite aux archives, erreurs du serveur
 ❓ Tous les doutes ¦ ❓ Visos abejonės ¦ ❓ Visas šaubas ¦ ❓ Kõik kahtlused
 Points à revoir ¦ Peržiūrėtini dalykai ¦ Pārskatāmie punkti ¦ Ülevaatamist vajavad kohad
-Chaque ligne est lue dans l’outil d’origine au moment où tu ouvres la liste, et « ↗ » t’y emmène pour décider. Rien n’est copié : corriger dans l’outil fait disparaître la ligne. ¦ Kiekviena eilutė perskaitoma iš pradinio įrankio, kai atidarai sąrašą, o „↗“ nuveda tave ten nuspręsti. Niekas nenukopijuojama: pataisius įrankyje eilutė dingsta. ¦ Katra rinda tiek nolasīta no sākotnējā rīka, kad atver sarakstu, un “↗” aizved tevi tur izlemt. Nekas netiek kopēts: labojums rīkā rindu noņem. ¦ Iga rida loetakse algsest tööriistast loendi avamisel ja „↗” viib sind sinna otsustama. Midagi ei kopeerita: parandus tööriistas eemaldab rea.
+Chaque ligne est lue dans l’outil d’origine au moment où tu ouvres la liste, et « ↗ » t’y emmène pour décider. Rien n’est copié : corriger dans l’outil fait disparaître la ligne. ¦ Kiekviena eilutė perskaitoma iš pradinio įrankio, kai atidarai sąrašą, o „↗“ nuveda tave ten nuspręsti. Niekas nenukopijuojama: pataisius įrankyje eilutė dingsta. ¦ Katra rinda tiek nolasīta no sākotnējā rīka, kad atver sarakstu, un „↗“ aizved tevi tur izlemt. Nekas netiek kopēts: labojums rīkā rindu noņem. ¦ Iga rida loetakse algsest tööriistast loendi avamisel ja „↗“ viib sind sinna otsustama. Midagi ei kopeerita: parandus tööriistas eemaldab rea.
 Je lis les outils… ¦ Skaitau įrankius… ¦ Lasu rīkus… ¦ Loen tööriistu…
 Chercher une personne, un lieu… ¦ Ieškok asmens, vietos… ¦ Meklē personu, vietu… ¦ Otsi inimest, kohta…
 et ses ancêtres ¦ ir jo protėviai ¦ un viņa senči ¦ ja tema esivanemad
@@ -14,7 +14,7 @@ Pas encore vus ¦ Dar nematyti ¦ Vēl neredzētie ¦ Veel nägemata
 Vus aussi ¦ Ir matyti ¦ Arī redzētie ¦ Ka nähtud
 Seulement les vus ¦ Tik matyti ¦ Tikai redzētie ¦ Ainult nähtud
 ↗ Ouvrir dans l’outil ¦ ↗ Atidaryti įrankyje ¦ ↗ Atvērt rīkā ¦ ↗ Ava tööriistas
-👁 Ne plus marquer vu ¦ 👁 Nuimti žymą „matyta“ ¦ 👁 Noņemt atzīmi “redzēts” ¦ 👁 Eemalda märge „nähtud”
+👁 Ne plus marquer vu ¦ 👁 Nuimti žymą „matyta“ ¦ 👁 Noņemt atzīmi „redzēts“ ¦ 👁 Eemalda märge „nähtud“
 👁 Marquer vu ¦ 👁 Pažymėti kaip matytą ¦ 👁 Atzīmēt kā redzētu ¦ 👁 Märgi nähtuks
 👤 Ouvrir la fiche de {name} ¦ 👤 Atidaryti kortelę: {name} ¦ 👤 Atvērt kartīti: {name} ¦ 👤 Ava kaart: {name}
 🔍 Seulement les doutes de cette personne ¦ 🔍 Tik šio asmens abejonės ¦ 🔍 Tikai šīs personas šaubas ¦ 🔍 Ainult selle inimese kahtlused
@@ -51,14 +51,14 @@ Lien parent-enfant sans source ¦ Tėvų ir vaiko ryšys be šaltinio ¦ Vecāka
 Désaccord sans résolution ¦ Neišspręstas nesutapimas ¦ Neatrisināta nesaskaņa ¦ Lahendamata lahknevus
 Homonyme dans un dossier de succession ¦ Bendrapavardis paveldėjimo byloje ¦ Vārdabrālis mantojuma lietā ¦ Nimekaim pärimistoimikus
 Personne vivante ¦ Gyvas asmuo ¦ Dzīva persona ¦ Elav inimene
-« Sans source » ¦ „Be šaltinio“ ¦ “Bez avota” ¦ „Allikata”
+« Sans source » ¦ „Be šaltinio“ ¦ „Bez avota“ ¦ „Allikata“
 Seulement les ancêtres Sosa ¦ Tik Sosa protėviai ¦ Tikai Sosa senči ¦ Ainult Sosa esivanemad
 Pas du tout ¦ Visai ne ¦ Nemaz ¦ Üldse mitte
 Une ligne marquée vue ¦ Eilutė, pažymėta kaip matyta ¦ Rinda, atzīmēta kā redzēta ¦ Nähtuks märgitud rida
 Revient si la chose change ¦ Grįžta, jei kas pasikeičia ¦ Atgriežas, ja kaut kas mainās ¦ Naaseb, kui midagi muutub
 Ne revient jamais ¦ Niekada negrįžta ¦ Nekad neatgriežas ¦ Ei naase kunagi
 Les lignes vues ¦ Matytos eilutės ¦ Redzētās rindas ¦ Nähtud read
-Cachées par le filtre de départ « Pas encore vus » ¦ Paslėptos pradiniu filtru „Dar nematyti“ ¦ Paslēptas ar sākuma filtru “Vēl neredzētie” ¦ Peidetud algfiltriga „Veel nägemata”
+Cachées par le filtre de départ « Pas encore vus » ¦ Paslėptos pradiniu filtru „Dar nematyti“ ¦ Paslēptas ar sākuma filtru „Vēl neredzētie“ ¦ Peidetud algfiltriga „Veel nägemata“
 Montrées en pâle ¦ Rodomos blyškiai ¦ Rādītas bāli ¦ Näidatud kahvatult
 Pistes du successoral ¦ Paveldėjimo užuominos ¦ Mantojuma pavedieni ¦ Pärimise vihjed
 À part, dans les dossiers ¦ Atskirai, bylose ¦ Atsevišķi, lietās ¦ Eraldi, toimikutes
@@ -104,7 +104,7 @@ Ce qui part dans la page ¦ Kas patenka į puslapį ¦ Kas nonāk lapā ¦ Mis l
 Les cotes, l’acte cherché, la personne et ses années ¦ Šifrai, ieškomas įrašas, asmuo ir jo metai ¦ Šifri, meklētais ieraksts, persona un viņas gadi ¦ Säilikutähised, otsitav akt, inimene ja tema aastad
 Ce qu’on sait déjà (parents, conjoint, dates connues) pour reconnaître l’acte sur place ¦ Tai, kas jau žinoma (tėvai, sutuoktinis, žinomos datos), kad atpažintum įrašą vietoje ¦ Tas, kas jau zināms (vecāki, laulātais, zināmie datumi), lai ierakstu atpazītu uz vietas ¦ See, mis on juba teada (vanemad, abikaasa, teadaolevad kuupäevad), et akt kohapeal ära tunda
 Les personnes vivantes ¦ Gyvi asmenys ¦ Dzīvas personas ¦ Elavad inimesed
-décoché : un vivant devient « Personne vivante » ¦ nepažymėta: gyvas asmuo tampa „Gyvas asmuo“ ¦ neatzīmēts: dzīvs cilvēks kļūst par “Dzīva persona” ¦ märkimata: elavast saab „Elav inimene”
+décoché : un vivant devient « Personne vivante » ¦ nepažymėta: gyvas asmuo tampa „Gyvas asmuo“ ¦ neatzīmēts: dzīvs cilvēks kļūst par „Dzīva persona“ ¦ märkimata: elavast saab „Elav inimene“
 Les fiches confidentielles : jamais ¦ Konfidencialios kortelės: niekada ¦ Konfidenciālas kartītes: nekad ¦ Konfidentsiaalsed kaardid: mitte kunagi
 Photo interdite ici ¦ Čia fotografuoti draudžiama ¦ Šeit fotografēt aizliegts ¦ Siin on pildistamine keelatud
 cache le bouton 📷 dans la page ¦ paslepia mygtuką 📷 puslapyje ¦ paslēpj pogu 📷 lapā ¦ peidab lehel 📷-nupu
@@ -118,7 +118,7 @@ cote retirée de la visite depuis ¦ šifras nuo tada pašalintas iš apsilankym
 ajoutée sur place : d’abord ajoutée à la visite ¦ pridėta vietoje: pirmiausia įtraukta į apsilankymą ¦ pievienots uz vietas: vispirms pievienots apmeklējumam ¦ lisatud kohapeal: esmalt lisatakse külastusele
 dépouillement déjà relié ¦ aprašas jau susietas ¦ apraksts jau saistīts ¦ läbitöötamine juba seotud
 ＋ dépouillement du Journal ({r}) ¦ ＋ aprašas iš Žurnalo ({r}) ¦ ＋ apraksts no Žurnāla ({r}) ¦ ＋ läbitöötamine Logist ({r})
-{n} → médias « à trier » ¦ {n} → medija „rūšiuoti“ ¦ {n} → mediji “jāsakārto” ¦ {n} → meedia „sorteerimiseks”
+{n} → médias « à trier » ¦ {n} → medija „rūšiuoti“ ¦ {n} → mediji „jāsakārto“ ¦ {n} → meedia „sorteerimiseks“
 {n} → médias reliés à {who} ¦ {n} → medija susieta su {who} ¦ {n} → mediji saistīti ar {who} ¦ {n} → meedia seotud: {who}
 {n} → médias ¦ {n} → medija ¦ {n} → mediji ¦ {n} → meedia
 📑 pièce du dossier : reçue ¦ 📑 bylos dokumentas: gautas ¦ 📑 lietas dokuments: saņemts ¦ 📑 toimiku dokument: saadud
@@ -133,11 +133,11 @@ Ranger {n} et {m} ¦ Sutvarkyti {n} ir {m} ¦ Sakārtot {n} un {m} ¦ Pane paika
 → Reporter sur la fiche : le dépouillement et ses photos y sont reliés. ¦ → Perkelti į kortelę: aprašas ir jo nuotraukos su ja susieti. ¦ → Pārnest uz kartīti: apraksts un tā foto ir saistīti ar to. ¦ → Kanna kaardile: läbitöötamine ja selle fotod on sellega seotud.
 ✓ Visite rangée : {d}, {m}, {p}. ¦ ✓ Apsilankymas sutvarkytas: {d}, {m}, {p}. ¦ ✓ Apmeklējums sakārtots: {d}, {m}, {p}. ¦ ✓ Külastus paigas: {d}, {m}, {p}.
 {n} pièce(s) reçue(s) ¦ gauti dokumentai: {n} ¦ saņemtie dokumenti: {n} ¦ saadud dokumente: {n}
-Visite marquée « faite ». ¦ Apsilankymas pažymėtas „atliktu“. ¦ Apmeklējums atzīmēts kā “veikts”. ¦ Külastus märgitud „tehtuks”.
+Visite marquée « faite ». ¦ Apsilankymas pažymėtas „atliktu“. ¦ Apmeklējums atzīmēts kā „veikts“. ¦ Külastus märgitud „tehtuks“.
 Cette visite n’a pas encore de cote. ¦ Šis apsilankymas dar neturi šifro. ¦ Šim apmeklējumam vēl nav šifra. ¦ Sellel külastusel pole veel säilikutähist.
 Rangées dans l’ordre des cotes d’après l’heure de prise de vue : corrige la cote d’une photo si besoin. ¦ Sudėliota šifrų tvarka pagal fotografavimo laiką: jei reikia, pataisyk nuotraukos šifrą. ¦ Sakārtots šifru secībā pēc uzņemšanas laika: ja vajag, izlabo foto šifru. ¦ Järjestatud säilikutähiste järgi pildistamisaja põhjal: paranda vajadusel foto säilikutähist.
 — ne pas ranger — ¦ — nesaugoti — ¦ — nesakārtot — ¦ — ära pane paika —
-{n} rangées dans les médias (« à trier »). ¦ {n} sutvarkyta medijoje („rūšiuoti“). ¦ {n} sakārtoti medijos (“jāsakārto”). ¦ {n} pandud meediasse („sorteerimiseks”).
+{n} rangées dans les médias (« à trier »). ¦ {n} sutvarkyta medijoje („rūšiuoti“). ¦ {n} sakārtoti medijos („jāsakārto“). ¦ {n} pandud meediasse („sorteerimiseks“).
 Parents : {names} ¦ Tėvai: {names} ¦ Vecāki: {names} ¦ Vanemad: {names}
 Conjoint : {names} ¦ Sutuoktinis: {names} ¦ Laulātais: {names} ¦ Abikaasa: {names}
 Fiche confidentielle ¦ Konfidenciali kortelė ¦ Konfidenciāla kartīte ¦ Konfidentsiaalne kaart
@@ -152,9 +152,9 @@ Avec les vivants ¦ Su gyvaisiais ¦ Ar dzīvajiem ¦ Koos elavatega
 Réduites à 2000 px ¦ Sumažintos iki 2000 px ¦ Samazināti līdz 2000 px ¦ Vähendatud 2000 px-ni
 Une naissance trouvée ¦ Rastas gimimas ¦ Atrasta dzimšana ¦ Leitud sünd
 Reste un dépouillement, tu la reportes ¦ Lieka aprašu, tu perkeli ¦ Paliek apraksts, tu to pārnes ¦ Jääb läbitöötamiseks, sina kannad üle
-Proposer « → Reporter sur la fiche » dans la revue ¦ Siūlyti „→ Perkelti į kortelę“ peržiūroje ¦ Piedāvāt “→ Pārnest uz kartīti” pārskatā ¦ Paku ülevaatusel „→ Kanna kaardile”
+Proposer « → Reporter sur la fiche » dans la revue ¦ Siūlyti „→ Perkelti į kortelę“ peržiūroje ¦ Piedāvāt „→ Pārnest uz kartīti“ pārskatā ¦ Paku ülevaatusel „→ Kanna kaardile“
 Après le rangement ¦ Po sutvarkymo ¦ Pēc sakārtošanas ¦ Pärast paikapanekut
-Visite marquée « faite » ¦ Apsilankymas pažymėtas „atliktu“ ¦ Apmeklējums atzīmēts kā “veikts” ¦ Külastus märgitud „tehtuks”
+Visite marquée « faite » ¦ Apsilankymas pažymėtas „atliktu“ ¦ Apmeklējums atzīmēts kā „veikts“ ¦ Külastus märgitud „tehtuks“
 Aucune photo reçue. ¦ Negauta jokios nuotraukos. ¦ Nav saņemts neviens foto. ¦ Ühtegi fotot ei saadud.
 Ce fichier est trop gros pour les résultats d’une visite. ¦ Šis failas per didelis apsilankymo rezultatams. ¦ Šis fails ir pārāk liels apmeklējuma rezultātiem. ¦ See fail on külastuse tulemuste jaoks liiga suur.
 Ce fichier n’est pas les résultats d’une visite (il faut le .zip enregistré sur le téléphone). ¦ Šis failas nėra apsilankymo rezultatai (reikia telefone įrašyto .zip). ¦ Šis fails nav apmeklējuma rezultāti (vajag telefonā saglabāto .zip). ¦ See fail pole külastuse tulemused (vaja on telefoni salvestatud .zip-faili).

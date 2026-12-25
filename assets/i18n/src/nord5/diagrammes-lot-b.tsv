@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Poveži točke skupine redom �
 Noms des points ¦ Nazivi točaka ¦ Imena točk
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Dodaj razdoblja: datum, početnu, završnu, najnižu i najvišu cijenu. ¦ Dodaj obdobja: datum, začetno, končno, najnižjo in najvišjo ceno.
 ouverture ¦ otvaranje ¦ začetek
-clôture ¦ zatvaranje ¦ konec
+clôture ¦ ograda ¦ ograja
 plus bas ¦ najniže ¦ najnižje
 plus haut ¦ najviše ¦ najvišje
 Hausse (clôture plus haute) ¦ Rast (više zatvaranje) ¦ Rast (višji konec)
@@ -120,7 +120,7 @@ Les années à part (disette, guerre…) ¦ Posebne godine (nestašica, rat…) 
 Autre unité (écrite) ¦ Druga jedinica (upisana) ¦ Druga enota (vpisana)
 livres ¦ livre ¦ livre
 sols ¦ sola ¦ solov
-deniers ¦ denijera ¦ denarjev
+deniers ¦ denijeri ¦ denarji
 Couleur de la hausse ¦ Boja rasta ¦ Barva rasti
 Couleur de la baisse ¦ Boja pada ¦ Barva padca
 Hausse en creux (bougie vide) ¦ Rast šupalj (prazna svijeća) ¦ Rast votel (prazna sveča)
@@ -135,7 +135,7 @@ intervalle à 95 % ¦ interval od 95 % ¦ 95-odstotni interval
 mes ancêtres ¦ moji preci ¦ moji predniki
 📏 Moyenne et marge : {x} ¦ 📏 Prosjek i raspon: {x} ¦ 📏 Povprečje in razpon: {x}
 Pas assez de personnes datées (au moins 3 par période). ¦ Premalo datiranih osoba (barem 3 po razdoblju). ¦ Premalo datiranih oseb (vsaj 3 na obdobje).
-Basse ¦ Donja ¦ Spodnja
+Basse ¦ Niska ¦ Nizka
 Haute ¦ Gornja ¦ Zgornja
 {x} : moyenne et marge ¦ {x}: prosjek i raspon ¦ {x}: povprečje in razpon
 Marge : un écart-type de part et d’autre, par quart de siècle de naissance ¦ Raspon: jedna standardna devijacija s obje strane, po četvrtini stoljeća rođenja ¦ Razpon: en standardni odklon na vsako stran, po četrt stoletja rojstva
@@ -154,7 +154,7 @@ Couleur de la marge ¦ Boja raspona ¦ Barva razpona
 Axe : minimum ¦ Os: minimum ¦ Os: minimum
 Axe : maximum ¦ Os: maksimum ¦ Os: maksimum
 (axe de droite) ¦ (desna os) ¦ (desna os)
-Clôture ¦ Zatvaranje ¦ Konec
+Clôture ¦ Zatvaranje ¦ Zaključek
 {name} : de {a} à {b}, le plus en {peak} ({v}) ¦ {name}: od {a} do {b}, najviše u {peak} ({v}) ¦ {name}: od {a} do {b}, največ v {peak} ({v})
 Le plus bas ¦ Najniže ¦ Najnižje
 Le plus haut ¦ Najviše ¦ Najvišje

@@ -129,7 +129,7 @@ Son enfant {child} naît {span} après sa mort ¦ Säi/Hiert Kand {child} gëtt 
 Son enfant {child} naît après sa mort ¦ Säi/Hiert Kand {child} gëtt no sengem/hirem Doud gebuer
 Seulement {n} mois après son frère ¦ Just {n} Méint no sengem/hirem Brudder
 Seulement {n} mois après sa sœur ¦ Just {n} Méint no senger/hirer Schwëster
-Seulement {n} mois après son aîné ¦ Just {n} Méint no sengem/hirem ale Geschwëster
+Seulement {n} mois après son aîné ¦ Just {n} Méint nom eelere Geschwëster
 Naissances {a} et {b} (seuil : {n} mois) ¦ Gebuerten {a} an {b} (Schwell: {n} Méint)
 Deux enfants de la même mère naissent au moins 8 à 9 mois l’un après l’autre (sauf jumeaux). ¦ Zwee Kanner vun der selwechter Mamm gi mindestens 8 bis 9 Méint auserneen gebuer (ausser Zwillingen).
 Deux enfants la même année ¦ Zwee Kanner am selwechte Joer
@@ -274,8 +274,8 @@ Même nom, née {n} ans avant : sa mère ? ¦ Selwechten Numm, {n} Joer virdru g
 Même nom, né {n} ans avant : son père ? ¦ Selwechten Numm, {n} Joer virdru gebuer: säi Papp?
 Même nom, née en {y} à {place} : un frère, une sœur, un cousin ? ¦ Selwechten Numm, gebuer {y} zu {place}: e Brudder, eng Schwëster, e Koseng?
 Même nom, né en {y} à {place} : un frère, une sœur, un cousin ? ¦ Selwechten Numm, gebuer {y} zu {place}: e Brudder, eng Schwëster, e Koseng?
-Même nom, née en {y} : un frère, une sœur, un cousin ? ¦ Selwechten Numm, gebuer {y}: e Brudder, eng Schwëster, e Koseng?
-Même nom, né en {y} : un frère, une sœur, un cousin ? ¦ Selwechten Numm, gebuer {y}: e Brudder, eng Schwëster, e Koseng?
+Même nom, née en {y} : un frère, une sœur, un cousin ? ¦ Selwechten Numm, gebuer {y}: e Brudder, eng Schwëster, e Cousin?
+Même nom, né en {y} : un frère, une sœur, un cousin ? ¦ Selwechten Numm, gebuer {y}: e Brudder, eng Schwëster, e Cousin?
 Même nom, même lieu (née en {y}) ¦ Selwechten Numm, selwecht Plaz (gebuer {y})
 Même nom, même lieu (né en {y}) ¦ Selwechten Numm, selwecht Plaz (gebuer {y})
 Même nom, même lieu ¦ Selwechten Numm, selwecht Plaz

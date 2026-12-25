@@ -415,8 +415,8 @@ Nouvel événement de santé ¦ Naujas sveikatos įvykis ¦ Jauns veselības not
 quitte ¦ palieka ¦ atstāj ¦ lahkub
 quitte « {nm} » ¦ palieka „{nm}“ ¦ atstāj „{nm}“ ¦ lahkub: „{nm}“
 👥 Groupe de {nm} ¦ 👥 {nm} grupė ¦ 👥 {nm} grupa ¦ 👥 {nm} rühm
-Sortie ¦ Išvyka ¦ Iziešana ¦ Väljaminek
-Sortie (facultatif) ¦ Išvyka (neprivaloma) ¦ Iziešana (neobligāti) ¦ Väljaminek (valikuline)
+Sortie ¦ Išėjimas ¦ Izeja ¦ Väljapääs
+Sortie (facultatif) ¦ Išėjimas (neprivaloma) ¦ Iziešana (neobligāti) ¦ Väljaminek (valikuline)
 {what} (une sortie = un trajet) ¦ {what} (viena išvyka = vienas maršrutas) ¦ {what} (viena iziešana = viens maršruts) ¦ {what} (üks väljaminek = üks teekond)
 plus loin {x} ¦ toliausiai {x} ¦ tālākais {x} ¦ kõige kaugemal {x}
 zone ≈ {x} ¦ zona ≈ {x} ¦ zona ≈ {x} ¦ ala ≈ {x}
@@ -670,7 +670,7 @@ Source indirecte ¦ Netiesioginis šaltinis ¦ Netiešs avots ¦ Kaudne allikas
 Source directe ¦ Tiesioginis šaltinis ¦ Tiešs avots ¦ Otsene allikas
 Sources concordantes ¦ Sutampantys šaltiniai ¦ Saskanīgi avoti ¦ Kokkulangevad allikad
 Faible ¦ Silpna ¦ Vāja ¦ Nõrk
-Moyenne ¦ Vidutinė ¦ Vidēja ¦ Keskmine
+Moyenne ¦ Vidurkis ¦ Vidēja ¦ Keskmine
 Forte ¦ Stipri ¦ Spēcīga ¦ Tugev
 Ce qui est complet ¦ Kas išsamu ¦ Kas ir pilnīgs ¦ Mis on täielik
 Ce qui est incomplet ¦ Kas neišsamu ¦ Kas ir nepilnīgs ¦ Mis on puudulik
@@ -751,7 +751,7 @@ Enregistre d’abord la sépulture pour pouvoir ajouter des photos. ¦ Pirmiausi
 Détails de l'œuvre ¦ Kūrinio informacija ¦ Darba detaļas ¦ Teose üksikasjad
 Aucun témoin ajouté. ¦ Liudytojų nepridėta. ¦ Nav pievienotu liecinieku. ¦ Tunnistajaid pole lisatud.
 Retirer ce témoin ¦ Pašalinti šį liudytoją ¦ Noņemt šo liecinieku ¦ Eemalda see tunnistaja
-Rôle ou précision (ex. parrain, témoin de mariage…) ¦ Vaidmuo ar patikslinimas (pvz. krikštatėvis, santuokos liudytojas…) ¦ Loma vai precizējums (piem. krusttēvs, laulību liecinieks…) ¦ Roll või täpsustus (nt ristiisa, laulutunnistaja…)
+Rôle ou précision (ex. parrain, témoin de mariage…) ¦ Vaidmuo ar patikslinimas (pvz. krikštatėvis, santuokos liudytojas…) ¦ Loma vai precizējums (piem. krusttēvs, laulību liecinieks…) ¦ Roll või täpsustus (nt ristiisa, abielutunnistaja…)
 Pour le diagramme « Savoir signer » ¦ Diagramai „Mokėjo pasirašyti“ ¦ Diagrammai „Prata parakstīties“ ¦ Diagrammi „Oskas allkirjastada“ jaoks
 On ne sait pas ¦ Nežinoma ¦ Nav zināms ¦ Teadmata
 Non (ne sait pas signer) ¦ Ne (nemokėjo pasirašyti) ¦ Nē (neprata parakstīties) ¦ Ei (ei osanud allkirjastada)
@@ -969,7 +969,7 @@ Fiche ¦ Kortelė ¦ Kartīte ¦ Kaart
 Famille ¦ Šeima ¦ Ģimene ¦ Perekond
 Vie ¦ Gyvenimas ¦ Dzīve ¦ Elu
 Bagues et marques ¦ Žiedai ir žymės ¦ Gredzeni un zīmes ¦ Rõngad ja märgised
-Observations ¦ Stebėjimai ¦ Novērojumi ¦ Vaatlused
+Observations ¦ Pastabos ¦ Piezīmes ¦ Märkused
 Santé ¦ Sveikata ¦ Veselība ¦ Tervis
 Sans section ¦ Be skilties ¦ Bez sadaļas ¦ Jaotiseta
 Sections de la fiche ¦ Kortelės skiltys ¦ Kartītes sadaļas ¦ Kaardi jaotised
@@ -1083,7 +1083,7 @@ Mammifère sauvage (loup, cerf, singe…) ¦ Laukinis žinduolis (vilkas, elnias
 🏠 Maîtres ¦ 🏠 Šeimininkai ¦ 🏠 Saimnieki ¦ 🏠 Omanikud
 Nom d’affixe / nom officiel ¦ Registruotas vardas / oficialus vardas ¦ Reģistrētais vārds / oficiālais vārds ¦ Registrinimi / ametlik nimi
 Nom d’affixe / nom officiel (LOF, LOOF…) ¦ Registruotas vardas / oficialus vardas (LOF, LOOF…) ¦ Reģistrētais vārds / oficiālais vārds (LOF, LOOF…) ¦ Registrinimi / ametlik nimi (LOF, LOOF…)
-Appelé ¦ Kviečiamas ¦ Saukts ¦ Hüüdnimi
+Appelé ¦ Vadinamas ¦ Saukts ¦ Hüüdnimi
 Variété ¦ Atmaina ¦ Šķirne ¦ Teisend
 Stérilisation ¦ Sterilizacija ¦ Sterilizācija ¦ Steriliseerimine
 Naissance (date, lieu) ¦ Gimimas (data, vieta) ¦ Dzimšana (datums, vieta) ¦ Sünd (kuupäev, koht)
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Veterinaras ¦ Veterinārārsts ¦ Loomaarst
 Santé (texte) ¦ Sveikata (tekstas) ¦ Veselība (teksts) ¦ Tervis (tekst)
 Vaccins et traitements ¦ Skiepai ir gydymas ¦ Vakcīnas un ārstēšana ¦ Vaktsiinid ja ravi
 Les moments de sa vie ¦ Jo gyvenimo akimirkos ¦ Tā dzīves mirkļi ¦ Selle elu hetked
-Caractère ¦ Būdas ¦ Raksturs ¦ Iseloom
+Caractère ¦ Šriftas ¦ Rakstzīme ¦ Kirjastiil
 Son histoire ¦ Jo istorija ¦ Tā stāsts ¦ Selle lugu
 Photos et documents ¦ Nuotraukos ir dokumentai ¦ Foto un dokumenti ¦ Fotod ja dokumendid
 Case oui / non ¦ Langelis taip / ne ¦ Lodziņš jā / nē ¦ Jah / ei kast
@@ -1141,8 +1141,8 @@ Stérilisé(e) ¦ Sterilizuotas(-a) ¦ Sterilizēts(-a) ¦ Steriliseeritud
 Cause du décès ¦ Mirties priežastis ¦ Nāves cēlonis ¦ Surma põhjus
 À compléter avec « ✎ Modifier ». ¦ Užpildyti per „✎ Redaguoti“. ¦ Jāaizpilda ar „✎ Rediģēt“. ¦ Täida nupuga „✎ Muuda“.
 Coefficient de Wright, d’après les ancêtres connus ¦ Wrighto koeficientas, pagal žinomus protėvius ¦ Raita koeficients pēc zināmajiem senčiem ¦ Wrighti koefitsient teadaolevate esivanemate põhjal
-consanguinité : ¦ giminingumas: ¦ radniecība: ¦ sugulusaretus:
-Consanguinité ¦ Giminingumas ¦ Radniecība ¦ Sugulusaretus
+consanguinité : ¦ giminingumas: ¦ asinsradniecība: ¦ veresugulus:
+Consanguinité ¦ Giminingumas ¦ Asinsradniecība ¦ Veresugulus
 son père ¦ jo tėvas ¦ tā tēvs ¦ selle isa
 sa mère ¦ jo motina ¦ tā māte ¦ selle ema
 Aucun petit dans la base ¦ Bazėje jauniklių nėra ¦ Datubāzē nav mazuļu ¦ Andmebaasis pole poegi
@@ -1161,7 +1161,7 @@ Générations ¦ Kartos ¦ Paaudzes ¦ Põlvkonnad
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Kiekvieno bloko viršus – tėvo pusė; apačia – motinos pusė. Viena spalva = protėvis, pasikartojantis kelis kartus. Spustelėk vardą, kad atidarytum jo kortelę. ¦ Katra bloka augšdaļa – tēva puse; apakšdaļa – mātes puse. Viena krāsa = sencis, kas parādās vairākas reizes. Noklikšķini uz vārda, lai atvērtu tā kartīti. ¦ Iga ploki ülaosa: isa pool; alaosa: ema pool. Üks värv = esivanem, kes esineb mitu korda. Klõpsa nimel, et avada selle kaart.
 Génération ¦ Karta ¦ Paaudze ¦ Põlvkond
 Position (P = père, M = mère) ¦ Padėtis (T = tėvas, M = motina) ¦ Pozīcija (T = tēvs, M = māte) ¦ Asend (I = isa, E = ema)
-maître ¦ šeimininkas ¦ saimnieks ¦ omanik
+maître ¦ meistras ¦ saimnieks ¦ meister
 Fiche (ou nom) ¦ Kortelė (arba vardas) ¦ Kartīte (vai vārds) ¦ Kaart (või nimi)
 Jusqu’à ¦ Iki ¦ Līdz ¦ Kuni
 vaccin ou traitement ¦ skiepas ar gydymas ¦ vakcīna vai ārstēšana ¦ vaktsiin või ravi
@@ -1400,7 +1400,7 @@ Nez ¦ Nosis ¦ Deguns ¦ Nina
 Bouche ¦ Burna ¦ Mute ¦ Suu
 Menton ¦ Smakras ¦ Zods ¦ Lõug
 Visage ¦ Veidas ¦ Seja ¦ Nägu
-Taille ¦ Ūgis ¦ Augums ¦ Pikkus
+Taille ¦ Dydis ¦ Izmērs ¦ Suurus
 châtain, brun… ¦ kaštoniniai, rudi… ¦ kastaņbrūni, brūni… ¦ kastanpruun, pruun…
 châtain clair… ¦ šviesiai kaštoniniai… ¦ gaiši kastaņbrūni… ¦ hele kastanpruun…
 rond, carré… ¦ apvalus, kampuotas… ¦ apaļš, stūrains… ¦ ümar, kandiline…
@@ -2312,7 +2312,7 @@ Un point toutes les ¦ Vienas taškas kas ¦ Viens punkts ik pēc ¦ Üks punkt 
 Où est-elle ¦ Kur jis yra ¦ Kur tā atrodas ¦ Kus see on
 Pourquoi retirée ¦ Kodėl nuimtas ¦ Kāpēc noņemta ¦ Miks eemaldati
 Rôle (facultatif) ¦ Vaidmuo (nebūtina) ¦ Loma (nav obligāta) ¦ Roll (valikuline)
-Le ¦ Data ¦ Datums ¦ Kuupäev
+Le ¦ Data ¦ Datumā ¦ Kuupäev
 Vert jusqu’à ¦ Žalia iki ¦ Zaļš līdz ¦ Roheline kuni
 · Pas revu au bout de ¦ · Nematytas po ¦ · Nav redzēts pēc ¦ · Pole nähtud pärast
 naissance des petits ¦ jauniklių gimimas ¦ mazuļu dzimšana ¦ poegade sünd
@@ -2534,8 +2534,8 @@ Bagues de couleur ¦ Spalvoti žiedai ¦ Krāsainie gredzeni ¦ Värvilised rõn
 Marque d’aile ¦ Sparno žymė ¦ Spārna marķējums ¦ Tiivamärk
 Balise GPS ¦ GPS siųstuvas ¦ GPS raidītājs ¦ GPS-saatja
 Tatouage ¦ Tatuiruotė ¦ Tetovējums ¦ Tätoveering
-Collier ¦ Antkaklis ¦ Kakla siksna ¦ Kaelarihm
-Médaille ¦ Medalionas ¦ Medaljons ¦ Medaljon
+Collier ¦ Antkaklis ¦ Apkakle ¦ Kaelarihm
+Médaille ¦ Medalis ¦ Medaļa ¦ Medal
 Collier GPS ¦ GPS antkaklis ¦ GPS kakla siksna ¦ GPS-kaelarihm
 Boucle d’oreille ¦ Ausies įsagas ¦ Auss krotālija ¦ Kõrvamärk
 Transpondeur PIT ¦ PIT transponderis ¦ PIT transponders ¦ PIT-transponder
@@ -2571,7 +2571,7 @@ Décédé texte ¦ Mirusio tekstas ¦ Mirušā teksts ¦ Surnu tekst
 À vérifier texte ¦ „Patikrinti“ tekstas ¦ „Jāpārbauda“ teksts ¦ „Kontrollida“ tekst
 Hors gén. fond ¦ Ne genealogijos fonas ¦ Ārpus ģenealoģijas fons ¦ Väljaspool sugupuud – taust
 Hors gén. texte ¦ Ne genealogijos tekstas ¦ Ārpus ģenealoģijas teksts ¦ Väljaspool sugupuud – tekst
-Ton ¦ Atspalvis ¦ Tonis ¦ Toon
+Ton ¦ Tonas ¦ Tonis ¦ Toon
 Position sur la carte (défaut) ¦ Padėtis žemėlapyje (numatytasis) ¦ Novietojums kartē (noklusējums) ¦ Asukoht kaardil (vaikimisi)
 Réorganisez les catégories et les fonds. Décochez pour masquer. ¦ Pertvarkyk kategorijas ir fonus. Nužymėk, kad paslėptum. ¦ Pārkārto kategorijas un fonus. Noņem atzīmi, lai paslēptu. ¦ Järjesta kategooriad ja taustad ümber. Tühjenda märkeruut, et peita.
 Supprimer ce module ¦ Ištrinti šį modulį ¦ Dzēst šo moduli ¦ Kustuta see moodul

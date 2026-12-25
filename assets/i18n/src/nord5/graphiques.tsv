@@ -42,7 +42,7 @@ Places connues ¦ Poznata mjesta ¦ Znana mesta
 places connues ¦ poznata mjesta ¦ znana mesta
 Personnes différentes ¦ Različite osobe ¦ Različne osebe
 Implexe ¦ Implex ¦ Implex
-IMPLEXE ¦ IMPLEX ¦ IMPLEX
+IMPLEXE ¦ Implex ¦ Implex
 Implexe cumulé ¦ Kumulativni implex ¦ Kumulativni implex
 implexe global ¦ ukupni implex ¦ skupni implex
 ancêtres différents ¦ različiti preci ¦ različni predniki
@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Traži grafik
 Seulement ceux posés quelque part ¦ Samo oni koji su negdje postavljeni ¦ Samo tisti, ki so nekje postavljeni
 Posés quelque part ¦ Negdje postavljeni ¦ Nekje postavljeni
 Posé nulle part pour l’instant ¦ Zasad nigdje postavljen ¦ Zaenkrat nikjer postavljen
-Courbe ¦ Krivulja ¦ Krivulja
+Courbe ¦ Linija ¦ Črta
 Aire ¦ Površina ¦ Ploščina
 Anneau ¦ Prsten ¦ Kolobar
 Camembert ¦ Tortni grafikon ¦ Tortni graf
@@ -234,7 +234,7 @@ Bloc surtout utile pour une fiche féminine. ¦ Blok koristan uglavnom za žensk
 Aucune enquête ou battue liée. ¦ Nema povezanih istraga ni sustavnih pretraga. ¦ Ni povezanih preiskav ali sistematičnih iskanj.
 Aucun détail ¦ Nema pojedinosti ¦ Brez podrobnosti
 Décision ¦ Odluka ¦ Odločitev
-Bureau ¦ Ured ¦ Urad
+Bureau ¦ Ured ¦ Pisarna
 Œuvre ¦ Djelo ¦ Delo
 Ouvrir fiche ¦ Otvori zapis ¦ Odpri zapis
 Tous les événements récents ont une source. ¦ Svi nedavni događaji imaju izvor. ¦ Vsi nedavni dogodki imajo vir.
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ ne broji prazna polja ¦ ne štej praznih polj
 Les étapes viennent ¦ Etape dolaze ¦ Postanki prihajajo
 écrites à la main ¦ napisane ručno ¦ napisani ročno
 des événements d’une personne ¦ iz događaja jedne osobe ¦ iz dogodkov ene osebe
-Présentation ¦ Prikaz ¦ Prikaz
+Présentation ¦ Raspored ¦ Postavitev
 par date ¦ po datumu ¦ po datumu
 dans l’ordre écrit ¦ redoslijedom kako su napisane ¦ v zapisanem vrstnem redu
 Hauteur de la carte ¦ Visina karte ¦ Višina zemljevida
@@ -853,7 +853,7 @@ Aucune observation. ¦ Nema opažanja. ¦ Ni opazovanj.
 Zone fréquentée ¦ Posjećeno područje ¦ Obiskano območje
 enveloppe des points vus ¦ omotnica viđenih točaka ¦ ovojnica videnih točk
 Il faut au moins 3 points pour une zone. ¦ Za područje su potrebne najmanje 3 točke. ¦ Za območje so potrebne vsaj 3 točke.
-Délai ¦ Rok ¦ Rok
+Délai ¦ Vremenski razmak ¦ Časovni razmik
 Ce qu’il faisait ¦ Što je radila ¦ Kaj je počela
 Vu par ¦ Vidio/vidjela ¦ Videl/videla
 Avec qui ¦ S kim ¦ S kom
@@ -1099,23 +1099,23 @@ Parent / enfant ¦ Roditelj / dijete ¦ Starš / otrok
 Frère ou sœur ¦ Brat ili sestra ¦ Brat ali sestra
 Demi-frère ou demi-sœur ¦ Polubrat ili polusestra ¦ Polbrat ali polsestra
 Grand-parent / petit-enfant ¦ Djed ili baka / unuk ili unuka ¦ Stari starš / vnuk ali vnukinja
-Oncle, tante / neveu, nièce ¦ Ujak, stric, tetka / nećak, nećakinja ¦ Stric, teta / nečak, nečakinja
+Oncle, tante / neveu, nièce ¦ Stric, ujak, teta / nećak, nećakinja ¦ Stric, teta / nečak, nečakinja
 Arrière-grand-parent ¦ Pradjed ili prabaka ¦ Prastari starš
-Grand-oncle, grand-tante ¦ Prastric, prateta ¦ Prastric, prateta
+Grand-oncle, grand-tante ¦ Prastric/praujak, prateta ¦ Prastric, prateta
 Cousin germain (1C) ¦ Prvi rođak (1C) ¦ Bratranec ali sestrična (1C)
 Cousin germain, une génération d’écart (1C1R) ¦ Prvi rođak, jedna generacija razlike (1C1R) ¦ Bratranec ali sestrična, en rod razlike (1C1R)
 Cousin germain, deux générations d’écart (1C2R) ¦ Prvi rođak, dvije generacije razlike (1C2R) ¦ Bratranec ali sestrična, dva rodova razlike (1C2R)
 Demi-cousin germain ¦ Prvi polurođak ¦ Polbratranec ali polsestrična
 Demi-cousin germain, une génération d’écart ¦ Prvi polurođak, jedna generacija razlike ¦ Polbratranec ali polsestrična, en rod razlike
 Cousin issu de germain (2C) ¦ Drugi rođak (2C) ¦ Bratranec ali sestrična v drugem kolenu (2C)
-Cousin issu de germain, une génération d’écart (2C1R) ¦ Drugi rođak, jedna generacija razlike (2C1R) ¦ V drugem kolenu, en rod razlike (2C1R)
-Cousin issu de germain, deux générations d’écart (2C2R) ¦ Drugi rođak, dvije generacije razlike (2C2R) ¦ V drugem kolenu, dva rodova razlike (2C2R)
-Demi-cousin issu de germain ¦ Drugi polurođak ¦ Pol-sorodnik v drugem kolenu
-Cousin au 3e degré (3C, issu d’issu de germain) ¦ Treći rođak (3C) ¦ Bratranec ali sestrična v tretjem kolenu (3C)
-Demi-cousin au 3e degré ¦ Treći polurođak ¦ Pol-sorodnik v tretjem kolenu
-Cousin au 4e degré (4C) ¦ Četvrti rođak (4C) ¦ Sorodnik v četrtem kolenu (4C)
-Cousin au 5e degré (5C) ¦ Peti rođak (5C) ¦ Sorodnik v petem kolenu (5C)
-Cousin au 6e degré ou plus ¦ Šesti rođak ili dalji ¦ Sorodnik v šestem kolenu ali dlje
+Cousin issu de germain, une génération d’écart (2C1R) ¦ Drugi rođak, jedna generacija razlike (2C1R) ¦ Bratranec ali sestrična v drugem kolenu, en rod razlike (2C1R)
+Cousin issu de germain, deux générations d’écart (2C2R) ¦ Drugi rođak, dvije generacije razlike (2C2R) ¦ Bratranec ali sestrična v drugem kolenu, dva rodova razlike (2C2R)
+Demi-cousin issu de germain ¦ Drugi polurođak ¦ Polbratranec ali polsestrična v drugem kolenu
+Cousin au 3e degré (3C, issu d’issu de germain) ¦ Bratić ili sestrična u trećem koljenu (3C) ¦ Bratranec ali sestrična v tretjem kolenu (3C)
+Demi-cousin au 3e degré ¦ Treći polurođak ¦ Polbratranec ali polsestrična v tretjem kolenu
+Cousin au 4e degré (4C) ¦ Bratić ili sestrična u četvrtom koljenu (4C) ¦ Bratranec ali sestrična v četrtem kolenu (4C)
+Cousin au 5e degré (5C) ¦ Bratić ili sestrična u petom koljenu (5C) ¦ Bratranec ali sestrična v petem kolenu (5C)
+Cousin au 6e degré ou plus ¦ Bratić ili sestrična u šestom koljenu ili dalje ¦ Bratranec ali sestrična v šestem kolenu ali dlje
 Noté. ¦ Zabilježeno. ¦ Zabeleženo.
 Nouveau test ¦ Novi test ¦ Nov test
 Personne testée ¦ Testirana osoba ¦ Testirana oseba
@@ -1159,7 +1159,7 @@ Ancêtre commun encore inconnu ¦ Zajednički predak još nepoznat ¦ Skupni pre
 Hors des valeurs connues. ¦ Izvan poznatih vrijednosti. ¦ Zunaj znanih vrednosti.
 Probabilité ¦ Vjerojatnost ¦ Verjetnost
 Couple d’ancêtres ¦ Par predaka ¦ Par prednikov
-(un seul des deux : demi-cousin) ¦ (samo jedan od njih: polurođak) ¦ (samo eden od njiju: pol-sorodnik)
+(un seul des deux : demi-cousin) ¦ (samo jedan od njih: polurođak) ¦ (samo eden od njiju: polbratranec)
 Choisis une correspondance ou entre des cM. ¦ Odaberi podudaranje ili upiši cM. ¦ Izberi ujemanje ali vpiši cM.
 Aucun test ¦ Nema testova ¦ Ni testov
 Couleur par correspondance ¦ Boja po podudaranju ¦ Barva po ujemanju
@@ -1521,7 +1521,7 @@ Les jauges ¦ Mjerači ¦ Merilniki
 Les lignes ¦ Retci ¦ Vrstice
 Un symbole vaut ¦ Jedan simbol vrijedi ¦ En simbol je vreden
 Taille des symboles ¦ Veličina simbola ¦ Velikost simbolov
-Légende ¦ Legenda ¦ Legenda
+Légende ¦ Opis slike ¦ Napis
 En bas ¦ Dolje ¦ Spodaj
 Couleurs par défaut ¦ Zadane boje ¦ Privzete barve
 Sépia (ancien) ¦ Sepija (staro) ¦ Sepija (staro)

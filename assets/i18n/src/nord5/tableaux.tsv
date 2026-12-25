@@ -248,7 +248,7 @@ enquêtes ¦ istrage ¦ preiskave
 TABLEAU ¦ PLOČA ¦ TABLA
 TABLEAUX ¦ PLOČE ¦ TABLE
 Ranger le tableau ¦ Smjesti ploču ¦ Umesti tablo
-Ranger ¦ Smjesti ¦ Umesti
+Ranger ¦ Spremi ¦ Shrani
 Laquelle ¦ Koja ¦ Katera
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (neobavezno: za više ploča, „Trag 1”, „Svjedoci”…) ¦ (neobvezno: za več tabel, »Sled 1«, »Priče«…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (neobavezno: trag 1, svjedoci, očeva grana…) ¦ (neobvezno: sled 1, priče, očetova veja…)
@@ -437,7 +437,7 @@ Répartir ¦ Rasporedi ¦ Razporedi
 Dégrouper ¦ Razgrupiraj ¦ Razdruži
 Faire de ce dessin une forme à toi (réutilisable) ¦ Napravi od ovog crteža vlastiti oblik (za ponovnu upotrebu) ¦ Naredi iz te risbe svojo obliko (za ponovno uporabo)
 ✏️ En faire une forme ¦ ✏️ Napravi od njega oblik ¦ ✏️ Naredi iz nje obliko
-Devant ¦ Naprijed ¦ Spredaj
+Devant ¦ Na prvi plan ¦ Spredaj
 Derrière ¦ Natrag ¦ Zadaj
 Image du web ¦ Slika s weba ¦ Slika s spleta
 Lien web ¦ Web-poveznica ¦ Spletna povezava
@@ -631,7 +631,7 @@ Maison et objets ¦ Kuća i predmeti ¦ Dom in predmeti
 Vêtements et parures ¦ Odjeća i nakit ¦ Oblačila in okrasje
 Métiers et outils ¦ Zanimanja i alati ¦ Poklici in orodja
 Transports et voyages ¦ Prijevoz i putovanja ¦ Prevoz in potovanja
-Nature ¦ Priroda ¦ Narava
+Nature ¦ Vrsta ¦ Vrsta
 Météo et ciel ¦ Vrijeme i nebo ¦ Vreme in nebo
 Cuisine et repas ¦ Kuhanje i obroci ¦ Kuhanje in obroki
 Musique, jeux et sport ¦ Glazba, igre i sport ¦ Glasba, igre in šport
@@ -663,7 +663,7 @@ Légendes des traits : bord du cadre ¦ Natpisi crta: rub okvira ¦ Napisi črt:
 Bord / contour ¦ Rub / obris ¦ Rob / obroba
 Couleur du texte ou du trait ¦ Boja teksta ili crte ¦ Barva besedila ali črte
 Épaisseur et style du trait ¦ Debljina i stil crte ¦ Debelina in slog črte
-Arrondi ¦ Zaobljenost ¦ Zaobljenost
+Arrondi ¦ Zaokruživanje ¦ Zaokroževanje
 Taille et style du texte ¦ Veličina i stil teksta ¦ Velikost in slog besedila
 Pointes des flèches ¦ Vrhovi strelica ¦ Konice puščic
 Forme du trait et légende ¦ Oblik crte i natpis ¦ Oblika črte in napis
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Traži oblik (strelica, srce,
 ⬠ À partir d’une forme ¦ ⬠ Iz oblika ¦ ⬠ Iz oblike
 ✒️ Tracée à la plume ¦ ✒️ Nacrtan perom ¦ ✒️ Narisana s peresom
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Nacrtaj vrh okrenut udesno (→): klik za kut, klikni i povuci za zaobljenje, klik na prvu točku za zatvaranje. ¦ Nariši konico, obrnjeno v desno (→): klik za kot, klikni in povleci za zaobljenje, klik na prvo točko za zaprtje.
-Accrochée ¦ Zakačen ¦ Pripeta
+Accrochée ¦ Obješen ¦ Obešena
 par la pointe (au bout du trait) ¦ za vrh (na kraju crte) ¦ za konico (na koncu črte)
 presque au bout ¦ gotovo na kraju ¦ skoraj na koncu
 par le milieu ¦ za sredinu ¦ za sredino
@@ -790,7 +790,7 @@ Imposer une couleur ¦ Nametni boju ¦ Vsili barvo
 plein ¦ puna ¦ polna
 tirets ¦ crtice ¦ črtice
 longs tirets ¦ duge crtice ¦ dolge črtice
-points ¦ točke ¦ pike
+points ¦ točke ¦ točke
 tiret-point ¦ crta-točka ¦ črta-pika
 ＋ Nouveau pinceau ¦ ＋ Novi kist ¦ ＋ Nov čopič
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Mjesto svakog dijela, zatim redoslijed svega što se vidi na ploči; odznači da sakriješ. Povuci retke ili ↑ ↓. ¦ Mesto vsakega dela, nato vrstni red vsega, kar vidiš na tabli; odznači, da skriješ. Povleci vrstice ali ↑ ↓.
@@ -1219,7 +1219,7 @@ Couleur d’accent du thème ¦ Naglasna boja teme ¦ Poudarjena barva teme
 Texte dans la forme ¦ Tekst u obliku ¦ Besedilo v obliki
 Couleur (fond et bordure) ¦ Boja (ispuna i obrub) ¦ Barva (polnilo in obroba)
 Bordure ¦ Obrub ¦ Obroba
-Points ¦ Točke ¦ Točke
+Points ¦ Točkice ¦ Pike
 Coins ¦ Kutovi ¦ Vogali
 Forme sans fond. ¦ Oblik bez ispune. ¦ Oblika brez polnila.
 Pas de fond (∅). ¦ Bez ispune (∅). ¦ Brez polnila (∅).
@@ -1774,7 +1774,7 @@ forme|Forêt ¦ Šuma ¦ Gozd
 forme|Bosquet ¦ Šumarak ¦ Gozdiček
 forme|Ruche ¦ Košnica ¦ Panj
 forme|Incendie de forêt ¦ Šumski požar ¦ Gozdni požar
-forme|Semis ¦ Sjetva ¦ Setev
+forme|Semis ¦ Sadnica ¦ Setev
 forme|Feuille ronde ¦ Okrugli list ¦ Okrogel list
 forme|Ananas ¦ Ananas ¦ Ananas
 forme|Houblon ¦ Hmelj ¦ Hmelj
@@ -1975,7 +1975,7 @@ forme|Lustre ¦ Luster ¦ Lestenec
 forme|Clé ancienne ¦ Stari ključ ¦ Star ključ
 forme|Cadenas ¦ Lokot ¦ Ključavnica
 forme|Cadenas ouvert ¦ Otvoreni lokot ¦ Odprta ključavnica
-forme|Pendule ¦ Zidni sat ¦ Stenska ura
+forme|Pendule ¦ Stolni sat ¦ Stenska ura
 forme|Réveil ¦ Budilica ¦ Budilka
 forme|Ballon de fête ¦ Balon za zabavu ¦ Balon
 forme|Fête ¦ Zabava ¦ Zabava
@@ -2246,10 +2246,10 @@ forme|Route droite ¦ Ravna cesta ¦ Ravna cesta
 forme|Itinéraires ¦ Rute ¦ Poti
 forme|Tunnel ¦ Tunel ¦ Predor
 forme|Barrière ¦ Rampa ¦ Zapornica
-forme|Tourniquet ¦ Okretište ¦ Vrtljiva prehodna ovira
+forme|Tourniquet ¦ Okretna vrata ¦ Vrtljiva prehodna ovira
 forme|Cône de signalisation ¦ Prometni čunj ¦ Prometni stožec
 forme|Panneau attention ¦ Znak upozorenja ¦ Opozorilni znak
-forme|Cédez le passage ¦ Obavezno zaustavljanje ¦ Prednost
+forme|Cédez le passage ¦ Ustupi prednost ¦ Prednost
 forme|Poteau indicateur ¦ Smjerokazni stup ¦ Kažipot
 forme|Panneau à vendre ¦ Natpis „Na prodaju” ¦ Tabla »Naprodaj«
 forme|Directions ¦ Smjerovi ¦ Smeri

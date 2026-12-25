@@ -13,7 +13,7 @@ ADN-Y ¦ Y-DNR ¦ Y-DNS ¦ Y-DNA
 ADNmt ¦ mtDNR ¦ mtDNS ¦ mtDNA
 Autosomal (atDNA) ¦ Autosominė (atDNR) ¦ Autosomālā (atDNS) ¦ Autosomaalne (atDNA)
 ADN mitochondrial ¦ Mitochondrinė DNR ¦ Mitohondriālā DNS ¦ Mitokondriaalne DNA
-Demi-oncle, demi-tante ¦ Pusdėdė, pusteta ¦ Pustēvocis, pustante ¦ Poolonu, pooltädi
+Demi-oncle, demi-tante ¦ Netikras dėdė, netikra teta ¦ Pustēvocis, pustante ¦ Poolonu, pooltädi
 vous ¦ tu ¦ tu ¦ sina
 grands-parents ¦ seneliai ¦ vecvecāki ¦ vanavanemad
 arrière-arrière-grands-parents (4e génération) ¦ proproseneliai (4-oji karta) ¦ vecvecvecvecāki (4. paaudze) ¦ vanavanavanavanemad (4. põlvkond)
@@ -235,7 +235,7 @@ environ 1 à 3 s par photo, selon l’ordinateur ¦ maždaug 1–3 s vienai nuot
 Les {n} plus récentes ¦ Naujausios ({n}) ¦ Jaunākie ({n}) ¦ Uusimad ({n})
 {n} à analyser ¦ Analizuoti: {n} ¦ Analizējami: {n} ¦ Analüüsida: {n}
 <b>Analyse en pause</b> : {n} sur {total} ({what}). ¦ <b>Analizė pristabdyta</b>: {n} iš {total} ({what}). ¦ <b>Analīze pauzēta</b>: {n} no {total} ({what}). ¦ <b>Analüüs on peatatud</b>: {n} / {total} ({what}).
-analyse|Abandonner ¦ Atsisakyti ¦ Pārtraukt ¦ Loobu
+analyse|Abandonner ¦ Atsisakyti ¦ Atmest ¦ Loobu
 Quelles photos analyser ? ¦ Kurias nuotraukas analizuoti? ¦ Kurus fotoattēlus analizēt? ¦ Milliseid fotosid analüüsida?
 Sauter les photos déjà analysées ¦ Praleisti jau analizuotas nuotraukas ¦ Izlaist jau analizētos fotoattēlus ¦ Jäta juba analüüsitud fotod vahele
 Analyser {n} ¦ Analizuoti ({n}) ¦ Analizēt ({n}) ¦ Analüüsi ({n})
@@ -674,8 +674,8 @@ Les moyennes de ta famille à côté des moyennes françaises de la même époqu
 TA FAMILLE ET LA FRANCE ¦ TAVO ŠEIMA IR PRANCŪZIJA ¦ TAVA ĢIMENE UN FRANCIJA ¦ SINU SUGUVÕSA JA PRANTSUSMAA
 Lecture impossible. ¦ Nepavyko perskaityti. ¦ Nolasīt nav iespējams. ¦ Lugeda pole võimalik.
 Simple ¦ Paprasta ¦ Vienkāršs ¦ Lihtne
-Scientifique ¦ Mokslinė ¦ Zinātniskais ¦ Teaduslik
-Ruban ¦ Juosta ¦ Lente ¦ Lint
+Scientifique ¦ Mokslininkas ¦ Zinātnieks ¦ Teadlane
+Ruban ¦ Kaspinas ¦ Lente ¦ Lint
 RUBAN ¦ JUOSTA ¦ LENTE ¦ LINT
 chiffres ¦ skaitmenys ¦ cipari ¦ numbrid
 ex. mariage-1925 ¦ pvz., santuoka-1925 ¦ piem., laulība-1925 ¦ nt abielu-1925

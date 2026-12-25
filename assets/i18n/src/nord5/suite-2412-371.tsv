@@ -1,0 +1,688 @@
+fr ¦ hr ¦ sl
+# vector
+Carte pliée en 3 volets ¦ Karta presavijena u 3 dijela ¦ Kartica, zložena v 3 dele
+Carte pliée en 4 volets (accordéon) ¦ Karta presavijena u 4 dijela (harmonika) ¦ Kartica, zložena v 4 dele (harmonika)
+Émaux en couleur ¦ Heraldički emajli u boji ¦ Emajli v barvah
+Texte sur la courbe ¦ Tekst na krivulji ¦ Besedilo na krivulji
+Arc (en haut) ¦ Luk (gore) ¦ Lok (zgoraj)
+Arc (en bas) ¦ Luk (dolje) ¦ Lok (spodaj)
+Modèle : devise autour d’un sceau ¦ Predložak: geslo oko pečata ¦ Predloga: geslo okoli pečata
+Modèle : nom sur un ruban ¦ Predložak: ime na vrpci ¦ Predloga: ime na traku
+Texte sur une courbe ¦ Tekst na krivulji ¦ Besedilo na krivulji
+Sorte de remplissage ¦ Vrsta ispune ¦ Vrsta zapolnitve
+Dégradé linéaire ¦ Linearni prijelaz ¦ Linearni prehod
+Motif (hachures, points…) ¦ Uzorak (crtkanje, točkice…) ¦ Vzorec (črtkanje, pike …)
+Sur la courbe ¦ Na krivulji ¦ Na krivulji
+Calque renommé ¦ Sloj preimenovan ¦ Plast preimenovana
+Forme du masque ¦ Oblik maske ¦ Oblika maske
+Calque monté ¦ Sloj pomaknut gore ¦ Plast premaknjena navzgor
+Blasonnement copié. ¦ Opis grba kopiran. ¦ Grb kopiran.
+Couleur libre (hors des émaux du blason) ¦ Slobodna boja (izvan emajla grba) ¦ Prosta barva (zunaj emajlov grba)
+Forme introuvable. ¦ Oblik nije pronađen. ¦ Oblika ni najdena.
+Meuble ajouté ¦ Figura dodana ¦ Figura dodana
+Point supprimé ¦ Točka izbrisana ¦ Točka izbrisana
+Ancien masque ¦ Stara maska ¦ Stara maska
+Contour → forme ¦ Obris → oblik ¦ Obris → oblika
+Tourner chaque copie ¦ Okreni svaku kopiju ¦ Zavrti vsak izvod
+Mélange de formes ¦ Spajanje oblika ¦ Mešanje oblik
+Taille de travail ¦ Radna veličina ¦ Delovna velikost
+Rapide (600 px) ¦ Brzo (600 px) ¦ Hitro (600 px)
+Normale (1000 px) ¦ Normalno (1000 px) ¦ Običajno (1000 px)
+À la taille exacte de la feuille ¦ Točno u veličini lista ¦ Točna velikost lista
+Ajuster à la feuille choisie ¦ Prilagodi odabranom listu ¦ Prilagodi izbranemu listu
+Dessin importé ¦ Uvezeni crtež ¦ Uvožena risba
+Dessin ouvert ¦ Otvoreni crtež ¦ Risba odprta
+Nouvelles armoiries ¦ Novi grb ¦ Novi grb
+Nom (si nouvelles) ¦ Ime (ako je novo) ¦ Ime (če je novo)
+Blasonnement (si nouvelles) ¦ Opis grba (ako je novo) ¦ Blazoniranje (če je novo)
+Objet remplacé ¦ Zamijenjen objekt ¦ Predmet zamenjan
+Le tracé choisi ({nom}) ¦ Odabrana linija ({nom}) ¦ Izbrana pot ({nom})
+{x} pages · ¦ Stranice: {x} · ¦ {x} strani ·
+# vie famille b
+Espérance de vie à la naissance, France ¦ Očekivano trajanje života pri rođenju, Francuska ¦ Pričakovana življenjska doba ob rojstvu, Francija
+# vie famille
+Le journal de grossesse ¦ Dnevnik trudnoće ¦ Dnevnik nosečnosti
+# voters
+Remarques ¦ Napomene ¦ Opombe
+Tampon, case ¦ Žig, polje ¦ Žig, polje
+3 mars 1919 ¦ 3 mars 1919 ¦ 3. marec 1919
+1er tour ¦ 1. krug ¦ 1. krog
+2e tour ¦ 2. krug ¦ 2. krog
+11 mai 1924 ¦ 11 mai 1924 ¦ 11. maj 1924
+Tampon, case n° ¦ Žig, polje br. ¦ Žig, polje št.
+Commune(s) ¦ Općina(e) ¦ Občina(e)
+# widgets
+Graphique pas encore enregistré dans la base ¦ Grafikon još nije spremljen u bazu ¦ Graf še ni shranjen v bazi podatkov
+Barres (horizontales) ¦ Stupci (vodoravni) ¦ Stolpci (vodoravni)
+Morts avant 1900 ¦ Umrli prije 1900. ¦ Umrli pred letom 1900
+dans Graphiques ¦ u Grafikonima ¦ v Grafih
+Copie modifiable ¦ Uređiva kopija ¦ Uredljiva kopija
+Couleur de chaque valeur ¦ Boja svake vrijednosti ¦ Barva vsake vrednosti
+croissant (A → Z, 1 → 9) ¦ rastuće (A → Z, 1 → 9) ¦ naraščajoče (A → Z, 1 → 9)
+Partie principale ¦ Glavni dio ¦ Glavni del
+Monographie — ¦ Monografija — ¦ Monografija —
+Valeur;Nombre;Part (%) ¦ Vrijednost;Broj;Udio (%) ¦ Vrednost;Število;Delež (%)
+(par tranche de {x}) ¦ (po rasponu od {x}) ¦ (po razredih po {x})
+{nom}, ligne {x} ¦ {nom}, redak {x} ¦ {nom}, vrstica {x}
+Série {x}{y} ¦ Serija {x}{y} ¦ Serija {x}{y}
+{x} Partie principale ¦ {x} Glavni dio ¦ {x} Glavni del
+# wikidata
+déjà sur ta fiche ({x}) : rien n’est changé ¦ već je na tvojem zapisu ({x}): ništa nije promijenjeno ¦ že na tvoji kartici ({x}): ničesar ni spremenjeno
+déjà sur ta fiche ({x}) ¦ već na tvom zapisu ({x}) ¦ že na tvoji kartici ({x})
+# heritage
+Partis ensemble ¦ Otišli zajedno ¦ Odšla skupaj
+24 mai 1885 ¦ 24 mai 1885 ¦ 24. maj 1885
+Orphelinat ¦ Sirotište ¦ Sirotišnica
+Mois de nourrice / pension ¦ Mjeseci kod dojilje / u pansionu ¦ Meseci dojenja / oskrbe
+Nourrice / famille ¦ Dojilja / obitelj ¦ Dojilja / družina
+N° matricule / registre ¦ Matični br. / registar ¦ Št. vojaške enote / register
+Registre, collier, carnet, lettres, photos ¦ Registar, ogrlica, bilježnica, pisma, fotografije ¦ Register, ogrlica, zvezek, pisma, fotografije
+Chef de nom, branche cadette ¦ Glava imena, mlađa grana ¦ Glava rodu, mlajša veja
+Journal de marche ¦ Ratni dnevnik ¦ Vojni dnevnik
+Linge ¦ Posteljina ¦ Perilo
+Vaisselle, cuisine ¦ Posuđe, kuhinja ¦ Posoda, kuhinja
+Maisons, terres ¦ Kuće, zemljišta ¦ Hiše, zemljišča
+Livres, papiers ¦ Knjige, papiri ¦ Knjige, papirji
+Porteur ¦ Donositelj ¦ Nosilec
+Prisonnier ¦ Zarobljenik ¦ Ujetnik
+Francs ¦ Francs ¦ Franki
+Livres tournois ¦ Livres tournois ¦ Livres tournois
+Nouveaux francs ¦ Nouveaux francs ¦ Novi franki
+Livres tournois (l, s, d) ¦ Livres tournois (l, s, d) ¦ Livres tournois (l, s, d)
+Nouveaux francs (1960-2001) ¦ Nouveaux francs (1960-2001) ¦ Novi franki (1960–2001)
+5 lignes ¦ 5 redaka ¦ 5 vrstic
+12 mars 1782 ¦ 12 mars 1782 ¦ 12. marec 1782
+Livret militaire ¦ Vojna knjižica ¦ Vojaška knjižica
+Livre de comptes ¦ Knjiga računa ¦ Knjiga računov
+Sans sorte ¦ Bez vrste ¦ Brez vrste
+N° de classement ¦ Broj klasifikacije ¦ Številka razvrstitve
+Chez moi, chez tante Monique ¦ Kod mene, kod tete Monique ¦ Doma, pri teti Monique
+Horaires de passage ¦ Vremena prolaska ¦ Urnik obiska
+Archives : horaires ¦ Arhivi: radno vrijeme ¦ Arhivi: urnik
+Carnet de route — ¦ Putni dnevnik — ¦ Potovalni dnevnik —
+Sans maison ¦ Bez kuće ¦ Brez hiše
+Caler / placer ¦ Georeferiraj / postavi ¦ Georeferenciraj / postavi
+Chaque inventaire ¦ Svaki inventar ¦ Vsak inventar
+Placé à{x} ¦ Smješteno u{x} ¦ Postavljeno v{x}
+Jour {x}{y} ¦ Dan {x}{y} ¦ Dan {x}{y}
+Carnet de route — {nom} ¦ Putni dnevnik — {nom} ¦ Potovalni dnevnik — {nom}
+# plus famille latin
+le {x}ᵉ jour ¦ {x}. dan ¦ {x}. dan
+# app-actions.js
+Le document n’a que {pages} : les pages {liste} n’existent pas. ¦ Dokument ima samo {pages}: stranice {liste} ne postoje. ¦ Dokument ima samo {pages}: strani {liste} ne obstajajo.
+Le document n’a que {pages} : la page {page} n’existe pas. ¦ Dokument ima samo {pages}: stranica {page} ne postoji. ¦ Dokument ima samo {pages}: stran {page} ne obstaja.
+# app-autrefois-engine.js
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base}) ¦ 1 {monnaie} iz {year} ≈ {euros} € danas (INSEE indeks {indice} u {annee}, 100 u {base}) ¦ 1 {monnaie} iz leta {year} ≈ {euros} € danes (indeks INSEE {indice} v letu {annee}, 100 v letu {base})
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901) ¦ 1 {monnaie} iz {year} ≈ {euros} € danas (okvirna procjena: INSEE indeks ne postoji prije 1901.) ¦ 1 {monnaie} iz leta {year} ≈ {euros} € danes (okvirna vrednost: indeksa INSEE pred letom 1901 ni)
+nouveau franc ¦ novi franak ¦ novi frank
+# app-designs.js
+Extrait de la fiche de {nom} ¦ Izvadak iz zapisa osobe {nom} ¦ Izvleček iz zapisa osebe {nom}
+Extrait de la fiche ¦ Izvadak iz zapisa ¦ Izvleček iz zapisa
+Groupe {groupe} ¦ Skupina {groupe} ¦ Skupina {groupe}
+＋ Ajouter un enfant ¦ ＋ Dodaj dijete ¦ ＋ Dodaj otroka
+# app-icones.js
+Choisir un {what}… ¦ Odaberi {what}… ¦ Izberi {what}…
+Retirer le {what} ¦ Ukloni {what} ¦ Odstrani {what}
+# app-jeu-yams.js
+Partie {n} · feuille américaine (Yahtzee) · {joueurs} ¦ Igra {n} · američki listić (Yahtzee) · {joueurs} ¦ Partija {n} · ameriški list (Yahtzee) · {joueurs}
+Partie {n} · feuille française · {joueurs} ¦ Igra {n} · francuski listić · {joueurs} ¦ Partija {n} · francoski list · {joueurs}
+# app-maintenance.js
+{jour} {mois} de l’an {annee} de l’ère {ere} ¦ {jour} {mois}, godina {annee} ere {ere} ¦ {jour} {mois} leta {annee} v eri {ere}
+— Texte détecté par HTR ({modele}, à relire) — ¦ — Tekst prepoznat HTR-om ({modele}, treba pročitati) — ¦ — Besedilo zaznal HTR ({modele}, za pregled) —
+— Texte détecté par OCR (à relire) — ¦ — Tekst prepoznat OCR-om (treba pročitati) — ¦ — Besedilo zaznal OCR (za pregled) —
+# app-media-picker.js
+Utiliser ces {n} images ¦ Koristi ovih {n} slika ¦ Uporabi teh {n} slik
+＋ Ajouter une image… ¦ ＋ Dodaj sliku… ¦ ＋ Dodaj sliko…
+Utiliser ces {n} sons ¦ Koristi ovih {n} zvukova ¦ Uporabi teh {n} zvokov
+Utiliser ces {n} vidéos ¦ Koristi ovih {n} videa ¦ Uporabi teh {n} videoposnetkov
+Choisir une vidéo… ¦ Odaberi video… ¦ Izberi videoposnetek…
+＋ Ajouter une vidéo… ¦ ＋ Dodaj video… ¦ ＋ Dodaj videoposnetek…
+Utiliser ces {n} documents ¦ Koristi ovih {n} dokumenata ¦ Uporabi teh {n} dokumentov
+Utiliser ces {n} médias ¦ Koristi ovih {n} medija ¦ Uporabi teh {n} predstavnih datotek
+Choisir un média… ¦ Odaberi medij… ¦ Izberi predstavno datoteko…
+# app-metiers-carte-core.js
+{c}er siècle ¦ {c}. stoljeće ¦ {c}. stoletje
+# app-mode-simple.js
+tu auras {n} ans ¦ navršit ćeš {n} ¦ Dopolnil/a boš {n} let
+elle aura {n} ans ¦ navršit će {n} ¦ Dopolnila bo {n} let
+il aura {n} ans ¦ navršit će {n} ¦ Dopolnil bo {n} let
+Les prochains anniversaires : {liste}. ¦ Sljedeći rođendani: {liste}. ¦ Prihajajoči rojstni dnevi: {liste}.
+Les photos de ¦ Fotografije od ¦ Fotografije osebe
+cousin éloigné ¦ daleki rođak ¦ daljni bratranec
+cousine éloignée ¦ daleka rođakinja ¦ daljna sestrična
+# app-premier.js
+✓ Fiche « {nom} » créée. ¦ ✓ Zapis „{nom}” stvoren. ¦ ✓ Zapis »{nom}« ustvarjen.
+✓ Base créée pour « {usage} » : tu peux commencer. ¦ ✓ Baza za „{usage}” stvorena: možeš početi. ¦ ✓ Baza za »{usage}« je ustvarjena: lahko začneš.
+✓ Base créée : tu peux commencer. ¦ ✓ Baza stvorena: možeš početi. ¦ ✓ Baza je ustvarjena: lahko začneš.
+# app-recherche.js
+acte n°{a} à {b} ¦ akt br. {a} do {b} ¦ listina št. {a} do {b}
+acte n°{a} ¦ akt br. {a} ¦ listina št. {a}
+à {b} ¦ do {b} ¦ do {b}
+# app-reglages-recherche.js
+Rien pour « {q} » dans cette page. ¦ Za „{q}” na ovoj stranici nema rezultata. ¦ Ni zadetkov za »{q}« na tej strani.
+# app-sections.js
+Ouvre un animal pour créer une exception propre à sa fiche. ¦ Otvori životinju da napraviš iznimku za njezin zapis. ¦ Odpri žival, da ustvariš izjemo za njen zapis.
+# app-sources-ouvertes-3-core.js
+Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page}) ¦ Prijavljeno u {trimestre} {year}., okrug {district} (sv. {vol}, str. {page}) ¦ Prijavljen v {trimestre} {year}, okraj {district} (zv. {vol}, stran {page})
+Déclaré au {year}, district de {district} (vol. {vol}, page {page}) ¦ Prijavljeno {year}., okrug {district} (sv. {vol}, str. {page}) ¦ Prijavljen v {year}, okraj {district} (zv. {vol}, stran {page})
+1er trimestre (janvier-mars) ¦ 1. tromjesečje (siječanj–ožujak) ¦ 1. četrtletje (januar–marec)
+2e trimestre (avril-juin) ¦ 2. tromjesečje (travanj–lipanj) ¦ 2. četrtletje (april–junij)
+3e trimestre (juillet-septembre) ¦ 3. tromjesečje (srpanj–rujan) ¦ 3. četrtletje (julij–september)
+âge ou naissance : {valeur} ¦ dob ili rođenje: {valeur} ¦ starost ali rojstvo: {valeur}
+conjoint : {valeur} ¦ bračni drug: {valeur} ¦ zakonec: {valeur}
+nom de la mère : {valeur} ¦ ime majke: {valeur} ¦ ime matere: {valeur}
+# app-sources-ouvertes-5-core.js
+Mariage au Canada : {date} ¦ Vjenčanje u Kanadi: {date} ¦ Poroka v Kanadi: {date}
+Mariage au Canada : {date} à {lieu} ¦ Vjenčanje u Kanadi: {date} u {lieu} ¦ Poroka v Kanadi: {date} v {lieu}
+Mariage au Canada : {date} avec {nom} ¦ Vjenčanje u Kanadi: {date} s {nom} ¦ Poroka v Kanadi: {date} z {nom}
+Mariage au Canada : {date} à {lieu} avec {nom} ¦ Vjenčanje u Kanadi: {date} u {lieu} s {nom} ¦ Poroka v Kanadi: {date} v {lieu} z {nom}
+Notice de {auteur}. ¦ Zapis unio {auteur}. ¦ Opomba avtorja {auteur}.
+# app-ui.js
+(environ, ± quelques jours) ¦ (približno, ± nekoliko dana) ¦ (približno, ± nekaj dni)
+(environ, ± quelques semaines) ¦ (približno, ± nekoliko tjedana) ¦ (približno, ± nekaj tednov)
+(environ, ± 1 an) ¦ (približno, ± 1 godina) ¦ (približno, ± 1 leto)
+📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur ¦ 📁 <b>Ovdje povuci</b> fotografiju, zvuk ili dokument, <b>zalijepi ga</b> (⌘V) ili <b>odaberi</b> na računalu ¦ 📁 <b>Povleci sem</b> fotografijo, zvok ali dokument, <b>prilepi ga</b> (⌘V) ali <b>izberi</b> na računalniku
+# app.js
+Historique de {name} ¦ Povijest: {name} ¦ Zgodovina osebe {name}
+# heritage-addrmap.js
+🏛️ BAN : {adresses} d’aujourd’hui pour {nom} ¦ 🏛️ BAN: {adresses} danas za {nom} ¦ 🏛️ BAN: {adresses} danes za {nom}
+🏛️ Le fichier des adresses du département {dept} est là : ¦ 🏛️ Datoteka adresa za departman {dept} nalazi se ovdje: ¦ 🏛️ Datoteka z naslovi za oddelek {dept} je tukaj:
+Lire les adresses de {commune} ¦ Pročitaj adrese općine {commune} ¦ Preberi naslove v občini {commune}
+Rues de {commune} ¦ Ulice općine {commune} ¦ Ulice v občini {commune}
+✏️ Retracer la rue sur la carte ¦ ✏️ Ponovno iscrtaj ulicu na karti ¦ ✏️ Ponovno nariši ulico na zemljevidu
+✏️ Tracer la rue sur la carte ¦ ✏️ Iscrtaj ulicu na karti ¦ ✏️ Nariši ulico na zemljevidu
+# heritage-artist-catalogue.js
+Comme « 👪 Livre d’après la famille » : le livre est fait page par page dans la mise en page (textes chaînés, sommaire, index automatiques) ; chaque notice est un <b>objet dynamique</b> lié à la fiche de l’œuvre : « ↻ Mettre à jour les objets dynamiques » reprend une provenance corrigée. ¦ Kao „👪 Knjiga prema obitelji”: knjiga se slaže stranicu po stranicu u prijelomu (povezani tekstni okviri, sadržaj, automatski indeksi); svaki unos je <b>dinamički objekt</b> vezan uz zapis djela: „↻ Ažuriraj dinamičke objekte” preuzima ispravljeno podrijetlo. ¦ Kot »👪 Knjiga po družini«: knjiga nastaja stran za stranjo v postavitvi (povezana besedila, kazalo, samodejna kazala); vsak opis je <b>dinamični objekt</b>, vezan na zapis dela: »↻ Posodobi dinamične objekte« prevzame popravljeno poreklo.
+# heritage-artist-page.js
+élève de {name} ¦ učenik osobe {name} ¦ učenec {name}
+# heritage-artist-panel.js
+Pour toutes les fiches « {type} » de tous les artistes ¦ Za sve zapise „{type}” svih umjetnika ¦ Za vse zapise »{type}« vseh umetnikov
+# heritage-atelier-widgets.js
+tâches avant le {date} ¦ zadaci do {date} ¦ opravila pred {date}
+tâche avant le {date} ¦ zadatak do {date} ¦ opravilo pred {date}
+Rien à te rappeler d’ici {n} jours. ¦ Nema ničega za podsjetiti te u sljedećih {n} dana. ¦ Ni ničesar, na kar bi te opomnil v naslednjih {n} dneh.
+Rien de prévu pour ce projet d’ici {n} jours. ¦ Za ovaj projekt ništa nije planirano u sljedećih {n} dana. ¦ Za ta projekt ni nič načrtovanega v naslednjih {n} dneh.
+# heritage-audio-multi.js
+Volume de {nom} ¦ Glasnoća: {nom} ¦ Glasnost osebe {nom}
+Panoramique de {nom} ¦ Panorama: {nom} ¦ Panorama osebe {nom}
+# heritage-biographie.js
+Biographie de {nom} ¦ Biografija: {nom} ¦ Biografija osebe {nom}
+# heritage-blocs-press.js
+dans la fiche de {nom} ¦ u zapisu osobe {nom} ¦ v zapisu osebe {nom}
+… et {passages} : « Tout voir ». ¦ … i {passages}: „Pogledaj sve”. ¦ … in {passages}: »Poglej vse«.
+# heritage-calendars.js
+il y a {n} ans ({annee}) ¦ prije {n} god. ({annee}) ¦ pred {n} leti ({annee})
+# heritage-dates-feter.js
+💍 Anniversaire de mariage de {nom} ¦ 💍 Godišnjica vjenčanja: {nom} ¦ 💍 Obletnica poroke osebe {nom}
+🎂 Anniversaire de {nom} ¦ 🎂 Rođendan: {nom} ¦ 🎂 Rojstni dan osebe {nom}
+🎂 {nom} a <b>{n} ans</b> aujourd’hui ¦ 🎂 {nom} danas navršava <b>{n}</b> god. ¦ 🎂 {nom} danes dopolni <b>{n} let</b>
+🎂 {nom} aura <b>{n} ans</b> ¦ 🎂 {nom} navršit će <b>{n}</b> god. ¦ 🎂 {nom} bo dopolnil/a <b>{n} let</b>
+👶 Naissance de {nom} ¦ 👶 Rođenje: {nom} ¦ 👶 Rojstvo osebe {nom}
+💍 {noms} : <b>{n} ans de mariage</b> ¦ 💍 {noms}: <b>{n} god. braka</b> ¦ 💍 {noms}: <b>{n} let zakonskega stanu</b>
+💍 Mariage de {nom} ¦ 💍 Vjenčanje: {nom} ¦ 💍 Poroka osebe {nom}
+🕯 Décès de {nom} ¦ 🕯 Smrt: {nom} ¦ 🕯 Smrt osebe {nom}
+Anniversaire de {noms} ({n} ans) ¦ Rođendan: {noms} ({n}) ¦ Rojstni dan: {noms} ({n} let)
+Anniversaire de {noms} ¦ Rođendan: {noms} ¦ Rojstni dan: {noms}
+{n} ans de la naissance de {noms} ¦ {n} god. od rođenja: {noms} ¦ {n} let od rojstva: {noms}
+{n} ans de mariage de {noms} ¦ {n} god. braka: {noms} ¦ {n} let zakonskega stanu: {noms}
+Anniversaire de mariage de {noms} ¦ Godišnjica vjenčanja: {noms} ¦ Obletnica poroke: {noms}
+{n} ans du mariage de {noms} ¦ {n} god. od vjenčanja: {noms} ¦ {n} let od poroke: {noms}
+{n} ans du décès de {noms} ¦ {n} god. od smrti: {noms} ¦ {n} let od smrti: {noms}
+# heritage-depouillements.js
+📷 Le scan en ligne fait {champ} vues ¦ 📷 Online sken ima {champ} slika ¦ 📷 Spletni posnetek ima {champ} slik
+📄 Le document fait {champ} pages ¦ 📄 Dokument ima {champ} stranica ¦ 📄 Dokument ima {champ} strani
+{pages} sur {total} vues ({pct} %) ¦ {pages} od {total} slika ({pct} %) ¦ {pages} od {total} slik ({pct} %)
+Ouvrir la fiche de {nom} ¦ Otvori zapis osobe {nom} ¦ Odpri zapis osebe {nom}
+# heritage-diagram-cartes2.js
+Descendance de {nom} ¦ Potomstvo: {nom} ¦ Potomstvo osebe {nom}
+# heritage-diagram-famille.js
+Implexe de {name} ¦ Implex osobe {name} ¦ Implex pri osebi {name}
+# heritage-diagram-genea.js
+Ascendance de {nom} — {critere} ¦ Preci: {nom} — {critere} ¦ Predniki osebe {nom} — {critere}
+# heritage-genealogies.js
+Tu es dans « {nom} », encore vide. Pour revenir à une autre : ¦ Nalaziš se u „{nom}”, još prazno. Za povratak na drugu: ¦ Si v »{nom}«, še prazno. Če se želiš vrniti k drugemu:
+# heritage-hypotheses.js
+✓ Retenir « {nom} » ¦ ✓ Zadrži „{nom}” ¦ ✓ Obdrži »{nom}«
+# heritage-imports-plus.js
+Fichier <b>Nimègue</b> sans ligne de titres ({type}, plusieurs sortes d’actes) ¦ Datoteka <b>Nimègue</b> bez retka zaglavlja ({type}, više vrsta zapisa) ¦ Datoteka <b>Nimègue</b> brez vrstice z naslovi ({type}, več vrst aktov)
+Fichier <b>Nimègue</b> sans ligne de titres ({type}) ¦ Datoteka <b>Nimègue</b> bez retka zaglavlja ({type}) ¦ Datoteka <b>Nimègue</b> brez vrstice z naslovi ({type})
+Colonnes reconnues ({n}) — à corriger si besoin ¦ Prepoznani stupci ({n}) — ispravi po potrebi ¦ Prepoznani stolpci ({n}) — po potrebi popravi
+{n} ont peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} možda već ima zapis: „je li to ista osoba?” ¦ {n} morda že imajo zapis: »Ali je to ista oseba?«
+{n} a peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} možda već ima zapis: „je li to ista osoba?” ¦ {n} morda že ima zapis: »Ali je to ista oseba?«
+⚠️ {remarques} sur les liens ¦ ⚠️ {remarques} o vezama ¦ ⚠️ {remarques} glede povezav
+aujourd’hui à {km} km de là ¦ trenutno {km} km dalje ¦ zdaj {km} km stran
+{n} à créer ¦ {n} za stvoriti ¦ {n} za ustvariti
+{n} avec d’autres coordonnées ¦ {n} s drugim koordinatama ¦ {n} z drugimi koordinatami
+{n} à choisir ¦ {n} za odabrati ¦ {n} za izbrati
+{n} déjà justes ¦ {n} već točno ¦ {n} že pravilni
+{n} déjà juste ¦ {n} već točan ¦ {n} že pravilen
+({lieux} dans le fichier {format}) ¦ ({lieux} u datoteci {format}) ¦ ({lieux} v datoteki {format})
+# heritage-keynote.js
+Envoi de {nom}… ¦ Slanje {nom}… ¦ Pošiljanje {nom}…
+# heritage-lecture-autrefois.js
+se lit {son} ¦ čita se {son} ¦ bere se {son}
+# heritage-meteo.js
+variable ¦ promjenjivo ¦ spremenljivo
+très froid ¦ vrlo hladno ¦ zelo mrzlo
+froid ¦ hladno ¦ mrzlo
+frais ¦ troškovi ¦ stroški
+doux ¦ blago ¦ mile
+chaud ¦ toplo ¦ toplo
+très chaud ¦ vrlo toplo ¦ zelo vroče
+Sans doute {temps} ¦ Vjerojatno {temps} ¦ Verjetno {temps}
+Entre {a} et {b}, peut-être de la pluie. ¦ Između {a} i {b}, moguće kiša. ¦ Med {a} in {b}, morda kaj dežja.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil. ¦ 📊 Od {total} velikih dana: {gris} sivih ili kišnih, nijedan sunčan. ¦ 📊 Od {total} velikih dni: {gris} sivih ali deževnih, nobenega sončnega.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil. ¦ 📊 Od {total} velikih dana: {gris} sivih ili kišnih, jedan sunčan. ¦ 📊 Od {total} velikih dni: {gris} sivih ali deževnih, en sončni.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil. ¦ 📊 Od {total} velikih dana: {gris} sivih ili kišnih, {soleil} sunčanih. ¦ 📊 Od {total} velikih dni: {gris} sivih ali deževnih, {soleil} sončnih.
+⤒ Importer le socle ¦ ⤒ Uvezi osnovu ¦ ⤒ Uvozi osnovo
+⤒ Importer le pack ¦ ⤒ Uvezi paket ¦ ⤒ Uvozi paket
+il faisait sans doute {temps} ¦ vjerojatno je bilo {temps} ¦ vreme je bilo verjetno {temps}
+Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan rođenja osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan rojstva osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan krštenja osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan krsta osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan vjenčanja osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan poroke osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan smrti osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan smrti osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan ukopa osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan pokopa osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan popisa osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan popisa osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan odlaska osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan odhoda osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Prije <b>{ans}</b>, na dan događaja osobe {nom}, {temps} u <b>{lieu}</b>{mesures}. ¦ Pred <b>{ans}</b>, na dan dogodka osebe {nom}, {temps} v <b>{lieu}</b>{mesures}.
+# heritage-metiers-anciens.js
+↗ Fiche « {nom} » ¦ ↗ Zapis „{nom}” ¦ ↗ Zapis »{nom}«
+# heritage-monde.js
+Frise de la vie de {nom} ({debut}–{fin}) et des événements ¦ Vremenska crta života: {nom} ({debut}–{fin}) i događaji ¦ Časovnica življenja osebe {nom} ({debut}–{fin}) in dogodkov
+De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale. ¦ Od {debut} do {fin}: {evenements} tijekom života osobe {nom}, uključujući {locaux} iz lokalne povijesti. ¦ Od {debut} do {fin}: {evenements} med življenjem osebe {nom}, med njimi {locaux} iz lokalne zgodovine.
+De {debut} à {fin} : {evenements} pendant la vie de {nom}. ¦ Od {debut} do {fin}: {evenements} tijekom života osobe {nom}. ¦ Od {debut} do {fin}: {evenements} med življenjem osebe {nom}.
+# heritage-more.js
+✉️ courrier {statut} ¦ ✉️ pismo {statut} ¦ ✉️ pismo {statut}
+Copie de {nom} ¦ Kopija: {nom} ¦ Kopija: {nom}
+La personne du champ « {champ} » ¦ Osoba u polju „{champ}” ¦ Oseba v polju »{champ}«
+Modifier « {nom} » ¦ Uredi „{nom}” ¦ Uredi »{nom}«
+# heritage-oeuvres-wizard.js
+(une {partie}) ¦ (jedan {partie}) ¦ (en {partie})
+# heritage-ou-chercher.js
+Voir les {n} autres ↗ ¦ Vidi ostalih {n} ↗ ¦ Poglej še {n} ↗
+# heritage-photomaps.js
+📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur ¦ 📁 <b>Ovdje povuci</b> fotografije i videe, <b>zalijepi ih</b> (⌘V) ili <b>odaberi</b> na računalu ¦ 📁 <b>Povleci sem</b> fotografije in videoposnetke, <b>prilepi jih</b> (⌘V) ali <b>izberi</b> na računalniku
+# heritage-press-ads.js
+<b>{n}</b> mots ¦ <b>{n}</b> riječi ¦ <b>{n}</b> besed
+<b>{n}</b> caractères (sans espaces) ¦ <b>{n}</b> znakova (bez razmaka) ¦ <b>{n}</b> znakov (brez presledkov)
+<b>{n}</b> caractères ¦ <b>{n}</b> znakova ¦ <b>{n}</b> znakov
+<b>{n}</b> lignes de {max} ¦ <b>{n}</b> redaka od {max} ¦ <b>{n}</b> vrstic od {max}
+# heritage-profils.js
+🧩 Profils de {nom} ¦ 🧩 Profili: {nom} ¦ 🧩 Profili osebe {nom}
+# heritage-records.js
+Remettre à venir ¦ Vrati u nadolazeće ¦ Vrni med prihajajoče
+Remettre {etat} ¦ Vrati u {etat} ¦ Vrni v {etat}
+# heritage-recueils.js
+📷 Choisis la photo ¦ 📷 Odaberi fotografiju ¦ 📷 Izberi fotografijo
+📷 Choisis les photos (dans l’ordre des pages : le nom du fichier compte) ¦ 📷 Odaberi fotografije (po redu stranica: važan je naziv datoteke) ¦ 📷 Izberi fotografije (v vrstnem redu strani: šteje ime datoteke)
+# heritage-sante.js
+<b>{personnes}</b> avec « {label} » : ¦ <b>{personnes}</b> s „{label}”: ¦ <b>{personnes}</b> z »{label}«:
+# heritage-scene-actor.js
+↗ Ouvrir « {titre} » ¦ ↗ Otvori „{titre}” ¦ ↗ Odpri »{titre}«
+Le profil « {profil} » n’est pas coché sur la fiche de {nom} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page. ¦ Profil „{profil}” nije označen na zapisu osobe {nom}: njegovi odjeljci (filmografija, kazališne uloge, statistika…) ne pojavljuju se na stranici osobe. ¦ Profil »{profil}« ni označen na zapisu osebe {nom}: njegovi razdelki (filmografija, gledališka dela, statistika …) se na njegovi strani ne prikažejo.
+🎬 Cocher le profil « {profil} » ¦ 🎬 Označi profil „{profil}” ¦ 🎬 Označi profil »{profil}«
+Actrice ¦ Glumica ¦ Igralka
+Acteur, actrice ¦ Glumac, glumica ¦ Igralec, igralka
+# heritage-scene-series.js
+Ouvrir la fiche de la {periode} ¦ Otvori stranicu: {periode} ¦ Odpri zapis: {periode}
+{nom} dans l’{element} {numero} ¦ {nom} u {element} {numero} ¦ {nom} v {element} {numero}
+{nom} dans cet {element} (Maj+clic : toute une plage) ¦ {nom} u ovom {element} (Shift+klik: cijeli raspon) ¦ {nom} v tem {element} (Shift+klik: celoten razpon)
+👤 {nom} dans cette œuvre ¦ 👤 {nom} u ovom djelu ¦ 👤 {nom} v tem delu
+👤 {nom} dans cette série ¦ 👤 {nom} u ovoj seriji ¦ 👤 {nom} v tej seriji
+toute la {periode} ¦ cijela {periode} ¦ celotna {periode}
+Cachet par {element} ¦ Honorar po {element} ¦ Honorar za {element}
+Sur la fiche de {nom} : « {texte} ». ¦ Na zapisu osobe {nom}: „{texte}”. ¦ Na zapisu osebe {nom}: »{texte}«.
+＋ Ajouter une {periode} ¦ ＋ Dodaj {periode} ¦ ＋ Dodaj {periode}
+Pas encore de {periode} ¦ Još nema {periode} ¦ Še ni {periode}
+Ajoute une {periode}, puis ses {elements}. ¦ Dodaj {periode}, zatim njihove {elements}. ¦ Dodaj {periode}, nato njene {elements}.
+{periode} {numero} ajoutée ¦ Dodano: {periode} {numero} ¦ {periode} {numero} dodana
+＋ Plusieurs {elements} ¦ ＋ Više {elements} ¦ ＋ Več {elements}
+Combien d’{elements} ajouter ? Ils sont numérotés à la suite ; tu écris ensuite leur titre, leur date… ¦ Koliko {elements} dodati? Numerirani su redom; zatim upisuješ naslov, datum… ¦ Koliko {elements} dodati? Oštevilčeni so zaporedno; nato vpišeš naslov, datum …
+saison ¦ sezona ¦ sezona
+cycle ¦ ciklus ¦ cikel
+tome ¦ svezak ¦ zvezek
+émission ¦ emisija ¦ oddaja
+saisons ¦ sezone ¦ sezone
+séries ¦ serije ¦ serije
+cycles ¦ ciklusi ¦ cikli
+épisodes ¦ epizode ¦ epizode
+volumes ¦ svesci ¦ zvezki
+tomes ¦ svesci ¦ zvezki
+émissions ¦ emisije ¦ oddaje
+Cycle ¦ Ciklus ¦ Cikel
+# heritage-scene.js
+Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger. ¦ Svaki redak vodi na stranicu: {element}. Nepoznat naslov dobiva svoj zapis jednim klikom („＋ Stvori”), ili ostaje kao tekst. 📝 na retku: naslovnica, gosti, posveta, prvi put, trajanje… · ⠿ ili ↑ ↓ za slaganje. ¦ Vsaka vrstica kaže na zapis: {element}; neznan naslov dobi svoj zapis z enim klikom (»＋ Ustvari«) ali ostane besedilo. 📝 pri vrstici: naslovnica, gostje, posvetilo, prvič, trajanje … · ⠿ ali ↑ ↓ za razvrščanje.
+à {heure} de la captation ¦ u {heure} snimke ¦ ob {heure} posnetka
+conte ¦ priča ¦ pravljica
+# heritage-shortcuts.js
+Rien pour « {q} ». Vérifie l’orthographe, ou cherche dans ta base (premier onglet). ¦ Za „{q}” nema rezultata. Provjeri pravopis ili traži u svojoj bazi (prva kartica). ¦ Ni ničesar za »{q}«. Preveri črkovanje ali išči v svoji bazi (prvi zavihek).
+# heritage-socface.js
+📋 Recensement de {year} ¦ 📋 Popis stanovništva {year} ¦ 📋 Popis {year}
+🧾 Recensement de {year} ¦ 🧾 Popis stanovništva {year} ¦ 🧾 Popis {year}
+# heritage-sources-ouvertes-4.js
+👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut} ¦ 👥 <b>{pop}</b> stanovnika u {annee} · {avant} u {debut} ¦ 👥 <b>{pop}</b> prebivalcev leta {annee} · {avant} leta {debut}
+# heritage-sources-ouvertes-5.js
+✓ Compris : actif de {debut} à {fin} ¦ ✓ Razumljeno: aktivan od {debut} do {fin} ¦ ✓ Razumljeno: aktiven od {debut} do {fin}
+✓ Compris : actif à partir de {debut} ¦ ✓ Razumljeno: aktivan od {debut} ¦ ✓ Razumljeno: aktiven od {debut}
+# heritage-studio-av.js
+Son « {nom} » enlevé de la frise ¦ Zvuk „{nom}” uklonjen s vremenske crte ¦ Zvok »{nom}« odstranjen iz časovnice
+« {nom} » enlevé de la frise ¦ „{nom}” uklonjen s vremenske crte ¦ »{nom}« odstranjen iz časovnice
+⌨️ Raccourcis de « {nom} » ¦ ⌨️ Prečaci za „{nom}” ¦ ⌨️ Bližnjice za »{nom}«
+# heritage-widgets.js
+pas :  ¦ ne: ¦ ne:
+à moins de {km} km de {lieu} ¦ unutar {km} km od {lieu} ¦ v radiju {km} km od {lieu}
+nés à partir du {debut} jusqu’au {fin} ¦ rođeni od {debut} do {fin} ¦ rojeni od {debut} do {fin}
+nés à partir du {debut} ¦ rođeni od {debut} ¦ rojeni od {debut}
+nés jusqu’au {fin} ¦ rođeni do {fin} ¦ rojeni do {fin}
+D’après ma liste « {nom} », comptée par {colonne}. ¦ Prema mom popisu „{nom}”, prebrojano po {colonne}. ¦ Po mojem seznamu »{nom}«, šteto po {colonne}.
+D’après ma liste « {nom} ». ¦ Prema mom popisu „{nom}”. ¦ Po mojem seznamu »{nom}«.
+comptées par {colonne} ¦ prebrojano po {colonne} ¦ šteto po {colonne}
+par tranche de {n} ¦ u koracima od {n} ¦ po {n}
+du {debut} au {fin} ¦ od {debut} do {fin} ¦ od {debut} do {fin}
+# heritage.js
+Modifier {element} ¦ Uredi {element} ¦ Uredi {element}
+Supprimer {element} ¦ Izbriši {element} ¦ Izbriši {element}
+cet inventaire ¦ ovaj inventar ¦ ta inventar
+📜 Inventaire du {date} ¦ 📜 Inventar od {date} ¦ 📜 Inventar z dne {date}
+📜 Inventaire ¦ 📜 Inventar ¦ 📜 Inventar
+# heritage-meteo.js
+il neigeait ¦ padao je snijeg ¦ snežilo je
+il y avait de l’orage ¦ bila je oluja ¦ je bila nevihta
+il pleuvait ¦ padala je kiša ¦ deževalo je
+il pleuvait un peu ¦ padala je malo kiše ¦ rahlo je deževalo
+il y a eu quelques gouttes ¦ bilo je nekoliko kapi ¦ nekaj kapljic je bilo
+il y avait du brouillard ¦ bila je magla ¦ bila je megla
+il faisait très froid ¦ bilo je vrlo hladno ¦ bilo je zelo mrzlo
+il faisait très chaud ¦ bilo je vrlo toplo ¦ bilo je zelo vroče
+le ciel était gris ¦ nebo je bilo sivo ¦ nebo je bilo sivo
+le temps était mitigé ¦ vrijeme je bilo promjenjivo ¦ vreme je bilo spremenljivo
+il faisait beau ¦ vrijeme je bilo lijepo ¦ vreme je bilo lepo
+il a plu dans la région ¦ u tom kraju je padala kiša ¦ v okolici je deževalo
+# heritage-scene-series.js
+récurrent ¦ ponavljajući ¦ ponavljajoč
+figuration ¦ statist ¦ statist
+caméo ¦ gostujuća uloga ¦ kameo
+cascade ¦ kaskader ¦ kaskader
+présentation ¦ voditelj ¦ voditelj
+# ranger
+{k}, à vérifier ¦ {k}, za provjeru ¦ {k}, za preverit
+{n} est dans l’app ¦ {n} je u aplikaciji ¦ {n} je v aplikaciji
+{n} est dans l’app ({s}) ¦ {n} je u aplikaciji ({s}) ¦ {n} je v aplikaciji ({s})
+{n} étaient déjà dans l’app. ¦ {n} već su bili u aplikaciji. ¦ {n} je že bilo v aplikaciji.
+{n} était déjà dans l’app. ¦ {n} već je u aplikaciji. ¦ {n} je že bil v aplikaciji.
+{n} manque : {l} ¦ Nedostaje {n}: {l} ¦ {n} manjka: {l}
+{n} manquent : {l} ¦ Nedostaju {n}: {l} ¦ {n} manjkajo: {l}
+{n} photo n’a pas pu être envoyée : {e} ¦ {n} fotografija nije mogla biti poslana: {e} ¦ Fotografije {n} ni bilo mogoče poslati: {e}
+{n} photo rangée dans Documents. ¦ {n} fotografija spremljena u Dokumente. ¦ {n} fotografija shranjena v Dokumente.
+{n} photos n’ont pas pu être envoyées : {e} ¦ {n} fotografije nisu mogle biti poslane: {e} ¦ {n} fotografij ni bilo mogoče poslati: {e}
+{n} photos rangées dans Documents. ¦ {n} fotografija spremljeno u Dokumente. ¦ {n} fotografij shranjenih v Dokumente.
+{n} sont dans l’app ¦ {n} su u aplikaciji ¦ {n} so v aplikaciji
+{n} sont dans l’app ({s}) ¦ {n} su u aplikaciji ({s}) ¦ {n} so v aplikaciji ({s})
+{p} de {t} ¦ {p} od {t} ¦ {p} od {t}
+{r}, et le reste de l’app ¦ {r} i ostatak aplikacije ¦ {r} in ostalo iz aplikacije
+📚 Des photos, un PDF, une page web, un tableau ¦ 📚 Fotografije, PDF, web-stranica, tablica ¦ 📚 Fotografije, PDF, spletna stran, preglednica
+🧺 Créer un panier avec ce dossier ¦ 🧺 Napravi košaricu s ovom mapom ¦ 🧺 Ustvari košarico s to mapo
+🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans. ¦ 🧺 Košarica „{n}” stvorena. Osobe koje ćeš spremiti u ovu mapu također će u nju ići. ¦ 🧺 Košarica »{n}« ustvarjena. Osebe, ki jih shraniš v to mapo, bodo šle tudi vanjo.
+Ajouter autre chose, ou recommencer ¦ Dodaj nešto drugo, ili počni ispočetka ¦ Dodaj še kaj ali začni znova
+alphabet|Les lettres ¦ Slova ¦ Črke
+alphabet|Lettre ¦ Slovo ¦ Črka
+alphabet|Lettres ¦ Slova ¦ Črke
+Aucune photo dans ce que tu as donné. ¦ Među onim što si dao nema nijedne fotografije. ¦ V tem, kar si dal, ni nobene fotografije.
+Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes. ¦ Koliko god želiš, kao oznake. Nalaze se i u Popisi › Oznake. ¦ Kolikor želiš, kot oznake. Najdeš jih tudi v Seznami › Oznake.
+Avec les photos du recueil « {title} » ¦ S fotografijama zbirke „{title}” ¦ S fotografijami zbirke »{title}«
+C’est bien elle ¦ Da, to je ona. ¦ Ja, to je ona.
+Ce document cite {n}. ¦ Ovaj dokument spominje {n}. ¦ Ta dokument navaja {n}.
+Ce document cite trop de photos ({n} au plus). ¦ Ovaj dokument spominje previše fotografija (najviše {n}). ¦ Ta dokument navaja preveč fotografij (največ {n}).
+Ce document ne cite aucune photo. ¦ Ovaj dokument ne spominje nijednu fotografiju. ¦ Ta dokument ne navaja nobene fotografije.
+Ce dossier a son panier. ¦ Ova mapa ima svoju košaricu. ¦ Ta mapa ima svojo košarico.
+Ce fichier .zip est abîmé ou coupé. ¦ Ova .zip datoteka je oštećena ili nepotpuna. ¦ Ta datoteka .zip je poškodovana ali nepopolna.
+Ce qu’en disent tes documents ¦ Što o tome govore tvoji dokumenti ¦ Kaj o tem pravijo tvoji dokumenti
+Ces papiers seulement ¦ Samo ovi papiri ¦ Samo ti papirji
+Chaque nom du tableau retrouve sa photo. Tu vérifies pas à pas, puis le recueil est fait. ¦ Svako ime u tablici pronalazi svoju fotografiju. Provjeravaš korak po korak, pa je zbirka gotova. ¦ Vsako ime v preglednici najde svojo fotografijo. Preverjaš korak za korakom, nato je zbirka narejena.
+citée {n} fois, {l} ¦ spominje se {n} puta, {l} ¦ navedena {n}-krat, {l}
+Combiner des photos, un PDF, une page web et un tableau ¦ Spojiti fotografije, PDF, web-stranicu i tablicu ¦ Združi fotografije, PDF, spletno stran in preglednico
+Créer un panier avec ce dossier… ¦ Napravi košaricu s ovom mapom… ¦ Ustvari košarico s to mapo…
+D’après sa fiche : ¦ Prema zapisu: ¦ Po zapisu:
+Dépose ici ce qui parle de ces photos : le PDF, la page web, le tableau ¦ Ovdje odloži ono što govori o ovim fotografijama: PDF, web-stranicu, tablicu ¦ Tu odloži, kar govori o teh fotografijah: PDF, spletno stran, preglednico
+Dépose ici tout ce que tu as, même mélangé ¦ Ovdje odloži sve što imaš, čak i pomiješano ¦ Tu odloži vse, kar imaš, tudi pomešano
+Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi. ¦ Daj sve što imaš, čak i pomiješano: aplikacija razvrstava i kaže ti što s čime raditi. ¦ Daj vse, kar imaš, tudi pomešano: aplikacija razvrsti in pove, kaj s čim.
+Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit. ¦ Daj sve odjednom, čak i pomiješano: aplikacija kaže što ide uz što, a zatim povezuje svaku fotografiju s onim što se o njoj kaže. ¦ Daj vse naenkrat, tudi pomešano: aplikacija pove, kaj sodi skupaj, nato poveže vsako fotografijo s tem, kar se o njej pove.
+Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre. ¦ Daj sve zajedno, čak i pomiješano: aplikacija povezuje svaku fotografiju s onim što se o njoj kaže, a ti provjeravaš prije nego išta uđe. ¦ Daj vse skupaj, tudi pomešano: aplikacija poveže vsako fotografijo s tem, kar se o njej pove, in ti preveriš, preden se kaj vnese.
+Donner les photos ¦ Daj fotografije ¦ Daj fotografije
+Donner un dossier ¦ Daj mapu ¦ Daj mapo
+Dossier « {n} » créé, avec son panier 🧺 ¦ Mapa „{n}” stvorena, sa svojom košaricom 🧺 ¦ Mapa »{n}« ustvarjena, s svojo košarico 🧺
+Étiquettes : {l} ¦ Oznake: {l} ¦ Oznake: {l}
+Faire le recueil ¦ Napravi zbirku ¦ Naredi zbirko
+=fichier de données ¦ datoteka podataka|datoteke podataka|datoteka podataka ¦ podatkovna datoteka|podatkovni datoteki|podatkovne datoteke|podatkovnih datotek
+Il ne parle d’aucune de ces photos. ¦ Ne govori ni o jednoj od ovih fotografija. ¦ Nobene od teh fotografij ne omenja.
+Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages. ¦ Dodaje se na popis, pod „Nešto drugo”. Možeš ga ukloniti u postavkama. ¦ Doda se na seznam pod »Nekaj drugega«. Lahko jo odstraniš v nastavitvah.
+Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit. ¦ Govore o istoj stvari? Aplikacija ih može povezati: svaku fotografiju s onim što se o njoj kaže. ¦ Govorijo o istem? Aplikacija jih lahko poveže: vsako fotografijo s tem, kar se o njej pove.
+Ils s’ajoutent à la liste « L’ajouter pour ». ¦ Dodaju se na popis „Dodaj ga za”. ¦ Dodajo se na seznam »Dodaj ga za«.
+Je cherche les photos dont il parle… ¦ Tražim fotografije o kojima govori… ¦ Iščem fotografije, ki jih omenja…
+Je n’ai rien trouvé à lire ¦ Ništa nije pronađeno za čitanje ¦ Nisem našel ničesar za branje
+je n’arrive pas à le lire : {err} ¦ Ne mogu ga pročitati: {err} ¦ ne morem prebrati: {err}
+Je n’arrive pas à ouvrir : {l}. ¦ Ne mogu otvoriti: {l}. ¦ Ne morem odpreti: {l}.
+Je ne m’en sers pas : {l}. ¦ Ne koristim: {l}. ¦ Ne uporabljam: {l}.
+Je regarde « {nom} »… ¦ Gledam „{nom}”… ¦ Gledam »{nom}«…
+Je regarde les fichiers… ¦ Gledam datoteke… ¦ Gledam datoteke…
+Joindre ces photos à la fiche ¦ Priloži ove fotografije zapisu ¦ Priloži te fotografije k zapisu
+Joindre cette photo à la fiche ¦ Priloži ovu fotografiju zapisu ¦ Priloži to fotografijo k zapisu
+L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent. ¦ Aplikacija kaže što ide uz što: fotografije i tablica čine zbirku, a PDF i web-stranica čitaju se uz fotografije o kojima govore. ¦ Aplikacija pove, kaj sodi skupaj: fotografije in preglednica tvorijo zbirko, PDF in spletna stran pa se berejo ob fotografijah, o katerih govorita.
+L’app propose ce qui y est écrit, avec la page et la phrase. ¦ Aplikacija predlaže što je tamo napisano, sa stranicom i rečenicom. ¦ Aplikacija predlaga, kaj je tam zapisano, s stranjo in stavkom.
+L’app propose ce qui y est écrit, avec la page, la phrase, et la photo dont elle parle. ¦ Aplikacija predlaže što je tamo napisano, sa stranicom, rečenicom i fotografijom o kojoj govori. ¦ Aplikacija predlaga, kaj je tam zapisano, s stranjo, stavkom in fotografijo, o kateri govori.
+l’armée et les guerres ¦ vojska i ratovi ¦ vojska in vojne
+l’assistance ¦ socijalna pomoć ¦ javna pomoč
+l’assistance et les hôpitaux ¦ socijalna pomoć i bolnice ¦ javna pomoč in bolnišnice
+l’enregistrement ¦ porezna uprava ¦ registracijski urad
+l’enseignement ¦ obrazovanje ¦ izobraževanje
+L’hôpital, l’hospice ¦ Bolnica, hospicij ¦ Bolnišnica, dom ubogih
+La guerre : victime, prisonnier, dommages ¦ Rat: žrtva, zarobljenik, šteta ¦ Vojna: žrtev, ujetnik, škoda
+la justice ¦ pravosuđe ¦ sodišča
+La liste est vide. Ce qui est déjà rangé dans l’app y reste. ¦ Popis je prazan. Ono što je već spremljeno u aplikaciji ostaje tu. ¦ Seznam je prazen. Kar je že shranjeno v aplikaciji, ostane tam.
+la page web « {nom} » et ses données ¦ web-stranica „{nom}” i njezini podaci ¦ spletna stran »{nom}« in njeni podatki
+la police et les passeports ¦ policija i putovnice ¦ policija in potni listi
+La réponse d’une IA ou d’un cousin : vérifiée ligne par ligne ¦ Odgovor umjetne inteligencije ili rođaka: provjeren redak po redak ¦ Odgovor umetne inteligence ali sorodnika: preverjen vrstico za vrstico
+La vie de sa commune ¦ Život općine ¦ Življenje v občini
+le cadastre ¦ katastar ¦ zemljiški kataster
+Le panier du dossier de personnes « {n} » ¦ Košarica mape osoba „{n}” ¦ Košarica mape oseb »{n}«
+le tableau {l} ¦ tablica {l} ¦ preglednica {l}
+le travail ¦ rad ¦ delo
+les biens nationaux ¦ nacionalna dobra ¦ nacionalna lastnina
+Les biens nationaux, un émigré ¦ Nacionalna dobra, emigrant iz revolucije ¦ Nacionalna lastnina, izseljenec iz revolucije
+les cultes ¦ vjeroispovijesti ¦ verska vprašanja
+Les dossiers sont au-dessus de la liste ¦ Mape su iznad popisa ¦ Mape so nad seznamom
+Les dossiers sont en dessous de la liste ¦ Mape su ispod popisa ¦ Mape so pod seznamom
+les élections ¦ izbori ¦ volitve
+les familles et les seigneuries d’avant 1790 ¦ obitelji i vlastelinstva prije 1790. ¦ rodbine in gospostva pred letom 1790
+les hypothèques ¦ hipoteke ¦ hipoteke
+les justices de paix ¦ mirovni sudovi ¦ mirovna sodišča
+Les listes d’électeurs ¦ Birački popisi ¦ Seznami volivcev
+Les noms du tableau, sur les photos du recueil ¦ Imena iz tablice, na fotografijama zbirke ¦ Imena iz preglednice na fotografijah zbirke
+Les papiers d’une famille, d’une seigneurie ¦ Papiri obitelji, vlastelinstva ¦ Dokumenti družine, gospostva
+les papiers des communes ¦ dokumenti općina ¦ dokumenti občin
+Les photos dont il parle ¦ Fotografije o kojima govori ¦ Fotografije, o katerih govori
+les photos du recueil « {title} » ¦ fotografije zbirke „{title}” ¦ fotografije zbirke »{title}«
+Les photos et le tableau : un recueil ¦ Fotografije i tablica: zbirka ¦ Fotografije in preglednica: zbirka
+Les ranger ensemble ¦ Spremi ih zajedno ¦ Shrani jih skupaj
+les tableaux {l} ¦ tablice {l} ¦ preglednice {l}
+les tribunaux de première instance ¦ sudovi prvog stupnja ¦ sodišča prve stopnje
+Lire « {nom} » ¦ Čitaj „{nom}” ¦ Preberi »{nom}«
+Lire avec les photos ¦ Čitaj s fotografijama ¦ Preberi s fotografijami
+Manquantes ¦ Nedostajuće ¦ Manjkajoče
+Mes documents ¦ Moji dokumenti ¦ Moji dokumenti
+Mettre les dossiers au-dessus de la liste ¦ Stavi mape iznad popisa ¦ Mape postavi nad seznam
+Mettre les dossiers en dessous de la liste ¦ Stavi mape ispod popisa ¦ Mape postavi pod seznam
+Mettre les noms ¦ Dodaj imena ¦ Dodaj imena
+Montrer les dossiers qui ont cette étiquette ¦ Prikaži mape s ovom oznakom ¦ Pokaži mape s to oznako
+ne cite aucune de tes photos ¦ ne spominje nijednu tvoju fotografiju ¦ ne navaja nobene tvoje fotografije
+Nom, couleur, étiquettes, note… ¦ Ime, boja, oznake, bilješka… ¦ Ime, barva, oznake, opomba…
+Où montrer tous tes dossiers ¦ Gdje prikazati sve tvoje mape ¦ Kje pokazati vse tvoje mape
+Ouvrir Documents ¦ Otvori Dokumente ¦ Odpri Dokumente
+Ouvrir la photo {k} ¦ Otvori fotografiju {k} ¦ Odpri fotografijo {k}
+Ouvrir son panier ¦ Otvori košaricu ¦ Odpri njegovo košarico
+parle de tes photos ({l}…) ¦ govori o tvojim fotografijama ({l}…) ¦ govori o tvojih fotografijah ({l}…)
+Passer à la nouvelle fenêtre ¦ Prijeđi u novi prozor ¦ Preklopi na novo okno
+personnes|Dossier ¦ Mapa ¦ Mapa
+personnes|Dossiers ¦ Mape ¦ Mape
+personnes|Tous les dossiers ¦ Sve mape ¦ Vse mape
+Photo {k} : c’est bien elle. ¦ Fotografija {k}: da, to je ona. ¦ Fotografija {k}: to je ona.
+Photo {k} : ce n’est pas elle. ¦ Fotografija {k}: nije ona. ¦ Fotografija {k}: to ni ona.
+=photo déjà là ¦ fotografija već tu|fotografije već tu|fotografija već tu ¦ fotografija že tam|fotografiji že tam|fotografije že tam|fotografij že tam
+Photos d’un document ¦ Fotografije dokumenta ¦ Fotografije dokumenta
+Photos, PDF, page web (.html), Word, tableau Excel ou LibreOffice, ou un .zip avec tout dedans. L’app les trie ici, sur ton ordinateur : rien ne part, et rien n’est ajouté sans toi. ¦ Fotografije, PDF, web-stranica (.html), Word, Excel ili LibreOffice tablica, ili .zip sa svim unutra. Aplikacija ih razvrstava ovdje, na tvom računalu: ništa ne odlazi, i ništa se ne dodaje bez tebe. ¦ Fotografije, PDF, spletna stran (.html), Word, preglednica Excel ali LibreOffice ali .zip z vsem v njem. Aplikacija jih razvrsti tukaj, na tvojem računalniku: nič se ne pošlje in nič se ne doda brez tebe.
+Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit. ¦ Fotografije, PDF, web-stranica, tablica: aplikacija razvrstava i povezuje svaku fotografiju s onim što se o njoj kaže. ¦ Fotografije, PDF, spletna stran, preglednica: aplikacija razvrsti in poveže vsako fotografijo s tem, kar se o njej pove.
+Photos, PDF, page web, tableau : tout est trié et relié. ¦ Fotografije, PDF, web-stranica, tablica: sve je razvrstano i povezano. ¦ Fotografije, PDF, spletna stran, preglednica: vse je razvrščeno in povezano.
+Pour la fiche de {name} ¦ Za zapis: {name} ¦ Za zapis {name}
+Pourquoi absents ? La liste officielle ne contient que les inventaires que les services d’archives départementales ont fournis à FranceArchives (version du 27 août 2025), et elle n’en a aucun pour eux. Leurs archives ont quand même leur propre site. ¦ Zašto nedostaju? Službeni popis sadrži samo inventare koje su departmanski arhivi dostavili FranceArchivesu (verzija od 27. kolovoza 2025.), a za njih nema nijednog. Njihovi arhivi ipak imaju vlastitu stranicu. ¦ Zakaj manjkajo? Uradni seznam vsebuje samo popise, ki so jih pokrajinski arhivi posredovali FranceArchives (različica z dne 27. avgusta 2025), zanje pa ga nima. Njihovi arhivi imajo vseeno svojo spletno stran.
+Prendre aussi celles dont il ne parle pas ¦ Uzmi i one o kojima ne govori ¦ Vzemi tudi tiste, ki jih ne omenja
+Ranger ce qu’on a trouvé (photos, PDF, page web) ¦ Spremi što smo pronašli (fotografije, PDF, web-stranica) ¦ Razvrsti, kar smo našli (fotografije, PDF, spletna stran)
+Ranger sans partir de là ¦ Spremi bez polaska odavde ¦ Razvrsti brez izhodišča
+Regarde là pour : {acte} ¦ Pogledaj ovdje za: {acte} ¦ Poglej tukaj za: {acte}
+Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès. ¦ Zapis još nema francusku općinu: dodaj mjesto rođenja, vjenčanja ili smrti. ¦ Zapis še nima francoske občine: dodaj kraj rojstva, poroke ali smrti.
+Ses achats, ses ventes, ses dettes ¦ Kupnje, prodaje, dugovi ¦ Njegovi nakupi, prodaje, dolgovi
+Ses terres, sa maison ¦ Zemljišta, kuća ¦ Njegova zemljišča, hiša
+Son divorce ¦ Razvod ¦ Njegov razvod
+Son école ¦ Škola ¦ Njegova šola
+Son métier, son entreprise ¦ Zanimanje, poduzeće ¦ Njegov poklic, podjetje
+Son testament ¦ Oporuka ¦ Njegova oporoka
+Sujet retiré de la liste. ¦ Tema uklonjena s popisa. ¦ Tema odstranjena s seznama.
+Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle. ¦ Tvoje {n} nemaju ni tablicu ni tekst uz sebe. Spremi ih u Dokumente ili ovdje dodaj ono što o njima govori. ¦ Tvojih {n} nima ne preglednice ne besedila. Shrani jih v Dokumente ali tukaj dodaj, kar o njih govori.
+Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres. ¦ Tvoje {n} idu s dokumentom: aplikacija zadržava one o kojima govori i pita te za ostale. ¦ Tvoje {n} gredo z dokumentom: aplikacija ohrani tiste, o katerih govori, in te vpraša za ostale.
+Tes sujets ¦ Tvoje teme ¦ Tvoje teme
+Tout d’un coup ¦ Odjednom sve ¦ Vse naenkrat
+Tout enlever d’ici ¦ Sve ukloni odavde ¦ Odstrani vse tukaj
+Tout ira dans l’enquête « {title} » ¦ Sve ide u istragu „{title}” ¦ Vse bo šlo v preiskavo »{title}«
+toutes mes photos ¦ sve moje fotografije ¦ vse moje fotografije
+Tu donnes tout : tes photos, le PDF, la page web, le tableau. ¦ Daješ sve: svoje fotografije, PDF, web-stranicu, tablicu. ¦ Daješ vse: svoje fotografije, PDF, spletno stran, preglednico.
+Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase. ¦ Provjeravaš jednu informaciju za drugom. Ona ide na pravi zapis, sa svojom fotografijom, stranicom i rečenicom. ¦ Preverjaš eno informacijo za drugo. Gre na pravi zapis, s svojo fotografijo, stranjo in stavkom.
+Un autre papier ¦ Drugi papir ¦ Drug papir
+Un enfant trouvé, un enfant assisté ¦ Nađeno dijete, dijete na skrbi ¦ Najdenček, otrok v oskrbi
+un livre en images : « {nom} » ¦ knjiga u slikama: „{nom}” ¦ knjiga s slikami: »{nom}«
+Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher. ¦ Košarica istog naziva, s osobama iz mape: da odložiš ono što ti još ostaje za traženje. ¦ Košarica z istim imenom, z osebami iz mape: za shranjevanje tega, kar še moraš iskati.
+Un passeport, une naturalisation ¦ Putovnica, naturalizacija ¦ Potni list, naturalizacija
+Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier. ¦ Govori li PDF, web-stranica ili tablica o ovim fotografijama? Aplikacija može sve povezati. ¦ PDF, spletna stran ali preglednica govori o teh fotografijah? Aplikacija lahko vse poveže.
+Un prêtre, une religieuse, une confrérie ¦ Svećenik, redovnica, bratovština ¦ Duhovnik, redovnica, bratovščina
+Un procès, une condamnation, la prison ¦ Suđenje, osuda, zatvor ¦ Proces, obsodba, zapor
+Un sujet à toi ¦ Tema po tvom izboru ¦ Tema po tvoji meri
+Un sujet à toi… ¦ Tema po tvom izboru… ¦ Tema po tvoji meri…
+Une médaille, un moulin, un naufrage… ¦ Medalja, mlin, brodolom… ¦ Medalja, mlin, ladijski zlom…
+Une tutelle, un conseil de famille ¦ Skrbništvo, obiteljsko vijeće ¦ Skrbništvo, družinski svet
+Voici l’ordre à suivre ¦ Evo redoslijeda ¦ Tu je vrstni red, ki mu sledimo
+Voici quoi faire ¦ Evo što učiniti ¦ Tu je, kaj storiti
+Y mettre aussi les personnes que je rangerai plus tard dans ce dossier ¦ Stavi ovdje i osobe koje ću kasnije spremiti u ovu mapu ¦ Vanjo daj tudi osebe, ki jih bom kasneje shranil v to mapo
+# serveur
+Impossible de supprimer {file} ¦ Nije moguće izbrisati {file} ¦ Datoteke {file} ni mogoče izbrisati.
+Suppression globale INSEE interrompue : {err} ¦ Globalno brisanje INSEE podataka prekinuto: {err} ¦ Splošni izbris podatkov INSEE je prekinjen: {err}
+Snapshot incomplet pour {nom}. ¦ Nepotpun snimak za {nom}. ¦ Nepopoln posnetek za {nom}.
+Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« {nom} ») : elle n’est pas ouverte. ¦ Ova arhiva sadrži oštećenu datoteku ili datoteku veću nego što je navedeno („{nom}”): ne otvara se. ¦ Ta arhiv vsebuje poškodovano datoteko ali datoteko, večjo, kot je navedeno (»{nom}«): ne bo odprt.
+Cette archive contient un chemin interdit (« {nom} ») : elle n’est pas ouverte. ¦ Ova arhiva sadrži zabranjenu putanju („{nom}”): ne otvara se. ¦ Ta arhiv vsebuje prepovedano pot (»{nom}«): ne bo odprt.
+Cette archive contient un fichier anormal (« {nom} ») : elle n’est pas ouverte. ¦ Ova arhiva sadrži neobičnu datoteku („{nom}”): ne otvara se. ¦ Ta arhiv vsebuje nenavadno datoteko (»{nom}«): ne bo odprt.
+Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint). ¦ Ne može se poništiti: ovaj zapis je u međuvremenu povezan s osobama (roditeljima, djecom ili bračnim drugom). ¦ Razveljavitev ni mogoča: ta zapis je bil medtem povezan z osebami (starši, otroki ali zakoncem).
+Téléchargement interrompu. Vérifie la connexion à Internet. ¦ Preuzimanje je prekinuto. Provjeri internetsku vezu. ¦ Prenos je prekinjen. Preveri internetno povezavo.
+Téléchargement interrompu ({err}). Vérifie la connexion à Internet. ¦ Preuzimanje je prekinuto ({err}). Provjeri internetsku vezu. ¦ Prenos je prekinjen ({err}). Preveri internetno povezavo.
+Ce fichier n’est pas un fichier d’adresses de la BAN (colonne « {nom} » absente). ¦ Ova datoteka nije datoteka BAN adresa (stupac „{nom}” nedostaje). ¦ Ta datoteka ni datoteka naslovov BAN (stolpec »{nom}« manjka).
+Le site ne répond pas : vérifie la connexion à internet. ¦ Web-mjesto ne odgovara: provjeri internetsku vezu. ¦ Spletno mesto ne odgovarja: preveri internetno povezavo.
+Le site ne répond pas ({err}) : vérifie la connexion à internet. ¦ Web-mjesto ne odgovara ({err}): provjeri internetsku vezu. ¦ Spletno mesto ne odgovarja ({err}): preveri internetno povezavo.
+Chiffrement impossible : {file} ¦ Šifriranje nije uspjelo: {file} ¦ Šifriranje ni mogoče: {file}
+Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : {nom}). ¦ Ova datoteka nije baza Carnet numérique des ancêtres (nedostaju tablice: {nom}). ¦ Ta datoteka ni baza Carnet numérique des ancêtres (manjkajoče tabele: {nom}).
+La base est abîmée (contrôle d’intégrité : {err}). ¦ Baza je oštećena (provjera cjelovitosti: {err}). ¦ Baza je poškodovana (preverjanje celovitosti: {err}).
+Copie impossible : {file} ¦ Kopiranje nije uspjelo: {file} ¦ Kopiranje ni mogoče: {file}
+Tableau trop lourd. ¦ Tablica je prevelika. ¦ Tabela je prevelika.
+Trop de liens sur une seule parcelle ({n} au plus). ¦ Previše veza na jednoj parceli (najviše {n}). ¦ Preveč povezav na eni parceli ({n} največ).
+Carnet introuvable. ¦ Bilježnica nije pronađena. ¦ Zvezek ni najden.
+Sorte de ligne impossible. ¦ Ova vrsta retka nije moguća. ¦ Ta vrsta vrstice ni mogoča.
+Fichier trop gros (4 Mo au plus). ¦ Datoteka je prevelika (najviše 4 MB). ¦ Datoteka je prevelika (največ 4 MB).
+Partie inconnue. ¦ Nepoznat dio. ¦ Neznan del.
+Trop de formes dans une couche ({n} au plus). ¦ Previše oblika u jednom sloju (najviše {n}). ¦ Preveč oblik v eni plasti (največ {n}).
+Trop de couches sur une carte ({n} au plus). ¦ Previše slojeva na karti (najviše {n}). ¦ Preveč plasti na enem zemljevidu (največ {n}).
+Ce fichier n’a pas les colonnes attendues ({nom} manque) : rien n’a été installé. ¦ Datoteka nema očekivane stupce (nedostaje {nom}): ništa nije instalirano. ¦ Ta datoteka nima pričakovanih stolpcev ({nom} manjka): nič ni bilo nameščeno.
+La base est trop grande pour cet export (plus de {n} fiches). ¦ Baza je prevelika za ovaj izvoz (više od {n} zapisa). ¦ Baza je prevelika za ta izvoz (več kot {n} zapisov).
+Annuaire des entreprises injoignable. ¦ Imenik poduzeća nije dostupan. ¦ Imenik podjetij ni dosegljiv.
+Annuaire des entreprises injoignable : {err}. ¦ Imenik poduzeća nije dostupan: {err}. ¦ Imenik podjetij ni dosegljiv: {err}.
+Copie illisible. ¦ Nečitljiva kopija. ¦ Nečitljiva kopija.
+Fichier Hérédis non reconnu (table « {nom} » absente). Les fichiers Hérédis antérieurs à 2019 doivent être exportés en GEDCOM. ¦ Datoteka Hérédis nije prepoznata (tablica „{nom}” nedostaje). Datoteke Hérédis starije od 2019. moraju se izvesti kao GEDCOM. ¦ Datoteka Hérédis ni prepoznana (tabela »{nom}« manjka). Datoteke Hérédis, starejše od leta 2019, je treba izvoziti v GEDCOM.
+copie illisible ({err}) : disque ou clé à vérifier ¦ nečitljiva kopija ({err}): provjeri disk ili USB stick ¦ nečitljiva kopija ({err}): preveri disk ali USB ključek
+Fichier manquant dans le modèle : {file} ¦ Datoteka nedostaje u predlošku: {file} ¦ Datoteka manjka v predlogi: {file}
+Ce modèle utilise une compression ({nom}) que le plan ne sait pas encore lire. ¦ Ovaj predložak koristi kompresiju ({nom}) koju plan još ne može čitati. ¦ Ta predloga uporablja stiskanje ({nom}), ki ga načrt še ne zna brati.
+Fichier manquant dans le pack : {file} ¦ Datoteka nedostaje u paketu: {file} ¦ Datoteka manjka v paketu: {file}
+Fichier trop gros dans le pack : {file} ¦ Datoteka je prevelika u paketu: {file} ¦ Datoteka v paketu je prevelika: {file}
+Lecture impossible : {file} ¦ Čitanje nije moguće: {file} ¦ Branje ni mogoče: {file}
+Pas de réponse de {nom} : vérifie la connexion à Internet. ¦ Nema odgovora od {nom}: provjeri internetsku vezu. ¦ Ni odziva od {nom}: preveri internetno povezavo.
+La source a répondu « {err} » pour {nom}. ¦ Izvor je za {nom} odgovorio „{err}”. ¦ Vir je za {nom} odgovoril »{err}«.
+Ce fichier n’est pas une base RootsMagic : la table {nom} manque. ¦ Ova datoteka nije baza RootsMagic: tablica {nom} nedostaje. ¦ Ta datoteka ni baza RootsMagic: tabela {nom} manjka.
+Ce fichier n’est pas une base RootsMagic lisible : la table {nom} n’a pas ses colonnes habituelles. ¦ Ova datoteka nije čitljiva baza RootsMagic: tablica {nom} nema uobičajene stupce. ¦ Ta datoteka ni berljiva baza RootsMagic: tabela {nom} nima običajnih stolpcev.
+Ce fichier Gramps est anormalement gros une fois ouvert (plus de {n} Mo) : il n’est pas ouvert. ¦ Ova Gramps datoteka je nenormalno velika nakon otvaranja (više od {n} MB): ne otvara se. ¦ Ta datoteka Gramps je po razpakiranju nenavadno velika (več kot {n} MB): ne bo odprta.
+Ce fichier Gramps est trop gros (plus de {n} Mo). ¦ Ova Gramps datoteka je prevelika (više od {n} MB). ¦ Ta datoteka Gramps je prevelika (več kot {n} MB).
+Ce paquet Gramps contient un chemin interdit (« {nom} ») : il n’est pas ouvert. ¦ Ovaj Gramps paket sadrži zabranjenu putanju („{nom}”): ne otvara se. ¦ Ta paket Gramps vsebuje prepovedano pot (»{nom}«): ne bo odprt.
+Impossible d’annuler : le lieu n° {n} existe de nouveau. ¦ Ne može se poništiti: mjesto br. {n} opet postoji. ¦ Razveljavitev ni mogoča: kraj št. {n} spet obstaja.
+Pas assez de place sur le disque pour ce pack (il faut environ {n} Go de libres). ¦ Za ovaj paket nema dovoljno mjesta na disku (potrebno je oko {n} GB slobodnog prostora). ¦ Na disku ni dovolj prostora za ta paket (potrebnih je okoli {n} GB prostih).
+Impossible d’écrire la copie de sécurité « {file} ». ¦ Sigurnosna kopija „{file}” ne može se zapisati. ¦ Varnostne kopije »{file}« ni mogoče zapisati.
+Projet vide. ¦ Prazan projekt. ¦ Prazen projekt.
+L’aperçu léger n’a pas pu être fait. ¦ Lagani pregled nije mogao biti izrađen. ¦ Lahkega predogleda ni bilo mogoče narediti.
+L’aperçu léger n’a pas pu être fait ({err}). ¦ Lagani pregled nije mogao biti izrađen ({err}). ¦ Lahkega predogleda ni bilo mogoče narediti ({err}).
+Fichier de réponses refusé : il contient du HTML (« {nom} »). ¦ Datoteka odgovora odbijena: sadrži HTML („{nom}”). ¦ Datoteka z odgovori zavrnjena: vsebuje HTML (»{nom}«).
+Ce fichier est trop gros pour un fichier de réponses ({n} Ko au plus). ¦ Datoteka je prevelika za datoteku odgovora (najviše {n} KB). ¦ Ta datoteka je prevelika za datoteko z odgovori (največ {n} KB).
+Fichier de réponses refusé : il contient des données inattendues (« {nom} »). ¦ Datoteka odgovora odbijena: sadrži neočekivane podatke („{nom}”). ¦ Datoteka z odgovori zavrnjena: vsebuje nepričakovane podatke (»{nom}«).
+Fichier de réponses incomplet : « {nom} » manque. ¦ Datoteka odgovora nepotpuna: nedostaje „{nom}”. ¦ Datoteka z odgovori je nepopolna: »{nom}« manjka.
+Une carte garde {n} photos et vidéos au plus. ¦ Karta zadržava najviše {n} fotografija i videozapisa. ¦ Zemljevid hrani največ {n} fotografij in videoposnetkov.
+Relation introuvable. ¦ Veza nije pronađena. ¦ Razmerje ni najdeno.
+la copie n’a pas passé le contrôle d’intégrité ({err}) ¦ kopija nije prošla provjeru cjelovitosti ({err}) ¦ kopija ni prestala preverjanja celovitosti ({err})
+Cette copie est abîmée (contrôle d’intégrité : {err}) : choisis-en une autre. ¦ Ova kopija je oštećena (provjera cjelovitosti: {err}): odaberi drugu. ¦ Ta kopija je poškodovana (preverjanje celovitosti: {err}): izberi drugo.
+Trop de personnes sur un seul acte ({n} au plus). ¦ Previše osoba na jednom aktu (najviše {n}). ¦ Preveč oseb na enem aktu (največ {n}).
+Trop de biens sur un seul acte ({n} au plus). ¦ Previše imovine na jednom aktu (najviše {n}). ¦ Preveč premoženja na enem aktu (največ {n}).
+Table inconnue. ¦ Nepoznata tablica. ¦ Neznana tabela.
+Sorte de soin inconnue. ¦ Nepoznata vrsta njege. ¦ Neznana vrsta oskrbe.
+Donne une note entre 1 et {n}. ¦ Unesi ocjenu između 1 i {n}. ¦ Vnesi oceno med 1 in {n}.
+Page inconnue. ¦ Nepoznata stranica. ¦ Neznana stran.
+Plan introuvable. ¦ Plan nije pronađen. ¦ Načrt ni najden.
+Case inconnue. ¦ Nepoznato polje. ¦ Neznano polje.
+Accueil introuvable. ¦ Udomiteljski dom nije pronađen. ¦ Oskrbni dom ni najden.
+Dis quel soin. ¦ Reci koja je njega pružena. ¦ Povej, kakšna oskrba.
+Petit introuvable. ¦ Mladunče nije pronađeno. ¦ Mladič ni najden.
+Sorte de ligne inconnue. ¦ Nepoznata vrsta retka. ¦ Neznana vrsta vrstice.
+Professionnel introuvable. ¦ Stručna osoba nije pronađena. ¦ Strokovnjak ni najden.
+Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Izvoz nije moguć: povjerljivi elementi nisu mogli biti uklonjeni. Pokušaj ponovno za trenutak. ¦ Izvoz ni mogoč: zaupnih elementov ni bilo mogoče odstraniti. Poskusi znova čez trenutek.
+Ce dossier ne peut pas être modifié : {file} ¦ Ova mapa se ne može mijenjati: {file} ¦ Te mape ni mogoče spremeniti: {file}
+Rien n’a été fusionné : {err} ¦ Ništa nije spojeno: {err} ¦ Ničesar ni bilo združeno: {err}
+Annulation impossible : {err} ¦ Poništavanje nije moguće: {err} ¦ Razveljavitev ni mogoča: {err}
+Mesure introuvable. ¦ Mjera nije pronađena. ¦ Meritev ni najdena.
+Impossible de créer le dossier {file}. ¦ Mapu {file} nije moguće stvoriti. ¦ Mape {file} ni mogoče ustvariti.
+Le service a répondu par une erreur ({n}). ¦ Usluga je odgovorila pogreškom ({n}). ¦ Storitev je odgovorila z napako ({n}).
+Le service a répondu par une erreur ({n}) : {err}. ¦ Usluga je odgovorila pogreškom ({n}): {err}. ¦ Storitev je odgovorila z napako ({n}): {err}.
+Un classeur a de 1 à {n} feuilles. ¦ Radna knjiga ima od 1 do {n} listova. ¦ Delovni zvezek ima od 1 do {n} listov.
+lecture automatique ¦ automatsko čitanje ¦ samodejno branje
+lecture|facile ¦ lako ¦ lahko
+lecture|moyen ¦ srednje ¦ srednje
+lecture|difficile ¦ teško ¦ težko
+Meilleur : {n} % ¦ Najbolje: {n} % ¦ Najboljše: {n} %
+lecture|« le 3e 7bre » = le 3 septembre ¦ „le 3e 7bre” = 3. rujna ¦ »le 3e 7bre« = 3. september
+lecture|« Martin Pierre id. » = même métier, même lieu… ¦ „Martin Pierre id.” = isto zanimanje, isto mjesto… ¦ »Martin Pierre id.« = isti poklic, isti kraj …
+lecture|« d° » dans la colonne du lieu = même lieu ¦ „d°” u stupcu mjesta = isto mjesto ¦ »d°« v stolpcu kraja = isti kraj
+lecture|« baptizatus est » = a été baptisé ¦ „baptizatus est” = kršten je ¦ »baptizatus est« = je bil krščen
+lecture|« natus heri » = né hier ¦ „natus heri” = rođen jučer ¦ »natus heri« = rojen včeraj
+lecture|« filius defuncti Joannis » = fils de feu Jean ¦ „filius defuncti Joannis” = sin pokojnog Ivana ¦ »filius defuncti Joannis« = sin pokojnega Janeza
+lecture|« filius Petri » = fils de Pierre ¦ „filius Petri” = sin Petra ¦ »filius Petri« = Petrov sin
+lecture|« die prima », « die decima » : le jour peut aussi être au féminin ¦ „die prima”, „die decima”: dan može biti i ženskog roda ¦ »die prima«, »die decima«: dan je lahko tudi ženskega spola.
+lecture|« ἀναδόχου ὄντος τοῦ … » = le parrain étant … ¦ „ἀναδόχου ὄντος τοῦ …” = kum koji je bio … ¦ »ἀναδόχου ὄντος τοῦ …« = ko je boter …
+lecture|« ist getauft worden » = a été baptisé ¦ „ist getauft worden” = kršten je ¦ »ist getauft worden« = je bil krščen
+lecture|« alt 72 Jahre » = âgé de 72 ans ¦ „alt 72 Jahre” = star 72 godine ¦ »alt 72 Jahre« = star 72 let
+lecture|« den 3ten » = le 3 ¦ „den 3ten” = 3. ¦ »den 3ten« = 3.
+lecture|« en oad a 70 bloaz » = à l’âge de 70 ans ¦ „en oad a 70 bloaz” = u dobi od 70 godina ¦ »en oad a 70 bloaz« = pri starosti 70 let
+lecture|« dia vint de maig de l’any mil set-cents » = le 20 mai 1700 ¦ „dia vint de maig de l’any mil set-cents” = 20. svibnja 1700. ¦ »dia vint de maig de l’any mil set-cents« = 20. maj 1700
+lecture|« 70 godina » = 70 ans ¦ „70 godina” = 70 godina ¦ »70 godina« = 70 let
+lecture|« 72 Aar gammel » = âgé de 72 ans ¦ „72 Aar gammel” = star 72 godine ¦ »72 Aar gammel« = star 72 let
+lecture|« 64 éves » = âgé de 64 ans ¦ „64 éves” = star 64 godine ¦ »64 éves« = star 64 let
+lecture|« nato ieri » = né hier ¦ „nato ieri” = rođen jučer ¦ »nato ieri« = rojen včeraj
+lecture|« 70 metų » = 70 ans ¦ „70 metų” = 70 godina ¦ »70 metų« = 70 let
+lecture|« is gedoopt » = a été baptisé ¦ „is gedoopt” = kršten je ¦ »is gedoopt« = je bil krščen
+lecture|« oud zestig jaren » = âgé de soixante ans ¦ „oud zestig jaren” = star šezdeset godina ¦ »oud zestig jaren« = star šestdeset let
+lecture|« 26 Aar » = 26 ans ¦ „26 Aar” = 26 godina ¦ »26 Aar« = 26 let
+lecture|« na chrzcie świętym » = au saint baptême ¦ „na chrzcie świętym” = na svetom krštenju ¦ »na chrzcie świętym« = pri svetem krstu
+lecture|« z jego małżonki » = de son épouse ¦ „z jego małżonki” = od njegove supruge ¦ »z jego małżonki« = od njegove žene
+lecture|« aos vinte dias do mês de maio » = le 20 mai ¦ „aos vinte dias do mês de maio” = 20. svibnja ¦ »aos vinte dias do mês de maio« = 20. maj
+lecture|« mil oitocentos e vinte » = 1820 ¦ „mil oitocentos e vinte” = 1820. ¦ »mil oitocentos e vinte« = 1820
+lecture|« de 70 ani » = âgé de 70 ans ¦ „de 70 ani” = star 70 godina ¦ »de 70 ani« = star 70 let
+lecture|« 60 rokov » = 60 ans ¦ „60 rokov” = 60 godina ¦ »60 rokov« = 60 let
+lecture|« 68 let » = 68 ans ¦ „68 let” = 68 godina ¦ »68 let« = 68 let
+lecture|« 74 år gammal » = âgé de 74 ans ¦ „74 år gammal” = star 74 godine ¦ »74 år gammal« = star 74 let
+lecture|« 64 let » = 64 ans ¦ „64 let” = 64 godine ¦ »64 let« = 64 let

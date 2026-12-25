@@ -252,7 +252,7 @@ Ajoute des tâches : nom, début, fin (dates ou années), avancement en %. ¦ Se
 Diagramme de Gantt : {n} tâches. ¦ Gantt-Diagramm: {n} Aufgaben.
 Diagramme de Gantt : {n} tâche. ¦ Gantt-Diagramm: {n} Aufgab.
 Ma recherche sur les {name} ¦ Meng Recherche iwwer d’{name}
-Relevés de Naves (1700-1792) ¦ Relevés de Naves (1700-1792)
+Relevés de Naves (1700-1792) ¦ Auszuch vun Naves (1700-1792)
 État civil de Tulle ¦ État civil de Tulle
 Notaires (contrats de mariage) ¦ Notären (Bestietneskontrakter)
 Recensements 1836-1936 ¦ Vollekszielungen 1836-1936
@@ -389,7 +389,7 @@ Relie des correspondances ADN à leur fiche (onglet ADN), puis « Depuis l’app
 =mention ¦ Mentioun|Mentiounen
 =recherche vue ¦ gemaachte Recherche|gemaachte Recherchen
 =à faire ou à revoir ¦ ze maachen oder nach eng Kéier ze kucken|ze maachen oder nach eng Kéier ze kucken
-Carte des cousins ADN : {n}. ¦ Kaart vun den DNA-Koseng: {n}.
+Carte des cousins ADN : {n}. ¦ Kaart vun den DNA-Cousinen: {n}.
 En partie, à revoir ¦ Deelweis, nach eng Kéier ze kucken
 Prévu, pas fait ¦ Geplangt, net gemaach
 Toutes les sortes d’actes ¦ All Zorte vun Akten
@@ -467,8 +467,8 @@ Les lieux des ancêtres communs ¦ D’Plaze vun de gemeinsame Virfahren
 Selon le groupe ¦ Jee no Grupp
 Selon les cM partagés ¦ Jee no de gedeelte cM
 Là où plusieurs correspondances ¦ Do, wou et e puer Iwwereneestëmmunge gëtt
-Mes cousins ADN : où vivaient nos ancêtres communs ¦ Meng DNA-Koseng: wou eis gemeinsam Virfahre gelieft hunn
-Carte des cousins ADN : {n} lieux. ¦ Kaart vun den DNA-Koseng: {n} Plazen.
+Mes cousins ADN : où vivaient nos ancêtres communs ¦ Meng DNA-Cousinen: wou eis gemeinsam Virfahre gelieft hunn
+Carte des cousins ADN : {n} lieux. ¦ Kaart vun den DNA-Cousinen: {n} Plazen.
 Les recherches, commune par commune ¦ D’Recherchen, Gemeng fir Gemeng
 Noms des communes ¦ Nimm vun de Gemengen
 Les trous et les plus remplies ¦ D’Lächer an déi vollst
@@ -517,11 +517,11 @@ Hommes et femmes (4 générations) ¦ Männer a Fraen (4 Generatiounen)
 Le plus loin possible (10 générations) ¦ Esou wäit wéi méiglech (10 Generatiounen)
 Toute la descendance connue (8 générations) ¦ All bekannt Nokommen (8 Generatiounen)
 Toute la descendance connue (10 générations) ¦ All bekannt Nokommen (10 Generatiounen)
-Ses liens directs (témoins, parrains, marraines) ¦ Seng direkt Verbindungen (Zeien, Pättere, Gottaen)
+Ses liens directs (témoins, parrains, marraines) ¦ Seng direkt Verbindungen (Zeien, Pätter, Gotten)
 Ses liens et les liens de ses liens ¦ Seng Verbindungen an d’Verbindunge vu senge Verbindungen
 Tous les liens de ma base ¦ All d’Verbindunge vu menger Datebank
 Implexe : un même ancêtre par plusieurs chemins ¦ Implex: dee selwechte Virfahr iwwer e puer Weeër
-Témoins, parrains et marraines ¦ Zeien, Pättere a Gottaen
+Témoins, parrains et marraines ¦ Zeien, Pätter a Gotten
 Mes ancêtres et les fiches avec une source ¦ Meng Virfahren an d’Fiche mat enger Quell
 Avec un portrait, avec une source ¦ Mat engem Portrait, mat enger Quell
 Mes ancêtres, avec portrait, avec source ¦ Meng Virfahren, mat Portrait, mat Quell
@@ -545,10 +545,10 @@ Mes ancêtres, par 5 ans ¦ Meng Virfahren, a 5-Joers-Schrëtt
 Qui vit aujourd’hui ¦ Wien haut lieft
 Qui vivait en {y} ¦ Wien am Joer {y} gelieft huet
 Ses frères et sœurs (1 génération) ¦ Seng Bridder a Schwësteren (1 Generatioun)
-Ses cousins germains (2 générations) ¦ Seng éischt Koseng (2 Generatiounen)
-Ses cousins issus de germains (3 générations) ¦ Seng zweet Koseng (3 Generatiounen)
-Les cousins germains (2 générations) ¦ D’éischt Koseng (2 Generatiounen)
-Les cousins issus de germains (3 générations) ¦ D’zweet Koseng (3 Generatiounen)
+Ses cousins germains (2 générations) ¦ Seng Cousinen éischte Grads (2 Generatiounen)
+Ses cousins issus de germains (3 générations) ¦ Seng Cousinen zweete Grads (3 Generatiounen)
+Les cousins germains (2 générations) ¦ D’Cousinen éischte Grads (2 Generatiounen)
+Les cousins issus de germains (3 générations) ¦ D’Cousinen zweete Grads (3 Generatiounen)
 Jusqu’à 4 générations, tous les liens ¦ Bis 4 Generatiounen, all d’Verbindungen
 Jusqu’à 6 générations, tous les liens ¦ Bis 6 Generatiounen, all d’Verbindungen
 Moi, mes parents et mes grands-parents ¦ Ech, meng Elteren a meng Grousselteren
@@ -606,7 +606,7 @@ Segments d’au moins 10 cM ¦ Segmenter vun op d’mannst 10 cM
 Gros segments (20 cM et plus) ¦ Grouss Segmenter (20 cM a méi)
 Toutes les correspondances (150 au plus) ¦ All d’Iwwereneestëmmungen (héchstens 150)
 Au moins 20 cM (150 au plus) ¦ Op d’mannst 20 cM (héchstens 150)
-Cousins proches (90 cM et plus) ¦ No Koseng (90 cM a méi)
+Cousins proches (90 cM et plus) ¦ No Cousinen (90 cM a méi)
 Au moins 50 cM, toutes ¦ Op d’mannst 50 cM, all
 Graphique : un point de départ tout prêt ¦ Grafik: e fäerdege Startpunkt
 ✏️ Sur mesure (les réglages ci-dessous) ¦ ✏️ No Mooss (d’Astellungen hei drënner)
@@ -1098,7 +1098,7 @@ Implexe : {n} à plusieurs places ¦ Implex: {n} op e puer Plazen
 Mariages entre familles ¦ Bestietnesser tëscht Famillen
 {n} liens pris dans l’app. ¦ {n} Verbindungen aus der App geholl.
 {n} lien pris dans l’app. ¦ {n} Verbindung aus der App geholl.
-🕸 Témoins, parrains, marraines ¦ 🕸 Zeien, Pättere, Gottaen
+🕸 Témoins, parrains, marraines ¦ 🕸 Zeien, Pätter, Gotten
 Les personnes notées dans les actes (témoins, parrains, déclarants…) et celles pour qui elles l’ont été. Couleur = nom de famille. ¦ D’Persounen, déi an den Akten notéiert sinn (Zeien, Pättere, Deklaranten…), an déi, fir déi si et waren. Faarf = Familljennumm.
 Jusqu’où ¦ Bis wouhin
 Ses liens directs ¦ Seng direkt Verbindungen
@@ -1108,7 +1108,7 @@ Prendre ces liens ¦ Dës Verbindungen huelen
 Ajoute des liens : une personne, une autre, et la sorte de lien (mariage, implexe…). ¦ Setz Verbindungen derbäi: eng Persoun, eng aner, an d’Zort vu Verbindung (Bestietnes, Implex…).
 🌈 Des liens de l’app ¦ 🌈 Verbindungen aus der App
 Implexe : un même ancêtre à plusieurs numéros Sosa ¦ Implex: dee selwechte Virfahr mat e puer Sosa-Nummeren
-Témoins, parrains, marraines ¦ Zeien, Pättere, Gottaen
+Témoins, parrains, marraines ¦ Zeien, Pätter, Gotten
 Personne de départ (implexe, témoins) ¦ Startpersoun (Implex, Zeien)
 Il faut 2, 3 ou 4 ensembles. ¦ Et brauch 2, 3 oder 4 Ensemblen.
 ⭕ Des ensembles de l’app ¦ ⭕ Ensemblen aus der App
@@ -1197,7 +1197,7 @@ Liens colorés selon leur sorte ¦ Verbindungen a Faarf no hirer Zort
 Selon le nombre de liens ¦ No der Zuel vu Verbindungen
 Tous pareils ¦ All d’selwecht
 Écartement ¦ Ofstand
-Témoins et parrains au village ¦ Zeien a Pättere am Duerf
+Témoins et parrains au village ¦ Zeien a Pätter am Duerf
 Les personnes, dans l’ordre de la ligne (facultatif) ¦ D’Persounen, an der Reiefolleg vun der Zeil (fakultativ)
 Ordre sur la ligne ¦ Reiefolleg op der Linn
 Comme dans les tableaux ¦ Wéi an den Tabellen
@@ -1315,10 +1315,10 @@ Aucun événement avec un lieu pour cette personne. ¦ Keen Evenement mat enger 
 Chaque enfant devient une case sous son parent ; sa largeur = le nombre de ses descendants (la personne comprise). Un clic sur une case ouvre la fiche. ¦ All Kand gëtt e Feld ënner sengem Elterendeel; seng Breet = d'Zuel vu senge Nokommen (d'Persoun abegraff). E Klick op e Feld mécht d'Fiche op.
 Ancêtre en haut ¦ Virfahr uewen
 {n} personne prise dans l’app. ¦ {n} Persoun aus der App geholl.
-🎀 Parrains, marraines et filleuls ¦ 🎀 Pätter, Gottaen a Pätterkanner
+🎀 Parrains, marraines et filleuls ¦ 🎀 Pätter, Gotten a Pätterkanner
 Les témoins des naissances et des baptêmes dont le rôle dit « parrain » ou « marraine ». Le lien de parenté (grand-père, oncle, sœur…) est trouvé dans l’arbre. ¦ D'Zeie vu Gebuerten an Deefen, bei deenen d'Roll „parrain“ oder „marraine“ seet. D'Verwandtschaft (Grousspapp, Monni, Schwëster…) gëtt am Bam fonnt.
 Seulement autour de mes ancêtres (lignée Sosa) ¦ Nëmmen ronderëm meng Virfahren (Sosa-Linn)
-Prendre les parrains et marraines ¦ D'Pätter an d'Gottaen huelen
+Prendre les parrains et marraines ¦ D'Pätter an d'Gotten huelen
 Aucun parrain ni marraine dans les témoins des naissances et baptêmes (rôle « parrain » ou « marraine »). ¦ Keen Pätter a keng Gotta ënnert den Zeie vu Gebuerten an Deefen (Roll „parrain“ oder „marraine“).
 {n} pris dans l’app (les 3 000 premiers). ¦ {n} aus der App geholl (déi éischt 3 000).
 {n} pris dans l’app. ¦ {n} aus der App geholl.
@@ -1363,7 +1363,7 @@ Une par branche (plus clair en descendant) ¦ Eng pro Zweig (méi hell no ënnen
 Selon le sexe ¦ No Geschlecht
 Le nom et l’année ¦ Den Numm an d'Joer
 Le nom et le nombre ¦ Den Numm an d'Zuel
-Les parrains, marraines et filleuls ¦ D'Pätter, Gottaen a Pätterkanner
+Les parrains, marraines et filleuls ¦ D'Pätter, Gotten a Pätterkanner
 Parrain ou marraine (Prénom NOM) ¦ Pätter oder Gotta (Virnumm NUMM)
 Filleul ou filleule (Prénom NOM) ¦ Pätterkand (Virnumm NUMM)
 Lien (grand-père, oncle…) ¦ Verwandtschaft (Grousspapp, Monni…)
@@ -1689,7 +1689,7 @@ Notaires ¦ Notairen
 ↺ Police de l’app ¦ ↺ Schrëft vun der App
 {name} : {a} sur {n} enfants morts avant 1 an ({p} %) ¦ {name}: {a} vun {n} Kanner virun 1 Joer gestuerwen ({p} %)
 {name} : {a} sur {n} morts avant 5 ans ({p} %) ¦ {name}: {a} vun {n} virun 5 Joer gestuerwen ({p} %)
-parrains : {a} sur {b} · marraines : {c} sur {d} ¦ Pätter: {a} vun {b} · Gottaen: {c} vun {d}
+parrains : {a} sur {b} · marraines : {c} sur {d} ¦ Pätter: {a} vun {b} · Gotten: {c} vun {d}
 Toute ma base ¦ Meng ganz Datebank
 Mes descendants ¦ Meng Nokommen
 Depuis 1900 ¦ Zënter 1900

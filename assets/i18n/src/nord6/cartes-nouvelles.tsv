@@ -39,16 +39,16 @@ EN LIGNE ¦ INTERNETE ¦ TIEŠSAISTĒ ¦ VEEBIS
 En ligne… ¦ Internete… ¦ Tiešsaistē… ¦ Veebis…
 Chercher « {name} » en ligne ? ¦ Ieškoti „{name}“ internete? ¦ Meklēt „{name}“ tiešsaistē? ¦ Otsida „{name}“ veebist?
 Seul le nom du lieu « {name} » est envoyé au service de recherche d’adresses de l’IGN (Géoplateforme). Aucun nom de personne, aucune date. ¦ IGN adresų paieškos paslaugai (Géoplateforme) siunčiamas tik vietos pavadinimas „{name}“. Jokio asmens vardo, jokios datos. ¦ IGN adrešu meklēšanas pakalpojumam (Géoplateforme) tiek nosūtīts tikai vietas nosaukums „{name}“. Ne personu vārdi, ne datumi. ¦ IGN-i aadressiotsingule (Géoplateforme) saadetakse ainult koha nimi „{name}“. Mitte ühtki isiku nime ega kuupäeva.
-La réponse est une proposition de plus dans la liste ; tu la choisis ou non. Sans internet : « Pas de réseau : rien n’a été envoyé ». ¦ Atsakymas – dar vienas pasiūlymas sąraše; rinkis jį arba ne. Be interneto: „Nėra tinklo: nieko neišsiųsta“. ¦ Atbilde ir vēl viens ieteikums sarakstā; izvēlies to vai ne. Bez interneta: “Nav tīkla: nekas netika nosūtīts”. ¦ Vastus on loendis veel üks ettepanek; vali see või mitte. Ilma internetita: „Võrku pole: midagi ei saadetud“.
+La réponse est une proposition de plus dans la liste ; tu la choisis ou non. Sans internet : « Pas de réseau : rien n’a été envoyé ». ¦ Atsakymas – dar vienas pasiūlymas sąraše; rinkis jį arba ne. Be interneto: „Nėra tinklo: nieko neišsiųsta“. ¦ Atbilde ir vēl viens ieteikums sarakstā; izvēlies to vai ne. Bez interneta: „Nav tīkla: nekas netika nosūtīts“. ¦ Vastus on loendis veel üks ettepanek; vali see või mitte. Ilma internetita: „Võrku pole: midagi ei saadetud“.
 Ne plus me demander pour cette séance ¦ Šios sesijos metu daugiau neklausti ¦ Šajā sesijā vairs nejautāt ¦ Ära selle seansi ajal enam küsi
 Lieu tapé ¦ Įrašyta vieta ¦ Ierakstītā vieta ¦ Sisestatud koht
 Pourquoi ¦ Kodėl ¦ Kāpēc ¦ Miks
 Distance au reste ¦ Atstumas iki kitų ¦ Attālums līdz pārējām ¦ Kaugus ülejäänust
 Év. ¦ Įv. ¦ Not. ¦ Sünd.
 {n} km ¦ {n} km ¦ {n} km ¦ {n} km
-Les « rien trouvé » ne sont pas dans la revue. Un lieu à plus de {km} km du reste n’est jamais coché tout seul. ¦ „Nieko nerasta“ peržiūroje nėra. Vieta, esanti toliau nei {km} km nuo kitų, niekada nepažymima savaime. ¦ “Nekas nav atrasts” nav pārskatā. Vieta, kas atrodas vairāk nekā {km} km no pārējām, nekad netiek atzīmēta pati. ¦ „Midagi ei leitud“ ei ole ülevaatuses. Kohta, mis on ülejäänust kaugemal kui {km} km, ei märgita kunagi ise.
+Les « rien trouvé » ne sont pas dans la revue. Un lieu à plus de {km} km du reste n’est jamais coché tout seul. ¦ „Nieko nerasta“ peržiūroje nėra. Vieta, esanti toliau nei {km} km nuo kitų, niekada nepažymima savaime. ¦ „Nekas nav atrasts“ nav pārskatā. Vieta, kas atrodas vairāk nekā {km} km no pārējām, nekad netiek atzīmēta pati. ¦ „Midagi ei leitud“ ei ole ülevaatuses. Kohta, mis on ülejäänust kaugemal kui {km} km, ei märgita kunagi ise.
 Seulement les sûrs ¦ Tik tikros ¦ Tikai drošās ¦ Ainult kindlad
-Seulement les « sûrs » ¦ Tik „tikros“ ¦ Tikai “drošās” ¦ Ainult „kindlad“
+Seulement les « sûrs » ¦ Tik „tikros“ ¦ Tikai „drošās“ ¦ Ainult „kindlad“
 Revoir avant de placer ¦ Peržiūrėti prieš padedant ¦ Pārskatīt pirms novietošanas ¦ Vaata üle enne paigutamist
 Placer les cochés ¦ Padėti pažymėtas ¦ Novietot atzīmētās ¦ Paiguta märgitud
 Coche au moins un lieu. ¦ Pažymėk bent vieną vietą. ¦ Atzīmē vismaz vienu vietu. ¦ Märgi vähemalt üks koht.
@@ -58,7 +58,7 @@ Les lieux sans position, regroupés par commune probable : les placer en un clic
 Cochés au départ dans la revue ¦ Peržiūroje iš anksto pažymėtos ¦ Pārskatā jau sākumā atzīmētās ¦ Ülevaatuses algselt märgitud
 Les sûrs et les probables ¦ Tikros ir tikėtinos ¦ Drošās un iespējamās ¦ Kindlad ja tõenäolised
 Un lieu-dit ¦ Vietovė ¦ Vietvārds ¦ Paik
-Au lieu-dit s’il est connu, sinon au centre de sa commune marqué « approché » ¦ Vietovėje, jei ji žinoma, kitaip savivaldybės centre pažymint „apytiksliai“ ¦ Vietvārdā, ja tas zināms, citādi pašvaldības centrā ar atzīmi “aptuveni” ¦ Paika, kui see on teada, muidu valla keskele märkega „ligikaudne“
+Au lieu-dit s’il est connu, sinon au centre de sa commune marqué « approché » ¦ Vietovėje, jei ji žinoma, kitaip savivaldybės centre pažymint „apytiksliai“ ¦ Vietvārdā, ja tas zināms, citādi pašvaldības centrā ar atzīmi „aptuveni“ ¦ Paika, kui see on teada, muidu valla keskele märkega „ligikaudne“
 Toujours au centre de la commune ¦ Visada savivaldybės centre ¦ Vienmēr pašvaldības centrā ¦ Alati valla keskele
 Ne pas le placer ¦ Nepadėti ¦ Nenovietot ¦ Ära paiguta
 Plusieurs communes du même nom ¦ Kelios to paties pavadinimo savivaldybės ¦ Vairākas pašvaldības ar vienādu nosaukumu ¦ Mitu samanimelist valda
@@ -69,15 +69,15 @@ Ce qui est repris ¦ Kas perkeliama ¦ Kas tiek pārņemts ¦ Mis üle võetakse
 Position, code INSEE et département ¦ Padėtis, INSEE kodas ir departamentas ¦ Atrašanās vieta, INSEE kods un departaments ¦ Asukoht, INSEE kood ja departemang
 La position seulement ¦ Tik padėtis ¦ Tikai atrašanās vieta ¦ Ainult asukoht
 Jamais : le bouton est caché ¦ Niekada: mygtukas paslėptas ¦ Nekad: poga ir paslēpta ¦ Mitte kunagi: nupp on peidus
-Un bouton « 🌐 En ligne… » par lieu, avec le message à chaque fois (jamais en lot, jamais toute seule) ¦ Vienas mygtukas „🌐 Internete…“ kiekvienai vietai, kaskart su pranešimu (niekada kartu, niekada savaime) ¦ Viena poga “🌐 Tiešsaistē…” katrai vietai, katru reizi ar ziņu (nekad kopā, nekad pati) ¦ Üks nupp „🌐 Veebis…“ koha kohta, iga kord teatega (mitte kunagi korraga, mitte kunagi ise)
-Alerte « loin du reste » ¦ Įspėjimas „toli nuo kitų“ ¦ Brīdinājums “tālu no pārējām” ¦ Hoiatus „ülejäänust kaugel“
+Un bouton « 🌐 En ligne… » par lieu, avec le message à chaque fois (jamais en lot, jamais toute seule) ¦ Vienas mygtukas „🌐 Internete…“ kiekvienai vietai, kaskart su pranešimu (niekada kartu, niekada savaime) ¦ Viena poga „🌐 Tiešsaistē…“ katrai vietai, katru reizi ar ziņu (nekad kopā, nekad pati) ¦ Üks nupp „🌐 Veebis…“ koha kohta, iga kord teatega (mitte kunagi korraga, mitte kunagi ise)
+Alerte « loin du reste » ¦ Įspėjimas „toli nuo kitų“ ¦ Brīdinājums „tālu no pārējām“ ¦ Hoiatus „ülejäänust kaugel“
 À partir de 200 km ¦ Nuo 200 km ¦ No 200 km ¦ Alates 200 km
 Même nom et même département que dans le référentiel des communes : une seule commune « {name} ». Centre de la commune, code INSEE et département repris. ¦ Tas pats pavadinimas ir tas pats departamentas kaip savivaldybių sąraše: tik viena savivaldybė „{name}“. Perkeliamas centras, INSEE kodas ir departamentas. ¦ Tāds pats nosaukums un tas pats departaments kā pašvaldību sarakstā: tikai viena pašvaldība „{name}“. Tiek pārņemts centrs, INSEE kods un departaments. ¦ Sama nimi ja sama departemang nagu valdade loendis: ainult üks vald „{name}“. Üle võetakse keskpunkt, INSEE kood ja departemang.
 Une seule commune « {name} » en France, mais pas de département écrit. ¦ Tik viena savivaldybė „{name}“ Prancūzijoje, bet departamentas neparašytas. ¦ Tikai viena pašvaldība „{name}“ Francijā, bet departaments nav uzrakstīts. ¦ Ainult üks vald „{name}“ Prantsusmaal, kuid departemangu pole kirjas.
 {n} communes de ce nom en France. Les plus proches des autres lieux de ces événements sont proposées, jamais cochées toutes seules. ¦ Prancūzijoje šio pavadinimo savivaldybių: {n}. Siūlomos artimiausios kitoms šių įvykių vietoms, niekada nepažymimos savaime. ¦ Francijā ir {n} pašvaldības ar šo nosaukumu. Tiek ieteiktas tuvākās citām šo notikumu vietām, nekad neatzīmētas pašas. ¦ Prantsusmaal on {n} selle nimega valda. Pakutakse nende sündmuste teistele kohtadele lähimaid, mitte kunagi ise märgituna.
 {n} communes de ce nom en France : choisis la bonne. ¦ Prancūzijoje šio pavadinimo savivaldybių: {n}. Pasirink tinkamą. ¦ Francijā ir {n} pašvaldības ar šo nosaukumu: izvēlies pareizo. ¦ Prantsusmaal on {n} selle nimega valda: vali õige.
 Lieu-dit connu dans le référentiel (GeoNames) dans la commune de {name}. ¦ Vietovė žinoma sąraše (GeoNames) {name} savivaldybėje. ¦ Vietvārds zināms sarakstā (GeoNames) pašvaldībā {name}. ¦ Paik on loendis (GeoNames) teada, vallas {name}.
-Lieu-dit inconnu du référentiel : au centre de {name}, marqué « position approchée ». ¦ Vietovė sąraše nežinoma: {name} centre, pažymint „apytikslė padėtis“. ¦ Vietvārds sarakstā nav zināms: {name} centrā ar atzīmi “aptuvena atrašanās vieta”. ¦ Paik on loendis tundmatu: valla {name} keskele märkega „ligikaudne asukoht“.
+Lieu-dit inconnu du référentiel : au centre de {name}, marqué « position approchée ». ¦ Vietovė sąraše nežinoma: {name} centre, pažymint „apytikslė padėtis“. ¦ Vietvārds sarakstā nav zināms: {name} centrā ar atzīmi „aptuvena atrašanās vieta“. ¦ Paik on loendis tundmatu: valla {name} keskele märkega „ligikaudne asukoht“.
 Pas une commune d’aujourd’hui ; l’historique INSEE (🏛 Frontières anciennes) dit : réunie à {to} en {year}. ¦ Tai ne šiandieninė savivaldybė; INSEE istorija (🏛 Senosios ribos) sako: {year} m. prijungta prie {to}. ¦ Nav mūsdienu pašvaldība; INSEE vēsture (🏛 Senās robežas) saka: {year}. gadā pievienota {to}. ¦ Pole tänapäeva vald; INSEE ajalugu (🏛 Vanad piirid) ütleb: liidetud {year} vallaga {to}.
 Ville du monde livrée avec l’app, départagée par le pays écrit ({country}). ¦ Pasaulio miestas, pateikiamas su programa, atrinktas pagal parašytą šalį ({country}). ¦ Pasaules pilsēta, kas iekļauta lietotnē, izvēlēta pēc uzrakstītās valsts ({country}). ¦ Rakendusega kaasas olev maailma linn, valitud kirjutatud riigi järgi ({country}).
 Pas trouvé parmi les villes du monde livrées pour ce pays ({country}). ¦ Nerasta tarp šiai šaliai pateiktų pasaulio miestų ({country}). ¦ Nav atrasts starp šai valstij iekļautajām pasaules pilsētām ({country}). ¦ Selle riigi kaasas olevate maailma linnade seast ei leitud ({country}).
@@ -90,13 +90,13 @@ sûr ¦ tikra ¦ droša ¦ kindel
 Dans chaque menu, le premier choix est celui conseillé : il est réglé au départ. ¦ Kiekviename meniu pirmas pasirinkimas yra rekomenduojamas: jis nustatytas iš pradžių. ¦ Katrā izvēlnē pirmā izvēle ir ieteicamā: tā ir iestatīta no sākuma. ¦ Igas menüüs on esimene valik soovitatud: see on algusest peale määratud.
 Les métiers sur la carte (par secteur, siècle par siècle) ¦ Profesijos žemėlapyje (pagal sektorių, šimtmetis po šimtmečio) ¦ Arodi kartē (pa nozarēm, gadsimtu pēc gadsimta) ¦ Ametid kaardil (valdkonniti, sajand sajandi järel)
 Les métiers notés (un par ligne) ¦ Užrašytos profesijos (viena eilutėje) ¦ Pierakstītie arodi (viens katrā rindā) ¦ Märgitud ametid (üks rea kohta)
-Lieu (« Tulle », « Tulle 45.27, 1.77 ») ¦ Vieta („Tulle“, „Tulle 45.27, 1.77“) ¦ Vieta (“Tulle”, “Tulle 45.27, 1.77”) ¦ Koht („Tulle“, „Tulle 45.27, 1.77“)
+Lieu (« Tulle », « Tulle 45.27, 1.77 ») ¦ Vieta („Tulle“, „Tulle 45.27, 1.77“) ¦ Vieta („Tulle“, „Tulle 45.27, 1.77“) ¦ Koht („Tulle“, „Tulle 45.27, 1.77“)
 Classer par ¦ Klasifikuoti pagal ¦ Klasificēt pēc ¦ Liigita
 Famille de métiers du dictionnaire (18) ¦ Žodyno profesijų šeima (18) ¦ Vārdnīcas arodu saime (18) ¦ Sõnaraamatu ametipere (18)
 Un seul métier et ses variantes ¦ Viena profesija ir jos variantai ¦ Viens arods un tā varianti ¦ Üks amet ja selle variandid
 Un métier et ses variantes ¦ Profesija ir jos variantai ¦ Arods un tā varianti ¦ Amet ja selle variandid
 Mes couleurs à moi par métier ¦ Mano spalvos kiekvienai profesijai ¦ Manas krāsas katram arodam ¦ Minu värvid ameti kaupa
-Mes couleurs (« tisserand=#aa3300 ; meunier=#3355aa ») ¦ Mano spalvos („tisserand=#aa3300; meunier=#3355aa“) ¦ Manas krāsas (“tisserand=#aa3300; meunier=#3355aa”) ¦ Minu värvid („tisserand=#aa3300; meunier=#3355aa“)
+Mes couleurs (« tisserand=#aa3300 ; meunier=#3355aa ») ¦ Mano spalvos („tisserand=#aa3300; meunier=#3355aa“) ¦ Manas krāsas („tisserand=#aa3300; meunier=#3355aa“) ¦ Minu värvid („tisserand=#aa3300; meunier=#3355aa“)
 Camembert par commune ¦ Skritulinė diagrama savivaldybei ¦ Sektoru diagramma katrai pašvaldībai ¦ Sektordiagramm valla kohta
 Un rond de la couleur du plus fréquent ¦ Skritulys dažniausio spalva ¦ Aplis biežākā krāsā ¦ Ring kõige sagedama värvi
 Siècle par siècle ¦ Šimtmetis po šimtmečio ¦ Gadsimtu pēc gadsimta ¦ Sajand sajandi järel
@@ -119,7 +119,7 @@ Carte des métiers : {n}. ¦ Profesijų žemėlapis: {n}. ¦ Arodu karte: {n}. �
 Clic : les métiers de ce lieu ¦ Spustelėk: šios vietos profesijos ¦ Klikšķis: šīs vietas arodi ¦ Klõpsa: selle koha ametid
 Aucun métier noté au {when}. ¦ Laikotarpiu {when} profesijų neužrašyta. ¦ Periodā {when} nav pierakstītu arodu. ¦ Ajal {when} pole ühtki ametit märgitud.
 Aucun métier pour ce choix. ¦ Šiam pasirinkimui profesijų nėra. ¦ Šai izvēlei nav arodu. ¦ Selle valiku jaoks ameteid pole.
-Prends les métiers de ta généalogie (« Depuis l’app »). ¦ Paimk profesijas iš savo genealogijos („Iš programos“). ¦ Ņem arodus no savas ģenealoģijas (“No lietotnes”). ¦ Võta ametid oma sugupuust („Rakendusest“).
+Prends les métiers de ta généalogie (« Depuis l’app »). ¦ Paimk profesijas iš savo genealogijos („Iš programos“). ¦ Ņem arodus no savas ģenealoģijas („No lietotnes“). ¦ Võta ametid oma sugupuust („Rakendusest“).
 LES MÉTIERS SUR LA CARTE ¦ PROFESIJOS ŽEMĖLAPYJE ¦ ARODI KARTĒ ¦ AMETID KAARDIL
 Un clic sur un métier ouvre sa fiche (🛠️ Métiers anciens). ¦ Spustelėjus profesiją atsiveria jos kortelė (🛠️ Senosios profesijos). ¦ Klikšķis uz aroda atver tā karti (🛠️ Senie arodi). ¦ Klõps ametil avab selle kaardi (🛠️ Vanad ametid).
 Les métiers de ta généalogie ¦ Profesijos tavo genealogijoje ¦ Arodi tavā ģenealoģijā ¦ Ametid sinu sugupuus
@@ -130,7 +130,7 @@ Toutes les époques ¦ Visi laikotarpiai ¦ Visi laikmeti ¦ Kõik ajastud
 Aucun métier ¦ Profesijų nėra ¦ Nav arodu ¦ Ameteid pole
 Aucun métier avec un lieu pour ce choix. ¦ Šiam pasirinkimui profesijų su vieta nėra. ¦ Šai izvēlei nav arodu ar vietu. ¦ Selle valiku jaoks kohaga ameteid pole.
 Où on était {trade} ¦ Kur buvo {trade} ¦ Kur bija {trade} ¦ Kus oldi {trade}
-{a} notés · {b} classés · {c} « ❔ autre » à classer ¦ Užrašyta: {a} · suskirstyta: {b} · „❔ kita“ suskirstyti: {c} ¦ Pierakstīti: {a} · klasificēti: {b} · “❔ cits” klasificējami: {c} ¦ Märgitud: {a} · liigitatud: {b} · „❔ muu“ liigitada: {c}
+{a} notés · {b} classés · {c} « ❔ autre » à classer ¦ Užrašyta: {a} · suskirstyta: {b} · „❔ kita“ suskirstyti: {c} ¦ Pierakstīti: {a} · klasificēti: {b} · „❔ cits“ klasificējami: {c} ¦ Märgitud: {a} · liigitatud: {b} · „❔ muu“ liigitada: {c}
 Mes ancêtres seulement ¦ Tik mano protėviai ¦ Tikai mani senči ¦ Ainult minu esivanemad
 Par famille de métiers du dictionnaire (18) ¦ Pagal žodyno profesijų šeimą (18) ¦ Pēc vārdnīcas arodu saimes (18) ¦ Sõnaraamatu ametipere järgi (18)
 Par grand secteur (12) ¦ Pagal pagrindinį sektorių (12) ¦ Pēc galvenās nozares (12) ¦ Põhivaldkonna järgi (12)
@@ -179,7 +179,7 @@ Même commune à la même époque ¦ Ta pati savivaldybė tuo pačiu metu ¦ Tā
 Où elles se rencontrent ¦ Kur jos susitinka ¦ Kur tās satiekas ¦ Kus need kohtuvad
 Par 25 ans ¦ Kas 25 metus ¦ Pa 25 gadiem ¦ 25 aasta kaupa
 Position du trait ¦ Linijos padėtis ¦ Līnijas novietojums ¦ Joone asend
-Prends les deux lignées de ta personne de départ (« Depuis l’app »). ¦ Paimk abi savo pradinio asmens linijas („Iš programos“). ¦ Ņem abas savas sākuma personas līnijas (“No lietotnes”). ¦ Võta oma lähteisiku mõlemad liinid („Rakendusest“).
+Prends les deux lignées de ta personne de départ (« Depuis l’app »). ¦ Paimk abi savo pradinio asmens linijas („Iš programos“). ¦ Ņem abas savas sākuma personas līnijas („No lietotnes“). ¦ Võta oma lähteisiku mõlemad liinid („Rakendusest“).
 Selon le nombre d’événements ¦ Pagal įvykių skaičių ¦ Pēc notikumu skaita ¦ Sündmuste arvu järgi
 Ses deux lignées sur la carte ¦ Abi jo linijos žemėlapyje ¦ Abas personas līnijas kartē ¦ Tema kaks liini kaardil
 Seulement la période ¦ Tik laikotarpis ¦ Tikai periods ¦ Ainult periood
@@ -194,7 +194,7 @@ mariage de {a} et {b} ¦ santuoka: {a} ir {b} ¦ laulības: {a} un {b} ¦ pulm: 
 L’aire de vie, génération par génération ¦ Gyvenimo erdvė, karta po kartos ¦ Dzīves telpa, paaudzi pēc paaudzes ¦ Eluala põlvkond põlvkonna järel
 L’aire de vie de tes ancêtres ¦ Tavo protėvių gyvenimo erdvė ¦ Tavu senču dzīves telpa ¦ Sinu esivanemate eluala
 Pour chaque génération, la zone qui tient l’essentiel de leurs naissances, mariages et décès. Mêmes distances que 🧭 Loin du berceau. Jamais un vivant ni une fiche confidentielle. ¦ Kiekvienai kartai – zona, kurioje yra dauguma jų gimimų, santuokų ir mirčių. Tie patys atstumai kaip 🧭 Toli nuo lopšio. Niekada gyvas asmuo ar konfidenciali kortelė. ¦ Katrai paaudzei – zona, kurā ir lielākā daļa viņu dzimšanu, laulību un nāves. Tie paši attālumi kā 🧭 Tālu no šūpuļa. Nekad dzīva persona vai konfidenciāla kartīte. ¦ Iga põlvkonna kohta ala, kus on enamik nende sünde, abielusid ja surmasid. Samad kaugused nagu 🧭 Hällist kaugel. Mitte kunagi elav inimene ega konfidentsiaalne kaart.
-Prends les ancêtres de ta personne de départ (« Depuis l’app »). ¦ Paimk savo pradinio asmens protėvius („Iš programos“). ¦ Ņem savas sākuma personas senčus (“No lietotnes”). ¦ Võta oma lähteisiku esivanemad („Rakendusest“).
+Prends les ancêtres de ta personne de départ (« Depuis l’app »). ¦ Paimk savo pradinio asmens protėvius („Iš programos“). ¦ Ņem savas sākuma personas senčus („No lietotnes“). ¦ Võta oma lähteisiku esivanemad („Rakendusest“).
 Génération d’ancêtres ¦ Protėvių karta ¦ Senču paaudze ¦ Esivanemate põlvkond
 Siècle (toute la base) ¦ Šimtmetis (visa bazė) ¦ Gadsimts (visa datubāze) ¦ Sajand (kogu andmebaas)
 Une vie (les étapes d’une personne) ¦ Vienas gyvenimas (vieno asmens etapai) ¦ Viena dzīve (vienas personas posmi) ¦ Üks elu (ühe inimese etapid)
@@ -274,7 +274,7 @@ Ouvrir dans le Réseau ¦ Atverti Tinkle ¦ Atvērt Tīklā ¦ Ava Võrgustikus
 PARRAINS ET TÉMOINS ¦ KRIKŠTATĖVIAI IR LIUDYTOJAI ¦ KRUSTVECĀKI UN LIECINIEKI ¦ RISTIVANEMAD JA TUNNISTAJAD
 Parrains et marraines ¦ Krikštatėviai ir krikštamotės ¦ Krusttēvi un krustmātes ¦ Ristiisad ja ristiemad
 Parrains, marraines et témoins ¦ Krikštatėviai ir liudytojai ¦ Krustvecāki un liecinieki ¦ Ristivanemad ja tunnistajad
-Prends les parrains, marraines et témoins de ta généalogie (« Depuis l’app »). ¦ Paimk krikštatėvius ir liudytojus iš savo genealogijos („Iš programos“). ¦ Ņem krustvecākus un lieciniekus no savas ģenealoģijas (“No lietotnes”). ¦ Võta ristivanemad ja tunnistajad oma sugupuust („Rakendusest“).
+Prends les parrains, marraines et témoins de ta généalogie (« Depuis l’app »). ¦ Paimk krikštatėvius ir liudytojus iš savo genealogijos („Iš programos“). ¦ Ņem krustvecākus un lieciniekus no savas ģenealoģijas („No lietotnes“). ¦ Võta ristivanemad ja tunnistajad oma sugupuust („Rakendusest“).
 Les liens du 🕸 Réseau de relations, sur la carte : le village de l’acte et celui d’où vient le témoin. Les témoins vivants ne sont jamais comptés. ¦ 🕸 Ryšių tinklo ryšiai žemėlapyje: akto kaimas ir tas, iš kurio kilęs liudytojas. Gyvi liudytojai niekada neskaičiuojami. ¦ 🕸 Attiecību tīkla saites kartē: akta ciems un tas, no kura nāk liecinieks. Dzīvi liecinieki nekad netiek skaitīti. ¦ 🕸 Suhete võrgustiku seosed kaardil: akti küla ja see, kust tunnistaja pärit on. Elavaid tunnistajaid ei loeta kunagi.
 Aucun lien avec un lieu pour ce choix. ¦ Šiam pasirinkimui ryšių su vieta nėra. ¦ Šai izvēlei nav saišu ar vietu. ¦ Selle valiku jaoks kohaga seoseid pole.
 Aucun lien pour ce choix (rôles, période, lieux). ¦ Šiam pasirinkimui ryšių nėra (vaidmenys, laikotarpis, vietos). ¦ Šai izvēlei nav saišu (lomas, periods, vietas). ¦ Selle valiku jaoks seoseid pole (rollid, periood, kohad).
@@ -283,10 +283,10 @@ curé ¦ kunigas ¦ priesteris ¦ preester
 Curé ¦ Kunigas ¦ Priesteris ¦ Preester
 tuteur ¦ globėjas ¦ aizbildnis ¦ eestkostja
 Voisin ¦ Kaimynas ¦ Kaimiņš ¦ Naaber
-Officier ¦ Pareigūnas ¦ Ierēdnis ¦ Ametnik
+Officier ¦ Karininkas ¦ Virsnieks ¦ Ohvitser
 bapt. ¦ krikšt. ¦ krist. ¦ rist.
 naiss. ¦ gim. ¦ dzim. ¦ sünd
-mar. ¦ sant. ¦ lauln. ¦ abiel.
+mar. ¦ an. ¦ otrd. ¦ T.
 inh. ¦ laid. ¦ apbed. ¦ matus
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Krizės ir epidemijos (metai, kai mirčių padaugėja) ¦ Krīzes un epidēmijas (gadi, kad pieaug nāves gadījumi) ¦ Kriisid ja epideemiad (aastad, mil surmad kasvavad)
@@ -329,7 +329,7 @@ Toutes les crises de l’année ¦ Visos metų krizės ¦ Visas gada krīzes ¦ 
 Pas du temps ¦ Laiko žingsnis ¦ Laika solis ¦ Ajasamm
 Pas assez de décès placés : moins de ¦ Per mažai padėtų mirčių: mažiau nei ¦ Par maz novietotu nāves gadījumu: mazāk par ¦ Liiga vähe paigutatud surmasid: alla
 Pas assez de décès placés pour repérer des crises. ¦ Per mažai padėtų mirčių krizėms pastebėti. ¦ Par maz novietotu nāves gadījumu, lai atrastu krīzes. ¦ Liiga vähe paigutatud surmasid kriiside leidmiseks.
-Prends les décès de ta généalogie (« Depuis l’app »). ¦ Paimk mirtis iš savo genealogijos („Iš programos“). ¦ Ņem nāves gadījumus no savas ģenealoģijas (“No lietotnes”). ¦ Võta surmad oma sugupuust („Rakendusest“).
+Prends les décès de ta généalogie (« Depuis l’app »). ¦ Paimk mirtis iš savo genealogijos („Iš programos“). ¦ Ņem nāves gadījumus no savas ģenealoģijas („No lietotnes“). ¦ Võta surmad oma sugupuust („Rakendusest“).
 LES ANNÉES DE CRISE ¦ KRIZĖS METAI ¦ KRĪZES GADI ¦ KRIISIAASTAD
 Les années de crise de la famille ¦ Šeimos krizės metai ¦ Dzimtas krīzes gadi ¦ Perekonna kriisiaastad
 Les années de crise sur la carte ¦ Krizės metai žemėlapyje ¦ Krīzes gadi kartē ¦ Kriisiaastad kaardil

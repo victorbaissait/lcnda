@@ -3,9 +3,9 @@ fr ¦ lb
 (deviné) ¦ (geroden)
 1 (enfants) ¦ 1 (Kanner)
 1 (parents) ¦ 1 (Elteren)
-16 quartiers ¦ 16 Ahnewopen
+16 quartiers ¦ 16 Vorfueren
 20 ans ¦ 20 Joer
-32 quartiers ¦ 32 Ahnewopen
+32 quartiers ¦ 32 Vorfueren
 8 quartiers (arrière-grands-parents) ¦ 8 Ahnewopen (Urgrousselteren)
 Actes comptés ¦ Gezielten Akten
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Setz d’Virfahren (Sosa-Nr., Numm) an hir Wopen derbäi.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Gekräizte Balken (UpSet)
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Gekräizte Balken (Mengen: {n}, gewisen Kombinatiounen: {k}).
 Blason absent ¦ Wope feelt
 Blasonnement en note (en bas) ¦ Wopebeschreiwung als Notiz (ënnen)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Ahneschwond-Schleifen (Weeër: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Implex-Schleifen (Weeër: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Méi wäit Schleifen net gezeechent: {n} (an F gezielt).
 Branche (paternelle, maternelle) ¦ Zweig (vum Papp, vun der Mamm)
 Branche maternelle ¦ Mammesäit
@@ -47,12 +47,12 @@ Choisis un groupe de noms ou écris un nom. ¦ Wiel e Grupp vun Nimm oder schrei
 Choisis un recensement (commune et année). ¦ Wiel eng Zielung (Gemeng a Joer).
 Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Wiel eng Persoun („Aus der App“) oder schreif d’Schleifen mat der Hand.
 Coefficient aussi en fraction ¦ Koeffizient och als Bruch
-Coefficient de consanguinité de {name} : F = {f} ¦ Inzuchtkoeffizient vun {name}: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ Bluttsverwandtschaftskoeffizient vun {name}: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Gewisen Kombinatiounen (déi gréisst)
 Combinaisons pas montrées : {n} ¦ Net gewisen Kombinatiounen: {n}
 Commune (titre) ¦ Gemeng (Titel)
 Comparer avec le recensement de ¦ Vergläiche mat der Zielung vun
-Consanguinité de l’ancêtre ¦ Inzucht vum Virfar
+Consanguinité de l’ancêtre ¦ Bluttsverwandtschaft vum Virfahr
 Couleur de l’écu (sans image) ¦ Faarf vum Schëld (ouni Bild)
 Couleur des parts ¦ Faarf vun den Deeler
 Couleur du côté maternel ¦ Faarf vun der Mammesäit
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Nëmmen deen nootsten
 Le prénom (2 lettres) ¦ De Virnumm (2 Buschtawen)
 Le recensement de {place} ¦ D’Zielung vun {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ D’8, 16 oder 32 Virfahre vun enger Generatioun, jidderee mat sengem Wopen; en eidelt Schëld: Wope nach ze fannen.
-Les boucles d’implexe (entre les deux parents) ¦ Ahneschwond-Schleifen (tëscht béide Elteren)
-Les boucles d’implexe de {name} ¦ D’Ahneschwond-Schleife vun {name}
+Les boucles d’implexe (entre les deux parents) ¦ Implex-Schleifen (tëscht béiden Elteren)
+Les boucles d’implexe de {name} ¦ D’Implex-Schleife vun {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Déi zwee Elteren vun dëser Persoun sinn net bekannt.
 Les ensembles (2 à 8) : A, B, C… H ¦ D’Mengen (2 bis 8): A, B, C… H
 Les formes du nom ¦ D’Forme vum Numm
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ No Joerhonnert (vum Bestietnes)
 Un point par couple ¦ Ee Punkt pro Koppel
 Un point par personne ¦ Ee Punkt pro Persoun
 🕸 Les liens de ma base ¦ 🕸 D’Verbindungen aus menger Datebank
-Quartiers ¦ Ahnewopen
+Quartiers ¦ Quartieren
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Déi zwee Elteren hu kee gemeinsame Virfahr: keng bekannt Bluttsverwandtschaft (F = 0).

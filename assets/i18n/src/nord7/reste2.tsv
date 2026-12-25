@@ -13,7 +13,7 @@ ADN-Y ¦ Y-DNA
 ADNmt ¦ mtDNA
 Autosomal (atDNA) ¦ Litningabundið (atDNA)
 ADN mitochondrial ¦ Hvatbera-DNA
-Demi-oncle, demi-tante ¦ Hálfföðurbróðir, hálfföðursystir
+Demi-oncle, demi-tante ¦ Hálfbróðir eða hálfsystir foreldris
 vous ¦ þú
 grands-parents ¦ afi og amma
 arrière-arrière-grands-parents (4e génération) ¦ langalangafar og -ömmur (4. kynslóð)
@@ -338,7 +338,7 @@ Ressemblance moyenne — ce n’est pas une preuve ¦ Miðlungs líkindi — þe
 Ressemblance faible — ce n’est pas une preuve ¦ Lítil líkindi — þetta er ekki sönnun
 Affichage des deux photos ¦ Birting beggja myndanna
 Zoomer et déplacer les deux photos ensemble ¦ Þysja og færa báðar myndirnar saman
-Zoomer ¦ Þysja
+Zoomer ¦ Þysja inn
 Toute la photo ¦ Öll myndin
 Toute la photo (double-clic) ¦ Öll myndin (tvísmella)
 Les deux photos : molette pour zoomer, glisser pour déplacer, double-clic pour revoir toute la photo ¦ Báðar myndirnar: skrunhjól til að þysja, draga til að færa, tvísmella til að sjá alla myndina aftur
@@ -474,7 +474,7 @@ CARTE · À IMPRIMER ¦ KORT · TIL PRENTUNAR
 Grande carte à imprimer ¦ Stórt kort til prentunar
 Grande carte à imprimer… ¦ Stórt kort til prentunar…
 Grande carte ¦ Stórt kort
-Cartouche ¦ Skjöldur
+Cartouche ¦ Titilrammi
 Les BORIE ¦ BORIE-fjölskyldan
 Ce qu’on met dessus ¦ Hvað fer á það
 ● Lieux de naissance ¦ ● Fæðingarstaðir
@@ -674,8 +674,8 @@ Les moyennes de ta famille à côté des moyennes françaises de la même époqu
 TA FAMILLE ET LA FRANCE ¦ FJÖLSKYLDAN ÞÍN OG FRAKKLAND
 Lecture impossible. ¦ Ekki hægt að lesa.
 Simple ¦ Einföld
-Scientifique ¦ Vísindaleg
-Ruban ¦ Strimill
+Scientifique ¦ Vísindamaður
+Ruban ¦ Borði
 RUBAN ¦ STRIMILL
 chiffres ¦ tölustafir
 ex. mariage-1925 ¦ t.d. brudkaup-1925

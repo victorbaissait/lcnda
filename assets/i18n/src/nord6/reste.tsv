@@ -100,7 +100,7 @@ ré-enregistrée ¦ išsaugota iš naujo ¦ saglabāts no jauna ¦ uuesti salves
 zoomée ¦ padidinta ¦ pietuvināts ¦ suumitud
 recadrée ¦ apkarpyta ¦ apgriezts ¦ kärbitud
 en partie la même ¦ iš dalies ta pati ¦ daļēji tas pats ¦ osaliselt sama
-autre prise ¦ kitas kadras ¦ cits uzņēmums ¦ teine võte
+autre prise ¦ kitas kadras ¦ cits kadrs ¦ teine võte
 autres couleurs ¦ kitos spalvos ¦ citas krāsas ¦ teised värvid
 Le calcul des empreintes s’est arrêté : {err} ¦ Atspaudų skaičiavimas sustojo: {err} ¦ Nospiedumu aprēķins apstājās: {err} ¦ Sõrmejälgede arvutus peatus: {err}
 Empreintes des photos : <b>{done} / {total}</b> (calcul sur cet ordinateur, par petits paquets — tu peux fermer, ça reprendra). Les résultats se complètent tout seuls. ¦ Nuotraukų atspaudai: <b>{done} / {total}</b> (skaičiuojama šiame kompiuteryje mažais paketais – gali uždaryti, bus pratęsta). Rezultatai papildomi savaime. ¦ Foto nospiedumi: <b>{done} / {total}</b> (aprēķins šajā datorā nelielās paketēs — vari aizvērt, tas turpināsies). Rezultāti papildinās paši. ¦ Fotode sõrmejäljed: <b>{done} / {total}</b> (arvutatakse selles arvutis väikeste osade kaupa — võid sulgeda, see jätkub). Tulemused täienevad ise.
@@ -149,7 +149,7 @@ Corbeille : les autres photos sont retirées de la liste des médias (le fichier
 Plus haut : l’app propose aussi des photos plus retouchées ou plus recadrées (plus de fausses alertes). Plus bas : seulement les doublons évidents. ¦ Aukščiau: programėlė siūlo ir labiau retušuotas ar apkarpytas nuotraukas (daugiau klaidingų įspėjimų). Žemiau: tik akivaizdūs dublikatai. ¦ Augstāk: lietotne piedāvā arī vairāk retušētus vai apgrieztus foto (vairāk viltus brīdinājumu). Zemāk: tikai acīmredzami dublikāti. ¦ Kõrgemal: rakendus pakub ka rohkem retušeeritud või kärbitud fotosid (rohkem valehäireid). Madalamal: ainult ilmsed duplikaadid.
 Pas des doublons ¦ Ne dublikatai ¦ Nav dublikāti ¦ Pole duplikaadid
 Corbeille des doublons ¦ Dublikatų šiukšlinė ¦ Dublikātu atkritne ¦ Duplikaatide prügikast
-＝ Parfaits ¦ ＝ Tobuli ¦ ＝ Pilnīgi ¦ ＝ Täiuslikud
+＝ Parfaits ¦ ＝ Tikslūs ¦ ＝ Precīzi ¦ ＝ Täpsed
 🎨 Retouchés ¦ 🎨 Retušuoti ¦ 🎨 Retušēti ¦ 🎨 Retušeeritud
 ⬚ Recadrés / zoomés ¦ ⬚ Apkarpyti / padidinti ¦ ⬚ Apgriezti / pietuvināti ¦ ⬚ Kärbitud / suumitud
 ↔ Redimensionnés ¦ ↔ Pakeisto dydžio ¦ ↔ Mainīts izmērs ¦ ↔ Suurust muudetud

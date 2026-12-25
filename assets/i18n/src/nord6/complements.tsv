@@ -13,7 +13,7 @@ clerc : {name} ¦ padėjėjas: {name} ¦ palīgs: {name} ¦ notari abi: {name}
 Études de notaire ¦ Notarų biurai ¦ Notāru biroji ¦ Notaribürood
 🏛 Études de notaire ¦ 🏛 Notarų biurai ¦ 🏛 Notāru biroji ¦ 🏛 Notaribürood
 Étude de notaire ¦ Notarų biuras ¦ Notāru birojs ¦ Notaribüroo
-Une étude est un service d’archives de la sorte « Étude de notaire » : ses notaires et clercs, ses dossiers, ses courriers. ¦ Biuras yra „Notarų biuro“ rūšies archyvo tarnyba: jo notarai ir padėjėjai, jo bylos, jo laiškai. ¦ Birojs ir arhīva dienests ar veidu “Notāru birojs”: tā notāri un palīgi, tā lietas, tā vēstules. ¦ Büroo on arhiiviteenus liigiga „Notaribüroo”: selle notarid ja abid, selle toimikud, selle kirjad.
+Une étude est un service d’archives de la sorte « Étude de notaire » : ses notaires et clercs, ses dossiers, ses courriers. ¦ Biuras yra „Notarų biuro“ rūšies archyvo tarnyba: jo notarai ir padėjėjai, jo bylos, jo laiškai. ¦ Birojs ir arhīva dienests ar veidu „Notāru birojs“: tā notāri un palīgi, tā lietas, tā vēstules. ¦ Büroo on arhiiviteenus liigiga „Notaribüroo“: selle notarid ja abid, selle toimikud, selle kirjad.
 ＋ Nouvelle étude ¦ ＋ Naujas biuras ¦ ＋ Jauns birojs ¦ ＋ Uus büroo
 🧩 Regrouper et créer leurs fiches… ¦ 🧩 Sugrupuoti ir sukurti jų korteles… ¦ 🧩 Grupēt un izveidot to kartītes… ¦ 🧩 Rühmita ja loo nende kaardid…
 Chercher une étude, un notaire, une ville… ¦ Ieškok biuro, notaro, miesto… ¦ Meklē biroju, notāru, pilsētu… ¦ Otsi bürood, notarit, linna…
@@ -21,7 +21,7 @@ Département : {d} ¦ Departamentas: {d} ¦ Departaments: {d} ¦ Departemang: {d
 Répond le plus vite ¦ Greičiausiai atsako ¦ Atbild visātrāk ¦ Vastab kõige kiiremini
 Le plus de dossiers ¦ Daugiausia bylų ¦ Visvairāk lietu ¦ Kõige rohkem toimikuid
 Aucune étude de notaire pour l’instant ¦ Kol kas nėra notarų biuro ¦ Pagaidām nav notāru biroja ¦ Notaribürood veel pole
-Une étude est un service d’archives de la sorte « Étude de notaire » : crée-la ici, ou regroupe les notaires tapés à la main dans tes dossiers. ¦ Biuras yra „Notarų biuro“ rūšies archyvo tarnyba: sukurk jį čia arba sugrupuok tavo bylose ranka įrašytus notarus. ¦ Birojs ir arhīva dienests ar veidu “Notāru birojs”: izveido to šeit vai grupē tavās lietās ar roku ierakstītos notārus. ¦ Büroo on arhiiviteenus liigiga „Notaribüroo”: loo see siin või rühmita oma toimikutes käsitsi kirjutatud notarid.
+Une étude est un service d’archives de la sorte « Étude de notaire » : crée-la ici, ou regroupe les notaires tapés à la main dans tes dossiers. ¦ Biuras yra „Notarų biuro“ rūšies archyvo tarnyba: sukurk jį čia arba sugrupuok tavo bylose ranka įrašytus notarus. ¦ Birojs ir arhīva dienests ar veidu „Notāru birojs“: izveido to šeit vai grupē tavās lietās ar roku ierakstītos notārus. ¦ Büroo on arhiiviteenus liigiga „Notaribüroo“: loo see siin või rühmita oma toimikutes käsitsi kirjutatud notarid.
 Aucun notaire noté ¦ Nėra įrašyto notaro ¦ Nav pierakstīta notāra ¦ Notarit pole märgitud
 {a} en cours · {b} clos ¦ {a} vykdoma · {b} baigta ¦ {a} procesā · {b} slēgtas ¦ {a} pooleli · {b} suletud
 {n} en attente ¦ {n} laukia ¦ {n} gaida ¦ {n} ootel
@@ -49,11 +49,11 @@ Aucun courrier relié à cette étude. ¦ Su šiuo biuru nesusietas joks laiška
 « {name} » retiré de l’étude ¦ „{name}“ pašalintas iš biuro ¦ „{name}“ izņemts no biroja ¦ „{name}“ eemaldatud büroost
 Réponse reçue le {d} ¦ Atsakymas gautas {d} ¦ Atbilde saņemta {d} ¦ Vastus saadud {d}
 Courrier remis en attente ¦ Laiškas vėl laukia ¦ Vēstule atkal gaida ¦ Kiri jälle ootel
-Vide : le courrier repasse « en attente ». ¦ Tuščia: laiškas vėl „laukia“. ¦ Tukšs: vēstule atkal “gaida”. ¦ Tühi: kiri on jälle „ootel”.
+Vide : le courrier repasse « en attente ». ¦ Tuščia: laiškas vėl „laukia“. ¦ Tukšs: vēstule atkal „gaida“. ¦ Tühi: kiri on jälle „ootel“.
 Ajouter un notaire ou un clerc ¦ Pridėti notarą ar padėjėją ¦ Pievienot notāru vai palīgu ¦ Lisa notar või abi
 Fiche de personne (facultatif) ¦ Asmens kortelė (neprivaloma) ¦ Personas kartīte (nav obligāta) ¦ Isikukaart (valikuline)
 Jusqu’à (ancien) ¦ Iki (buvęs) ¦ Līdz (bijušais) ¦ Kuni (endine)
-Un notaire qui change d’étude reste nommé dans ses anciens dossiers : mets une date de fin, il passe « ancien ». ¦ Biurą pakeitęs notaras lieka nurodytas savo senose bylose: įrašyk pabaigos datą, ir jis taps „buvęs“. ¦ Notārs, kurš maina biroju, paliek nosaukts savās vecajās lietās: ieraksti beigu datumu, un viņš kļūst “bijušais”. ¦ Bürood vahetav notar jääb oma vanades toimikutes nimetatuks: pane lõppkuupäev ja temast saab „endine”.
+Un notaire qui change d’étude reste nommé dans ses anciens dossiers : mets une date de fin, il passe « ancien ». ¦ Biurą pakeitęs notaras lieka nurodytas savo senose bylose: įrašyk pabaigos datą, ir jis taps „buvęs“. ¦ Notārs, kurš maina biroju, paliek nosaukts savās vecajās lietās: ieraksti beigu datumu, un viņš kļūst „bijušais“. ¦ Bürood vahetav notar jääb oma vanades toimikutes nimetatuks: pane lõppkuupäev ja temast saab „endine“.
 Donne le nom du notaire ou du clerc. ¦ Įrašyk notaro ar padėjėjo vardą. ¦ Ieraksti notāra vai palīga vārdu. ¦ Anna notari või abi nimi.
 Courrier à l’étude ¦ Laiškas biurui ¦ Vēstule birojam ¦ Kiri büroole
 état des recherches ¦ tyrimo būklė ¦ pētījuma stāvoklis ¦ uurimise seis
@@ -73,14 +73,14 @@ initiale {i} ¦ inicialas {i} ¦ iniciālis {i} ¦ initsiaal {i}
 une seule étude de ce nom ¦ tik vienas tokio vardo biuras ¦ tikai viens šāda nosaukuma birojs ¦ ainult üks selle nimega büroo
 Autre étude ¦ Kitas biuras ¦ Cits birojs ¦ Muu büroo
 Laisser en texte ¦ Palikti tekstu ¦ Atstāt kā tekstu ¦ Jäta tekstiks
-{n} noms tapés à la main · rien n’est changé avant « Appliquer ». ¦ {n} ranka įrašyti vardai · niekas nesikeičia iki „Taikyti“. ¦ {n} ar roku ierakstīti vārdi · nekas nemainās pirms “Lietot”. ¦ {n} käsitsi kirjutatud nime · enne „Rakenda” ei muutu midagi.
+{n} noms tapés à la main · rien n’est changé avant « Appliquer ». ¦ {n} ranka įrašyti vardai · niekas nesikeičia iki „Taikyti“. ¦ {n} ar roku ierakstīti vārdi · nekas nemainās pirms „Lietot“. ¦ {n} käsitsi kirjutatud nime · enne „Rakenda“ ei muutu midagi.
 existe ¦ yra ¦ pastāv ¦ on olemas
 plusieurs études possibles ¦ keli galimi biurai ¦ vairāki iespējami biroji ¦ mitu võimalikku bürood
 Sans proposition ¦ Be pasiūlymo ¦ Bez ieteikuma ¦ Ettepanekuta
 ＋ Créer une étude ¦ ＋ Sukurti biurą ¦ ＋ Izveidot biroju ¦ ＋ Loo büroo
 Courriers qui ressemblent à une étude ¦ Laiškai, panašūs į biurą ¦ Vēstules, kas atgādina biroju ¦ Kirjad, mis meenutavad bürood
 pour le délai constaté ¦ pastebėtam laikui ¦ novērotajam laikam ¦ täheldatud aja jaoks
-Les rapprochements ne regardent que le nom de famille (sans « Me », « Maître », « SCP », « Étude », accents) et la ville quand elle est écrite. Deux études du même nom dans deux villes ne sont jamais réunies. Le nom tapé reste dans chaque dossier. ¦ Palyginimas žiūri tik į pavardę (be „Me“, „Maître“, „SCP“, „Étude“, kirčių) ir miestą, kai jis įrašytas. Du to paties vardo biurai dviejuose miestuose niekada nesujungiami. Įrašytas vardas lieka kiekvienoje byloje. ¦ Salīdzināšana skatās tikai uzvārdu (bez “Me”, “Maître”, “SCP”, “Étude”, diakritiskajām zīmēm) un pilsētu, ja tā ierakstīta. Divi viena nosaukuma biroji divās pilsētās nekad netiek apvienoti. Ierakstītais vārds paliek katrā lietā. ¦ Võrdlus vaatab ainult perekonnanime (ilma „Me”, „Maître”, „SCP”, „Étude” ja täppideta) ja linna, kui see on kirjutatud. Kahte sama nimega bürood kahes linnas ei ühendata kunagi. Kirjutatud nimi jääb igasse toimikusse.
+Les rapprochements ne regardent que le nom de famille (sans « Me », « Maître », « SCP », « Étude », accents) et la ville quand elle est écrite. Deux études du même nom dans deux villes ne sont jamais réunies. Le nom tapé reste dans chaque dossier. ¦ Palyginimas žiūri tik į pavardę (be „Me“, „Maître“, „SCP“, „Étude“, kirčių) ir miestą, kai jis įrašytas. Du to paties vardo biurai dviejuose miestuose niekada nesujungiami. Įrašytas vardas lieka kiekvienoje byloje. ¦ Salīdzināšana skatās tikai uzvārdu (bez „Me“, „Maître“, „SCP“, „Étude“, diakritiskajām zīmēm) un pilsētu, ja tā ierakstīta. Divi viena nosaukuma biroji divās pilsētās nekad netiek apvienoti. Ierakstītais vārds paliek katrā lietā. ¦ Võrdlus vaatab ainult perekonnanime (ilma „Me“, „Maître“, „SCP“, „Étude“ ja täppideta) ja linna, kui see on kirjutatud. Kahte sama nimega bürood kahes linnas ei ühendata kunagi. Kirjutatud nimi jääb igasse toimikusse.
 Notaires tapés à la main ¦ Ranka įrašyti notarai ¦ Ar roku ierakstīti notāri ¦ Käsitsi kirjutatud notarid
 Aucun notaire tapé à la main sans fiche. ¦ Nėra ranka įrašyto notaro be kortelės. ¦ Nav ar roku ierakstīta notāra bez kartītes. ¦ Kaardita käsitsi kirjutatud notarit pole.
 Appliquer à {n} noms ({m} dossiers) ¦ Taikyti {n} vardams ({m} bylos) ¦ Lietot {n} vārdiem ({m} lietas) ¦ Rakenda {n} nimele ({m} toimikut)
@@ -96,8 +96,8 @@ Ce notaire n’est pas de cette étude. ¦ Šis notaras ne iš šio biuro. ¦ Š
 Ce dossier n’est pas relié à cette étude. ¦ Ši byla nesusieta su šiuo biuru. ¦ Šī lieta nav saistīta ar šo biroju. ¦ See toimik pole selle bürooga seotud.
 Date de réponse incorrecte. ¦ Neteisinga atsakymo data. ¦ Nepareizs atbildes datums. ¦ Vale vastuse kuupäev.
 Où ranger les études ¦ Kur laikyti biurus ¦ Kur glabāt birojus ¦ Kuhu bürood panna
-Dans 🏛 Services d’archives, sorte « Étude de notaire » ¦ Į 🏛 Archyvo tarnybas, rūšis „Notarų biuras“ ¦ Sadaļā 🏛 Arhīvu dienesti, veids “Notāru birojs” ¦ Jaotisse 🏛 Arhiiviteenused, liik „Notaribüroo”
-Une liste « Études de notaire » à part ¦ Atskiras sąrašas „Notarų biurai“ ¦ Atsevišķs saraksts “Notāru biroji” ¦ Eraldi loend „Notaribürood”
+Dans 🏛 Services d’archives, sorte « Étude de notaire » ¦ Į 🏛 Archyvo tarnybas, rūšis „Notarų biuras“ ¦ Sadaļā 🏛 Arhīvu dienesti, veids „Notāru birojs“ ¦ Jaotisse 🏛 Arhiiviteenused, liik „Notaribüroo“
+Une liste « Études de notaire » à part ¦ Atskiras sąrašas „Notarų biurai“ ¦ Atsevišķs saraksts „Notāru biroji“ ¦ Eraldi loend „Notaribürood“
 Délai constaté ¦ Pastebėtas laikas ¦ Novērotais laiks ¦ Täheldatud aeg
 Moyenne, avec le plus court et le plus long ¦ Vidurkis, su trumpiausiu ir ilgiausiu ¦ Vidējais, ar īsāko un garāko ¦ Keskmine, koos lühima ja pikimaga
 Médiane (moins sensible à une réponse très lente) ¦ Mediana (mažiau jautri labai lėtam atsakymui) ¦ Mediāna (mazāk jutīga pret ļoti lēnu atbildi) ¦ Mediaan (vähem tundlik väga aeglase vastuse suhtes)
@@ -114,7 +114,7 @@ Seulement l’étude ¦ Tik biuras ¦ Tikai birojs ¦ Ainult büroo
 Les propositions de regroupement ¦ Grupavimo pasiūlymai ¦ Grupēšanas ieteikumi ¦ Rühmitamise ettepanekud
 Cochées quand le nom et la ville concordent ¦ Pažymėti, kai vardas ir miestas sutampa ¦ Atzīmēti, kad vārds un pilsēta sakrīt ¦ Märgitud, kui nimi ja linn klapivad
 Toutes décochées ¦ Visi nepažymėti ¦ Visi neatzīmēti ¦ Kõik märkimata
-Le bandeau « notaires sans fiche » ¦ Juosta „notarai be kortelės“ ¦ Josla “notāri bez kartītes” ¦ Riba „kaardita notarid”
+Le bandeau « notaires sans fiche » ¦ Juosta „notarai be kortelės“ ¦ Josla „notāri bez kartītes“ ¦ Riba „kaardita notarid“
 Montré dans la liste des études ¦ Rodoma biurų sąraše ¦ Rādīta biroju sarakstā ¦ Näidatud bürood loendis
 Jamais (on passe par ⋯) ¦ Niekada (per ⋯) ¦ Nekad (caur ⋯) ¦ Mitte kunagi (⋯ kaudu)
 ⚠️ Homonymes ¦ ⚠️ Bendrapavardžiai ¦ ⚠️ Vārdabrāļi ¦ ⚠️ Nimekaimud
@@ -159,7 +159,7 @@ Peu importe le lieu ¦ Vieta nesvarbi ¦ Vieta nav svarīga ¦ Koht pole oluline
 Quand l’afficher ¦ Kada rodyti ¦ Kad rādīt ¦ Millal näidata
 À chaque courrier, appel et questionnaire ¦ Prie kiekvieno laiško, skambučio ir klausimyno ¦ Pie katras vēstules, zvana un anketas ¦ Iga kirja, kõne ja küsimustiku juures
 Au premier contact d’un héritier seulement ¦ Tik pirmą kartą susisiekiant su įpėdiniu ¦ Tikai pirmajā saziņā ar mantinieku ¦ Ainult esimesel kontaktil pärijaga
-Après « ✓ C’est bien lui » ¦ Po „✓ Būtent su juo susisiekiu“ ¦ Pēc “✓ Tieši ar viņu sazinos” ¦ Pärast „✓ Võtan ühendust just temaga”
+Après « ✓ C’est bien lui » ¦ Po „✓ Būtent su juo susisiekiu“ ¦ Pēc „✓ Tieši ar viņu sazinos“ ¦ Pärast „✓ Võtan ühendust just temaga“
 L’alerte revient au prochain contact ¦ Įspėjimas grįžta kito kontakto metu ¦ Brīdinājums atgriežas nākamajā saziņā ¦ Hoiatus naaseb järgmisel kontaktil
 Elle ne revient plus dans ce dossier ¦ Šioje byloje nebegrįžta ¦ Šajā lietā vairs neatgriežas ¦ Selles toimikus enam ei naase
 Où chercher l’homonyme ¦ Kur ieškoti bendrapavardžio ¦ Kur meklēt vārdabrāli ¦ Kust nimekaimu otsida

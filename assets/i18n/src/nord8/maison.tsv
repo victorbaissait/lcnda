@@ -178,7 +178,7 @@ Métal, acier ¦ Metal, çelik
 Fonte, fer forgé ¦ Dökme demir, ferforje
 Laiton, bronze, doré ¦ Pirinç, bronz, yaldız
 Zinc, fer-blanc ¦ Çinko, teneke
-Pierre ¦ Taş
+Pierre ¦ Pierre
 Marbre ¦ Mermer
 Grès, terre cuite ¦ Taş çanak, pişmiş toprak
 Faïence, porcelaine, émail ¦ Fayans çanak, porselen, emaye
@@ -198,7 +198,7 @@ Barreaux de bois ¦ Ahşap korkuluk çubukları
 Métal (barreaux fins) ¦ Metal (ince çubuklar)
 Muret plein ¦ Dolu alçak duvar
 Métiers, ferme ¦ Meslekler, çiftlik
-Extérieur ¦ Dış mekân
+Extérieur ¦ Açık hava
 sa chambre ¦ yatak odası
 né ici ¦ burada doğdu
 née ici ¦ burada doğdu
@@ -211,7 +211,7 @@ locataire ¦ kiracı
 fermier ¦ kiracı çiftçi
 domestique ¦ hizmetkâr
 servante ¦ hizmetçi kadın
-valet ¦ uşak
+valet ¦ ırgat
 nourrice ¦ sütanne
 pensionnaire ¦ pansiyoner
 atelier ¦ atölye
@@ -337,7 +337,7 @@ Dans la largeur ¦ Enine
 Est – ouest ¦ Doğu – batı
 Nord – sud ¦ Kuzey – güney
 Débord ¦ Saçak taşması
-Couverture ¦ Çatı örtüsü
+Couverture ¦ Kapak
 Tuiles canal ¦ Oluklu kiremit
 Tuiles plates ¦ Düz kiremit
 Tuiles vernissées ¦ Sırlı kiremit
@@ -1228,7 +1228,7 @@ Buffet ¦ Büfe
 Vaisselier ¦ Tabaklık
 Horloge comtoise ¦ Comtoise saat
 Piano droit ¦ Duvar piyanosu
-Bibliothèque ¦ Kitaplık
+Bibliothèque ¦ Kütüphane
 Cheminée ¦ Şömine
 Poêle à bois ¦ Odun sobası
 Tapis ¦ Halı
@@ -1319,7 +1319,7 @@ Chaise cannée ¦ Hasır örgülü sandalye
 Jardinière ¦ Çiçeklik
 Cage à oiseaux ¦ Kuş kafesi
 Aquarium ¦ Akvaryum
-Console ¦ Konsol
+Console ¦ Konsol masa
 Bonheur-du-jour ¦ Bonheur-du-jour (yazı masası)
 Canapé-lit, clic-clac ¦ Çekyat
 Potager (fourneau maçonné) ¦ Taş ocak (örme fırın)

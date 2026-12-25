@@ -874,7 +874,7 @@ Circuit remis à faire. ¦ Maršrutas grąžintas į atliktinus. ¦ Maršruts at
 cette personne seulement ¦ tik šis asmuo ¦ tikai šī persona ¦ ainult see isik
 et ses ascendants ¦ ir jo protėviai ¦ un viņa senči ¦ ja tema esivanemad
 et ses descendants ¦ ir jo palikuonys ¦ un viņa pēcnācēji ¦ ja tema järeltulijad
-sur ¦ per ¦ uz ¦ üle
+sur ¦ iš ¦ no ¦ üle
 Modifier le circuit ¦ Redaguoti maršrutą ¦ Rediģēt maršrutu ¦ Muuda ringreisi
 Nouveau circuit ¦ Naujas maršrutas ¦ Jauns maršruts ¦ Uus ringreis
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Brive-la-Gaillarde (viešbutis, svečių namai…) ¦ Brive-la-Gaillarde (viesnīca, viesu nams…) ¦ Brive-la-Gaillarde (hotell, külalistemaja…)
@@ -1147,7 +1147,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Ieškoti… (vardas, sla
 Déporté ¦ Deportuotas ¦ Deportēts ¦ Küüditatud
 Date d’entrée en résistance ¦ Įsitraukimo į Pasipriešinimą data ¦ Iestāšanās datums Pretošanās kustībā ¦ Vastupanuliikumisega liitumise kuupäev
 =résistant ¦ rezistentas|rezistentai|rezistentų ¦ pretošanās kustības dalībnieki|pretošanās kustības dalībnieks|pretošanās kustības dalībnieki ¦ vastupanuliikumise liige|vastupanuliikumise liiget
-arrêté ¦ suimtas ¦ arestēts ¦ arreteeritud
+arrêté ¦ sustabdyta ¦ apturēts ¦ peatatud
 Aucun résistant ne correspond ¦ Neatitinka nė vienas rezistentas ¦ Neviens pretošanās kustības dalībnieks neatbilst ¦ Ükski vastupanuliikumise liige ei vasta
 Un nom, une cote, un titre ¦ Vardas, šifras, pavadinimas ¦ Vārds, šifrs, nosaukums ¦ Nimi, säilikutähis, pealkiri
 Un récit, une transcription, des souvenirs ¦ Pasakojimas, transkripcija, prisiminimai ¦ Stāsts, transkripcija, atmiņas ¦ Jutustus, transkriptsioon, mälestused
@@ -1227,7 +1227,7 @@ résolue ¦ išspręsta ¦ atrisināts ¦ lahendatud
 Les signatures relevées. ¦ Rasti parašai. ¦ Atrastie paraksti. ¦ Leitud allkirjad.
 Ce que la personne a créé. ¦ Ką asmuo sukūrė. ¦ Ko persona radīja. ¦ Mida isik lõi.
 Où elle se trouve ¦ Kur ji yra ¦ Kur tā atrodas ¦ Kus see asub
-écrit ¦ parašyta ¦ rakstīts ¦ kirjutatud
+écrit ¦ raštas ¦ raksti ¦ kiri
 Les biens inventoriés. ¦ Inventorizuotas turtas. ¦ Inventarizētā manta. ¦ Inventeeritud vara.
 Le garde ¦ Saugo ¦ Glabā ¦ Hoiab
 Les originaux gardés dans la famille. ¦ Šeimoje saugomi originalai. ¦ Ģimenē glabātie oriģināli. ¦ Perekonnas hoitavad originaalid.

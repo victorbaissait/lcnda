@@ -42,7 +42,7 @@ Places connues ¦ Þekkt sæti
 places connues ¦ þekkt sæti
 Personnes différentes ¦ Ólíkir einstaklingar
 Implexe ¦ Forfeðrahrun
-IMPLEXE ¦ FORFEÐRAHRUN
+IMPLEXE ¦ Forfeðrahrun
 Implexe cumulé ¦ Uppsafnað forfeðrahrun
 implexe global ¦ heildarforfeðrahrun
 ancêtres différents ¦ ólíkir forfeður
@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Leita að gra
 Seulement ceux posés quelque part ¦ Aðeins þau sem eru sett einhvers staðar
 Posés quelque part ¦ Sett einhvers staðar
 Posé nulle part pour l’instant ¦ Hvergi sett enn
-Courbe ¦ Línurit
+Courbe ¦ Lína
 Aire ¦ Flatarrit
 Anneau ¦ Hringur
 Camembert ¦ Kökurit
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ ekki telja tóma reiti
 Les étapes viennent ¦ Áfangarnir koma
 écrites à la main ¦ skrifaðir í höndunum
 des événements d’une personne ¦ úr atburðum einstaklings
-Présentation ¦ Framsetning
+Présentation ¦ Uppsetning
 par date ¦ eftir dagsetningu
 dans l’ordre écrit ¦ í skrifaðri röð
 Hauteur de la carte ¦ Hæð kortsins
@@ -853,7 +853,7 @@ Aucune observation. ¦ Engin athugun.
 Zone fréquentée ¦ Svæði sem er notað
 enveloppe des points vus ¦ útlína punktanna sem sáust
 Il faut au moins 3 points pour une zone. ¦ Svæði þarf að minnsta kosti 3 punkta.
-Délai ¦ Tímamörk
+Délai ¦ Tími á milli
 Ce qu’il faisait ¦ Það sem það var að gera
 Vu par ¦ Séð af
 Avec qui ¦ Með hverjum
@@ -1044,7 +1044,7 @@ En France, l’examen des caractéristiques génétiques d’une personne n’es
 <b>Personnes vivantes</b> : les noms, cM et contacts de correspondances sont des données personnelles. Garde-les pour ta recherche, ne les publie pas sans accord. ¦ <b>Lifandi fólk</b>: nöfn, cM og tengiliðaupplýsingar samsvarana eru persónuupplýsingar. Geymdu þær fyrir rannsóknina þína, birtu þær ekki án samþykkis.
 Textes officiels ¦ Opinberir textar
 Lire la mise en garde complète et les textes officiels → ¦ Lesa alla aðvörunina og opinberu textana →
-Commencer ¦ Að byrja
+Commencer ¦ Byrja
 Lis la <button type="button" class="link-button" data-dna-go="law">mise en garde sur la loi française</button>. ¦ Lestu <button type="button" class="link-button" data-dna-go="law">aðvörunina um frönsk lög</button>.
 « 🧬 Mes tests » : ajoute le test d’une personne (société, type, haplogroupes, origines). ¦ „🧬 Prófin mín“: bættu við prófi einstaklings (fyrirtæki, tegund, hápgerðir, uppruni).
 « 👥 Correspondances » : importe le fichier CSV de la société, ou ajoute-les à la main. ¦ „👥 Samsvaranir“: fluttu inn CSV-skrá fyrirtækisins, eða bættu þeim við í höndunum.
@@ -1099,7 +1099,7 @@ Parent / enfant ¦ Foreldri / barn
 Frère ou sœur ¦ Bróðir eða systir
 Demi-frère ou demi-sœur ¦ Hálfbróðir eða hálfsystir
 Grand-parent / petit-enfant ¦ Afi eða amma / barnabarn
-Oncle, tante / neveu, nièce ¦ Föðurbróðir, móðursystir… / systkinabarn
+Oncle, tante / neveu, nièce ¦ Föður- eða móðurbróðir, föður- eða móðursystir / bróður- eða systurbarn
 Arrière-grand-parent ¦ Langafi eða langamma
 Grand-oncle, grand-tante ¦ Afabróðir, ömmusystir…
 Cousin germain (1C) ¦ Systkinabarn (1C)
@@ -1170,7 +1170,7 @@ Ancêtre supposé ¦ Ætlaður forfaðir
 ♂ ADN-Y — lignée paternelle directe ¦ ♂ Y-DNA — bein föðurlína
 ♀ ADN mitochondrial — lignée maternelle directe ¦ ♀ Hvatbera-DNA — bein móðurlína
 ✕ ADN-X — ancêtres possibles ¦ ✕ X-DNA — mögulegir forfeður
-Endogamie et implexe ¦ Innræktun og forfeðrahrun
+Endogamie et implexe ¦ Innangifting og forfeðrahrun
 Placer une correspondance ¦ Að staðsetja samsvörun
 Confidentialité et éthique ¦ Persónuvernd og siðfræði
 Colonnes du tableau des correspondances ¦ Dálkar samsvaranatöflunnar
@@ -1521,7 +1521,7 @@ Les jauges ¦ Mælarnir
 Les lignes ¦ Línurnar
 Un symbole vaut ¦ Eitt tákn jafngildir
 Taille des symboles ¦ Stærð táknanna
-Légende ¦ Skýringar
+Légende ¦ Myndatexti
 En bas ¦ Neðst
 Couleurs par défaut ¦ Sjálfgefnir litir
 Sépia (ancien) ¦ Sepía (gamaldags)
@@ -1615,7 +1615,7 @@ La route en diligence ¦ Leiðin með póstvagninum
 Sons fabriqués par l’ordinateur, libres de droits. ¦ Hljóð búin til af tölvunni, án höfundarréttargjalda.
 Montrer les cartes postales anciennes à l’endroit qu’elles montrent (avec la direction de la vue) ¦ Sýna gömul póstkort á staðnum sem þau sýna (með sjónarstefnunni)
 ＋ Nouvelle couche ¦ ＋ Nýtt lag
-Départements ¦ Umdæmi
+Départements ¦ Sýslur
 Grandes régions ¦ Stórir landshlutar
 Grandes régions (NUTS 1) ¦ Stórir landshlutar (NUTS 1)
 Régions (NUTS 2) ¦ Landshlutar (NUTS 2)
@@ -1685,7 +1685,7 @@ Départ (lieu) ¦ Brottför (staður)
 Arrivée (lieu) ¦ Koma (staður)
 Hauteur au plus ¦ Hámarkshæð
 Clic : ouvrir la fiche ¦ Smellur: opna spjaldið
-Oncle ou tante ¦ Föðurbróðir/móðurbróðir eða föðursystir/móðursystir
+Oncle ou tante ¦ Föður- eða móðursystkini
 Père ou mère ¦ Faðir eða móðir
 Autre lien (ou inconnu) ¦ Önnur tengsl (eða óþekkt)
 Autre prénom ¦ Annað skírnarnafn

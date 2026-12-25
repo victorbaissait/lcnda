@@ -1,0 +1,540 @@
+fr ¦ hr ¦ sl
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Uvećaj na provinciju… ¦ 📍 Približaj na pokrajino…
+Suisse entière ¦ Cijela Švicarska ¦ Vsa Švica
+📍 Zoomer sur un canton… ¦ 📍 Uvećaj na kanton… ¦ 📍 Približaj na kanton…
+Luxembourg entier ¦ Cijeli Luksemburg ¦ Ves Luksemburg
+Europe entière ¦ Cijela Europa ¦ Vsa Evropa
+Scandinavie ¦ Skandinavija ¦ Skandinavija
+Europe centrale ¦ Srednja Europa ¦ Srednja Evropa
+Balkans ¦ Balkan ¦ Balkan
+Limites des départements par-dessus les communes ¦ Granice départements iznad općina ¦ Meje departmajev čez občine
+Limites des provinces par-dessus les communes ¦ Granice provincija iznad općina ¦ Meje pokrajin čez občine
+Limites des cantons par-dessus les communes ¦ Granice kantona iznad općina ¦ Meje kantonov čez občine
+Mes deux couleurs… ¦ Moje dvije boje… ¦ Svoji dve barvi…
+Couleur de la classe 1 ¦ Boja klase 1 ¦ Barva razreda 1
+Couleur de la classe 2 ¦ Boja klase 2 ¦ Barva razreda 2
+Couleur de la classe 3 ¦ Boja klase 3 ¦ Barva razreda 3
+Couleur de la classe 4 ¦ Boja klase 4 ¦ Barva razreda 4
+Couleur de la classe 5 ¦ Boja klase 5 ¦ Barva razreda 5
+Couleur de la classe 6 ¦ Boja klase 6 ¦ Barva razreda 6
+Couleur de la classe 7 ¦ Boja klase 7 ¦ Barva razreda 7
+Couleur de la classe 8 ¦ Boja klase 8 ¦ Barva razreda 8
+Couleur de la classe 9 ¦ Boja klase 9 ¦ Barva razreda 9
+Mes seuils… ¦ Moji pragovi… ¦ Svoji pragovi…
+Mes seuils (ex. 5; 10; 50) ¦ Moji pragovi (npr. 5; 10; 50) ¦ Svoji pragovi (npr. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Skupina (boja, neobvezno) ¦ Skupina (barva, neobvezno)
+Lien (cousins germains…) ¦ Veza (prvi rođaci…) ¦ Sorodstvo (bratranca …)
+A (ligne) ¦ A (redak) ¦ A (vrstica)
+B (colonne) ¦ B (stupac) ¦ B (stolpec)
+Couleur de A ¦ Boja za A ¦ Barva za A
+Lissage (vide = automatique) ¦ Zaglađivanje (prazno = automatski) ¦ Glajenje (prazno = samodejno)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Krugovi (km, npr. 5, 10, 20, 50) ¦ Krogi (km, npr. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Mogući (prazno = 2, 4, 8…) ¦ Možni predniki (prazno = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Udvostručenje (1, 4, 16, 64…) ¦ Podvojitev (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Smrt u mladosti: prije … godina ¦ Umrl mlad: pred … leti
+Morts avant 1 an ¦ Umrli prije 1 godine ¦ Umrli pred 1. letom
+Morts jeunes ¦ Umrli u mladosti ¦ Mladi umrli
+Tranches de ¦ Razredi od ¦ Razredi po
+Distance moyenne ¦ Prosječna udaljenost ¦ Povprečna razdalja
+Naissance : sourcée ¦ Rođenje: s izvorom ¦ Rojstvo: z virom
+Naissance : sans source ¦ Rođenje: bez izvora ¦ Rojstvo: brez vira
+Naissance : manquante ¦ Rođenje: nedostaje ¦ Rojstvo: manjka
+Mariage : sourcée ¦ Vjenčanje: s izvorom ¦ Poroka: z virom
+Mariage : sans source ¦ Vjenčanje: bez izvora ¦ Poroka: brez vira
+Mariage : manquante ¦ Vjenčanje: nedostaje ¦ Poroka: manjka
+Décès : sourcée ¦ Smrt: s izvorom ¦ Smrt: z virom
+Décès : sans source ¦ Smrt: bez izvora ¦ Smrt: brez vira
+Décès : manquante ¦ Smrt: nedostaje ¦ Smrt: manjka
+# oublie-option
+Couleur « Dépouillé » ¦ Boja „Indeksirano” ¦ Barva »Indeksirano«
+Couleur « Vu, rien trouvé » ¦ Boja „Pregledano, ništa pronađeno” ¦ Barva »Pregledano, nič najdeno«
+Couleur « À faire » ¦ Boja „Za napraviti” ¦ Barva »Za opraviti«
+Couleur « Acte trouvé (source) » ¦ Boja „Matični zapis pronađen (izvor)” ¦ Barva »Matični vpis najden (vir)«
+Correspondance (cousin) ¦ Podudaranje (rođak) ¦ Ujemanje (bratranec)
+Logarithmique (petits cM lisibles) ¦ Logaritamska (male cM čitljive) ¦ Logaritemsko (male cM so berljive)
+Lissage (0 = automatique) ¦ Zaglađivanje (0 = automatski) ¦ Glajenje (0 = samodejno)
+Trait de chaque ligne ¦ Debljina svake linije ¦ Črta vsake vrstice
+Chiffre (facultatif) ¦ Brojka (neobavezno) ¦ Številka (neobvezno)
+Toujours (sans se chevaucher) ¦ Uvijek (bez preklapanja) ¦ Vedno (brez prekrivanja)
+Chaque image montre ¦ Svaka slika prikazuje ¦ Vsaka slika prikazuje
+Grand secteur (12) ¦ Veliki sektor (12) ¦ Velik sektor (12)
+Nombre de mentions ¦ Broj spominjanja ¦ Število omemb
+Elles se rencontrent ¦ Spajaju se ¦ Veji se srečata
+Curseur ▶ ¦ Klizač ▶ ¦ Drsnik ▶
+Bleu / rose ¦ Plava / ružičasta ¦ Modra / roza
+Premier chiffre (↑) ¦ Prva brojka (↑) ¦ Prva številka (↑)
+Commune (sans regrouper) ¦ Općina (bez grupiranja) ¦ Občina (brez združevanja)
+Dates de vie ¦ Datumi života ¦ Datumi življenja
+Quartier (0, 1, 2…) ¦ Kvartir (0, 1, 2…) ¦ Četrt (0, 1, 2…)
+Combien de quartiers ¦ Koliko kvartira ¦ Koliko četrti
+Ancienne commune ¦ Bivša općina ¦ Nekdanja občina
+Disparue (fusion) ¦ Nestala (spajanje) ¦ Ukinjena (združitev)
+Autre valeur ¦ Druga vrijednost ¦ Druga vrednost
+Couleurs bien distinctes ¦ Jasno različite boje ¦ Jasno ločljive barve
+Archives municipales ¦ Općinski arhivi ¦ Občinski arhivi
+De face ¦ Spreda ¦ Od spredaj
+Nombre de billes ¦ Broj kuglica ¦ Število kroglic
+pers. ¦ osob. ¦ osb.
+Égale ¦ Jednaka ¦ Enako
+Rail gris sous chaque barre ¦ Siva traka ispod svake trake ¦ Siva podlaga pod vsako palico
+Proportion (courbes comparables) ¦ Razmjer (usporedive krivulje) ¦ Sorazmerno (primerljive krivulje)
+Tige ¦ Stabljika ¦ Stebelce
+Bien droit ¦ Potpuno ravno ¦ Popolnoma ravno
+Nom (mois, heure…) ¦ Naziv (mjesec, sat…) ¦ Ime (mesec, ura…)
+Autres liens (implexe : doubles cousins…) ¦ Ostale veze (implex: dvostruki rođaci…) ¦ Druge povezave (implex: dvojni bratranci…)
+Possibles (vide = 1, 2, 4…) ¦ Mogući (prazno = 1, 2, 4…) ¦ Možnosti (prazno = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Potječe iz (prazno = pogođeno) ¦ Izvira iz (prazno = uganjeno)
+Hauteur du dessin (vide = toute seule) ¦ Visina crteža (prazno = automatski) ¦ Višina risbe (prazno = samodejno)
+Testeur ¦ Testirani ¦ Testiranec
+Des ronds (taille = valeur) ¦ Krugovi (veličina = vrijednost) ¦ Krogi (velikost = vrednost)
+Légende : case normale ¦ Legenda: obično polje ¦ Legenda: običajna celica
+Légende : bleu clair ¦ Legenda: svijetloplava ¦ Legenda: svetlo modra
+Légende : bleu ¦ Legenda: plava ¦ Legenda: modra
+# oublie-option
+Légende : noir ¦ Legenda: crno ¦ Legenda: črna
+Légende : pointillé ¦ Legenda: točkasto ¦ Legenda: pikčasta
+Légende : rayé ¦ Legenda: prugasto ¦ Legenda: črtasta
+# oublie-app-js-211
+Archive papier ¦ Papirni arhiv ¦ Papirni arhiv
+Archive bleu ¦ Plavi arhiv ¦ Modri arhiv
+Archive vert ¦ Zeleni arhiv ¦ Zeleni arhiv
+Archive rouge ¦ Crveni arhiv ¦ Rdeči arhiv
+Archive violet ¦ Ljubičasti arhiv ¦ Vijolični arhiv
+Archive orange ¦ Narančasti arhiv ¦ Oranžni arhiv
+Saumon clair ¦ Svijetlo lososova ¦ Svetlo lososova
+Jaune doux ¦ Blago žuta ¦ Mehko rumena
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Glumac, glumica, izvođač ¦ Igralec, igralka, performer
+Architecte ¦ Arhitekt ¦ Arhitekt
+Écrivain · journaliste ¦ Pisac · novinar ¦ Pisatelj · novinar
+Alpiniste ¦ Alpinist ¦ Alpinist
+Explorateur ¦ Istraživač ¦ Raziskovalec
+Savoir ¦ Znanje ¦ Znanje
+Inventeur ¦ Izumitelj ¦ Izumitelj
+Vie publique ¦ Javni život ¦ Javno življenje
+Homme / femme politique ¦ Političar / političarka ¦ Politik / političarka
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Oznaka (favorit) ¦ Zaznamek (priljubljeno)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Oznake statusa (Sosa, živ, praćen…) ¦ Statusne pike (Sosa, živ, spremljan…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ TEKST ¦ BESEDILO
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Gumbi bez sjene ¦ Gumbi brez sence
+Onglets de classeur ¦ Kartice registratora ¦ Zavihki map
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 Popisi stanovništva SocFace (FranceArchives) ¦ 🧾 Popisi SocFace (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ čet. ¦ čet.
+ven. ¦ pet. ¦ pet.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Moji podaci o istraživanju ¦ 📊 Moji raziskovalni podatki
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Povratci (ponovni ulov) ¦ 📊 Vrnitve (ponovni ulov)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Škorpion ¦ Škorpijon
+Lyre ¦ Lira ¦ Lira
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Težište po generacijama ¦ Središče teže po generacijah
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Sanatoriji ¦ Sanatoriji
+Hippodromes ¦ Hipodromi ¦ Dirkališča
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Galerija: zastave zapadne Europe ¦ 🚩 Galerija: zastave Zahodne Evrope
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Galerija: zastave sjeverne Europe ¦ 🚩 Galerija: zastave Severne Evrope
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Galerija: zastave središnje Europe ¦ 🚩 Galerija: zastave Srednje Evrope
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Galerija: zastave južne Europe i Balkana ¦ 🚩 Galerija: zastave Južne Evrope in Balkana
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Galerija: zastave istočne Europe ¦ 🚩 Galerija: zastave Vzhodne Evrope
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Galerija: zastave Amerike ¦ 🚩 Galerija: zastave Amerik
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Galerija: zastave Azije ¦ 🚩 Galerija: zastave Azije
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Galerija: zastave Afrike ¦ 🚩 Galerija: zastave Afrike
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Galerija: zastave Oceanije ¦ 🚩 Galerija: zastave Oceanije
+# oublie-heritage-lot8-ciel-m
+thermes ¦ termalne kupelji ¦ terme
+# oublie-heritage-telech-b-vi
+fontaine ¦ fontana ¦ vodnjak
+# oublie-heritage-telech-b-vi
+lavoir ¦ perilište ¦ pralnica
+puits ¦ bunar ¦ vodnjak
+# oublie-app-ui-js-8
+recueils ¦ zbirke ¦ zbirke
+# oublie-heritage-telech-b-vi
+calvaire ¦ raspelo ¦ kalvarija
+oratoire ¦ kapelica ¦ kapelica
+pigeonnier ¦ golubinjak ¦ golobnjak
+borne ¦ kilometarski kamen ¦ kilometrski kamen
+douane ¦ carina ¦ carina
+octroi ¦ gradarina ¦ mestna trošarina
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Kromosomi ¦ Kromosomi
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Moji podaci o istraživanju ¦ Moje raziskovalne številke
+# oublie-look_formes
+Pleins ¦ Puni ¦ Polno
+# oublie-raccourcis
+clic ¦ klik ¦ klik
+# oublie-design_sheets
+Bandeau photo large ¦ Široka fotografska traka ¦ Široki fotografski trak
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Redoslijed rubrika s desne strane otvorene slike. Skrivena rubrika zadržava što je u njoj upisano: jednostavno se više ne prikazuje. ¦ Vrstni red razdelkov desno od odprte slike. Skriti razdelek ohrani, kar je v njem zapisano: le ni več prikazan.
+# oublie-controle
+alertes ¦ upozorenja ¦ opozorila
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged) je format koji svi programi za rodoslovlje znaju čitati: upravo ga treba koristiti kad svoje stablo šalješ rođaku ili ga objavljuješ na Geneanetu. ¦ GEDCOM (.ged) je format, ki ga znajo brati vsi programi za rodoslovje: prav tega potrebuješ, če želiš poslati svoje drevo sorodniku ali ga dati na Geneanet.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Kopija stabla koju otvaraš dvostrukim klikom, bez aplikacije i interneta. Ništa se u njoj ne može mijenjati; žive osobe i povjerljivi zapisi nisu uključeni. ¦ Kopija drevesa, ki se odpre z dvojnim klikom, brez aplikacije in brez interneta. Vanjo ničesar ni mogoče spreminjati; živih oseb in zaupnih zapisov ni vanjo.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Drugi programi i stranice čitaju tvoje rodoslovlje: Geneanet, Gramps, FamilySearch, tvoj kalendar, tvoji kontakti, Google Earth, Obsidian, Gephi. Za datoteku koju dijeliš, žive osobe i povjerljivi zapisi skriveni su kao u GEDCOM-u „za dijeljenje”. ¦ Drugi programi in spletna mesta berejo tvoje rodoslovje: Geneanet, Gramps, FamilySearch, tvoj koledar, tvoji stiki, Google Earth, Obsidian, Gephi. Pri datoteki za deljenje so živi ljudje in zaupni zapisi skriti, kot v GEDCOM-u »za deljenje«.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Sve izvore iz tvoje baze, za Zotero, EndNote, JabRef ili obradu teksta: naslov, autore, izdavača ili arhivsku službu, datum, adresu, signaturu, bilješke. Dijakritički znakovi ostaju kakvi jesu. ¦ Vsi viri iz tvoje baze za Zotero, EndNote, JabRef ali urejevalnik besedil: naslov, avtorji, založnik ali arhivska služba, datum, spletni naslov, signatura, opombe. Šumniki ostanejo šumniki.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Redoslijed stabla prati Sosa-brojeve (preci) ili d’Aboville-brojeve (potomci): osoba, zatim roditelji, djedovi i bake… ¦ Vrstni red drevesa sledi številkam Sosa (predniki) ali številkam d'Aboville (potomci): oseba, njeni starši, njeni stari starši …
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Jedan zapis po stranici: svaka osoba počinje na vrhu stranice. Zapisi se nižu jedan za drugim, pa knjiga ima manje stranica. ¦ En zapis na stran: vsaka oseba se začne na vrhu strani. Zaporedoma: zapisi si sledijo in knjiga ima manj strani.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Datoteka se najprije čita: vidiš koliko će osoba, obitelji, mjesta i izvora dodati te odakle dolazi (Gramps, Ancestry, MyHeritage…). Sve se dodaje uz tvoju bazu; odmah nakon toga „↶ Poništi” sve uklanja. Za stablo rođaka „Spoji stablo” najprije uspoređuje zapis po zapis. ¦ Datoteka se najprej prebere: vidiš, koliko oseb, družin, krajev in virov bo dodala ter od kod prihaja (Gramps, Ancestry, MyHeritage …). Vse se doda ob tvoji bazi; takoj za tem »↶ Razveljavi« vse odstrani. Za drevo sorodnika »Združi drevo« najprej primerja zapis za zapisom.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Datoteke koje nisu stabla: zapisi nekog društva, Excel tablica tvoje obitelji, bibliografske reference, mjesta iz Google Earth. Svaka se najprije čita: vidiš što će ući, ispraviš stupce, a odmah nakon toga „↶ Poništi” sve uklanja. ¦ Datoteke, ki niso drevesa: indeksi vpisov društva, preglednica Excel tvoje družine, bibliografske reference, kraji iz Google Earth. Vsaka se najprej prebere: vidiš, kaj bo vstopilo, popraviš stolpce, in takoj za tem »↶ Razveljavi« vse odstrani.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ „Baza” je datoteka koja sadrži cijelu jednu rodoslovnu. Možeš imati više njih (svoju, onu jednog prijatelja) i prelaziti s jedne na drugu; ništa se ne miješa. ¦ »Baza« je datoteka, ki vsebuje celo rodoslovje. Imaš jih lahko več (tvojo, prijateljevo) in preklapljaš med njimi; nič se ne pomeša.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Čita datoteku, ništa ne uvozeći, i popisuje što nije u redu (pokvarene veze, kodiranje, verzija): korisno kad uvoz ne uspije ili se čini nepotpunim. ¦ Prebere datoteko, ne da bi kaj uvozila, in našteje, kaj ni v redu (zlomljene povezave, kodiranje, različica): uporabno, ko uvoz ne uspe ali se zdi nepopoln.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Datoteka se najprije analizira: vidiš koliko osoba, obitelji i izvora sadrži prije potvrde. Za dodavanje rođakova stabla u svoju bazu bez duplikata koristi radije „Spoji stablo”. ¦ Datoteka se najprej analizira: vidiš, koliko oseb, družin in virov vsebuje, preden potrdiš. Če želiš dodati drevo sorodnika v svojo bazo brez podvojitev, raje uporabi »Združi drevo«.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Datoteka .ged izvezena iz programa rođaka (Geneanet, Heredis, Ancestry…). Samo se uspoređuje: ništa ne ulazi u tvoju bazu prije nego sve provjeriš i potvrdiš. ¦ Datoteka .ged, izvožena iz programa sorodnika (Geneanet, Heredis, Ancestry …). Samo primerja se: v tvojo bazo ne vstopi nič, dokler vsega ne preveriš in potrdiš.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Pretvarači za istraživanje ¦ Pretvorniki za raziskovanje
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ U provjeri baze ¦ ✅ V preverjanju baze
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Mjesta događaja koja na taj datum nisu bila (ili više nisu bila) općina, u 📍 Mjesta. ¦ Kraji dogodkov, ki na ta datum niso bili (ali niso več) občina, v 📍 Kraji.
+📅 Dans la fenêtre d’un événement ¦ 📅 U prozoru događaja ¦ 📅 V oknu dogodka
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Mala upozorenja ispod polja „Mjesto”, s općinom tog vremena. ¦ Pod poljem »Kraj« majhno opozorilo z občino tistega časa.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 U „Što se njega tiče” ¦ 🔎 V »Kar zadeva njega«
+Les communes de l’époque des actes de la personne. ¦ Općine tog vremena iz zapisa osobe. ¦ Občine iz časa listin osebe.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Bez podsjetnika ¦ Brez opomnika
+Tous les mois ¦ Svaki mjesec ¦ Vsak mesec
+Tous les 3 mois ¦ Svaka 3 mjeseca ¦ Vsake 3 mesece
+Tous les 6 mois ¦ Svakih 6 mjeseci ¦ Vsakih 6 mesecev
+Tous les ans ¦ Svake godine ¦ Vsako leto
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Na Geneanetu otvori „Moje stablo”, zatim „Uvezi GEDCOM datoteku” (ažuriranje Gedcom). ¦ Na Geneanetu odpri »Moje drevo«, nato »Uvozi datoteko GEDCOM« (posodobitev Gedcom).
+Choisis le fichier que l’app vient de préparer. ¦ Odaberi datoteku koju je aplikacija upravo pripremila. ¦ Izberi datoteko, ki jo je aplikacija pravkar pripravila.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Pazi na izbor koji Geneanet nudi: „Zamijeni stablo” briše ono što je u njemu; „Dodaj granu” to zadržava. Ako nisi siguran, zatraži pomoć na Geneanetu. ¦ Pozor na izbiro, ki jo ponudi Geneanet: »Zamenjaj drevo« izbriše, kar je tam; »Dodaj vejo« to ohrani. Če nisi gotov, prosi Geneanet za pomoč.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Žive osobe i povjerljivi zapisi ostaju skriveni („Živa osoba”). ¦ Živi ljudje in zaupni zapisi ostanejo skriti (»Živa oseba«).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Na Geneanetu otvori „Moje stablo”, zatim „Izvezi moje stablo” u GEDCOM formatu. ¦ Na Geneanetu odpri »Moje drevo«, nato »Izvozi moje drevo« v formatu GEDCOM.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Preuzmi datoteku kad bude spremna (Geneanet je može poslati e-poštom). ¦ Prenesi datoteko, ko bo pripravljena (Geneanet jo lahko pošlje po e-pošti).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Vrati se ovamo i odaberi ovu datoteku: aplikacija je uspoređuje s tvojom bazom, ništa se ne dodaje bez tvoje suglasnosti. ¦ Vrni se sem in izberi to datoteko: aplikacija jo primerja z tvojo bazo, nič se ne doda brez tvojega dovoljenja.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Meteoriti ¦ ☄️ Meteoriti
+🌡️ Climat ¦ 🌡️ Klima ¦ 🌡️ Podnebje
+🏔️ Glaciers ¦ 🏔️ Ledenjaci ¦ 🏔️ Ledeniki
+🏺 Sites anciens ¦ 🏺 Drevna nalazišta ¦ 🏺 Stari kraji
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Zapis osobe: vlastelin, župnik, pastor… jedne građevine koja ima zapis (samo ako ih ima). ¦ Zapis osebe: fevdalni gospod, župnik, pastor … stavbe, ki ima svoj zapis (le če obstaja).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ plesovi, instrumenti, pjesme; izvori i sveci; spomenici poginulima u ratu; bivši učenici grandes écoles ¦ plesi, glasbila, pesmi; vrelci in svetniki; spomeniki padlim; nekdanji študentje grandes écoles
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ zvukovi, videozapisi i fotografije (prikazani s Commonsa); stari filmovi općine (na mreži) ¦ zvoki, videoposnetki in fotografije (prikazani iz Commons); stari filmi kraja (na spletu)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ mjesta snimanja „La bise et le soleil” (naziv, položaj, zvučna datoteka) ¦ točke snemanja »La bise et le soleil« (ime, položaj, zvočna datoteka)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ spominjanja vukova (i medvjeda, dabrova, ris iz drugih skupova podataka) po departmanu i desetljeću ¦ pojavitve volkov (ter medvedov, bobrov, ris iz drugih nizov) po departmajih in desetletjih
+départements dont les cahiers de doléances sont en ligne ¦ departmani čiji su cahiers de doléances (popisi pritužbi) dostupni na mreži ¦ departmaji, katerih cahiers de doléances so na spletu
+transcriptions de cahiers de doléances (lien) ¦ prijepisi cahiers de doléances (poveznica) ¦ prepisi cahiers de doléances (povezava)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ stari filmovi u javnom vlasništvu ili pod slobodnom licencom (na mreži) ¦ stari filmi v javni lasti ali pod prosto licenco (na spletu)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Svjetska populacija, CO₂, temperatura ¦ Svetovno prebivalstvo, CO₂, temperatura
+Wikipédia (listes des novae et des supernovae) ¦ Wikipedija (popisi novi i supernova) ¦ Wikipedija (seznami novae in supernovae)
+Premières ascensions datées ¦ Datirani prvi uspni usponi ¦ Datirani prvi vzponi
+Résidences datées des écrivains, artistes, savants ¦ Datirani boravci pisaca, umjetnika, znanstvenika ¦ Datirana bivanja pisateljev, umetnikov, znanstvenikov
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipedija (Route Napoléon, bijeg u Varennes, obilazak Francuske Karla IX…) ¦ Wikipedija (Napoleonova cesta, beg v Varennes, potovanje Karla IX. po Franciji …)
+Étapes datées des grands voyages ¦ Datirane etape velikih putovanja ¦ Datirane postaje velikih potovanj
+Les papes et leurs dates ¦ Pape i njihovi datumi ¦ Papeži in njihovi datumi
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipedija, Wikisource, Internet Archive (tekstovi u javnom vlasništvu), atlasi Ancien Régimea ¦ Wikipedija, Wikivir, Internet Archive (besedila v javni lasti), atlasi Starega režima
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Kompanjoni (esnafski pomoćnici), odlikovanja, vjenčanje, žalovanje, dojilje, gabela (porez na sol), octroi (gradarina), rasvjeta ¦ Tovariši (compagnons), odlikovanja, poroka, žalovanje, dojilje, gabela, mestna trošarina, razsvetljava
+Gravures d’uniformes du domaine public ¦ Gravure uniformi u javnom vlasništvu ¦ Gravure uniform v javni lasti
+licence de chaque image ¦ licencija svake slike ¦ licenca vsake slike
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (stari lokalni tisak) ¦ BnF, data.bnf.fr (stari lokalni tisk)
+Les journaux anciens des départements ¦ Stare novine departmana ¦ Stari časopisi departmajev
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Povijesne lavine, datirane i smještene ¦ Zgodovinski snežni plazovi, datirani in locirani
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipedija (točne rečenice) i NOAA NCEI ¦ Wikipedija (natančni stavki) in NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Erupcije koje su upropastile žetve ¦ Izbruhi, ki so uničili pridelke
+Épaves et naufrages des côtes d’Europe ¦ Olupine i brodolomi uz europske obale ¦ Ladijske razbitine in brodolomi ob evropskih obalah
+Relais de poste aux chevaux (incomplet) ¦ Poštanske postaje s konjima (nepotpuno) ¦ Poštne postaje s konji (nepopolno)
+Biens patrimoniaux du Québec : nom, position, date ¦ Kulturna dobra Quebeca: naziv, položaj, datum ¦ Kulturna dediščina Quebeca: ime, položaj, datum
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, podzemne šupljine), na mreži ¦ BRGM, Géorisques (BDMvt, podzemne votline), na spletu
+Mouvements de terrain et cavités d’une commune ¦ Pomaci tla i šupljine općine ¦ Premiki tal in votline v kraju
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (visine RGE ALTI®, zaselci BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (višine RGE ALTI®, krajevna imena BD TOPO®, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Reljef za vrijeme hoda; zaselak i njegova parcela ¦ Reliefa za čas hoje; kraj in njegova parcela
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, datoteka umrlih osoba (već uvezena u aplikaciju) ¦ INSEE, datoteka umrlih oseb (že uvožena v aplikacijo)
+La carte de son nom ¦ Karta prezimena ¦ Zemljevid njihovega priimka
+Tous les relais de chaque route (lien) ¦ Sve postaje na svakoj cesti (poveznica) ¦ Vse postaje vsake ceste (povezava)
+Enquête permanente sur les avalanches (INRAE) ¦ Stalno istraživanje lavina (INRAE) ¦ Stalna raziskava snežnih plazov (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Stranica nedostupna iz radionice za izgradnju (mreža odbijena): licencija nije provjerena, ništa se ne kopira; samo poveznica. ¦ Spletišče ni dosegljivo iz delavnice gradnje (omrežje zavrnjeno): licenca ni preverjena, ničesar se ne kopira; samo povezava.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Stranica i otvoreni podaci (donneesquebec.ca) nisu dostupni: licencija nije provjerena; zapisi se ne kopiraju, svako dobro vodi na svoj zapis. ¦ Spletišče in odprti podatki (donneesquebec.ca) nedosegljivi: licenca ni preverjena; zapisi se ne kopirajo, vsaka lastnina vodi na svoj zapis.
+Dictionnaire historique de la Suisse (DHS) ¦ Povijesni rječnik Švicarske (DHS) ¦ Zgodovinski slovar Švice (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Stranica nedostupna: licencija nije provjerena; samo poveznica. ¦ Spletišče nedosegljivo: licenca ni preverjena; samo povezava.
+Recensement des États-Unis de 1950 (NARA) ¦ Popis stanovništva SAD-a 1950. (NARA) ¦ Popis prebivalstva ZDA iz leta 1950 (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Javno vlasništvo, ali ništa se ne kopira: poveznica za pretraživanje u „Gdje tražiti”. ¦ Javna lastnina, a ničesar se ne kopira: iskalna povezava pod »Kje iskati«.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (podvodna arheologija) ¦ DRASSM (podvodna arheologija)
+Pas de données ouvertes trouvées : non utilisé. ¦ Nisu pronađeni otvoreni podaci: ne koristi se. ¦ Ni najdenih odprtih podatkov: ni uporabljeno.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Web-mjesto nije dostupno: licenca nije provjerena; umjesto toga koristi se baza NOAA-e (javno dobro). ¦ Spletišče ni dosegljivo: licenca ni preverjena; namesto tega se uporablja baza NOAA (javna last).
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Običaji, lovostaji, sol, vjetrovi, zemlje, predlošci pisanja ¦ Običaji, zaprti časi, sol, vetrovi, dežele, vzorci pisave
+Wikipédia, les 366 pages des jours ¦ Wikipedija, 366 stranica o danima ¦ Wikipedija, 366 strani o dnevih
+Dictons et saints du jour ¦ Izreke i svetci dana ¦ Pregovori in svetniki dneva
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), PDF datoteka s Wikimedia Commonsa (tekst očitao Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), datoteka PDF iz Wikimedia Commons (besedilo prebrano na Internet Archive)
+Abréviations latines et leur page ¦ Latinske kratice i njihova stranica ¦ Latinske kratice in njihova stran
+domaine public (PD-old-70, marque du domaine public) ¦ javno dobro (PD-old-70, oznaka javnog dobra) ¦ javna last (PD-old-70, oznaka javne lasti)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Školske knjige ¦ 📚 Šolske knjige
+🧸 Jouets ¦ 🧸 Igračke ¦ 🧸 Igrače
+🍬🚗 Marques et voitures ¦ 🍬🚗 Marke i automobili ¦ 🍬🚗 Blagovne znamke in avtomobili
+🔊 Les sons de son époque ¦ 🔊 Zvukovi tog vremena ¦ 🔊 Zvoki tistega časa
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Što se slušalo na gramofonu u godini kad je osoba navršila 20 godina (snimke na 78 okretaja i slobodni cilindri s Internet Archivea; Europeana uz tvoj ključ). ¦ Kar so se na fonografu slišali v letu, ko so dopolnili 20 let (prosti 78-vrtljaji in valji z Internet Archive; Europeana s tvojim ključem).
+🎼 Les chansons de son enfance ¦ 🎼 Pjesme iz djetinjstva ¦ 🎼 Pesmi iz otroštva
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Pjesme objavljene dok je osoba bila dijete, s besplatnom partiturom iz IMSLP-a kad postoji. ¦ Pesmi, izdane v otroških letih, s prosto partituro IMSLP, kadar obstaja.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Pisma i uspomene iz 1914.–1918. ¦ 💌 Pisma in spominki iz 14-18
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Pisma, fotografije i predmeti iz 1914.–1918. iz općine osobe na Europeani 1914.–1918. (besplatan Europeana ključ). ¦ Pisma, fotografije in predmeti iz let 1914-1918 iz občine na Europeani 1914-1918 (brezplačen ključ Europeane).
+📷 Photos anciennes sur Europeana ¦ 📷 Stare fotografije na Europeani ¦ 📷 Stare fotografije na Europeani
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Stare fotografije općine pod slobodnom licencom, za spremanje u medije (besplatan Europeana ključ). ¦ Stare fotografije občine pod prosto licenco, za shranjevanje v medijih (brezplačen ključ Europeane).
+🐦 Les oiseaux de son village ¦ 🐦 Ptice iz sela ¦ 🐦 Ptice vasi
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Uobičajene ptice viđene u blizini općine (GBIF) i njihov pjev (xeno-canto, besplatan ključ). ¦ Pogoste ptice, opažene blizu občine (GBIF), in njihovo petje (xeno-canto, brezplačen ključ).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Divlje cvijeće iz kraja ¦ 🌼 Divje cvetlice kraja
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Uobičajeno divlje cvijeće viđeno u blizini općine (GBIF), sa slikom. ¦ Pogoste divje cvetlice, opažene blizu občine (GBIF), s sliko.
+📚 Les livres d’école de son enfance ¦ 📚 Školske knjige iz djetinjstva ¦ 📚 Šolske knjige iz otroštva
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Udžbenici od 7 do 13 godina, za čitanje na Wikisourceu ili Internet Archiveu. ¦ Razredne knjige za starost od 7 do 13 let, za branje na Wikisource ali Internet Archive.
+🧸 Les jouets de son enfance ¦ 🧸 Igračke iz djetinjstva ¦ 🧸 Igrače iz otroštva
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Igračke iz desetljeća kad je osoba imala 6 godina (slike s Wikimedia Commonsa). ¦ Igrače desetletja pri 6 letih (slike iz Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Marke rođene za života osobe ¦ 🍬 Blagovne znamke, nastale za časa življenja
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, La Vache qui rit, Ripolin… i koliko je godina osoba imala kad su nastali. ¦ Banania, Smejoča se krava, Ripolin … in koliko let je bilo ob njihovem nastanku.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Automobili iz doba kad je osoba imala 30 godina ¦ 🚗 Avtomobili iz obdobja 30. let
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Automobili i dvokotači izašli oko 30. godine života osobe. ¦ Avtomobili in dvokolesa, izdani okoli 30. leta starosti.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Kuharica tog vremena ¦ 🍰 Kuharska knjiga tistega časa
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Recepti iz kuharice tog vremena (javno dobro), za dodavanje obiteljskoj kuharici. ¦ Recepti iz kuharske knjige tistega časa (javna last), za dodajanje v družinsko knjigo receptov.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Zvona ¦ 🔔 Zvonovi
+🌿 Herbiers ¦ 🌿 Herbariji ¦ 🌿 Herbariji
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Kalvarije i raspela uz put (Wikidata) ¦ ✝️ Kalvarije in poljska razpela (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Kalvarije i raspela uz put (OpenStreetMap) ¦ ✝️ Kalvarije in poljska razpela (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Perilišta, bunari i fontane (Wikidata) ¦ ⛲ Pralnice, vodnjaki in fontane (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Perilišta, bunari i fontane (OpenStreetMap) ¦ ⛲ Pralnice, vodnjaki in fontane (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Peći za kruh i golubinjaci (Wikidata) ¦ 🍞 Peči za kruh in golobnjaki (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Peći za kruh i golubinjaci (OpenStreetMap) ¦ 🍞 Peči za kruh in golobnjaki (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Međnici, gradske carine i carinske postaje (Wikidata) ¦ 🪨 Mejniki, mitnice in carinarnice (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Međnici, gradske carine i carinske postaje (OpenStreetMap) ¦ 🪨 Mejniki, mitnice in carinarnice (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Transhumanca i pastirske kolibe (Wikidata) ¦ 🐑 Selitev živine in pastirske koče (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Transhumanca i pastirske kolibe (OpenStreetMap) ¦ 🐑 Selitev živine in pastirske koče (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Protestantske crkve i sinagoge (Wikidata) ¦ 🕍 Protestantske cerkve in sinagoge (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Protestantske crkve i sinagoge (OpenStreetMap) ¦ 🕍 Protestantske cerkve in sinagoge (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Tradicionalne igre ¦ 🎲 Tradicionalne igre
+📜 Latin (Wiktionnaire) ¦ 📜 Latinski (Wiktionnaire) ¦ 📜 Latinščina (Wiktionary)
+📅 Almanachs ¦ 📅 Almanasi ¦ 📅 Almanahi
+# oublie-telech_k
+Lien. ¦ Poveznica. ¦ Povezava.
+# oublie-telech_l
+Liens. ¦ Poveznice. ¦ Povezave.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Mogao je vidjeti… — velike komete i velika polarna svjetla ¦ Morda so videli … – velike komete in velike polarne svetlobe.
+Intitulés de métiers historiques et leur code HISCO ¦ Povijesni nazivi zanimanja i njihov HISCO kod ¦ Zgodovinski nazivi poklicev in njihova koda HISCO.
+Décès, mortalité et espérance de vie à la naissance par département ¦ Smrti, smrtnost i očekivano trajanje života pri rođenju po departmanima ¦ Smrti, umrljivost in pričakovana življenjska doba ob rojstvu po departmajih.
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Rođenja i smrti prema mjestu prebivališta po općinama, 2008. → 2025. ¦ Rojstva in smrti, prijavljeni po občini bivališča, 2008 → 2025.
+Métiers et lieux de travail ¦ Zanimanja i mjesta rada ¦ Poklici in delovna mesta.
+Le monde autour — grands événements de France et du monde ¦ Svijet oko nas — velika događanja u Francuskoj i svijetu ¦ Svet okoli nas — veliki dogodki v Franciji in po svetu.
+Prix et salaires de référence ¦ Referentne cijene i plaće ¦ Referenčne cene in plače.
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Općine Francuske: položaj i kantonsko središte prije 2015. ¦ Občine v Franciji: položaj in sedež kantona pred letom 2015.
+Liste des inventaires d’archives ¦ Popis arhivskih inventara ¦ Seznam arhivskih inventarjev.
+Fours à pain communaux et pigeonniers ¦ Općinske peći za kruh i golubinjaci ¦ Občinske peči za kruh in golobnjaki.
+Clarté artificielle du ciel la nuit ¦ Umjetna svjetlost noćnog neba ¦ Umetna svetlost nočnega neba.
+Température de chaque hiver ¦ Temperatura svake zime ¦ Temperatura vsake zime.
+Sécheresse ou humidité de chaque été ¦ Suša ili vlažnost svakog ljeta ¦ Suša ali vlažnost vsakega poletja.
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Što se u selu čulo: rečenice iz Wikipedije, prepisane … ¦ Kar so v vasi slišali: stavki iz Wikipedije, prepisani …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Prva rečenica članaka Wikipedije o svakoj temi iz skupa… ¦ Prvi stavek člankov Wikipedije o vsaki temi iz sklopa …
+Suisse : le lieu d'origine ¦ Švicarska: mjesto podrijetla ¦ Švica: kraj izvora.
+Ce que disaient les tables de mortalité anciennes ¦ Što su govorile stare tablice smrtnosti ¦ Kaj so povedale stare smrtnostne tabele.
+Noms de lieux du Québec, avec leur statut ¦ Nazivi mjesta u Quebecu, s njihovim statusom ¦ Krajevna imena Quebeca s svojim statusom.
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Pobjednici etapa Toura de France i žuta majica na kraju … ¦ Zmagovalci etap Toura de France in rumena majica ob koncu …
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Blok „🤝 Mreža ove osobe” na zapisu ¦ 👤 Blok »🤝 Njena mreža« na zapisu
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Prijatelji, susjedi, suradnici, učitelji, skrbnici… osobe, s datumima, mjestom i izvorom. ¦ Prijatelji, sosedje, sodelavci, mojstri, skrbniki … te osebe, z datumi, krajem in virom.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Popis u Popisi → 🧰 Podaci ¦ 📋 Seznam v Seznami → 🧰 Podatki
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Sve veze izvan obitelji, za poredati, filtrirati i izvesti. ¦ Vsi odnosi zunaj družine, za razvrščanje, filtriranje in izvoz.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 U dijagramu „Društvena mreža” ¦ 🕸 V diagramu »Družbeno omrežje«
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Veze dodane svjedocima, kumovima i susjedima iz popisa. ¦ Odnosi, dodani pričam, botrom in popisnim sosedom.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Emocionalne veze na genogramu ¦ 💞 Čustvene vezi na genogramu
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Vrlo bliski, u sukobu, udaljeni, zavađeni, prijatelji: crta između dva okvira. ¦ Zelo blizu, v sporu, oddaljeni, sprti, prijatelji: črta med obema poljema.
+# oublie--dashboard
+Écrire aux archives ¦ Piši arhivima ¦ Napiši arhivom
+# oublie--agenda
+Anniversaires des animaux ¦ Rođendani kućnih ljubimaca ¦ Rojstni dnevi živali
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (topografija i aktualne snimke) ¦ USGS — The National Map (sedanja topografija in posnetki)
+# oublie-viewer_prefs
+Note sur le média ¦ Napomena o mediju ¦ Opomba k mediju
+# oublie-montage_prefs
+Modifier le son ¦ Uredi zvuk ¦ Uredi zvok
+Traitement de texte (à la Word) ¦ Obrada teksta (kao Word) ¦ Urejevalnik besedil (kot Word)
+Tableur (à la Excel) ¦ Tablični kalkulator (kao Excel) ¦ Preglednica (kot Excel)
+Bâtiments et symboles ¦ Zgrade i simboli ¦ Stavbe in simboli
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Označi što želiš prikazati, poredaj s ↑ ↓ (ili povlačenjem ⠿). Isto je i u svakom uređivaču: „⚙️ Prilagodi”. Skupovi iznad su oni iz „🎬 Montaža videa”. ¦ Označi, kaj želiš prikazati, razvrsti s ↑ ↓ (ali z vlečenjem ⠿). To je tudi v vsakem urejevalniku: »⚙️ Prilagodi«. Zgornji nabori so tisti iz »🎬 Montaža videa«.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Mjerenja težine i visine ¦ Zapisi teže in višine
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Instaliraj pogon i preporučeni model ¦ Namesti pogon in priporočeni model
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — rukopisi od 16. do 21. stoljeća ¦ McCATMuS — rokopisi od 16. do 21. stoletja
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Francuski župni i matični registri (XVII.–XIX. st.), pisma, bilježnice, razglednice; radi i na suvremenom rukopisu i tiskanom tekstu. ¦ Francoski župnijski in civilni matični registri (XVII.–XIX. stoletje), pisma, zapiski, razglednice; deluje tudi na sodobnem rokopisu in tiskanem besedilu.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Uglavnom francuski, i drugi jezici latiničnog pisma (engleski, španjolski…) ¦ Predvsem francoščina, pa tudi drugi jeziki v latinici (angleščina, španščina …)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Latinski iz starih registara i matičnih zapisa, povelje. Za registar na latinskom iz 17. ili 18. st. probaj i McCATMuS. ¦ Latinščina registrov in starih aktov, listin. Za register v latinščini iz 17. ali 18. stoletja poskusi tudi McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latinski, staro i srednjovjekovno francuski, španjolski, talijanski… ¦ Latinščina, stara in srednja francoščina, španščina, italijanščina …
+Registres germanophones du XIXᵉ siècle. ¦ Njemačkojezični registri iz 19. st. ¦ Nemškojezični matični registri 19. stoletja.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Napravi vlastite widgete za nadzornu ploču, bez ikakvog programiranja: od nule, iz widgeta aplikacije, jednog od tvojih ili primjera. Zatim se pojavljuju u lijevom stupcu nadzorne ploče. Za veliki grafikon na kartici Grafikoni: Urednik grafikona. ¦ Ustvari svoje gradnike za nadzorno ploščo, brez programiranja: iz nič, iz gradnika aplikacije, enega od tvojih ali iz primera. Nato se prikažejo v levem stolpcu nadzorne plošče. Za velik graf na zavihku Grafi: Urejevalnik grafov.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Napravi vlastite kartice u gornjoj traci, bez ikakvog programiranja: stranicu s widgetima kao nadzorna ploča (widgeti aplikacije, tvoji widgeti, tvoji popisi, tvoji grafikoni) ili prečac na zaslon aplikacije. Počni od ničega, od postojeće kartice ili iz predloška. ¦ Ustvari svoje zavihke v zgornji vrstici, brez programiranja: stran z gradniki, kot je nadzorna plošča (gradniki aplikacije, tvoji gradniki, tvoji seznami, tvoji grafi), ali bližnjico do zaslona aplikacije. Začni iz nič, iz obstoječega zavihka ali iz predloge.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Mjesta i 👥 Duplikati ¦ Kraji in 👥 Podvojitve
+# oublie-export
+Agenda des anniversaires ¦ Kalendar rođendana ¦ Koledar rojstnih dni
+le titre, le sous-titre, l’auteur ¦ naslov, podnaslov, autor ¦ naslov, podnaslov, avtor
+une par personne ¦ jedna po osobi ¦ ena na osebo
+toutes les dates de la branche ¦ svi datumi grane ¦ vsi datumi veje
+ton texte d’introduction ¦ tvoj uvodni tekst ¦ tvoje uvodno besedilo
+personnes, périodes, noms les plus portés ¦ osobe, razdoblja, najčešća prezimena ¦ osebe, obdobja, najpogostejši priimki
+ton texte de conclusion ¦ tvoj zaključni tekst ¦ tvoje sklepno besedilo
+écrite d’après les événements ¦ napisano prema događajima ¦ napisano na podlagi dogodkov
+les événements datés ¦ datirani događaji ¦ datirani dogodki
+portrait et photos liées ¦ portret i povezane fotografije ¦ portret in povezane fotografije
+les notes de la fiche ¦ bilješke iz zapisa ¦ opombe z zapisa
+Ouvrir pour imprimer ou PDF ¦ Otvori za ispis ili PDF ¦ Odpri za tiskanje ali PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Postaje iz Njemačke, Nizozemske, Danske, Ujedinjenog Kraljevstva, Španjolske, Poljske, Češke, Italije, Portugala i Slovačke + rekonstrukcija 20CR (1836.–1939.) i ERA5 za cijelu Europu ¦ Postaje v Nemčiji, na Nizozemskem, Danskem, v Združenem kraljestvu, Španiji, na Poljskem, Češkem, v Italiji, na Portugalskem in Slovaškem + rekonstrukcija 20CR (1836–1939) in ERA5 po vsej Evropi
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 postaja (s Rusijom istočno od Urala, Turskom i Kavkazom) ¦ ≈ 1 800 postaj (z Rusijo vzhodno od Urala, Turčijo in Kavkazom)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 postaja (Australija, Novi Zeland, Pacifički otoci) ¦ ≈ 1 000 postaj (Avstralija, Nova Zelandija, Pacifiški otoki)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 postaja zemalja koje europski paket nema (Austrija, Skandinavija, Istočna Europa, Rusija do Urala…) ¦ ≈ 1 200 postaj v državah, ki jih paket Evropa nima (Avstrija, Skandinavija, Vzhodna Evropa, Rusija do Urala …)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Stari nazivi mjesta: datirani stari oblici, s izvorom, za departmane čiji je rječnik objavljen ¦ Stara imena krajev: datirane stare oblike z virom, za departmaje, katerih slovar je objavljen
+Livré avec l’app ¦ Isporučuje se uz aplikaciju ¦ Priloženo aplikaciji
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Naseljeni zaselci (grupe kuća, farme, mlinovi…) i nenaseljeni, s njihovim položajem ¦ Poseljeni kraji (zaselki, kmetije, mlini …) in neposeljeni, z njihovim položajem
+Pack « Lieux-dits » de chaque département ¦ Paket „Zaselci” za svaki departman ¦ Paket »Krajevna imena« za vsak departma
+Noms et codes des communes ¦ Nazivi i šifre općina ¦ Imena in šifre občin
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Nepokretna kulturna dobra zaštićena kao spomenici (crkve, dvorci, raspela…) ¦ Stavbe, zavarovane kot zgodovinski spomeniki (cerkve, gradovi, križi …)
+Pack « Patrimoine » de chaque département ¦ Paket „Baština” za svaki departman ¦ Paket »Dediščina« za vsak departma
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Pokretna kulturna dobra zaštićena kao spomenici (zvona, krsni zdenci, slike, kipovi…) ¦ Predmeti, zavarovani kot zgodovinski spomeniki (zvonovi, krstilniki, slike, kipi …)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (od 22. ruj. do 21. lis.) ¦ (od 22. sept. do 21. okt.)
+(du 22 oct. au 20 nov.) ¦ (od 22. lis. do 20. stu.) ¦ (od 22. okt. do 20. nov.)
+(du 21 nov. au 20 déc.) ¦ (od 21. stu. do 20. pro.) ¦ (od 21. nov. do 20. dec.)
+(du 21 déc. au 19 janv.) ¦ (od 21. pro. do 19. sij.) ¦ (od 21. dec. do 19. jan.)
+(du 20 janv. au 18 févr.) ¦ (od 20. sij. do 18. velj.) ¦ (od 20. jan. do 18. feb.)
+(du 19 févr. au 20 mars) ¦ (od 19. velj. do 20. ožu.) ¦ (od 19. feb. do 20. mar.)
+(du 21 mars au 19 avr.) ¦ (od 21. ožu. do 19. tra.) ¦ (od 21. mar. do 19. apr.)
+(du 20 avr. au 19 mai) ¦ (od 20. tra. do 19. svi.) ¦ (od 20. apr. do 19. maj)
+(du 20 mai au 18 juin) ¦ (od 20. svi. do 18. lip.) ¦ (od 20. maj do 18. jun.)
+(du 19 juin au 18 juil.) ¦ (od 19. lip. do 18. srp.) ¦ (od 19. jun. do 18. jul.)
+(du 19 juil. au 17 août) ¦ (od 19. srp. do 17. kol.) ¦ (od 19. jul. do 17. avg.)
+(du 18 août au 16 sept.) ¦ (od 18. kol. do 16. ruj.) ¦ (od 18. avg. do 16. sept.)
+(du 17 sept. au 21 sept.) ¦ (od 17. ruj. do 21. ruj.) ¦ (od 17. sept. do 21. sept.)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ dugi s (na početku ili u sredini riječi), do oko 1800. ¦ dolgi s (na začetku ali sredi besede), do okoli leta 1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ i (znak &; „&c.” = i tako dalje) ¦ in (znak &; »&c.« = et cetera)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Sitne riječi: „le, la, les, de, du, des, et, ledit, ladite”. ¦ Majhne besede: »le, la, les, de, du, des, et, ledit, ladite«.
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ U zapisima: „baptisé, fils de, épouse de, parrain, marraine, inhumé”. ¦ V matičnih vpisih: »krščen, sin od, žena od, boter, botra, pokopan«.
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Prije 1800.: dugi s (ſ) i slobodan pravopis („nay” za né, „batizé”). ¦ Pred letom 1800: dolgi s (ſ) in prosto črkovanje (»nay« namesto né; »batizé«).
+pied du roi ¦ pied du roi (kraljevska stopa) ¦ kraljevi čevelj
+perche des eaux et forêts (22 pieds) ¦ perche des eaux et forêts (22 stope) ¦ drog Uprave za vode in gozdove (22 čevljev)
+Dimanche de la Passion ¦ Nedjelja Muke Gospodnje ¦ Pasijonska nedelja
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ brzi izvoz montaže) ¦ — MIT · MP4 (⚡ hitri izvoz montaže)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ brzi izvoz montaže) ¦ — MIT · WebM (⚡ hitri izvoz montaže)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 stablo u 3D, 🌐 obilazak u 360°, 🏛️ arhivska soba) ¦ — MIT · 3D (🌳 drevo v 3D, 🌐 ogled za 360°, 🏛️ arhivska soba)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Ažuriranja se traže i preuzimaju u desktop aplikaciji LCNDA (Mac, Windows, Linux). ¦ Posodobitve se iščejo in prenašajo v namizni aplikaciji LCNDA (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Javna domena (podaci vlade Sjedinjenih Američkih Država) ¦ Javna last (podatki vlade Združenih držav)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Slobodni podaci NOAA NCEI / WDS Paleoclimatology (treba citirati); javna domena (NOAA) ¦ Prosti podatki NOAA NCEI / WDS Paleoclimatology (treba navesti); javna last (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Slobodni podaci, treba citirati (uvjeti PSMSL) ¦ Prosti podatki, treba navesti (pogoji PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ slobodno i besplatno, treba citirati (NOAA/NCEI WDS Paleoclimatology) ¦ prosto in brezplačno, treba navesti (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Javni podaci (NOAA, vlada Sjedinjenih Američkih Država); traži se citiranje ¦ Javni podatki (NOAA, vlada Združenih držav); zahtevano navajanje
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ licenca za svaku fotografiju (Wikimedia Commons); CC0 1.0 (Wikidata) ¦ lastna licenca za vsako fotografijo (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ poveznice na svaku izvornu stranicu ¦ povezave do vsake izvirne strani
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Licenca svakog skupa podataka (Licence Ouverte, ODbL), pročitana s data.gouv.fr ¦ Licenca vsakega podatkovnega niza (Licence Ouverte, ODbL), prebrana na data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ vidi „Prénoms d’ici et d’ailleurs” ¦ glej Imena od tu in drugod
+Copernicus, accès libre et gratuit ¦ Copernicus, slobodan i besplatan pristup ¦ Copernicus, prost in brezplačen dostop
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ poveznice i godine (ništa nije kopirano); izjava o pravima svakog sveska ¦ povezave in leta (nič ni kopirano); navedba pravic za vsak zvezek
+une source par mot ¦ jedan izvor po riječi ¦ en vir na besedo
+Licence Ouverte et licences des offices ¦ Licence Ouverte i licence ureda ¦ Licence Ouverte in licence uradov
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Podloge karti za dijagrame „Karte” (obojena karta po područjima, karta migracija) ¦ Podlage zemljevidov diagramov »Zemljevidi« (zemljevid, obarvan po območjih, zemljevid migracij)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Podaci „🗺 Države u ono vrijeme”, „🌍 Države u brojkama” i „💶 Drugdje u Europi” ¦ Podatki za »🗺 Države tedaj«, »🌍 Države v številkah« in »💶 Drugod v Evropi«
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Oblici ploča — assets/data/shapes-lib.json i assets/data/shapes-more/ (index.json + dijelovi c-….json) ¦ Oblike tabel — assets/data/shapes-lib.json in assets/data/shapes-more/ (index.json + kosi c-….json)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Teritoriji nekad i dvorci Europe (LCNDA) — izvori i licence ¦ Nekdanja ozemlja in gradovi Evrope (LCNDA) — viri in licence
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Podaci „🧺 Svakodnevni život” (assets/js/heritage-terre-quotidien.js) ¦ Podatki za »🧺 Vsakdanje življenje« (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Stanovništvo općina Francuske isporučeno s aplikacijom (dijagram „Francuska noću, nekad”) ¦ Prebivalstvo občin v Franciji, priloženo aplikaciji (diagram »Francija ponoči nekoč«)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Lagane slike Zemlje isporučene s aplikacijom (dijagrami „gledano odozgo”) ¦ Lahke slike Zemlje, priložene aplikaciji (diagrami »videno od zgoraj«)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Povijesne granice LCNDA — datoteke INSEE isporučene s aplikacijom ¦ Stare meje LCNDA — datoteke INSEE, priložene aplikaciji
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Vremena u univerzalnom vremenu; aplikacija ih daje u lokalnom solarnom vremenu. Procjena izračunom (vremenski uvjeti, vjetar i tlak mijenjaju stvarnu plimu). ¦ Ure v univerzalnem času; aplikacija jih prikazuje v sončnem času kraja. Ocena z izračunom (vreme, veter in tlak spremenijo dejansko plimo).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Zanimanja iz aplikacije povezana s Wikidatom po francuskom nazivu (oznaka ili alias). Djela: P180 „prikazuje”, nastala prije 1926. ili od autora koji je umro prije 1956., slobodna licenca na Commonsu. ¦ Poklici aplikacije, povezani z Wikidata po njihovem francoskem imenu (oznaka ali vzdevek). Dela: P180 »prikazuje«, nastala pred letom 1926 ali avtorja, ki je umrl pred letom 1956, prosta licenca na Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Poznati rizici pojedinih zanimanja, prema navedenom članku; jobs = dotična zanimanja (bez naglasaka). To nikada nije dijagnoza. ¦ Znana tveganja nekaterih poklicev po omenjenem članku; jobs = zadevni poklici (brez diakritičnih znamenj). To ni nikoli diagnoza.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Rečenice doslovno preuzete s Wikipedijinih stranica (i njihovih navedenih izvora). Departmane svake zone aplikacija čita prema mjestima koja rečenica navodi. ¦ Stavki, dobesedno prepisani s strani Wikipedije (in iz navedenih virov). Departmaje vsakega območja bere aplikacija iz krajev, ki jih stavek navaja.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Mostovi, kanali, ustave, tuneli i akvedukti Francuske, Belgije, Švicarske, Luksemburga i Monaka, datirani (osnutak P571 ili puštanje u rad P1619) i smješteni (P625). ¦ Mostovi, kanali, zapornice, predori in akvedukti Francije, Belgije, Švice, Luksemburga in Monaka, datirani (ustanovitev P571 ali začetek obratovanja P1619) in locirani (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Modne grafike i fotografije s Wikimedia Commonsa, razvrstane po desetljeću (kategorije „1860s fashion plates”, „Male fashion in the 1860s”). Slike nisu u aplikaciji: prikazuju se s Commonsa kad ima interneta. ¦ Modne grafike in fotografije iz Wikimedia Commons, razvrščene po desetletjih (kategoriji »1860s fashion plates«, »Male fashion in the 1860s«). Slike niso v aplikaciji: prikazujejo se iz Commons, ko je na voljo internet.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Književna djela (roman, predstava, pjesma, zbirka, novela, esej…) iz Wikidate s datumom objave (P577) i najmanje 20 članaka u svjetskim Wikipedijama; najviše 15 po godini, najpoznatija. ¦ Literarna dela (roman, drama, pesem, zbirka, novela, esej …) iz Wikidata z datumom izida (P577) in vsaj 20 članki v wikipedijah po svetu; največ 15 na leto, najbolj znana.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Praizvedbe opera, opereta, balova i kazališnih predstava u Europi (Wikidata: „datum prve izvedbe” P1191 i „mjesto prve izvedbe” P4647; djela prisutna u najmanje 4 Wikipedije) ¦ Premiere oper, operet, baletov in gledaliških iger v Evropi (Wikidata: »datum prve predstave« P1191 in »kraj prve predstave« P4647; dela prisotna v vsaj 4 wikipedijah).
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Sportski klubovi Francuske s datumom osnutka (Wikidata: priroda = sportski klub Q847017 ili potklasa; P571; sjedište P159 ili općina P131) ¦ Športni klubi v Franciji z datumom ustanovitve (Wikidata: vrsta = športni klub Q847017 ali podrazred; P571; sedež P159 ali občina P131).
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Etape Tour de Francea 1903.–2025. (Wikidata: izdanja Q33881, P527 „sadrži”, start P1427, cilj P1444, datum P585) ¦ Etape Tour de France 1903–2025 (Wikidata: izdaje Q33881, P527 »vsebuje«, start P1427, cilj P1444, datum P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Svjetske, međunarodne i kolonijalne izložbe (popis odabran za LCNDA); broj posjetitelja i ono što se tamo vidjelo preuzeti su iz rečenice članka na francuskoj Wikipediji (rečenicu bira čovjek ručno, broj se čita iz rečenice) ¦ Svetovne, mednarodne in kolonialne razstave (seznam, izbran za LCNDA); število obiskovalcev in to, kar so si tam ogledali, sta prepisana iz stavka članka na francoski Wikipediji (stavek je izbran ročno, številka je prebrana iz stavka)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Točan dan događaja iz „Svijet oko” (assets/data/monde-autour.json): članak Wikipedije → stavka Wikidate → datum do dana (P585 datum, P580 početak, P582 kraj, P571 osnutak, P1619 otvorenje). Samo gregorijanski kalendar. ¦ Natančen dan dogodkov »Svet okoli« (assets/data/monde-autour.json): članek Wikipedije → element Wikidata → datum na natančnost dneva (P585 datum, P580 začetek, P582 konec, P571 ustanovitev, P1619 odprtje). Samo gregorijanski koledar.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Gospodari, baruni, grofovi… nekog mjesta u Francuskoj prije 1800. (Wikidata: plemićki naslov P97 s mjestom naslova P1001 / P276, ili P1001 naslova; datumi P580 / P582, inače rođenje i smrt) ¦ Gospodje, baroni, grofje … nekega kraja v Franciji pred letom 1800 (Wikidata: plemiški naslov P97 s krajem naslova P1001 / P276 ali P1001 naslova; datumi P580 / P582, sicer rojstvo in smrt)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Sajmovi Francuske: stavke Wikidate „sajam” (Q288514 i potklase) s mjestom, te članci iz kategorije Wikipedije „Foire en France” (prva rečenica članka) ¦ Sejmi v Franciji: elementi Wikidata »sejem« (Q288514 in podrazredi) s krajem, ter članki kategorije »Foire en France« na Wikipediji (prvi stavek članka)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Zvuk ostaje na archive.org: aplikacija ga reproducira na internetu. Godina je ona napisana na zapisu u katalogu (često godina snimanja ili ploče). ¦ Zvok ostane na archive.org: aplikacija ga predvaja na spletu. Leto je tisto, ki je zapisano na opisu (pogosto leto snemanja ali plošče).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Datum smrti autorice nije pronađen u Wikidati ni Wikipediji: isključeno iz opreza (knjiga iz 1927. još može biti zaštićena). ¦ Datum smrti avtorice ni najden v Wikidata in na Wikipediji: izpuščen iz previdnosti (knjiga iz leta 1927 je lahko še zaščitena).
+livre québécois : pas un livre de France ¦ Quebečka knjiga: nije knjiga iz Francuske. ¦ Kanadska knjiga: ni knjiga iz Francije.
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Mjesto dolazi iz rečenice u tekstu („Priča …, iz …”); kad je nema, poznati su samo zbirka i njezina regija. ¦ Kraj prihaja iz stavka v besedilu (»Pripoveduje …, iz …«); če ga ni, so znani le zbirka in njena pokrajina.
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Nacionalne nekropole i ratna groblja u Francuskoj i Belgiji s položajem (Wikidata) te poveznica na popis pokopanih vojnika (MémorialGenWeb). ¦ Nacionalne nekropole in vojaška pokopališča v Franciji in Belgiji s položajem (Wikidata) ter povezava na seznam vojakov, pokopanih tam (MémorialGenWeb).
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Logori za internaciju i tranzit u Francuskoj (te u Alžiru i Maroku) otvoreni između 1939. i 1946., i nekoliko dječjih domova koji su skrivali židovsku djecu (Wikidata). ¦ Internacijska in tranzitna taborišča v Franciji (in v Alžiriji, Maroku), odprta med letoma 1939 in 1946, ter nekateri otroški domovi, ki so skrivali judovske otroke (Wikidata).
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Tradicionalne i regionalne igre (kuglanje, bočanje, bacanje kolutova, pelota…): naziv, prva rečenica članka na Wikipediji, regija podrijetla (Wikidata). ¦ Tradicionalne in regionalne igre (kegljanje, boule, metanje ploščic, pelota …): ime, prvi stavek članka na Wikipediji, regija izvora (Wikidata).
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Latinski rječnik župnih matičnih knjiga (krštenje, vjenčanje, pokop, srodstvo, datumi, brojevi, zanimanja): definicije s Wiktionaryja. ¦ Latinsko besedišče župnijskih matičnih knjig (krst, poroka, pokop, sorodstvo, datumi, števila, poklici): definicije iz Wiktionary.
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Digitalizirani stari almanasi i adresari (do 1925.), godinu po godinu: poveznice na Internet Archive i pretraživanja Gallice po godinama. ¦ Digitalizirani stari almanahi in imeniki (do leta 1925), leto za letom: povezave na Internet Archive in iskanja po Gallici po letih.
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Fotografije označene „No known restrictions on publication” i datirane najkasnije 1925.; prava se provjeravaju ponovno za svaki zapis. ¦ Fotografije, označene »No known restrictions on publication« in datirane najpozneje z letom 1925; pravice se ponovno preverijo pri vsakem zapisu.
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ 67 balona koji su poletjeli iz opkoljenog Pariza (rujan 1870. – siječanj 1871.): datum, mjesto slijetanja označeno na karti, što su nosili. ¦ Sedemindevetdeset balonov ki so odleteli iz oblegane Pariza (september 1870 – januar 1871): datum, kraj pristanka, prikazan na zemljevidu, kaj so nosili.
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Viseći mostovi u Francuskoj (među njima Seguinovi mostovi, od 1823.): godina gradnje, rijeka, inženjer, što zamjenjuju kad je to zapisano. ¦ Viseči mostovi v Franciji (med njimi mostovi Seguin, od leta 1823): datum gradnje, reka, inženir, kaj nadomeščajo, kadar je to navedeno.
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Stare kovačnice, visoke peći, čekićare i ljevaonice poznate iz Wikidate. ¦ Stare kovačije, visoke peči, kladiva in livarne, znane iz Wikidata.
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Stare kovačnice i visoke peći (OpenStreetMap). ¦ Stare kovačije in visoke peči (OpenStreetMap).
+Salines et marais salants connus de Wikidata ¦ Solane i slane močvare poznate iz Wikidate. ¦ Solinarne in slana barja, znana iz Wikidata.
+Salines et marais salants (OpenStreetMap) ¦ Solane i slane močvare (OpenStreetMap). ¦ Solinarne in slana barja (OpenStreetMap).
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Pločice za kočijaše i Michelinovi kilometarski stupovi (OpenStreetMap). ¦ Table kočijažev in Michelinovi kilometrski kamni (OpenStreetMap).
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Povrće i sorte koje je Vilmorin opisao 1883.; one koje nose naziv općine stavljene su na kartu. ¦ Zelenjava in sorte, ki jih je leta 1883 opisal Vilmorin; tiste, ki nosijo ime občine, so postavljene na zemljevid.
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Općine koje su okrunile ili još uvijek krune rosière (djevojku vrline), s rečenicom s Wikipedije koja to kaže (popis nije potpun). ¦ Občine, ki so kronale ali še kronajo »rosière« (kraljico kreposti), s stavkom iz Wikipedije, ki to pove (seznam ni popoln).
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Što se čulo u selu: rečenice s Wikipedije, prepisane doslovno i provjerene pri svakoj izradi. ¦ Kar so na vasi slišali: stavki iz Wikipedije, prepisani tako, kot so, in ponovno preverjeni ob vsaki izdelavi.
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Godine u kojima je pepeo udaljenih vulkana zastro nebo sjeverne hemisfere (1600.–2000.): debljina aerosola i vulkan odgovoran, kad je poznat. ¦ Leta, ko je pepel oddaljenih vulkanov zastrl nebo severne poloble (1600–2000): debelina aerosolov in vulkan, ki je krivec, kadar je znan.
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Brodogradilišta, užarije i arsenali poznati iz Wikidate. ¦ Ladjedelnice, vrvarne in arzenali, znani iz Wikidata.
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Proizvođači automobila osnovani prije 1914. i njihov grad (Wikidata). ¦ Proizvajalci avtomobilov, ustanovljeni pred letom 1914, in njihovo mesto (Wikidata).
+Sucreries et raffineries de sucre connues de Wikidata ¦ Šećerane i rafinerije šećera poznate iz Wikidate. ¦ Sladkorne tovarne in rafinerije sladkorja, znane iz Wikidata.
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Srednja godišnja razina mora u Brestu i Marseilleu (mm, revidirana lokalna referenca). ¦ Povprečna letna morska gladina v Brestu in Marseillu (mm, popravljena lokalna referenca).
+Ponts et aqueducs romains connus de Wikidata ¦ Rimski mostovi i akvedukti poznati iz Wikidate. ¦ Rimski mostovi in akvadukti, znani iz Wikidata.
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Gradovi kroz koje prolaze André i Julien, s rečenicom poglavlja koja ih imenuje. ¦ Mesta, skozi katera gresta André in Julien, s stavkom poglavja, ki jih imenuje.
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Definicija zanimanja iz rječnika aplikacije iz 1860.; Petit Larousse (1911., skeniran na Internet Archiveu) samo kao poveznica. ¦ Opredelitev poklicev iz slovarja aplikacije iz leta 1860; Petit Larousse (1911, skenirana različica na Internet Archive) samo kot povezava.
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Mali izbor diktata i tekstova o certificat d’études, prepisanih onako kako jesu, s izvorom. ¦ Majhna izbira diktatov in besedil o spričevalu o zaključku osnovne šole (certificat d'études), prepisanih tako, kot so, z viri.
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Prva rečenica članaka na Wikipediji o svakoj temi iz skupine, prepisana doslovno. ¦ Prvi stavek člankov na Wikipediji o vsaki temi v tem sklopu, prepisan tako, kot je.
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Izdanja velikih sportskih natjecanja: datumi, mjesto, pobjednik (Wikidata P1346; „nije dodijeljeno” = naslov oduzet). ¦ Izdaje velikih športnih tekmovanj: datumi, kraj, zmagovalec (Wikidata P1346; »ni dodeljeno« = naslov odvzet).
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Pobjednici etapa Toura de Francea i žuta majica nakon etape (P1346 etapa, kvalifikator P2501); same etape su u l8c-tour. ¦ Zmagovalci etap Toura de France in rumena majica ob koncu etape (P1346 etap, kvalifikator P2501); same etape so v l8c-tour.
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Međunarodne nogometne utakmice (muškarci, A reprezentacije) od 1872.: datum, rezultat, turnir, grad; francuski gradovi postavljeni na svoju općinu. ¦ Mednarodne nogometne tekme (moški, A reprezentance) od leta 1872: datum, izid, turnir, mesto; francoska mesta, postavljena na njihovo občino.
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Olimpijske medalje sportaša francuskog državljanstva (Wikidata: P1344 disciplina + kvalifikator P166 medalja); njihova općina rođenja. ¦ Olimpijske medalje športnikov s francoskim državljanstvom (Wikidata: P1344 tekmovanje + kvalifikator P166 medalja); njihova občina rojstva.
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Sportaši rođeni u općini u Francuskoj (Wikidata: P19 mjesto rođenja s INSEE kodom, P641 sport; najmanje 5 poveznica na stranice). ¦ Športniki, rojeni v občini v Franciji (Wikidata: P19 kraj rojstva s kodo INSEE, P641 šport; vsaj 5 povezav na spletna mesta).
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Svjetske, međunarodne, kolonijalne, nacionalne i regionalne izložbe; izložbe proizvoda francuske industrije (1798.–1849.); katalozi izlagača (poveznice). ¦ Svetovne, mednarodne, kolonialne, nacionalne in regionalne razstave; razstave francoskih industrijskih izdelkov (1798–1849); katalogi razstavljavcev (povezave).
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Nekadašnji nazivi mjesta izvan Francuske (Wikidata): datirani službeni nazivi (P1448 + P580/P582); za gradove s više od 30 000 stanovnika njihovi drugi nazivi na francuskom, njemačkom, poljskom i latinskom (oznake i aliasi, bez datuma). ¦ Nekdanja krajevna imena zunaj Francije (Wikidata): datirana uradna imena (P1448 + P580/P582); za mesta z več kot 30.000 prebivalci njihova druga imena v francoščini, nemščini, poljščini in latinščini (oznake in vzdevki, brez datumov).
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Općine (i druga mjesta) nestale u spajanju, s općinom koja ih je preuzela (Wikidata: P576 kraj, P1366 zamijenjen s); CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI. ¦ Občine (in drugi kraji), ki so izginili pri združitvi, z občino, ki jih je prevzela (Wikidata: P576 konec, P1366 nadomeščen z) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI.
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Antički nazivi (romanizirani oblik) mjesta iz Pleiadesa, s godinama između kojih je naziv potvrđen, i položaj mjesta. ¦ Antična imena (rimska oblika) krajev iz Pleiades, z leti, med katerimi je ime izpričano, in položajem kraja.
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Cikloni i tropske oluje koji su prošli blizu Antila, Louisiane, Reuniona, Mauricijusa, Madagaskara, Mayotte, Nove Kaledonije, Polinezije, Gvajane i Saint-Pierrea i Miquelona (bazeni NA, SI, SP), od 1842.; točke svakih 6 sati (datum GGGGMMDDHH UTC, geografska širina, dužina, maks. vjetar u čvorovima). ¦ Cikloni in tropske nevihte, ki so šle blizu Antilov, Louisiane, Réunion, Mauritiusa, Madagaskarja, Mayotteja, Nove Kaledonije, Polinezije, Francoske Gvajane in Saint-Pierre-et-Miquelona (bazeni NA, SI, SP), od leta 1842; točke na vsakih 6 ur (datum LLLLMMDDUU UTC, širina, dolžina, največji veter v vozlih).
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Sela i gradovi osnovani izvan Francuske od francuskih emigranata, izbjeglica ili kolonista (popis ručno odabran); prva rečenica članka. ¦ Vasi in mesta, ki so jih izven Francije ustanovili francoski izseljenci, begunci ali kolonisti (seznam izbran ročno); prvi stavek članka.
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ 64 župe Louisiane (položaj središta, datum osnutka, sjedište); 22 župe Acadiane, kajunska zemlja. ¦ Župnije Louisiane (64): položaj središča, datum ustanovitve, sedež; 22 župnij Acadiane, kajunska dežela.
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Članovi ekspedicija Jean-Baptistea Charcota (1903.–1905., 1908.–1910.) i posade broda „Pourquoi-Pas?” poznati iz Wikidate. ¦ Člani odprav Jean-Baptiste Charcota (1903–1905, 1908–1910) in posadke »Pourquoi-Pas?«, znani iz Wikidata.
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Oberämteri Kraljevine Württemberg (Wikidata) i poveznica na njihov „Beschreibung des Oberamts” (1824.–1886., javno dobro) na njemačkom Wikizvoru; pretraga Wikizvora kad Wikidata ne poznaje stranicu. ¦ Oberämterji kraljevine Württemberg (Wikidata) in povezava na njihov »Beschreibung des Oberamts« (1824–1886, javna last) na nemškem Wikiviru; iskanje po Wikiviru, kadar Wikidata strani ne pozna.
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Režimi Francuske; stare države i njihovi vladari od 1500. (za „Tko je vladao?”). ¦ Režimi v Franciji; nekdanje države in njihovi vladarji od leta 1500 (za »Kdo je vladal?«).
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Velike oluje u Europi i sjevernoj Africi od 1500. (osim tropskih ciklona, koji su već u aplikaciji). ¦ Velike nevihte v Evropi in severni Afriki od leta 1500 (brez tropskih ciklonov, ki so že v aplikaciji).

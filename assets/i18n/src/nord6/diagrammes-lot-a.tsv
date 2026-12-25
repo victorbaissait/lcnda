@@ -3,10 +3,10 @@ fr ¦ lt ¦ lv ¦ et
 (deviné) ¦ (spėjama) ¦ (uzminēts) ¦ (oletatud)
 1 (enfants) ¦ 1 (vaikai) ¦ 1 (bērni) ¦ 1 (lapsed)
 1 (parents) ¦ 1 (tėvai) ¦ 1 (vecāki) ¦ 1 (vanemad)
-16 quartiers ¦ 16 protėvių herbų ¦ 16 senču ģerboņi ¦ 16 esivanema vappi
+16 quartiers ¦ 16 protėvių herbų ¦ 16 senči ¦ 16 esivanema vappi
 20 ans ¦ 20 metų ¦ 20 gadi ¦ 20 aastat
-32 quartiers ¦ 32 protėvių herbai ¦ 32 senču ģerboņi ¦ 32 esivanema vappi
-8 quartiers (arrière-grands-parents) ¦ 8 protėvių herbai (proseneliai) ¦ 8 ģerboņi (vecvecvecāki) ¦ 8 vappi (vanavanavanemad)
+32 quartiers ¦ 32 protėvių herbai ¦ 32 senči ¦ 32 esivanema vappi
+8 quartiers (arrière-grands-parents) ¦ 8 ketvirčiai (proseneliai) ¦ 8 ciltis (vecvecvecāki) ¦ 8 veerandit (vanavanavanemad)
 Actes comptés ¦ Skaičiuojami įrašai ¦ Skaitītie ieraksti ¦ Loendatud kirjed
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Pridėk protėvius (Sosa nr., vardas) ir jų herbus. ¦ Pievieno senčus (Sosa nr., vārds) un viņu ģerboņus. ¦ Lisa esivanemad (Sosa nr, nimi) ja nende vapid.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Pridėk pavardės formas: forma, metai, įrašų skaičius. ¦ Pievieno vārda formas: forma, gadi, ierakstu skaits. ¦ Lisa nime vormid: vorm, aastad, kirjete arv.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Sukryžiuoti stulpeliai (UpSet) ¦ Krustotas joslas 
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Sukryžiuoti stulpeliai (aibės: {n}, rodomi deriniai: {k}). ¦ Krustotas joslas (kopas: {n}, rādītās kombinācijas: {k}). ¦ Ristuvad tulbad (hulgad: {n}, näidatud kombinatsioonid: {k}).
 Blason absent ¦ Herbo nėra ¦ Ģerboņa nav ¦ Vapp puudub
 Blasonnement en note (en bas) ¦ Herbo aprašas išnašoje (apačioje) ¦ Ģerboņa apraksts piezīmē (apakšā) ¦ Vapi kirjeldus märkusena (all)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Protėvių netekties kilpos (keliai: {n}), F = {f}. ¦ Senču zuduma cilpas (ceļi: {n}), F = {f}. ¦ Esivanemate kao silmused (teed: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Implexo kilpos (keliai: {n}), F = {f}. ¦ Impleksa cilpas (ceļi: {n}), F = {f}. ¦ Implexi silmused (teed: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Tolimesnės kilpos nenupieštos: {n} (įskaičiuotos į F). ¦ Tālākas cilpas nav uzzīmētas: {n} (ieskaitītas F). ¦ Kaugemaid silmuseid ei joonistatud: {n} (arvestatud F-i).
 Branche (paternelle, maternelle) ¦ Šaka (tėvo, motinos) ¦ Atzars (tēva, mātes) ¦ Haru (isa, ema)
 Branche maternelle ¦ Motinos šaka ¦ Mātes atzars ¦ Ema haru
@@ -45,14 +45,14 @@ Chiffre (couleur, éventails) ¦ Skaičius (spalva, vėduoklės) ¦ Skaitlis (kr
 Choisis de 2 à 8 ensembles (là : {n}). ¦ Pasirink nuo 2 iki 8 aibių (dabar: {n}). ¦ Izvēlies 2 līdz 8 kopas (tagad: {n}). ¦ Vali 2 kuni 8 hulka (praegu: {n}).
 Choisis un groupe de noms ou écris un nom. ¦ Pasirink pavardžių grupę arba įrašyk pavardę. ¦ Izvēlies vārdu grupu vai ieraksti vārdu. ¦ Vali nimerühm või kirjuta nimi.
 Choisis un recensement (commune et année). ¦ Pasirink surašymą (savivaldybė ir metai). ¦ Izvēlies skaitīšanu (pagasts un gads). ¦ Vali loendus (vald ja aasta).
-Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Pasirink asmenį („Iš programos“) arba įrašyk kilpas ranka. ¦ Izvēlies personu (“No lietotnes”) vai ieraksti cilpas ar roku. ¦ Vali isik („Rakendusest“) või kirjuta silmused käsitsi.
+Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Pasirink asmenį („Iš programos“) arba įrašyk kilpas ranka. ¦ Izvēlies personu („No lietotnes“) vai ieraksti cilpas ar roku. ¦ Vali isik („Rakendusest“) või kirjuta silmused käsitsi.
 Coefficient aussi en fraction ¦ Koeficientas ir trupmena ¦ Koeficients arī daļskaitlī ¦ Koefitsient ka murruna
-Coefficient de consanguinité de {name} : F = {f} ¦ {name} giminingumo koeficientas: F = {f} ¦ {name} radniecības koeficients: F = {f} ¦ {name} sugulusaretuse koefitsient: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ {name} giminingumo koeficientas: F = {f} ¦ {name} asinsradniecības koeficients: F = {f} ¦ {name} veresuguluse koefitsient: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Rodomi deriniai (didžiausi) ¦ Rādītās kombinācijas (lielākās) ¦ Näidatud kombinatsioonid (suurimad)
 Combinaisons pas montrées : {n} ¦ Nerodomi deriniai: {n} ¦ Nerādītās kombinācijas: {n} ¦ Näitamata kombinatsioonid: {n}
 Commune (titre) ¦ Savivaldybė (pavadinimas) ¦ Pagasts (virsraksts) ¦ Vald (pealkiri)
 Comparer avec le recensement de ¦ Palyginti su surašymu ¦ Salīdzināt ar skaitīšanu ¦ Võrdle loendusega aastast
-Consanguinité de l’ancêtre ¦ Protėvio giminingumas ¦ Senča radniecība ¦ Esivanema sugulusaretus
+Consanguinité de l’ancêtre ¦ Protėvio giminingumas ¦ Senča asinsradniecība ¦ Esivanema veresugulus
 Couleur de l’écu (sans image) ¦ Skydo spalva (be paveikslo) ¦ Vairoga krāsa (bez attēla) ¦ Kilbi värv (ilma pildita)
 Couleur des parts ¦ Dalių spalva ¦ Daļu krāsa ¦ Osade värv
 Couleur du côté maternel ¦ Motinos pusės spalva ¦ Mātes puses krāsa ¦ Ema poole värv
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Tik artimiausias ¦ Tikai tuvākais ¦ Ainult lähim
 Le prénom (2 lettres) ¦ Vardas (2 raidės) ¦ Vārds (2 burti) ¦ Eesnimi (2 tähte)
 Le recensement de {place} ¦ Surašymas: {place} ¦ Skaitīšana: {place} ¦ Rahvaloendus: {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ 8, 16 ar 32 vienos kartos protėviai, kiekvienas su savo herbu; tuščias skydas – herbas dar nerastas. ¦ Vienas paaudzes 8, 16 vai 32 senči, katrs ar savu ģerboni; tukšs vairogs: ģerbonis vēl jāatrod. ¦ Ühe põlvkonna 8, 16 või 32 esivanemat oma vapiga; tühi kilp: vapp leidmata.
-Les boucles d’implexe (entre les deux parents) ¦ Protėvių netekties kilpos (tarp tėvų) ¦ Senču zuduma cilpas (starp vecākiem) ¦ Esivanemate kao silmused (vanemate vahel)
-Les boucles d’implexe de {name} ¦ {name} protėvių netekties kilpos ¦ {name} senču zuduma cilpas ¦ {name} esivanemate kao silmused
+Les boucles d’implexe (entre les deux parents) ¦ Implexo kilpos (tarp tėvų) ¦ Impleksa cilpas (starp vecākiem) ¦ Implexi silmused (vanemate vahel)
+Les boucles d’implexe de {name} ¦ {name} implexo kilpos ¦ {name} impleksa cilpas ¦ {name} implexi silmused
 Les deux parents de cette personne ne sont pas connus. ¦ Abu šio asmens tėvai nežinomi. ¦ Abi šīs personas vecāki nav zināmi. ¦ Selle isiku mõlemad vanemad pole teada.
 Les ensembles (2 à 8) : A, B, C… H ¦ Aibės (2–8): A, B, C… H ¦ Kopas (2–8): A, B, C… H ¦ Hulgad (2–8): A, B, C… H
 Les formes du nom ¦ Pavardės formos ¦ Vārda formas ¦ Nime vormid
@@ -154,7 +154,7 @@ Trop d’ensembles. ¦ Per daug aibių. ¦ Pārāk daudz kopu. ¦ Liiga palju hu
 Trouvé chez le notaire (successions, inventaires) ¦ Rastas pas notarą (palikimai, inventoriai) ¦ Atrasts pie notāra (mantojumi, inventāri) ¦ Leitud notari juurest (pärandid, inventarid)
 Trouvé dans les sources militaires (poilus) ¦ Rastas kariniuose šaltiniuose (Pirmojo pasaulinio karo kariai) ¦ Atrasts militārajos avotos (Pirmā pasaules kara karavīri) ¦ Leitud sõjaväeallikatest (Esimese maailmasõja sõdurid)
 Trouvé dans un recensement ¦ Rastas surašyme ¦ Atrasts skaitīšanā ¦ Leitud loendusest
-Un chiffre (colonne « Chiffre ») ¦ Skaičius (stulpelis „Skaičius“) ¦ Skaitlis (kolonna “Skaitlis”) ¦ Arv (veerg „Arv“)
+Un chiffre (colonne « Chiffre ») ¦ Skaičius (stulpelis „Skaičius“) ¦ Skaitlis (kolonna „Skaitlis“) ¦ Arv (veerg „Arv“)
 Un recensement (commune, année) ¦ Surašymas (savivaldybė, metai) ¦ Skaitīšana (pagasts, gads) ¦ Loendus (vald, aasta)
 Un recensement (âges écrits) ¦ Surašymas (užrašytas amžius) ¦ Skaitīšana (rakstītie vecumi) ¦ Loendus (kirja pandud vanused)
 Une par branche ¦ Viena šakai ¦ Viena katram atzaram ¦ Üks haru kohta
@@ -169,7 +169,7 @@ vient de {name} ¦ kilo iš {name} ¦ cēlies no {name} ¦ pärineb vormist {nam
 {name} : armoiries pas encore trouvées ¦ {name}: herbas dar nerastas ¦ {name}: ģerbonis vēl nav atrasts ¦ {name}: vappi pole veel leitud
 {name} : {n} en tout ¦ {name}: iš viso {n} ¦ {name}: kopā {n} ¦ {name}: kokku {n}
 {place}, {year} ¦ {place}, {year} m. ¦ {place}, {year}. g. ¦ {place}, {year}
-« vers » : plus ou moins ¦ „apie“: plius minus ¦ “ap”: plus mīnus ¦ „umbes“: pluss-miinus
+« vers » : plus ou moins ¦ „apie“: plius minus ¦ „ap“: plus mīnus ¦ „umbes“: pluss-miinus
 Âge (recensement) ¦ Amžius (surašymas) ¦ Vecums (skaitīšana) ¦ Vanus (loendus)
 Écrire la sorte du lien sur le trait (nom de l’enfant…) ¦ Rašyti ryšio rūšį ant linijos (vaiko vardas…) ¦ Rakstīt saites veidu uz līnijas (bērna vārds…) ¦ Kirjuta seose liik joonele (lapse nimi…)
 Écrits s’il y a la place ¦ Užrašyti, jei yra vietos ¦ Rakstīti, ja ir vieta ¦ Kirjutatud, kui ruumi on
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Pagal šimtmetį (santuokos) ¦ Pēc gadsimta (laul�
 Un point par couple ¦ Vienas taškas porai ¦ Viens punkts pārim ¦ Üks punkt paari kohta
 Un point par personne ¦ Vienas taškas asmeniui ¦ Viens punkts personai ¦ Üks punkt isiku kohta
 🕸 Les liens de ma base ¦ 🕸 Mano duomenų bazės ryšiai ¦ 🕸 Manas datubāzes saites ¦ 🕸 Minu andmebaasi seosed
-Quartiers ¦ Protėvių herbai ¦ Senču ģerboņi ¦ Esivanemate vapid
+Quartiers ¦ Rajonai ¦ Apkaimes ¦ Linnaosad
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Tėvai neturi bendro protėvio: giminingumas nežinomas (F = 0). ¦ Vecākiem nav kopīga senča: radniecība nav zināma (F = 0). ¦ Vanematel ei ole ühist esivanemat: sugulusaretust ei ole teada (F = 0).

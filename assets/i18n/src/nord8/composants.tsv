@@ -61,7 +61,7 @@ Rien ¦ Hiçbir şey
 Sans titre ¦ Başlıksız
 Échap ¦ Esc
 Entrée ¦ Enter
-Début ¦ Home
+Début ¦ Başlangıç
 retour arrière ¦ geri sil
 ⚠️ ATTENTION ¦ ⚠️ DİKKAT
 CONFIRMER ¦ ONAYLA
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Bu .json dosyası boz
 Ajuster à la fenêtre ¦ Pencereye sığdır
 Zoom arrière ¦ Uzaklaştır
 Zoom avant ¦ Yakınlaştır
-Règles ¦ Cetveller
+Règles ¦ Kurallar
 Règles : montrer ou cacher ¦ Cetveller: göster ya da gizle
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Mıknatısla: nesneler birbirine ve ızgaraya yapışır (sürüklerken bundan kaçınmak için Alt)
 Les autres façons d’enregistrer ¦ Kaydetmenin diğer yolları

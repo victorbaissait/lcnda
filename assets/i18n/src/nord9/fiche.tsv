@@ -415,8 +415,8 @@ Nouvel événement de santé ¦ Neit Gesondheetsevenement
 quitte ¦ verléisst
 quitte « {nm} » ¦ verléisst „{nm}“
 👥 Groupe de {nm} ¦ 👥 Grupp vun {nm}
-Sortie ¦ Ausfluch
-Sortie (facultatif) ¦ Ausfluch (fakultativ)
+Sortie ¦ Ausgang
+Sortie (facultatif) ¦ Austrëtt (fakultativ)
 {what} (une sortie = un trajet) ¦ {what} (en Ausfluch = en Trajet)
 plus loin {x} ¦ am wäitsten {x}
 zone ≈ {x} ¦ Zone ≈ {x}
@@ -670,7 +670,7 @@ Source indirecte ¦ Indirekt Quell
 Source directe ¦ Direkt Quell
 Sources concordantes ¦ Iwwereestëmmend Quellen
 Faible ¦ Schwaach
-Moyenne ¦ Mëttel
+Moyenne ¦ Duerchschnëtt
 Forte ¦ Staark
 Ce qui est complet ¦ Wat komplett ass
 Ce qui est incomplet ¦ Wat onvollstänneg ass
@@ -759,7 +759,7 @@ Aucun parrain ou marraine ajouté. ¦ Kee Pätter a keng Gotta derbäigesat.
 Retirer ce parrain ou cette marraine ¦ Dëse Pätter oder dës Gotta ewechhuelen
 Parrain ¦ Pätter
 Marraine ¦ Gotta
-Précision ¦ Präzisioun
+Précision ¦ Detail
 Précision éventuelle ¦ Eventuell Präzisioun
 Cette personne est déjà témoin. ¦ Dës Persoun ass schonn Zeien.
 Rôle ¦ Roll
@@ -969,7 +969,7 @@ Fiche ¦ Fiche
 Famille ¦ Famill
 Vie ¦ Liewen
 Bagues et marques ¦ Réng a Marken
-Observations ¦ Observatiounen
+Observations ¦ Bemierkungen
 Santé ¦ Gesondheet
 Sans section ¦ Ouni Sektioun
 Sections de la fiche ¦ Sektioune vun der Fiche
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Déierendokter
 Santé (texte) ¦ Gesondheet (Text)
 Vaccins et traitements ¦ Impfungen a Behandlungen
 Les moments de sa vie ¦ D’Momenter vu sengem Liewen
-Caractère ¦ Charakter
+Caractère ¦ Schrëftstil
 Son histoire ¦ Seng Geschicht
 Photos et documents ¦ Fotoen an Dokumenter
 Case oui / non ¦ Këscht jo / nee
@@ -1161,7 +1161,7 @@ Générations ¦ Generatiounen
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Uewen an all Block: Säit vum Papp; ënnen: Säit vun der Mamm. Eng Faarf = e Virfahr, deen e puer Mol virkënnt. Klick op en Numm, fir seng Fiche opzemaachen.
 Génération ¦ Generatioun
 Position (P = père, M = mère) ¦ Positioun (P = Papp, M = Mamm)
-maître ¦ Besëtzer
+maître ¦ Meeschter
 Fiche (ou nom) ¦ Fiche (oder Numm)
 Jusqu’à ¦ Bis
 vaccin ou traitement ¦ Impfung oder Behandlung
@@ -2261,7 +2261,7 @@ Aucun salon ne correspond ¦ Kee Salon passt
 Change les mots cherchés ou retire un filtre (« Tout effacer » montre aussi les salons passés). ¦ Änner d’Sichwierder oder huel e Filter ewech („Alles läschen“ weist och déi vergaange Salonen).
 Enregistré (avec un rappel). ¦ Gespäichert (mat enger Erënnerung).
 Nouveau salon ou événement ¦ Neie Salon oder neit Evenement
-Modifier le salon ¦ De Salon änneren
+Modifier le salon ¦ D'Foire änneren
 Supprimer le salon ¦ De Salon läschen
 Salon de la généalogie ¦ Genealogie-Salon
 Salon, forum, congrès… ¦ Salon, Forum, Kongress…
@@ -2324,7 +2324,7 @@ Style des sections : ¦ Stil vun de Sektiounen:
 Programme ¦ Programm
 Profil des marques ¦ Profil vun de Markéierungen
 FUSIONNER UN ARBRE ¦ E STAMMBAM ZESUMMEFÉIEREN
-Fusionner l’arbre d’un cousin ¦ De Stammbam vun engem Koseng zesummeféieren
+Fusionner l’arbre d’un cousin ¦ De Stammbam vun engem Cousin zesummeféieren
 Fichier GEDCOM reçu (.ged) ¦ Kritten GEDCOM-Fichier (.ged)
 De qui vient cet arbre ? ¦ Vu wiem kënnt dëse Stammbam?
 Comparer avec ma base ¦ Mat menger Datebank vergläichen

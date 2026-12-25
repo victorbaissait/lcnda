@@ -421,7 +421,7 @@ Choisir et recadrer la photo de {name} ¦ D’Foto vum {name} wielen an zouschne
 Le grand-père ¦ De Grousspapp
 Le fils ¦ De Jong
 Jeu des familles ¦ Quartettspill
-La grand-mère ¦ D’Groussmamm
+La grand-mère ¦ D'Groussmamm
 La fille ¦ D’Duechter
 Les planches de cartes (et leurs dos), avec la règle du jeu ¦ D’Kaartebliedern (an hir Récksäit), mat de Spillreegelen
 Arbre à colorier ¦ Bam zum Ausmolen
@@ -457,7 +457,7 @@ L’arbre de {name} ¦ De Bam vum {name}
 Le quiz du repas ¦ De Quiz beim Iessen
 Sur la télé, en équipes : des questions tirées de l’arbre (qui a épousé qui, où, quel métier), compte à rebours et scores. ¦ Um Fernseh, an Equippen: Froen aus dem Bam (wien huet wien bestuet, wou, wéi e Beruff), Countdown a Punkten.
 Les équipes (séparées par des virgules) ¦ D’Equippen (mat Kommaen getrennt)
-Les {name}, Les cousins ¦ D’{name}en, D’Koseng
+Les {name}, Les cousins ¦ D’{name}en, D’Cousinen
 Secondes pour répondre ¦ Sekonne fir z’äntweren
 Branche l’ordinateur sur la télé : la question et les quatre réponses s’affichent en grand ; à la fin du compte à rebours (ou avec <b>Entrée</b>), la bonne réponse apparaît, puis on donne le point à l’équipe qui a trouvé (touches <b>1</b> à <b>9</b>). Répondre depuis les téléphones demanderait que l’application soit joignable depuis tout le réseau de la maison : ce n’est pas possible pour l’instant, on joue devant l’écran. ¦ Schléiss de Computer um Fernseh un: d’Fro an déi véier Äntwerte ginn an ganz grouss gewisen; um Enn vum Countdown (oder mat <b>Enter</b>) erschéngt déi richteg Äntwert, an duerno kritt d’Equipp, déi se fonnt huet, de Punkt (Tasten <b>1</b> bis <b>9</b>). Fir vun den Handyen aus z’äntweren, misst d’App aus dem ganzen Heemnetz erreechbar sinn: dat geet am Moment net, also spillt een virum Ecran.
 📺 Lancer le quiz ¦ 📺 De Quiz starten
@@ -483,7 +483,7 @@ Marque-page ¦ Lieszeechen
 Celle du style ¦ Déi vum Stil
 Écriture à la plume ¦ Fiederschrëft
 Élégante (Didot) ¦ Elegant (Didot)
-Bâton ¦ Drockbuschtawen
+Bâton ¦ Ouni Serifen
 Les ornements ¦ D’Verzierungen
 Ceux du style ¦ Déi vum Stil
 Mes couleurs ¦ Meng Faarwen
@@ -654,9 +654,9 @@ Gémeaux ¦ Zwillingen
 Bouvier ¦ Bärenhüter
 Taureau ¦ Stier
 Petite Ourse ¦ Klengen Hiewel
-Cocher ¦ Fuhrmann
+Cocher ¦ Ukräizen
 Grand Chien ¦ Groussen Hond
-Vierge ¦ Jongfra
+Vierge ¦ Eidel
 boussole|N ¦ N
 boussole|E ¦ O
 boussole|S ¦ S
@@ -937,7 +937,7 @@ Prix : {price} ¦ Präis: {price}
 {n} membres de la famille en vie ¦ {n} Familljememberen, déi liewen
 Carnet ¦ Familljennoriichten
 Nouvelles des nôtres ¦ Neiegkeete vun eise Leit
-Anniversaires ¦ Gebuertsdeeg
+Anniversaires ¦ Joresdeeg
 {n} centimes ¦ {n} Centimes
 Le kilo de pain : environ {price}. ¦ De Kilo Brout: ongeféier {price}.
 Qui fait quoi ¦ Wie mécht wat
@@ -995,7 +995,7 @@ Le passeport intérieur ou pour l’étranger d’un ancêtre voyageur, son sign
 Un relevé publié (par exemple sur data.gouv.fr) ¦ E publizéierten Auszuch (zum Beispill op data.gouv.fr)
 {n} passeport rattaché ¦ {n} Pass verbonnen
 « ＋ Ajouter un passeport », ou importe un relevé publié. ¦ „＋ E Pass derbäisetzen“, oder importéier e publizéierten Auszuch.
-Grand-parent raconte ¦ Grousselteren erzielen
+Grand-parent raconte ¦ Grousselterendeel erzielt
 Un récit dicté ou collé : les naissances, mariages, métiers et domiciles repérés, comparés à l’arbre, à ajouter en un clic. ¦ Eng diktéiert oder agepecht Geschicht: déi fonnte Gebuerten, Bestietnesser, Beruffer a Wunnsëtzer, mam Bam verglach, mat engem Klick derbäizesetzen.
 Qui raconte ¦ Wien erzielt
 🎤 Dicter ¦ 🎤 Diktéieren
@@ -1278,7 +1278,7 @@ unité|en ¦ an
 année|à ¦ bis
 date|Le ¦ Den
 force|faible ¦ schwaach
-force|correct ¦ korrekt
+force|correct ¦ mëttel
 force|solide ¦ solid
 aucune|personne ¦ keen
 signalement|1 m 65 ¦ 1 m 65

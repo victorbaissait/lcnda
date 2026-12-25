@@ -88,7 +88,7 @@ Téléphone portable ¦ Mobitel ¦ Mobilni telefon
 Téléphone fixe ¦ Fiksni telefon ¦ Stacionarni telefon
 Réunion de famille ¦ Obiteljsko okupljanje ¦ Družinsko srečanje
 Pas encore contacté ¦ Još nije kontaktiran ¦ Še ni bil kontaktiran
-Invité ¦ Pozvan ¦ Povabljen
+Invité ¦ Gost ¦ Gost
 Présence confirmée ¦ Dolazak potvrđen ¦ Udeležba potrjena
 Ne participe pas ¦ Ne dolazi ¦ Se ne udeleži
 À contacter ¦ Za kontaktirati ¦ Za stik
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Promjene zamjenjuju ovu poveznicu. ¦ Spr
 Pays lié, si utile ¦ Povezana država, ako je korisno ¦ Povezana država, če je koristno
 France, Belgique… ¦ Francuska, Belgija… ¦ Francija, Belgija …
 Accès ¦ Pristup ¦ Dostop
-Public ¦ Javno ¦ Javno
+Public ¦ Publika ¦ Občinstvo
 privé ¦ privatno ¦ zasebno
 Privé ¦ Privatno ¦ Zasebno
 Coût ¦ Cijena ¦ Cena
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Postavke → Istraživačka radionica ¦ N
 ENQUÊTES ¦ ISTRAGE ¦ PREISKAVE
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Za pisanje disertacije, knjige, članka ili pripremu izložbe: projekt, njegove mape i podmape bez ograničenja (dijelovi, poglavlja, izvori…) i sve što u njih spremiš — reference, arhivi, gravure, citati, bilješke, osobe iz tvoje baze, mjesta, datumi, zadaci, skice. Gotova bibliografija, vremenska crta, karta. ¦ Za pisanje disertacije, knjige, članka ali pripravo razstave: projekt, njegove mape in podmape brez omejitev (deli, poglavja, viri …) in vse, kar shraniš vanje — reference, arhivi, gravure, navedki, opombe, osebe iz tvoje baze, kraji, datumi, naloge, osnutki. Pripravljena bibliografija, časovnica, zemljevid.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Na primjer „Les montreurs de vues d’optique, XVIIIe-XIXe siècles”. ¦ Na primer »Les montreurs de vues d’optique, XVIIIe-XIXe siècles«.
-Mémoire ¦ Diplomski rad ¦ Magistrsko delo
+Mémoire ¦ Memorija ¦ Spomin
 Exposition ¦ Izložba ¦ Razstava
 Nouveau projet ¦ Novi projekt ¦ Nov projekt
 Modifier le projet ¦ Uredi projekt ¦ Uredi projekt
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ riječ, ime… ¦ beseda, ime …
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset …
 nom du dossier (avec ses sous-dossiers) ¦ naziv mape (s njezinim podmapama) ¦ ime mape (z njenimi podmapami)
 Inverser : tout sauf ça ¦ Obrni: sve osim toga ¦ Obrni: vse razen tega
-pas ¦ ne ¦ ne
+pas ¦ koraci ¦ koraki
 Nouvelle vue ¦ Novi prikaz ¦ Nov pogled
 Une vue est un filtre ¦ Prikaz je filtar ¦ Pogled je filter
 Tu veux plutôt ¦ Želiš li radije ¦ Želiš raje

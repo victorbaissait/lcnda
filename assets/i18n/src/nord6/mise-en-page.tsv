@@ -910,7 +910,7 @@ Objet ¦ Objektas ¦ Objekts ¦ Objekt
 Liens ¦ Nuorodos ¦ Saites ¦ Lingid
 Historique ¦ Istorija ¦ Vēsture ¦ Ajalugu
 Premier plan ¦ Į priekinį planą ¦ Uz priekšplānu ¦ Esiplaanile
-Avancer ¦ Perkelti pirmyn ¦ Pārvietot uz priekšu ¦ Too ettepoole
+Avancer ¦ Perkelti pirmyn ¦ Pārvietot uz priekšu ¦ Liigu edasi
 Reculer ¦ Perkelti atgal ¦ Pārvietot atpakaļ ¦ Vii tahapoole
 🙈 Masquer ¦ 🙈 Slėpti ¦ 🙈 Paslēpt ¦ 🙈 Peida
 Masquer ¦ Slėpti ¦ Paslēpt ¦ Peida
@@ -954,7 +954,7 @@ Pages simples ¦ Pavieniai puslapiai ¦ Atsevišķas lapas ¦ Üksikud lehed
 Traits de coupe ¦ Pjovimo žymės ¦ Griešanas zīmes ¦ Lõikemärgid
 Gabarits ¦ Šablonai ¦ Šabloni ¦ Põhilehed
 Page sans gabarit ¦ Puslapis be šablono ¦ Lapa bez šablona ¦ Leht ilma põhileheta
-↑ Avancer ¦ ↑ Pirmyn ¦ ↑ Uz priekšu ¦ ↑ Ettepoole
+↑ Avancer ¦ ↑ Anksčiau ¦ ↑ Agrāk ¦ ↑ Varasemaks
 ↓ Reculer ¦ ↓ Atgal ¦ ↓ Atpakaļ ¦ ↓ Tahapoole
 Cacher ¦ Slėpti ¦ Paslēpt ¦ Peida
 Montrer ¦ Rodyti ¦ Rādīt ¦ Näita
@@ -962,20 +962,20 @@ Angle ¦ Kampas ¦ Leņķis ¦ Nurk
 ⇋ Miroir H ¦ ⇋ Veidrodis H ¦ ⇋ Spogulis H ¦ ⇋ Peegelda H
 ⇵ Miroir V ¦ ⇵ Veidrodis V ¦ ⇵ Spogulis V ¦ ⇵ Peegelda V
 Bouts ¦ Galai ¦ Gali ¦ Otsad
-Droits ¦ Tiesūs ¦ Taisni ¦ Sirged
+Droits ¦ Teisės ¦ Tiesības ¦ Õigused
 Arrondis ¦ Suapvalinti ¦ Noapaļoti ¦ Ümarad
 Angles ¦ Kampai ¦ Stūri ¦ Nurgad
 Pointus ¦ Smailūs ¦ Smaili ¦ Teravad
 Angles arrondis ¦ Suapvalinti kampai ¦ Noapaļoti stūri ¦ Ümarad nurgad
 Effets ¦ Efektai ¦ Efekti ¦ Efektid
-Fusion ¦ Maišymas ¦ Sapludināšana ¦ Sulandus
+Fusion ¦ Maišymas ¦ Sapludinājums ¦ Sulandus
 Flou ¦ Suliejimas ¦ Izpludināšana ¦ Hägu
 Creux ¦ Įdubęs ¦ Iedobts ¦ Süvend
 Courbe douce ¦ Švelni kreivė ¦ Maiga līkne ¦ Pehme kõver
 Distance ¦ Atstumas ¦ Attālums ¦ Kaugus
 🌳 Arbre (objet dynamique) ¦ 🌳 Medis (dinaminis objektas) ¦ 🌳 Koks (dinamisks objekts) ¦ 🌳 Puu (dünaamiline objekt)
 🔗 Objet dynamique ¦ 🔗 Dinaminis objektas ¦ 🔗 Dinamisks objekts ¦ 🔗 Dünaamiline objekt
-Vider ¦ Ištuštinti ¦ Iztukšot ¦ Tühjenda
+Vider ¦ Išvalyti ¦ Notīrīt ¦ Tühjenda
 Ajustement ¦ Pritaikymas ¦ Pielāgošana ¦ Sobitamine
 Bloc de texte ¦ Teksto blokas ¦ Teksta bloks ¦ Tekstiplokk
 Vertical ¦ Vertikaliai ¦ Vertikāli ¦ Vertikaalne
@@ -991,7 +991,7 @@ Interlignage ¦ Eilučių tarpai ¦ Rindstarpa ¦ Reavahe
 Approche ¦ Retinimas ¦ Burtu atstarpe ¦ Märgivahe
 Ligne de base ¦ Bazinė linija ¦ Bāzes līnija ¦ Alusjoon
 Capitales ¦ Didžiosios ¦ Lielie burti ¦ Suurtähed
-Normales ¦ Įprastos ¦ Parastie ¦ Tavalised
+Normales ¦ Įprasta ¦ Parasts ¦ Tavalised
 Couleur libre ¦ Laisva spalva ¦ Brīva krāsa ¦ Vaba värv
 Retrait droit ¦ Dešinė įtrauka ¦ Labā atkāpe ¦ Parem taane
 Nuancier ¦ Paletė ¦ Palete ¦ Palett

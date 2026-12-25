@@ -13,7 +13,7 @@ ADN-Y ¦ Y-DNK ¦ Y-DNK
 ADNmt ¦ mtDNK ¦ mtDNK
 Autosomal (atDNA) ¦ Autosomna (atDNK) ¦ Avtosomna (atDNK)
 ADN mitochondrial ¦ Mitohondrijska DNK ¦ Mitohondrijska DNK
-Demi-oncle, demi-tante ¦ Polustric, polutetka ¦ Polstric, polteta
+Demi-oncle, demi-tante ¦ Polustric/poluujak, polutetka ¦ Polstric, polteta
 vous ¦ ti ¦ ti
 grands-parents ¦ bake i djedovi ¦ stari starši
 arrière-arrière-grands-parents (4e génération) ¦ prapradjedovi i praprabake (4. generacija) ¦ prapradedki in praprababice (4. rod)
@@ -235,7 +235,7 @@ environ 1 à 3 s par photo, selon l’ordinateur ¦ oko 1 do 3 s po fotografiji,
 Les {n} plus récentes ¦ Najnovije ({n}) ¦ Najnovejše ({n})
 {n} à analyser ¦ Za analizu: {n} ¦ Za analizo: {n}
 <b>Analyse en pause</b> : {n} sur {total} ({what}). ¦ <b>Analiza pauzirana</b>: {n} od {total} ({what}). ¦ <b>Analiza začasno ustavljena</b>: {n} od {total} ({what}).
-analyse|Abandonner ¦ Odustani od analize ¦ Opusti analizo
+analyse|Abandonner ¦ Odbaci promjene ¦ Opusti analizo
 Quelles photos analyser ? ¦ Koje fotografije analizirati? ¦ Katere fotografije analizirati?
 Sauter les photos déjà analysées ¦ Preskoči već analizirane fotografije ¦ Preskoči že analizirane fotografije
 Analyser {n} ¦ Analiziraj {n} ¦ Analiziraj {n}
@@ -624,7 +624,7 @@ Ma branche paternelle ¦ Moja očinska grana ¦ Moja očetovska veja
 Ma branche maternelle ¦ Moja majčinska grana ¦ Moja materina veja
 D’où vient le prénom, par époque ¦ Odakle dolazi ime, po razdobljima ¦ Od kod izvira ime, po obdobjih
 Enfants qui portent le prénom de leur parrain ou marraine ¦ Djeca koja nose ime svog kuma ili kume ¦ Otroci, ki nosijo ime svojega botra ali botre
-% des enfants qui ont un parrain ou une marraine notés ¦ % djece sa zapisanim kumom ili kumom ¦ % otrok z zapisanim botrom ali botro
+% des enfants qui ont un parrain ou une marraine notés ¦ % djece sa zapisanim kumom ili zapisanom kumom ¦ % otrok z zapisanim botrom ali botro
 Tous les prénoms ¦ Sva imena ¦ Vsa imena
 Pour chaque enfant, d’où vient probablement son prénom : parrain, marraine, grand-parent, frère ou sœur mort avant (prénom « relevé »), oncle, tante, saint du jour. Chaque piste a sa règle et un indice de confiance ; tu peux la corriger sur la fiche ou ici avec ⋯. Sans les personnes en vie ni les fiches confidentielles. ¦ Za svako dijete, odakle vjerojatno dolazi njegovo ime: kum, kuma, djed ili baka, ranije preminuli brat ili sestra („preuzeto” ime), stric, teta, svetac dana. Svaki trag ima svoje pravilo i pokazatelj pouzdanosti; možeš ga ispraviti na zapisu ili ovdje pomoću ⋯. Bez živih osoba i povjerljivih zapisa. ¦ Za vsakega otroka, od kod verjetno izvira njegovo ime: boter, botra, stari starš, prej umrli brat ali sestra (»prevzeto« ime), stric, teta, svetnik dneva. Vsaka sled ima svoje pravilo in kazalnik zanesljivosti; popraviš jo lahko na zapisu ali tukaj z ⋯. Brez živih oseb in zaupnih zapisov.
 prénoms expliqués sur {n} ¦ objašnjena imena od {n} ¦ pojasnjena imena od {n}
@@ -674,7 +674,7 @@ Les moyennes de ta famille à côté des moyennes françaises de la même époqu
 TA FAMILLE ET LA FRANCE ¦ TVOJA OBITELJ I FRANCUSKA ¦ TVOJA DRUŽINA IN FRANCIJA
 Lecture impossible. ¦ Čitanje nije moguće. ¦ Branje ni mogoče.
 Simple ¦ Jednostavni ¦ Preprosti
-Scientifique ¦ Znanstveni ¦ Znanstveni
+Scientifique ¦ Znanstvenik ¦ Znanstvenik
 Ruban ¦ Traka ¦ Trak
 RUBAN ¦ TRAKA ¦ TRAK
 chiffres ¦ znamenke ¦ števke

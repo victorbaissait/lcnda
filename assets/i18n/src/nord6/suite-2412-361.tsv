@@ -1,0 +1,1766 @@
+fr ¦ lt ¦ lv ¦ et
+# diagram source
+Une image annotée : pas de chiffres. ¦ Anotuotas vaizdas: be skaičių. ¦ Attēls ar piezīmēm: bez skaitļiem. ¦ Märgistatud pilt: numbrita.
+# diagram vie
+Fratries ¦ Brolių ir seserų grupės ¦ Brāļu un māsu grupas ¦ Õdede-vendade rühmad
+Veufs (hommes) ¦ Našliai (vyrai) ¦ Atraitņi (vīrieši) ¦ Lesed (mehed)
+Veuves (femmes) ¦ Našlės (moterys) ¦ Atraitnes (sievietes) ¦ Lesed (naised)
+# diagrams render
+Droite nationale ¦ Nacionalinė dešinė ¦ Nacionālie labējie ¦ Rahvuslik parem
+Non-inscrits ¦ Nepriskirti nariai ¦ Neiekļautie locekļi ¦ Mitteseotud liikmed
+Premier album ¦ Pirmas albumas ¦ Pirmais albums ¦ Esimene album
+Dernier album ¦ Naujausias albumas ¦ Jaunākais albums ¦ Viimane album
+Dessin impossible ¦ Piešti neįmanoma ¦ Zīmēt nav iespējams ¦ Joonistamine pole võimalik
+{x} (axe de droite) ¦ {x} (dešinioji ašis) ¦ {x} (labās puses ass) ¦ {x} (parempoolne telg)
+Dessin impossible : {x} ¦ Piešti neįmanoma: {x} ¦ Zīmēt nav iespējams: {x} ¦ Joonistamine pole võimalik: {x}
+# diagrams
+Couleur choisie ¦ Pasirinkta spalva ¦ Izvēlētā krāsa ¦ Valitud värv
+Couleur automatique ¦ Automatinė spalva ¦ Automātiskā krāsa ¦ Automaatne värv
+Cercle complet (conseil) ¦ Pilnas ratas (taryba) ¦ Pilns aplis (padome) ¦ Täisring (nõu)
+Petits partis ¦ Mažos partijos ¦ Mazās partijas ¦ Väikeerakonnad
+# dna
+Puce / version ¦ Lustas / versija ¦ Mikroshēma / versija ¦ Kiip / versioon
+Consentement, cadre ¦ Sutikimas, rėmas ¦ Piekrišana, ietvars ¦ Nõusolek, raamistik
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} ir {v} ¦ Sosa {x}-{y}: {z} un {v} ¦ Sosa {x}-{y}: {z} ja {v}
+Grappe {x} ({nom}) ¦ Grupė {x} ({nom}) ¦ Kopa {x} ({nom}) ¦ Rühm {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Liudytojai tos pačios profesijos ¦ Šīs personas liecinieki ir no tās pašas nodarbošanās. ¦ Tunnistajad on sama ametiga.
+# donnees ouvertes plus
+Romans ¦ Romanai ¦ Romāni ¦ Romaanid
+# echanges
+Correspondants (registre de courriers) ¦ Korespondentai (laiškų registras) ¦ Korespondenti (vēstuļu reģistrs) ¦ Kirjavahetajad (kirjaregister)
+Trop gros ¦ Per didelis ¦ Pārāk liels ¦ Liiga suur
+Fichier .ics : naissances, mariages, décès, fêtes ¦ .ics failas: gimimai, santuokos, mirtys, šventės ¦ .ics fails: dzimšanas, laulības, nāves, svētki ¦ .ics-fail: sünnid, abielud, surmad, pühad
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} atidėta: jame yra gyvas asmuo arba konfidenciali kortelė. ¦ {x} atlikts malā: tajā ir dzīva persona vai konfidenciāls ieraksts. ¦ {x} kõrvale: seal on elav isik või konfidentsiaalne kaart.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} tavo medijose: medijos kortelė bus pašalinta be failo. ¦ {x} tavos medijos: medija kartīte tiek nosūtīta bez faila. ¦ {x} sinu meedias: meediakaart läheb ära, faili ei ole.
+# editorkeys
+Avancer de 10 s ¦ Pirmyn 10 s ¦ Uz priekšu par 10 s ¦ Keri 10 s edasi
+Reculer de 10 s ¦ Atgal 10 s ¦ Atpakaļ par 10 s ¦ Keri 10 s tagasi
+Plus fort ¦ Garsiau ¦ Skaļāk ¦ Valjemini
+Moins fort ¦ Tyliau ¦ Klusāk ¦ Vaiksemalt
+Saut de page ¦ Puslapio lūžis ¦ Lappuses pārtraukums ¦ Lehekülje vahetus
+Tabulation, case suivante, niveau de liste ¦ Tabuliacija, kitas langelis, sąrašo lygis ¦ Tabulēšana, nākamā šūna, saraksta līmenis ¦ Tabulaator, järgmine lahter, loendi tase
+Coller les valeurs ¦ Įklijuoti reikšmes ¦ Ielīmēt vērtības ¦ Kleebi väärtused
+Une personne dans la cellule ¦ Asmuo langelyje ¦ Persona šūnā ¦ Üks isik lahtris
+Écrire dans la case ¦ Redaguoti langelį ¦ Rakstīt šūnā ¦ Kirjuta lahtrisse
+Somme automatique ¦ Automatinė suma ¦ Automātiska summa ¦ Automaatsumma
+Valider et descendre ¦ Patvirtinti ir žemyn ¦ Apstiprināt un doties uz leju ¦ Kinnita ja mine alla
+Valider et aller à droite ¦ Patvirtinti ir dešinėn ¦ Apstiprināt un doties pa labi ¦ Kinnita ja mine paremale
+Annuler la saisie ¦ Atšaukti įvedimą ¦ Atcelt ievadi ¦ Tühista sisestus
+Lire depuis cette diapositive ¦ Groti nuo šios skaidrės ¦ Atskaņot no šī slaida ¦ Esita sellest slaidist
+Lire depuis le début ¦ Groti nuo pradžios ¦ Atskaņot no sākuma ¦ Esita algusest
+Écrire dans l’objet choisi ¦ Rašyti pasirinktame objekte ¦ Rakstīt izvēlētajā objektā ¦ Kirjuta valitud objekti
+Ne rien choisir / finir d’écrire ¦ Nieko nepasirinkti / baigti rašyti ¦ Neizvēlēties neko / pabeigt rakstīšanu ¦ Ära vali midagi / lõpeta kirjutamine
+Déplacer de 1 point (⇧ : 10) ¦ Perkelti 1 tašku (⇧: 10) ¦ Pārvietot par 1 punktu (⇧: 10) ¦ Nihuta 1 punkti (⇧: 10)
+Décaler de 1 cm ¦ Perkelti 1 cm ¦ Nobīdīt par 1 cm ¦ Nihuta 1 cm
+Main (en restant appuyé) ¦ Ranka (laikant) ¦ Roka (turot nospiestu) ¦ Käsi (hoides all)
+Arrêter le tracé, ne rien choisir ¦ Baigti braižymą, nieko nepasirinkti ¦ Pārtraukt zīmēšanu, neko neizvēlēties ¦ Lõpeta joonistamine, ära vali midagi
+Finir le tracé ¦ Baigti kelią ¦ Pabeigt līniju ¦ Lõpeta joon
+Pièce (ou tourner l’objet choisi) ¦ Kambarys (arba pasukti pasirinktą objektą) ¦ Istaba (vai pagriezt izvēlēto objektu) ¦ Ruum (või pööra valitud objekti)
+Pièce de forme libre ¦ Laisvos formos kambarys ¦ Brīvas formas istaba ¦ Vabakujuline ruum
+Reculer (plusieurs fois : plus vite) ¦ Atgal (keletą kartų: greičiau) ¦ Attīt atpakaļ (vairāki nospiedieni: ātrāk) ¦ Keri tagasi (mitu korda: kiiremini)
+Arrêter (tenu + J ou L : une image) ¦ Sustabdyti (laikant + J arba L: vienas kadras) ¦ Apturēt (turot + J vai L: viens kadrs) ¦ Peata (hoia all + J või L: üks kaader)
+Écouter / pause ¦ Klausyti / pauzė ¦ Atskaņot / pauze ¦ Esita / paus
+Couper la sélection ¦ Iškirpti pasirinkimą ¦ Izgriezt atlasi ¦ Lõika valik
+Enregistrer une copie du projet ¦ Išsaugoti projekto kopiją ¦ Saglabāt projekta kopiju ¦ Salvesta projekti koopia
+Insérer l’heure (transcription) ¦ Įterpti laiką (transkripcija) ¦ Ievietot laiku (transkripcija) ¦ Sisesta kellaaeg (transkriptsioon)
+Reculer (⇧ : agrandir la sélection) ¦ Atgal (⇧: išplėsti pasirinkimą) ¦ Atpakaļ (⇧: paplašināt atlasi) ¦ Tagasi (⇧: laienda valikut)
+Avancer (⇧ : agrandir la sélection) ¦ Pirmyn (⇧: išplėsti pasirinkimą) ¦ Uz priekšu (⇧: paplašināt atlasi) ¦ Edasi (⇧: laienda valikut)
+Valider (recadrage, plume) ¦ Patvirtinti (kirpimas, plunksna) ¦ Apstiprināt (apgriešana, pildspalva) ¦ Kinnita (kärpimine, pliiats)
+Pinceau plus petit ¦ Mažesnis teptukas ¦ Mazāka otiņa ¦ Väiksem pintsel
+Pinceau plus grand ¦ Didesnis teptukas ¦ Lielāka otiņa ¦ Suurem pintsel
+Lasso ¦ Lasso ¦ Lasso ¦ Lasso
+Réparer (plis, déchirures) ¦ Taisyti (raukšles, plyšius) ¦ Labot (krokas, plīsumi) ¦ Paranda (voldid, rebendid)
+Déplacer l’objet ¦ Perkelti objektą ¦ Pārvietot objektu ¦ Teisalda objekt
+Fond / contour ¦ Užpildas / kontūras ¦ Aizpildījums / kontūra ¦ Täide / kontuur
+Tout le plan de travail ¦ Visa darbo sritis ¦ Visa darba zona ¦ Kogu töölaud
+Ne rien sélectionner / sortir du groupe ¦ Nieko nepasirinkti / išeiti iš grupės ¦ Neko neatlasīt / iziet no grupas ¦ Ära vali midagi / välju grupist
+Terminer le tracé ¦ Baigti kelią ¦ Pabeigt līniju ¦ Lõpeta joon
+Sélection directe ¦ Tiesioginis pasirinkimas ¦ Tiešā atlase ¦ Otsevalik
+Retourner horizontalement ¦ Apversti horizontaliai ¦ Apgriezt horizontāli ¦ Peegelda horisontaalselt
+Retourner verticalement ¦ Apversti vertikaliai ¦ Apgriezt vertikāli ¦ Peegelda vertikaalselt
+Page suivante › ¦ Kitas puslapis › ¦ Nākamā lappuse › ¦ Järgmine lehekülg ›
+Enregistrer le son fini ¦ Išsaugoti baigtą garsą ¦ Saglabāt gatavo skaņu ¦ Salvesta valmis heli
+Réglages et courbe ¦ Nustatymai ir kreivė ¦ Iestatījumi un līkne ¦ Seaded ja kõver
+Redresser l’horizon (tracer une ligne) ¦ Ištiesinti horizontą (nubrėžti liniją) ¦ Izlīdzināt horizontu (novilkt līniju) ¦ Joonda horisont (joonista joon)
+PDF avec fond perdu et traits de coupe ¦ PDF su pjūvio ribomis ir pjovimo žymėmis ¦ PDF ar apgriešanas robežu un griezuma atzīmēm ¦ PDF lõikevaruga ja lõikemärkidega
+Repères et marges ¦ Vadovai ir paraštės ¦ Palīglīnijas un malas ¦ Abijooned ja veerised
+Autres boutons ¦ Kiti mygtukai ¦ Citas pogas ¦ Muud nupud
+Mon raccourci ¦ Mano spartusis klavišas ¦ Mans īsceļš ¦ Minu kiirklahv
+# elections
+{x} élections ¦ {x} rinkimų ¦ {x} vēlēšanas ¦ {x} valimist
+# employers
+Dirigeants ¦ Vadovai ¦ Vadītāji ¦ Juhid
+Usine, atelier, magasin ¦ Gamykla, dirbtuvė, parduotuvė ¦ Rūpnīca, darbnīca, veikals ¦ Tehas, töökoda, pood
+Raison sociale complète ¦ Pilnas registruotas įmonės pavadinimas ¦ Pilns uzņēmuma nosaukums ¦ Ärinimi täielikult
+Autres noms, enseigne ¦ Kiti pavadinimai, prekinis ženklas ¦ Citi nosaukumi, zīmols ¦ Muud nimed, kaubanimi
+Forme juridique ¦ Teisinė forma ¦ Juridiskā forma ¦ Õiguslik vorm
+Site internet ¦ Svetainė ¦ Tīmekļa vietne ¦ Veebisait
+Logo (adresse d’une image) ¦ Logotipas (vaizdo adresas) ¦ Logotips (attēla adrese) ¦ Logo (pildi aadress)
+Au moins 3 lettres. ¦ Bent 3 raidės. ¦ Vismaz 3 burti. ¦ Vähemalt 3 tähte.
+créée le {x} ¦ įkurta {x} ¦ dibināts {x} ¦ asutatud {x}
+# enquete photo aides
+Pochoir ¦ Šablonas ¦ Šablons ¦ Šabloon
+Reflets ¦ Atspindžiai ¦ Atspīdumi ¦ Peegeldused
+Exercices ¦ Pratimai ¦ Vingrinājumi ¦ Harjutused
+# enquete photo guides2 data
+Cerceau ¦ Lankas ¦ Riņķis ¦ Rõngas
+# enquete photo plaques data
+Je me souviens ¦ Je me souviens ¦ Je me souviens ¦ Je me souviens
+# enquete photo plaques
+Coque ¦ Korpusas ¦ Korpuss ¦ Kere
+# enquete photo
+Visages (sur l’ordinateur) ¦ Veidai (kompiuteryje) ¦ Sejas (datorā) ¦ Näod (arvutis)
+Essai de police ¦ Šrifto bandymas ¦ Fonta pārbaude ¦ Fondi katsetus
+# epoque travail
+Les fléaux des cultures ¦ Pasėlių kenkėjai ir ligos ¦ Kultūraugu kaitēkļi un sērgas ¦ Põllukultuuride kahjurid
+Grèves des alentours ¦ Streikai apylinkėse ¦ Streiki apkārtnē ¦ Streigid piirkonnas
+# faces
+Impossible de charger le modèle ¦ Nepavyko įkelti modelio ¦ Nevar ielādēt modeli ¦ Mudelit ei õnnestu laadida
+# fiches plus
+12 mars 1916 ¦ 1916 m. kovo 12 d. ¦ 1916. gada 12. marts ¦ 12. märts 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Pastraipos, antraštės, sąrašai, paryškinimas, kursyvas, nuorodos ¦ Rindkopas, virsraksti, saraksti, treknraksts, kursīvs, saites ¦ Lõigud, pealkirjad, loendid, paks kiri, kursiiv, lingid
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Atnaujinama automatiškai: profesija, vieta, laikotarpis ¦ Automātiski atjaunots: profesija, vieta, periods ¦ Uueneb ise: amet, koht, ajavahemik
+Politique ¦ Politika ¦ Politika ¦ Poliitika
+Bloc indisponible. ¦ Blokas nepasiekiamas. ¦ Bloks nav pieejams. ¦ Plokk pole saadaval.
+citation · --- trait ¦ citata · --- linija ¦ citāts · --- līnija ¦ tsitaat · --- joon
+{nom} (nouvelle) ¦ {nom} (naujas) ¦ {nom} (jauns) ¦ {nom} (uus)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ {x} oro nuotraukos (IGN, vieneri metai) ¦ Gaisa fotogrāfijas no {x} (IGN, viens gads) ¦ Õhufotod: {x} (IGN, üks aasta)
+Limites des communes en {x} (IGN, à superposer) ¦ {x} savivaldybių ribos (IGN, uždengti) ¦ Pašvaldību robežas {x} (IGN, pārklājumam) ¦ Valdade piirid {x} (IGN, kattekihina)
+Vienne — photos aériennes de {x} ¦ Viena — {x} oro nuotraukos ¦ Vīne — gaisa fotogrāfijas no {x} ¦ Viin — õhufotod: {x}
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Briuselis — {x} oro nuotraukos (Bruciel) ¦ Brisele — gaisa fotogrāfijas no {x} (Bruciel) ¦ Brüssel — õhufotod: {x} (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Pietų Tirolis — {x} oro nuotraukos ¦ Dienvidtirole — gaisa fotogrāfijas {x} ¦ Lõuna-Tirool — õhufotod {x}
+# genealogies
+Mettre de côté ¦ Atidėti ¦ Atlikt malā ¦ Pane kõrvale
+(ouverte : {nom}) ¦ (atidaryta: {nom}) ¦ (atvērta: {nom}) ¦ (avatud: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Diagramos → Mano diagramos ¦ Diagrammas → Manas diagrammas ¦ Graafikud → Minu graafikud
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Nėra žinomų mūšių 15 km spinduliu nuo šios vietos. ¦ Nav zināmas kaujas 15 km rādiusā no šīs vietas. ¦ Selle koha 15 km raadiuses pole teadaolevaid lahinguid.
+Aucune voie romaine connue à moins de 2 km. ¦ Nėra žinomų romėnų kelių 2 km spinduliu. ¦ Nav zināma romiešu ceļa 2 km rādiusā. ¦ Pole teada ühtegi Rooma teed 2 km raadiuses.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Nėra švyturio, kurio šviesa čia pasiekė. ¦ Nav neviena bāka, kuras gaisma sniegtos līdz šejienei. ¦ Pole ühtegi tuletorni, mille valgus siia jõudis.
+# house lib
+Portes ¦ Durys ¦ Durvis ¦ Uksed
+Tiroirs ¦ Stalčiai ¦ Atvilktnes ¦ Sahtlid
+ex. vers 1880 ¦ pvz. apie 1880 ¦ piem., ap 1880 ¦ nt umbes 1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — 3D paketai (baldai, ūkis, gamta…) ¦ Quaternius — 3D paketes (mēbeles, ferma, daba…) ¦ Quaternius — 3D-paketid (mööbel, talu, loodus…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Didelė drobė 100 F (162 × 130) ¦ Liels audekls 100 F (162 × 130) ¦ Suur lõuend 100 F (162 × 130)
+Toile posée à plat au sol ¦ Drobė padėta ant grindų ¦ Audekls novietots uz grīdas ¦ Lõuend lamamas põrandal
+Toiles empilées contre le mur ¦ Drobės sukrautos prie sienos ¦ Audekli sakrauti pie sienas ¦ Lõuendid seina ääres virnas
+Porte-toiles (casier à toiles) ¦ Drobių stovas ¦ Audekla statīvs ¦ Lõuendihoidik
+Boîte de peinture (ouverte) ¦ Dažų dėžė (atidaryta) ¦ Krāsu kaste (atvērta) ¦ Värvikast (avatud)
+Pot de pinceaux ¦ Teptukų puodelis ¦ Otu trauks ¦ Pintslitops
+Selle de sculpteur (terre en cours) ¦ Skulptoriaus stovas (molis darbe) ¦ Tēlnieka statīvs (māls darbā) ¦ Skulptori alus (savi pooleli)
+Sellette de sculpteur avec sculpture ¦ Skulptoriaus kėdutė su skulptūra ¦ Tēlnieka taburete ar skulptūru ¦ Skulptori taburet skulptuuriga
+Établi de menuisier (avec valet) ¦ Stalių darbastalis (su spaustuvu) ¦ Galdnieka darbgalds (ar spīlēm) ¦ Puusepa töölaud (kruviklambriga)
+Panneau d’outils de menuisier ¦ Stalių įrankių skydas ¦ Galdnieka instrumentu panelis ¦ Puusepa tööriistaplaat
+Établi bas de cordonnier ¦ Žemas batsiuvio stalas ¦ Zems kurpnieka darbgalds ¦ Kingsepa madal töölaud
+Pied de fer (enclume de cordonnier) ¦ Batsiuvio geležinė kolodka ¦ Dzelzs kurpnieka kalps ¦ Kingsepa raudkuju
+Étagère à formes et chaussures ¦ Lentyna su kolodkomis ir batais ¦ Plaukts ar kalpiem un kurpēm ¦ Riiul kujude ja jalatsitega
+Fer à repasser à braises ¦ Anglinė lygintuvas ¦ Ogļu gludeklis ¦ Söesoojenduse triikraud
+Planche à repasser ancienne ¦ Sena lyginimo lenta ¦ Vecs gludināmais dēlis ¦ Vana triikimislaud
+Barre à crochets (viande) ¦ Kablių juosta (mėsa) ¦ Gaļas āķu sliede ¦ Konksupuu (liha)
+Étagère à bocaux de bonbons ¦ Lentyna su saldainių stiklainiais ¦ Plaukts ar konfekšu burkām ¦ Riiul kommipurkidega
+Sacs de grains et de farine ¦ Grūdų ir miltų maišai ¦ Graudu un miltu maisi ¦ Teravilja- ja jahukotid
+Établi d’horloger (avec loupe) ¦ Laikrodininko darbastalis (su lupa) ¦ Pulksteņmeistara darbgalds (ar lupu) ¦ Kellassepa töölaud (luubiga)
+Mur d’horloges en réparation ¦ Laikrodžių siena remontuojama ¦ Pulksteņu siena remontā ¦ Parandusel olevate kellade sein
+Presse à bras (imprimerie) ¦ Rankinis spaudas (spaustuvė) ¦ Roku prese (iespiedniecība) ¦ Käsipress (trükikoda)
+Casse à caractères (sur son rang) ¦ Raidžių dėžė (savo vietoje) ¦ Burtu kaste (savā vietā) ¦ Kirjakast (oma kohal)
+Presse à relier (à vis) ¦ Knygrišio spaudas (sraigtinis) ¦ Grāmatsiešanas prese (skrūve) ¦ Sidumispress (kruviga)
+Fauteuil de pose avec appui-tête ¦ Pozavimo kėdė su galvos atrama ¦ Pozēšanas krēsls ar galvas balstu ¦ Poosimistool peatoega
+Tableau noir sur chevalet ¦ Juoda lenta ant stovo ¦ Tāfele uz statīva ¦ Tahvel kolmjalal
+Vitrine à instruments ¦ Instrumentų spinta ¦ Instrumentu vitrīna ¦ Instrumentide vitriin
+Miroir et tablette de barbier ¦ Barzdaskučio veidrodis ir lentyna ¦ Bārddziņa spogulis un plaukts ¦ Habemeajaja peegel ja riiul
+Paire de meules (moulin) ¦ Girnų pora (malūnas) ¦ Dzirnakmeņu pāris (dzirnavas) ¦ Paar veskikive (veski)
+Ruche en paille sur son banc ¦ Šiaudinis avilys ant suolo ¦ Salmu strops uz sava soliņa ¦ Õlgkupp pingil
+Carreau à dentelle sur pied ¦ Kilimėlis ant stovo ¦ Mežģīņu spilvens uz statīva ¦ Pitsipadi jalal
+Bureau de notaire ¦ Notaro stalas ¦ Notāra galds ¦ Notari laud
+Lampe de mineur ¦ Kalnakasio lempa ¦ Raktuves lampa ¦ Kaevuri lamp
+Filets de pêche à sécher ¦ Džiūstantys žvejų tinklai ¦ Zvejas tīkli žāvēšanai ¦ Kuivavad kalavõrgud
+Coffre de marin ¦ Jūreivio skrynia ¦ Jūrnieka lāde ¦ Meremehe kohver
+Tambour du garde champêtre ¦ Kaimo sargo būgnas ¦ Pagasta sargs bungas ¦ Külavahi trummel
+Affiche encadrée ¦ Įrėmintas plakatas ¦ Ietvarā ievietots plakāts ¦ Raamitud plakat
+Grande affiche encadrée ¦ Didelis įrėmintas plakatas ¦ Liels ietvarā ievietots plakāts ¦ Suur raamitud plakat
+# house pics
+Cadre peint ¦ Nudažytas rėmas ¦ Gleznots rāmis ¦ Maalitud raam
+# house plus
+Impossible de lire {x} ¦ Nepavyksta perskaityti {x} ¦ Nevar nolasīt {x} ¦ Ei õnnestu lugeda {x}
+# house
+Choisir, déplacer (V) ¦ Pasirinkti, perkelti (V) ¦ Atlasīt, pārvietot (V) ¦ Vali, liiguta (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Perslinkti vaizdą arba tarpo klavišas (H) ¦ Pārvietot skatu vai atstarpes taustiņš (H) ¦ Liiguta vaadet või tühikuklahvi (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Stačiakampis kambarys su sienomis (R): vilkti ¦ Taisnstūra telpa kopā ar sienām (R): vilkt ¦ Ristkülikukujuline ruum, seinad kaasa arvatud (R): lohista
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Tuštuma, šachta, dvigubas aukštis (O): vilkti be sienų ¦ Tukša vieta, šahta, dubultais augstums (O): vilkt, bez sienām ¦ Tühimik, trepiava, kahekordne kõrgus (O): lohista, ilma seinteta
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Laisvos formos kambarys be sienų (P): po vieną spustelėjimą ant kiekvieno kampo ¦ Brīvas formas telpa bez sienām (P): viens klikšķis katrā stūrī ¦ Vabakujuline ruum, ilma seinteta (P): üks klikk nurga kohta
+Porte (D) : clic sur un mur ¦ Durys (D): spustelėk ant sienos ¦ Durvis (D): noklikšķini uz sienas ¦ Uks (D): klõpsa seinal
+Fenêtre (F) : clic sur un mur ¦ Langas (F): spustelėk ant sienos ¦ Logs (F): noklikšķini uz sienas ¦ Aken (F): klõpsa seinal
+Cote, mesure (M) : deux clics ¦ Matmuo, matavimas (M): du spustelėjimai ¦ Izmērs, mērījums (M): divi klikšķi ¦ Mõõde, mõõtmine (M): kaks klõpsu
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Rodyklinė žymė (E): spustelėk tašką, tada vietą, kur rašyti ¦ Bultiņas etiķete (E): noklikšķini uz punkta, tad uz vietas, kur rakstīt ¦ Noolega silt (E): klõpsa punktil, seejärel kohale, kuhu kirjutada
+Heure (vue 3D) ¦ Laikas (3D vaizdas) ¦ Laiks (3D skats) ¦ Kellaaeg (3D-vaade)
+Mur · ¦ Siena · ¦ Siena · ¦ Sein ·
+Aile {x} ¦ Sparnas {x} ¦ Spārns {x} ¦ Tiib {x}
+Recensement {x}{y}{z} ¦ Surašymas {x}{y}{z} ¦ Tautas skaitīšana {x}{y}{z} ¦ Rahvaloendus {x}{y}{z}
+{x} m sous plafond ¦ {x} m iki lubų ¦ {x} m līdz griestiem ¦ {x} m laeni
+{nom} (couleurs) ¦ {nom} (spalvos) ¦ {nom} (krāsas) ¦ {nom} (värvid)
+# hypotheses
+Relation familiale ¦ Giminystės ryšys ¦ Radniecība ¦ Sugulussuhe
+pas de lieu choisi ¦ vieta nepasirinkta ¦ nav izvēlēta vieta ¦ kohta pole valitud
+Retenue ¦ Priimta ¦ Pieņemts ¦ Kinnitatud
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Ši kortelė užrakinta: palyginimas tik skaitomas. ¦ Šī kartīte ir bloķēta: salīdzinājumu var tikai lasīt. ¦ See kirje on lukustatud: võrdlust saab ainult lugeda.
+Retenue {x} ¦ Priimta {x} ¦ Pieņemts {x} ¦ Kinnitatud {x}
+— fiche mise à jour ({x}) ¦ — kortelė atnaujinta ({x}) ¦ — kartīte atjaunināta ({x}) ¦ — kirje uuendatud ({x})
+Réponse « {x} » retirée ¦ Atsakymas „{x}“ pašalintas ¦ Atbilde „{x}“ noņemta ¦ Vastus „{x}“ eemaldatud
+Preuve « {nom} » retirée ¦ Įrodymas „{nom}“ pašalintas ¦ Pierādījums „{nom}“ noņemts ¦ Tõend „{nom}“ eemaldatud
+# ia en ligne
+Traduction d’une page du site ¦ Svetainės puslapio vertimas ¦ Vietnes lapas tulkojums ¦ Veebilehe lehe tõlge
+# images similaires
+Image vide ¦ Tuščias vaizdas ¦ Tukšs attēls ¦ Tühi pilt
+Fichier introuvable ({x}) ¦ Failas nerastas ({x}) ¦ Fails nav atrasts ({x}) ¦ Faili ei leitud ({x})
+# imports plus
+Colonne du fichier ¦ Failo stulpelis ¦ Faila kolonna ¦ Faili veerg
+Je cherche les fiches qui leur ressemblent ¦ Ieškau kortelių, panašių į juos ¦ Meklēju kartītes, kas tām līdzinās ¦ Otsin sarnaseid kirjeid
+Je cherche si ces personnes sont déjà dans ta base ¦ Tikrinu, ar šių asmenų jau yra tavo duomenų bazėje ¦ Pārbaudu, vai šīs personas jau ir tavā datubāzē ¦ Kontrollin, kas need inimesed on sinu andmebaasis juba olemas
+Ligne du tableau ¦ Lentelės eilutė ¦ Tabulas rinda ¦ Tabeli rida
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Atrodo, kad nė vieno iš šių asmenų dar nėra tavo duomenų bazėje. ¦ Neviena no šīm personām, šķiet, vēl nav tavā datubāzē. ¦ Ükski neist inimestest ei tundu sinu andmebaasis juba olevat.
+Déjà juste ¦ Jau teisingai ¦ Jau pareizi ¦ Juba õige
+Ajouter les coordonnées ¦ Pridėti koordinates ¦ Pievienot koordinātas ¦ Lisa koordinaadid
+Remplacer les coordonnées ¦ Pakeisti koordinates ¦ Aizstāt koordinātas ¦ Asenda koordinaadid
+? Plusieurs lieux de ce nom ¦ ? Keletas vietų su tokiu pavadinimu ¦ ? Vairākas vietas ar šādu nosaukumu ¦ ? Mitu sama nimega kohta
+— lequel ? — ¦ — kurią? — ¦ — kura? — ¦ — milline? —
+Impossible de chercher les fiches : {x} ¦ Nepavyksta ieškoti kortelių: {x} ¦ Nevar meklēt kartītes: {x} ¦ Kirjeid ei õnnestu otsida: {x}
+{x} sur les liens ¦ {x} apie nuorodas ¦ {x} par saitēm ¦ {x} linkide kohta
+(ligne {x}) ¦ (eilutė {x}) ¦ (rinda {x}) ¦ (rida {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Nieko naujo: {x} jau yra tavo duomenų bazėje. ¦ Nekā jauna: {x} jau ir tavā datubāzē. ¦ Midagi uut pole: {x} on juba sinu andmebaasis.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} faile {z}) ¦ {x} ({y} failā {z}) ¦ {x} ({y} failis {z})
+{x} avec d’autres coordonnées ¦ {x} su kitokiomis koordinatėmis ¦ {x} ar citām koordinātām ¦ {x} teiste koordinaatidega
+{x} à choisir ¦ {x} pasirinkimui ¦ {x} izvēlei ¦ {x} valida
+# inattendues3 b
+Temps (minutes) ¦ Laikas (minutės) ¦ Laiks (minūtes) ¦ Aeg (minutites)
+# inattendues3
+Mon enfance ¦ Mano vaikystė ¦ Mana bērnība ¦ Minu lapsepõlv
+Mon premier travail, mon premier salaire. ¦ Mano pirmas darbas, mano pirmas atlyginimas. ¦ Mans pirmais darbs, mana pirmā alga. ¦ Minu esimene töökoht, esimene palk.
+Notre mariage, notre installation. ¦ Mūsų vestuvės, mūsų įsikūrimas. ¦ Mūsu kāzas, mūsu iekārtošanās. ¦ Meie pulm, kodu sisseseadmine.
+Disparu ¦ Dingęs ¦ Pazudis ¦ Kadunud
+# journee
+De la fiche ¦ Iš kortelės ¦ No kartītes ¦ Kirjest
+Fiche du métier ¦ Amato kortelė ¦ Profesijas kartīte ¦ Ameti kirje
+Le récit s’écrit ¦ Pasakojimas rašomas ¦ Stāsts top ¦ Lugu kirjutatakse
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Orientyrai: {z} ✓ iš kortelės · 📚 nuoroda (nurodytas šaltinis) · 💭 išgalvotas sakinys ¦ {nom} {x} {y} Orientieri: {z} ✓ no kartītes · 📚 atsauce (norādīts avots) · 💭 izdomāts teikums ¦ {nom} {x} {y} Orientiirid: {z} ✓ kirjest · 📚 viide (allikas märgitud) · 💭 väljamõeldud lause
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} gali būti dar gyvas (-a): šis pasakojimas apie gyvą asmenį. Prieš dalydamasis (-i) paprašyk jo (jos) leidimo. ¦ {x} varbūt vēl ir dzīvs: šis stāsts ir par dzīvu personu. Pirms dalīšanās lūdz atļauju. ¦ {x} võib olla veel elus: see lugu räägib elavast inimesest. Enne jagamist küsi tema luba.
+# keynote
+Ligne droite ¦ Tiesė ¦ Taisna līnija ¦ Sirgjoon
+Voile ¦ Buriavimas ¦ Burāšana ¦ Purjetamine
+{x} · {y} × {z} points ¦ {x} · {y} × {z} taškų ¦ {x} · {y} × {z} punkti ¦ {x} · {y} × {z} punkti
+{nom} — diapositive {x} ¦ {nom} — skaidrė {x} ¦ {nom} — slaids {x} ¦ {nom} — slaid {x}
+# layout
+Texte courant ¦ Pagrindinis tekstas ¦ Pamatteksts ¦ Põhitekst
+Titre courant ¦ Einamoji antraštė ¦ Galvene ¦ Jooksev pealkiri
+A-Gabarit ¦ A-Maketas ¦ A-veidne ¦ A-mall
+Sur-titre ¦ Antraštė virš teksto ¦ Virsraksts virs nosaukuma ¦ Ülapealkiri
+Filet haut ¦ Viršutinė linija ¦ Augšējā līnija ¦ Ülemine joon
+Filet bas ¦ Apatinė linija ¦ Apakšējā līnija ¦ Alumine joon
+Arbre (suite) ¦ Medis (tęsinys) ¦ Koks (turpinājums) ¦ Puu (jätk)
+Repères (suite) ¦ Orientyrai (tęsinys) ¦ Orientieri (turpinājums) ¦ Orientiirid (jätk)
+La famille en photos ¦ Šeima nuotraukose ¦ Ģimene fotogrāfijās ¦ Pere fotodel
+Le chef de famille ¦ Šeimos galva ¦ Ģimenes galva ¦ Pereülem
+Les enfants (suite) ¦ Vaikai (tęsinys) ¦ Bērni (turpinājums) ¦ Lapsed (jätk)
+Notre ancêtre commun ¦ Mūsų bendras protėvis ¦ Mūsu kopīgais sencis ¦ Meie ühine esivanem
+Souvenirs de la journée ¦ Dienos prisiminimai ¦ Dienas atmiņas ¦ Päeva mälestused
+automatique si vide ¦ automatiškai, jei tuščia ¦ automātiski, ja tukšs ¦ automaatne, kui tühi
+Rectangle (M) ¦ Stačiakampis (M) ¦ Taisnstūris (M) ¦ Ristkülik (M)
+Ellipse (L) ¦ Elipsė (L) ¦ Elipse (L) ¦ Ellips (L)
+Polygone (Y) ¦ Daugiakampis (Y) ¦ Daudzstūris (Y) ¦ Hulknurk (Y)
+Main (H) ¦ Ranka (H) ¦ Roka (H) ¦ Käsi (H)
+7 mai 1850 ¦ 1850 m. gegužės 7 d. ¦ 1850. gada 7. maijs ¦ 7. mai 1850
+A Texte ¦ A Tekstas ¦ A Teksts ¦ A Tekst
+Sommaire : styles ¦ Turinys: stiliai ¦ Saturs: stili ¦ Sisukord: stiilid
+mm · fond perdu ¦ mm · pjovimo ribos ¦ mm · nogriezums ¦ mm · ääristus
+réf. {x} ¦ nuor. {x} ¦ atsauce {x} ¦ viide {x}
+fond perdu {x} mm ¦ pjovimo ribos {x} mm ¦ nogriezums {x} mm ¦ ääris {x} mm
+page {x} · ¦ puslapis {x} · ¦ lappuse {x} · ¦ lehekülg {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · puslapis {x} · {y} × {z} mm · pjovimo ribos {v} mm · {w} ¦ {nom} · lappuse {x} · {y} × {z} mm · nogriezums {v} mm · {w} ¦ {nom} · lehekülg {x} · {y} × {z} mm · ääris {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Žodynas ¦ Vārdnīca ¦ Sõnaraamat
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 librās 10 soļi, 1 200 franki, 45 NF ¦ 12 livres 10 sous, 1 200 franki, 45 NF
+Meilleur : {a} % ¦ Geriausias: {a} % ¦ Labākais: {a} % ¦ Parim: {a} %
+# lieux a placer
+Toujours me demander sans proposer ¦ Visada klausk manęs, nieko nesiūlydamas ¦ Vienmēr jautā man, bez ieteikumiem ¦ Küsi minult alati, ilma soovitamata
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Sutapatinti St / Saint, nepaisant diakritinių ženklų, brūkšnelių ir didžiųjų raidžių ¦ Sakrītība St / Saint, diakritika, defisi, lielie burti ¦ Ühenda St / Saint, täpitähed, kriipsud, suured tähed
+Plusieurs communes ¦ Keletas komunų ¦ Vairāki pagasti ¦ Mitu valda
+# lightbox layout
+Cote, registre, lien, pages ¦ Šifras, knyga, nuoroda, puslapiai ¦ Šifrs, reģistrs, saite, lappuses ¦ Viide, register, link, leheküljed
+Transcription (OCR, manuscrit, atelier) ¦ Transkripcija (OCR, rankraštis, dirbtuvės) ¦ Pārraksts (OCR, rokraksts, darbnīca) ¦ Ümberkirjutus (OCR, käsikiri, töökoda)
+Boutons (comparer, tourner, retoucher…) ¦ Mygtukai (palyginti, pasukti, retušuoti…) ¦ Pogas (salīdzināt, pagriezt, retušēt…) ¦ Nupud (võrdle, pööra, retušeeri…)
+Colonne de droite ¦ Dešinysis stulpelis ¦ Labā kolonna ¦ Parempoolne veerg
+Ma visionneuse ¦ Mano žiūryklė ¦ Mans skatītājs ¦ Minu vaataja
+# links
+marquer comme vues ¦ pažymėti kaip peržiūrėtas ¦ atzīmēt kā skatītu ¦ märgi nähtuks
+Nom de famille seulement (facultatif) ¦ Tik pavardė (neprivaloma) ¦ Tikai uzvārds (neobligāti) ¦ Ainult perekonnanimi (valikuline)
+40 secondes ¦ 40 sekundžių ¦ 40 sekundes ¦ 40 sekundit
+# livrets
+Depuis 2003 (parents, enfants) ¦ Nuo 2003 m. (tėvai, vaikai) ¦ Kopš 2003. gada (vecāki, bērni) ¦ Alates 2003 (vanemad, lapsed)
+Mariage religieux ¦ Bažnytinė santuoka ¦ Baznīcas kāzas ¦ Kiriklik abielu
+Livret bleu (1877) ¦ Mėlyna šeimos knyga (1877) ¦ Zilā ģimenes grāmata (1877) ¦ Sinine perekonnaraamat (1877)
+Livret vert (1975) ¦ Žalia šeimos knyga (1975) ¦ Zaļā ģimenes grāmata (1975) ¦ Roheline perekonnaraamat (1975)
+Polices ¦ Šriftai ¦ Fonti ¦ Kirjatüübid
+arrondis ¦ suapvalinti ¦ noapaļoti ¦ ümarad
+Filets, cadres ¦ Linijos, rėmeliai ¦ Līnijas, rāmji ¦ Jooned, raamid
+Mon livret ¦ Mano šeimos knyga ¦ Mana ģimenes grāmata ¦ Minu perekonnaraamat
+Fiche reliée ¦ Susieta kortelė ¦ Saistītā kartīte ¦ Seotud kirje
+Mention de mariage ¦ Santuokos pastaba ¦ Laulības piezīme ¦ Abielu märge
+Devant (officier) ¦ Prieš (pareigūną) ¦ Priekšā (ierēdnis) ¦ Ees (ametnik)
+Page 1 ¦ 1 puslapis ¦ 1. lappuse ¦ Lehekülg 1
+Enfant n°{x}{y} ¦ Vaikas Nr. {x}{y} ¦ Bērns nr. {x}{y} ¦ Laps nr {x}{y}
+Titres {x} ¦ Antraštės {x} ¦ Virsraksti {x} ¦ Pealkirjad {x}
+# lot
+Espaces ¦ Tarpai ¦ Atstarpes ¦ Tühikud
+Selon ¦ Pagal ¦ Pēc ¦ Järgi
+Miroir (gauche ↔ droite) ¦ Veidrodis (kairė ↔ dešinė) ¦ Spogulis (pa kreisi ↔ pa labi) ¦ Peegel (vasak ↔ parem)
+Retourner (haut ↕ bas) ¦ Apversti (aukštyn ↕ žemyn) ¦ Apgriezt (augšā ↕ lejā) ¦ Pööra (üles ↕ alla)
+# lot10 regles actes
+Les mariages par mois ¦ Santuokos pagal mėnesį ¦ Kāzas pa mēnešiem ¦ Abielud kuude kaupa
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Nuošliaužos, uolienų griūtys, ertmės ¦ Nogruvumi, sabrukumi, dobumi ¦ Maalihked, kivirahud, õõnsused
+Les relais de poste autour ¦ Greta esančios pašto stotys ¦ Tuvumā esošās pasta stacijas ¦ Lähedased postijaamad
+Avalanches historiques ¦ Istorinės lavinos ¦ Vēsturiskas lavīnas ¦ Ajaloolised laviinid
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (nuorodos į Šveicarijos istorinį žodyną) ¦ Wikidata (saites uz Šveices vēsturisko vārdnīcu) ¦ Wikidata (lingid teosele Dictionnaire historique de la Suisse)
+# lot10 voir village
+Sites officiels (liens) ¦ Oficialios svetainės (nuorodos) ¦ Oficiālās vietnes (saites) ¦ Ametlikud saidid (lingid)
+# lot8 ciel metier
+Le jour de son baptême ¦ Jų krikšto diena ¦ Šīs personas kristību dienā ¦ Ristimispäeval
+Le jour de sa naissance ¦ Jų gimimo diena ¦ Šīs personas dzimšanas dienā ¦ Sünnipäeval
+Le jour de son mariage ¦ Jų vestuvių diena ¦ Šīs personas kāzu dienā ¦ Pulmapäeval
+Le jour de sa mort ¦ Jų mirties diena ¦ Šīs personas nāves dienā ¦ Surmapäeval
+Le jour de son enterrement ¦ Jų laidotuvių diena ¦ Šīs personas bērēs ¦ Matusepäeval
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Vikipedija, CC BY-SA 4.0) ¦ {nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Vikipeedia, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Šiai komunai nežinomas joks seigneur (pagal Wikidata). ¦ Šim pagastam nav zināma muižnieka (Wikidata). ¦ Selle valla kohta pole teada ühtegi mõisnikku (Wikidatas).
+Aucune foire connue à moins de 15 km. ¦ Per 15 km nežinoma jokios mugės. ¦ Tuvumā 15 km rādiusā nav zināmu tirgu. ¦ 15 km raadiuses pole teadaolevat laata.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Tour de France čia niekada nei startavo, nei finišavo. ¦ Tour de France šeit nekad nav sācies vai beidzies. ¦ Tour de France pole siia kunagi starti ega finišit toonud.
+Pas d’Exposition universelle ici. ¦ Čia nebuvo pasaulinės parodos. ¦ Šeit nav Pasaules izstādes. ¦ Siin pole maailmanäitust olnud.
+Aucune création connue ici. ¦ Čia nežinoma jokių premjerų. ¦ Šeit nav zināmas pirmizrādes. ¦ Siin pole teadaolevaid esietendusi.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Vikipedija, CC BY-SA 4.0 {y} ¦ {x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Vikipeedia, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Vikipedija, CC BY-SA 4.0 ¦ {x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Vikipeedia, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), „laikoma tuo pačiu kaip“ (P460) {x} ¦ Wikidata (CC0), „uzskatāms par to pašu, kas“ (P460) {x} ¦ Wikidata (CC0), „väidetavalt sama, mis“ (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Farmacijos disertacija ¦ Farmācijas disertācija ¦ Farmaatsia lõputöö
+Thèse de droit ¦ Teisės disertacija ¦ Juridiska disertācija ¦ Õigusteaduse lõputöö
+Thèse vétérinaire ¦ Veterinarijos disertacija ¦ Veterinārā disertācija ¦ Veterinaaria lõputöö
+Les grands voyages ¦ Dideli keliavimai ¦ Lielie ceļojumi ¦ Suured reisid
+Le prix du sel (avant 1790) ¦ Druskos kaina (iki 1790 m.) ¦ Sāls cena (pirms 1790) ¦ Soola hind (enne 1790)
+L’octroi ¦ Miesto mokestis (octroi) ¦ Muitas nodeva ¦ Linnamaks
+Les journaux du département ¦ Departamento laikraščiai ¦ Departamenta laikraksti ¦ Departemangu ajalehed
+Son nom dans toutes les langues ¦ Vardas visomis kalbomis ¦ Vārds visās valodās ¦ Nimi kõigis keeltes
+La planète de son vivant (humains, CO₂, température) ¦ Planeta gyvenimo metu (žmonės, CO₂, temperatūra) ¦ Planēta dzīves laikā (cilvēki, CO₂, temperatūra) ¦ Planeet elu jooksul (inimesed, CO₂, temperatuur)
+Les étoiles nouvelles qu’il a pu voir ¦ Naujos žvaigždės, kurias galėjo matyti ¦ Jaunās zvaigznes, ko varēja redzēt ¦ Uued tähed, mida võis näha
+Les premières ascensions de son vivant (100 km) ¦ Pirmieji kopimai per gyvenimą (100 km) ¦ Pirmie kāpieni dzīves laikā (100 km) ¦ Esimesed tõusud elu jooksul (100 km)
+Les célébrités de passage dans ses communes ¦ Garsenybės, lankiusios jo komunas ¦ Slavenības, kas viesojās pagastos ¦ Kuulsad külalised valdades
+Napoléon, les rois et les grands voyages chez lui ¦ Napoleonas, karaliai ir dideli keliavimai netoli namų ¦ Napoleons, karaļi un lielie ceļojumi tuvumā ¦ Napoleon, kuningad ja suured reisid nende kodu lähedal
+Les compagnons du Tour de France ¦ Tour de France kompanionai (amatininkai) ¦ Tour de France ceļojošie amatnieki (Compagnons) ¦ Compagnons du Tour de France (kutsesellid)
+Ses décorations expliquées ¦ Apdovanojimai paaiškinti ¦ Apbalvojumi izskaidroti ¦ Selgitatud autasud
+Les uniformes de son époque ¦ Jo laikų uniformos ¦ Laikmeta formas tērpi ¦ Aja vormirõivad
+Les coutumes du mariage dans sa région ¦ Santuokos papročiai krašte ¦ Kāzu paražas apgabalā ¦ Abielukombed piirkonnas
+Le deuil de son temps ¦ Jo laikų gedulas ¦ Sēras tajā laikā ¦ Oma aja leinakombed
+Les nourrices ¦ Žindyvės ¦ Aukles ¦ Ammed
+Le prix du sel (gabelle) de son pays ¦ Druskos kaina (gabelė) šalyje ¦ Sāls cena (gabelle) apgabalā ¦ Soola hind (gabelle) piirkonnas
+L’éclairage de sa rue ¦ Gatvės apšvietimas ¦ Ielas apgaismojums ¦ Tänava valgustus
+La planète cette année-là ¦ Planeta tais metais ¦ Planēta tajā gadā ¦ Planeet sel aastal
+Le pape cette année-là ¦ Popiežius tais metais ¦ Pāvests tajā gadā ¦ Paavst sel aastal
+Une étoile nouvelle cette année-là ¦ Nauja žvaigždė tais metais ¦ Jauna zvaigzne tajā gadā ¦ Uus täht sel aastal
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Senos nuotraukos Europeana ¦ Vecas fotogrāfijas vietnē Europeana ¦ Vanad fotod Europeanas
+Les fleurs sauvages du pays ¦ Vietinės laukinės gėlės ¦ Savvaļas ziedi apvidū ¦ Kohalikud metsikud lilled
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Ką buvo galima išgirsti fonografu sulaukus 20 metų ¦ Ko varēja dzirdēt fonogrāfā 20 gadu vecumā ¦ Mida fonograafist kuulati kahekümneselt
+Les chansons de son enfance ¦ Vaikystės dainos ¦ Bērnības dziesmas ¦ Lapsepõlve laulud
+Ses livres d’école ¦ Mokyklos knygos ¦ Skolas grāmatas ¦ Kooliraamatud
+Les jouets de son enfance ¦ Vaikystės žaislai ¦ Bērnības rotaļlietas ¦ Lapsepõlve mänguasjad
+Les marques nées de son vivant ¦ Ženklai, gimę dar gyvenant ¦ Zīmoli, kas radās dzīves laikā ¦ Kaubamärgid, mis tekkisid eluajal
+Les voitures de ses 30 ans ¦ Automobiliai 30-mečio metu ¦ Automašīnas no 30 gadu vecuma ¦ Autod kolmekümnest eluaastast
+Le livre de cuisine de son époque ¦ To meto kulinarijos knyga ¦ Tā laika pavārgrāmata ¦ Tolle aja kokaraamat
+Lettres et souvenirs de 14-18 de sa commune ¦ 1914–18 laiškai ir prisiminimai iš komunos ¦ Vēstules un atmiņas no 1914.–18. gada no šīs komūnas ¦ 1914–18 kirjad ja mälestused vallast
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Išversk laišką. Siunčiama: vertimui skirtas tekstas. ¦ Tulkot vēstuli. Nosūta: tulkojamais teksts. ¦ Tõlgi kiri. Saadetakse: tõlgitav tekst.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Perskaityk mano Zotero biblioteką. Niekas nesiunčiama. ¦ Pārlasīt manu Zotero bibliotēku. Nekas netiek nosūtīts. ¦ Loe mu Zotero raamatukogu. Midagi ei saadeta.
+Un mot de passe d’application de ton agenda. ¦ Tavo kalendoriaus programos slaptažodis. ¦ Lietotnes parole tavam kalendāram. ¦ Su kalendri rakenduse parool.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Siųsk giminės susitikimo kvietimus per savo pašto dėžutę. ¦ Nosūtīt dzimtas sanākšanas ielūgumus caur savu pastkasti. ¦ Saada suguvõsa kokkutuleku kutsed oma e-posti kaudu.
+Transcription sur mon serveur ¦ Transkripcija mano serveryje ¦ Transkripcija manā serverī ¦ Transkriptsioon minu serveris
+Clé de secours de la copie en ligne ¦ Atsarginis atkūrimo raktas internetinei kopijai ¦ Atjaunošanas atslēga tiešsaistes kopijai ¦ Veebikoopia varukood
+# meteo
+Gris, de la pluie dans la région ¦ Pilka, regione lietus ¦ Pelēks, lietus reģionā ¦ Hall, piirkonnas vihma
+Matin ¦ Rytas ¦ Rīts ¦ Hommik
+vent ¦ vėjas ¦ vējš ¦ tuul
+Entre −450 et 8 900 m. ¦ Nuo −450 iki 8 900 m. ¦ Starp −450 un 8 900 m. ¦ Vahemikus −450 kuni 8 900 m.
+Altitude impossible. ¦ Neįmanomas aukštis. ¦ Neiespējams augstums. ¦ Võimatu kõrgus.
+Inhumé ¦ Palaidotas ¦ Apglabāts ¦ Maetud
+carreaux ¦ kvadratai ¦ kvadrāti ¦ ruudud
+vent {x} km/h ¦ vėjas {x} km/h ¦ vējš {x} km/h ¦ tuul {x} km/h
+{x} l’après-midi ¦ {x} po pietų ¦ {x} pēcpusdienā ¦ {x} pärastlõunal
+À l’heure de l’acte (≈ {x}) : {y}. ¦ Įrašo metu (≈ {x}): {y}. ¦ Akta sastādīšanas brīdī (≈ {x}): {y}. ¦ Kirje tegemise ajal (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — tavo vieta {x}{y} ¦ — tava vieta {x}{y} ¦ — su koht {x}{y}
+Carreau {x} ¦ Kvadratas {x} ¦ Kvadrāts {x} ¦ Ruut {x}
+{x} (carte du relief) ¦ {x} (reljefo žemėlapis) ¦ {x} (reljefa karte) ¦ {x} (reljeefikaart)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (visa Europa) · ¦ 20CR {x}–{y} (visa Eiropa) · ¦ 20CR {x}–{y} (kogu Euroopa) ·
+heures depuis {x} ¦ valandiniai duomenys nuo {x} ¦ stundas dati no {x} ¦ tunniandmed alates {x}
+altitudes : {x} de 1°{y} ¦ aukščiai: {x} iš 1°{y} ¦ augstumi: {x} pa 1°{y} ¦ kõrgused: {x} 1°{y} kohta
+# metiers anciens
+Images libres ¦ Laisvos nuotraukos ¦ Brīvi attēli ¦ Vabad pildid
+Du même domaine ¦ Iš tos pačios srities ¦ Tajā pašā jomā ¦ Samast valdkonnast
+Prendre ces images ¦ Imti šias nuotraukas ¦ Ņemt šos attēlus ¦ Võta need pildid
+Pas dans le dictionnaire ¦ Nėra žodyne ¦ Nav vārdnīcā ¦ Pole sõnaraamatus
+Exercé par un ancêtre ¦ Vertėsi protėvis ¦ Nodarbojies kāds sencis ¦ Harrastas esivanem
+Ma famille d’abord ¦ Pirmiausia mano šeima ¦ Vispirms mana ģimene ¦ Kõigepealt minu suguvõsa
+Le plus d’ancêtres ¦ Daugiausia protėvių ¦ Visvairāk senču ¦ Kõige rohkem esivanemaid
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ „{nom}“ dar nėra senųjų amatų žodyne. Ką darė, gali įrašyti per „✎ Papildyti kortelę“. ¦ „{nom}“ vēl nav vecu arodu vārdnīcā. Vari pats pierakstīt, ko darīja, izmantojot „✎ Papildināt kartīti“. ¦ „{nom}“ pole veel vanade ametite sõnaraamatus. Võid ise kirjutada, mida ta tegi, kasutades „✎ Täienda kaarti“.
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Tai taip pat šiandieninis meninis amatas (oficialus 2015 m. sąrašas, sritis „{x}“). ¦ Tas ir arī mūsdienu amats (oficiālais 2015. gada saraksts, joma „{x}“). ¦ See on ka tänane käsitööamet (ametlik nimekiri 2015, valdkond „{x}“).
+Fiche « {x} » ¦ Kortelė „{x}“ ¦ Kartīte „{x}“ ¦ Kaart „{x}“
+**Ses outils** : {x}. ¦ **Įrankiai**: {x}. ¦ **Instrumenti**: {x}. ¦ **Tööriistad**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Kitas amatas nei tėvų ¦ Cits arods nekā vecākam ¦ Muu amet kui vanemal
+Fils qui reprennent le métier de leur père ¦ Sūnūs, perėmę tėvo amatą ¦ Dēli, kas pārņēma tēva arodu ¦ Pojad, kes jätkavad isa ametit
+Filles qui reprennent le métier de leur mère ¦ Dukros, perėmusios motinos amatą ¦ Meitas, kas pārņēma mātes arodu ¦ Tütred, kes jätkavad ema ametit
+{x} sur {y} ({z} %) ¦ {x} iš {y} ({z} %) ¦ {x} no {y} ({z} %) ¦ {x} {y}-st ({z} %)
+# modeles blocs
+Lien avec la personne ¦ Ryšys su asmeniu ¦ Saistība ar personu ¦ Seos isikuga
+Lieu de l’enregistrement ¦ Įrašymo vieta ¦ Ieraksta vieta ¦ Registreerimise koht
+Militaire (registre matricule) ¦ Karys (karinis registras) ¦ Karavīrs (militārais reģistrs) ¦ Sõdur (sõjaväe register)
+Parcours sur la carte ¦ Maršrutas žemėlapyje ¦ Maršruts kartē ¦ Marsruut kaardil
+Blessures, maladies ¦ Sužalojimai, ligos ¦ Ievainojumi, slimības ¦ Haavad, haigused
+Compagnon d’armes ¦ Ginklo draugas ¦ Ieroču biedrs ¦ Relvavend
+Premier lieu de vie à l’arrivée ¦ Pirmoji gyvenamoji vieta atvykus ¦ Pirmā dzīvesvieta pēc ierašanās ¦ Esimene elukoht saabumisel
+Nationalité notée ¦ Įrašyta pilietybė ¦ Reģistrētā nacionalitāte ¦ Märgitud kodakondsus
+Ménage (qui vit avec lui ou elle) ¦ Namų ūkis (kas gyvena kartu) ¦ Mājsaimniecība (kas dzīvo kopā ar šo personu) ¦ Majapidamine (kes elab koos temaga)
+Part reçue ¦ Gauta dalis ¦ Saņemtā daļa ¦ Saadud osa
+Valeur de la part ¦ Dalies vertė ¦ Daļas vērtība ¦ Osa väärtus
+Biens transmis ¦ Perduotas turtas ¦ Nodotā manta ¦ Edasi antud vara
+Témoin (2) ¦ Liudytojas (2) ¦ Liecinieks (2) ¦ Tunnistaja (2)
+Dispense ¦ Dispensa ¦ Atbrīvojums ¦ Erand
+Récit de la noce ¦ Vestuvių aprašymas ¦ Kāzu apraksts ¦ Pulmade kirjeldus
+Baptême le ¦ Pakrikštytas ¦ Kristīts ¦ Ristitud
+Église, paroisse ¦ Bažnyčia, parapija ¦ Baznīca, draudze ¦ Kirik, kogudus
+Sage-femme, déclarant ¦ Akušerė, pranešėjas ¦ Vecmāte, pieteicējs ¦ Ämmaemand, teatav
+Prénoms donnés ¦ Suteikti vardai ¦ Doti vārdi ¦ Antud nimed
+Pêche, campagne ¦ Žvejyba, kelionė ¦ Zveja, brauciens ¦ Kalapüük, reis
+Rôle d’équipage, photos ¦ Įgulos sąrašas, nuotraukos ¦ Apkalpes saraksts, fotogrāfijas ¦ Meeskonnanimekiri, fotod
+Usine, atelier ¦ Gamykla, dirbtuvės ¦ Fabrika, darbnīca ¦ Tehas, töökoda
+Livret ouvrier, matricule ¦ Darbininko knygelė, numeris ¦ Strādnieka grāmatiņa, numurs ¦ Töötajaraamat, number
+Syndicat, mutuelle ¦ Profsąjunga, draugija ¦ Arodbiedrība, savstarpējās palīdzības biedrība ¦ Ametiühing, vastastikune abiühing
+Accidents, grèves, souvenirs ¦ Nelaimės, streikai, prisiminimai ¦ Negadījumi, streiki, atmiņas ¦ Õnnetused, streigid, mälestused
+Photos, fiches de paie ¦ Nuotraukos, atlyginimo lapeliai ¦ Fotogrāfijas, algas lapas ¦ Fotod, palgalehed
+Terres (telles qu’écrites) ¦ Žemė (kaip įrašyta) ¦ Zeme (kā uzrakstīts) ¦ Maa (nagu kirjutatud)
+Ferme, lieu-dit ¦ Ūkis, vietovė ¦ Saimniecība, vietvārds ¦ Talu, paikkond
+Cultures, bêtes ¦ Pasėliai, gyvuliai ¦ Kultūras, lopi ¦ Põllukultuurid, loomad
+Parcelles du cadastre ¦ Kadastriniai sklypai ¦ Kadastra gabali ¦ Katastri krundid
+Récoltes, années difficiles ¦ Derlius, sunkūs metai ¦ Ražas, grūti gadi ¦ Saagid, rasked aastad
+Photos, baux ¦ Nuotraukos, nuomos sutartys ¦ Fotogrāfijas, nomas līgumi ¦ Fotod, rendilepingud
+Charge ¦ Pareigos ¦ Amats ¦ Ametikoht
+Nommé le ¦ Paskirtas ¦ Iecelts ¦ Nimetatud
+Lieu, ressort, paroisse ¦ Vieta, jurisdikcija, parapija ¦ Vieta, jurisdikcija, draudze ¦ Koht, pädevus, kogudus
+Vue de la carte, cachet de la poste ¦ Atvirukas, pašto antspaudas ¦ Kartītes skats, pasta zīmogs ¦ Vaade kaardil, postitempel
+Candidat A ¦ Kandidatas A ¦ Kandidāts A ¦ Kandidaat A
+Candidat B ¦ Kandidatas B ¦ Kandidāts B ¦ Kandidaat B
+Lieu supposé ¦ Tikėtina vieta ¦ Pieņemamā vieta ¦ Eeldatav koht
+Registres vus ¦ Peržiūrėtos knygos ¦ Pārskatītie reģistri ¦ Vaadatud registrid
+Depuis quand ¦ Nuo kada ¦ Kopš kura laika ¦ Alates millal
+Pays, région d’origine ¦ Šalis, kilmės regionas ¦ Izcelsmes valsts, reģions ¦ Päritoluriik, piirkond
+Arrivé vers ¦ Atvyko apie ¦ Ieradās ap ¦ Saabus umbes
+Raison du départ ¦ Išvykimo priežastis ¦ Aiziešanas iemesls ¦ Lahkumise põhjus
+Le régiment ¦ Pulkas ¦ Pulks ¦ Polk
+Soldats de la famille ¦ Šeimos kariai ¦ Karavīri ģimenē ¦ Pere sõdurid
+Diocèse, département ¦ Vyskupija, departamentas ¦ Diecēze, departaments ¦ Piiskopkond, departemang
+Registres depuis ¦ Knygos nuo ¦ Reģistri no ¦ Registrid alates
+Le domaine ¦ Dvaras ¦ Muiža ¦ Mõis
+Victimes ¦ Aukos ¦ Upuri ¦ Ohvrid
+Conditions d’accès ¦ Prieigos sąlygos ¦ Piekļuves nosacījumi ¦ Juurdepääsutingimused
+Enseigne, raison sociale ¦ Iškaba, įmonės pavadinimas ¦ Vitrīna, firmas nosaukums ¦ Silt, firma nimi
+Adresse de la boutique ou de l’atelier ¦ Parduotuvės ar dirbtuvės adresas ¦ Veikala vai darbnīcas adrese ¦ Poe või töökoja aadress
+Patente (classe, montant) ¦ Patentas (klasė, suma) ¦ Patente (klase, summa) ¦ Ärimaks (klass, summa)
+Registre du commerce (numéro, greffe) ¦ Prekybos registras (numeris, registras) ¦ Komercreģistrs (numurs, reģistratūra) ¦ Äriregister (number, registripidaja)
+Apprenti ¦ Mokinys ¦ Māceklis ¦ Õpipoiss
+Clients, produits, souvenirs ¦ Klientai, gaminiai, prisiminimai ¦ Klienti, produkti, atmiņas ¦ Kliendid, tooted, mälestused
+Photos, factures, en-têtes ¦ Nuotraukos, sąskaitos, antraštės ¦ Fotogrāfijas, rēķini, galvenes ¦ Fotod, arved, kirjapäised
+Postes ¦ Paštas ¦ Pasts ¦ Postiteenistus
+Instruction publique ¦ Valstybinis švietimas ¦ Valsts izglītība ¦ Riigi haridus
+Gendarmerie ¦ Žandarai ¦ Žandarmērija ¦ Žandarmeeria
+Douanes ¦ Muitinė ¦ Muita ¦ Tollid
+Eaux et forêts ¦ Vandenys ir miškai ¦ Ūdeņi un meži ¦ Veed ja metsad
+Chemins de fer ¦ Geležinkeliai ¦ Dzelzceļi ¦ Raudteed
+Préfecture, mairie ¦ Prefektūra, savivaldybė ¦ Prefektūra, pašvaldība ¦ Prefektuur, vallamaja
+Poste, résidence ¦ Paštas, gyvenamoji vieta ¦ Amats, dzīvesvieta ¦ Ametikoht, elukoht
+Dossier de carrière (cote) ¦ Tarnybos byla (šifras) ¦ Karjeras lieta (šifrs) ¦ Teenistusdosjee (viide)
+Ses postes sur la carte ¦ Jo tarnybos žemėlapyje ¦ Amati kartē ¦ Tema ametikohad kaardil
+Arrêtés, photos ¦ Paskyrimai, nuotraukos ¦ Iecelšanas rīkojumi, fotogrāfijas ¦ Määrused, fotod
+Société ¦ Draugija ¦ Biedrība ¦ Ühing
+Nom de la société ¦ Draugijos pavadinimas ¦ Biedrības nosaukums ¦ Ühingu nimi
+Fêtes, concours, souvenirs ¦ Šventės, konkursai, prisiminimai ¦ Svētki, konkursi, atmiņas ¦ Pidustused, võistlused, mälestused
+Photos, cartes de membre, programmes ¦ Nuotraukos, nario kortelės, programos ¦ Fotogrāfijas, biedra kartes, programmas ¦ Fotod, liikmekaardid, programmid
+Relevé le ¦ Įrašyta ¦ Reģistrēts ¦ Registreeritud
+Peine, décision ¦ Bausmė, sprendimas ¦ Sods, lēmums ¦ Karistus, otsus
+Jugement, articles ¦ Nuosprendis, straipsniai ¦ Spriedums, raksti ¦ Kohtuotsus, artiklid
+Surface (telle qu’écrite) ¦ Plotas (kaip įrašyta) ¦ Platība (kā uzrakstīts) ¦ Pindala (nagu kirjutatud)
+Acheteur ou vendeur ¦ Pirkėjas arba pardavėjas ¦ Pircējs vai pārdevējs ¦ Ostja või müüja
+Camp, centre, lieu d’accueil ¦ Stovykla, centras, priėmimo vieta ¦ Nometne, centrs, uzņemšanas vieta ¦ Laager, keskus, vastuvõtukoht
+Parti ou pris le ¦ Išvyko arba paimtas ¦ Aizgāja vai paņemts ¦ Lahkus või võeti
+Revenu le ¦ Grįžo ¦ Atgriezās ¦ Naasis
+Matricule, numéro ¦ Tarnybos ar kalinio numeris ¦ Matrikula, numurs ¦ Number, arv
+Les lieux étape par étape ¦ Vietos žingsnis po žingsnio ¦ Vietas pa soļiem ¦ Kohad sammhaaval
+Lettres, récit, conditions ¦ Laiškai, pasakojimas, sąlygos ¦ Vēstules, stāsts, nosacījumi ¦ Kirjad, jutustus, tingimused
+Fiches, lettres, photos ¦ Anketos, laiškai, nuotraukos ¦ Kartītes, vēstules, fotogrāfijas ¦ Kaardid, kirjad, fotod
+Valeur telle qu’écrite ¦ Vertė kaip įrašyta ¦ Vērtība kā uzrakstīts ¦ Väärtus nagu kirjutatud
+Apports de l’époux ¦ Vyro indėlis ¦ Līgavaiņa ieguldījums ¦ Abikaasa panus (peigmees)
+Apports de l’épouse ¦ Žmonos indėlis ¦ Līgavas ieguldījums ¦ Abikaasa panus (pruut)
+Apprentissage du ¦ Mokymasis nuo ¦ Mācība no ¦ Õpipoisiks alates
+Apprentissage jusqu’au ¦ Mokymasis iki ¦ Mācība līdz ¦ Õpipoisiks kuni
+Outils et gestes ¦ Įrankiai ir būdai ¦ Instrumenti un paņēmieni ¦ Tööriistad ja võtted
+Corporation, compagnonnage, livret ¦ Cechas, pameistrių brolija, knygelė ¦ Ģilde, ceļojošo amatnieku brālība, grāmatiņa ¦ Gild, kalfade ühing, raamat
+Explication (lien) ¦ Paaiškinimas (nuoroda) ¦ Skaidrojums (saite) ¦ Selgitus (link)
+Acte, certificat ¦ Įrašas, pažyma ¦ Akts, apliecība ¦ Akt, tunnistus
+Voisin ou voisine ¦ Kaimynas arba kaimynė ¦ Kaimiņš vai kaimiņiene ¦ Naaber
+Maison, numéro ¦ Namas, numeris ¦ Māja, numurs ¦ Maja, number
+Ce qu’on sait de lui ou d’elle ¦ Ką žinoma apie asmenį ¦ Ko zina par šo personu ¦ Mida temast teatakse
+Comment il l’a reçu ¦ Kaip gavo ¦ Kā to saņēma ¦ Kuidas ta selle sai
+Puis transmis à ¦ Paskui perduota ¦ Pēc tam nodots ¦ Seejärel edasi
+Qui est qui (n° 1, n° 2…) ¦ Kas kas (nr. 1, nr. 2…) ¦ Kas ir kas (nr. 1, nr. 2…) ¦ Kes on kes (nr 1, nr 2…)
+# monde
+Tout son département ¦ Visas jo departamentas ¦ Viss viņu departaments ¦ Kogu departemang
+On cherche ce qui se passait autour ¦ Ieškoma, kas vyko aplink ¦ Meklē, kas notika apkārt ¦ Otsime, mis ümberringi toimus
+Supprimer cet événement ¦ Ištrinti šį įvykį ¦ Dzēst šo notikumu ¦ Kustuta see sündmus
+7 mai 1925, vers 1784 ¦ 1925 m. gegužės 7 d., apie 1784 m. ¦ 1925. gada 7. maijs, ap 1784 ¦ 7. mai 1925, umbes 1784
+Monographie communale, journal ¦ Savivaldybės monografija, laikraštis ¦ Komūnas monogrāfija, avīze ¦ Valla monograafia, ajaleht
+Ma commune ¦ Mano miestas ¦ Mana pilsēta ¦ Minu vald
+Les plus anciens d’abord ¦ Pirmiausia seniausi ¦ Vecākie pirmie ¦ Vanemad esimesena
+Les plus récents d’abord ¦ Pirmiausia naujausi ¦ Jaunākie pirmie ¦ Uuemad esimesena
+# montage plus
+Comme il est (pas de changement) ¦ Kaip yra (be pakeitimų) ¦ Kā ir (bez izmaiņām) ¦ Nagu on (muutmata)
+Synchronisation {a}/{b}… ¦ Sinchronizuojama {a}/{b}… ¦ Sinhronizācija {a}/{b}… ¦ Sünkroonimine {a}/{b}…
+# more
+Famines ¦ Badas ¦ Bada gadi ¦ Näljahädad
+Hivers terribles ¦ Siaubingos žiemos ¦ Briesmīgas ziemas ¦ Kohutavad talved
+Arrestation ¦ Areštas ¦ Arests ¦ Arest
+# more
+12 mars 1943 ¦ 1943 m. kovo 12 d. ¦ 1943. gada 12. marts ¦ 12. märts 1943
+20 mars 1943 ¦ 1943 m. kovo 20 d. ¦ 1943. gada 20. marts ¦ 20. märts 1943
+Devenir ¦ Kas su jais nutiko ¦ Liktenis ¦ Mis neist sai
+agent P2, chef de groupe, agent de liaison ¦ agentas P2, grupės vadovas, ryšininkas ¦ aģents P2, grupas vadītājs, sakaru aģents ¦ agent P2, rühmajuht, sidemees
+juin 1941 ¦ 1941 m. birželis ¦ 1941. gada jūnijs ¦ juuni 1941
+septembre 1944 ¦ 1944 m. rugsėjis ¦ 1944. gada septembris ¦ september 1944
+Quel graphique ? ¦ Kuris grafikas? ¦ Kura diagramma? ¦ Milline graafik?
+Commune, adresse ¦ Komuna, adresas ¦ Komūna, adrese ¦ Kommuun, aadress
+Motif, citation ¦ Apdovanojimo pagrindas, citata ¦ Pamatojums, citāts ¦ Põhjendus, tsitaat
+Contrat de mariage (notaire) ¦ Santuokos sutartis (notaras) ¦ Laulības līgums (notārs) ¦ Abielulepingu (notar)
+Acte, photos ¦ Dokumentas, nuotraukos ¦ Dokuments, fotoattēli ¦ Dokument, fotod
+Correspondant ¦ Korespondentas ¦ Korespondents ¦ Kirjavahetaja
+Page, vue ¦ Puslapis, vaizdas ¦ Lapa, skats ¦ Lehekülg, vaade
+Technique, dimensions ¦ Technika, matmenys ¦ Tehnika, izmēri ¦ Tehnika, mõõtmed
+Escales ¦ Uostai ¦ Piestātnes ¦ Sadamad
+Nourrice, hospice, Assistance publique. ¦ Žindyvė, prieglauda, Assistance publique. ¦ Auklīte, bērnunams, Sabiedriskā palīdzība. ¦ Amm, lastekodu, avalik abi.
+Assistance publique ¦ Assistance publique ¦ Sabiedriskā palīdzība ¦ Avalik abi
+Dossier, photos ¦ Aplankas, nuotraukos ¦ Mape, fotoattēli ¦ Kaust, fotod
+Armoiries, devise, titre. ¦ Herbas, šūkis, titulas. ¦ Ģerbonis, devīze, tituls. ¦ Vapp, loosung, tiitel.
+Photos, lettres ¦ Nuotraukos, laiškai ¦ Fotoattēli, vēstules ¦ Fotod, kirjad
+Sorti ¦ Išvykimo data ¦ Izbraukšana ¦ Lahkunud
+Compagnon ¦ Bendražygis ¦ Pavadonis ¦ Kaaslane
+Cache ¦ Slėptuvė ¦ Slēpvieta ¦ Varjupaik
+Cheveux, yeux ¦ Plaukai, akys ¦ Mati, acis ¦ Juuksed, silmad
+Recettes, expressions, chansons, surnoms. ¦ Receptai, posakiai, dainos, pravardės. ¦ Receptes, izteicieni, dziesmas, segvārdi. ¦ Retseptid, väljendid, laulud, hüüdnimed.
+Adresse, quartier ¦ Adresas, rajonas ¦ Adrese, rajons ¦ Aadress, linnaosa
+Sons seulement ¦ Tik garsai ¦ Tikai skaņas ¦ Ainult helid
+Mon mot de passe ¦ Mano slaptažodis ¦ Mana parole ¦ Minu parool
+Copie du ¦ Kopija, data ¦ Kopija no ¦ Koopia kuupäevaga
+Chiffrement… (quelques secondes) ¦ Šifruojama… (kelios sekundės) ¦ Šifrēšana… (dažas sekundes) ¦ Krüpteerimine… (mõni sekund)
+recensement particulier ¦ specialusis surašymas ¦ īpaša tautas skaitīšana ¦ erirahvaloendus
+Recensement particulier ¦ Specialusis surašymas ¦ Īpaša tautas skaitīšana ¦ Erirahvaloendus
+Commune A → Z ¦ Komuna nuo A iki Ž ¦ Komūna A → Z ¦ Kommuun A → Z
+Autres fonds ¦ Kiti fono žemėlapiai ¦ Citas pamatkartes ¦ Muud alused
+Foyers ¦ Namų ūkiai ¦ Mājsaimniecības ¦ Leibkonnad
+Quel Python utiliser ? ¦ Kurį Python naudoti? ¦ Kuru Python izmantot? ¦ Millist Pythonit kasutada?
+Nom contient ¦ Pavadinime yra ¦ Vārds satur ¦ Nimi sisaldab
+Divorces 1850–1920 ¦ Skyrybos 1850–1920 ¦ Šķiršanās 1850–1920 ¦ Lahutused 1850–1920
+une recherche de la barre de « Tout chercher » ¦ paieška, įvesta juostoje „Ieškoti visur“ ¦ meklēšana no joslas „Meklēt visur“ ¦ otsing, mis on sisestatud ribale „Otsi kõigest“
+Colonnes à glisser ¦ Stulpeliai tempiami ¦ Kolonnas, ko vilkt ¦ Veergude lohistamine
+Retirer de la liste (la fiche n’est pas touchée) ¦ Pašalinti iš sąrašo (kortelė nekeičiama) ¦ Noņemt no saraksta (kartīte netiek skarta) ¦ Eemalda loendist (kaarti ei muudeta)
+ajoutée à la main ¦ pridėta rankiniu būdu ¦ pievienota manuāli ¦ lisatud käsitsi
+Graphique de ¦ Diagrama: ¦ Diagramma no ¦ Graafik:
+{nom} (mon bloc) ¦ {nom} (mano blokas) ¦ {nom} (mans bloks) ¦ {nom} (minu plokk)
+La personne du champ « {x} » ¦ Asmuo lauke „{x}“ ¦ Persona laukā „{x}“ ¦ Isik väljal „{x}“
+Les {x} mesures ¦ Visi {x} matavimai ¦ Visi {x} mērījumi ¦ Kõik {x} mõõtmist
+({x} lieux) ¦ ({x} vietų) ¦ ({x} vietas) ¦ ({x} kohta)
+— installé{x} ¦ — įdiegta{x} ¦ — instalēts{x} ¦ — paigaldatud{x}
+(version {x}) ¦ (versija {x}) ¦ (versija {x}) ¦ (versioon {x})
+liste « {x} » ¦ sąrašas „{x}“ ¦ saraksts „{x}“ ¦ loend „{x}“
+{x}. Les colonnes ¦ {x}. Stulpeliai ¦ {x}. Kolonnas ¦ {x}. Veerud
+# museum
+Texte au mur ¦ Tekstas ant sienos ¦ Teksts pie sienas ¦ Seinatekst
+Mur de gauche ¦ Kairioji siena ¦ Kreisā siena ¦ Vasak sein
+Mur de droite ¦ Dešinioji siena ¦ Labā siena ¦ Parem sein
+Nouvelle salle ¦ Nauja salė ¦ Jauna zāle ¦ Uus ruum
+Petite (10 × 8 m) ¦ Maža (10 × 8 m) ¦ Maza (10 × 8 m) ¦ Väike (10 × 8 m)
+Moyenne (14 × 10 m) ¦ Vidutinė (14 × 10 m) ¦ Vidēja (14 × 10 m) ¦ Keskmine (14 × 10 m)
+Grande (18 × 12 m) ¦ Didelė (18 × 12 m) ¦ Liela (18 × 12 m) ¦ Suur (18 × 12 m)
+Vu de dessus. ¦ Vaizdas iš viršaus. ¦ Skats no augšas. ¦ Pealtvaade.
+Aucune salle pour l’instant ¦ Salių kol kas nėra ¦ Pagaidām nav neviena zāle ¦ Ruume veel pole
+Supprimer le musée ¦ Ištrinti muziejų ¦ Dzēst muzeju ¦ Kustuta muuseum
+Retirer le son ¦ Pašalinti garsą ¦ Noņemt skaņu ¦ Eemalda heli
+Son ajouté. ¦ Garsas pridėtas. ¦ Skaņa pievienota. ¦ Heli lisatud.
+Choisir un objet de famille ¦ Pasirinkti šeimos daiktą ¦ Izvēlēties dzimtas priekšmetu ¦ Vali perekonnaese
+Ajouter du décor ¦ Pridėti dekoro ¦ Pievienot dekorāciju ¦ Lisa kaunistus
+Ajouter une image ¦ Pridėti vaizdą ¦ Pievienot attēlu ¦ Lisa pilt
+Cartel ¦ Etiketė ¦ Uzraksts ¦ Silt
+# musique b
+Artiste de l’album ¦ Albumo atlikėjas ¦ Albuma izpildītājs ¦ Albumi esitaja
+Numéro de piste ¦ Takelio numeris ¦ Skaņdarba numurs ¦ Raja number
+# oeuvres fiches
+Taille directe ¦ Tiesioginis drožimas ¦ Tiešā kalšana ¦ Otselõige
+Sculptures ¦ Skulptūros ¦ Skulptūras ¦ Skulptuurid
+Marbre vert de mer, H. 8 cm ¦ Jūrinio žalumo marmuras, A. 8 cm ¦ Jūraszaļš marmors, A. 8 cm ¦ Mererohelist marmorit, K. 8 cm
+Cachet ¦ Antspaudas ¦ Zīmogs ¦ Templi
+Esquisse ¦ Eskizas ¦ Skice ¦ Visand
+Fondeur ¦ Liejėjas ¦ Lējējs ¦ Valaja
+Fontes ¦ Liejiniai ¦ Lējumi ¦ Valamised
+Fondue ¦ Išlieta ¦ Liets ¦ Valatud
+Fonte, tirage ¦ Liejinys, tiražas ¦ Lējums, tirāža ¦ Valu, tiraaž
+Fonte ¦ Liejinys ¦ Lējums ¦ Valamine
+Fonte posthume ¦ Posthumus liejinys ¦ Pēcnāves lējums ¦ Postuumne valu
+Affiches ¦ Plakatai ¦ Plakāti ¦ Plakatid
+Annonce ¦ Skelbimas ¦ Paziņojums ¦ Teadaanne
+Imprimeur ¦ Spaustuvininkas ¦ Drukātājs ¦ Trükkal
+Autres formats ¦ Kiti formatai ¦ Citi formāti ¦ Muud formaadid
+Exemplaires connus ¦ Žinomi egzemplioriai ¦ Zināmie eksemplāri ¦ Teadaolevad eksemplarid
+Affiche de campagne · ¦ Kampanijos plakatas · ¦ Kampaņas plakāts · ¦ Kampaaniaplakat ·
+Musique savante ¦ Akademinė muzika ¦ Klasiskā mūzika ¦ Klassikaline muusika
+Manuscrit ¦ Rankraštis ¦ Manuskripts ¦ Käsikiri
+Partition, manuscrit ¦ Partitūra, rankraštis ¦ Partitūra, manuskripts ¦ Partituur, käsikiri
+Orchestre, ensemble ¦ Orkestras, ansamblis ¦ Orķestris, ansamblis ¦ Orkester, ansambel
+Titre, tempo ¦ Pavadinimas, tempas ¦ Nosaukums, tempo ¦ Pealkiri, tempo
+Captation ¦ Spektaklio įrašas ¦ Izrādes ieraksts ¦ Lavasalvestis
+Reprise ¦ Atkartojimas ¦ Atjaunota izrāde ¦ Taasesitus
+Setlist ¦ Dainų sąrašas ¦ Programma ¦ Kavalõik
+Inscrite ¦ Įregistruota ¦ Reģistrēta ¦ Registreeritud
+Techniques ¦ Technikos ¦ Tehnikas ¦ Tehnikad
+Dessin, gabarit, devis ¦ Piešinys, šablonas, sąmata ¦ Zīmējums, veidne, tāme ¦ Joonis, šabloon, eelarve
+Affiche de campagne · {x} ¦ Kampanijos plakatas · {x} ¦ Kampaņas plakāts · {x} ¦ Kampaaniaplakat · {x}
+Mise en scène {x} · {y} ¦ Pastatymas {x} · {y} ¦ Iestudējums {x} · {y} ¦ Lavastus {x} · {y}
+# oeuvres metiers
+Devoir ¦ Cechas (Devoir) ¦ Devoir (kalfu ceļojums) ¦ Tsunft (Devoir)
+Nom de compagnon ¦ Pameistrio vardas ¦ Pavadoņa vārds ¦ Kaaslase nimi
+Autres titres ¦ Kiti pavadinimai ¦ Citi nosaukumi ¦ Muud pealkirjad
+Atelier · entreprise ¦ Dirbtuvė · įmonė ¦ Darbnīca · uzņēmums ¦ Töökoda · ettevõte
+Clients ¦ Klientai ¦ Klienti ¦ Kliendid
+Registre de commandes ¦ Užsakymų knyga ¦ Pasūtījumu grāmata ¦ Tellimusteraamat
+# oeuvres types
+Compagnie, troupe ¦ Kompanija, trupė ¦ Kompānija, trupa ¦ Trupp, seltskond
+Carnet, album ¦ Eskizų knygelė, albumas ¦ Piezīmju grāmatiņa, albums ¦ Visandik, album
+Dimensions (cuvette) ¦ Matmenys (įspaudas) ¦ Izmēri (plāksne) ¦ Mõõtmed (vaagna servaga)
+Cachet, timbre sec ¦ Antspaudas, sausas štampas ¦ Zīmogs, sausais zīmogs ¦ Templi, kuivtempel
+Tirages ¦ Atspaudai ¦ Tirāža ¦ Trükised
+Installations ¦ Instaliacijos ¦ Instalācijas ¦ Installatsioonid
+N° / tirage ¦ Nr. / tiražas ¦ Nr. / tirāža ¦ Nr / tiraaž
+Collage · assemblage ¦ Koliažas · asamblažas ¦ Kolāža · asamblāža ¦ Kollaaž · assamblaaž
+Chantier ¦ Statybvietė ¦ Būvlaukums ¦ Tööperiood kohapeal
+Adresse, mur ¦ Adresas, siena ¦ Adrese, siena ¦ Aadress, sein
+Carton de ¦ Kartono autorius ¦ Kartons no ¦ Eskiisi autor
+Donateur ¦ Dovanotojas ¦ Ziedotājs ¦ Annetaja
+Salle, galerie ¦ Salė, galerija ¦ Zāle, galerija ¦ Saal, galerii
+Bande originale (disque) ¦ Garso takelis (plokštelė) ¦ Oriģinālmūzika (plate) ¦ Filmimuusika (plaat)
+Ballets ¦ Baletai ¦ Baleti ¦ Balletid
+Notation ¦ Notacija ¦ Notācija ¦ Notatsioon
+Salles ¦ Vietos ¦ Norises vietas ¦ Kohad
+Partenaires ¦ Partneriai ¦ Partneri ¦ Partnerid
+Cirque, compagnie ¦ Cirkas, kompanija ¦ Cirks, kompānija ¦ Tsirkus, trupp
+Marionnettes ¦ Lėlių teatras ¦ Leļļu teātris ¦ Nukuteater
+Spectacle de marionnettes ¦ Lėlių spektaklis ¦ Leļļu izrāde ¦ Nukunäitus
+Troupe ¦ Trupė ¦ Trupa ¦ Trupp
+Langue, parler ¦ Kalba, tarmė ¦ Valoda, dialekts ¦ Keel, murre
+Lectures ¦ Skaitymai ¦ Lasījumi ¦ Lugemised
+Textes lus ¦ Skaityti tekstai ¦ Nolasītie teksti ¦ Loetud tekstid
+Lecteurs ¦ Skaitovai ¦ Lasītāji ¦ Lugejad
+Spectacle de rue ¦ Gatvės spektaklis ¦ Ielu izrāde ¦ Tänavaetendus
+Spectacles de rue ¦ Gatvės spektakliai ¦ Ielu izrādes ¦ Tänavaetendused
+Nombre de vers ¦ Eilučių skaičius ¦ Dzejas rindu skaits ¦ Salmiridade arv
+Articles ¦ Straipsniai ¦ Raksti ¦ Artiklid
+Coupure ¦ Iškarpa ¦ Izgriezums ¦ Väljalõige
+Jury ¦ Žiuri ¦ Žūrija ¦ Žürii
+Paroles de chanson ¦ Dainos žodžiai ¦ Dziesmas teksts ¦ Laulusõnad
+Livrets ¦ Libretai ¦ Libretto ¦ Libretod
+Vente, prix ¦ Pardavimas, kaina ¦ Pārdošana, cena ¦ Müük, hind
+Traductions ¦ Vertimai ¦ Tulkojumi ¦ Tõlked
+Correspondants ¦ Korespondentai ¦ Korespondenti ¦ Kirjavahetajad
+Discours ¦ Kalbos ¦ Runas ¦ Kõned
+Discours (texte) ¦ Kalba (tekstas) ¦ Runa (teksts) ¦ Kõne (tekst)
+Documentaires ¦ Dokumentiniai filmai ¦ Dokumentālās filmas ¦ Dokumentaalfilmid
+Horaire ¦ Laiko tarpas ¦ Laiks ¦ Eetriaeg
+Premier emploi ¦ Pirmasis naudojimas ¦ Pirmā nodarbinātība ¦ Esmakasutus
+Maison, atelier ¦ Mados namai, dirbtuvė ¦ Nams, darbnīca ¦ Maja, töökoda
+Cuisson ¦ Degimas ¦ Apdedzināšana ¦ Põletamine
+Broderie · dentelle ¦ Siuvinėjimas · nėriniai ¦ Izšuvums · mežģīnes ¦ Tikand · pits
+Fils, support ¦ Siūlai, pagrindas ¦ Pavedieni, pamats ¦ Niidid, alus
+Reliure ¦ Knygrišystė ¦ Grāmatsiešana ¦ Köitmine
+Relieur ¦ Knygrišys ¦ Grāmatsējējs ¦ Raamatusidur
+Instruments ¦ Instrumentai ¦ Instrumenti ¦ Instrumendid
+Horloger ¦ Laikrodininkas ¦ Pulksteņmeistars ¦ Kellassepp
+Médaille · sceau ¦ Medalis · antspaudas ¦ Medaļa · zīmogs ¦ Medal · pitsat
+Graveur ¦ Graviruotojas ¦ Graveris ¦ Graveerija
+Empreinte ¦ Įspaudas ¦ Nospiedums ¦ Mulje
+Module ¦ Skersmuo ¦ Diametrs ¦ Läbimõõt
+Frappe ¦ Kalimas ¦ Kalšana ¦ Löök (vermimine)
+# oeuvres types
+Tranche ¦ Kraštas ¦ Mala ¦ Serv
+Transformations ¦ Realizacijos ¦ Realizācijas ¦ Realiseerimised
+Jardin · paysage ¦ Sodas · peizažas ¦ Dārzs · ainava ¦ Aed · maastik
+Jardins ¦ Sodai ¦ Dārzi ¦ Aiad
+Jardin remarquable ¦ Įžymus sodas ¦ Ievērojams dārzs ¦ Märkimisväärne aed
+Monuments ¦ Paminklai ¦ Pieminekļi ¦ Mälestismärgid
+Sculpteur, architecte ¦ Skulptorius, architektas ¦ Tēlnieks, arhitekts ¦ Skulptor, arhitekt
+Fournisseurs, artisans ¦ Tiekėjai, amatininkai ¦ Piegādātāji, amatnieki ¦ Tarnijad, käsitöölised
+Travaux, mobilier ¦ Darbai, baldai ¦ Darbi, mēbeles ¦ Tööd, mööbel
+Entreprise ¦ Įmonė ¦ Uzņēmums ¦ Ettevõte
+Extension ¦ Plėtinys ¦ Paplašinājums ¦ Laiendus
+Logiciel · application ¦ Programa · programėlė ¦ Programmatūra · lietotne ¦ Tarkvara · rakendus
+Logiciels ¦ Programos ¦ Programmatūras ¦ Tarkvarad
+Heures de travail ¦ Darbo valandos ¦ Darba stundas ¦ Tööaeg
+Marque, sculpteur ¦ Ženklas, skulptorius ¦ Zīmols, tēlnieks ¦ Mark, skulptor
+Tricot · couture (patron) ¦ Mezgimas · siuvimas (iškarpa) ¦ Adīšana · šūšana (raksts) ¦ Kudumine · õmblemine (mall)
+Fil, tissu ¦ Siūlas, audinys ¦ Diegs, audums ¦ Lõng, kangas
+Fleur, feuillage ¦ Gėlė, lapija ¦ Zieds, lapotne ¦ Lill, lehestik
+Tenue de ¦ Perduota iš ¦ Nodots tālāk no ¦ Päritud allikast
+Bouteilles ¦ Buteliai ¦ Pudeles ¦ Pudelid
+Concentration ¦ Koncentracija ¦ Koncentrācija ¦ Kontsentratsioon
+Inscription, protection ¦ Įrašymas, apsauga ¦ Reģistrācija, aizsardzība ¦ Registreerimine, kaitse
+Prix · concours ¦ Premija · konkursas ¦ Balva · konkurss ¦ Auhind · konkurss
+# oeuvres wizard
+Tableau (lignes) ¦ Lentelė (eilutės) ¦ Tabula (rindas) ¦ Tabel (read)
+Liens possibles ¦ Galimos nuorodos ¦ Iespējamās saites ¦ Võimalikud seosed
+Premier choix ¦ Pirmas pasirinkimas ¦ Pirmā izvēle ¦ Esimene valik
+m, kg, heures ¦ m, kg, valandos ¦ m, kg, stundas ¦ m, kg, tundi
+Sous chaque vignette ¦ Po kiekvienu eskizu ¦ Zem katra sīkattēla ¦ Iga pisipildi all
+# oeuvres
+Vitrail ¦ Vitražas ¦ Vitrāža ¦ Vitraaž
+Morceau · chanson ¦ Kūrinys · daina ¦ Skaņdarbs · dziesma ¦ Lugu · laul
+Parution (disque) ¦ Išleidimas (plokštelė) ¦ Izlaidums (ieraksts) ¦ Väljaanne (plaat)
+Autre musique savante ¦ Kita klasikinė muzika ¦ Cita klasiskā mūzika ¦ Muu klassikaline muusika
+Organisme, entreprise ¦ Organizacija, įmonė ¦ Organizācija, uzņēmums ¦ Organisatsioon, ettevõte
+Prix, concours ¦ Premija, konkursas ¦ Balva, konkurss ¦ Auhind, konkurss
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Menininkų sąrašo įkelti nepavyko. ¦ Mākslinieku sarakstu nevarēja ielādēt. ¦ Kunstnike loendit ei õnnestunud laadida.
+Par chansons ¦ Pagal dainas ¦ Pēc dziesmām ¦ Laulude järgi
+Par genre ¦ Pagal žanrą ¦ Pēc žanra ¦ Žanri järgi
+Par technique ¦ Pagal techniką ¦ Pēc tehnikas ¦ Tehnika järgi
+Par lieu de conservation ¦ Pagal saugojimo vietą ¦ Pēc glabāšanas vietas ¦ Hoiukoha järgi
+Par sorte de fiche ¦ Pagal kortelės tipą ¦ Pēc ieraksta veida ¦ Kirje liigi järgi
+Sans valeur ¦ Be vertės ¦ Bez vērtības ¦ Väärtuseta
+Sans technique ¦ Be technikos ¦ Bez tehnikas ¦ Tehnikata
+Artiste introuvable ¦ Menininkas nerastas ¦ Mākslinieks nav atrasts ¦ Kunstnikku ei leitud
+Choisis un artiste dans la colonne de gauche. ¦ Pasirink menininką kairiajame stulpelyje. ¦ Izvēlies mākslinieku kreisajā kolonnā. ¦ Vali kunstnik vasakpoolsest veerust.
+Mur d’images ¦ Vaizdų siena ¦ Attēlu siena ¦ Pildisein
+Chanson de {x} ¦ {x} daina ¦ Dziesma no {x} ¦ {x} laul
+# onglets documents
+Déjà transcrits ¦ Jau perrašyti ¦ Jau transkribēti ¦ Juba transkribeeritud
+Pas encore transcrits ¦ Dar neperrašyti ¦ Vēl nav transkribēti ¦ Veel transkribeerimata
+Transcrit ¦ Perrašyta ¦ Transkribēts ¦ Transkribeeritud
+# ou chercher
+Deux parents ¦ Abu tėvai ¦ Abi vecāki ¦ Mõlemad vanemad
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — pasiūlė „Kur ieškoti?“ ¦ {nom}{x} — {y}{z} — ieteicis „Kur meklēt?“ ¦ {nom}{x} — {y}{z} — soovitas „Kust otsida?“
+Chercher sur {x} ¦ Ieškoti {x} ¦ Meklēt vietnē {x} ¦ Otsi saidilt {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — pasiūlė „🌍 Kur ieškoti?“, {nom}. ¦ {x}. — ieteicis „🌍 Kur meklēt?“ personai {nom}. ¦ {x}. — soovitas „🌍 Kust otsida?“ isikule {nom}.
+Voir les {x} autres ¦ Rodyti dar {x} ¦ Skatīt citus: {x} ¦ Vaata teisi {x}
+# partage
+Sorte de branche ¦ Šakos tipas ¦ Zara veids ¦ Haru liik
+Aucune personne vivante dans ce choix ¦ Šiame pasirinkime nėra gyvų asmenų ¦ Šajā izvēlē nav dzīvas personas ¦ Selles valikus pole elavaid isikuid
+un fichier .zip à décompresser, puis ouvrir ¦ .zip failas, kurį reikia išskleisti, tada atidaryti ¦ .zip fails, kas jāizpako un pēc tam jāatver ¦ .zip-fail, mis tuleb lahti pakkida ja seejärel avada
+Ajouter une branche ¦ Pridėti šaką ¦ Pievienot zaru ¦ Lisa haru
+Je regarde ce qui partirait ¦ Tikrinu, kas būtų išsiųsta ¦ Pārbaudu, kas tiktu nosūtīts ¦ Vaatan, mis saadetaks
+Je fabrique la copie (les photos sont réduites) ¦ Kuriu kopiją (nuotraukos sumažinamos) ¦ Veidoju kopiju (fotogrāfijas tiks samazinātas) ¦ Teen koopiat (fotod vähendatakse)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} į šalį: su juo susietas gyvas arba konfidencialus asmuo ¦ {x} sānis: ar to ir saistīta dzīva vai konfidenciāla persona ¦ {x} kõrvale: sellega on seotud elav või konfidentsiaalne isik
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} į šalį (PDF, garso, vaizdo įrašas arba failas nerastas) ¦ {x} sānis (PDF, audio, video vai fails nav atrasts) ¦ {x} kõrvale (PDF, heli, video või faili ei leitud)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} tekstuose (pakeista į „[vardas pašalintas]“) ¦ {nom} no tekstiem (aizstāts ar „[vārds noņemts]“) ¦ {nom} tekstidest (asendatud „[nimi eemaldatud]“)
+# periodicals
+Chapitre, passage ¦ Skyrius, ištrauka ¦ Nodaļa, fragments ¦ Peatükk, lõik
+Chapitres, passages ¦ Skyriai, ištraukos ¦ Nodaļas, fragmenti ¦ Peatükid, lõigud
+Minutage ¦ Laiko žymos ¦ Laika zīme ¦ Ajatempel
+Pages, minutage ¦ Puslapiai, laiko žymos ¦ Lappuses, laika zīme ¦ Leheküljed, ajatempel
+Articles, chapitres, moments ¦ Straipsniai, skyriai, momentai ¦ Raksti, nodaļas, brīži ¦ Artiklid, peatükid, hetked
+Pages / minutage ¦ Puslapiai / laiko žymos ¦ Lappuses / laika zīme ¦ Leheküljed / ajatempel
+acheter ¦ pirkti ¦ pirkt ¦ osta
+Association, cercle ¦ Asociacija, ratelis ¦ Biedrība, klubs ¦ Ühing, ring
+Sommaire (texte libre) ¦ Turinys (laisvas tekstas) ¦ Saturs (brīvs teksts) ¦ Sisukord (vaba tekst)
+Affiche, vignette ¦ Afiša, eskizas ¦ Plakāts, sīkattēls ¦ Plakat, pisipilt
+Annoter ¦ Komentuoti ¦ Anotēt ¦ Märgi
+T Texte ¦ T Tekstas ¦ T Teksts ¦ T Tekst
+Moment (minutage) ¦ Momentas (laiko žymė) ¦ Brīdis (laika zīme) ¦ Hetk (ajatempel)
+Dossier, Histoire locale, Entraide ¦ Dosjė, Vietos istorija, Skaitytojų pagalba ¦ Raksts, vietējā vēsture, lasītāju palīdzība ¦ Toimik, kohalugu, abi lugejatele
+Revues, livres, documentaires ¦ Žurnalai, knygos, dokumentiniai filmai ¦ Žurnāli, grāmatas, dokumentālās filmas ¦ Ajakirjad, raamatud, dokumentaalfilmid
+{x} (facultatif) ¦ {x} (neprivaloma) ¦ {x} (neobligāti) ¦ {x} (valikuline)
+Moment {x} ¦ Momentas {x} ¦ Brīdis {x} ¦ Hetk {x}
+# pets
+Élevage ¦ Veisimas ¦ Audzēšana ¦ Aretus
+† Disparu ¦ † Nebėra ¦ † Miris ¦ † Kadunud
+Disparus ¦ Nebėra ¦ Mirušie ¦ Kadunud
+Base de famille. ¦ Šeimos duomenų bazė. ¦ Dzimtas datubāze. ¦ Sugupuu andmebaas.
+Repose ¦ Ilsisi ¦ Apbedīšanas vieta ¦ Puhkab
+Ancêtres communs au père et à la mère ¦ Tėvo ir motinos bendri protėviai ¦ Senči, kas kopīgi tēvam un mātei ¦ Isa ja ema ühised esivanemad
+Titres, expositions, concours ¦ Titulai, parodos, konkursai ¦ Nosaukumi, izstādes, konkursi ¦ Tiitlid, näitused, konkursid
+Exposition / concours ¦ Paroda / konkursas ¦ Izstāde / konkurss ¦ Näitus / konkurss
+Vaccin / traitement ¦ Vakcina / gydymas ¦ Vakcīna / ārstēšana ¦ Vaktsiin / ravi
+Laboratoire / lecteur ¦ Laboratorija / skaitytuvas ¦ Laboratorija / lasītājs ¦ Labor / lugeja
+pas dans la base ¦ nėra duomenų bazėje ¦ nav datubāzē ¦ pole andmebaasis
+Nom officiel ¦ Oficialus vardas ¦ Oficiālais nosaukums ¦ Ametlik nimi
+Exposition, concours ¦ Paroda, konkursas ¦ Izstāde, konkurss ¦ Näitus, konkurss
+Laboratoire, lecteur ¦ Laboratorija, skaitytuvas ¦ Laboratorija, lasītājs ¦ Labor, lugeja
+Berger allemand ¦ Vokiečių aviganis ¦ Vācu aitu suns ¦ Saksa lambakoer
+Habitudes, jeux, tours appris ¦ Įpročiai, žaidimai, išmokti triukai ¦ Paradumi, spēles, iemācītie triki ¦ Harjumused, mängud, õpitud trikid
+Titres et concours ¦ Titulai ir konkursai ¦ Nosaukumi un konkursi ¦ Tiitlid ja konkursid
+# photo ask
+Visage {x} ¦ Veidas {x} ¦ {x} seja ¦ Nägu {x}
+# photo compare
+Clique ¦ Spustelėk ¦ Noklikšķini ¦ Klõpsa
+# photomaps
+1 mois 12 j 3 h ¦ 1 mėn. 12 d. 3 val. ¦ 1 mēnesis 12 d 3 h ¦ 1 kuu 12 p 3 t
+Vignettes rondes ¦ Apvalūs eskizai ¦ Apaļi sīkattēli ¦ Ümmargused pisipildid
+rondes ¦ apvalūs ¦ apaļi ¦ ümmargused
+Nombre de pastilles ¦ Taškų skaičius ¦ Punktu skaits ¦ Täppide arv
+Vides ¦ Tušti ¦ Tukšie ¦ Tühjad
+Avancer de {x} ¦ Pastumti į priekį {x} ¦ Pārvietot uz priekšu par {x} ¦ Liigu edasi {x}
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} be datos: įrašyk datą (✎), kad jas pamatytum laike. ¦ {x} bez datuma: ieraksti datumu (✎), lai tos redzētu laikā. ¦ {x} ilma kuupäevata: sisesta kuupäev (✎), et neid ajas näha.
+# place photos
+Gravure, dessin ¦ Graviūra, piešinys ¦ Gravīra, zīmējums ¦ Graveering, joonistus
+Petites annonces ¦ Skelbimai ¦ Sludinājumi ¦ Kuulutused
+Point {x}, {y} ¦ Taškas {x}, {y} ¦ Punkts {x}, {y} ¦ Punkt {x}, {y}
+# postcards
+Recto · verso ¦ Priekis · nugara ¦ Priekšpuse · aizmugure ¦ Esikülg · tagakülg
+Texte transcrit ¦ Perrašytas tekstas ¦ Transkribētais teksts ¦ Transkribeeritud tekst
+Envoyée {x} ¦ Išsiųsta {x} ¦ Nosūtīta {x} ¦ Saadetud {x}
+# press ads
+Frais fixes ¦ Fiksuoti mokesčiai ¦ Fiksētās maksas ¦ Fikseeritud tasud
+Premiers mots / lignes gratuits ¦ Pirmieji žodžiai / eilutės nemokamai ¦ Pirmie vārdi / rindas bez maksas ¦ Esimesed sõnad / read tasuta
+Option titre ¦ Pavadinimo parinktis ¦ Virsraksta opcija ¦ Pealkirja valik
+Option gras ¦ Paryškinimo parinktis ¦ Trekna drukas opcija ¦ Rasvase kirja valik
+Remise ¦ Nuolaida ¦ Atlaide ¦ Allahindlus
+Nom (journal, rubrique) ¦ Pavadinimas (laikraštis, skiltis) ¦ Nosaukums (laikraksts, sleja) ¦ Nimi (ajaleht, rubriik)
+Recherche de renseignements ¦ Informacijos paieška ¦ Informācijas pieprasījums ¦ Teabe otsimine
+Soldat, militaire ¦ Karys, karinis ¦ Karavīrs, militārais ¦ Sõdur, sõjaväelane
+Paiement ¦ Mokėjimas ¦ Maksājums ¦ Makse
+{x} parutions × {y} ¦ {x} publikacijos × {y} ¦ {x} publikācijas × {y} ¦ {x} avaldamist × {y}
+adhérent {x} ¦ narys {x} ¦ biedrs {x} ¦ liige {x}
+# preuve
+Recherches faites ¦ Atlikta paieška ¦ Veiktās meklēšanas ¦ Tehtud otsingud
+originale ¦ originalas ¦ oriģināls ¦ originaal
+Nouvel indice contre ¦ Naujas įrodymas prieš ¦ Jauns pierādījums pret ¦ Uus tõend selle vastu
+Comment raisonner ¦ Kaip samprotauti ¦ Kā spriest ¦ Kuidas põhjendada
+Autre question (dossier de preuve) ¦ Kitas klausimas (įrodymų dosjė) ¦ Cits jautājums (pierādījumu mape) ¦ Muu küsimus (tõendidosje)
+Sorte de question ¦ Klausimo tipas ¦ Jautājuma veids ¦ Küsimuse liik
+# profils liste
+Nombre de profils ¦ Profilių skaičius ¦ Profilu skaits ¦ Profiilide arv
+Profils (ordre, couleur, visibles) ¦ Profiliai (tvarka, spalva, matomumas) ¦ Profili (secība, krāsa, redzamība) ¦ Profiilid (järjekord, värv, nähtavus)
+# profils politique
+Ministre ¦ Ministras ¦ Ministrs ¦ Minister
+Autre fonction ¦ Kita funkcija ¦ Cits amats ¦ Muu ametikoht
+Maire ¦ Meras ¦ Mērs ¦ Linnapea
+Premier ministre ¦ Ministras pirmininkas ¦ Premjerministrs ¦ Peaminister
+Municipales ¦ Savivaldybių rinkimai ¦ Pašvaldību vēlēšanas ¦ Kohalikud valimised
+Syndicat ¦ Profesinė sąjunga ¦ Arodbiedrība ¦ Ametiühing
+Courant, tendance ¦ Srovė, tendencija ¦ Frakcija, virziens ¦ Voolu, suund
+Proposition de loi ¦ Įstatymo projektas (deputatų) ¦ Deputātu likumprojekts ¦ Liikmeettepanek seadusele
+Projet de loi ¦ Vyriausybės įstatymo projektas ¦ Valdības likumprojekts ¦ Valitsuse seaduseelnõu
+Mandats ¦ Mandatai ¦ Mandāti ¦ Mandaadid
+Mandat, fonction ¦ Mandatas, funkcija ¦ Mandāts, amats ¦ Mandaat, ametikoht
+Circonscription, canton ¦ Apygarda, kantonas ¦ Vēlēšanu apgabals, kantons ¦ Valimisringkond, kanton
+Groupe, parti ¦ Frakcija, partija ¦ Grupa, partija ¦ Rühm, erakond
+Circonscription, commune ¦ Apygarda, komuna ¦ Vēlēšanu apgabals, pilsēta ¦ Valimisringkond, vald
+Adversaires ¦ Varžovai ¦ Oponenti ¦ Vastased
+Profession de foi ¦ Rinkiminė programa ¦ Vēlēšanu programma ¦ Valimisprogramm
+Partis, groupes, commissions ¦ Partijos, frakcijos, komitetai ¦ Partijas, grupas, komisijas ¦ Erakonnad, rühmad, komisjonid
+Parti, groupe, commission ¦ Partija, frakcija, komitetas ¦ Partija, grupa, komisija ¦ Erakond, rühm, komisjon
+Partis ¦ Partijos ¦ Partijas ¦ Erakonnad
+Titre, objet ¦ Pavadinimas, dalykas ¦ Nosaukums, priekšmets ¦ Pealkiri, teema
+Femme politique ¦ Politikė ¦ Politiķe ¦ Poliitik (naine)
+Homme politique ¦ Politikas ¦ Politiķis ¦ Poliitik (mees)
+Parcours politique ¦ Politinis kelias ¦ Politiskā karjera ¦ Poliitiline karjäär
+Famille politique ¦ Politinė šeima ¦ Politiskā dzimta ¦ Poliitiline perekond
+Autres liens ¦ Kitos nuorodos ¦ Citas saites ¦ Muud seosed
+Ouvrages ¦ Kūriniai ¦ Grāmatas ¦ Teosed
+Profil politique ¦ Politinis profilis ¦ Politiskais profils ¦ Poliitiline profiil
+Groupes, commissions ¦ Frakcijos, komitetai ¦ Grupas, komisijas ¦ Rühmad, komisjonid
+# profils sport
+Matchs ¦ Rungtynės ¦ Spēles ¦ Mängud
+# profils sport
+Buts ¦ Įvarčiai ¦ Vārti ¦ Löödud väravad
+Jours de course ¦ Lenktynių dienos ¦ Sacensību dienas ¦ Võistluspäevad
+Sans-faute ¦ Be klaidų ¦ Bez kļūdām ¦ Vigadeta
+Combat ¦ Kova ¦ Cīņa ¦ Võitlus
+KO technique ¦ Techninis nokautas ¦ Tehniskais nokauts ¦ Tehniline nokaut
+Courses ¦ Lenktynės ¦ Sacensības ¦ Sõidud
+Meilleurs tours ¦ Greičiausi ratai ¦ Labākie apļi ¦ Kiireimad ringid
+Ascensions ¦ Kopimai ¦ Uzkāpšanas ¦ Tõusud
+Sommets ¦ Viršūnės ¦ Virsotnes ¦ Tipud
+E-sport ¦ Kibersportas ¦ E-sports ¦ E-sport
+Tournois ¦ Turnyrai ¦ Turnīri ¦ Turniirid
+Essais ¦ Bandymai ¦ Pieskārieni ¦ Maandumised
+Pelote basque ¦ Baskų pelota ¦ Basku pelota ¦ Baski pelota
+Jeu de paume ¦ Realusis tenisas ¦ Jeu de paume ¦ Real tennis
+Concours complet ¦ Pilnas konkūras ¦ Vispusīgā jāšana ¦ Concours complet
+Attelage ¦ Vežimo vairavimas ¦ Ratu braukšana ¦ Vankrisõit
+Tarot ¦ Tarotas ¦ Tarots ¦ Tarot
+Moto (vitesse) ¦ Motociklų lenktynės ¦ Motociklu sacīkstes (ātrums) ¦ Mootorratas (kiirus)
+Cascade de glace ¦ Ledo kopimas ¦ Ledus kāpšana ¦ Jääronimine
+Jeux de combat ¦ Kovos žaidimai ¦ Cīņas spēles ¦ Võitlusmängud
+Tir sportif ¦ Sportinis šaudymas ¦ Sporta šaušana ¦ Spordilaskmine
+Quilles ¦ Kėgliai ¦ Kegļi ¦ Kegeldamine
+— Sport — ¦ — Sportas — ¦ — Sports — ¦ — Sport —
+Maillot ¦ Marškinėliai ¦ Krekls ¦ Särk
+Buts, essais, points ¦ Įvarčiai, bandymai, taškai ¦ Vārti, pieskārieni, punkti ¦ Väravad, maandumised, punktid
+Capitaine ¦ Kapitonas ¦ Kapteinis ¦ Kapten
+Tour, phase ¦ Ratas, etapas ¦ Kārta, posms ¦ Ring, etapp
+Profil sportif ¦ Sportinis profilis ¦ Sporta profils ¦ Spordiprofiil
+Sportif ¦ Sportininkas ¦ Sportists ¦ Sportlane
+Discipline, poste ¦ Disciplina, pozicija ¦ Disciplīna, pozīcija ¦ Distsipliin, positsioon
+Surnoms ¦ Pravardės ¦ Segvārdi ¦ Hüüdnimed
+Colonnes · ¦ Stulpeliai · ¦ Kolonnas · ¦ Veerud ·
+Points / Matchs ¦ Taškai / Rungtynės ¦ Punkti / Spēles ¦ Punktid / mängud
+# profils
+Mes profils ¦ Mano profiliai ¦ Mani profili ¦ Minu profiilid
+Fonction, poste ¦ Funkcija, pozicija ¦ Funkcija, amats ¦ Ametinimetus, positsioon
+Militaire · ancien combattant ¦ Karys · veteranas ¦ Militārais · veterāns ¦ Sõjaväelane · veteran
+Matricule, classe, bureau de recrutement ¦ Tarnybos numeris, klasė, verbavimo įstaiga ¦ Reģistrācijas numurs, šķira, iesaukšanas birojs ¦ Matrikli number, klass, värbamisbüroo
+Blessures, citations ¦ Žaizdos, citatos ¦ Ievainojumi, citāti ¦ Haavad, tsitaadid
+Blessure, maladie ¦ Žaizda, liga ¦ Ievainojums, slimība ¦ Haav, haigus
+Corps, centre ¦ Korpusas, centras ¦ Vienība, centrs ¦ Korpus, keskus
+Exploitation ¦ Ūkis ¦ Saimniecība ¦ Talu
+Exploitation, ferme ¦ Ūkis, ferma ¦ Saimniecība, ferma ¦ Talu, farm
+Produits, marques ¦ Produktai, prekių ženklai ¦ Produkti, zīmoli ¦ Tooted, kaubamärgid
+Syndicat, mouvement, mandat ¦ Profsąjunga, judėjimas, mandatas ¦ Arodbiedrība, kustība, pilnvarojums ¦ Ametiühing, liikumine, volitus
+Poste, administration ¦ Pareigos, administracija ¦ Amats, administrācija ¦ Ametikoht, administratsioon
+Journal, revue, rubrique ¦ Laikraštis, žurnalas, skiltis ¦ Avīze, žurnāls, sleja ¦ Ajaleht, ajakiri, rubriik
+Appareil, navire, ligne ¦ Lėktuvas, laivas, linija ¦ Lidmašīna, kuģis, līnija ¦ Seade, laev, liin
+Voie ¦ Kelias ¦ Maršruts ¦ Marsruut
+Quoi · De · À ¦ Ką · Iš · Į ¦ Kas · No · Uz ¦ Mis · Kellelt · Kellele
+Commun ¦ Bendra ¦ Kopīgs ¦ Ühine
+1 · Nom ¦ 1 · Vardas ¦ 1 · Vārds ¦ 1 · Nimi
+3 · Page ¦ 3 · Puslapis ¦ 3 · Lappuse ¦ 3 · Leht
+Frise de vie ¦ Gyvenimo juosta ¦ Dzīves laika josla ¦ Elu ajajoon
+profil ¦ profilis ¦ profils ¦ profiil
+{x} Page ¦ {x} Puslapis ¦ {x} Lapa ¦ {x} Leht
+{x} PROFILS · SA PAGE ¦ {x} PROFILIAI · JŲ PUSLAPIS ¦ {x} PROFILI · ŠĪS PERSONAS LAPA ¦ {x} PROFIILI · NENDE LEHT
+# questions
+Version imprimable ¦ Spausdinamoji versija ¦ Drukājamā versija ¦ Prinditav versioon
+(relance {x}) ¦ (priminimas {x}) ¦ (atgādinājums {x}) ¦ (meeldetuletus {x})
+# records
+Choisie dans un calendrier ¦ Pasirinkta kalendoriuje ¦ Izvēlēts kalendārā ¦ Valitud kalendrist
+Un coût, une durée, un nombre ¦ Kaina, trukmė, skaičius ¦ Izmaksa, ilgums, skaitlis ¦ Kulu, kestus, arv
+Une page d’archives, un site ¦ Archyvo puslapis, svetainė ¦ Arhīva lapa, tīmekļa vietne ¦ Arhiivileht või veebileht
+Une fiche de la base ¦ Kortelė iš duomenų bazės ¦ Kartīte no datubāzes ¦ Kirje andmebaasist
+Plusieurs personnes ¦ Keli asmenys ¦ Vairākas personas ¦ Mitu isikut
+Autant de fiches que l’on veut ¦ Kiek tik nori kortelių ¦ Cik vien kartīšu vēlies ¦ Nii palju kaarte, kui soovid
+Étapes (sous-liste) ¦ Etapai (poįrašas) ¦ Soļi (apakšsaraksts) ¦ Etapid (alamloend)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Formos skyrikliui („Kam?“, „Etapai“…) ¦ Formas nodalīšanai („Kam?“, „Posmi“…) ¦ Vormi jaotamiseks („Kellele?“, „Etapid“…)
+Ancêtres ou personnes ¦ Protėviai ar asmenys ¦ Senči vai personas ¦ Esivanemad või isikud
+Compte rendu ¦ Ataskaita ¦ Pārskats ¦ Aruanne
+Projets de recherche ¦ Tyrimų projektai ¦ Pētniecības projekti ¦ Uurimisprojektid
+Marquer résolu ¦ Pažymėti kaip išspręstą ¦ Atzīmēt kā atrisinātu ¦ Märgi lahendatuks
+Marquer passé ¦ Pažymėti kaip praėjusį ¦ Atzīmēt kā pagājušu ¦ Märgi möödunuks
+Nouveau rendez-vous ¦ Naujas susitikimas ¦ Jauna tikšanās ¦ Uus kohtumine
+(obligatoire) ¦ (privaloma) ¦ (obligāts) ¦ (kohustuslik)
+fait le ¦ atlikta ¦ izpildīts ¦ tehtud
+C’est dans « {x} ». ¦ Tai yra „{x}“. ¦ Tas atrodas „{x}“. ¦ See on „{x}“ all.
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Pasirink kelis langelius (spustelėk, tada Shift + spustelėk) ¦ Izvēlies vairākas šūnas (klikšķis, pēc tam Shift + klikšķis) ¦ Vali mitu lahtrit (klõps, seejärel Shift + klõps)
+Ordre verrouillé ¦ Tvarka užrakinta ¦ Kārtība bloķēta ¦ Lukustatud järjekord
+Ordre libre (glisser) ¦ Laisva tvarka (vilkti) ¦ Brīva kārtība (vilkt) ¦ Vaba järjekord (lohistamine)
+# recueils
+Photos 2015 ¦ Nuotraukos 2015 ¦ Fotogrāfijas 2015 ¦ Fotod 2015
+Rattachements ¦ Susiejimai ¦ Saistības ¦ Seosed
+Transcrite ¦ Perrašyta ¦ Pārrakstīts ¦ Ümber kirjutatud
+Dossier de tri ¦ Rūšiavimo aplankas ¦ Kārtošanas mape ¦ Sortimiskaust
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, puslapis 3, raidė B ¦ f° 12 r°, lappuse 3, burts B ¦ f° 12 r°, lk 3, täht B
+Assembler ¦ Surinkti ¦ Salikt ¦ Kokku pane
+Ligne vide ¦ Tuščia eilutė ¦ Tukša rinda ¦ Tühi rida
+mars 2015 ¦ 2015 m. kovas ¦ 2015. gada marts ¦ märts 2015
+Appareil, conditions, pages manquantes ¦ Aparatas, sąlygos, trūkstami puslapiai ¦ Ierīce, nosacījumi, trūkstošās lappuses ¦ Seade, tingimused, puuduvad lehed
+Quelles pages ? ¦ Kurie puslapiai? ¦ Kuras lappuses? ¦ Millised lehed?
+Pages manquantes ¦ Trūkstami puslapiai ¦ Trūkstošās lappuses ¦ Puuduvad lehed
+Chapitres et sous-chapitres, avec leur avancement ¦ Skyriai ir poskyriai, su jų eiga ¦ Nodaļas un apakšnodaļas, ar to progresu ¦ Peatükid ja alapeatükid koos edenemisega
+pages · ⭐ ¦ puslapių · ⭐ ¦ lappuses · ⭐ ¦ lehte · ⭐
+Photos {x} ¦ Nuotraukos {x} ¦ Fotogrāfijas {x} ¦ Fotod {x}
+LIGNE {x}{y} ¦ EILUTĖ {x}{y} ¦ RINDA {x}{y} ¦ REA {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} puslapių · ⭐ {z} ¦ {x} / {y} lappuses · ⭐ {z} ¦ {x} / {y} lehte · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Rasti archyvų svetainę ¦ Atrast arhīva vietni ¦ Leia arhiivi veebileht
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Interneto nuorodos ¦ Interneta saites ¦ Veebilingid
+Page internet ¦ Interneto puslapis ¦ Tīmekļa lapa ¦ Veebileht
+Chapitre 1 ¦ 1 skyrius ¦ 1. nodaļa ¦ Peatükk 1
+Chapitre 2 ¦ 2 skyrius ¦ 2. nodaļa ¦ Peatükk 2
+Chapitre 3 ¦ 3 skyrius ¦ 3. nodaļa ¦ Peatükk 3
+Partie 1 ¦ 1 dalis ¦ 1. daļa ¦ Osa 1
+Chapitre 4 ¦ 4 skyrius ¦ 4. nodaļa ¦ Peatükk 4
+Chapitre 5 ¦ 5 skyrius ¦ 5. nodaļa ¦ Peatükk 5
+Chapitre 6 ¦ 6 skyrius ¦ 6. nodaļa ¦ Peatükk 6
+Entretiens ¦ Interviu ¦ Intervijas ¦ Intervjuud
+Documentation ¦ Dokumentacija ¦ Dokumentācija ¦ Dokumentatsioon
+Salle 1 ¦ Salė 1 ¦ Telpa 1 ¦ Saal 1
+Salle 2 ¦ Salė 2 ¦ Telpa 2 ¦ Saal 2
+Salle 3 ¦ Salė 3 ¦ Telpa 3 ¦ Saal 3
+Textes de salle ¦ Salių tekstai ¦ Telpu teksti ¦ Saali tekstid
+Sorte de projet ¦ Projekto rūšis ¦ Projekta veids ¦ Projekti liik
+format ¦ formatas ¦ formāts ¦ vorming
+Aucun projet pour l’instant ¦ Projektų dar nėra ¦ Pagaidām projektu nav ¦ Projekte veel pole
+Texte contenu ¦ Tekstas ¦ Saturs ¦ Sisu tekst
+Titre : A → Z ¦ Pavadinimas: A → Z ¦ Nosaukums: A → Z ¦ Pealkiri: A → Z
+Titre : Z → A ¦ Pavadinimas: Z → A ¦ Nosaukums: Z → A ¦ Pealkiri: Z → A
+Auteur : A → Z ¦ Autorius: A → Z ¦ Autors: A → Z ¦ Autor: A → Z
+mots · ¦ žodžių · ¦ vārdi · ¦ sõna ·
+Derniers changements ¦ Paskutiniai pakeitimai ¦ Pēdējās izmaiņas ¦ Viimased muudatused
+Sites internet ¦ Svetainės ¦ Tīmekļa vietnes ¦ Veebisaidid
+Auteur, graveur ¦ Autorius, graviruotojas ¦ Autors, gravētājs ¦ Autor, graveerija
+Fichiers joints (PDF, scans, photos) ¦ Prisegti failai (PDF, skenuotos kopijos, nuotraukos) ¦ Pievienotie faili (PDF, skenējumi, fotogrāfijas) ¦ Manustatud failid (PDF, skannid, fotod)
+Nom, titre, commune ¦ Vardas, pavadinimas, komuna ¦ Vārds, nosaukums, pilsēta ¦ Nimi, pealkiri, vald
+Personne de ta base ¦ Asmuo iš tavo duomenų bazės ¦ Persona no tavas datubāzes ¦ Isik sinu andmebaasist
+Commune, adresse, monument ¦ Komuna, adresas, paminklas ¦ Pilsēta, adrese, piemineklis ¦ Vald, aadress, mälestusmärk
+Impression impossible ¦ Spausdinti nepavyko ¦ Drukāt nevar ¦ Printimine ebaõnnestus
+Auteur(s) ¦ Autorius (-iai) ¦ Autors(i) ¦ Autor(id)
+masquer ¦ slėpti ¦ paslēpt ¦ peida
+Mon plan ¦ Mano planas ¦ Mans plāns ¦ Minu konspekt
+Titre, Sujet, Nom ¦ Pavadinimas, tema, vardas ¦ Nosaukums, tēma, vārds ¦ Pealkiri, teema, nimi
+{x}{y} mots · {z} ¦ {x}{y} žodžių · {z} ¦ {x}{y} vārdi · {z} ¦ {x}{y} sõna · {z}
+Champs ({x}) ¦ Laukai ({x}) ¦ Lauki ({x}) ¦ Väljad ({x})
+Dossier ouvert {x} ¦ Atidarytas aplankas {x} ¦ Atvērta mape {x} ¦ Avatud kaust {x}
+# retouch gomme
+Gomme magique ¦ Magiškas trintukas ¦ Maģiskā dzēšgumija ¦ Imekustutuskumm
+# retouch simple
+Retoucher celle-ci ¦ Retušuoti šią ¦ Retušēt šo ¦ Retušeeri see
+Retouche rapide ¦ Greita retušavimas ¦ Ātrā retušēšana ¦ Kiire retušš
+Pivoter de 180° ¦ Pasukti 180° ¦ Pagriezt par 180° ¦ Pööra 180°
+# sante
+Page, cote, passage ¦ Puslapis, šifras, ištrauka ¦ Lappuse, šifrs, fragments ¦ Lehekülg, viide, lõik
+acte n° 12, lettre de 1921 ¦ įrašas Nr. 12, 1921 m. laiškas ¦ dokuments Nr. 12, 1921. gada vēstule ¦ kirje nr 12, 1921. aasta kiri
+Listes · Personnes et familles ¦ Sąrašai · Asmenys ir šeimos ¦ Saraksti · Personas un ģimenes ¦ Loendid · Isikud ja perekonnad
+Grande famille de maladies ¦ Didelė ligų grupė ¦ Plaša slimību grupa ¦ Haiguste suur perekond
+# sauvegarde
+Aussi à la fermeture ¦ Taip pat uždarant ¦ Arī aizverot ¦ Ka sulgemisel
+Sauvegarde automatique impossible. ¦ Automatinis atsarginis kopijavimas nepavyko. ¦ Automātiskā dublēšana neizdevās. ¦ Automaatne varundamine ebaõnnestus.
+Partenaire 1 ¦ Partneris 1 ¦ Partneris 1 ¦ Partner 1
+Partenaire 2 ¦ Partneris 2 ¦ Partneris 2 ¦ Partner 2
+Cet ordinateur ¦ Šis kompiuteris ¦ Šis dators ¦ See arvuti
+Deux ordinateurs {x} ¦ Du kompiuteriai {x} ¦ Divi datori {x} ¦ Kaks arvutit {x}
+# scene actor
+Le rôle ¦ Vaidmuo ¦ Loma ¦ Roll
+Campagne, produit ¦ Kampanija, produktas ¦ Kampaņa, produkts ¦ Kampaania, toode
+Anecdote, souvenirs ¦ Anekdotas, prisiminimai ¦ Anekdote, atmiņas ¦ Anekdoot, mälestused
+Personnage A → Z ¦ Veikėjas A → Z ¦ Varonis A → Z ¦ Tegelane A → Z
+Rôles du soir (représentations) ¦ Vakaro vaidmenys (spektakliai) ¦ Vakara lomas (izrādes) ¦ Õhtused rollid (etendused)
+cachet ¦ antspaudas ¦ zīmogs ¦ tempel
+Tournage ¦ Filmavimas ¦ Filmēšana ¦ Võtted
+Voix de ¦ Balsas ¦ Balss ¦ Hääl
+Venu de ¦ Kilęs iš ¦ Nāk no ¦ Pärit
+Aucun rôle pour l’instant ¦ Vaidmenų dar nėra ¦ Pagaidām lomu nav ¦ Rolle veel pole
+Professeur ¦ Mokytojas ¦ Skolotājs ¦ Õpetaja
+Troupes, compagnies ¦ Trupės, kompanijos ¦ Trupas, kompānijas ¦ Trupid, ansamblid
+# scene actor
+Accents ¦ Akcentai ¦ Akcenti ¦ Rõhumärgid
+Danse ¦ Šokis ¦ Deja ¦ Tants
+Domaines ¦ Sritys ¦ Jomas ¦ Valdkonnad
+Principal / sec. ¦ Pagrindinis / antraeilis ¦ Galvenais / atbalsta ¦ Peamine / kõrvaline
+Syndicat : {x} ¦ Profsąjunga: {x} ¦ Arodbiedrība: {x} ¦ Ametiühing: {x}
+# scene list
+Sans setlist ¦ Be setlisto ¦ Nav repertuāra saraksta ¦ Setlist puudub
+(reprise) ¦ (perdainavimas) ¦ (pārspēta versija) ¦ (cover)
+Seulement ¦ Tik ¦ Tikai ¦ Ainult
+Chefs et solistes les plus fréquents ¦ Dažniausi dirigentai ir solistai ¦ Visbiežākie diriģenti un solisti ¦ Kõige sagedasemad dirigendid ja solistid
+Chefs ¦ Dirigentai ¦ Diriģenti ¦ Dirigendid
+Le plus souvent sur scène ¦ Dažniausiai scenoje ¦ Visbiežāk uz skatuves ¦ Kõige sagedamini laval
+Seulement {x} ({y}) ¦ Tik {x} ({y}) ¦ Tikai {x} ({y}) ¦ Ainult {x} ({y})
+# scene series
+Série animée ¦ Animacinis serialas ¦ Animēts seriāls ¦ Animatsioonisari
+Émission ¦ Laida ¦ Raidījums ¦ Saade
+1re diffusion ¦ Pirmoji transliacija ¦ Pirmā translācija ¦ Esmaeetus
+Saisons en tout ¦ Viso sezonų ¦ Sezonas kopā ¦ Hooaegu kokku
+Épisodes en tout ¦ Viso serijų ¦ Epizodes kopā ¦ Episoode kokku
+Saison 3 ¦ 3 sezonas ¦ 3. sezona ¦ 3. hooaeg
+Tournage, musique ¦ Filmavimas, muzika ¦ Filmēšana, mūzika ¦ Filmimine, muusika
+Avec {x} {y} ¦ Su {x} {y} ¦ Ar {x} {y} ¦ Koos {x} {y}
+# scene
+Scène et spectacle ¦ Scena ir pasirodymas ¦ Skatuve un izrāde ¦ Lava ja etendus
+Spectacle de danse ¦ Šokių pasirodymas ¦ Deju izrāde ¦ Tantsuetendus
+Spectacle de cirque ¦ Cirko pasirodymas ¦ Cirka izrāde ¦ Tsirkuse etendus
+Ajouter un numéro ¦ Pridėti numerį ¦ Pievienot numuru ¦ Lisa number
+Orchestre (programme) ¦ Orkestras (programa) ¦ Orķestris (programma) ¦ Orkester (programm)
+Conte ¦ Pasaka ¦ Stāsts ¦ Jutustus
+Soirée de contes ¦ Pasakų vakaras ¦ Stāstu vakars ¦ Muinasjuttude õhtu
+Contes dits ¦ Papasakotos pasakos ¦ Stāstītie stāsti ¦ Jutustatud muinasjutud
+Autre spectacle ¦ Kitas pasirodymas ¦ Cita izrāde ¦ Muu etendus
+reprise ¦ perdainavimas ¦ kaverversija ¦ cover
+de plus (tout voir) ¦ dar (rodyti visus) ¦ vairāk (skatīt visu) ¦ veel (näita kõiki)
+début : 20 h 45 ¦ pradžia: 20.45 val. ¦ sākums: 20:45 ¦ algus: 20:45
+fin : 22 h 17 ¦ pabaiga: 22.17 val. ¦ beigas: 22:17 ¦ lõpp: 22:17
+Salle de spectacle ¦ Koncertų salė ¦ Izrāžu zāle ¦ Etendussaal
+Plein air ¦ Lauke ¦ Brīvdabas ¦ Vabaõhu
+Spectacle, programme ¦ Pasirodymas, programa ¦ Izrāde, programma ¦ Etendus, programm
+Setlist, programme ¦ Setlistas, programa ¦ Repertuāra saraksts, programma ¦ Setlist, programm
+Sur scène · dans la salle ¦ Scenoje · salėje ¦ Uz skatuves · zālē ¦ Laval · saalis
+Sur scène ¦ Scenoje ¦ Uz skatuves ¦ Laval
+Sorte de salle ¦ Salės tipas ¦ Zāles veids ¦ Saali tüüp
+Autre captation ¦ Kitas įrašas ¦ Cits ieraksts ¦ Muu salvestus
+Ville A → Z ¦ Miestas nuo A iki Ž ¦ Pilsēta A → Z ¦ Linn A → Z
+Le plus de titres ¦ Daugiausia dainų ¦ Visvairāk dziesmu ¦ Kõige rohkem laule
+Tournée d’été 1958 ¦ 1958 m. vasaros gastrolės ¦ Vasaras turneja 1958 ¦ 1958. aasta suvetuur
+Artiste, formation ¦ Atlikėjas, grupė ¦ Mākslinieks, kolektīvs ¦ Esineja, kollektiiv
+Sorte de spectacle ¦ Pasirodymo tipas ¦ Izrādes veids ¦ Etenduse liik
+Organisateur, tourneur ¦ Organizatorius, gastrolių vadovas ¦ Organizators, turneju vadītājs ¦ Korraldaja, impressaario
+Scène de théâtre ¦ Teatro scena ¦ Teātra skatuve ¦ Teatrilava
+Tour de magie ¦ Magijos triukas ¦ Burvju triks ¦ Võlutrikk
+1re fois ¦ Pirmą kartą ¦ pirmo reizi ¦ Esimest korda
+Derniers soirs ¦ Paskutiniai vakarai ¦ Pēdējie vakari ¦ Viimased õhtud
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · pirmas kartas: {y} · paskutinis: {z} ¦ {x} · pirmo reizi: {y} · pēdējo: {z} ¦ {x} · esimest korda: {y} · viimati: {z}
+tournée {nom} ¦ gastrolės {nom} ¦ turneja {nom} ¦ tuur {nom}
+1re fois : {x} · dernière : {y} ¦ pirmas kartas: {x} · paskutinis: {y} ¦ pirmo reizi: {x} · pēdējo: {y} ¦ esimest korda: {x} · viimati: {y}
+Fiche « {x} » créée et reliée ¦ Kortelė „{x}“ sukurta ir susieta ¦ Kartīte „{x}“ izveidota un sasaistīta ¦ Kaart „{x}“ loodud ja seotud
+# sciences explore
+Sommet, point fort ¦ Viršūnė, stiprioji pusė ¦ Virsotne, stiprā puse ¦ Tipp, tugevus
+Moyens ¦ Priemonės ¦ Līdzekļi ¦ Vahendid
+Distinctions ¦ Apdovanojimai ¦ Apbalvojumi ¦ Autasud
+# sciences profile
+Dr ès sciences 1962 ¦ Mokslų daktaras 1962 ¦ Dr. zinātņu 1962 ¦ Teaduste dr 1962
+Devenu ¦ Tapo ¦ Kļuva ¦ Sai
+Association des inventeurs et fabricants français ¦ Prancūzų išradėjų ir gamintojų asociacija ¦ Franču izgudrotāju un ražotāju asociācija ¦ Prantsuse leiutajate ja tootjate ühing
+Directeur ¦ Vadovas ¦ Direktors ¦ Juhendaja
+mention {x} ¦ įvertinimas {x} ¦ atzinība {x} ¦ kiitusega {x}
+# sciences
+Autre pays ¦ Kita šalis ¦ Cita valsts ¦ Muu riik
+Prototype ¦ Prototipas ¦ Prototips ¦ Prototüüp
+Dessin, croquis ¦ Piešinys, eskizas ¦ Zīmējums, skice ¦ Joonis, visand
+Principe ¦ Principas ¦ Princips ¦ Põhimõte
+Atelier (nom) ¦ Dirbtuvės (pavadinimas) ¦ Darbnīca (nosaukums) ¦ Töökoda (nimi)
+Inventeurs ¦ Išradėjai ¦ Izgudrotāji ¦ Leiutajad
+Concours, prix ¦ Konkursai, prizai ¦ Konkurss, balva ¦ Konkurss, auhind
+Brevets ¦ Patentai ¦ Patenti ¦ Patendid
+Maladie, traitement ¦ Liga, gydymas ¦ Slimība, ārstēšana ¦ Haigus, ravi
+Nom scientifique complet ¦ Pilnas mokslinis pavadinimas ¦ Pilns zinātniskais nosaukums ¦ Täielik teaduslik nimi
+Cause, agent ¦ Priežastis, sukėlėjas ¦ Cēlonis, izraisītājs ¦ Põhjus, tekitaja
+Premiers malades ¦ Pirmieji ligoniai ¦ Pirmie slimnieki ¦ Esimesed haiged
+Fouilles (campagnes) ¦ Kasinėjimai (sezonai) ¦ Izrakumi (sezonas) ¦ Kaevamised (hooajad)
+Ressource ¦ Išteklius ¦ Resurss ¦ Ressurss
+Altitude, taille ¦ Aukštis, dydis ¦ Augstums, izmērs ¦ Kõrgus, suurus
+Nom commun ¦ Bendras pavadinimas ¦ Parastais nosaukums ¦ Tavanimi
+Altitude, profondeur ¦ Aukštis, gylis ¦ Augstums, dziļums ¦ Kõrgus, sügavus
+BREVET {x} ¦ PATENTAS {x} ¦ PATENTS {x} ¦ PATENT {x}
+# series archives
+E-dépôt ¦ E-saugykla ¦ E-depozīts ¦ E-dépôt (deponeeritud arhiivid)
+# services cle b
+Langue reconnue toute seule ¦ Kalba aptinkama automatiškai ¦ Valoda atpazīta automātiski ¦ Keel tuvastatakse automaatselt
+# services cle2
+En voiture ¦ Automobiliu ¦ Ar automašīnu ¦ Autoga
+À vélo ¦ Dviračiu ¦ Ar velosipēdu ¦ Jalgrattaga
+# shortcuts
+Tuiles en grille ¦ Plytelės tinkleliu ¦ Flīzes režģī ¦ Plaadid ruudustikus
+Petits boutons sur une ligne ¦ Maži mygtukai vienoje eilutėje ¦ Mazas pogas vienā rindā ¦ Väikesed nupud ühel real
+Visages (reconnaissance) ¦ Veidai (atpažinimas) ¦ Sejas (atpazīšana) ¦ Näod (tuvastamine)
+Calculette (simple, scientifique, courbes) ¦ Skaičiuotuvas (paprastas, mokslinis, grafikai) ¦ Kalkulators (vienkāršs, zinātniskais, grafiki) ¦ Kalkulaator (lihtne, teaduslik, graafikud)
+Jeux et puzzle ¦ Žaidimai ir dėlionė ¦ Spēles un puzles ¦ Mängud ja pusled
+Outils de modification (tous les projets) ¦ Redagavimo įrankiai (visi projektai) ¦ Rediģēšanas rīki (visi projekti) ¦ Muutmistööriistad (kõik projektid)
+Sauvegarde tout de suite ¦ Kurti atsarginę kopiją dabar ¦ Dublēt tūlīt ¦ Varunda kohe
+Nouvelle présentation ou diaporama ¦ Nauja prezentacija ar skaidrių demonstracija ¦ Jauna prezentācija vai slaidrāde ¦ Uus esitlus või slaidiesitlus
+Raccourci ¦ Nuoroda ¦ Īsceļš ¦ Otsetee
+Onglets à toi ¦ Tavo skirtukai ¦ Tavas cilnes ¦ Sinu vahekaardid
+Ajouter des raccourcis ¦ Pridėti nuorodų ¦ Pievienot īsceļus ¦ Lisa otseteid
+Écrans et outils ¦ Ekranai ir įrankiai ¦ Ekrāni un rīki ¦ Vaated ja tööriistad
+Site ajouté à ta sélection. ¦ Svetainė pridėta į tavo pasirinkimą. ¦ Vietne pievienota tavai izlasei. ¦ Sait lisati sinu valikusse.
+Nouveau projet ({x}) ¦ Naujas projektas ({x}) ¦ Jauns projekts ({x}) ¦ Uus projekt ({x})
+Projet ({x}) ¦ Projektas ({x}) ¦ Projekts ({x}) ¦ Projekt ({x})
+{x} (nouvel onglet) ¦ {x} (naujas skirtukas) ¦ {x} (jauna cilne) ¦ {x} (uus vahekaart)
+Partie {x}{y} ¦ Dalis {x}{y} ¦ Daļa {x}{y} ¦ Osa {x}{y}
+Raccourci « {x} » retiré ¦ Nuoroda „{x}“ pašalinta ¦ Īsceļš „{x}“ noņemts ¦ Otsetee „{x}“ eemaldatud
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Nuoroda pridėta į naują valdiklį „{x}“ (prietaisų skydelis) ¦ Īsceļš pievienots jaunajam logrīkam „{x}“ (informācijas panelis) ¦ Otsetee lisati uude vidinasse „{x}“ (töölaud)
+Raccourci ajouté dans « {nom} » ¦ Nuoroda pridėta į „{nom}“ ¦ Īsceļš pievienots „{nom}“ ¦ Otsetee lisati asukohta „{nom}“
+# site web avance
+Contenu de l’onglet ¦ Skirtuko turinys ¦ Cilnes saturs ¦ Vahekaardi sisu
+Où a lieu la cousinade ? ¦ Kur vyks giminės susitikimas? ¦ Kur notiek dzimtas sanāksme? ¦ Kus sugulaste kokkutulek toimub?
+Qui contacter ? ¦ Su kuo susisiekti? ¦ Ar ko sazināties? ¦ Kellega ühendust võtta?
+Avant après ¦ Prieš ir po ¦ Pirms pēc ¦ Enne ja pärast
+L’arbre de qui ? ¦ Kieno medis? ¦ Kura koks? ¦ Kelle puu?
+La frise de qui ? ¦ Kieno laiko juosta? ¦ Kuras laika līnija? ¦ Kelle ajajoon?
+Le mariage de 1912 ¦ 1912 m. santuoka ¦ 1912. gada kāzas ¦ 1912. aasta pulm
+14 mai 1912 · ¦ 1912 m. gegužės 14 d. · ¦ 1912. gada 14. maijs · ¦ 14. mai 1912 ·
+vers 1880 ¦ apie 1880 ¦ ap 1880 ¦ umbes 1880
+bois, laiton ¦ medis, žalvaris ¦ koks, misiņš ¦ puit, messing
+Samedi ¦ Šeštadienis ¦ Sestdiena ¦ Laupäev
+Dimanche ¦ Sekmadienis ¦ Svētdiena ¦ Pühapäev
+Dis-nous combien vous serez ¦ Pasakyk, kiek bus atvykstančių ¦ Pasaki, cik jūs būsiet ¦ Ütle meile, mitu teist tuleb
+{nom} et les siens dans l’histoire ¦ {nom} giminė istorijoje ¦ {nom} un dzimta vēsturē ¦ {nom} ja sugulased ajaloos
+Les nôtres à {x} ¦ Mūsiškiai {x} ¦ Mūsējie {x} ¦ Meie inimesed asukohas {x}
+# site web blocs
+Quel diagramme ? ¦ Kokia diagrama? ¦ Kura diagramma? ¦ Milline graafik?
+Graphiques → Mes diagrammes ¦ Grafikai → Mano diagramos ¦ Diagrammas → Manas shēmas ¦ Graafikud → Minu diagrammid
+Trois colonnes ¦ Trys stulpeliai ¦ Trīs kolonnas ¦ Kolm veergu
+L’image du site ¦ Svetainės vaizdas ¦ Vietnes attēls ¦ Saidi pilt
+Les images de la galerie ¦ Galerijos vaizdai ¦ Galerijas attēli ¦ Galerii pildid
+De quelle famille parle le site ? (la personne de départ) ¦ Kokios šeimos apie ją svetainė? (pradinis asmuo) ¦ Par kuru dzimtu ir vietne? (sākumpersona) ¦ Millisest sugulaskonnast sait räägib? (alginimene isik)
+Quel ancêtre ? ¦ Kuris protėvis? ¦ Kurš sencis? ¦ Milline esivanem?
+Son arbre ¦ Šio protėvio medis ¦ Dzimtas koks ¦ Tema puu
+Mon atelier ¦ Mano dirbtuvės ¦ Mana darbnīca ¦ Minu töökoda
+Titre {x} ¦ Antraštė {x} ¦ Virsraksts {x} ¦ Pealkiri {x}
+Diagramme {nom} ¦ Diagrama {nom} ¦ Diagramma {nom} ¦ Graafik {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Pasirinkti kitą tokį patį žodį ¦ Izvēlēties nākamo tādu pašu vārdu ¦ Vali järgmine sama sõna
+Déplacer la ligne ¦ Perkelti eilutę ¦ Pārvietot rindu ¦ Teisalda rida
+Retrait de la ligne ¦ Eilutės įtrauka ¦ Rindas atkāpe ¦ Rea taane
+Remplacer (⌥⌘F) ¦ Pakeisti (⌥⌘F) ¦ Aizstāt (⌥⌘F) ¦ Asenda (⌥⌘F)
+Remplacer celui-ci ¦ Pakeisti šį ¦ Aizstāt šo ¦ Asenda see
+Commenter (⌘/) ¦ Komentuoti (⌘/) ¦ Komentēt (⌘/) ¦ Kommenteeri (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Be rizikos: tik šiek tiek lėčiau kitur. ¦ Bez riska: tikai nedaudz lēnāk citur. ¦ Ohutu: lihtsalt mujal veidi aeglasem.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Be rizikos: kitur gali būti atidaryta keletas skydelių. ¦ Bez riska: citur var palikt atvērti vairāki paneļi. ¦ Ohutu: mujal võib mitu paneeli lahti jääda.
+# site web
+Entre … et … px ¦ Nuo … iki … px ¦ Starp … un … px ¦ Vahemikus … kuni … px
+Écran tactile (sans souris) ¦ Jutiklinis ekranas (be pelės) ¦ Skārienekrāns (bez peles) ¦ Puuteekraan (hiireta)
+Requête écrite à la main ¦ Ranka parašyta užklausa ¦ Ar roku rakstīts vaicājums ¦ Käsitsi kirjutatud päring
+Contenu principal ¦ Pagrindinis turinys ¦ Galvenais saturs ¦ Põhisisu
+Menu (tenu à jour) ¦ Meniu (atnaujinamas) ¦ Izvēlne (uzturēta atjaunināta) ¦ Menüü (ajakohane)
+Panneau de gauche ¦ Kairysis skydelis ¦ Kreisais panelis ¦ Vasak paneel
+Blocs · Pages · Styles ¦ Blokai · Puslapiai · Stiliai ¦ Bloki · Lapas · Stili ¦ Plokid · Leheküljed · Stiilid
+Navigateurs ¦ Naršyklės ¦ Pārlūkprogrammas ¦ Brauserid
+Fichiers ouverts ¦ Atidaryti failai ¦ Atvērtie faili ¦ Avatud failid
+Deux fichiers ¦ Du failai ¦ Divi faili ¦ Kaks faili
+Visuel ¦ Vaizdinis ¦ Vizuālais ¦ Visuaalne
+Panneau de gauche (Blocs, Pages, Styles) ¦ Kairysis skydelis (Blokai, Puslapiai, Stiliai) ¦ Kreisais panelis (Bloki, Lapas, Stili) ¦ Vasak paneel (Plokid, Leheküljed, Stiilid)
+Bloc impossible à remplir ¦ Blokas negali būti užpildytas ¦ Bloku nevar aizpildīt ¦ Plokki ei saa täita
+Tablette paysage ¦ Planšetė, horizontali ¦ Planšete ainavā ¦ Tahvel, rõhtpaigutus
+Chercher : clic, cacher, charger, liste ¦ Ieškoti: spustelėti, slėpti, įkelti, sąrašas ¦ Meklēt: klikšķis, slēpt, ielādēt, saraksts ¦ Otsi: klõps, peida, laadi, loend
+Attributs ¦ Atributai ¦ Atribūti ¦ Atribuudid
+/ Écrire dans le code ¦ / Rašyti kode ¦ / Rakstīt kodā ¦ / Kirjuta koodi
+Norme ¦ Standartas ¦ Standarts ¦ Standard
+/ Écrire dans le JS ¦ / Rašyti JS ¦ / Rakstīt JS ¦ / Kirjuta JS-i
+Sans fond (dessin simple) ¦ Be fono (paprastas piešinys) ¦ Bez fona (vienkāršs zīmējums) ¦ Ilma taustata (lihtne joonis)
+Droite ⟹ ¦ Dešinėn ⟹ ¦ Pa labi ⟹ ¦ Paremale ⟹
+# site web
+Changer de site ¦ Keisti svetainę ¦ Mainīt vietni ¦ Vaheta veebisaiti
+Enregistrer et changer ¦ Išsaugoti ir keisti ¦ Saglabāt un mainīt ¦ Salvesta ja vaheta
+Chemin copié. ¦ Kelias nukopijuotas. ¦ Ceļš nokopēts. ¦ Tee kopeeritud.
+Feuille de styles (.css) ¦ Stilių lentelė (.css) ¦ Stilu lapa (.css) ¦ Stiilileht (.css)
+Supprimer le fichier ¦ Ištrinti failą ¦ Dzēst failu ¦ Kustuta fail
+J’envoie le site ¦ Siunčiu svetainę ¦ Sūtu vietni ¦ Saadan veebisaidi
+{x}/ supprimé ({y}) ¦ {x}/ ištrinta ({y}) ¦ {x}/ dzēsts ({y}) ¦ {x}/ kustutatud ({y})
+« {x} » retiré de la page ¦ „{x}“ pašalinta iš puslapio ¦ „{x}“ noņemts no lapas ¦ „{x}“ eemaldatud lehelt
+Mes sites ({x}) ¦ Mano svetainės ({x}) ¦ Manas vietnes ({x}) ¦ Minu saidid ({x})
+{x} (format) ¦ {x} (formatas) ¦ {x} (formāts) ¦ {x} (vorming)
+{x} (plus de 1 Mo) ¦ {x} (daugiau nei 1 MB) ¦ {x} (vairāk par 1 MB) ¦ {x} (üle 1 MB)
+{x} (8 Mo en tout au plus) ¦ {x} (iš viso ne daugiau kaip 8 MB) ¦ {x} (kopā ne vairāk kā 8 MB) ¦ {x} (kokku kuni 8 MB)
+{x} (illisible) ¦ {x} (neskaitoma) ¦ {x} (nelasāms) ¦ {x} (loetamatu)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Pridėk vietų į maršrutą (dešinė skydelis) ¦ Pievieno vietas maršrutam (labajā panelī) ¦ Lisa marsruudile kohti (parempoolne paneel)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Pridėk nuotraukų, pavadinimą ar žemėlapį (kairėje) ¦ Pievieno fotoattēlus, virsrakstu vai karti (kreisajā pusē) ¦ Lisa fotosid, pealkiri või kaart (vasakul)
+Mon diaporama ¦ Mano skaidrių rodinys ¦ Mans slaidrādis ¦ Minu slaidiesitlus
+Titre sur la carte ¦ Pavadinimas žemėlapyje ¦ Virsraksts kartē ¦ Pealkiri kaardil
+Texte (légende) ¦ Tekstas (antraštė) ¦ Teksts (paraksts) ¦ Tekst (pealdis)
+Enregistrement… (⏹ pour arrêter) ¦ Įrašymas… (⏹ sustabdyti) ¦ Ieraksts… (⏹ lai apturētu) ¦ Salvestamine… (⏹ peatamiseks)
+Planche (6 par page) ¦ Kontaktinis lapas (6 puslapyje) ¦ Kontaktlapa (6 uz lapas) ¦ Kontaktileht (6 lehekülje kohta)
+Les lieux de la vie de qui ? ¦ Čieno gyvenimo vietos? ¦ Kuras personas dzīves vietas? ¦ Kelle elu kohad?
+{x} Diapositive {y} ¦ {x} Skaidrė {y} ¦ {x} Slaids {y} ¦ {x} Slaid {y}
+Envoi de {a}… ¦ Įkeliama {a}… ¦ Augšupielāde: {a}… ¦ Üleslaadimine {a}…
+Voix — {nom} — diapositive {x} ¦ Balsas — {nom} — skaidrė {x} ¦ Balss — {nom} — slaids {x} ¦ Hääl — {nom} — slaid {x}
+Préparation {a} / {b}… ¦ Ruošiama {a} / {b}… ¦ Sagatavo {a} / {b}… ¦ Ettevalmistus {a} / {b}…
+{x} — diaporama ¦ {x} — skaidrių rodinys ¦ {x} — slaidrādis ¦ {x} — slaidiesitlus
+# socface
+Ligne suivante › ¦ Kita eilutė › ¦ Nākamā rinda › ¦ Järgmine rida ›
+Recherche · Archives en ligne ¦ Paieška · Internetiniai archyvai ¦ Meklēšana · Tiešsaistes arhīvi ¦ Otsing · Arhiivid veebis
+Relier à {x}{y} · {z} % · {v} ¦ Susieti su {x}{y} · {z} % · {v} ¦ Sasaistīt ar {x}{y} · {z} % · {v} ¦ Seo kohaga {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Surašymas: {x}{y}{z} {v} ¦ Tautas skaitīšana: {x}{y}{z} {v} ¦ Rahvaloendus {x}{y}{z} {v}
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Kiekvienas namų ūkis lieka „Patikrinti“, kol nepažymėsi „Patikrinta pagal vaizdą“. ¦ {x}. Katra mājsaimniecība paliek „Jāpārbauda“, līdz atzīmē „Pārbaudīts pēc attēla“. ¦ {x}. Iga leibkond jääb „Vaja kontrollida“ seniks, kuni märgid „Kontrollitud pildi järgi“.
+Recensement de {x}{y} ¦ Surašymas: {x}{y} ¦ Tautas skaitīšana: {x}{y} ¦ Rahvaloendus {x}{y}
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Programa niekada neprisijungia prie FranceArchives: ji atidaro svetainę naršyklėje ir skaito tik tavo duotus failus. ¦ {x}. Lietotne nekad neizveido savienojumu ar FranceArchives: tā atver vietni pārlūkprogrammā un nolasa tikai tos failus, ko tu tai dod. ¦ {x}. Rakendus ei ühendu kunagi FranceArchivesiga: ta avab saidi sinu brauseris ja loeb ainult neid faile, mille sa talle annad.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Kariniai, kaliniai ¦ Militārie, ieslodzītie ¦ Sõjaväelased, vangid
+Sortie, corps ¦ Išvykimas, korpusas ¦ Izeja, korpuss ¦ Lahkumine, korpus
+Rubriques ({x}) ¦ Skyriai ({x}) ¦ Rubrikas ({x}) ¦ Rubriigid ({x})
+# sources ouvertes 4
+Acte, registre ¦ Aktas, knyga ¦ Dokuments, reģistrs ¦ Akt, register
+Monument de (commune) ¦ Paminklas (komuna) ¦ Piemineklis (komūna) ¦ Mälestusmärk (vald)
+Page, image ¦ Puslapis, vaizdas ¦ Lapa, attēls ¦ Lehekülg, pilt
+# sources ouvertes 5
+Militaire, gendarme ¦ Karys, žandaras ¦ Militārais, žandarms ¦ Sõjaväelane, žandarm
+Domicile vers 1857 ¦ Gyvenamoji vieta apie 1857 ¦ Dzīvesvieta ap 1857. gadu ¦ Elukoht umbes 1857
+Services, campagnes ¦ Tarnyba, kampanijos ¦ Dienesti, kampaņas ¦ Teenistus, kampaaniad
+Entreprise (employeur) ¦ Įmonė (darbdavys) ¦ Uzņēmums (darba devējs) ¦ Ettevõte (tööandja)
+# sources ouvertes 7
+Naissance lue ¦ Gimimas perskaitytas ¦ Dzimšana, kā nolasīts ¦ Sünd loetud
+Déjà sur la fiche ¦ Jau kortelėje ¦ Jau kartītē ¦ Juba kaardil
+# sources ouvertes
+N° de dossier (cote) ¦ Bylos nr. (šifras) ¦ Lietas Nr. (šifrs) ¦ Toimiku number (viide)
+# studio av
+Ajouter des rushes ¦ Pridėti šaltinius ¦ Pievienot neapstrādātus ierakstus ¦ Lisa filmimaterjale
+Ajouter un rush ¦ Pridėti šaltinį ¦ Pievienot vienu neapstrādātu ierakstu ¦ Lisa filmimaterjal
+Ajouter un son ¦ Pridėti garsą ¦ Pievienot skaņu ¦ Lisa heli
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Fragmentas be balso naudojamas kaip triukšmo pavyzdys, kurį reikia pašalinti visur. ¦ Fragments bez balss kalpo kā paraugs troksnim, kas jānoņem visur. ¦ Hääleta lõik toimib näidisena mürast, mis tuleb kõikjalt eemaldada.
+Fixe (pas de mouvement) ¦ Statiškas (be judesio) ¦ Statisks (bez kustības) ¦ Paigal (liikumiseta)
+Apparaît en fondu ¦ Atsiranda palaipsniui ¦ Parādās pakāpeniski ¦ Ilmub hääbudes
+Descend depuis le haut ¦ Nusileidžia iš viršaus ¦ Nolaižas no augšas ¦ Laskub ülevalt
+Monte depuis le bas ¦ Kyla iš apačios ¦ Paceļas no apakšas ¦ Tõuseb alt
+Grandit ¦ Didėja ¦ Palielinās ¦ Suureneb
+Arrive de loin (rapetisse) ¦ Atskrenda iš toli (mažėdamas) ¦ Nāk no tālienes (sarūk) ¦ Tuleb kaugelt (väheneb)
+Arrive en tournant ¦ Atskrenda sukdamasis ¦ Ienāk griežoties ¦ Tuleb pöörlevalt
+Se dévoile de gauche à droite ¦ Atsiskleidžia iš kairės į dešinę ¦ Atklājas no kreisās uz labo pusi ¦ Ilmub vasakult paremale
+Aucune (disparaît d’un coup) ¦ Jokio (dingsta iš karto) ¦ Nav (pazūd uzreiz) ¦ Puudub (kaob kohe)
+Disparaît en fondu ¦ Išnyksta palaipsniui ¦ Pazūd pakāpeniski ¦ Kaob hääbudes
+Rapetisse ¦ Mažėja ¦ Sarūk ¦ Väheneb
+Part en tournant ¦ Išskrenda sukdamasis ¦ Aizgriežas ¦ Lahkub pöörlevalt
+Devient flou ¦ Pasidaro neryškus ¦ Kļūst neskaidrs ¦ Muutub uduseks
+S’efface de gauche à droite ¦ Išsitrina iš kairės į dešinę ¦ Izdzēšas no kreisās uz labo pusi ¦ Kustub vasakult paremale
+Bat doucement ¦ Švelniai pulsuoja ¦ Maigi pulsē ¦ Pulseerib õrnalt
+Flotte ¦ Plūduriuoja ¦ Peld ¦ Hõljub
+Grossit lentement ¦ Lėtai didėja ¦ Lēni palielinās ¦ Suureneb aeglaselt
+Défile de droite à gauche (bandeau) ¦ Slenka iš dešinės į kairę (juosta) ¦ Ritinās no labās uz kreiso pusi (lenta) ¦ Liigub paremalt vasakule (ribana)
+Défile vers le haut (générique) ¦ Slenka aukštyn (titrai) ¦ Ritinās uz augšu (titri) ¦ Kerib üles (tiitrid)
+Légère (petit fichier) ¦ Lengvas (mažas failas) ¦ Viegla (mazs fails) ¦ Kerge (väike fail)
+Très haute (gros fichier) ¦ Labai aukšta (didelis failas) ¦ Ļoti augsta (liels fails) ¦ Väga kõrge (suur fail)
+Vidéo principale (Vidéo 1) ¦ Pagrindinis vaizdo įrašas (Vaizdo įrašas 1) ¦ Galvenais video (Video 1) ¦ Põhivideo (Video 1)
+Vitesse exacte ¦ Tikslus greitis ¦ Precīzs ātrums ¦ Täpne kiirus
+Agrandir (cache les bords) ¦ Padidinti (paslepia kraštus) ¦ Palielināt (apslēpj malas) ¦ Suurenda (peidab servad)
+cadre blanc ¦ baltas rėmelis ¦ balts rāmis ¦ valge raam
+Boutons de vitesse ¦ Greičio mygtukai ¦ Ātruma pogas ¦ Kiiruse nupud
+Rushes dedans (sous-dossiers compris) ¦ Šaltiniai viduje (įskaitant poaplankius) ¦ Ieraksti iekšā (ieskaitot apakšmapes) ¦ Filmid sees (sh alamkaustad)
+Mon titre ¦ Mano pavadinimas ¦ Mans virsraksts ¦ Minu pealkiri
+Mon montage ¦ Mano montažas ¦ Mans montāžas projekts ¦ Minu montaaž
+Mise en page (livres de famille) ¦ Maketas (šeimos knygos) ¦ Lapas izkārtojums (ģimenes grāmatas) ¦ Lehepaigutus (perekonnaraamatud)
+À droite de l’image ¦ Dešinėje nuo vaizdo ¦ Attēla labajā pusē ¦ Pildi paremal
+À gauche de l’image ¦ Kairėje nuo vaizdo ¦ Attēla kreisajā pusē ¦ Pildi vasakul
+À gauche (comme dans tous les éditeurs) ¦ Kairėje (kaip visuose redaktoriuose) ¦ Pa kreisi (kā visos redaktoros) ¦ Vasakul (nagu kõigis redaktorites)
+À côté de l’image (entre l’image et le panneau) ¦ Šalia vaizdo (tarp vaizdo ir skydelio) ¦ Blakus attēlam (starp attēlu un paneli) ¦ Pildi kõrval (pildi ja paneeli vahel)
+Tout à droite (après le panneau) ¦ Visiškai dešinėje (už skydelio) ¦ Pilnīgi pa labi (aiz paneļa) ¦ Kõige paremal (paneeli taga)
+Comme avant (🎧 Modifier le son) ¦ Kaip anksčiau (🎧 Redaguoti garsą) ¦ Kā iepriekš (🎧 Rediģēt skaņu) ¦ Nagu varem (🎧 Muuda heli)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Kaip anksčiau, sutvarkyta (įrankiai kairėje, juosta apačioje) ¦ Kā iepriekš, sakārtots (rīki pa kreisi, josla apakšā) ¦ Nagu varem, korrastatud (tööriistad vasakul, riba all)
+Le Son rapide ¦ Greitas garsas ¦ Ātrā skaņa ¦ Kiire heli
+{nom} (montage) ¦ {nom} (montažas) ¦ {nom} (montāža) ¦ {nom} (montaaž)
+Envoi ({x} Mo) ¦ Siuntimas ({x} MB) ¦ Augšupielāde ({x} MB) ¦ Üleslaadimine ({x} MB)
+Textes {x} ¦ Tekstai {x} ¦ Teksti {x} ¦ Tekstid {x}
+Suivi… {x} % ¦ Sekimas… {x} % ¦ Izsekošana… {x} % ¦ Jälgimine… {x} %
+Suivi impossible : {x} ¦ Nepavyksta sekti: {x} ¦ Izsekošana nav iespējama: {x} ¦ Jälgimine võimatu: {x}
+Temps introuvables : {x} ¦ Laikai nerasti: {x} ¦ Laiki nav atrasti: {x} ¦ Ajastusi ei leitud: {x}
+Enregistrement… {x} % ¦ Įrašymas… {x} % ¦ Ieraksts… {x} % ¦ Salvestamine… {x} %
+{x} (son) ¦ {x} (garsas) ¦ {x} (skaņa) ¦ {x} (heli)
+Taille {x} ¦ Dydis {x} ¦ Izmērs {x} ¦ Suurus {x}
+Format {x}/{y} ({z}) — ¦ Formatas {x}/{y} ({z}) — ¦ Formāts {x}/{y} ({z}) — ¦ Vorming {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Vaizdo įrašų įrašymas (pagal numatytuosius){x} ¦ Videoierakstu saglabāšana (noklusējums){x} ¦ Videote salvestamine (vaikimisi){x}
+# studio
+G Gras ¦ G Paryškinti ¦ G Treknraksts ¦ G Paks
+I Italique ¦ I Kursyvas ¦ I Slīpraksts ¦ I Kursiiv
+Menu Fichier ¦ Meniu Failas ¦ Izvēlne Fails ¦ Menüü Fail
+Menu Objet ¦ Meniu Objektas ¦ Izvēlne Objekts ¦ Menüü Objekt
+Menu Affichage ¦ Meniu Rodinys ¦ Izvēlne Skats ¦ Menüü Vaade
+T Texte (T) ¦ T Tekstas (T) ¦ T Teksts (T) ¦ T Tekst (T)
+Barre d’outils · Police et taille (E5) ¦ Įrankių juosta · Šriftas ir dydis (E5) ¦ Rīkjosla · Fonts un izmērs (E5) ¦ Tööriistariba · Font ja suurus (E5)
+Barre d’outils · Gras, italique ¦ Įrankių juosta · Paryškinimas, kursyvas ¦ Rīkjosla · Trekns, slīpraksts ¦ Tööriistariba · Paks, kursiiv
+Pᴄ Petites capitales ¦ Pᴄ Mažosios kapitelės ¦ Pᴄ Mazie kapitāļi ¦ Pᴄ Väiketähed
+Barre d’outils · Couleur et surlignage (C2) ¦ Įrankių juosta · Spalva ir paryškinimas (C2) ¦ Rīkjosla · Krāsa un izcelšana (C2) ¦ Tööriistariba · Värv ja esiletõstmine (C2)
+Barre d’outils · Paragraphe ¦ Įrankių juosta · Pastraipa ¦ Rīkjosla · Rindkopa ¦ Tööriistariba · Lõik
+Barre d’outils · Insérer ¦ Įrankių juosta · Įterpti ¦ Rīkjosla · Ievietot ¦ Tööriistariba · Lisa
+Barre d’outils · Relecture ¦ Įrankių juosta · Peržiūra ¦ Rīkjosla · Pārskatīšana ¦ Tööriistariba · Ülevaatus
+Barre d’outils · Police et gras ¦ Įrankių juosta · Šriftas ir paryškinimas ¦ Rīkjosla · Fonts un trekns ¦ Tööriistariba · Font ja paks
+Barre d’outils · Couleurs (C2) ¦ Įrankių juosta · Spalvos (C2) ¦ Rīkjosla · Krāsas (C2) ¦ Tööriistariba · Värvid (C2)
+Barre d’outils · Format de cellule ¦ Įrankių juosta · Langelio formatas ¦ Rīkjosla · Šūnas formāts ¦ Tööriistariba · Lahtri vorming
+.0 Une décimale de moins ¦ .0 Vienu skaitmeniu po kablelio mažiau ¦ .0 Par vienu decimālzīmi mazāk ¦ .0 Üks komakoht vähem
+.00 Une décimale de plus ¦ .00 Vienu skaitmeniu po kablelio daugiau ¦ .00 Par vienu decimālzīmi vairāk ¦ .00 Üks komakoht rohkem
+Barre d’outils · Bordures ¦ Įrankių juosta · Kraštinės ¦ Rīkjosla · Robežas ¦ Tööriistariba · Raamid
+Barre d’outils · Trier, filtrer, Σ ¦ Įrankių juosta · Rūšiuoti, filtruoti, Σ ¦ Rīkjosla · Kārtot, filtrēt, Σ ¦ Tööriistariba · Sorteeri, filtreeri, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Suma, vidurkis, skaičius ¦ Σ ▾ Summa, vidējais, skaits ¦ Σ ▾ Summa, keskmine, arv
+Barre d’outils · Graphique ¦ Įrankių juosta · Diagrama ¦ Rīkjosla · Diagramma ¦ Tööriistariba · Graafik
+Menu Aligner ¦ Meniu Lygiuoti ¦ Izvēlne Līdzināt ¦ Menüü Joondamine
+Menu Blason ¦ Meniu Herbas ¦ Izvēlne Ģerbonis ¦ Menüü Vapp
+Plume (clic : point, glisser : courbe) (P) ¦ Plunksna (spustelėk: taškas, vilk: kreivė) (P) ¦ Pildspalva (klikšķis: punkts, vilkšana: līkne) (P) ¦ Pliiats (klõps: punkt, lohista: kõver) (P)
+100 %+Ajuster1:1 ¦ 100 %+Pritaikyti1:1 ¦ 100 % + Pielāgot 1:1 ¦ 100 %+Sobita 1:1
+Taille 18 [ ] ¦ Dydis 18 [ ] ¦ Izmērs 18 [ ] ¦ Suurus 18 [ ]
+Opacité 100 % ¦ Neskaidrumas 100 % ¦ Necaurredzamība 100 % ¦ Läbipaistmatus 100 %
+Gomme (E) ¦ Trintukas (E) ¦ Dzēšgumija (E) ¦ Kustukumm (E)
+Exposition 0 ¦ Ekspozicija 0 ¦ Ekspozīcija 0 ¦ Säritus 0
+Luminosité 0 ¦ Ryškumas 0 ¦ Spilgtums 0 ¦ Heledus 0
+Contraste 0 ¦ Kontrastas 0 ¦ Kontrasts 0 ¦ Kontrast 0
+Ombres 0 ¦ Šešėliai 0 ¦ Ēnas 0 ¦ Varjud 0
+Hautes lumières 0 ¦ Šviesios vietos 0 ¦ Gaišās vietas 0 ¦ Heledad alad 0
+Saturation 0 ¦ Sodrumas 0 ¦ Piesātinājums 0 ¦ Küllastus 0
+Chaleur 0 ¦ Šiluma 0 ¦ Siltums 0 ¦ Soojus 0
+Noir et blanc Sépia Négatif ¦ Nespalvotas Sepija Negatyvas ¦ Melnbalts Sepija Negatīvs ¦ Must-valge Sepia Negatiiv
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Spustelėk kreivę: pridėti tašką · vilk: perkelti ¦ Klikšķis uz līknes: pievienot punktu · vilkt: pārvieto to ¦ Klõps kõveral: lisa punkt · lohista: teisalda
+Onglets de droite ¦ Dešininiai skirtukai ¦ Labās cilnes ¦ Paremad sakid
+Menu Page ¦ Meniu Puslapis ¦ Izvēlne Lapa ¦ Menüü Leht
+utiliser ¦ naudoti ¦ lietot ¦ kasuta
+Filtre dynamique ¦ Išmanusis filtras ¦ Viedais filtrs ¦ Nutikas filter
+Calque de texte ¦ Teksto sluoksnis ¦ Teksta slānis ¦ Tekstikiht
+Calque de motif ¦ Rašto sluoksnis ¦ Rakstu slānis ¦ Mustrikiht
+fx Effets ¦ fx Efektai ¦ fx Efekti ¦ fx Efektid
+Gamme agrandie ¦ Išplėstinė gama ¦ Paplašinātā gamma ¦ Laiendatud gamma
+Calque de colorisation ¦ Spalvinimo sluoksnis ¦ Krāsošanas slānis ¦ Värvimise kiht
+Calque de couleurs (pinceau) ¦ Spalvų sluoksnis (teptukas) ¦ Krāsu slānis (suka) ¦ Värvikiht (pintsel)
+Ma retouche ¦ Mano retušas ¦ Mana retuša ¦ Minu retušš
+Projets de retouche ¦ Retušo projektai ¦ Retušas projekti ¦ Retušeerimisprojektid
+Utiliser comme portraits ({x}) ¦ Naudoti kaip portretus ({x}) ¦ Lietot kā portretus ({x}) ¦ Kasuta portreedena ({x})
+({x} touches) ¦ ({x} brūkšnių) ¦ ({x} pieskārieni) ¦ ({x} puudutust)
+# successions
+Meubles, linge, outils ¦ Baldai, skalbiniai, įrankiai ¦ Mēbeles, veļa, instrumenti ¦ Mööbel, linad, tööriistad
+Autre bien ¦ Kitas turtas ¦ Cita manta ¦ Muu vara
+Transmission ¦ Perdavimas ¦ Nodošana ¦ Üleandmine
+Nouvel acte ¦ Naujas aktas ¦ Jauns dokuments ¦ Uus akt
+1 200 livres 5 sols ¦ 1 200 livres 5 sols ¦ 1 200 livri 5 soli ¦ 1 200 liivrit 5 sooli
+{x} L’acte ¦ {x} Aktas ¦ {x} Dokuments ¦ {x} Akt
+# successoral dossiers
+Dans une généalogie à part ¦ Atskirame giminės medyje ¦ Atsevišķā dzimtas kokā ¦ Eraldi sugupuus
+# successoral droit
+Voisins, mairie ¦ Kaimynai, savivaldybė ¦ Kaimiņi, pašvaldība ¦ Naabrid, vallamaja
+Mort avant ¦ Mirė anksčiau ¦ Miris pirms ¦ Suri varem
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Mirė anksčiau arba atsisakius: atstovaujamas ¦ Miris pirms vai atteicies: pārstāvēts ¦ Surnud enne või loobunud: esindatud
+# successoral plus7
+Valide ¦ Galiojantis ¦ Derīgs ¦ Kehtiv
+Bientôt expirée ¦ Greitai baigsis ¦ Drīz beigsies ¦ Aegub varsti
+Expirée ¦ Pasibaigė ¦ Beidzies ¦ Aegunud
+Pas notée ¦ Nepažymėta ¦ Nav atzīmēts ¦ Märkimata
+# suivi fiche
+Patte gauche ¦ Kairė koja ¦ Kreisā kāja ¦ Vasak jalg
+Patte droite ¦ Dešinė koja ¦ Labā kāja ¦ Parem jalg
+Baguage ¦ Žiedavimas ¦ Gredzenošana ¦ Rõngastamine
+Adulte ¦ Suaugęs ¦ Pieaugušais ¦ Täiskasvanud
+15 chiffres ¦ 15 skaitmenų ¦ 15 cipari ¦ 15 numbrit
+Nom scientifique ¦ Mokslinis pavadinimas ¦ Zinātniskais nosaukums ¦ Teaduslik nimi
+12 mai 2025 ¦ 2025 m. gegužės 12 d. ¦ 2025. gada 12. maijs ¦ 12. mai 2025
+Perdu de vue ¦ Pamesta iš akių ¦ Pazaudēts no redzesloka ¦ Silmist kadunud
+Gauche, en bas ¦ Kairėje, apačioje ¦ Pa kreisi, apakšā ¦ Vasakul, all
+Oreille gauche ¦ Kairioji ausis ¦ Kreisā auss ¦ Vasak kõrv
+Couleurs seules ¦ Tik spalvos ¦ Tikai krāsas ¦ Ainult värvid
+Autre cause ¦ Kita priežastis ¦ Cits iemesls ¦ Muu põhjus
+depuis ¦ nuo ¦ kopš ¦ alates
+parcourus ¦ nuvažiuota ¦ nobraukti ¦ läbitud
+Retirer les points ¦ Pašalinti taškus ¦ Noņemt punktus ¦ Eemalda punktid
+{x} MARQUE ¦ {x} ŽYMA ¦ {x} ZĪME ¦ {x} MÄRK
+depuis {x}{y} ¦ nuo {x}{y} ¦ kopš {x}{y} ¦ alates {x}{y}
+{nom} · observations ¦ {nom} · stebėjimai ¦ {nom} · novērojumi ¦ {nom} · vaatlused
+# suivi partage
+Les photos et les sons ¦ Nuotraukos ir garsai ¦ Fotogrāfijas un skaņas ¦ Fotod ja helid
+Conflits ¦ Konfliktai ¦ Konflikti ¦ Konfliktid
+Garder le mien ¦ Palikti mano ¦ Paturēt manu ¦ Jäta minu
+Prendre le sien ¦ Imti jų ¦ Pieņemt viņu ¦ Võta nende
+Garder le mien (« {x} ») ¦ Palikti mano („{x}“) ¦ Paturēt manu („{x}“) ¦ Jäta minu („{x}“)
+Prendre le sien (« {x} ») ¦ Imti jų („{x}“) ¦ Pieņemt viņu („{x}“) ¦ Võta nende („{x}“)
+# suivi soins
+Dernier poids (g) ¦ Paskutinis svoris (g) ¦ Pēdējais svars (g) ¦ Viimane kaal (g)
+Yeux ouverts ¦ Akys atmerktos ¦ Acis vaļā ¦ Silmad avatud
+# suivi
+Lue en entier ¦ Perskaityta visa ¦ Izlasīts pilnībā ¦ Loetud täielikult
+Lecture partielle ¦ Dalinis skaitymas ¦ Daļēja lasīšana ¦ Osaline lugemine
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Kada, kur, kas buvo pastebėtas ir ar žiedas perskaitytas teisingai. ¦ Kad, kur, kurš ir redzēts un vai gredzens ir pareizi nolasīts. ¦ Millal, kus, kes nähti ja kas rõngast loeti õigesti.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Datuoti vietos skaičiavimai (nakvynės vietos, lizdai…) ir jų kreivė. ¦ Vietas datēti skaitījumi (miegvieta, ligzdas…) un to līkne. ¦ Ühe paiga dateeritud loendused (ööbimispaik, pesad …) ja nende kõver.
+animaux vus par mois ¦ per mėnesį pastebėti gyvūnai ¦ dzīvnieki, redzēti mēnesī ¦ loomi nähtud kuus
+Causes de blessures les plus fréquentes ¦ Dažniausios traumų priežastys ¦ Visbiežākie savainojumu cēloņi ¦ Vigastuste sagedaseimad põhjused
+Dortoir ¦ Nakvynės vieta ¦ Miegvieta ¦ Ööbimispaik
+Jeunes ¦ Jaunikliai ¦ Jaunie ¦ Pojad
+Espèce et site de la page enregistrés. ¦ Puslapio rūšis ir vieta įrašyti. ¦ Lapas suga un vieta saglabātas. ¦ Lehe liik ja paik salvestatud.
+Page renommée. ¦ Puslapis pervadintas. ¦ Lapa pārdēvēta. ¦ Leht ümber nimetatud.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Blokas pridėtas į prietaisų skydelį, puslapis „Apžvalga“. ¦ Bloks pievienots informācijas panelim, lapā „Pārskats“ ¦ Plokk lisatud töölauale, lehele „Ülevaade“
+animaux suivis ¦ stebimi gyvūnai ¦ novērotie dzīvnieki ¦ jälgitud loomi
+observations · ¦ stebėjimai · ¦ novērojumi · ¦ vaatlused ·
+Animaux vus par mois · ¦ Per mėnesį pastebėti gyvūnai · ¦ Dzīvnieki, redzēti mēnesī · ¦ Loomi nähtud kuus ·
+Jamais revus depuis ¦ Nebematyta nuo ¦ Nav redzēts kopš ¦ Pole enam nähtud alates
+Site de suivi (facultatif) ¦ Stebėjimo vieta (neprivaloma) ¦ Novērošanas vieta (neobligāti) ¦ Jälgimispaik (valikuline)
+Code lu ¦ Perskaitytas kodas ¦ Nolasītais kods ¦ Loetud kood
+Photos, sons ¦ Nuotraukos, garsai ¦ Fotogrāfijas, skaņas ¦ Fotod, helid
+Listes · Animaux ¦ Sąrašai · Gyvūnai ¦ Saraksti · Dzīvnieki ¦ Loendid · Loomad
+Sites ¦ Vietos ¦ Vietas ¦ Paigad
+Pas revus depuis 6 mois ¦ Nematyta 6 mėnesius ¦ Nav redzēts 6 mēnešus ¦ Pole 6 kuu jooksul nähtud
+Vus il y a longtemps ¦ Pastebėti seniai ¦ Redzēts sen ¦ Nähtud ammu
+Listes · Recensement ¦ Sąrašai · Surašymas ¦ Saraksti · Tautas skaitīšana ¦ Loendid · Loendus
+Comptages ¦ Skaičiavimai ¦ Skaitījumi ¦ Loendused
+observations ¦ stebėjimai ¦ novērojumi ¦ vaatlused
+Suivi depuis ¦ Stebima nuo ¦ Novēroti kopš ¦ Jälgitud alates
+mars 2024 ¦ 2024 m. kovas ¦ 2024. gada marts ¦ märts 2024
+2 janvier 2026 ¦ 2026 m. sausio 2 d. ¦ 2026. gada 2. janvāris ¦ 2. jaanuar 2026
+Membres actuels ¦ Dabartiniai nariai ¦ Pašreizējie dalībnieki ¦ Praegused liikmed
+« {nom} » s’affichera à l’ouverture. ¦ „{nom}“ bus rodomas atidarius. ¦ „{nom}“ tiks rādīts atverot. ¦ „{nom}“ kuvatakse avamisel.
+observations · {x} ¦ stebėjimai · {x} ¦ novērojumi · {x} ¦ vaatlused · {x}
+{nom} — observations ¦ {nom} — stebėjimai ¦ {nom} — novērojumi ¦ {nom} — vaatlused
+Tous les points ({x}) ¦ Visi taškai ({x}) ¦ Visi punkti ({x}) ¦ Kõik punktid ({x})
+# tableur base
+Ne plus tenir à jour ¦ Nebeatnaujinti ¦ Vairs neuzturēt aktuālu ¦ Lõpeta uuendamine
+N° maison ¦ Namo nr. ¦ Mājas nr. ¦ Maja nr
+N° ménage ¦ Ūkio nr. ¦ Mājsaimniecības nr. ¦ Leibkonna nr
+Patron ¦ Darbdavys ¦ Darba devējs ¦ Tööandja
+# tableur cibles
+Fiche (se relie dans la page) ¦ Kortelė (susiejama puslapyje) ¦ Kartīte (saistās lapā) ¦ Kaart (seotakse lehel)
+# tableur outils
+Remplissage instantané ¦ Momentinis užpildymas ¦ Ātrā aizpilde ¦ Kiirtäitmine
+Sous-totaux ¦ Tarpinės sumos ¦ Starpsummas ¦ Vahesummad
+Replier le détail ¦ Suskleisti detales ¦ Sakļaut detalizāciju ¦ Ahenda üksikasjad
+Déplier le détail ¦ Išskleisti detales ¦ Izvērst detalizāciju ¦ Laienda üksikasjad
+Valeur cible ¦ Tikslinė reikšmė ¦ Mērķa vērtība ¦ Sihtväärtuse otsing
+Mini-graphique ¦ Mini diagrama ¦ Mini-grafiks ¦ Mini-graafik
+Sous-totaux {x} ¦ Tarpinės sumos {x} ¦ Starpsummas {x} ¦ Vahesummad {x}
+# tableur plus
+Tableau croisé dynamique ¦ Suvestinė lentelė ¦ Apkopojuma tabula ¦ Pivot-tabel
+# tableur v1a
+Revenir à une version ¦ Grįžti prie versijos ¦ Atgriezties pie versijas ¦ Naase versioonini
+Doublons approchants ¦ Panašūs dublikatai ¦ Tuvi dublikāti ¦ Sarnased dubleerivad
+# tableur
+N° foyer ¦ Ūkio nr. ¦ Mājsaimniecības nr. ¦ Leibkonna nr
+Parrain / témoin ¦ Krikštatėvis / liudytojas ¦ Krusttēvs / liecinieks ¦ Ristiisa / tunnistaja
+Abonnements ¦ Prenumeratos ¦ Abonementi ¦ Tellimused
+Acte de mariage (AD) ¦ Santuokos dokumentas (AD) ¦ Laulības akts (AD) ¦ Abielu akt (AD)
+Abonnement en ligne ¦ Internetinė prenumerata ¦ Tiešsaistes abonements ¦ Veebitellimus
+Sols ¦ Sols ¦ Sols ¦ Sols
+En deniers ¦ Denjėmis ¦ Deniers ¦ deenarites
+Soit (livres, sols, deniers) ¦ Tai yra (livres, sols, deniers) ¦ Tas ir (livres, sols, deniers) ¦ Ehk (livres, sols, deniers)
+Matricules ¦ Karinės knygos ¦ Militārie reģistri ¦ Väeteenistuse registrid
+Saisie ¦ Įvedimas ¦ Ievade ¦ Sisestus
+Mise en forme effacée ¦ Formatavimas išvalytas ¦ Formatējums notīrīts ¦ Vormindus eemaldatud
+Effacer tout ¦ Išvalyti viską ¦ Notīrīt visu ¦ Kustuta kõik
+Recopie ¦ Kopijavimas ¦ Aizpildīt ¦ Täitmine
+Texte en colonnes ¦ Tekstas į stulpelius ¦ Teksts kolonnās ¦ Tekst veergudesse
+Nouvelle feuille ¦ Naujas lapas ¦ Jauna lapa ¦ Uus leht
+Ranger les feuilles ¦ Sutvarkyti lapus ¦ Sakārtot lapas ¦ Korrasta lehed
+# tabs
+Diagrammes (Graphiques) ¦ Schemos (Diagramos) ¦ Diagrammas (Grafiki) ¦ Diagrammid (Graafikud)
+Statistiques (Graphiques) ¦ Statistika (Diagramos) ¦ Statistika (Grafiki) ¦ Statistika (Graafikud)
+Mes graphiques (Graphiques) ¦ Mano diagramos (Diagramos) ¦ Mani grafiki (Grafiki) ¦ Minu graafikud (Graafikud)
+largeur habituelle ¦ įprastas plotis ¦ parastais platums ¦ tavaline laius
+Mon bureau de recherche ¦ Mano tyrimų darbo stalas ¦ Mans pētniecības galds ¦ Minu uurimislaud
+Le coin de la famille ¦ Šeimos kampelis ¦ Ģimenes stūrītis ¦ Pere nurk
+dupliquer ¦ dubliuoti ¦ dublēt ¦ dubleerida
+Fichier d’onglet illisible ¦ Neskaitomas skirtuko failas ¦ Nelasāms cilnes fails ¦ Vahekaardi fail on loetamatu
+Raccourci vers un écran ¦ Nuoroda į ekraną ¦ Saīsne uz ekrānu ¦ Otsetee vaatele
+Copie du tableau de bord ¦ Prietaisų skydelio kopija ¦ Informācijas paneļa kopija ¦ Töölaua koopia
+Un de mes onglets ¦ Vienas iš mano skirtukų ¦ Viena no manām cilnēm ¦ Üks minu vahekaartidest
+Mon tableau de bord ¦ Mano prietaisų skydelis ¦ Mans informācijas panelis ¦ Minu töölaud
+À moi ¦ Mano ¦ Mani ¦ Minu
+un graphique ¦ viena diagrama ¦ diagramma ¦ üks graafik
+Onglet importé ¦ Importuotas skirtukas ¦ Importēta cilne ¦ Imporditud vahekaart
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ {x} prietaisų skydelio valdiklius, ta pačia tvarka, sutvarkyk kaip tau patogu. ¦ Informācijas paneļa {x} logrīki tādā pašā secībā, lai izkārtotu pēc sava ieskata. ¦ Need {x} töölaua vidinat samas järjekorras, korrasta need enda äranägemise järgi.
+après « {x} » ¦ po „{x}“ ¦ aiz „{x}“ ¦ pärast „{x}“
+# telech i
+Sucreries ¦ Cukraus gamyklos ¦ Cukurfabrikas ¦ Suhkrutehas
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); nuorodos į oficialias knygas ¦ Wikidata (CC0); saites uz oficiālajiem reģistriem ¦ Wikidata (CC0); lingid ametlikele registritele
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · karo paminklai ¦ Wikidata · kritušo piemiņas vietas ¦ Wikidata · sõjamälestised
+Vaut ¦ Vertė ¦ Vērtība ¦ Väärtus
+# terre mots
+Son nom et ses habitants ¦ Pavadinimas ir gyventojai ¦ Tās nosaukums un iedzīvotāji ¦ Nimi ja elanikud
+Sorte de mot ¦ Žodžio rūšis ¦ Vārda veids ¦ Sõnaliik
+Citation (anglais) ¦ Citata (anglų k.) ¦ Citāts (angliski) ¦ Tsitaat (inglise keel)
+# tools
+Depuis (si connu) ¦ Nuo (jei žinoma) ¦ No (ja zināms) ¦ Alates (kui teada)
+Envoyer mes modifications ¦ Siųsti mano pakeitimus ¦ Nosūtīt manas izmaiņas ¦ Saada minu muudatused
+Paquet illisible ¦ Nesuprantamas paketas ¦ Nelasāma pakete ¦ Loetamatu pakk
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Pažymėk, ką priimi. Konfliktai (tą patį pakeitei ir tu) nepažymėti: pažiūrėk juos. ¦ {x}{y}. Atzīmē to, ko pieņem. Konflikti (tu arī esi mainījis to pašu) nav atzīmēti: paskaties tos. ¦ {x}{y}. Märgi ära, mida aktsepteerid. Konfliktid (sina muutsid ka sama asja) on märkimata: vaata need üle.
+# traitement texte cmd
+Clic ¦ Spustelėjimas ¦ Klikšķis ¦ Klõps
+# traitement texte fichiers
+Compte rendu de recherche ¦ Tyrimo ataskaita ¦ Pētījuma pārskats ¦ Uurimisaruanne
+# traitement texte fusion
+Fiche d’identité ¦ Asmens kortelė ¦ Identitātes kartīte ¦ Isikukaart
+Ce que je sais d’autre ¦ Ką dar žinau ¦ Ko vēl zinu ¦ Mida ma veel tean
+# traitement texte outils
+Ce que la famille raconte ¦ Ką pasakoja šeima ¦ Ko stāsta ģimene ¦ Mida perekond räägib
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Prisiminimai, anekdotai, ką sakė apie tą asmenį ¦ Atmiņas, anekdotes, ko par viņu sacīja ¦ Mälestused, anekdoodid, mida öeldi tema kohta
+Les questions de départ, les personnes ¦ Pradiniai klausimai, asmenys ¦ Sākotnējie jautājumi, personas ¦ Lähtepunkti küsimused, isikud
+Prochaine cote à voir ¦ Kitas šifras, kurį reikia peržiūrėti ¦ Nākamais šifrs, ko apskatīt ¦ Järgmine viide vaadata
+Une lettre à écrire ¦ Laiškas, kurį reikia parašyti ¦ Vēstule, ko uzrakstīt ¦ Kiri kirjutada
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Ką noriu išsiaiškinti, vienu ar dviem sakiniais. ¦ Ko cenšos noskaidrot, vienā vai divos teikumos. ¦ Mida tahan teada, ühes või kahes lauses.
+Ce que l’on sait déjà ¦ Kas jau žinoma ¦ Ko jau zina ¦ Mis on juba teada
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Kas sutampa, kas prieštarauja, hipotezės. ¦ Kas sakrīt, kas ir pretrunā, hipotēzes. ¦ Mis klapib, mis vastuolus, hüpoteesid.
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Ką prisimenu ir ko dar reikia ieškoti. ¦ Ko secinu un kas vēl jāatrod. ¦ Mida ma järeldan ja mida veel otsida tuleb.
+Le texte de l’acte, ligne à ligne ¦ Dokumento tekstas, eilutė po eilutės ¦ Akta teksts, rindiņa pēc rindiņas ¦ Akti tekst, rida rea haaval
+Un sous-titre ¦ Subtitras ¦ Apakšvirsraksts ¦ Alapealkiri
+Diagramme illisible. ¦ Nesuprantama diagrama. ¦ Nelasāma diagramma. ¦ Loetamatu diagramm.
+# transcribe
+Grec ancien ¦ Senovės graikų ¦ Sengrieķu ¦ Vanakreeka
+Avant « Mettre dans la {x} » ¦ Prieš „Įdėti į {x}“ ¦ Pirms „Ievietot {x}“ ¦ Enne „Pane {x} sisse“
+# tresors ciel
+Croix du Sud ¦ Pietų Kryžius ¦ Dienvidu Krusts ¦ Lõunarist
+# tresors listes
+Bougies ¦ Žvakės ¦ Sveces ¦ Küünlad
+Sans mot de passe ¦ Be slaptažodžio ¦ Bez paroles ¦ Ilma paroolita
+Actes manquants ¦ Trūkstami dokumentai ¦ Trūkstošie akti ¦ Puuduvad aktid
+Listes › Actes manquants ¦ Sąrašai › Trūkstami dokumentai ¦ Saraksti › Trūkstošie akti ¦ Loendid › Puuduvad aktid
+# tresors lot21b
+Cuisine bretonne ¦ Bretonų virtuvė ¦ Bretaņas virtuve ¦ Bretoni köök
+Cuisine provençale ¦ Provanso virtuvė ¦ Provansas virtuve ¦ Provanssi köök
+Cuisine normande ¦ Normandijos virtuvė ¦ Normandijas virtuve ¦ Normandia köök
+Cuisine française ¦ Prancūzų virtuvė ¦ Franču virtuve ¦ Prantsuse köök
+{x} (Wikipédia) — {y} ¦ {x} (Vikipedija) — {y} ¦ {x} (Vikipēdija) — {y} ¦ {x} (Vikipeedia) — {y}
+{x} (Wikipédia) ¦ {x} (Vikipedija) ¦ {x} (Vikipēdija) ¦ {x} (Vikipeedia)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Gimiau labai seniai ¦ Es piedzimu ļoti sen ¦ Sündisin juba ammu
+Je suis née il y a bien longtemps ¦ Gimiau labai seniai ¦ Es piedzimu ļoti sen ¦ Sündisin juba ammu
+# tresors lot28d
+Sol♯ ¦ Sol♯ ¦ Sol♯ ¦ Sol♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Kur gimei ir kokiame name augai? ¦ Kur tu piedzimi un kurā mājā uzaugi? ¦ Kus sa sündisid ja missuguses majas sa kasvasid üles?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Kas tau vaikystėje buvo svarbiausias asmuo? ¦ Kurš tavā bērnībā bija tev vissvarīgākais cilvēks? ¦ Kes oli sulle lapsepõlves tähtsaim inimene?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Iki kokio amžiaus lankei mokyklą ir kodėl? ¦ Cik ilgi tu mācījies skolā un kāpēc? ¦ Mis vanuses sa koolis käisid ja miks?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Kuo labiausiai didžiuojiesi savo amatu? ¦ Kas profesijā tev sagādā vislielāko gandarījumu? ¦ Mille üle oled oma ametis uhkeim?
+# tresors t2 livret
+Sommaire (titre) ¦ Turinys ¦ Satura rādītājs (nosaukums) ¦ Sisukord (pealkiri)
+# tresors widgets
+Il y a 100 ans ¦ Prieš 100 metų ¦ Pirms 100 gadiem ¦ 100 aastat tagasi
+Gros titre ¦ Antraštė ¦ Virsraksts ¦ Pealkiri
+Autres nouvelles ¦ Kitos naujienos ¦ Citas ziņas ¦ Muud uudised
+# tresors
+Tampons ¦ Antspaudai ¦ Zīmogi ¦ Templid
+# vector cards
+Menu 10 × 25 cm ¦ Meniu 10 × 25 cm ¦ Izvēlne 10 × 25 cm ¦ Menüü 10 × 25 cm
+Marque-page 5 × 15 cm ¦ Knygos žymeklis 5 × 15 cm ¦ Grāmatzīme 5 × 15 cm ¦ Lehemärkija 5 × 15 cm
+Affiche A4 (21 × 29,7 cm) ¦ A4 plakatas (21 × 29,7 cm) ¦ Plakāts A4 (21 × 29,7 cm) ¦ Plakat A4 (21 × 29,7 cm)
+Affiche A3 (29,7 × 42 cm) ¦ A3 plakatas (29,7 × 42 cm) ¦ Plakāts A3 (29,7 × 42 cm) ¦ Plakat A3 (29,7 × 42 cm)
+Affiche 40 × 60 cm ¦ Plakatas 40 × 60 cm ¦ Plakāts 40 × 60 cm ¦ Plakat 40 × 60 cm
+Affiche A2 (42 × 59,4 cm) ¦ A2 plakatas (42 × 59,4 cm) ¦ Plakāts A2 (42 × 59,4 cm) ¦ Plakat A2 (42 × 59,4 cm)
+Affiche 50 × 70 cm ¦ Plakatas 50 × 70 cm ¦ Plakāts 50 × 70 cm ¦ Plakat 50 × 70 cm
+Affiche A1 (59,4 × 84,1 cm) ¦ A1 plakatas (59,4 × 84,1 cm) ¦ Plakāts A1 (59,4 × 84,1 cm) ¦ Plakat A1 (59,4 × 84,1 cm)
+Affiche 60 × 80 cm ¦ Plakatas 60 × 80 cm ¦ Plakāts 60 × 80 cm ¦ Plakat 60 × 80 cm
+Écran et réseaux ¦ Ekranas ir socialiniai tinklai ¦ Ekrāns un sociālie tīkli ¦ Ekraan ja sotsiaalvõrgud
+Carré (1080 × 1080 px) ¦ Kvadratas (1080 × 1080 px) ¦ Kvadrāts (1080 × 1080 px) ¦ Ruut (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ El. laiškas (600 × 800 px) ¦ E-pasts (600 × 800 px) ¦ E-kiri (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ 16:9 ekranas (1920 × 1080 px) ¦ Ekrāns 16:9 (1920 × 1080 px) ¦ Ekraan 16:9 (1920 × 1080 px)
+Deuil (bordure noire) ¦ Gedulas (juoda kraštinė) ¦ Sēru (melna mala) ¦ Leinamärk (must raam)
+Poids, taille ¦ Svoris, ūgis ¦ Svars, garums ¦ Kaal, pikkus
+La cérémonie sera suivie d’un repas en famille ¦ Po ceremonijos bus šeimos pietūs ¦ Ceremoniju sekos ģimenes maltīte ¦ Tseremooniale järgneb perekonna söök
+Les mariés (grand) ¦ Jaunavedžiai (didelis) ¦ Līgavainis un līgava (liels) ¦ Abielupaar (suur)
+La famille (grand) ¦ Šeima (didelis) ¦ Ģimene (liels) ¦ Perekond (suur)
+Noces (anniversaire de mariage) ¦ Vestuvių sukaktis ¦ Kāzu jubileja ¦ Pulma-aastapäev
+Les époux (grand) ¦ Sutuoktiniai (didelis) ¦ Laulātie (liels) ¦ Abikaasad (suur)
+Texte de l’avis ¦ Skelbimo tekstas ¦ Paziņojuma teksts ¦ Teate tekst
+Vous êtes invités ¦ Kviečiame ¦ Jūs esat aicināti ¦ Olete kutsutud
+Menu, programme ¦ Meniu, programa ¦ Izvēlne, programma ¦ Menüü, kava
+Filets ¦ Linijos ¦ Līnijas ¦ Jooned
+Quatre-feuilles ¦ Keturlapis ¦ Četrlapu ¦ Nelilehine
+Rosace double ¦ Dvigubas rozetė ¦ Dubultā rozete ¦ Topeltrosett
+Filet double ¦ Dviguba linija ¦ Dubultā līnija ¦ Topeltjoon
+Recto-verso ¦ Dvipusis ¦ Abpusēji ¦ Kahepoolne
+Dos (4e de couverture) ¦ Galas (4-as viršelis) ¦ Aizmugure (4. vāks) ¦ Tagakülg (4. kaas)
+Rabat (se replie dedans) ¦ Atvartas (lankstomas į vidų) ¦ Atloks (salokās iekšā) ¦ Klapp (volditakse sisse)
+Volet 4 ¦ Skydelis 4 ¦ Panelis 4 ¦ Paneel 4
+Volet 3 ¦ Skydelis 3 ¦ Panelis 3 ¦ Paneel 3
+Ses enfants et toute la famille ¦ Jų vaikai ir visa šeima ¦ Viņu bērni un visa ģimene ¦ Nende lapsed ja kogu perekond
+Noces de diamant ¦ Deimantinės vestuvės ¦ Dimanta kāzas ¦ Teemantpulm
+Noces ¦ Vestuvių sukaktis ¦ Kāzas ¦ Pulm
+De la part de la famille. ¦ Nuo šeimos. ¦ No ģimenes. ¦ Perekonnalt.
+Pliage ¦ Lankstymas ¦ Salocīšana ¦ Voltimine
+# vector map
+Plan ancien (parchemin) ¦ Senas žemėlapis (pergamentas) ¦ Sena karte (pergaments) ¦ Vana kaart (pergament)
+Voies ¦ Keliai ¦ Ceļi ¦ Teed
+Grande route (nationale) ¦ Magistralinis kelias (nacionalinis) ¦ Galvenais ceļš (valsts) ¦ Maantee (riigitee)
+Courbe de niveau ¦ Horizontalė ¦ Horizontāle ¦ Kõrgusjoon
+Limite de province, de région ¦ Provincijos, regiono riba ¦ Provinces, reģiona robeža ¦ Provintsi, piirkonna piir
+Limite de département ¦ Departamento riba ¦ Departamenta robeža ¦ Departemangu piir
+Limite de canton ¦ Kantono riba ¦ Kantona robeža ¦ Kantoni piir
+Limite de commune ¦ Komunos riba ¦ Komūnas robeža ¦ Valla piir
+Limite de paroisse ¦ Parapijos riba ¦ Draudzes robeža ¦ Kihelkonna piir
+Limite de domaine, de seigneurie ¦ Dvaro, valdos riba ¦ Muižas, feodālā īpašuma robeža ¦ Mõisa, valduse piir
+Parc, jardin ¦ Parkas, sodas ¦ Parks, dārzs ¦ Park, aed
+Parcelle (cadastre) ¦ Sklypas (kadastras) ¦ Zemesgabals (kadastrs) ¦ Maatükk (katastrid)
+Usine, manufacture ¦ Gamykla, dirbtuvės ¦ Rūpnīca, manufaktūra ¦ Tehas, töökoda
+Fontaine, lavoir ¦ Fontanas, skalbykla ¦ Strūklaka, veļas mazgātava ¦ Purskkaev, pesumaja
+Arbre remarquable ¦ Įspūdingas medis ¦ Ievērojams koks ¦ Märkimisväärne puu
+Pont (symbole) ¦ Tiltas (simbolis) ¦ Tilts (simbols) ¦ Sild (sümbol)
+Port, quai ¦ Uostas, krantinė ¦ Osta, krastmala ¦ Sadam, kai
+Repère (famille) ¦ Žymuo (šeima) ¦ Ģimenes atzīme ¦ Markeering (sugupuu)
+Ville (rond) ¦ Miestas (apskritimas) ¦ Pilsēta (aplis) ¦ Linn (ring)
+Hameau (point) ¦ Kaimelis (taškas) ¦ Ciemats (punkts) ¦ Küla (punkt)
+Rue (texte libre) ¦ Gatvė (laisvas tekstas) ¦ Iela (brīvs teksts) ¦ Tänav (vaba tekst)
+Cartouche (titre) ¦ Kartušas (antraštė) ¦ Kartuša (nosaukums) ¦ Kartuš (pealkiri)
+Légende (automatique) ¦ Legenda (automatinė) ¦ Leģenda (automātiska) ¦ Legend (automaatne)
+Cadre de carte (tout autour) ¦ Žemėlapio rėmas (aplink) ¦ Kartes rāmis (apkārt) ¦ Kaardiraam (ümber kogu)
+Routes et chemins ¦ Keliai ir takai ¦ Ceļi un takas ¦ Teed ja rajad
+Habillage (échelle, légende…) ¦ Apipavidalinimas (mastelis, legenda…) ¦ Noformējums (mērogs, leģenda…) ¦ Kaardi kujundus (mõõtkava, legend…)
+Mon élément ¦ Mano elementas ¦ Mans elements ¦ Minu element
+Zones (forêt, champ, lac, bourg…) ¦ Plotai (miškas, laukas, ežeras, kaimas…) ¦ Laukumi (mežs, lauks, ezers, ciemats…) ¦ Alad (mets, põld, järv, küla…)
+Bâtiment (glisser un rectangle) ¦ Pastatas (vilk stačiakampį) ¦ Ēka (novelc taisnstūri) ¦ Hoone (lohista ristkülik)
+Limites, murs, haies, relief ¦ Ribos, sienos, gyvatvorės, reljefas ¦ Robežas, sienas, dzīvžogi, reljefs ¦ Piirid, müürid, hekid, reljeef
+Bâtiment (rectangle) ¦ Pastatas (stačiakampis) ¦ Ēka (taisnstūris) ¦ Hoone (ristkülik)
+Trait (route, rivière, limite…) ¦ Linija (kelias, upė, riba…) ¦ Līnija (ceļš, upe, robeža…) ¦ Joon (tee, jõgi, piir…)
+Zone (forêt, champ, lac…) ¦ Plotas (miškas, laukas, ežeras…) ¦ Laukums (mežs, lauks, ezers…) ¦ Ala (mets, põld, järv…)
+Nom de lieu ¦ Vietovardis ¦ Vietas nosaukums ¦ Koha nimi
+Montrer le groupe ¦ Rodyti grupę ¦ Rādīt grupu ¦ Näita rühma
+A3 paysage ¦ A3 gulsčias ¦ A3 ainava ¦ A3 rõhtpaigutus
+A2 paysage ¦ A2 gulsčias ¦ A2 ainava ¦ A2 rõhtpaigutus
+un carreau ¦ vienas langelis ¦ viens kvadrātiņš ¦ üks ruut
+Plan de ¦ Žemėlapis: ¦ Karte: ¦ Kaart:
+Relier à un lieu ¦ Susieti su vieta ¦ Sasaistīt ar vietu ¦ Seo kohaga
+Largeur couverte ¦ Padengtas plotis ¦ Pārklātais platums ¦ Kaetud laius
+Fichier de l’ordinateur ¦ Failas iš kompiuterio ¦ Fails no datora ¦ Fail arvutist
+Poser sur le plan ¦ Įdėti į žemėlapį ¦ Novietot uz kartes ¦ Aseta kaardile
+Image de référence retirée ¦ Pamatinis vaizdas pašalintas ¦ Atsauces attēls noņemts ¦ Viitepilt eemaldatud
+Prendre le papier ¦ Paimti popierių ¦ Paņemt papīru ¦ Võta paber
+Garder mon fond ¦ Palikti mano foną ¦ Paturēt manu fonu ¦ Hoia minu taust
+Plan : réglage ¦ Žemėlapis: nustatymas ¦ Karte: iestatījums ¦ Kaart: seaded
+Habillage : un clic pour le poser ¦ Apipavidalinimas: vienas paspaudimas, kad įdėtum ¦ Noformējums: viens klikšķis, lai novietotu ¦ Kujundus: üks klõps paigutamiseks
+Glisse l’image de référence pour la caler sous le dessin ¦ Vilk pamatinį vaizdą, kad jį išlygintum po brėžiniu ¦ Velc atsauces attēlu, lai to novietotu zem zīmējuma ¦ Lohista viitepilt, et see joonise alla joonduks
+{x} · un carreau ¦ {x} · vienas langelis ¦ {x} · viens kvadrātiņš ¦ {x} · üks ruut
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: vienas paspaudimas kiekvienam taškui (vilkti: kreivė ranka) · dvigubas paspaudimas arba Enter baigti · kreivės išlyginamos pačios ¦ {x}: viens klikšķis uz punktu (vilkšana: līkne ar roku) · dubultklikšķis vai Enter, lai pabeigtu · līknes izlīdzinās pašas ¦ {x}: üks klõps punkti kohta (lohistamine: kõver käega) · topeltklõps või Enter lõpetamiseks · kõverad silduvad ise
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: vienas paspaudimas kiekvienam kampui · spustelėk 1-ą tašką, dvigubas paspaudimas arba Enter uždarymui ¦ {x}: viens klikšķis uz stūri · klikšķis uz 1. punkta, dubultklikšķis vai Enter, lai aizvērtu ¦ {x}: üks klõps nurga kohta · klõps esimesel punktil, topeltklõps või Enter sulgemiseks
+# vector plus
+Ligne de cote ¦ Matmenų linija ¦ Izmēru līnija ¦ Mõõtejoon
+Grille de perspective ¦ Perspektyvos tinklelis ¦ Perspektīvas režģis ¦ Perspektiivvõrk
+Point de fuite gauche ¦ Kairysis dingties taškas ¦ Kreisais izzušanas punkts ¦ Vasak kaugushorisont
+Point de fuite droit ¦ Dešinysis dingties taškas ¦ Labais izzušanas punkts ¦ Parem kaugushorisont
+Grille de perspective cachée ¦ Paslėptas perspektyvos tinklelis ¦ Paslēpts perspektīvas režģis ¦ Peidetud perspektiivvõrk
+Plume (épais au milieu) ¦ Plunksna (storas viduryje) ¦ Pildspalva (vidū biezāka) ¦ Sulg (keskelt paks)
+Pinceau (irrégulier) ¦ Teptukas (nelygus) ¦ Otiņa (nevienmērīga) ¦ Pintsel (ebaühtlane)
+# vector seal
+Encre rouge ¦ Raudonas rašalas ¦ Sarkanā tinte ¦ Punane tint
+Couleur d’origine ¦ Pradinė spalva ¦ Sākotnējā krāsa ¦ Algne värv
+Capitales romaines ¦ Romėniškos didžiosios raidės ¦ Romiešu lielie burti ¦ Rooma suurtähed
+— Lettres seules ¦ — Tik raidės ¦ — Tikai burti ¦ — Ainult tähed
+Cire rouge ¦ Raudonas vaškas ¦ Sarkanais vasks ¦ Punane vaha
+Cire verte ¦ Žalias vaškas ¦ Zaļais vasks ¦ Roheline vaha
+Cire noire (deuil) ¦ Juodas vaškas (gedulas) ¦ Melnais vasks (sēras) ¦ Must vaha (lein)
+Cire ¦ Vaškas ¦ Vasks ¦ Vaha
+Reflet de l’empreinte ¦ Antspaudo atspindys ¦ Nospieduma atspulgs ¦ Jäljendi sära
+Filet intérieur ¦ Vidinė linija ¦ Iekšējā līnija ¦ Sisemine joon
+Bout du ruban ¦ Juostos galas ¦ Lentes gals ¦ Lindi ots
+Monogramme, cachet, tampon ¦ Monograma, antspaudas, štampas ¦ Monogramma, zīmogs, pečats ¦ Monogramm, pitser, templi
+Encre ↔ papier ¦ Rašalas ↔ popierius ¦ Tinte ↔ papīrs ¦ Tint ↔ paber
+Monogramme, cachet ¦ Monograma, antspaudas ¦ Monogramma, zīmogs ¦ Monogramm, pitser
+{x} (ombre) ¦ {x} (šešėlis) ¦ {x} (ēna) ¦ {x} (vari)
+{x} (reflet) ¦ {x} (atspindys) ¦ {x} (spīdums) ¦ {x} (sära)
+Monogramme {x} ¦ Monograma {x} ¦ Monogramma {x} ¦ Monogramm {x}
+Sceau {x} ¦ Antspaudas {x} ¦ Zīmogs {x} ¦ Pitser {x}
+# vector tree
+Parchemin ancien ¦ Senas pergamentas ¦ Sens pergaments ¦ Vana pergament
+Moderne (pastel) ¦ Modernus (pastelė) ¦ Mūsdienīgs (pasteļtoņi) ¦ Kaasaegne (pastell)
+Aquarelle (doux) ¦ Akvarelė (švelni) ¦ Akvarelis (maigs) ¦ Akvarell (pehme)
+Cadre 30 × 40 ¦ Rėmas 30 × 40 ¦ Rāmis 30 × 40 ¦ Raam 30 × 40
+Cadre 40 × 50 ¦ Rėmas 40 × 50 ¦ Rāmis 40 × 50 ¦ Raam 40 × 50
+Affiche 50 × 70 ¦ Plakatas 50 × 70 ¦ Plakāts 50 × 70 ¦ Plakat 50 × 70
+Affiche 60 × 80 ¦ Plakatas 60 × 80 ¦ Plakāts 60 × 80 ¦ Plakat 60 × 80
+Affiche 70 × 100 ¦ Plakatas 70 × 100 ¦ Plakāts 70 × 100 ¦ Plakat 70 × 100
+Grande affiche 100 × 140 ¦ Didelis plakatas 100 × 140 ¦ Liels plakāts 100 × 140 ¦ Suur plakat 100 × 140
+Rouleau 90 × 200 ¦ Ritinys 90 × 200 ¦ Rullis 90 × 200 ¦ Rull 90 × 200
+Roue (cercle complet) ¦ Ratas (pilnas apskritimas) ¦ Ritenis (pilns aplis) ¦ Ratas (täisring)
+Tronc ¦ Kamienas ¦ Stumbrs ¦ Tüvi
+Tronc et branches ¦ Kamienas ir šakos ¦ Stumbrs un zari ¦ Tüvi ja oksad
+Papier (fond) ¦ Popierius (fonas) ¦ Papīrs (fons) ¦ Paber (taust)
+Encre (textes, traits) ¦ Rašalas (tekstai, linijos) ¦ Tinte (teksti, līnijas) ¦ Tint (tekst, jooned)
+Case de la personne ¦ Asmens langelis ¦ Personas lauciņš ¦ Isiku kast
+Côté paternel (2e teinte) ¦ Tėvo pusė (2-as atspalvis) ¦ Tēva puse (2. nokrāsa) ¦ Isapoolne külg (2. toon)
+Côté maternel (2e teinte) ¦ Motinos pusė (2-as atspalvis) ¦ Mātes puse (2. nokrāsa) ¦ Emapoolne külg (2. toon)
+Cases vides ¦ Tušti langeliai ¦ Tukši lauciņi ¦ Tühjad kastid
+Tronc, branches, liens ¦ Kamienas, šakos, ryšiai ¦ Stumbrs, zari, saites ¦ Tüvi, oksad, lingid
+Feuilles (2e teinte) ¦ Lapai (2-as atspalvis) ¦ Lapas (2. nokrāsa) ¦ Lehed (2. toon)
+Feuilles (3e teinte) ¦ Lapai (3-ias atspalvis) ¦ Lapas (3. nokrāsa) ¦ Lehed (3. toon)
+Mes formats ¦ Mano formatai ¦ Mani formāti ¦ Minu formaadid
+Côté paternel / maternel ¦ Tėvo / motinos pusė ¦ Tēva / mātes puse ¦ Isa / ema pool
+Hommes / femmes ¦ Vyrai / moterys ¦ Vīrieši / sievietes ¦ Mehed / naised
+Dégradé par génération ¦ Gradientas pagal kartas ¦ Pāreja pēc paaudzes ¦ Põlvkondade järgi gradient
+Prénom NOM sur une ligne ¦ Vardas PAVARDĖ vienoje eilutėje ¦ Vārds UZVĀRDS vienā rindā ¦ Eesnimi PEREKONNANIMI ühel real
+{x}. (à trouver) ¦ {x}. (rasti) ¦ {x}. (jāatrod) ¦ {x}. (leida)
+Lien {x} ¦ Ryšys {x} ¦ Saite {x} ¦ Link {x}
+Ornement {x} ¦ Ornamentas {x} ¦ Ornaments {x} ¦ Ornament {x}
+# vector
+Parti %a et %b ¦ Padalytas vertikaliai: %a ir %b ¦ Sadalīts vertikāli: %a un %b ¦ Vertikaalselt jagatud: %a ja %b
+Coupé %a et %b ¦ Padalytas horizontaliai: %a ir %b ¦ Sadalīts horizontāli: %a un %b ¦ Horisontaalselt jagatud: %a ja %b
+Tranché %a et %b ¦ Įstrižai padalytas: %a ir %b ¦ Sadalīts diagonāli: %a un %b ¦ Diagonaalselt jagatud: %a ja %b
+Taillé %a et %b ¦ Įstrižai padalytas kairėn: %a ir %b ¦ Sadalīts diagonāli pa kreisi: %a un %b ¦ Vastudiagonaalselt jagatud: %a ja %b
+Or : points ¦ Auksas: taškeliai ¦ Or: punktiņi ¦ Kuld: täpid
+Argent : uni (blanc) ¦ Sidabras: vientisas (baltas) ¦ Argent: vienkrāsains (balts) ¦ Hõbe: ühtlane (valge)
+Gueules : traits verticaux ¦ Raudona: vertikalios linijos ¦ Gules: vertikālas līnijas ¦ Punane: vertikaalsed jooned
+Azur : traits horizontaux ¦ Mėlyna: horizontalios linijos ¦ Azur: horizontālas līnijas ¦ Sinine: horisontaalsed jooned
+Remplissage ⇄ contour ¦ Užpildas ⇄ kontūras ¦ Aizpildījums ⇄ kontūra ¦ Täide ⇄ kontuur
+Converti en tracé ¦ Paversta kontūru ¦ Pārvērsts līknē ¦ Teisendatud jooneks
+Couleur prise ¦ Spalva paimta ¦ Krāsa paņemta ¦ Värv valitud
+Image de référence déplacée ¦ Pamatinis vaizdas perkeltas ¦ Atsauces attēls pārvietots ¦ Viitepilt teisaldatud

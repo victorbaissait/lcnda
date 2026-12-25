@@ -12,7 +12,7 @@ Signature — {t} ¦ Parašas — {t} ¦ Paraksts — {t} ¦ Allkiri — {t}
 L’export Word n’est pas chargé. ¦ Eksportas į Word neįkeltas. ¦ Eksports uz Word nav ielādēts. ¦ Wordi eksport pole laaditud.
 Éclaircir / restaurer l’image ¦ Pašviesinti / atkurti vaizdą ¦ Padarīt gaišāku / atjaunot attēlu ¦ Tee pilt heledamaks / taasta see
 le texte mis en page, à ouvrir dans Word ou LibreOffice (.docx) ¦ sumaketuotas tekstas, atidaromas Word arba LibreOffice (.docx) ¦ noformēts teksts, ko atvērt Word vai LibreOffice (.docx) ¦ kujundatud tekst, avamiseks Wordis või LibreOffice’is (.docx)
-Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Atidaryti šį parašą įrankyje „Parašai ir antspaudai“: popierius išnyksta, rašalas tampa aiškia linija ¦ Atvērt šo parakstu rīkā “Paraksti un zīmogi”: papīrs pazūd, tinte kļūst par skaidru līniju ¦ Ava see allkiri tööriistas „Allkirjad ja pitserid“: paber kaob, tint muutub selgeks jooneks
+Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Atidaryti šį parašą įrankyje „Parašai ir antspaudai“: popierius išnyksta, rašalas tampa aiškia linija ¦ Atvērt šo parakstu rīkā „Paraksti un zīmogi“: papīrs pazūd, tinte kļūst par skaidru līniju ¦ Ava see allkiri tööriistas „Allkirjad ja pitserid“: paber kaob, tint muutub selgeks jooneks
 Détourer la signature ¦ Iškirpti parašą ¦ Izgriezt parakstu ¦ Lõika allkiri välja
 + {n} autres : zoome pour les voir. ¦ + dar {n}: priartink, kad pamatytum. ¦ + vēl {n}: pietuvini, lai tos redzētu. ¦ + veel {n}: suumi, et neid näha.
 1 case repérée ¦ 1 pažymėtas langelis ¦ 1 atzīmēts lodziņš ¦ 1 märgitud lahter
@@ -37,7 +37,7 @@ Chargement du graphique… ¦ Įkeliama diagrama… ¦ Ielādē diagrammu… ¦ 
 Choisis d’abord la personne de départ (Sosa 1). ¦ Pirmiausia pasirink pradinį asmenį (Sosa 1). ¦ Vispirms izvēlies sākuma personu (Sosa 1). ¦ Vali kõigepealt lähteisik (Sosa 1).
 Colorer les cases : une étiquette, une branche, ou les fiches sans source ¦ Spalvinti langelius: žyma, šaka arba kortelės be šaltinio ¦ Iekrāsot lodziņus: birka, atzars vai kartītes bez avota ¦ Värvi lahtrid: silt, haru või allikata kaardid
 Dans cette zone ¦ Šioje zonoje ¦ Šajā zonā ¦ Selles piirkonnas
-Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Spausdinimo lange pasirink „Įrašyti kaip PDF“. ¦ Drukāšanas logā izvēlies “Saglabāt kā PDF”. ¦ Vali printimisaknas „Salvesta PDF-ina“.
+Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Spausdinimo lange pasirink „Įrašyti kaip PDF“. ¦ Drukāšanas logā izvēlies „Saglabāt kā PDF“. ¦ Vali printimisaknas „Salvesta PDF-ina“.
 De {a} à {b} ¦ Nuo {a} iki {b} ¦ No {a} līdz {b} ¦ {a}–{b}
 Depuis {a} ¦ Nuo {a} ¦ Kopš {a} ¦ Alates {a}
 Famille de {nm} ¦ {nm} šeima ¦ {nm} ģimene ¦ {nm} perekond
@@ -46,7 +46,7 @@ GRAPHIQUES ¦ DIAGRAMOS ¦ DIAGRAMMAS ¦ GRAAFIKUD
 Grand arbre à assembler ¦ Didelis medis sudėlioti ¦ Liels koks salikšanai ¦ Kokkupandav suur puu
 Génération {g} : {n}{y} ¦ Karta {g}: {n}{y} ¦ Paaudze {g}: {n}{y} ¦ Põlvkond {g}: {n}{y}
 Image impossible avec ce fond de carte : choisis PDF. ¦ Su šiuo žemėlapio fonu vaizdas negalimas: pasirink PDF. ¦ Ar šo kartes fonu attēls nav iespējams: izvēlies PDF. ¦ Selle aluskaardiga pilt ei õnnestu: vali PDF.
-Imprime à 100 % (sans « ajuster à la page »). ¦ Spausdink 100 % mastu (be „pritaikyti puslapiui“). ¦ Drukā 100 % mērogā (bez “pielāgot lapai”). ¦ Prindi 100 % suuruses (ilma „sobita lehele“).
+Imprime à 100 % (sans « ajuster à la page »). ¦ Spausdink 100 % mastu (be „pritaikyti puslapiui“). ¦ Drukā 100 % mērogā (bez „pielāgot lapai“). ¦ Prindi 100 % suuruses (ilma „sobita lehele“).
 Imprimer ce graphique (⌘P) ¦ Spausdinti šią diagramą (⌘P) ¦ Drukāt šo diagrammu (⌘P) ¦ Prindi see graafik (⌘P)
 Imprimer la carte affichée (⌘P) ¦ Spausdinti rodomą žemėlapį (⌘P) ¦ Drukāt redzamo karti (⌘P) ¦ Prindi kuvatud kaart (⌘P)
 Imprimer l’arbre en grand, sur plusieurs feuilles A4 ou A3 à assembler ¦ Spausdinti didelį medį ant kelių A4 ar A3 lapų, kuriuos sudėsi ¦ Drukāt koku lielā formātā uz vairākām A4 vai A3 lapām salikšanai ¦ Prindi puu suurelt mitmele kokkupandavale A4- või A3-lehele
@@ -125,7 +125,7 @@ Partir de ¦ Pradėti nuo ¦ Sākt no ¦ Lähtu
 Barres de vie ¦ Gyvenimo juostos ¦ Dzīves joslas ¦ Eluribad
 Âge à chaque événement ¦ Amžius per kiekvieną įvykį ¦ Vecums katrā notikumā ¦ Vanus iga sündmuse ajal
 Anomalies en rouge ¦ Anomalijos raudonai ¦ Anomālijas sarkanā krāsā ¦ Kõrvalekalded punasega
-Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Kol kas nėra rodinių: sureguliuok laiko juostą, tada „💾 Išsaugoti rodinį“. ¦ Pagaidām nav skatu: iestati laika joslu, tad “💾 Saglabāt skatu”. ¦ Vaateid veel pole: sea ajatelg, siis „💾 Salvesta vaade“.
+Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Kol kas nėra rodinių: sureguliuok laiko juostą, tada „💾 Išsaugoti rodinį“. ¦ Pagaidām nav skatu: iestati laika joslu, tad „💾 Saglabāt skatu“. ¦ Vaateid veel pole: sea ajatelg, siis „💾 Salvesta vaade“.
 Le monde autour… ¦ Pasaulis aplink… ¦ Pasaule apkārt… ¦ Maailm ümberringi…
 Chercher dans la frise… (nom, lieu, année) ¦ Ieškoti laiko juostoje… (vardas, vieta, metai) ¦ Meklēt laika joslā… (vārds, vieta, gads) ¦ Otsi ajateljelt… (nimi, koht, aasta)
 Chronologie de {x} ¦ Chronologija: {x} ¦ Hronoloģija: {x} ¦ Ajajoon: {x}
@@ -159,7 +159,7 @@ tableur ¦ skaičiuoklė ¦ izklājlapa ¦ tabelarvutus
 🎖 Militaire ¦ 🎖 Karinė tarnyba ¦ 🎖 Militārais dienests ¦ 🎖 Sõjaväeteenistus
 🏠 Recensements ¦ 🏠 Surašymai ¦ 🏠 Tautas skaitīšanas ¦ 🏠 Rahvaloendused
 📌 Autres ¦ 📌 Kita ¦ 📌 Citi ¦ 📌 Muud
-Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Kol kas nėra rodinių: pasirink korteles, tada „💾 Išsaugoti rodinį“. ¦ Pagaidām nav skatu: izvēlies kartītes, tad “💾 Saglabāt skatu”. ¦ Vaateid veel pole: vali kaardid, siis „💾 Salvesta vaade“.
+Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Kol kas nėra rodinių: pasirink korteles, tada „💾 Išsaugoti rodinį“. ¦ Pagaidām nav skatu: izvēlies kartītes, tad „💾 Saglabāt skatu“. ¦ Vaateid veel pole: vali kaardid, siis „💾 Salvesta vaade“.
 Choisir {x} ¦ Pasirinkti {x} ¦ Izvēlēties {x} ¦ Vali {x}
 Inverser A et B ¦ Sukeisti A ir B ¦ Samainīt A un B ¦ Vaheta A ja B
 L’acte transcrit ¦ Transkribuotas aktas ¦ Pārrakstītais akts ¦ Ümberkirjutatud akt
@@ -248,17 +248,17 @@ Copier vers… ¦ Kopijuoti į… ¦ Kopēt uz… ¦ Kopeeri…
 Croissance ¦ Augimas ¦ Pieaugums ¦ Kasv
 Croissance de la base mois par mois ¦ Bazės augimas kas mėnesį ¦ Datubāzes pieaugums pa mēnešiem ¦ Andmebaasi kasv kuude kaupa
 Croissance indisponible. ¦ Augimas nepasiekiamas. ¦ Pieaugums nav pieejams. ¦ Kasv pole saadaval.
-Dans la fenêtre, « ⤓ PDF » ¦ Lange „⤓ PDF“ ¦ Logā “⤓ PDF” ¦ Aknas „⤓ PDF“
+Dans la fenêtre, « ⤓ PDF » ¦ Lange „⤓ PDF“ ¦ Logā „⤓ PDF“ ¦ Aknas „⤓ PDF“
 Date butoir ¦ Terminas ¦ Termiņš ¦ Tähtaeg
 De cujus (ses ancêtres et descendants) ¦ De cujus (jo protėviai ir palikuonys) ¦ De cujus (viņa senči un pēcnācēji) ¦ De cujus (tema esivanemad ja järeltulijad)
-Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Ilgalaikiai tikslai („8 pilnos kartos iki gruodžio“, „100 transkribuotų aktų“) su iš bazės apskaičiuota pažangos juosta ir terminu. ¦ Ilgtermiņa mērķi (“8 pilnas paaudzes līdz decembrim”, “100 pārrakstīti akti”) ar progresa joslu, kas aprēķināta no datubāzes, un termiņu. ¦ Pikaajalised eesmärgid („8 täielikku põlvkonda detsembriks“, „100 ümberkirjutatud akti“) andmebaasist arvutatud edenemisriba ja tähtajaga.
+Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Ilgalaikiai tikslai („8 pilnos kartos iki gruodžio“, „100 transkribuotų aktų“) su iš bazės apskaičiuota pažangos juosta ir terminu. ¦ Ilgtermiņa mērķi („8 pilnas paaudzes līdz decembrim“, „100 pārrakstīti akti“) ar progresa joslu, kas aprēķināta no datubāzes, un termiņu. ¦ Pikaajalised eesmärgid („8 täielikku põlvkonda detsembriks“, „100 ümberkirjutatud akti“) andmebaasist arvutatud edenemisriba ja tähtajaga.
 Des questions sur un ancêtre envoyées en un fichier à un proche ; ses réponses reviennent dans les fiches. ¦ Klausimai apie protėvį, išsiųsti vienu failu giminaičiui; jo atsakymai grįžta į korteles. ¦ Jautājumi par senci, nosūtīti vienā failā radiniekam; viņa atbildes atgriežas kartītēs. ¦ Küsimused esivanema kohta ühe failina sugulasele; tema vastused jõuavad tagasi kaartidele.
 Dossier (enquête) ¦ Aplankas (tyrimas) ¦ Mape (izpēte) ¦ Kaust (uurimus)
 Démarre le chronomètre quand tu te mets à chercher : le temps passé est rangé par jour et par sujet. ¦ Paleisk chronometrą, kai pradedi ieškoti: sugaištas laikas sudedamas pagal dieną ir temą. ¦ Palaid hronometru, kad sāc meklēt: pavadītais laiks tiek sakārtots pa dienām un tēmām. ¦ Käivita stopper, kui hakkad otsima: kulunud aeg salvestatakse päeva ja teema järgi.
 En plein écran : le portrait, chaque étape avec sa date et son lieu, les photos, la carte. Espace = pause, flèches = avant / après, Échap = fin. ¦ Visame ekrane: portretas, kiekvienas etapas su data ir vieta, nuotraukos, žemėlapis. Tarpas = pauzė, rodyklės = pirmyn / atgal, Esc = pabaiga. ¦ Pilnekrānā: portrets, katrs posms ar datumu un vietu, fotoattēli, karte. Atstarpe = pauze, bultiņas = uz priekšu / atpakaļ, Esc = beigas. ¦ Täisekraanil: portree, iga etapp kuupäeva ja kohaga, fotod, kaart. Tühik = paus, nooled = edasi / tagasi, Esc = lõpp.
 Entretien supprimé (le son reste dans les médias). ¦ Pokalbis ištrintas (garsas lieka medijoje). ¦ Intervija izdzēsta (skaņa paliek medijos). ¦ Intervjuu kustutatud (heli jääb meediasse).
 Essaie le lendemain, ou complète les dates exactes des actes. ¦ Pabandyk kitą dieną arba papildyk tikslias aktų datas. ¦ Mēģini nākamo dienu vai papildini precīzus aktu datumus. ¦ Proovi järgmist päeva või täienda aktide täpseid kuupäevi.
-Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Pabandyk kitą žodį: „laiškas“, „žemėlapis“, „žaidimas“… ¦ Mēģini citu vārdu: “vēstule”, “karte”, “spēle”… ¦ Proovi muud sõna: „kiri“, „kaart“, „mäng“…
+Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Pabandyk kitą žodį: „laiškas“, „žemėlapis“, „žaidimas“… ¦ Mēģini citu vārdu: „vēstule“, „karte“, „spēle“… ¦ Proovi muud sõna: „kiri“, „kaart“, „mäng“…
 Et toi, que sais-tu encore de {name} ? ¦ O ką tu dar žinai apie {name}? ¦ Un ko tu vēl zini par {name}? ¦ Ja sina, mida sa veel tead isikust {name}?
 Ex. : 8 générations complètes d’ici décembre, 100 actes transcrits. ¦ Pvz.: 8 pilnos kartos iki gruodžio, 100 transkribuotų aktų. ¦ Piem.: 8 pilnas paaudzes līdz decembrim, 100 pārrakstīti akti. ¦ Nt: 8 täielikku põlvkonda detsembriks, 100 ümberkirjutatud akti.
 Exporter ce widget (PDF) ¦ Eksportuoti šį valdiklį (PDF) ¦ Eksportēt šo logrīku (PDF) ¦ Ekspordi see vidin (PDF)
@@ -308,7 +308,7 @@ Sur combien de mois ? ¦ Kiek mėnesių? ¦ Cik mēnešiem? ¦ Mitme kuu kohta?
 Sur quel ancêtre ? ¦ Apie kurį protėvį? ¦ Par kuru senci? ¦ Millisest esivanemast?
 Sur quoi ? ¦ Apie ką? ¦ Par ko? ¦ Millest?
 Tableau des chiffres (.csv) ¦ Skaičių lentelė (.csv) ¦ Skaitļu tabula (.csv) ¦ Arvude tabel (.csv)
-Tableau enregistré. ¦ Lentelė išsaugota. ¦ Tabula saglabāta. ¦ Tabel salvestatud.
+Tableau enregistré. ¦ Lentelė išsaugota. ¦ Tabula saglabāta. ¦ Armatuurlaud salvestatud.
 Tante Lucie ¦ Teta Lucie ¦ Tante Lucie ¦ Lucie tädi
 Te souviens-tu de sa maison ? ¦ Ar prisimeni jo namus? ¦ Vai atceries viņa māju? ¦ Kas sa mäletad tema maja?
 Tes souvenirs de famille ¦ Tavo šeimos prisiminimai ¦ Tavas ģimenes atmiņas ¦ Sinu perekonnamälestused
@@ -476,7 +476,7 @@ L’enquête de cette recherche n’existe plus. ¦ Šios paieškos tyrimo nebė
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ Tyrimas baigtas. Įrašyti išvadą į {name} kortelę? ¦ Izpēte ir pabeigta. Ievietot secinājumu {name} kartītē? ¦ Uurimus on lõpetatud. Kas lisada järeldus isiku {name} kaardile?
 Mes données ¦ Mano duomenys ¦ Mani dati ¦ Minu andmed
 Mettre dans « {col} » ¦ Perkelti į „{col}“ ¦ Ievietot „{col}“ ¦ Pane veergu „{col}“
-Mettre l’enquête dans « Terminées » ¦ Perkelti tyrimą į „Baigti“ ¦ Ievietot izpēti sadaļā “Pabeigtās” ¦ Pane uurimus veergu „Lõpetatud“
+Mettre l’enquête dans « Terminées » ¦ Perkelti tyrimą į „Baigti“ ¦ Ievietot izpēti sadaļā „Pabeigtās“ ¦ Pane uurimus veergu „Lõpetatud“
 Modifier la recherche sans résultat ¦ Redaguoti paiešką be rezultato ¦ Rediģēt meklēšanu bez rezultāta ¦ Muuda tulemuseta otsingut
 Morceau attribué ¦ Gabalas priskirtas ¦ Gabals piešķirts ¦ Tükk määratud
 Morceau changé ¦ Gabalas pakeistas ¦ Gabals mainīts ¦ Tükk muudetud
@@ -529,7 +529,7 @@ Remettre le temps à zéro ¦ Nunulinti laiką ¦ Atiestatīt laiku ¦ Nulli aeg
 Retirer ce morceau ¦ Pašalinti šį gabalą ¦ Noņemt šo gabalu ¦ Eemalda see tükk
 Retrouver un soldat ¦ Surasti karį ¦ Atrast karavīru ¦ Leia sõdur
 Rien de prérempli ¦ Nieko iš anksto užpildyta ¦ Nekas nav iepriekš aizpildīts ¦ Midagi pole eeltäidetud
-Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Nėra ką priminti: atitikmenyje „Susisiekta“ – „🔔 Priminti po 30 d.“. ¦ Nav ko atgādināt: sakritībai “Sazinājies” – “🔔 Atgādināt pēc 30 dienām”. ¦ Pole midagi meelde tuletada: vastel „Ühendust võetud“ – „🔔 Tuleta meelde 30 päeva pärast“.
+Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Nėra ką priminti: atitikmenyje „Susisiekta“ – „🔔 Priminti po 30 d.“. ¦ Nav ko atgādināt: sakritībai „Sazinājies“ – „🔔 Atgādināt pēc 30 dienām“. ¦ Pole midagi meelde tuletada: vastel „Ühendust võetud“ – „🔔 Tuleta meelde 30 päeva pärast“.
 Rubriques de l’ADN ¦ DNR skiltys ¦ DNS sadaļas ¦ DNA rubriigid
 Segment supprimé ¦ Segmentas ištrintas ¦ Segments izdzēsts ¦ Segment kustutatud
 Sources retenues ¦ Pasirinkti šaltiniai ¦ Izvēlētie avoti ¦ Valitud allikad
@@ -540,7 +540,7 @@ Terminé : placé dans l’arbre ✓ ¦ Baigta: įdėta į medį ✓ ¦ Pabeigts
 Test « {name} » supprimé ¦ Testas „{name}“ ištrintas ¦ Tests „{name}“ izdzēsts ¦ Test „{name}“ kustutatud
 Tests entièrement endogames ¦ Visiškai endogamiški testai ¦ Pilnībā endogāmi testi ¦ Täielikult endogaamsed testid
 Trouver les parents de… ¦ Surasti tėvus… ¦ Atrast vecākus… ¦ Leia vanemad…
-Un point de recombinaison à la position « De » ¦ Rekombinacijos taškas padėtyje „Nuo“ ¦ Rekombinācijas punkts pozīcijā “No” ¦ Rekombinatsioonipunkt asukohas „Alates“
+Un point de recombinaison à la position « De » ¦ Rekombinacijos taškas padėtyje „Nuo“ ¦ Rekombinācijas punkts pozīcijā „No“ ¦ Rekombinatsioonipunkt asukohas „Alates“
 Une question à résoudre : ses pistes, ses pièces, sa conclusion. ¦ Spręstinas klausimas: užuominos, dokumentai, išvada. ¦ Risināms jautājums: pavedieni, dokumenti, secinājums. ¦ Lahendamist vajav küsimus: vihjed, dokumendid, järeldus.
 Voir ses correspondances ¦ Rodyti jo atitikmenis ¦ Rādīt viņa sakritības ¦ Näita tema vasteid
 années non notées ¦ neužrašyti metai ¦ neatzīmēti gadi ¦ märkimata aastad
@@ -562,8 +562,8 @@ un fichier .html à envoyer ¦ siunčiamas .html failas ¦ .html fails nosūtī�
 {n}/{all} ({pct} %) ¦ {n} iš {all} ({pct} %) ¦ {n} no {all} ({pct} %) ¦ {n}/{all} ({pct} %)
 {n}/{all} registres parcourus ¦ peržiūrėta {n} iš {all} registrų ¦ pārskatīti {n} no {all} reģistriem ¦ {n}/{all} registrit läbi vaadatud
 {raw} cM comptés comme {cm} cM ¦ {raw} cM skaičiuojama kaip {cm} cM ¦ {raw} cM skaitīti kā {cm} cM ¦ {raw} cM arvestatud kui {cm} cM
-« Enregistrer en PDF » dans la fenêtre d’impression ¦ „Įrašyti kaip PDF“ spausdinimo lange ¦ “Saglabāt kā PDF” drukāšanas logā ¦ „Salvesta PDF-ina“ printimisaknas
-« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ „Surasti tėvus…“, „Surasti karį“, „Emigrantas“: paruošti klausimai ir užuominos ¦ “Atrast vecākus…”, “Atrast karavīru”, “Emigrants”: sagatavoti jautājumi un pavedieni ¦ „Leia vanemad…“, „Leia sõdur“, „Väljarändaja“: ettevalmistatud küsimused ja vihjed
+« Enregistrer en PDF » dans la fenêtre d’impression ¦ „Įrašyti kaip PDF“ spausdinimo lange ¦ „Saglabāt kā PDF“ drukāšanas logā ¦ „Salvesta PDF-ina“ printimisaknas
+« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ „Surasti tėvus…“, „Surasti karį“, „Emigrantas“: paruošti klausimai ir užuominos ¦ „Atrast vecākus…“, „Atrast karavīru“, „Emigrants“: sagatavoti jautājumi un pavedieni ¦ „Leia vanemad…“, „Leia sõdur“, „Väljarändaja“: ettevalmistatud küsimused ja vihjed
 « {a} » et « {b} » ne se correspondent plus ¦ „{a}“ ir „{b}“ nebeatitinka ¦ „{a}“ un „{b}“ vairs nesakrīt ¦ „{a}“ ja „{b}“ ei ole enam vasted
 « {a} » et « {b} » se correspondent ¦ „{a}“ ir „{b}“ atitinka ¦ „{a}“ un „{b}“ sakrīt ¦ „{a}“ ja „{b}“ on vasted
 « {name} » a répondu ¦ „{name}“ atsakė ¦ „{name}“ atbildēja ¦ „{name}“ vastas
@@ -593,7 +593,7 @@ un fichier .html à envoyer ¦ siunčiamas .html failas ¦ .html fails nosūtī�
 📈 Endogamie ¦ 📈 Endogamija ¦ 📈 Endogāmija ¦ 📈 Endogaamia
 📊 Tableur ¦ 📊 Skaičiuoklė ¦ 📊 Izklājlapa ¦ 📊 Tabelarvutus
 🔔 Relancer le ¦ 🔔 Priminti ¦ 🔔 Atgādināt ¦ 🔔 Tuleta meelde
-🔔 « Relancer dans… » propose ¦ 🔔 „Priminti po…“ siūlo ¦ 🔔 “Atgādināt pēc…” piedāvā ¦ 🔔 „Tuleta meelde…“ pakub
+🔔 « Relancer dans… » propose ¦ 🔔 „Priminti po…“ siūlo ¦ 🔔 „Atgādināt pēc…“ piedāvā ¦ 🔔 „Tuleta meelde…“ pakub
 🔔 À relancer ¦ 🔔 Priminti ¦ 🔔 Jāatgādina ¦ 🔔 Meelde tuletada
 🗂 Ranger en groupes… ¦ 🗂 Sudėti į grupes… ¦ 🗂 Sakārtot grupās… ¦ 🗂 Jaga rühmadesse…
 🗑 Supprimer ce phasage ¦ 🗑 Ištrinti šį fazavimą ¦ 🗑 Dzēst šo fāzēšanu ¦ 🗑 Kustuta see faasimine
@@ -618,12 +618,12 @@ Journal des marches et opérations (JMO) de son régiment ¦ Jo pulko karo veiks
 Listes de passagers (port de départ, port d’arrivée) ¦ Keleivių sąrašai (išvykimo uostas, atvykimo uostas) ¦ Pasažieru saraksti (izbraukšanas osta, ierašanās osta) ¦ Reisijate nimekirjad (lähtesadam, saabumissadam)
 Légère (quelques mariages entre cousins) ¦ Silpna (kelios pusbrolių ir pusseserių santuokos) ¦ Viegla (dažas laulības starp brālēniem un māsīcām) ¦ Kerge (mõned abielud nõbude vahel)
 Moyenne (village ou vallée assez fermés) ¦ Vidutinė (gana uždaras kaimas ar slėnis) ¦ Vidēja (diezgan slēgts ciems vai ieleja) ¦ Keskmine (üsna suletud küla või org)
-Nom du phasage (ex. « Fratrie DURAND ») ¦ Fazavimo pavadinimas (pvz. „DURAND broliai ir seserys“) ¦ Fāzēšanas nosaukums (piem. “DURAND brāļi un māsas”) ¦ Faasimise nimi (nt „DURAND’i õed-vennad“)
+Nom du phasage (ex. « Fratrie DURAND ») ¦ Fazavimo pavadinimas (pvz. „DURAND broliai ir seserys“) ¦ Fāzēšanas nosaukums (piem. „DURAND brāļi un māsas“) ¦ Faasimise nimi (nt „DURAND’i õed-vennad“)
 Passeports et registres de départ (archives départementales, série M) ¦ Pasai ir išvykimo registrai (departamentų archyvai, M serija) ¦ Pases un izbraukšanas reģistri (departamentu arhīvi, M sērija) ¦ Passid ja lahkumisregistrid (departemangu arhiivid, sari M)
 Phasage visuel (frères et sœurs) ¦ Vizualus fazavimas (broliai ir seserys) ¦ Vizuālā fāzēšana (brāļi un māsas) ¦ Visuaalne faasimine (õed-vennad)
 Reconstitué (tous) ¦ Atkurta (visi) ¦ Rekonstruēts (visi) ¦ Taastatud (kõik)
 cM corrigés (endogamie) ¦ Pataisyti cM (endogamija) ¦ Laboti cM (endogāmija) ¦ Korrigeeritud cM (endogaamia)
-la page affichée (« Enregistrer en PDF ») ¦ rodomas puslapis („Įrašyti kaip PDF“) ¦ parādītā lapa (“Saglabāt kā PDF”) ¦ kuvatud leht („Salvesta PDF-ina“)
+la page affichée (« Enregistrer en PDF ») ¦ rodomas puslapis („Įrašyti kaip PDF“) ¦ parādītā lapa („Saglabāt kā PDF“) ¦ kuvatud leht („Salvesta PDF-ina“)
 pat. ¦ tėvo ¦ tēva ¦ isa
 mat. ¦ motinos ¦ mātes ¦ ema
 à (Mb) ¦ iki (Mb) ¦ līdz (Mb) ¦ kuni (Mb)
@@ -633,9 +633,9 @@ prioritaire ¦ prioritetinis ¦ prioritārs ¦ esmatähtis
 Code ¦ Kodas ¦ Kods ¦ Kood
 Fiche de {name} ¦ {name} kortelė ¦ {name} kartīte ¦ Isiku {name} kaart
 tout l’ADN (JSON) ¦ visa DNR (JSON) ¦ visa DNS (JSON) ¦ kogu DNA (JSON)
-Aucune paire « Nom A ; Nom B ». ¦ Nėra poros „Vardas A ; Vardas B“. ¦ Nav pāra “Vārds A ; Vārds B”. ¦ Paari „Nimi A ; Nimi B“ pole.
-Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Viena pora eilutėje: „Vardas A ; Vardas B“ (arba tabuliacija, kablelis). Vardai kaip testo svetainėje. ¦ Viens pāris rindā: “Vārds A ; Vārds B” (vai tabulācija, komats). Vārdi tā, kā testa vietnē. ¦ Üks paar rea kohta: „Nimi A ; Nimi B“ (või tabulaator, koma). Nimed nagu testi saidil.
-Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Kas su kuo atitinka: grupavimo pagrindas (Leeds, klasteriai). Pilnas langelis – A ir B atitinka. Spustelėk langelį, kad pridėtum ar pašalintum; arba įklijuok bendrovės pateiktą „bendrų“ sąrašą. ¦ Kas ar ko sakrīt: grupēšanas pamats (Leeds, klasteri). Pilns lodziņš – A un B sakrīt. Noklikšķini lodziņu, lai to pievienotu vai noņemtu; vai ielīmē uzņēmuma doto “kopīgo” sarakstu. ¦ Kes kellega vastab: rühmitamise alus (Leeds, klastrid). Täis lahter: A ja B on vasted. Klõpsa lahtrit selle lisamiseks või eemaldamiseks; või kleebi ettevõtte antud „ühiste“ loend.
+Aucune paire « Nom A ; Nom B ». ¦ Nėra poros „Vardas A ; Vardas B“. ¦ Nav pāra „Vārds A ; Vārds B“. ¦ Paari „Nimi A ; Nimi B“ pole.
+Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Viena pora eilutėje: „Vardas A ; Vardas B“ (arba tabuliacija, kablelis). Vardai kaip testo svetainėje. ¦ Viens pāris rindā: „Vārds A ; Vārds B“ (vai tabulācija, komats). Vārdi tā, kā testa vietnē. ¦ Üks paar rea kohta: „Nimi A ; Nimi B“ (või tabulaator, koma). Nimed nagu testi saidil.
+Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Kas su kuo atitinka: grupavimo pagrindas (Leeds, klasteriai). Pilnas langelis – A ir B atitinka. Spustelėk langelį, kad pridėtum ar pašalintum; arba įklijuok bendrovės pateiktą „bendrų“ sąrašą. ¦ Kas ar ko sakrīt: grupēšanas pamats (Leeds, klasteri). Pilns lodziņš – A un B sakrīt. Noklikšķini lodziņu, lai to pievienotu vai noņemtu; vai ielīmē uzņēmuma doto „kopīgo“ sarakstu. ¦ Kes kellega vastab: rühmitamise alus (Leeds, klastrid). Täis lahter: A ja B on vasted. Klõpsa lahtrit selle lisamiseks või eemaldamiseks; või kleebi ettevõtte antud „ühiste“ loend.
 rubriques ¦ skiltys ¦ sadaļas ¦ rubriigid
 ＋ Correspondances ¦ ＋ Atitikmenys ¦ ＋ Sakritības ¦ ＋ Vasted
 ligne cochée ¦ pažymėta eilutė ¦ atzīmēta rinda ¦ märgitud rida
@@ -653,8 +653,8 @@ ex. À vérifier aux archives ¦ pvz. Patikrinti archyve ¦ piem. Jāpārbauda a
 Étiquette posée sur {n} ¦ Žyma pridėta: {n} ¦ Birka pievienota: {n} ¦ Silt lisatud: {n}
 ({n} verrouillées laissées de côté) ¦ ({n} užrakintos praleistos) ¦ ({n} bloķētās izlaistas) ¦ ({n} lukustatut jäeti kõrvale)
 Ajouter à Mes listes ¦ Pridėti į Mano sąrašai ¦ Pievienot Mani saraksti ¦ Lisa loendisse Minu loendid
-Ajouter les fiches cochées à une de « Mes listes » ¦ Pridėti pažymėtas korteles į vieną iš „Mano sąrašų“ ¦ Pievienot atzīmētās kartītes kādam no “Maniem sarakstiem” ¦ Lisa märgitud kaardid ühte „Minu loenditest“
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Nė viename iš „Mano sąrašų“ nėra asmenų: sukurk sąrašą skiltyje Sąrašai → Mano sąrašai. ¦ Neviens no “Maniem sarakstiem” nesatur personas: izveido to sadaļā Saraksti → Mani saraksti. ¦ Ükski „Minu loenditest“ ei sisalda isikuid: loo üks kohas Loendid → Minu loendid.
+Ajouter les fiches cochées à une de « Mes listes » ¦ Pridėti pažymėtas korteles į vieną iš „Mano sąrašų“ ¦ Pievienot atzīmētās kartītes kādam no „Maniem sarakstiem“ ¦ Lisa märgitud kaardid ühte „Minu loenditest“
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Nė viename iš „Mano sąrašų“ nėra asmenų: sukurk sąrašą skiltyje Sąrašai → Mano sąrašai. ¦ Neviens no „Maniem sarakstiem“ nesatur personas: izveido to sadaļā Saraksti → Mani saraksti. ¦ Ükski „Minu loenditest“ ei sisalda isikuid: loo üks kohas Loendid → Minu loendid.
 MES LISTES ¦ MANO SĄRAŠAI ¦ MANI SARAKSTI ¦ MINU LOENDID
 Ajouter {n} à une liste ¦ Pridėti {n} į sąrašą ¦ Pievienot {n} sarakstam ¦ Lisa {n} loendisse
 {n} ajoutées à « {list} » ¦ {n} pridėta į „{list}“ ¦ {n} pievienoti „{list}“ ¦ {n} lisatud loendisse „{list}“
@@ -664,14 +664,14 @@ Ces fiches pourront de nouveau être modifiées ¦ Šias korteles vėl bus galim
 {n} déverrouillées ¦ {n} atrakinta ¦ {n} atbloķētas ¦ {n} lukust lahti tehtud
 Les lignes cochées dans un fichier CSV (tableur) ¦ Pažymėtos eilutės CSV faile (skaičiuoklė) ¦ Atzīmētās rindas CSV failā (izklājlapa) ¦ Märgitud read CSV-failina (tabelarvutus)
 {n} exportées. ¦ {n} eksportuota. ¦ {n} eksportētas. ¦ {n} eksporditud.
-Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Ištrina pažymėtas korteles; „↶ Anuliuoti“ jas grąžina ¦ Dzēš atzīmētās kartītes; “↶ Atsaukt” tās atjauno ¦ Kustutab märgitud kaardid; „↶ Võta tagasi“ taastab need
-Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Ištrina pažymėtas eilutes; „↶ Anuliuoti“ jas grąžina ¦ Dzēš atzīmētās rindas; “↶ Atsaukt” tās atjauno ¦ Kustutab märgitud read; „↶ Võta tagasi“ taastab need
+Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Ištrina pažymėtas korteles; „↶ Anuliuoti“ jas grąžina ¦ Dzēš atzīmētās kartītes; „↶ Atsaukt“ tās atjauno ¦ Kustutab märgitud kaardid; „↶ Võta tagasi“ taastab need
+Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Ištrina pažymėtas eilutes; „↶ Anuliuoti“ jas grąžina ¦ Dzēš atzīmētās rindas; „↶ Atsaukt“ tās atjauno ¦ Kustutab märgitud read; „↶ Võta tagasi“ taastab need
 {n} laissées de côté : {why} ¦ {n} praleista: {why} ¦ {n} izlaistas: {why} ¦ {n} jäeti kõrvale: {why}
 {n} supprimées ¦ {n} ištrinta ¦ {n} izdzēstas ¦ {n} kustutatud
 {n} supprimés ¦ {n} ištrinta ¦ {n} izdzēsti ¦ {n} kustutatud
 Plus d’actions pour « {name} » ¦ Daugiau veiksmų: „{name}“ ¦ Vairāk darbību: „{name}“ ¦ Rohkem toiminguid: „{name}“
 Copie impossible : choisis le texte et copie-le à la main. ¦ Kopijuoti nepavyko: pažymėk tekstą ir nukopijuok jį ranka. ¦ Kopēšana nav iespējama: atlasi tekstu un nokopē to manuāli. ¦ Kopeerimine ei õnnestu: vali tekst ja kopeeri see käsitsi.
-Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Visi tavo genealogijos šaltiniai: kur jie saugomi, kiek kartų cituojami, kuriose kortelėse. Atidaryk šaltinį, kad pamatytum jo citavimo šabloną, dublikatus ir „Kur jis cituojamas?“. ¦ Visi tavas ģenealoģijas avoti: kur tie glabājas, cik reizes tie citēti, kurās kartītēs. Atver avotu, lai redzētu tā citēšanas veidni, dublikātus un “Kur tas citēts?”. ¦ Kõik sinu sugupuu allikad: kus neid hoitakse, mitu korda neile viidatakse, millistel kaartidel. Ava allikas, et näha selle viitemalli, duplikaate ja „Kus sellele viidatakse?“.
+Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Visi tavo genealogijos šaltiniai: kur jie saugomi, kiek kartų cituojami, kuriose kortelėse. Atidaryk šaltinį, kad pamatytum jo citavimo šabloną, dublikatus ir „Kur jis cituojamas?“. ¦ Visi tavas ģenealoģijas avoti: kur tie glabājas, cik reizes tie citēti, kurās kartītēs. Atver avotu, lai redzētu tā citēšanas veidni, dublikātus un „Kur tas citēts?“. ¦ Kõik sinu sugupuu allikad: kus neid hoitakse, mitu korda neile viidatakse, millistel kaartidel. Ava allikas, et näha selle viitemalli, duplikaate ja „Kus sellele viidatakse?“.
 ＋ Nouvelle source ¦ ＋ Naujas šaltinis ¦ ＋ Jauns avots ¦ ＋ Uus allikas
 Chercher une source… (titre, auteur, dépôt, cote) ¦ Ieškoti šaltinio… (pavadinimas, autorius, saugykla, šifras) ¦ Meklēt avotu… (nosaukums, autors, glabātava, šifrs) ¦ Otsi allikat… (pealkiri, autor, hoiukoht, säilikutähis)
 Doublons possibles ({n}) ¦ Galimi dublikatai ({n}) ¦ Iespējamie dublikāti ({n}) ¦ Võimalikud duplikaadid ({n})
@@ -684,26 +684,26 @@ Tous les dépôts ¦ Visos saugyklos ¦ Visas glabātavas ¦ Kõik hoiukohad
 Z → A ¦ Ž → A ¦ Ž → A ¦ Ü → A
 Les moins citées ¦ Mažiausiai cituojami ¦ Vismazāk citētie ¦ Kõige vähem viidatud
 {n} sur {t} ¦ {n} iš {t} ¦ {n} no {t} ¦ {n}/{t}
-Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Šaltiniai pridedami iš kortelės (blokas Šaltiniai) arba čia su „＋ Naujas šaltinis“. ¦ Avotus pievieno no kartītes (bloks Avoti) vai šeit ar “＋ Jauns avots”. ¦ Allikaid lisatakse kaardilt (plokk Allikad) või siin nupuga „＋ Uus allikas“.
+Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Šaltiniai pridedami iš kortelės (blokas Šaltiniai) arba čia su „＋ Naujas šaltinis“. ¦ Avotus pievieno no kartītes (bloks Avoti) vai šeit ar „＋ Jauns avots“. ¦ Allikaid lisatakse kaardilt (plokk Allikad) või siin nupuga „＋ Uus allikas“.
 Aucune source ne correspond ¦ Neatitinka nė vienas šaltinis ¦ Neviens avots neatbilst ¦ Ükski allikas ei vasta
-Citations ¦ Citatos ¦ Citāti ¦ Viited
+Citations ¦ Nuorodos į šaltinius ¦ Atsauces ¦ Viited
 Même titre ou même lien qu’une autre source ¦ Toks pat pavadinimas ar nuoroda kaip kito šaltinio ¦ Tāds pats nosaukums vai saite kā citam avotam ¦ Sama pealkiri või link mis teisel allikal
 doublon ? ¦ dublikatas? ¦ dublikāts? ¦ duplikaat?
 source cochée ¦ pažymėtas šaltinis ¦ atzīmēts avots ¦ märgitud allikas
 sources cochées ¦ pažymėti šaltiniai ¦ atzīmēti avoti ¦ märgitud allikat
 Garder une seule des sources cochées : les citations des autres passent dans celle-là ¦ Palikti tik vieną iš pažymėtų šaltinių: kitų citatos pereina į jį ¦ Paturēt tikai vienu no atzīmētajiem avotiem: pārējo citāti pāriet uz to ¦ Jäta alles ainult üks märgitud allikatest: teiste viited lähevad sellele üle
-Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Ištrina pažymėtus šaltinius ir jų citatas; „↶ Anuliuoti“ juos grąžina ¦ Dzēš atzīmētos avotus un to citātus; “↶ Atsaukt” tos atjauno ¦ Kustutab märgitud allikad ja nende viited; „↶ Võta tagasi“ taastab need
+Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Ištrina pažymėtus šaltinius ir jų citatas; „↶ Anuliuoti“ juos grąžina ¦ Dzēš atzīmētos avotus un to citātus; „↶ Atsaukt“ tos atjauno ¦ Kustutab märgitud allikad ja nende viited; „↶ Võta tagasi“ taastab need
 FUSIONNER DES SOURCES ¦ ŠALTINIŲ SUJUNGIMAS ¦ AVOTU APVIENOŠANA ¦ ALLIKATE ÜHENDAMINE
 Garder une seule source ¦ Palikti tik vieną šaltinį ¦ Paturēt tikai vienu avotu ¦ Jäta alles ainult üks allikas
 ⇄ Fusionner ¦ ⇄ Sujungti ¦ ⇄ Apvienot ¦ ⇄ Ühenda
-Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Kitų citatos, žymos, medija ir pastabos pereina į paliekamą šaltinį; jo tušti laukai užpildomi. „↶ Anuliuoti“ grąžina viską, kaip buvo. ¦ Pārējo citāti, birkas, mediji un piezīmes pāriet uz paturēto avotu; tā tukšie lauki tiek aizpildīti. “↶ Atsaukt” atjauno visu, kā bija. ¦ Teiste viited, sildid, meedia ja märkmed lähevad alles jäetud allikale; selle tühjad väljad täidetakse. „↶ Võta tagasi“ taastab kõik endiseks.
+Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Kitų citatos, žymos, medija ir pastabos pereina į paliekamą šaltinį; jo tušti laukai užpildomi. „↶ Anuliuoti“ grąžina viską, kaip buvo. ¦ Pārējo citāti, birkas, mediji un piezīmes pāriet uz paturēto avotu; tā tukšie lauki tiek aizpildīti. „↶ Atsaukt“ atjauno visu, kā bija. ¦ Teiste viited, sildid, meedia ja märkmed lähevad alles jäetud allikale; selle tühjad väljad täidetakse. „↶ Võta tagasi“ taastab kõik endiseks.
 {n} fusionnées dans une seule ¦ {n} sujungta į vieną ¦ {n} apvienoti vienā ¦ {n} ühendatud üheks
 Fusionner avec ses doublons ¦ Sujungti su jo dublikatais ¦ Apvienot ar tā dublikātiem ¦ Ühenda oma duplikaatidega
 {n} sources se ressemblent ¦ {n} šaltiniai panašūs ¦ {n} avoti ir līdzīgi ¦ {n} allikat sarnanevad
 Copier la citation ¦ Kopijuoti citatą ¦ Kopēt citātu ¦ Kopeeri viide
 Le style classique, à la française ¦ Klasikinis stilius, prancūziškai ¦ Klasiskais stils, franču gaumē ¦ Klassikaline stiil, prantsuse moodi
 Exporter (RIS, BibTeX) ¦ Eksportuoti (RIS, BibTeX) ¦ Eksportēt (RIS, BibTeX) ¦ Ekspordi (RIS, BibTeX)
-« ↶ Annuler » la remet ¦ „↶ Anuliuoti“ jį grąžina ¦ “↶ Atsaukt” to atjauno ¦ „↶ Võta tagasi“ taastab selle
+« ↶ Annuler » la remet ¦ „↶ Anuliuoti“ jį grąžina ¦ „↶ Atsaukt“ to atjauno ¦ „↶ Võta tagasi“ taastab selle
 Entrée de la liste des sources ¦ Šaltinių sąrašo įrašas ¦ Avotu saraksta ieraksts ¦ Allikaloendi kirje
 Première note ¦ Pirma išnaša ¦ Pirmā piezīme ¦ Esimene märkus
 Note suivante ¦ Kita išnaša ¦ Nākamā piezīme ¦ Järgmine märkus
@@ -759,7 +759,7 @@ Voir plus ¦ Rodyti daugiau ¦ Rādīt vairāk ¦ Näita rohkem
 note cochée ¦ pažymėta pastaba ¦ atzīmēta piezīme ¦ märgitud märge
 notes cochées ¦ pažymėtos pastabos ¦ atzīmētas piezīmes ¦ märgitud märget
 notes ¦ pastabos ¦ piezīmes ¦ märkmed
-« ↶ Annuler » les remet ¦ „↶ Anuliuoti“ juos grąžina ¦ “↶ Atsaukt” tos atjauno ¦ „↶ Võta tagasi“ taastab need
+« ↶ Annuler » les remet ¦ „↶ Anuliuoti“ juos grąžina ¦ „↶ Atsaukt“ tos atjauno ¦ „↶ Võta tagasi“ taastab need
 NOTE ¦ PASTABA ¦ PIEZĪME ¦ MÄRGE
 SOURCES ¦ ŠALTINIAI ¦ AVOTI ¦ ALLIKAD
 Nouvelle source ¦ Naujas šaltinis ¦ Jauns avots ¦ Uus allikas

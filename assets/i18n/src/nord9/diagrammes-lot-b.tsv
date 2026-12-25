@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ D’Punkte vun engem Grupp no 
 Noms des points ¦ Nimm vun de Punkten
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Setz Perioden derbäi: d’Datum, den Ufanks-, Schluss-, niddregsten an héchste Präis.
 ouverture ¦ Ufank
-clôture ¦ Schluss
+clôture ¦ Zonk
 plus bas ¦ niddregst
 plus haut ¦ héchst
 Hausse (clôture plus haute) ¦ Hausse (méi héije Schluss)
@@ -154,7 +154,7 @@ Couleur de la marge ¦ Faarf vun der Marge
 Axe : minimum ¦ Achs: Minimum
 Axe : maximum ¦ Achs: Maximum
 (axe de droite) ¦ (riets Achs)
-Clôture ¦ Schluss
+Clôture ¦ Zoumaachen
 {name} : de {a} à {b}, le plus en {peak} ({v}) ¦ {name}: vun {a} bis {b}, am meeschten {peak} ({v})
 Le plus bas ¦ Am niddregsten
 Le plus haut ¦ Am héchsten

@@ -80,12 +80,12 @@ Scène suivante ¦ Kita scena ¦ Nākamā aina ¦ Järgmine stseen
 Moment du film ¦ Filmo akimirka ¦ Filmas brīdis ¦ Filmi hetk
 Film ¦ Filmas ¦ Filma ¦ Film
 {s} s ¦ {s} s ¦ {s} s ¦ {s} s
-Aucune scène : « ＋ Scène ». ¦ Nėra scenų: „＋ Scena“. ¦ Nav ainu: “＋ Aina”. ¦ Stseene pole: „＋ Stseen“.
+Aucune scène : « ＋ Scène ». ¦ Nėra scenų: „＋ Scena“. ¦ Nav ainu: „＋ Aina“. ¦ Stseene pole: „＋ Stseen“.
 Photos et vidéos : dans le Montage vidéo (⤓ Exporter → Continuer dans le Montage) ¦ Nuotraukos ir vaizdo įrašai: Vaizdo montaže (⤓ Eksportuoti → Tęsti Montaže) ¦ Fotogrāfijas un video: Video montāžā (⤓ Eksportēt → Turpināt Montāžā) ¦ Fotod ja videod: Videomontaažis (⤓ Ekspordi → Jätka Montaažis)
 Modèle : le grand film de la famille ¦ Šablonas: didysis šeimos filmas ¦ Veidne: lielā ģimenes filma ¦ Mall: suur perefilm
 Ajouter une scène ¦ Pridėti sceną ¦ Pievienot ainu ¦ Lisa stseen
 La fenêtre des médias n’est pas chargée. ¦ Medijos langas neįkeltas. ¦ Mediju logs nav ielādēts. ¦ Meediaaken pole laaditud.
-Aucun diagramme enregistré : fais-en un dans Graphiques → Diagrammes, puis « 🎞 Animer ». ¦ Nėra išsaugotų schemų: sukurk ją skiltyje Diagramos → Schemos, tada „🎞 Animuoti“. ¦ Nav saglabātu shēmu: izveido to sadaļā Diagrammas → Shēmas, tad “🎞 Animēt”. ¦ Salvestatud diagramme pole: tee üks jaotises Graafikud → Diagrammid, seejärel „🎞 Animeeri“.
+Aucun diagramme enregistré : fais-en un dans Graphiques → Diagrammes, puis « 🎞 Animer ». ¦ Nėra išsaugotų schemų: sukurk ją skiltyje Diagramos → Schemos, tada „🎞 Animuoti“. ¦ Nav saglabātu shēmu: izveido to sadaļā Diagrammas → Shēmas, tad „🎞 Animēt“. ¦ Salvestatud diagramme pole: tee üks jaotises Graafikud → Diagrammid, seejärel „🎞 Animeeri“.
 Studio d’animation ¦ Animacijos studija ¦ Animācijas studija ¦ Animatsioonistuudio
 Ceux qui ont des dates (⏱) bougent dans le temps ; les autres restent fixes (la caméra peut quand même bouger). ¦ Tie, kurie turi datas (⏱), juda laike; kiti lieka nejudantys (kamera vis tiek gali judėti). ¦ Tie, kam ir datumi (⏱), kustas laikā; pārējie paliek nekustīgi (kamera tomēr var kustēties). ¦ Kuupäevadega (⏱) liiguvad ajas; teised jäävad paigale (kaamera võib siiski liikuda).
 Chercher un diagramme… ¦ Ieškoti schemos… ¦ Meklēt shēmu… ¦ Otsi diagrammi…
@@ -108,10 +108,10 @@ Textes et apparence ¦ Tekstai ir išvaizda ¦ Teksti un izskats ¦ Tekstid ja v
 Réglages par défaut ¦ Numatytieji nustatymai ¦ Noklusējuma iestatījumi ¦ Vaikeseaded
 Les nouveaux films et les nouvelles scènes partent de ces réglages. ¦ Nauji filmai ir naujos scenos prasideda nuo šių nustatymų. ¦ Jaunās filmas un jaunās ainas sākas ar šiem iestatījumiem. ¦ Uued filmid ja uued stseenid lähtuvad nendest seadetest.
 Réglages par défaut des nouveaux films… ¦ Naujų filmų numatytieji nustatymai… ¦ Jauno filmu noklusējuma iestatījumi… ¦ Uute filmide vaikeseaded…
-Ajoute une scène : « ＋ Scène ». ¦ Pridėk sceną: „＋ Scena“. ¦ Pievieno ainu: “＋ Aina”. ¦ Lisa stseen: „＋ Stseen“.
+Ajoute une scène : « ＋ Scène ». ¦ Pridėk sceną: „＋ Scena“. ¦ Pievieno ainu: „＋ Aina“. ¦ Lisa stseen: „＋ Stseen“.
 Aucune photo ¦ Nėra nuotraukų ¦ Nav fotogrāfiju ¦ Fotosid pole
 Caméra ¦ Kamera ¦ Kamera ¦ Kaamera
-« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse. ¦ „Kameros taškai ◆“: peržiūroje vilk, kad perkeltum, ratuku priartink, tada „📷 Išlaikyti šį kadrą čia“. Tarp dviejų taškų kamera slysta. ¦ “Kameras punkti ◆”: priekšskatījumā velc, lai pārvietotu, ar ritenīti tuvini, tad “📷 Paturēt šo kadrējumu šeit”. Starp diviem punktiem kamera slīd. ¦ „Kaamerapunktid ◆“: eelvaates lohista liigutamiseks, keri suumimiseks, siis „📷 Hoia see kaader siin“. Kahe punkti vahel kaamera libiseb.
+« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse. ¦ „Kameros taškai ◆“: peržiūroje vilk, kad perkeltum, ratuku priartink, tada „📷 Išlaikyti šį kadrą čia“. Tarp dviejų taškų kamera slysta. ¦ „Kameras punkti ◆“: priekšskatījumā velc, lai pārvietotu, ar ritenīti tuvini, tad „📷 Paturēt šo kadrējumu šeit“. Starp diviem punktiem kamera slīd. ¦ „Kaamerapunktid ◆“: eelvaates lohista liigutamiseks, keri suumimiseks, siis „📷 Hoia see kaader siin“. Kahe punkti vahel kaamera libiseb.
 Les couleurs apparaissent quand les données sont lues. ¦ Spalvos atsiranda, kai duomenys nuskaitomi. ¦ Krāsas parādās, kad dati ir nolasīti. ¦ Värvid ilmuvad, kui andmed on loetud.
 Glisser pour changer le moment ¦ Vilk, kad pakeistum akimirką ¦ Velc, lai mainītu brīdi ¦ Lohista hetke muutmiseks
 Glisser : changer le moment · double-clic : écrire ¦ Vilkti: keisti akimirką · dvigubas spustelėjimas: rašyti ¦ Vilkt: mainīt brīdi · dubultklikšķis: rakstīt ¦ Lohista: muuda hetke · topeltklõps: kirjuta
@@ -282,7 +282,7 @@ Mort à ¦ Mirė ¦ Miris ¦ Surnud
 Couples ¦ Poros ¦ Pāri ¦ Paarid
 Les dates approchées ¦ Apytikslės datos ¦ Aptuvenie datumi ¦ Ligikaudsed kuupäevad
 Les mariages entre familles ¦ Santuokos tarp giminių ¦ Laulības starp dzimtām ¦ Abielud suguvõsade vahel
-Je n’ai pas compris de quoi tu parles : essaie avec « naissances », « décès », « âge au décès », « prénoms », « métiers », « d’où viennent », « migrations », « mois », « mariages entre familles »… ¦ Nesupratau, apie ką kalbi: pabandyk su „gimimai“, „mirtys“, „mirties amžius“, „vardai“, „profesijos“, „iš kur kilę“, „migracijos“, „mėnesiai“, „santuokos tarp giminių“… ¦ Es nesapratu, par ko tu runā: pamēģini ar “dzimšanas”, “nāves”, “miršanas vecums”, “vārdi”, “profesijas”, “no kurienes nāk”, “migrācijas”, “mēneši”, “laulības starp dzimtām”… ¦ Ma ei saanud aru, millest räägid: proovi sõnadega „sünnid“, „surmad“, „surmavanus“, „eesnimed“, „ametid“, „kust pärit“, „rännud“, „kuud“, „abielud suguvõsade vahel“…
+Je n’ai pas compris de quoi tu parles : essaie avec « naissances », « décès », « âge au décès », « prénoms », « métiers », « d’où viennent », « migrations », « mois », « mariages entre familles »… ¦ Nesupratau, apie ką kalbi: pabandyk su „gimimai“, „mirtys“, „mirties amžius“, „vardai“, „profesijos“, „iš kur kilę“, „migracijos“, „mėnesiai“, „santuokos tarp giminių“… ¦ Es nesapratu, par ko tu runā: pamēģini ar „dzimšanas“, „nāves“, „miršanas vecums“, „vārdi“, „profesijas“, „no kurienes nāk“, „migrācijas“, „mēneši“, „laulības starp dzimtām“… ¦ Ma ei saanud aru, millest räägid: proovi sõnadega „sünnid“, „surmad“, „surmavanus“, „eesnimed“, „ametid“, „kust pärit“, „rännud“, „kuud“, „abielud suguvõsade vahel“…
 Compris, mais ta base n’a pas assez de données pour ça (ou les filtres sont trop serrés). ¦ Supratau, bet tavo duomenų bazėje tam nepakanka duomenų (arba filtrai per griežti). ¦ Sapratu, bet tavā datubāzē tam nepietiek datu (vai filtri ir pārāk stingri). ¦ Sain aru, kuid sinu andmebaasis pole selleks piisavalt andmeid (või on filtrid liiga ranged).
 Je veux représenter… ¦ Noriu pavaizduoti… ¦ Es gribu attēlot… ¦ Tahan kujutada…
 ex. l’âge au décès selon le siècle ¦ pvz., mirties amžius pagal šimtmetį ¦ piem., miršanas vecums pa gadsimtiem ¦ nt surmavanus sajandi järgi
@@ -320,7 +320,7 @@ Les naissances selon le mois ¦ Gimimai pagal mėnesį ¦ Dzimšanas pa mēneši
 Les 12 mois autour d’un cercle : les saisons se voient tout de suite. ¦ 12 mėnesių aplink apskritimą: metų laikai matyti iškart. ¦ 12 mēneši pa apli: gadalaiki redzami uzreiz. ¦ 12 kuud ringis: aastaajad on kohe näha.
 Des colonnes, de janvier à décembre. ¦ Stulpeliai nuo sausio iki gruodžio. ¦ Stabiņi no janvāra līdz decembrim. ¦ Tulbad jaanuarist detsembrini.
 Une barre par vie : on voit qui a vécu en même temps. ¦ Po juostą kiekvienam gyvenimui: matai, kas gyveno tuo pačiu metu. ¦ Josla katrai dzīvei: redzi, kas dzīvoja vienlaikus. ¦ Üks riba elu kohta: näed, kes elasid samal ajal.
-Chaque date avec sa marge : « vers », « avant », « entre ». ¦ Kiekviena data su paklaida: „apie“, „prieš“, „tarp“. ¦ Katrs datums ar savu robežu: “ap”, “pirms”, “starp”. ¦ Iga kuupäev oma varuga: „umbes“, „enne“, „vahel“.
+Chaque date avec sa marge : « vers », « avant », « entre ». ¦ Kiekviena data su paklaida: „apie“, „prieš“, „tarp“. ¦ Katrs datums ar savu robežu: „ap“, „pirms“, „starp“. ¦ Iga kuupäev oma varuga: „umbes“, „enne“, „vahel“.
 Les noms en cercle, un trait par mariage entre deux familles. ¦ Pavardės ratu, po liniją kiekvienai santuokai tarp dviejų giminių. ¦ Uzvārdi aplī, līnija katrai laulībai starp divām dzimtām. ¦ Nimed ringis, üks joon iga kahe suguvõsa vahelise abielu kohta.
 Des flux entre familles : la largeur dit le nombre de mariages. ¦ Srautai tarp giminių: plotis rodo santuokų skaičių. ¦ Plūsmas starp dzimtām: platums rāda laulību skaitu. ¦ Vood suguvõsade vahel: laius näitab abielude arvu.
 L’âge au décès selon le siècle ¦ Mirties amžius pagal šimtmetį ¦ Miršanas vecums pa gadsimtiem ¦ Surmavanus sajandi järgi
@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Nėra asmenų su šiais duomenimis. 
 Aucune date avec un mois. ¦ Nėra datų su mėnesiu. ¦ Nav datumu ar mēnesi. ¦ Kuuga kuupäevi pole.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Po eilutę kiekvienai asmenų grupei: 1-oji ašis, 2-oji ašis (ir 3-ioji, jei nori), kiek. ¦ Rinda katrai personu grupai: 1. ass, 2. ass (un 3., ja gribi), cik. ¦ Üks rida isikute rühma kohta: 1. telg, 2. telg (ja 3., kui tahad), mitu.
 Porteur d’eau ¦ Vandenešys ¦ Ūdens nesējs ¦ Veekandja
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Po eilutę kiekvienam faktui: jo pavadinimas ir data taip, kaip užrašyta („apie 1750“, „iki 1802“, „tarp 1750 ir 1760“). ¦ Rinda katram faktam: tā nosaukums un datums, kā tas rakstīts (“ap 1750”, “pirms 1802”, “starp 1750 un 1760”). ¦ Üks rida fakti kohta: selle nimi ja kuupäev nii, nagu see on kirjas („umbes 1750“, „enne 1802“, „1750 ja 1760 vahel“).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Po eilutę kiekvienam faktui: jo pavadinimas ir data taip, kaip užrašyta („apie 1750“, „iki 1802“, „tarp 1750 ir 1760“). ¦ Rinda katram faktam: tā nosaukums un datums, kā tas rakstīts („ap 1750“, „pirms 1802“, „starp 1750 un 1760“). ¦ Üks rida fakti kohta: selle nimi ja kuupäev nii, nagu see on kirjas („umbes 1750“, „enne 1802“, „1750 ja 1760 vahel“).
 12 février 1745 ¦ 1745 m. vasario 12 d. ¦ 1745. gada 12. februāris ¦ 12. veebruar 1745
 mariée en 1745 ¦ ištekėjusi 1745 m. ¦ precējusies 1745. gadā ¦ abiellus 1745
 entre 1750 et 1756 ¦ tarp 1750 ir 1756 ¦ starp 1750 un 1756 ¦ 1750 ja 1756 vahel
@@ -427,7 +427,7 @@ Registres paroissiaux (baptêmes) ¦ Parapijų registrai (krikštai) ¦ Draudžu
 Trouvé en ligne ? ¦ Rasta internete? ¦ Atrasts tiešsaistē? ¦ Leitud internetist?
 Écrire aux archives départementales ¦ Rašyti departamento archyvui ¦ Rakstīt departamenta arhīvam ¦ Kirjuta departemangu arhiivile
 Noter la cote et la vue ¦ Užsirašyti šifrą ir vaizdą ¦ Pierakstīt šifru un skatu ¦ Märgi üles viit ja vaade
-Choisis l’image : Données → « 🖼 Choisir l’image… ». ¦ Pasirink paveikslėlį: Duomenys → „🖼 Pasirinkti paveikslėlį…“. ¦ Izvēlies attēlu: Dati → “🖼 Izvēlēties attēlu…”. ¦ Vali pilt: Andmed → „🖼 Vali pilt…“.
+Choisis l’image : Données → « 🖼 Choisir l’image… ». ¦ Pasirink paveikslėlį: Duomenys → „🖼 Pasirinkti paveikslėlį…“. ¦ Izvēlies attēlu: Dati → „🖼 Izvēlēties attēlu…“. ¦ Vali pilt: Andmed → „🖼 Vali pilt…“.
 La porte d’entrée ¦ Lauko durys ¦ Ārdurvis ¦ Välisuks
 refaite en 1902 ¦ perdirbtos 1902 m. ¦ pārtaisītas 1902. gadā ¦ uuesti tehtud 1902
 La chambre de Jean ¦ Jeano kambarys ¦ Žana istaba ¦ Jeani tuba
@@ -447,7 +447,7 @@ Mort au même lieu ? ¦ Mirė toje pačioje vietoje? ¦ Miris tajā pašā viet�
 🔀 Des parcours de ma base ¦ 🔀 Keliai iš mano duomenų bazės ¦ 🔀 Gaitas no manas datubāzes ¦ 🔀 Teekonnad minu andmebaasist
 Chaque personne passe d’une catégorie à l’autre. Choisis 2 ou 3 axes ; les plus fréquents gardent leur nom, les autres sont regroupés. ¦ Kiekvienas asmuo pereina iš vienos kategorijos į kitą. Pasirink 2 ar 3 ašis; dažniausios išlaiko pavadinimą, kitos sugrupuojamos. ¦ Katra persona pāriet no vienas kategorijas uz citu. Izvēlies 2 vai 3 asis; biežākās saglabā savu nosaukumu, pārējās tiek sagrupētas. ¦ Iga isik liigub ühest kategooriast teise. Vali 2 või 3 telge; sagedaseimad säilitavad oma nime, ülejäänud rühmitatakse.
 ⏳ Les dates approchées de ma base ¦ ⏳ Apytikslės datos iš mano duomenų bazės ¦ ⏳ Aptuvenie datumi no manas datubāzes ¦ ⏳ Ligikaudsed kuupäevad minu andmebaasist
-Les naissances et décès écrits « vers », « avant », « après », « entre » (et les dates sûres, si tu veux). ¦ Gimimai ir mirtys, užrašyti „apie“, „prieš“, „po“, „tarp“ (ir tikslios datos, jei nori). ¦ Dzimšanas un nāves, kas rakstītas “ap”, “pirms”, “pēc”, “starp” (un drošie datumi, ja gribi). ¦ Sünnid ja surmad, mis on kirjas „umbes“, „enne“, „pärast“, „vahel“ (ja kindlad kuupäevad, kui tahad).
+Les naissances et décès écrits « vers », « avant », « après », « entre » (et les dates sûres, si tu veux). ¦ Gimimai ir mirtys, užrašyti „apie“, „prieš“, „po“, „tarp“ (ir tikslios datos, jei nori). ¦ Dzimšanas un nāves, kas rakstītas „ap“, „pirms“, „pēc“, „starp“ (un drošie datumi, ja gribi). ¦ Sünnid ja surmad, mis on kirjas „umbes“, „enne“, „pärast“, „vahel“ (ja kindlad kuupäevad, kui tahad).
 Seulement les dates approchées ¦ Tik apytikslės datos ¦ Tikai aptuvenie datumi ¦ Ainult ligikaudsed kuupäevad
 Toutes les dates ¦ Visos datos ¦ Visi datumi ¦ Kõik kuupäevad
 📏 Des vies de ma base ¦ 📏 Gyvenimai iš mano duomenų bazės ¦ 📏 Dzīves no manas datubāzes ¦ 📏 Elud minu andmebaasist
@@ -483,15 +483,15 @@ Le 3e axe ¦ 3-ioji ašis ¦ 3. ass ¦ 3. telg
 Opacité des bandes ¦ Juostų nepermatomumas ¦ Joslu necaurredzamība ¦ Ribade läbipaistmatus
 Écart entre catégories ¦ Tarpas tarp kategorijų ¦ Atstarpe starp kategorijām ¦ Vahe kategooriate vahel
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Neaiškios datos (su paklaida: apie, prieš, tarp…) ¦ Nedroši datumi (ar savu robežu: ap, pirms, starp…) ¦ Ebakindlad kuupäevad (oma varuga: umbes, enne, vahel…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datos taip, kaip užrašytos: „apie 1750“ tampa paklaida, „iki 1802“ – rodykle į praeitį. ¦ Datumi, kā tie rakstīti: “ap 1750” kļūst par robežu, “pirms 1802” – par bultu uz pagātni. ¦ Kuupäevad nii, nagu need on kirjas: „umbes 1750“ muutub varuks, „enne 1802“ nooleks minevikku.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datos taip, kaip užrašytos: „apie 1750“ tampa paklaida, „iki 1802“ – rodykle į praeitį. ¦ Datumi, kā tie rakstīti: „ap 1750“ kļūst par robežu, „pirms 1802“ – par bultu uz pagātni. ¦ Kuupäevad nii, nagu need on kirjas: „umbes 1750“ muutub varuks, „enne 1802“ nooleks minevikku.
 Les faits ¦ Faktai ¦ Fakti ¦ Faktid
 Date (comme écrite) ¦ Data (kaip užrašyta) ¦ Datums (kā rakstīts) ¦ Kuupäev (nagu kirjas)
 Dessin de la marge ¦ Paklaidos piešinys ¦ Robežas zīmējums ¦ Varu joonis
 Barre pâle ¦ Blyški juosta ¦ Bāla josla ¦ Kahvatu riba
 Flou (de plus en plus clair) ¦ Išsiliejęs (vis šviesesnis) ¦ Izplūdis (arvien gaišāks) ¦ Hägune (järjest heledam)
 Trait avec des bords ¦ Linija su kraštais ¦ Līnija ar malām ¦ Joon servadega
-Marge de « vers » (années) ¦ „Apie“ paklaida (metai) ¦ “Ap” robeža (gadi) ¦ „Umbes“ varu (aastad)
-Portée de « avant » / « après » (années) ¦ „Prieš“ / „po“ aprėptis (metai) ¦ “Pirms” / “pēc” tvērums (gadi) ¦ „Enne“ / „pärast“ ulatus (aastad)
+Marge de « vers » (années) ¦ „Apie“ paklaida (metai) ¦ „Ap“ robeža (gadi) ¦ „Umbes“ varu (aastad)
+Portée de « avant » / « après » (années) ¦ „Prieš“ / „po“ aprėptis (metai) ¦ „Pirms“ / „pēc“ tvērums (gadi) ¦ „Enne“ / „pärast“ ulatus (aastad)
 Couleur des dates sûres ¦ Tikslių datų spalva ¦ Drošo datumu krāsa ¦ Kindlate kuupäevade värv
 Couleur des dates approchées ¦ Apytikslių datų spalva ¦ Aptuveno datumu krāsa ¦ Ligikaudsete kuupäevade värv
 Écrire la date telle quelle ¦ Rašyti datą tokią, kokia yra ¦ Rakstīt datumu, kā tas ir ¦ Kirjuta kuupäev nii, nagu see on
@@ -594,7 +594,7 @@ Il manque {z}, {x} ou {y} dans l’adresse. ¦ Adrese trūksta {z}, {x} arba {y}
 Seuls {z}, {x}, {y}, {-y} et {s} sont compris. ¦ Suprantami tik {z}, {x}, {y}, {-y} ir {s}. ¦ Saprot tikai {z}, {x}, {y}, {-y} un {s}. ¦ Mõistetakse ainult {z}, {x}, {y}, {-y} ja {s}.
 Cette adresse contient une clé : l’app n’en garde pas (elle se lirait en clair). Choisis un fond sans clé. ¦ Šiame adrese yra raktas: programėlė jo nesaugo (jis būtų matomas atvirai). Pasirink foną be rakto. ¦ Šajā adresē ir atslēga: lietotne to neglabā (tā būtu lasāma atklāti). Izvēlies pamatni bez atslēgas. ¦ See aadress sisaldab võtit: rakendus seda ei hoia (see oleks loetav avatekstina). Vali võtmeta aluskaart.
 Mon fond de carte ¦ Mano žemėlapio fonas ¦ Mana kartes pamatne ¦ Minu aluskaart
-Ajoute l’adresse de tuiles d’un site qui permet de s’en servir, sans clé. Le fond apparaît dans tous les menus de fonds, dans « Mes fonds de carte ». Pense à citer le site (ses conditions d’utilisation). ¦ Pridėk svetainės, kuri leidžia ja naudotis, plytelių adresą be rakto. Fonas atsiras visuose fonų meniu, skiltyje „Mano žemėlapių fonai“. Nepamiršk nurodyti svetainės (jos naudojimo sąlygų). ¦ Pievieno flīžu adresi no vietnes, kas atļauj to izmantot, bez atslēgas. Pamatne parādās visās pamatņu izvēlnēs, sadaļā “Manas kartes pamatnes”. Neaizmirsti norādīt vietni (tās lietošanas noteikumus). ¦ Lisa kasutamist lubava saidi kaardiruutude aadress, ilma võtmeta. Aluskaart ilmub kõigisse aluskaartide menüüdesse jaotises „Minu aluskaardid“. Ära unusta saiti (selle kasutustingimusi) viidata.
+Ajoute l’adresse de tuiles d’un site qui permet de s’en servir, sans clé. Le fond apparaît dans tous les menus de fonds, dans « Mes fonds de carte ». Pense à citer le site (ses conditions d’utilisation). ¦ Pridėk svetainės, kuri leidžia ja naudotis, plytelių adresą be rakto. Fonas atsiras visuose fonų meniu, skiltyje „Mano žemėlapių fonai“. Nepamiršk nurodyti svetainės (jos naudojimo sąlygų). ¦ Pievieno flīžu adresi no vietnes, kas atļauj to izmantot, bez atslēgas. Pamatne parādās visās pamatņu izvēlnēs, sadaļā „Manas kartes pamatnes“. Neaizmirsti norādīt vietni (tās lietošanas noteikumus). ¦ Lisa kasutamist lubava saidi kaardiruutude aadress, ilma võtmeta. Aluskaart ilmub kõigisse aluskaartide menüüdesse jaotises „Minu aluskaardid“. Ära unusta saiti (selle kasutustingimusi) viidata.
 ex. Carte topographique ¦ pvz., Topografinis žemėlapis ¦ piem., Topogrāfiskā karte ¦ nt Topograafiline kaart
 Adresse des tuiles ¦ Plytelių adresas ¦ Flīžu adrese ¦ Kaardiruutude aadress
 Sous-domaines {s} (facultatif) ¦ Subdomenai {s} (nebūtina) ¦ Apakšdomēni {s} (nav obligāti) ¦ Alamdomeenid {s} (valikuline)
@@ -645,7 +645,7 @@ Change les mots cherchés ou retire un filtre dans la colonne de gauche. ¦ Pake
 Repérer les pages qui semblent blanches et les photos prises deux fois ; rien ne change sans ton accord ¦ Rasti puslapius, kurie atrodo tušti, ir dukart nufotografuotas nuotraukas; be tavo sutikimo niekas nesikeičia ¦ Atrast lapas, kas šķiet tukšas, un divreiz uzņemtas fotogrāfijas; bez tavas piekrišanas nekas nemainās ¦ Leia lehed, mis tunduvad tühjad, ja kaks korda pildistatud fotod; ilma sinu nõusolekuta ei muutu midagi
 Pages blanches et doublons ¦ Tušti puslapiai ir dublikatai ¦ Tukšas lapas un dublikāti ¦ Tühjad lehed ja duplikaadid
 Depuis un registre en ligne (IIIF) ¦ Iš internetinio registro (IIIF) ¦ No tiešsaistes reģistra (IIIF) ¦ Veebiregistrist (IIIF)
-Beaucoup d’archives, de bibliothèques et Gallica publient leurs registres en IIIF. Colle l’adresse du « manifeste » (souvent …/manifest.json, parfois derrière un logo IIIF) : l’app télécharge les vues dans un nouveau recueil, une vue par page. ¦ Daug archyvų, bibliotekų ir Gallica skelbia savo registrus IIIF formatu. Įklijuok „manifesto“ adresą (dažnai …/manifest.json, kartais už IIIF logotipo): programėlė atsisiunčia vaizdus į naują rinkinį, po vaizdą puslapiui. ¦ Daudzi arhīvi, bibliotēkas un Gallica publicē savus reģistrus IIIF formātā. Ielīmē “manifesta” adresi (bieži …/manifest.json, dažreiz aiz IIIF logotipa): lietotne lejupielādē skatus jaunā krājumā, vienu skatu katrai lapai. ¦ Paljud arhiivid, raamatukogud ja Gallica avaldavad oma registreid IIIF-vormingus. Kleebi „manifesti“ aadress (sageli …/manifest.json, mõnikord IIIF-logo taga): rakendus laadib vaated uude kogumikku, üks vaade lehe kohta.
+Beaucoup d’archives, de bibliothèques et Gallica publient leurs registres en IIIF. Colle l’adresse du « manifeste » (souvent …/manifest.json, parfois derrière un logo IIIF) : l’app télécharge les vues dans un nouveau recueil, une vue par page. ¦ Daug archyvų, bibliotekų ir Gallica skelbia savo registrus IIIF formatu. Įklijuok „manifesto“ adresą (dažnai …/manifest.json, kartais už IIIF logotipo): programėlė atsisiunčia vaizdus į naują rinkinį, po vaizdą puslapiui. ¦ Daudzi arhīvi, bibliotēkas un Gallica publicē savus reģistrus IIIF formātā. Ielīmē „manifesta“ adresi (bieži …/manifest.json, dažreiz aiz IIIF logotipa): lietotne lejupielādē skatus jaunā krājumā, vienu skatu katrai lapai. ¦ Paljud arhiivid, raamatukogud ja Gallica avaldavad oma registreid IIIF-vormingus. Kleebi „manifesti“ aadress (sageli …/manifest.json, mõnikord IIIF-logo taga): rakendus laadib vaated uude kogumikku, üks vaade lehe kohta.
 Lecture du manifeste… ¦ Skaitomas manifestas… ¦ Nolasa manifestu… ¦ Manifesti lugemine…
 {n} vues ¦ Vaizdų: {n} ¦ {n} skati ¦ {n} vaadet
 Quelles vues ? ¦ Kurie vaizdai? ¦ Kuri skati? ¦ Millised vaated?
@@ -662,7 +662,7 @@ Je regarde les {n} photos… ¦ Žiūriu {n} nuotraukas… ¦ Aplūkoju {n} foto
 Faire ce qui est coché ¦ Atlikti tai, kas pažymėta ¦ Izpildīt atzīmēto ¦ Tee märgitu
 Rien à signaler : aucune page blanche, aucune photo en double. ¦ Nieko ypatingo: nėra tuščių puslapių, nėra pasikartojančių nuotraukų. ¦ Nekā īpaša: nav tukšu lapu, nav dubultu fotogrāfiju. ¦ Midagi ei leitud: tühje lehti ega topeltfotosid pole.
 Pages qui semblent blanches ¦ Puslapiai, kurie atrodo tušti ¦ Lapas, kas šķiet tukšas ¦ Lehed, mis tunduvad tühjad
-Cochées : elles seront marquées « Page blanche » (pas absentes : vides). ¦ Pažymėti: jie bus pažymėti „Tuščias puslapis“ (ne trūkstami: tušti). ¦ Atzīmētās: tās tiks atzīmētas kā “Tukša lapa” (nevis trūkstošas: tukšas). ¦ Märgitud: need märgitakse „Tühi leht“ (mitte puuduvad: tühjad).
+Cochées : elles seront marquées « Page blanche » (pas absentes : vides). ¦ Pažymėti: jie bus pažymėti „Tuščias puslapis“ (ne trūkstami: tušti). ¦ Atzīmētās: tās tiks atzīmētas kā „Tukša lapa“ (nevis trūkstošas: tukšas). ¦ Märgitud: need märgitakse „Tühi leht“ (mitte puuduvad: tühjad).
 Photos qui se ressemblent ¦ Panašios nuotraukos ¦ Līdzīgas fotogrāfijas ¦ Sarnased fotod
 Coche la photo à retirer du recueil (elle reste dans Médias). ¦ Pažymėk nuotrauką, kurią pašalinti iš rinkinio (ji lieka Medijoje). ¦ Atzīmē fotogrāfiju, ko izņemt no krājuma (tā paliek Medijos). ¦ Märgi foto, mis kogumikust eemaldada (see jääb Meediasse).
 {p} % pareilles ¦ {p} % panašios ¦ {p} % līdzīgas ¦ {p} % sarnased
@@ -687,7 +687,7 @@ Donation entre époux : ¼ en pleine propriété et ¾ en usufruit (usufruit est
 Donation entre époux : l’usufruit de tout (estimé à {p} % selon l’âge, art. 669 du CGI). ¦ Sutuoktinių dovanojimas: viso turto uzufruktas (įvertintas {p} % pagal amžių, CGI 669 str.). ¦ Laulāto dāvinājums: lietojuma tiesības uz visu (novērtētas {p} % pēc vecuma, CGI 669. pants). ¦ Abikaasade kinkimine: kasutusvaldus kogu varale (hinnatud {p} % vanuse järgi, CGI § 669).
 Les legs dépassent la quotité disponible : ils sont réduits au marc l’euro (art. 926). ¦ Testamentiniai palikimai viršija laisvai disponuojamą dalį: jie mažinami proporcingai (926 str.). ¦ Novēlējumi pārsniedz brīvi rīkojamo daļu: tos samazina proporcionāli (926. pants). ¦ Annakud ületavad vabalt käsutatava osa: neid vähendatakse proportsionaalselt (§ 926).
 Les donations hors part dépassent la quotité disponible : elles sont réduites (en vrai, de la plus récente à la plus ancienne, art. 923). ¦ Dovanojimai ne iš dalies viršija laisvai disponuojamą dalį: jie mažinami (iš tikrųjų nuo naujausio iki seniausio, 923 str.). ¦ Dāvinājumi ārpus daļas pārsniedz brīvi rīkojamo daļu: tos samazina (patiesībā no jaunākā uz vecāko, 923. pants). ¦ Osaväliselt tehtud kinkimised ületavad vabalt käsutatava osa: neid vähendatakse (tegelikult uusimast vanimani, § 923).
-Les héritiers reçoivent leur part en nue-propriété pour ce qui est en usufruit : la colonne « Usufruit » est la valeur gardée par le conjoint. ¦ Įpėdiniai gauna savo dalį nuogąja nuosavybe tam, kas yra uzufrukte: stulpelis „Uzufruktas“ – tai sutuoktinio išlaikoma vertė. ¦ Mantinieki saņem savu daļu kailīpašumā tam, kas ir lietojuma tiesībās: kolonna “Lietojuma tiesības” ir laulātā paturētā vērtība. ¦ Pärijad saavad oma osa paljaks omandiks selle pealt, mis on kasutusvalduses: veerg „Kasutusvaldus“ on abikaasale jääv väärtus.
+Les héritiers reçoivent leur part en nue-propriété pour ce qui est en usufruit : la colonne « Usufruit » est la valeur gardée par le conjoint. ¦ Įpėdiniai gauna savo dalį nuogąja nuosavybe tam, kas yra uzufrukte: stulpelis „Uzufruktas“ – tai sutuoktinio išlaikoma vertė. ¦ Mantinieki saņem savu daļu kailīpašumā tam, kas ir lietojuma tiesībās: kolonna „Lietojuma tiesības“ ir laulātā paturētā vērtība. ¦ Pärijad saavad oma osa paljaks omandiks selle pealt, mis on kasutusvalduses: veerg „Kasutusvaldus“ on abikaasale jääv väärtus.
 Séparation de biens : chacun garde ses biens ; la succession = les biens du défunt. ¦ Turto atskyrimas: kiekvienas išlaiko savo turtą; palikimas = mirusiojo turtas. ¦ Mantas šķirtība: katrs patur savu mantu; mantojums = mirušā manta. ¦ Varalahusus: kumbki hoiab oma vara; pärand = pärandaja vara.
 Communauté universelle avec attribution intégrale : tout va au conjoint ; les héritiers recevront au second décès (sauf action en retranchement d’un enfant d’un autre lit). ¦ Visuotinė bendrija su viso turto priskyrimu: viskas atitenka sutuoktiniui; įpėdiniai gaus po antrojo mirties (išskyrus kito santuokos vaiko ieškinį dėl sumažinimo). ¦ Vispārēja kopība ar pilnīgu piešķiršanu: viss pāriet laulātajam; mantinieki saņems pēc otrās nāves (izņemot cita laulības bērna prasību par samazināšanu). ¦ Üldine ühisvara täieliku üleandmisega: kõik läheb abikaasale; pärijad saavad teise surma järel (välja arvatud teisest abielust lapse vähendamisnõue).
 Communauté universelle sans attribution : la moitié de tout au conjoint, l’autre moitié est la succession. ¦ Visuotinė bendrija be priskyrimo: pusė viso turto sutuoktiniui, kita pusė – palikimas. ¦ Vispārēja kopība bez piešķiršanas: puse no visa laulātajam, otra puse ir mantojums. ¦ Üldine ühisvara ilma üleandmiseta: pool kõigest abikaasale, teine pool on pärand.
@@ -722,7 +722,7 @@ usufruit de {u} ¦ {u} uzufruktas ¦ lietojuma tiesības uz {u} ¦ kasutusvaldus
 Les hypothèses côte à côte ¦ Prielaidos greta ¦ Pieņēmumi blakus ¦ Eeldused kõrvuti
 Calcul principal ¦ Pagrindinis skaičiavimas ¦ Galvenais aprēķins ¦ Põhiarvutus
 Comparer avec l’acte de notoriété ¦ Palyginti su paveldėtojų notariniu aktu ¦ Salīdzināt ar mantinieku notariālo aktu ¦ Võrdle pärijate notariaalse aktiga
-Colle la liste des héritiers de l’acte (un par ligne, avec sa part : « Jean MAZAUD 1/4 », « 25 % », « la moitié ») : l’app compare avec son calcul. ¦ Įklijuok įpėdinių sąrašą iš akto (po vieną eilutėje, su dalimi: „Jean MAZAUD 1/4“, „25 %“, „pusė“): programėlė palygina su savo skaičiavimu. ¦ Ielīmē mantinieku sarakstu no akta (pa vienam rindā, ar daļu: “Jean MAZAUD 1/4”, “25 %”, “puse”): lietotne salīdzina ar savu aprēķinu. ¦ Kleebi aktist pärijate loend (üks real, koos osaga: „Jean MAZAUD 1/4“, „25 %“, „pool“): rakendus võrdleb oma arvutusega.
+Colle la liste des héritiers de l’acte (un par ligne, avec sa part : « Jean MAZAUD 1/4 », « 25 % », « la moitié ») : l’app compare avec son calcul. ¦ Įklijuok įpėdinių sąrašą iš akto (po vieną eilutėje, su dalimi: „Jean MAZAUD 1/4“, „25 %“, „pusė“): programėlė palygina su savo skaičiavimu. ¦ Ielīmē mantinieku sarakstu no akta (pa vienam rindā, ar daļu: „Jean MAZAUD 1/4“, „25 %“, „puse“): lietotne salīdzina ar savu aprēķinu. ¦ Kleebi aktist pärijate loend (üks real, koos osaga: „Jean MAZAUD 1/4“, „25 %“, „pool“): rakendus võrdleb oma arvutusega.
 différent ¦ skiriasi ¦ atšķiras ¦ erinev
 pas dans l’acte ¦ nėra akte ¦ nav aktā ¦ aktis puudub
 part illisible ¦ neįskaitoma dalis ¦ nesalasāma daļa ¦ loetamatu osa
@@ -805,7 +805,7 @@ Le total ne fait pas 1 : il manque sans doute des personnes. ¦ Suma nesudaro 1:
 🗂 Suivi des héritiers ¦ 🗂 Įpėdinių stebėjimas ¦ 🗂 Mantinieku uzraudzība ¦ 🗂 Pärijate jälgimine
 conjoint (exonéré) ¦ sutuoktinis (atleistas) ¦ laulātais (atbrīvots) ¦ abikaasa (maksuvaba)
 frère ou sœur ¦ brolis ar sesuo ¦ brālis vai māsa ¦ vend või õde
-neveu ou nièce ¦ sūnėnas ar dukterėčia ¦ brāļadēls vai māsasmeita ¦ vennapoeg või õetütar
+neveu ou nièce ¦ sūnėnas ar dukterėčia ¦ brāļa vai māsas bērns ¦ õe- või vennapoeg või -tütar
 parent jusqu’au 4e degré ¦ giminaitis iki 4 laipsnio ¦ radinieks līdz 4. pakāpei ¦ sugulane kuni 4. astmeni
 Légitime (né du mariage) ¦ Santuokinis (gimęs santuokoje) ¦ Laulības (dzimis laulībā) ¦ Abieluline (sündinud abielus)
 Naturel (parents non mariés) ¦ Nesantuokinis (tėvai nesusituokę) ¦ Ārlaulības (vecāki nav precējušies) ¦ Abieluväline (vanemad pole abielus)
@@ -860,14 +860,14 @@ Les autres lectures : {v} ¦ Kiti skaitymai: {v} ¦ Pārējie lasījumi: {v} ¦ 
 Ce passage ¦ Ši ištrauka ¦ Šis fragments ¦ See lõik
 Les lectures disent ¦ Skaitymai sako ¦ Lasījumi saka ¦ Lugemised ütlevad
 Le texte fusionné est vide. ¦ Sujungtas tekstas tuščias. ¦ Apvienotais teksts ir tukšs. ¦ Liidetud tekst on tühi.
-Avant « Fusion des lectures » ¦ Prieš „Skaitymų sujungimą“ ¦ Pirms “Lasījumu apvienošanas” ¦ Enne „Lugemiste liitmist“
+Avant « Fusion des lectures » ¦ Prieš „Skaitymų sujungimą“ ¦ Pirms „Lasījumu apvienošanas“ ¦ Enne „Lugemiste liitmist“
 Fusion gardée dans 🕘 Versions (une lecture de plus). ¦ Sujungimas išsaugotas 🕘 Versijose (dar vienas skaitymas). ¦ Apvienojums saglabāts 🕘 Versijās (vēl viens lasījums). ¦ Liitmine säilitatud 🕘 Versioonides (üks lugemine juurde).
 OCR (texte imprimé) ¦ OCR (spausdintas tekstas) ¦ OCR (drukāts teksts) ¦ OCR (trükitud tekst)
 Fusion des lectures ¦ Skaitymų sujungimas ¦ Lasījumu apvienošana ¦ Lugemiste liitmine
 À ne pas lire ¦ Neskaityti ¦ Nelasīt ¦ Mitte lugeda
 Mention en marge ¦ Paraštės įrašas ¦ Piezīme malā ¦ Ääremärkus
 Note ajoutée ¦ Pridėta pastaba ¦ Pievienota piezīme ¦ Lisatud märkus
-Ce qu’est cette zone : « ⛔ À ne pas lire » est sautée par la lecture automatique et les exports ; les autres donnent l’ordre de lecture et la sorte de bloc (ALTO, PAGE) ¦ Kas yra ši zona: „⛔ Neskaityti“ praleidžiama automatinio skaitymo ir eksporto metu; kitos nurodo skaitymo tvarką ir bloko rūšį (ALTO, PAGE) ¦ Kas ir šī zona: “⛔ Nelasīt” tiek izlaista automātiskajā lasīšanā un eksportos; pārējās nosaka lasīšanas secību un bloka veidu (ALTO, PAGE) ¦ Mis see ala on: „⛔ Mitte lugeda“ jäetakse automaatsel lugemisel ja eksportides vahele; teised määravad lugemisjärjekorra ja ploki liigi (ALTO, PAGE)
+Ce qu’est cette zone : « ⛔ À ne pas lire » est sautée par la lecture automatique et les exports ; les autres donnent l’ordre de lecture et la sorte de bloc (ALTO, PAGE) ¦ Kas yra ši zona: „⛔ Neskaityti“ praleidžiama automatinio skaitymo ir eksporto metu; kitos nurodo skaitymo tvarką ir bloko rūšį (ALTO, PAGE) ¦ Kas ir šī zona: „⛔ Nelasīt“ tiek izlaista automātiskajā lasīšanā un eksportos; pārējās nosaka lasīšanas secību un bloka veidu (ALTO, PAGE) ¦ Mis see ala on: „⛔ Mitte lugeda“ jäetakse automaatsel lugemisel ja eksportides vahele; teised määravad lugemisjärjekorra ja ploki liigi (ALTO, PAGE)
 La comparaison des lectures n’est pas chargée. ¦ Skaitymų palyginimas neįkeltas. ¦ Lasījumu salīdzināšana nav ielādēta. ¦ Lugemiste võrdlus pole laaditud.
 Texte fusionné (à relire) ¦ Sujungtas tekstas (peržiūrėti) ¦ Apvienotais teksts (jāpārskata) ¦ Liidetud tekst (üle vaadata)
 Lectures fusionnées dans le texte. ¦ Skaitymai sujungti į tekstą. ¦ Lasījumi apvienoti tekstā. ¦ Lugemised liideti tekstiks.
@@ -877,7 +877,7 @@ Adresse introuvable (erreur {code}). ¦ Adresas nerastas (klaida {code}). ¦ Adr
 Adresse refusée : seulement une adresse publique en http ou https. ¦ Adresas atmestas: tik viešas http arba https adresas. ¦ Adrese noraidīta: tikai publiska http vai https adrese. ¦ Aadress keelatud: ainult avalik http- või https-aadress.
 Le site ne répond pas : {err} ¦ Svetainė neatsako: {err} ¦ Vietne neatbild: {err} ¦ Sait ei vasta: {err}
 Ce n’est pas un manifeste IIIF (pas du JSON). ¦ Tai ne IIIF manifestas (ne JSON). ¦ Tas nav IIIF manifests (nav JSON). ¦ See pole IIIF-manifest (pole JSON).
-Ce n’est pas un manifeste IIIF : colle l’adresse du « manifest » (souvent …/manifest.json). ¦ Tai ne IIIF manifestas: įklijuok „manifest“ adresą (dažnai …/manifest.json). ¦ Tas nav IIIF manifests: ielīmē “manifest” adresi (bieži …/manifest.json). ¦ See pole IIIF-manifest: kleebi „manifest“-i aadress (sageli …/manifest.json).
+Ce n’est pas un manifeste IIIF : colle l’adresse du « manifest » (souvent …/manifest.json). ¦ Tai ne IIIF manifestas: įklijuok „manifest“ adresą (dažnai …/manifest.json). ¦ Tas nav IIIF manifests: ielīmē „manifest“ adresi (bieži …/manifest.json). ¦ See pole IIIF-manifest: kleebi „manifest“-i aadress (sageli …/manifest.json).
 Aucune image dans ce manifeste. ¦ Šiame manifeste nėra paveikslėlių. ¦ Šajā manifestā nav attēlu. ¦ Selles manifestis pole pilte.
 Registre en ligne ¦ Internetinis registras ¦ Tiešsaistes reģistrs ¦ Veebiregister
 Colle l’adresse du registre en ligne. ¦ Įklijuok internetinio registro adresą. ¦ Ielīmē tiešsaistes reģistra adresi. ¦ Kleebi veebiregistri aadress.

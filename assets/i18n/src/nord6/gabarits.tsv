@@ -4,14 +4,14 @@ Choisis la sorte d’acte (en haut) : chaque sorte a ses cases. ¦ Pasirink doku
 On dirait : {x}. Utiliser ce gabarit ? ¦ Panašu į: {x}. Naudoti šį šabloną? ¦ Izskatās pēc: {x}. Izmantot šo veidni? ¦ Paistab olevat: {x}. Kas kasutada seda malli?
 Cases remplies : {a}/{b} · vérifiées : {c} ¦ Užpildyti laukeliai: {a}/{b} · patikrinti: {c} ¦ Aizpildītie lauki: {a}/{b} · pārbaudīti: {c} ¦ Täidetud lahtrid: {a}/{b} · kontrollitud: {c}
 Gabarit ¦ Šablonas ¦ Veidne ¦ Mall
-Vert : rempli par « 🧭 Repérer », à vérifier · Entrée : ✓ vérifié · un clic sur « l. 3 » montre le passage. ¦ Žalia: užpildė „🧭 Atpažinti“, reikia patikrinti · Enter: ✓ patikrinta · spustelėjus „3 eil.“ parodoma vieta. ¦ Zaļš: aizpildīja “🧭 Atrast”, jāpārbauda · Enter: ✓ pārbaudīts · klikšķis uz “3. r.” parāda vietu. ¦ Roheline: täitis „🧭 Leia“, kontrollida · Enter: ✓ kontrollitud · klõps „r. 3“ peal näitab kohta.
+Vert : rempli par « 🧭 Repérer », à vérifier · Entrée : ✓ vérifié · un clic sur « l. 3 » montre le passage. ¦ Žalia: užpildė „🧭 Atpažinti“, reikia patikrinti · Enter: ✓ patikrinta · spustelėjus „3 eil.“ parodoma vieta. ¦ Zaļš: aizpildīja „🧭 Atrast“, jāpārbauda · Enter: ✓ pārbaudīts · klikšķis uz „3. r.“ parāda vietu. ¦ Roheline: täitis „🧭 Leia“, kontrollida · Enter: ✓ kontrollitud · klõps „r. 3“ peal näitab kohta.
 Date du baptême ¦ Krikšto data ¦ Kristību datums ¦ Ristimise kuupäev
 Père, métier ¦ Tėvas, profesija ¦ Tēvs, nodarbošanās ¦ Isa, amet
 Officier de l’état civil ¦ Civilinės metrikacijos pareigūnas ¦ Dzimtsarakstu amatpersona ¦ Perekonnaseisuametnik
 Parents de l’époux ¦ Jaunikio tėvai ¦ Līgavaiņa vecāki ¦ Peigmehe vanemad
 Parents de l’épouse ¦ Nuotakos tėvai ¦ Līgavas vecāki ¦ Pruudi vanemad
 Contrat de mariage ¦ Vedybų sutartis ¦ Laulības līgums ¦ Abieluleping
-Publications ¦ Užsakai ¦ Uzsaukumi ¦ Kuulutused
+Publications ¦ Publikacijos ¦ Publikācijas ¦ Väljaanded
 Décédé le ¦ Mirė ¦ Miris ¦ Surnud
 Déclarants ¦ Pareiškėjai ¦ Paziņotāji ¦ Teatajad
 Date d’inhumation ¦ Laidojimo data ¦ Apbedīšanas datums ¦ Matmise kuupäev

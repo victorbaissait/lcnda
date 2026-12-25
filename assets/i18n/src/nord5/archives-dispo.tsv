@@ -13,7 +13,7 @@ Peut-être en ligne (d’après {source}, à confirmer) : année lue dans un ext
 la table ¦ tablica ¦ tabela
 Date approximative : la fourchette {from}–{to} chevauche la limite ({until}). ¦ Približan datum: raspon {from}–{to} preklapa se s granicom ({until}). ¦ Približen datum: razpon {from}–{to} se prekriva z mejo ({until}).
 La date est à 2 ans de la limite ({until}) : le registre est peut-être en ligne depuis. ¦ Datum je 2 godine od granice ({until}): matica je možda u međuvremenu na mreži. ¦ Datum je 2 leti od meje ({until}): matična knjiga je morda medtem na spletu.
-Acte de plus de 100 ans, mais la limite de ce département n’est pas encore vérifiée : jamais « en ligne » sans source. ¦ Akt stariji od 100 godina, ali granica za ovaj departman još nije provjerena: nikad „na mreži“ bez izvora. ¦ Listina, starejša od 100 let, a meja tega departmaja še ni preverjena: nikoli „na spletu“ brez vira.
+Acte de plus de 100 ans, mais la limite de ce département n’est pas encore vérifiée : jamais « en ligne » sans source. ¦ Akt stariji od 100 godina, ali granica za ovaj departman još nije provjerena: nikad „na mreži” bez izvora. ¦ Listina, starejša od 100 let, a meja tega departmaja še ni preverjena: nikoli „na spletu“ brez vira.
 Trop récent pour être en ligne : la limite de ce département est {until}. ¦ Prenov da bi bio na mreži: granica za ovaj departman je {until}. ¦ Prenov, da bi bil na spletu: meja tega departmaja je {until}.
 Trop récent pour être en ligne (et la limite de ce département n’est pas encore vérifiée). ¦ Prenov da bi bio na mreži (a granica za ovaj departman još nije provjerena). ¦ Prenov, da bi bil na spletu (meja tega departmaja pa še ni preverjena).
 L’état civil parisien d’avant 1860 a brûlé en 1871 : chercher dans l’état civil reconstitué (Archives de Paris). ¦ Pariške matice prije 1860. izgorjele su 1871.: traži u rekonstruiranim maticama (Archives de Paris). ¦ Pariške matične knjige pred letom 1860 so zgorele leta 1871: išči v rekonstruiranih knjigah (Archives de Paris).
@@ -32,7 +32,7 @@ source secondaire ¦ sekundarni izvor ¦ sekundarni vir
 année lue dans un extrait de recherche, pas encore confirmée ¦ godina pročitana u isječku pretrage, još nije potvrđena ¦ leto, prebrano v izseku iskanja, še ni potrjeno
 corrigé par toi ¦ ispravio si ti ¦ popravil(a) si ti
 Limite des {acts} ({dept}) : pas encore vérifiée. ¦ Granica za {acts} ({dept}): još nije provjerena. ¦ Meja za {acts} ({dept}): še ni preverjena.
-75 ans : acte de {date} → communicable à tous le {open}. Ce jour-là, la pastille devient « 📮 À demander » toute seule. ¦ 75 godina: akt od {date} → dostupan svima {open}. Tog dana oznaka sama postaje „📮 Zatražiti“. ¦ 75 let: listina z dne {date} → dostopna vsem {open}. Tisti dan se oznaka sama spremeni v „📮 Zaprositi“.
+75 ans : acte de {date} → communicable à tous le {open}. Ce jour-là, la pastille devient « 📮 À demander » toute seule. ¦ 75 godina: akt od {date} → dostupan svima {open}. Tog dana oznaka sama postaje „📮 Zatražiti”. ¦ 75 let: listina z dne {date} → dostopna vsem {open}. Tisti dan se oznaka sama spremeni v „📮 Zaprositi“.
 75 ans passés : l’acte est communicable à tous depuis le {open}. ¦ Više od 75 godina: akt je svima dostupan od {open}. ¦ Več kot 75 let: listina je dostopna vsem od {open}.
 Un acte de décès est communicable à tous, tout de suite. ¦ Smrtovnica je svima odmah dostupna. ¦ Mrliški list je takoj dostopen vsem.
 À qui demander : ¦ Koga pitati: ¦ Koga prositi:
@@ -62,13 +62,13 @@ La limite des {acts} ({dept}) passe avant {year} chez toi. ¦ Kod tebe granica z
 Seulement cette commune manque ¦ Nedostaje samo ova općina ¦ Manjka samo ta občina
 Exception pour {commune}, la limite du département ne bouge pas. ¦ Iznimka za {commune}; granica departmana se ne mijenja. ¦ Izjema za {commune}; meja departmaja ostane.
 Je n’ai pas trouvé l’acte dans le registre ¦ Nisam pronašao akt u matici ¦ Listine nisem našel v matični knjigi
-La limite ne bouge pas ; c’est noté (« cherché, pas trouvé »). ¦ Granica se ne mijenja; bilježi se („traženo, nije pronađeno“). ¦ Meja ostane; zapiše se („iskano, ni najdeno“).
+La limite ne bouge pas ; c’est noté (« cherché, pas trouvé »). ¦ Granica se ne mijenja; bilježi se („traženo, nije pronađeno”). ¦ Meja ostane; zapiše se („iskano, ni najdeno“).
 Noté : cherché, pas trouvé dans le registre ¦ Zabilježeno: traženo, nije pronađeno u matici ¦ Zapisano: iskano, ni najdeno v matični knjigi
 ✗ Noté : pas en ligne ({place}) ¦ ✗ Zabilježeno: nije na mreži ({place}) ¦ ✗ Zapisano: ni na spletu ({place})
 Où montrer les pastilles ¦ Gdje prikazati oznake ¦ Kje prikazati oznake
 🗂 Archives en ligne par département ¦ 🗂 Arhivi na mreži po departmanima ¦ 🗂 Arhivi na spletu po departmajih
-Table livrée avec l’app (vérifiée le {date}), complétée par tes corrections. Une ligne sans source n’existe pas : le département est alors « à vérifier ». ¦ Tablica isporučena s aplikacijom (provjerena {date}), dopunjena tvojim ispravcima. Redak bez izvora ne postoji: departman je tada „za provjeru“. ¦ Tabela, priložena aplikaciji (preverjena {date}), dopolnjena s tvojimi popravki. Vrstice brez vira ni: departma je takrat „za preveriti“.
-La table des limites n’est pas encore livrée avec cette version : tout est « à vérifier », sauf ce que tu notes toi-même. ¦ Tablica granica još ne dolazi s ovom verzijom: sve je „za provjeru“, osim onoga što sam zabilježiš. ¦ Tabela mej še ni priložena tej različici: vse je „za preveriti“, razen tistega, kar zapišeš sam.
+Table livrée avec l’app (vérifiée le {date}), complétée par tes corrections. Une ligne sans source n’existe pas : le département est alors « à vérifier ». ¦ Tablica isporučena s aplikacijom (provjerena {date}), dopunjena tvojim ispravcima. Redak bez izvora ne postoji: departman je tada „za provjeru”. ¦ Tabela, priložena aplikaciji (preverjena {date}), dopolnjena s tvojimi popravki. Vrstice brez vira ni: departma je takrat „za preveriti“.
+La table des limites n’est pas encore livrée avec cette version : tout est « à vérifier », sauf ce que tu notes toi-même. ¦ Tablica granica još ne dolazi s ovom verzijom: sve je „za provjeru”, osim onoga što sam zabilježiš. ¦ Tabela mej še ni priložena tej različici: vse je „za preveriti“, razen tistega, kar zapišeš sam.
 🔎 Département… ¦ 🔎 Departman… ¦ 🔎 Departma…
 En ligne jusqu’à ¦ Na mreži do ¦ Na spletu do
 Page officielle qui le dit ¦ Službena stranica koja to navodi ¦ Uradna stran, ki to navaja
@@ -99,7 +99,7 @@ Ses actes aux archives ¦ Akti u arhivu ¦ Listine v arhivu
 Les actes n’ont pas pu être lus. ¦ Akte nije bilo moguće pročitati. ¦ Listin ni bilo mogoče prebrati.
 {n} de ta base sont en ligne et pas encore liés à une source. ¦ {n} iz tvoje baze na mreži je i još nije povezano s izvorom. ¦ {n} iz tvoje baze je na spletu in še ni povezanih z virom.
 Aussi : {maybe} peut-être en ligne · {ask} à demander · {verify} à vérifier ¦ Također: {maybe} možda na mreži · {ask} zatražiti · {verify} provjeriti ¦ Tudi: {maybe} morda na spletu · {ask} zaprositi · {verify} preveriti
-La table des limites n’est pas encore livrée : aucun acte ne peut être « en ligne » sans source. ¦ Tablica granica još nije isporučena: nijedan akt ne može biti „na mreži“ bez izvora. ¦ Tabela mej še ni priložena: nobena listina ne more biti „na spletu“ brez vira.
+La table des limites n’est pas encore livrée : aucun acte ne peut être « en ligne » sans source. ¦ Tablica granica još nije isporučena: nijedan akt ne može biti „na mreži” bez izvora. ¦ Tabela mej še ni priložena: nobena listina ne more biti „na spletu“ brez vira.
 Actes en ligne à aller voir ¦ Akti na mreži za pogledati ¦ Listine na spletu za ogled
 La pastille 🏛 dit, pour chaque acte, s’il est en ligne aux archives (d’après une limite vérifiée du département), à demander (et à qui), ou réservé. Un acte en ligne sort de cette liste. ¦ Oznaka 🏛 za svaki akt kaže je li na mreži u arhivu (prema provjerenoj granici departmana), treba li ga zatražiti (i od koga) ili je ograničen. Akt koji je na mreži izlazi s ovog popisa. ¦ Oznaka 🏛 za vsako listino pove, ali je na spletu v arhivu (po preverjeni meji departmaja), jo je treba zaprositi (in koga) ali je omejena. Listina, ki je na spletu, izgine s tega seznama.
 Actes ¦ Akti ¦ Listine
@@ -116,14 +116,14 @@ registres paroissiaux ¦ župne matice ¦ župnijske matične knjige
 Pastilles sur les fiches ¦ Oznake na karticama ¦ Oznake na karticah
 à côté de chaque naissance, baptême, mariage, décès, sépulture ¦ uz svako rođenje, krštenje, vjenčanje, smrt, ukop ¦ ob vsakem rojstvu, krstu, poroki, smrti, pokopu
 Pastilles dans la Chronologie ¦ Oznake u Kronologiji ¦ Oznake v Kronologiji
-Colonne « 🏛 Archives » dans la liste des Événements ¦ Stupac „🏛 Arhiv“ na popisu Događaja ¦ Stolpec „🏛 Arhiv“ na seznamu Dogodkov
+Colonne « 🏛 Archives » dans la liste des Événements ¦ Stupac „🏛 Arhiv” na popisu Događaja ¦ Stolpec „🏛 Arhiv“ na seznamu Dogodkov
 Cacher la pastille quand l’acte est déjà lié ¦ Sakrij oznaku kad je akt već povezan ¦ Skrij oznako, ko je listina že povezana
-sinon : petite « 🟢 ✓ lié » ¦ inače: mala „🟢 ✓ povezano“ ¦ sicer: majhna „🟢 ✓ povezano“
-Widget « 🏛 Actes en ligne à aller voir » : ancêtres directs seulement ¦ Widget „🏛 Akti na mreži za pogledati“: samo izravni preci ¦ Pripomoček „🏛 Listine na spletu za ogled“: samo neposredni predniki
+sinon : petite « 🟢 ✓ lié » ¦ inače: mala „🟢 ✓ povezano” ¦ sicer: majhna „🟢 ✓ povezano“
+Widget « 🏛 Actes en ligne à aller voir » : ancêtres directs seulement ¦ Widget „🏛 Akti na mreži za pogledati”: samo izravni preci ¦ Pripomoček „🏛 Listine na spletu za ogled“: samo neposredni predniki
 Vérifiés ¦ Provjereni ¦ Preverjeni
 Corrigés par moi ¦ Ispravio sam ja ¦ Popravil(a) sem jaz
 Actes en ligne aux archives ¦ Akti na mreži u arhivima ¦ Listine na spletu v arhivih
-Une pastille sur chaque naissance, baptême, mariage, décès et sépulture : en ligne, à demander (et à qui), réservé, à vérifier. Jamais « en ligne » sans une limite sourcée. ¦ Oznaka na svakom rođenju, krštenju, vjenčanju, smrti i ukopu: na mreži, zatražiti (i od koga), ograničeno, provjeriti. Nikad „na mreži“ bez granice s izvorom. ¦ Oznaka pri vsakem rojstvu, krstu, poroki, smrti in pokopu: na spletu, zaprositi (in koga), omejeno, preveriti. Nikoli „na spletu“ brez meje z virom.
+Une pastille sur chaque naissance, baptême, mariage, décès et sépulture : en ligne, à demander (et à qui), réservé, à vérifier. Jamais « en ligne » sans une limite sourcée. ¦ Oznaka na svakom rođenju, krštenju, vjenčanju, smrti i ukopu: na mreži, zatražiti (i od koga), ograničeno, provjeriti. Nikad „na mreži” bez granice s izvorom. ¦ Oznaka pri vsakem rojstvu, krstu, poroki, smrti in pokopu: na spletu, zaprositi (in koga), omejeno, preveriti. Nikoli „na spletu“ brez meje z virom.
 Correction introuvable. ¦ Ispravka nije pronađena. ¦ Popravka ni mogoče najti.
 Type d’acte inconnu. ¦ Nepoznata vrsta akta. ¦ Neznana vrsta listine.
 Année incorrecte. ¦ Neispravna godina. ¦ Napačno leto.

@@ -258,7 +258,7 @@ Notaires (contrats de mariage) ¦ Noterler (evlilik sözleşmeleri)
 Recensements 1836-1936 ¦ Nüfus sayımları 1836-1936
 Registres matricules ¦ Askerlik kayıt defterleri
 Visite à Arnac-la-Poste ¦ Arnac-la-Poste ziyareti
-Terrain ¦ Saha çalışması
+Terrain ¦ Arazi
 Mon idée ¦ Fikrim
 Ajoute des branches (et, à côté, leurs idées). ¦ Dallar ekle (ve yanlarına fikirlerini).
 Carte mentale « {name} » : {n} branches. ¦ Zihin haritası “{name}”: {n} dal.
@@ -292,7 +292,7 @@ Anneaux d’avancement : {n} objectifs, de {a} à {b} %. ¦ İlerleme halkaları
 Grands-parents trouvés ¦ Bulunan büyükanne ve büyükbabalar
 Actes de naissance sourcés ¦ Kaynaklı doğum belgeleri
 Photos identifiées ¦ Tanımlanmış fotoğraflar
-Quadrisaïeuls ¦ Dördüncü kuşak büyükanne ve büyükbabalar
+Quadrisaïeuls ¦ Büyük büyük büyük büyükanne ve büyükbabalar
 Génération 6 ¦ Kuşak 6
 Génération 7 ¦ Kuşak 7
 Génération +4 ¦ Kuşak +4
@@ -1366,7 +1366,7 @@ Le nom et le nombre ¦ Ad ve sayı
 Les parrains, marraines et filleuls ¦ Vaftiz babaları, vaftiz anneleri ve vaftiz çocukları
 Parrain ou marraine (Prénom NOM) ¦ Vaftiz babası ya da vaftiz annesi (Ad SOYADI)
 Filleul ou filleule (Prénom NOM) ¦ Vaftiz çocuğu (Ad SOYADI)
-Lien (grand-père, oncle…) ¦ Bağ (büyükbaba, amca…)
+Lien (grand-père, oncle…) ¦ Bağ (büyükbaba, amca, dayı…)
 Année de naissance (parrain) ¦ Doğum yılı (vaftiz babası/annesi)
 Année de naissance (filleul) ¦ Doğum yılı (vaftiz çocuğu)
 Prénoms au plus (lignes) ¦ En fazla ad sayısı (satır)

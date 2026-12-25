@@ -670,7 +670,7 @@ Source indirecte ¦ Dolaylı kaynak
 Source directe ¦ Doğrudan kaynak
 Sources concordantes ¦ Uyumlu kaynaklar
 Faible ¦ Düşük
-Moyenne ¦ Orta
+Moyenne ¦ Ortalama
 Forte ¦ Yüksek
 Ce qui est complet ¦ Tam olanlar
 Ce qui est incomplet ¦ Eksik olanlar
@@ -969,7 +969,7 @@ Fiche ¦ Kart
 Famille ¦ Aile
 Vie ¦ Yaşam
 Bagues et marques ¦ Halkalar ve işaretler
-Observations ¦ Gözlemler
+Observations ¦ Açıklamalar
 Santé ¦ Sağlık
 Sans section ¦ Bölümsüz
 Sections de la fiche ¦ Kartın bölümleri
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Veteriner
 Santé (texte) ¦ Sağlık (metin)
 Vaccins et traitements ¦ Aşılar ve tedaviler
 Les moments de sa vie ¦ Hayatının anları
-Caractère ¦ Mizaç
+Caractère ¦ Yazı karakteri
 Son histoire ¦ Hikâyesi
 Photos et documents ¦ Fotoğraflar ve belgeler
 Case oui / non ¦ Evet / hayır kutusu
@@ -1141,8 +1141,8 @@ Stérilisé(e) ¦ Kısırlaştırılmış
 Cause du décès ¦ Ölüm nedeni
 À compléter avec « ✎ Modifier ». ¦ “✎ Düzenle” ile tamamlanacak.
 Coefficient de Wright, d’après les ancêtres connus ¦ Wright katsayısı, bilinen atalara göre
-consanguinité : ¦ akrabalı üreme:
-Consanguinité ¦ Akrabalı üreme
+consanguinité : ¦ akraba evliliği:
+Consanguinité ¦ Akraba evliliği
 son père ¦ babası
 sa mère ¦ annesi
 Aucun petit dans la base ¦ Veritabanında yavru yok
@@ -1161,7 +1161,7 @@ Générations ¦ Kuşaklar
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Her bloğun üstü: baba tarafı; altı: anne tarafı. Bir renk = birkaç kez geçen bir ata. Kartını açmak için bir ada tıkla.
 Génération ¦ Kuşak
 Position (P = père, M = mère) ¦ Konum (B = baba, A = anne)
-maître ¦ sahip
+maître ¦ usta
 Fiche (ou nom) ¦ Kart (veya ad)
 Jusqu’à ¦ Kadar
 vaccin ou traitement ¦ aşı veya tedavi
@@ -1400,7 +1400,7 @@ Nez ¦ Burun
 Bouche ¦ Ağız
 Menton ¦ Çene
 Visage ¦ Yüz
-Taille ¦ Boy
+Taille ¦ Boyut
 châtain, brun… ¦ kestane, esmer…
 châtain clair… ¦ açık kestane…
 rond, carré… ¦ yuvarlak, köşeli…
@@ -2535,7 +2535,7 @@ Marque d’aile ¦ Kanat etiketi
 Balise GPS ¦ GPS vericisi
 Tatouage ¦ Dövme
 Collier ¦ Tasma
-Médaille ¦ Künye
+Médaille ¦ Madalya
 Collier GPS ¦ GPS tasması
 Boucle d’oreille ¦ Kulak küpesi
 Transpondeur PIT ¦ PIT transponder

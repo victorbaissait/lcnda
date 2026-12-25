@@ -122,7 +122,7 @@ Le signe « {v} » sépare les nombres d’une fonction, comme pgcd(12 ; 18). ¦
 Pour un nombre à virgule, colle la virgule aux chiffres : 2,5. ¦ Dešimtainiame skaičiuje kablelį rašyk prie skaitmenų: 2,5. ¦ Decimāldaļskaitlī komatu raksti kopā ar cipariem: 2,5. ¦ Kümnendmurrus kirjuta koma numbrite külge: 2,5.
 Je ne comprends pas « {raw} » ici. ¦ Čia nesuprantu „{raw}“. ¦ Šeit nesaprotu „{raw}“. ¦ Ma ei saa siin aru „{raw}“.
 Il manque un signe entre « {raw} » et « {raw2} ». ¦ Tarp „{raw}“ ir „{raw2}“ trūksta ženklo. ¦ Starp „{raw}“ un „{raw2}“ trūkst zīmes. ¦ „{raw}“ ja „{raw2}“ vahel puudub märk.
-Par exemple « × » ou « + ». ¦ Pavyzdžiui, „ד arba „+“. ¦ Piemēram, „ד vai „+“. ¦ Näiteks „ד või „+“.
+Par exemple « × » ou « + ». ¦ Pavyzdžiui, „×“ arba „+“. ¦ Piemēram, „×“ vai „+“. ¦ Näiteks „×“ või „+“.
 Il manque une parenthèse fermante « ) » après {name}(…). ¦ Po {name}(…) trūksta uždarančio skliausto „)“. ¦ Pēc {name}(…) trūkst aizverošās iekavas „)“. ¦ Pärast {name}(…) puudub lõpusulg „)“.
 Ajoute « ) » à la fin. ¦ Pridėk „)“ pabaigoje. ¦ Pievieno „)“ beigās. ¦ Lisa lõppu „)“.
 Je ne comprends pas « {raw} » dans {name}(…). ¦ Nesuprantu „{raw}“ funkcijoje {name}(…). ¦ Nesaprotu „{raw}“ funkcijā {name}(…). ¦ Ma ei saa aru „{raw}“ funktsioonis {name}(…).
@@ -264,7 +264,7 @@ calc|Étendue ¦ Imties plotis ¦ Izkliede ¦ Haare
 Quartile ¦ Kvartilis ¦ Kvartile ¦ Kvartiil
 3e quartile ¦ 3-iasis kvartilis ¦ 3. kvartile ¦ 3. kvartiil
 Combien de nombres dans la liste ¦ Kiek skaičių sąraše ¦ Cik skaitļu ir sarakstā ¦ Mitu arvu on loendis
-Effectif ¦ Kiekis ¦ Skaits ¦ Arv
+Effectif ¦ Darbuotojų skaičius ¦ Personāla skaits ¦ Töötajate arv
 Range la liste du plus petit au plus grand ¦ Surikiuoja sąrašą nuo mažiausio iki didžiausio ¦ Sakārto sarakstu no mazākā līdz lielākajam ¦ Sorteerib loendi väiksemast suuremani
 Tri ¦ Rikiavimas ¦ Kārtošana ¦ Sorteerimine
 Déterminant d’une matrice carrée ¦ Kvadratinės matricos determinantas ¦ Kvadrātmatricas determinants ¦ Ruutmaatriksi determinant
@@ -325,7 +325,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Negalima konvertuoti: {x}
 Je ne connais pas l’unité de « {left} ». ¦ Nežinau „{left}“ vieneto. ¦ Nezinu „{left}“ mērvienību. ¦ Ma ei tunne „{left}“ ühikut.
 angle en {x} : passe en RAD pour calculer avec π ¦ kampas, vienetai: {x}; perjunk į RAD, kad skaičiuotum su π ¦ leņķis mērvienībā: {x}; pārslēdz uz RAD, lai rēķinātu ar π ¦ nurk ühikus {x}: π-ga arvutamiseks lülita RAD peale
 degrés ¦ laipsniai ¦ grādi ¦ kraadid
-grades ¦ gradai ¦ gradi ¦ goonid
+grades ¦ gradai ¦ gradi ¦ vööd
 Ce calcul est trop gros pour être fait. ¦ Šis skaičiavimas per didelis, kad būtų atliktas. ¦ Šis aprēķins ir par lielu, lai to izpildītu. ¦ See arvutus on tegemiseks liiga suur.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Raidė „{x}“ neturi vertės: kreivė rašoma tik su x, pavyzdžiui, sin(x). ¦ Burtam „{x}“ nav vērtības: līkni raksta tikai ar x, piemēram, sin(x). ¦ Tähel „{x}“ pole väärtust: kõver kirjutatakse ainult x-iga, näiteks sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Rašyk tik y formulę, pavyzdžiui, x^2 − 1 (be „=“). ¦ Raksti tikai y formulu, piemēram, x^2 − 1 (bez „=“). ¦ Kirjuta ainult y valem, näiteks x^2 − 1 (ilma „=“-ta).
@@ -1068,12 +1068,12 @@ en vigueur ¦ galioja ¦ spēkā ¦ kehtiv
 tombé (domaine public) ¦ nebegalioja (vieša nuosavybė) ¦ zaudējis spēku (sabiedriskais īpašums) ¦ lõppenud (avalik omand)
 expiré ¦ pasibaigęs ¦ beidzies ¦ aegunud
 abandonné ¦ atsisakyta ¦ atteikts ¦ loobutud
-annulé ¦ panaikintas ¦ atcelts ¦ tühistatud
+annulé ¦ atšauktas ¦ atcelts ¦ tühistatud
 idée, croquis ¦ idėja, eskizas ¦ ideja, skice ¦ idee, visand
 breveté ¦ užpatentuotas ¦ patentēts ¦ patenditud
 fabriqué, vendu ¦ pagamintas, parduotas ¦ ražots, pārdots ¦ valmistatud, müüdud
 on ne sait pas ¦ nežinoma ¦ nav zināms ¦ teadmata
-donné ¦ padovanotas ¦ uzdāvināts ¦ kingitud
+donné ¦ duotas ¦ dots ¦ antud
 cassé ¦ sulūžęs ¦ salūzis ¦ katki
 détruit ¦ sunaikintas ¦ iznīcināts ¦ hävitatud
 antériorité opposée ¦ priešinamas ankstesnis prioritetas ¦ iebilsts ar agrāku prioritāti ¦ vastandatud varasem tase
@@ -1600,7 +1600,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Ieško tekste vardų (su vaidmeniu: krikštatėvis, liudytojas…), datų (net žodžiais ar pagal respublikinį kalendorių), vietų ir profesijų, kad susietų jas su kortelėmis. ¦ Meklē tekstā vārdus (ar lomu: krusttēvs, liecinieks…), datumus (pat vārdiem vai pēc republikas kalendāra), vietas un nodarbošanās, lai sasaistītu tās ar kartītēm. ¦ Otsib tekstist nimesid (koos rolliga: ristiisa, tunnistaja…), kuupäevi (ka sõnadega või vabariigi kalendri järgi), kohti ja ameteid, et need kaartidega siduda.
 Mots des actes ¦ Dokumentų žodžiai ¦ Dokumentu vārdi ¦ Dokumentide sõnad
 Abréviations ¦ Santrumpos ¦ Saīsinājumi ¦ Lühendid
-Mois ¦ Mėnesiai ¦ Mēneši ¦ Kuud
+Mois ¦ Mėnuo ¦ Mēnesis ¦ Kuu
 Nombres et âges ¦ Skaičiai ir amžius ¦ Skaitļi un vecums ¦ Arvud ja vanused
 Parenté ¦ Giminystė ¦ Radniecība ¦ Sugulus
 Vieux mots ¦ Seni žodžiai ¦ Veci vārdi ¦ Vanad sõnad

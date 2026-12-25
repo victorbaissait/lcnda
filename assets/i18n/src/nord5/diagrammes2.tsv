@@ -258,7 +258,7 @@ Notaires (contrats de mariage) ¦ Bilježnici (bračni ugovori) ¦ Notarji (poro
 Recensements 1836-1936 ¦ Popisi stanovništva 1836-1936 ¦ Popisi prebivalstva 1836-1936
 Registres matricules ¦ Vojne matične knjige ¦ Vojaške matične knjige
 Visite à Arnac-la-Poste ¦ Posjet mjestu Arnac-la-Poste ¦ Obisk kraja Arnac-la-Poste
-Terrain ¦ Teren ¦ Teren
+Terrain ¦ Zemljište ¦ Zemljišče
 Mon idée ¦ Moja ideja ¦ Moja zamisel
 Ajoute des branches (et, à côté, leurs idées). ¦ Dodaj grane (i pokraj njih njihove ideje). ¦ Dodaj veje (in poleg njih njihove zamisli).
 Carte mentale « {name} » : {n} branches. ¦ Mentalna mapa „{name}” – grana: {n}. ¦ Miselni vzorec »{name}« – vej: {n}.
@@ -292,7 +292,7 @@ Anneaux d’avancement : {n} objectifs, de {a} à {b} %. ¦ Prstenovi napretka �
 Grands-parents trouvés ¦ Pronađeni djedovi i bake ¦ Najdeni stari starši
 Actes de naissance sourcés ¦ Rodni listovi s izvorom ¦ Rojstni vpisi z virom
 Photos identifiées ¦ Prepoznate fotografije ¦ Prepoznane fotografije
-Quadrisaïeuls ¦ Pra-pra-pradjedovi i bake ¦ Pra-pra-prastari starši
+Quadrisaïeuls ¦ Praprapradjedovi i prapraprabake ¦ Pra-pra-prastari starši
 Génération 6 ¦ Generacija 6 ¦ Rod 6
 Génération 7 ¦ Generacija 7 ¦ Rod 7
 Génération +4 ¦ Generacija +4 ¦ Rod +4
@@ -546,9 +546,9 @@ Qui vit aujourd’hui ¦ Tko danas živi ¦ Kdo živi danes
 Qui vivait en {y} ¦ Tko je živio {y}. ¦ Kdo je živel leta {y}
 Ses frères et sœurs (1 génération) ¦ Njegova braća i sestre (1 generacija) ¦ Njegovi bratje in sestre (1 rod)
 Ses cousins germains (2 générations) ¦ Njegovi prvi rođaci (2 generacije) ¦ Njegovi bratranci in sestrične (2 rodova)
-Ses cousins issus de germains (3 générations) ¦ Njegovi drugi rođaci (3 generacije) ¦ Njegovi drugi bratranci in sestrične (3 rodovi)
+Ses cousins issus de germains (3 générations) ¦ Njegovi drugi rođaci (3 generacije) ¦ Njegovi bratranci in sestrične v drugem kolenu (3 rodovi)
 Les cousins germains (2 générations) ¦ Prvi rođaci (2 generacije) ¦ Bratranci in sestrične (2 rodova)
-Les cousins issus de germains (3 générations) ¦ Drugi rođaci (3 generacije) ¦ Drugi bratranci in sestrične (3 rodovi)
+Les cousins issus de germains (3 générations) ¦ Drugi rođaci (3 generacije) ¦ Bratranci in sestrične v drugem kolenu (3 rodovi)
 Jusqu’à 4 générations, tous les liens ¦ Do 4 generacije, sve veze ¦ Do 4 rodov, vse povezave
 Jusqu’à 6 générations, tous les liens ¦ Do 6 generacija, sve veze ¦ Do 6 rodov, vse povezave
 Moi, mes parents et mes grands-parents ¦ Ja, moji roditelji te djedovi i bake ¦ Jaz, moja starša in stari starši

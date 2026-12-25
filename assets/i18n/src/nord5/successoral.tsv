@@ -67,7 +67,7 @@ pas encore conçu ¦ još nije začet ¦ še ni spočet
 écarté ¦ isključen ¦ izključen
 par représentation ¦ pravom predstavljanja ¦ po vstopni pravici
 de son chef, s’il vit ¦ u svoje ime, ako je živ ¦ v svojem imenu, če živi
-Retenu ¦ Pozvan ¦ Poklican
+Retenu ¦ Odabrano ¦ Izbrano
 Écarté par le conjoint ¦ Isključen zbog bračnog druga ¦ Izključen zaradi zakonca
 Écarté ¦ Isključen ¦ Izključen
 {name} : {share} (art. {art}). ¦ {name}: {share} (čl. {art}). ¦ {name}: {share} (čl. {art}).
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ ako je {name} umro ranije bez potoma
 Enfants et descendants, avec représentation ¦ Djeca i potomci, s pravom predstavljanja ¦ Otroci in potomci, z vstopno pravico
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Otac i majka, braća i sestre i njihovi potomci („povlašteni srodnici”) ¦ Oče in mati, bratje in sestre ter njihovi potomci (»privilegirani sorodniki«)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Ostali preci (djedovi i bake…), očeva / majčina dioba ¦ Drugi predniki (stari starši…), očetova / materina delitev
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Stričevi, tete, bratići… do 6. stupnja (čl. 745) ¦ Strici, tete, bratranci… do 6. kolena (čl. 745)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Stričevi, ujaci, tete, bratići… do 6. stupnja (čl. 745) ¦ Strici, tete, bratranci… do 6. stopnje (čl. 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Živ u trenutku smrti? Umro ranije? Djeca? Odgovor mijenja udjele ostalih. ¦ Živ ob smrti? Umrl prej? Otroci? Odgovor spremeni deleže drugih.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Umro prije ostavitelja, bez poznatih potomaka: dijete, čak i kasno priznato, promijenilo bi diobu. ¦ Umrl pred zapustnikom, brez znanih potomcev: otrok, četudi pozno priznan, bi spremenil delitev.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ U bazi nema djece ostavitelja: provjeriti (bilješke na rodnom listu, obiteljska knjižica). ¦ V bazi ni otrok zapustnika: preveriti (zaznamki na rojstnem listu, družinska knjižica).
@@ -379,30 +379,30 @@ arrière-petite-fille ¦ praunuka ¦ pravnukinja
 arrière-arrière-petit-fils ¦ prapraunuk ¦ prapravnuk
 arrière-arrière-petite-fille ¦ prapraunuka ¦ prapravnukinja
 nièce ¦ nećakinja ¦ nečakinja
-petit-neveu ¦ unuk brata ili sestre ¦ vnuk brata ali sestre
-petite-nièce ¦ unuka brata ili sestre ¦ vnukinja brata ali sestre
-arrière-petit-neveu ¦ praunuk brata ili sestre ¦ pravnuk brata ali sestre
-arrière-petite-nièce ¦ praunuka brata ili sestre ¦ pravnukinja brata ali sestre
-arrière-arrière-petit-neveu ¦ prapraunuk brata ili sestre ¦ prapravnuk brata ali sestre
-arrière-arrière-petite-nièce ¦ prapraunuka brata ili sestre ¦ prapravnukinja brata ali sestre
+petit-neveu ¦ pranećak ¦ pranečak
+petite-nièce ¦ pranećakinja ¦ pranečakinja
+arrière-petit-neveu ¦ prapranećak ¦ prapranečak
+arrière-petite-nièce ¦ prapranećakinja ¦ prapranečakinja
+arrière-arrière-petit-neveu ¦ praprapranećak ¦ praprapranečak
+arrière-arrière-petite-nièce ¦ praprapranećakinja ¦ praprapranečakinja
 cousin germain ¦ bratić ¦ bratranec
 cousine germaine ¦ sestrična ¦ sestrična
 fils de cousin germain ¦ sin bratića ¦ sin bratranca
 fille de cousin germain ¦ kći bratića ¦ hči bratranca
 petit-fils de cousin germain ¦ unuk bratića ¦ vnuk bratranca
 petite-fille de cousin germain ¦ unuka bratića ¦ vnukinja bratranca
-grand-oncle ¦ prastric ¦ prastric
+grand-oncle ¦ prastric/praujak ¦ prastric
 grand-tante ¦ prateta ¦ prateta
 cousin germain d’un parent ¦ bratić roditelja ¦ bratranec starša
 cousine germaine d’un parent ¦ sestrična roditelja ¦ sestrična starša
 cousin issu de germains ¦ bratić u drugom koljenu ¦ bratranec v drugem kolenu
 cousine issue de germains ¦ sestrična u drugom koljenu ¦ sestrična v drugem kolenu
-arrière-grand-oncle ¦ praprastric ¦ praprastric
-arrière-grand-tante ¦ prapratetka ¦ praprateta
+arrière-grand-oncle ¦ praprastric/prapraujak ¦ praprastric
+arrière-grand-tante ¦ praprateta ¦ praprateta
 cousin germain d’un grand-parent ¦ bratić djeda ili bake ¦ bratranec starega starša
 cousine germaine d’un grand-parent ¦ sestrična djeda ili bake ¦ sestrična starega starša
-arrière-arrière-grand-oncle ¦ prapraprastric ¦ prapraprastric
-arrière-arrière-grand-tante ¦ praprapratetka ¦ prapraprateta
+arrière-arrière-grand-oncle ¦ prapraprastric/praprapraujak ¦ prapraprastric
+arrière-arrière-grand-tante ¦ prapraprateta ¦ prapraprateta
 frère germain ¦ rođeni brat ¦ polnorodni brat
 sœur germaine ¦ rođena sestra ¦ polnorodna sestra
 demi-frère (même père) ¦ polubrat (isti otac) ¦ polbrat (isti oče)
@@ -411,8 +411,8 @@ demi-frère (même mère) ¦ polubrat (ista majka) ¦ polbrat (ista mati)
 demi-sœur (même mère) ¦ polusestra (ista majka) ¦ polsestra (ista mati)
 Père, mère, enfant ¦ Otac, majka, dijete ¦ Oče, mati, otrok
 Frère, sœur, grand-parent, petit-enfant ¦ Brat, sestra, djed ili baka, unuk ¦ Brat, sestra, stari starš, vnuk
-Neveu, nièce, oncle, tante ¦ Nećak, nećakinja, stric, teta ¦ Nečak, nečakinja, stric, teta
-Cousin germain, petit-neveu, grand-oncle ¦ Bratić, unuk brata, prastric ¦ Bratranec, vnuk brata, prastric
+Neveu, nièce, oncle, tante ¦ Nećak, nećakinja, stric/ujak, teta ¦ Nečak, nečakinja, stric, teta
+Cousin germain, petit-neveu, grand-oncle ¦ Bratić, pranećak, prastric/praujak ¦ Bratranec, pranečak, prastric
 Enfant de cousin germain ¦ Dijete bratića ¦ Otrok bratranca
 Cousin issu de germains (limite) ¦ Bratić u drugom koljenu (granica) ¦ Bratranec v drugem kolenu (meja)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Pretpostavka odsutnosti: sud je utvrđuje kad se osoba prestala javljati bez vijesti. Smatra se živom; njezin je udio pridržan i njime se upravlja. ¦ Domneva odsotnosti: sodišče jo ugotovi, ko se oseba preneha pojavljati brez sporočila. Šteje se za živo; njen delež je pridržan in upravljan.
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Arhivirati se može samo zatvoreni 
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Način pregledavanja: ostavinski spisi se ne prikazuju. ¦ Način ogledovanja: zapuščinski spisi se ne prikazujejo.
 Rien à noter. ¦ Ništa za zabilježiti. ¦ Ničesar za zabeležiti.
 Calcul manquant. ¦ Nedostaje izračun. ¦ Manjka izračun.
-Dossiers ¦ Spisi ¦ Spisi
+Dossiers ¦ Mape ¦ Mape
 Héritiers à contacter ¦ Nasljednici za kontaktirati ¦ Dediči za stik
 Que montrer ¦ Što prikazati ¦ Kaj prikazati
 Lecture des héritiers… ¦ Čitanje nasljednika… ¦ Branje dedičev…
@@ -706,7 +706,7 @@ Le défunt reste dans son dossier. ¦ Ostavitelj ostaje u svom spisu. ¦ Zapustn
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Osobe ¦ 🧑‍🤝‍🧑 Osebe
 Dossiers de succession (usage successoral seulement) ¦ Ostavinski spisi (samo pri upotrebi za nasljedstva) ¦ Zapuščinski spisi (samo pri dedni uporabi)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Nepronađen ¦ Neizsledljiv
+Introuvable ¦ Nije pronađeno ¦ Ni najdeno
 Ne répond pas ¦ Ne odgovara ¦ Ne odgovarja
 introuvable ¦ nepronađen ¦ neizsledljiv
 ne répond pas ¦ ne odgovara ¦ ne odgovarja
@@ -922,7 +922,7 @@ Les parts ne totalisent pas 1 : à revoir ¦ Udjeli ne daju 1: za provjeru ¦ De
 Aucune échéance en retard ¦ Nema zakašnjelih rokova ¦ Ni zamujenih rokov
 Remis au notaire avec {miss} manque(s) et {warn} point(s) à revoir ({what}) ¦ Predano bilježniku, nedostaje: {miss}, za provjeru: {warn} ({what}) ¦ Izročeno notarju, manjka: {miss}, za pregled: {warn} ({what})
 Madame ¦ Gospođo ¦ Gospa
-Monsieur ¦ Gospodine ¦ Gospod
+Monsieur ¦ Gospodin ¦ Gospod
 Tes photos, actes, lettres de A à Z, rangés en dossiers. ¦ Tvoje fotografije, isprave, pisma od A do Ž, složeni u mape. ¦ Tvoje fotografije, listine, pisma od A do Ž, urejeni v mape.
 Lettres à ouvrir plus tard, recettes, musée de famille. ¦ Pisma za otvoriti kasnije, recepti, obiteljski muzej. ¦ Pisma za kasnejše odprtje, recepti, družinski muzej.
 Fiches thématiques : un métier, une guerre, un village. ¦ Tematske kartice: zanimanje, rat, selo. ¦ Tematske kartice: poklic, vojna, vas.

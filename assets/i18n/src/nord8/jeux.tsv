@@ -78,7 +78,7 @@ Tour de {name} ¦ Sıra: {name}
 Partie terminée ¦ Oyun bitti
 Cases choisies ¦ Seçilen kareler
 Avancer, reculer ou retour au départ. ¦ İlerle, geri git ya da başlangıca dön.
-Case ¦ Kare
+Case ¦ Kutu
 Effet ¦ Etki
 Avancer vers… ¦ Şuraya ilerle…
 Revenir à… ¦ Şuraya dön…
@@ -820,7 +820,7 @@ yams|Brelan ¦ Üçlü
 yams|Carré ¦ Dörtlü
 yams|Full ¦ Full
 yams|Petite suite ¦ Küçük kent
-yams|Grande suite ¦ Büyük kent
+yams|Grande suite ¦ Büyük sıra
 yams|Yams ¦ Yahtzee
 yams|Chance ¦ Şans
 La somme des 1 ¦ 1’lerin toplamı
@@ -872,8 +872,8 @@ gardé ¦ tutuldu
 À {name} : lance les dés. ¦ Sıra: {name} — zarları at.
 {name} joue… ¦ {name} oynuyor…
 Les dés ¦ Zarlar
-Relancer ¦ Yeniden at
-Lancer ¦ At
+Relancer ¦ Takip et
+Lancer ¦ Fırlat
 =lancer ¦ atış|atış
 =lancer restant ¦ kalan atış|kalan atış
 =partie gagnée ¦ kazanılan oyun|kazanılan oyun
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Uykucu
 a besoin de plus de sommeil ¦ daha çok uykuya ihtiyacı var
 Sociable ¦ Sosyal
 se fait vite des amis ¦ çabuk arkadaş edinir
-Solitaire ¦ Yalnız
+Solitaire ¦ Solitaire
 la foule lui pèse ; dehors, se débrouille mieux ¦ kalabalık onu bunaltır; dışarıda daha iyi idare eder
 Maniaque ¦ Titiz
 être sale lui mine le moral ¦ kirli olmak moralini bozar
@@ -2158,7 +2158,7 @@ sens inverse ↺ ¦ ters yön ↺
 {names} passe ¦ Pas: {names}
 Qui prend à {sym} {suit} ? ¦ {sym} {suit} kozuyla kim alıyor?
 Second tour : on peut choisir une autre couleur. ¦ İkinci tur: başka bir takım seçebilirsin.
-Le chien ¦ Köpek
+Le chien ¦ Kenar kartları
 Le chien (6 cartes). ¦ Köpek (6 kart).
 Contrat demandé : {contract} ({name}). ¦ İstenen kontrat: {contract} ({name}).
 Personne n’a encore pris. ¦ Henüz kimse almadı.
@@ -3526,7 +3526,7 @@ Des 🪤 pièges, 🐈 le chat chasse. 🫙 réserves fermées. ¦ 🪤 Tuzaklar
 Des 🪤 pièges, 🐈 le chat chasse. des 🫙 bocaux hermétiques les arrêtent. ¦ 🪤 Tuzaklar, 🐈 kedi avlanıyor. hava geçirmez 🫙 kavanozlar onları durduruyor.
 Des 🪤 pièges, un 🐈 chat, 🫙 réserves fermées. ¦ 🪤 Tuzaklar, bir 🐈 kedi, 🫙 erzak kapalı.
 Des 🪤 pièges, un 🐈 chat, des 🫙 bocaux hermétiques les arrêtent. ¦ 🪤 Tuzaklar, bir 🐈 kedi, hava geçirmez 🫙 kavanozlar onları durduruyor.
-bunker|Pièces ¦ Odalar
+bunker|Pièces ¦ Yedek parçalar
 bunker|Bibliothèque ¦ Kütüphane
 bunker|Écurie ¦ Ahır
 bunker|Tableau ¦ Tablo

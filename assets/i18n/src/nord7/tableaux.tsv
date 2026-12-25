@@ -248,7 +248,7 @@ enquêtes ¦ athuganir
 TABLEAU ¦ TAFLA
 TABLEAUX ¦ TÖFLUR
 Ranger le tableau ¦ Geyma töfluna
-Ranger ¦ Geyma
+Ranger ¦ Setja í möppu
 Laquelle ¦ Hver þeirra
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (valfrjálst: til að hafa nokkrar töflur, „Slóð 1“, „Vottarnir“…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (valfrjálst: slóð 1, vottarnir, föðurgreinin…)
@@ -437,7 +437,7 @@ Répartir ¦ Dreifa
 Dégrouper ¦ Leysa upp hóp
 Faire de ce dessin une forme à toi (réutilisable) ¦ Gera úr þessari teikningu þitt eigið form (endurnýtanlegt)
 ✏️ En faire une forme ¦ ✏️ Gera úr henni form
-Devant ¦ Fremst
+Devant ¦ Framhlið
 Derrière ¦ Aftast
 Image du web ¦ Mynd af vefnum
 Lien web ¦ Vefslóð
@@ -631,7 +631,7 @@ Maison et objets ¦ Heimili og hlutir
 Vêtements et parures ¦ Fatnaður og skart
 Métiers et outils ¦ Starfsgreinar og verkfæri
 Transports et voyages ¦ Samgöngur og ferðalög
-Nature ¦ Náttúra
+Nature ¦ Tegund
 Météo et ciel ¦ Veður og himinn
 Cuisine et repas ¦ Matargerð og máltíðir
 Musique, jeux et sport ¦ Tónlist, leikir og íþróttir
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Leita að formi (ör, hjarta,
 ⬠ À partir d’une forme ¦ ⬠ Út frá formi
 ✒️ Tracée à la plume ¦ ✒️ Teiknaður með pennanum
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Teiknaðu örvaroddinn þannig að hann vísi til hægri (→): smelltu fyrir horn, smelltu og dragðu fyrir boga, smelltu á fyrsta punktinn til að loka.
-Accrochée ¦ Festur
+Accrochée ¦ Hengd upp
 par la pointe (au bout du trait) ¦ á oddinum (við enda línunnar)
 presque au bout ¦ næstum við endann
 par le milieu ¦ á miðjunni
@@ -1219,7 +1219,7 @@ Couleur d’accent du thème ¦ Áherslulitur þemans
 Texte dans la forme ¦ Texti í forminu
 Couleur (fond et bordure) ¦ Litur (fylling og jaðar)
 Bordure ¦ Jaðar
-Points ¦ Punktar
+Points ¦ Deplar
 Coins ¦ Horn
 Forme sans fond. ¦ Form án fyllingar.
 Pas de fond (∅). ¦ Engin fylling (∅).
@@ -1774,7 +1774,7 @@ forme|Forêt ¦ Skógur
 forme|Bosquet ¦ Lundur
 forme|Ruche ¦ Býflugnabú
 forme|Incendie de forêt ¦ Skógareldur
-forme|Semis ¦ Sáning
+forme|Semis ¦ Smáplanta
 forme|Feuille ronde ¦ Kringlótt lauf
 forme|Ananas ¦ Ananas
 forme|Houblon ¦ Humall
@@ -2585,7 +2585,7 @@ forme|Documents ¦ Skjöl
 forme|Note écrite ¦ Skrifuð athugasemd
 forme|Livres ¦ Bækur
 forme|Carnet ¦ Minnisbók
-forme|Journal ¦ Dagbók
+forme|Journal ¦ Dagblað
 forme|Gazette ¦ Fréttablað
 forme|Lettre {x} ¦ Bókstafur {x}
 forme|Timbre ¦ Frímerki
@@ -2777,7 +2777,7 @@ forme|Fantôme ¦ Draugur
 forme|Robot ¦ Vélmenni
 forme|Hexagones ¦ Sexhyrningar
 forme|Cible ¦ Skotmark
-forme|Mille ¦ Þúsund
+forme|Mille ¦ Miðja
 forme|Engrenage ¦ Tannhjól
 forme|Aimant ¦ Segull
 forme|Ondes ¦ Bylgjur

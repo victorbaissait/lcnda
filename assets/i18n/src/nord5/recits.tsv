@@ -77,7 +77,7 @@ unité|en ¦ u ¦ v
 année|à ¦ do ¦ do
 date|Le ¦ Dana ¦ Dne
 force|faible ¦ slaba ¦ šibko
-force|correct ¦ prihvatljiva ¦ sprejemljivo
+force|correct ¦ srednja ¦ sprejemljivo
 force|solide ¦ jaka ¦ močno
 aucune|personne ¦ nitko ¦ nihče
 signalement|1 m 65 ¦ 1,65 m ¦ 1,65 m
@@ -350,10 +350,10 @@ grand-père ¦ djed ¦ ded
 grand-mère ¦ baka ¦ babica
 arrière-grand-père ¦ pradjed ¦ praded
 arrière-grand-mère ¦ prabaka ¦ prababica
-arrière-arrière-grand-père ¦ pra-pradjed ¦ prapraded
-arrière-arrière-grand-mère ¦ pra-prabaka ¦ praprababica
-arrière-arrière-arrière-grand-père ¦ pra-pra-pradjed ¦ praprapraded
-arrière-arrière-arrière-grand-mère ¦ pra-pra-prabaka ¦ prapraprababica
+arrière-arrière-grand-père ¦ prapradjed ¦ prapraded
+arrière-arrière-grand-mère ¦ praprabaka ¦ praprababica
+arrière-arrière-arrière-grand-père ¦ praprapradjed ¦ praprapraded
+arrière-arrière-arrière-grand-mère ¦ prapraprabaka ¦ prapraprababica
 ancêtre à la {n}e génération ¦ predak u {n}. generaciji ¦ prednik v {n}. rodu
 {kin} de {name} ¦ {kin} osobe {name} ¦ {kin} osebe {name}
 Il est né {when}{where}. ¦ Rođen je {when}{where}. ¦ Rodil se je {when}{where}.
@@ -997,9 +997,9 @@ Gémeaux ¦ Blizanci ¦ Dvojčka
 Bouvier ¦ Volar ¦ Volar
 Taureau ¦ Bik ¦ Bik
 Petite Ourse ¦ Mali medvjed ¦ Mali medved
-Cocher ¦ Kočijaš ¦ Voznik
+Cocher ¦ Kvačica ¦ Označi
 Grand Chien ¦ Veliki pas ¦ Veliki pes
-Vierge ¦ Djevica ¦ Devica
+Vierge ¦ Prazno ¦ Prazno
 boussole|N ¦ S ¦ S
 boussole|E ¦ I ¦ V
 boussole|S ¦ J ¦ J
@@ -1144,7 +1144,7 @@ tout l’arbre ¦ cijelo stablo ¦ vse drevo
 Tempo ¦ Tempo ¦ Tempo
 lent ¦ spor ¦ počasen
 normal ¦ normalan ¦ običajen
-vif ¦ živahan ¦ živahen
+vif ¦ živahan ¦ živobarven
 Chaque naissance est une note : plus aiguë pour les générations proches, plus longue pour une longue vie, au timbre plus doux pour les femmes ; chaque mariage, un accord ; chaque décès, une note grave. ¦ Svako rođenje je nota: viša za bliže generacije, dulja za dug život, blažeg zvuka za žene; svako vjenčanje akord; svaka smrt duboka nota. ¦ Vsako rojstvo je nota: višja za bližnje rodove, daljša za dolgo življenje, mehkejšega zvena za ženske; vsaka poroka akord; vsaka smrt globoka nota.
 Fichier son (WAV) ¦ Zvučna datoteka (WAV) ¦ Zvočna datoteka (WAV)
 {b} naissances, {m} mariages, {d} décès — {s} secondes ¦ Rođenja: {b}, vjenčanja: {m}, smrti: {d} — sekundi: {s} ¦ Rojstva: {b}, poroke: {m}, smrti: {d} — sekund: {s}
@@ -1278,9 +1278,9 @@ Le coin pratique ¦ Praktični kutak ¦ Praktični kotiček
 5 centimes ¦ 5 centima ¦ 5 centimov
 Prix : {price} ¦ Cijena: {price} ¦ Cena: {price}
 {n} membres de la famille en vie ¦ Živih članova obitelji: {n} ¦ Živih članov družine: {n}
-Carnet ¦ Obiteljske vijesti ¦ Družinske vesti
+Carnet ¦ Obiteljske obavijesti ¦ Družinska obvestila
 Nouvelles des nôtres ¦ Vijesti o našima ¦ Novice o naših
-Anniversaires ¦ Rođendani ¦ Rojstni dnevi
+Anniversaires ¦ Godišnjice ¦ Obletnice
 {n} centimes ¦ {n} centima ¦ {n} centimov
 Le kilo de pain : environ {price}. ¦ Kilogram kruha: oko {price}. ¦ Kilogram kruha: približno {price}.
 Qui fait quoi ¦ Tko što radi ¦ Kdo kaj dela

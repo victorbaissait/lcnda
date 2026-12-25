@@ -1,0 +1,418 @@
+fr ¦ lt ¦ lv ¦ et
+Postes occupés ¦ Eitos pareigos ¦ Ieņemtie amati ¦ Peetud ametikohad
+=génération d’écart ¦ kartos skirtumas|kartų skirtumas|kartų skirtumas ¦ paaudžu starpība|paaudzes starpība|paaudžu starpība ¦ põlvkonna vahe|põlvkonna vahe
+parente|un seul ancêtre commun ¦ tik vienas bendras protėvis ¦ tikai viens kopīgs priekštecis ¦ ainult üks ühine esivanem
+belle-famille ¦ sutuoktinio šeima ¦ laulātā ģimene ¦ abikaasa suguvõsa
+conjoint(e) de ¦ susituokęs (-usi) su ¦ laulībā ar ¦ abielus isikuga
+photo|Place ¦ Aikštė ¦ Laukums ¦ Väljak
+date|avant {d} ¦ iki {d} ¦ pirms {d} ¦ enne {d}
+date|après {d} ¦ po {d} ¦ pēc {d} ¦ pärast {d}
+date|vers {d} ¦ apie {d} ¦ ap {d} ¦ umbes {d}
+date|entre {d} et {f} ¦ tarp {d} ir {f} ¦ starp {d} un {f} ¦ {d} ja {f} vahel
+=artiste ¦ atlikėjas|atlikėjai|atlikėjų ¦ mākslinieku|mākslinieks|mākslinieki ¦ artist|artisti
+=cachée ¦ paslėpta|paslėptos|paslėptų ¦ slēptu|slēpta|slēptas ¦ peidetud|peidetud
+=carré ¦ kvadratas|kvadratai|kvadratų ¦ kvadrātu|kvadrāts|kvadrāti ¦ ruut|ruutu
+=coéquipier ¦ komandos draugas|komandos draugai|komandos draugų ¦ komandas biedru|komandas biedrs|komandas biedri ¦ meeskonnakaaslane|meeskonnakaaslast
+=coéquipière ¦ komandos draugė|komandos draugės|komandos draugių ¦ komandas biedreņu|komandas biedrene|komandas biedrenes ¦ naiskonnakaaslane|naiskonnakaaslast
+=couleur ¦ spalva|spalvos|spalvų ¦ krāsu|krāsa|krāsas ¦ värv|värvi
+=départ ¦ išvykimas|išvykimai|išvykimų ¦ aizbraukšanu|aizbraukšana|aizbraukšanas ¦ lahkumine|lahkumist
+=déplacé ¦ perkeltas|perkelti|perkeltų ¦ pārvietotu|pārvietots|pārvietoti ¦ teisaldatud|teisaldatud
+=déverrouillée ¦ atrakinta|atrakintos|atrakintų ¦ atbloķētu|atbloķēta|atbloķētas ¦ avatud|avatud
+=étoile ¦ žvaigždutė|žvaigždutės|žvaigždučių ¦ zvaigžņu|zvaigzne|zvaigznes ¦ tärn|tärni
+=manquant ¦ trūkstamas|trūkstami|trūkstamų ¦ trūkstošu|trūkstošs|trūkstoši ¦ puuduv|puuduvat
+=mise à jour ¦ atnaujinimas|atnaujinimai|atnaujinimų ¦ atjauninājumu|atjauninājums|atjauninājumi ¦ uuendus|uuendust
+=PDF ¦ PDF failas|PDF failai|PDF failų ¦ PDF failu|PDF fails|PDF faili ¦ PDF|PDF-i
+=personnalisé ¦ suasmenintas|suasmeninti|suasmenintų ¦ pielāgotu|pielāgota|pielāgotas ¦ kohandatud|kohandatud
+=portrait ¦ portretas|portretai|portretų ¦ portretu|portrets|portreti ¦ portree|portreed
+=première ¦ premjera|premjeros|premjerų ¦ pirmizrāžu|pirmizrāde|pirmizrādes ¦ esietendus|esietendust
+=prénom ¦ vardas|vardai|vardų ¦ vārdu|vārds|vārdi ¦ eesnimi|eesnime
+=refusée ¦ atmesta|atmestos|atmestų ¦ noraidītu|noraidīts|noraidīti ¦ tagasilükatud|tagasilükatud
+=renseigné ¦ užpildytas|užpildyti|užpildytų ¦ aizpildītu|aizpildīts|aizpildīti ¦ täidetud|täidetud
+=rôle ¦ vaidmuo|vaidmenys|vaidmenų ¦ lomu|loma|lomas ¦ roll|rolli
+=scène ¦ scena|scenos|scenų ¦ skatuvju|skatuve|skatuves ¦ lava|lava
+=soldat ¦ kareivis|kareiviai|kareivių ¦ karavīru|karavīrs|karavīri ¦ sõdur|sõdurit
+=trésor ¦ lobis|lobiai|lobių ¦ dārgumu|dārgums|dārgumi ¦ aare|aaret
+=verrouillée ¦ užrakinta|užrakintos|užrakintų ¦ bloķētu|bloķēta|bloķētas ¦ lukustatud|lukustatud
+date|avant {a} ¦ iki {a} m. ¦ pirms {a}. gada ¦ enne {a}. aastat
+date|après {a} ¦ po {a} m. ¦ pēc {a}. gada ¦ pärast {a}. aastat
+date|vers {a} ¦ apie {a} m. ¦ ap {a}. gadu ¦ umbes {a}. aastal
+date|entre {a} et {b} ¦ tarp {a} ir {b} m. ¦ starp {a}. un {b}. gadu ¦ {a}. ja {b}. aasta vahel
+posted|Affichée ¦ Iškabinta ¦ Izlīmēta ¦ Üles pandud
+food-trades|Alimentation ¦ Maisto prekyba ¦ Pārtikas nozares ¦ Toiduainekaubandus
+light-up|Allumer ¦ Apšviesti ¦ Izgaismot ¦ Valgusta
+former|Ancien ¦ Buvęs ¦ Bijušais ¦ Endine
+advertised|Annonce ¦ Skelbta ¦ Pavēstītais ¦ Kuulutatud
+camera|Appareil ¦ Fotoaparatas ¦ Fotoaparāts ¦ Fotoaparaat
+finish|Arrivée ¦ Finišas ¦ Finišs ¦ Finiš
+rounded|Arrondi ¦ Suapvalinta ¦ Noapaļots ¦ Ümardatud
+saves|Arrêts ¦ Atremti smūgiai ¦ Atvairītie metieni ¦ Tõrjed
+order|Arrêté ¦ Įsakymas ¦ Rīkojums ¦ Määrus
+arrested|Arrêté ¦ Suimtas ¦ Arestēts ¦ Arreteeritud
+bring-forward|Avancer ¦ Perkelti į priekį ¦ Novietot priekšplānā ¦ Too ettepoole
+push-in|Avancée ¦ Priartinimas ¦ Pietuvinājums ¦ Sissezoom
+balloon|Ballon ¦ Balionas ¦ Balons ¦ Õhupall
+bend|Bande ¦ Įstrižinė juosta ¦ Diagonāla josla (bende) ¦ Diagonaalne vöö
+bend-sinister|Barre ¦ Kairinė įstrižinė juosta ¦ Kreisā diagonālā josla (barre) ¦ Vastupidine diagonaalne vöö
+bookcase|Bibliothèque ¦ Knygų spinta ¦ Grāmatplaukts ¦ Raamaturiiul
+billiard-table|Billard ¦ Biliardo stalas ¦ Biljarda galds ¦ Piljardilaud
+white|Blanche ¦ Balta ¦ Balta ¦ Valge
+woods|Bois ¦ Miškas ¦ Mežs ¦ Mets
+bordeaux|Bordeaux ¦ Bordo ¦ Bordo ¦ Bordeaux
+baton|Bâton ¦ Lazdelė ¦ Stafetes kociņš ¦ Teatepulk
+fee|Cachet ¦ Honoraras ¦ Honorārs ¦ Honorar
+countryside|Campagne ¦ Kaimas ¦ Lauki ¦ Maaelu
+canal|Canal ¦ Kanalas ¦ Kanāls ¦ Kanal
+capitalised|Capitale ¦ Iš didžiosios raidės ¦ Ar lielo sākumburtu ¦ Suure algustähega
+temperament|Caractère ¦ Būdas ¦ Raksturs ¦ Temperament
+four-of-a-kind|Carré ¦ Keturios vienodos ¦ Četri vienādi ¦ Nelik
+square|Case ¦ Langelis ¦ Lauciņš ¦ Ruut
+warmth|Chaleur ¦ Šilti tonai ¦ Siltie toņi ¦ Soojad toonid
+chamber|Chambre ¦ Rūmai ¦ Palāta ¦ Koda
+circuit|Circuit ¦ Trasa ¦ Trase ¦ Ringrada
+citation|Citation ¦ Nuoroda į šaltinį ¦ Atsauce ¦ Viide
+commendation|Citation ¦ Pagyrimas įsakyme ¦ Uzslava pavēlē ¦ Kiitus päevakäsus
+quotes|Citations ¦ Citatos ¦ Citāti ¦ Tsitaadid
+commendations|Citations ¦ Pagyrimai įsakymuose ¦ Uzslavas pavēlēs ¦ Kiitused päevakäsus
+auriga|Cocher ¦ Vežėjas ¦ Vedējs ¦ Vanker
+spot|Coin ¦ Kampelis ¦ Vietiņa ¦ Kohake
+command|Commande ¦ Komanda ¦ Komanda ¦ Käsk
+control|Commande ¦ Valdymas ¦ Vadība ¦ Juhtimine
+committee|Commission ¦ Komisija ¦ Komisija ¦ Komisjon
+sold-out|Complet ¦ Bilietai išparduoti ¦ Izpārdots ¦ Välja müüdud
+counter|Compteur ¦ Skaičiuoklis ¦ Skaitītājs ¦ Loendur
+console|Console ¦ Konsolė ¦ Konsole ¦ Konsool
+match|Correspondance ¦ Atitikmuo ¦ Sakritība ¦ Vaste
+correspondence|Correspondances ¦ Susirašinėjimas ¦ Sarakste ¦ Kirjavahetus
+corsican|Corse ¦ Korsikiečių kalba ¦ Korsikāņu valoda ¦ Korsika keel
+lane|Couloir ¦ Juosta ¦ Josla ¦ Rada
+curve|Courbe ¦ Kreivė ¦ Līkne ¦ Kõver
+lines|Courbes ¦ Linijos ¦ Līnijas ¦ Jooned
+contours|Courbes ¦ Izohipsės ¦ Horizontāles ¦ Samakõrgusjooned
+coverage|Couverture ¦ Aprėptis ¦ Pārklājums ¦ Katvus
+roofing|Couverture ¦ Stogo danga ¦ Jumta segums ¦ Katus
+premiere|Création ¦ Premjera ¦ Pirmizrāde ¦ Esietendus
+founded|Création ¦ Įkūrimas ¦ Dibināšana ¦ Asutatud
+cuisine|Cuisine ¦ Virtuvė ¦ Virtuve ¦ Köögikunst
+strength|Degré ¦ Stiprumas ¦ Stiprums ¦ Kangus
+before|Devant ¦ Prieš ¦ Pirms ¦ Enne
+audience|Devant ¦ Auditorija ¦ Auditorija ¦ Publik
+diffuse|Diffusion ¦ Sklaidyti ¦ Izkliedēt ¦ Hajutus
+distribution|Distribution ¦ Platinimas ¦ Izplatīšana ¦ Levitamine
+files|Dossiers ¦ Bylos ¦ Lietas ¦ Toimikud
+duty|Droit ¦ Mokestis ¦ Nodeva ¦ Lõiv
+straight|Droite ¦ Tiesi ¦ Taisna ¦ Sirge
+upright|Droite ¦ Stati ¦ Stāvraksts ¦ Püstine
+straight|Droits ¦ Tiesūs ¦ Taisni ¦ Sirged
+departure|DÉPART ¦ IŠVYKIMAS ¦ IZBRAUKŠANA ¦ ÄRASÕIT
+home|Début ¦ Home ¦ Home ¦ Home
+start|Départ ¦ Startas ¦ Starts ¦ Lähe
+movement|Déplacement ¦ Ėjimas ¦ Pārvietošana ¦ Liikumine
+count|Effectif ¦ Kiekis ¦ Skaits ¦ Arv
+plot|Emplacement ¦ Kapavietė ¦ Kapavieta ¦ Hauaplats
+registration|Enregistrement ¦ Registracija ¦ Reģistrācija ¦ Registriamet
+in|Entre ¦ Į ¦ Iekšā ¦ Sisse
+try-it|Essai ¦ Išbandyti ¦ Izmēģināt ¦ Proovi
+test|Essai ¦ Bandymas ¦ Tests ¦ Test
+use|Exploitation ¦ Panaudojimas ¦ Izmantošana ¦ Kasutamine
+outside|Extérieur ¦ Išorė ¦ Ārpuse ¦ Väliskülg
+record|FICHE ¦ KORTELĖ ¦ KARTĪTE ¦ KAART
+fact|Fait ¦ Faktas ¦ Fakts ¦ Fakt
+status-light|Feu ¦ Indikatorius ¦ Indikators ¦ Märgutuli
+sheet|Feuille ¦ Lapas ¦ Lapa ¦ Leht
+sheets|Feuilles ¦ Lapai ¦ Lapas ¦ Lehed
+records|Fiches ¦ Kortelės ¦ Kartītes ¦ Kaardid
+girl|Fille ¦ Mergaitė ¦ Meitene ¦ Tüdruk
+function|Fonction ¦ Funkcija ¦ Funkcija ¦ Funktsioon
+backgrounds|Fonds ¦ Fonai ¦ Foni ¦ Taustad
+forms|Formes ¦ Formos ¦ Formas ¦ Vormid
+frieze|Frise ¦ Frizas ¦ Frīze ¦ Friis
+merge|Fusion ¦ Sujungimas ¦ Apvienošana ¦ Ühendamine
+festival|Fête ¦ Šventė ¦ Svētki ¦ Pidu
+grand|Grand ¦ Grand ¦ Grand ¦ Grand
+quantity|Grandeur ¦ Dydis ¦ Lielums ¦ Suurus
+standardise|Harmoniser ¦ Suvienodinti ¦ Vienādot ¦ Ühtlusta
+identifier|Identifiant ¦ Identifikatorius ¦ Identifikators ¦ Identifikaator
+subscript|Indice ¦ Apatinis indeksas ¦ Apakšraksts ¦ Alaindeks
+registration|Inscription ¦ Registracija ¦ Reģistrācija ¦ Registreerimine
+settlement|Installation ¦ Įsikūrimas ¦ Apmešanās ¦ Elama asumine
+untraceable|Introuvable ¦ Nerandamas ¦ Nav atrodams ¦ Jälitamatu
+domestic|Intérieur ¦ Vidaus ¦ Iekšzemes ¦ Sisemaine
+finding-aid|Inventaire ¦ Archyvo apyrašas ¦ Arhīva apraksts ¦ Inventar
+finding-aids|Inventaires ¦ Archyvo apyrašai ¦ Arhīva apraksti ¦ Teatmestikud
+invited|Invité ¦ Pakviestas ¦ Uzaicināts ¦ Kutsutud
+newspaper|Journal ¦ Laikraštis ¦ Laikraksts ¦ Ajaleht
+logs|Journaux ¦ Žurnalai ¦ Žurnāli ¦ Logid
+a|La ¦ La ¦ La ¦ La
+roll|Lancer ¦ Ridenti ¦ Ripināt ¦ Veereta
+start|Lancer ¦ Paleisti ¦ Palaist ¦ Käivita
+reading|Lecture ¦ Skaitymas ¦ Lasīšana ¦ Lugemine
+fours|Les 4 ¦ Ketvertai ¦ Četrinieki ¦ Neljad
+row|Ligne ¦ Eilutė ¦ Rinda ¦ Rida
+lines|Lignes ¦ Linijos ¦ Līnijas ¦ Jooned
+play|Lire ¦ Leisti ¦ Atskaņot ¦ Esita
+reads|Lit ¦ Skaito ¦ Lasa ¦ Loeb
+libretto|Livret ¦ Libretas ¦ Librets ¦ Libreto
+luminosity|Luminosité ¦ Šviesumas ¦ Luminozitāte ¦ Valgusküllasus
+legend|Légende ¦ Legenda ¦ Leģenda ¦ Legend
+english-channel|Manche ¦ Lamanšas ¦ Lamanšs ¦ Inglise kanal
+manila|Manille ¦ Manila ¦ Manila ¦ Manila
+mock-up|Maquette ¦ Eskizas ¦ Makets ¦ Kavand
+dealer|Marchand ¦ Meno prekiautojas ¦ Mākslas tirgotājs ¦ Kunstikaupmees
+married|Marié ¦ Vedęs ¦ Precējies ¦ Abiellunud
+teacher|Maître ¦ Mokytojas ¦ Skolotājs ¦ Õpetaja
+honours|Mention ¦ Įvertinimas ¦ Izcilība ¦ Kiitusega
+mention|Mention ¦ Atžyma ¦ Piezīme ¦ Märge
+charges|Meubles ¦ Figūros ¦ Figūras ¦ Vapikujundid
+e|Mi ¦ Mi ¦ Mi ¦ E
+habitat|Milieu ¦ Buveinė ¦ Dzīvotne ¦ Elupaik
+minor|Mineur ¦ Nepilnametis ¦ Nepilngadīgais ¦ Alaealine
+model|Modèle ¦ Modelis ¦ Modelis ¦ Mudel
+models|Modèles ¦ Modeliai ¦ Modeļi ¦ Mudelid
+minus|Moins ¦ Minusas ¦ Mīnuss ¦ Miinus
+months|Mois ¦ Mėnesiai ¦ Mēneši ¦ Kuud
+coin|Monnaie ¦ Moneta ¦ Monēta ¦ Münt
+monsieur|Monsieur ¦ Monsieur ¦ Monsieur ¦ Monsieur
+pieces|Morceaux ¦ Dalys ¦ Daļas ¦ Tükid
+reason|Motif ¦ Priežastis ¦ Iemesls ¦ Põhjus
+morris|Moulin ¦ Malūnas ¦ Dzirnavas ¦ Veski
+movement|Mouvement ¦ Judėjimas ¦ Kustība ¦ Liikumine
+medium|Moyenne ¦ Vidutinė ¦ Vidēja ¦ Keskmine
+tag|Médaille ¦ Medalionas ¦ Žetons ¦ Märgis
+blend|Mélanger ¦ Sulieti ¦ Saplūdināt ¦ Sulanda
+dissertation|Mémoire ¦ Baigiamasis darbas ¦ Noslēguma darbs ¦ Lõputöö
+nature|Nature ¦ Gamta ¦ Daba ¦ Loodus
+surname|Nom ¦ Pavardė ¦ Uzvārds ¦ Perekonnanimi
+surname|Nom : ¦ Pavardė: ¦ Uzvārds: ¦ Perekonnanimi:
+normals|Normales ¦ Klimato normos ¦ Klimatiskās normas ¦ Normid
+short-story|Nouvelle ¦ Novelė ¦ Novele ¦ Novell
+lens|Objectif ¦ Objektyvas ¦ Objektīvs ¦ Objektiiv
+subject|Objet ¦ Dalykas ¦ Tēma ¦ Teema
+sightings|Observations ¦ Stebėjimai ¦ Novērojumi ¦ Vaatlused
+registrar|Officier ¦ Metrikacijos pareigūnas ¦ Dzimtsarakstu ierēdnis ¦ Perekonnaseisuametnik
+opened|Ouverte ¦ Atidaryta ¦ Atklāta ¦ Avatud
+aperture|Ouverture ¦ Diafragma ¦ Diafragma ¦ Ava
+loan|PRÊT ¦ PASKOLINIMAS ¦ AIZDEVUMS ¦ LAEN
+career|Parcours ¦ Karjera ¦ Karjera ¦ Karjäär
+journey|Parcours ¦ Gyvenimo kelias ¦ Gaitas ¦ Teekond
+sharing|Partage ¦ Dalijimasis ¦ Kopīgošana ¦ Jagamine
+moved-away|Parti ¦ Išvykęs ¦ Aizbraucis ¦ Lahkunud
+per-pale|Parti ¦ Perskirtas pagal stulpą ¦ Dalīts (parti) ¦ Vertikaalselt jagatud
+appearance|Participation ¦ Dalyvavimas ¦ Piedalīšanās ¦ Osalemine
+game|Partie ¦ Partija ¦ Partija ¦ Mäng
+left|Partie ¦ Išvyko ¦ Aizceļojis ¦ Lahkunud
+games|Parties ¦ Partijos ¦ Partijas ¦ Mängud
+parts|Parties ¦ Dalys ¦ Daļas ¦ Osad
+pass|Passer ¦ Pasuoti ¦ Izlaist gājienu ¦ Passi
+assists|Passes ¦ Rezultatyvūs perdavimai ¦ Rezultatīvas piespēles ¦ Resultatiivsed söödud
+paint|Peinture ¦ Dažai ¦ Krāsa ¦ Värv
+chess-clock|Pendule ¦ Šachmatų laikrodis ¦ Šaha pulkstenis ¦ Malekell
+licences|Permis ¦ Vairuotojo pažymėjimai ¦ Vadītāja apliecības ¦ Juhiload
+pers-e|Persée ¦ Persée ¦ Persée ¦ Persée
+young-one|Petit ¦ Jauniklis ¦ Mazulis ¦ Noor
+offspring|Petits ¦ Jaunikliai ¦ Mazuļi ¦ Järglased
+track|Piste ¦ Takelis ¦ Celiņš ¦ Rada
+tracks|Pistes ¦ Takeliai ¦ Celiņi ¦ Rajad
+rooms|Pièces ¦ Kambariai ¦ Istabas ¦ Toad
+pieces|Pièces ¦ Detalės ¦ Gabaliņi ¦ Tükid
+ordinaries|Pièces ¦ Heraldinės figūros ¦ Heraldiskās figūras ¦ Aukujundid
+number-plate|Plaque ¦ Valstybinis numeris ¦ Numura zīme ¦ Numbrimärk
+disc|Plateau ¦ Diskas ¦ Disks ¦ Ketas
+plus|Plus ¦ Pliusas ¦ Pluss ¦ Pluss
+points|Points ¦ Taškai ¦ Punkti ¦ Punktid
+police|Police ¦ Policija ¦ Policija ¦ Politsei
+range|Portée ¦ Nuotolis ¦ Darbības rādiuss ¦ Tegevusraadius
+litter|Portée ¦ Vada ¦ Metiens ¦ Pesakond
+span|Portée ¦ Tarpatramis ¦ Laidums ¦ Sildeava
+premiere|Première ¦ Premjera ¦ Pirmizrāde ¦ Esietendus
+prime|Prime ¦ Prima ¦ Prīma ¦ Priim
+product|Produit ¦ Sandauga ¦ Reizinājums ¦ Toode
+precision|Précision ¦ Tikslumas ¦ Precizitāte ¦ Täpsus
+preprint|Prépublication ¦ Preprintas ¦ Pirmsdruka ¦ Eelprint
+presentation|Présentation ¦ Pristatymas ¦ Prezentācija ¦ Esitlus
+presenter|Présentation ¦ Vedėjas ¦ Vadītājs ¦ Saatejuht
+ready|Prêt ¦ Paruošta ¦ Gatavs ¦ Valmis
+public|Public ¦ Vieša ¦ Publiska ¦ Avalik
+banns|Publications ¦ Santuokos skelbimai ¦ Uzsaukumi ¦ Kuulutused
+posted|Publiée ¦ Paskelbta ¦ Ievietots ¦ Postitatud
+peach|Pêche ¦ Persikinė ¦ Persiku ¦ Virsik
+quarters|Quartiers ¦ Protėvių kilmės dalys ¦ Senču ģerboņi ¦ Esivanemate vapid
+quebec-city|Québec ¦ Kvebeko miestas ¦ Kvebekas pilsēta ¦ Québeci linn
+sort|Ranger ¦ Rūšiuoti ¦ Kārtot ¦ Sorteeri
+tidy-up|Ranger ¦ Sutvarkyti ¦ Sakārtot ¦ Korrasta
+stored-at|Rangé ¦ Laikoma ¦ Glabājas ¦ Hoiukoht
+ratio|Rapport ¦ Santykis ¦ Attiecība ¦ Suhe
+zoom-in|Rapprocher ¦ Priartinti ¦ Tuvināt ¦ Suumi sisse
+jurisdiction|Rattachement ¦ Jurisdikcija ¦ Jurisdikcija ¦ Alluvus
+takings|Recette ¦ Pajamos už bilietus ¦ Ieņēmumi ¦ Piletitulu
+income|Recette ¦ Pajamos ¦ Ienākumi ¦ Tulu
+income|Recettes ¦ Pajamos ¦ Ienākumi ¦ Tulud
+recognition|Reconnaissance ¦ Pripažinimas ¦ Atzinība ¦ Tunnustus
+watch|Regarder ¦ Žiūrėti ¦ Skatīties ¦ Vaata
+run-again|Relancer ¦ Paleisti iš naujo ¦ Palaist vēlreiz ¦ Käivita uuesti
+reroll|Relancer ¦ Permesti ¦ Pārmest ¦ Veereta uuesti
+reading|Relevé ¦ Rodmuo ¦ Rādījums ¦ Näit
+cover-versions|Reprises ¦ Perdainavimai ¦ Kaverversijas ¦ Kaverid
+representation|Représentation ¦ Vaizdavimas ¦ Attēlojums ¦ Kujutusviis
+markers|Repères ¦ Žymekliai ¦ Marķieri ¦ Märgid
+landmarks|Repères ¦ Orientyrai ¦ Orientieri ¦ Orientiirid
+return|Retour ¦ Sugrįžimas ¦ Atgriešanās ¦ Naasmine
+pension|Retraite ¦ Pensija ¦ Pensija ¦ Pension
+dress|Robe ¦ Suknelė ¦ Kleita ¦ Kleit
+rock-n-roll|Rock ¦ Rokenrolas ¦ Rokenrols ¦ Rock ’n’ roll
+rounded|Ronde ¦ Apvalus šriftas ¦ Apaļais raksts ¦ Ümar
+rose|Rose ¦ Rožė ¦ Roze ¦ Roos
+tape|Ruban ¦ Juostelė ¦ Lenta ¦ Paberilint
+rulers|Règles ¦ Liniuotės ¦ Lineāli ¦ Joonlauad
+diet|Régime ¦ Mityba ¦ Diēta ¦ Toitumine
+hold|Réserve ¦ Atsarga ¦ Rezerve ¦ Varu
+union|Réunion ¦ Sąjunga ¦ Apvienojums ¦ Ühend
+sable|Sable ¦ Juoda ¦ Melna ¦ Must
+room|Salle ¦ Salė ¦ Zāle ¦ Ruum
+scorpius|Scorpion ¦ Skorpionas ¦ Skorpions ¦ Skorpion
+meaning|Sens ¦ Reikšmė ¦ Nozīme ¦ Tähendus
+pedestal|Socle ¦ Postamentas ¦ Postaments ¦ Postament
+loner|Solitaire ¦ Vienišius ¦ Vientuļnieks ¦ Üksiklane
+output|Sortie ¦ Išvestis ¦ Izvade ¦ Väljund
+release|Sortie ¦ Išleidimas ¦ Iznākšana ¦ Ilmumine
+outing|Sortie ¦ Išvyka ¦ Izbrauciens ¦ Väljasõit
+releases|Sorties ¦ Išleidimai ¦ Iznākšanas ¦ Väljalasked
+outings|Sorties ¦ Išvykos ¦ Izbraucieni ¦ Väljasõidud
+run|Suite ¦ Seka ¦ Virkne ¦ Rida
+next|Suite ¦ Toliau ¦ Tālāk ¦ Järgmine
+national-team|Sélection ¦ Rinktinė ¦ Izlase ¦ Koondis
+table|TABLEAU ¦ LENTELĖ ¦ TABULA ¦ TABEL
+board|Tableau ¦ Lenta ¦ Tāfele ¦ Tahvel
+painting|Tableau ¦ Paveikslas ¦ Glezna ¦ Maal
+scene|Tableau ¦ Scena ¦ Aina ¦ Vaatus
+height|Taille ¦ Ūgis ¦ Augums ¦ Pikkus
+fieldwork|Terrain ¦ Lauko darbai ¦ Lauka darbs ¦ Välitöö
+ground|Terrain ¦ Danga ¦ Segums ¦ Maastik
+random-seed|Tirage ¦ Atsitiktinė sėkla ¦ Nejaušības sēkla ¦ Juhuseeme
+print|Tirage ¦ Atspaudas ¦ Novilkums ¦ Tõmmis
+rook|Tour ¦ Bokštas ¦ Tornis ¦ Vanker
+tower|Tour ¦ Bokštas ¦ Tornis ¦ Torn
+filmed|Tourné ¦ Nufilmuota ¦ Nofilmēts ¦ Filmitud
+trace|Trace ¦ Pėdsakas ¦ Pēda ¦ Jälg
+processing-activity|Traitement ¦ Duomenų tvarkymo veikla ¦ Apstrādes darbība ¦ Töötlemistoiming
+alterations|Transformations ¦ Pakeitimai ¦ Izmaiņas ¦ Muudatused
+around|Vers ¦ Apie ¦ Ap ¦ Umbes
+virgo|Vierge ¦ Mergelė ¦ Jaunava ¦ Neitsi
+view|Vue ¦ Rodinys ¦ Skats ¦ Vaade
+seen|Vue ¦ Peržiūrėta ¦ Skatīts ¦ Vaadatud
+views|Vues ¦ Peržiūros ¦ Skatījumi ¦ Vaatamised
+bass|basse ¦ bosas ¦ bass ¦ bass
+half-note|blanche ¦ pusinė nata ¦ pusnots ¦ poolnoot
+woods|bois ¦ miškas ¦ mežs ¦ metsad
+tile|carreau ¦ plytelė ¦ flīze ¦ plaat
+cent|cent ¦ centas ¦ cents ¦ sent
+close|clôture ¦ uždarymas ¦ slēgšana ¦ sulgemine
+correspondence|correspondance ¦ susirašinėjimas ¦ sarakste ¦ kirjavahetus
+original|création ¦ originalas ¦ oriģināls ¦ algupärand
+king|dame ¦ damka ¦ dāma ¦ tamm
+coins|deniers ¦ pinigai ¦ monētas ¦ mündid
+mild|doux ¦ švelnu ¦ maigi ¦ pehme
+entrance|entrée ¦ įėjimas ¦ ieeja ¦ sissepääs
+starter|entrée ¦ užkandis ¦ uzkoda ¦ eelroog
+fact|fait ¦ faktas ¦ fakts ¦ fakt
+girl|fille ¦ mergaitė ¦ meitene ¦ tüdruk
+girls|filles ¦ mergaičių ¦ meitenes ¦ tüdrukud
+casting|fonte ¦ liejinys ¦ lējums ¦ valand
+fort|fort ¦ fortas ¦ forts ¦ kindlus
+weak|fragile ¦ silpnas ¦ vājš ¦ nõrk
+cool|frais ¦ vėsu ¦ vēsi ¦ jahe
+grads|grades ¦ gradai ¦ gradi ¦ goonid
+gate|grille ¦ grotos ¦ nolaižamās restes ¦ langevõre
+grille|grille ¦ grotelės ¦ restes ¦ võre
+not-found|introuvable ¦ nerasta ¦ nav atrasts ¦ leidmatu
+start|lancer ¦ paleisti ¦ palaist ¦ käivitamine
+relationship|lien ¦ ryšys ¦ radniecība ¦ sugulus
+marr|mar. ¦ sant. ¦ lauln. ¦ abiel.
+owner|maître ¦ šeimininkas ¦ saimnieks ¦ omanik
+dissertation|mémoire ¦ baigiamasis darbas ¦ noslēguma darbs ¦ lõputöö
+crotchet|noire ¦ ketvirtinė nata ¦ ceturtdaļnots ¦ veerandnoot
+nominated|nommé ¦ nominuotas ¦ nominēts ¦ nomineeritud
+pawn|pion ¦ pėstininkas ¦ bandinieks ¦ nupp
+dots|points ¦ taškeliai ¦ punktiņi ¦ täpid
+lead-role|principal ¦ pagrindinis vaidmuo ¦ galvenā loma ¦ peaosa
+ready|prêt ¦ paruoštas ¦ gatavs ¦ valmis
+bullet|puce ¦ ženklelis ¦ aizzīme ¦ täpp
+encore|rappel ¦ bisas ¦ piedeva ¦ lisapala
+callback|rappel ¦ pakartotinė perklausa ¦ atkārtota noklausīšanās ¦ teine proovivoor
+living-room|salon ¦ svetainė ¦ viesistaba ¦ elutuba
+stage|scène ¦ scena ¦ skatuve ¦ lava
+scenario|scénario ¦ scenarijus ¦ scenārijs ¦ stsenaarium
+sous|sous ¦ centai ¦ sū ¦ sou
+abolition|suppression ¦ panaikinimas ¦ likvidācija ¦ kaotamine
+cancelled|supprimé ¦ atšauktas ¦ atcelts ¦ tühistatud
+abolished|supprimée ¦ panaikinta ¦ likvidēta ¦ kaotatud
+over|sur ¦ per ¦ pār ¦ üle
+table|tableau ¦ lentelė ¦ tabula ¦ tabel
+rotated|tournée ¦ pasukta ¦ pagriezta ¦ pööratud
+votes|voix ¦ balsai ¦ balsis ¦ hääled
+cart|Écarté ¦ Écarté ¦ Écarté ¦ Écarté
+ladder|Échelle ¦ Kopėčios ¦ Kāpnes ¦ Redel
+burst|Éclat ¦ Pliūpsnis ¦ Uzliesmojums ¦ Purse
+writes|Écrit ¦ Rašo ¦ Raksta ¦ Kirjutab
+written-to|Écrit ¦ Kam rašyta ¦ Kam rakstīts ¦ Kellele kirjutatud
+writing|Écrit ¦ Rašymas ¦ Rakstīšana ¦ Kirjutamine
+team|Écurie ¦ Komanda (lenktynių) ¦ Komanda (sacīkšu) ¦ Meeskond (võidusõidu)
+proofs|Épreuves ¦ Bandomieji atspaudai ¦ Provesnovilkumi ¦ Proovitõmmised
+equator|Équateur ¦ Pusiaujas ¦ Ekvators ¦ Ekvaator
+established|Établi ¦ Nustatyta ¦ Pierādīts ¦ Tõendatud
+stop|étape ¦ stotelė ¦ pietura ¦ peatus
+offices|études ¦ biurai ¦ biroji ¦ notaribürood
+instrumentation|Effectif ¦ Instrumentuotė ¦ Instrumentācija ¦ Koosseis
+burgundy|Bordeaux ¦ Bordo ¦ Bordo ¦ Bordoo
+desk|Bureau ¦ Darbo stalas ¦ Rakstāmgalds ¦ Kirjutuslaud
+stone|Pierre ¦ Akmuo ¦ Akmens ¦ Kivi
+fence|Clôture ¦ Tvora ¦ Žogs ¦ Aed
+notebook|Carnet ¦ Užrašų knygelė ¦ Piezīmju grāmatiņa ¦ Märkmik
+necklace|Collier ¦ Vėrinys ¦ Kaklarota ¦ Kaelakee
+echo-delay|Délai ¦ Delay ¦ Delay ¦ Delay
+chips|Jetons ¦ Žetonai ¦ Žetoni ¦ Žetoonid
+acte ¦ aktas ¦ akts ¦ dokument
+arrivée ¦ atvykimas ¦ ierašanās ¦ saabumine
+association ¦ asociacija ¦ biedrība ¦ ühing
+bien ¦ turto objektas ¦ īpašums ¦ vara
+blanche ¦ tuščias ¦ tukša ¦ tühi
+bout ¦ honoras ¦ honors ¦ bout
+circuit ¦ maršrutas ¦ maršruts ¦ tuur
+citation ¦ citata ¦ citāts ¦ tsitaat
+commande ¦ komanda ¦ komanda ¦ käsk
+correspondance ¦ atitikmuo ¦ sakritība ¦ vaste
+dame ¦ damka ¦ dāma ¦ emand
+disque ¦ plokštelė ¦ plate ¦ plaat
+ensemble ¦ abi lytys ¦ abi dzimumi ¦ mõlemad sugupooled
+entrée ¦ įrašas ¦ ieraksts ¦ sissekanne
+fait ¦ atlikta ¦ izdarīts ¦ tehtud
+feuille ¦ lapas ¦ lapa ¦ leht
+fonction ¦ pareigos ¦ amats ¦ ametikoht
+fonte ¦ ketus ¦ čuguns ¦ malm
+heure ¦ valanda ¦ stunda ¦ tund
+lancer ¦ metimas ¦ metiens ¦ veeretus
+lien ¦ nuoroda ¦ saite ¦ link
+lignée ¦ linija ¦ līnija ¦ suguliin
+livre ¦ knyga ¦ grāmata ¦ raamat
+mesure prise ¦ matavimas ¦ mērījums veikts ¦ mõõtmine
+métier ¦ profesija ¦ profesija ¦ amet
+nouvelle ¦ nauja ¦ jauna ¦ uus
+papier ¦ popierius ¦ papīrs ¦ paber
+passage ajouté ¦ pridėtas fragmentas ¦ fragments pievienots ¦ lõik lisatud
+petit ¦ jauniklis ¦ mazulis ¦ noorloom
+pion ¦ šaškė ¦ kauliņš ¦ nupp
+pièce ¦ dirbinys ¦ izstrādājums ¦ ese
+planche ¦ lapas ¦ lapa ¦ leht
+police ¦ šriftas ¦ fonts ¦ font
+rappel ¦ priminimas ¦ atgādinājums ¦ meeldetuletus
+rush ¦ klipas ¦ klips ¦ klipp
+salon ¦ mugė ¦ izstāde ¦ mess
+sortie ¦ išvyka ¦ izbraukums ¦ väljasõit
+sélection ¦ rinktinės rungtynės ¦ spēle izlasē ¦ koondisemäng
+tableau ¦ lenta ¦ tāfele ¦ tahvel
+tirage ¦ atspaudas ¦ novilkums ¦ tõmmis
+tournée ¦ turas ¦ turneja ¦ turnee
+étape ¦ etapas ¦ solis ¦ etapp
+étude ¦ biuras ¦ birojs ¦ büroo
+top-view|Dessus ¦ Virš ¦ Virs ¦ Ülalt
+street-map|Plan ¦ Planas ¦ Plāns ¦ Plaan
+startup|Ouverture ¦ Paleidimas ¦ Palaišana ¦ Käivitus

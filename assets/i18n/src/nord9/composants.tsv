@@ -61,7 +61,7 @@ Rien ¦ Näischt
 Sans titre ¦ Ouni Titel
 Échap ¦ Esc
 Entrée ¦ Enter
-Début ¦ Pos1
+Début ¦ Ufank
 retour arrière ¦ Réckschrëtt
 ⚠️ ATTENTION ¦ ⚠️ OPGEPASST
 CONFIRMER ¦ BESTÄTEGEN
@@ -191,7 +191,7 @@ Autres personnes principales ¦ Aner Haaptpersounen
 Personnes principales ¦ Haaptpersounen
 Personnes secondaires ¦ Niewepersounen
 au cœur de la recherche ¦ am Mëttelpunkt vun der Recherche
-témoins, voisins, parrains, pistes… ¦ Zeien, Noperen, Pättere, Spueren…
+témoins, voisins, parrains, pistes… ¦ Zeien, Noperen, Pätter, Spueren…
 Choisir la personne principale… ¦ D’Haaptpersoun wielen…
 ＋ Ajouter une personne principale… ¦ ＋ Eng Haaptpersoun derbäisetzen…
 ＋ Ajouter une personne secondaire… ¦ ＋ Eng Niewepersoun derbäisetzen…
@@ -209,7 +209,7 @@ parrain ¦ Pätter
 marraine ¦ Gotta
 voisin ¦ Noper
 employeur ¦ Patron
-officier ¦ Beamten
+officier ¦ Zivilstandsbeamten
 épouse ¦ Fra
 époux ¦ Mann
 sans fiche ¦ ouni Fiche
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Dëse .json-Fichier a
 Ajuster à la fenêtre ¦ Un d’Fënster upassen
 Zoom arrière ¦ Erauszoomen
 Zoom avant ¦ Eranzoomen
-Règles ¦ Lineale
+Règles ¦ Reegelen
 Règles : montrer ou cacher ¦ Lineale: weisen oder verstoppen
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Aschnappen: d’Objete pechen un deenen aneren an um Gitter (Alt beim Zéien, fir ouni ze schaffen)
 Les autres façons d’enregistrer ¦ Aner Méiglechkeeten ze späicheren

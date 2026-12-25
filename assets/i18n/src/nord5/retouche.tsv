@@ -37,7 +37,7 @@ Flou rotatif ¦ Rotacijsko zamućenje ¦ Rotacijska zameglitev
 Accentuation (masque flou) ¦ Izoštravanje (maska zamućenja) ¦ Izostritev (maska zameglitve)
 Estampage (relief) ¦ Utiskivanje (reljef) ¦ Reliefni tisk (relief)
 Solarisation ¦ Solarizacija ¦ Solarizacija
-Diffusion ¦ Difuzija ¦ Difuzija
+Diffusion ¦ Emitiranje ¦ Predvajanje
 Vent ¦ Vjetar ¦ Veter
 Aquarelle ¦ Akvarel ¦ Akvarel
 Vieux film ¦ Stari film ¦ Star film
@@ -58,7 +58,7 @@ Gain ¦ Pojačanje ¦ Ojačitev
 Niveaux ¦ Razine ¦ Ravni
 Longueur ¦ Duljina ¦ Dolžina
 Contours ¦ Rubovi ¦ Robovi
-Trait ¦ Potez ¦ Poteza
+Trait ¦ Linija ¦ Črta
 Traits noirs ¦ Crne linije ¦ Črne črte
 Usure ¦ Istrošenost ¦ Obrabljenost
 Position X ¦ Položaj X ¦ Položaj X
@@ -657,7 +657,7 @@ Aérographe ¦ Zračni kist ¦ Zračni čopič
 Carré net ¦ Oštar kvadrat ¦ Oster kvadrat
 Étoiles semées ¦ Rasute zvijezde ¦ Raztresene zvezde
 Éclaboussures ¦ Prskanja ¦ Pljuski
-Superposition (Écran) ¦ Zaslon ¦ Zaslon
+Superposition (Écran) ¦ Izbjeljivanje ¦ Zaslon
 ⌗ Cadrer et redresser ¦ ⌗ Izreži i ispravi ¦ ⌗ Obreži in poravnaj
 Une photo scannée de travers, avec ses bords blancs ou abîmés : on la redresse, puis on garde ce qui compte. ¦ Fotografija skenirana ukoso, s bijelim ili oštećenim rubovima: ispravi je, zatim zadrži ono što je važno. ¦ Fotografija, optično prebrana postrani, z belimi ali poškodovanimi robovi: poravnaj jo, nato ohrani, kar je pomembno.
 📐 Redresser tout seul ¦ 📐 Ispravi automatski ¦ 📐 Poravnaj samodejno
@@ -1172,7 +1172,7 @@ Dégradé : sans tramage ¦ Prijelaz: bez rastera ¦ Preliv: brez rastriranja
 ▦ Dégradé ¦ ▦ Prijelaz ¦ ▦ Preliv
 Clic : ajouter un arrêt de couleur à cet endroit ¦ Klik: dodaj točku boje na ovo mjesto ¦ Klik: dodaj barvno točko na to mesto
 Clic sur la barre : un arrêt de plus · glisse un arrêt pour le déplacer, vers le bas pour l’enlever ¦ Klik na traku: još jedna točka · povuci točku da je pomakneš, prema dolje da je ukloniš ¦ Klik na trak: še ena točka · povleci točko, da jo premakneš, navzdol, da jo odstraniš
-Mélange ¦ Miješanje ¦ Mešanje
+Mélange ¦ Mješavina ¦ Mešanica
 Classique (RVB) ¦ Klasično (RGB) ¦ Klasično (RGB)
 Perceptuel (plus doux) ¦ Perceptivno (mekše) ¦ Zaznavno (mehkeje)
 Par les teintes ¦ Kroz nijanse ¦ Skozi odtenke
@@ -1218,7 +1218,7 @@ Chevrons ¦ Ševroni ¦ Ševroni
 Losanges ¦ Rombovi ¦ Rombi
 Vagues ¦ Valovi ¦ Valovi
 Toile ¦ Platno ¦ Platno
-Croix ¦ Križići ¦ Križci
+Croix ¦ Križ ¦ Križ
 Fleurs de lys ¦ Ljiljani ¦ Lilije
 Clique maintenant à l’endroit à recopier. ¦ Sada klikni na mjesto za kopiranje. ¦ Zdaj klikni na mesto za kopiranje.
 Ce calque est verrouillé : déverrouille-le dans Calques. ¦ Ovaj je sloj zaključan: otključaj ga u Slojevima. ¦ Ta plast je zaklenjena: odkleni jo v Plasteh.

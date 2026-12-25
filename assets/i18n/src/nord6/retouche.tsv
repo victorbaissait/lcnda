@@ -233,7 +233,7 @@ Lumière Y ¦ Šviesa Y ¦ Gaisma Y ¦ Valgus Y
 Lumière ambiante ¦ Aplinkos šviesa ¦ Apkārtējā gaisma ¦ Ümbritsev valgus
 Halo de lumière (flare) ¦ Objektyvo atšvaitas (flare) ¦ Objektīva atspīdums (flare) ¦ Läätsepeegeldus (flare)
 À partir de (luminosité) ¦ Nuo (šviesumo) ¦ Sākot no (spilgtuma) ¦ Alates (heledusest)
-Déformation ¦ Iškraipymas ¦ Deformācija ¦ Moonutus
+Déformation ¦ Iškraipymas ¦ Kropļojums ¦ Moonutus
 Pincement / sphérisation ¦ Suspaudimas / sferizacija ¦ Saspiešana / sferizācija ¦ Kokkutõmme / sfääriks
 Force (− sphère, + pincement) ¦ Stiprumas (− sfera, + suspaudimas) ¦ Stiprums (− sfēra, + saspiešana) ¦ Tugevus (− sfäär, + kokkutõmme)
 Longueur d’onde ¦ Bangos ilgis ¦ Viļņa garums ¦ Lainepikkus
@@ -808,7 +808,7 @@ Dégradé : sans tramage ¦ Gradientas: be taškinimo ¦ Krāsu pāreja: bez ras
 ▦ Dégradé ¦ ▦ Gradientas ¦ ▦ Krāsu pāreja ¦ ▦ Üleminek
 Clic : ajouter un arrêt de couleur à cet endroit ¦ Spustelėjus: pridėti spalvos stotelę šioje vietoje ¦ Klikšķis: pievienot krāsas pieturu šajā vietā ¦ Klõps: lisa siia värvipeatus
 Clic sur la barre : un arrêt de plus · glisse un arrêt pour le déplacer, vers le bas pour l’enlever ¦ Spustelėk juostą: dar viena stotelė · tempk stotelę, kad perkeltum, žemyn – kad pašalintum ¦ Klikšķis uz joslas: vēl viena pietura · velc pieturu, lai pārvietotu, uz leju – lai noņemtu ¦ Klõps ribal: üks peatus juurde · lohista peatust liigutamiseks, allapoole eemaldamiseks
-Mélange ¦ Maišymas ¦ Sajaukšana ¦ Segamine
+Mélange ¦ Mišinys ¦ Sajaukums ¦ Segamine
 Classique (RVB) ¦ Klasikinis (RGB) ¦ Klasiskā (RGB) ¦ Klassikaline (RGB)
 Perceptuel (plus doux) ¦ Suvokiamasis (švelnesnis) ¦ Uztveres (maigāka) ¦ Tajupõhine (sujuvam)
 Par les teintes ¦ Per atspalvius ¦ Caur nokrāsām ¦ Läbi toonide
@@ -854,7 +854,7 @@ Chevrons ¦ Eglutė ¦ Skujiņas ¦ Kalasaba
 Losanges ¦ Rombai ¦ Rombi ¦ Rombid
 Vagues ¦ Bangos ¦ Viļņi ¦ Lained
 Toile ¦ Drobė ¦ Audekls ¦ Lõuend
-Croix ¦ Kryželiai ¦ Krustiņi ¦ Ristid
+Croix ¦ Kryžius ¦ Krusts ¦ Rist
 Fleurs de lys ¦ Lelijos žiedai ¦ Lilijas ziedi ¦ Liiliad
 Clique maintenant à l’endroit à recopier. ¦ Dabar spustelėk vietą, kurią kopijuoti. ¦ Tagad noklikšķini uz kopējamās vietas. ¦ Nüüd klõpsa kopeeritaval kohal.
 Ce calque est verrouillé : déverrouille-le dans Calques. ¦ Šis sluoksnis užrakintas: atrakink jį skiltyje Sluoksniai. ¦ Šis slānis ir bloķēts: atbloķē to sadaļā Slāņi. ¦ See kiht on lukus: ava see jaotises Kihid.
@@ -1237,7 +1237,7 @@ Flou rotatif ¦ Sukamasis suliejimas ¦ Rotācijas izpludināšana ¦ Pöörlemi
 Accentuation (masque flou) ¦ Paryškinimas (neryški kaukė) ¦ Asināšana (izpludināta maska) ¦ Teravdamine (hägune mask)
 Estampage (relief) ¦ Įspaudimas (reljefas) ¦ Reljefs (iespiedums) ¦ Reljeef (pressimine)
 Solarisation ¦ Soliarizacija ¦ Solarizācija ¦ Solariseerimine
-Diffusion ¦ Sklaida ¦ Izkliede ¦ Hajutus
+Diffusion ¦ Transliacija ¦ Pārraide ¦ Ülekanne
 Vent ¦ Vėjas ¦ Vējš ¦ Tuul
 Aquarelle ¦ Akvarelė ¦ Akvarelis ¦ Akvarell
 Vieux film ¦ Senas filmas ¦ Veca filma ¦ Vana film
@@ -1254,11 +1254,11 @@ Seuil ¦ Slenkstis ¦ Slieksnis ¦ Lävi
 Bande nette, hauteur ¦ Ryški juosta, aukštis ¦ Asa josla, augstums ¦ Terav riba, kõrgus
 Points lumineux ¦ Šviesūs taškai ¦ Gaišie punkti ¦ Heledad täpid
 Monochrome (0 / 1) ¦ Vienspalvis (0 / 1) ¦ Vienkrāsains (0 / 1) ¦ Ühevärviline (0 / 1)
-Gain ¦ Stiprumas ¦ Daudzums ¦ Hulk
+Gain ¦ Stiprinimas ¦ Pastiprinājums ¦ Võimendus
 Niveaux ¦ Lygiai ¦ Līmeņi ¦ Tasemed
 Longueur ¦ Ilgis ¦ Garums ¦ Pikkus
 Contours ¦ Kontūrai ¦ Kontūras ¦ Servad
-Trait ¦ Brūkšnys ¦ Vilkums ¦ Joon
+Trait ¦ Linija ¦ Līnija ¦ Joon
 Traits noirs ¦ Juodos linijos ¦ Melnas līnijas ¦ Mustad jooned
 Usure ¦ Nusidėvėjimas ¦ Nolietojums ¦ Kulumine
 Position X ¦ Padėtis X ¦ Pozīcija X ¦ Asukoht X

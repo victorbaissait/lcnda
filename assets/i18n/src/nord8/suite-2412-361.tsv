@@ -1,0 +1,1766 @@
+fr ¦ tr
+# diagram source
+Une image annotée : pas de chiffres. ¦ Açıklamalı bir resim: rakam yok.
+# diagram vie
+Fratries ¦ Kardeş grupları
+Veufs (hommes) ¦ Dul erkekler
+Veuves (femmes) ¦ Dul kadınlar
+# diagrams render
+Droite nationale ¦ Ulusal sağ
+Non-inscrits ¦ Bağımsız üyeler
+Premier album ¦ İlk albüm
+Dernier album ¦ Son albüm
+Dessin impossible ¦ Çizim yapılamıyor
+{x} (axe de droite) ¦ {x} (sağdaki eksen)
+Dessin impossible : {x} ¦ Çizim yapılamıyor: {x}
+# diagrams
+Couleur choisie ¦ Seçilen renk
+Couleur automatique ¦ Otomatik renk
+Cercle complet (conseil) ¦ Tam daire (meclis)
+Petits partis ¦ Küçük partiler
+# dna
+Puce / version ¦ Çip / sürüm
+Consentement, cadre ¦ Rıza, çerçeve
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} ve {v}
+Grappe {x} ({nom}) ¦ Küme {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Tanıkları aynı mesleğe mensup
+# donnees ouvertes plus
+Romans ¦ Romanlar
+# echanges
+Correspondants (registre de courriers) ¦ Muhabirler (mektup defteri)
+Trop gros ¦ Çok büyük
+Fichier .ics : naissances, mariages, décès, fêtes ¦ .ics dosyası: doğumlar, evlilikler, ölümler, bayramlar
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} kenara alındı: yaşayan bir kişi ya da gizli bir kart burada yer alıyor.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} medyalarında: medya kartı gider, dosya gitmez.
+# editorkeys
+Avancer de 10 s ¦ 10 sn ileri
+Reculer de 10 s ¦ 10 sn geri
+Plus fort ¦ Daha yüksek
+Moins fort ¦ Daha düşük
+Saut de page ¦ Sayfa sonu
+Tabulation, case suivante, niveau de liste ¦ Sekme, sonraki hücre, liste düzeyi
+Coller les valeurs ¦ Değerleri yapıştır
+Une personne dans la cellule ¦ Hücrede bir kişi
+Écrire dans la case ¦ Hücreye yaz
+Somme automatique ¦ Otomatik toplam
+Valider et descendre ¦ Onayla ve aşağı in
+Valider et aller à droite ¦ Onayla ve sağa git
+Annuler la saisie ¦ Girişi iptal et
+Lire depuis cette diapositive ¦ Bu slayttan oynat
+Lire depuis le début ¦ Baştan oynat
+Écrire dans l’objet choisi ¦ Seçilen nesneye yaz
+Ne rien choisir / finir d’écrire ¦ Hiçbir şey seçme / yazmayı bitir
+Déplacer de 1 point (⇧ : 10) ¦ 1 nokta taşı (⇧: 10)
+Décaler de 1 cm ¦ 1 cm kaydır
+Main (en restant appuyé) ¦ El (basılı tutarak)
+Arrêter le tracé, ne rien choisir ¦ Çizimi durdur, seçimi kaldır
+Finir le tracé ¦ Yolu bitir
+Pièce (ou tourner l’objet choisi) ¦ Oda (ya da seçili nesneyi döndür)
+Pièce de forme libre ¦ Serbest biçimli oda
+Reculer (plusieurs fois : plus vite) ¦ Geri sar (birden çok basış: daha hızlı)
+Arrêter (tenu + J ou L : une image) ¦ Durdur (basılı tut + J veya L: bir kare)
+Écouter / pause ¦ Dinle / duraklat
+Couper la sélection ¦ Seçimi kes
+Enregistrer une copie du projet ¦ Projenin bir kopyasını kaydet
+Insérer l’heure (transcription) ¦ Saati ekle (transkripsiyon)
+Reculer (⇧ : agrandir la sélection) ¦ Geri (⇧: seçimi genişlet)
+Avancer (⇧ : agrandir la sélection) ¦ İleri (⇧: seçimi genişlet)
+Valider (recadrage, plume) ¦ Onayla (kırpma, kalem)
+Pinceau plus petit ¦ Daha küçük fırça
+Pinceau plus grand ¦ Daha büyük fırça
+Lasso ¦ Kement
+Réparer (plis, déchirures) ¦ Onar (kırışıklıklar, yırtıklar)
+Déplacer l’objet ¦ Nesneyi taşı
+Fond / contour ¦ Dolgu / kontur
+Tout le plan de travail ¦ Tüm çalışma alanı
+Ne rien sélectionner / sortir du groupe ¦ Hiçbir şey seçme / gruptan çık
+Terminer le tracé ¦ Yolu bitir
+Sélection directe ¦ Doğrudan seçim
+Retourner horizontalement ¦ Yatay çevir
+Retourner verticalement ¦ Dikey çevir
+Page suivante › ¦ Sonraki sayfa ›
+Enregistrer le son fini ¦ Bitmiş sesi kaydet
+Réglages et courbe ¦ Ayarlar ve eğri
+Redresser l’horizon (tracer une ligne) ¦ Ufku düzelt (bir çizgi çiz)
+PDF avec fond perdu et traits de coupe ¦ Taşma payı ve kesim işaretli PDF
+Repères et marges ¦ Kılavuzlar ve kenar boşlukları
+Autres boutons ¦ Diğer düğmeler
+Mon raccourci ¦ Kısayolum
+# elections
+{x} élections ¦ {x} seçim
+# employers
+Dirigeants ¦ Yöneticiler
+Usine, atelier, magasin ¦ Fabrika, atölye, dükkân
+Raison sociale complète ¦ Tam ticaret unvanı
+Autres noms, enseigne ¦ Diğer adlar, tabela
+Forme juridique ¦ Hukuki biçim
+Site internet ¦ Web sitesi
+Logo (adresse d’une image) ¦ Logo (resim adresi)
+Au moins 3 lettres. ¦ En az 3 harf.
+créée le {x} ¦ {x} yılında kuruldu
+# enquete photo aides
+Pochoir ¦ Şablon (stencil)
+Reflets ¦ Yansımalar
+Exercices ¦ Alıştırmalar
+# enquete photo guides2 data
+Cerceau ¦ Çember
+# enquete photo plaques data
+Je me souviens ¦ Hatırlıyorum
+# enquete photo plaques
+Coque ¦ Gövde
+# enquete photo
+Visages (sur l’ordinateur) ¦ Yüzler (bilgisayarda)
+Essai de police ¦ Yazı tipi denemesi
+# epoque travail
+Les fléaux des cultures ¦ Ekin zararlıları
+Grèves des alentours ¦ Çevredeki grevler
+# faces
+Impossible de charger le modèle ¦ Model yüklenemiyor
+# fiches plus
+12 mars 1916 ¦ 12 Mart 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Paragraflar, başlıklar, listeler, kalın, italik, bağlantılar
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Kendiliğinden güncel: bir meslek, bir yer, bir dönem
+Politique ¦ Siyaset
+Bloc indisponible. ¦ Blok kullanılamıyor.
+citation · --- trait ¦ alıntı · --- çizgi
+{nom} (nouvelle) ¦ {nom} (yeni)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ {x} yılına ait hava fotoğrafları (IGN, tek yıl)
+Limites des communes en {x} (IGN, à superposer) ¦ {x} için belediye sınırları (IGN, üst üste bindirmek için)
+Vienne — photos aériennes de {x} ¦ Viyana — {x} hava fotoğrafları
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Brüksel — {x} hava fotoğrafları (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Güney Tirol — {x} hava fotoğrafları
+# genealogies
+Mettre de côté ¦ Kenara ayır
+(ouverte : {nom}) ¦ (açık: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Grafikler → Grafiklerim
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Bu yerden 15 km içinde bilinen bir savaş yok.
+Aucune voie romaine connue à moins de 2 km. ¦ Bu yerden 2 km içinde bilinen bir Roma yolu yok.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Işığı buraya kadar ulaşan bir deniz feneri yok.
+# house lib
+Portes ¦ Kapılar
+Tiroirs ¦ Çekmeceler
+ex. vers 1880 ¦ örn. yaklaşık 1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — 3B paketler (mobilya, çiftlik, doğa…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Büyük tuval 100 F (162 × 130)
+Toile posée à plat au sol ¦ Yere serili tuval
+Toiles empilées contre le mur ¦ Duvara dayalı yığılmış tuvaller
+Porte-toiles (casier à toiles) ¦ Tuval dolabı (tuval rafı)
+Boîte de peinture (ouverte) ¦ Boya kutusu (açık)
+Pot de pinceaux ¦ Fırça kabı
+Selle de sculpteur (terre en cours) ¦ Heykeltıraş sehpası (üzerinde kil)
+Sellette de sculpteur avec sculpture ¦ Heykeli olan heykeltıraş tabureti
+Établi de menuisier (avec valet) ¦ Marangoz tezgâhı (mengeneli)
+Panneau d’outils de menuisier ¦ Marangoz alet paneli
+Établi bas de cordonnier ¦ Kunduracı alçak tezgâhı
+Pied de fer (enclume de cordonnier) ¦ Kunduracı demir kalıbı
+Étagère à formes et chaussures ¦ Kalıp ve ayakkabı rafı
+Fer à repasser à braises ¦ Kömürlü ütü
+Planche à repasser ancienne ¦ Eski ütü masası
+Barre à crochets (viande) ¦ Kancalı çubuk (et)
+Étagère à bocaux de bonbons ¦ Şekerli kavanoz rafı
+Sacs de grains et de farine ¦ Tahıl ve un çuvalları
+Établi d’horloger (avec loupe) ¦ Saatçi tezgâhı (büyüteçli)
+Mur d’horloges en réparation ¦ Onarılan saatlerle dolu duvar
+Presse à bras (imprimerie) ¦ El presi (matbaa)
+Casse à caractères (sur son rang) ¦ Harf kasası (sırasında)
+Presse à relier (à vis) ¦ Vidalı ciltleme presi
+Fauteuil de pose avec appui-tête ¦ Başlık destekli poz koltuğu
+Tableau noir sur chevalet ¦ Sehpalı karatahta
+Vitrine à instruments ¦ Alet dolabı vitrini
+Miroir et tablette de barbier ¦ Berber aynası ve rafı
+Paire de meules (moulin) ¦ Değirmen taşı çifti (değirmen)
+Ruche en paille sur son banc ¦ Tezgâhta saman kovan
+Carreau à dentelle sur pied ¦ Ayaklı dantel yastığı
+Bureau de notaire ¦ Noter masası
+Lampe de mineur ¦ Madenci lambası
+Filets de pêche à sécher ¦ Kurutulan balıkçı ağları
+Coffre de marin ¦ Denizci sandığı
+Tambour du garde champêtre ¦ Köy bekçisinin davulu
+Affiche encadrée ¦ Çerçeveli afiş
+Grande affiche encadrée ¦ Büyük çerçeveli afiş
+# house pics
+Cadre peint ¦ Boyalı çerçeve
+# house plus
+Impossible de lire {x} ¦ {x} okunamıyor
+# house
+Choisir, déplacer (V) ¦ Seçme, taşıma (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Görünümü kaydır, ya da boşluk tuşu (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Dikdörtgen oda, duvarlar dahil (R): sürükle
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Boşluk, merdiven boşluğu, çift yükseklik (O): sürükle, duvarsız
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Serbest biçimli oda, duvarsız (P): her köşe için bir tık
+Porte (D) : clic sur un mur ¦ Kapı (D): bir duvara tıkla
+Fenêtre (F) : clic sur un mur ¦ Pencere (F): bir duvara tıkla
+Cote, mesure (M) : deux clics ¦ Ölçü, ölçme (M): iki tık
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Oklu etiket (E): noktaya tıkla, sonra yazılacak yere tıkla
+Heure (vue 3D) ¦ Saat (3B görünüm)
+Mur · ¦ Duvar ·
+Aile {x} ¦ {x} kanadı
+Recensement {x}{y}{z} ¦ Nüfus sayımı {x}{y}{z}
+{x} m sous plafond ¦ Tavana {x} m
+{nom} (couleurs) ¦ {nom} (renkler)
+# hypotheses
+Relation familiale ¦ Aile ilişkisi
+pas de lieu choisi ¦ seçilmiş yer yok
+Retenue ¦ Kabul edildi
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Bu kart kilitli: karşılaştırma yalnızca okunabilir.
+Retenue {x} ¦ Kabul edildi {x}
+— fiche mise à jour ({x}) ¦ — kart güncellendi ({x})
+Réponse « {x} » retirée ¦ “{x}” yanıtı kaldırıldı
+Preuve « {nom} » retirée ¦ “{nom}” kanıtı kaldırıldı
+# ia en ligne
+Traduction d’une page du site ¦ Site sayfasının çevirisi
+# images similaires
+Image vide ¦ Boş resim
+Fichier introuvable ({x}) ¦ Dosya bulunamadı ({x})
+# imports plus
+Colonne du fichier ¦ Dosya sütunu
+Je cherche les fiches qui leur ressemblent ¦ Onlara benzeyen kartları arıyorum
+Je cherche si ces personnes sont déjà dans ta base ¦ Bu kişilerin veri tabanında zaten olup olmadığına bakıyorum
+Ligne du tableau ¦ Tablo satırı
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Bu kişilerden hiçbiri veri tabanında zaten yok gibi görünüyor.
+Déjà juste ¦ Zaten doğru
+Ajouter les coordonnées ¦ Koordinatları ekle
+Remplacer les coordonnées ¦ Koordinatları değiştir
+? Plusieurs lieux de ce nom ¦ ? Bu adda birden fazla yer var
+— lequel ? — ¦ — hangisi? —
+Impossible de chercher les fiches : {x} ¦ Kartlar aranamıyor: {x}
+{x} sur les liens ¦ Bağlantılar hakkında {x}
+(ligne {x}) ¦ (satır {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Yeni bir şey yok: {x} zaten veri tabanında.
+{x} ({y} dans le fichier {z}) ¦ {x} ({z} dosyasında {y})
+{x} avec d’autres coordonnées ¦ {x}, farklı koordinatlarla
+{x} à choisir ¦ Seçilecek {x}
+# inattendues3 b
+Temps (minutes) ¦ Süre (dakika)
+# inattendues3
+Mon enfance ¦ Çocukluğum
+Mon premier travail, mon premier salaire. ¦ İlk işim, ilk maaşım.
+Notre mariage, notre installation. ¦ Düğünümüz, yuva kurmamız.
+Disparu ¦ Kayıp
+# journee
+De la fiche ¦ Karttan
+Fiche du métier ¦ Meslek kartı
+Le récit s’écrit ¦ Hikâye yazılıyor
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Dönüm noktaları: {z} ✓ karttan · 📚 referans (belirtilen kaynak) · 💭 hayal ürünü cümle
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} belki hâlâ hayatta: bu anlatı yaşayan bir kişiyle ilgili. Paylaşmadan önce ondan izin iste.
+# keynote
+Ligne droite ¦ Düz çizgi
+Voile ¦ Yelkencilik
+{x} · {y} × {z} points ¦ {x} · {y} × {z} nokta
+{nom} — diapositive {x} ¦ {nom} — slayt {x}
+# layout
+Texte courant ¦ Metin
+Titre courant ¦ Üst başlık
+A-Gabarit ¦ A-Şablon
+Sur-titre ¦ Üst başlık (küçük)
+Filet haut ¦ Üst çizgi
+Filet bas ¦ Alt çizgi
+Arbre (suite) ¦ Soy ağacı (devam)
+Repères (suite) ¦ Dönüm noktaları (devam)
+La famille en photos ¦ Fotoğraflarla aile
+Le chef de famille ¦ Aile reisi
+Les enfants (suite) ¦ Çocuklar (devam)
+Notre ancêtre commun ¦ Ortak atamız
+Souvenirs de la journée ¦ Günün anıları
+automatique si vide ¦ boşsa otomatik
+Rectangle (M) ¦ Dikdörtgen (M)
+Ellipse (L) ¦ Elips (L)
+Polygone (Y) ¦ Çokgen (Y)
+Main (H) ¦ El (H)
+7 mai 1850 ¦ 7 Mayıs 1850
+A Texte ¦ A Metin
+Sommaire : styles ¦ İçindekiler: stiller
+mm · fond perdu ¦ mm · taşma payı
+réf. {x} ¦ ref. {x}
+fond perdu {x} mm ¦ taşma payı {x} mm
+page {x} · ¦ sayfa {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · sayfa {x} · {y} × {z} mm · taşma payı {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Sözlük
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1 200 francs, 45 NF
+Meilleur : {a} % ¦ En iyi: %{a}
+# lieux a placer
+Toujours me demander sans proposer ¦ Her zaman öneri sunmadan bana sor
+Rapprocher St / Saint, accents, tirets, majuscules ¦ St / Saint, aksanlar, kısa çizgiler, büyük harfler eşleştirilsin
+Plusieurs communes ¦ Birden fazla belediye
+# lightbox layout
+Cote, registre, lien, pages ¦ Arşiv numarası, sicil, bağlantı, sayfalar
+Transcription (OCR, manuscrit, atelier) ¦ Transkripsiyon (OCR, el yazısı, atölye)
+Boutons (comparer, tourner, retoucher…) ¦ Düğmeler (karşılaştır, döndür, rötuş…)
+Colonne de droite ¦ Sağ sütun
+Ma visionneuse ¦ Benim görüntüleyicim
+# links
+marquer comme vues ¦ görüldü olarak işaretle
+Nom de famille seulement (facultatif) ¦ Yalnızca soyadı (isteğe bağlı)
+40 secondes ¦ 40 saniye
+# livrets
+Depuis 2003 (parents, enfants) ¦ 2003'ten beri (ebeveynler, çocuklar)
+Mariage religieux ¦ Dini nikâh
+Livret bleu (1877) ¦ Mavi defter (1877)
+Livret vert (1975) ¦ Yeşil defter (1975)
+Polices ¦ Yazı tipleri
+arrondis ¦ yuvarlatılmış
+Filets, cadres ¦ Çizgiler, çerçeveler
+Mon livret ¦ Defterim
+Fiche reliée ¦ Bağlı kart
+Mention de mariage ¦ Nikâh notu
+Devant (officier) ¦ Önce (memur)
+Page 1 ¦ Sayfa 1
+Enfant n°{x}{y} ¦ {x}{y} numaralı çocuk
+Titres {x} ¦ Başlıklar {x}
+# lot
+Espaces ¦ Boşluklar
+Selon ¦ Göre
+Miroir (gauche ↔ droite) ¦ Ayna (sol ↔ sağ)
+Retourner (haut ↕ bas) ¦ Çevir (yukarı ↕ aşağı)
+# lot10 regles actes
+Les mariages par mois ¦ Aylara göre evlilikler
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Heyelanlar, çökmeler, boşluklar
+Les relais de poste autour ¦ Çevredeki posta istasyonları
+Avalanches historiques ¦ Tarihî çığlar
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (İsviçre Tarihî Sözlüğü'ne bağlantılar)
+# lot10 voir village
+Sites officiels (liens) ¦ Resmî siteler (bağlantılar)
+# lot8 ciel metier
+Le jour de son baptême ¦ Vaftiz günü
+Le jour de sa naissance ¦ Doğum günü
+Le jour de son mariage ¦ Evlilik günü
+Le jour de sa mort ¦ Ölüm günü
+Le jour de son enterrement ¦ Cenaze günü
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Vikipedi, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Bu belediye için bilinen bir derebeyi yok (Wikidata'da).
+Aucune foire connue à moins de 15 km. ¦ 15 km içinde bilinen bir panayır yok.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Tour de France burada hiç başlamadı ya da bitmedi.
+Pas d’Exposition universelle ici. ¦ Burada Dünya Fuarı yok.
+Aucune création connue ici. ¦ Burada bilinen bir prömiyer yok.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Vikipedi, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Vikipedi, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), “aynı olduğu söylenen” (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Eczacılık tezi
+Thèse de droit ¦ Hukuk tezi
+Thèse vétérinaire ¦ Veteriner tezi
+Les grands voyages ¦ Büyük yolculuklar
+Le prix du sel (avant 1790) ¦ Tuzun fiyatı (1790 öncesi)
+L’octroi ¦ Octroi (şehir vergisi)
+Les journaux du département ¦ Departmanın gazeteleri
+Son nom dans toutes les langues ¦ Her dildeki adı
+La planète de son vivant (humains, CO₂, température) ¦ Yaşadığı dönemde gezegen (insanlar, CO₂, sıcaklık)
+Les étoiles nouvelles qu’il a pu voir ¦ Görebildiği yeni yıldızlar
+Les premières ascensions de son vivant (100 km) ¦ Yaşadığı dönemdeki ilk tırmanışlar (100 km)
+Les célébrités de passage dans ses communes ¦ Belediyelerinden geçen ünlü ziyaretçiler
+Napoléon, les rois et les grands voyages chez lui ¦ Napolyon, krallar ve yakınındaki büyük yolculuklar
+Les compagnons du Tour de France ¦ Tour de France'ın kalfaları (compagnons)
+Ses décorations expliquées ¦ Nişanları açıklanmış
+Les uniformes de son époque ¦ Döneminin üniformaları
+Les coutumes du mariage dans sa région ¦ Bölgesindeki düğün gelenekleri
+Le deuil de son temps ¦ Döneminin yası
+Les nourrices ¦ Sütanneler
+Le prix du sel (gabelle) de son pays ¦ Ülkesindeki tuzun fiyatı (gabelle)
+L’éclairage de sa rue ¦ Caddesinin aydınlatması
+La planète cette année-là ¦ O yıl gezegen
+Le pape cette année-là ¦ O yıl papa
+Une étoile nouvelle cette année-là ¦ O yıl yeni bir yıldız
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Europeana'daki eski fotoğraflar
+Les fleurs sauvages du pays ¦ Yöredeki yabani çiçekler
+Ce qu’on entendait au phonographe à ses 20 ans ¦ 20 yaşındayken fonografta duyduğu şeyler
+Les chansons de son enfance ¦ Çocukluğunun şarkıları
+Ses livres d’école ¦ Okul kitapları
+Les jouets de son enfance ¦ Çocukluğunun oyuncakları
+Les marques nées de son vivant ¦ Yaşadığı dönemde doğan markalar
+Les voitures de ses 30 ans ¦ 30 yaşındaki dönemin arabaları
+Le livre de cuisine de son époque ¦ Dönemine ait yemek kitabı
+Lettres et souvenirs de 14-18 de sa commune ¦ Yerleşim yerinin 1914–18 mektupları ve anıları
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Bir mektubu çevir. Gönderim: çevrilecek metin.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Zotero kitaplığımı yeniden oku. Hiçbir şey gönderilmez.
+Un mot de passe d’application de ton agenda. ¦ Takvimin için uygulama parolası.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Aile buluşmasının davetiyelerini posta kutunla gönder.
+Transcription sur mon serveur ¦ Sunucumda transkripsiyon
+Clé de secours de la copie en ligne ¦ Çevrimiçi kopyanın kurtarma anahtarı
+# meteo
+Gris, de la pluie dans la région ¦ Gri, bölgede yağmur var
+Matin ¦ Sabah
+vent ¦ rüzgâr
+Entre −450 et 8 900 m. ¦ −450 ile 8 900 m arası.
+Altitude impossible. ¦ İmkânsız yükseklik.
+Inhumé ¦ Gömülü
+carreaux ¦ kareler
+vent {x} km/h ¦ rüzgâr {x} km/sa
+{x} l’après-midi ¦ öğleden sonra {x}
+À l’heure de l’acte (≈ {x}) : {y}. ¦ Belge tarihinde (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — senin yerin {x}{y}
+Carreau {x} ¦ Kare {x}
+{x} (carte du relief) ¦ {x} (rölyef haritası)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (tüm Avrupa) ·
+heures depuis {x} ¦ {x} tarihinden itibaren saatlik veriler
+altitudes : {x} de 1°{y} ¦ yükseklikler: {x}, 1°{y} aralıklarla
+# metiers anciens
+Images libres ¦ Serbest görseller
+Du même domaine ¦ Aynı alandan
+Prendre ces images ¦ Bu görselleri al
+Pas dans le dictionnaire ¦ Sözlükte yok
+Exercé par un ancêtre ¦ Bir atanın icra ettiği
+Ma famille d’abord ¦ Önce ailem
+Le plus d’ancêtres ¦ En çok atası olan
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ “{nom}” henüz eski meslekler sözlüğünde yok. “✎ Kartı tamamla” bölümünden onun ne iş yaptığını sen yazabilirsin.
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Bugün de bir sanat mesleği (2015 resmi listesi, “{x}” alanı).
+Fiche « {x} » ¦ “{x}” kartı
+**Ses outils** : {x}. ¦ **Araçları**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Ebeveyninkinden farklı bir meslek
+Fils qui reprennent le métier de leur père ¦ Babalarının mesleğini sürdüren oğullar
+Filles qui reprennent le métier de leur mère ¦ Annelerinin mesleğini sürdüren kızlar
+{x} sur {y} ({z} %) ¦ {x} / {y} ({z} %)
+# modeles blocs
+Lien avec la personne ¦ Kişiyle bağlantı
+Lieu de l’enregistrement ¦ Kayıt yeri
+Militaire (registre matricule) ¦ Asker (askerlik kayıt defteri)
+Parcours sur la carte ¦ Haritadaki güzergâh
+Blessures, maladies ¦ Yaralanmalar, hastalıklar
+Compagnon d’armes ¦ Silah arkadaşı
+Premier lieu de vie à l’arrivée ¦ Varışta ilk yaşam yeri
+Nationalité notée ¦ Kaydedilen uyruk
+Ménage (qui vit avec lui ou elle) ¦ Hane (onunla birlikte yaşayanlar)
+Part reçue ¦ Alınan pay
+Valeur de la part ¦ Payın değeri
+Biens transmis ¦ Devredilen mallar
+Témoin (2) ¦ Tanık (2)
+Dispense ¦ Muafiyet
+Récit de la noce ¦ Düğün anlatımı
+Baptême le ¦ Vaftiz tarihi:
+Église, paroisse ¦ Kilise, cemaat
+Sage-femme, déclarant ¦ Ebe, bildiren
+Prénoms donnés ¦ Verilen isimler
+Pêche, campagne ¦ Balıkçılık, sefer
+Rôle d’équipage, photos ¦ Mürettebat listesi, fotoğraflar
+Usine, atelier ¦ Fabrika, atölye
+Livret ouvrier, matricule ¦ İşçi defteri, sicil no
+Syndicat, mutuelle ¦ Sendika, yardım derneği
+Accidents, grèves, souvenirs ¦ Kazalar, grevler, anılar
+Photos, fiches de paie ¦ Fotoğraflar, maaş bordroları
+Terres (telles qu’écrites) ¦ Arazi (yazıldığı gibi)
+Ferme, lieu-dit ¦ Çiftlik, yer adı
+Cultures, bêtes ¦ Ürünler, hayvanlar
+Parcelles du cadastre ¦ Kadastro parselleri
+Récoltes, années difficiles ¦ Hasatlar, zor yıllar
+Photos, baux ¦ Fotoğraflar, kiralamalar
+Charge ¦ Görev
+Nommé le ¦ Atandığı tarih:
+Lieu, ressort, paroisse ¦ Yer, yetki alanı, cemaat
+Vue de la carte, cachet de la poste ¦ Kartpostalın görünümü, posta damgası
+Candidat A ¦ A adayı
+Candidat B ¦ B adayı
+Lieu supposé ¦ Varsayılan yer
+Registres vus ¦ Taranan sicil defterleri
+Depuis quand ¦ Ne zamandan beri
+Pays, région d’origine ¦ Ülke, köken bölgesi
+Arrivé vers ¦ Yaklaşık olarak geldiği tarih
+Raison du départ ¦ Ayrılma nedeni
+Le régiment ¦ Alay
+Soldats de la famille ¦ Ailedeki askerler
+Diocèse, département ¦ Piskoposluk, il
+Registres depuis ¦ Şu tarihten itibaren sicil defterleri
+Le domaine ¦ Mülk
+Victimes ¦ Kurbanlar
+Conditions d’accès ¦ Erişim koşulları
+Enseigne, raison sociale ¦ Tabela, ticari unvan
+Adresse de la boutique ou de l’atelier ¦ Dükkânın veya atölyenin adresi
+Patente (classe, montant) ¦ Ticari ruhsat vergisi (sınıf, tutar)
+Registre du commerce (numéro, greffe) ¦ Ticaret sicili (numara, sicil müdürlüğü)
+Apprenti ¦ Çırak
+Clients, produits, souvenirs ¦ Müşteriler, ürünler, anılar
+Photos, factures, en-têtes ¦ Fotoğraflar, faturalar, antetli kâğıtlar
+Postes ¦ Postalar
+Instruction publique ¦ Devlet eğitimi
+Gendarmerie ¦ Jandarma
+Douanes ¦ Gümrük
+Eaux et forêts ¦ Sular ve ormanlar
+Chemins de fer ¦ Demiryolları
+Préfecture, mairie ¦ Vilayet, belediye
+Poste, résidence ¦ Görev, ikametgâh
+Dossier de carrière (cote) ¦ Kariyer dosyası (arşiv numarası)
+Ses postes sur la carte ¦ Haritadaki görevleri
+Arrêtés, photos ¦ Kararlar, fotoğraflar
+Société ¦ Cemiyet
+Nom de la société ¦ Cemiyetin adı
+Fêtes, concours, souvenirs ¦ Şenlikler, yarışmalar, anılar
+Photos, cartes de membre, programmes ¦ Fotoğraflar, üyelik kartları, programlar
+Relevé le ¦ Kaydedildiği tarih
+Peine, décision ¦ Ceza, karar
+Jugement, articles ¦ Hüküm, makaleler
+Surface (telle qu’écrite) ¦ Yüzölçümü (yazıldığı gibi)
+Acheteur ou vendeur ¦ Alıcı veya satıcı
+Camp, centre, lieu d’accueil ¦ Kamp, merkez, kabul yeri
+Parti ou pris le ¦ Ayrıldığı veya alındığı tarih
+Revenu le ¦ Döndüğü tarih
+Matricule, numéro ¦ Sicil veya numara
+Les lieux étape par étape ¦ Yerler, adım adım
+Lettres, récit, conditions ¦ Mektuplar, anlatım, koşullar
+Fiches, lettres, photos ¦ Kartlar, mektuplar, fotoğraflar
+Valeur telle qu’écrite ¦ Değer, yazıldığı gibi
+Apports de l’époux ¦ Damadın katkısı
+Apports de l’épouse ¦ Gelinin katkısı
+Apprentissage du ¦ Çıraklığın başlangıcı
+Apprentissage jusqu’au ¦ Çıraklığın bitişi
+Outils et gestes ¦ Araçlar ve teknikler
+Corporation, compagnonnage, livret ¦ Lonca, kalfalık, defter
+Explication (lien) ¦ Açıklama (bağlantı)
+Acte, certificat ¦ Belge, sertifika
+Voisin ou voisine ¦ Komşu
+Maison, numéro ¦ Ev, numara
+Ce qu’on sait de lui ou d’elle ¦ Onun hakkında bilinenler
+Comment il l’a reçu ¦ Nasıl aldığı
+Puis transmis à ¦ Sonra devredildiği kişi
+Qui est qui (n° 1, n° 2…) ¦ Kim kim (no 1, no 2…)
+# monde
+Tout son département ¦ Tüm ili
+On cherche ce qui se passait autour ¦ Çevrede ne olup bittiğine bakılıyor
+Supprimer cet événement ¦ Bu olayı sil
+7 mai 1925, vers 1784 ¦ 7 Mayıs 1925, yaklaşık 1784
+Monographie communale, journal ¦ Yerel monografi, gazete
+Ma commune ¦ Benim yerleşim yerim
+Les plus anciens d’abord ¦ En eskiler önce
+Les plus récents d’abord ¦ En yeniler önce
+# montage plus
+Comme il est (pas de changement) ¦ Olduğu gibi (değişiklik yok)
+Synchronisation {a}/{b}… ¦ Eşitleniyor {a}/{b}…
+# more
+Famines ¦ Kıtlıklar
+Hivers terribles ¦ Korkunç kışlar
+Arrestation ¦ Tutuklama
+# more
+12 mars 1943 ¦ 12 Mart 1943
+20 mars 1943 ¦ 20 Mart 1943
+Devenir ¦ Sonradan ne oldu
+agent P2, chef de groupe, agent de liaison ¦ P2 ajanı, grup lideri, irtibat ajanı
+juin 1941 ¦ Haziran 1941
+septembre 1944 ¦ Eylül 1944
+Quel graphique ? ¦ Hangi grafik?
+Commune, adresse ¦ Belediye, adres
+Motif, citation ¦ Gerekçe, alıntı
+Contrat de mariage (notaire) ¦ Evlilik sözleşmesi (noter)
+Acte, photos ¦ Belge, fotoğraflar
+Correspondant ¦ Muhabir
+Page, vue ¦ Sayfa, görünüm
+Technique, dimensions ¦ Teknik, boyutlar
+Escales ¦ Uğranılan limanlar
+Nourrice, hospice, Assistance publique. ¦ Sütanne, yetimhane, Assistance publique.
+Assistance publique ¦ Assistance publique
+Dossier, photos ¦ Dosya, fotoğraflar
+Armoiries, devise, titre. ¦ Arma, şiar, unvan.
+Photos, lettres ¦ Fotoğraflar, mektuplar
+Sorti ¦ Ayrılış
+Compagnon ¦ Yoldaş
+Cache ¦ Saklanma yeri
+Cheveux, yeux ¦ Saç, göz
+Recettes, expressions, chansons, surnoms. ¦ Tarifler, deyimler, şarkılar, lakaplar.
+Adresse, quartier ¦ Adres, semt
+Sons seulement ¦ Yalnızca sesler
+Mon mot de passe ¦ Parolam
+Copie du ¦ Kopya tarihi
+Chiffrement… (quelques secondes) ¦ Şifreleniyor… (birkaç saniye)
+recensement particulier ¦ özel nüfus sayımı
+Recensement particulier ¦ Özel nüfus sayımı
+Commune A → Z ¦ Belediye A → Z
+Autres fonds ¦ Diğer temel haritalar
+Foyers ¦ Haneler
+Quel Python utiliser ? ¦ Hangi Python'u kullanmalıyım?
+Nom contient ¦ Adı içerir
+Divorces 1850–1920 ¦ Boşanmalar 1850–1920
+une recherche de la barre de « Tout chercher » ¦ “Her şeyde ara” çubuğuna yazılan bir arama
+Colonnes à glisser ¦ Sürüklenebilir sütunlar
+Retirer de la liste (la fiche n’est pas touchée) ¦ Listeden çıkar (kayıt etkilenmez)
+ajoutée à la main ¦ elle eklendi
+Graphique de ¦ Grafik:
+{nom} (mon bloc) ¦ {nom} (benim bloğum)
+La personne du champ « {x} » ¦ “{x}” alanındaki kişi
+Les {x} mesures ¦ Tüm {x} ölçüm
+({x} lieux) ¦ ({x} yer)
+— installé{x} ¦ — kuruldu{x}
+(version {x}) ¦ (sürüm {x})
+liste « {x} » ¦ “{x}” listesi
+{x}. Les colonnes ¦ {x}. Sütunlar
+# museum
+Texte au mur ¦ Duvar yazısı
+Mur de gauche ¦ Sol duvar
+Mur de droite ¦ Sağ duvar
+Nouvelle salle ¦ Yeni salon
+Petite (10 × 8 m) ¦ Küçük (10 × 8 m)
+Moyenne (14 × 10 m) ¦ Orta (14 × 10 m)
+Grande (18 × 12 m) ¦ Büyük (18 × 12 m)
+Vu de dessus. ¦ Üstten görünüm.
+Aucune salle pour l’instant ¦ Henüz salon yok
+Supprimer le musée ¦ Müzeyi sil
+Retirer le son ¦ Sesi kaldır
+Son ajouté. ¦ Ses eklendi.
+Choisir un objet de famille ¦ Bir aile nesnesi seç
+Ajouter du décor ¦ Dekor ekle
+Ajouter une image ¦ Resim ekle
+Cartel ¦ Etiket
+# musique b
+Artiste de l’album ¦ Albümün sanatçısı
+Numéro de piste ¦ Parça numarası
+# oeuvres fiches
+Taille directe ¦ Doğrudan oyma
+Sculptures ¦ Heykeller
+Marbre vert de mer, H. 8 cm ¦ Deniz yeşili mermer, Y. 8 cm
+Cachet ¦ Damga
+Esquisse ¦ Eskiz
+Fondeur ¦ Dökümcü
+Fontes ¦ Dökümler
+Fondue ¦ Dökülmüş
+Fonte, tirage ¦ Döküm, baskı
+Fonte ¦ Döküm
+Fonte posthume ¦ Ölümden sonra döküm
+Affiches ¦ Afişler
+Annonce ¦ Duyuru
+Imprimeur ¦ Matbaacı
+Autres formats ¦ Diğer boyutlar
+Exemplaires connus ¦ Bilinen nüshalar
+Affiche de campagne · ¦ Kampanya afişi ·
+Musique savante ¦ Klasik müzik
+Manuscrit ¦ El yazması
+Partition, manuscrit ¦ Partisyon, el yazması
+Orchestre, ensemble ¦ Orkestra, topluluk
+Titre, tempo ¦ Başlık, tempo
+Captation ¦ Sahne kaydı
+Reprise ¦ Yeniden sahneleme
+Setlist ¦ Set listesi
+Inscrite ¦ Tescilli
+Techniques ¦ Teknikler
+Dessin, gabarit, devis ¦ Çizim, şablon, keşif
+Affiche de campagne · {x} ¦ Kampanya afişi · {x}
+Mise en scène {x} · {y} ¦ Yapım {x} · {y}
+# oeuvres metiers
+Devoir ¦ Lonca (Devoir)
+Nom de compagnon ¦ Yoldaş adı
+Autres titres ¦ Diğer unvanlar
+Atelier · entreprise ¦ Atölye · işletme
+Clients ¦ Müşteriler
+Registre de commandes ¦ Sipariş defteri
+# oeuvres types
+Compagnie, troupe ¦ Şirket, grup
+Carnet, album ¦ Karne, albüm
+Dimensions (cuvette) ¦ Boyutlar (kazıma tabakası)
+Cachet, timbre sec ¦ Damga, kuru mühür
+Tirages ¦ Baskılar
+Installations ¦ Yerleştirmeler
+N° / tirage ¦ No. / baskı
+Collage · assemblage ¦ Kolaj · birleştirme
+Chantier ¦ Şantiye
+Adresse, mur ¦ Adres, duvar
+Carton de ¦ Karikatür:
+Donateur ¦ Bağışçı
+Salle, galerie ¦ Salon, galeri
+Bande originale (disque) ¦ Film müziği (plak)
+Ballets ¦ Baleler
+Notation ¦ Notasyon
+Salles ¦ Mekânlar
+Partenaires ¦ Ortaklar
+Cirque, compagnie ¦ Sirk, topluluk
+Marionnettes ¦ Kukla
+Spectacle de marionnettes ¦ Kukla gösterisi
+Troupe ¦ Grup
+Langue, parler ¦ Dil, lehçe
+Lectures ¦ Okumalar
+Textes lus ¦ Okunan metinler
+Lecteurs ¦ Okuyucular
+Spectacle de rue ¦ Sokak gösterisi
+Spectacles de rue ¦ Sokak gösterileri
+Nombre de vers ¦ Dize sayısı
+Articles ¦ Makaleler
+Coupure ¦ Gazete kupürü
+Jury ¦ Jüri
+Paroles de chanson ¦ Şarkı sözleri
+Livrets ¦ Librettolar
+Vente, prix ¦ Satış, fiyat
+Traductions ¦ Çeviriler
+Correspondants ¦ Muhabirler
+Discours ¦ Konuşmalar
+Discours (texte) ¦ Konuşma (metin)
+Documentaires ¦ Belgeseller
+Horaire ¦ Saat dilimi
+Premier emploi ¦ İlk kullanım
+Maison, atelier ¦ Moda evi, atölye
+Cuisson ¦ Pişirme
+Broderie · dentelle ¦ Nakış · dantel
+Fils, support ¦ İplik, taşıyıcı
+Reliure ¦ Ciltçilik
+Relieur ¦ Ciltçi
+Instruments ¦ Enstrümanlar
+Horloger ¦ Saatçi
+Médaille · sceau ¦ Madalya · mühür
+Graveur ¦ Gravürcü
+Empreinte ¦ Baskı izi
+Module ¦ Çap
+Frappe ¦ Basım
+# oeuvres types
+Tranche ¦ Kenar
+Transformations ¦ Dönüşümler
+Jardin · paysage ¦ Bahçe · manzara
+Jardins ¦ Bahçeler
+Jardin remarquable ¦ Dikkat çekici bahçe
+Monuments ¦ Anıtlar
+Sculpteur, architecte ¦ Heykeltıraş, mimar
+Fournisseurs, artisans ¦ Tedarikçiler, zanaatkârlar
+Travaux, mobilier ¦ İşler, mobilya
+Entreprise ¦ Şirket
+Extension ¦ Genişletme
+Logiciel · application ¦ Yazılım · uygulama
+Logiciels ¦ Yazılımlar
+Heures de travail ¦ Çalışma saatleri
+Marque, sculpteur ¦ Marka, heykeltıraş
+Tricot · couture (patron) ¦ Örgü · dikiş (desen)
+Fil, tissu ¦ İplik, kumaş
+Fleur, feuillage ¦ Çiçek, yaprak
+Tenue de ¦ Devredilen
+Bouteilles ¦ Şişeler
+Concentration ¦ Yoğunlaşma
+Inscription, protection ¦ Kayıt, koruma
+Prix · concours ¦ Ödül · yarışma
+# oeuvres wizard
+Tableau (lignes) ¦ Tablo (satırlar)
+Liens possibles ¦ Olası bağlantılar
+Premier choix ¦ İlk seçim
+m, kg, heures ¦ m, kg, saat
+Sous chaque vignette ¦ Her küçük resmin altında
+# oeuvres
+Vitrail ¦ Vitray
+Morceau · chanson ¦ Parça · şarkı
+Parution (disque) ¦ Yayımlanma (plak)
+Autre musique savante ¦ Diğer klasik müzik
+Organisme, entreprise ¦ Kuruluş, şirket
+Prix, concours ¦ Ödül, yarışma
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Sanatçı listesi yüklenemedi.
+Par chansons ¦ Şarkılara göre
+Par genre ¦ Türe göre
+Par technique ¦ Tekniğe göre
+Par lieu de conservation ¦ Saklandığı yere göre
+Par sorte de fiche ¦ Kart türüne göre
+Sans valeur ¦ Değersiz
+Sans technique ¦ Tekniksiz
+Artiste introuvable ¦ Sanatçı bulunamadı
+Choisis un artiste dans la colonne de gauche. ¦ Sol sütundan bir sanatçı seç.
+Mur d’images ¦ Resim duvarı
+Chanson de {x} ¦ {x} şarkısı
+# onglets documents
+Déjà transcrits ¦ Zaten yazıya dökülmüş
+Pas encore transcrits ¦ Henüz yazıya dökülmemiş
+Transcrit ¦ Yazıya dökülmüş
+# ou chercher
+Deux parents ¦ Her iki ebeveyn
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — “Nerede aranmalı?” önerisi
+Chercher sur {x} ¦ {x} üzerinde ara
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — {nom} için “🌍 Nerede aranmalı?” önerisi.
+Voir les {x} autres ¦ Diğer {x} kayıtlarını gör
+# partage
+Sorte de branche ¦ Dal türü
+Aucune personne vivante dans ce choix ¦ Bu seçimde yaşayan kimse yok
+un fichier .zip à décompresser, puis ouvrir ¦ açılacak bir .zip dosyası, sonra aç
+Ajouter une branche ¦ Dal ekle
+Je regarde ce qui partirait ¦ Neyin gönderileceğine bakıyorum
+Je fabrique la copie (les photos sont réduites) ¦ Kopya hazırlanıyor (fotoğraflar küçültülüyor)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} dışarıda: buna bağlı yaşayan veya gizli bir kişi var
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} dışarıda (PDF, ses, video veya dosya bulunamadı)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ Metinlerden {nom} (yerine “[ad kaldırıldı]” yazılır)
+# periodicals
+Chapitre, passage ¦ Bölüm, pasaj
+Chapitres, passages ¦ Bölümler, pasajlar
+Minutage ¦ Zaman damgası
+Pages, minutage ¦ Sayfalar, zaman damgası
+Articles, chapitres, moments ¦ Makaleler, bölümler, anlar
+Pages / minutage ¦ Sayfalar / zaman damgası
+acheter ¦ satın al
+Association, cercle ¦ Dernek, çevre
+Sommaire (texte libre) ¦ İçindekiler (serbest metin)
+Affiche, vignette ¦ Afiş, küçük resim
+Annoter ¦ Not ekle
+T Texte ¦ T Metin
+Moment (minutage) ¦ An (zaman damgası)
+Dossier, Histoire locale, Entraide ¦ Dosya, Yerel tarih, Karşılıklı yardım
+Revues, livres, documentaires ¦ Dergiler, kitaplar, belgeseller
+{x} (facultatif) ¦ {x} (isteğe bağlı)
+Moment {x} ¦ {x}. an
+# pets
+Élevage ¦ Üretim
+† Disparu ¦ † Ölü
+Disparus ¦ Ölüler
+Base de famille. ¦ Aile veri tabanı.
+Repose ¦ Dinlendiği yer
+Ancêtres communs au père et à la mère ¦ Baba ve anneye ortak atalar
+Titres, expositions, concours ¦ Unvanlar, sergiler, yarışmalar
+Exposition / concours ¦ Sergi / yarışma
+Vaccin / traitement ¦ Aşı / tedavi
+Laboratoire / lecteur ¦ Laboratuvar / okuyucu
+pas dans la base ¦ veri tabanında yok
+Nom officiel ¦ Resmî ad
+Exposition, concours ¦ Sergi, yarışma
+Laboratoire, lecteur ¦ Laboratuvar, okuyucu
+Berger allemand ¦ Alman çoban köpeği
+Habitudes, jeux, tours appris ¦ Alışkanlıklar, oyunlar, öğrenilen numaralar
+Titres et concours ¦ Unvanlar ve yarışmalar
+# photo ask
+Visage {x} ¦ Yüz {x}
+# photo compare
+Clique ¦ Tıkla
+# photomaps
+1 mois 12 j 3 h ¦ 1 ay 12 g 3 sa
+Vignettes rondes ¦ Yuvarlak küçük resimler
+rondes ¦ yuvarlak
+Nombre de pastilles ¦ Nokta sayısı
+Vides ¦ Boş
+Avancer de {x} ¦ {x} ileri al
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} tarihsiz: zamanla görmek için bir tarih yaz (✎).
+# place photos
+Gravure, dessin ¦ Gravür, çizim
+Petites annonces ¦ Küçük ilanlar
+Point {x}, {y} ¦ {x}. nokta, {y}
+# postcards
+Recto · verso ¦ Ön yüz · arka yüz
+Texte transcrit ¦ Yazıya dökülmüş metin
+Envoyée {x} ¦ Gönderildi: {x}
+# press ads
+Frais fixes ¦ Sabit ücretler
+Premiers mots / lignes gratuits ¦ İlk kelimeler / satırlar ücretsiz
+Option titre ¦ Başlık seçeneği
+Option gras ¦ Kalın seçeneği
+Remise ¦ İndirim
+Nom (journal, rubrique) ¦ Ad (gazete, köşe)
+Recherche de renseignements ¦ Bilgi talebi
+Soldat, militaire ¦ Asker, askerî personel
+Paiement ¦ Ödeme
+{x} parutions × {y} ¦ {x} yayın × {y}
+adhérent {x} ¦ üye {x}
+# preuve
+Recherches faites ¦ Yapılan aramalar
+originale ¦ orijinal
+Nouvel indice contre ¦ Aleyhte yeni kanıt
+Comment raisonner ¦ Nasıl akıl yürütülür
+Autre question (dossier de preuve) ¦ Başka soru (kanıt dosyası)
+Sorte de question ¦ Soru türü
+# profils liste
+Nombre de profils ¦ Profil sayısı
+Profils (ordre, couleur, visibles) ¦ Profiller (sıra, renk, görünür)
+# profils politique
+Ministre ¦ Bakan
+Autre fonction ¦ Diğer görev
+Maire ¦ Belediye başkanı
+Premier ministre ¦ Başbakan
+Municipales ¦ Belediye seçimleri
+Syndicat ¦ Sendika
+Courant, tendance ¦ Akım, eğilim
+Proposition de loi ¦ Kanun teklifi
+Projet de loi ¦ Hükümet tasarısı
+Mandats ¦ Görevler
+Mandat, fonction ¦ Görev, makam
+Circonscription, canton ¦ Seçim bölgesi, kanton
+Groupe, parti ¦ Grup, parti
+Circonscription, commune ¦ Seçim bölgesi, belediye
+Adversaires ¦ Rakipler
+Profession de foi ¦ Seçim bildirgesi
+Partis, groupes, commissions ¦ Partiler, gruplar, komisyonlar
+Parti, groupe, commission ¦ Parti, grup, komisyon
+Partis ¦ Partiler
+Titre, objet ¦ Başlık, konu
+Femme politique ¦ Kadın politikacı
+Homme politique ¦ Erkek politikacı
+Parcours politique ¦ Siyasi kariyer
+Famille politique ¦ Siyasi aile
+Autres liens ¦ Diğer bağlantılar
+Ouvrages ¦ Kitaplar
+Profil politique ¦ Siyasi profil
+Groupes, commissions ¦ Gruplar, komisyonlar
+# profils sport
+Matchs ¦ Maçlar
+# profils sport
+Buts ¦ Goller
+Jours de course ¦ Yarış günleri
+Sans-faute ¦ Hatasız
+Combat ¦ Dövüş
+KO technique ¦ Teknik nakavt
+Courses ¦ Yarışlar
+Meilleurs tours ¦ En iyi turlar
+Ascensions ¦ Tırmanışlar
+Sommets ¦ Zirveler
+E-sport ¦ E-spor
+Tournois ¦ Turnuvalar
+Essais ¦ Try'lar
+Pelote basque ¦ Pelota vasca
+Jeu de paume ¦ Jeu de paume
+Concours complet ¦ Konkur komple
+Attelage ¦ Arabayla sürüş
+Tarot ¦ Tarot
+Moto (vitesse) ¦ Motosiklet (hız)
+Cascade de glace ¦ Buz tırmanışı
+Jeux de combat ¦ Dövüş oyunları
+Tir sportif ¦ Sportif atıcılık
+Quilles ¦ Bowling
+— Sport — ¦ — Spor —
+Maillot ¦ Forma
+Buts, essais, points ¦ Goller, denemeler, puanlar
+Capitaine ¦ Kaptan
+Tour, phase ¦ Tur, aşama
+Profil sportif ¦ Spor profili
+Sportif ¦ Sporcu
+Discipline, poste ¦ Disiplin, mevki
+Surnoms ¦ Lakaplar
+Colonnes · ¦ Sütunlar ·
+Points / Matchs ¦ Puanlar / Maçlar
+# profils
+Mes profils ¦ Profillerim
+Fonction, poste ¦ Görev, mevki
+Militaire · ancien combattant ¦ Asker · gazi
+Matricule, classe, bureau de recrutement ¦ Sicil no, sınıf, askerlik şubesi
+Blessures, citations ¦ Yaralanmalar, alıntılar
+Blessure, maladie ¦ Yaralanma, hastalık
+Corps, centre ¦ Birlik, merkez
+Exploitation ¦ Çiftlik
+Exploitation, ferme ¦ İşletme, çiftlik
+Produits, marques ¦ Ürünler, markalar
+Syndicat, mouvement, mandat ¦ Sendika, hareket, görev
+Poste, administration ¦ Posta, idare
+Journal, revue, rubrique ¦ Gazete, dergi, köşe
+Appareil, navire, ligne ¦ Uçak, gemi, hat
+Voie ¦ Yol
+Quoi · De · À ¦ Ne · Nereden · Nereye
+Commun ¦ Ortak
+1 · Nom ¦ 1 · Ad
+3 · Page ¦ 3 · Sayfa
+Frise de vie ¦ Hayat şeridi
+profil ¦ profil
+{x} Page ¦ {x} Sayfa
+{x} PROFILS · SA PAGE ¦ {x} PROFİL · KENDİ SAYFASI
+# questions
+Version imprimable ¦ Yazdırılabilir sürüm
+(relance {x}) ¦ (hatırlatma {x})
+# records
+Choisie dans un calendrier ¦ Takvimden seçilir
+Un coût, une durée, un nombre ¦ Bir maliyet, bir süre, bir sayı
+Une page d’archives, un site ¦ Bir arşiv sayfası, bir site
+Une fiche de la base ¦ Veritabanından bir kart
+Plusieurs personnes ¦ Birkaç kişi
+Autant de fiches que l’on veut ¦ İstediğin kadar kart
+Étapes (sous-liste) ¦ Aşamalar (alt liste)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Formu ayırmak için (“Kimin için?”, “Aşamalar”…)
+Ancêtres ou personnes ¦ Atalar veya kişiler
+Compte rendu ¦ Rapor
+Projets de recherche ¦ Araştırma projeleri
+Marquer résolu ¦ Çözüldü olarak işaretle
+Marquer passé ¦ Geçmiş olarak işaretle
+Nouveau rendez-vous ¦ Yeni randevu
+(obligatoire) ¦ (zorunlu)
+fait le ¦ tarihinde yapıldı
+C’est dans « {x} ». ¦ “{x}” içinde.
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Birden fazla hücre seç (tıkla, sonra Shift + tıkla)
+Ordre verrouillé ¦ Sıra kilitli
+Ordre libre (glisser) ¦ Serbest sıra (sürükle)
+# recueils
+Photos 2015 ¦ Fotoğraflar 2015
+Rattachements ¦ Bağlantılar
+Transcrite ¦ Transkribe edildi
+Dossier de tri ¦ Sıralama klasörü
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, sayfa 3, B harfi
+Assembler ¦ Birleştir
+Ligne vide ¦ Boş satır
+mars 2015 ¦ Mart 2015
+Appareil, conditions, pages manquantes ¦ Cihaz, koşullar, eksik sayfalar
+Quelles pages ? ¦ Hangi sayfalar?
+Pages manquantes ¦ Eksik sayfalar
+Chapitres et sous-chapitres, avec leur avancement ¦ Bölümler ve alt bölümler, ilerlemeleriyle
+pages · ⭐ ¦ sayfa · ⭐
+Photos {x} ¦ Fotoğraflar {x}
+LIGNE {x}{y} ¦ SATIR {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} sayfa · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Arşiv sitesini bul
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ İnternet bağlantıları
+Page internet ¦ Web sayfası
+Chapitre 1 ¦ Bölüm 1
+Chapitre 2 ¦ Bölüm 2
+Chapitre 3 ¦ Bölüm 3
+Partie 1 ¦ Kısım 1
+Chapitre 4 ¦ Bölüm 4
+Chapitre 5 ¦ Bölüm 5
+Chapitre 6 ¦ Bölüm 6
+Entretiens ¦ Görüşmeler
+Documentation ¦ Belgeler
+Salle 1 ¦ Salon 1
+Salle 2 ¦ Salon 2
+Salle 3 ¦ Salon 3
+Textes de salle ¦ Salon metinleri
+Sorte de projet ¦ Proje türü
+format ¦ biçim
+Aucun projet pour l’instant ¦ Henüz proje yok
+Texte contenu ¦ İçerilen metin
+Titre : A → Z ¦ Başlık: A → Z
+Titre : Z → A ¦ Başlık: Z → A
+Auteur : A → Z ¦ Yazar: A → Z
+mots · ¦ kelime ·
+Derniers changements ¦ Son değişiklikler
+Sites internet ¦ Web siteleri
+Auteur, graveur ¦ Yazar, gravürcü
+Fichiers joints (PDF, scans, photos) ¦ Ekli dosyalar (PDF, taramalar, fotoğraflar)
+Nom, titre, commune ¦ Ad, başlık, yerleşim yeri
+Personne de ta base ¦ Veritabanındaki bir kişi
+Commune, adresse, monument ¦ Yerleşim yeri, adres, anıt
+Impression impossible ¦ Yazdırılamıyor
+Auteur(s) ¦ Yazar(lar)
+masquer ¦ gizle
+Mon plan ¦ Planım
+Titre, Sujet, Nom ¦ Başlık, Konu, Ad
+{x}{y} mots · {z} ¦ {x}{y} kelime · {z}
+Champs ({x}) ¦ Alanlar ({x})
+Dossier ouvert {x} ¦ Açık klasör {x}
+# retouch gomme
+Gomme magique ¦ Sihirli silgi
+# retouch simple
+Retoucher celle-ci ¦ Bunu rötuşla
+Retouche rapide ¦ Hızlı rötuş
+Pivoter de 180° ¦ 180° döndür
+# sante
+Page, cote, passage ¦ Sayfa, belge no, pasaj
+acte n° 12, lettre de 1921 ¦ belge no 12, 1921 tarihli mektup
+Listes · Personnes et familles ¦ Listeler · Kişiler ve aileler
+Grande famille de maladies ¦ Geniş hastalık ailesi
+# sauvegarde
+Aussi à la fermeture ¦ Kapatırken de
+Sauvegarde automatique impossible. ¦ Otomatik yedekleme yapılamadı.
+Partenaire 1 ¦ Partner 1
+Partenaire 2 ¦ Partner 2
+Cet ordinateur ¦ Bu bilgisayar
+Deux ordinateurs {x} ¦ İki bilgisayar {x}
+# scene actor
+Le rôle ¦ Rol
+Campagne, produit ¦ Kampanya, ürün
+Anecdote, souvenirs ¦ Anekdot, anılar
+Personnage A → Z ¦ Karakter A → Z
+Rôles du soir (représentations) ¦ Akşam rolleri (temsiller)
+cachet ¦ damga
+Tournage ¦ Çekim
+Voix de ¦ Sesi
+Venu de ¦ Kökeni
+Aucun rôle pour l’instant ¦ Henüz rol yok
+Professeur ¦ Öğretmen
+Troupes, compagnies ¦ Topluluklar, kumpanyalar
+# scene actor
+Accents ¦ Aksanlar
+Danse ¦ Dans
+Domaines ¦ Alanlar
+Principal / sec. ¦ Ana / yardımcı
+Syndicat : {x} ¦ Sendika: {x}
+# scene list
+Sans setlist ¦ Setlist yok
+(reprise) ¦ (cover)
+Seulement ¦ Yalnızca
+Chefs et solistes les plus fréquents ¦ En sık çalışılan şefler ve solistler
+Chefs ¦ Şefler
+Le plus souvent sur scène ¦ En sık sahnede
+Seulement {x} ({y}) ¦ Yalnızca {x} ({y})
+# scene series
+Série animée ¦ Animasyon dizisi
+Émission ¦ Program
+1re diffusion ¦ İlk yayın
+Saisons en tout ¦ Toplam sezon
+Épisodes en tout ¦ Toplam bölüm
+Saison 3 ¦ 3. sezon
+Tournage, musique ¦ Çekim, müzik
+Avec {x} {y} ¦ {x} {y} ile
+# scene
+Scène et spectacle ¦ Sahne ve gösteri
+Spectacle de danse ¦ Dans gösterisi
+Spectacle de cirque ¦ Sirk gösterisi
+Ajouter un numéro ¦ Numara ekle
+Orchestre (programme) ¦ Orkestra (program)
+Conte ¦ Masal
+Soirée de contes ¦ Masal gecesi
+Contes dits ¦ Anlatılan masallar
+Autre spectacle ¦ Diğer gösteri
+reprise ¦ cover
+de plus (tout voir) ¦ daha fazla (hepsini gör)
+début : 20 h 45 ¦ başlangıç: 20:45
+fin : 22 h 17 ¦ bitiş: 22:17
+Salle de spectacle ¦ Gösteri salonu
+Plein air ¦ Açık hava
+Spectacle, programme ¦ Gösteri, program
+Setlist, programme ¦ Setlist, program
+Sur scène · dans la salle ¦ Sahnede · salonda
+Sur scène ¦ Sahnede
+Sorte de salle ¦ Salon türü
+Autre captation ¦ Diğer kayıt
+Ville A → Z ¦ Şehir A → Z
+Le plus de titres ¦ En çok parça
+Tournée d’été 1958 ¦ 1958 yaz turnesi
+Artiste, formation ¦ Sanatçı, grup
+Sorte de spectacle ¦ Gösteri türü
+Organisateur, tourneur ¦ Organizatör, turne yöneticisi
+Scène de théâtre ¦ Tiyatro sahnesi
+Tour de magie ¦ Sihir numarası
+1re fois ¦ İlk kez
+Derniers soirs ¦ Son geceler
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · ilk kez: {y} · son: {z}
+tournée {nom} ¦ {nom} turnesi
+1re fois : {x} · dernière : {y} ¦ ilk kez: {x} · son: {y}
+Fiche « {x} » créée et reliée ¦ “{x}” kartı oluşturuldu ve bağlandı
+# sciences explore
+Sommet, point fort ¦ Zirve, güçlü yön
+Moyens ¦ Kaynaklar
+Distinctions ¦ Ödüller
+# sciences profile
+Dr ès sciences 1962 ¦ Fen bilimleri doktoru 1962
+Devenu ¦ Sonradan
+Association des inventeurs et fabricants français ¦ Fransız mucitler ve üreticiler derneği
+Directeur ¦ Müdür
+mention {x} ¦ derece: {x}
+# sciences
+Autre pays ¦ Diğer ülke
+Prototype ¦ Prototip
+Dessin, croquis ¦ Çizim, eskiz
+Principe ¦ İlke
+Atelier (nom) ¦ Atölye (ad)
+Inventeurs ¦ Mucitler
+Concours, prix ¦ Yarışmalar, ödüller
+Brevets ¦ Patentler
+Maladie, traitement ¦ Hastalık, tedavi
+Nom scientifique complet ¦ Tam bilimsel ad
+Cause, agent ¦ Neden, etken
+Premiers malades ¦ İlk hastalar
+Fouilles (campagnes) ¦ Kazılar (sezonlar)
+Ressource ¦ Kaynak
+Altitude, taille ¦ Yükseklik, boyut
+Nom commun ¦ Ortak ad
+Altitude, profondeur ¦ Yükseklik, derinlik
+BREVET {x} ¦ PATENT {x}
+# series archives
+E-dépôt ¦ E-depo
+# services cle b
+Langue reconnue toute seule ¦ Dil otomatik algılandı
+# services cle2
+En voiture ¦ Arabayla
+À vélo ¦ Bisikletle
+# shortcuts
+Tuiles en grille ¦ Kare plakalar ızgarada
+Petits boutons sur une ligne ¦ Tek satırda küçük düğmeler
+Visages (reconnaissance) ¦ Yüzler (tanıma)
+Calculette (simple, scientifique, courbes) ¦ Hesap makinesi (basit, bilimsel, grafikler)
+Jeux et puzzle ¦ Oyunlar ve bulmaca
+Outils de modification (tous les projets) ¦ Düzenleme araçları (tüm projeler)
+Sauvegarde tout de suite ¦ Hemen yedekle
+Nouvelle présentation ou diaporama ¦ Yeni sunum veya slayt gösterisi
+Raccourci ¦ Kısayol
+Onglets à toi ¦ Kendi sekmelerin
+Ajouter des raccourcis ¦ Kısayol ekle
+Écrans et outils ¦ Ekranlar ve araçlar
+Site ajouté à ta sélection. ¦ Site seçimine eklendi.
+Nouveau projet ({x}) ¦ Yeni proje ({x})
+Projet ({x}) ¦ Proje ({x})
+{x} (nouvel onglet) ¦ {x} (yeni sekme)
+Partie {x}{y} ¦ Bölüm {x}{y}
+Raccourci « {x} » retiré ¦ “{x}” kısayolu kaldırıldı
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Kısayol yeni “{x}” widget’ına eklendi (gösterge paneli)
+Raccourci ajouté dans « {nom} » ¦ Kısayol “{nom}” içine eklendi
+# site web avance
+Contenu de l’onglet ¦ Sekme içeriği
+Où a lieu la cousinade ? ¦ Aile buluşması nerede?
+Qui contacter ? ¦ Kiminle iletişime geçmeli?
+Avant après ¦ Önce sonra
+L’arbre de qui ? ¦ Kimin soy ağacı?
+La frise de qui ? ¦ Kimin zaman çizelgesi?
+Le mariage de 1912 ¦ 1912 evliliği
+14 mai 1912 · ¦ 14 Mayıs 1912 ·
+vers 1880 ¦ yaklaşık 1880
+bois, laiton ¦ ahşap, pirinç
+Samedi ¦ Cumartesi
+Dimanche ¦ Pazar
+Dis-nous combien vous serez ¦ Kaç kişi geleceğinizi söyle
+{nom} et les siens dans l’histoire ¦ {nom} ve ailesi tarihte
+Les nôtres à {x} ¦ {x} yerindeki yakınlarımız
+# site web blocs
+Quel diagramme ? ¦ Hangi diyagram?
+Graphiques → Mes diagrammes ¦ Grafikler → Diyagramlarım
+Trois colonnes ¦ Üç sütun
+L’image du site ¦ Site resmi
+Les images de la galerie ¦ Galeri resimleri
+De quelle famille parle le site ? (la personne de départ) ¦ Site hangi aileyle ilgili? (başlangıç kişisi)
+Quel ancêtre ? ¦ Hangi ata?
+Son arbre ¦ Onun soy ağacı
+Mon atelier ¦ Atölyem
+Titre {x} ¦ Başlık {x}
+Diagramme {nom} ¦ Diyagram {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Sonraki aynı kelimeyi seç
+Déplacer la ligne ¦ Satırı taşı
+Retrait de la ligne ¦ Satır girintisi
+Remplacer (⌥⌘F) ¦ Değiştir (⌥⌘F)
+Remplacer celui-ci ¦ Bunu değiştir
+Commenter (⌘/) ¦ Yorum yap (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Risksiz: sadece başka yerlerde biraz daha yavaş.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Risksiz: başka yerlerde birden fazla panel açık kalabilir.
+# site web
+Entre … et … px ¦ … ile … px arası
+Écran tactile (sans souris) ¦ Dokunmatik ekran (fare yok)
+Requête écrite à la main ¦ Elle yazılmış sorgu
+Contenu principal ¦ Ana içerik
+Menu (tenu à jour) ¦ Menü (güncel tutulur)
+Panneau de gauche ¦ Sol panel
+Blocs · Pages · Styles ¦ Bloklar · Sayfalar · Stiller
+Navigateurs ¦ Tarayıcılar
+Fichiers ouverts ¦ Açık dosyalar
+Deux fichiers ¦ İki dosya
+Visuel ¦ Görsel
+Panneau de gauche (Blocs, Pages, Styles) ¦ Sol panel (Bloklar, Sayfalar, Stiller)
+Bloc impossible à remplir ¦ Blok doldurulamaz
+Tablette paysage ¦ Tablet yatay
+Chercher : clic, cacher, charger, liste ¦ Ara: tıkla, gizle, yükle, liste
+Attributs ¦ Öznitelikler
+/ Écrire dans le code ¦ / Koda yaz
+Norme ¦ Standart
+/ Écrire dans le JS ¦ / JS’ye yaz
+Sans fond (dessin simple) ¦ Arka plansız (basit çizim)
+Droite ⟹ ¦ Sağ ⟹
+# site web
+Changer de site ¦ Siteyi değiştir
+Enregistrer et changer ¦ Kaydet ve değiştir
+Chemin copié. ¦ Yol kopyalandı.
+Feuille de styles (.css) ¦ Stil sayfası (.css)
+Supprimer le fichier ¦ Dosyayı sil
+J’envoie le site ¦ Site gönderiliyor
+{x}/ supprimé ({y}) ¦ {x}/ silindi ({y})
+« {x} » retiré de la page ¦ “{x}” sayfadan çıkarıldı
+Mes sites ({x}) ¦ Sitelerim ({x})
+{x} (format) ¦ {x} (biçim)
+{x} (plus de 1 Mo) ¦ {x} (1 MB'tan fazla)
+{x} (8 Mo en tout au plus) ¦ {x} (toplamda en fazla 8 MB)
+{x} (illisible) ¦ {x} (okunamıyor)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Rotaya yer ekle (sağdaki panel)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Fotoğraf, başlık veya harita ekle (solda)
+Mon diaporama ¦ Slayt gösterim
+Titre sur la carte ¦ Haritadaki başlık
+Texte (légende) ¦ Metin (açıklama)
+Enregistrement… (⏹ pour arrêter) ¦ Kayıt… (durdurmak için ⏹)
+Planche (6 par page) ¦ Kontak sayfası (sayfa başına 6)
+Les lieux de la vie de qui ? ¦ Bunlar kimin yaşam yerleri?
+{x} Diapositive {y} ¦ {x} Slayt {y}
+Envoi de {a}… ¦ {a} yükleniyor…
+Voix — {nom} — diapositive {x} ¦ Ses — {nom} — slayt {x}
+Préparation {a} / {b}… ¦ {a} / {b} hazırlanıyor…
+{x} — diaporama ¦ {x} — slayt gösterimi
+# socface
+Ligne suivante › ¦ Sonraki satır ›
+Recherche · Archives en ligne ¦ Arama · Çevrim içi arşivler
+Relier à {x}{y} · {z} % · {v} ¦ {x}{y} ile bağla · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ {x}{y}{z} {v} nüfus sayımı
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Her hane, “Görsel üzerinde kontrol edildi” kutusunu işaretleyene kadar “Kontrol edilecek” olarak kalır.
+Recensement de {x}{y} ¦ {x}{y} nüfus sayımı
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Uygulama hiçbir zaman FranceArchives'a bağlanmaz: siteyi tarayıcında açar ve yalnızca sana verdiğin dosyaları okur.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Askerler, mahkûmlar
+Sortie, corps ¦ Çıkış, birlik
+Rubriques ({x}) ¦ Bölümler ({x})
+# sources ouvertes 4
+Acte, registre ¦ Belge, kayıt defteri
+Monument de (commune) ¦ (belediye) savaş anıtı
+Page, image ¦ Sayfa, görüntü
+# sources ouvertes 5
+Militaire, gendarme ¦ Asker, jandarma
+Domicile vers 1857 ¦ 1857 dolaylarında ikamet
+Services, campagnes ¦ Hizmetler, seferler
+Entreprise (employeur) ¦ Şirket (işveren)
+# sources ouvertes 7
+Naissance lue ¦ Okunan doğum
+Déjà sur la fiche ¦ Zaten kartta
+# sources ouvertes
+N° de dossier (cote) ¦ Dosya no (arşiv numarası)
+# studio av
+Ajouter des rushes ¦ Ham görüntü ekle
+Ajouter un rush ¦ Bir ham görüntü ekle
+Ajouter un son ¦ Ses ekle
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Sessiz bir bölüm, her yerden kaldırılacak parazitin örneği olarak kullanılır.
+Fixe (pas de mouvement) ¦ Sabit (hareket yok)
+Apparaît en fondu ¦ Yavaşça belirir
+Descend depuis le haut ¦ Yukarıdan iner
+Monte depuis le bas ¦ Aşağıdan yükselir
+Grandit ¦ Büyür
+Arrive de loin (rapetisse) ¦ Uzaktan gelir (küçülür)
+Arrive en tournant ¦ Dönerek gelir
+Se dévoile de gauche à droite ¦ Soldan sağa açılır
+Aucune (disparaît d’un coup) ¦ Yok (birden kaybolur)
+Disparaît en fondu ¦ Yavaşça kaybolur
+Rapetisse ¦ Küçülür
+Part en tournant ¦ Dönerek ayrılır
+Devient flou ¦ Bulanıklaşır
+S’efface de gauche à droite ¦ Soldan sağa silinir
+Bat doucement ¦ Yavaşça atar
+Flotte ¦ Süzülür
+Grossit lentement ¦ Yavaşça büyür
+Défile de droite à gauche (bandeau) ¦ Sağdan sola kayar (bant)
+Défile vers le haut (générique) ¦ Yukarı doğru kayar (jenerik)
+Légère (petit fichier) ¦ Hafif (küçük dosya)
+Très haute (gros fichier) ¦ Çok yüksek (büyük dosya)
+Vidéo principale (Vidéo 1) ¦ Ana video (Video 1)
+Vitesse exacte ¦ Tam hız
+Agrandir (cache les bords) ¦ Büyüt (kenarları gizler)
+cadre blanc ¦ beyaz çerçeve
+Boutons de vitesse ¦ Hız düğmeleri
+Rushes dedans (sous-dossiers compris) ¦ İçindeki ham görüntüler (alt klasörler dahil)
+Mon titre ¦ Başlığım
+Mon montage ¦ Kurgum
+Mise en page (livres de famille) ¦ Sayfa düzeni (aile kitapları)
+À droite de l’image ¦ Görüntünün sağında
+À gauche de l’image ¦ Görüntünün solunda
+À gauche (comme dans tous les éditeurs) ¦ Solda (tüm editörlerde olduğu gibi)
+À côté de l’image (entre l’image et le panneau) ¦ Görüntünün yanında (görüntü ile panel arasında)
+Tout à droite (après le panneau) ¦ En sağda (panelin arkasında)
+Comme avant (🎧 Modifier le son) ¦ Eskisi gibi (🎧 Sesi düzenle)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Eskisi gibi, düzenli (araçlar solda, çubuk altta)
+Le Son rapide ¦ Hızlı Ses
+{nom} (montage) ¦ {nom} (kurgu)
+Envoi ({x} Mo) ¦ Yükleme ({x} MB)
+Textes {x} ¦ Metinler {x}
+Suivi… {x} % ¦ Takip… {x} %
+Suivi impossible : {x} ¦ Takip edilemiyor: {x}
+Temps introuvables : {x} ¦ Zamanlar bulunamadı: {x}
+Enregistrement… {x} % ¦ Kayıt… {x} %
+{x} (son) ¦ {x} (ses)
+Taille {x} ¦ Boyut {x}
+Format {x}/{y} ({z}) — ¦ Biçim {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Videoların kaydı (varsayılan){x}
+# studio
+G Gras ¦ G Kalın
+I Italique ¦ I İtalik
+Menu Fichier ¦ Dosya menüsü
+Menu Objet ¦ Nesne menüsü
+Menu Affichage ¦ Görünüm menüsü
+T Texte (T) ¦ T Metin (T)
+Barre d’outils · Police et taille (E5) ¦ Araç çubuğu · Yazı tipi ve boyut (E5)
+Barre d’outils · Gras, italique ¦ Araç çubuğu · Kalın, italik
+Pᴄ Petites capitales ¦ Pᴄ Küçük büyük harfler
+Barre d’outils · Couleur et surlignage (C2) ¦ Araç çubuğu · Renk ve vurgulama (C2)
+Barre d’outils · Paragraphe ¦ Araç çubuğu · Paragraf
+Barre d’outils · Insérer ¦ Araç çubuğu · Ekle
+Barre d’outils · Relecture ¦ Araç çubuğu · Gözden geçirme
+Barre d’outils · Police et gras ¦ Araç çubuğu · Yazı tipi ve kalın
+Barre d’outils · Couleurs (C2) ¦ Araç çubuğu · Renkler (C2)
+Barre d’outils · Format de cellule ¦ Araç çubuğu · Hücre biçimi
+.0 Une décimale de moins ¦ .0 Bir ondalık basamak az
+.00 Une décimale de plus ¦ .00 Bir ondalık basamak fazla
+Barre d’outils · Bordures ¦ Araç çubuğu · Kenarlıklar
+Barre d’outils · Trier, filtrer, Σ ¦ Araç çubuğu · Sırala, filtrele, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Toplam, ortalama, sayı
+Barre d’outils · Graphique ¦ Araç çubuğu · Grafik
+Menu Aligner ¦ Hizala menüsü
+Menu Blason ¦ Arma menüsü
+Plume (clic : point, glisser : courbe) (P) ¦ Kalem (tıklama: nokta, sürükleme: eğri) (P)
+100 %+Ajuster1:1 ¦ %100 + 1:1'e sığdır
+Taille 18 [ ] ¦ Boyut 18 [ ]
+Opacité 100 % ¦ Opaklık %100
+Gomme (E) ¦ Silgi (E)
+Exposition 0 ¦ Pozlama 0
+Luminosité 0 ¦ Parlaklık 0
+Contraste 0 ¦ Kontrast 0
+Ombres 0 ¦ Gölgeler 0
+Hautes lumières 0 ¦ Vurgular 0
+Saturation 0 ¦ Doygunluk 0
+Chaleur 0 ¦ Sıcaklık 0
+Noir et blanc Sépia Négatif ¦ Siyah beyaz Sepya Negatif
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Eğriye tıkla: nokta ekle · sürükle: taşı
+Onglets de droite ¦ Sağdaki sekmeler
+Menu Page ¦ Sayfa menüsü
+utiliser ¦ kullan
+Filtre dynamique ¦ Akıllı filtre
+Calque de texte ¦ Metin katmanı
+Calque de motif ¦ Desen katmanı
+fx Effets ¦ fx Efektler
+Gamme agrandie ¦ Genişletilmiş gamut
+Calque de colorisation ¦ Renklendirme katmanı
+Calque de couleurs (pinceau) ¦ Renk katmanı (fırça)
+Ma retouche ¦ Retuşum
+Projets de retouche ¦ Retuş projeleri
+Utiliser comme portraits ({x}) ¦ Portre olarak kullan ({x})
+({x} touches) ¦ ({x} dokunuş)
+# successions
+Meubles, linge, outils ¦ Mobilya, çamaşır, aletler
+Autre bien ¦ Diğer mal
+Transmission ¦ Devir
+Nouvel acte ¦ Yeni belge
+1 200 livres 5 sols ¦ 1 200 livre 5 sol
+{x} L’acte ¦ {x} Belge
+# successoral dossiers
+Dans une généalogie à part ¦ Ayrı bir soy ağacında
+# successoral droit
+Voisins, mairie ¦ Komşular, belediye
+Mort avant ¦ Önce öldü
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Ölmüş ya da feragat etmiş: temsil edilen
+# successoral plus7
+Valide ¦ Geçerli
+Bientôt expirée ¦ Yakında sona erecek
+Expirée ¦ Süresi dolmuş
+Pas notée ¦ Kaydedilmemiş
+# suivi fiche
+Patte gauche ¦ Sol bacak
+Patte droite ¦ Sağ bacak
+Baguage ¦ Halka takma
+Adulte ¦ Yetişkin
+15 chiffres ¦ 15 rakam
+Nom scientifique ¦ Bilimsel ad
+12 mai 2025 ¦ 12 Mayıs 2025
+Perdu de vue ¦ Gözden kaybolmuş
+Gauche, en bas ¦ Sol, alt
+Oreille gauche ¦ Sol kulak
+Couleurs seules ¦ Sadece renkler
+Autre cause ¦ Diğer neden
+depuis ¦ beri
+parcourus ¦ kat edilen
+Retirer les points ¦ Noktaları kaldır
+{x} MARQUE ¦ {x} İŞARET
+depuis {x}{y} ¦ {x}{y} beri
+{nom} · observations ¦ {nom} · gözlemler
+# suivi partage
+Les photos et les sons ¦ Fotoğraflar ve sesler
+Conflits ¦ Çakışmalar
+Garder le mien ¦ Benimkini tut
+Prendre le sien ¦ Diğerininkini al
+Garder le mien (« {x} ») ¦ Benimkini tut (“{x}”)
+Prendre le sien (« {x} ») ¦ Diğerininkini al (“{x}”)
+# suivi soins
+Dernier poids (g) ¦ Son ağırlık (g)
+Yeux ouverts ¦ Açık gözler
+# suivi
+Lue en entier ¦ Tamamı okunmuş
+Lecture partielle ¦ Kısmi okuma
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Ne zaman, nerede, kim görüldü ve halka doğru okundu mu.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Bir alanın tarihli sayımları (tünek, yuva…) ve eğrileri.
+animaux vus par mois ¦ ayda görülen hayvanlar
+Causes de blessures les plus fréquentes ¦ En sık yaralanma nedenleri
+Dortoir ¦ Tünek yeri
+Jeunes ¦ Genç bireyler
+Espèce et site de la page enregistrés. ¦ Sayfanın türü ve alanı kaydedildi.
+Page renommée. ¦ Sayfa yeniden adlandırıldı.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Blok, “Genel bakış” sayfasında gösterge paneline eklendi
+animaux suivis ¦ takip edilen hayvanlar
+observations · ¦ gözlem ·
+Animaux vus par mois · ¦ Ayda görülen hayvanlar ·
+Jamais revus depuis ¦ Bundan beri görülmedi
+Site de suivi (facultatif) ¦ Takip alanı (isteğe bağlı)
+Code lu ¦ Okunan kod
+Photos, sons ¦ Fotoğraflar, sesler
+Listes · Animaux ¦ Listeler · Hayvanlar
+Sites ¦ Alanlar
+Pas revus depuis 6 mois ¦ 6 aydır görülmedi
+Vus il y a longtemps ¦ Uzun zaman önce görüldü
+Listes · Recensement ¦ Listeler · Nüfus sayımı
+Comptages ¦ Sayımlar
+observations ¦ gözlem
+Suivi depuis ¦ Takip başlangıcı
+mars 2024 ¦ Mart 2024
+2 janvier 2026 ¦ 2 Ocak 2026
+Membres actuels ¦ Mevcut üyeler
+« {nom} » s’affichera à l’ouverture. ¦ “{nom}” açılışta gösterilecek.
+observations · {x} ¦ gözlem · {x}
+{nom} — observations ¦ {nom} — gözlemler
+Tous les points ({x}) ¦ Tüm noktalar ({x})
+# tableur base
+Ne plus tenir à jour ¦ Güncel tutmayı bırak
+N° maison ¦ Ev no
+N° ménage ¦ Hane no
+Patron ¦ İşveren
+# tableur cibles
+Fiche (se relie dans la page) ¦ Kart (sayfada bağlanır)
+# tableur outils
+Remplissage instantané ¦ Anlık doldurma
+Sous-totaux ¦ Ara toplamlar
+Replier le détail ¦ Ayrıntıyı daralt
+Déplier le détail ¦ Ayrıntıyı genişlet
+Valeur cible ¦ Hedef değer
+Mini-graphique ¦ Mini grafik
+Sous-totaux {x} ¦ Ara toplamlar {x}
+# tableur plus
+Tableau croisé dynamique ¦ Pivot tablo
+# tableur v1a
+Revenir à une version ¦ Bir sürüme dön
+Doublons approchants ¦ Yakın kopyalar
+# tableur
+N° foyer ¦ Hane no
+Parrain / témoin ¦ Vaftiz babası / tanık
+Abonnements ¦ Abonelikler
+Acte de mariage (AD) ¦ Evlilik belgesi (AD)
+Abonnement en ligne ¦ Çevrim içi abonelik
+Sols ¦ Sols
+En deniers ¦ Denier cinsinden
+Soit (livres, sols, deniers) ¦ Yani (livre, sols, denier)
+Matricules ¦ Askerlik kayıtları
+Saisie ¦ Veri girişi
+Mise en forme effacée ¦ Biçimlendirme silindi
+Effacer tout ¦ Hepsini temizle
+Recopie ¦ Doldur
+Texte en colonnes ¦ Sütunlara metin
+Nouvelle feuille ¦ Yeni sayfa
+Ranger les feuilles ¦ Sayfaları sırala
+# tabs
+Diagrammes (Graphiques) ¦ Diyagramlar (Grafikler)
+Statistiques (Graphiques) ¦ İstatistikler (Grafikler)
+Mes graphiques (Graphiques) ¦ Grafiklerim (Grafikler)
+largeur habituelle ¦ olağan genişlik
+Mon bureau de recherche ¦ Araştırma masam
+Le coin de la famille ¦ Ailenin köşesi
+dupliquer ¦ çoğalt
+Fichier d’onglet illisible ¦ Okunamayan sekme dosyası
+Raccourci vers un écran ¦ Bir ekrana kısayol
+Copie du tableau de bord ¦ Gösterge panelinin kopyası
+Un de mes onglets ¦ Sekmelerimden biri
+Mon tableau de bord ¦ Gösterge panelim
+À moi ¦ Bana ait
+un graphique ¦ bir grafik
+Onglet importé ¦ İçe aktarılmış sekme
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ Gösterge panelindeki {x} widget, aynı sırayla, istediğin gibi düzenlemek için.
+après « {x} » ¦ “{x}” sonrasına
+# telech i
+Sucreries ¦ Şekerhaneler
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); resmi kayıtlara bağlantılar
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · savaş anıtları
+Vaut ¦ Değer
+# terre mots
+Son nom et ses habitants ¦ Adı ve sakinleri
+Sorte de mot ¦ Sözcük türü
+Citation (anglais) ¦ Alıntı (İngilizce)
+# tools
+Depuis (si connu) ¦ Ne zamandan beri (biliniyorsa)
+Envoyer mes modifications ¦ Değişikliklerimi gönder
+Paquet illisible ¦ Okunamayan paket
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Kabul ettiklerini işaretle. Çakışmalar (aynı şeyi sen de değiştirdin) işareti kaldırılmış: onlara bak.
+# traitement texte cmd
+Clic ¦ Tıkla
+# traitement texte fichiers
+Compte rendu de recherche ¦ Araştırma raporu
+# traitement texte fusion
+Fiche d’identité ¦ Kimlik kartı
+Ce que je sais d’autre ¦ Bildiğim diğer şeyler
+# traitement texte outils
+Ce que la famille raconte ¦ Ailenin anlattıkları
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Anılar, anekdotlar, onun hakkında ne söylenirdi
+Les questions de départ, les personnes ¦ Başlangıç soruları, kişiler
+Prochaine cote à voir ¦ Bakılacak sonraki arşiv numarası
+Une lettre à écrire ¦ Yazılacak bir mektup
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Ne öğrenmeye çalıştığım, bir ya da iki cümleyle.
+Ce que l’on sait déjà ¦ Zaten bilinenler
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Örtüşenler, çelişenler, varsayımlar.
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Neyi çıkardığım ve neyin hâlâ aranması gerektiği.
+Le texte de l’acte, ligne à ligne ¦ Belgenin metni, satır satır
+Un sous-titre ¦ Bir alt başlık
+Diagramme illisible. ¦ Okunamayan diyagram.
+# transcribe
+Grec ancien ¦ Antik Yunanca
+Avant « Mettre dans la {x} » ¦ “{x} içine koy” öncesi
+# tresors ciel
+Croix du Sud ¦ Güney Haçı
+# tresors listes
+Bougies ¦ Mumlar
+Sans mot de passe ¦ Parolasız
+Actes manquants ¦ Eksik belgeler
+Listes › Actes manquants ¦ Listeler › Eksik belgeler
+# tresors lot21b
+Cuisine bretonne ¦ Breton mutfağı
+Cuisine provençale ¦ Provence mutfağı
+Cuisine normande ¦ Normandiya mutfağı
+Cuisine française ¦ Fransız mutfağı
+{x} (Wikipédia) — {y} ¦ {x} (Vikipedi) — {y}
+{x} (Wikipédia) ¦ {x} (Vikipedi)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Çok uzun zaman önce doğdum.
+Je suis née il y a bien longtemps ¦ Çok uzun zaman önce doğdum.
+# tresors lot28d
+Sol♯ ¦ Sol♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Nerede doğdun ve hangi evde büyüdün?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Küçükken senin için en önemli kişi kimdi?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Ne kadar yaşa kadar okula gittin ve neden?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Mesleğinde en çok neyle gurur duyuyorsun?
+# tresors t2 livret
+Sommaire (titre) ¦ İçindekiler (başlık)
+# tresors widgets
+Il y a 100 ans ¦ 100 yıl önce
+Gros titre ¦ Manşet
+Autres nouvelles ¦ Diğer haberler
+# tresors
+Tampons ¦ Pullar
+# vector cards
+Menu 10 × 25 cm ¦ Menü 10 × 25 cm
+Marque-page 5 × 15 cm ¦ Kitap ayracı 5 × 15 cm
+Affiche A4 (21 × 29,7 cm) ¦ A4 afiş (21 × 29,7 cm)
+Affiche A3 (29,7 × 42 cm) ¦ A3 afiş (29,7 × 42 cm)
+Affiche 40 × 60 cm ¦ Afiş 40 × 60 cm
+Affiche A2 (42 × 59,4 cm) ¦ A2 afiş (42 × 59,4 cm)
+Affiche 50 × 70 cm ¦ Afiş 50 × 70 cm
+Affiche A1 (59,4 × 84,1 cm) ¦ A1 afiş (59,4 × 84,1 cm)
+Affiche 60 × 80 cm ¦ Afiş 60 × 80 cm
+Écran et réseaux ¦ Ekran ve sosyal ağlar
+Carré (1080 × 1080 px) ¦ Kare (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ E-posta (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ 16:9 ekran (1920 × 1080 px)
+Deuil (bordure noire) ¦ Yas (siyah çerçeve)
+Poids, taille ¦ Kilo, boy
+La cérémonie sera suivie d’un repas en famille ¦ Törenin ardından aile yemeği verilecektir
+Les mariés (grand) ¦ Gelin ve damat (büyük)
+La famille (grand) ¦ Aile (büyük)
+Noces (anniversaire de mariage) ¦ Evlilik yıldönümü
+Les époux (grand) ¦ Eşler (büyük)
+Texte de l’avis ¦ İlan metni
+Vous êtes invités ¦ Davetlisiniz
+Menu, programme ¦ Menü, program
+Filets ¦ Çizgiler
+Quatre-feuilles ¦ Dört yapraklı
+Rosace double ¦ Çift rozet
+Filet double ¦ Çift çizgi
+Recto-verso ¦ Ön ve arka yüz
+Dos (4e de couverture) ¦ Arka kapak (4. kapak)
+Rabat (se replie dedans) ¦ Kapak kanadı (içe katlanır)
+Volet 4 ¦ Panel 4
+Volet 3 ¦ Panel 3
+Ses enfants et toute la famille ¦ Çocukları ve tüm aile
+Noces de diamant ¦ Elmas düğün
+Noces ¦ Evlilik yıldönümü
+De la part de la famille. ¦ Aile adına.
+Pliage ¦ Katlama
+# vector map
+Plan ancien (parchemin) ¦ Eski harita (parşömen)
+Voies ¦ Yollar
+Grande route (nationale) ¦ Ana yol (devlet yolu)
+Courbe de niveau ¦ Eş yükselti eğrisi
+Limite de province, de région ¦ İl, bölge sınırı
+Limite de département ¦ Departman sınırı
+Limite de canton ¦ Kanton sınırı
+Limite de commune ¦ Belediye sınırı
+Limite de paroisse ¦ Cemaat (paroşya) sınırı
+Limite de domaine, de seigneurie ¦ Mülk, malikâne sınırı
+Parc, jardin ¦ Park, bahçe
+Parcelle (cadastre) ¦ Parsel (kadastro)
+Usine, manufacture ¦ Fabrika, imalathane
+Fontaine, lavoir ¦ Çeşme, çamaşırhane
+Arbre remarquable ¦ Dikkat çekici ağaç
+Pont (symbole) ¦ Köprü (sembol)
+Port, quai ¦ Liman, rıhtım
+Repère (famille) ¦ İşaretçi (aile)
+Ville (rond) ¦ Şehir (daire)
+Hameau (point) ¦ Mezra (nokta)
+Rue (texte libre) ¦ Sokak (serbest metin)
+Cartouche (titre) ¦ Kartuş (başlık)
+Légende (automatique) ¦ Açıklama (otomatik)
+Cadre de carte (tout autour) ¦ Harita çerçevesi (çevrede)
+Routes et chemins ¦ Yollar ve patikalar
+Habillage (échelle, légende…) ¦ Süsleme (ölçek, açıklama…)
+Mon élément ¦ Benim öğem
+Zones (forêt, champ, lac, bourg…) ¦ Alanlar (orman, tarla, göl, köy merkezi…)
+Bâtiment (glisser un rectangle) ¦ Bina (dikdörtgen çiz)
+Limites, murs, haies, relief ¦ Sınırlar, duvarlar, çitler, kabartı
+Bâtiment (rectangle) ¦ Bina (dikdörtgen)
+Trait (route, rivière, limite…) ¦ Çizgi (yol, nehir, sınır…)
+Zone (forêt, champ, lac…) ¦ Alan (orman, tarla, göl…)
+Nom de lieu ¦ Yer adı
+Montrer le groupe ¦ Grubu göster
+A3 paysage ¦ A3 yatay
+A2 paysage ¦ A2 yatay
+un carreau ¦ bir kare
+Plan de ¦ Plan:
+Relier à un lieu ¦ Bir yere bağla
+Largeur couverte ¦ Kaplanan genişlik
+Fichier de l’ordinateur ¦ Bilgisayardan dosya
+Poser sur le plan ¦ Haritaya yerleştir
+Image de référence retirée ¦ Referans görseli kaldırıldı
+Prendre le papier ¦ Kağıdı al
+Garder mon fond ¦ Arka planımı koru
+Plan : réglage ¦ Harita: ayar
+Habillage : un clic pour le poser ¦ Süsleme: yerleştirmek için bir tık
+Glisse l’image de référence pour la caler sous le dessin ¦ Referans görselini sürükleyerek çizimin altına hizalayın
+{x} · un carreau ¦ {x} · bir kare
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: nokta başına bir tık (sürükle: elle eğri) · bitirmek için çift tık veya Enter · eğriler kendiliğinden yumuşar
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: köşe başına bir tık · 1. noktaya tık, kapatmak için çift tık veya Enter
+# vector plus
+Ligne de cote ¦ Ölçü çizgisi
+Grille de perspective ¦ Perspektif ızgarası
+Point de fuite gauche ¦ Sol kaçış noktası
+Point de fuite droit ¦ Sağ kaçış noktası
+Grille de perspective cachée ¦ Gizli perspektif ızgarası
+Plume (épais au milieu) ¦ Kalem (ortası kalın)
+Pinceau (irrégulier) ¦ Fırça (düzensiz)
+# vector seal
+Encre rouge ¦ Kırmızı mürekkep
+Couleur d’origine ¦ Orijinal renk
+Capitales romaines ¦ Roma büyük harfleri
+— Lettres seules ¦ — Yalnızca harfler
+Cire rouge ¦ Kırmızı mum
+Cire verte ¦ Yeşil mum
+Cire noire (deuil) ¦ Siyah mum (yas)
+Cire ¦ Mum
+Reflet de l’empreinte ¦ Mühür izinin parlaklığı
+Filet intérieur ¦ İç çizgi
+Bout du ruban ¦ Kurdele ucu
+Monogramme, cachet, tampon ¦ Monogram, mühür, damga
+Encre ↔ papier ¦ Mürekkep ↔ kağıt
+Monogramme, cachet ¦ Monogram, mühür
+{x} (ombre) ¦ {x} (gölge)
+{x} (reflet) ¦ {x} (parlama)
+Monogramme {x} ¦ Monogram {x}
+Sceau {x} ¦ Mühür {x}
+# vector tree
+Parchemin ancien ¦ Eski parşömen
+Moderne (pastel) ¦ Modern (pastel)
+Aquarelle (doux) ¦ Suluboya (yumuşak)
+Cadre 30 × 40 ¦ Çerçeve 30 × 40
+Cadre 40 × 50 ¦ Çerçeve 40 × 50
+Affiche 50 × 70 ¦ Afiş 50 × 70
+Affiche 60 × 80 ¦ Afiş 60 × 80
+Affiche 70 × 100 ¦ Afiş 70 × 100
+Grande affiche 100 × 140 ¦ Büyük afiş 100 × 140
+Rouleau 90 × 200 ¦ Rulo 90 × 200
+Roue (cercle complet) ¦ Tekerlek (tam daire)
+Tronc ¦ Gövde
+Tronc et branches ¦ Gövde ve dallar
+Papier (fond) ¦ Kağıt (arka plan)
+Encre (textes, traits) ¦ Mürekkep (metin, çizgiler)
+Case de la personne ¦ Kişi kutusu
+Côté paternel (2e teinte) ¦ Baba tarafı (2. ton)
+Côté maternel (2e teinte) ¦ Anne tarafı (2. ton)
+Cases vides ¦ Boş kutular
+Tronc, branches, liens ¦ Gövde, dallar, bağlantılar
+Feuilles (2e teinte) ¦ Yapraklar (2. ton)
+Feuilles (3e teinte) ¦ Yapraklar (3. ton)
+Mes formats ¦ Benim biçimlerim
+Côté paternel / maternel ¦ Baba / anne tarafı
+Hommes / femmes ¦ Erkekler / kadınlar
+Dégradé par génération ¦ Kuşağa göre geçiş
+Prénom NOM sur une ligne ¦ Ad SOYAD tek satırda
+{x}. (à trouver) ¦ {x}. (bulunacak)
+Lien {x} ¦ {x} bağlantısı
+Ornement {x} ¦ {x} süslemesi
+# vector
+Parti %a et %b ¦ Dikey bölünmüş %a ve %b
+Coupé %a et %b ¦ Yatay bölünmüş %a ve %b
+Tranché %a et %b ¦ Çapraz bölünmüş %a ve %b
+Taillé %a et %b ¦ Ters çapraz bölünmüş %a ve %b
+Or : points ¦ Altın: noktalar
+Argent : uni (blanc) ¦ Gümüş: düz (beyaz)
+Gueules : traits verticaux ¦ Kırmızı: dikey çizgiler
+Azur : traits horizontaux ¦ Mavi: yatay çizgiler
+Remplissage ⇄ contour ¦ Dolgu ⇄ ana hat
+Converti en tracé ¦ Yola dönüştürüldü
+Couleur prise ¦ Renk alındı
+Image de référence déplacée ¦ Referans görseli taşındı

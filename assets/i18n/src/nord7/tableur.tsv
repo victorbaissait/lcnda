@@ -158,7 +158,7 @@ Choisis une plage avec des nombres (par exemple : Décennie, Hommes, Femmes). ¦
 Tous les types de diagrammes… ¦ Allar tegundir skýringarmynda…
 Conseillés pour {range} ¦ Mælt með fyrir {range}
 🔗 Données : « {name} » ! {range} ¦ 🔗 Gögn: „{name}“ ! {range}
-Classeur ¦ Vinnubók
+Classeur ¦ Töflureiknisskjal
 (feuille « {name} ») ¦ (blaðið „{name}“)
 tenu à jour ¦ haldið uppfærðu
 Les figer ¦ Frysta þær
@@ -166,7 +166,7 @@ Les figer ¦ Frysta þær
 TABLEUR ¦ TÖFLUREIKNIR
 Nom du classeur… ¦ Heiti vinnubókar…
 Plage illisible : écris par exemple A1:C12. ¦ Ólæsilegt svið: skrifaðu til dæmis A1:C12.
-Feuille ¦ Blað
+Feuille ¦ Laufblað
 Plage ¦ Svið
 Copier une fois (les chiffres ne bougent plus) ¦ Afrita einu sinni (tölurnar breytast ekki lengur)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Halda tengingunni: skýringarmyndin fylgir vinnubókinni (haldið uppfærðu)
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: formúlan gefur {target}. ↶ til að afturkalla.
 INSERTION ¦ SETJA INN
 📈 Mini-graphique ¦ 📈 Smágraf
-Poser ¦ Setja inn
+Poser ¦ Leggja
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Lítið graf í hólfinu sem fylgir tölunum. Margar línur valdar: eitt graf á hverja línu (sviðið færist niður með þeim).
 Les nombres (plage de la 1re ligne) ¦ Tölurnar (svið 1. línu)
 Gagné / perdu ¦ Unnið / tapað
@@ -255,7 +255,7 @@ Elles se refont sur la sélection du moment. ¦ Þær eru endurteknar á núvera
 ▶ « {name} » refaite. ¦ ▶ „{name}“ endurtekin.
 Colonne {n} ¦ Dálkur {n}
 {what} de « {col} » ¦ {what} úr „{col}“
-Lignes ¦ Línur
+Lignes ¦ Raðir
 Total ¦ Samtals
 {title} · par « {rows} » et « {cols} » — d’après {src} ¦ {title} · eftir „{rows}“ og „{cols}“ — út frá {src}
 {title} · par « {rows} » — d’après {src} ¦ {title} · eftir „{rows}“ — út frá {src}
@@ -310,7 +310,7 @@ Sans bordure ¦ Enginn jaðar
 Graphique ¦ Graf
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Skýringarmynd með tölum valsins: tegundirnar sem mælt er með fyrir þetta svið
 Choisir une fonction ¦ Velja fall
-Fonction ¦ Fall
+Fonction ¦ Staða
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, prentun
 ✓ Enregistrer et revenir ¦ ✓ Vista og fara til baka
 Plein écran (⛶) ¦ Allur skjárinn (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Vinnublað
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Vinnublað: skrifaðu til að skrifa í valda hólfið
 Écrire dans la cellule ¦ Skrifa í hólfið
 Panneau de droite ¦ Hægri spjaldið
-Feuilles ¦ Blöð
+Feuilles ¦ Laufblöð
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Smelltu til að velja hvað sést hér (summa, meðaltal…)
 Enregistrer une copie dans le Tableur… ¦ Vista afrit í Töflureikninum…
 Enregistrer une copie… ¦ Vista afrit…
@@ -537,7 +537,7 @@ Pas encore de modèle à toi : dans un classeur, Fichier → « Enregistrer comm
 séparateur « {sep} » ¦ skiltákn „{sep}“
 Classeur importé ¦ Innflutt vinnubók
 Classeur « {name} » créé ({rows}) ¦ Vinnubókin „{name}“ búin til ({rows})
-classeur ¦ vinnubók
+classeur ¦ töflureiknisskjal
 ＋ Nouveau classeur ¦ ＋ Ný vinnubók
 Relevé de recensement, registre paroissial, budget de la recherche, suivi des courriers… ¦ Manntalsskráning, kirkjubók, rannsóknarkostnaður, eftirfylgni bréfa…
 Tu divises par zéro : {ref} est vide ou vaut 0. Astuce : =SI.ERREUR(…;"") laisse la case vide. ¦ Þú deilir með núlli: {ref} er autt eða jafnt 0. Ráð: =SI.ERREUR(…;"") skilur hólfið eftir autt.
@@ -774,7 +774,7 @@ Ce que le graphique attend ¦ Það sem grafið býst við
 Ce que le tableau attend ¦ Það sem taflan býst við
 Ce que le recueil attend ¦ Það sem safnritið býst við
 Pyramide des âges ¦ Aldurspíramídi
-Courbes ¦ Línurit
+Courbes ¦ Ferlar
 Radar ¦ Ratsjárrit
 Barres groupées ¦ Flokkaðar súlur
 Camembert (une seule série) ¦ Kökurit (aðeins ein röð)
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Hlutfallsrétthyrningar
 initiale ¦ upphafsstafur
 MAJUSCULES ¦ HÁSTAFIR
 minuscules ¦ lágstafir
-Capitale ¦ Stór upphafsstafur
+Capitale ¦ Höfuðborg
 Plus petit ¦ Minnst
 Plus grand ¦ Stærst
 ✨ Remplissage instantané ¦ ✨ Leifturfylling
