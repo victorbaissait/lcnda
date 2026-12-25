@@ -21,7 +21,7 @@
         const ro=kiosk(); // R6 : en consultation, la colonne montre les widgets sans « + » ni boutons de rangement
         let n=1;const item=([type,,label])=>`<div class="dashboard-widget-catalog-item"><div><span>${String(++n).padStart(2,'0')}</span><strong>${escapeHtml(label)}</strong></div><div class="dashboard-widget-catalog-actions"><button type="button" data-info-dashboard-widget="${escapeHtml(type)}" aria-label="Infos ${escapeHtml(label)}">i</button>${ro?'':`<button type="button" data-add-dashboard-widget="${escapeHtml(type)}" aria-label="${escapeHtml(i18n('Ajouter {what}',{what:i18n(label)}))}">+</button>`}</div></div>`;
         content.innerHTML = `${ro||window.LCNDA_GUEST||document.documentElement.classList.contains('base-readonly')?'':`<div class="dashboard-pick-top"><button type="button" class="button small" data-dash-pick title="${escapeHtml(i18n('Chercher un widget par son nom ou sa famille, le voir avant de l’ajouter'))}">${escapeHtml(i18n('＋ Choisir un widget…'))}</button></div>`}<div class="dashboard-widget-catalog"><div class="dashboard-widget-catalog-item dashboard-widget-overview is-active"><div><span>01</span><strong>Vue générale</strong></div></div>${groups.filter(([,items])=>items.length).map(([title,items])=>`${title?`<div class="section-label dashboard-widget-catalog-group">${escapeHtml(title)}</div>`:''}${items.map(item).join('')}`).join('')}</div>`;
-        footer.innerHTML = ro?`<span class="muted">${escapeHtml(i18n('Mode consultation : rien ne peut être modifié.'))}</span>`:`<div class="dashboard-footer-actions"><button class="button small secondary" id="dashboard-library" title="L’ordre des sortes de widgets dans cette colonne, et celles qu’on cache">🧩 Bibliothèque des widgets</button><button class="button small secondary" id="dashboard-reorder" title="Changer l’ordre des widgets de la vue générale">Réordonner les widgets</button><button class="button small secondary" id="dashboard-create-widget" title="Créer ton propre widget, de zéro ou à partir d’un widget existant">＋ Créer un widget</button></div><span style="display:block;margin-top:9px">Widgets duplicables et configurables.</span>`;
+        footer.innerHTML = ro?`<span class="muted">${escapeHtml(i18n('Mode consultation : rien ne peut être modifié.'))}</span>`:`<div class="dashboard-footer-actions"><button class="button small secondary" id="dashboard-library" title="L’ordre des sortes de widgets dans cette colonne, et celles qu’on cache">🧩 Bibliothèque des widgets</button><button class="button small secondary" id="dashboard-reorder" title="Changer l’ordre des widgets de la vue générale">Réordonner les widgets</button><button class="button small secondary" id="dashboard-create-widget" title="Créer ton propre widget, de zéro ou à partir d’un widget existant">＋ Créer un widget</button>${suivi||currentCustomTab()?'':`<button class="button small secondary" id="dashboard-start" title="${escapeHtml(i18n('L’essentiel, tous les blocs, ou ta page comme tu l’as rangée : rien n’est perdu'))}">${escapeHtml(i18n('📐 Court ou complet…'))}</button>`}</div><span style="display:block;margin-top:9px">Widgets duplicables et configurables.</span>`;
         $$('[data-info-dashboard-widget]',content).forEach(button=>button.addEventListener('click',()=>toast(dashboardWidgetInfo[button.dataset.infoDashboardWidget]||dashboardWidgetLabel(button.dataset.infoDashboardWidget)),{signal:sidebarSignal()}));
         $$('[data-add-dashboard-widget]',content).forEach(button=>button.addEventListener('click',async()=>{
             const settings=dashboardBlockSettings();
@@ -32,6 +32,7 @@
         },{signal:sidebarSignal()}));
         $('[data-dash-pick]',content)?.addEventListener('click',()=>openDashPicker(),{signal:sidebarSignal()}); // ＋ la fenêtre « Choisir un widget »
         $('#dashboard-library')?.addEventListener('click',()=>window.LCNDA_APP.openWidgetLibraryDialog(),{signal:sidebarSignal()});
+        $('#dashboard-start')?.addEventListener('click',()=>askStart(),{signal:sidebarSignal()});
         $('#dashboard-reorder')?.addEventListener('click',()=>openDashboardReorderDialog(),{signal:sidebarSignal()});
         $('#dashboard-create-widget')?.addEventListener('click',()=>{state.maintenanceTab='widget_editor';setModule('maintenance');},{signal:sidebarSignal()});
     }
@@ -217,7 +218,7 @@
         const {pages:dashPagesList}=dashboardPages(),dashPage=currentDashboardPage();
         const dashPagesBar=dashPagesList.length>1?`<div class="segmented dash-pages" role="tablist">${dashPagesList.map(p=>`<button type="button" role="tab" data-dash-page="${escapeHtml(p.id)}" class="${p.id===dashPage.id?'is-active':''}" aria-selected="${p.id===dashPage.id}">${escapeHtml(p.name||'Page')}</button>`).join('')}</div>`:'';
         const suiviHead=state.module==='suivi'?window.LCNDA_EXT?.suivi?.headerHtml?.(dashPage,dashPagesList):''; // 🐾 en-tête du Suivi (titre de la page, ses pages, ses boutons)
-        $('#workspace').innerHTML=`<section class="page dashboard-page${ownTab?' custom-tab-page':''}${suiviHead?' sv-page':''}">${suiviHead||dashHeaderHtml(ownTab,dashPage,dashPagesBar)}
+        $('#workspace').innerHTML=`<section class="page dashboard-page${ownTab?' custom-tab-page':''}${suiviHead?' sv-page':''}">${suiviHead||dashHeaderHtml(ownTab,dashPage,dashPagesBar)}${startHtml()}
         <div class="card-grid dashboard-grid">${blocks||emptyState({text: ownTab?'Onglet vide':'Aucun widget affiché', icon:'🧩',hint:kiosk()?'':ownTab?'Ajoute des widgets, tes listes ou tes graphiques depuis la colonne de gauche.':'Ajoute-en depuis la colonne de gauche, ou crée le tien.',action:kiosk()?undefined:{label:'＋ Ajouter un widget',attrs:'data-dash-empty-add'}})}</div></section>`;
         $$('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>{if(state.module==='suivi')state.suiviPage=b.dataset.dashPage;else state.dashboardPage=b.dataset.dashPage;renderDashboard(++state.workspaceToken,{reuse:'page'});renderSidebar();}));
         bindDashExtras($('#workspace'),{ownTab,suivi:state.module==='suivi'}); // ⋯ et clic droit des widgets, 🖨, ⤓, 🔎 filtre, 🔄 période, widgets en plus
@@ -559,13 +560,31 @@
         const ro=kiosk(),f=!ownTab&&state.module==='dashboard'?dashPage.filter:null;
         const print=`<button type="button" class="button secondary" data-dash-print data-shortcut="Mod+P" title="${escapeHtml(i18n('Un bilan imprimable de la page (A4, ⤓ PDF)'))}">${escapeHtml(i18n('🖨 Imprimer'))}</button>`;
         const exp=`<button type="button" class="button secondary" data-dash-export data-shortcut="Mod+E" aria-haspopup="menu">${escapeHtml(i18n('⤓ Exporter ▾'))}</button>`;
-        const more=ro?[]:[ownTab?'':`<button type="button" data-dash-filter>${escapeHtml(i18n('🔎 Filtrer cette page…'))}</button>`,`<button type="button" data-dash-add data-shortcut="Mod+Shift+N">${escapeHtml(i18n('＋ Ajouter un widget'))}</button>`,`<button type="button" data-dash-reorder>${escapeHtml(i18n('↕ Réordonner les widgets'))}</button>`,cadres()?`<button type="button" data-dash-cadreall>${escapeHtml(i18n('🖌 Cadre de tous les widgets…'))}</button>`:''].filter(Boolean);
+        const more=ro?[]:[ownTab?'':`<button type="button" data-dash-filter>${escapeHtml(i18n('🔎 Filtrer cette page…'))}</button>`,`<button type="button" data-dash-add data-shortcut="Mod+Shift+N">${escapeHtml(i18n('＋ Ajouter un widget'))}</button>`,`<button type="button" data-dash-reorder>${escapeHtml(i18n('↕ Réordonner les widgets'))}</button>`,cadres()?`<button type="button" data-dash-cadreall>${escapeHtml(i18n('🖌 Cadre de tous les widgets…'))}</button>`:'',ownTab||state.module!=='dashboard'?'':`<button type="button" data-dash-start-open>${escapeHtml(i18n('📐 Court ou complet…'))}</button>`].filter(Boolean);
         const head=UI().pageHeader?UI().pageHeader(ownTab?{where:i18n('Mon onglet'),icon:ownTab.icon||'',title:ownTab.name||i18n('Mon onglet'),help:ownTab.intro?escapeHtml(ownTab.intro):'',actions:[ro?'':`<button type="button" class="button secondary small" data-edit-custom-tab="${escapeHtml(ownTab.id)}">✎ Modifier l’onglet</button>`,print,exp],more,cls:'dash-head'}
             :{where:i18n('Tableau de bord'),title:dashPage.name||i18n('Vue d’ensemble'),help:escapeHtml(i18n('Un point rapide sur la base, les dates qui approchent, les modifications récentes et le travail à suivre.')),actions:[print,exp],more,cls:'dash-head'})
             :`<header class="page-header"><div><h2>${escapeHtml(ownTab?ownTab.name:dashPage.name||'')}</h2></div><div class="page-actions">${print}${exp}</div></header>`;
         const fbar=f?.kind?`<div class="dash-filterbar" data-dash-filterbar>🔎 ${i18n('Cette page montre seulement : <b>{what}</b>',{what:escapeHtml(filterText(f))})}${ro?'':` <button type="button" class="link-button" data-dash-filter>${escapeHtml(i18n('Changer'))}</button> <button type="button" class="link-button" data-dash-filter-clear>${escapeHtml(i18n('✕ Tout montrer'))}</button>`}</div>`:'';
         return head+(pagesBar?`<div class="dash-pages-host">${pagesBar}</div>`:'')+fbar;
     }
+
+    /* ── 📐 Court ou complet : le choix, en haut de la page. Montré tout seul sur une base neuve, puis par ⋯ ou la colonne (app.js, dashboardStart) ── */
+    function startHtml(){
+        const D=window.LCNDA_APP.dashboardStart;
+        if(!D?.asking()||state.module!=='dashboard'||currentCustomTab()||kiosk()||window.LCNDA_GUEST||document.documentElement.classList.contains('base-readonly'))return '';
+        const now=D.now(),row=(v,name,note)=>{const n=D.count(v);return n?`<label class="dash-start-o"><input type="radio" name="dash-start" value="${v}"${v===now?' checked':''}><span><b>${escapeHtml(name)}</b> · ${escapeHtml(plural(n,'bloc','blocs'))}<small>${escapeHtml(note)}</small></span></label>`:'';};
+        return `<section class="dash-start" data-dash-start aria-labelledby="dash-start-t"><h3 id="dash-start-t">${escapeHtml(i18n('📐 Ton tableau de bord : court ou complet ?'))}</h3>
+            <p>${escapeHtml(i18n('Clique, la page change tout de suite. Tu peux changer d’avis quand tu veux avec le menu ⋯, « 📐 Court ou complet… ».'))}</p>
+            <div class="dash-start-opts" role="radiogroup" aria-labelledby="dash-start-t">${row('court',i18n('Tableau court'),i18n('✓ l’essentiel d’un coup d’œil · ✗ les autres blocs sont à ajouter toi-même'))}${row('tout',i18n('Tableau complet'),i18n('✓ tu découvres tout ce que l’app sait montrer · ✗ une page très longue'))}${row('mien',i18n('Mon tableau de bord'),i18n('✓ tes blocs, comme tu les as rangés · ✗ les nouveaux blocs n’y viennent pas tout seuls'))}</div>
+            <button type="button" class="button small" data-dash-start-ok>${escapeHtml(i18n('C’est bon'))}</button></section>`;
+    }
+    const startFocus=()=>{const box=$('#workspace [data-dash-start]');if(!box)return;box.scrollIntoView({block:'nearest'});box.querySelector('input:checked')?.focus({preventScroll:true});};
+    async function askStart(){window.LCNDA_APP.dashboardStart.ask(true);await renderDashboard();startFocus();}
+    document.addEventListener('change',async event=>{const r=event.target;if(r?.name!=='dash-start'||!r.closest('[data-dash-start]'))return;if(window.LCNDA_APP.dashboardStart.apply(r.value)){await renderDashboard();startFocus();}});
+    document.addEventListener('click',event=>{
+        if(event.target.closest?.('[data-dash-start-open]'))askStart();
+        else if(event.target.closest?.('[data-dash-start-ok]')){window.LCNDA_APP.dashboardStart.ask(false);$('#workspace [data-dash-start]')?.remove();}
+    });
 
     /* ── 🖨 Imprimer / PDF (L1 UI.openPrintDialog) et ⤓ Exporter ── */
     function dashSheetHtml(){

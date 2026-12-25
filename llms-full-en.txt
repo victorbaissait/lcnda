@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1935 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1936 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2529,6 +2529,10 @@ There is no longer a “Designs to choose from” page: each shape is stored whe
 ### Where have some settings gone (order of lists, of charts, widget library, language, DNA)?
 
 They are now where you use them. The order of the lists: Lists → “Reorder” (a window). The order of diagrams and statistics: Charts → “⠿ Reorder the charts” (under the colours). The widget library: Dashboard → “🧩 Widget library”; the widgets in place: “Reorder the widgets” and the ✎ of each widget. The language and the default calendar: Settings → “Theme and colours” → “Language, names, dates, units” tab; the player: Settings → “Viewer and player”. The DNA display: DNA → ⚙️ Settings. The order of the Settings pages: “Reorder” at the bottom of the Settings column.
+
+### Can I have a shorter dashboard?
+
+Yes. On the dashboard, open the ⋯ menu → “📐 Short or full…”: a dozen blocks for the essentials, every block, or your page as you arranged it. Nothing is lost: you switch from one to another whenever you like. A new database starts with the short dashboard and asks for your choice; an existing database keeps its own.
 
 ### Where did a Look or Navigation setting go (“🧾 Where did it go…”)?
 

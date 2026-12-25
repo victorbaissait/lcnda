@@ -108,7 +108,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/sources-partagees.css?v=1"><!-- 📎 sources partagées : réutiliser une source, « ↪ Utiliser aussi pour… », liste des Sources (app-sources-partagees.js) -->
     <link rel="stylesheet" href="assets/css/saisie-acte.css?v=3"><!-- 🧾 « Saisir depuis l’acte », 🖼 image de l’acte d’une citation, 👥 « Partager avec… » (app-saisie-acte.js) -->
     <link rel="stylesheet" href="assets/css/sources-partagees-cd.css?v=2"><!-- 🏠 recensement, foyer partagé et 👥 événements partagés (app-sources-partagees-cd.js) -->
-    <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=5">
+    <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=6">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
     <link rel="stylesheet" href="assets/css/anim-studio.css?v=8">
     <link rel="stylesheet" href="assets/css/onglets-plus.css?v=7">
@@ -357,8 +357,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=93" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=146" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=94" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=147" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1436,7 +1436,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=22" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=852" defer></script>
+<script src="assets/js/app.js?v=853" defer></script>
 <script src="assets/js/app-media-limits.js?v=4" defer></script>
 <script src="assets/js/app-heic.js?v=1" defer></script>
 <script src="assets/js/app-originaux.js?v=1" defer></script>
@@ -1461,7 +1461,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-comparaison.js?v=19" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=8" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
 <script src="assets/js/app-carte.js?v=42" defer></script>
-<script src="assets/js/app-tableau-de-bord.js?v=40" defer></script>
+<script src="assets/js/app-tableau-de-bord.js?v=41" defer></script>
 <script src="assets/js/app-enquetes.js?v=45" defer></script>
 <script src="assets/js/heritage-battue-carte.js?v=3" defer></script><!-- 🗺 Battue « Sur la carte » : fond IGN, niveaux en km ou en marche, où chercher en premier, paroisses, noms, avancement rejoué, autres battues -->
 <script src="assets/js/app-enquetes-six.js?v=6" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
@@ -1619,7 +1619,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=15" defer></script>
 <script src="assets/js/heritage-links.js?v=36" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=612" defer></script>
+<script src="assets/js/heritage-more.js?v=613" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->

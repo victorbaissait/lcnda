@@ -4417,6 +4417,9 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .rcf-event-hint, :root .rcf-event-hint:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .rcf-event-hint, :root[data-theme="dark"] .rcf-event-hint:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 /* audit-dashboard.css */
+:root.lc-frame .dash-start, :root .dash-start:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .dash-start-o, :root .dash-start-o:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--line-color, #d6d6d6)}
+:root.lc-frame .dash-start-o:has(input:checked), :root .dash-start-o:has(input:checked):is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .dash-filterbar, :root .dash-filterbar:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d9dce2);border-left:4px solid var(--accent, #0066cc)}
 :root.lc-frame .rcl-list li, :root .rcl-list li:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px dashed var(--line-color, #e3e5ea)}
 :root.lc-frame .h-tr-chip, :root .h-tr-chip:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line, #d9dce2)}

@@ -7819,6 +7819,12 @@
 :root .rcf-suggest:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .rcf-event-hint:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* audit-dashboard.css */
+:root[data-lc-density] .dash-start{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp)) calc(16px * var(--lc-sp))}
+:root .dash-start:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .dash-start-opts{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dash-start-o{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dash-start-o{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .dash-start-o:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dash-period select{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .rcl-scope{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .rcl-list{gap:calc(2px * var(--lc-sp))}

@@ -633,6 +633,10 @@ function init_empty_database(): void
         ]);
         $pdo->exec('PRAGMA foreign_keys = OFF');
         $pdo->exec($schemaSql);
+        // 📐 une base neuve s'ouvre sur un tableau de bord court et demande « court ou complet ? » (assets/js/app.js, dashboardStart) ;
+        // une base d'avant n'a pas ce réglage : elle garde tous ses blocs. (même table que schema_v4, lib/migrations.php)
+        $pdo->exec('CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+        $pdo->exec("INSERT OR IGNORE INTO app_settings(key, value) VALUES('genealogie-dashboard-blocks', '{\"depart\":\"court\",\"demander\":1}')");
         $pdo = null;
         if (!@rename($new, DB_PATH)) { throw new RuntimeException('Écriture impossible dans le dossier des données.'); }
     } finally {

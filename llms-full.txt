@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1935 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1936 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2529,6 +2529,10 @@ Il n’y a plus de page « Designs au choix » : chaque forme est rangée là o�
 ### Où sont passés certains réglages (ordre des listes, des graphiques, bibliothèque des widgets, langue, ADN) ?
 
 Ils sont maintenant là où on s’en sert. L’ordre des listes : Listes → « Réordonner » (une fenêtre). L’ordre des diagrammes et statistiques : Graphiques → « ⠿ Réordonner les graphiques » (sous les couleurs). La bibliothèque des widgets : Tableau de bord → « 🧩 Bibliothèque des widgets » ; les widgets posés : « Réordonner les widgets » et le ✎ de chaque widget. La langue et le calendrier par défaut : Réglages → « Thème et couleurs » → onglet « Langue, noms, dates, unités » ; le lecteur : Réglages → « Visionneuse et lecteur ». L’affichage de l’ADN : ADN → ⚙️ Réglages. L’ordre des pages des Réglages : « Réordonner » en bas de la colonne des Réglages.
+
+### Peut-on avoir un tableau de bord plus court ?
+
+Oui. Sur le tableau de bord, ouvre le menu ⋯ → « 📐 Court ou complet… » : une douzaine de blocs pour l’essentiel, tous les blocs, ou ta page comme tu l’as rangée. Rien n’est perdu : tu passes de l’un à l’autre quand tu veux. Une base neuve commence par le tableau court et te demande ton choix ; une base d’avant garde le sien.
 
 ### Où est passé un réglage de Look ou de Navigation (« 🧾 Où est passé… ») ?
 

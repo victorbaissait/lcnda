@@ -3,6 +3,16 @@
 /* ── 🏠 Tableau de bord ── */
 .dashboard-page .dash-pages-host { margin: -.4rem 0 .9rem; }
 .dashboard-page .dash-pages-host .dash-pages { margin: 0; }
+/* 📐 court ou complet : le choix en haut de la page (base neuve, puis ⋯) */
+.dash-start { margin: 0 0 1.1rem; padding: 14px 16px 16px; border: 2px solid var(--ink); background: var(--white, #fff); box-shadow: var(--shadow-small); }
+.dash-start h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.dash-start > p { margin: 0 0 12px; color: var(--muted); }
+.dash-start-opts { display: grid; gap: 8px; margin: 0 0 12px; }
+.dash-start-o { display: flex; gap: 10px; align-items: flex-start; min-width: 0; padding: 10px 12px; border: 2px solid var(--line-color, #d6d6d6); font-weight: 400; cursor: pointer; }
+.dash-start-o:has(input:checked) { border-color: var(--ink); background: var(--blue-soft); }
+.dash-start-o > input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--blue); }
+.dash-start-o > span { min-width: 0; overflow-wrap: anywhere; }
+.dash-start-o small { display: block; margin-top: 2px; color: var(--ink); }
 .dash-filterbar { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; margin: 0 0 .9rem; padding: .55rem .8rem; border: 1px solid var(--line-color, #d9dce2); border-left: 4px solid var(--accent, #0066cc); border-radius: 8px; background: var(--card-bg, #fff); }
 .dash-period { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .7rem 0 0; font-size: .92rem; }
 .dash-period select { width: auto; min-height: 0; padding: 2px 6px; }
