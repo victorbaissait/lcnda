@@ -37,9 +37,9 @@
         const dlg = ext.openDialog({eyebrow: T('📚 RECUEIL'), title: T('Nouveau recueil'), wide: true, submitLabel: T('📚 Faire le recueil'),
             body: `<p class="muted">${esc(T('Les documents restent à leur place dans Documents : le recueil les regroupe, il ne les déplace pas. Un document en plusieurs pages y entre avec toutes ses pages.'))}</p>
                 <div class="form-grid rd-grid">
-                    <label class="full">${esc(T('Nom du recueil'))}<input name="title" required maxlength="200" value="${esc(same('series'))}" placeholder="${esc(T('ex. Registre de Sancoins, 1870-1872'))}"></label>
+                    <label class="full">${esc(T('Nom du recueil'))}<input name="title" required maxlength="200" value="${esc(same('series'))}" placeholder="${esc(T('ex. Registre de Treignac, 1870-1872'))}"></label>
                     <label>${esc(T('Cote', {ctx: 'archives'}))}<input name="reference" maxlength="300" value="${esc(same('cote'))}" placeholder="${esc(T('ex. 3 E 1234'))}"></label>
-                    <label>${esc(T('Lieu'))}<input name="place_text" maxlength="300" value="${esc(same('place'))}" placeholder="${esc(T('ex. Sancoins'))}"></label>
+                    <label>${esc(T('Lieu'))}<input name="place_text" maxlength="300" value="${esc(same('place'))}" placeholder="${esc(T('ex. Treignac'))}"></label>
                     <label>${esc(T('Années'))}<input name="date_text" maxlength="100" value="${esc(span)}" placeholder="${esc(T('ex. 1870-1872'))}"></label>
                 </div>
                 <h3 class="rd-h">${esc(T('L’ordre des pages'))} <small class="muted">${esc(T('glisse ⠿ ou utilise ↑ ↓'))}</small></h3>
@@ -96,7 +96,7 @@
         return ext.openDialog({eyebrow: T('📚 RECUEIL'), title: T('Nouveau recueil'), submitLabel: T('＋ Créer le recueil'),
             body: `<p class="muted">${esc(T('Un registre, une liasse, un carnet… Tu y mettras ensuite les documents, dans l’ordre des pages.'))}</p>
                 <div class="form-grid rd-grid">
-                    <label class="full">${esc(T('Nom du recueil'))}<input name="title" required maxlength="200" placeholder="${esc(T('ex. Registre de Sancoins, 1870-1872'))}"></label>
+                    <label class="full">${esc(T('Nom du recueil'))}<input name="title" required maxlength="200" placeholder="${esc(T('ex. Registre de Treignac, 1870-1872'))}"></label>
                     <label class="full">${esc(T('Description (facultatif)'))}<textarea name="description" rows="3" maxlength="20000" placeholder="${esc(T('Ce que contient le recueil, ce qui manque, où le consulter…'))}"></textarea></label>
                 </div>`,
             onOpen: d => setTimeout(() => d.querySelector('[name=title]')?.focus(), 0),

@@ -96,14 +96,14 @@
         // 📁 Dossiers de personnes : la page d'un dossier, le choix d'un dossier, l'ajout de gens cités (heritage-dossiers-personnes.js : page())
         dossiersPersonnes: ['heritage-dossiers-personnes-page.js?v=3'],
         // 📚 Ranger ce qu'on a trouvé : ses trois parties, chacune à sa première ouverture (app-ranger-trouve.js : ensure())
-        documentLu: ['app-document-lu-core.js?v=5', 'app-registre-entier-core.js?v=5', 'app-photos-citees-core.js?v=1', 'heritage-document-lu.js?v=6', 'heritage-document-lu-b.js?v=7', 'heritage-document-lu-c.js?v=9', 'heritage-document-lu-photos.js?v=1'],
-        documentLuExemple: ['app-document-lu-exemple.js?v=1'],
+        documentLu: ['app-document-lu-core.js?v=6', 'app-registre-entier-core.js?v=5', 'app-photos-citees-core.js?v=1', 'heritage-document-lu.js?v=6', 'heritage-document-lu-b.js?v=7', 'heritage-document-lu-c.js?v=9', 'heritage-document-lu-photos.js?v=1'],
+        documentLuExemple: ['app-document-lu-exemple.js?v=2'],
         rangerEnsemble: ['app-registre-entier-core.js?v=5', 'heritage-ranger-ensemble.js?v=1'],
         registreEntier: ['app-registre-entier-core.js?v=5', 'heritage-registre-entier.js?v=8', 'heritage-registre-entier-b.js?v=7'],
         registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
         // 📚 les noms d'un registre dans la page d'un recueil et d'un dépouillement (heritage-recueils.js, heritage-depouillements.js)
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
-        trouvailles: ['app-trouvailles-core.js?v=7', 'heritage-trouvailles.js?v=6', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
+        trouvailles: ['app-trouvailles-core.js?v=8', 'heritage-trouvailles.js?v=6', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
         regardeLa: ['app-inventaires-core.js?v=3', 'app-cotes-core.js?v=2', 'heritage-regarde-la-ui.js?v=9', 'heritage-regarde-la-b.js?v=7'],
         archivesParlent: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'app-archives-feu.js?v=1', 'app-archives-fisc.js?v=2', 'app-archives-famille.js?v=2', 'app-archives-terre.js?v=1', 'heritage-archives-parlent.js?v=2', 'heritage-archives-parlent-b.js?v=1'],

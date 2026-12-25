@@ -7,9 +7,9 @@ Choisis au moins un document. ¦ Διάλεξε τουλάχιστον ένα έ
 📚 Faire le recueil ¦ 📚 Φτιάξε τη συλλογή ¦ 📚 Направи сборника
 Les documents restent à leur place dans Documents : le recueil les regroupe, il ne les déplace pas. Un document en plusieurs pages y entre avec toutes ses pages. ¦ Τα έγγραφα μένουν στη θέση τους στα Έγγραφα: η συλλογή τα ομαδοποιεί, δεν τα μετακινεί. Ένα έγγραφο με πολλές σελίδες μπαίνει με όλες τις σελίδες του. ¦ Документите остават на мястото си в „Документи“: сборникът ги групира, не ги мести. Документ с няколко страници влиза с всичките си страници.
 Nom du recueil ¦ Όνομα της συλλογής ¦ Име на сборника
-ex. Registre de Sancoins, 1870-1872 ¦ π.χ. Μητρώο του Sancoins, 1870-1872 ¦ напр. Регистър на Сансоен, 1870–1872
+ex. Registre de Treignac, 1870-1872 ¦ π.χ. Μητρώο του Treignac, 1870-1872 ¦ напр. Регистър на Трейняк, 1870–1872
 ex. 3 E 1234 ¦ π.χ. 3 E 1234 ¦ напр. 3 E 1234
-ex. Sancoins ¦ π.χ. Sancoins ¦ напр. Сансоен
+ex. Treignac ¦ π.χ. Treignac ¦ напр. Трейняк
 ex. 1870-1872 ¦ π.χ. 1870-1872 ¦ напр. 1870–1872
 L’ordre des pages ¦ Η σειρά των σελίδων ¦ Редът на страниците
 glisse ⠿ ou utilise ↑ ↓ ¦ σύρε ⠿ ή χρησιμοποίησε ↑ ↓ ¦ плъзни ⠿ или използвай ↑ ↓
@@ -45,7 +45,7 @@ Les recueils ne sont pas encore chargés : réessaie dans un instant. ¦ Οι σ
 Ville ou lieu ¦ Πόλη ή τόπος ¦ Град или място
 Dans un rayon de (km) ¦ Σε ακτίνα (χλμ.) ¦ В радиус (км)
 ex. 20 (vide : le lieu seul) ¦ π.χ. 20 (κενό: μόνο ο τόπος) ¦ напр. 20 (празно: само мястото)
-ex. Registre de Sancoins ¦ π.χ. Μητρώο του Sancoins ¦ напр. Регистър на Сансоен
+ex. Registre de Treignac ¦ π.χ. Μητρώο του Treignac ¦ напр. Регистър на Трейняк
 Actes de notoriété ¦ Πράξεις συμβολαιογραφικής βεβαίωσης ¦ Актове за известност
 Documents militaires ¦ Στρατιωτικά έγγραφα ¦ Военни документи
 📚 Dans un recueil ¦ 📚 Σε μια συλλογή ¦ 📚 В сборник

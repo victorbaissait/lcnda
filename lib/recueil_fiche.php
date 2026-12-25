@@ -5,7 +5,7 @@ declare(strict_types=1);
  * 🏛 La fiche d'identité d'un recueil (maquette docs/design/registres-etat-fonds.html, partie 5) :
  *  - où il est : le service d'archives (la liste qui existe, Réglages › Services d'archives), le fonds, la série, la cote (recueils.reference),
  *    le lien en ligne du recueil, le lien d'une vue (« …/vue/{n} ») et le décalage vue ↔ page, l'autre exemplaire (un autre recueil, ou un texte) ;
- *  - la citation prête à copier (« AD Cher, 3 E 1234, f° 11 r° (vue 23) ») ;
+ *  - la citation prête à copier (« AD Corrèze, 3 E 1234, f° 11 r° (vue 23) ») ;
  *  - qui peut le voir : la communicabilité CALCULÉE d'après les années et les sortes d'actes (Code du patrimoine, L213-2 ; l'app propose, on
  *    corrige), ou choisie (libre, réservée jusqu'en…, sur autorisation) ; la réutilisation (licence) ; en mode consultation, un recueil non
  *    communicable n'est pas montré (réglage, conseillé : oui) ;

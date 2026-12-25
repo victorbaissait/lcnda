@@ -110,7 +110,8 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             const { page, errors, ctx } = await open('fr');
             await SCREENS[0][1](page);
             const txt = (await textsOf(page, '.h-et-page')).join(' | ');
-            assert.match(txt, /Outils de modification/); assert.match(txt, /Les projets des outils de l’app/); assert.match(txt, /Ranger les outils/);
+            assert.match(txt, /Outils de modification/); assert.match(txt, /Les projets des outils de l’app/);
+            assert.match(await page.evaluate(() => document.querySelector('.h-et-page header [data-et-arrange]')?.textContent || ''), /Ranger les outils/, 'rangé dans le menu « ⋯ » de la barre');
             const err = await page.evaluate(() => { const r = window.LCNDA_CALC.evaluate('1/0'); return r && r.ok === false ? r.error : ''; });
             if (err) assert.equal(err, 'Division par zéro : on ne peut pas diviser par 0.');
             assert.deepEqual(errors, []); await ctx.close();

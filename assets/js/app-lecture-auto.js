@@ -128,7 +128,7 @@
         'fles': 'fils', 'f es': 'fils', 'fls': 'fils', 've': 'veuve', 'v': 'veuve',
         'nev': 'neveu', 'nce': 'nièce', 'fr': 'frère', 'sr': 'sœur', 'celib': 'célibataire', 'mar': 'marié', 'mariee': 'mariée', 'fr ses': 'française', 'fse': 'française', 'fs nat': 'française',
     };
-    /** Mots déformés vus dans de vraies lectures SocFace (page de recensement de Hérisson, Allier) : la forme juste à proposer */
+    /** Mots déformés, fréquents dans les lectures automatiques des recensements (SocFace) : la forme juste à proposer */
     const MISREADS = {
         'agricalten': 'agriculteur', 'agricultem': 'agriculteur', 'platrice': 'plâtrier', 'platre': 'plâtrier', 'platrier': 'plâtrier', 'camier': 'commis', 'camis': 'commis',
         'gremoble': 'Grenoble', 'fles': 'fils', 'f es': 'fils', 'cultivatem': 'cultivateur', 'journalien': 'journalier', 'menagere': 'ménagère',
@@ -183,7 +183,7 @@
         if (/e$/.test(f)) return 'f';
         return 'h';
     }
-    /** « Montrigny Corrèze », « Nouluner P Loire », « Laloure de G », « Venisa P » : la commune, puis le département abrégé */
+    /** « Montrigny Corrèze », « Boulaner P Loire », « Lavoure de G », « Tenisa P » : la commune, puis le département abrégé */
     const DEPTS = 'ain aisne allier ardeche ardennes ariege aube aude aveyron calvados cantal charente cher correze creuse dordogne doubs drome eure finistere gard gers gironde herault indre isere jura landes loire loiret lot lozere manche marne mayenne meuse morbihan moselle nievre nord oise orne rhone saone sarthe savoie seine somme tarn var vaucluse vendee vienne vosges yonne paris corse'.split(' ');
     function splitBirthPlace(v) {
         const s = String(v ?? '').trim(); if (!s) return {commune: '', dept: ''};
@@ -196,7 +196,7 @@
         return {commune: t.slice(0, k).join(' '), dept: t.slice(k).join(' ')};
     }
     const lev = (a, b) => { a = norm(a); b = norm(b); const d = Array.from({length: a.length + 1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
-    /** deux formes d'un même lieu mal lu (« Hérisson », « Herisses », « Heinon », « Henison ») : même début, distance bornée */
+    /** deux formes d'un même lieu mal lu (« Mérillon », « Merilles », « Meilon », « Menilon ») : même début, distance bornée */
     const sameish = (a, b) => { const x = norm(a), y = norm(b); if (!x || !y || x === y) return x === y; if (x.slice(0, 2) !== y.slice(0, 2)) return false; return lev(x, y) <= Math.max(2, Math.ceil(Math.max(x.length, y.length) * 0.45)); };
 
     /* ── Valeurs d'un ménage ── */
@@ -284,7 +284,7 @@
                     if (s.length) push(i, 'first', 'yellow', `${i18n('Prénom peu courant « {w} » : {x} ? ({x2})', {w, x: s.map(x => `« ${x.value} »`).join(' ou '), x2: s[0].why})}`, r.first, s.map(x => ({value: words.map(y => y === w ? x.value : y).join(' '), why: x.why})));
                 });
             }
-            // le lieu de naissance : plusieurs formes d'un même lieu sur la page (« Hérisson », « Heinon », « Herisses ») → la forme la plus lue
+            // le lieu de naissance : plusieurs formes d'un même lieu sur la page (« Mérillon », « Meilon », « Merilles ») → la forme la plus lue
             const bp = splitBirthPlace(r.birth_place), pagePlaces = (ctx.pagePlaces || rows.map(x => x.birth_place)).map(x => splitBirthPlace(x).commune).filter(Boolean);
             if (bp.commune && !isIdem(bp.commune) && !out.some(d => d.row === i && d.field === 'birth_place')) {
                 const group = pagePlaces.filter(x => sameish(x, bp.commune));
@@ -329,7 +329,7 @@
             }
             if (ro?.spouse && chef && i !== chefIdx && genderOf(chef) && ro.g && genderOf(chef) === ro.g) push(i, 'role', 'orange', i18n('« {role} » d’un chef de ménage {x} : le lien ou le genre a été mal lu.', {role: r.role, x: genderOf(chef) === 'f' ? 'femme' : 'homme'}), r.role);
         });
-        // variantes d'un même nom entre les membres (« Chévenet » / « Théveuet ») : proposer l'autre forme
+        // variantes d'un même nom entre les membres (« Chabenet » / « Thabeuet ») : proposer l'autre forme
         const bare = n => String(n || '').replace(/^(v|ve|vve|vv)\.?\s+/i, '');
         rows.forEach((r, i) => {
             if (!r.last || out.some(d => d.row === i && d.field === 'last')) return;
@@ -391,7 +391,7 @@
     }
 
     /** Petite liste des prénoms courants du XIXe et du début du XXe siècle (complétée par les prénoms de la base). */
-    const FIRST_NAMES = 'Jean Pierre Jacques Joseph Louis François Antoine Marie Anne Jeanne Marguerite Catherine Françoise Louise Madeleine Marthe Rose Julie Victorine Joséphine Eugénie Augustine Henriette Pauline Céline Léonie Émilie Clémence Adèle Élisabeth Élise Hélène Germaine Yvonne Suzanne Simone Lucienne Andrée Renée Raymonde Odette Paulette Denise Jacqueline Juliette Berthe Blanche Alice Lucie Thérèse Gabrielle Valentine Mathilde Philomène Rosalie Virginie Zoé Léontine Ernestine Eulalie Honorine Séraphine Victoire Agathe Agnès Albertine Amélie Angèle Antoinette Apolline Armandine Aurélie Claire Clotilde Delphine Désirée Estelle Eugène Henri Charles Auguste Guillaume Étienne Michel Nicolas Martin Simon André Paul Léon Jules Émile Albert Alfred Alphonse Adolphe Achille Aimé Alexandre Alexis Ambroise Amédée Anatole Armand Arsène Arthur Baptiste Barthélemy Benoît Bernard Camille Casimir Célestin Clément Constant Cyprien Daniel Denis Désiré Édouard Edmond Élie Ernest Eugène Félix Ferdinand Fernand Firmin Florent Francis Frédéric Gabriel Gaston Georges Gilbert Gustave Hippolyte Honoré Hubert Ignace Isidore Jules Julien Justin Laurent Léonard Léopold Lucien Marcel Marius Mathieu Maurice Maxime Narcisse Noël Octave Olivier Pascal Philippe Prosper Raoul Raymond René Robert Roger Sébastien Théodore Théophile Thomas Victor Vincent Xavier Yves Abel Adrien Augustin Basile Blaise Claude Cyrille Didier Dominique Fabien Félicien Fortuné Germain Grégoire Gérard Hector Hilaire Jérôme Lazare Léger Louis-Marie Marc Martial Médard Nestor Norbert Pierre-Marie Placide Rémi Roch Sylvain Théophile Valentin Valéry Zacharie Alix Anaïs Annette Augusta Bernadette Charlotte Colette Constance Cécile Elvire Emma Ernestine Eva Fanny Félicie Florentine Gilberte Hortense Irène Isabelle Joséphine Laure Léa Lina Lise Marcelle Margot Maria Marie-Louise Mélanie Noémie Olympe Rachel Reine Solange Sophie Thérèse Ursule Valérie Yvette'.split(' ');
+    const FIRST_NAMES = 'Jean Pierre Jacques Joseph Louis François Antoine Marie Anne Jeanne Marguerite Catherine Françoise Louise Madeleine Marthe Rose Julie Victorine Joséphine Eugénie Augustine Henriette Pauline Céline Léonie Émilie Clémence Adèle Élisabeth Élise Hélène Germaine Yvonne Suzanne Simone Lucienne Andrée Renée Raymonde Odette Paulette Denise Jacqueline Juliette Berthe Blanche Alice Lucie Thérèse Gabrielle Valentine Mathilde Philomène Rosalie Virginie Zoé Léontine Ernestine Eulalie Honorine Séraphine Victoire Agathe Agnès Albertine Amélie Angèle Antoinette Apolline Armandine Aurélie Claire Clotilde Delphine Désirée Estelle Eugène Henri Charles Auguste Guillaume Étienne Michel Nicolas Martin Simon André Paul Léon Jules Émile Albert Alfred Alphonse Adolphe Achille Aimé Alexandre Alexis Ambroise Amédée Anatole Armand Arsène Arthur Baptiste Barthélemy Benoît Bernard Camille Casimir Célestin Clément Constant Cyprien Daniel Denis Désiré Édouard Edmond Élie Ernest Eugène Félix Ferdinand Fernand Firmin Florent Francis Frédéric Gabriel Gaston Georges Gilbert Gustave Hippolyte Honoré Hubert Ignace Isidore Jules Julien Justin Laurent Léonard Léopold Lucien Marcel Marius Mathieu Maurice Maxime Narcisse Noël Octave Olivier Pascal Philippe Prosper Raoul Raymond René Robert Roger Sébastien Théodore Théophile Thomas Victor Vincent Xavier Yves Abel Adrien Augustin Basile Blaise Claude Cyrille Didier Dominique Fabien Félicien Fortuné Germain Grégoire Gérard Hector Hilaire Jérôme Lazare Léger Louis-Marie Marc Martial Médard Nestor Norbert Pierre-Marie Placide Rémi Roch Sylvain Théophile Valentin Valéry Zacharie Alix Anaïs Annette Augusta Bernadette Charlotte Colette Constance Cécile Elvire Emma Ernestine Eva Fanny Félicie Florentine Gilberte Hortense Irène Isabelle Joséphine Laure Léa Lina Lise Marcelle Margot Maria Marie-Louise Mélanie Noémie Olympe Rachel Reine Solange Sophie Thérèse Ursule Valérie Yvette Bastien Bonaventure Bertrand Clovis Damien Emmanuel Étiennette Évariste Félicité Geneviève Guy Hugues Hyacinthe Jean-Baptiste Joachim Lambert Léonce Louisette Luc Marianne Marin Mathurin Mathurine Maximilien Moïse Nicole Onésime Paulin Perrine Philibert Pierrette Quentin Régis Romain Rosine Saturnin Séverin Sidonie Siméon Stanislas Stéphanie Sylvie Toussaint Urbain Véronique Victorin Vital Zélie Adélaïde Amable Angélique Annet Anselme Antonin Aristide Barnabé Caroline Célestine Claudine Donatien Edme Élodie Fiacre Georgette Gratien Irma Jeannette Josette Justine Magloire Marcellin Séverine Théodule'.split(' ');
 
     return {norm, readingCost, normNeant, splitBirthPlace, firstNameGender, MISREADS, why, suggest, digitVariants, expandAbbrev, isIdem, looksLikeTrade, roleKey, isChef, checkHousehold, checkHouseholds, checkWords, CONFUSIONS, ABBREV, FIRST_NAMES, COMMON_TRADES, yearOf, genderOf};
 });

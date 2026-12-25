@@ -38,7 +38,7 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_
 foreach (range(1, 5) as $id) { $im = imagecreatetruecolor(200, 260); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')");
 foreach (range(1, 5) as $id) { $m->execute([$id, "Registre, vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre paroissial de Sancoins', 'reference' => '3 E 1234', 'place_text' => 'AD Cher', 'date_text' => '1789-1792', 'numbering' => 'folio', 'expected_pages' => 8]);
+$r = save_recueil($pdo, ['title' => 'Registre paroissial de Treignac', 'reference' => '3 E 1234', 'place_text' => 'AD Corrèze', 'date_text' => '1789-1792', 'numbering' => 'folio', 'expected_pages' => 8]);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT id FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [1, 2, 3, 4, 5]]);
 $ids = array_map('intval', $pdo->query('SELECT id FROM recueil_pages ORDER BY position')->fetchAll(PDO::FETCH_COLUMN));
 $labels = ['f° 1 r°', 'f° 1 v°', 'f° 2 r°', 'f° 2 v°', 'f° 4 r°'];
@@ -80,7 +80,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
             assert.ok(r.gap_id > 0 && r.changed === 2, JSON.stringify(r));
             const d = await api('recueil', {id: rid}); assert.deepEqual([page(d, 3).absent, page(d, 3).absent_note, page(d, 4).gap_id], ['perdue', 'arrachées', r.gap_id]); assert.equal(d.etat.absent, 2);
             const gaps = php(`require 'lib/bootstrap.php'; echo json_encode(db()->query('SELECT gap_type, title FROM archive_digest_gaps')->fetchAll(PDO::FETCH_ASSOC), JSON_UNESCAPED_UNICODE);`);
-            assert.match(gaps.stdout, /"destroyed".*Registre paroissial de Sancoins : p\. 4-5 \(Perdue ou détruite\)/);
+            assert.match(gaps.stdout, /"destroyed".*Registre paroissial de Treignac : p\. 4-5 \(Perdue ou détruite\)/);
             const u = await post('recueil_pages_restore', {recueil_id: rid, before: r.before, gap_id: r.gap_id}); assert.equal(u.restored, 2);
             const d2 = await api('recueil', {id: rid}); assert.deepEqual([page(d2, 3).absent, page(d2, 4).gap_id], ['', 0]);
             assert.match(php(`require 'lib/bootstrap.php'; echo db()->query('SELECT count(*) FROM archive_digest_gaps')->fetchColumn();`).stdout, /^0$/);
@@ -142,7 +142,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
             await p.click('.re-todo [data-re-todo="0"]');
             await p.waitForFunction(() => /Demande ajoutée/.test([...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});
             const rq = JSON.parse(php(`require 'lib/bootstrap.php'; echo json_encode(db()->query('SELECT request_type, title, archive_reference FROM archive_digest_requests')->fetchAll(PDO::FETCH_ASSOC), JSON_UNESCAPED_UNICODE);`).stdout);
-            assert.deepEqual(rq, [{request_type: 'reading_room', title: 'Registre paroissial de Sancoins : p. 5 (Numérisée, pas en ligne)', archive_reference: '3 E 1234'}]);
+            assert.deepEqual(rq, [{request_type: 'reading_room', title: 'Registre paroissial de Treignac : p. 5 (Numérisée, pas en ligne)', archive_reference: '3 E 1234'}]);
             assert.ok(await undoLast(/Demande ajoutée/)); await sleep(600);
             assert.match(php(`require 'lib/bootstrap.php'; echo db()->query('SELECT count(*) FROM archive_digest_requests')->fetchColumn();`).stdout, /^0$/);
         });

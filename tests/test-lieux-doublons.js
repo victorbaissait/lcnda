@@ -4,7 +4,7 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  * 📍 Lieux en double probables (lib/lieux_doublons.php, assets/js/app-lieux-doublons.js) :   node tests/test-lieux-doublons.js
  *  1. détection : « Pernay » (Indre-et-Loire, des événements) et « Pernay, Indre-et-Loire, Centre-Val de Loire, France »
  *     (le nom complet d'un import, sans département) = doublon sûr ; même code INSEE, même endroit (< 1 km) ; jamais
- *     Saint-Amand (Cher) avec Saint-Amand (Nord) ; un Saint-Amand sans département = « à vérifier », jamais fusionné tout seul ;
+ *     Saint-Léonard (Gers) avec Saint-Léonard (Vosges) ; un Saint-Léonard sans département = « à vérifier », jamais fusionné tout seul ;
  *  2. fusion : toutes les tables qui désignent un lieu (événements, recensements, populations, anciens noms, étiquettes,
  *     liens cx, alertes écartées) passent au lieu gardé, qui prend ce qui lui manque ; une ligne qui ferait doublon
  *     (même année de population, même étiquette) est mise de côté au lieu de « UNIQUE constraint failed » ; ↶ remet
@@ -60,9 +60,9 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean',
 $pdo->exec("INSERT INTO places(id,name,county,state,country,latitude,longitude,admin2_code,admin4_code,alternate_names) VALUES
  (1,'Pernay','Indre-et-Loire',NULL,'France',47.4436,0.4936,'37','37179',NULL),
  (2,'Pernay, Indre-et-Loire, Centre-Val de Loire, France',NULL,NULL,'France',NULL,NULL,NULL,NULL,NULL),
- (3,'Saint-Amand','Cher',NULL,'France',46.7225,2.5047,'18',NULL,NULL),
- (4,'Saint-Amand','Nord',NULL,'France',50.4469,3.4297,'59',NULL,NULL),
- (5,'Saint-Amand',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
+ (3,'Saint-Léonard','Gers',NULL,'France',43.8566,0.7700,'32',NULL,NULL),
+ (4,'Saint-Léonard','Vosges',NULL,'France',48.2145,6.9196,'88',NULL,NULL),
+ (5,'Saint-Léonard',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
  (6,'Tours','Indre-et-Loire',NULL,'France',NULL,NULL,'37','37261',NULL),
  (7,'Tours',NULL,NULL,NULL,NULL,NULL,NULL,'37261',NULL),
  (8,'Chinon','Indre-et-Loire',NULL,'France',47.1675,0.2425,'37',NULL,NULL),
@@ -116,26 +116,26 @@ const startServer = async dir => {
             assert.equal(dupOf(d, 9).reason, 'coords'); assert.equal(dupOf(d, 9).survivor.id, 8);
             assert.equal(dupOf(d, 11).empty, true, 'Lerné : doublon sans aucun lien'); assert.equal(dupOf(d, 11).confidence, 'sure');
         });
-        await t('jamais Saint-Amand (Cher) avec Saint-Amand (Nord) ; celui sans département : « à vérifier », hors « sûrs »', async () => {
+        await t('jamais Saint-Léonard (Gers) avec Saint-Léonard (Vosges) ; celui sans département : « à vérifier », hors « sûrs »', async () => {
             const d = await get('ld_groups');
-            const sa = d.groups.filter(g => g.key === 'saint amand');
+            const sa = d.groups.filter(g => g.key === 'saint leonard');
             for (const g of sa) {
                 const ids = [g.survivor.id, ...g.duplicates.map(x => x.place.id)];
                 assert.ok(!(ids.includes(3) && ids.includes(4) && g.duplicates.some(x => [3, 4].includes(x.place.id) && x.confidence !== 'low')), JSON.stringify(g));
-                assert.ok(!g.duplicates.some(x => x.place.id === 3 || x.place.id === 4), 'Cher et Nord ne sont jamais le doublon l’un de l’autre');
+                assert.ok(!g.duplicates.some(x => x.place.id === 3 || x.place.id === 4), 'Gers et Vosges ne sont jamais le doublon l’un de l’autre');
             }
             const loose = dupOf(d, 5);
             assert.ok(loose && loose.confidence === 'low' && loose.reason === 'ambiguous', JSON.stringify(loose));
             assert.equal(d.safe, 4, 'Pernay, Tours, Chinon, Lerné');
         });
-        await t('menu de choix : l’indice sur la ligne la plus faible seulement, rien pour Saint-Amand', async () => {
+        await t('menu de choix : l’indice sur la ligne la plus faible seulement, rien pour Saint-Léonard', async () => {
             const r = await get('picker_search', { kind: 'place', q: 'pernay' });
             const base = (r.groups || []).find(g => g.key === 'base');
             assert.equal(base.items.length, 2, JSON.stringify(base));
             const weak = base.items.find(i => i.id === 2), strong = base.items.find(i => i.id === 1);
             assert.ok(weak.dup_of && weak.dup_of.id === 1 && weak.dup_of.county === 'Indre-et-Loire', JSON.stringify(weak));
             assert.ok(!strong.dup_of);
-            const sa = await get('picker_search', { kind: 'place', q: 'saint-amand' });
+            const sa = await get('picker_search', { kind: 'place', q: 'saint-léonard' });
             assert.ok(!(sa.groups || []).flatMap(g => g.items).some(i => i.dup_of), 'pas d’indice pour des homonymes de départements différents');
         });
         await t('✅ Contrôle de la base : alerte « Lieu en double probable »', async () => {
@@ -143,7 +143,7 @@ const startServer = async dir => {
             const a = d.alerts.find(x => x.key === 'place-dup:2:1');
             assert.ok(a, d.alerts.map(x => x.key).join(', '));
             assert.equal(a.sort, 'lieux'); assert.equal(a.sub, 'dup'); assert.deepEqual(a.dup, { from: 2, to: 1 });
-            assert.ok(!d.alerts.some(x => /^place-dup:5:/.test(x.key)), 'le Saint-Amand ambigu n’est pas une alerte');
+            assert.ok(!d.alerts.some(x => /^place-dup:5:/.test(x.key)), 'le Saint-Léonard ambigu n’est pas une alerte');
         });
         await t('aperçu : ce qui passe, ce que le lieu gardé reçoit', async () => {
             const p = await get('ld_preview', { from: 2, to: 1 });
@@ -179,7 +179,7 @@ const startServer = async dir => {
             const again = await post('ld_undo', { id: r.result.undo_id });
             assert.equal(again.result.already, true, 'un deuxième ↶ : « déjà »');
         });
-        await t('« Tout fusionner (sûrs seulement) » : Pernay, Tours, Chinon, Lerné ; jamais Saint-Amand ; ↶', async () => {
+        await t('« Tout fusionner (sûrs seulement) » : Pernay, Tours, Chinon, Lerné ; jamais Saint-Léonard ; ↶', async () => {
             const r = await post('ld_merge_safe', {});
             assert.equal(r.status, 200, JSON.stringify(r.body));
             assert.equal(r.result.merged, 4);
@@ -196,7 +196,7 @@ const startServer = async dir => {
             const r = await post('merge_duplicate_places', { confirm: 'yes' });
             assert.equal(r.status, 200, JSON.stringify(r.body));
             assert.equal(r.result.merged_groups, 4);
-            assert.ok(dump(dirA).places.some(x => x.id === 3) && dump(dirA).places.some(x => x.id === 4) && dump(dirA).places.some(x => x.id === 5), 'les Saint-Amand restent');
+            assert.ok(dump(dirA).places.some(x => x.id === 3) && dump(dirA).places.some(x => x.id === 4) && dump(dirA).places.some(x => x.id === 5), 'les Saint-Léonard restent');
             assert.equal((await post('ld_undo', { id: r.result.undo_id })).status, 200);
             assert.deepEqual(dump(dirA), before);
         });

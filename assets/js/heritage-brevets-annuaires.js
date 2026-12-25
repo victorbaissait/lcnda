@@ -219,7 +219,10 @@
         if (verdict === 'no') A().undoToast?.(i18n('✗ Piste écartée : ce n’est pas lui.'), {undo: async () => { await post('ba_mark', {person_id: pid, key, verdict: r.prev === 'no' ? 'no' : ''}); refreshPerson(pid); }});
     }
     function dismissOffer() {
-        lsSave(KEY, {...settings(), dismiss: true}); changed();
+        lsSave(KEY, {...settings(), dismiss: true});
+        // l'offre s'en va tout de suite, sans attendre la réponse de l'app (qui peut être occupée)
+        document.querySelectorAll('.ba-person .ba-offer').forEach(o => { const h = o.closest('.ba-person'), c = cardOf(h); h.innerHTML = ''; h.hidden = true; if (c) c.hidden = true; });
+        changed();
         A().undoToast?.(i18n('Les annuaires de Paris ne seront plus proposés sur les fiches (Réglages → 📇 Annuaires et brevets pour les installer).'), {undo: () => { const s = settings(); delete s.dismiss; lsSave(KEY, s); changed(); }});
     }
     function openList(nom = '') {

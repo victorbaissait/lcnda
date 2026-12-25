@@ -40,7 +40,7 @@ const FOOT = ['#reset-design', '#save-site-defaults', '#apply-site-defaults', '.
     const app = read('assets/js/app.js');
     await t('le code : sept onglets dans l’ordre de la maquette, le reste dans le dernier, les boutons du bas à part', async () => {
         const m = app.match(/look_theme:\[(\['Thème'[\s\S]*?)\],\n\s*look_portraits:/); assert.ok(m, 'REGLAGES_A_PIECES.look_theme en onglets');
-        assert.deepEqual([...m[1].matchAll(/\['([^']+)',\[/g)].map(x => x[1]), TABS); // « Le reste » : ['Le reste',[],…] (vide : il reçoit ce qui n’a pas d’onglet)
+        assert.deepEqual([...m[1].matchAll(/\[(?:'([^']+)'|SENS\('([^']+)',\s*'[^']+'\)),\s*\[/g)].map(x => x[1] || x[2]), TABS); // « Le reste » : ['Le reste',[],…] (vide : il reçoit ce qui n’a pas d’onglet)
         assert.match(app, /const last=plan\[plan\.length-1\]\[1\];last\.push\(\.\.\.rest/, 'ce qui n’a pas d’onglet va dans « Le reste »');
         assert.match(app, /foot\.className='lc-theme-foot'/);
         assert.match(app, /look_theme:\['Thème et couleurs','Le thème, les cadres, les fonds, le texte et les liens, la langue et l’écriture, l’icône\. Un onglet par sujet\. « Le reste » ne s’affiche que s’il reste quelque chose sans onglet\.'\]/);

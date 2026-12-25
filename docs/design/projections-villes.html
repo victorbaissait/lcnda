@@ -177,7 +177,7 @@ ${G2.map(([g,l])=>`<h3>${g}</h3><div class="pj">${l.map(([f,nm,ok,ko,a])=>`<labe
 <details><summary>Laissées de côté, et pourquoi ▸</summary><ul class="items"><li>Icosaèdre simple, Imago en blocs, Mollweide coupée, quartique coupée, Sinu-Mollweide : trop proches de Fuller, Goode ou Imago</li><li>Deux hémisphères ovales : déjà « Deux hémisphères, façon atlas ancien »</li><li>Airy, azimutale à deux points : presque comme les azimutales déjà là</li><li>Bromley, Fahey, Gringorten, hyperelliptique, Hufnagel : presque comme Mollweide ou « Fabrique ta projection »</li><li>Alaska seule, États-Unis à 48 États : couverts par « États-Unis avec encarts »</li><li>Polyconique rectangulaire : presque comme la Polyconique déjà là</li></ul></details>
 ${ATELIER}</section>`);
 S.push(`<section class="card" id="villes"><h2>2 · Choisir les villes affichées ${T('new','Nouveau')}</h2>
-<div class="was"><b>Existe déjà, en morceaux :</b> « Poser un repère » dans le widget 🗺 Une carte ; « tes propres points (nom ; latitude ; longitude) » dans le diagramme « Le plus proche de quoi ? » ; la liste de 562 grandes villes de l’app (avec leur nom en plusieurs langues) ; les communes installées. Mais aucune carte ne permet de dire « montre-moi Bourges, Tulle et Lisbonne, et rien d’autre ».</div>
+<div class="was"><b>Existe déjà, en morceaux :</b> « Poser un repère » dans le widget 🗺 Une carte ; « tes propres points (nom ; latitude ; longitude) » dans le diagramme « Le plus proche de quoi ? » ; la liste de 562 grandes villes de l’app (avec leur nom en plusieurs langues) ; les communes installées. Mais aucune carte ne permet de dire « montre-moi Limoges, Tulle et Lisbonne, et rien d’autre ».</div>
 <p>Sur chaque carte (la 🗺 Carte de l’app, les cartes des diagrammes, la Carte libre, les widgets carte) : <b>⋯ → 🏙 Villes affichées…</b></p>
 <div class="split"><div>
 <h3>Lesquelles ?</h3>
@@ -208,11 +208,11 @@ S.push(`<section class="card" id="bilan"><h2>Bilan</h2><div class="tw"><table><t
 <tr><td>Villes sur une carte</td><td>Repères dans un widget, points dans un diagramme</td><td>🏙 Villes affichées… sur toutes les cartes, listes enregistrées</td></tr>
 <tr><td>FAQ</td><td>—</td><td>Mise à jour (projections, villes)</td></tr></table></div></section>`);
 document.getElementById('m').innerHTML=S.join('');
-const ex=[['Bourges',0],['Tulle',1],['Lisbonne',0]];
+const ex=[['Limoges',0],['Tulle',1],['Lisbonne',0]];
 const lst=document.getElementById('lst');
 const drawL=()=>{lst.innerHTML=ex.map(([v,b],i)=>`<div>${v}${b?' <b>(gras)</b>':''}<em>exemple · <button class="btn" type="button" data-x="${i}" aria-label="Retirer ${v}">✕</button></em></div>`).join('');};
 drawL();lst.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){ex.splice(+b.dataset.x,1);drawL();drawM();}});
-const pts={Bourges:[47.08,2.4],Tulle:[45.27,1.77],Lisbonne:[38.72,-9.14]};
+const pts={Limoges:[45.86,1.23],Tulle:[45.27,1.77],Lisbonne:[38.72,-9.14]};
 const drawM=()=>{const s=document.getElementById('mp');const x=lo=>60+(lo+10)*22,y=la=>230-(la-38)*18;
 s.innerHTML=`<rect x="8" y="8" width="384" height="244" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="16" y="244" font-size="11" fill="var(--mut)">schéma, pas à l’échelle</text>`+ex.map(([v,b])=>{const p=pts[v];if(!p)return'';const cx=Math.max(14,Math.min(330,x(p[1]))),cy=Math.max(14,Math.min(240,y(p[0])));return `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--blue)" stroke="var(--ink)"/><text class="city" x="${cx+8}" y="${cy+4}" ${b?'style="font-weight:900;font-size:15px"':''}>${v}</text>`}).join('');};
 drawM();

@@ -4,7 +4,7 @@
  * nom, côté père / mère ; jamais un vivant ni une fiche confidentielle, filtrés par le serveur) :
  *  👨‍👩 sidesline — La frontière entre les deux côtés : la droite qui sépare le mieux les lieux du côté paternel de ceux du côté maternel
  *                   (balayage des angles, degré par degré, et du meilleur seuil pour chacun : la droite qui classe bien le plus
- *                   d'événements) ; « Le côté paternel vivait surtout au nord-est d'une ligne Bourges – Tulle ; 82 % des lieux sont du
+ *                   d'événements) ; « Le côté paternel vivait surtout au nord-est d'une ligne Limoges – Tulle ; 82 % des lieux sont du
  *                   bon côté. » ; siècle par siècle avec ▶ ;
  *  ⭕ halfcircle  — Le cercle de la moitié : autour du centre de gravité de la famille (le barycentre de la vague 10), le plus petit cercle
  *                   centré qui contient la moitié des événements (médiane pondérée des distances) ; rayon en km, lieu le plus proche
@@ -63,7 +63,7 @@
     function halfCircle(P, q = .5) { const b = CXM.core.bary(P); if (!b) return null; const r = wq(P.map(p => ({v: hav(b.lon, b.lat, p.lon, p.lat), w: p.w ?? 1})), q); return {lon: b.lon, lat: b.lat, r, n: b.n}; }
     /** un cercle de r km autour d'un point (72 sommets, sur la sphère) */
     function ring(lon, lat, km, n = 72) { const d = km / 6371.0088, p1 = lat * RAD, l1 = lon * RAD, out = []; for (let i = 0; i <= n; i++) { const b = i / n * 2 * Math.PI, p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b)); out.push([(l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2))) / RAD, p2 / RAD]); } return out; }
-    /** « de Tulle », « d'Orval » (pour le français ; les autres langues traduisent les deux phrases de la même façon) */
+    /** « de Tulle », « d'Ussel » (pour le français ; les autres langues traduisent les deux phrases de la même façon) */
     const vowel = s => /^[aeiouyhàâäéèêëîïôöûüœæ]/i.test(String(s || '').trim());
     const core = {bestLine, linePoint, sideOf, dir8, halfCircle, ring, humanLines: null};
 

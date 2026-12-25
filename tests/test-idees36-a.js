@@ -35,7 +35,7 @@ const inDays = n => iso(new Date(Date.now() + n * 864e5));
             $t = fn($g) => (int) $p->query("SELECT id FROM event_types WHERE gedcom_tag='$g' AND scope IN ('person','family') ORDER BY (scope='family') LIMIT 1")->fetchColumn();
             $tf = fn($g) => (int) ($p->query("SELECT id FROM event_types WHERE gedcom_tag='$g' AND scope='family' LIMIT 1")->fetchColumn() ?: $p->query("SELECT id FROM event_types WHERE gedcom_tag='$g' LIMIT 1")->fetchColumn());
             $p->exec('UPDATE persons SET is_start=0');
-            $p->exec("INSERT INTO places(id,name,county,country) VALUES(90,'Valombre','Corrèze','France'),(91,'Saint-Lacombe','Cher','France')");
+            $p->exec("INSERT INTO places(id,name,county,country) VALUES(90,'Valombre','Corrèze','France'),(91,'Saint-Lacombe','Lot','France')");
             $per = $p->prepare("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,is_private,updated_at) VALUES(?,?,?,?,?,?,?,?)");
             foreach ([[2000,'Jean','MAZAUD','male','deceased',1,0,'2026-01-01'],[2001,'Pierre','MAZAUD','male','deceased',0,0,'2020-01-01'],[2002,'Marie','LACOMBE','female','deceased',0,0,'2020-01-01'],
                 [2003,'Marie','MAZAUD','female','deceased',0,0,'2026-01-01'],[2004,'Pierre','MAZAUD','male','deceased',0,0,'2026-01-01'],[2005,'Anne','MAZAUD','female','deceased',0,0,'2026-01-01'],
@@ -97,7 +97,7 @@ const inDays = n => iso(new Date(Date.now() + n * 864e5));
             assert.ok(r.id, 'enregistrée');
             const txt = await widget('i36_fermetures');
             assert.match(txt, /Archives de Valombre/); assert.match(txt, /tombe dedans/); assert.match(txt, /Déplacer la visite/);
-            const far = await post('i36a_closure_save', {center: 'Archives du Cher', from_text: inDays(60), to_text: inDays(70)});
+            const far = await post('i36a_closure_save', {center: 'Archives du Lot', from_text: inDays(60), to_text: inDays(70)});
             const soon = (await api('i36a_closures', {})).soon.map(c => c.center); assert.deepEqual(soon, ['Archives de Valombre'], 'pas celle dans 2 mois');
             await post('i36a_closure_delete', {id: far.id});
             const items = (await api('i36a_closures', {center: 'archives de valombre'})).items; assert.equal(items.length, 1, 'le même centre, sans tenir compte des majuscules');

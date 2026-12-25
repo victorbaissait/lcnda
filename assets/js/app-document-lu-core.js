@@ -206,7 +206,7 @@
         for (let k = out.length - 1; k > 0; k--) if (out[k].iso === out[k - 1].iso && /^[\s,]*(?:\(|=|soit|ou|c[’']est[- ]à[- ]dire)\s*(?:le\s+|soit\s+(?:le\s+)?)?$/i.test(t.slice(out[k - 1].j, out[k].i))) out.splice(k, 1);
         return plages(t, out);
     }
-    /** « entre 1809 et 1811 », « de la fin de 1805 au printemps de 1806 », « 1805-1806 » : une seule date, gardée entière comme elle est écrite */
+    /** « entre 1809 et 1811 », « de la fin de 1847 au printemps de 1848 », « 1847-1848 » : une seule date, gardée entière comme elle est écrite */
     function plages(t, L) {
         for (let k = 0; k + 1 < L.length; k++) {
             const a = L[k], b = L[k + 1], mid = t.slice(a.j, b.i), av = t.slice(Math.max(0, a.i - 24), a.i); if (b.y < a.y) continue; let from = -1;
@@ -214,7 +214,7 @@
             else { const E = /^\s+et\s+(?:le |la |l[’'])?$/i.test(mid) && /(?<!\p{L})entre\s+(?:le |la |l[’']|les années )?$/iu.exec(av), R = !E && /^\s+(?:à|au|aux|jusqu[’'](?:en|à|au))\s+(?:la |l[’'])?$/i.test(mid) && /(?<!\p{L})(?:depuis|des années|dès|du|de)\s+(?:la |le |l[’'])?$/iu.exec(av), z = E || R; if (z) from = a.i - av.length + z.index; }
             if (from < 0) continue; L.splice(k, 2, {i: from, j: b.j, raw: t.slice(from, b.j), y: a.y, m: a.m && b.m ? a.m : 0, d: 0, d2: 0, pre: a.pre, y2: b.y, iso: a.iso + '/' + b.iso});
         }
-        // « entre le 30 janvier et le 11 août 1779 » : l'année n'est écrite qu'une fois
+        // « entre le 4 mars et le 9 mai 1767 » : l'année n'est écrite qu'une fois
         for (const b of L) { if (!b.d || b.y2) continue; const z = new RegExp(`(?<!\\p{L})(?:entre|du)\\s+(?:le\\s+)?\\d{1,2}(?:er|ᵉʳ)?\\s+(?:${M_RE})\\s+(?:et|au)\\s+(?:le\\s+)?$`, 'iu').exec(t.slice(0, b.i)); if (z) Object.assign(b, {i: z.index, raw: t.slice(z.index, b.j), d: 0, d2: 0, y2: b.y, iso: b.iso + '/1'}); }
         return L;
     }
@@ -313,13 +313,13 @@
         const Q = x.F.filter(F => F.k === 'qui').map(F => F.v), vie = VIE.test(x.ty || '') || !!x.flou, il = /^(ils?|elles?|on)(?!\p{L})/iu.test(x.titre || '');
         if (x.s === 'nom') return qui && autrePrenom(x.titre, qui) ? {nom: x.titre} : {lead: true}; if (/^(date|fait|acte|libre)$/.test(x.s)) { const p = vie || x.s === 'libre' && VIE.test(typeOf(x.titre || '')?.[0] || '') ? pourQui(x.titre, qui) : parente(x.titre); if (p) return p; }
         if (/^(fait|corr)$/.test(x.s)) return {lead: true}; if (x.s === 'fam') return {nom: Q[0] || ''}; if (qui && (Q.some(q => memeNom(q, qui)) || fold(x.titre).includes(fold(qui)))) return {lead: true};
-        if (x.phrase && vie && (x.flou || il || !Q.length)) return {nom: ''}; // « Il serait né entre 1785 et 1788. » : peut-être un autre
+        if (x.phrase && vie && (x.flou || il || !Q.length)) return {nom: ''}; // « Il serait né entre 1741 et 1742. » : peut-être un autre
         if (!Q.length) return qui ? {lead: true} : {nom: ''}; return !qui || vie && !il ? {nom: Q[0]} : {lead: true};
     }
     const RIEN = /^(?:[\s?—–\-./…*]*|(?:date\s+|lieu\s+)?(?:inconnue?s?|incertaine?s?|non\s+(?:trouvé|connu|renseigné|indiqué|précisé|retrouvé|su|donné|dit)e?s?|pas\s+(?:trouvé|connu|retrouvé|su|dit)e?s?|(?:on|je)\s+ne\s+sai[ts]\s+pas|n\.?\s?c\.?|néant|aucune?|sans\s+date|à\s+(?:chercher|trouver|vérifier))[\s.?!]*)$/iu;
     const REPUB = /(?:(?<!\d)\d{1,2}(?:er)?\s+)?(?:vendémiaire|brumaire|frimaire|niv[ôo]se|pluvi[ôo]se|vent[ôo]se|germinal|floréal|prairial|messidor|thermidor|fructidor)\s+an\s+(?:[IVX]+|\d{1,2})(?!\p{L})/iu, CHIFFRES = /(?<!\d)\d{1,2}[/.-]\d{1,2}[/.-]\d{4}(?!\d)/;
     const ESTLIEU = new RegExp(`^${NOMLIEU}(?:\\s*\\(\\s*${NOMLIEU}\\s*\\)|\\s*,\\s*${NOMLIEU})?$`, 'u');
-    /** « Né », « Mort » d'une personne citée : « Valombre, 8 décembre 1843 » → {date, place} ; ce qu'on ne sait pas découper reste entier dans text ; « Inconnu », « ? », « vivant en 1840 » → {} */
+    /** « Né », « Mort » d'une personne citée : « Valombre, 14 juin 1847 » → {date, place} ; ce qu'on ne sait pas découper reste entier dans text ; « Inconnu », « ? », « vivant en 1840 » → {} */
     function vie(t) {
         t = String(t || '').trim(); if (RIEN.test(t) || /(?<!\p{L})(?:vivante?|en vie|vit encore)(?!\p{L})/iu.test(t)) return {}; const net = s => s.replace(/^[\s,;:.(–—-]+|[\s,;:(–—-]+$/g, '').trim();
         const D = dates(t), z = CHIFFRES.exec(t) || REPUB.exec(t); let i = -1, j = -1;
@@ -339,7 +339,7 @@
         const add = x => { x.id = out.length; const pl = x.ou.filter(a => a.j > a.i); if (pl.length) x.ou = pl; if (x.s === 'fait' && x.pers) x.s = 'gens'; x.page = Bk[x.ou[0].b].page; x.n = Bk[x.ou[0].b].n; out.push(x); return x; };
         const f = (k, nom, b, i, j, c, v) => { const t = c >= 0 ? b.cells[c].text : b.text; const raw = t.slice(i, j); return {k, nom, raw, v: v ?? raw, a: at(b, i, j, c)}; };
         const ref = (t, b, c) => refs(t).flatMap(r => r.ids).filter((x, i, a) => a.indexOf(x) === i);
-        /* ── les actes : un titre « P7. Le décès, 2 juin 1822 », sa ligne de cote, sa transcription, son image ── */
+        /* ── les actes : un titre « P3. Le décès, 5 mai 1824 », sa ligne de cote, sa transcription, son image ── */
         const H = Bk.filter(b => b.t === 'h');
         H.forEach((h, k) => {
             const m = /^(?:(?:Pièce|Piece|Acte|Document|Doc\.?|N°|Annexe)\s+)?([A-Z]{1,2})?\s?(\d{1,3})((?:\s*(?:à|et|-|–)\s*[A-Z]?\d{1,3})*)\s*[.:)–-]\s*(.+)$/.exec(h.text) || null, next = H.slice(k + 1).find(x => x.lvl <= h.lvl), end = next ? next.i : Bk.length, sec = Bk.slice(h.i + 1, end), src = sec.slice(0, 3).find(b => (b.t === 'cap' || b.t === 'p' && b.text.length < 260) && /\b(AD|AN|SHD|AM|Archives|archives|registre|image|folio|f°|cote|Mairie|minutes?|Juge de paix)\b/.test(b.text) && (cote(b.text) || /image|acte n|Juge|minute/i.test(b.text)));

@@ -68,9 +68,9 @@ const renderAll = (p, types, cfg = {}) => p.evaluate(async ([types, cfg]) => { c
             $p->exec("INSERT INTO investigations(id,person_id,title,status) VALUES(950,3002,'L’origine des MAZAUD','open')");
             $p->exec("INSERT INTO investigation_items(investigation_id,kind,title,status) VALUES(950,'lead','Écrire aux AD 18','to_explore')");
             // 📬 un courrier sans réponse depuis 41 jours
-            $p->prepare("INSERT INTO courriers(organisme,destinataire,objet,date_envoi,statut) VALUES('mairie','Mairie de Bourges','Acte de naissance',?,'envoye')")->execute([getenv('D_SENT')]);
+            $p->prepare("INSERT INTO courriers(organisme,destinataire,objet,date_envoi,statut) VALUES('mairie','Mairie de Tulle','Acte de naissance',?,'envoye')")->execute([getenv('D_SENT')]);
             // 🏛 une visite dans 9 jours, deux cotes
-            $p->prepare("INSERT INTO archive_visit_plans(id,title,visit_date,archive_center) VALUES(77,'Registres de Bourges',?,'AD du Cher')")->execute([getenv('D_VISIT')]);
+            $p->prepare("INSERT INTO archive_visit_plans(id,title,visit_date,archive_center) VALUES(77,'Registres de Tulle',?,'AD de la Corrèze')")->execute([getenv('D_VISIT')]);
             $p->exec("INSERT INTO archive_visit_items(visit_id,archive_reference,title) VALUES(77,'3 E 271/2','BMS 1780'),(77,'2 E 45','Notaires')");
             // 🧾 une transcription en cours, deux lignes écrites
             act_transcriptions_ensure($p);
@@ -107,8 +107,8 @@ const renderAll = (p, types, cfg = {}) => p.evaluate(async ([types, cfg]) => { c
             await addAll();
             const enq = await text('w3_enquetes'); assert.match(enq, /L’origine des MAZAUD/); assert.match(enq, /Explorer la piste « Écrire aux AD 18 »/);
             const tx = await text('w3_transcription'); assert.match(tx, /Mariage MAZAUD – LACOMBE/); assert.match(tx, /2 lignes écrites/); assert.match(tx, /Reprendre/);
-            const co = await text('w3_courriers'); assert.match(co, /Mairie de Bourges/); assert.match(co, /41 jours/);
-            const vi = await text('w3_visite'); assert.match(vi, /AD du Cher/); assert.match(vi, /Dans 9 jours/); assert.match(vi, /2 cotes à voir/); assert.match(vi, /3 E 271\/2/);
+            const co = await text('w3_courriers'); assert.match(co, /Mairie de Tulle/); assert.match(co, /41 jours/);
+            const vi = await text('w3_visite'); assert.match(vi, /AD de la Corrèze/); assert.match(vi, /Dans 9 jours/); assert.match(vi, /2 cotes à voir/); assert.match(vi, /3 E 271\/2/);
             const po = await text('w3_portraits'); assert.match(po, /Marie LACOMBE/); assert.match(po, /Sosa 3/); assert.match(po, /Jean MAZAUD/); assert.match(po, /Léonard DURAND/);
             assert.doesNotMatch(po, /Pierre MAZAUD/, 'Pierre a un portrait');
             const li = await text('w3_lieux'); assert.match(li, /Treignac/); assert.match(li, /Chamberet/); assert.match(li, /Eymoutiers/); assert.match(li, /2 lieux à moins de 20 km de Treignac/);
@@ -173,7 +173,7 @@ const renderAll = (p, types, cfg = {}) => p.evaluate(async ([types, cfg]) => { c
                 try { $p->exec("UPDATE archive_visit_plans SET visit_date='2099-13-01'"); $p->exec("UPDATE courriers SET date_envoi='2026-13-40'");
                     echo json_encode(['v' => w3_visite($p), 'c' => w3_courriers($p, ['limit' => '1'])]); } finally { $p->rollBack(); }`));
             assert.equal(out.v.visit, null); assert.equal(out.c.items.length, 1); assert.equal(out.c.items[0].days, null);
-            assert.match((await api('visite')).visit?.center || '', /AD du Cher/, 'la base est revenue comme avant');
+            assert.match((await api('visite')).visit?.center || '', /AD de la Corrèze/, 'la base est revenue comme avant');
         });
         await t('consultation : organisation fermée, ni vivante ni confidentielle, aucune écriture', async () => {
             const kin = await p.evaluate(() => window.LCNDA_APP.api('kiosk_enter', {}, {method: 'POST', body: {password: 'secret-1234'}}).then(() => true, e => e.message));

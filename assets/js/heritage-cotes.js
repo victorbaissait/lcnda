@@ -1,7 +1,7 @@
 /* LCNDA — 🏷 Les cotes d'archives : la fiche d'une cote, son menu, et la liste « 🏷 Cotes » (Listes → Médias et documents).
  * Serveur : lib/cotes.php (table archive_cotes ; GET enquetes_plus&op=cote_get | cotes_list | cotes_known ; POST cote_save | cote_restore
- * | cote_merge | cote_merge_undo). Une cote remplie une fois est reconnue partout, quelle que soit son écriture (« GR 2 C 14 », « GR2C14 »,
- * « gr 2 c 14 ») : la page d'une enquête (texte, documents, champs des pistes) la montre en vert, avec son nom.
+ * | cote_merge | cote_merge_undo). Une cote remplie une fois est reconnue partout, quelle que soit son écriture (« GR 1 K 205 », « GR1K205 »,
+ * « gr 1 k 205 ») : la page d'une enquête (texte, documents, champs des pistes) la montre en vert, avec son nom.
  * Le menu d'une cote : ✎ Fiche de la cote…, 📚 la source, 📚 le recueil, ↗ son lien, 📋 copier, 🧺 Mettre dans un panier (LCNDA_EXT.connexions),
  * 📎 Insérer / joindre… (LCNDA_EXT.insertInfo), 🧭 En faire une piste. Tout se défait avec « ↶ Annuler » ; mode consultation : lecture seule.
  * API : LCNDA_EXT.cotes = {menu(btn, cote, hit, {piste, after}), openRecord(cote, {after}), known(), mark(root), key(texte), forget()}.

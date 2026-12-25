@@ -29,7 +29,7 @@ const now = new Date().getFullYear();
 const DETAIL = {
     person: {id: 7, first_name: 'Anselme', last_name: 'VERDALIN <script>alert(1)</script>', gender: 'male', living_status: 'deceased', birth_year: 1851, death_year: 1921, reference_number: '=1+1'},
     events: [
-        {id: 1, scope: 'person', gedcom_tag: 'BIRT', type_label: 'Naissance', date_text: '4 avril 1851', year: 1851, place_name: 'Montbrisac', county: 'Cher'},
+        {id: 1, scope: 'person', gedcom_tag: 'BIRT', type_label: 'Naissance', date_text: '4 avril 1851', year: 1851, place_name: 'Montbrisac', county: 'Lot'},
         {id: 2, scope: 'person', gedcom_tag: 'OCCU', type_label: 'Profession', date_text: '1880', year: 1880, description: 'Tonnelier & fils_{1}'},
         {id: 3, scope: 'person', gedcom_tag: 'RESI', type_label: 'Résidence', date_text: '1890', year: 1890, description: 'ADRESSE SECRÈTE', is_private: 1},
         {id: 4, scope: 'family', gedcom_tag: 'MARR', type_label: 'Mariage', date_text: '1878', year: 1878, place_name: 'Valfleuri', partner1_id: 7, partner2_id: 8},
@@ -70,7 +70,7 @@ const DETAIL = {
     await t('Markdown : titres, identité, événements, famille, notes, sources ; les caractères Markdown échappés', async () => {
         const md = F.toMarkdown(m);
         assert.match(md, /^# Anselme VERDALIN \\<script\\>alert\(1\)\\<\/script\\>/);
-        assert.match(md, /- \*\*Naissance\*\* : 4 avril 1851 à Montbrisac, Cher/);
+        assert.match(md, /- \*\*Naissance\*\* : 4 avril 1851 à Montbrisac, Lot/);
         assert.match(md, /Tonnelier & fils\\_\{1\}/); assert.match(md, /## Famille[\s\S]*### Parents[\s\S]*Hippolyte VERDALIN \(1820–1880\)/);
         assert.match(md, /1\. \*\*Registre de Montbrisac\*\*, Mairie, f° 12/);
     });
@@ -142,7 +142,7 @@ const DETAIL = {
         const order = ['events', 'identity', ...ALL.filter(k => !['events', 'identity'].includes(k))];
         const mm = F.buildModel(DETAIL, {privacy: 'show', pick: pickOf({chronology: true, occupations: true, places: true, tree: true}, {order})});
         const md = F.toMarkdown(mm); assert.ok(md.indexOf('## Événements') < md.indexOf('## Identité'), 'événements avant identité');
-        assert.match(md, /## Chronologie[\s\S]*\*\*1851\*\* — Naissance — Montbrisac, Cher \(0 ans\)/); assert.match(md, /## Métiers\n\n- Tonnelier & fils\\_\{1\} \(1880\)/); assert.match(md, /## Lieux/); assert.match(md, /## Arbre/);
+        assert.match(md, /## Chronologie[\s\S]*\*\*1851\*\* — Naissance — Montbrisac, Lot \(0 ans\)/); assert.match(md, /## Métiers\n\n- Tonnelier & fils\\_\{1\} \(1880\)/); assert.match(md, /## Lieux/); assert.match(md, /## Arbre/);
         assert.match(F.toHtml(mm), /<h2>Chronologie<\/h2>/); assert.match(F.toLatex(mm), /\\section\*\{Métiers\}/);
     });
     await t('🔒 vie privée d’abord : avec toutes les parties (arbre, enquêtes…), l’enfant vivant et la fiche confidentielle restent masqués', async () => {

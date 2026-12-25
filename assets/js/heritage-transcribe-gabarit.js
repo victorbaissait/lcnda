@@ -20,7 +20,7 @@
     const who = (ex, role) => (ex?.people || []).filter(p => p.role === role);
     const one = (ex, role) => who(ex, role)[0] || null;
     const yrs = n => i18n('{n} ans', {n});
-    /** une personne en une ligne : « Pierre MAZAUD, laboureur, 40 ans, demeurant à Sancoins » (ce qu'on sait) */
+    /** une personne en une ligne : « Pierre MAZAUD, laboureur, 40 ans, demeurant à Treignac » (ce qu'on sait) */
     const line = (p, {job = true, age = true, home = false} = {}) => [p.name, job && p.job, age && p.age != null ? yrs(p.age) : '', home && p.residence].filter(Boolean).join(', ');
     const pv = (p, o) => (p ? {v: line(p, o), s: p.s, e: p.e} : null);
     const many = (list, o) => (list.length ? {v: list.map(p => line(p, o)).join(' ; '), s: list[0].s, e: list[list.length - 1].e} : null);

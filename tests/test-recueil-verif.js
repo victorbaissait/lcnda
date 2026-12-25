@@ -54,7 +54,7 @@ $mk = function ($name, $y0, $step, $shift, $dx = 0) { $im = imagecreatetruecolor
 $mk('m1', 40, 36, 0); $mk('m2', 25, 60, 30); $mk('m3', 0, 0, 0); $mk('m4', 25, 60, 30, 2); $mk('m5', 60, 24, -10);
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')");
 foreach (range(1, 5) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre de Sancoins', 'numbering' => 'page']);
+$r = save_recueil($pdo, ['title' => 'Registre de Treignac', 'numbering' => 'page']);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT id FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [1, 2, 3, 4, 5]]);
 $ids = array_map('intval', $pdo->query('SELECT id FROM recueil_pages ORDER BY position')->fetchAll(PDO::FETCH_COLUMN));
 echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, encoding: 'utf8', env});

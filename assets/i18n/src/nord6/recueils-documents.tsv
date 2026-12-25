@@ -7,9 +7,9 @@ Choisis au moins un document. ¦ Pasirink bent vieną dokumentą. ¦ Izvēlies v
 📚 Faire le recueil ¦ 📚 Sudaryti rinkinį ¦ 📚 Izveidot krājumu ¦ 📚 Tee kogumik
 Les documents restent à leur place dans Documents : le recueil les regroupe, il ne les déplace pas. Un document en plusieurs pages y entre avec toutes ses pages. ¦ Dokumentai lieka savo vietoje Dokumentuose: rinkinys juos sugrupuoja, bet neperkelia. Kelių puslapių dokumentas įeina su visais savo puslapiais. ¦ Dokumenti paliek savā vietā Dokumentos: krājums tos sagrupē, nevis pārvieto. Vairāku lappušu dokuments tajā nonāk ar visām lappusēm. ¦ Dokumendid jäävad oma kohale Dokumentides: kogumik rühmitab need, see ei liiguta neid. Mitmeleheküljeline dokument tuleb kõigi oma lehekülgedega.
 Nom du recueil ¦ Rinkinio pavadinimas ¦ Krājuma nosaukums ¦ Kogumiku nimi
-ex. Registre de Sancoins, 1870-1872 ¦ pvz. Sancoins registras, 1870–1872 ¦ piem., Sancoins reģistrs, 1870–1872 ¦ nt Sancoinsi register, 1870–1872
+ex. Registre de Treignac, 1870-1872 ¦ pvz. Treignac registras, 1870–1872 ¦ piem., Treignac reģistrs, 1870–1872 ¦ nt Treignaci register, 1870–1872
 ex. 3 E 1234 ¦ pvz. 3 E 1234 ¦ piem., 3 E 1234 ¦ nt 3 E 1234
-ex. Sancoins ¦ pvz. Sancoins ¦ piem., Sancoins ¦ nt Sancoins
+ex. Treignac ¦ pvz. Treignac ¦ piem., Treignac ¦ nt Treignac
 ex. 1870-1872 ¦ pvz. 1870–1872 ¦ piem., 1870–1872 ¦ nt 1870–1872
 L’ordre des pages ¦ Puslapių tvarka ¦ Lappušu secība ¦ Lehekülgede järjekord
 glisse ⠿ ou utilise ↑ ↓ ¦ tempk ⠿ arba naudok ↑ ↓ ¦ velc ⠿ vai izmanto ↑ ↓ ¦ lohista ⠿ või kasuta ↑ ↓
@@ -45,7 +45,7 @@ Les recueils ne sont pas encore chargés : réessaie dans un instant. ¦ Rinkini
 Ville ou lieu ¦ Miestas ar vieta ¦ Pilsēta vai vieta ¦ Linn või koht
 Dans un rayon de (km) ¦ Spinduliu (km) ¦ Rādiusā (km) ¦ Raadiuses (km)
 ex. 20 (vide : le lieu seul) ¦ pvz. 20 (tuščia: tik ta vieta) ¦ piem., 20 (tukšs: tikai vieta) ¦ nt 20 (tühi: ainult koht)
-ex. Registre de Sancoins ¦ pvz. Sancoins registras ¦ piem., Sancoins reģistrs ¦ nt Sancoinsi register
+ex. Registre de Treignac ¦ pvz. Treignac registras ¦ piem., Treignac reģistrs ¦ nt Treignaci register
 Actes de notoriété ¦ Žinomumo aktai ¦ Notorietātes akti ¦ Teadaolevuse aktid
 Documents militaires ¦ Kariniai dokumentai ¦ Militārie dokumenti ¦ Sõjaväedokumendid
 📚 Dans un recueil ¦ 📚 Rinkinyje ¦ 📚 Krājumā ¦ 📚 Kogumikus

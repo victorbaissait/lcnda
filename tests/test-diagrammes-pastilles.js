@@ -97,7 +97,7 @@ const boite = (x, y) => Math.abs(x.x - y.x) < (x.w + y.w) / 2 - 1 && Math.abs(x.
     await t('101 départements : moins de 400 ms sur la machine partagée, et la phrase', async () => {
         const s = spec({rows: []}); await dessine(s); const base = M.ext.diagramCartes.loaded('fr-departements');
         s.rows = base.zones.map((z, i) => ({label: z.id, s0: 1 + i % 17, s1: i % 9})); P().dessin(s, 900);
-        let ms = 1e9, b; for (let i = 0; i < 5; i++) { const d = Date.now(); b = P().dessin(s, 900); ms = Math.min(ms, Date.now() - d); } console.log('    101 départements :', ms, 'ms'); assert.ok(ms < 400, `${ms} ms`); // le meilleur de cinq : la machine est partagée assert.ok(b.res.liste || b.res.poses.length > 50); assert.match(b.svg, /1 rond = /);
+        let ms = 1e9, b; for (let i = 0; i < 5; i++) { const d = Date.now(); b = P().dessin(s, 900); ms = Math.min(ms, Date.now() - d); } console.log('    101 départements :', ms, 'ms'); assert.ok(ms < 400, `${ms} ms`); /* le meilleur de cinq : la machine est partagée */ assert.ok(b.res.liste || b.res.poses.length > 50); assert.match(b.svg, /1 rond = /);
     });
     await t('Paris, un département par canton, les comtés d’un État, le monde', async () => {
         for (const [o, rows] of [[{level: 'plm', frame: 'paris'}, [{label: '75101', s0: 3}, {label: '75112', s0: 8}]], [{level: 'can14', frame: 'zone', frameZone: '19'}, [{label: 'Ussel', s0: 9}]],

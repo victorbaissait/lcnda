@@ -26,24 +26,24 @@ const appRoot = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS || '';
 let failed = 0, passed = 0;
 // le navigateur fermé de l'extérieur (un autre essai qui tourne en même temps) : relancé, et l'essai refait une fois
-let reboot = null, alive = async () => true;
+let reboot = null, alive = async () => true, dossier = ''; // le dossier des données de l'essai
 const t = async (name, fn) => { for (let k = 0; ; k++) { try { await fn(); passed++; console.log('✓', name); return; } catch (e) {
-    if (k < 3 && reboot && (/has been closed|Target closed|browser has disconnected/i.test(String(e && e.message)) || !await alive() || !fs.existsSync(path.join(dir, 'genealogy.sqlite')))) { console.log('… navigateur ou serveur arrêté de l’extérieur : relancé'); for (let r = 0; r < 4; r++) { try { await reboot(); break; } catch (e2) { if (r === 3) throw e2; } } continue; }
+    if (k < 3 && reboot && (/has been closed|Target closed|browser has disconnected/i.test(String(e && e.message)) || !await alive() || (dossier && !fs.existsSync(path.join(dossier, 'genealogy.sqlite'))))) { console.log('… navigateur ou serveur arrêté de l’extérieur : relancé'); for (let r = 0; r < 4; r++) { try { await reboot(); break; } catch (e2) { if (r === 3) throw e2; } } continue; }
     failed++; console.error('✗', name, '\n ', e && e.stack || e); return; } } };
 let chromium = null;
 for (const p of ['playwright', '/opt/node-tools/node_modules/playwright', '/opt/node22/lib/node_modules/playwright']) { try { ({ chromium } = require(p)); break; } catch (_) { chromium = null; } }
 const phpPath = findPhp([devBundledPhp()]);
 
-// la carte en grille : la Creuse (23), le Cher (18) et les Alpes-Maritimes (06, au bord droit de la grille)
+// la carte en grille : la Creuse (23), la Corrèze (19) et les Alpes-Maritimes (06, au bord droit de la grille)
 const ROWS = [
     { label: 'Aubusson 45.957, 2.168', date: '1785', what: 'n', pid: 1, name: 'Jean MAZAUD' },
     { label: 'Guéret 46.171, 1.872', date: '1790', what: 'n', pid: 2, name: 'Marie LACOMBE' },
-    { label: 'Saint-Amand-Montrond 46.722, 2.505', date: '1809', what: 'n', pid: 3, name: 'Paul DURAND' },
+    { label: 'Ussel 45.554, 2.294', date: '1809', what: 'n', pid: 3, name: 'Paul DURAND' },
     { label: 'Nice 43.70, 7.26', date: '1850', what: 'n', pid: 4, name: 'Louise VALOMBRE' },
 ];
 const PARTS = [{ label: 'MAZAUD', s0: '4' }, { label: 'LACOMBE', s0: '7' }, { label: 'DURAND', s0: '2' }, { label: 'VALOMBRE', s0: '1' }];
 const DIAGRAMS = [
-    { id: 'tilegrid', spec: { kind: 'tilegrid', o: { title: 'Naissances' }, rows: ROWS }, targets: ['[data-cq3-tile="18"] rect', '[data-cq3-tile="06"] rect'], text: [/Cher \(18\) : 1/, /Alpes-Maritimes \(06\) : 1/] },
+    { id: 'tilegrid', spec: { kind: 'tilegrid', o: { title: 'Naissances' }, rows: ROWS }, targets: ['[data-cq3-tile="19"] rect', '[data-cq3-tile="06"] rect'], text: [/Corrèze \(19\) : 1/, /Alpes-Maritimes \(06\) : 1/] },
     { id: 'columns', spec: { kind: 'columns', o: { title: 'Baptêmes' }, rows: PARTS, series: [{ name: 'Baptêmes' }] }, targets: ['title=MAZAUD'], text: [/MAZAUD : 4/] },
     { id: 'pie', spec: { kind: 'pie', o: { title: 'Les familles' }, rows: PARTS, series: [{ name: 'Personnes' }] }, targets: ['title=MAZAUD', 'title=LACOMBE'], text: [/MAZAUD : 4/, /LACOMBE : 7/] },
 ];
@@ -51,14 +51,14 @@ const DIAGRAMS = [
 (async () => {
     if (!phpPath) { console.log('— PHP absent : essai sauté'); process.exit(0); }
     if (!chromium) { console.log('— Playwright absent : essai sauté'); process.exit(0); }
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'figer-essai-')), dir = path.join(tmp, 'data');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'figer-essai-')), dir = dossier = path.join(tmp, 'data');
     const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4' };
     const seedBase = () => { fs.mkdirSync(path.join(dir, 'media'), { recursive: true }); return spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
-$pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude,admin2_code) VALUES (1,'Aubusson','Creuse','France',45.957,2.168,'23'),(2,'Guéret','Creuse','France',46.171,1.872,'23'),(3,'Saint-Amand-Montrond','Cher','France',46.722,2.505,'18'),(4,'Nice','Alpes-Maritimes','France',43.70,7.26,'06')");
+$pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude,admin2_code) VALUES (1,'Aubusson','Creuse','France',45.957,2.168,'23'),(2,'Guéret','Creuse','France',46.171,1.872,'23'),(3,'Ussel','Corrèze','France',45.554,2.294,'19'),(4,'Nice','Alpes-Maritimes','France',43.70,7.26,'06')");
 $ins = $pdo->prepare('INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,is_private) VALUES(?,?,?,?,?,?,?)');
 $ev = $pdo->prepare('INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id) VALUES(?,?,?,?,?,?)');
 $ins->execute([1, 'Jean', 'MAZAUD', 'male', 'deceased', 1, 0]); $ev->execute(['person', 1, $t('BIRT'), '1785', 1785, 1]);
@@ -74,7 +74,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env }); };
     const up = async () => { try { await fetch(base + 'api.php?action=kiosk_state'); return true; } catch (_) { return false; } };
     alive = up;
     const serve = async () => {
-        if (!fs.existsSync(path.join(dir, 'genealogy.sqlite'))) { try { proc?.kill(); } catch (_) {} proc = null; seedBase(); } // le dossier de l'essai effacé de l'extérieur : la base est refaite
+        if (dossier && !fs.existsSync(path.join(dossier, 'genealogy.sqlite'))) { try { proc?.kill(); } catch (_) {} proc = null; seedBase(); } // le dossier de l'essai effacé de l'extérieur : la base est refaite
         if (proc && await up()) return; try { proc?.kill(); } catch (_) {}
         proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
         for (let i = 0; i < 100 && !await up(); i++) await new Promise(r => setTimeout(r, 100)); };
@@ -215,7 +215,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env }); };
             await toastUndo('Bulle figée'); await waitNotes(0);
         });
         await t('mode consultation : pas de « Figer », pas de menu sur une note', async () => {
-            await openSpec({ ...DIAGRAMS[0].spec, o: { ...DIAGRAMS[0].spec.o, notes: [{ t: 'text', text: 'Cher (18) : 1', x: .5, y: .3, anchor: 'middle', pin: 'bl:Cher (18)' }] } });
+            await openSpec({ ...DIAGRAMS[0].spec, o: { ...DIAGRAMS[0].spec.o, notes: [{ t: 'text', text: 'Corrèze (19) : 1', x: .5, y: .3, anchor: 'middle', pin: 'bl:Corrèze (19)' }] } });
             await p.evaluate(() => document.body.classList.add('is-kiosk'));
             try {
                 await openBulle(DIAGRAMS[0].targets[0]);

@@ -14,7 +14,7 @@
  *     orthographe ou proche) : quand le texte change et que tout est repéré à nouveau, la décision reste.
  *   - applyRich(rf, rules) (richFind, « Ce que l'app a trouvé »), applyEx(ex, rules) (extractAct, le tableau des personnes) ;
  *   - mapPeople(avant, après) : la personne d'avant → celle d'après (pour garder « écarté », les cases décochées…) ;
- *   - syncKept(people, text, region) : un nom gardé dans l'acte suit son texte quand on le corrige (« LAERAP » → « LACROIX »).
+ *   - syncKept(people, text, region) : un nom gardé dans l'acte suit son texte quand on le corrige (« DELVAP » → « DELVAUX »).
  *   ext.txPN = {...}
  */
 (() => {
@@ -160,7 +160,7 @@
         for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let k = 1; k <= b.length; k++) cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); prev = cur; }
         return prev[b.length];
     }
-    /** à quel point deux noms se ressemblent, de 0 à 1 (« Catherine LAERAP » / « Catherine LACROIX » : le prénom compte) */
+    /** à quel point deux noms se ressemblent, de 0 à 1 (« Catherine DELVAP » / « Catherine DELVAUX » : le prénom compte) */
     function nameSim(a, b) {
         const x = norm(a), y = norm(b); if (!x || !y) return 0; if (x === y) return 1;
         const whole = 1 - lev(x, y) / Math.max(x.length, y.length);

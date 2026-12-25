@@ -36,7 +36,7 @@ $ids = ['pierre' => $per('Pierre', 'MAZAUD', 'male'), 'marie' => $per('Marie', '
 $pdo->exec("INSERT INTO places(name,country,latitude,longitude) VALUES('Tulle','France',45.267,1.771)"); $ids['tulle'] = (int) $pdo->lastInsertId();
 $pdo->exec("INSERT INTO sources(title,text) VALUES('Registre paroissial de Tulle (3 E 123)','')"); $ids['source'] = (int) $pdo->lastInsertId();
 $docs = "Acte de mariage https://www.geneanet.org/fonds/individus/?nom=MAZAUD&utm_source=news&utm_medium=mail&fbclid=XYZ\nCensus 1866 : 4 M 56\nLettre du curé";
-$pdo->prepare("INSERT INTO investigations(person_id,title,question,known_facts,documents,status) VALUES(?,?,?,?,?,'open')")->execute([$ids['pierre'], 'Le mariage de Pierre MAZAUD', 'Où Pierre s’est-il marié ? Voir 3 E 123 et GR 2 C 14.', 'Il est **né** à Tulle.', $docs]); $inv = (int) $pdo->lastInsertId();
+$pdo->prepare("INSERT INTO investigations(person_id,title,question,known_facts,documents,status) VALUES(?,?,?,?,?,'open')")->execute([$ids['pierre'], 'Le mariage de Pierre MAZAUD', 'Où Pierre s’est-il marié ? Voir 3 E 123 et GR 1 K 205.', 'Il est **né** à Tulle.', $docs]); $inv = (int) $pdo->lastInsertId();
 $pdo->prepare("INSERT INTO investigations(person_id,title,status) VALUES(?,?,'open')")->execute([$ids['marie'], 'La naissance de Marie LACOMBE']); $inv2 = (int) $pdo->lastInsertId();
 for ($i = 1; $i <= 6; $i++) { $pdo->prepare("INSERT INTO investigation_items(investigation_id,kind,title,status,created_at) VALUES(?,?,?,?,?)")->execute([$inv, $i % 2 ? 'source' : 'lead', "Registre de Tulle n° $i", $i <= 2 ? 'to_explore' : ($i <= 4 ? 'explored' : 'closed'), "2025-0$i-10 10:00:00"]); }
 $pdo->prepare("INSERT INTO media(title,filename,media_type) VALUES('Acte de mariage','acte.png','image')")->execute(); $mid = (int) $pdo->lastInsertId();
@@ -302,13 +302,13 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         });
 
         /* ═════════ 8. cotes ═════════ */
-        await t('🏷 cotes : « 3 E 123 » retrouvée dans les sources de la base, « GR 2 C 14 » → chercher cette cote', async () => {
+        await t('🏷 cotes : « 3 E 123 » retrouvée dans les sources de la base, « GR 1 K 205 » → chercher cette cote', async () => {
             await openInv(ID.inv);
             await p.waitForSelector('[data-enq-sum="question"] .enq-cote.is-found', {timeout: 10000});
             const cotes = await p.$$eval('[data-enq-sum="question"] .enq-cote', b => b.map(x => [x.dataset.enqCote, x.classList.contains('is-found')]));
-            assert.deepStrictEqual(cotes, [['3 E 123', true], ['GR 2 C 14', false]]);
+            assert.deepStrictEqual(cotes, [['3 E 123', true], ['GR 1 K 205', false]]);
             assert.ok(await p.$('[data-enq-sum="documents"] .enq-cote[data-enq-cote="4 M 56"]'), 'aussi dans les documents');
-            await p.click('[data-enq-sum="question"] .enq-cote[data-enq-cote="GR 2 C 14"]'); await p.waitForSelector('.ui-actmenu');
+            await p.click('[data-enq-sum="question"] .enq-cote[data-enq-cote="GR 1 K 205"]'); await p.waitForSelector('.ui-actmenu');
             const labels = await p.$$eval('.ui-actmenu .ui-actmenu-i', b => b.map(x => x.textContent));
             assert.ok(labels.some(x => /Chercher cette cote/.test(x)), labels.join(' | ')); await p.keyboard.press('Escape'); await sleep(200);
             await p.click('[data-enq-sum="question"] .enq-cote[data-enq-cote="3 E 123"]'); await p.waitForSelector('.ui-actmenu');

@@ -15,7 +15,7 @@ declare(strict_types=1);
  *    plus de 10 km entre les deux points ;
  *  - confiance « sure » : même code INSEE, points à moins de 1 km, ou même département des deux côtés ;
  *    « medium » : l'un des deux n'a pas de département ; « low » : sans département et plusieurs communes possibles
- *    (Saint-Amand du Cher ou du Nord ?) — jamais fusionné tout seul, et deux départements différents ne sont jamais
+ *    (Saint-Léonard du Gers ou des Vosges ?) — jamais fusionné tout seul, et deux départements différents ne sont jamais
  *    regroupés.
  *
  * Fusion (ld_merge_pair) : toutes les colonnes qui désignent un lieu (place_id, *_place_id, clé étrangère vers places)

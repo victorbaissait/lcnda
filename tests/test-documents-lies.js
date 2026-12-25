@@ -17,8 +17,8 @@ const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const TA = 'Par-devant nous, juge de paix du canton de Sancoins, ont comparu Louis LACOMBE et Jean DURAND,\nqui attestent que Pierre MAZAUD, soldat au 152e régiment de ligne,\na été fait prisonnier à la bataille d’Ulm en 1805.';
-const TB = 'Par-devant nous, juge de paix, a comparu Louis LACOMBE, qui atteste que Jean DURAND,\nsoldat au 152e régiment de ligne, blessé à la bataille d’Ulm en 1805,\na été conduit en Bohême puis libéré à Prague en 1814.';
+const TA = 'Devant nous, maire de la commune de Montval, ont comparu Louis LACOMBE et Jean DURAND,\nqui certifient que Pierre MAZAUD, soldat au 61e régiment de ligne,\na été blessé à la bataille d’Eylau en 1807.';
+const TB = 'Devant nous, maire, a comparu Louis LACOMBE, qui certifie que Jean DURAND,\nsoldat au 61e régiment de ligne, présent à la bataille d’Eylau en 1807,\na ensuite servi au Portugal et se trouvait à Lisbonne en 1811.';
 
 (async () => {
     const phpPath = findPhp([devBundledPhp()]) || 'php';
@@ -33,7 +33,7 @@ require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
 foreach ([1 => 'a.png', 2 => 'b.png', 3 => 'c.png', 4 => 'd.png'] as $id => $f) { $im = imagecreatetruecolor(300, 200); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . '/' . $f); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type,transcription) VALUES(?,?,?,?,'image',?)");
-$m->execute([1, 'Notoriété de Pierre MAZAUD', 'a.png', 'a.png', getenv('TA')]); $m->execute([2, 'Notoriété de Jean DURAND', 'b.png', 'b.png', getenv('TB')]);
+$m->execute([1, 'Certificat de Pierre MAZAUD', 'a.png', 'a.png', getenv('TA')]); $m->execute([2, 'Certificat de Jean DURAND', 'b.png', 'b.png', getenv('TB')]);
 $m->execute([3, 'Lettre du capitaine', 'c.png', 'c.png', '']); $m->execute([4, 'Photo à supprimer', 'd.png', 'd.png', '']);
 echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TA, TB}});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
@@ -54,7 +54,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TA
             const r = await post('doc_link_save', {media_id: 1, other_id: 2, reason: 'regiment'});
             assert.deepEqual(r.items.map(x => [x.media_id, x.reason]), [[2, 'regiment']]);
             const b = await api('doc_links', {media_id: 2});
-            assert.deepEqual(b.items.map(x => [x.media_id, x.reason, x.title]), [[1, 'regiment', 'Notoriété de Pierre MAZAUD']]); assert.match(b.text, /Bohême/);
+            assert.deepEqual(b.items.map(x => [x.media_id, x.reason, x.title]), [[1, 'regiment', 'Certificat de Pierre MAZAUD']]); assert.match(b.text, /Portugal/);
             const again = await post('doc_link_save', {media_id: 2, other_id: 1, reason: 'affaire'});
             assert.equal(again.items.length, 1, 'une seule ligne par paire'); assert.equal(again.items[0].reason, 'affaire');
             await post('doc_link_save', {media_id: 1, other_id: 2, reason: 'regiment'});
@@ -62,17 +62,17 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TA
         await t('« En commun » et « Ce que ce document t’apprend » : depuis les deux transcriptions', async () => {
             const c = await p.evaluate(([a, b]) => window.LCNDA_EXT.docLinks.compare(a, b), [TA, TB]);
             const common = c.common.map(x => x.label.toLowerCase());
-            assert.ok(common.some(x => /152e régiment de ligne/.test(x)), 'le régiment : ' + common);
-            assert.ok(common.some(x => /bataille d’ulm/.test(x)), 'la bataille'); assert.ok(common.includes('1805')); assert.ok(common.some(x => /lacombe/.test(x)), 'le témoin');
+            assert.ok(common.some(x => /61e régiment de ligne/.test(x)), 'le régiment : ' + common);
+            assert.ok(common.some(x => /bataille d’eylau/.test(x)), 'la bataille'); assert.ok(common.includes('1807')); assert.ok(common.some(x => /lacombe/.test(x)), 'le témoin');
             const learn = c.learn.map(x => x.label);
-            assert.ok(learn.some(x => /Bohême/.test(x)) && learn.some(x => /Prague/.test(x)) && learn.includes('1814'), 'ce que l’autre apprend : ' + learn);
+            assert.ok(learn.some(x => /Portugal/.test(x)) && learn.some(x => /Lisbonne/.test(x)) && learn.includes('1811'), 'ce que l’autre apprend : ' + learn);
             assert.ok(c.learn.every(x => x.line >= 1 && x.quote), 'chaque information dit sa ligne et le passage');
         });
         await t('la page du document : « 🔗 Documents liés », la raison, « En commun », « 💡 Ce que ce document t’apprend »', async () => {
             await p.evaluate(() => { localStorage.setItem('genealogie-menu-documents', '1'); localStorage.setItem('genealogie-menu-hidden', '[]'); location.hash = '#documents/1'; });
             await p.waitForSelector('#workspace [data-ong-links] .dl-item', {timeout: 20000});
             const s = await p.evaluate(() => { const b = document.querySelector('#workspace [data-ong-links]'); return {h: b.querySelector('h3').textContent, item: b.querySelector('.dl-item').textContent.replace(/\s+/g, ' '), learn: b.querySelector('.dl-learn summary')?.textContent}; });
-            assert.match(s.h, /Documents liés\s*1/); assert.match(s.item, /Notoriété de Jean DURAND/); assert.match(s.item, /même régiment/); assert.match(s.item, /En commun :.*152e régiment de ligne/);
+            assert.match(s.h, /Documents liés\s*1/); assert.match(s.item, /Certificat de Jean DURAND/); assert.match(s.item, /même régiment/); assert.match(s.item, /En commun :.*61e régiment de ligne/);
             assert.match(s.learn, /Ce que ce document t’apprend \(\d+\)/);
         });
         await t('« ＋ Lier un document… » : choisir le document, puis la raison ; ↶ Annuler défait le lien', async () => {
@@ -97,10 +97,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TA
         await t('un clic sur le document lié l’ouvre ; la visionneuse montre aussi ses documents liés', async () => {
             await p.click('#workspace [data-ong-links] [data-dl-open="2"]');
             await p.waitForSelector('#workspace [data-ong-page="document"][data-ong-id="2"] [data-ong-links] .dl-item', {timeout: 15000});
-            assert.match(await p.textContent('#workspace [data-ong-id="2"] [data-ong-links] .dl-item'), /Notoriété de Pierre MAZAUD/);
-            await p.evaluate(() => window.LCNDA_APP.openLightbox([{id: 1, title: 'Notoriété de Pierre MAZAUD', filename: 'a.png', media_type: 'image'}], 0, false));
+            assert.match(await p.textContent('#workspace [data-ong-id="2"] [data-ong-links] .dl-item'), /Certificat de Pierre MAZAUD/);
+            await p.evaluate(() => window.LCNDA_APP.openLightbox([{id: 1, title: 'Certificat de Pierre MAZAUD', filename: 'a.png', media_type: 'image'}], 0, false));
             await p.waitForSelector('#lightbox #lightbox-links .dl-item', {timeout: 15000});
-            assert.match(await p.textContent('#lightbox #lightbox-links'), /Notoriété de Jean DURAND/);
+            assert.match(await p.textContent('#lightbox #lightbox-links'), /Certificat de Jean DURAND/);
             await p.evaluate(() => document.getElementById('lightbox').close()); await sleep(200);
         });
         await t('mode consultation : les liens se voient, rien ne se change', async () => {
@@ -117,12 +117,12 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TA
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, invId);
             await p.waitForSelector('.investigation-detail [data-dl-inv] .dl-item', {timeout: 20000});
             const s = await p.evaluate(() => { const b = document.querySelector('[data-dl-inv]'); return {txt: b.textContent.replace(/\s+/g, ' '), add: !!b.querySelector('[data-dl-inv-add="2"]'), leads: b.querySelectorAll('[data-dl-inv-lead]').length}; });
-            assert.match(s.txt, /Notoriété de Pierre MAZAUD ↔ Notoriété de Jean DURAND/); assert.match(s.txt, /pas dans le dossier/); assert.match(s.txt, /En commun :.*152e régiment/);
+            assert.match(s.txt, /Certificat de Pierre MAZAUD ↔ Certificat de Jean DURAND/); assert.match(s.txt, /pas dans le dossier/); assert.match(s.txt, /En commun :.*61e régiment/);
             assert.ok(s.add && s.leads >= 1, JSON.stringify(s));
             const n0 = (await api('investigation', {id: invId})).items?.length ?? 0;
             await p.click('[data-dl-inv] [data-dl-inv-lead="0"]');
             await p.waitForFunction(() => /Piste ajoutée/.test([...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});
-            const items = (await api('investigation', {id: invId})).items || []; assert.equal(items.length, n0 + 1); assert.match(items.at(-1).notes || items[0].notes || '', /D’après « Notoriété de Jean DURAND », l\. \d/);
+            const items = (await api('investigation', {id: invId})).items || []; assert.equal(items.length, n0 + 1); assert.match(items.at(-1).notes || items[0].notes || '', /D’après « Certificat de Jean DURAND », l\. \d/);
             await p.click('[data-dl-inv] [data-dl-inv-add="2"]');
             await p.waitForFunction(() => /Ajouté au dossier/.test([...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});
             const media = (await api('investigation', {id: invId})).media || []; assert.deepEqual(media.map(m => Number(m.id)).sort(), [1, 2]);

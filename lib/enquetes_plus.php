@@ -711,7 +711,7 @@ function enqp_cote_lookup(PDO $pdo, array $cotes): array
     $out = [];
     foreach ($cotes as $c) {
         $k = enqp_cote_key($c); if (strlen($k) < 2) { continue; }
-        // 🏷 sa fiche d'abord (lib/cotes.php) : son nom, son dépôt, sa source, son recueil, sa clé (« GR 2 C 14 » = « gr2c14 »)
+        // 🏷 sa fiche d'abord (lib/cotes.php) : son nom, son dépôt, sa source, son recueil, sa clé (« GR 1 K 205 » = « gr1k205 »)
         require_once __DIR__ . '/cotes.php';
         $rec = cote_find($pdo, $k);
         if ($rec) {

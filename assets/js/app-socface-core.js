@@ -64,7 +64,7 @@
     }
     /** une adresse de FranceArchives (notice, ménage) : gardée seulement si elle est bien sur ce site */
     const faUrl = u => { const s = String(u ?? '').trim(); return HOST_RX.test(s) && s.length < 600 && !/[\s<>"]/.test(s) ? s : ''; };
-    /** le lien de l'image mène-t-il à la page exacte ? Un lien qui finit par « ficheFocus= » vide (vrai fichier des AD du Cher)
+    /** le lien de l'image mène-t-il à la page exacte ? Un lien qui finit par « ficheFocus= » vide (cas vu dans un vrai fichier)
      *  ouvre le registre sans dire la page : on le garde, mais on le dit. */
     const imageExact = u => !!u && !/[?&-]ficheFocus=$|[?&][a-z_]*(page|vue|focus)[a-z_]*=$/i.test(String(u).trim());
     const imageLabel = u => imageExact(u) ? '🖼 Voir l’image ↗' : '🗂 Lien vers le registre (la page n’est pas précisée) ↗';

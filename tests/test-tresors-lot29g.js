@@ -37,7 +37,7 @@ const LEAK = /\bLéa\b|Léonie|Hortense|\b1993\b/;
             $t = fn($g) => (int) $p->query("SELECT id FROM event_types WHERE gedcom_tag='$g' AND scope IN ('person','family') ORDER BY (scope='family') LIMIT 1")->fetchColumn();
             $tf = fn($g) => (int) ($p->query("SELECT id FROM event_types WHERE gedcom_tag='$g' AND scope='family' LIMIT 1")->fetchColumn() ?: $p->query("SELECT id FROM event_types WHERE gedcom_tag='$g' LIMIT 1")->fetchColumn());
             $p->exec('UPDATE persons SET is_start=0');
-            $p->exec("UPDATE places SET state='Nouvelle-Aquitaine' WHERE county IN ('Corrèze','Haute-Vienne')"); $p->exec("UPDATE places SET state='Occitanie' WHERE county='Gers'"); $p->exec("UPDATE places SET state='Centre-Val de Loire' WHERE county='Cher'");
+            $p->exec("UPDATE places SET state='Nouvelle-Aquitaine' WHERE county IN ('Corrèze','Haute-Vienne')"); $p->exec("UPDATE places SET state='Occitanie' WHERE county='Gers'"); $p->exec("UPDATE places SET state='Centre-Val de Loire' WHERE county='Eure-et-Loir'");
             $per = $p->prepare("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,is_private) VALUES(?,?,?,?,?,?,?)");
             foreach ([[1000,'Jean','MAZAUD','male','deceased',1,0],[1001,'Pierre','MAZAUD','male','deceased',0,0],[1002,'Marie Jeanne','LACOMBE','female','deceased',0,0],[1003,'Louis','MAZAUD','male','deceased',0,0],
                 [1004,'Marie Louise','LACOMBE','female','deceased',0,0],[1006,'Pierre','MAZAUD','male','deceased',0,0],[1007,'Anne','DURAND','female','deceased',0,0],[1008,'Antoine','LACOMBE','male','deceased',0,0],[1009,'Rose','DURAND','female','deceased',0,0],

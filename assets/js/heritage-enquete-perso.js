@@ -21,7 +21,7 @@
  *  5-6. Documents disponibles : une adresse devient « ↗ Nom du site » (sans utm_*, fbclid… ; l'adresse complète en bulle),
  *     un état par document (à consulter, consulté, commandé, reçu, rien trouvé), filtres par état, « → piste », « → source » ;
  *  7. Ce que je sais : **gras**, *italique*, listes, liens, @personnes et @lieux de la base ;
- *  8. les cotes d'archives (« 3 E 123 », « GR 2 C 14 »…) : la source de la base qui la porte, sinon « 🔍 Chercher cette cote » ;
+ *  8. les cotes d'archives (« 3 E 123 », « GR 1 K 205 »…) : la source de la base qui la porte, sinon « 🔍 Chercher cette cote » ;
  *  9. les états des pistes à soi (nom, couleur, icône) : la vue « Colonnes » les suit ;
  * 10. les champs en plus d'une piste (dépôt, cote, coût, demandée le, réponse attendue le → un rappel, lieu) ;
  * 11. le journal en frise, sur une carte (fonds hors ligne), en tableau ; des filtres gardés ;
@@ -294,7 +294,7 @@
         if (plain) return `<a href="${esc(clean)}">${esc(label || (UI().siteName?.(clean)) || clean)}</a>`;
         return UI().extLink ? UI().extLink(clean, label, {title: tip, attrs: 'data-enq-link'}) : `<a href="${esc(clean)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}" data-enq-link>↗ ${esc(label || clean)}</a>`;
     }
-    // les cotes d'archives : série (lettres) entre deux nombres, « GR 2 C 14 », « 3 E 123 », « 4 M 56 », « 1234 W 5 », « 2 Fi 34 », « 3 E 145/2 »
+    // les cotes d'archives : série (lettres) entre deux nombres, « GR 1 K 205 », « 3 E 123 », « 4 M 56 », « 1234 W 5 », « 2 Fi 34 », « 3 E 145/2 »
     const COTE_RE = /(?<![\p{L}\p{N}/.,-])(?:GR\s?\d{1,3}\s?[A-Z]{1,2}\s?\d{1,6}|\d{1,4}\s?(?:ETP|EDT|Fi|Mi|E|M|J|W|Q|P|R|S|T|U|V|X|Z|L|K|H|G|F|D|C|B|O|Y)\s?\d{1,6})(?:\s?\/\s?\d{1,5})?(?![\p{L}\p{N}])/gu;
     const cotesIn = t => [...new Set((String(t || '').match(COTE_RE) || []).map(c => c.replace(/\s+/g, ' ').trim()))];
     const coteHtml = (c, plain) => (plain ? `<b>${esc(c)}</b>` : `<button type="button" class="enq-cote" data-enq-cote="${esc(c)}" title="${esc(T('Cote d’archives : clique pour la retrouver ou la chercher'))}">🏷 ${esc(c)}</button>`);

@@ -7,9 +7,9 @@ Choisis au moins un document. ¦ Vyber aspoň jeden dokument. ¦ Velg minst ett 
 📚 Faire le recueil ¦ 📚 Vytvoriť zborník ¦ 📚 Lag samlingen
 Les documents restent à leur place dans Documents : le recueil les regroupe, il ne les déplace pas. Un document en plusieurs pages y entre avec toutes ses pages. ¦ Dokumenty zostávajú na svojom mieste v Dokumentoch: zborník ich zoskupuje, nepresúva ich. Dokument s viacerými stranami doň vstúpi so všetkými stranami. ¦ Dokumentene blir på sin plass i Dokumenter: samlingen samler dem, den flytter dem ikke. Et dokument med flere sider kommer med alle sine sider.
 Nom du recueil ¦ Názov zborníka ¦ Samlingens navn
-ex. Registre de Sancoins, 1870-1872 ¦ napr. Matrika zo Sancoins, 1870-1872 ¦ f.eks. Register fra Sancoins, 1870-1872
+ex. Registre de Treignac, 1870-1872 ¦ napr. Matrika zo Treignac, 1870-1872 ¦ f.eks. Register fra Treignac, 1870-1872
 ex. 3 E 1234 ¦ napr. 3 E 1234 ¦ f.eks. 3 E 1234
-ex. Sancoins ¦ napr. Sancoins ¦ f.eks. Sancoins
+ex. Treignac ¦ napr. Treignac ¦ f.eks. Treignac
 ex. 1870-1872 ¦ napr. 1870-1872 ¦ f.eks. 1870-1872
 L’ordre des pages ¦ Poradie strán ¦ Sidenes rekkefølge
 glisse ⠿ ou utilise ↑ ↓ ¦ potiahni ⠿ alebo použi ↑ ↓ ¦ dra ⠿ eller bruk ↑ ↓
@@ -45,7 +45,7 @@ Les recueils ne sont pas encore chargés : réessaie dans un instant. ¦ Zborní
 Ville ou lieu ¦ Mesto alebo miesto ¦ By eller sted
 Dans un rayon de (km) ¦ V okruhu (km) ¦ Innenfor en radius på (km)
 ex. 20 (vide : le lieu seul) ¦ napr. 20 (prázdne: len to miesto) ¦ f.eks. 20 (tomt: bare stedet)
-ex. Registre de Sancoins ¦ napr. Matrika zo Sancoins ¦ f.eks. Register fra Sancoins
+ex. Registre de Treignac ¦ napr. Matrika zo Treignac ¦ f.eks. Register fra Treignac
 Actes de notoriété ¦ Akty notoriety ¦ Notorietetsakter
 Documents militaires ¦ Vojenské dokumenty ¦ Militære dokumenter
 📚 Dans un recueil ¦ 📚 V zborníku ¦ 📚 I en samling

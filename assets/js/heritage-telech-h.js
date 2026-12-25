@@ -122,7 +122,7 @@
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const esc = v => (A().escapeHtml ? A().escapeHtml(String(v ?? '')) : String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])));
     const api = (...a) => A().api(...a);
-    const DATA_V = 1;
+    const DATA_V = 2;
     const KEY = 'genealogie-telech-h';
     const TAB = ['telech_h', '25th', '🧺 Places, métiers et rivages'];
     const BLOCK = 'telech_h';

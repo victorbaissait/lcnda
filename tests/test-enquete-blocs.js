@@ -439,11 +439,11 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
         /* ═════════ 🏷 cotes : fiche, reconnue partout, 🧺 📎, liste « 🏷 Cotes » ═════════ */
         await t('🏷 cotes : 🧺 et 📎 dans le menu ; fiche d’une cote inconnue → en vert avec son nom, toutes écritures ; ↶ ; consultation ; 390 px sombre', async () => {
             await closeDialogs();
-            await post('enquetes_plus', {op: 'set_text', investigation_id: ID.inv, field: 'question', value: 'Qui est sa mère ? Voir GR 2 C 14, aussi noté gr2c14, et 3 E 123.'});
+            await post('enquetes_plus', {op: 'set_text', investigation_id: ID.inv, field: 'question', value: 'Qui est sa mère ? Voir GR 1 K 205, aussi noté gr1k205, et 3 E 123.'});
             const items = (await api('investigation', {id: ID.inv})).items; const iid = items[0].id;
-            await post('enquetes_plus', {op: 'item_fields', investigation_id: ID.inv, item_id: iid, fields: {cote: 'GR2C14'}, keep_st: 1});
+            await post('enquetes_plus', {op: 'item_fields', investigation_id: ID.inv, item_id: iid, fields: {cote: 'GR1K205'}, keep_st: 1});
             await openInv(ID.inv);
-            const chip = '[data-enq-sum="question"] .enq-cote[data-enq-cote="GR 2 C 14"]';
+            const chip = '[data-enq-sum="question"] .enq-cote[data-enq-cote="GR 1 K 205"]';
             await p.waitForSelector(chip); assert.ok(!(await p.$eval(chip, b => b.classList.contains('is-found'))), 'pas encore dans la base');
             const menuTexts = () => p.evaluate(() => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(); return m ? m.textContent : ''; });
             const pickMenu = re => p.evaluate(r => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(); [...m.querySelectorAll('button')].find(b => new RegExp(r).test(b.textContent)).click(); }, re);
@@ -451,26 +451,26 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             let txt = await menuTexts();
             assert.match(txt, /pas encore dans ta base/i); assert.match(txt, /🧺/); assert.match(txt, /Mettre dans un panier/); assert.match(txt, /📎/); assert.match(txt, /Insérer \/ joindre/); assert.match(txt, /Fiche de la cote/); assert.match(txt, /En faire une piste/);
             await pickMenu('Fiche de la cote'); await p.waitForSelector('dialog.enq-cote-dlg[open]');
-            assert.strictEqual(await p.inputValue('dialog.enq-cote-dlg [name=cote]'), 'GR 2 C 14');
+            assert.strictEqual(await p.inputValue('dialog.enq-cote-dlg [name=cote]'), 'GR 1 K 205');
             await p.fill('dialog.enq-cote-dlg [name=title]', 'Registre matricule MAZAUD');
             await p.fill('dialog.enq-cote-dlg [name=url]', 'https://example.org/matricules?id=14&utm_source=x');
             await p.fill('dialog.enq-cote-dlg [name=dates]', '1867–1921'); await p.selectOption('dialog.enq-cote-dlg [name=state]', 'ordered'); await p.selectOption('dialog.enq-cote-dlg [name=doc_type]', 'militaire');
             await act('dialog.enq-cote-dlg [data-ok]');
-            const rec = (await api('enquetes_plus', {op: 'cote_get', cote: 'gr 2 c 14'})).record;
+            const rec = (await api('enquetes_plus', {op: 'cote_get', cote: 'gr 1 k 205'})).record;
             assert.ok(rec && rec.title === 'Registre matricule MAZAUD'); assert.strictEqual(rec.url, 'https://example.org/matricules?id=14'); assert.strictEqual(rec.state, 'ordered');
             await p.waitForFunction(c => document.querySelector(c)?.classList.contains('is-found'), chip, {timeout: 10000});
             assert.strictEqual(await p.$eval(chip, b => b.dataset.name), 'Registre matricule MAZAUD', 'son nom à côté');
-            await p.waitForFunction(() => document.querySelector('[data-enq-sum="question"] .enq-cote[data-enq-cote="gr2c14"]')?.classList.contains('is-found'), null, {timeout: 10000});
-            assert.ok(await p.$eval(`.investigation-item[data-enq-piste="${iid}"] .enq-cote[data-enq-cote="GR2C14"]`, b => b.classList.contains('is-found')), 'le champ « cote » de la piste aussi');
+            await p.waitForFunction(() => document.querySelector('[data-enq-sum="question"] .enq-cote[data-enq-cote="gr1k205"]')?.classList.contains('is-found'), null, {timeout: 10000});
+            assert.ok(await p.$eval(`.investigation-item[data-enq-piste="${iid}"] .enq-cote[data-enq-cote="GR1K205"]`, b => b.classList.contains('is-found')), 'le champ « cote » de la piste aussi');
             await p.click(chip); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
             txt = await menuTexts();
             assert.match(txt, /Registre matricule MAZAUD/); assert.match(txt, /Ouvrir la fiche de la cote/); assert.match(txt, /Ouvrir son lien/); assert.match(txt, /🧺/); assert.match(txt, /📎/);
             await p.keyboard.press('Escape'); await sleep(200);
             await toastUndo('ajoutée à ta base');
-            assert.strictEqual((await api('enquetes_plus', {op: 'cote_get', cote: 'GR 2 C 14'})).record, null, '↶ plus de fiche');
+            assert.strictEqual((await api('enquetes_plus', {op: 'cote_get', cote: 'GR 1 K 205'})).record, null, '↶ plus de fiche');
             await p.waitForFunction(c => !document.querySelector(c)?.classList.contains('is-found'), chip, {timeout: 10000});
             // de nouveau, pour la suite
-            await post('enquetes_plus', {op: 'cote_save', cote: 'GR 2 C 14', title: 'Registre matricule MAZAUD', url: 'https://example.org/matricules?id=14'});
+            await post('enquetes_plus', {op: 'cote_save', cote: 'GR 1 K 205', title: 'Registre matricule MAZAUD', url: 'https://example.org/matricules?id=14'});
             // consultation : la fiche se lit, ni 🧺 ni 📎 ni ✎
             await p.evaluate(() => document.body.classList.add('is-kiosk')); await openInv(ID.inv);
             await p.waitForFunction(c => document.querySelector(c)?.classList.contains('is-found'), chip, {timeout: 10000});
@@ -497,15 +497,15 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.waitForSelector('[data-ct-page] .ct-table', {timeout: 15000});
             const rows = () => p.$$eval('[data-ct-row]', l => l.map(r => r.dataset.ctRow));
             let r = await rows();
-            for (const k of ['gr2c14', '6m456', '4e77', '3e123', '3e124']) assert.ok(r.includes(k), k + ' ' + JSON.stringify(r));
+            for (const k of ['gr1k205', '6m456', '4e77', '3e123', '3e124']) assert.ok(r.includes(k), k + ' ' + JSON.stringify(r));
             assert.match(await p.textContent('[data-ct-row="3e123"]'), /non renseignée/);
-            assert.match(await p.textContent('[data-ct-row="gr2c14"]'), /Registre matricule MAZAUD/);
-            assert.match(await p.textContent('[data-ct-row="gr2c14"]'), /🕵️ 1/, 'utilisée dans une enquête');
+            assert.match(await p.textContent('[data-ct-row="gr1k205"]'), /Registre matricule MAZAUD/);
+            assert.match(await p.textContent('[data-ct-row="gr1k205"]'), /🕵️ 1/, 'utilisée dans une enquête');
             await p.evaluate(() => document.querySelector('[data-ct-bar] > *').setFilter('nofiche', ['1']));
-            await sleep(300); r = await rows(); assert.ok(!r.includes('gr2c14') && r.includes('3e123'), 'sans fiche ' + JSON.stringify(r));
+            await sleep(300); r = await rows(); assert.ok(!r.includes('gr1k205') && r.includes('3e123'), 'sans fiche ' + JSON.stringify(r));
             await p.evaluate(() => document.querySelector('[data-ct-bar] > *').setFilter('nofiche', []));
             await sleep(300);
-            await p.click('[data-ct-row="gr2c14"] td:nth-child(2)'); await p.waitForSelector('dialog.enq-cote-dlg[open]');
+            await p.click('[data-ct-row="gr1k205"] td:nth-child(2)'); await p.waitForSelector('dialog.enq-cote-dlg[open]');
             assert.strictEqual(await p.inputValue('dialog.enq-cote-dlg [name=title]'), 'Registre matricule MAZAUD'); await closeDialogs();
             // ⇄ 3 E 124 est la même cote que 3 E 123
             await p.click('[data-ct-more="3e124"]'); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
@@ -532,9 +532,9 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
 
         await t('🏷 partout : la fiche d’une source (sa cote, reconnue ou non ; « 🏷 Cote… » dans ⋯) et une transcription (cotes connues de son texte)', async () => {
             await closeDialogs();
-            const ids = JSON.parse(php(`$pdo->exec("INSERT INTO sources(title,text,archive_cote) VALUES('Matricules de Tulle','','gr2c14')"); $a = (int) $pdo->lastInsertId();
+            const ids = JSON.parse(php(`$pdo->exec("INSERT INTO sources(title,text,archive_cote) VALUES('Matricules de Tulle','','gr1k205')"); $a = (int) $pdo->lastInsertId();
                 $pdo->exec("INSERT INTO sources(title,text,archive_cote) VALUES('Papiers DURAND','','Z 99 Q 7')"); $b = (int) $pdo->lastInsertId();
-                act_transcriptions_ensure($pdo); $pdo->exec("INSERT INTO act_transcriptions(title,kind,body,source) VALUES('Conseil de révision LACOMBE','militaire','Voir le registre GR 2 C 14, folio 3, et le 3 E 999 du notaire.','')"); $c = (int) $pdo->lastInsertId();
+                act_transcriptions_ensure($pdo); $pdo->exec("INSERT INTO act_transcriptions(title,kind,body,source) VALUES('Conseil de révision LACOMBE','militaire','Voir le registre GR 1 K 205, folio 3, et le 3 E 999 du notaire.','')"); $c = (int) $pdo->lastInsertId();
                 echo json_encode([$a, $b, $c]);`));
             const openSrc = async id => { if (await p.$('.lp-source [data-lp-back]')) { await p.click('.lp-source [data-lp-back]'); await sleep(400); } await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'sources_list'; A.setModule('listes'); }); await p.waitForSelector(`[data-lp-src-open="${id}"]`, {timeout: 15000}); await p.click(`[data-lp-src-open="${id}"]`); await p.waitForSelector('.lp-source [name="archive_cote"]'); };
             // une source dont la cote a sa fiche (écrite autrement) : la puce verte avec le nom de la fiche
@@ -561,7 +561,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.evaluate(id => window.LCNDA_EXT.openActTranscriber({id, onSaved: () => {}, onClose: () => {}}), ids[2]);
             await p.waitForSelector('dialog.h-tx-dlg[open] .lc-cote-strip .enq-cote.is-found', {timeout: 15000});
             const strip = await p.$$eval('dialog.h-tx-dlg[open] .lc-cote-strip .enq-cote', l => l.map(b => [b.dataset.enqCote, b.dataset.name]));
-            assert.deepStrictEqual(strip, [['GR 2 C 14', 'Registre matricule MAZAUD']]);
+            assert.deepStrictEqual(strip, [['GR 1 K 205', 'Registre matricule MAZAUD']]);
             await closeDialogs();
         });
 

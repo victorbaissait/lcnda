@@ -30,20 +30,20 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Jean','MAZAUD','male','deceased',1)");
-$svc = save_archive_service($pdo, ['name' => 'Archives départementales du Cher', 'short_name' => 'AD Cher', 'kind' => 'departmental'])['id'];
+$svc = save_archive_service($pdo, ['name' => 'Archives départementales de la Corrèze', 'short_name' => 'AD Corrèze', 'kind' => 'departmental'])['id'];
 foreach (range(1, 4) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 4) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre de Sancoins', 'reference' => '3 E 1234', 'archive_service_id' => $svc]);
+$r = save_recueil($pdo, ['title' => 'Registre de Treignac', 'reference' => '3 E 1234', 'archive_service_id' => $svc]);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [1, 2, 3, 4]]);
 act_transcriptions_ensure($pdo);
 $a = $pdo->prepare('INSERT INTO act_transcriptions(title,kind,media_id,date_text,place,body,data_json) VALUES(?,?,?,?,?,?,?)');
 $people = fn($ps) => json_encode(['people' => $ps]);
-$a->execute(['B1', 'bapteme', 1, '3 mars 1790', 'Sancoins', 'a été baptisé Jean, le père a signé avec nous', $people([['name' => 'Jean MAZAUD', 'role' => 'enfant', 'person_id' => 1], ['name' => 'Pierre MAZAUD', 'role' => 'père']])]);
-$a->execute(['B2', 'bapteme', 1, '1790', 'Sancoins, Cher', 'le père a déclaré ne savoir signer', $people([['name' => 'Anne DURAND', 'role' => 'enfant']])]);
-$a->execute(['M1', 'mariage', 2, '1791', 'Givardon', 'mariage', json_encode(['people' => [['name' => 'Louis LACOMBE'], ['name' => 'Marie MAZAUD']], 'gabarit' => ['kind' => 'mariage', 'fields' => ['epoux_metier' => ['v' => 'Laboureur'], 'pere_epouse_metier' => ['v' => 'vigneron']]]])]);
-$a->execute(['S1', 'sepulture', 2, '1791', 'Sancoins', 'x', '{}']);
-$a->execute(['S2', 'sepulture', 3, '1793', 'Sancoins', 'x', '{}']);
-for ($i = 0; $i < 10; $i++) { $a->execute(["S9$i", 'sepulture', 4, '1794', 'Sancoins', 'x', '{}']); }
+$a->execute(['B1', 'bapteme', 1, '3 mars 1790', 'Treignac', 'a été baptisé Jean, le père a signé avec nous', $people([['name' => 'Jean MAZAUD', 'role' => 'enfant', 'person_id' => 1], ['name' => 'Pierre MAZAUD', 'role' => 'père']])]);
+$a->execute(['B2', 'bapteme', 1, '1790', 'Treignac, Corrèze', 'le père a déclaré ne savoir signer', $people([['name' => 'Anne DURAND', 'role' => 'enfant']])]);
+$a->execute(['M1', 'mariage', 2, '1791', 'Chamberet', 'mariage', json_encode(['people' => [['name' => 'Louis LACOMBE'], ['name' => 'Marie MAZAUD']], 'gabarit' => ['kind' => 'mariage', 'fields' => ['epoux_metier' => ['v' => 'Laboureur'], 'pere_epouse_metier' => ['v' => 'vigneron']]]])]);
+$a->execute(['S1', 'sepulture', 2, '1791', 'Treignac', 'x', '{}']);
+$a->execute(['S2', 'sepulture', 3, '1793', 'Treignac', 'x', '{}']);
+for ($i = 0; $i < 10; $i++) { $a->execute(["S9$i", 'sepulture', 4, '1794', 'Treignac', 'x', '{}']); }
 echo json_encode(['ok' => 1, 'rid' => $r['id'], 'svc' => $svc]);`], {cwd: root, encoding: 'utf8', env});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const {rid, svc} = JSON.parse(seed.stdout);
@@ -65,7 +65,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'svc' => $svc]);`], {cwd: root, 
             assert.deepEqual(Object.keys(d.by_year), ['1790', '1791', '1793', '1794']); assert.deepEqual(d.years, [1790, 1794]); assert.deepEqual(d.gaps, [[1792, 1792]]);
             assert.deepEqual(d.kinds, {sepulture: 12, bapteme: 2, mariage: 1});
             assert.deepEqual([d.people, d.linked], [5, 1]); assert.equal(Object.keys(d.names)[0], 'MAZAUD'); assert.equal(d.names.MAZAUD, 3);
-            assert.deepEqual(Object.keys(d.jobs).sort(), ['laboureur', 'vigneron']); assert.equal(Object.keys(d.places)[0], 'Sancoins');
+            assert.deepEqual(Object.keys(d.jobs).sort(), ['laboureur', 'vigneron']); assert.equal(Object.keys(d.places)[0], 'Treignac');
             assert.deepEqual([d.signs, d.nosign], [1, 1]);
             assert.ok(d.notes.some(n => n.type === 'deaths' && n.year === 1794 && n.n === 10), JSON.stringify(d.notes));
             assert.ok(d.notes.some(n => n.type === 'gap' && n.from === 1792));
@@ -81,7 +81,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'svc' => $svc]);`], {cwd: root, 
             await p.click('[data-rsn-gap]');
             await p.waitForFunction(() => /Lacune ajoutée/.test([...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});
             const g = php(`require 'lib/bootstrap.php'; echo json_encode(db()->query('SELECT gap_type, period_text, title FROM archive_digest_gaps')->fetchAll(PDO::FETCH_ASSOC), JSON_UNESCAPED_UNICODE);`).stdout;
-            assert.match(g, /"missing_period","period_text":"1792","title":"Registre de Sancoins : aucun acte en 1792"/);
+            assert.match(g, /"missing_period","period_text":"1792","title":"Registre de Treignac : aucun acte en 1792"/);
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /Lacune ajoutée/.test(x.textContent))?.querySelector('button')?.click()); await sleep(800);
             assert.match(php(`require 'lib/bootstrap.php'; echo db()->query('SELECT count(*) FROM archive_digest_gaps')->fetchColumn();`).stdout, /^0$/);
         });
@@ -122,7 +122,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'svc' => $svc]);`], {cwd: root, 
             await p.evaluate(([id, pid]) => window.LCNDA_EXT.openRecueil(id, pid), [rid, pg.id]);
             await p.waitForSelector('[data-rc-txopen]', {timeout: 20000}); await p.click('[data-rc-txopen]');
             await p.waitForSelector('dialog.h-tx-dlg [data-tx-body]', {timeout: 20000});
-            assert.match(await p.inputValue('dialog.h-tx-dlg [data-tx="title"]'), /Registre de Sancoins/);
+            assert.match(await p.inputValue('dialog.h-tx-dlg [data-tx="title"]'), /Registre de Treignac/);
             await p.fill('dialog.h-tx-dlg [data-tx-body]', 'Le dix mai a été baptisé Jean MAZAUD'); await p.dispatchEvent('dialog.h-tx-dlg [data-tx-body]', 'input');
             await p.click('dialog.h-tx-dlg [data-tx-cmd="save"]'); await sleep(900); await p.click('dialog.h-tx-dlg [data-tx-cmd="close"]');
             await p.waitForFunction(() => /baptisé Jean MAZAUD/.test(document.querySelector('[data-rc-field="transcription"]')?.value || ''), null, {timeout: 15000});

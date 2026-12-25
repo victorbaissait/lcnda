@@ -29,10 +29,10 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
-$svc = save_archive_service($pdo, ['name' => 'Archives départementales du Cher', 'short_name' => 'AD Cher', 'kind' => 'departmental'])['id'];
+$svc = save_archive_service($pdo, ['name' => 'Archives départementales de la Corrèze', 'short_name' => 'AD Corrèze', 'kind' => 'departmental'])['id'];
 foreach (range(1, 6) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 6) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre de Sancoins & environs', 'reference' => '3 E 1234', 'date_text' => '1789-1792', 'archive_service_id' => $svc, 'fonds' => 'Paroisse de Sancoins', 'url' => 'https://archives.exemple.fr/ark:/1', 'language' => 'Français', 'reuse' => 'etalab']);
+$r = save_recueil($pdo, ['title' => 'Registre de Treignac & environs', 'reference' => '3 E 1234', 'date_text' => '1789-1792', 'archive_service_id' => $svc, 'fonds' => 'Paroisse de Treignac', 'url' => 'https://archives.exemple.fr/ark:/1', 'language' => 'Français', 'reuse' => 'etalab']);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => range(1, 6)]);
 $ids = array_map('intval', $pdo->query('SELECT id FROM recueil_pages ORDER BY position')->fetchAll(PDO::FETCH_COLUMN));
 $c = save_recueil_toc($pdo, ['recueil_id' => $r['id'], 'title' => 'Année 1789', 'page_from' => $ids[0], 'page_to' => $ids[3], 'year_from' => 1789]);
@@ -80,7 +80,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
                 $x->query('//e:c[@level="file"]/e:accessrestrict/e:p')->item(0)->textContent, '|', $x->query('//e:c[@level="file"]/e:userestrict/e:p')->item(0)->textContent, '|',
                 $x->query('//e:c[@otherlevel="chapitre"]/e:c[@otherlevel="chapitre"]/e:did/e:unittitle')->item(0)->textContent, '|', $x->query('//e:c[@level="item"]/e:did/e:unittitle')->item(0)->textContent, '|',
                 $x->query('//e:c[@level="file"]/e:did/e:dao')->item(0)->getAttribute('href');`);
-            assert.equal(chk.stdout, 'Archives départementales du Cher|Paroisse de Sancoins|3 E 1234|Registre de Sancoins & environs|Communicable.|Licence ouverte (Etalab)|Baptêmes 1789|Mariage de Louis LACOMBE <et> Anne MAZAUD|https://archives.exemple.fr/ark:/1', chk.stderr);
+            assert.equal(chk.stdout, 'Archives départementales de la Corrèze|Paroisse de Treignac|3 E 1234|Registre de Treignac & environs|Communicable.|Licence ouverte (Etalab)|Baptêmes 1789|Mariage de Louis LACOMBE <et> Anne MAZAUD|https://archives.exemple.fr/ark:/1', chk.stderr);
         });
         await p.evaluate(id => { const A = window.LCNDA_APP; A.state.hRecueil = {id, tab: 'etat', page: 0, view: 'grid', q: ''}; A.state.listType = 'recueils'; A.setModule('listes'); }, rid);
         await p.waitForSelector('.re-tab .re-cell', {timeout: 20000});
@@ -113,7 +113,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
             const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-re-share]')]);
             const html = fs.readFileSync(await dl.path(), 'utf8');
             assert.match(dl.suggestedFilename(), /\.html$/);
-            assert.match(html, /<h1>📚 Registre de Sancoins &amp; environs<\/h1>/); assert.match(html, /AD|Archives départementales du Cher/);
+            assert.match(html, /<h1>📚 Registre de Treignac &amp; environs<\/h1>/); assert.match(html, /AD|Archives départementales de la Corrèze/);
             assert.match(html, /<details open><summary><span class="g">p\. 1–4<\/span> <b>Année 1789<\/b><\/summary>/); assert.match(html, /Mariage de Louis LACOMBE &lt;et&gt; Anne MAZAUD/);
             assert.ok(!/<script/i.test(html), 'aucun programme dans la page');
             assert.equal((html.match(/<span class="f"/g) || []).length, 2, 'les 2 pages finies');

@@ -136,7 +136,7 @@
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const esc = v => (A().escapeHtml ? A().escapeHtml(String(v ?? '')) : String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])));
     const api = (...a) => A().api(...a);
-    const DATA_V = 1;
+    const DATA_V = 2;
     const KEY = 'genealogie-lot-n2';
     const TAB = ['lot_n2', '25tn2', '📊 Chiffres d’époque et mots des actes'];
     const BLOCK = 'lot_n2';
@@ -190,7 +190,7 @@
     // les fichiers fabriqués seulement s'ils existent (tn2-lau, tn2-rues…) : demandés seulement si le sommaire des données les connaît (pas de 404)
     const OPTIONAL = new Set(['tn2-rues', 'tn2-expilly', 'tn2-lau', 'tn2-it-variazioni', 'tn2-ch-communes', 'tn2-qc-toponymes', 'tn2-lu-communes']);
     let packsMemo = null;
-    const packIds = () => (packsMemo ||= fetch(`assets/data/manifest.json?v=${DATA_V}`, {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : {packs: {}})).catch(() => ({packs: {}})).then(m => new Set(Object.keys(m?.packs || {}))));
+    const packIds = () => (packsMemo ||= fetch('assets/data/manifest.json', {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : {packs: {}})).catch(() => ({packs: {}})).then(m => new Set(Object.keys(m?.packs || {}))));
     async function fetchPack(name) {
         const pk = name.split('/')[0];
         if (OPTIONAL.has(pk) && !(await packIds()).has(pk)) return null;

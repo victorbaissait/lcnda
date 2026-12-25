@@ -35,7 +35,7 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_
 foreach (range(1, 4) as $id) { $im = imagecreatetruecolor(200, 260); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')");
 foreach (range(1, 4) as $id) { $m->execute([$id, "Registre, vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre paroissial de Sancoins', 'reference' => '3 E 1234', 'date_text' => '1789-1792']);
+$r = save_recueil($pdo, ['title' => 'Registre paroissial de Treignac', 'reference' => '3 E 1234', 'date_text' => '1789-1792']);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT id FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [1, 2, 3, 4]]);
 $ids = array_map('intval', $pdo->query('SELECT id FROM recueil_pages ORDER BY position')->fetchAll(PDO::FETCH_COLUMN));
 save_recueil_page($pdo, ['id' => $ids[0], 'transcription' => "Baptême de Jean MAZAUD, fils de Pierre MAZAUD"]);

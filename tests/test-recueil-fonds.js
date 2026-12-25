@@ -23,19 +23,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-fonds-'));
     fs.mkdirSync(path.join(tmp, 'media'));
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
-    // AD Cher : « Paroisse de Sancoins » (A : 4 pages dont 2 finies, en ligne ; B : 2 pages à faire, 1 absente) ; SHD : « Armée » (C : naissances 2000, réservé) ; D : sans service
+    // AD Corrèze : « Paroisse de Treignac » (A : 4 pages dont 2 finies, en ligne ; B : 2 pages à faire, 1 absente) ; SHD : « Armée » (C : naissances 2000, réservé) ; D : sans service
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
-$s1 = save_archive_service($pdo, ['name' => 'Archives départementales du Cher', 'short_name' => 'AD Cher', 'kind' => 'departmental'])['id'];
+$s1 = save_archive_service($pdo, ['name' => 'Archives départementales de la Corrèze', 'short_name' => 'AD Corrèze', 'kind' => 'departmental'])['id'];
 $s2 = save_archive_service($pdo, ['name' => 'Service historique de la Défense', 'short_name' => 'SHD', 'kind' => 'military'])['id'];
 foreach (range(1, 9) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 9) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
 $mk = function (array $r, array $media) use ($pdo) { $x = save_recueil($pdo, $r); if ($media) { recueil_add_images($pdo, ['recueil_id' => $x['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => $media]); } return $x['id']; };
-$a = $mk(['title' => 'Registre paroissial 1789-1792', 'reference' => '3 E 1234', 'date_text' => '1789-1792', 'archive_service_id' => $s1, 'fonds' => 'Paroisse de Sancoins', 'url' => 'https://archives.exemple.fr/ark:/1', 'expected_pages' => 4], [1, 2, 3, 4]);
-$b = $mk(['title' => 'Registre des sépultures 1793', 'reference' => '3 E 1235', 'date_text' => '1793', 'archive_service_id' => $s1, 'fonds' => 'Paroisse de Sancoins'], [5, 6]);
+$a = $mk(['title' => 'Registre paroissial 1789-1792', 'reference' => '3 E 1234', 'date_text' => '1789-1792', 'archive_service_id' => $s1, 'fonds' => 'Paroisse de Treignac', 'url' => 'https://archives.exemple.fr/ark:/1', 'expected_pages' => 4], [1, 2, 3, 4]);
+$b = $mk(['title' => 'Registre des sépultures 1793', 'reference' => '3 E 1235', 'date_text' => '1793', 'archive_service_id' => $s1, 'fonds' => 'Paroisse de Treignac'], [5, 6]);
 $c = $mk(['title' => 'Registre des naissances 2000', 'reference' => 'GR 1', 'date_text' => '2000', 'archive_service_id' => $s2, 'fonds' => 'Armée', 'series' => 'GR'], [7, 8]);
 $d = $mk(['title' => 'Cahier de famille', 'date_text' => '1850'], [9]);
 act_transcriptions_ensure($pdo); $pdo->exec("INSERT INTO act_transcriptions(title,kind,media_id,date_text,body) VALUES('N','naissance',7,'2000','x')");
@@ -64,14 +64,14 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 's1' =>
         await t('côté serveur : chaque recueil avec son service, son fonds, son avancement, ses lacunes, sa communicabilité', async () => {
             const r = (await api('recueils_fonds')).recueils, by = id => r.find(x => x.id === id);
             assert.equal(r.length, 4);
-            assert.deepEqual([by(a).service.short_name, by(a).fonds, by(a).etat.done, by(a).etat.todo, by(a).expected], ['AD Cher', 'Paroisse de Sancoins', 2, 2, 4]);
+            assert.deepEqual([by(a).service.short_name, by(a).fonds, by(a).etat.done, by(a).etat.todo, by(a).expected], ['AD Corrèze', 'Paroisse de Treignac', 2, 2, 4]);
             assert.deepEqual([by(b).etat.absent, by(b).gaps], [1, 1]);
             assert.equal(by(c).communicability.state, 'reserved'); assert.equal(by(d).service, null);
         });
         await open(); await p.waitForSelector('[data-rc-mode="fonds"]', {timeout: 20000});
         await t('« 🏛 Par fonds » : par service puis par fonds, « Sans service d’archives » à la fin ; les chiffres d’ensemble', async () => {
             await p.click('[data-rc-mode="fonds"]'); await p.waitForSelector('.rf-table', {timeout: 20000});
-            assert.deepEqual(await rows(), ['G 🏛 Archives départementales du Cher', 'F Paroisse de Sancoins', '- 📚 Registre paroissial 1789-1792', '- 📚 Registre des sépultures 1793',
+            assert.deepEqual(await rows(), ['G 🏛 Archives départementales de la Corrèze', 'F Paroisse de Treignac', '- 📚 Registre paroissial 1789-1792', '- 📚 Registre des sépultures 1793',
                 'G 🏛 Service historique de la Défense', 'F Armée', '- 📚 Registre des naissances 2000', 'G 🏛 Sans service d’archives', 'F Sans fonds', '- 📚 Cahier de famille']);
             const k = await p.evaluate(() => document.querySelector('.rf-fonds-view .re-kpis').textContent.replace(/\s+/g, ' '));
             assert.match(k, /4\s*recueils · 3 services/); assert.match(k, /1\s*pages absentes · 1 lacune/); assert.match(k, /10\s*pages attendues/);
@@ -81,7 +81,7 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 's1' =>
         });
         await t('un service se replie (retenu) ; « Montrer » : non communicables, pas en ligne ; la recherche de la barre', async () => {
             await p.click('.rf-table [data-rf-fold^="s"]'); await sleep(200);
-            assert.equal((await rows()).filter(x => x.startsWith('- ')).length, 2, 'les recueils de l’AD Cher sont repliés');
+            assert.equal((await rows()).filter(x => x.startsWith('- ')).length, 2, 'les recueils de l’AD Corrèze sont repliés');
             await open(); await p.waitForSelector('.rf-table'); assert.equal((await rows()).filter(x => x.startsWith('- ')).length, 2, 'retenu');
             await p.click('.rf-table [data-rf-fold^="s"]'); await sleep(200);
             await p.selectOption('[data-rf-show]', 'locked'); await sleep(200); assert.deepEqual((await rows()).filter(x => x.startsWith('- ')), ['- 📚 Registre des naissances 2000']);
@@ -99,7 +99,7 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 's1' =>
             await p.click('[data-rf-csv]'); await p.waitForSelector('dialog.ui-export[open]'); // ⤓ la fenêtre d'export commune (CSV choisi d'office)
             const [dl] = await Promise.all([p.waitForEvent('download'), p.click('dialog.ui-export [data-ui-go]')]);
             const text = fs.readFileSync(await dl.path(), 'utf8');
-            assert.match(text, /"Service d’archives";"Fonds";"Recueil";"Cote"/); assert.match(text, /"Archives départementales du Cher";"Paroisse de Sancoins";"Registre paroissial 1789-1792";"3 E 1234"/);
+            assert.match(text, /"Service d’archives";"Fonds";"Recueil";"Cote"/); assert.match(text, /"Archives départementales de la Corrèze";"Paroisse de Treignac";"Registre paroissial 1789-1792";"3 E 1234"/);
             assert.match(text, /"2 à transcrire"/);
             await p.locator('.rf-reste').first().click();
             await p.waitForSelector('.re-tab', {timeout: 15000});

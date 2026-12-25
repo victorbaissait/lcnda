@@ -349,7 +349,7 @@
             undoToast(i18n('📌 Bulle figée en annotation'), () => { const l2 = notesNow(), j = find(l2, n); if (j >= 0) l2.splice(j, 1); redraw(); }, () => { const l2 = notesNow(); if (find(l2, n) < 0) l2.push(n); redraw(); });
         }
     }
-    /** 📌 ce qui relie une annotation figée à sa case : le titre de l'élément (« Cher (18) », « MAZAUD — Hommes ») */
+    /** 📌 ce qui relie une annotation figée à sa case : le titre de l'élément (« Corrèze (19) », « MAZAUD — Hommes ») */
     const pinKey = (el, d) => String(el?.dataset?.blT ? 'bl:' + el.dataset.blT : 't:' + (d?.title || titleOf(el))).slice(0, 160);
     const pinIndex = (api, key) => { const l = api?.spec?.()?.o?.notes; return Array.isArray(l) ? l.findIndex(n => n && typeof n === 'object' && n.pin === key) : -1; };
     /** où poser le texte figé : centré au-dessus de l'élément (en dessous s'il touche le haut), jamais coupé par un bord du dessin */

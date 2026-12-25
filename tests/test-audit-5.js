@@ -373,7 +373,7 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
     ['📚 Sources en double', 'source', s => s.post('listes_plus_write', { op: 'source_merge', target: 1, others: [2] }), (s, r) => s.post('listes_plus_write', { op: 'source_unmerge', change_id: r.change_id })]]) {
     await step(`${title} : tout ce qui désignait l’élément écarté suit, et « ↶ Annuler » remet tout`, async () => {
       const b = full('fu', kind);
-      if (kind === 'place') { b.x(`UPDATE places SET name='Valombre', county='Cher', country='France' WHERE id IN (1,2); UPDATE places SET latitude=47.1, longitude=2.4, description='Le vieux moulin' WHERE id=2; UPDATE places SET latitude=NULL, longitude=NULL, description='' WHERE id=1; INSERT INTO events(scope,person_id,event_type_id,place_id) VALUES('person',1,1,1),('person',1,1,1),('person',1,1,1),('person',1,1,1),('person',1,1,1),('person',1,1,1)`); }
+      if (kind === 'place') { b.x(`UPDATE places SET name='Valombre', county='Lot', country='France' WHERE id IN (1,2); UPDATE places SET latitude=44.5, longitude=1.4, description='Le vieux moulin' WHERE id=2; UPDATE places SET latitude=NULL, longitude=NULL, description='' WHERE id=1; INSERT INTO events(scope,person_id,event_type_id,place_id) VALUES('person',1,1,1),('person',1,1,1),('person',1,1,1),('person',1,1,1),('person',1,1,1),('person',1,1,1)`); }
       await withServer(b.d, async s => {
         await s.get('bootstrap'); const a = b.photo(), r = await go(s); assert.equal(r.status, 200, JSON.stringify(r.data));
         assert.equal(q(b.d, `SELECT count(*) n FROM ${kind}s WHERE id=2`)[0].n, 0); assert.deepEqual(b.refs(), [], 'rien ne désigne plus l’élément écarté');

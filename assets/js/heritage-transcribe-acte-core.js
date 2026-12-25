@@ -211,7 +211,7 @@
      */
     function sourceGuess(o = {}) {
         const all = [o.source, o.title, o.frameText].filter(Boolean).join('\n'), fn = String(o.filename || ''), out = {archive: '', commune: '', register: '', years: '', cote: '', view: '', view_total: '', act: '', title: ''};
-        // les archives : « AD Cher », « AD18 », « Archives départementales du Cher », « FRAD018_… »
+        // les archives : « AD Corrèze », « AD19 », « Archives départementales de la Corrèze », « FRAD019_… »
         let dep = '';
         const mAd = all.match(/\bA\.?\s?D\.?\s*(?:du |de la |de l['’]|des |de )?([0-9]{2,3}|2[AB]|[A-ZÉ][\wÀ-ÿ'’-]+(?:[- ][\wÀ-ÿ'’-]+){0,3})/) || all.match(/Archives\s+d[ée]partementales\s+(?:du |de la |de l['’]|des |de |d['’])?([A-ZÉ][\wÀ-ÿ'’-]+(?:[- ][\wÀ-ÿ'’-]+){0,3})/i);
         if (mAd) { const v = mAd[1].trim(); dep = /^\d+$|^2[AB]$/.test(v) ? String(Number(v) || v).padStart(v.length > 2 ? 3 : 2, '0') : (DEPT_BY_NAME[norm(v)] || ''); if (!dep && !/^\d/.test(v)) out.archive = `Archives départementales ${/^[aeiouyéè]/i.test(v) ? 'de l’' : 'de '}${v}`; }
@@ -244,7 +244,7 @@
      * et la phrase qui le dit (quote) ; tout est proposé, rien n'est écrit. Voir assets/js/heritage-transcribe-trouve.js. */
     const lev = (a, b) => { a = String(a); b = String(b); if (a === b) return 0; const m = a.length, n = b.length; if (!m || !n) return m || n; let prev = Array.from({length: n + 1}, (_, j) => j);
         for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; };
-    /** deux écritures du même nom dans un acte (« Jemielet » / « Jemichet ») : une ou deux lettres de différence */
+    /** deux écritures du même nom dans un acte (« Valmielet » / « Valmichet ») : une ou deux lettres de différence */
     const nameClose = (a, b) => { a = norm(a).replace(/[^a-z]/g, ''); b = norm(b).replace(/[^a-z]/g, ''); if (!a || !b) return false; if (a === b) return true; const L = Math.max(a.length, b.length); return L >= 5 && a[0] === b[0] && lev(a, b) <= (L >= 7 ? 2 : 1); };
     const PARTICLE = /^(?:de|du|des|d|le|la|les|van|von|der|den|dit|dite|y|et)$/;
     const COMMON = new Set(('comme cette cet ce ces dans ayant etant lesquels lesquelles lequel laquelle apres avant enfin ainsi aussi tous toutes tout toute leur leurs pour par sans avec sous sur entre vers chez depuis pendant '
@@ -255,7 +255,7 @@
         + 'seigneur seigneurs signeur signeurs citoyen citoyenne citoyens prisonnier prisonniers bataille guerre armee regiment soldat soldats empereur roi republique nation pays').split(' '));
     const ONSETS = new Set('brz prz krz grz trz drz wrz chrz szk szp szt bl br ch chl chr cl cr cz dr dz dw fl fr gl gn gr gw hr kh kl kn kr kw mn ph phl phr pf pfl pl pr ps pt qu rh sc sch schl schm schn schr schw sh sk sl sm sn sp spr st str sv sw sz szcz th thr tr ts tsch tz vl vr wh wl wr zb zd zh zl zm zr zw'.split(' '));
     const VOW = /[aeiouy]/;
-    /** un mot qui ne peut pas être un nom bien lu : pas de voyelle, un début de mot impossible (« BTIS »), trop de consonnes d'affilée */
+    /** un mot qui ne peut pas être un nom bien lu : pas de voyelle, un début de mot impossible (« DRTS »), trop de consonnes d'affilée */
     const badLetters = w => { const x = norm(w).replace(/[^a-z]/g, ''); if (x.length < 2) return false; if (!VOW.test(x)) return true; const on = x.match(/^[^aeiouy]+/)?.[0] || ''; if (on.length >= 2 && !ONSETS.has(on)) return true; return /[^aeiouy]{5,}/.test(x); };
     // métiers qu'une lecture écrit autrement (« tisserant »), en plus de ceux de « 🧭 Repérer »
     const JOB_FIX = [[/\btisserants?\b/i, 'tisserand'], [/\btixiers?\b/i, 'tisserand'], [/\bentrepreneurs?\s+de\s+b[âa]timents?\b/i, 'entrepreneur de bâtiments'], [/\bcharpentiers?\b/i, 'charpentier'], [/\bbouchers?\b/i, 'boucher'],
@@ -312,7 +312,7 @@
         while ((m = saintRx.exec(src))) addPlace(m[0], m.index, m.index + m[0].length, 'lieu', 'saint');
         placeHits.sort((a, b) => a.s - b.s);
         const inPlace = (s, e) => placeHits.find(p => s < p.e && p.s < e);
-        /* — les noms : ceux de « 🧭 Repérer », revus ; et ceux qu'un contexte annonce (« frère Corby », « Poëtrey, âgé de 20 ans ») — */
+        /* — les noms : ceux de « 🧭 Repérer », revus ; et ceux qu'un contexte annonce (« frère Norby », « Poëlvig, âgé de 22 ans ») — */
         const cand = [];
         found.filter(f => f.type === 'person').forEach(f => cand.push({label: f.label, s: f.s, e: f.e, role: f.role || '', from: 'detect'}));
         const nameRx = new RegExp(`${CAPW}(?:\\s+(?:de\\s+|du\\s+|d['’]\\s*|le\\s+|la\\s+)?${CAPW}){0,3}`, 'g');
@@ -341,7 +341,7 @@
             if (/^(?:Saint|Sainct|Sainte|St|Ste)$/i.test(words[0])) return reject('place');
             mentions.push({label, s, e: s + label.length, role: c.role, from: c.from});
         });
-        /* — les regrouper : la même personne écrite deux façons (« Jemielet » / « Jemichet ») — */
+        /* — les regrouper : la même personne écrite deux façons (« Valmielet » / « Valmichet ») — */
         const people = [];
         const sameP = (p, l) => { const a = splitName(l), b = splitName(p.name); const sa = a.surname || a.given, sb = b.surname || b.given; if (!nameClose(sa, sb)) return false; if (a.surname && b.surname && a.given && b.given) return nameClose(a.given, b.given) || norm(a.given) === norm(b.given); return true; };
         mentions.forEach(mt => {
@@ -377,7 +377,7 @@
             // « tous les quatre … de l'Allemagne » : l'origine vaut pour les personnes d'avant
             const all = segN.match(/\btous\s+les\s+(deux|trois|quatre|cinq|six|\d)\b/);
             if (og && all) { const k = toNum(all[1]) || 0; people.filter(q => q.s < p.s).slice(-(k - 1)).forEach(q => { if (!q.fields.origin) q.fields.origin = {value: og.name, s: og.s, e: og.e, quote: quoteAt(src, og.s, og.e), shared: all[0]}; }); }
-            // le lien : « frère Corby », « fils de … », « veuve de … »
+            // le lien : « frère Norby », « fils de … », « veuve de … »
             const before = src.slice(Math.max(0, p.s - 26), p.s), kb = before.match(new RegExp(`\\b(${KIN})\\s*(?:de\\s+|d['’]\\s*)?$`, 'i'));
             const ka = seg.slice(p.name.length, p.name.length + 60).match(new RegExp(`^[^.;]{0,30}?\\b(${KIN})\\s+(?:de|du|d['’])\\s*(?:feue?\\s+|d[ée]funte?\\s+)?(${CAPW}(?:\\s+${CAPW}){0,2})`, 'i'));
             if (ka) { const of = people.find(q => q !== p && q.mentions.some(([s]) => s === p.s + p.name.length + ka.index + ka[0].lastIndexOf(ka[2]))) || people.find(q => q !== p && sameP(q, ka[2])); put('link', ka[1].toLowerCase(), p.s + p.name.length + ka.index, p.s + p.name.length + ka.index + ka[0].length, {of: of?.key || '', ofName: of?.name || ka[2]}); }
@@ -394,7 +394,7 @@
             p.sex = exP?.sex && exP.sex !== 'u' ? exP.sex : (F.status && /veuve|fille|prisonniere/.test(norm(F.status.value)) ? 'f' : sexOfGiven(p.given) || (F.link && /soeur|fille|epouse|veuve|mere|tante|cousine|niece/.test(norm(F.link.value)) ? 'f' : F.link || F.status ? 'm' : 'u'));
             void i; void order;
         });
-        /* — les événements et le contexte : « bataille d'Ulm », « prisonniers de guerre », « délivrance des prisonniers » — */
+        /* — les événements et le contexte : « bataille d'Eylau », « prisonniers de guerre », « délivrance des prisonniers » — */
         EVENT_RX.forEach(([rx, kind]) => { const g = new RegExp(rx.source.replace(/^\\b/, '(?<![\\p{L}\\d])').replace(/\|\\b/g, '|(?<![\\p{L}\\d])'), 'giu'); let q;
             while ((q = g.exec(src))) { const s = q.index, e = s + q[0].length; if (events.some(x => s < x.e && x.s < e)) continue;
                 const label = q[0].replace(/\s+/g, ' ').trim(); let place = '';
@@ -439,7 +439,7 @@
      */
     function mergeRich(ex, rf, keep = () => true) {
         if (!ex || !rf) return ex;
-        // les faux noms (« BTIS Afoaut ») et les variantes du même nom (« Jemielet » pour « Jemichet ») ne font pas de fiche à part
+        // les faux noms (« DRTS Ofaout ») et les variantes du même nom (« Valmielet » pour « Valmichet ») ne font pas de fiche à part
         const gone = new Set(ex.people.filter(q => rf.rejected.some(r => norm(r.label) === norm(q.name)) || rf.people.some(p => p.name && norm(p.name) !== norm(q.name) && (p.variants || []).some(w => norm(w) === norm(q.name)) && ex.people.some(x => norm(x.name) === norm(p.name)))).map(q => q.key));
         if (gone.size) { ex.people = ex.people.filter(q => !gone.has(q.key)); ex.people.forEach(q => { q.relations = q.relations.filter(r => !gone.has(r.of)); });
             ex.relations = ex.relations.filter(r => ![r.a, r.b, r.child, r.father, r.mother].some(k => k && gone.has(k))); }

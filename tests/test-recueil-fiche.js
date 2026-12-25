@@ -30,10 +30,10 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
-$svc = save_archive_service($pdo, ['name' => 'Archives départementales du Cher', 'short_name' => 'AD Cher', 'kind' => 'departmental', 'city' => 'Bourges', 'search_url' => 'https://archives.exemple.fr/registres'])['id'];
+$svc = save_archive_service($pdo, ['name' => 'Archives départementales de la Corrèze', 'short_name' => 'AD Corrèze', 'kind' => 'departmental', 'city' => 'Tulle', 'search_url' => 'https://archives.exemple.fr/registres'])['id'];
 foreach (range(1, 4) as $id) { $im = imagecreatetruecolor(120, 160); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 4) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
-$a = save_recueil($pdo, ['title' => 'Registre paroissial de Sancoins', 'reference' => '3 E 1234', 'date_text' => '1789-1792']);
+$a = save_recueil($pdo, ['title' => 'Registre paroissial de Treignac', 'reference' => '3 E 1234', 'date_text' => '1789-1792']);
 recueil_add_images($pdo, ['recueil_id' => $a['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [1, 2, 3]]);
 $b = save_recueil($pdo, ['title' => 'Registre des naissances 1958-1962', 'reference' => '3 E 9999', 'date_text' => '1958-1962']);
 recueil_add_images($pdo, ['recueil_id' => $b['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [4]]);
@@ -59,12 +59,12 @@ echo json_encode(['ok' => 1, 'svc' => $svc, 'a' => $a['id'], 'b' => $b['id'], 'i
         const saveA = extra => api('recueil', {id: a}).then(d => post('save_recueil', {...d.recueil, ...extra}));
 
         await t('côté serveur : la fiche (service, fonds, série, liens, décalage, autre exemplaire, réutilisation, support…) et ses refus', async () => {
-            const r = await saveA({archive_service_id: svc, fonds: 'Fonds de la paroisse de Sancoins', series: '3 E (état civil)', url: 'https://archives.exemple.fr/ark:/12', view_url: 'https://archives.exemple.fr/ark:/12/vue/{n}', view_offset: 12,
-                twin_id: b, reuse: 'etalab', support: 'papier', material_state: 'abime', language: 'Français', script: 'Cursive XVIIIᵉ', provenance: 'Dépôt de la commune, 1952', digitized_by: 'AD Cher (2009)'});
+            const r = await saveA({archive_service_id: svc, fonds: 'Fonds de la paroisse de Treignac', series: '3 E (état civil)', url: 'https://archives.exemple.fr/ark:/12', view_url: 'https://archives.exemple.fr/ark:/12/vue/{n}', view_offset: 12,
+                twin_id: b, reuse: 'etalab', support: 'papier', material_state: 'abime', language: 'Français', script: 'Cursive XVIIIᵉ', provenance: 'Dépôt de la commune, 1952', digitized_by: 'AD Corrèze (2009)'});
             assert.ok(!r.error, r.error);
             const d = (await api('recueil', {id: a})).recueil;
-            assert.deepEqual([d.service.short_name, d.fonds, d.series, d.view_offset, d.twin.title, d.reuse, d.support, d.material_state, d.language], ['AD Cher', 'Fonds de la paroisse de Sancoins', '3 E (état civil)', 12, 'Registre des naissances 1958-1962', 'etalab', 'papier', 'abime', 'Français']);
-            assert.equal((await api('recueil', {id: b})).recueil.twin.title, 'Registre paroissial de Sancoins', 'l’autre exemplaire se voit des deux côtés');
+            assert.deepEqual([d.service.short_name, d.fonds, d.series, d.view_offset, d.twin.title, d.reuse, d.support, d.material_state, d.language], ['AD Corrèze', 'Fonds de la paroisse de Treignac', '3 E (état civil)', 12, 'Registre des naissances 1958-1962', 'etalab', 'papier', 'abime', 'Français']);
+            assert.equal((await api('recueil', {id: b})).recueil.twin.title, 'Registre paroissial de Treignac', 'l’autre exemplaire se voit des deux côtés');
             assert.match((await saveA({view_url: 'https://archives.exemple.fr/vue/1'})).error || '', /\{n\}/);
             assert.match((await saveA({url: 'ftp://x'})).error || '', /http/);
             assert.match((await saveA({twin_id: a})).error || '', /propre autre exemplaire/);
@@ -91,17 +91,17 @@ echo json_encode(['ok' => 1, 'svc' => $svc, 'a' => $a['id'], 'b' => $b['id'], 'i
             fs.unlinkSync(path.join(tmp, 'consultation.json'));
             assert.equal((await api('recueils')).recueils.length, 2);
         });
-        await t('la page : « ↗ Vue 14 en ligne » (page 2 + 12) et la citation « AD Cher, 3 E 1234, f° 11 r° (vue 14) »', async () => {
+        await t('la page : « ↗ Vue 14 en ligne » (page 2 + 12) et la citation « AD Corrèze, 3 E 1234, f° 11 r° (vue 14) »', async () => {
             await p.evaluate(([r, pg]) => window.LCNDA_EXT.openRecueil(r, pg), [a, ids[1]]); await p.waitForSelector('[data-rc-fiche] .rf-page');
             const s = await p.evaluate(() => ({href: document.querySelector('[data-rc-fiche] a')?.href, cite: document.querySelector('[data-rf-pcite]').title}));
-            assert.equal(s.href, 'https://archives.exemple.fr/ark:/12/vue/14'); assert.equal(s.cite, 'AD Cher, 3 E 1234, f° 11 r° (vue 14)');
-            assert.match(await p.evaluate(() => document.querySelector('.h-rc-one .page-header .muted').textContent), /AD Cher · Fonds de la paroisse de Sancoins · 3 E 1234 · 1789-1792/);
+            assert.equal(s.href, 'https://archives.exemple.fr/ark:/12/vue/14'); assert.equal(s.cite, 'AD Corrèze, 3 E 1234, f° 11 r° (vue 14)');
+            assert.match(await p.evaluate(() => document.querySelector('.h-rc-one .page-header .muted').textContent), /AD Corrèze · Fonds de la paroisse de Treignac · 3 E 1234 · 1789-1792/);
         });
         await t('le Résumé : « 🏛 Où il est » (service, fonds, cote, liens, autre exemplaire, citer) et « 🔐 Qui peut le voir » (règle, réutilisation, interrupteur du mode consultation)', async () => {
             await p.evaluate(() => document.querySelector('[data-rc-tab="summary"]').click()); await p.waitForSelector('.rf-dl');
             const s = await p.evaluate(() => [...document.querySelectorAll('.h-rc-block')].map(b => b.textContent.replace(/\s+/g, ' ')).join(' | '));
-            assert.match(s, /🏛 Où il est\s*Service d’archives\s*🏛 Archives départementales du Cher.*Registres en ligne ↗.*Fonds\s*Fonds de la paroisse de Sancoins.*Cote\s*3 E 1234/);
-            assert.match(s, /Autre exemplaire\s*↪ Registre des naissances 1958-1962/); assert.match(s, /Citer : AD Cher, 3 E 1234 ⧉ Copier/);
+            assert.match(s, /🏛 Où il est\s*Service d’archives\s*🏛 Archives départementales de la Corrèze.*Registres en ligne ↗.*Fonds\s*Fonds de la paroisse de Treignac.*Cote\s*3 E 1234/);
+            assert.match(s, /Autre exemplaire\s*↪ Registre des naissances 1958-1962/); assert.match(s, /Citer : AD Corrèze, 3 E 1234 ⧉ Copier/);
             assert.match(s, /🔐 Qui peut le voir\s*✓ Communicable — acte le plus récent : 1792 ; délai 75 ans/); assert.match(s, /Réutilisation\s*Licence ouverte \(Etalab\)/);
             await p.click('[data-rf-hide]'); await sleep(300);
             assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-recueils-caches-consultation')), '0');
@@ -113,7 +113,7 @@ echo json_encode(['ok' => 1, 'svc' => $svc, 'a' => $a['id'], 'b' => $b['id'], 'i
             assert.equal(Number(s.svc), svc); assert.ok(s.twin.some(x => /Registre des naissances/.test(x))); assert.equal(s.until, true);
             await p.check('dialog[open] [name=comm_mode][value="reserve"]'); assert.equal(await p.evaluate(() => document.querySelector('dialog[open] [data-rf-until]').hidden), false);
             await p.fill('dialog[open] [name=comm_until]', '2088'); await p.click('dialog[open] [type=submit]'); await sleep(1200);
-            const d = (await api('recueil', {id: a})).recueil; assert.deepEqual([d.comm_mode, d.comm_until, d.fonds, d.archive_service_id, d.reuse], ['reserve', '2088', 'Fonds de la paroisse de Sancoins', svc, 'etalab']);
+            const d = (await api('recueil', {id: a})).recueil; assert.deepEqual([d.comm_mode, d.comm_until, d.fonds, d.archive_service_id, d.reuse], ['reserve', '2088', 'Fonds de la paroisse de Treignac', svc, 'etalab']);
             await saveA({comm_mode: '', comm_until: ''});
         });
         await t('🏛 la page du service : « 📚 Recueils chez eux » (avancement, communicabilité) et les lacunes de leurs pages', async () => {
@@ -122,8 +122,8 @@ echo json_encode(['ok' => 1, 'svc' => $svc, 'a' => $a['id'], 'b' => $b['id'], 'i
             await p.evaluate(id => window.LCNDA_EXT.archiveServices.open(id), svc);
             await p.waitForSelector('[data-as-recueils]:not([hidden]) .rf-svc', {timeout: 20000});
             const s = await p.evaluate(() => document.querySelector('[data-as-recueils]').textContent.replace(/\s+/g, ' '));
-            assert.match(s, /📚 Recueils chez eux \(2\)/); assert.match(s, /Registre paroissial de Sancoins/); assert.match(s, /3 E 1234/); assert.match(s, /1 absente(?!s)/);
-            assert.match(s, /🕳 Lacunes \(1\)/); assert.match(s, /Registre paroissial de Sancoins : p\. 3 \(Perdue ou détruite\)/);
+            assert.match(s, /📚 Recueils chez eux \(2\)/); assert.match(s, /Registre paroissial de Treignac/); assert.match(s, /3 E 1234/); assert.match(s, /1 absente(?!s)/);
+            assert.match(s, /🕳 Lacunes \(1\)/); assert.match(s, /Registre paroissial de Treignac : p\. 3 \(Perdue ou détruite\)/);
         });
         await t('un service supprimé : ses recueils le perdent ; ↶ remis : ils le retrouvent', async () => {
             await post('delete_archive_service', {id: svc});

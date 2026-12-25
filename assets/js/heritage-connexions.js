@@ -1736,7 +1736,7 @@
         const dep = f.match(/(?:^| )(?:dans le |du |le |en |\()(\d{2}|2a|2b|97\d)(?:\)|$| )/);
         const codeField = fields.find(x => /^(code|insee|code_insee|depcom)$/.test(x.key)) || fields.find(x => /code insee/.test(fold(x.label)));
         if (dep && codeField) preset.crit.push({key: codeField.key, kind: 'text', op: 'starts', value: dep[1].toUpperCase()});
-        // les mots qui restent (« Donati », « Saint-Amand ») : une recherche dans la liste
+        // les mots qui restent (« Donati », « Treignac ») : une recherche dans la liste
         const consumed = new Set([...used, ...fold(placeWords).split(/[^a-z0-9-]+/), ...MONTHS]);
         const rest = words.filter(w => !STOP.has(w) && !consumed.has(w) && !consumed.has(w.replace(/s$/, '')) && !/^\d+$/.test(w) && !(dep && w === dep[1]) && w.length > 2 && !(SYN.some(([re]) => re.test(w))));
         if (rest.length && !preset.near && !preset.crit.some(c => c.kind === 'place')) preset.q = q.split(/\s+/).filter(w => rest.includes(fold(w).replace(/[’'.,;:!?()]/g, ''))).join(' ');

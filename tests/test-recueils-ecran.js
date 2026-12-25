@@ -71,7 +71,7 @@ require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Jean','MAZAUD','male','deceased',1)");
 foreach (range(1, 8) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 200 + $id * 5, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 8) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre de Sancoins', 'reference' => '3 E 1234', 'description' => 'Baptêmes, mariages, sépultures.', 'first_version' => 'Photos 2015']);
+$r = save_recueil($pdo, ['title' => 'Registre de Treignac', 'reference' => '3 E 1234', 'description' => 'Baptêmes, mariages, sépultures.', 'first_version' => 'Photos 2015']);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [1, 2, 3]]);
 // 3 versions : 2015 (3 pages), 2020 (3 pages), 2024 (2 pages seulement : la page 3 n'a pas de photo)
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'new_version' => 'Photos 2020', 'media_ids' => [4, 5, 6], 'mode' => 'fill']);

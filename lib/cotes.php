@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * 🏷 Les cotes d'archives (« 3 E 123 », « GR 2 C 14 »…) : une fiche par cote, pour qu'elle soit reconnue partout où elle revient
- * (page d'une enquête, champs des pistes, documents, sources), quelle que soit l'écriture (« GR 2 C 14 », « GR2C14 », « gr 2 c 14 »).
+ * 🏷 Les cotes d'archives (« 3 E 123 », « GR 1 K 205 »…) : une fiche par cote, pour qu'elle soit reconnue partout où elle revient
+ * (page d'une enquête, champs des pistes, documents, sources), quelle que soit l'écriture (« GR 1 K 205 », « GR1K205 », « gr 1 k 205 »).
  *
  * Pourquoi un petit registre à part (archive_cotes) plutôt qu'une source : une cote n'est pas forcément une source citée (on la note
  * avant de l'avoir consultée, elle peut ne rien donner) ; elle a un état (à consulter, commandée, reçue…), une date de consultation,
@@ -36,7 +36,7 @@ function cotes_ensure(PDO $pdo): void
     $done = true;
 }
 
-/** la clé de comparaison : sans casse, sans accents, sans espaces, points, tirets ni barres (« GR 2 C 14 » = « gr2c14 ») */
+/** la clé de comparaison : sans casse, sans accents, sans espaces, points, tirets ni barres (« GR 1 K 205 » = « gr1k205 ») */
 function cote_key(string $s): string
 {
     $s = mb_strtolower(trim($s));
@@ -242,7 +242,7 @@ function cote_merge_undo(PDO $pdo, array $d): array
     return ['ok' => true];
 }
 
-/** un motif souple pour retrouver une clé dans un texte (« gr2c14 » → « GR 2 C 14 », « gr.2.c.14 »…) */
+/** un motif souple pour retrouver une clé dans un texte (« gr1k205 » → « GR 1 K 205 », « gr.1.k.205 »…) */
 function cote_flex_re(string $key): string
 {
     $chars = preg_split('//u', $key, -1, PREG_SPLIT_NO_EMPTY) ?: [];

@@ -211,7 +211,7 @@
         svg += T(4, y + fs * .4, key, {size: fs * .75, op: .7});
         return {h: Math.max(n0(o.height), y + fs * 1.4), svg, legend: [], desc: i18n('Tige et feuilles de {n} valeurs.', {n: String(list.length)})};
     }
-    const sampleStem = () => ({o: {title: i18n('Âges au décès relevés dans le registre de Sancoins, 1790-1799'), unit: 10}, rows: [0, 1, 1, 2, 4, 7, 12, 18, 23, 27, 31, 34, 38, 42, 45, 47, 51, 55, 58, 61, 63, 64, 67, 69, 70, 72, 74, 78, 81, 86, 92].map(v => ({value: v}))});
+    const sampleStem = () => ({o: {title: i18n('Âges au décès relevés dans le registre de Treignac, 1790-1799'), unit: 10}, rows: [0, 1, 1, 2, 4, 7, 12, 18, 23, 27, 31, 34, 38, 42, 45, 47, 51, 55, 58, 61, 63, 64, 67, 69, 70, 72, 74, 78, 81, 86, 92].map(v => ({value: v}))});
 
     /* ═════════ ✋ Bâtons : compter à la main (|||| barré par 5) ═════════ */
     function tally(spec, W, fs) {

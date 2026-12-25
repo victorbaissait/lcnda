@@ -840,10 +840,10 @@ function act_import_undo(PDO $pdo, array $d): array
 function act_trouve_match(PDO $pdo, array $d): array
 {
     $out = ['people' => [], 'places' => [], 'events' => []];
-    // les fins qui se prononcent pareil (« Lacomber », « Lacombait », « Lacombé ») comptent pour une seule lettre de différence
+    // les fins qui se prononcent pareil (« Valombrer », « Valombrait », « Valombré ») comptent pour une seule lettre de différence
     $sound = static fn(string $x): string => preg_replace(['/(?:aient|ait|ais|ai|er|ez|et|ee|e)$/', '/(.)\\1/', '/ph/', '/y/'], ['e', '$1', 'f', 'i'], $x) ?? $x;
     $close = static function (string $a, string $b) use ($sound): int { if ($a === $b) { return 0; } $l = max(mb_strlen($a), mb_strlen($b)); if ($l < 4 || $a[0] !== $b[0]) { return 99; } $d = levenshtein($a, $b); if ($d > 1 && $sound($a) === $sound($b)) { $d = 1; } return $d <= ($l >= 7 ? 2 : 1) ? $d : 99; };
-    // les personnes : le nom de famille écrit à une ou deux lettres près (« Lacomber » ↔ « LACOMBAIT »), le prénom pareil ou presque
+    // les personnes : le nom de famille écrit à une ou deux lettres près (« Valombrer » ↔ « VALOMBRAIT »), le prénom pareil ou presque
     $s = $pdo->prepare("SELECT id, first_name, last_name, gender FROM persons WHERE COALESCE(kind,'person')<>'animal' AND last_name LIKE ? LIMIT 600");
     foreach (array_slice(is_array($d['people'] ?? null) ? $d['people'] : [], 0, 40) as $p) {
         if (!is_array($p) || !preg_match('/^r\d{1,3}$/', (string) ($p['key'] ?? ''))) { continue; }
@@ -874,7 +874,7 @@ function act_trouve_match(PDO $pdo, array $d): array
         usort($c, static fn($a, $b) => $b['score'] <=> $a['score'] ?: $a['id'] <=> $b['id']);
         $out['places'][$name] = array_slice($c, 0, 3);
     }
-    // le contexte : « bataille d'Ulm » ↔ un événement du « Monde autour » (livré avec l'app, ou un des miens)
+    // le contexte : « bataille d'Eylau » ↔ un événement du « Monde autour » (livré avec l'app, ou un des miens)
     $world = function_exists('world_events_bundled') ? world_events_bundled()['events'] : [];
     if (function_exists('world_own_as_events')) { try { $world = array_merge($world, world_own_as_events($pdo)); } catch (Throwable) { /* table absente */ } }
     $stop = ['bataille', 'combat', 'siege', 'prise', 'campagne', 'affaire', 'de', 'du', 'des', 'la', 'le', 'les', 'd', 'l', 'prisonniers', 'prisonnier', 'guerre', 'dans', 'armes', 'retour', 'retourner', 'leur', 'pays', 'delivrance'];

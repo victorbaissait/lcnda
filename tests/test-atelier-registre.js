@@ -30,18 +30,18 @@ for (const f of ['assets/js/heritage-atelier-registre.js']) { const r = spawnSyn
     fs.mkdirSync(path.join(tmp, 'media'));
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
     const php = code => spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], {cwd: root, encoding: 'utf8', env});
-    // Registre de Sancoins, 8 vues (1705 → 1712) : chaque année 3 baptêmes, 1 mariage, 4 sépultures ; 1709 : 16 sépultures (12 de janvier à avril) ;
-    // 1710 : 7 sépultures ; 1711 : aucun acte (une lacune). Des actes notariés : Me Jean DURAND et « Maître DURAND » à Sancoins (le même),
-    // Me LACOMBE et Me LACAMBE à Givardon (à fusionner à la main), un répertoire de Me DURAND (une ligne reliée à sa minute, une autre non).
+    // Registre de Treignac, 8 vues (1705 → 1712) : chaque année 3 baptêmes, 1 mariage, 4 sépultures ; 1709 : 16 sépultures (12 de janvier à avril) ;
+    // 1710 : 7 sépultures ; 1711 : aucun acte (une lacune). Des actes notariés : Me Jean DURAND et « Maître DURAND » à Treignac (le même),
+    // Me LACOMBE et Me LACAMBE à Chamberet (à fusionner à la main), un répertoire de Me DURAND (une ligne reliée à sa minute, une autre non).
     const seed = php(String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status) VALUES(1,'Jean','MAZAUD','male','deceased'),(2,'Claire','VALOMBRE','female','living')");
-$pdo->exec("INSERT INTO places(id,name,country,latitude,longitude) VALUES(1,'Sancoins','France',46.8333,2.9167),(2,'Givardon','France',46.8667,2.8333),(3,'Valombre','France',NULL,NULL)");
+$pdo->exec("INSERT INTO places(id,name,country,latitude,longitude) VALUES(1,'Treignac','France',45.5497,1.8021),(2,'Chamberet','France',45.6038,1.7171),(3,'Valombre','France',NULL,NULL)");
 foreach (range(1, 8) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/v$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 8) as $id) { $m->execute([$id, "Vue $id", "v$id.png", "v$id.png"]); }
-$pdo->exec("INSERT INTO recueils(id,title) VALUES(1,'Registre de Sancoins 1705-1712')"); $pdo->exec("INSERT INTO recueil_versions(id,recueil_id,name) VALUES(1,1,'Photos')");
+$pdo->exec("INSERT INTO recueils(id,title) VALUES(1,'Registre de Treignac 1705-1712')"); $pdo->exec("INSERT INTO recueil_versions(id,recueil_id,name) VALUES(1,1,'Photos')");
 foreach (range(1, 8) as $i) { $pdo->exec("INSERT INTO recueil_pages(id,recueil_id,position,label) VALUES($i,1,$i,'f° $i')"); $pdo->exec("INSERT INTO recueil_images(recueil_id,version_id,page_id,media_id,role,position) VALUES(1,1,$i,$i,'page',$i)"); }
 act_transcriptions_ensure($pdo);
 $a = $pdo->prepare('INSERT INTO act_transcriptions(title,kind,media_id,date_text,place,body,data_json) VALUES(?,?,?,?,?,?,?)');
@@ -50,18 +50,18 @@ $first = 0;
 foreach (range(1705, 1712) as $y) {
     if ($y === 1711) { continue; }
     $v = $y - 1704; $ok = $y === 1705 ? json_encode(['status' => 'checked']) : '{}';
-    foreach ([2, 5, 9] as $mo) { $a->execute(["Baptême MAZAUD $y-$mo", 'bapteme', $v, "3 {$mois[$mo - 1]} $y", 'Sancoins', 'a été baptisé', $ok]); if (!$first) { $first = (int) $pdo->lastInsertId(); } }
-    $a->execute(["Mariage LACOMBE $y", 'mariage', $v, "12 juin $y", 'Sancoins', 'mariage', $ok]);
+    foreach ([2, 5, 9] as $mo) { $a->execute(["Baptême MAZAUD $y-$mo", 'bapteme', $v, "3 {$mois[$mo - 1]} $y", 'Treignac', 'a été baptisé', $ok]); if (!$first) { $first = (int) $pdo->lastInsertId(); } }
+    $a->execute(["Mariage LACOMBE $y", 'mariage', $v, "12 juin $y", 'Treignac', 'mariage', $ok]);
     $s = $y === 1709 ? array_merge(array_fill(0, 4, 1), array_fill(0, 3, 2), array_fill(0, 3, 3), array_fill(0, 2, 4), [7, 8, 10, 11]) : ($y === 1710 ? [1, 2, 3, 5, 7, 9, 11] : [1, 4, 8, 11]);
-    foreach ($s as $i => $mo) { $a->execute(["Sépulture DURAND $y-$i", 'sepulture', $v, ($i % 9 + 1) . " {$mois[$mo - 1]} $y", 'Sancoins', 'a été inhumé dans le cimetière de Sancoins, natif de la paroisse de Givardon', $ok]); }
+    foreach ($s as $i => $mo) { $a->execute(["Sépulture DURAND $y-$i", 'sepulture', $v, ($i % 9 + 1) . " {$mois[$mo - 1]} $y", 'Treignac', 'a été inhumé dans le cimetière de Treignac, natif de la paroisse de Chamberet', $ok]); }
 }
-$a->execute(['Sépulture sans date', 'sepulture', 8, '', 'Sancoins', 'x', '{}']);
+$a->execute(['Sépulture sans date', 'sepulture', 8, '', 'Treignac', 'x', '{}']);
 $g = fn($f, $extra = []) => json_encode(['gabarit' => ['kind' => 'notarial', 'fields' => array_map(fn($v) => ['v' => $v], $f)]] + $extra, JSON_UNESCAPED_UNICODE);
-$a->execute(['Vente MAZAUD', 'notarial', null, '12 mars 1750', '', 'vente d’un pré', $g(['notaire' => 'Me Jean DURAND, notaire à Sancoins', 'sorte' => 'Vente d’un pré', 'parties' => 'Pierre MAZAUD, Louis LACOMBE', 'prix' => '120 livres'])]); $n1 = (int) $pdo->lastInsertId();
-$a->execute(['Contrat VALOMBRE', 'notarial', null, '3 mai 1752', '', 'contrat', $g(['notaire' => 'Maître DURAND', 'lieu' => 'Sancoins', 'sorte' => 'contrat de mariage', 'parties' => 'Claire VALOMBRE'], ['people' => [['name' => 'Claire VALOMBRE', 'person_id' => 2]]])]); $n2 = (int) $pdo->lastInsertId();
-$a->execute(['Testament LACOMBE', 'notarial', null, '1760', '', 'testament', $g(['notaire' => 'Me LACOMBE', 'lieu' => 'Givardon', 'sorte' => 'Testament', 'parties' => 'Marie LACOMBE'])]); $n3 = (int) $pdo->lastInsertId();
-$a->execute(['Quittance LACAMBE', 'notarial', null, '1761', '', 'quittance', $g(['notaire' => 'Me LACAMBE', 'lieu' => 'Givardon', 'sorte' => 'Quittance', 'parties' => 'Paul DURAND'])]); $n4 = (int) $pdo->lastInsertId();
-$a->execute(['Répertoire DURAND 1750', 'repertoire', null, '1750', '', "12 Vente MAZAUD LACOMBE 12 mars 1750\n13 Quittance DURAND 20 mars 1750", json_encode(['gabarit' => ['kind' => 'repertoire', 'fields' => ['notaire' => ['v' => 'Me Jean DURAND'], 'lieu' => ['v' => 'Sancoins']],
+$a->execute(['Vente MAZAUD', 'notarial', null, '12 mars 1750', '', 'vente d’un pré', $g(['notaire' => 'Me Jean DURAND, notaire à Treignac', 'sorte' => 'Vente d’un pré', 'parties' => 'Pierre MAZAUD, Louis LACOMBE', 'prix' => '120 livres'])]); $n1 = (int) $pdo->lastInsertId();
+$a->execute(['Contrat VALOMBRE', 'notarial', null, '3 mai 1752', '', 'contrat', $g(['notaire' => 'Maître DURAND', 'lieu' => 'Treignac', 'sorte' => 'contrat de mariage', 'parties' => 'Claire VALOMBRE'], ['people' => [['name' => 'Claire VALOMBRE', 'person_id' => 2]]])]); $n2 = (int) $pdo->lastInsertId();
+$a->execute(['Testament LACOMBE', 'notarial', null, '1760', '', 'testament', $g(['notaire' => 'Me LACOMBE', 'lieu' => 'Chamberet', 'sorte' => 'Testament', 'parties' => 'Marie LACOMBE'])]); $n3 = (int) $pdo->lastInsertId();
+$a->execute(['Quittance LACAMBE', 'notarial', null, '1761', '', 'quittance', $g(['notaire' => 'Me LACAMBE', 'lieu' => 'Chamberet', 'sorte' => 'Quittance', 'parties' => 'Paul DURAND'])]); $n4 = (int) $pdo->lastInsertId();
+$a->execute(['Répertoire DURAND 1750', 'repertoire', null, '1750', '', "12 Vente MAZAUD LACOMBE 12 mars 1750\n13 Quittance DURAND 20 mars 1750", json_encode(['gabarit' => ['kind' => 'repertoire', 'fields' => ['notaire' => ['v' => 'Me Jean DURAND'], 'lieu' => ['v' => 'Treignac']],
     'lines' => [['num' => '12', 'date' => '12 mars 1750', 'nature' => 'Vente', 'parties' => 'MAZAUD, LACOMBE', 't' => 1, 'link' => $n1], ['num' => '13', 'date' => '20 mars 1750', 'nature' => 'Quittance', 'parties' => 'DURAND', 't' => 2]]]], JSON_UNESCAPED_UNICODE)]); $r1 = (int) $pdo->lastInsertId();
 echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' => $n3, 'n4' => $n4, 'r1' => $r1, 'kiosk' => kiosk_path()]);`);
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
@@ -125,7 +125,7 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             d = await api('atelier_actes', {op: 'stats', recueil: 1}); assert.ok(d.peaks[0].events.some(e => e.id === ev.id)); assert.equal((d.peaks[0].notes || []).length, 0);
         });
         await t('📈 la fenêtre « Courbes et pics » d’un recueil : résumé, courbe par année (lacune hachurée), alerte, Noter puis ↶ Annuler, mois par mois, saisons', async () => {
-            await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openStats({recueil: 1, title: 'Registre de Sancoins 1705-1712'}));
+            await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openStats({recueil: 1, title: 'Registre de Treignac 1705-1712'}));
             await p.waitForSelector(`${dlg} .atr-alert`, {timeout: 20000});
             const s = await p.evaluate(d => { const g = document.querySelector(d); return {txt: g.textContent.replace(/\s+/g, ' '), gap: g.querySelectorAll('.atr-gap').length, pts: g.querySelectorAll('.atr-pt').length, peak: g.querySelectorAll('.atr-pt.is-peak').length, layout: !!g.querySelector('[data-atr-layout]') || !window.LCNDA_EXT.layoutKit}; }, dlg);
             assert.match(s.txt, /Baptêmes 21/); assert.match(s.txt, /72 actes transcrits/); assert.match(s.txt, /1 année à regarder/);
@@ -168,10 +168,10 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
 
         await t('📐 la courbe « Courbes et pics » → « Améliorer dans l’atelier de mise en page » : l’atelier s’ouvre avec la courbe dedans', async () => {
             await closeDialogs();
-            await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openStats({recueil: 1, title: 'Registre de Sancoins 1705-1712'}));
+            await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openStats({recueil: 1, title: 'Registre de Treignac 1705-1712'}));
             await p.waitForSelector(`${dlg} [data-atr-layout]`, {timeout: 20000});
             assert.match((await p.textContent(dlg)).replace(/\s+/g, ' '), /Hors des courbes : 1 acte sans date lisible\./, 'au singulier pour 1');
-            const r = await layoutOpened(() => p.click(`${dlg} [data-atr-layout]`), /Registre de Sancoins 1705-1712 · Par année/);
+            const r = await layoutOpened(() => p.click(`${dlg} [data-atr-layout]`), /Registre de Treignac 1705-1712 · Par année/);
             assert.match(r.board, /Baptêmes : 21/);
             await closeDialogs();
         });
@@ -186,7 +186,7 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             const plain = await api('atelier_plus2', {op: 'releve', scope: 'recueil', recueil: 1, private: 1}); assert.ok(!plain.columns.some(c => c[0] === 'relu'));
             const skip = await api('atelier_plus2', {op: 'releve', scope: 'recueil', recueil: 1, skip_unreviewed: 1, private: 1}); assert.equal(skip.rows.length, 8); assert.equal(skip.hidden.unreviewed, 64);
             await closeDialogs();
-            await p.evaluate(() => window.LCNDA_EXT.txReleve.open({recueil: {id: 1, title: 'Registre de Sancoins 1705-1712'}}));
+            await p.evaluate(() => window.LCNDA_EXT.txReleve.open({recueil: {id: 1, title: 'Registre de Treignac 1705-1712'}}));
             await p.waitForFunction(() => /ce registre est-il prêt/.test(document.querySelector('dialog[open] [data-ap2-ready]')?.textContent || ''), null, {timeout: 20000});
             const txt = (await p.textContent('dialog[open] [data-ap2-ready]')).replace(/\s+/g, ' ');
             assert.match(txt, /1 vues? pas encore transcrites? sur 8/); assert.match(txt, /64 actes pas relus/);
@@ -196,13 +196,13 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
 
         /* ═════════ 🗺 carte des lieux ═════════ */
         await t('🗺 lieux de l’acte : épingles numérotées, distance depuis le lieu de l’acte, lieu pas trouvé → « 📍 Placer… » (alias) puis ↶ Annuler', async () => {
-            const r = await api('atelier_actes', {op: 'places', names: 'Givardon|Valombre-le-Haut', act_place: 'Sancoins'});
-            assert.equal(r.places.Givardon.id, 2); assert.equal(r.places['Valombre-le-Haut'], null); assert.equal(r.act.id, 1);
+            const r = await api('atelier_actes', {op: 'places', names: 'Chamberet|Valombre-le-Haut', act_place: 'Treignac'});
+            assert.equal(r.places.Chamberet.id, 2); assert.equal(r.places['Valombre-le-Haut'], null); assert.equal(r.act.id, 1);
             await p.evaluate(() => { const d = document.createElement('div'); d.id = 'atr-test-map'; d.className = 'h-tf-map'; d.style.width = '600px'; document.body.appendChild(d);
-                window.LCNDA_EXT.atelierRegistre.mountPlacesMap(d, {places: [{name: 'Givardon', s: -1, e: -1}, {name: 'Valombre-le-Haut', s: -1, e: -1}], actPlace: 'Sancoins', text: ''}); });
+                window.LCNDA_EXT.atelierRegistre.mountPlacesMap(d, {places: [{name: 'Chamberet', s: -1, e: -1}, {name: 'Valombre-le-Haut', s: -1, e: -1}], actPlace: 'Treignac', text: ''}); });
             await p.waitForSelector('#atr-test-map .atr-pins', {timeout: 15000});
             const m = await p.evaluate(() => { const d = document.querySelector('#atr-test-map'); return {pts: d.querySelectorAll('.h-map-point').length, nb: !!d.querySelector('.map-bg-grid'), txt: d.textContent.replace(/\s+/g, ' '), place: d.querySelectorAll('[data-atr-place]').length, tiles: d.querySelectorAll('img').length}; });
-            assert.equal(m.pts, 1); assert.ok(m.nb, 'fond ◐ noir et blanc'); assert.equal(m.tiles, 0, 'aucune tuile'); assert.match(m.txt, /Givardon\s*\d+ km/); assert.match(m.txt, /Valombre-le-Haut\s*pas trouvé dans les lieux de la base/); assert.equal(m.place, 1);
+            assert.equal(m.pts, 1); assert.ok(m.nb, 'fond ◐ noir et blanc'); assert.equal(m.tiles, 0, 'aucune tuile'); assert.match(m.txt, /Chamberet\s*\d+ km/); assert.match(m.txt, /Valombre-le-Haut\s*pas trouvé dans les lieux de la base/); assert.equal(m.place, 1);
             const al = await post('atelier_actes_write', {op: 'place_alias', name: 'Valombre-le-Haut', place_id: 3});
             const r2 = await api('atelier_actes', {op: 'places', names: 'Valombre-le-Haut'}); assert.equal(r2.places['Valombre-le-Haut'].id, 3);
             await post('atelier_actes_write', {op: 'place_alias', name: 'Valombre-le-Haut', place_id: al.prev || 0});
@@ -211,23 +211,23 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
         });
         await t('📐 la carte des lieux → « Améliorer dans l’atelier de mise en page » : l’atelier s’ouvre avec la carte dedans', async () => {
             await p.evaluate(() => { const d = document.createElement('div'); d.id = 'atr-test-map'; d.className = 'h-tf-map'; d.style.width = '600px'; document.body.appendChild(d);
-                window.LCNDA_EXT.atelierRegistre.mountPlacesMap(d, {places: [{name: 'Givardon', s: -1, e: -1}, {name: 'Sancoins', s: -1, e: -1}], actPlace: 'Sancoins', text: ''}); });
+                window.LCNDA_EXT.atelierRegistre.mountPlacesMap(d, {places: [{name: 'Chamberet', s: -1, e: -1}, {name: 'Treignac', s: -1, e: -1}], actPlace: 'Treignac', text: ''}); });
             await p.waitForSelector('#atr-test-map [data-atr-maplayout]', {timeout: 15000});
             const r = await layoutOpened(() => p.click('#atr-test-map [data-atr-maplayout]'), /Les lieux de l’acte/);
-            assert.match(r.board, /Givardon/);
+            assert.match(r.board, /Chamberet/);
             await p.evaluate(() => document.querySelector('#atr-test-map')?.remove());
         });
         await t('🗺 « 🧭 Ce que l’app a trouvé » → 📍 Lieux : « Liste | Carte », retenu', async () => {
             await closeDialogs();
             await p.evaluate(id => window.LCNDA_EXT.openActTranscriber({id}), S.first + 10);
             await p.waitForFunction(() => document.querySelector('dialog.h-tx-dlg [data-tx-body]'), null, {timeout: 15000}); await sleep(400);
-            await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = 'Le 3 mars 1706 a été inhumé dans le cimetière de Sancoins Jean MAZAUD, natif de la paroisse de Givardon'; a.dispatchEvent(new Event('input')); });
+            await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = 'Le 3 mars 1706 a été inhumé dans le cimetière de Treignac Jean MAZAUD, natif de la paroisse de Chamberet'; a.dispatchEvent(new Event('input')); });
             await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-step="find"]')?.click());
             await p.waitForSelector('dialog.h-tx-dlg [data-tx-cmd="detect"]', {state: 'visible', timeout: 10000}); await p.click('dialog.h-tx-dlg [data-tx-cmd="detect"]');
             await p.waitForSelector('[data-tf-sec="places"] [data-tf-pview="map"]', {timeout: 15000});
             await p.click('[data-tf-sec="places"] [data-tf-pview="map"]');
             await p.waitForSelector('[data-tf-sec="places"] .atr-pins', {timeout: 15000});
-            assert.match(await p.textContent('[data-tf-sec="places"]'), /Givardon/);
+            assert.match(await p.textContent('[data-tf-sec="places"]'), /Chamberet/);
             assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-atelier-registre') || '{}').placesView), 'map');
             await shot('registre-carte.png');
             await p.click('[data-tf-sec="places"] [data-tf-pview="list"]'); await p.waitForFunction(() => !document.querySelector('[data-tf-sec="places"] .atr-pins'));
@@ -236,18 +236,18 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
         });
 
         /* ═════════ 📒 répertoire des notaires ═════════ */
-        await t('📒 serveur : Me Jean DURAND et « Maître DURAND » à Sancoins regroupés ; la personne vivante masquée ; la ligne de répertoire sans minute', async () => {
+        await t('📒 serveur : Me Jean DURAND et « Maître DURAND » à Treignac regroupés ; la personne vivante masquée ; la ligne de répertoire sans minute', async () => {
             const D = await api('atelier_actes', {op: 'notaires'});
-            const du = D.notaries.find(g => g.key === 'durand|sancoins'); assert.ok(du, JSON.stringify(D.notaries.map(g => g.key)));
+            const du = D.notaries.find(g => g.key === 'durand|treignac'); assert.ok(du, JSON.stringify(D.notaries.map(g => g.key)));
             assert.equal(du.name, 'Jean DURAND'); assert.equal(du.count, 3); assert.deepEqual([du.from, du.to], [1750, 1752]);
             const ids = du.acts.map(a => a.id); assert.ok(ids.includes(S.n1) && ids.includes(S.n2) && ids.includes(S.r1));
             const rep = du.acts.find(a => a.rep); assert.equal(rep.state, 'rep'); assert.equal(rep.date, '20 mars 1750'); assert.equal(du.acts.filter(a => a.rep).length, 1, 'la ligne reliée à sa minute n’est pas comptée deux fois');
             const hid = du.acts.find(a => a.id === S.n2); assert.ok(hid.hidden); assert.equal(hid.parties, ''); assert.ok(!JSON.stringify(D).includes('VALOMBRE'));
             assert.equal(du.acts.find(a => a.id === S.n1).nature, 'Vente');
             assert.equal(D.notaries.length, 3);
-            const L = await api('act_transcriptions_page', {limit: 50, notary: 'durand|sancoins'});
+            const L = await api('act_transcriptions_page', {limit: 50, notary: 'durand|treignac'});
             assert.deepEqual(L.items.map(x => x.id).sort((a, b) => a - b), [S.n1, S.n2, S.r1].sort((a, b) => a - b));
-            const L0 = await api('act_transcriptions_page', {limit: 1}); assert.ok(L0.notaries.some(o => o[0] === 'durand|sancoins' && o[2] === 3), JSON.stringify(L0.notaries));
+            const L0 = await api('act_transcriptions_page', {limit: 1}); assert.ok(L0.notaries.some(o => o[0] === 'durand|treignac' && o[2] === 3), JSON.stringify(L0.notaries));
             const m = await api('atelier_actes', {op: 'rep_match', act_id: S.r1, date: '12 mars 1750', parties: 'MAZAUD, LACOMBE'}); assert.equal(m.items[0].id, S.n1);
         });
         await t('📒 la fenêtre : un notaire par carte, natures, tableau ; « ⤵ Fusionner » Me LACAMBE avec Me LACOMBE puis ↶ Annuler', async () => {
@@ -259,13 +259,13 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             assert.doesNotMatch(txt, /#\d|fiche n°/);
             await p.click(`${dlg} [data-atr-nat="Vente"]`); assert.equal(await p.locator(`${dlg} .atr-not-row`).count(), 1);
             await shot('registre-notaires.png');
-            await p.click(`${dlg} [data-atr-nsel="lacambe|givardon"]`); await p.click(`${dlg} [data-atr-merge]`);
+            await p.click(`${dlg} [data-atr-nsel="lacambe|chamberet"]`); await p.click(`${dlg} [data-atr-merge]`);
             await p.locator('.ui-actmenu [role=menuitem]').filter({hasText: 'LACOMBE'}).first().click(); await sleep(800);
             await p.waitForFunction(d => document.querySelectorAll(`${d} .atr-not-item`).length === 2, dlg, {timeout: 10000});
-            const D = await api('atelier_actes', {op: 'notaires'}); assert.equal(D.notaries.find(g => g.key === 'lacombe|givardon').count, 2);
+            const D = await api('atelier_actes', {op: 'notaires'}); assert.equal(D.notaries.find(g => g.key === 'lacombe|chamberet').count, 2);
             await sleep(500); assert.ok(await undoToast(/Notaires fusionnés/));
-            await p.waitForFunction(d => document.querySelectorAll(`${d} .atr-not-item`).length === 3 && document.querySelector(`${d} .atr-not-item.is-on`)?.dataset.atrNsel === 'lacambe|givardon', dlg, {timeout: 10000});
-            await p.click(`${dlg} [data-atr-nsel="durand|sancoins"]`);
+            await p.waitForFunction(d => document.querySelectorAll(`${d} .atr-not-item`).length === 3 && document.querySelector(`${d} .atr-not-item.is-on`)?.dataset.atrNsel === 'lacambe|chamberet', dlg, {timeout: 10000});
+            await p.click(`${dlg} [data-atr-nsel="durand|treignac"]`);
             await p.locator(`${dlg} .atr-not-row[data-atr-nopen="${S.n1}"]`).click();
             await p.waitForFunction(id => window.__plug && window.__plug.t.id === id, S.n1, {timeout: 20000});
         });

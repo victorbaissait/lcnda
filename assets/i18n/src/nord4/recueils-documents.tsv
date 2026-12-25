@@ -7,9 +7,9 @@ Choisis au moins un document. ¦ Valitse vähintään yksi asiakirja. ¦ Válass
 📚 Faire le recueil ¦ 📚 Tee kokoelma ¦ 📚 Gyűjtemény készítése
 Les documents restent à leur place dans Documents : le recueil les regroupe, il ne les déplace pas. Un document en plusieurs pages y entre avec toutes ses pages. ¦ Asiakirjat pysyvät paikallaan Asiakirjoissa: kokoelma ryhmittelee ne, se ei siirrä niitä. Monisivuinen asiakirja tulee mukaan kaikkine sivuineen. ¦ A dokumentumok a helyükön maradnak a Dokumentumokban: a gyűjtemény csoportosítja, nem mozgatja őket. A többoldalas dokumentum minden oldalával együtt kerül bele.
 Nom du recueil ¦ Kokoelman nimi ¦ A gyűjtemény neve
-ex. Registre de Sancoins, 1870-1872 ¦ esim. Sancoinsin rekisteri, 1870-1872 ¦ pl. Sancoins-i anyakönyv, 1870-1872
+ex. Registre de Treignac, 1870-1872 ¦ esim. Treignacin rekisteri, 1870-1872 ¦ pl. Treignac-i anyakönyv, 1870-1872
 ex. 3 E 1234 ¦ esim. 3 E 1234 ¦ pl. 3 E 1234
-ex. Sancoins ¦ esim. Sancoins ¦ pl. Sancoins
+ex. Treignac ¦ esim. Treignac ¦ pl. Treignac
 ex. 1870-1872 ¦ esim. 1870-1872 ¦ pl. 1870-1872
 L’ordre des pages ¦ Sivujen järjestys ¦ Az oldalak sorrendje
 glisse ⠿ ou utilise ↑ ↓ ¦ vedä ⠿ tai käytä ↑ ↓ ¦ húzd ⠿ vagy használd: ↑ ↓
@@ -45,7 +45,7 @@ Les recueils ne sont pas encore chargés : réessaie dans un instant. ¦ Kokoelm
 Ville ou lieu ¦ Kaupunki tai paikka ¦ Város vagy hely
 Dans un rayon de (km) ¦ Säteellä (km) ¦ Körzetben (km)
 ex. 20 (vide : le lieu seul) ¦ esim. 20 (tyhjä: vain paikka) ¦ pl. 20 (üres: csak a hely)
-ex. Registre de Sancoins ¦ esim. Sancoinsin rekisteri ¦ pl. Sancoins-i anyakönyv
+ex. Registre de Treignac ¦ esim. Treignacin rekisteri ¦ pl. Treignac-i anyakönyv
 Actes de notoriété ¦ Tunnettuusasiakirjat ¦ Közismertségi okiratok
 Documents militaires ¦ Sotilasasiakirjat ¦ Katonai dokumentumok
 📚 Dans un recueil ¦ 📚 Kokoelmassa ¦ 📚 Gyűjteményben
