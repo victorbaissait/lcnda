@@ -248,8 +248,10 @@ def extracts_for(cc, index=None):
             return kids
         return [p for p in FALLBACK_SPLIT[cc] if p in paths] or FALLBACK_SPLIT[cc]
     for p in PREFERRED.get(cc, []):
-        if p in paths:
-            return [p]
+        # Geofabrik range peu à peu ses extraits en « …/nom/nom » ; sans cette forme, la Polynésie française était prise pour l'île de Clipperton (même code PF)
+        for q in (p, p + '/' + p.split('/')[-1]):
+            if q in paths:
+                return [q]
     cands = [v[0] for v in ix.values() if cc in v[1]]
     exact = [v[0] for v in ix.values() if v[1] == [cc]]
     pick = sorted(exact or cands, key=lambda s: (s.count('/'), len(s)))

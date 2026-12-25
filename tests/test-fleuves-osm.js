@@ -106,6 +106,19 @@ print(essai(geo_muet, d + '/a', 'africa/mali'), '|', essai(geo_muet, d + '/a', '
         assert.equal(r.stdout.trim(), 'RuntimeError 11 | Injoignable 0 | Absent 12 | Absent 12'); // 5 essais chez Geofabrik + 6 adresses de la copie
     });
 
+    await t('les extraits rangés en « …/nom/nom » : la Polynésie française n’est pas prise pour l’île de Clipperton (même code PF)', () => {
+        const py = String.raw`
+import importlib.util, sys
+s = importlib.util.spec_from_file_location('osm', sys.argv[1]); O = importlib.util.module_from_spec(s); s.loader.exec_module(O)
+def f(nom, iso, parent='australia-oceania'): return {'properties': {'id': nom, 'parent': parent, 'iso3166-1:alpha2': iso, 'urls': {'pbf': 'https://download.geofabrik.de/%s/%s/%s-latest.osm.pbf' % (parent, nom, nom)}}}
+ix = {'features': [f('ile-de-clipperton', ['PF']), f('polynesie-francaise', ['PF']), f('new-caledonia', ['NC']), {'properties': {'id': 'fiji', 'parent': 'australia-oceania', 'iso3166-1:alpha2': ['FJ'], 'urls': {'pbf': 'https://download.geofabrik.de/australia-oceania/fiji-latest.osm.pbf'}}}]}
+print(' '.join(','.join(O.extracts_for(c, ix)) for c in ('pf', 'nc', 'fj')))
+`;
+        const r = spawnSync('python3', ['-I', '-c', py, path.join(appRoot, 'scripts/fleuves-bassins/osm.py')], {encoding: 'utf8'});
+        assert.equal(r.status, 0, r.stderr.slice(-400));
+        assert.equal(r.stdout.trim(), 'australia-oceania/polynesie-francaise/polynesie-francaise australia-oceania/new-caledonia/new-caledonia australia-oceania/fiji');
+    });
+
     const php = spawnSync('php', ['-v'], {encoding: 'utf8'}).status === 0 ? 'php' : null;
     let chromium = null; try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) {} }
     if (!php || !chromium || process.argv.includes('--sans-navigateur')) { console.log('— navigateur sauté'); return finish(tmp); }
