@@ -1507,9 +1507,10 @@ img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(
 /* ce qui est posé directement dans la fenêtre (ou dans son formulaire) sans .modal-body — une phrase d’aide, une rangée de
    boutons, une grille de choix, des onglets : la même marge de 20 px sur les côtés (test-rien-de-colle-3.js).
    Sans effet sur ce qui a déjà sa marge (corps, grille de champs, libellé : leur règle l’emporte, celle-ci ne pèse rien),
-   sur l’en-tête et la barre du bas, ni sur un bloc qui contient lui-même un corps (pas de double marge). */
-:where(dialog.modal, dialog.modal > form:first-child) > :where(:not(.modal-head, .modal-actions, .modal-body, .h-dialog-body, .form-grid, label, form:first-child, input, dialog, script, style, template, img, canvas, video, iframe, svg, hr, table, .segmented, [role=tablist], .leaflet-container, .maplibregl-map, .ui-form-errors, :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid))) { padding-left: 20px; padding-right: 20px; }
-:where(dialog.modal, dialog.modal > form:first-child) > :where(.modal-head) + :where(:not(.modal-body, .h-dialog-body, .form-grid, label, input, .leaflet-container, .maplibregl-map, :has(.modal-body, .h-dialog-body, > .form-grid))) { padding-top: 12px; }
+   sur l’en-tête et la barre du bas, ni sur un bloc qui contient lui-même un corps (pas de double marge).
+   Le parent est regardé en premier : le navigateur essaie cette règle sur chaque élément de l’app, elle doit être refusée vite. */
+:where(dialog.modal > *, dialog.modal > form:first-child > *):where(:not(.modal-head, .modal-actions, .modal-body, .h-dialog-body, .form-grid, label, form:first-child, input, dialog, script, style, template, img, canvas, video, iframe, svg, hr, table, .segmented, [role=tablist], .leaflet-container, .maplibregl-map, .ui-form-errors, :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid))) { padding-left: 20px; padding-right: 20px; }
+:where(dialog.modal > .modal-head + *, dialog.modal > form:first-child > .modal-head + *):where(:not(.modal-body, .h-dialog-body, .form-grid, label, input, .leaflet-container, .maplibregl-map, :has(.modal-body, .h-dialog-body, > .form-grid))) { padding-top: 12px; }
 /* un libellé tout simple (le texte, puis son champ) : le texte au-dessus, 4 px, puis le champ — jamais collé à son libellé ;
    un libellé « à côté » (Style [choix]) : 6 px entre les deux */
 :where(.h-dialog-body > label:not([class]), .h-sc-newname, .sc-good label, .h-cmp-right label, .ct-ac > label, .cx-body > label, .h-block-label):where(:not(:has(> input[type=checkbox], > input[type=radio]))) { display: grid; gap: 4px; }

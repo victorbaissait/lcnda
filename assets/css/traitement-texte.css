@@ -148,8 +148,8 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-body .wp-cm.is-cur { background: #ffcf33; }
 .wp-doc.no-comments .wp-body .wp-cm { background: none; border-bottom: 0; }
 .wp-body .wp-read { background: #d8f3dc; }
-::highlight(wp-find) { background-color: var(--wp-find, #ffd84d); color: #111; }
-::highlight(wp-find-cur) { background-color: #ff9632; color: #111; }
+:where(:root[data-marks]) ::highlight(wp-find) { background-color: var(--wp-find, #ffd84d); color: #111; }
+:where(:root[data-marks]) ::highlight(wp-find-cur) { background-color: #ff9632; color: #111; }
 /* marques de mise en forme ¶ */
 .wp-doc.show-marks .wp-body p::after, .wp-doc.show-marks .wp-body h1::after, .wp-doc.show-marks .wp-body h2::after, .wp-doc.show-marks .wp-body h3::after, .wp-doc.show-marks .wp-body h4::after, .wp-doc.show-marks .wp-body h5::after, .wp-doc.show-marks .wp-body h6::after, .wp-doc.show-marks .wp-body li::after { content: '¶'; color: #8aa0c8; font-weight: 400; font-style: normal; margin-left: 2px; }
 /* barre de recherche */
@@ -224,8 +224,8 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 :root[data-theme="dark"] .wp-body .wp-ph { background:#fff3c4; }
 :root[data-theme="dark"] .wp-doc:not(.no-marks) .wp-body .wp-gen { border-color:#c6ccd8; }
 :root[data-theme="dark"] .wp-body .wp-read { background:#d8f3dc; }
-:root[data-theme="dark"] ::highlight(wp-find) { color:#111; }
-:root[data-theme="dark"] ::highlight(wp-find-cur) { color:#111; }
+:root[data-theme="dark"][data-marks] ::highlight(wp-find) { color:#111; }
+:root[data-theme="dark"][data-marks] ::highlight(wp-find-cur) { color:#111; }
 :root[data-theme="dark"] .wp-mini { background:#fff;border:1px solid #c9ced8;color:#333; }
 :root[data-theme="dark"] .wp-mini b { color:#1f3a5f; }
 :root[data-theme="dark"] .wp-tree td { background:#f7f9fc; }

@@ -2,9 +2,9 @@
    docs/design/ranger-ce-que-l-ia-a-trouve.html#trouvailles) et la marque « à vérifier » sur la fiche. Traits noirs nets, coins carrés,
    ombre bleue décalée ; couleurs de l'app, donc le thème sombre suit tout seul. Rien ne déborde à 390 px. */
 .trv, .trv-dlg { --trv-ok: #0b6b34; --trv-ko: #b42318; --trv-att: #a24600; --trv-bl: var(--blue); --trv-bg: var(--card-bg, var(--white)); --trv-dim: var(--paper); --trv-fine: color-mix(in srgb, var(--ink) 25%, transparent); }
-html[data-theme="dark"] :is(.trv, .trv-dlg) { --trv-ok: #5fd68c; --trv-ko: #ff9585; --trv-att: #fbab5c; }
+html[data-theme="dark"] .trv, html[data-theme="dark"] .trv-dlg { --trv-ok: #5fd68c; --trv-ko: #ff9585; --trv-att: #fbab5c; }
 .trv { min-width: 0; max-width: 100%; font-size: 15px; line-height: 1.5; }
-:is(.trv, .trv-dlg) :is(*, *::before, *::after) { box-sizing: border-box; }
+.trv *, .trv-dlg * { box-sizing: border-box; }
 .trv [hidden] { display: none !important; }
 .trv-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .trv-tab { border: 2px solid var(--ink); background: var(--trv-bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; padding: 5px 11px; min-height: 38px; cursor: pointer; }
@@ -12,7 +12,7 @@ html[data-theme="dark"] :is(.trv, .trv-dlg) { --trv-ok: #5fd68c; --trv-ko: #ff95
 .trv-tab:not([aria-pressed="true"]):hover { background: var(--blue-soft); }
 .trv-n { display: inline-block; min-width: 20px; padding: 0 5px; margin-left: 3px; background: var(--ink); color: var(--trv-bg); text-align: center; font-size: 12.5px; }
 .trv-tab[aria-pressed="true"] .trv-n { background: #fff; color: #111; }
-:is(.trv, .trv-dlg) :is(button, a, select, input, textarea, summary, label):focus-visible { outline: 3px solid var(--trv-bl); outline-offset: 2px; }
+.trv :is(button, a, select, input, textarea, summary, label):focus-visible, .trv-dlg :is(button, a, select, input, textarea, summary, label):focus-visible { outline: 3px solid var(--trv-bl); outline-offset: 2px; }
 .trv-card { background: var(--trv-bg); border: 2px solid var(--ink); box-shadow: var(--shadow); padding: 16px 18px; margin: 0 0 24px; min-width: 0; scroll-margin-top: 12px; }
 .trv-card > h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.2; }
 .trv-card h3 { margin: 14px 0 6px; font-size: 16px; }

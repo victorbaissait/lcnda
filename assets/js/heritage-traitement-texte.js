@@ -68,7 +68,9 @@
     }
     /** Le HTML reçu → un HTML sûr. paste : '' (fichier ou base), 'word', 'gdocs', 'web'. Rend {html, dropped} */
     function cleanHtml(html, {paste = ''} = {}) {
-        const doc = new DOMParser().parseFromString(`<!doctype html><body><div id="wp-root">${String(html || '').slice(0, 30000000)}</div></body>`, 'text/html');
+        // (un « onclick=… » collé est bloqué par le navigateur, puis retiré plus bas ; l’ôter dès maintenant évite un message d’erreur à chaque collage)
+        const brut = String(html || '').slice(0, 30000000), code = paste ? brut.replace(/<[a-z][^<>]*>/gi, t => t.replace(/\son[a-z]+\s*=/gi, ' data-wp-ote=')) : brut;
+        const doc = new DOMParser().parseFromString(`<!doctype html><body><div id="wp-root">${code}</div></body>`, 'text/html');
         const root = doc.getElementById('wp-root'); let dropped = 0, extImg = 0;
         // Word : les listes sont des paragraphes « mso-list » avec une puce écrite dans une petite zone à ignorer
         if (paste === 'word') root.querySelectorAll('p[style*="mso-list"], li[style*="mso-list"]').forEach(p => {
@@ -238,7 +240,7 @@
     Object.assign(Editor.prototype, {
         open() {
             const U = UI(), dlg = this.dlg = document.createElement('dialog');
-            dlg.className = 'modal wp-dlg'; dlg.dataset.ownClose = '1'; dlg.dataset.noFoot = '1'; dlg.setAttribute('data-no-foot', '');
+            dlg.className = 'modal wp-dlg'; dlg.dataset.ownClose = '1'; dlg.dataset.noFoot = '1'; dlg.setAttribute('data-no-foot', ''); dlg.setAttribute('aria-label', i18n('Traitement de texte'));
             const top = U.editorTopbar({icon: '📝', name: this.name, nameAttrs: 'data-wp-name', menus: [{html: `<nav class="wp-menus">${menusHtml()}</nav>`}], undo: true, status: this.id && !this.dirty ? 'saved' : '',
                 buttons: {customize: ext.tbButton ? {html: i18n('⚙️ Personnaliser'), attrs: 'data-tb-config="textdoc"'} : null, export: {attrs: 'data-wp-cmd="export"', title: i18n('Word (.docx), LibreOffice (.odt), PDF, RTF, Markdown, texte, HTML, impression')}, save: {attrs: 'data-wp-cmd="save"'}, full: ext.fullButton ? {attrs: 'data-full-toggle="textdoc"', title: i18n('Plein écran (⛶)')} : null, close: {attrs: 'data-wp-cmd="close"'}}});
             dlg.innerHTML = `<div class="wp${pref('ribbon', false) ? ' is-ribbon' : ''}">${top}${toolsHtml()}

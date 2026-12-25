@@ -250,7 +250,7 @@
             },
             showFound(scroll = true) {
                 const n = this.$('[data-wp-findbar] [data-f="n"]'), f = this.found || [];
-                try { if (window.CSS?.highlights) { CSS.highlights.set('wp-find', new Highlight(...f.map(x => x.r))); CSS.highlights.set('wp-find-cur', new Highlight(...(f[this.foundAt] ? [f[this.foundAt].r] : []))); } } catch (_) {}
+                try { if (window.CSS?.highlights) { CSS.highlights.set('wp-find', new Highlight(...f.map(x => x.r))); CSS.highlights.set('wp-find-cur', new Highlight(...(f[this.foundAt] ? [f[this.foundAt].r] : []))); document.documentElement.toggleAttribute('data-marks', true); } } catch (_) {}
                 if (n) n.textContent = f.length ? `${(this.foundAt || 0) + 1} / ${f.length}` : (this.findRx() ? i18n('Rien trouvé') : '');
                 const cur = f[this.foundAt]; if (cur && scroll) { const rc = cur.r.getBoundingClientRect(), vp = this.scroll.getBoundingClientRect(); if (rc.top < vp.top + 30 || rc.bottom > vp.bottom - 30) this.scroll.scrollTop += rc.top - vp.top - vp.height / 3; }
                 this.$$('[data-nav-f]').forEach(b => b.classList.toggle('is-active', Number(b.dataset.navF) === this.foundAt));
@@ -278,7 +278,7 @@
         try {
             switch (c) {
                 case 'find': return ed.openFind(false); case 'replace': return ed.openFind(true);
-                case 'findclose': { ed.$('[data-wp-findbar]').hidden = true; try { CSS.highlights?.delete('wp-find'); CSS.highlights?.delete('wp-find-cur'); } catch (_) {} ed.found = []; ed.paintNav(); return ed.focusBack(); }
+                case 'findclose': { ed.$('[data-wp-findbar]').hidden = true; try { CSS.highlights?.delete('wp-find'); CSS.highlights?.delete('wp-find-cur'); document.documentElement.toggleAttribute('data-marks', CSS.highlights?.size > 0); } catch (_) {} ed.found = []; ed.paintNav(); return ed.focusBack(); }
                 case 'goto': { const n = await A().askText({title: i18n('Aller à la page'), message: i18n('Numéro de la page (1 à {n}) :', {n: String(ed.totalPages || 1)}), value: '1', okLabel: i18n('Aller')}); if (n) ed.gotoPage(clamp(n, 1, ed.totalPages || 1)); return; }
                 case 'image': return insertImage(ed, arg);
                 case 'table': return insertTable(ed);

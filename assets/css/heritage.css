@@ -221,8 +221,8 @@ body.is-kiosk [data-h-voyage-edit],body.is-kiosk [data-h-placement-edit],body.is
 :root[data-theme="dark"] .button.secondary.danger{background:var(--white);color:#ff6b6b;border-color:#ff6b6b}
 
 /* ⌘F : toutes les occurrences surlignées, l'occurrence courante en orange */
-::highlight(lcnda-find){background:#ffe08a;color:#111}
-::highlight(lcnda-find-current){background:#ff9a3c;color:#111}
+:where(:root[data-marks]) ::highlight(lcnda-find){background:#ffe08a;color:#111}
+:where(:root[data-marks]) ::highlight(lcnda-find-current){background:#ff9a3c;color:#111}
 .find-bar-count{color:var(--muted) !important;min-width:4.5em;text-align:right}
 .find-bar-count.is-none{color:#b03a2e !important}
 
@@ -5580,8 +5580,8 @@ dialog.modal.h-lot > .modal-actions { position:sticky; bottom:0; z-index:5; back
 :root[data-theme="dark"] .collection-kind.is-warn{color:#f4b99a}
 :root[data-theme="dark"] #kiosk-banner .button{background:#212121;color:#f0f0f0}
 :root[data-theme="dark"] .h-cite-text mark{color:#f0f0f0}
-:root[data-theme="dark"] ::highlight(lcnda-find){color:#f0f0f0}
-:root[data-theme="dark"] ::highlight(lcnda-find-current){color:#f0f0f0}
+:root[data-theme="dark"][data-marks] ::highlight(lcnda-find){color:#f0f0f0}
+:root[data-theme="dark"][data-marks] ::highlight(lcnda-find-current){color:#f0f0f0}
 :root[data-theme="dark"] .h-question-homonyms{border:1px solid #4c4c4c}
 :root[data-theme="dark"] .h-lang-x{color:#e9a5ac}
 :root[data-theme="dark"] .h-badge.is-ok{color:#b2dcb4}

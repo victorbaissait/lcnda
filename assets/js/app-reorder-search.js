@@ -108,7 +108,7 @@
     let lastFocus = null; // la dernière case où l'on a mis le curseur (une page redessinée l'enlève sans prévenir)
     document.addEventListener('focusin', e => { lastFocus = e.target; }, true);
     const HL = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
-    const paintMarks = () => { if (!HL) return; const rs = [...live].flatMap(c => c.marks); if (rs.length) CSS.highlights.set('lc-reorder', new Highlight(...rs)); else CSS.highlights.delete('lc-reorder'); };
+    const paintMarks = () => { if (!HL) return; const rs = [...live].flatMap(c => c.marks); if (rs.length) CSS.highlights.set('lc-reorder', new Highlight(...rs)); else CSS.highlights.delete('lc-reorder'); document.documentElement.toggleAttribute('data-marks', CSS.highlights.size > 0); };
     const out = (el, on) => { if (el.hasAttribute('data-lrs-out') !== on) el.toggleAttribute('data-lrs-out', on); };
     const STUCK = '.modal-head, .ui-l6, .tool-strip'; // ce qui peut rester collé en haut, au-dessus de la case
     const solid = c => !!c && !/^rgba|\/|transparent/.test(c); // une couleur qui ne laisse rien voir derrière
@@ -178,7 +178,7 @@
         /** again : la liste vient d'être redessinée, rien ne bouge à l'écran */
         set({q = this.q, st = this.st} = {}, again = false) {
             if (q === this.q && st === this.st) return;
-            const was = this.active; this.q = q; this.st = st; this.kept.clear();
+            const was = this.active; this.q = q; this.st = st; this.kept.clear(); if (!again) this.page = location.hash;
             if (this.input.value !== q) { this.input.value = q; this.input.closest('.ui-search')?.classList.toggle('has-value', !!q); }
             this.apply(); if (again) return;
             const sc = moverOf(this.bar), b = this.bar.getBoundingClientRect(), {top, bottom} = edges(sc);
@@ -242,7 +242,8 @@
         const now = Date.now();
         [...live].forEach(c => { if (c.list.isConnected && c.bar.isConnected) return;
             if (c.list.isConnected) { c.list.before(c.bar); return; } // (la barre seule a été enlevée)
-            c.stop(); if (c.active || c.input === lastFocus) gone.push({c, at: now, scope: c.scope, focus: c.input === lastFocus && (document.activeElement === document.body || !document.activeElement || document.activeElement.matches('dialog')), caret: c.input.selectionStart}); c.bar.remove(); });
+            const left = c.page !== undefined && c.page !== location.hash; // (partie sur une autre page : le mot cherché ne la suit pas)
+            c.stop(); if (!left && (c.active || c.input === lastFocus)) gone.push({c, at: now, scope: c.scope, focus: c.input === lastFocus && (document.activeElement === document.body || !document.activeElement || document.activeElement.matches('dialog')), caret: c.input.selectionStart}); c.bar.remove(); });
         gone = gone.filter(g => now - g.at < 4000 && (g.scope.isConnected || g.scope === document.body));
         const seen = new Map();
         const lists = [...document.querySelectorAll(ALL)]; // (une seule lecture de la page pour toutes les règles)
@@ -254,7 +255,7 @@
             const old = gone.find(g => g.c.o.id === k && g.c.ord === ord && g.scope === scope);
             if (!old && list.querySelectorAll(rule.row).length < (rule.min || MIN)) return;
             const c = new Search(list, rule); c.ord = ord; c.scope = scope;
-            if (old) { gone.splice(gone.indexOf(old), 1); c.set({q: old.c.q, st: old.c.st}, true); old.c.kept.forEach(x => c.kept.add(x)); c.apply(); c.spot = old.c.spot; c.hold();
+            if (old) { gone.splice(gone.indexOf(old), 1); c.set({q: old.c.q, st: old.c.st}, true); c.page = old.c.page; old.c.kept.forEach(x => c.kept.add(x)); c.apply(); c.spot = old.c.spot; c.hold();
                 if (old.focus && !c.bar.hidden) { c.input.focus({preventScroll: true}); try { c.input.setSelectionRange(old.caret, old.caret); } catch (_) {} } }
         }));
         paintMarks();

@@ -380,3 +380,21 @@ Cartes et fonds de carte 9,9 → 4,1 s (machine d'essai chargée ; les rapports 
 
 Essai : `tests/test-memoire-pages.js` (six pages de Réglages, l'éditeur de diagrammes, le dessin vectoriel et la retouche ouverts et refermés :
 rien ne reste).
+
+## 7ᵉ passe (2026-12-25) : les règles de style qui pesaient sur tous les écrans
+
+Le nombre de feuilles a doublé depuis la 0.11.0 ; un clic dans les Réglages passait surtout du temps à **recalculer les styles**. En pesant
+les règles une par une (éteindre une règle, redessiner la même page, comparer), une douzaine coûtait presque tout. Elles disent la même chose
+qu'avant, écrites autrement : 29 124 éléments comparés au clair à 1440 px et 26 214 au sombre à 390 px, aucun ne change.
+
+| Ce qui pèse | Comment l'écrire |
+|---|---|
+| `::highlight(nom) {…}` tout seul s'applique à **tous** les éléments de la page, même quand rien n'est surligné. | `:where(:root[data-marks]) ::highlight(nom)` ; le code qui pose ou retire un surlignage tient l'attribut à jour : `document.documentElement.toggleAttribute('data-marks', CSS.highlights.size > 0)`. |
+| Une règle qui finit par une longue liste `:not(…)` et ne regarde le parent qu'en dernier est essayée sur chaque élément. | Le parent d'abord : `:where(PARENT > *):where(:not(…))`. |
+| `:is(.a, .b) *` ou `:is(.a, .b) X` : le navigateur ne peut pas écarter l'élément d'après ses ancêtres. | `.a X, .b X`. |
+
+Ce qui ne sert à rien (essayé, mesuré deux fois) : réécrire une par une les longues listes `:is(.a, .b, .c…)` de classes. Et ne jamais poser
+une **classe** sur `<html>` ou `<body>` dans un geste fréquent : des règles qui lisent l'attribut `class` font alors tout recalculer.
+
+Mesures (machine d'essai, la même page, anciennes et nouvelles règles en alternance) : styles de toute la page 183 → 140 ms ; un clic dans
+« Sections et blocs » : 891 → 551 ms de styles.

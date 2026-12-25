@@ -32,7 +32,8 @@
     const visible = el => !!(el && el.isConnected && el.getClientRects().length && !el.closest('[hidden], [inert]'));
     function nameDialog(d) {
         if (!d || d.hasAttribute('aria-label') || d.hasAttribute('aria-labelledby')) return;
-        const h = d.querySelector('h1, h2, h3, .modal-head strong, legend'); const txt = clean(h?.textContent);
+        // (un titre écrit par la personne, dans une zone qu’on modifie, n’est pas celui de la fenêtre : la marque resterait dans son texte)
+        const h = [...d.querySelectorAll('h1, h2, h3, .modal-head strong, legend')].find(x => !x.closest('[contenteditable]')); const txt = clean(h?.textContent);
         if (!h || !txt) return;
         if (!h.id) h.id = `lc-dlg-t${++uid}`;
         d.setAttribute('aria-labelledby', h.id);

@@ -15,8 +15,8 @@
 .lc-rs-bar .lc-rs-seg small { font-weight: 400; font-size: 11px; }
 .lc-rs-bar > .lc-rs-note { margin: 0; font-size: 12.5px; }
 .lc-rs-bar > .lc-rs-empty { margin: 0; }
-::highlight(lc-reorder) { background-color: #fff1a8; color: #111; }
-:root[data-theme="dark"]::highlight(lc-reorder), :root[data-theme="dark"] *::highlight(lc-reorder) { background-color: #6b5a00; color: #fff; }
+:where(:root[data-marks]) ::highlight(lc-reorder) { background-color: #fff1a8; color: #111; }
+:root[data-theme="dark"][data-marks] ::highlight(lc-reorder) { background-color: #6b5a00; color: #fff; }
 /* pendant une recherche : ↑ ↓ toujours là, ⠿ en pause ; la vraie place devant une ligne sans numéro */
 .lc-rs-on .ord-arrow { display: inline-flex !important; }
 .lc-rs-on [class*="-grip"] { cursor: not-allowed !important; opacity: .45; }

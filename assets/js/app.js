@@ -5641,6 +5641,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         CSS.highlights.delete('lcnda-find');CSS.highlights.delete('lcnda-find-current');
         if(findState.ranges.length)CSS.highlights.set('lcnda-find',new Highlight(...findState.ranges));
         const cur=findState.ranges[findState.index];if(cur){CSS.highlights.set('lcnda-find-current',new Highlight(cur));const el=cur.startContainer.parentElement;el?.scrollIntoView({block:'center',behavior:'smooth'});}
+        document.documentElement.toggleAttribute('data-marks',CSS.highlights.size>0); // (les couleurs du surlignage ne pèsent sur la page que pendant une recherche)
     }
     function openFindBar(){
         let bar=$('#find-bar');
