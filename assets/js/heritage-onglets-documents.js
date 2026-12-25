@@ -115,10 +115,10 @@
         {id: 'from', group: 'Année', label: 'À partir de', type: 'text', placeholder: 'ex. 1900', chipPrefix: 'Depuis'},
         {id: 'to', group: 'Année', label: 'Jusqu’à', type: 'text', placeholder: 'ex. 1920', chipPrefix: 'Jusqu’à'},
         {id: 'akind', label: 'Sorte d’acte', type: 'check', options: AKINDS.map(([k, l]) => [k, l])},
-        {id: 'place', group: 'Lieu', label: 'Ville ou lieu', type: 'place', placeholder: 'ex. Sancoins', chipPrefix: 'Lieu :'},
+        {id: 'place', group: 'Lieu', label: 'Ville ou lieu', type: 'place', placeholder: 'ex. Treignac', chipPrefix: 'Lieu :'},
         {id: 'km', group: 'Lieu', label: 'Dans un rayon de (km)', type: 'text', placeholder: 'ex. 20 (vide : le lieu seul)', chip: v => (kmOf(v) ? T('à {n} km autour', {n: String(kmOf(v))}) : '')},
         {id: 'rec', group: 'Recueil', label: 'Recueil', type: 'radio', options: [['', 'Tous'], ['in', '📚 Dans un recueil'], ['out', 'Dans aucun recueil']], dflt: ''},
-        {id: 'recname', group: 'Recueil', label: 'Nom du recueil', type: 'text', placeholder: 'ex. Registre de Sancoins', chipPrefix: '📚'},
+        {id: 'recname', group: 'Recueil', label: 'Nom du recueil', type: 'text', placeholder: 'ex. Registre de Treignac', chipPrefix: '📚'},
         {id: 'person', label: 'Personne', type: 'person', chipPrefix: 'Avec'},
         {id: 'loose', label: 'Rangement', type: 'check', text: 'Rattachés à aucune fiche', chipLabel: 'Sans fiche'}];
     /* 📜 la sorte d'acte : celle choisie dans l'Atelier, sinon devinée d'après le titre (« Naissance de… ») */

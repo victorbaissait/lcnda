@@ -7,9 +7,9 @@ Choisis au moins un document. ¦ Vyber aspoň jeden dokument. ¦ Välj minst ett
 📚 Faire le recueil ¦ 📚 Vytvořit sborník ¦ 📚 Skapa samlingen ¦ 📚 Lav samlingen
 Les documents restent à leur place dans Documents : le recueil les regroupe, il ne les déplace pas. Un document en plusieurs pages y entre avec toutes ses pages. ¦ Dokumenty zůstávají na svém místě v Dokumentech: sborník je seskupuje, nepřesouvá je. Dokument o více stranách do něj vstoupí se všemi svými stranami. ¦ Dokumenten stannar på sin plats i Dokument: samlingen grupperar dem, den flyttar dem inte. Ett dokument med flera sidor kommer med alla sina sidor. ¦ Dokumenterne bliver på deres plads i Dokumenter: samlingen samler dem, den flytter dem ikke. Et dokument med flere sider kommer med alle sine sider.
 Nom du recueil ¦ Název sborníku ¦ Samlingens namn ¦ Samlingens navn
-ex. Registre de Sancoins, 1870-1872 ¦ např. Matrika ze Sancoins, 1870-1872 ¦ t.ex. Register från Sancoins, 1870-1872 ¦ f.eks. Register fra Sancoins, 1870-1872
+ex. Registre de Treignac, 1870-1872 ¦ např. Matrika ze Treignac, 1870-1872 ¦ t.ex. Register från Treignac, 1870-1872 ¦ f.eks. Register fra Treignac, 1870-1872
 ex. 3 E 1234 ¦ např. 3 E 1234 ¦ t.ex. 3 E 1234 ¦ f.eks. 3 E 1234
-ex. Sancoins ¦ např. Sancoins ¦ t.ex. Sancoins ¦ f.eks. Sancoins
+ex. Treignac ¦ např. Treignac ¦ t.ex. Treignac ¦ f.eks. Treignac
 ex. 1870-1872 ¦ např. 1870-1872 ¦ t.ex. 1870-1872 ¦ f.eks. 1870-1872
 L’ordre des pages ¦ Pořadí stran ¦ Sidornas ordning ¦ Sidernes rækkefølge
 glisse ⠿ ou utilise ↑ ↓ ¦ přetáhni ⠿ nebo použij ↑ ↓ ¦ dra ⠿ eller använd ↑ ↓ ¦ træk ⠿ eller brug ↑ ↓
@@ -45,7 +45,7 @@ Les recueils ne sont pas encore chargés : réessaie dans un instant. ¦ Sborní
 Ville ou lieu ¦ Město nebo místo ¦ Stad eller plats ¦ By eller sted
 Dans un rayon de (km) ¦ V okruhu (km) ¦ Inom en radie av (km) ¦ Inden for en radius af (km)
 ex. 20 (vide : le lieu seul) ¦ např. 20 (prázdné: jen to místo) ¦ t.ex. 20 (tomt: bara platsen) ¦ f.eks. 20 (tomt: kun stedet)
-ex. Registre de Sancoins ¦ např. Matrika ze Sancoins ¦ t.ex. Register från Sancoins ¦ f.eks. Register fra Sancoins
+ex. Registre de Treignac ¦ např. Matrika ze Treignac ¦ t.ex. Register från Treignac ¦ f.eks. Register fra Treignac
 Actes de notoriété ¦ Akty notoriety ¦ Notorietetshandlingar ¦ Notorietetsakter
 Documents militaires ¦ Vojenské dokumenty ¦ Militära dokument ¦ Militære dokumenter
 📚 Dans un recueil ¦ 📚 Ve sborníku ¦ 📚 I en samling ¦ 📚 I en samling

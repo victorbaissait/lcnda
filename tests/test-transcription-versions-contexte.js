@@ -30,11 +30,11 @@ const appRoot = path.resolve(__dirname, '..');
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }
 
-const LINES = ['L’an mil huit cent treize, le douze octobre,', 'par devant nous juge de paix du canton de Treignac', 'a comparu Gaspard Mazaud, cultivateur,', 'demeurant au village du Puy, lequel nous',
+const LINES = ['L’an mil huit cent treize, le douze octobre,', 'par devant nous juge de paix du canton de Treignac', 'a comparu Bernard Mazaud, cultivateur,', 'demeurant au village du Puy, lequel nous',
     'a dit vouloir contracter mariage avec', 'Catherine Lacombe, fille de Pierre et de', 'feue Marie Durand, et ne pouvoir représenter son acte de naissance.'];
 const BODY = LINES.join('\n') + '\n';
 const VLINES = LINES.map(l => l.replace('Mazaud', 'Mazaut').replace('douze', 'XII')), VBODY = VLINES.join('\n') + '\n'; // ✎ une lecture de 7 lignes (autant que les zones)
-const AI_TEXT = ['L’an mil huit cent treize, le douze octobre,', 'par devant nous juge de paix du canton de Treignac', 'a comparu Gaspard Mazand [?], cultivateur,'];
+const AI_TEXT = ['L’an mil huit cent treize, le douze octobre,', 'par devant nous juge de paix du canton de Treignac', 'a comparu Bernard Mazand [?], cultivateur,'];
 /* ─── l'image : 1000 × 400, sept bandes d'écriture ─── */
 const W = 1000, H = 400, px = new Uint8Array(W * H).fill(225);
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -57,7 +57,7 @@ async function browserPart(out) {
     const people = JSON.parse(php(String.raw`require 'lib/paths.php'; $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
 require 'lib/bootstrap.php'; require 'tests/api_functions.php'; require_once 'lib/imports_plus.php'; $pdo = db();
 $P = fn($f, $l, $g) => (int) save_person($pdo, ['first_name' => $f, 'last_name' => $l, 'gender' => $g])['id'];
-$g = $P('Gaspard', 'MAZAUD', 'male'); $c = $P('Catherine', 'LACOMBE', 'female'); $pi = $P('Pierre', 'LACOMBE', 'male'); $m = $P('Marie', 'DURAND', 'female');
+$g = $P('Bernard', 'MAZAUD', 'male'); $c = $P('Catherine', 'LACOMBE', 'female'); $pi = $P('Pierre', 'LACOMBE', 'male'); $m = $P('Marie', 'DURAND', 'female');
 $pdo->exec("UPDATE persons SET is_start=1 WHERE id=$g");
 $pdo->prepare("INSERT INTO name_variants(person_id, last_name) VALUES(?, 'Mazaut')")->execute([$g]); $pdo->prepare("INSERT INTO name_variants(person_id, last_name) VALUES(?, 'La Combe')")->execute([$c]);
 $pdo->exec("INSERT INTO places(name) VALUES('Treignac')"); $pl = (int) $pdo->lastInsertId();
@@ -69,9 +69,9 @@ $pdo->prepare("INSERT INTO events(scope, person_id, event_type_id, description) 
 $pdo->exec("INSERT INTO media(title, media_type, filename) VALUES('Notoriété Mazaud', 'image', 'notoriete-mazaud.png')");
 act_transcriptions_ensure($pdo);
 $body = getenv('TX_BODY'); $zones = json_decode(getenv('TX_ZONES'), true);
-$s = mb_strpos($body, 'Gaspard Mazaud'); $s2 = mb_strpos($body, 'Catherine Lacombe');
-$data = ['zones' => $zones, 'people' => [['name' => 'Gaspard Mazaud', 'role' => 'sujet', 'person_id' => $g, 's' => $s, 'e' => $s + 14], ['name' => 'Catherine Lacombe', 'role' => '', 'person_id' => $c, 's' => $s2, 'e' => $s2 + 17]], 'status' => 'doing'];
-$pdo->prepare("INSERT INTO act_transcriptions(title, kind, media_id, date_text, place, body, data_json) VALUES('Acte de notoriété de Gaspard MAZAUD', 'notoriete', 1, '12 oct. 1813', 'Treignac', ?, ?)")->execute([$body, json_encode($data, JSON_UNESCAPED_UNICODE)]);
+$s = mb_strpos($body, 'Bernard Mazaud'); $s2 = mb_strpos($body, 'Catherine Lacombe');
+$data = ['zones' => $zones, 'people' => [['name' => 'Bernard Mazaud', 'role' => 'sujet', 'person_id' => $g, 's' => $s, 'e' => $s + 14], ['name' => 'Catherine Lacombe', 'role' => '', 'person_id' => $c, 's' => $s2, 'e' => $s2 + 17]], 'status' => 'doing'];
+$pdo->prepare("INSERT INTO act_transcriptions(title, kind, media_id, date_text, place, body, data_json) VALUES('Acte de notoriété de Bernard MAZAUD', 'notoriete', 1, '12 oct. 1813', 'Treignac', ?, ?)")->execute([$body, json_encode($data, JSON_UNESCAPED_UNICODE)]);
 echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stringify(ZONES) }));
     out.people = people;
     const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -118,7 +118,7 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-gab-tab="gab"]')?.click()); await sleep(400);
         out.whyGab = await p.evaluate(() => { const s = document.querySelector('dialog.h-tx-dlg [data-gab-box] [data-tx-why-k]'); return s ? s.value : null; });
         await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-gab-tab="found"]')?.click());
-        // sur la fiche de Gaspard (bloc « 📜 Actes et transcriptions ») et sur la page du document
+        // sur la fiche de Bernard (bloc « 📜 Actes et transcriptions ») et sur la page du document
         const actsG = JSON.parse(php(String.raw`require 'lib/bootstrap.php'; echo json_encode(act_transcriptions_for_person(db(), (int) getenv('PID')), JSON_UNESCAPED_UNICODE);`, { PID: String(people.g) }));
         out.ficheHtml = await p.evaluate(([acts, pid]) => window.LCNDA_EXT.personBlocks.acts(0, { heritage: { acts }, person: { id: pid } }), [actsG, people.g]);
         const actsM = JSON.parse(php(String.raw`require 'lib/bootstrap.php'; echo json_encode(act_transcriptions_for_media(db(), 1), JSON_UNESCAPED_UNICODE);`));
@@ -128,13 +128,13 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         const selectWords = (needle, len) => p.evaluate(([n, l]) => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); const s = a.value.indexOf(n); a.focus(); a.setSelectionRange(s, s + (l || n.length)); a.dispatchEvent(new Event('select')); }, [needle, len || 0]);
         const boxes = () => p.evaluate(() => [...document.querySelectorAll('dialog.h-tx-dlg [data-tx-words] rect')].map(r => ({ kind: r.dataset.txWbox, x: +r.getAttribute('x'), y: +r.getAttribute('y'), w: +r.getAttribute('width'), h: +r.getAttribute('height'), stroke: r.getAttribute('stroke') })).concat([]));
         const label = () => p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-words] text')?.textContent || '');
-        await selectWords('Gaspard Mazaud'); await sleep(150);
+        await selectWords('Bernard Mazaud'); await sleep(150);
         out.box1 = await boxes(); out.label1 = await label(); if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await p.screenshot({ path: path.join(process.env.SHOTS, 'mots.png') }); }
         await selectWords('village'); await sleep(150);
         out.boxExact = await boxes(); out.labelExact = await label();
-        await selectWords('Gaspard Mazaud, cultivateur,\ndemeurant'); await sleep(150);
+        await selectWords('Bernard Mazaud, cultivateur,\ndemeurant'); await sleep(150);
         out.boxMulti = await boxes();
-        await selectWords('Gaspard Mazaud'); await sleep(100);
+        await selectWords('Bernard Mazaud'); await sleep(100);
         out.colorDefault = await p.evaluate(() => ({ on: document.querySelector('dialog.h-tx-dlg [data-tx-wcol].is-on')?.dataset.txWcol, n: document.querySelectorAll('dialog.h-tx-dlg [data-tx-wcol]').length }));
         await p.click('dialog.h-tx-dlg [data-tx-wcol="#e03131"]'); await sleep(150);
         out.boxRed = await boxes(); out.colorStored = await p.evaluate(() => localStorage.getItem('genealogie-htr-word-color'));
@@ -146,7 +146,7 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         const shot = async n => { if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await p.screenshot({ path: path.join(process.env.SHOTS, n) }); } };
         await shot('aider-ia.png');
         out.iaPeople = await p.evaluate(() => document.querySelector('dialog[open] .h-ia-pers').textContent.replace(/\s+/g, ' '));
-        await p.fill('dialog[open] [data-ia-about]', 'Acte de notoriété de Gaspard MAZAUD pour prouver qu’il est célibataire en vue de son mariage avec Catherine LACOMBE');
+        await p.fill('dialog[open] [data-ia-about]', 'Acte de notoriété de Bernard MAZAUD pour prouver qu’il est célibataire en vue de son mariage avec Catherine LACOMBE');
         await p.evaluate(() => { document.querySelector('dialog[open] [data-ia-sentbox]').open = true; });
         await p.waitForFunction(() => /Catherine LACOMBE/.test(document.querySelector('dialog[open] [data-ia-sent]')?.textContent || '') && /célibataire/.test(document.querySelector('dialog[open] [data-ia-sent]').textContent), null, { timeout: 10000 });
         out.sentShown = await p.evaluate(() => document.querySelector('dialog[open] [data-ia-sent]').textContent);
@@ -309,7 +309,7 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         // la couleur retenue après avoir fermé et rouvert l'Atelier
         await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-cmd="save"]').click()); await sleep(700);
         await closeAct(); await openAct();
-        await selectWords('Gaspard Mazaud'); await sleep(150);
+        await selectWords('Bernard Mazaud'); await sleep(150);
         out.colorReopen = await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-wcol].is-on')?.dataset.txWcol);
         out.boxReopen = await boxes();
         out.whyReopen = await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-whyrow] [data-tx-why-k]')?.value);
@@ -341,8 +341,8 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         ['🔦 des mots choisis : un cadre ≈ dans la bande de leur ligne, plus serré qu’elle, au bon endroit', () => {
             assert.equal(out.box1.length, 1); const b = out.box1[0], Z = z(2);
             assert.equal(b.kind, 'est'); assert.ok(b.y > Z.y && b.y + b.h < Z.y + Z.h, JSON.stringify(b)); assert.ok(b.x >= Z.x && b.x + b.w <= Z.x + Z.w); assert.ok(b.w < Z.w / 2);
-            const at = LINES[2].indexOf('Gaspard') / LINES[2].length; assert.ok(Math.abs((b.x - Z.x) / Z.w - at) < .02, `${(b.x - Z.x) / Z.w} ≠ ${at}`);
-            assert.match(out.label1, /^≈ « Gaspard Mazaud »$/); }],
+            const at = LINES[2].indexOf('Bernard') / LINES[2].length; assert.ok(Math.abs((b.x - Z.x) / Z.w - at) < .02, `${(b.x - Z.x) / Z.w} ≠ ${at}`);
+            assert.match(out.label1, /^≈ « Bernard Mazaud »$/); }],
         ['🔦 exact quand la lecture a donné la place de chaque mot (sans ≈)', () => {
             const wb = z(3).wb[2]; assert.equal(out.boxExact.length, 1); assert.equal(out.boxExact[0].kind, 'exact'); assert.equal(out.boxExact[0].x, wb[2]); assert.equal(out.boxExact[0].w, wb[3] - wb[2]);
             assert.match(out.labelExact, /^« village »$/); }],
@@ -354,13 +354,13 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         ['🧠 Aider l’IA : les indices de la base, cochés comme conseillé (événement, noms, lieux, pourquoi ; pas parents ni métiers)', () => {
             const H = Object.fromEntries(out.hints.map(h => [h.key, h]));
             assert.ok(H.marriage && H.names && H.places && H.parents && H.jobs && H.reason, JSON.stringify(out.hints.map(h => h.key)));
-            assert.match(H.marriage.text, /Gaspard MAZAUD × Catherine LACOMBE, 1813, Treignac/); assert.match(H.names.text, /MAZAUD, Mazaud, Mazaut/); assert.match(H.names.text, /La Combe/); assert.match(H.places.text, /Treignac/);
+            assert.match(H.marriage.text, /Bernard MAZAUD × Catherine LACOMBE, 1813, Treignac/); assert.match(H.names.text, /MAZAUD, Mazaud, Mazaut/); assert.match(H.names.text, /La Combe/); assert.match(H.places.text, /Treignac/);
             assert.match(H.parents.text, /Pierre LACOMBE et Marie DURAND/); assert.match(H.jobs.text, /cultivateur/);
             assert.deepEqual([H.reason.on, H.marriage.on, H.names.on, H.places.on, H.parents.on, H.jobs.on], [true, true, true, true, false, false]);
-            assert.match(out.iaPeople, /Gaspard Mazaud/); assert.match(out.iaCount, /^4 indices cochés/); }],
+            assert.match(out.iaPeople, /Bernard Mazaud/); assert.match(out.iaCount, /^4 indices cochés/); }],
         ['🧠 le texte envoyé se voit tel quel : document, de quoi il parle, indices cochés, règle « rien inventer », mot douteux [?]', () => {
-            const s = out.sentShown; assert.match(s, /Document : Acte de notoriété de Gaspard MAZAUD — Acte de notoriété \(12 oct\. 1813, Treignac\)/); assert.match(s, /De quoi il parle : Acte de notoriété de Gaspard MAZAUD pour prouver qu’il est célibataire/);
-            assert.match(s, /- mariage connu : Gaspard MAZAUD × Catherine LACOMBE, 1813, Treignac/); assert.match(s, /- façons d’écrire : MAZAUD, Mazaud, Mazaut/); assert.match(s, /- pourquoi cet acte : remplacer un acte de naissance perdu/);
+            const s = out.sentShown; assert.match(s, /Document : Acte de notoriété de Bernard MAZAUD — Acte de notoriété \(12 oct\. 1813, Treignac\)/); assert.match(s, /De quoi il parle : Acte de notoriété de Bernard MAZAUD pour prouver qu’il est célibataire/);
+            assert.match(s, /- mariage connu : Bernard MAZAUD × Catherine LACOMBE, 1813, Treignac/); assert.match(s, /- façons d’écrire : MAZAUD, Mazaud, Mazaut/); assert.match(s, /- pourquoi cet acte : remplacer un acte de naissance perdu/);
             assert.match(s, /N'ajoute jamais un nom/); assert.match(s, /marque-le \[\?\] même s'il ressemble à un indice/); assert.doesNotMatch(s, /cultivateur|Pierre LACOMBE et Marie/); }],
         ['⚙️ option avancée : la consigne d’origine montrée (« {langue} »), modifiée → le texte envoyé change ; ↺ Réinitialiser la remet', () => {
             assert.match(out.cs0.text, /^Tu es paléographe/); assert.match(out.cs0.text, /\(langue : \{langue\}\)/); assert.equal(out.cs0.val, ''); assert.equal(out.cs0.state, '');
@@ -386,7 +386,7 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         ['🕘 la lecture garde le modèle, l’image envoyée, la partie lue et le nombre d’indices', () => {
             const v = out.list1.find(x => /^deep:/.test(x.source)); assert.deepEqual(v.meta, { model: 'qwen3-vl:8b-instruct', img: 'auto', part: 'page', hints: 4 }); }],
         ['🕘 un clic : l’aperçu en lecture seule (mots douteux soulignés), « Utiliser cette version », « Comparer avec ma version », « Fermer »', () => {
-            const v = out.prev; assert.equal(v.hidden, false); assert.equal(v.dim, true); assert.match(v.ro, /Gaspard Mazand/); assert.equal(v.doubt, 1);
+            const v = out.prev; assert.equal(v.hidden, false); assert.equal(v.dim, true); assert.match(v.ro, /Bernard Mazand/); assert.equal(v.doubt, 1);
             assert.ok(v.btns.some(b => /Utiliser cette version/.test(b)) && v.btns.some(b => /Comparer avec ma version/.test(b)) && v.btns.some(b => /Fermer/.test(b)), v.btns.join(' | ')); assert.match(v.meta, /qwen3-vl 8b/); }],
         ['🕘 « ⚖️ Comparer avec ma version » ouvre « Comparer les lectures » avec ces deux lectures cochées', () => {
             const aiId = out.list1.find(x => /^deep:/.test(x.source)).id; assert.deepEqual(out.cmp.sort((a, b) => a - b), [0, aiId]); }],
@@ -394,7 +394,7 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
             assert.equal(out.dupList.length, 1); assert.equal(out.dupList[0].label, 'Copie de l’IA'); assert.match(out.dupList[0].meta?.from || '', /qwen3-vl 8b/);
             assert.ok(out.dupStrip.chips.some(c => /📋 Copie de l’IA/.test(c.text)), JSON.stringify(out.dupStrip.chips)); assert.equal(out.dupUndo, true); assert.equal(out.dupAfterUndo, 0); }],
         ['🕘 « ✓ Utiliser cette version » : elle devient ma version (l’ancienne gardée), ↶ Annuler remet l’ancienne', () => {
-            assert.equal(out.textBefore, BODY); assert.match(out.textUsed, /Gaspard Mazand \[\?\]/); assert.equal(out.prevClosed, true); assert.equal(out.useUndo, true); assert.equal(out.textUndone, BODY);
+            assert.equal(out.textBefore, BODY); assert.match(out.textUsed, /Bernard Mazand \[\?\]/); assert.equal(out.prevClosed, true); assert.equal(out.useUndo, true); assert.equal(out.textUndone, BODY);
             assert.ok(out.list2.some(v => v.auto && v.label === 'Avant « Utiliser cette version »' && v.body === undefined)); }],
         ['🧠 l’aperçu d’une lecture faite avec des indices : son mot douteux dit « lu avec un indice »', () => {
             assert.equal(out.prevHint.length, 1); assert.match(out.prevHint[0], /🧠 lu avec un indice/); }],
@@ -431,7 +431,7 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
             assert.deepEqual(out.widZones.map(z => [z.id, z.s, z.e]), out.workZones.map(z => [z.id, z.s, z.e]));
             assert.match(out.againStatus, /Zones reliées/); assert.deepEqual(out.againZones.map(z => [z.id, z.s, z.e]), out.workZones.map(z => [z.id, z.s, z.e])); assert.equal(out.againBackText, out.workTextBefore); }],
         ['✎ une lecture d’un autre nombre de lignes : les zones restent à relier à la main ; ↶ Annuler remet mon texte et mes zones', () => {
-            assert.match(out.aiStatus, /^7 zones à relier/); assert.match(out.aiText, /Gaspard Mazand \[\?\]/);
+            assert.match(out.aiStatus, /^7 zones à relier/); assert.match(out.aiText, /Bernard Mazand \[\?\]/);
             assert.equal(out.aiUndo, true); assert.equal(out.aiUndoText, out.workTextBefore); assert.equal(out.aiUndoBand, false); assert.deepEqual(out.aiUndoZones, out.workZonesBefore); }],
         ['❓ la raison retrouvée en rouvrant l’acte', () => assert.equal(out.whyReopen, 'naissance')],
         ['à 390 px, la bande et le choix de la raison ne débordent pas', () => assert.deepEqual(out.overflow, [])],

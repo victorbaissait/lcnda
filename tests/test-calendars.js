@@ -32,7 +32,7 @@ $g = genea_calendar_events($pdo);
 $out['genea'] = array_map(fn($x) => [$x['y'], $x['m'], $x['d'], $x['group'], implode(' et ', array_column($x['who'], 'name'))], $g['events']);
 $out['undated'] = $g['undated'];
 $out['one'] = count(genea_calendar_events($pdo, ['person_id' => 2])['events']);
-save_genealogy_fair($pdo, ['title' => 'Salon de Bourges', 'date_start' => '2026-10-14', 'date_end' => '2026-10-16', 'place_text' => 'Bourges']);
+save_genealogy_fair($pdo, ['title' => 'Salon de Tulle', 'date_start' => '2026-10-14', 'date_end' => '2026-10-16', 'place_text' => 'Tulle']);
 $pdo->prepare("INSERT INTO standalone_reminders(title, reminder_due_at, reminder_mode) VALUES('Commander l’acte', '2026-11-02', 'on')")->execute();
 $a = my_agenda($pdo)['items'];
 $out['agenda'] = array_map(fn($x) => [$x['src'], $x['start'], $x['end']], $a);

@@ -31,7 +31,7 @@ require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
 foreach (range(1, 6) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 6) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre de Sancoins', 'language' => 'Français', 'numbering' => 'folio']);
+$r = save_recueil($pdo, ['title' => 'Registre de Treignac', 'language' => 'Français', 'numbering' => 'folio']);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => range(1, 6)]);
 $ids = array_map('intval', $pdo->query('SELECT id FROM recueil_pages ORDER BY position')->fetchAll(PDO::FETCH_COLUMN));
 foreach (['f° 1 r°', 'f° 1 v°', 'f° 2 r°', 'f° 2 v°', 'f° 3 r°', 'f° 3 v°'] as $i => $l) { save_recueil_page($pdo, ['id' => $ids[$i], 'label' => $l]); }

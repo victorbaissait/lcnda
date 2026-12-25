@@ -7,9 +7,9 @@ Choisis au moins un document. ¦ Hãy chọn ít nhất một tài liệu. ¦ Pi
 📚 Faire le recueil ¦ 📚 Tạo tuyển tập ¦ 📚 Buat kumpulan
 Les documents restent à leur place dans Documents : le recueil les regroupe, il ne les déplace pas. Un document en plusieurs pages y entre avec toutes ses pages. ¦ Các tài liệu vẫn ở nguyên chỗ trong Tài liệu: tuyển tập gom chúng lại, không di chuyển chúng. Một tài liệu nhiều trang sẽ vào cùng tất cả các trang của nó. ¦ Dokumen tetap di tempatnya di Dokumen: kumpulan mengelompokkannya, tidak memindahkannya. Dokumen dengan beberapa halaman masuk bersama semua halamannya.
 Nom du recueil ¦ Tên tuyển tập ¦ Nama kumpulan
-ex. Registre de Sancoins, 1870-1872 ¦ vd. Sổ bộ Sancoins, 1870-1872 ¦ mis. Register Sancoins, 1870-1872
+ex. Registre de Treignac, 1870-1872 ¦ vd. Sổ bộ Treignac, 1870-1872 ¦ mis. Register Treignac, 1870-1872
 ex. 3 E 1234 ¦ vd. 3 E 1234 ¦ mis. 3 E 1234
-ex. Sancoins ¦ vd. Sancoins ¦ mis. Sancoins
+ex. Treignac ¦ vd. Treignac ¦ mis. Treignac
 ex. 1870-1872 ¦ vd. 1870-1872 ¦ mis. 1870-1872
 L’ordre des pages ¦ Thứ tự các trang ¦ Urutan halaman
 glisse ⠿ ou utilise ↑ ↓ ¦ kéo ⠿ hoặc dùng ↑ ↓ ¦ seret ⠿ atau gunakan ↑ ↓
@@ -45,7 +45,7 @@ Les recueils ne sont pas encore chargés : réessaie dans un instant. ¦ Các tu
 Ville ou lieu ¦ Thành phố hoặc địa điểm ¦ Kota atau tempat
 Dans un rayon de (km) ¦ Trong bán kính (km) ¦ Dalam radius (km)
 ex. 20 (vide : le lieu seul) ¦ vd. 20 (để trống: chỉ nơi đó) ¦ mis. 20 (kosong: tempat itu saja)
-ex. Registre de Sancoins ¦ vd. Sổ bộ Sancoins ¦ mis. Register Sancoins
+ex. Registre de Treignac ¦ vd. Sổ bộ Treignac ¦ mis. Register Treignac
 Actes de notoriété ¦ Văn bản xác nhận công chứng ¦ Akta notorietas
 Documents militaires ¦ Tài liệu quân sự ¦ Dokumen militer
 📚 Dans un recueil ¦ 📚 Trong một tuyển tập ¦ 📚 Di sebuah kumpulan

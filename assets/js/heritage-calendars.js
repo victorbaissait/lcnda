@@ -314,12 +314,12 @@
     function newDialog(date, projects, after) {
         ext.openDialog({eyebrow: 'MON AGENDA', title: 'Nouveau', wide: true, submitLabel: 'Créer',
             body: `<label>C’est…<select name="kind">${KINDS.map(([k, l, list]) => `<option value="${k}">${i18n('{l} — rangé dans « {nm} »', {l: i18n(l), nm: esc(i18n(list))})}</option>`).join('')}</select></label>
-                <div class="form-grid"><label class="span-2" data-k="all">Titre<input name="title" placeholder="Salon de généalogie de Bourges"></label>
-                <label data-k="courrier">Destinataire<input name="destinataire" placeholder="Mairie de Saint-Amand-Montrond"></label>
-                <label data-k="archive_visit">Centre d’archives<input name="archive_center" placeholder="Archives départementales du Cher"></label>
+                <div class="form-grid"><label class="span-2" data-k="all">Titre<input name="title" placeholder="Salon de généalogie de Tulle"></label>
+                <label data-k="courrier">Destinataire<input name="destinataire" placeholder="Mairie de Treignac"></label>
+                <label data-k="archive_visit">Centre d’archives<input name="archive_center" placeholder="Archives départementales de la Corrèze"></label>
                 <label data-k="all">Date<input type="date" name="start" value="${esc(date || '')}"></label>
                 <label data-k="fair field_trip">Jusqu’au <small class="muted">(facultatif)</small><input type="date" name="end"></label>
-                <label data-k="fair archive_visit field_trip">Lieu<input name="place" placeholder="Bourges"></label>
+                <label data-k="fair archive_visit field_trip">Lieu<input name="place" placeholder="Tulle"></label>
                 <label data-k="fair">Horaires<input name="hours" placeholder="9 h – 18 h"></label>
                 <label data-k="reminder">Catégorie<input name="category" placeholder="Archives, Famille…"></label>
                 <label data-k="atelier_task">Projet<select name="project">${projects.map(pr => `<option value="${pr.id}">${esc(pr.title)}</option>`).join('') || '<option value="">(aucun projet)</option>'}</select></label>

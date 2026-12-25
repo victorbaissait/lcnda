@@ -5,7 +5,7 @@
  *  2. Serveur et écran (php -S + Playwright, base temporaire) : rien ne part sur Internet (toute requête hors 127.0.0.1 est comptée et
  *     coupée), ni pour une fiche vivante ni en mode consultation ; fiche, village, listes, cartes, Réglages (interrupteur ↶), 390 px et
  *     thème sombre, aucune erreur JavaScript, aucun « Failed to fetch ».
- *  Fiches (noms inventés) : Jean MAZAUD (1800 Saint-Satur – 1880, vit à Évreux en 1860), Marie LACOMBE (1850 Soissons – 1920, Mehun-sur-Yèvre
+ *  Fiches (noms inventés) : Jean MAZAUD (1800 Saint-Satur – 1880, vit à Évreux en 1860), Marie LACOMBE (1850 Soissons – 1920, Montargis
  *  en 1890), Paul DURAND (1820 Arc-et-Senans – 1890, saunier, Port-Lesney en 1880), Luc MAZAUD (vivant, 1990 Évreux).
  *   node tests/test-telech-f.js */
 'use strict';
@@ -26,10 +26,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const raw = n => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'assets/data', `${n}.json.gz`))).toString('utf8'));
 const rows = n => H.table(raw(n));
 const P = {satur: {id: 1, name: 'Saint-Satur', lat: 47.3406, lon: 2.8628}, evreux: {id: 2, name: 'Évreux', lat: 49.024, lon: 1.151}, soissons: {id: 3, name: 'Soissons', lat: 49.3758, lon: 3.3233},
-    mehun: {id: 4, name: 'Mehun-sur-Yèvre', lat: 47.1453, lon: 2.2158}, arc: {id: 5, name: 'Arc-et-Senans', lat: 47.0328, lon: 5.7778}, lesney: {id: 6, name: 'Port-Lesney', lat: 47.0028, lon: 5.8239}};
+    montargis: {id: 4, name: 'Montargis', lat: 47.9969, lon: 2.7325}, arc: {id: 5, name: 'Arc-et-Senans', lat: 47.0328, lon: 5.7778}, lesney: {id: 6, name: 'Port-Lesney', lat: 47.0028, lon: 5.8239}};
 const ev = (tag, year, p) => ({tag, year, place_id: p.id, lat: p.lat, lon: p.lon, place: p.name, country: 'France'});
 const JEAN = {ok: true, person: {id: 1, gender: 'male', birth: 1800, death: 1880}, jobs: [], places: [P.satur, P.evreux], events: [ev('BIRT', 1800, P.satur), ev('RESI', 1860, P.evreux), ev('DEAT', 1880, P.evreux)]};
-const MARIE = {ok: true, person: {id: 2, gender: 'female', birth: 1850, death: 1920}, jobs: [], places: [P.soissons, P.mehun], events: [ev('BIRT', 1850, P.soissons), ev('RESI', 1890, P.mehun)]};
+const MARIE = {ok: true, person: {id: 2, gender: 'female', birth: 1850, death: 1920}, jobs: [], places: [P.soissons, P.montargis], events: [ev('BIRT', 1850, P.soissons), ev('RESI', 1890, P.montargis)]};
 const PAUL = {ok: true, person: {id: 3, gender: 'male', birth: 1820, death: 1890}, jobs: [{text: 'saunier', year: null}], places: [P.arc, P.lesney], events: [ev('BIRT', 1820, P.arc), ev('RESI', 1880, P.lesney)]};
 const PACKS = ['tf-ballons', 'tf-ponts', 'tf-forges', 'tf-salines', 'tf-potager', 'tf-montyon', 'tf-rosieres', 'tf-silence', 'tf-volcans'];
 
@@ -55,13 +55,13 @@ const PACKS = ['tf-ballons', 'tf-ponts', 'tf-forges', 'tf-salines', 'tf-potager'
         const P2 = H.bridgesFor(rows('tf-ponts'), JEAN); assert.ok(P2.some(x => x.r.from >= 1800 && x.r.from <= 1880 && /Thibault/.test(x.r.n)), JSON.stringify(P2.map(x => x.r.n)));
         assert.ok(P2.every(x => x.r.from >= 1800 && x.r.from <= 1880), 'seulement pendant sa vie');
     });
-    await t('🧂 🏅 🥕 🌹 calcul : Paul, saunier → la saline royale ; Jupille (prix de vertu 1886) à Port-Lesney ; Marie → haricot de Soissons ; rosière de Mehun-sur-Yèvre', async () => {
+    await t('🧂 🏅 🥕 🌹 calcul : Paul, saunier → la saline royale ; Jupille (prix de vertu 1886) à Port-Lesney ; Marie → haricot de Soissons ; rosière de Montargis', async () => {
         const S = H.worksFor(rows('tf-salines'), PAUL, 'salines'); assert.strictEqual(S.job, true); assert.ok(S.list.some(x => /Arc-et-Senans|Salins/.test(x.r.n)), JSON.stringify(S.list.map(x => x.r.n)));
         assert.strictEqual(H.worksFor(rows('tf-salines'), JEAN, 'salines').list.length, 0);
         const M = H.montyonFor(rows('tf-montyon'), PAUL); assert.ok(M.length && /Jupille/.test(M[0].r.n) && M[0].r.y === 1886);
         const V = H.veggiesFor(rows('tf-potager'), MARIE); assert.ok(V.some(x => /Soissons/.test(x.r.v)), JSON.stringify(V.slice(0, 3).map(x => x.r.v)));
         assert.deepStrictEqual(H.veggiesFor(rows('tf-potager'), {...MARIE, person: {birth: 1900, death: 1980}}), [], 'pas en vie en 1883 : rien');
-        const R = H.rosieresFor(rows('tf-rosieres'), MARIE); assert.ok(R.length && /Mehun/.test(R[0].r.wp) && R[0].r.since === 1882);
+        const R = H.rosieresFor(rows('tf-rosieres'), MARIE); assert.ok(R.length && /Montargis/.test(R[0].r.wp) && R[0].r.since === 1888);
         assert.ok(H.FORGE_JOB.test(H.fold('Maréchal-ferrant')) && H.SALT_JOB.test(H.fold('paludière')) && !H.FORGE_JOB.test('laboureur'));
     });
     await t('🌋 calcul : Jean (1800-1880) → 1809, 1815 (Tambora), 1832, 1835 (Cosigüina)… ; le récit déjà raconté (lot 8, lot 10) est marqué, pas recopié', async () => {
@@ -82,7 +82,7 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,occupation) VALUES(1,'Jean','MAZAUD','male','deceased',1,'forgeron'),(2,'Marie','LACOMBE','female','deceased',0,''),(3,'Paul','DURAND','male','deceased',0,'saunier'),(4,'Luc','MAZAUD','male','living',0,'')");
-$pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude,admin4_code) VALUES(1,'Saint-Satur','Cher','France',47.3406,2.8628,'18233'),(2,'Évreux','Eure','France',49.024,1.151,'27229'),(3,'Soissons','Aisne','France',49.3758,3.3233,'02722'),(4,'Mehun-sur-Yèvre','Cher','France',47.1453,2.2158,'18141'),(5,'Arc-et-Senans','Doubs','France',47.0328,5.7778,'25020'),(6,'Port-Lesney','Jura','France',47.0028,5.8239,'39439')");
+$pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude,admin4_code) VALUES(1,'Saint-Satur','Cher','France',47.3406,2.8628,'18233'),(2,'Évreux','Eure','France',49.024,1.151,'27229'),(3,'Soissons','Aisne','France',49.3758,3.3233,'02722'),(4,'Montargis','Loiret','France',47.9969,2.7325,'45208'),(5,'Arc-et-Senans','Doubs','France',47.0328,5.7778,'25020'),(6,'Port-Lesney','Jura','France',47.0028,5.8239,'39439')");
 $t = function ($tag) use ($pdo) { $i = (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn(); return $i ?: (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1")->fetchColumn(); };
 $ins = $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,sort_date,place_id) VALUES('person',?,?,?,?,?,?)");
 foreach ([[1,'BIRT',1800,1],[1,'RESI',1860,2],[1,'DEAT',1880,2],[2,'BIRT',1850,3],[2,'RESI',1890,4],[2,'DEAT',1920,4],[3,'BIRT',1820,5],[3,'RESI',1880,6],[3,'DEAT',1890,6],[4,'BIRT',1990,2]] as [$p,$g,$y,$pl]) { $ins->execute([$p,$t($g),(string)$y,$y,(string)$y,$pl]); }
@@ -117,9 +117,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(html, /target="_blank" rel="noopener noreferrer"/); assert.ok(!/href="(?!https?:)/.test(html), 'seulement des liens http(s)');
             assert.strictEqual(await p.evaluate(() => document.querySelector('[data-tf-person="1"]').closest('section.card').hidden), false);
         });
-        await t('Marie LACOMBE : 🥕 haricot de Soissons, 🌹 rosière de Mehun-sur-Yèvre (depuis 1882), 🔔 les sons de sa jeunesse ; Paul DURAND : 🧂 saline, 🏅 prix de vertu', async () => {
+        await t('Marie LACOMBE : 🥕 haricot de Soissons, 🌹 rosière de Montargis (depuis 1888), 🔔 les sons de sa jeunesse ; Paul DURAND : 🧂 saline, 🏅 prix de vertu', async () => {
             const [n, , txt] = await into('personInto', 2);
-            assert.ok(n >= 3, txt); assert.match(txt, /Haricot de Soissons/); assert.match(txt, /Mehun-sur-Yèvre, on couronne une rosière \(depuis 1882\)/); assert.match(txt, /on entendait/);
+            assert.ok(n >= 3, txt); assert.match(txt, /Haricot de Soissons/); assert.match(txt, /Montargis, on couronne une rosière \(depuis 1888\)/); assert.match(txt, /on entendait/);
             const [, , paul] = await into('personInto', 3); assert.match(paul, /Son métier touchait au sel/); assert.match(paul, /Jupille/);
         });
         await t('Luc MAZAUD (vivant) et mode consultation : rien ne part sur Internet (aucune requête hors de l’ordinateur)', async () => {
@@ -170,8 +170,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.ok(M.some(x => /Neptune/.test(x)));
             const Y = await p.evaluate(async () => { const S = window.LCNDA_EXT.dataSources.find(s => s.id === 'tfy_volcans'); const h = document.createElement('div'); await S.run({year: 1816}, h); return h.textContent; });
             assert.match(Y, /Tambora/);
-            const mono = await p.evaluate(async () => { const s = window.LCNDA_EXT.monographSections.find(x => x.id === 'tf_rosieres'); const h = document.createElement('div'); const ok = await s.render({name: 'Mehun-sur-Yèvre', latitude: 47.1453, longitude: 2.2158, insee: '18141'}, h); return [ok, h.textContent]; });
-            assert.ok(mono[0] && /depuis 1882/.test(mono[1]));
+            const mono = await p.evaluate(async () => { const s = window.LCNDA_EXT.monographSections.find(x => x.id === 'tf_rosieres'); const h = document.createElement('div'); const ok = await s.render({name: 'Montargis', latitude: 47.9969, longitude: 2.7325, insee: '45208'}, h); return [ok, h.textContent]; });
+            assert.ok(mono[0] && /depuis 1888/.test(mono[1]));
         });
         await t('Réglages → 🌉 : chaque sujet s’éteint (genealogie-telech-f), ↶ Annuler le rallume ; À propos des données (licence, lignes, date) ; éteint → plus rien sur la fiche', async () => {
             await p.evaluate(() => window.LCNDA_EXT.telechF.openSettings());

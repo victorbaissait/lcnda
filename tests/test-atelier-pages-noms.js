@@ -8,11 +8,11 @@
  *     📑 un acte commencé sur la page 2 d'un document de 2 pages : le texte s'ouvre dans l'ordre des pages (page 1, puis page 2),
  *        l'ancien texte dans 🕘 Versions, ↶ Annuler ; un acte où la page 2 contient la page 2 puis la page 1 : « 📑 Répartir en pages »,
  *        un passage choisi → « C'est la page 1 », ↕ Inverser, ↶ dans la fenêtre, Appliquer, ↶ Annuler, la zone suit son texte ;
- *     👥 « Catherine LAERAP » corrigé en « Catherine LACROIX » dans le texte : « Ce que l'app a trouvé » suit (sans clic), la personne
+ *     👥 « Catherine DELVAP » corrigé en « Catherine DELVAUX » dans le texte : « Ce que l'app a trouvé » suit (sans clic), la personne
  *        gardée aussi (fiche reliée gardée), ce qui était écarté reste écarté ; ✎ Renommer (partout, ↶ Annuler ; sans toucher au texte),
  *        ⤵ Fusionner, ✂ Séparer, 🗑 Ignorer (« C'est une personne »), 🎭 Rôle ; gardé avec l'acte et retrouvé à la réouverture ;
  *        le tableau 👥 Personnes et liens : ⋯ (et rien en consultation) ; 390 px, sombre ; aucune erreur JS.
- * Personnes et lieux fictifs (LAERAP, LACROIX, VIDAL, FAURE, ROUX).
+ * Personnes et lieux fictifs (DELVAP, DELVAUX, VIDAL, FAURE, ROUX).
  */
 'use strict';
 const assert = require('node:assert/strict');
@@ -75,52 +75,52 @@ const P2 = 'a comparu Louis VIDAL, laboureur,\nlequel a déclaré la naissance.'
         assert.deepEqual(X.headings('Il a payé page 2 de son livre\nla page 3 est blanche'), []);
     });
     const RF = () => ({people: [
-        {key: 'r1', name: 'Catherine LAERAP', given: 'Catherine', surname: 'LAERAP', mentions: [[30, 46]], s: 30, e: 46, variants: [], fields: {age: {value: 20}}},
-        {key: 'r2', name: 'Jacques LAERAP', given: 'Jacques', surname: 'LAERAP', mentions: [[60, 74]], s: 60, e: 74, variants: [], fields: {role: {value: 'pere'}}},
+        {key: 'r1', name: 'Catherine DELVAP', given: 'Catherine', surname: 'DELVAP', mentions: [[30, 46]], s: 30, e: 46, variants: [], fields: {age: {value: 20}}},
+        {key: 'r2', name: 'Jacques DELVAP', given: 'Jacques', surname: 'DELVAP', mentions: [[60, 74]], s: 60, e: 74, variants: [], fields: {role: {value: 'pere'}}},
         {key: 'r3', name: 'Antoine VIDAL', given: 'Antoine', surname: 'VIDAL', mentions: [[100, 113]], s: 100, e: 113, variants: [], fields: {}},
         {key: 'r4', name: 'Ant. VIDAL', given: 'Ant.', surname: 'VIDAL', mentions: [[200, 210]], s: 200, e: 210, variants: [], fields: {job: {value: 'tisserand'}}},
         {key: 'r5', name: 'Saint MARTIN', given: 'Saint', surname: 'MARTIN', mentions: [[150, 162]], s: 150, e: 162, variants: [], fields: {}}], rejected: [], ages: [{owner: 'r4'}]});
     await t('👥 les décisions : renommer, fusionner (champs et âges regroupés), ignorer (dans Écartés), rôle, séparer — retrouvées par la place ou le nom', () => {
-        const rules = X.cleanRules([{op: 'rename', at: [{n: X.norm('Jacques LAERAP'), s: 60, e: 74}], to: 'Jacques LACROIX'},
+        const rules = X.cleanRules([{op: 'rename', at: [{n: X.norm('Jacques DELVAP'), s: 60, e: 74}], to: 'Jacques DELVAUX'},
             {op: 'merge', at: [{n: X.norm('Antoine VIDAL'), s: 100, e: 113}, {n: X.norm('Ant. VIDAL'), s: 200, e: 210}], to: 'Antoine VIDAL'},
-            {op: 'ignore', at: [{n: X.norm('Saint MARTIN'), s: 150, e: 162}]}, {op: 'role', at: [{n: X.norm('Catherine LAERAP'), s: 30, e: 46}], role: 'sujet'},
+            {op: 'ignore', at: [{n: X.norm('Saint MARTIN'), s: 150, e: 162}]}, {op: 'role', at: [{n: X.norm('Catherine DELVAP'), s: 30, e: 46}], role: 'sujet'},
             {op: 'bad'}, {op: 'merge', at: [{n: 'x'}]}, {op: 'role', at: [{n: 'x'}], role: 'roi'}]);
         assert.equal(rules.length, 4, 'les règles mal faites partent');
         const rf = X.applyRich(RF(), rules);
-        assert.deepEqual(rf.people.map(p => p.name), ['Catherine LAERAP', 'Jacques LACROIX', 'Antoine VIDAL']);
+        assert.deepEqual(rf.people.map(p => p.name), ['Catherine DELVAP', 'Jacques DELVAUX', 'Antoine VIDAL']);
         const v = rf.people[2]; assert.deepEqual(v.mentions, [[100, 113], [200, 210]]); assert.equal(v.fields.job.value, 'tisserand'); assert.ok(v.variants.includes('Ant. VIDAL'));
         assert.equal(rf.ages[0].owner, 'r3', 'l’âge de la personne fusionnée va à celle qui reste');
         assert.equal(rf.rejected[0].label, 'Saint MARTIN'); assert.equal(rf.rejected[0].why, 'user');
         assert.equal(rf.people[0].fields.role.value, 'sujet'); assert.equal(rf.people[0].fields.age.value, 20);
-        assert.ok(rf.people[1].variants.includes('Jacques LAERAP') && rf.people[1].byHand);
-        // le texte a changé : les places ont bougé de +5, « LAERAP » est devenu « LACROIX » → la décision retrouve sa personne par sa place
-        const moved = RF(); moved.people.forEach(p => { p.s += 5; p.e += 5; p.mentions = p.mentions.map(([a, b]) => [a + 5, b + 5]); }); moved.people[0].name = 'Catherine LACROIX';
+        assert.ok(rf.people[1].variants.includes('Jacques DELVAP') && rf.people[1].byHand);
+        // le texte a changé : les places ont bougé de +5, « DELVAP » est devenu « DELVAUX » → la décision retrouve sa personne par sa place
+        const moved = RF(); moved.people.forEach(p => { p.s += 5; p.e += 5; p.mentions = p.mentions.map(([a, b]) => [a + 5, b + 5]); }); moved.people[0].name = 'Catherine DELVAUX';
         const sh = X.cleanRules(rules); X.shiftRules(sh, r => { r.s += 5; r.e += 5; });
         assert.equal(X.applyRich(moved, sh).people[0].fields.role.value, 'sujet', 'par sa place');
         // sans place (décalée ailleurs), par un nom proche
-        const far = X.cleanRules([{op: 'role', at: [{n: X.norm('Catherine LAERAP'), s: 900, e: 910}], role: 'temoin'}]);
-        assert.equal(X.applyRich(moved, far).people.find(p => p.name === 'Catherine LACROIX').fields.role.value, 'temoin', 'par un nom proche');
+        const far = X.cleanRules([{op: 'role', at: [{n: X.norm('Catherine DELVAP'), s: 900, e: 910}], role: 'temoin'}]);
+        assert.equal(X.applyRich(moved, far).people.find(p => p.name === 'Catherine DELVAUX').fields.role.value, 'temoin', 'par un nom proche');
         // ✂ séparer : une personne qui en cachait deux
         const sp = X.applyRich({people: [{key: 'r1', name: 'Jean et Marie ROUX', mentions: [[0, 18]], s: 0, e: 18, fields: {role: {value: 'parent'}}, variants: []}], rejected: []},
             [{op: 'split', at: [{n: X.norm('Jean et Marie ROUX'), s: 0, e: 18}], to: X.splitGuess({name: 'Jean et Marie ROUX'})}]);
         assert.deepEqual(sp.people.map(p => p.name), ['Jean ROUX', 'Marie ROUX']); assert.equal(sp.people[0].fields.role.value, 'parent'); assert.deepEqual(sp.people[1].fields, {});
     });
     await t('👥 extractAct (tableau, « Ajouter à la généalogie ») : fusion = les liens vont à la personne gardée ; ignorée = ses liens partent', () => {
-        const ex = {people: [{key: 'p1', name: 'Catherine LAERAP', role: 'sujet', s: 30, e: 46, relations: []}, {key: 'p2', name: 'Jacques LAERAP', role: 'parent', s: 60, e: 74, relations: [{type: 'parent_of', of: 'p1'}]},
-            {key: 'p3', name: 'Jacq. LAERAP', role: 'autre', s: 300, e: 312, relations: [], job: 'meunier'}, {key: 'p4', name: 'Saint MARTIN', role: 'autre', s: 150, e: 162, relations: [{type: 'witness_of', of: 'p1'}]}],
+        const ex = {people: [{key: 'p1', name: 'Catherine DELVAP', role: 'sujet', s: 30, e: 46, relations: []}, {key: 'p2', name: 'Jacques DELVAP', role: 'parent', s: 60, e: 74, relations: [{type: 'parent_of', of: 'p1'}]},
+            {key: 'p3', name: 'Jacq. DELVAP', role: 'autre', s: 300, e: 312, relations: [], job: 'meunier'}, {key: 'p4', name: 'Saint MARTIN', role: 'autre', s: 150, e: 162, relations: [{type: 'witness_of', of: 'p1'}]}],
             relations: [{type: 'parent', child: 'p1', father: 'p3'}, {type: 'spouse', a: 'p4', b: 'p1'}]};
-        X.applyEx(ex, [{op: 'merge', at: [{n: X.norm('Jacques LAERAP'), s: 60, e: 74}, {n: X.norm('Jacq. LAERAP'), s: 300, e: 312}], to: 'Jacques LAERAP'}, {op: 'ignore', at: [{n: X.norm('Saint MARTIN'), s: 150, e: 162}]}]);
+        X.applyEx(ex, [{op: 'merge', at: [{n: X.norm('Jacques DELVAP'), s: 60, e: 74}, {n: X.norm('Jacq. DELVAP'), s: 300, e: 312}], to: 'Jacques DELVAP'}, {op: 'ignore', at: [{n: X.norm('Saint MARTIN'), s: 150, e: 162}]}]);
         assert.deepEqual(ex.people.map(p => p.key), ['p1', 'p2']); assert.equal(ex.people[1].job, 'meunier');
         assert.deepEqual(ex.relations, [{type: 'parent', child: 'p1', father: 'p2'}]);
     });
     await t('👥 mapPeople : la personne d’avant → celle d’après (place et rôle, puis nom, puis nom proche) ; un nom gardé suit sa correction', () => {
-        const a = RF().people, b = RF().people.map(p => ({...p})); b[0] = {...b[0], key: 'r9', name: 'Catherine LACROIX'}; b.reverse();
+        const a = RF().people, b = RF().people.map(p => ({...p})); b[0] = {...b[0], key: 'r9', name: 'Catherine DELVAUX'}; b.reverse();
         const m = X.mapPeople(a, b); assert.equal(m.r1, 'r9'); assert.equal(m.r3, 'r3');
-        const text = 'Baptême de Catherine LACROIX, fille de Jacques.', kept = [{name: 'Catherine LAERAP', role: 'sujet', person_id: 7, s: 11, e: 28}];
-        assert.equal(X.syncKept(kept, text, [21, 28]), 1); assert.deepEqual(kept[0], {name: 'Catherine LACROIX', role: 'sujet', person_id: 7, s: 11, e: 28});
+        const text = 'Baptême de Catherine DELVAUX, fille de Jacques.', kept = [{name: 'Catherine DELVAP', role: 'sujet', person_id: 7, s: 11, e: 28}];
+        assert.equal(X.syncKept(kept, text, [21, 28]), 1); assert.deepEqual(kept[0], {name: 'Catherine DELVAUX', role: 'sujet', person_id: 7, s: 11, e: 28});
         const k2 = [{name: 'Jacques', s: 39, e: 47}]; X.syncKept(k2, text, [0, 5]); assert.equal(k2[0].name, 'Jacques', 'une correction ailleurs ne touche pas au nom');
         assert.deepEqual(X.occurrences('Jean VIDAL et Jean VIDALE, Jean VIDAL.', 'Jean VIDAL'), [[0, 10], [27, 37]]);
-        assert.ok(X.nameSim('Catherine LAERAP', 'Catherine LACROIX') > X.nameSim('Catherine LAERAP', 'Antoine VIDAL'));
+        assert.ok(X.nameSim('Catherine DELVAP', 'Catherine DELVAUX') > X.nameSim('Catherine DELVAP', 'Antoine VIDAL'));
     });
 
     const phpPath = findPhp([devBundledPhp()]) || 'php';
@@ -128,12 +128,12 @@ const P2 = 'a comparu Louis VIDAL, laboureur,\nlequel a déclaré la naissance.'
     fs.mkdirSync(path.join(tmp, 'media'));
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
     const php = (code, extra = {}) => spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], {cwd: root, encoding: 'utf8', env: {...env, ...extra}});
-    const BAPT = 'L’an mil sept cent quatre-vingt, le douze mars, a été baptisée Catherine LAERAP, née d’hier, fille de Jacques LAERAP, laboureur, et de Marie FAURE.\nLe parrain a été Antoine VIDAL, tisserand, et la marraine Jeanne CHAMBON,\nen présence de Martin ROUX, meunier.';
+    const BAPT = 'L’an mil sept cent quatre-vingt, le douze mars, a été baptisée Catherine DELVAP, née d’hier, fille de Jacques DELVAP, laboureur, et de Marie FAURE.\nLe parrain a été Antoine VIDAL, tisserand, et la marraine Jeanne CHAMBON,\nen présence de Martin ROUX, meunier.';
     const seed = php(String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
-$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Catherine','LACROIX','female','deceased',1)");
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Catherine','DELVAUX','female','deceased',1)");
 $cols = [[230,215,180],[214,214,232],[236,206,206],[210,230,230],[226,226,226]];
 foreach ([1,2,3,4,5] as $i) { $im = imagecreatetruecolor(500, 420); [$r,$g,$b] = $cols[$i-1]; imagefill($im, 0, 0, imagecolorallocate($im, $r, $g, $b)); $ink = imagecolorallocate($im, 60, 45, 30);
   for ($l = 0; $l < 5; $l++) for ($x = 40; $x < 460; $x += 9) imagefilledrectangle($im, $x, 40 + $l * 64, $x + 5, 60 + $l * 64, $ink); imagepng($im, MEDIA_DIR . "/feuille$i.png"); }
@@ -142,7 +142,7 @@ $m->execute([1, 'Naissance Vidal, feuillet 1', 'feuille1.png', 'feuille1.png', g
 $m->execute([2, 'Naissance Vidal, feuillet 2', 'feuille2.png', 'feuille2.png', '']);
 $m->execute([3, 'Contrat Roux, feuillet 1', 'feuille3.png', 'feuille3.png', '']);
 $m->execute([4, 'Contrat Roux, feuillet 2', 'feuille4.png', 'feuille4.png', '']);
-$m->execute([5, 'Baptême de Catherine LAERAP', 'feuille5.png', 'feuille5.png', '']);
+$m->execute([5, 'Baptême de Catherine DELVAP', 'feuille5.png', 'feuille5.png', '']);
 $m->execute([6, 'Lettre, recto', 'feuille1.png', 'feuille1.png', '']);
 $m->execute([7, 'Lettre, verso', 'feuille2.png', 'feuille2.png', 'texte du verso']);
 media_pages_save($pdo, ['media_id' => 1, 'pages' => [['media_id' => 1, 'label' => 'recto'], ['media_id' => 2, 'label' => 'verso']]]);
@@ -154,10 +154,10 @@ $a = $pdo->prepare("INSERT INTO act_transcriptions(id,title,kind,media_id,body,d
 $a->execute([1, 'Naissance de Louis VIDAL', 'naissance', 2, getenv('TX_P2'), json_encode(['zones' => [['id' => 'zv', 'x' => 40, 'y' => 40, 'w' => 400, 'h' => 30, 's' => 10, 'e' => 21, 'p' => 2]], 'people' => [['name' => 'Louis VIDAL', 'role' => 'sujet', 'person_id' => 0, 's' => 10, 'e' => 21]]]), '2026-01-01 10:00:00']);
 // la page 2 contient la page 2, puis la page 1
 $a->execute([2, 'Contrat Roux', 'notarial', 3, getenv('TX_MIX'), json_encode(['pages' => [3, 4], 'zones' => [['id' => 'zm', 'x' => 40, 'y' => 40, 'w' => 400, 'h' => 30, 's' => mb_strpos(getenv('TX_MIX'), 'par-devant'), 'e' => mb_strpos(getenv('TX_MIX'), 'par-devant') + 10, 'p' => 3]]]), '2026-01-01 10:00:00']);
-$a->execute([3, 'Baptême de Catherine LAERAP', 'bapteme', 5, getenv('TX_BAPT'), '{}', '2026-01-01 10:00:00']);
+$a->execute([3, 'Baptême de Catherine DELVAP', 'bapteme', 5, getenv('TX_BAPT'), '{}', '2026-01-01 10:00:00']);
 require_once 'lib/atelier_pages_noms_data.php';
 echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
-  ['op' => 'rename', 'at' => [['n' => 'catherine laerap', 's' => 5, 'e' => 21]], 'to' => "Catherine\0 LACROIX\n"],
+  ['op' => 'rename', 'at' => [['n' => 'catherine delvap', 's' => 5, 'e' => 21]], 'to' => "Catherine\0 DELVAUX\n"],
   ['op' => 'merge', 'at' => [['n' => 'a', 's' => 1, 'e' => 2]]], ['op' => 'role', 'at' => [['n' => 'a']], 'role' => 'roi'], ['op' => 'drop', 'at' => [['n' => 'a']]],
   ['op' => 'split', 'at' => [['n' => 'jean et marie roux', 's' => -4, 'e' => 3]], 'to' => ['Jean ROUX', '', 'Marie ROUX', ['x']]],
   ['op' => 'ignore', 'at' => [['n' => str_repeat('x', 400), 's' => 0, 'e' => 0], 'pas un tableau'], 'extra' => 'non']]]),
@@ -167,7 +167,7 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
     await t('🛡 serveur : data.noms nettoyé (sortes connues, places bornées, noms courts sans caractère nul, 60 au plus, rien d’autre)', () => {
         assert.equal(seed.status, 0, seed.stderr || seed.stdout); srv = JSON.parse(seed.stdout);
         const c = srv.clean.noms;
-        assert.deepEqual(c[0], {op: 'rename', at: [{n: 'catherine laerap', s: 5, e: 21}], to: 'Catherine LACROIX'});
+        assert.deepEqual(c[0], {op: 'rename', at: [{n: 'catherine delvap', s: 5, e: 21}], to: 'Catherine DELVAUX'});
         assert.deepEqual(c[1], {op: 'split', at: [{n: 'jean et marie roux', s: 0, e: 3}], to: ['Jean ROUX', 'Marie ROUX']});
         assert.equal(c[2].op, 'ignore'); assert.equal(c[2].at.length, 1); assert.equal(c[2].at[0].n.length, 160); assert.equal('extra' in c[2], false);
         assert.equal(c.length, 3); assert.equal(srv.many, 60); assert.deepEqual(srv.none, []);
@@ -343,17 +343,17 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
         const detect = async () => { await p.evaluate(d => document.querySelector(`${d} [data-tx-cmd="detect"]`).click(), D); await p.waitForSelector(`${D} [data-tf-card]`, {state: 'attached', timeout: 10000}); await sleep(500); };
         const cardOf = async name => (await cards()).find(c => c.name === name);
         const more = async name => { const c = await cardOf(name); assert.ok(c, 'carte ' + name + ' dans ' + JSON.stringify(await cards())); await p.evaluate(([d, k]) => document.querySelector(`${d} [data-tf-more="${k}"]`).click(), [D, c.k]); };
-        await t('👥 « Catherine LAERAP » → « Catherine LACROIX » dans le texte : « Ce que l’app a trouvé » suit sans clic ; la personne gardée (et sa fiche) aussi ; l’écarté reste écarté', async () => {
+        await t('👥 « Catherine DELVAP » → « Catherine DELVAUX » dans le texte : « Ce que l’app a trouvé » suit sans clic ; la personne gardée (et sa fiche) aussi ; l’écarté reste écarté', async () => {
             await openAct(3); await detect();
-            assert.ok(await cardOf('Catherine LAERAP'), JSON.stringify(await cards()));
-            // garder Catherine, relier à la fiche n° 1 ; écarter Martin ROUX
-            await p.evaluate(([d, k]) => document.querySelector(`${d} [data-tf-keep="${k}"]`).click(), [D, (await cardOf('Catherine LAERAP')).k]); await sleep(300);
-            await p.evaluate(() => { const g = document.querySelector('dialog.h-tx-dlg').txApi.get(); g.data.people.find(x => /LAERAP/.test(x.name)).person_id = 1; });
+            assert.ok(await cardOf('Catherine DELVAP'), JSON.stringify(await cards()));
+            // garder Catherine, relier à sa fiche (id 1) ; écarter Martin ROUX
+            await p.evaluate(([d, k]) => document.querySelector(`${d} [data-tf-keep="${k}"]`).click(), [D, (await cardOf('Catherine DELVAP')).k]); await sleep(300);
+            await p.evaluate(() => { const g = document.querySelector('dialog.h-tx-dlg').txApi.get(); g.data.people.find(x => /DELVAP/.test(x.name)).person_id = 1; });
             await more('Martin ROUX'); await pickMenu('Écarter'); assert.equal((await cardOf('Martin ROUX')).off, true);
-            await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'), at = a.value.indexOf('LAERAP'); a.focus(); a.setRangeText('LACROIX', at, at + 6, 'end'); a.dispatchEvent(new Event('input', {bubbles: true})); });
-            await p.waitForFunction(d => [...document.querySelectorAll(`${d} [data-tf-card] .h-tf-name b`)].some(b => b.textContent.trim() === 'Catherine LACROIX'), D, {timeout: 5000});
-            assert.equal(await cardOf('Catherine LAERAP'), undefined);
-            const kept = (await get()).data.people.find(x => x.person_id === 1); assert.equal(kept.name, 'Catherine LACROIX'); assert.equal(kept.role, 'sujet');
+            await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'), at = a.value.indexOf('DELVAP'); a.focus(); a.setRangeText('DELVAUX', at, at + 6, 'end'); a.dispatchEvent(new Event('input', {bubbles: true})); });
+            await p.waitForFunction(d => [...document.querySelectorAll(`${d} [data-tf-card] .h-tf-name b`)].some(b => b.textContent.trim() === 'Catherine DELVAUX'), D, {timeout: 5000});
+            assert.equal(await cardOf('Catherine DELVAP'), undefined);
+            const kept = (await get()).data.people.find(x => x.person_id === 1); assert.equal(kept.name, 'Catherine DELVAUX'); assert.equal(kept.role, 'sujet');
             assert.equal((await cardOf('Martin ROUX')).off, true, 'toujours écarté');
             assert.equal(await p.evaluate(d => document.querySelector(`${d} [data-tf-card] .h-tx-linked`)?.textContent || '', D).then(x => /fiche n° 1/.test(x)), true, 'la fiche reliée est toujours montrée');
             await shot('noms-trouve.png');
@@ -391,10 +391,10 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             assert.match(await p.$eval(`${D} [data-tf-rej]`, x => x.textContent), /Martin ROUX.*ignoré par toi/s);
             await p.evaluate(d => { document.querySelector(`${d} [data-tf-rej]`).open = true; document.querySelector(`${d} [data-tf-unignore]`).click(); }, D); await sleep(900);
             assert.ok(await cardOf('Martin ROUX'));
-            await more('Catherine LACROIX'); await pickMenu('Changer le rôle'); await p.waitForSelector('dialog.h-modal[open] [name="role"]');
+            await more('Catherine DELVAUX'); await pickMenu('Changer le rôle'); await p.waitForSelector('dialog.h-modal[open] [name="role"]');
             await p.check('dialog.h-modal[open] [name="role"][value="temoin"]'); await submitTop(); await sleep(900);
             assert.equal((await get()).data.people.find(x => x.person_id === 1).role, 'témoin');
-            assert.match(await p.evaluate(d => [...document.querySelectorAll(`${d} [data-tf-card]`)].find(c => /Catherine LACROIX/.test(c.textContent)).textContent, D), /Témoin/);
+            assert.match(await p.evaluate(d => [...document.querySelectorAll(`${d} [data-tf-card]`)].find(c => /Catherine DELVAUX/.test(c.textContent)).textContent, D), /Témoin/);
             await undoLast('Rôle'); assert.equal((await get()).data.people.find(x => x.person_id === 1).role, 'sujet');
         });
         await t('👥 enregistré avec l’acte (data.noms), retrouvé à la réouverture', async () => {
@@ -402,7 +402,7 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             const row = JSON.parse((await api('act_transcription', {id: 3})).data_json || '{}');
             const noms = row.noms || (await get()).data.noms; assert.ok(noms.some(r => r.op === 'rename' && r.to === 'Antoine VIDAL (dit Merle)'), JSON.stringify(noms));
             await openAct(3); await detect();
-            assert.ok(await cardOf('Antoine VIDAL (dit Merle)')); assert.ok(await cardOf('Catherine LACROIX'));
+            assert.ok(await cardOf('Antoine VIDAL (dit Merle)')); assert.ok(await cardOf('Catherine DELVAUX'));
         });
         await t('👥 le tableau « Personnes et liens » : ⋯ Renommer, Fusionner, Séparer, Ignorer, Rôle ; le tableau suit ; rien en consultation', async () => {
             const menu = async (m, label) => { await p.click(`${D} [data-ui-menu="${m}"]`); await sleep(150); return p.evaluate(l => { const b = [...document.querySelectorAll('.ui-actmenu [role="menuitem"]')].find(x => x.textContent.includes(l)); if (b) b.click(); return !!b; }, label); };

@@ -113,7 +113,7 @@
 
     function recueilDialog(r) {
         dialog({eyebrow: 'RECUEIL', title: r ? 'Modifier le recueil' : 'Nouveau recueil', wide: true, submitLabel: r ? 'Enregistrer' : 'Créer',
-            body: `<div class="form-grid"><label class="span-2">Nom<input name="title" required value="${esc(r?.title || '')}" placeholder="Liste des prisonniers d’Ulm"></label>
+            body: `<div class="form-grid"><label class="span-2">Nom<input name="title" required value="${esc(r?.title || '')}" placeholder="ex. Registre de Treignac, 1870-1872"></label>
                 <label>Émoji<span class="h-at-iconfield"><input name="icon" value="${esc(r?.icon || '📚')}" maxlength="16" class="h-be-icon"><button type="button" class="icon-button" data-rc-emoji title="Choisir un émoji">😀</button></span></label>
                 <label>Cote, référence<input name="reference" value="${esc(r?.reference || '')}" placeholder="SHD, 2 Yc 123"></label>
                 <label>Lieu de conservation<input name="place_text" value="${esc(r?.place_text || '')}" placeholder="Vincennes, Service historique de la Défense"></label>

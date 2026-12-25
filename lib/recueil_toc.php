@@ -349,7 +349,7 @@ function recueil_reorder(PDO $pdo, array $data): array
             return [$sort === '' || $sort === null ? 1 : 0, (string) $sort];
         };
         $order = $before; $pos = array_flip($before);
-        if ($by === 'cote') { // « GR 2 C 12/2 » avant « GR 2 C 12/10 » : l'ordre naturel ; sans cote à la fin
+        if ($by === 'cote') { // « GR 1 K 40/2 » avant « GR 1 K 40/10 » : l'ordre naturel ; sans cote à la fin
             $cote = static fn($pid) => (string) ($info[$pid]['cote'] ?? '');
             usort($order, static fn($a, $b) => (($cote($a) === '') <=> ($cote($b) === '')) ?: strnatcasecmp($cote($a), $cote($b)) ?: $pos[$a] <=> $pos[$b]);
         } else { usort($order, static fn($a, $b) => [$key($a), $pos[$a]] <=> [$key($b), $pos[$b]]); }

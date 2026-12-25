@@ -99,7 +99,7 @@
             rel: {countries: ['fr'], base: 1.6, missing: ['birth', 'death', 'marriage', 'parents', 'father', 'mother'], why: c => {
                 const at = d.place ? `${d.place} (${d.name})` : d.name;
                 if (c.missing.has('birth')) return c.by ? i18n('Naissance inconnue : les registres de {place}, en ligne, autour de {year}', {place: at, year: c.by}) : i18n('Naissance inconnue : les registres de {place}, en ligne', {place: at});
-                // P8 : l'acte qui va avec l'événement de ce département (un décès à Bourges : son acte de décès)
+                // P8 : l'acte qui va avec l'événement de ce département (un décès à Tulle : son acte de décès)
                 const kind = ['DEAT', 'BURI', 'CREM'].includes(d.tag) ? 'death' : d.tag === 'MARR' || (!['BIRT', 'CHR', 'BAPM'].includes(d.tag) && c.tags.has('MARR')) ? 'marriage' : 'birth';
                 if (c.missing.has('parents') || c.missing.has('father') || c.missing.has('mother')) return i18n(kind === 'death' ? 'Parents inconnus : son acte de décès à {place} donne souvent le nom de ses parents' : kind === 'marriage' ? 'Parents inconnus : son acte de mariage à {place} donne le nom de ses parents' : 'Parents inconnus : son acte de naissance à {place} donne le nom de ses parents', {place: at});
                 if (c.missing.has('death')) return i18n('Décès inconnu : les registres de {place}', {place: at});

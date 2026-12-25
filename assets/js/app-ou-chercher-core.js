@@ -129,13 +129,13 @@
     const alive = (ctx, a, b) => ctx.by && ctx.dy ? Math.max(ctx.dy, ctx.dyMax || 0) >= a && ctx.by <= b : null; // null : on ne sait pas
     const ne = ctx => (ctx.female ? 'Née' : 'Né');
     const il = ctx => (ctx.female ? 'elle' : 'il');
-    /** les articles des 101 départements (même table que lib/research_gaps.php gaps_departments) : « du Cher », « des Landes »… */
+    /** les articles des 101 départements (même table que lib/research_gaps.php gaps_departments) : « du Lot », « des Landes »… */
     const DEPT_OF = Object.fromEntries('01de l’;02de l’;03de l’;04des ;05des ;06des ;07de l’;08des ;09de l’;10de l’;11de l’;12de l’;13des ;14du ;15du ;16de la ;17de la ;18du ;19de la ;2Ade la ;2Bde la ;21de la ;22des ;23de la ;24de la ;25du ;26de la ;27de l’;28d’;29du ;30du ;31de la ;32du ;33de la ;34de l’;35d’;36de l’;37d’;38de l’;39du ;40des ;41de ;42de la ;43de la ;44de la ;45du ;46du ;47de ;48de la ;49de ;50de la ;51de la ;52de la ;53de la ;54de ;55de la ;56du ;57de la ;58de la ;59du ;60de l’;61de l’;62du ;63du ;64des ;65des ;66des ;67du ;68du ;69du ;70de la ;71de ;72de la ;73de la ;74de la ;75de ;76de la ;77de ;78des ;79des ;80de la ;81du ;82de ;83du ;84de ;85de la ;86de la ;87de la ;88des ;89de l’;90du ;91de l’;92des ;93de la ;94du ;95du ;971de la ;972de la ;973de la ;974de ;976de '
         .split(';').map(x => { const m = x.match(/^(\d{2,3}|2[AB])(.*)$/); return [m[1], m[2]]; }));
     const deptArt = d => DEPT_OF[String(d?.code || '').toUpperCase()] ?? (/^[aeiouyhéèê]/i.test(d?.name || '') ? 'de l’' : 'de ');
-    /** « dans le Cher », « en Corrèze », « dans les Landes », « dans l’Ain », « à Paris » */
+    /** « dans le Lot », « en Corrèze », « dans les Landes », « dans l’Ain », « à Paris » */
     const deptIn = d => { const a = deptArt(d), n = d.name; if (String(d.code) === '75' || /^(La Réunion|Mayotte)$/.test(n)) return `à ${n}`; return a === 'du ' ? `dans le ${n}` : a === 'des ' ? `dans les ${n}` : a === 'de l’' ? `dans l’${n}` : `en ${n}`; };
-    /** « du Cher », « de la Corrèze », « des Landes », « de l’Ain », « d’Ille-et-Vilaine », « de Paris » */
+    /** « du Lot », « de la Corrèze », « des Landes », « de l’Ain », « d’Ille-et-Vilaine », « de Paris » */
     const deptOf = d => `${deptArt(d)}${d.name}`;
     const deptText = d => (d ? (I18() ? T('en {dept}', {dept: d.name}) : deptIn(d)) : '');
     /** « Né en 1890 en Corrèze » (ce qu'on sait de la naissance) */

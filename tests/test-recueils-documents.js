@@ -29,7 +29,7 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
-$pdo->exec("INSERT INTO places(id,name,latitude,longitude) VALUES(1,'Sancoins',46.8333,2.9167),(2,'Nérondes',47.0000,2.8167),(3,'Lyon',45.7600,4.8400),(4,'Bourges',NULL,NULL)");
+$pdo->exec("INSERT INTO places(id,name,latitude,longitude) VALUES(1,'Treignac',45.5497,1.8021),(2,'Uzerche',45.4287,1.5669),(3,'Lyon',45.7600,4.8400),(4,'Brive',NULL,NULL)");
 foreach (range(1, 8) as $id) { $im = imagecreatetruecolor(300, 200); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type,date_text,place_id) VALUES(?,?,?,?,?,?,?)");
 foreach ([[1, 'Acte A', 'image', '', null], [2, 'Acte B', 'image', '', null], [3, 'Acte C', 'image', '', null], [4, 'Naissance de Jean DURAND', 'image', '1875', 2],
@@ -37,7 +37,7 @@ foreach ([[1, 'Acte A', 'image', '', null], [2, 'Acte B', 'image', '', null], [3
     { $m->execute([$id, $t, $ty === 'image' ? "m$id.png" : 'x.pdf', $ty === 'image' ? "m$id.png" : '', $ty, $d, $pl]); }
 act_transcriptions_ensure($pdo);
 $a = $pdo->prepare("INSERT INTO act_transcriptions(media_id,kind,date_text,place,body) VALUES(?,?,?,?,?)");
-$a->execute([1, 'naissance', '3 mars 1870', 'Sancoins', 'Naissance de Louis LACOMBE']); $a->execute([2, 'mariage', '1871', 'Nérondes', 'Mariage']); $a->execute([3, 'naissance', '1870', 'Lyon, Rhône', 'Naissance']);
+$a->execute([1, 'naissance', '3 mars 1870', 'Treignac', 'Naissance de Louis LACOMBE']); $a->execute([2, 'mariage', '1871', 'Uzerche', 'Mariage']); $a->execute([3, 'naissance', '1870', 'Lyon, Rhône', 'Naissance']);
 media_pages_ensure($pdo); $pdo->exec("INSERT INTO media_pages(media_id,set_id,position) VALUES(7,7,1),(8,7,2)");
 echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
@@ -57,7 +57,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         let rid = 0;
 
         await t('côté serveur : un recueil fait de documents, dans l’ordre donné ; un document en 2 pages y entre avec ses 2 pages ; un PDF est laissé de côté', async () => {
-            const r = await post('recueil_from_documents', {recueil_id: 0, title: 'Registre de Sancoins', reference: '3 E 12', media_ids: [2, 1, 7, 6]});
+            const r = await post('recueil_from_documents', {recueil_id: 0, title: 'Registre de Treignac', reference: '3 E 12', media_ids: [2, 1, 7, 6]});
             assert.ok(!r.error, r.error); rid = r.id;
             assert.deepEqual([r.created, r.added, r.skipped, r.not_images], [true, 4, 0, 1]);
             const det = await api('recueil', {id: rid});
@@ -80,10 +80,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('la liste de Documents sait où est chaque document : recueil et page, sortes d’actes, lieux avec leurs coordonnées', async () => {
             const r = await api('onglets', {op: 'documents'});
             const d = id => r.documents.find(x => x.id === id);
-            assert.deepEqual(r.recueils.map(x => [x.title, x.pages]), [['Registre de Sancoins', 4]]);
+            assert.deepEqual(r.recueils.map(x => [x.title, x.pages]), [['Registre de Treignac', 4]]);
             assert.deepEqual(d(1).recueils, [{id: rid, num: 2}]); assert.deepEqual(d(5).recueils, []);
             assert.deepEqual(d(1).kinds, ['naissance']); assert.equal(d(1).year, 1870, 'l’année de l’acte quand le document n’en a pas');
-            assert.deepEqual(d(1).geo.map(g => [g.id, g.name, g.lat]), [[1, 'Sancoins', 46.8333]]);
+            assert.deepEqual(d(1).geo.map(g => [g.id, g.name, g.lat]), [[1, 'Treignac', 45.5497]]);
             assert.deepEqual(d(3).geo.map(g => g.id), [3], '« Lyon, Rhône » écrit dans l’acte : le lieu Lyon');
             assert.deepEqual(d(4).geo.map(g => g.id), [2], 'le lieu du média');
         });
@@ -106,7 +106,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.click('#sidebar-content [data-ong-mode="recueils"]'); await p.waitForSelector('#sidebar-content [data-ong-rec]');
             const r = await p.evaluate(() => ({h: [...document.querySelectorAll('#sidebar-content .ong-ph')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
                 rows: [...document.querySelectorAll('#sidebar-content .ong-list [data-ong-doc]')].map(b => b.querySelector('strong').textContent)}));
-            assert.match(r.h[0], /📚 Registre de Sancoins\s*4/); assert.match(r.h[1], /Dans aucun recueil/);
+            assert.match(r.h[0], /📚 Registre de Treignac\s*4/); assert.match(r.h[1], /Dans aucun recueil/);
             assert.deepEqual(r.rows.slice(0, 4), ['p. 1 Acte B', 'p. 2 Acte A', 'p. 3 Contrat, page 1', 'p. 4 Contrat, page 2']);
         });
         await t('📚 Recueils : « Dans aucun recueil » (et chaque recueil) se masque et se montre, retenu ; aussi dans « ⋯ »', async () => {
@@ -129,23 +129,23 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             if (process.env.SHOT) { await sleep(800); await p.screenshot({path: process.env.SHOT + '-1.png'}); }
             const cards = await p.evaluate(() => [...document.querySelectorAll('#workspace [data-ong-reccard]')].map(c => c.textContent.replace(/\s+/g, ' ')));
             assert.equal(cards.length, 2, 'le recueil, puis « Dans aucun recueil » : ' + JSON.stringify(cards));
-            assert.match(cards[0], /Registre de Sancoins/); assert.match(cards[0], /4 documents/); assert.match(cards[0], /% transcrit/);
+            assert.match(cards[0], /Registre de Treignac/); assert.match(cards[0], /4 documents/); assert.match(cards[0], /% transcrit/);
             assert.match(cards[1], /Dans aucun recueil/); assert.match(cards[1], /4 documents/);
             await p.click(`#workspace [data-ong-reccard="${rid}"] .ui-card-open`);
             await p.waitForSelector('#workspace [data-ong-recbar]');
             if (process.env.SHOT) await p.screenshot({path: process.env.SHOT + '-2.png'});
             const names = await p.evaluate(() => [...document.querySelectorAll('#workspace [data-ong-card] .ui-card-name')].map(x => x.textContent.trim()));
             assert.deepEqual(names, ['p. 1 · Acte B', 'p. 2 · Acte A', 'p. 3 · Contrat, page 1', 'p. 4 · Contrat, page 2']);
-            assert.match(await p.textContent('#workspace [data-ong-recbar]'), /Registre de Sancoins[\s\S]*4 documents/);
+            assert.match(await p.textContent('#workspace [data-ong-recbar]'), /Registre de Treignac[\s\S]*4 documents/);
             await p.click('#workspace [data-ong-recbar] [data-ong-wsrec=""]');
             await p.waitForSelector('#workspace [data-ong-reccard="none"]');
             await p.click('#workspace [data-ong-reccard="none"] .ui-card-open');
             await p.waitForSelector('#workspace [data-ong-recbar]');
             assert.deepEqual((await p.evaluate(() => [...document.querySelectorAll('#workspace [data-ong-card]')].map(c => Number(c.dataset.ongCard)))).sort(), [3, 4, 5, 6]);
             await p.click(`#sidebar-content [data-ong-rec="${rid}"]`); // la colonne : le titre du recueil le montre à droite
-            await p.waitForFunction(() => /Registre de Sancoins/.test(document.querySelector('#workspace [data-ong-recbar]')?.textContent || ''));
+            await p.waitForFunction(() => /Registre de Treignac/.test(document.querySelector('#workspace [data-ong-recbar]')?.textContent || ''));
             await p.click('#workspace [data-ong-recbar] [data-ong-recopen]');
-            await p.waitForFunction(() => window.LCNDA_APP.state.module === 'listes' && /Registre de Sancoins/.test(document.querySelector('#workspace')?.textContent || ''), null, {timeout: 15000});
+            await p.waitForFunction(() => window.LCNDA_APP.state.module === 'listes' && /Registre de Treignac/.test(document.querySelector('#workspace')?.textContent || ''), null, {timeout: 15000});
             await p.evaluate(() => window.LCNDA_APP.setModule('documents')); await p.waitForSelector('#sidebar-content [data-ong-mode]');
             await p.click('#workspace [data-ong-recbar] [data-ong-wsrec=""]').catch(() => {});
         });
@@ -169,7 +169,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('chercher par recueil : son nom dans « Chercher… », et le filtre « Recueil »', async () => {
             await p.click('#sidebar-content [data-ong-mode="az"]');
-            assert.deepEqual((await withFilters({}, 'sancoins registre')).sort(), [1, 2, 7, 8]);
+            assert.deepEqual((await withFilters({}, 'treignac registre')).sort(), [1, 2, 7, 8]);
             assert.deepEqual((await withFilters({rec: 'out'})).sort(), [3, 4, 5, 6]);
             assert.deepEqual((await withFilters({recname: 'registre'})).sort(), [1, 2, 7, 8]);
         });
@@ -178,22 +178,22 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.deepEqual((await withFilters({akind: ['naissance'], from: '1870', to: '1870'})).sort(), [1, 3]);
             assert.deepEqual((await withFilters({akind: ['mariage']})), [2]);
         });
-        await t('par ville, puis à X km autour : Sancoins seul, Sancoins + 25 km (Nérondes), Lyon loin ; un lieu sans coordonnées le dit', async () => {
-            assert.deepEqual(await withFilters({place: {id: 1, title: 'Sancoins'}}), [1]);
-            await withFilters({place: {id: 1, title: 'Sancoins'}, km: '25'}); await sleep(600);
+        await t('par ville, puis à X km autour : Treignac seul, Treignac + 25 km (Uzerche), Lyon loin ; un lieu sans coordonnées le dit', async () => {
+            assert.deepEqual(await withFilters({place: {id: 1, title: 'Treignac'}}), [1]);
+            await withFilters({place: {id: 1, title: 'Treignac'}, km: '25'}); await sleep(600);
             assert.deepEqual((await shown()).sort(), [1, 2, 4]);
-            assert.deepEqual((await withFilters({place: {id: 1, title: 'Sancoins'}, km: '25', akind: ['naissance'], from: '1860', to: '1880'})).sort(), [1, 4], 'les naissances à 25 km de Sancoins entre 1860 et 1880');
-            await withFilters({place: {id: 4, title: 'Bourges'}, km: '50'}); await sleep(600);
-            assert.match(await toasts(), /Bourges.*pas encore de coordonnées/);
+            assert.deepEqual((await withFilters({place: {id: 1, title: 'Treignac'}, km: '25', akind: ['naissance'], from: '1860', to: '1880'})).sort(), [1, 4], 'les naissances à 25 km de Treignac entre 1860 et 1880');
+            await withFilters({place: {id: 4, title: 'Brive'}, km: '50'}); await sleep(600);
+            assert.match(await toasts(), /Brive.*pas encore de coordonnées/);
             assert.deepEqual(await withFilters({place: 'txt:Lyon'}), [3], 'un lieu écrit à la main');
             await withFilters({});
         });
         await t('à droite : ▦ Vignettes, 🗺 Carte (un rond par lieu, un clic → ses documents), 📅 Frise par décennie ; retenu', async () => {
             await p.click('#workspace [data-ong-wsview="map"]'); await p.waitForSelector('#workspace [data-ong-pin]');
             const pins = await p.$$eval('#workspace [data-ong-pin]', b => b.map(x => [x.title.split(' · ')[0], Number(x.textContent)]).sort());
-            assert.deepEqual(pins, [['Lyon', 1], ['Nérondes', 2], ['Sancoins', 1]]);
+            assert.deepEqual(pins, [['Lyon', 1], ['Treignac', 1], ['Uzerche', 2]]);
             assert.match(await p.textContent('#workspace [data-ong-mapside]'), /sans lieu connu/);
-            await p.evaluate(() => [...document.querySelectorAll('#workspace [data-ong-pin]')].find(x => /Nérondes/.test(x.title)).click());
+            await p.evaluate(() => [...document.querySelectorAll('#workspace [data-ong-pin]')].find(x => /Uzerche/.test(x.title)).click());
             assert.deepEqual((await p.$$eval('#workspace [data-ong-mapside] [data-ong-card]', c => c.map(x => Number(x.dataset.ongCard)))).sort(), [2, 4]);
             await p.click('#workspace [data-ong-wsview="time"]'); await p.waitForSelector('#workspace .ong-tdec');
             const dec = await p.$$eval('#workspace .ong-tdec', s => s.map(x => [x.querySelector('h3 span').textContent, [...x.querySelectorAll('[data-ong-card]')].map(b => Number(b.dataset.ongCard)).sort()]));
@@ -224,8 +224,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('la page du document : « 📚 Dans le recueil … page 2 sur 4 », la page d’avant et la suivante ; ⋯ « Ajouter à un recueil… »', async () => {
             await p.evaluate(() => window.LCNDA_EXT.onglets.documents.select(1));
             await p.waitForSelector('#workspace [data-ong-recueil]:not([hidden]) .rd-place', {timeout: 15000});
-            const s = await p.evaluate(() => document.querySelector('#workspace [data-ong-recueil]').textContent.replace(/\s+/g, ' '));
-            assert.match(s, /Dans le recueil/); assert.match(s, /Registre de Sancoins/); assert.match(s, /page 2 sur 4/); assert.match(s, /‹ page 1/); assert.match(s, /page 3 ›/);
+            // (la page peut se dessiner deux fois de suite : on lit la ligne quand elle est écrite)
+            const s = await (await p.waitForFunction(() => { const x = (document.querySelector('#workspace [data-ong-page="document"][data-ong-id="1"] [data-ong-recueil]')?.textContent || '').replace(/\s+/g, ' '); return /page \d+ sur/.test(x) ? x : null; }, null, {timeout: 15000})).jsonValue();
+            assert.match(s, /Dans le recueil/); assert.match(s, /Registre de Treignac/); assert.match(s, /page 2 sur 4/); assert.match(s, /‹ page 1/); assert.match(s, /page 3 ›/);
             await p.click('#workspace [data-ong-recueil] [data-rd-go="7"]');
             await p.waitForFunction(() => /page 3 sur 4/.test(document.querySelector('#workspace [data-ong-page="document"][data-ong-id="7"] [data-ong-recueil]')?.textContent || ''), null, {timeout: 15000});
             await p.evaluate(() => window.LCNDA_EXT.onglets.documents.select(5)); await p.waitForSelector('#workspace [data-ong-page="document"][data-ong-id="5"]');

@@ -22,9 +22,9 @@ const C = require('../assets/js/heritage-transcribe-compare.js');
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const HTR = 'Aujourd’hui vingt-huit octobre mil huit cent treize\npardevant nous Begnin juge de paix\nde Strasbourg est comparu Gaspard Baitser';
-const DEEP1 = 'Aujourd’hui Vingt hui octobre mil huit cent huit\npar devant nous M. Beguin juge de paix\nde Strasbourg est comparu Gaspard Bäiller';
-const DEEP2 = 'Aujourd’hui vingt-huit octobre mil huit cent treize\npar devant nous Beguin juge de paix\nde Strasbourg est comparu Gaspard Baillet';
+const HTR = 'Aujourd’hui vingt-huit octobre mil huit cent treize\npardevant nous Begnin juge de paix\nde Strasbourg est comparu Bernard Baitser';
+const DEEP1 = 'Aujourd’hui Vingt hui octobre mil huit cent huit\npar devant nous M. Beguin juge de paix\nde Strasbourg est comparu Bernard Bäiller';
+const DEEP2 = 'Aujourd’hui vingt-huit octobre mil huit cent treize\npar devant nous Beguin juge de paix\nde Strasbourg est comparu Bernard Baillet';
 
 (async () => {
     /* ── 1. le calcul ── */
@@ -35,12 +35,12 @@ const DEEP2 = 'Aujourd’hui vingt-huit octobre mil huit cent treize\npar devant
     });
     await t('la majorité : ce que le plus de lectures disent (égalité : la référence)', () => {
         const P = C.majority(C.merge([HTR, DEEP1, DEEP2], {loose: true}), 0, true);
-        assert.strictEqual(C.textOf(P), 'Aujourd’hui vingt-huit octobre mil huit cent treize\npar devant nous Begnin juge de paix\nde Strasbourg est comparu Gaspard Baitser');
+        assert.strictEqual(C.textOf(P), 'Aujourd’hui vingt-huit octobre mil huit cent treize\npar devant nous Begnin juge de paix\nde Strasbourg est comparu Bernard Baitser');
     });
     await t('choisir une variante, ou écrire autrement', () => {
         const P = C.merge([HTR, DEEP1, DEEP2], {loose: true}), d = P.filter(p => !p.same);
         d[3].pick = 2; d[4].custom = 'Baillet (?)';
-        assert.match(C.textOf(P), /nous Beguin juge/); assert.match(C.textOf(P), /Gaspard Baillet \(\?\)$/);
+        assert.match(C.textOf(P), /nous Beguin juge/); assert.match(C.textOf(P), /Bernard Baillet \(\?\)$/);
     });
     await t('un mot ajouté ou enlevé, un texte d’un seul bloc (sans lignes) contre un texte en lignes', () => {
         const P = C.merge(['le parrain a été Jean', 'le parrain a été maître Jean'], {loose: true}); assert.deepStrictEqual(P.filter(p => !p.same).map(p => p.opts), [['', 'maître']]);
@@ -74,11 +74,11 @@ const DEEP2 = 'Aujourd’hui vingt-huit octobre mil huit cent treize\npar devant
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
-$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Gaspard','MAZAUD','male','deceased',1)");
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Bernard','MAZAUD','male','deceased',1)");
 $im = imagecreatetruecolor(600, 300); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . '/acte.png');
 $pdo->exec("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(1,'Mariage','acte.png','acte.png','image')");
 act_transcriptions_ensure($pdo);
-$pdo->prepare("INSERT INTO act_transcriptions(id,title,kind,media_id,body,data_json,updated_at) VALUES(1,'Mariage de Gaspard','mariage',1,?,?,'2026-01-01')")->execute([getenv('TX_BODY'), '{"zones":[],"people":[]}']);
+$pdo->prepare("INSERT INTO act_transcriptions(id,title,kind,media_id,body,data_json,updated_at) VALUES(1,'Mariage de Bernard','mariage',1,?,?,'2026-01-01')")->execute([getenv('TX_BODY'), '{"zones":[],"people":[]}']);
 echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX_BODY: HTR}});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -144,7 +144,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX
         });
         await t('« Mettre dans le texte » : le texte fusionné dans l’acte, l’ancien dans 🕘 Versions, ↶ Annuler', async () => {
             await p.click('.h-txc [data-txc-apply]'); await sleep(500);
-            const b = await body(); assert.match(b, /par devant nous/); assert.match(b, /Gaspard Baillet/);
+            const b = await body(); assert.match(b, /par devant nous/); assert.match(b, /Bernard Baillet/);
             await sleep(300);
             const v = (await api('act_transcription_versions', {act_id: 1})).items; assert.ok(v.some(x => /Fusion des lectures/.test(x.label)), 'le texte d’avant gardé');
             await p.evaluate(() => [...[...document.querySelectorAll('.ui-toast')].filter(x => /Lectures fusionnées/.test(x.textContent)).at(-1).querySelectorAll('button')].find(x => /Annuler/.test(x.textContent)).click()); await sleep(200);

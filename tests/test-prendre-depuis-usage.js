@@ -98,7 +98,7 @@ const t = async (name, fn) => {
             const c = await ask('les gares du 19'); assert.strictEqual(c.id, 'hist_gares'); assert.ok(c.preset.crit.some(x => x.op === 'starts' && x.value === '19'), JSON.stringify(c.preset));
             const d = await ask('séismes en mars 1356'); assert.strictEqual(d.id, 'hist_seismes'); assert.ok(d.preset.crit.some(x => x.kind === 'daterange' && x.from === '1356-03-01' && x.to === '1356-03-31'), JSON.stringify(d.preset));
             const e = await ask('la comète de Donati'); assert.strictEqual(e.id, 'ciel_cometes'); assert.match(e.preset.q, /Donati/);
-            const f = await ask('la gare de Saint-Amand-Montrond'); assert.strictEqual(f.id, 'hist_gares'); assert.match(f.preset.q, /Saint-Amand-Montrond/);
+            const f = await ask('la gare de Brive-la-Gaillarde'); assert.strictEqual(f.id, 'hist_gares'); assert.match(f.preset.q, /Brive-la-Gaillarde/);
             // dans la fenêtre : « J'ai compris : … » et la liste ouverte avec ses critères
             await openTake(); await C(`${D} [data-cx-tab="lists"]`); await F(`${D} [data-cx-ask]`, 'la comète de Donati'); await K('Enter');
             await rowsOfList(); assert.match(await p.textContent(`${D} .cx-understood`), /J’ai compris : « la comète de Donati »/);
@@ -213,13 +213,13 @@ const t = async (name, fn) => {
             assert.match(await p.textContent(`${D} [data-cx-res]`), /Les 100 premiers seulement/);
         });
         const pack = B.hasPack;
-        await t('S1 · une gare précise (« Saint-Amand ») depuis « Gares et ouverture du train » → l’enquête, avec titre, année, source et lien', async m => {
+        await t('S1 · une gare précise (« Brive ») depuis « Gares et ouverture du train » → l’enquête, avec titre, année, source et lien', async m => {
             if (!pack || !(await hasList('hist_gares'))) { m.notes.push('sauté : pas de pack Histoire du lieu'); return; }
-            await openTake(); await openList('hist_gares'); await listQ('Saint-Amand-Montrond');
+            await openTake(); await openList('hist_gares'); await listQ('Brive-la-Gaillarde');
             const li = L(`${D} [data-cx-lrows] .cx-rlist li`).first(); await C(`${D} [data-cx-lrows] .cx-rlist li .cx-rt`);
             assert.match(await p.textContent(`${D} [data-cx-prev]`), /Gare/);
             await check(li.locator('input')); await C(`${D} [data-cx-takehere]`); await waitDelivered();
-            const l = (await linksOf()).find(x => x.entity_type === 'row' && /Saint-Amand/.test(x.label));
+            const l = (await linksOf()).find(x => x.entity_type === 'row' && /Brive/.test(x.label));
             assert.ok(l && /Gares/.test(l.origin.label) && /Wikidata/.test(l.origin.label) && /^https?:/.test(l.origin.url || ''), JSON.stringify(l));
         });
         await t('S2 · la comète de Donati : en entier au panier, puis seulement son année (« Prendre seulement une info »)', async m => {
@@ -261,11 +261,11 @@ const t = async (name, fn) => {
             await openTake(); await openList('ciel_cometes'); await listQ('Halley');
             assert.match(await L(`${D} [data-cx-lrows] .cx-rlist li`).first().innerText(), /déjà dans l’enquête/);
         });
-        await t('S5 · trouver vite dans une liste (« Donati », « gare Saint-Amand » demandé en français)', async m => {
+        await t('S5 · trouver vite dans une liste (« Donati », « gare Brive » demandé en français)', async m => {
             await openTake(); await C(`${D} [data-cx-tab="lists"]`); await F(`${D} [data-cx-ask]`, 'comete donati'); await K('Enter'); await rowsOfList();
             assert.strictEqual(await L(`${D} [data-cx-lrows] .cx-rlist li`).count(), 1);
-            if (pack && await hasList('hist_gares')) { await C(`${D} [data-cx-lback]`); await F(`${D} [data-cx-ask]`, 'la gare de Saint-Amand-Montrond'); await K('Enter'); await rowsOfList();
-                assert.match(await p.textContent(`${D} [data-cx-lrows]`), /Saint-Amand/); }
+            if (pack && await hasList('hist_gares')) { await C(`${D} [data-cx-lback]`); await F(`${D} [data-cx-ask]`, 'la gare de Brive-la-Gaillarde'); await K('Enter'); await rowsOfList();
+                assert.match(await p.textContent(`${D} [data-cx-lrows]`), /Brive/); }
             m.notes.push(`${m.clicks} gestes pour trouver une ligne précise`);
         });
         // 🚂 « la date d'ouverture de la gare de Vulaines-sur-Seine–Samoreau, et l'envoyer quelque part » (3 chemins ; sans le pack : une ligne FABRIQUÉE)

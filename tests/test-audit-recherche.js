@@ -33,7 +33,7 @@ $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_conten
 require 'lib/bootstrap.php'; $pdo = db();
 $tag = function ($t) use ($pdo) { $s = $pdo->prepare('SELECT id FROM event_types WHERE gedcom_tag=? ORDER BY id LIMIT 1'); $s->execute([$t]); return (int) $s->fetchColumn(); };
 $pl = function ($name, $county) use ($pdo) { $pdo->prepare("INSERT INTO places(name, county, country) VALUES(?,?,'France')")->execute([$name, $county]); return (int) $pdo->lastInsertId(); };
-$tulle = $pl('Tulle', 'Corrèze'); $stam = $pl('St Amand', 'Cher'); $stam2 = $pl('Saint-Amand-Montrond', 'Cher');
+$tulle = $pl('Tulle', 'Corrèze'); $stam = $pl('St Yrieix', 'Haute-Vienne'); $stam2 = $pl('Saint-Yrieix-la-Perche', 'Haute-Vienne');
 $per = function ($f, $l, $g, $by, $place, $occ = '', $dy = null, $living = 'deceased') use ($pdo, $tag) {
     $pdo->prepare("INSERT INTO persons(first_name,last_name,gender,living_status,occupation) VALUES(?,?,?,?,?)")->execute([$f, $l, $g, $living, $occ]); $id = (int) $pdo->lastInsertId();
     $pdo->prepare("INSERT INTO events(scope, person_id, event_type_id, year, date_text, place_id) VALUES('person',?,?,?,?,?)")->execute([$id, $tag('BIRT'), $by, (string) $by, $place]);

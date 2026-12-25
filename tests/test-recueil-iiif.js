@@ -32,7 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         @mkdir(getenv('LCNDA_TEST_IIIF_DIR') . '/v3', 0777, true); foreach ([1, 2] as $i) { $im = imagecreatetruecolor(100, 100); imagepng($im, getenv('LCNDA_TEST_IIIF_DIR') . "/v3/p$i.png"); } echo 'ok';`);
     assert.strictEqual(mk.stdout, 'ok', mk.stderr);
     const labels = ['Couverture', 'f° 1 r°', 'f° 1 v°', '4', 'f° 2 v°', 'f° 3 r°'];
-    fs.writeFileSync(path.join(site, 'manifest.json'), JSON.stringify({'@context': 'http://iiif.io/api/presentation/2/context.json', '@id': 'https://iiif.test/manifest.json', label: 'Registre paroissial de Sancoins (1789-1792)', attribution: 'Archives départementales (exemple)',
+    fs.writeFileSync(path.join(site, 'manifest.json'), JSON.stringify({'@context': 'http://iiif.io/api/presentation/2/context.json', '@id': 'https://iiif.test/manifest.json', label: 'Registre paroissial de Treignac (1789-1792)', attribution: 'Archives départementales (exemple)',
         sequences: [{canvases: labels.map((l, i) => ({label: l, images: [{resource: {'@id': 'https://iiif.test/nope.jpg', service: {'@id': `https://iiif.test/img/${i + 1}`}}}]}))}]}));
     fs.writeFileSync(path.join(site, 'v3.json'), JSON.stringify({type: 'Manifest', label: {fr: ['Lettre de Pierre MAZAUD']}, items: [1, 2].map(i => ({label: {none: [`p. ${i}`]}, items: [{items: [{body: {id: `https://iiif.test/v3/p${i}.png`, type: 'Image'}}]}]}))}));
     fs.writeFileSync(path.join(site, 'pas.json'), JSON.stringify({hello: 'monde'}));
@@ -57,7 +57,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const post = (a, b) => p.evaluate(async ([x, y]) => { try { const r = await window.LCNDA_APP.api(x, {}, {method: 'POST', body: y}); return r.result || r; } catch (e) { return {error: e.message}; } }, [a, b]);
         await t('serveur : IIIF 2 et 3 lus (titre, attribution, vues) ; pas un manifeste, une adresse locale, un autre protocole : refusés', async () => {
             const a = await api('recueil_iiif_preview', {url: 'https://iiif.test/manifest.json'});
-            assert.deepStrictEqual([a.title, a.count, a.attribution, a.labels[1]], ['Registre paroissial de Sancoins (1789-1792)', 6, 'Archives départementales (exemple)', 'f° 1 r°']);
+            assert.deepStrictEqual([a.title, a.count, a.attribution, a.labels[1]], ['Registre paroissial de Treignac (1789-1792)', 6, 'Archives départementales (exemple)', 'f° 1 r°']);
             const b = await api('recueil_iiif_preview', {url: 'https://iiif.test/v3.json'}); assert.deepStrictEqual([b.title, b.count, b.labels], ['Lettre de Pierre MAZAUD', 2, ['p. 1', 'p. 2']]);
             assert.match((await api('recueil_iiif_preview', {url: 'https://iiif.test/pas.json'})).error, /pas un manifeste IIIF/);
             assert.match((await api('recueil_iiif_preview', {url: `http://127.0.0.1:${port}/manifest.json`})).error, /adresse publique/);
@@ -80,15 +80,15 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => { const m = document.querySelector('[data-rc-iiif]').closest('.ui-ph-more'); const s = m?.querySelector('summary, button:not([data-rc-iiif])'); if (m?.tagName === 'DETAILS') m.open = true; else s?.click(); });
             await p.click('[data-rc-iiif]');
             await p.fill('.rq-dlg [data-rq-url]', 'https://iiif.test/manifest.json'); await p.click('.rq-dlg [data-rq-look]');
-            await p.waitForSelector('.rq-dlg [data-rq-from]'); assert.match(await p.textContent('.rq-dlg .rq-found'), /Registre paroissial de Sancoins.*6 vues/s);
+            await p.waitForSelector('.rq-dlg [data-rq-from]'); assert.match(await p.textContent('.rq-dlg .rq-found'), /Registre paroissial de Treignac.*6 vues/s);
             await p.click('.rq-dlg [data-rq-from]'); await p.fill('.rq-dlg [data-rq-from]', '2'); await p.fill('.rq-dlg [data-rq-to]', '3');
             await p.click('.rq-dlg [data-rq-go]');
             await p.waitForFunction(() => !document.querySelector('.rq-dlg'), null, {timeout: 20000});
-            await p.waitForFunction(() => /Registre paroissial de Sancoins/.test(document.querySelector('#workspace')?.textContent || ''), null, {timeout: 15000});
-            const list = (await api('recueils')).items || (await api('recueils')).recueils || []; const one = list.find(r => /Sancoins/.test(r.title));
+            await p.waitForFunction(() => /Registre paroissial de Treignac/.test(document.querySelector('#workspace')?.textContent || ''), null, {timeout: 15000});
+            const list = (await api('recueils')).items || (await api('recueils')).recueils || []; const one = list.find(r => /Treignac/.test(r.title));
             assert.ok(one, JSON.stringify(list).slice(0, 200)); const D = await api('recueil', {id: one.id}); assert.deepStrictEqual(D.pages.map(x => x.label), ['f° 1 r°', 'f° 1 v°']);
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /2 vues/.test(x.textContent)).querySelector('button').click()); await sleep(1200);
-            const after = (await api('recueils')).items || (await api('recueils')).recueils || []; assert.ok(!after.some(r => /Sancoins/.test(r.title)), '↶ Annuler');
+            const after = (await api('recueils')).items || (await api('recueils')).recueils || []; assert.ok(!after.some(r => /Treignac/.test(r.title)), '↶ Annuler');
         });
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });
     } finally { await browser.close(); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); }

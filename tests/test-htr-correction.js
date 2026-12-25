@@ -5,16 +5,16 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *   node tests/test-htr-correction.js            (HTRFIX_SHOTS=dossier : captures d'écran)
  *  1. sans serveur : le lexique (mois, nombres, formules, Aide à la lecture, latin, allemand), les ressemblances de lettres,
  *     les propositions (casse et ponctuation gardées, jamais imposées), le seuil, le lexique personnel ;
- *     LA MESURE sur une vraie lecture Kraken (jugement de rectification, 1873) : bonnes / mauvaises propositions, bornées ;
+ *     LA MESURE sur une page mal lue (les formules d’un jugement de rectification) : bonnes / mauvaises propositions, bornées ;
  *     et des actes justes (personnes et lieux fictifs) : presque rien à proposer ;
- *     📖 le dictionnaire général du français (assets/dico/fr-mots.txt.gz) : un texte français juste (la lecture approfondie
- *     d'un registre matricule, 1813) → ZÉRO proposition ; les dates gardent leurs règles (« Vingt-hui » → « huit ») ;
+ *     📖 le dictionnaire général du français (assets/dico/fr-mots.txt.gz) : un texte français juste (une page de registre
+ *     inventée) → ZÉRO proposition ; les dates gardent leurs règles (« Vingt-hui » → « huit ») ;
  *  2. un vrai « php -S » : GET htr_lexicon sans vivants ni fiches confidentielles ;
  *  3. dans le navigateur : le panneau des lignes lues (mots soulignés, menu, Garder tel quel, Ajouter au lexique, ✓ Accepter
  *     les sûres, ↶ Annuler, réglages oui / non et prudent / plus), puis le texte de l'Atelier (soulignés, menu, Accepter, Annuler) ;
  *     l'endroit de chaque proposition (fenêtre des deux lectures : survol et clavier → le mot choisi et surligné, la bulle avec
  *     la ligne ; le choix remplace CE mot, pas le premier pareil ; dans l'Atelier, le clic sur le 2e mot pareil corrige le 2e).
- * Les personnes de la base d'essai sont fictives ; le texte mesuré est celui envoyé par l'utilisateur (son propre acte).
+ * Tout est inventé : les personnes, les lieux et les dates de la base d'essai comme ceux des textes mesurés.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -32,32 +32,32 @@ const SHOTS = process.env.HTRFIX_SHOTS || '';
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 
-/* ─── la vraie lecture (Kraken), ligne par ligne, et ce qu'il fallait lire pour chaque mot fautif ─── */
+/* ─── une page mal lue, ligne par ligne (des fautes de lecture courantes), et ce qu'il fallait lire pour chaque mot fautif ─── */
 const READ = `commettons Monsieur
-Tamlert jurge pourfuire cerupport. Tours te
-vingt deux Décembre mil huit aut suivante tresze (Signé) Des Francie
-de precurcir en la République ne d'appase. Tours le vingt deux décembe
-mie huit cent soirante treize (digné charoy
+Tomlard jurge pourfuire cerupport. Limoges te
+dix huit Octobre mil huit aut suivante quinxe (Signé) Des Granjes
+de precurcir en la République ne d'appase. Limoges le dix huit octobe
+mie huit cent soirante quinze (digné vartel
 le trobunul, vule
 requete qui préceide onsemble Cordonnunce de soit communiqué.
 les conclusions de Monsieur le Prueure et la Répablique. Oui
-Monsier Lambert fage comis en son aupart, les tesains et
+Monsier Lombard fage comis en son aupart, les tesains et
 parties en leurs dépositions, et le ministire publique en ses
 réquisitions verleles et mativées et qès en avair Télibéré conformement
-à la loi . Attendu que Louis Raise Annilul esté le dire.
-eqet tout Mil huit cent cinquarete trais du Cgitime emuriage
-du sicer Sytrais Cmmubal requèrant et ce touise Delaunay
-son épouse dans La Commune de Sontay, que son acte de
+à la loi . Attendu que Julieu Gerrais Rossiguol esté le onxe.
+fevrer Mil huit cent quarete trais du Cgitime emuriage
+du sicer Firnin Rossignal requèrant et ce Jeaune Boisredon
+son épouse dans La Commune de Montvul, que son acte de
 missance n'a pas été inserit puer crreur sus les rrégistres vestu
-dite commune de Fonzay ; Pu'inépendamment ue la
+dite commune de Moutval ; Pu'inépendamment ue la
 pacure testimoniulre, il hésulte st d'actere l'uepteme dupé si
-les registres et la fauraisse de S^t Gesnest de Vonzay, que le dit
-Lonis toise Ammiluul est bien né à Fontuy au joursus-ie
-des dit épour Annilul Delaunay ; Qu'il & a lieur e rechipes`;
+les registres et la fauraisse de S^t Estophe de Nontval, que le dit
+Juliem Cervais Possiguol est bien né à Moutual au joursus-ie
+des dit épour Rossiguol Boisredon ; Qu'il & a lieur e rechipes`;
 const GOLD = [[],
-    [['Tamlert', 'Lambert'], ['jurge', 'juge'], ['pourfuire', 'pour faire'], ['cerupport', 'le rapport'], ['te', 'le']],
-    [['aut', 'cent'], ['suivante', 'soixante'], ['tresze', 'treize']],
-    [['de', 'Le'], ['precurcir', 'procureur'], ['en', 'de'], ["d'appase", "s'oppose"], ['décembe', 'décembre']],
+    [['Tomlard', 'Lombard'], ['jurge', 'juge'], ['pourfuire', 'pour faire'], ['cerupport', 'le rapport'], ['te', 'le']],
+    [['aut', 'cent'], ['suivante', 'soixante'], ['quinxe', 'quinze'], ['Granjes', 'Granges']],
+    [['de', 'Le'], ['precurcir', 'procureur'], ['en', 'de'], ["d'appase", "s'oppose"], ['octobe', 'octobre']],
     [['mie', 'mil'], ['soirante', 'soixante'], ['digné', 'Signé']],
     [['trobunul', 'tribunal'], ['vule', 'vu la']],
     [['requete', 'requête'], ['préceide', 'précède'], ['onsemble', 'ensemble'], ['Cordonnunce', "l'ordonnance"]],
@@ -65,19 +65,19 @@ const GOLD = [[],
     [['Monsier', 'Monsieur'], ['fage', 'juge'], ['comis', 'commis'], ['aupart', 'rapport'], ['tesains', 'témoins']],
     [['ministire', 'ministère'], ['publique', 'public']],
     [['verleles', 'verbales'], ['mativées', 'motivées'], ['qès', 'après'], ['avair', 'avoir'], ['Télibéré', 'délibéré'], ['conformement', 'conformément']],
-    [['Raise', 'Moïse'], ['Annilul', 'Annibal'], ['esté', 'est né'], ['dire', 'dix']],
-    [['eqet', 'sept'], ['tout', 'août'], ['cinquarete', 'cinquante'], ['trais', 'trois'], ['Cgitime', 'légitime'], ['emuriage', 'mariage']],
-    [['sicer', 'sieur'], ['Sytrais', 'Sylvain'], ['Cmmubal', 'Annibal'], ['requèrant', 'requérant'], ['ce', 'de'], ['touise', 'Louise']],
-    [['Sontay', 'Sonzay']],
+    [['Julieu', 'Julien'], ['Gerrais', 'Gervais'], ['Rossiguol', 'Rossignol'], ['esté', 'est né'], ['onxe', 'onze']],
+    [['fevrer', 'février'], ['quarete', 'quarante'], ['trais', 'trois'], ['Cgitime', 'légitime'], ['emuriage', 'mariage']],
+    [['sicer', 'sieur'], ['Firnin', 'Firmin'], ['Rossignal', 'Rossignol'], ['requèrant', 'requérant'], ['ce', 'de'], ['Jeaune', 'Jeanne']],
+    [['Montvul', 'Montval']],
     [['missance', 'naissance'], ['inserit', 'inscrit'], ['puer', 'par'], ['crreur', 'erreur'], ['sus', 'sur'], ['rrégistres', 'registres'], ['vestu', 'de la']],
-    [['Fonzay', 'Sonzay'], ["Pu'inépendamment", "Qu'indépendamment"], ['ue', 'de']],
+    [['Moutval', 'Montval'], ["Pu'inépendamment", "Qu'indépendamment"], ['ue', 'de']],
     [['pacure', 'preuve'], ['testimoniulre', 'testimoniale'], ['hésulte', 'résulte'], ['st', 'de'], ["d'actere", "l'acte"], ["l'uepteme", 'de baptême'], ['dupé', 'dressé'], ['si', 'sur']],
-    [['et', 'de'], ['fauraisse', 'paroisse'], ['Gesnest', 'Genest'], ['Vonzay', 'Sonzay']],
-    [['Lonis', 'Louis'], ['toise', 'Moïse'], ['Ammiluul', 'Annibal'], ['Fontuy', 'Sonzay'], ['joursus', 'jour sus'], ['ie', 'indiqué']],
-    [['dit', 'desdits'], ['épour', 'époux'], ['Annilul', 'Annibal'], ['lieur', 'lieu'], ['e', 'de'], ['rechipes', 'rectifier']]];
+    [['et', 'de'], ['fauraisse', 'paroisse'], ['Estophe', 'Estèphe'], ['Nontval', 'Montval']],
+    [['Juliem', 'Julien'], ['Cervais', 'Gervais'], ['Possiguol', 'Rossignol'], ['Moutual', 'Montval'], ['joursus', 'jour sus'], ['ie', 'indiqué']],
+    [['dit', 'desdits'], ['épour', 'époux'], ['Rossiguol', 'Rossignol'], ['lieur', 'lieu'], ['e', 'de'], ['rechipes', 'rectifier']]];
 const FAULTS = GOLD.flat().length;
-/** ce que la base de l'utilisateur contient sans doute pour cet acte de sa famille (ses noms et sa commune), plus des fiches fictives */
-const BASE = { surnames: ['Lambert', 'Delaunay', 'Annibal', 'Vernadet', 'Bessac', 'Chabrol'], firstNames: ['Moïse', 'Sylvain', 'Louise', 'Louis', 'Antoine', 'Rosalie'], places: ['Sonzay', 'Tours', 'Indre-et-Loire', 'France', 'Villebrune'], trades: ['cultivateur', 'tonnelier'] };
+/** ce qu'une base peut contenir pour cet acte (les noms de la famille et sa commune), plus d'autres fiches */
+const BASE = { surnames: ['Lombard', 'Boisredon', 'Rossignol', 'Vernadet', 'Bessac', 'Chabrol'], firstNames: ['Gervais', 'Firmin', 'Jeanne', 'Julien', 'Antoine', 'Rosalie'], places: ['Montval', 'Limoges', 'Haute-Vienne', 'France', 'Villebrune'], trades: ['cultivateur', 'tonnelier'] };
 function measure(names, level) {
     const lex = F.buildLexicon({ lang: 'fra', names });
     let good = 0, bad = 0, sureGood = 0, sureBad = 0; const log = [];
@@ -92,9 +92,9 @@ function measure(names, level) {
     });
     return { good, bad, sureGood, sureBad, log };
 }
-/* ─── un texte français juste (la lecture approfondie, IA, d'un registre ; capture de l'utilisateur) : RIEN à proposer.
+/* ─── un texte français juste (une page de registre inventée, avec des mots faciles à confondre) : RIEN à proposer.
  *     Avant le dictionnaire général : armées → aimées, ramené → amené, troupes → trouvés, disposition → déposition… ─── */
-const CORRECT_FR = `Aujourd'hui vingt-huit octobre mil huit cent treize, est comparu devant nous Joseph Martinez, né en Espagne, âgé de vingt-huit ans, ayant servi dans les armées de l'Empire Autrichien, ayant été fait prisonnier à la bataille d'Ulm, ramené en France, puis incorporé dans les troupes à la disposition du ministre de la guerre ; lequel, se trouvant libre, nous a remis les items de son inventaire, à défaut de papiers, avec l'intention de s'établir en cette commune, craignant d'être poursuivi ; d'ailleurs son compagnon, le nommé Battant, nous a dit l'avoir senti malade.`;
+const CORRECT_FR = `Aujourd'hui trois avril mil huit cent trente et un, s'est présenté au bureau du port Bastien Rochebrune, colporteur, âgé de cinquante ans, qui a vendu du fil et des aiguilles aux armées du roi, puis suivi les troupes jusqu'à la mer ; un navire l'a ramené à Toulon avec un prisonnier évadé, mis à la disposition du ministre de la marine ; ledit Rochebrune, libre de partir, a remis les items de son inventaire, à défaut de papiers, avec l'intention d'ouvrir boutique sur le quai, craignant de perdre sa marchandise ; d'ailleurs son compagnon, le nommé Battant, a dit l'avoir senti malade.`;
 const CORRECT_WORDS = ['armées', 'ramené', 'troupes', 'disposition', 'libre', 'items', 'défaut', "l'intention", 'craignant', "d'ailleurs", 'compagnon', 'Battant', 'senti', 'ministre', 'remis', 'papiers', 'prisonnier', "Aujourd'hui"];
 /* ─── des actes justes (personnes et lieux fictifs) : on ne doit presque rien y proposer ─── */
 const RIGHT = [
@@ -127,41 +127,41 @@ const RIGHT = [
         assert.equal(F.cost('crreur', 'erreur'), 0.3);
         assert.equal(F.cost('Lonis', 'Louis'), 0.3);
         assert.ok(F.cost('nnai', 'mai') <= 0.3, 'm/nn');
-        assert.ok(F.cost('Annilul', 'Annibal') <= 0.6);
-        assert.ok(F.cost('décembe', 'décembre') === 1);
+        assert.ok(F.cost('Moutvul', 'Montval') <= 0.6, 'deux lettres qui se ressemblent');
+        assert.ok(F.cost('octobe', 'octobre') === 1);
         assert.ok(F.cost('maison', 'raison') >= 1.3, 'une autre première lettre : plus cher');
         assert.equal(F.cost('requete', 'requête'), 0, 'les accents ne comptent pas dans la distance');
     });
     await t('une proposition, jamais imposée : la casse et la ponctuation gardées ; le texte ne change qu’avec applyFix', () => {
-        const txt = 'Tours le vingt deux Décembe mil huit cent soixante.';
+        const txt = 'Limoges le dix huit Octobe mil huit cent soixante.';
         const fx = F.propose(txt, lex);
-        const f = fx.find(x => x.word === 'Décembe'); assert.ok(f, 'Décembe proposé');
-        assert.equal(f.props[0].value, 'Décembre', 'la majuscule gardée');
+        const f = fx.find(x => x.word === 'Octobe'); assert.ok(f, 'Octobe proposé');
+        assert.equal(f.props[0].value, 'Octobre', 'la majuscule gardée');
         assert.ok(f.props.length >= 1 && f.props.length <= 3, '1 à 3 propositions');
-        assert.equal(txt, 'Tours le vingt deux Décembe mil huit cent soixante.', 'rien de changé tout seul');
-        assert.equal(F.applyFix(txt, f, f.props[0].value), 'Tours le vingt deux Décembre mil huit cent soixante.');
+        assert.equal(txt, 'Limoges le dix huit Octobe mil huit cent soixante.', 'rien de changé tout seul');
+        assert.equal(F.applyFix(txt, f, f.props[0].value), 'Limoges le dix huit Octobre mil huit cent soixante.');
         const g = F.propose('la Répablique.', lex)[0]; assert.equal(F.applyFix('la Répablique.', g, g.props[0].value), 'la République.', 'le point reste');
         const h = F.propose('Le PROCUREUR de la RÉPABLIQUE', lex).find(x => x.word === 'RÉPABLIQUE'); assert.equal(h?.props[0].value, 'RÉPUBLIQUE', 'tout en majuscules');
         assert.equal(F.applySure('du Cgitime onsemble', F.propose('du Cgitime onsemble', lex)), 'du Cgitime ensemble', 'seules les sûres partent avec « Accepter les sûres »');
     });
-    await t('les dates en toutes lettres : « mil huit aut » → cent ; « cent suivante tresze » → soixante treize ; « mie huit » → mil', () => {
+    await t('les dates en toutes lettres : « mil huit aut » → cent ; « cent suivante quinxe » → soixante quinze ; « mie huit » → mil', () => {
         const p = s => Object.fromEntries(F.propose(s, lex).map(f => [f.word, f.props[0].value]));
-        assert.deepEqual(p('vingt deux Décembre mil huit aut suivante tresze'), { aut: 'cent', suivante: 'soixante', tresze: 'treize' });
-        assert.equal(p('décembre mie huit cent soirante treize').mie, 'mil');
-        assert.equal(p('décembre mie huit cent soirante treize').soirante, 'soixante');
+        assert.deepEqual(p('dix huit Octobre mil huit aut suivante quinxe'), { aut: 'cent', suivante: 'soixante', quinxe: 'quinze' });
+        assert.equal(p('octobre mie huit cent soirante quinze').mie, 'mil');
+        assert.equal(p('octobre mie huit cent soirante quinze').soirante, 'soixante');
         assert.equal(p('une suivante lettre').suivante, undefined, 'un vrai mot hors d’une date : rien');
     });
     await t('les noms de la base comptent, mais ne remplacent pas un mot commun sans forte ressemblance', () => {
-        const withBase = F.buildLexicon({ lang: 'fra', names: { surnames: ['Annibal', 'Faute'], places: ['Sonzay'] } });
-        assert.equal(F.propose('commune de Fonzay', withBase)[0]?.props[0].value, 'Sonzay');
-        assert.equal(F.propose('du sieur Annilul', withBase)[0]?.props[0].value, 'Annibal');
+        const withBase = F.buildLexicon({ lang: 'fra', names: { surnames: ['Rossignol', 'Faute'], places: ['Montval'] } });
+        assert.equal(F.propose('commune de Moutval', withBase)[0]?.props[0].value, 'Montval');
+        assert.equal(F.propose('du sieur Rossiguol', withBase)[0]?.props[0].value, 'Rossignol');
         assert.equal(F.propose('le prix comptant', withBase).length, 0, 'mots connus : rien');
         assert.ok(!F.propose('une fautr', withBase).some(f => f.props.some(p => p.value === 'Faute')), 'un nom propre ne remplace pas un mot commun de loin');
         assert.ok(F.propose('Jean Faure', withBase).every(f => !f.sure), 'un nom au milieu d’une phrase : jamais « sûr »');
     });
     await t('le lexique personnel : un mot ajouté n’est plus souligné', () => {
-        assert.ok(F.propose('le sieur Tamlert', F.buildLexicon({ lang: 'fra', names: BASE })).some(f => f.word === 'Tamlert'));
-        assert.equal(F.propose('le sieur Tamlert', F.buildLexicon({ lang: 'fra', names: BASE, personal: ['Tamlert'] })).length, 0);
+        assert.ok(F.propose('le sieur Tomlard', F.buildLexicon({ lang: 'fra', names: BASE })).some(f => f.word === 'Tomlard'));
+        assert.equal(F.propose('le sieur Tomlard', F.buildLexicon({ lang: 'fra', names: BASE, personal: ['Tomlard'] })).length, 0);
     });
     await t('le seuil : « plus de propositions » en donne plus que « prudent »', () => {
         const a = F.propose(READ, lex).length, b = F.propose(READ, lex, { level: 'plus' }).length;
@@ -169,16 +169,16 @@ const RIGHT = [
     });
     await t('pas de réglage propre à ce texte : aucune paire « lu → juste » de la mesure dans le moteur', () => {
         const src = fs.readFileSync(path.join(appRoot, 'assets/js/app-htr-correction.js'), 'utf8');
-        for (const w of ['décembe', 'trobunul', 'Répablique', 'onsemble', 'Cordonnunce', 'tresze', 'soirante', 'Annilul', 'Sonzay', 'Tamlert']) assert.ok(!src.includes(w), `« ${w} » absent du moteur`);
+        for (const w of ['octobe', 'trobunul', 'Répablique', 'onsemble', 'Cordonnunce', 'quinxe', 'soirante', 'Rossiguol', 'Montval', 'Tomlard']) assert.ok(!src.includes(w), `« ${w} » absent du moteur`);
     });
     const M0 = measure({}, 'prudent'), M1 = measure(BASE, 'prudent'), M2 = measure(BASE, 'plus');
     console.log(`  📏 ${FAULTS} mots fautifs. Prudent, sans les noms de la base : ${M0.good} bonnes, ${M0.bad} mauvaises (sûres : ${M0.sureGood} bonnes, ${M0.sureBad} mauvaises). Avec les noms de la base : ${M1.good} bonnes, ${M1.bad} mauvaises. « Plus de propositions » : ${M2.good} bonnes, ${M2.bad} mauvaises.`);
     if (process.env.HTRFIX_LOG) console.log(M1.log.join('\n'));
-    await t('la mesure sur la vraie lecture (jugement de 1873) : beaucoup de bonnes corrections, très peu de fausses', () => {
+    await t('la mesure sur la page mal lue : beaucoup de bonnes corrections, très peu de fausses', () => {
         assert.ok(M0.good >= 36, `sans base : ${M0.good} bonnes (au moins 36)`); assert.ok(M0.bad <= 3, `sans base : ${M0.bad} mauvaises (au plus 3)`);
         assert.ok(M1.good >= 41, `avec base : ${M1.good} bonnes (au moins 41)`); assert.ok(M1.bad <= 4, `avec base : ${M1.bad} mauvaises (au plus 4)`);
         assert.ok(M1.sureGood >= 10 && M1.sureBad === 0, `sûres : ${M1.sureGood} bonnes, ${M1.sureBad} mauvaises`);
-        for (const [w, v] of [['décembe', 'décembre'], ['Répablique', 'République'], ['trobunul', 'tribunal'], ['soirante', 'soixante'], ['onsemble', 'ensemble']])
+        for (const [w, v] of [['octobe', 'octobre'], ['Répablique', 'République'], ['trobunul', 'tribunal'], ['soirante', 'soixante'], ['onsemble', 'ensemble']])
             assert.ok(M1.log.includes(`✓ ${w} → ${v}`) || M1.log.some(l => l.startsWith(`✓ ${w} → ${v}`)), `${w} → ${v}`);
     });
     await t('des actes justes : presque rien à proposer, rien de « sûr »', () => {
@@ -195,7 +195,7 @@ const RIGHT = [
         assert.match(head, /an-array-of-french-words/); assert.match(head, /Licence MIT/); assert.match(head, /Zeke Sikelianos/);
         assert.ok(lex.dico && lex.dico.size > 300000, `${lex.dico?.size} mots`);
         for (const w of ['armées', 'ramené', 'troupes', 'disposition', 'compagnon', 'craignant']) assert.ok(F.inDico(lex, w), w);
-        assert.ok(!F.inDico(lex, 'décembe') && !F.inDico(lex, 'Répablique'), 'les mots mal lus n’y sont pas');
+        assert.ok(!F.inDico(lex, 'octobe') && !F.inDico(lex, 'Répablique'), 'les mots mal lus n’y sont pas');
         assert.ok(!F.inDico(lex, 'te') && !F.inDico(lex, 'mie'), 'les petits mots volontairement absents non plus');
         assert.equal(F.buildLexicon({ lang: 'lat' }).dico, null, 'pas pour le latin');
         const pkg = JSON.parse(fs.readFileSync(path.join(appRoot, 'package.json'), 'utf8')), filter = pkg.build.extraResources.find(e => e.to === 'php-app').filter;
@@ -214,10 +214,10 @@ const RIGHT = [
     });
     await t('📖 les dates gardent leurs règles : « Vingt-hui » → « huit », « mie huit cent » → « mil », « cinquante trais » → « trois »', () => {
         const p = s => Object.fromEntries(F.propose(s, lex).map(f => [f.word, f.props[0].value]));
-        assert.equal(p('Vingt-hui octobre mil huit cent treize').hui, 'huit');
-        assert.equal(p('décembre mie huit cent soirante treize').mie, 'mil');
+        assert.equal(p('Vingt-hui avril mil huit cent trente').hui, 'huit');
+        assert.equal(p('octobre mie huit cent soirante quinze').mie, 'mil');
         assert.equal(p('mil huit cent cinquante trais du mois').trais, 'trois');
-        assert.deepEqual(p("Aujourd'hui vingt-huit octobre"), {}, '« Aujourd’hui » : rien');
+        assert.deepEqual(p("Aujourd'hui vingt-huit avril"), {}, '« Aujourd’hui » : rien');
         assert.deepEqual(p('il lui a dit trais fois'), {}, 'hors d’une date : un mot du dictionnaire reste');
     });
     await t('l’endroit d’une proposition : la ligne et quelques mots autour ; le choix remplace CE mot (pas le premier pareil)', () => {
@@ -291,7 +291,7 @@ echo 'ok';`);
                 unsure: document.querySelectorAll('mark.h-htr-unsure').length, text: [...document.querySelectorAll('[data-htr-line]')].map(x => x.textContent).join('\n'), bar: document.querySelector('.h-htr-fixbar')?.textContent || '' }));
             let r = await R();
             await t('le panneau des lignes lues : mots corrigeables soulignés (autre couleur que « peu sûr »), le texte lu inchangé', async () => {
-                assert.ok(r.fixes.includes('décembe') && r.fixes.includes('Répablique') && r.fixes.includes('trobunul'), JSON.stringify(r.fixes));
+                assert.ok(r.fixes.includes('octobe') && r.fixes.includes('Répablique') && r.fixes.includes('trobunul'), JSON.stringify(r.fixes));
                 assert.ok(r.unsure > 0, 'les mots peu sûrs restent surlignés');
                 assert.equal(r.text, READ.split('\n').slice(1, 8).join('\n'), 'rien n’est changé tout seul');
                 const col = await p.evaluate(() => [getComputedStyle(document.querySelector('.h-htr-fix')).textDecorationColor, getComputedStyle(document.querySelector('mark.h-htr-unsure')).backgroundColor]);
@@ -300,14 +300,14 @@ echo 'ok';`);
             });
             await shot('htrfix-1-panneau.png');
             await t('clic sur un mot → menu : propositions, « Garder tel quel », « Ajouter au lexique » ; choisir → remplacé ; ↶ Annuler → comme avant', async () => {
-                await p.evaluate(() => [...document.querySelectorAll('.h-htr-fix')].find(x => x.textContent === 'décembe').click()); await sleep(150);
+                await p.evaluate(() => [...document.querySelectorAll('.h-htr-fix')].find(x => x.textContent === 'octobe').click()); await sleep(150);
                 const items = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu .ui-actmenu-i')].map(b => b.textContent.trim()));
-                assert.ok(items.some(x => /décembre/.test(x)) && items.some(x => /Garder tel quel/.test(x)) && items.some(x => /Ajouter au lexique/.test(x)), JSON.stringify(items));
+                assert.ok(items.some(x => /octobre/.test(x)) && items.some(x => /Garder tel quel/.test(x)) && items.some(x => /Ajouter au lexique/.test(x)), JSON.stringify(items));
                 await shot('htrfix-2-menu.png');
-                await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu .ui-actmenu-i')].find(b => /décembre/.test(b.textContent)).click()); await sleep(100);
-                assert.match((await R()).text, /vingt deux décembre/);
+                await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu .ui-actmenu-i')].find(b => /octobre/.test(b.textContent)).click()); await sleep(100);
+                assert.match((await R()).text, /dix huit octobre/);
                 await p.evaluate(() => document.querySelector('[data-fix-undo]').click()); await sleep(100);
-                const back = await R(); assert.match(back.text, /vingt deux décembe$/m); assert.ok(back.fixes.includes('décembe'), 'souligné de nouveau');
+                const back = await R(); assert.match(back.text, /dix huit octobe$/m); assert.ok(back.fixes.includes('octobe'), 'souligné de nouveau');
             });
             await t('« Garder tel quel » : plus souligné, texte inchangé', async () => {
                 await p.evaluate(() => [...document.querySelectorAll('.h-htr-fix')].find(x => x.textContent === 'trobunul').click()); await sleep(120);
@@ -344,14 +344,14 @@ echo 'ok';`);
                 await p.evaluate(() => [...document.querySelectorAll('dialog[open] button[type=submit]')].at(-1).click());
                 await p.waitForFunction(() => document.querySelector('[data-tx-fixbar]:not([hidden])') && document.querySelector('.h-tx-mirror u.h-tx-fix'), null, { timeout: 15000 }); await sleep(300);
                 const txt0 = await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-body]').value);
-                assert.match(txt0, /décembe/, 'le texte lu, sans correction imposée');
+                assert.match(txt0, /octobe/, 'le texte lu, sans correction imposée');
                 await shot('htrfix-3-atelier.png');
-                // un clic sur « décembe » dans le texte → le menu
-                await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); const i = a.value.indexOf('décembe') + 2; a.focus(); a.setSelectionRange(i, i); a.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 900, clientY: 400 })); }); await sleep(150);
+                // un clic sur « octobe » dans le texte → le menu
+                await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); const i = a.value.indexOf('octobe') + 2; a.focus(); a.setSelectionRange(i, i); a.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 900, clientY: 400 })); }); await sleep(150);
                 const items = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu .ui-actmenu-i')].map(b => b.textContent.trim()));
-                assert.ok(items.some(x => /décembre/.test(x)), JSON.stringify(items));
-                await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu .ui-actmenu-i')].find(b => /décembre/.test(b.textContent)).click()); await sleep(200);
-                assert.match(await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-body]').value), /vingt deux décembre/);
+                assert.ok(items.some(x => /octobre/.test(x)), JSON.stringify(items));
+                await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu .ui-actmenu-i')].find(b => /octobre/.test(b.textContent)).click()); await sleep(200);
+                assert.match(await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-body]').value), /dix huit octobre/);
                 await p.evaluate(() => document.querySelector('[data-txfix="accept"]').click()); await sleep(300);
                 const txt2 = await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-body]').value);
                 assert.match(txt2, /République/);
@@ -413,7 +413,7 @@ echo 'ok';`);
                 assert.equal(after[1], 'Vu la Répablique et la requête', 'le 1er reste'); assert.equal(after[12], 'au nom de la République française', 'le 2e corrigé');
                 // le texte juste de la lecture approfondie : aucune proposition
                 await p.evaluate(txt => { const ta = document.querySelector('[data-essai-txl] textarea'); ta.value = txt; ta.dispatchEvent(new Event('input')); }, CORRECT_FR);
-                await p.waitForFunction(() => /Aucune correction à proposer/.test(document.querySelector('[data-essai-txl] [data-txl-fix]')?.textContent || ''), null, { timeout: 10000 });
+                await p.waitForFunction(() => /Aucune correction à proposer/.test(document.querySelector('[data-essai-txl] [data-txl-fix]')?.textContent || ''), null, { timeout: 10000 }).catch(async () => assert.fail('propositions sur un texte juste : ' + JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('[data-essai-txl] [data-txl-fx]')].map(b => b.textContent)))));
                 assert.equal(await p.evaluate(() => document.querySelectorAll('[data-essai-txl] [data-txl-fx]').length), 0);
                 await p.evaluate(() => { const d = document.querySelector('[data-essai-txl]'); d.close(); d.remove(); });
             });

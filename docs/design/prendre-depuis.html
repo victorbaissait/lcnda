@@ -452,14 +452,14 @@ D.source.forEach(x=>{x.pills=[[x.n?'':'q',x.n?x.n+(x.n>1?' citations':' citation
 D.place.forEach(x=>{x.pills=[['',x.n+' événements']];if(x.nogeo)x.pills.push(['q','pas sur la carte']);if(x.used)x.pills.push(['blue','déjà dans l’enquête']);});
 D.person.forEach(x=>{x.pills=x.used?[['blue','déjà dans l’enquête']]:[];});
 D.note.forEach(x=>x.pills=[]);D.basket.forEach(x=>x.pills=[]);D.recent.forEach(x=>x.pills=[]);
-// cimetières autour de Saint-Amand-Montrond (exemple ; données OpenStreetMap)
+// cimetières autour de Montval (exemple inventé)
 const CEM=[
- {k:'c1',t:'Cimetière de Saint-Amand-Montrond',d:'0,8 km',rel:'communal',info:'au nord du centre-ville'},
- {k:'c2',t:'Cimetière d’Orval',d:'2,1 km',rel:'communal',info:'Orval (18)'},
- {k:'c3',t:'Cimetière de Drevant',d:'4,6 km',rel:'communal',info:'près de l’église'},
- {k:'c4',t:'Cimetière de La Groutte',d:'5,3 km',rel:'communal',info:'La Groutte (18)'},
- {k:'c5',t:'Cimetière de Colombiers',d:'5,9 km',rel:'communal',info:'Colombiers (18)'},
- {k:'c6',t:'Ancien cimetière de Bouzais',d:'6,4 km',rel:'désaffecté',info:'à côté de l’église'}];
+ {k:'c1',t:'Cimetière de Montval',d:'0,8 km',rel:'communal',info:'au nord du centre-ville'},
+ {k:'c2',t:'Cimetière de Villeneuve',d:'2,1 km',rel:'communal',info:'Villeneuve'},
+ {k:'c3',t:'Cimetière de La Vergne',d:'4,6 km',rel:'communal',info:'près de l’église'},
+ {k:'c4',t:'Cimetière du Mas',d:'5,3 km',rel:'communal',info:'Le Mas'},
+ {k:'c5',t:'Cimetière de Rochebrune',d:'5,9 km',rel:'communal',info:'Rochebrune'},
+ {k:'c6',t:'Ancien cimetière de Grandval',d:'6,4 km',rel:'désaffecté',info:'à côté de l’église'}];
 CEM.forEach(c=>{c.ico='🪦';c.kind='datum';c.sub=[c.d,c.rel,c.info];c.pills=[];});
 const CFG={
  basket:{ph:'Chercher dans le panier',hint:'Ce que tu as mis de côté sur d’autres écrans. Ça reste dans le panier jusqu’à ce que tu le ranges.',chips:[],arr:[]},
@@ -572,7 +572,7 @@ function mount(host,opts){
   else if(t==='media'){F.push(['Sorte',x.sub[0]],['Date',x.date||'—'],['Personnes',x.ppl],['Fichier',x.t.includes('.')?x.t:'—']);}
   else if(t==='source'){F.push(['Archives',x.sub[0]],['Cote',x.sub[1].replace('cote ','')],['Lieu',x.place||'—'],['Citations',String(x.n)]);}
   else if(t==='place'){F.push(['Sorte',x.sub[0]],['Département',x.sub[1]],['Événements',String(x.n)],['Carte',x.nogeo?'pas de coordonnées':'oui']);}
-  else if(t==='data'){F.push(['Distance',x.d+' du centre de Saint-Amand-Montrond'],['Sorte',x.rel],['Où',x.info],['Source','<a class="alink" href="#" data-open>↗ OpenStreetMap</a>']);}
+  else if(t==='data'){F.push(['Distance',x.d+' du centre de Montval'],['Sorte',x.rel],['Où',x.info],['Source','<a class="alink" href="#" data-open>↗ OpenStreetMap</a>']);}
   else if(t==='lists'){(x.f||[]).forEach(f=>F.push(f));F.push(['Liste',(LIST_BY[x.list]||['','',x.t])[2]]);}
   else F.push(['Détail',(x.sub||[]).join(' · ')]);if(x.ppl&&!['act','media'].includes(t))F.push(['Aussi',x.ppl]);
   const parts=x.parts?`<div class="sect">Prendre seulement une info</div><ul class="parts">${x.parts.map(s=>`<li><input type="checkbox" aria-label="${esc(s)}"> ${esc(s)}</li>`).join('')}</ul>`:'';
@@ -595,13 +595,13 @@ function mount(host,opts){
   m.innerHTML=`<div class="list"><div class="pad" style="padding-left:8px;padding-right:8px">
    <div class="step">1 · Quelle donnée ?</div><div class="form"><label>Donnée<select class="fld" data-ds><optgroup label="Autour d’un lieu"><option selected>🪦 Cimetières autour d’un lieu</option><option>⛪ Églises et chapelles</option><option>🏰 Châteaux et manoirs</option></optgroup><optgroup label="Un jour"><option>📅 Le calendrier de ce jour</option><option>🌦 Le temps qu’il faisait</option></optgroup><optgroup label="Une commune"><option>👥 La population (recensements)</option></optgroup></select></label></div>
    <p class="hint" style="margin-top:6px">Donne une liste de cimetières, avec la distance, la sorte et un lien vers la carte. Source : OpenStreetMap.</p>
-   <div class="step">2 · Autour de quel lieu ?</div><div class="form"><label>Lieu<span class="placef">📍 Saint-Amand-Montrond (18)<span class="xx" title="Changer">×</span></span></label><label>Jusqu’à<select class="fld" style="min-width:110px"><option>2 km</option><option>5 km</option><option selected>7 km</option><option>15 km</option></select></label><button type="button" class="b pri sm" data-run>🔍 Chercher les cimetières</button></div>
+   <div class="step">2 · Autour de quel lieu ?</div><div class="form"><label>Lieu<span class="placef">📍 Montval<span class="xx" title="Changer">×</span></span></label><label>Jusqu’à<select class="fld" style="min-width:110px"><option>2 km</option><option>5 km</option><option selected>7 km</option><option>15 km</option></select></label><button type="button" class="b pri sm" data-run>🔍 Chercher les cimetières</button></div>
    <p class="hint" style="margin-top:6px">Le lieu vient de l’enquête ; tu peux le changer.</p>
    <div class="step">3 · Résultats ${res.length?`<span style="text-transform:none;letter-spacing:0;font-weight:600">— ${res.length} cimetières à moins de 7 km</span>`:''}</div>
    ${res.length?`<div class="chips" style="margin-bottom:4px"><button type="button" class="b sec sm" data-all>▦ Tout prendre en un tableau</button><span class="hint">ou coche ceux que tu veux, un par un</span></div><div data-dres>${res.map(rowHtml).join('')}</div>`:`<div class="empty" style="padding:18px"><b>Pas encore cherché</b>Clique « Chercher les cimetières » : rien n’est téléchargé avant.</div>`}
   </div></div>`;
   m.querySelector('[data-run]').onclick=()=>{st.dataRun=true;drawData(m);drawPrev();};
-  const al=m.querySelector('[data-all]');if(al)al.onclick=()=>{const it={k:'cset',ico:'▦',t:'Cimetières autour de Saint-Amand-Montrond (tableau de 6)',_t:'data',d:'jusqu’à 7 km',rel:'tableau',info:'6 lignes, source OpenStreetMap',sub:[]};st.picked.set(it.k,it);st.focus=null;drawFoot();drawPrev();toast('Le tableau entier est choisi (1 élément).');};
+  const al=m.querySelector('[data-all]');if(al)al.onclick=()=>{const it={k:'cset',ico:'▦',t:'Cimetières autour de Montval (tableau de 6)',_t:'data',d:'jusqu’à 7 km',rel:'tableau',info:'6 lignes, source OpenStreetMap',sub:[]};st.picked.set(it.k,it);st.focus=null;drawFoot();drawPrev();toast('Le tableau entier est choisi (1 élément).');};
   const r=m.querySelector('[data-dres]');if(r)bindRows(r);
  }
  const LISTS=[

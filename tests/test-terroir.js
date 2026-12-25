@@ -42,7 +42,7 @@ const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
         assert.ok(AOC.c[STEM].some(i => AOC.areas[i][1] === 'Saint-Emilion' && AOC.areas[i][3] === 'vin'), 'Saint-Émilion est dans l’aire Saint-Emilion (vin)');
         assert.ok(RA.rows.length > 1000 && RA.rows.every(r => /^Q\d+$/.test(r.q) && r.n && r.sp && r.c.length));
         assert.ok(RA.rows.some(r => r.n === 'Salers' && (r.deps || []).includes('15')), 'la Salers vient du Cantal');
-        if (PR) assert.ok(Object.keys(PR.n).length > 1000 && PR.n.Jean && PR.n.Gaspard, 'les prénoms courants');
+        if (PR) assert.ok(Object.keys(PR.n).length > 1000 && PR.n.Jean && PR.n.Bernard, 'les prénoms courants');
         if (EC) assert.ok(EC.rows.every(r => /^Q\d+$/.test(r.q) && r.n && /^\d[\dAB]\d{3}$/.test(r.i)));
         if (CO) assert.ok(CO.rows.every(r => r.r && (r.deps || r.lat != null) && r.photos.every(p => p.f && p.l)), 'chaque photo a sa licence');
     });
@@ -56,7 +56,7 @@ const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
-$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,occupation) VALUES(1,'Jean','MAZAUD','male','deceased',1,'vigneron'),(2,'Marie Anne','LACOMBE','female','deceased',0,'cultivatrice'),(3,'Gaspard','DURAND','male','deceased',0,''),(4,'Philomène','MAZAUD','female','deceased',0,''),(5,'Philomène','DURAND','female','living',0,'')");
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,occupation) VALUES(1,'Jean','MAZAUD','male','deceased',1,'vigneron'),(2,'Marie Anne','LACOMBE','female','deceased',0,'cultivatrice'),(3,'Bernard','DURAND','male','deceased',0,''),(4,'Philomène','MAZAUD','female','deceased',0,''),(5,'Philomène','DURAND','female','living',0,'')");
 $pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude,admin4_code) VALUES(1,'Saint-Émilion','Gironde','France',44.894,-0.155,'33394'),(2,'Plozévet','Finistère','France',NULL,NULL,''),(3,'Tulle','Corrèze','France',NULL,NULL,''),(4,'Bruxelles','','Belgique',50.85,4.35,'')");
 $t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
 $ins = $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,sort_date,place_id,title) VALUES('person',?,?,?,?,?,?,?)");
@@ -130,12 +130,12 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.strictEqual(r.ecoles.job, 'Instituteur');
             assert.deepStrictEqual(r.ecoles.items.map(x => x.qid).sort(), want.slice(0, 12).map(x => x.q).sort());
         });
-        await t('🔤 le sens du prénom : « Jean », « Gaspard » viennent du fichier livré (Wiktionnaire), sans réseau', async () => {
+        await t('🔤 le sens du prénom : « Jean », « Bernard » viennent du fichier livré (Wiktionnaire), sans réseau', async () => {
             if (!PR) { console.log('   (pas de fichier des prénoms)'); return; }
             const n = calls().length;
             const r = await api('tr_person', {id: 3});
-            assert.strictEqual(r.prenom.title, 'Gaspard'); assert.strictEqual(r.prenom.text, PR.n.Gaspard); assert.strictEqual(r.prenom.offline, true);
-            assert.match(r.prenom.url, /^https:\/\/fr\.wiktionary\.org\/wiki\/Gaspard#Pr/); assert.match(r.prenom.history_url, /action=history$/); assert.strictEqual(r.prenom.source.licence, 'CC BY-SA 4.0');
+            assert.strictEqual(r.prenom.title, 'Bernard'); assert.strictEqual(r.prenom.text, PR.n.Bernard); assert.strictEqual(r.prenom.offline, true);
+            assert.match(r.prenom.url, /^https:\/\/fr\.wiktionary\.org\/wiki\/Bernard#Pr/); assert.match(r.prenom.history_url, /action=history$/); assert.strictEqual(r.prenom.source.licence, 'CC BY-SA 4.0');
             assert.strictEqual((await api('tr_person', {id: 2})).prenom.title, 'Marie', '« Marie Anne » → Marie');
             assert.strictEqual(calls().length, n);
         });
@@ -173,7 +173,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const names = r.names.map(x => x.name);
             assert.ok(names.includes('Philomène'), 'Philomène (MAZAUD, décédée) est comptée, déjà gardée');
             assert.strictEqual(r.names.find(x => x.name === 'Philomène').people, 1, 'pas la vivante');
-            if (PR) assert.ok(names.includes('Jean') && names.includes('Gaspard'));
+            if (PR) assert.ok(names.includes('Jean') && names.includes('Bernard'));
         });
         await t('listes : produits AOC (toutes les aires), races, coiffes, écoles, prénoms', async () => {
             assert.strictEqual((await api('tr_list', {kind: 'aoc'})).rows.length, AOC.areas.length);

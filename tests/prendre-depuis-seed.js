@@ -39,7 +39,7 @@ if (getenv('PD_EMPTY') === '1') { $pdo->exec("INSERT INTO persons(id,first_name,
 mt_srand(42);
 $pdo->beginTransaction();
 $pl = $pdo->prepare("INSERT INTO places(id,name,county,country,latitude,longitude) VALUES(?,?,?,'France',?,?)");
-$places = [[1,'Treignac','Corrèze',45.5367,1.7958],[2,'Chamberet','Corrèze',45.5847,1.7183],[3,'Eymoutiers','Haute-Vienne',45.7381,1.7417],[4,'Saint-Amand-Montrond','Cher',46.7228,2.5050],[5,'Tulle','Corrèze',45.2675,1.7711],[6,'Auch','Gers',43.646,0.586]];
+$places = [[1,'Treignac','Corrèze',45.5367,1.7958],[2,'Chamberet','Corrèze',45.5847,1.7183],[3,'Eymoutiers','Haute-Vienne',45.7381,1.7417],[4,'Brive-la-Gaillarde','Corrèze',45.1440,1.5123],[5,'Tulle','Corrèze',45.2675,1.7711],[6,'Auch','Gers',43.646,0.586]];
 foreach ($places as $p) { $pl->execute($p); }
 $t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
 $B = $t('BIRT'); $M = $t('MARR'); $D = $t('DEAT');

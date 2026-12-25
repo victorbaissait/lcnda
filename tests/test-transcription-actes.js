@@ -34,9 +34,9 @@ let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }
 
 /* ─── l'acte fictif de la maquette (docs/design/transcription-actes.html) ─── */
-const ACTE = `L’an mil huit cent huit, le douze février, à dix heures du matin, par-devant nous, maire et officier de l’état civil de la commune de Saint-Amand-Montrond, sont comparus Pierre Mazaud, tailleur, âgé de vingt-sept ans, demeurant en cette commune, fils majeur de Jean Mazaud, cultivateur, et d’Anne Roux, ses père et mère, ici présents et consentants, d’une part ;
+const ACTE = `L’an mil huit cent quarante-sept, le dix-huit avril, à dix heures du matin, par-devant nous, maire et officier de l’état civil de la commune de Saint-Yrieix-la-Perche, sont comparus Pierre Mazaud, boulanger, âgé de vingt-neuf ans, demeurant en cette commune, fils majeur de Jean Mazaud, cultivateur, et d’Anne Roux, ses père et mère, ici présents et consentants, d’une part ;
 et Marie Lacombe, fileuse, âgée de vingt et un ans, demeurant en cette commune, fille mineure de feu Léonard Lacombe et de Jeanne Dupuy, sa mère, ici présente et consentante, d’autre part ;
-lesquels nous ont requis de procéder à la célébration du mariage projeté entre eux, conformément à la loi. Aucune opposition audit mariage ne nous ayant été signifiée, faisant droit à leur réquisition, après avoir fait lecture de toutes les pièces, avons déclaré au nom de la loi que Pierre Mazaud et Marie Lacombe sont unis par le mariage ; de quoi nous avons dressé acte en présence de Joseph Brunet, cordonnier, âgé de vingt-trois ans, de François Vergne, charpentier, âgé de vingt et un ans, demeurant en cette commune ; de Léonard Lacombe, maçon, âgé de trente-trois ans, frère de l’épouse, lesquels ont signé avec nous après lecture faite ; l’épouse a déclaré ne savoir signer.`;
+lesquels nous ont requis de procéder à la célébration du mariage projeté entre eux, conformément à la loi. Aucune opposition audit mariage ne nous ayant été signifiée, faisant droit à leur réquisition, après avoir fait lecture de toutes les pièces, avons déclaré au nom de la loi que Pierre Mazaud et Marie Lacombe sont unis par le mariage ; de quoi nous avons dressé acte en présence de Joseph Brunet, cordonnier, âgé de vingt-quatre ans, de François Vergne, charpentier, âgé de vingt et un ans, demeurant en cette commune ; de Léonard Lacombe, menuisier, âgé de trente-cinq ans, frère de l’épouse, lesquels ont signé avec nous après lecture faite ; l’épouse a déclaré ne savoir signer.`;
 const BAPTEME = 'L’an mil sept cent quatre-vingt-dix, le vingt-trois mars, a été baptisé par moi curé soussigné Jean Martin, né d’hier, fils légitime de Pierre Martin, laboureur, et de Jeanne Rivière, son épouse, de cette paroisse. Le parrain a été Antoine Rivière, oncle de l’enfant, la marraine Catherine Faure, qui ont déclaré ne savoir signer.';
 const DECES = 'L’an mil huit cent vingt, le cinq mai, sont comparus Louis Bernard, journalier, âgé de quarante ans, et Michel Roche, tisserand, âgé de cinquante ans, voisins, lesquels nous ont déclaré que Marguerite Dumas, fileuse, âgée de soixante-dix ans, veuve de Jacques Faure, est décédée hier en son domicile.';
 const NAISSANCE = 'L’an mil huit cent trente, le deux juin, à neuf heures du matin, par-devant nous, maire de la commune de Vallon, est comparu Étienne Garnier, menuisier, âgé de trente ans, demeurant en cette commune, lequel nous a présenté un enfant du sexe masculin, né hier, de lui déclarant et de Rose Bertin, son épouse, auquel il a donné le prénom de Gabriel. En présence de Paul Morel, sabotier, âgé de quarante ans, et de Simon Petit, cordonnier.';
@@ -87,8 +87,8 @@ $id = fn($f, $l, $g) => (int) save_person($pdo, ['first_name' => $f, 'last_name'
 $pierre = $id('Pierre', 'Mazaud', 'male'); $marie = $id('Marie', 'Lacombe', 'female'); $leo = $id('Léonard', 'Lacombe', 'male'); $jeanne = $id('Jeanne', 'Dupuy', 'female');
 $pdo->exec("UPDATE persons SET is_start=1 WHERE id=$pierre");
 $t = fn($tag) => ip_event_type($pdo, $tag);
-add_event($pdo, ['person_id' => $pierre, 'event_type_id' => $t('BIRT'), 'date_text' => 'vers 1780', 'place_name' => 'Orval']);
-add_event($pdo, ['person_id' => $marie, 'event_type_id' => $t('BIRT'), 'date_text' => '3 mars 1786', 'place_name' => 'Orval']);
+add_event($pdo, ['person_id' => $pierre, 'event_type_id' => $t('BIRT'), 'date_text' => 'vers 1817', 'place_name' => 'Montval']);
+add_event($pdo, ['person_id' => $marie, 'event_type_id' => $t('BIRT'), 'date_text' => '3 mars 1825', 'place_name' => 'Montval']);
 $pdo->exec("INSERT INTO families(partner1_id, partner2_id) VALUES($leo, $jeanne)"); ensure_child_link($pdo, (int) $pdo->lastInsertId(), $marie);
 $pdo->exec("INSERT INTO media(title, media_type, filename) VALUES('Capture AD', 'image', 'capture-ad.png')");
 echo 'ok';`);
@@ -152,11 +152,11 @@ const fake = http.createServer((req, res) => {
         /* ─── 2b. de l'acte à la généalogie ─── */
         const plan = action => ex.people.map(p => ({ key: p.key, first: p.given, last: p.surname, name: p.name, sex: p.sex, role: p.role, job: p.job, age: p.age, birth_year: p.birthYear, residence: p.residence, deceased: p.deceased,
             action: action(p), person_id: { 'Pierre Mazaud': 1, 'Marie Lacombe': 2 }[p.name] || (p.role === 'pere_epouse' ? 3 : p.role === 'mere_epouse' ? 4 : 0), add: { job: true, birth: true, death: true, residence: false } }));
-        out.check = (await post('act_import_check', { people: ex.people.map(p => ({ key: p.key, first: p.given, last: p.surname, sex: p.sex, birth_year: p.birthYear, role: p.role })), year: 1808, source_title: 'Archives départementales du Cher — État civil de Saint-Amand-Montrond' })).body.result;
+        out.check = (await post('act_import_check', { people: ex.people.map(p => ({ key: p.key, first: p.given, last: p.surname, sex: p.sex, birth_year: p.birthYear, role: p.role })), year: 1847, source_title: 'Archives départementales de la Haute-Vienne — État civil de Saint-Yrieix-la-Perche' })).body.result;
         out.details = (await get('act_people_details', 'ids=2')).body.people?.[0];
         out.c0 = counts();
         const act = p => ['Pierre Mazaud', 'Marie Lacombe'].includes(p.name) || ['pere_epouse', 'mere_epouse'].includes(p.role) ? 'link' : p.role === 'temoin' && p.name !== 'Léonard Lacombe' ? 'witness' : 'create';
-        const src = core.sourceGuess({ source: 'AD Cher, 3 E 1234', filename: 'capture-ad.png', frameText: 'Saint-Amand-Montrond, 1807-1809, N, M, D 139 / 268', place: ex.place, kind: 'mariage', date: ex.date.label, year: 1808, names: ['Mazaud', 'Lacombe'] });
+        const src = core.sourceGuess({ source: 'AD Haute-Vienne, 3 E 1234', filename: 'capture-ad.png', frameText: 'Saint-Yrieix-la-Perche, 1846-1848, N, M, D 57 / 214', place: ex.place, kind: 'mariage', date: ex.date.label, year: 1847, names: ['Mazaud', 'Lacombe'] });
         const applyBody = { transcription_id: 0, media_id: 1, text: ACTE, event: { kind: ex.kind, date: ex.date.label, place: ex.place }, people: plan(act), relations: ex.relations, source: src };
         out.apply = await post('act_import_apply', applyBody);
         out.c1 = counts();
@@ -230,7 +230,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
                 await p.evaluate(() => document.querySelector('[data-txa-keep="deep"]').click()); await sleep(300);
                 await p.unroute(/action=htr_read_job/);
                 // C–F : l'acte entier dans le texte, puis « Ce que l'app a trouvé »
-                await p.evaluate(t => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = t; a.dispatchEvent(new Event('input')); document.querySelector('dialog.h-tx-dlg [data-tx="source"]').value = 'AD Cher, 3 E 1234, vue 139/268'; }, ACTE);
+                await p.evaluate(t => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = t; a.dispatchEvent(new Event('input')); document.querySelector('dialog.h-tx-dlg [data-tx="source"]').value = 'AD Haute-Vienne, 3 E 1234, vue 57/214'; }, ACTE);
                 await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-cmd="detect"]').click());
                 await p.waitForFunction(() => document.querySelector('.h-txa-cta'), null, { timeout: 10000 }); await sleep(300);
                 await shot('txa-C0-carte.png');
@@ -279,16 +279,16 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
     const err = r => String(r.body?.error || '');
     const P = n => who(ex, n);
     const checks = [
-        ['acte de mariage : la sorte, la date (en toutes lettres), le lieu', () => { assert.equal(ex.kind, 'mariage'); assert.equal(ex.date.iso, '1808-02-12'); assert.equal(ex.place, 'Saint-Amand-Montrond'); }],
+        ['acte de mariage : la sorte, la date (en toutes lettres), le lieu', () => { assert.equal(ex.kind, 'mariage'); assert.equal(ex.date.iso, '1847-04-18'); assert.equal(ex.place, 'Saint-Yrieix-la-Perche'); }],
         ['acte de mariage : époux, épouse, leurs pères et mères, trois témoins', () => {
             assert.deepEqual(ex.people.map(p => [p.role, p.name]), [['epoux', 'Pierre Mazaud'], ['pere_epoux', 'Jean Mazaud'], ['mere_epoux', 'Anne Roux'], ['epouse', 'Marie Lacombe'], ['pere_epouse', 'Léonard Lacombe'], ['mere_epouse', 'Jeanne Dupuy'], ['temoin', 'Joseph Brunet'], ['temoin', 'François Vergne'], ['temoin', 'Léonard Lacombe']]);
         }],
         ['acte de mariage : âges → naissance estimée, métiers, domicile, sexe, « feu »', () => {
             const [pm] = P('Pierre Mazaud'), [ml] = P('Marie Lacombe'), [lp, lt] = P('Léonard Lacombe');
-            assert.deepEqual([pm.job, pm.age, pm.birthYear, pm.sex, pm.residence], ['tailleur', 27, 1781, 'm', 'Saint-Amand-Montrond']);
-            assert.deepEqual([ml.job, ml.age, ml.birthYear, ml.sex], ['fileuse', 21, 1787, 'f']);
-            assert.equal(lp.deceased, true); assert.deepEqual([lt.job, lt.age, lt.birthYear, lt.sex, lt.deceased], ['maçon', 33, 1775, 'm', false]);
-            assert.deepEqual(P('Joseph Brunet').map(p => [p.job, p.age]), [['cordonnier', 23]]); assert.equal(P('Jean Mazaud')[0].job, 'cultivateur');
+            assert.deepEqual([pm.job, pm.age, pm.birthYear, pm.sex, pm.residence], ['boulanger', 29, 1818, 'm', 'Saint-Yrieix-la-Perche']);
+            assert.deepEqual([ml.job, ml.age, ml.birthYear, ml.sex], ['fileuse', 21, 1826, 'f']);
+            assert.equal(lp.deceased, true); assert.deepEqual([lt.job, lt.age, lt.birthYear, lt.sex, lt.deceased], ['menuisier', 35, 1812, 'm', false]);
+            assert.deepEqual(P('Joseph Brunet').map(p => [p.job, p.age]), [['cordonnier', 24]]); assert.equal(P('Jean Mazaud')[0].job, 'cultivateur');
         }],
         ['acte de mariage : liens — couple, parents ↔ enfant, frère de l’épouse ; signatures', () => {
             const key = n => P(n)[0].key;
@@ -308,10 +308,10 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             b.forEach((v, i) => assert.ok(Math.abs(v - want[i]) <= W * .02, `${b} ≠ ${want}`)); assert.equal(crop.screenshot, true); assert.ok(crop.ink > .01);
             assert.equal(cropFull.screenshot, false); assert.ok(cropFull.ratio > .9, String(cropFull.ratio));
         }],
-        ['la source : AD du Cher, registre N, M, D, années, cote, vue n / N, acte ; d’après un nom de fichier FRAD', () => {
-            const s = core.sourceGuess({ source: 'AD Cher, 3 E 1234', frameText: 'Saint-Amand-Montrond, 1807-1809, N, M, D   139 / 268', kind: 'mariage', date: '12 février 1808', year: 1808, names: ['Mazaud', 'Lacombe'] });
-            assert.deepEqual(s, { archive: 'Archives départementales du Cher', commune: 'Saint-Amand-Montrond', register: 'Naissances, mariages, décès', years: '1807-1809', cote: '3 E 1234', view: '139', view_total: '268', act: 'Mariage Mazaud – Lacombe, 12 février 1808', title: 'Archives départementales du Cher — État civil de Saint-Amand-Montrond' });
-            const f = core.sourceGuess({ filename: 'FRAD018_3E1234_0139.jpg' }); assert.deepEqual([f.archive, f.cote, f.view], ['Archives départementales du Cher', '3 E 1234', '139']);
+        ['la source : AD de la Haute-Vienne, registre N, M, D, années, cote, vue n / N, acte ; d’après un nom de fichier FRAD', () => {
+            const s = core.sourceGuess({ source: 'AD Haute-Vienne, 3 E 1234', frameText: 'Saint-Yrieix-la-Perche, 1846-1848, N, M, D   57 / 214', kind: 'mariage', date: '18 avril 1847', year: 1847, names: ['Mazaud', 'Lacombe'] });
+            assert.deepEqual(s, { archive: 'Archives départementales de la Haute-Vienne', commune: 'Saint-Yrieix-la-Perche', register: 'Naissances, mariages, décès', years: '1846-1848', cote: '3 E 1234', view: '57', view_total: '214', act: 'Mariage Mazaud – Lacombe, 18 avril 1847', title: 'Archives départementales de la Haute-Vienne — État civil de Saint-Yrieix-la-Perche' });
+            const f = core.sourceGuess({ filename: 'FRAD087_3E1234_0057.jpg' }); assert.deepEqual([f.archive, f.cote, f.view], ['Archives départementales de la Haute-Vienne', '3 E 1234', '57']);
         }],
         ['lecture peu sûre : la part de mots douteux', () => {
             const low = core.unsureStats([{ words: [{ t: 'a', c: .3 }, { t: 'b', c: .4 }, { t: 'c', c: .9 }, { t: 'd', c: .5 }, { t: 'e', c: .95 }] }]);
@@ -342,7 +342,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
         ['fiches ressemblantes : Pierre et Marie retrouvés, avec leur détail (parents) ; la source pas encore là', () => {
             const kp = P('Pierre Mazaud')[0].key, km = P('Marie Lacombe')[0].key;
             assert.equal(out.check.candidates[kp][0].id, 1); assert.equal(out.check.candidates[km][0].id, 2); assert.equal(out.check.source, null);
-            assert.equal(out.details.father.name, 'Léonard LACOMBE'); assert.equal(out.details.mother.name, 'Jeanne DUPUY'); assert.equal(out.details.birth.date, '3 mars 1786');
+            assert.equal(out.details.father.name, 'Léonard LACOMBE'); assert.equal(out.details.mother.name, 'Jeanne DUPUY'); assert.equal(out.details.birth.date, '3 mars 1825');
         }],
         ['✓ Ajouter : fiches créées et reliées, couple, parents ↔ enfant, frère dans la famille de l’épouse', () => {
             assert.equal(out.apply.status, 200, err(out.apply)); const r = out.apply.body.result;
@@ -351,14 +351,14 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             assert.equal(out.after.couple, 1); assert.deepEqual(out.after.pierreParents, ['Anne', 'Jean']); assert.equal(out.after.brotherFamily, 2); assert.equal(out.after.marieParents, 1);
         }],
         ['✓ Ajouter : mariage daté et placé, métiers, naissance estimée, décès d’avant l’acte, témoin, image reliée ; rien d’écrasé', () => {
-            assert.deepEqual(out.after.marr, ['12 février 1808', 'Saint-Amand-Montrond']);
-            assert.deepEqual(out.after.occu, ['tailleur', 'cultivateur', 'fileuse', 'maçon']); assert.equal(out.c1.occ1, 'tailleur');
-            assert.deepEqual(out.after.birthBrother, [['vers 1775', 'estimated']]); assert.equal(out.after.deathLeo, 'avant le 12 février 1808');
-            assert.deepEqual(out.after.witness, [['Léonard', 'témoin']]); assert.equal(out.after.mediaLink, 1); assert.deepEqual(out.after.marieBirth, ['3 mars 1786']);
+            assert.deepEqual(out.after.marr, ['18 avril 1847', 'Saint-Yrieix-la-Perche']);
+            assert.deepEqual(out.after.occu, ['boulanger', 'cultivateur', 'fileuse', 'menuisier']); assert.equal(out.c1.occ1, 'boulanger');
+            assert.deepEqual(out.after.birthBrother, [['vers 1812', 'estimated']]); assert.equal(out.after.deathLeo, 'avant le 18 avril 1847');
+            assert.deepEqual(out.after.witness, [['Léonard', 'témoin']]); assert.equal(out.after.mediaLink, 1); assert.deepEqual(out.after.marieBirth, ['3 mars 1825']);
         }],
         ['✓ Ajouter : la source et ses citations (vue précise) ; la même source une deuxième fois est reprise', () => {
-            assert.deepEqual(out.after.source, ['Archives départementales du Cher — État civil de Saint-Amand-Montrond', 'Archives départementales du Cher']);
-            assert.ok(out.after.cites.length >= 8); assert.ok(out.after.cites.every(c => /vue 139\/268/.test(c)), out.after.cites[0]);
+            assert.deepEqual(out.after.source, ['Archives départementales de la Haute-Vienne — État civil de Saint-Yrieix-la-Perche', 'Archives départementales de la Haute-Vienne']);
+            assert.ok(out.after.cites.length >= 8); assert.ok(out.after.cites.every(c => /vue 57\/214/.test(c)), out.after.cites[0]);
             assert.equal(out.apply2.status, 200); assert.equal(out.c2.sources, out.c1.sources); assert.equal(out.apply2.body.result.source_created, 0);
         }],
         ['↶ Annuler : tout revient comme avant (fiches, familles, événements, source, citations, métier) ; une seconde fois refusée', () => {
@@ -379,7 +379,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             const f = Object.fromEntries(out.found.map(([r, n, a]) => [`${r}|${n}`, a]));
             assert.match(f['Époux|Pierre MAZAUD'], /Relier/); assert.match(f['Épouse|Marie LACOMBE'], /Relier/); assert.match(f['Témoin|Joseph BRUNET'], /Témoin seul/); assert.match(f['Père de l’époux|Jean MAZAUD'], /Créer/);
         }],
-        ['navigateur E : la source préremplie (cote, vue n / N)', () => { assert.equal(out.srcInputs.cote, '3 E 1234'); assert.equal(out.srcInputs.view, '139'); assert.equal(out.srcInputs.view_total, '268'); assert.match(out.srcInputs.title, /Cher/); }],
+        ['navigateur E : la source préremplie (cote, vue n / N)', () => { assert.equal(out.srcInputs.cote, '3 E 1234'); assert.equal(out.srcInputs.view, '57'); assert.equal(out.srcInputs.view_total, '214'); assert.match(out.srcInputs.title, /Haute-Vienne/); }],
         ['navigateur D : comparer champ par champ, les parents reconnus', () => { assert.ok(out.cmpRows.includes('Naissance') && out.cmpRows.includes('Père') && out.cmpRows.includes('Mère'), String(out.cmpRows)); assert.match(out.cmpMsg, /parents sont les mêmes/); }],
         ['navigateur F → H7 : ajouté d’un coup, puis « ↶ Annuler » défait tout', () => {
             assert.match(out.toast, /Acte ajouté/); assert.ok(out.ca.persons > out.cb.persons && out.ca.events > out.cb.events);

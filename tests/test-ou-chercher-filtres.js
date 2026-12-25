@@ -8,10 +8,10 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     années des monuments aux morts, « officier » pour Polytechnique), « dans » / « croise » les années, Geneteka garde
  *     « Il a vécu en Pologne », un lieu « Pologne » rangé « France » ; les sortes (table + classeur), les filtres (l'un OU
  *     l'autre, pays, français), les écartés rangés par raison, les raccourcis de la fiche ;
- *  2. la vraie app (php -S + Playwright, sinon sauté), fiche fictive de Jean MAZAUD (soldat, prisonnier de guerre, né en 1777
- *     en Pologne, a vécu en Allemagne, mort en 1822 à Bourges, parents inconnus) : les 216 sites ont une sorte, les nombres
+ *  2. la vraie app (php -S + Playwright, sinon sauté), fiche inventée de Jean MAZAUD (soldat, né en 1776 en Allemagne,
+ *     a vécu en Pologne, mort en 1819 à Cahors, parents inconnus) : les 216 sites ont une sorte, les nombres
  *     (proposés, 🎖), pastilles + Filtrer ▾, compteurs « n sur m », messages quand la liste est vide (⚓, 📰 + Pologne),
- *     Écartés groupés, raccourci de la fiche sans écraser le choix retenu, « acte de décès » pour le Cher, 1440 / 390 / sombre,
+ *     Écartés groupés, raccourci de la fiche sans écraser le choix retenu, « acte de décès » pour le Lot, 1440 / 390 / sombre,
  *     nom piégé jamais exécuté, aucune erreur JavaScript.
  */
 const assert = require('node:assert/strict');
@@ -31,28 +31,28 @@ const XSS = '<img src=x onerror=window.__xss=1>';
 
 (async () => {
     /* ═════ 1. le moteur ═════ */
-    const mazaud = C.context({person: {id: 1, name: 'Jean MAZAUD', first: 'Jean', last: 'MAZAUD', gender: 'male', birth_year: 1777, death_year: 1822},
-        events: [{tag: 'BIRT', year: 1777, place: 'Pologne', country: ''}, {tag: 'RESI', year: 1800, place: 'Allemagne', country: ''}, {tag: 'DEAT', year: 1822, place: 'Bourges', country: 'France', dept: {code: '18', name: 'Cher'}}],
-        profiles: ['soldier', 'pow'], missing: ['parents']});
-    await t('P1 : « Né en 1777 en Pologne » (un pays, pas une ville)', () => {
-        assert.equal(C.bornText(mazaud), 'Né en 1777 en Pologne');
+    const mazaud = C.context({person: {id: 1, name: 'Jean MAZAUD', first: 'Jean', last: 'MAZAUD', gender: 'male', birth_year: 1776, death_year: 1819},
+        events: [{tag: 'BIRT', year: 1776, place: 'Allemagne', country: ''}, {tag: 'RESI', year: 1800, place: 'Pologne', country: ''}, {tag: 'DEAT', year: 1819, place: 'Cahors', country: 'France', dept: {code: '46', name: 'Lot'}}],
+        profiles: ['soldier'], missing: ['parents']});
+    await t('P1 : « Né en 1776 en Allemagne » (un pays, pas une ville)', () => {
+        assert.equal(C.bornText(mazaud), 'Né en 1776 en Allemagne');
         const c = C.context({person: {gender: 'female', birth_year: 1880}, events: [{tag: 'BIRT', year: 1880, place: 'Canada'}]});
         assert.equal(C.bornText(c), 'Née en 1880 au Canada');
         const v = C.context({person: {gender: 'male', birth_year: 1880}, events: [{tag: 'BIRT', year: 1880, place: 'Torino', country: 'Italia'}]});
         assert.equal(C.bornText(v), 'Né en 1880 à Torino', 'une ville reste « à »');
     });
-    await t('P2 : les articles des départements (« dans le Cher », « du Cher », « dans les Landes »…)', () => {
+    await t('P2 : les articles des départements (« dans le Lot », « du Lot », « dans les Landes »…)', () => {
         const d = (code, name) => ({code, name});
-        assert.equal(C.deptIn(d('18', 'Cher')), 'dans le Cher'); assert.equal(C.deptOf(d('18', 'Cher')), 'du Cher');
+        assert.equal(C.deptIn(d('46', 'Lot')), 'dans le Lot'); assert.equal(C.deptOf(d('46', 'Lot')), 'du Lot');
         assert.equal(C.deptIn(d('40', 'Landes')), 'dans les Landes'); assert.equal(C.deptOf(d('40', 'Landes')), 'des Landes');
         assert.equal(C.deptIn(d('19', 'Corrèze')), 'en Corrèze'); assert.equal(C.deptOf(d('19', 'Corrèze')), 'de la Corrèze');
         assert.equal(C.deptIn(d('01', 'Ain')), 'dans l’Ain'); assert.equal(C.deptOf(d('35', 'Ille-et-Vilaine')), 'd’Ille-et-Vilaine');
         assert.equal(C.deptIn(d('75', 'Paris')), 'à Paris'); assert.equal(C.deptIn(d('41', 'Loir-et-Cher')), 'en Loir-et-Cher');
-        const c = C.context({person: {gender: 'male', birth_year: 1890}, events: [{tag: 'BIRT', year: 1890, place: 'Bourges', country: 'France', dept: {code: '18', name: 'Cher'}}]});
-        assert.equal(C.bornText(c), 'Né en 1890 dans le Cher');
+        const c = C.context({person: {gender: 'male', birth_year: 1890}, events: [{tag: 'BIRT', year: 1890, place: 'Cahors', country: 'France', dept: {code: '46', name: 'Lot'}}]});
+        assert.equal(C.bornText(c), 'Né en 1890 dans le Lot');
         const r = C.score({key: 'so7_cercle_dept', label: 'Cercle'}, c);
-        assert.match(r.reasons[0], /cercle généalogique du Cher relèvent/);
-        assert.doesNotMatch(r.reasons[0], /de Cher|en Cher/);
+        assert.match(r.reasons[0], /cercle généalogique du Lot relèvent/);
+        assert.doesNotMatch(r.reasons[0], /de Lot|en Lot/);
     });
     await t('P3 : « pas de lieu aux États-Unis » (et « aux Pays-Bas »)', () => {
         const fr = C.context({person: {gender: 'male', birth_year: 1890}, events: [{tag: 'BIRT', year: 1890, place: 'Tulle', country: 'France', dept: {code: '19', name: 'Corrèze'}}]});
@@ -78,7 +78,7 @@ const XSS = '<img src=x onerror=window.__xss=1>';
     });
     await t('P5 : « sont dans » seulement si sa vie est dedans, sinon « croise »', () => {
         const r = C.score({key: 'so5_sainte_helene', label: 'SH', years: [1745, 1810]}, mazaud);
-        assert.ok(r.reasons.some(x => x === 'Sa vie (1777–1822) croise les années du site (1745–1810)'), r.reasons.join(' | '));
+        assert.ok(r.reasons.some(x => x === 'Sa vie (1776–1819) croise les années du site (1745–1810)'), r.reasons.join(' | '));
         const inside = C.context({person: {gender: 'male', birth_year: 1780, death_year: 1805}, events: [{tag: 'BIRT', year: 1780, place: 'Tulle', country: 'France', dept: {code: '19', name: 'Corrèze'}}, {tag: 'DEAT', year: 1805, place: 'Tulle', country: 'France'}], profiles: ['soldier']});
         assert.ok(C.score({key: 'so5_sainte_helene', label: 'SH', years: [1745, 1810]}, inside).reasons.some(x => /sont dans celles du site/.test(x)));
     });
@@ -87,7 +87,7 @@ const XSS = '<img src=x onerror=window.__xss=1>';
         assert.equal(r.out, ''); assert.equal(r.reasons[0], 'Il a vécu en Pologne');
     });
     await t('P7 : un lieu « Pologne » rangé « France » garde la Pologne (et pas de département)', () => {
-        const c = C.context({person: {gender: 'male', birth_year: 1777}, events: [{tag: 'BIRT', year: 1777, place: 'Pologne', country: 'France', dept: {code: '18', name: 'Cher'}}]});
+        const c = C.context({person: {gender: 'male', birth_year: 1776}, events: [{tag: 'BIRT', year: 1776, place: 'Pologne', country: 'France', dept: {code: '46', name: 'Lot'}}]});
         assert.ok(c.countries.has('pl') && !c.countries.has('fr'), [...c.countries.keys()].join(','));
         assert.equal(c.depts.length, 0); assert.equal(c.birthCountry, 'pl');
         assert.ok(mazaud.countries.has('pl') && mazaud.countries.has('de') && mazaud.countries.has('fr'));
@@ -143,10 +143,10 @@ $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents
 require 'lib/bootstrap.php'; $pdo = db();
 $t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
 $x = getenv('XSS');
-$pdo->prepare("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_status,occupation) VALUES(1,'Jean','MAZAUD','male',1,'deceased','soldat'),(2,?,'MAZAUD','female',0,'deceased','')")->execute([$x]);
-$pdo->prepare("INSERT INTO places(id,name,county,state,country,admin2_code) VALUES(1,'Pologne','','','',''),(2,'Allemagne','','','',''),(3,'Bourges','Cher','Centre-Val de Loire','France','18'),(4,?,'Corrèze','','France','19')")->execute([$x]);
+$pdo->prepare("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_status,occupation) VALUES(1,'Jean','MAZAUD','male',1,'deceased','soldat'),(2,?,'MAZAUD','female',0,'deceased',''),(3,'Louis','DURAND','male',0,'deceased','')")->execute([$x]);
+$pdo->prepare("INSERT INTO places(id,name,county,state,country,admin2_code) VALUES(1,'Allemagne','','','',''),(2,'Pologne','','','',''),(3,'Cahors','Lot','Occitanie','France','46'),(4,?,'Corrèze','','France','19')")->execute([$x]);
 $ev = $pdo->prepare('INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id,description) VALUES(?,?,?,?,?,?,?)');
-foreach ([[1,'BIRT','1777',1777,1,''],[1,'RESI','1800',1800,2,'prisonnier de guerre'],[1,'DEAT','1822',1822,3,''],[2,'BIRT','1890',1890,4,'']] as [$pid,$tag,$dt,$y,$pl,$d]) { $ev->execute(['person',$pid,$t($tag),$dt,$y,$pl,$d]); }
+foreach ([[1,'BIRT','1776',1776,1,''],[1,'RESI','1800',1800,2,''],[1,'DEAT','1819',1819,3,''],[2,'BIRT','1890',1890,4,''],[3,'BIRT','1890',1890,4,''],[3,'RESI','1916',1916,1,'prisonnier de guerre']] as [$pid,$tag,$dt,$y,$pl,$d]) { $ev->execute(['person',$pid,$t($tag),$dt,$y,$pl,$d]); }
 echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...env, XSS}});
     if (seed.status !== 0 || !String(seed.stdout).includes('ok')) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -175,9 +175,9 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...env, XSS}});
             assert.ok(r.multi >= 50, `${r.multi} sites dans plusieurs sortes`);
             console.log('   sortes :', JSON.stringify(r.counts), `· ${r.multi} sites dans plusieurs sortes`);
         });
-        await t('MAZAUD (soldat 1777–1822) : proposés et 🎖 après P4 ; gendarmes, NARA, BAC, Polytechnique, monuments écartés ; « acte de décès » (Cher)', async () => {
+        await t('MAZAUD (soldat 1776–1819) : proposés et 🎖 après P4 ; gendarmes, NARA, BAC, Polytechnique, monuments écartés ; « acte de décès » (Lot) ; un prisonnier de guerre de 1916 a les siens', async () => {
             const r = await p.evaluate(async () => { const O = window.LCNDA_EXT.ouChercher, S = window.LCNDA_OUC_SORTES; const s = O.suggest(await O.loadPerson(1, {fresh: true}), {free: true});
-                return {n: s.list.length, mil: s.list.filter(x => S.catsOf(x.site).includes('militaire')).map(x => x.site.key), out: Object.fromEntries(s.out.map(o => [o.site.key, o.why])), ad: s.list.find(x => x.site.key === 'ouc_ad_18')?.reasons[0] || '',
+                return {n: s.list.length, mil: s.list.filter(x => S.catsOf(x.site).includes('militaire')).map(x => x.site.key), out: Object.fromEntries(s.out.map(o => [o.site.key, o.why])), ad: s.list.find(x => x.site.key === 'ouc_ad_46')?.reasons[0] || '',
                     sh: s.list.find(x => x.site.key === 'so5_sainte_helene')?.reasons || [], gen: s.list.find(x => x.site.key === 'so3_geneteka')?.reasons[0] || ''}; });
             console.log(`   MAZAUD : ${r.n} proposés, 🎖 ${r.mil.length} (${r.mil.join(', ')}) — la maquette disait 40 et 🎖 5 avec seulement les deux premiers points de P4`);
             // 🎖 + le Bulletin des lois (sources ouvertes, lot 27 : les pensions des soldats y paraissaient) ; le registre a grandi (lots 27, 40, 10, telech) : ~50 proposés
@@ -185,9 +185,11 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...env, XSS}});
             assert.ok(r.n >= 47 && r.n <= 53, String(r.n));
             for (const k of ['so5_memorial_gendarmes', 'so3_nara', 'so3_bac_lac', 'so3_polytechnique', 'so7_monumentsmorts']) assert.ok(r.out[k], `${k} écarté`);
             assert.equal(r.out.so3_nara, 'pas de lieu aux États-Unis');
-            assert.match(r.ad, /son acte de décès à Bourges \(Cher\)/);
-            assert.match(r.sh[0], /Né en 1777 en Pologne/);
+            assert.match(r.ad, /son acte de décès à Cahors \(Lot\)/);
+            assert.match(r.sh[0], /Né en 1776 en Allemagne/);
             assert.equal(r.gen, 'Il a vécu en Pologne');
+            const pris = await p.evaluate(async () => { const O = window.LCNDA_EXT.ouChercher; return O.suggest(await O.loadPerson(3, {fresh: true}), {free: true}).list.map(x => x.site.key); });
+            assert.ok(pris.includes('so3_cicr_pg'), 'prisonnier de guerre en 1916 : ' + pris.join(', '));
         });
         await t('page : pastilles + Filtrer ▾ sur le même état, « n sur m », Pologne dans les pastilles de contexte', async () => {
             await p.evaluate(() => { try { localStorage.removeItem('lcnda-listbar:recherche:ou_chercher'); } catch (_) {} window.LCNDA_EXT.ouChercher.openPerson(1); });
@@ -216,7 +218,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...env, XSS}});
             await p.evaluate(() => { localStorage.setItem('lcnda-listbar:recherche:ou_chercher', JSON.stringify({q: '', f: {cats: ['marins'], country: 'ses', free: true, fr: false}, sort: 'useful'})); window.LCNDA_EXT.ouChercher.openPerson(1); });
             await p.waitForSelector('.ouc-page .ouc-empty', {timeout: 20000});
             const txt = await p.locator('.ouc-page .ouc-empty').innerText();
-            assert.match(txt, /Aucun site ⚓ Marins et colonies pour Jean MAZAUD \(1777–1822\)/);
+            assert.match(txt, /Aucun site ⚓ Marins et colonies pour Jean MAZAUD \(1776–1819\)/);
             assert.match(txt, /sites de cette sorte sont écartés/); assert.match(txt, /seulement « marin »/); assert.match(txt, /Il était marin \? Le dire sur sa fiche/);
             if (SHOTS) await p.screenshot({path: path.join(SHOTS, 'ouf2-vide-marins-1440.png')});
             await p.evaluate(() => { localStorage.setItem('lcnda-listbar:recherche:ou_chercher', JSON.stringify({q: '', f: {cats: ['journaux'], country: 'pl', free: true, fr: false}, sort: 'useful'})); window.LCNDA_EXT.ouChercher.openPerson(1); });

@@ -55,7 +55,7 @@ function question_to_criteria(PDO $pdo, string $question, int $personId = 0, arr
     // lib/question_famille.php ; ces mots sont retirés de la question, le reste se lit comme avant
     $fam = function_exists('qf_extract') ? qf_extract($q) : ['q' => $q, 'crit' => [], 'mention' => false, 'young' => false];
     if ($fam['crit'] || $fam['mention']) { $q = $fam['q']; $t = ' ' . strtolower(ascii_fold($q)) . ' '; }
-    // Parenté d'une personne nommée : « Adrien Paul Baissait a-t-il eu des enfants ? », « les petites-filles de Marie Dupont »
+    // Parenté d'une personne nommée : « Petrus Paul Mazaud a-t-il eu des enfants ? », « les petites-filles de Marie Dupont »
     $rel = question_relation($pdo, $q, $t, $personId);
     if ($rel && !empty($rel['ask'])) { return ['ask' => $rel, 'criteria' => null, 'understood' => [$rel['labels'][1] . ' de « ' . $rel['word'] . ' »', 'plusieurs fiches']]; }
     if ($rel) {

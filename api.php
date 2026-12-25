@@ -3162,10 +3162,9 @@ function departmental_archives_seed(): array
     }
     foreach ($rows as &$row) {
         if ((string)$row['code'] === '18') {
-            $row['service'] = 'Archives départementales du Cher';
             $row['search_url'] = 'https://www.archives18.fr/archives-numerisees';
-            $row['digitized'] = 'Archives numérisées : liste complète des fonds séparée par rubrique sur la page des Archives du Cher.';
-            $row['note'] = 'Page directe fournie : archives numérisées du Cher. Inscription à vérifier selon les fonds consultés.';
+            $row['digitized'] = 'Archives numérisées : liste des fonds, par rubrique.';
+            $row['note'] = 'Conditions d’accès et inscription à confirmer sur le site.';
         }
     }
     unset($row);

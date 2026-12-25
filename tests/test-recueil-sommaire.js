@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
     const php = code => spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], {cwd: root, encoding: 'utf8', env});
     // registre : 8 pages ; actes de l'Atelier : p.1-2 baptêmes 1789, p.3 mariage 1789, p.4-5 sépultures 1789, p.6 baptême 1790, p.7 mariage 1790, p.8 rien
-    // liasse (Reddition d'Ulm) : 3 pièces dans le désordre (dates 1805-10-20, 1805-10-17, sans date)
+    // liasse (Crue de 1856) : 3 pièces dans le désordre (dates 1856-06-20, 1856-06-17, sans date)
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
@@ -34,10 +34,10 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_
 foreach (range(1, 11) as $id) { $im = imagecreatetruecolor(120, 160); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
 $m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type,date_text,document_reference) VALUES(?,?,?,?,'image',?,?)");
 foreach (range(1, 8) as $id) { $m->execute([$id, "Registre, vue $id", "m$id.png", "m$id.png", '', '']); }
-$m->execute([9, 'Capitulation', 'm9.png', 'm9.png', '20 octobre 1805', 'GR 2 C 12/3']); $m->execute([10, 'Lettre du capitaine LACOMBE', 'm10.png', 'm10.png', '17 octobre 1805', 'GR 2 C 12/1']); $m->execute([11, 'Note sans date', 'm11.png', 'm11.png', '', 'GR 2 C 12/2']);
-$r = save_recueil($pdo, ['title' => 'Registre paroissial de Sancoins', 'numbering' => 'page']);
+$m->execute([9, 'Procès-verbal des dégâts', 'm9.png', 'm9.png', '20 juin 1856', '5 M 40/3']); $m->execute([10, 'Lettre du maire LACOMBE', 'm10.png', 'm10.png', '17 juin 1856', '5 M 40/1']); $m->execute([11, 'Note sans date', 'm11.png', 'm11.png', '', '5 M 40/2']);
+$r = save_recueil($pdo, ['title' => 'Registre paroissial de Treignac', 'numbering' => 'page']);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => range(1, 8)]);
-$l = save_recueil($pdo, ['title' => 'Reddition d’Ulm', 'numbering' => 'liasse']);
+$l = save_recueil($pdo, ['title' => 'Crue de 1856', 'numbering' => 'liasse']);
 recueil_add_images($pdo, ['recueil_id' => $l['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [9, 10, 11]]);
 act_transcriptions_ensure($pdo);
 $a = $pdo->prepare("INSERT INTO act_transcriptions(title,kind,media_id,date_text,body) VALUES(?,?,?,?,'texte')");

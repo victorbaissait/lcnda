@@ -54,7 +54,7 @@ const SHOT = process.env.LOT_O_SHOT || '';
         const by = C.radiusBy([{km: 0, year: 1788}, {km: 13, year: 1789}, {km: 4, year: 1850}, {km: 40, year: 1880}, {km: 60, year: 1890}], 12);
         assert.deepStrictEqual(by.map(x => [x.label, x.n, x.median, x.near]), [['XVIIIᵉ', 2, 6.5, 50], ['XIXᵉ', 3, 40, 33]]);
         assert.strictEqual(C.median([3, 1, 2]), 2); assert.strictEqual(C.oneIn(1, 8), 8);
-        const g = C.gravityPath([{g: 1, lat: 48.86, lon: 2.35, near: 'Paris'}, {g: 3, lat: 45.27, lon: 1.77, near: 'Tulle'}, {g: 2, lat: 46.5, lon: 2, near: 'Bourges'}]);
+        const g = C.gravityPath([{g: 1, lat: 48.86, lon: 2.35, near: 'Paris'}, {g: 3, lat: 45.27, lon: 1.77, near: 'Tulle'}, {g: 2, lat: 46.5, lon: 2, near: 'La Châtre'}]);
         assert.strictEqual(g.from.near, 'Tulle'); assert.strictEqual(g.to.near, 'Paris'); assert.ok(g.km > 390 && g.km < 410, String(g.km));
     });
 

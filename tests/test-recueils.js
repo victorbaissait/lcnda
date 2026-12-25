@@ -24,7 +24,7 @@ $out = ['version' => (int) $pdo->query('PRAGMA user_version')->fetchColumn()];
 $pdo->exec("INSERT INTO persons(first_name,last_name,gender) VALUES('Jean','Dupont','male')");
 $m = $pdo->prepare("INSERT INTO media(title,media_type,filename) VALUES(?, 'image', ?)");
 $media = []; for ($i = 1; $i <= 8; $i++) { $m->execute(["Photo $i", "p$i.jpg"]); $media[] = (int) $pdo->lastInsertId(); }
-$r = save_recueil($pdo, ['title' => 'Prisonniers d’Ulm', 'reference' => 'SHD 1 M 123', 'first_version' => 'Photos 2015']);
+$r = save_recueil($pdo, ['title' => 'Conscrits de Treignac', 'reference' => 'AD19 1 R 123', 'first_version' => 'Photos 2015']);
 $rid = $r['id'];
 $d = recueil_detail($pdo, $rid); $v1 = $d['versions'][0]['id'];
 // 2015 : 3 pages photographiées
@@ -38,7 +38,7 @@ $img = []; foreach ($d['images'] as $i) { $img[$i['media_id']] = $i; }
 // page 1 : la plus récente est montrée par défaut ; on retient celle de 2015
 $p1 = $d['pages'][0]['id'];
 $out['default_shown'] = $d['pages'][0]['shown_image_id'] === $img[$media[3]]['id'];
-save_recueil_page($pdo, ['id' => $p1, 'best_image_id' => $img[$media[0]]['id'], 'label' => 'f° 1', 'transcription' => 'Liste des prisonniers']);
+save_recueil_page($pdo, ['id' => $p1, 'best_image_id' => $img[$media[0]]['id'], 'label' => 'f° 1', 'transcription' => 'Liste des conscrits']);
 // une photo de 2015 en plus = un zoom de la page 2
 $z = recueil_add_images($pdo, ['recueil_id' => $rid, 'version_id' => $v1, 'media_ids' => [$media[7]], 'mode' => 'loose']);
 $d = recueil_detail($pdo, $rid); $img = []; foreach ($d['images'] as $i) { $img[$i['media_id']] = $i; }

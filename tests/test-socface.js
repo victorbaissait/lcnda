@@ -78,9 +78,9 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         const v = SF.parse(FIX('vrai-notice.csv'), {parseCSV});
         assert.equal(v.format, 'fa-notice'); assert.equal(v.rows.length, 1);
         const vr = v.rows[0];
-        assert.equal(vr.commune, 'Saint-Amand-Montrond'); assert.equal(vr.department, 'Cher'); assert.equal(vr.country, 'France'); assert.equal(vr.year, 1906);
-        assert.equal(vr.gender, 'h'); assert.equal(vr.service, 'Archives départementales du Cher');
-        assert.ok(vr.image_url.startsWith('https://www.archives18.fr/archives-numerisees/recensement?') && vr.image_url.endsWith('ficheFocus='), 'lien gardé tel quel');
+        assert.equal(vr.commune, 'Saint-Yrieix-la-Perche'); assert.equal(vr.department, 'Haute-Vienne'); assert.equal(vr.country, 'France'); assert.equal(vr.year, 1911);
+        assert.equal(vr.gender, 'h'); assert.equal(vr.service, 'Archives départementales de la Haute-Vienne');
+        assert.ok(vr.image_url.startsWith('https://archives.exemple.fr/archives-numerisees/recensement?') && vr.image_url.endsWith('ficheFocus='), 'lien gardé tel quel');
         assert.equal(SF.imageExact(vr.image_url), false); assert.match(SF.imageLabel(vr.image_url), /registre \(la page n’est pas précisée\)/);
         assert.equal(SF.imageExact('https://archives.example.org/visionneuse/6M999/vue/219'), true);
         assert.throws(() => SF.parse('bonjour'), /ni un CSV/);
@@ -148,26 +148,26 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         const res2 = LX.checkHouseholds([hs[0], hs[2]], {});
         assert.ok(res2[1].some(d => /mauvais ménage/.test(d.why)), JSON.stringify(res2[1]));
     });
-    await t('vraies erreurs SocFace (page de Hérisson, Allier) : chaque forme → la bonne proposition, rien appliqué sans clic', () => {
+    await t('erreurs courantes de SocFace, sur une page inventée : chaque forme → la bonne proposition, rien appliqué sans clic', () => {
         const all = SF.parse(FIX('socface-complet.csv'), {parseCSV: SHEET.parseCSV}).households.filter(h => h.household !== 'm-0001');
         const before = JSON.stringify(all);
-        const res = LX.checkHouseholds(all.map(h => ({year: h.year, rows: h.members})), {places: ['Hérisson', 'Montrigny', 'Grenoble'], firstNames: LX.FIRST_NAMES});
+        const res = LX.checkHouseholds(all.map(h => ({year: h.year, rows: h.members})), {places: ['Mérillon', 'Montrigny', 'Grenoble'], firstNames: LX.FIRST_NAMES});
         const find = (first, field, rx) => { for (const [k, ds] of res.entries()) { const i = all[k].members.findIndex(m => m.first === first); const d = ds.find(x => x.row === i && x.field === field && (!rx || rx.test(x.why))); if (d) return d; } assert.fail(`${first} ${field} ${rx} : ${JSON.stringify(res)}`); };
         const props = d => d.proposals.map(p => (p.field ? p.field + ':' : '') + p.value);
         // 1. colonnes décalées : lien = « P » (nationalité), profession = « chef » (lien), la profession dans l'employeur
         const sh = find('Anne', 'role', /Colonnes décalées/);
         assert.equal(sh.level, 'orange'); assert.deepEqual(props(sh), ['role:chef', 'nationality:P', 'occupation:agriculteur']);
-        // 2. « V Jaulines » = veuve Jaulines ; « V » dans l'état civil = veuve
-        assert.deepEqual(props(find('Anne', 'last', /veuve/)), ['last:Jaulines']);
+        // 2. « V Roulines » = veuve Roulines ; « V » dans l'état civil = veuve
+        assert.deepEqual(props(find('Anne', 'last', /veuve/)), ['last:Roulines']);
         assert.deepEqual(props(find('Anne', 'civil_status', /veuve/)), ['veuve']);
         // 3. variantes d'un même lieu sur la page → la forme la plus lue / la commune connue
-        for (const f of ['Marie', 'Jean', 'Louis']) assert.deepEqual(props(find(f, 'birth_place', /sur la même page/)), ['Hérisson']);
+        for (const f of ['Marie', 'Jean', 'Louis']) assert.deepEqual(props(find(f, 'birth_place', /sur la même page/)), ['Mérillon']);
         // 4. variantes du nom dans un ménage → le nom du chef / du ménage
-        assert.deepEqual(props(find('Jean', 'last', /Lepée/)), ['Lepée']); assert.deepEqual(props(find('Marie', 'last', /Lepée/)), ['Lepée']);
-        assert.ok(props(find('Pierre', 'last', /même nom mal lu/)).includes('Théveuet') && props(find('Paul', 'last', /même nom mal lu/)).includes('Chévenet'));
+        assert.deepEqual(props(find('Jean', 'last', /Lavée/)), ['Lavée']); assert.deepEqual(props(find('Marie', 'last', /Lavée/)), ['Lavée']);
+        assert.ok(props(find('Pierre', 'last', /même nom mal lu/)).includes('Thabeuet') && props(find('Paul', 'last', /même nom mal lu/)).includes('Chabenet'));
         // 5. mots déformés et illisibles
         assert.deepEqual(props(find('Jean', 'role', /fils/)), ['fils']);
-        assert.deepEqual(props(find('Gilbert', 'occupation')), ['plâtrier peintre']);
+        assert.deepEqual(props(find('Firmin', 'occupation')), ['plâtrier peintre']);
         assert.deepEqual(props(find('Jean', 'occupation')), ['apprenti plâtrier']);
         assert.deepEqual(props(find('Louis', 'occupation')), ['commis']);
         assert.deepEqual(props(find('Pierre', 'birth_place')), ['Grenoble']);
@@ -176,15 +176,15 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         assert.match(find('Louis', 'employer').why, /douteuse/);
         assert.deepEqual(props(find('Paul', 'civil_status', /lien de parenté/)), ['role:Neveu']);
         assert.ok(!res.flat().some(d => /Néant|Niant/.test(d.value)), '« Néant » / « Niant » : pas d’alerte');
-        assert.ok(!res.flat().some(d => d.field === 'employer' && /patron|Exemple|S T M C/.test(d.value)), 'employeurs normaux (« patron », « M … », « Dr … », « S T M C ») : pas d’alerte');
+        assert.ok(!res.flat().some(d => d.field === 'employer' && /patron|Exemple|C G V D/.test(d.value)), 'employeurs normaux (« patron », « M … », « Dr … », « C G V D ») : pas d’alerte');
         // 6. lien incohérent avec le prénom
         assert.deepEqual(props(find('Maria', 'role', /prénom de femme/)), ['sœur']);
         assert.ok(!LX.checkHousehold([{last: 'A', first: 'Jean', role: 'chef'}, {last: 'A', first: 'Marie', role: 'grand mère'}], {}).some(d => d.field === 'role'), '« Marie … grand mère » : cohérent');
         // lieux « commune + département abrégé », « Néant », « fles »
-        assert.deepEqual(LX.splitBirthPlace('Nouluner P Loire'), {commune: 'Nouluner', dept: 'P Loire'});
+        assert.deepEqual(LX.splitBirthPlace('Boulaner P Loire'), {commune: 'Boulaner', dept: 'P Loire'});
         assert.deepEqual(LX.splitBirthPlace('Montrigny Corrèze'), {commune: 'Montrigny', dept: 'Corrèze'});
-        assert.deepEqual(LX.splitBirthPlace('Laloure de G'), {commune: 'Laloure', dept: 'de G'});
-        assert.deepEqual(LX.splitBirthPlace('Venisa P'), {commune: 'Venisa', dept: 'P'});
+        assert.deepEqual(LX.splitBirthPlace('Lavoure de G'), {commune: 'Lavoure', dept: 'de G'});
+        assert.deepEqual(LX.splitBirthPlace('Tenisa P'), {commune: 'Tenisa', dept: 'P'});
         assert.ok(['Néant', 'Neant', 'Niant', 'néant'].every(x => LX.normNeant(x) === 'Néant'));
         assert.deepEqual(props(LX.checkHousehold([{last: 'Martinet', first: 'Jean', role: 'chef'}, {last: 'Ve Martinet', first: 'Rose', role: 'mère'}], {}).find(d => d.field === 'last' && /veuve/.test(d.why))), ['last:Martinet', 'civil_status:veuve']);
         assert.equal(JSON.stringify(all), before, 'rien n’est changé sans clic');

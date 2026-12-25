@@ -30,7 +30,7 @@
     /* ─── la citation et le lien d'une vue ─── */
     function viewNum(r, p) { return p ? p.num + (Number(r.view_offset) || 0) : 0; }
     function viewUrl(r, p) { const n = viewNum(r, p); return r.view_url && n > 0 ? r.view_url.replaceAll('{n}', String(n)) : ''; }
-    /** « AD Cher, 3 E 1234, f° 11 r° (vue 23) » */
+    /** « AD Corrèze, 3 E 1234, f° 11 r° (vue 23) » */
     function citation(r, p = null) {
         const svc = r.service ? (r.service.short_name || r.service.name) : (r.place_text || '');
         const where = p ? (p.label || (['liasse', 'archives'].includes(r.numbering) ? T('pièce {n}', {n: String(p.num)}) : T('p. {x}', {x: String(p.num)}))) : '';
@@ -60,7 +60,7 @@
             <div class="form-grid rf-grid">
                 <div class="span-2"><span class="pk-lab">🏛 ${esc(T('Service d’archives'))}</span>${P?.pickerField ? P.pickerField({name: 'archive_service_id', kind: 'archive_service', allowCreate: true, value: Number(r?.archive_service_id) || null}) : `<input name="archive_service_id" type="number" value="${esc(r?.archive_service_id || '')}">`}
                     <small class="muted">${esc(T('Dans la liste de Réglages › Services d’archives ; « Lieu de conservation » reste pour un texte libre.'))}</small></div>
-                <label>${esc(T('Fonds'))}<input name="fonds" maxlength="300" value="${esc(r?.fonds || '')}" placeholder="${esc(T('ex. Fonds de la paroisse de Sancoins'))}"></label>
+                <label>${esc(T('Fonds'))}<input name="fonds" maxlength="300" value="${esc(r?.fonds || '')}" placeholder="${esc(T('ex. Fonds de la paroisse de Treignac'))}"></label>
                 <label>${esc(T('Série · sous-série'))}<input name="series" maxlength="200" value="${esc(r?.series || '')}" placeholder="${esc(T('ex. E · 3 E (état civil)'))}"></label>
                 <label class="span-2">${esc(T('Lien en ligne du recueil'))}<input name="url" type="url" maxlength="1000" value="${esc(r?.url || '')}" placeholder="https://archives.exemple.fr/ark:/…"></label>
                 <label>${esc(T('Lien d’une vue ({n} = numéro de la vue)'))}<input name="view_url" maxlength="1000" value="${esc(r?.view_url || '')}" placeholder="https://…/vue/{n}"></label>
