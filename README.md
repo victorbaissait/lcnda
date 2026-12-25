@@ -175,6 +175,18 @@ Ces composants gardent leur propre licence :
 | Communes d'une partie de l'Afrique, de Taïwan, des Caraïbes et du Pacifique, et contours des petits territoires ([geoBoundaries](https://www.geoboundaries.org), d'après gouvernements, OCHA, Banque mondiale, GRID3… ; récupérées par `scripts/fetch-geoboundaries.php`) | battues (`geo-<code du pays>`) | licences ouvertes, indiquées dans la table `reference_info` de chaque fichier (domaine public, CC BY, CC BY IGO, ODbL ; CC BY-SA pour le Togo et Taïwan) |
 | Inventaires d'archives [départementales](https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-departementales-sur-francearchives) et [communales](https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-communales-sur-francearchives) sur FranceArchives (data.gouv.fr) | « 📚 Regarde là » : 59 449 inventaires cherchables, 87 départements (`assets/data/ri-inventaires.json.gz`) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
 
+**Données réservées à un usage non commercial.** Quatre fonds livrés avec l'application ne peuvent pas servir à un usage
+commercial. LCNDA est gratuite, donc c'est permis ici ; mais qui voudrait vendre l'application, ou une version modifiée,
+devrait d'abord les retirer ou demander l'accord de leurs auteurs. Le texte complet est aussi dans l'app :
+« 📜 Crédits et licences ».
+
+| Données | Fichiers | Licence |
+|---|---|---|
+| Frontières des pays de 1816 à 2019 ([CShapes 2.0 et CShapes-Europe](https://icr.ethz.ch/data/cshapes/), ETH Zürich) | `assets/data/monde-frontieres.json.gz` | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) |
+| Parlers de France (Atlas sonore des langues régionales de France, CNRS, LISN, Université Paris-Saclay) | `assets/data/pm-parlers.json` | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) |
+| Températures par pays ([Berkeley Earth](https://berkeleyearth.org/data/)) | `assets/data/tq-climat.json` | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) |
+| Régions d'Europe, provinces de Belgique, cantons suisses (NUTS, © EuroGeographics pour les limites administratives, [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units)) | `eu-nuts*`, `be-provinces`, `be-regions`, `ch-cantons` et `ch-regions` dans `assets/data/geo/` | conditions d'Eurostat : source à citer, usage non commercial pour certaines limites |
+
 Les fonds de carte (OpenStreetMap, CARTO, OpenTopoMap, IGN, Esri…) sont chargés depuis internet, uniquement quand
 vous affichez une carte, et restent soumis aux conditions de leurs fournisseurs.
 

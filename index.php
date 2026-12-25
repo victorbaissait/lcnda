@@ -1721,7 +1721,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-boards-fonds.js?v=1" defer></script><!-- 🧩 le fond d’un tableau : la grille commune des fonds (app-fond.js), Mes fonds, une image à moi, l’export avec ou sans le fond -->
 <script src="assets/js/app-fond-partout.js?v=2" defer></script><!-- 🧩 les fonds partout : la grille commune (app-fond.js) dans la liseuse, la présentation, le design des arbres, la mise en page, Mon site web, le design des trésors -->
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
-<script src="assets/js/heritage-dnd.js?v=23" defer></script>
+<script src="assets/js/heritage-dnd.js?v=24" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
 <script src="assets/js/heritage-studio.js?v=150" defer></script>
 <script src="assets/js/heritage-retouch-plus.js?v=2" defer></script>

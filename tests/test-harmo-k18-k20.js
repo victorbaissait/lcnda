@@ -270,6 +270,20 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
             assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#font-family-select')).display), 'none', 'E5 : plus de menu de polices');
             assert.ok(await page.isVisible('#detect-local-fonts'), 'E5 : le bouton de la liste commune');
         });
+        await t('K20 : une seule flèche ↑ dans la page, une fenêtre ouverte avec ses ↑ ↓ : la page entière n’est jamais prise pour une ligne', async () => {
+            await closeAll(page);
+            const r = await page.evaluate(async () => {
+                const row = n => `<div data-essai-k20="${n}"><span>Ligne ${n}</span><button type="button" data-essai-up="${n}">↑</button><button type="button" data-essai-down="${n}">↓</button></div>`;
+                document.querySelector('#workspace').innerHTML = `<section class="page"><div>${row(1)}</div></section>`;
+                const d = document.createElement('dialog'); d.className = 'modal'; d.innerHTML = `<div class="h-dialog-body"><div>${row(2)}${row(3)}</div></div>`; document.body.append(d); d.showModal();
+                await new Promise(ok => setTimeout(ok, 1500));
+                const out = {pris: [...document.querySelectorAll('.ord-row, [data-ord-row], [data-dnd-row]')].filter(e => e.querySelector('[data-essai-k20]')).map(e => e.id || e.className || e.tagName), // (ce qui contient mes lignes ; le reste de la page a les siennes)
+                    lignes: [...d.querySelectorAll('[data-essai-k20]')].filter(e => e.querySelector('.dnd-grip')).length, app: getComputedStyle(document.querySelector('#app')).display, poignee: !!document.querySelector('#app > .dnd-grip')};
+                d.close(); d.remove(); return out;
+            });
+            assert.deepEqual(r.pris, [], 'ni l’app, ni la page, ni la fenêtre'); assert.equal(r.lignes, 2, 'les lignes de la fenêtre ont leur poignée ⠿');
+            assert.equal(r.app, 'grid', 'menu, colonne et page restent à leur place'); assert.equal(r.poignee, false);
+        });
         await page.close();
         const ph = await open(390, true);
         await t('390 px en mode sombre : barre du bas et colonne dans l’écran (Dessin, Transcription)', async () => {

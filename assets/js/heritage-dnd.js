@@ -16,10 +16,14 @@
     });
 
     /** La ligne d'un bouton ↑ : l'ancêtre dont le parent contient plusieurs lignes à flèches */
+    // jamais une ligne : une fenêtre (sinon sa poignée ⠿ se pose collée au bord, avant le titre), ni la page ou ce qui la contient. Une seule
+    // flèche ↑ dans la page et une autre dans la fenêtre ouverte : on remontait jusqu'à l'app entière, qui devenait « une ligne » — menu,
+    // colonne et page côte à côte, jusqu'au prochain démarrage
+    const NOT_ROW = 'dialog, [role=dialog], #workspace, #workspace > .page, body > *';
     function rowOf(button) {
         let el = button.parentElement;
         while (el && el.parentElement && el !== document.body) {
-            if (el.matches('dialog, [role=dialog]')) return null; // une fenêtre n'est pas une ligne : sinon sa poignée ⠿ se pose collée au bord, avant le titre
+            if (el.matches(NOT_ROW)) return null;
             const parent = el.parentElement;
             const siblingsWithArrows = [...parent.children].filter(c => [...c.querySelectorAll('button')].some(b => isArrow(b, UP)));
             if (siblingsWithArrows.length >= 2 && siblingsWithArrows.includes(el)) return el;

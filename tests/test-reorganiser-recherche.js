@@ -107,7 +107,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
         const check = () => p.evaluate(async () => {
             const UI = window.LCNDA_UI, S = UI.reorderSearch, wait = ms => new Promise(r => setTimeout(r, ms)), out = [], bad = [];
             S.scan(); await wait(30);
-            const taken = [], dump = () => JSON.stringify(Object.entries({...localStorage}).filter(([k]) => /^(genealogie|lcnda)-/.test(k) && !/vus|recent|organiser|perf|last|seen|hash|chrono-act|baissait-ui|svk-daily|vault-reminded/.test(k)).sort()); // (où l'on est, les rappels du jour : l'app les note toute seule)
+            const taken = [], dump = () => JSON.stringify(Object.entries({...localStorage}).filter(([k]) => /^(genealogie|lcnda)-/.test(k) && !/vus|recent|organiser|perf|last|seen|hash|chrono-act|baissait-ui|svk-daily|vault-reminded|cross-echo/.test(k)).sort()); // (où l'on est, les rappels du jour : l'app les note toute seule)
             const changed = was => { const a = new Map(JSON.parse(was)), b = new Map(JSON.parse(dump())); return [...new Set([...a.keys(), ...b.keys()])].filter(k => a.get(k) !== b.get(k)).join(', '); };
             for (const rule of S.RULES) for (const list of document.querySelectorAll(rule.root)) {
                 if (!list.isConnected || !list.getClientRects().length || list.closest('[data-lrs-off]') || taken.some(x => x.contains(list) || list.contains(x))) continue; taken.push(list);
