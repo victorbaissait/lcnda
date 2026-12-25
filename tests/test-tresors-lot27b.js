@@ -111,7 +111,7 @@ const LEAK = /\bLéa\b|Hortense|\b1993\b|diabète/;
                     await open(k); const txt = await allText();
                     if (txt.trim().length < 40) bad.push(`${k} : vide`);
                     noLeak(txt, k); if (/Personne #|fiche n°/.test(txt)) bad.push(`${k} : un numéro de fiche`);
-                    if (await p.$('[data-tr-page] .page-header [data-tr-print]')) { if (k === 'savoir-faire') continue; const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
+                    if (await p.waitForSelector('[data-tr-page] .page-header [data-tr-print]', {state: 'attached', timeout: 8000}).catch(() => null)) { if (k === 'savoir-faire') continue; const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
                     else bad.push(`${k} : rien à imprimer`);
                 } catch (e) { bad.push(`${k} : ${String(e.message || e).split('\n')[0]}`); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).catch(() => {}); }
             }
@@ -178,7 +178,8 @@ const LEAK = /\bLéa\b|Hortense|\b1993\b|diabète/;
             await open('qui-etait-la'); await p.selectOption('[data-l21-form] [name=m]', '1918-11-11'); await sleep(600); b = await p.$eval('[data-wt-list]', e => e.textContent);
             assert.match(b, /Jean MAZAUD28 ans/); noLeak(b, 'qui était là');
             await p.selectOption('[data-l21-form] [name=m]', 'free'); await p.fill('[data-l21-form] [name=d]', '1850-06-01'); await sleep(700); assert.match(await p.$eval('[data-wt-list]', e => e.textContent), /Pierre MAZAUD20 ans/);
-            await open('objets-mystere'); await p.click('[data-om-start]'); await p.waitForSelector('[data-om-stage] img');
+            await open('objets-mystere'); // (l’ordre est tiré au sort : on recommence tant que la médaille de la vivante, qui n’a pas de propriétaire à deviner, sort la première)
+            for (let i = 0; i < 30; i++) { await p.click('[data-om-start]'); await p.waitForSelector('[data-om-stage] img'); if (!(await p.getAttribute('[data-om-stage] img', 'src')).includes('img005')) break; }
             assert.match(await p.$eval('[data-om-stage] img', e => e.style.transform), /scale\((\d|\.)/);
             const right = await p.evaluate(() => { const src = document.querySelector('[data-om-stage] img').getAttribute('src'); return src.includes('img003') ? 'Horloge comtoise' : 'Moulin à café'; });
             await p.click(`[data-om-what] button:has-text("${right}")`); await sleep(300); assert.match(await p.$eval('[data-om-score]', e => e.textContent), /^([5-9]|1\d) points/);

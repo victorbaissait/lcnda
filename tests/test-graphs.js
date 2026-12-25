@@ -21,6 +21,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawn, spawnSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 
 const appRoot = path.resolve(__dirname, '..');
 let failed = 0;
@@ -136,7 +137,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
             assert.match(txt, /1900/); assert.match(txt, /1950/); assert.match(txt, /Rennes/);
             assert.equal(await p.evaluate(async () => { const l = window.LCNDA_EXT.customWidgetList(); l[0] = JSON.parse(JSON.stringify(l[0])); l[0].free.rows[0].v[0] = '99'; l[0].style = 'pie'; l[0].name = 'Habitants (bis)'; return window.LCNDA_EXT.saveCustomWidgetList(l); }), true);
             await p.waitForFunction(() => /99/.test(document.querySelector('#gr-test svg')?.textContent || ''), null, { timeout: 8000 });
-            await p.waitForFunction(async () => (await window.LCNDA_EXT.diagramList(true)).some(d => d.name === 'Habitants (bis)' && d.kind === 'pie'), null, { timeout: 8000 });
+            await attendre(p, async () => (await window.LCNDA_EXT.diagramList(true)).some(d => d.name === 'Habitants (bis)' && d.kind === 'pie'), null, { timeout: 8000 });
         });
         await t('la mise en page reçoit le dessin (SVG)', async () => {
             const svg = await p.evaluate(id => window.LCNDA_EXT.diagramSvg(id), did);
@@ -172,7 +173,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
             await p.waitForSelector('[data-cw-del="cw_test1234"]');
             await p.click('[data-cw-del="cw_test1234"]');
             await p.click('dialog[open] .button.danger, dialog[open] [data-ok], dialog[open] button[value="ok"]').catch(async () => { await p.keyboard.press('Enter'); });
-            await p.waitForFunction(async () => !(await window.LCNDA_EXT.diagramList(true)).length, null, { timeout: 8000 });
+            await attendre(p, async () => !(await window.LCNDA_EXT.diagramList(true)).length, null, { timeout: 8000 });
         });
         await t('aucune erreur JavaScript', async () => assert.deepEqual(errors, []));
     } finally { await browser.close(); proc.kill(); }

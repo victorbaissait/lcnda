@@ -17,6 +17,7 @@ const {spawn, spawnSync} = require('child_process');
 let pw = null; for (const m of ['playwright', '/opt/node-tools/node_modules/playwright', '/opt/node22/lib/node_modules/playwright']) { try { pw = require(m); break; } catch (_) {} }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 
 let fails = 0, count = 0;
 const t = async (name, fn) => { try { await fn(); count++; console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
@@ -197,7 +198,7 @@ echo json_encode($o);`, soon], {cwd: root, encoding: 'utf8', env});
                 const itemDlg = page.locator('dialog[open]').last();
                 await itemDlg.locator('textarea[name=text]').fill('Le témoin DURAND dit autre chose');
                 await itemDlg.locator('.modal-actions [type=submit]').click();
-                await page.waitForFunction(async id => (await window.LCNDA_APP.api('preuve', {op: 'case', id})).items.some(i => i.kind === 'against'), ids.proof, {timeout: 20000});
+                await attendre(page, async id => (await window.LCNDA_APP.api('preuve', {op: 'case', id})).items.some(i => i.kind === 'against'), ids.proof, {timeout: 20000});
                 const c2 = await api('preuve', {op: 'case', id: ids.proof});
                 assert.ok(c2.items.some(i => i.kind === 'against' && i.ref_kind === 'act_transcription'), 'pièce ajoutée par la fenêtre');
                 await closeDlg();
@@ -266,7 +267,7 @@ echo json_encode($o);`, soon], {cwd: root, encoding: 'utf8', env});
                 await page.waitForFunction(id => { const h = [...document.querySelectorAll('#workspace [data-lio2-host^="trip_stop:"]')]; return h.some(x => x.querySelector(`[data-lio2-open="grave:${id}"]`)); }, ids.grave, {timeout: 20000});
                 assert.deepStrictEqual((await api('lio2_graves', {trip_id: ids.trip})).graves, [], 'plus proposée');
                 await page.locator('.toast-region button:has-text("Annuler")').last().click();
-                await page.waitForFunction(async ([trip, gid]) => (await window.LCNDA_APP.api('lio2_graves', {trip_id: trip})).graves.some(x => x.id === gid), [ids.trip, ids.grave], {timeout: 20000});
+                await attendre(page, async ([trip, gid]) => (await window.LCNDA_APP.api('lio2_graves', {trip_id: trip})).graves.some(x => x.id === gid), [ids.trip, ids.grave], {timeout: 20000});
             });
 
             await t('9 · service d’archives : proposé (jamais appliqué tout seul), choisi, horaires et adresse, ↶ ; le texte tapé reste', async () => {

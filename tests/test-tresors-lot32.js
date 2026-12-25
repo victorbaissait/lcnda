@@ -106,7 +106,7 @@ const SCREEN_OK = ['carnet-genealogiste']; // les pages du journal sur une vivan
                     if (!SCREEN_OK.includes(k)) noLeak(txt, k); if (/Personne #|fiche n°/.test(txt)) bad.push(`${k} : un numéro de fiche`);
                     if (!(await p.evaluate(() => typeof document.querySelector('.h-tr-page')?._trLayout === 'function'))) bad.push(`${k} : pas de 📐 mise en page`);
                     if (k === 'voyage-sources') continue; // pas encore de voyage : imprimé plus bas
-                    if (await p.$('[data-tr-page] .page-header [data-tr-print]')) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
+                    if (await p.waitForSelector('[data-tr-page] .page-header [data-tr-print]', {state: 'attached', timeout: 8000}).catch(() => null)) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
                     else bad.push(`${k} : rien à imprimer`);
                     const d = await toAtelier(); if (!d || !d.items) bad.push(`${k} : rien n’arrive dans l’atelier`);
                 } catch (e) { bad.push(`${k} : ${String(e.message || e).split('\n')[0]}`); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).catch(() => {}); }
@@ -124,10 +124,10 @@ const SCREEN_OK = ['carnet-genealogiste']; // les pages du journal sur une vivan
         });
         await t('📸 l’album avance page par page dans 📋 Papiers de famille ; « ✓ Fini » se défait', async () => {
             await open('numeriser-albums'); await p.waitForSelector('[data-al]');
-            await p.click('[data-al] [data-al-step="1"]'); await sleep(1000);
-            let al = (await api('family_papers')).papers.find(x => x.title === 'Album rouge'); assert.match(al.description, /📸 4 \/ 12/);
-            await p.click('[data-al] [data-al-step="all"]'); await sleep(1000); al = (await api('family_papers')).papers.find(x => x.title === 'Album rouge'); assert.match(al.description, /📸 12 \/ 12/);
-            await undo(); al = (await api('family_papers')).papers.find(x => x.title === 'Album rouge'); assert.match(al.description, /📸 4 \/ 12/);
+            const album = async re => { let d = ''; for (const t0 = Date.now(); Date.now() - t0 < 15000; await sleep(250)) { d = (await api('family_papers')).papers.find(x => x.title === 'Album rouge').description; if (re.test(d)) break; } assert.match(d, re); }; // (attend l’enregistrement)
+            await p.click('[data-al] [data-al-step="1"]'); await album(/📸 4 \/ 12/); await sleep(300);
+            await p.click('[data-al] [data-al-step="all"]'); await album(/📸 12 \/ 12/); await sleep(300);
+            await undo(); await album(/📸 4 \/ 12/);
         });
         await t('💶 le budget : une ligne va dans la cousinade, supprimée puis ↶ remise ; qui rembourse qui ; imprimé sans les noms', async () => {
             await open('budget-cousinade'); await p.waitForSelector('[data-bc-form]');

@@ -17,6 +17,7 @@ const {spawn, spawnSync} = require('child_process');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 7).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -234,7 +235,7 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
             const marc = await api('person', {id: Number(all.find(x => x.first_name === 'Marc').id)});
             assert.ok(marc.events.some(e => e.gedcom_tag === 'MARR' && Number(e.year) === 1980), JSON.stringify(marc.events));
             await clickToast('↶ Annuler');
-            await p.waitForFunction(async n => (await window.LCNDA_APP.api('people', {limit: 250})).people.length === n, before, {timeout: 15000});
+            await attendre(p, async n => (await window.LCNDA_APP.api('people', {limit: 250})).people.length === n, before, {timeout: 15000});
         });
 
         await t('écran : 🔒 événement confidentiel et 📝 note de recherche (fenêtre de l’événement)', async () => {
@@ -279,18 +280,18 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('#person-history-dialog .pa-diff [data-pa-restore-field="occupation"]');
             assert.match(await p.textContent('#person-history-dialog .pa-diff'), /menuisier/);
             await p.click('#person-history-dialog [data-pa-restore-field="occupation"]');
-            await p.waitForFunction(async i => ((await window.LCNDA_APP.api('person', {id: i})).person.occupation || '') === '', ID.jean, {timeout: 15000});
+            await attendre(p, async i => ((await window.LCNDA_APP.api('person', {id: i})).person.occupation || '') === '', ID.jean, {timeout: 15000});
             await p.click('#person-history-dialog [data-close-person-history].button');
         });
 
         await t('écran : ⌘Z défait tout de suite (sans fenêtre), avec « ↷ Rétablir »', async () => {
             await post('restore_field', {entity_type: 'person', id: ID.jean, field: 'occupation', value: 'charron'});
             await p.click('.person-hero h2'); await p.keyboard.press('Control+z');
-            await p.waitForFunction(async i => ((await window.LCNDA_APP.api('person', {id: i})).person.occupation || '') === '', ID.jean, {timeout: 15000});
+            await attendre(p, async i => ((await window.LCNDA_APP.api('person', {id: i})).person.occupation || '') === '', ID.jean, {timeout: 15000});
             assert.equal(await p.$('dialog.confirm-dialog[open], dialog[open] .confirm-box'), null);
             await p.waitForFunction(() => [...document.querySelectorAll('.ui-toast')].some(x => /Annulé/.test(x.textContent) && /Rétablir/.test(x.textContent)), null, {timeout: 10000});
             await clickToast('↷ Rétablir');
-            await p.waitForFunction(async i => (await window.LCNDA_APP.api('person', {id: i})).person.occupation === 'charron', ID.jean, {timeout: 15000});
+            await attendre(p, async i => (await window.LCNDA_APP.api('person', {id: i})).person.occupation === 'charron', ID.jean, {timeout: 15000});
         });
 
         await t('écran : R7 retirer un lien de parenté = tout de suite + ↶ Annuler', async () => {

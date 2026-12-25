@@ -103,7 +103,7 @@ const LEAK_CAKE = /Léa MAZAUD|Hortense|\b1993\b|Lélé/; // le gâteau : « Lé
                     const re = k === 'gateau-arbre' ? LEAK_CAKE : LEAK, txt = await allText();
                     if (txt.trim().length < 40) bad.push(`${k} : vide`);
                     noLeak(txt, k, re); if (/Personne #|fiche n°/.test(txt)) bad.push(`${k} : un numéro de fiche`);
-                    if (await p.$('[data-tr-page] .page-header [data-tr-print]')) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)', re); }
+                    if (await p.waitForSelector('[data-tr-page] .page-header [data-tr-print]', {state: 'attached', timeout: 8000}).catch(() => null)) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)', re); }
                     else if (!['livre-or-maison'].includes(k)) bad.push(`${k} : rien à imprimer`);
                 } catch (e) { bad.push(`${k} : ${String(e.message || e).split('\n')[0]}`); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).catch(() => {}); }
             }

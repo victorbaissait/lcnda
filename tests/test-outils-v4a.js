@@ -234,6 +234,17 @@ echo json_encode($m);`));
                 await post('rt_undo', { id: r.undo_id }); assert.equal(snapshot(), before);
             });
         }
+        await t('50 🧰 aperçu demandé pendant qu’une autre page enregistre : il attend son tour, jamais « La base est occupée »', async () => {
+            const def = { steps: [{ op: 'fill_field', params: steps.fill_field }], who: { mode: 'all' } }, before = snapshot();
+            // un enregistrement qui dure : il tient la base une seconde et demie, écrit, puis rend la main
+            const busy = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-r', `$p=new PDO('sqlite:${db}');$p->exec('PRAGMA busy_timeout=20000');$p->exec('BEGIN IMMEDIATE');$p->exec("UPDATE app_settings SET value=value");echo 'tient';flush();usleep(1500000);$p->exec("UPDATE persons SET occupation=occupation");$p->exec('COMMIT');`], { stdio: ['ignore', 'pipe', 'inherit'] });
+            const done = new Promise(ok => busy.on('close', ok));
+            await new Promise((ok, no) => { busy.stdout.once('data', ok); busy.once('error', no); busy.once('close', () => no(new Error('l’autre enregistrement n’a pas tenu la base'))); });
+            const t0 = Date.now(), pv = await api('rt_batch_preview', { def: JSON.stringify(def) }), ms = Date.now() - t0;
+            await done;
+            assert.ok(!pv.error, pv.error); assert.ok(pv.rows.length >= 1); assert.ok(ms >= 700, `l’aperçu a attendu (${ms} ms)`);
+            assert.equal(snapshot(), before, 'l’aperçu n’écrit rien');
+        });
         await t('50 🔣 expression : « (a+)+$ » refusée avant de tourner ; une expression mal écrite aussi ; rien n’est écrit', async () => {
             const before = snapshot();
             for (const find of ['(a+)+$', '([a-z]*)*x', '(abc']) { const r = await api('rt_batch_preview', { def: JSON.stringify({ steps: [{ op: 'notes_regex', params: { find, replace: '' } }] }) }); assert.match(r.error || '', /refusée|mal écrite/, find); }

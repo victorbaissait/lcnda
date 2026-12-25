@@ -19,6 +19,7 @@ let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromi
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
 const {gedcom7Errors, gedcom551Errors} = require('./gedcom7-valide');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -220,9 +221,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('[data-rs-settings]', {timeout: 15000});
             assert.match(await p.textContent('[data-rs-settings]'), /ASSO/);
             await p.click('[data-rs-tg="fiche"] input');
-            await p.waitForFunction(async () => (await window.LCNDA_APP.api('reseau_settings')).settings.fiche === false, null, {timeout: 5000, polling: 300});
+            await attendre(p, async () => (await window.LCNDA_APP.api('reseau_settings')).settings.fiche === false, null, {timeout: 5000, polling: 300});
             await p.locator('text=↶ Annuler').last().click();
-            await p.waitForFunction(async () => (await window.LCNDA_APP.api('reseau_settings')).settings.fiche === true, null, {timeout: 5000, polling: 300});
+            await attendre(p, async () => (await window.LCNDA_APP.api('reseau_settings')).settings.fiche === true, null, {timeout: 5000, polling: 300});
         });
         await t('pas d’erreur JavaScript ni PHP', async () => {
             assert.deepStrictEqual(errs, []);

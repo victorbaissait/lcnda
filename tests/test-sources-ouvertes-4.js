@@ -23,6 +23,7 @@ const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-serv
 
 const appRoot = path.resolve(__dirname, '..');
 const S4 = require('../assets/js/app-sources-ouvertes-4-core.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 const SHOTS = process.env.SHOTS || '';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
@@ -313,7 +314,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
                     assert.equal(g?.cemetery_name, 'Cimetière du Puy');
                     const undo = await p.$('text=↶ Annuler'); assert.ok(undo, 'message H7 avec ↶ Annuler');
                     await undo.click();
-                    await p.waitForFunction(async () => (await window.LCNDA_APP.api('so4_context', {person_id: 1})).grave === null, null, {timeout: 15000, polling: 200}).catch(() => {}); // ↶ fini (le serveur), pas un temps fixe
+                    await attendre(p, async () => (await window.LCNDA_APP.api('so4_context', {person_id: 1})).grave === null, null, {timeout: 15000, polling: 200}).catch(() => {}); // ↶ fini (le serveur), pas un temps fixe
                     assert.equal(await p.evaluate(async () => (await window.LCNDA_APP.api('so4_context', {person_id: 1})).grave), null);
                 });
                 await t(`${name} : 🏘 population d’une commune (saisie aidée « ✓ Compris », courbe)`, async () => {

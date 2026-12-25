@@ -17,6 +17,7 @@ const net = require('node:net');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 
 const appRoot = path.resolve(__dirname, '..');
 let chromium = null;
@@ -167,7 +168,7 @@ const idx = fs.readFileSync(path.join(appRoot, 'index.php'), 'utf8');
             assert.ok(iE >= 0 && iS > iE, `deux boutons séparés : ${head.join(' | ')}`);
             await p.evaluate(m => { eval(m).P.texts[0].text = 'Titre enregistré'; }, M);
             await p.click('dialog.h-avx-montage [data-mt-saveproj]');
-            await p.waitForFunction(id => window.LCNDA_APP.api('montage_project', { id }).then(r => r.project.texts?.[0]?.text === 'Titre enregistré'), projId, { timeout: 8000 });
+            await attendre(p, id => window.LCNDA_APP.api('montage_project', { id }).then(r => r.project.texts?.[0]?.text === 'Titre enregistré'), projId, { timeout: 8000 });
             assert.equal(await p.$('dialog.ui-export[open]'), null, 'Enregistrer n’exporte rien');
             // le menu ▾ d'Enregistrer (K19) : le projet, sous un autre nom, garder dans les médias, projets
             await p.click('dialog.h-avx-montage .ed-save-more'); await p.waitForSelector('.ui-actmenu-i');

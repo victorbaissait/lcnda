@@ -16,6 +16,7 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const {spawn, spawnSync} = require('node:child_process');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 
 const appRoot = path.resolve(__dirname, '..');
 let failed = 0, n = 0;
@@ -216,7 +217,7 @@ const browserPart = async () => {
             let all = (await apiGet('diagrams')).diagrams; assert.ok(all.length >= 2 && all.every(x => x.spec.o?.style === 'archive'), 'tous en Archive');
             assert.equal(await p.evaluate(() => window.LCNDA_EXT.diagramPerso.getDefault()?.id), 'archive', 'devient le style par défaut');
             await p.click('.toast button:has-text("Annuler"), .ui-toast button:has-text("Annuler")');
-            await p.waitForFunction(async () => (await window.LCNDA_APP.api('diagrams')).diagrams.some(x => x.name === 'Second' && !x.spec.o?.style), null, {timeout: 8000});
+            await attendre(p, async () => (await window.LCNDA_APP.api('diagrams')).diagrams.some(x => x.name === 'Second' && !x.spec.o?.style), null, {timeout: 8000});
             all = (await apiGet('diagrams')).diagrams; assert.ok(!all.find(x => x.name === 'Second').spec.o.style, 'le second retrouve son style d’avant');
             await p.evaluate(() => window.LCNDA_EXT.diagramPerso.setDefault(null));
             await closeEditor(p);

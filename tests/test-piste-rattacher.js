@@ -12,6 +12,7 @@
 'use strict';
 const assert = require('assert');
 const {start, sleep} = require('./prendre-depuis-seed.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 
@@ -59,7 +60,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.match(await p.textContent('.cx-take .cx-destpill'), /📌 la piste/);
             await pick('place', 'Tulle', 'Tulle');
             await p.click('.cx-take [data-cx-takehere]');
-            await p.waitForFunction(async pid => { const d = await window.LCNDA_APP.api('investigation', {id: 1}); return d.items.find(x => Number(x.id) === pid)?.links?.some(l => /Tulle/.test(l.label)); }, piste, {timeout: 15000});
+            await attendre(p, async pid => { const d = await window.LCNDA_APP.api('investigation', {id: 1}); return d.items.find(x => Number(x.id) === pid)?.links?.some(l => /Tulle/.test(l.label)); }, piste, {timeout: 15000});
         });
         await t('un dossier de l’enquête : 📥 Prendre depuis… y range un média ; ↶ remet comme avant ; un dossier d’une autre enquête est refusé', async () => {
             const f = await post('save_investigation_media_folder', {investigation_id: 1, parent_id: '', name: 'Registres'}).catch(() => null);

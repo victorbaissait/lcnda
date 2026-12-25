@@ -806,7 +806,7 @@ function rt_batch_preview(PDO $pdo, array $raw): array
 {
     $recipe = rt_recipe_clean($raw);
     if (!$recipe['steps']) { throw new LcndaBadInput('Choisis un traitement.'); }
-    $pdo->beginTransaction();
+    rt_begin_write($pdo); // (une lecture n'a pas le verrou d'office : sans lui, un enregistrement fait au même instant faisait répondre « La base est occupée »)
     try { $r = rt_run($pdo, $recipe, []); }
     finally { if ($pdo->inTransaction()) { $pdo->rollBack(); } }
     $rows = $r['rows'];

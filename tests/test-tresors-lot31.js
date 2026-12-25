@@ -99,7 +99,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|confiseur|\bpilote\b/;
                     if (NOPRINT.includes(k)) continue;
                     if (!SCREEN.includes(k) && !(await p.$('[data-tr-page] [data-tr-body] svg'))) bad.push(`${k} : aucun dessin`);
                     if (!(await p.evaluate(() => typeof document.querySelector('.h-tr-page')?._trLayout === 'function'))) bad.push(`${k} : pas de 📐 mise en page`);
-                    if (await p.$('[data-tr-page] .page-header [data-tr-print]')) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
+                    if (await p.waitForSelector('[data-tr-page] .page-header [data-tr-print]', {state: 'attached', timeout: 8000}).catch(() => null)) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
                     else bad.push(`${k} : rien à imprimer`);
                 } catch (e) { bad.push(`${k} : ${String(e.message || e).split('\n')[0]}`); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).catch(() => {}); }
             }

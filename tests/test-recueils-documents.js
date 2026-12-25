@@ -14,6 +14,7 @@ const {spawn, spawnSync} = require('child_process');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
@@ -260,9 +261,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(await toasts(), /Ajouté à « Carnet de Valfleuri » : 2 pages ajoutées · pas des images, laissés de côté : 1/);
             assert.ok(await p.evaluate(() => document.querySelector('[data-ong-pickbar]').hidden), 'le choix se referme');
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /Ajouté à « Carnet/.test(x.textContent))?.querySelector('button')?.click());
-            await p.waitForFunction(async id => (await window.LCNDA_APP.api('recueil', {id})).pages.length === 0, L.id, {timeout: 10000});
+            await attendre(p, async id => (await window.LCNDA_APP.api('recueil', {id})).pages.length === 0, L.id, {timeout: 10000});
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /Carnet de Valfleuri » créé/.test(x.textContent))?.querySelector('button')?.click());
-            await p.waitForFunction(async () => !(await window.LCNDA_APP.api('recueils')).recueils.some(x => x.title === 'Carnet de Valfleuri'), null, {timeout: 10000});
+            await attendre(p, async () => !(await window.LCNDA_APP.api('recueils')).recueils.some(x => x.title === 'Carnet de Valfleuri'), null, {timeout: 10000});
         });
         await t('« ＋ Nouveau recueil » : en mode consultation, ni le bouton ni « ＋ Ajouter des documents »', async () => {
             await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.onglets.documents.render(); });

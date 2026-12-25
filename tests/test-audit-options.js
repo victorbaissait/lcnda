@@ -14,6 +14,7 @@ const path = require('node:path');
 const {spawn, spawnSync} = require('node:child_process');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 
 const root = path.resolve(__dirname, '..');
 const phpPath = findPhp([devBundledPhp()]) || 'php';
@@ -168,7 +169,7 @@ const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
             assert.equal(d.document.cote, 'PH 7'); assert.equal(d.document.place_id, ID.naves);
             assert.deepEqual(d.document.people.map(x => x.id).sort((a, b) => a - b), [ID.jean, ID.louis].sort((a, b) => a - b));
             await lastToastUndo();
-            await p.waitForFunction(async id => (await window.LCNDA_APP.api('onglets', {op: 'document', id})).document.cote === '', ID.docs[4], {timeout: 8000});
+            await attendre(p, async id => (await window.LCNDA_APP.api('onglets', {op: 'document', id})).document.cote === '', ID.docs[4], {timeout: 8000});
             const back = await api('onglets', {op: 'document', id: ID.docs[4]});
             assert.equal(back.document.title, 'Portrait de Jean DURAND'); assert.equal(back.document.people.length, 1);
         });
@@ -205,12 +206,12 @@ const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
             assert.ok(acts.some(a => /Ranger/.test(a)) && acts.some(a => /Étiqueter/.test(a)) && acts.some(a => /Relier/.test(a)) && acts.some(a => /ZIP/.test(a)) && acts.some(a => /Supprimer/.test(a)), acts.join('|'));
             await p.evaluate(id => { window.LCNDA_PICKER.openPicker = async () => ({id, title: 'Anne MAZAUD'}); }, ID.anne);
             await p.click('#sidebar-content .ong-selbar [data-sel-act]:has-text("Relier")');
-            await p.waitForFunction(async id => (await window.LCNDA_APP.api('onglets', {op: 'document', id})).document.people.some(x => x.name === 'Anne MAZAUD'), ID.docs[1], {timeout: 8000});
+            await attendre(p, async id => (await window.LCNDA_APP.api('onglets', {op: 'document', id})).document.people.some(x => x.name === 'Anne MAZAUD'), ID.docs[1], {timeout: 8000});
             const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#sidebar-content .ong-selbar [data-sel-act]:has-text("ZIP")')]);
             const zip = fs.readFileSync(await dl.path());
             assert.equal(zip.readUInt32LE(0), 0x04034b50); assert.ok(zip.includes(Buffer.from('documents.csv')));
             await lastToastUndo(); // ↶ la liaison (le dernier message ↶)
-            await p.waitForFunction(async id => !(await window.LCNDA_APP.api('onglets', {op: 'document', id})).document.people.some(x => x.name === 'Anne MAZAUD'), ID.docs[1], {timeout: 8000});
+            await attendre(p, async id => !(await window.LCNDA_APP.api('onglets', {op: 'document', id})).document.people.some(x => x.name === 'Anne MAZAUD'), ID.docs[1], {timeout: 8000});
             await p.evaluate(() => document.querySelectorAll('.toast').forEach(x => x.close?.())); await sleep(250); await p.click('#sidebar-footer [data-ong-selmode]'); await sleep(300);
         });
         await t('📄 👯 « peut-être un doublon de… » (empreintes d’images)', async () => {
@@ -283,7 +284,7 @@ const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
             await sleep(600);
             assert.ok((await api('topic_sheet', {id: ID.long})).error, 'supprimée');
             await lastToastUndo();
-            await p.waitForFunction(async id => !(await window.LCNDA_APP.api('topic_sheet', {id}).catch(() => ({error: 1}))).error, ID.long, {timeout: 8000});
+            await attendre(p, async id => !(await window.LCNDA_APP.api('topic_sheet', {id}).catch(() => ({error: 1}))).error, ID.long, {timeout: 8000});
             await p.evaluate(() => document.body.classList.add('is-kiosk'));
             await p.evaluate(id => { window.LCNDA_APP.state.ficheId = id; window.LCNDA_APP.setModule('fiches'); }, ID.long);
             await p.waitForSelector('#workspace .h-fi');
@@ -356,9 +357,9 @@ const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
             await p.evaluate(() => window.LCNDA_EXT.suivi.openSession()); await p.waitForSelector('dialog[open] [data-sv-sess-rows]');
             await p.evaluate(([g, pr, s]) => { const P = window.LCNDA_PICKER, d = document.querySelector('dialog[open]'); P.pickerSet(d.querySelector('[data-sv-sess-row="0"] .pk'), {id: g, title: 'Gaston'}); P.pickerSet(d.querySelector('[data-sv-sess-row="1"] .pk'), {id: pr, title: 'Prune'}); P.pickerSet(d.querySelector('.pk[data-picker="tsite"]'), {id: s, title: 'Dortoir de Naves'}); }, [gaston, prune, site]);
             await p.click('dialog[open] .modal-actions button[type="submit"], dialog[open] .modal-actions .button:not(.secondary)');
-            await p.waitForFunction(async n => (await window.LCNDA_EXT.suivi.overview(true)).observations.length === n + 2, before, {timeout: 8000});
+            await attendre(p, async n => (await window.LCNDA_EXT.suivi.overview(true)).observations.length === n + 2, before, {timeout: 8000});
             await lastToastUndo();
-            await p.waitForFunction(async n => (await window.LCNDA_EXT.suivi.overview(true)).observations.length === n, before, {timeout: 8000});
+            await attendre(p, async n => (await window.LCNDA_EXT.suivi.overview(true)).observations.length === n, before, {timeout: 8000});
             // 🖨 fiche de terrain
             await p.evaluate(() => window.LCNDA_EXT.suivi.fieldSheet()); await p.waitForSelector('dialog[open] select[name="site"]');
             await p.selectOption('dialog[open] select[name="site"]', String(site));
@@ -389,7 +390,7 @@ const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
             await p.fill('dialog[open] [name="who"]', 'Jean DURAND'); await p.click('dialog[open] .modal-actions button[type="submit"], dialog[open] .modal-actions .button:not(.secondary)');
             await p.waitForFunction(() => /Jean DURAND/.test(document.querySelector('#workspace [data-succ-au-box]')?.textContent || ''), null, {timeout: 8000});
             await lastToastUndo();
-            await p.waitForFunction(async id => (await window.LCNDA_APP.api('successoral', {op: 'au_assign'})).items.find(x => x.case_id === id)?.who === 'Claire LACOMBE', c1.id, {timeout: 8000});
+            await attendre(p, async id => (await window.LCNDA_APP.api('successoral', {op: 'au_assign'})).items.find(x => x.case_id === id)?.who === 'Claire LACOMBE', c1.id, {timeout: 8000});
             // 📜 tableau de dévolution : héritiers, parts, renvois P1…
             const D = await api('successoral', {op: 'get', id: c1.id});
             const html = await p.evaluate(D => { const R = window.LCNDA_EXT.successoral.compute(D); const S = window.LCNDA_SUCC_CORE; const states = {}; const P_ = S.pieces(R, D.graph, {acts: D.acts || {}, states, asked: D.asked || {}}); return window.LCNDA_EXT.succDevolutionHtml(D, R, P_); }, D);

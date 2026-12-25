@@ -25,6 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DATA = path.join(root, 'assets/data');
 const gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DATA, f))).toString('utf8'));
 const C = require('../assets/js/heritage-territoires.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 const SHOTS = process.env.CT_SHOTS || ''; // dossier : copies d'écran pour regarder
 const shot = async (p, n) => { if (SHOTS) await p.screenshot({path: path.join(SHOTS, n + '.png')}); };
 
@@ -170,7 +171,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.ok(await p.$('dialog[open] [data-vx-cmd="cd_data"]')); assert.ok(await p.$('dialog[open] [data-vx-cmd="cd_terr_new"]'));
             await p.evaluate(() => { const b = document.querySelector('dialog[open] [data-vx-cmd="cd_terr"]'); b.closest('details').open = true; b.click(); });
             await p.waitForSelector('.ct-manage [data-ct-use]'); await p.click('.ct-manage [data-ct-use]');
-            await p.waitForFunction(async () => { const ed = await window.__vx; return ed.doc.objs.flatMap(o => o.children || [o]).some(o => /Pays de Tulle/.test(o.name || '')); }, null, {timeout: 10000});
+            await attendre(p, async () => { const ed = await window.__vx; return ed.doc.objs.flatMap(o => o.children || [o]).some(o => /Pays de Tulle/.test(o.name || '')); }, null, {timeout: 10000});
             const g = await p.evaluate(async () => { const ed = await window.__vx; const all = []; const walk = l => l.forEach(o => { all.push(o); if (o.children) walk(o.children); }); walk(ed.doc.objs); return {grp: all.find(o => o.type === 'group' && /Pays de Tulle/.test(o.name)), geo: ed.doc.map?.geo, all: all.map(o => [o.type, o.name, o.text || '']).slice(0, 40)}; });
             await p.evaluate(() => document.querySelector('dialog[open] [data-vx-cmd="zfit"]')?.click()); await sleep(400); await shot(p, '3-dessin');
             const kids = g.grp.children; assert.ok(kids.some(o => o.type === 'svgpath' && o.evenodd && o.pat?.kind === 'grid'), 'contour hachuré');

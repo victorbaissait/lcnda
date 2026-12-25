@@ -117,7 +117,7 @@ const LEAK = /\bLéa\b|Hortense|confiseur|\bpilote\b/;
                     noLeak(txt, k); if (/Personne #|fiche n°/.test(txt)) bad.push(`${k} : un numéro de fiche`);
                     if (!(await p.$('[data-tr-page] [data-tr-body] svg, [data-tr-page] [data-tr-body] canvas, [data-tr-page] [data-ka-lines]'))) bad.push(`${k} : aucun dessin`);
                     if (!(await p.evaluate(() => typeof document.querySelector('.h-tr-page')?._trLayout === 'function' || !!document.querySelector('.h-tr-page [data-t3-layout]')))) bad.push(`${k} : pas de 📐 mise en page`);
-                    if (await p.$('[data-tr-page] .page-header [data-tr-print]')) { const r = await preview(); if (!r.svg) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
+                    if (await p.waitForSelector('[data-tr-page] .page-header [data-tr-print]', {state: 'attached', timeout: 8000}).catch(() => null)) { const r = await preview(); if (!r.svg) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
                     else bad.push(`${k} : rien à imprimer`);
                 } catch (e) { bad.push(`${k} : ${String(e.message || e).split('\n')[0]}`); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).catch(() => {}); }
             }

@@ -20,6 +20,7 @@ const {spawn, spawnSync} = require('child_process');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -273,7 +274,7 @@ echo json_encode(['jean' => $jean, 'place' => $place, 'placeS' => $placeS, 'mari
             await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('genealogie-visibilite-raisons')); l.push('Accident de ferme'); localStorage.setItem('genealogie-visibilite-raisons', JSON.stringify(l)); });
             await goSettings();
             await p.fill('[data-vis-rname="Accident de ferme"]', 'Accident agricole'); await p.dispatchEvent('[data-vis-rname="Accident de ferme"]', 'change');
-            await p.waitForFunction(id => window.LCNDA_APP.api('vis_get', {kind: 'media', id}).then(r => r.reason === 'Accident agricole'), ID.registre, {timeout: 5000}).catch(() => {});
+            await attendre(p, id => window.LCNDA_APP.api('vis_get', {kind: 'media', id}).then(r => r.reason === 'Accident agricole'), ID.registre, {timeout: 5000}).catch(() => {});
             assert.equal((await api('vis_get', {kind: 'media', id: ID.registre})).reason, 'Accident agricole');
         });
         await t('1440 px, 390 px (rien ne déborde), sombre', async () => {

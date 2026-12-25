@@ -18,6 +18,7 @@ const {spawn, spawnSync} = require('child_process');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -276,9 +277,9 @@ echo json_encode(compact('gp', 'gm', 'f1', 'f2', 'm1', 'm2', 'c1', 'c2', 'c3', '
             await p.check(`[data-rp-rkey="persons:occupation:${ID.f1}"]`);
             assert.match(await p.textContent('[data-rp-apply]'), /\(1\)/);
             await p.click('[data-rp-apply]');
-            await p.waitForFunction(async f1 => (await window.LCNDA_APP.api('person', {id: f1})).person.occupation === 'cultivateur', ID.f1, {timeout: 5000, polling: 300});
+            await attendre(p, async f1 => (await window.LCNDA_APP.api('person', {id: f1})).person.occupation === 'cultivateur', ID.f1, {timeout: 5000, polling: 300});
             await clickToast(/remplacement/);
-            await p.waitForFunction(async f1 => (await window.LCNDA_APP.api('person', {id: f1})).person.occupation === 'cultivatr', ID.f1, {timeout: 5000, polling: 300});
+            await attendre(p, async f1 => (await window.LCNDA_APP.api('person', {id: f1})).person.occupation === 'cultivatr', ID.f1, {timeout: 5000, polling: 300});
             const h = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-research-history')));
             assert.ok(h.some(x => x.kind === 'replace' && /cultivatr → cultivateur/.test(x.label)));
         });

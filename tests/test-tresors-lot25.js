@@ -53,6 +53,9 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|\b1993\b/;
             $ev->execute(['person', 1001, null, $O, '1890', 1890, '1890-01-01', 2, '', 'meunier', '']);
             $ev->execute(['person', 1001, null, $R, '1895', 1895, '1895-01-01', 2, '12 rue du Moulin', '', '']);
             $ev->execute(['person', 1014, null, $R, '1990', 1990, '1990-01-01', 1, '3 impasse Secrète', '', '']);
+            // une commune dont les données connaissent le gentilé (aucun en Corrèze) : le quiz des gentilés a de quoi jouer et s'imprimer
+            $p->exec("INSERT INTO places(id,name,county,country,latitude,longitude) VALUES(1090,'Landerneau','Finistère','France',48.4497,-4.2665)");
+            $ev->execute(['person', 1008, null, $R, '1870', 1870, '1870-01-01', 1090, '', '', '']);
             $fam = $p->prepare('INSERT INTO families(id,partner1_id,partner2_id) VALUES(?,?,?)'); $ch = $p->prepare('INSERT INTO family_children(family_id,child_id,position) VALUES(?,?,?)');
             foreach ([[501,1001,1002,[1000,1003]],[502,1006,1007,[1001]],[503,1008,1009,[1002]],[504,1000,1011,[1012,1015]],[505,1012,1013,[1010,1014]],[506,1003,null,[1016]]] as [$f, $a, $b, $kids]) { $fam->execute([$f, $a, $b]); foreach ($kids as $k => $c) { $ch->execute([$f, $c, $k]); } }
             $ev->execute(['family', null, 501, $M, '20 juin 1885', 1885, '1885-06-20', 1, '', '', '']);
@@ -94,7 +97,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|\b1993\b/;
                     await open(k); const txt = await allText();
                     if (txt.trim().length < 40) bad.push(`${k} : vide`);
                     noLeak(txt, k); if (/Personne #|fiche n°/.test(txt)) bad.push(`${k} : un numéro de fiche`);
-                    if (await p.$('[data-tr-page] .page-header [data-tr-print]')) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
+                    if (await p.waitForSelector('[data-tr-page] .page-header [data-tr-print]', {state: 'attached', timeout: 8000}).catch(() => null)) { const r = await preview(); if (!r.pages && !r.svg && r.text.trim().length < 30) bad.push(`${k} : aperçu vide`); noLeak(r.text, k + ' (impression)'); }
                     else bad.push(`${k} : rien à imprimer`);
                 } catch (e) { bad.push(`${k} : ${String(e.message || e).split('\n')[0]}`); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).catch(() => {}); }
             }
@@ -135,7 +138,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|\b1993\b/;
             await open('puzzle-departements'); const b0 = await body(); assert.match(b0, /Corrèze/); assert.match(b0, /Gers/);
             await p.evaluate(() => document.querySelector('[data-dp-hint]').click()); await sleep(150); assert.match(await p.$eval('[data-dp-score]', e => e.textContent), /^1 /);
             const csv = String(await download('CSV', /departements-famille\.csv/)); assert.match(csv, /Corrèze/);
-            await open('quiz-gentiles'); const g = await body(); assert.match(g, /habitants de|Aucun gentilé/); assert.ok(await p.$('a[href*="wikidata.org"]'), 'la source ↗');
+            await open('quiz-gentiles'); const g = await body(); assert.match(g, /habitants de .+ \?/); assert.ok(await p.$('a[href*="wikidata.org"]'), 'la source ↗');
             if (await p.$('[data-gt-c]')) { await p.click('[data-gt-c]'); assert.ok(await p.$('[data-gt-why]')); }
             const api = await p.evaluate(() => window.LCNDA_APP.api('tresor25', {what: 'places'})); assert.ok(api.rows.some(r => r.dep === '19' && r.dep_name), 'le département de Treignac'); assert.ok(api.near.length >= 1, 'des gentilés des mêmes départements');
         });

@@ -26,6 +26,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 
 const appRoot = path.resolve(__dirname, '..');
 const phpPath = findPhp([devBundledPhp()]);
@@ -239,7 +240,7 @@ const ROWS = [['MARTIN', 'Jean Pierre', '12 mars 1855'], ['DUPONT', 'Marie Louis
             const lines = await page.evaluate(async id => (await window.LCNDA_APP.api('archive_digest_transcriptions', { id })).lines, d.id);
             assert.equal(lines.length, 6); const z = JSON.parse(lines[0].zone_json); assert.ok(z.y > 15 && z.y < 25 && z.height > 4, lines[0].zone_json);
             await page.locator('.ui-toast').filter({ hasText: 'Dépouillement créé' }).getByRole('button', { name: /Annuler/ }).last().click();
-            await page.waitForFunction(async () => !(await window.LCNDA_APP.api('archive_digest_search', {})).rows.some(x => x.record_type === 'table_decennale'), null, { timeout: 15000 });
+            await attendre(page, async () => !(await window.LCNDA_APP.api('archive_digest_search', {})).rows.some(x => x.record_type === 'table_decennale'), null, { timeout: 15000 });
             assert.ok(await page.locator('.h-td-sum').isVisible(), 'retour au résumé, prêt à recréer');
             await page.locator('.ui-toast').getByRole('button', { name: /Rétablir/ }).last().click();
             await page.waitForSelector('.h-td-fiches', { timeout: 30000 });

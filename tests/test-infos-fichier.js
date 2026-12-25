@@ -21,6 +21,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { spawn, spawnSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 const appRoot = path.resolve(__dirname, '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'carnet-infos-fichier-')); fs.mkdirSync(path.join(tmp, 'media'));
 const env = { ...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4' };
@@ -271,7 +272,7 @@ echo json_encode($ids);`).trim().split('\n').pop());
             await openLb(page, IT.maison); await page.waitForSelector(`${BOX} [data-if-line="date"]`);
             await page.click(`${BOX} [data-if-line="date"]`); await page.waitForSelector('.ui-actmenu .ui-actmenu-i');
             assert.ok(await pick(page, /En faire la date/));
-            await page.waitForFunction(id => window.LCNDA_APP.api('media_meta_info', { id }).then(r => r.date_text === '14 août 1998'), ID['maison.jpg'], { timeout: 8000, polling: 300 }).catch(() => {});
+            await attendre(page, id => window.LCNDA_APP.api('media_meta_info', { id }).then(r => r.date_text === '14 août 1998'), ID['maison.jpg'], { timeout: 8000, polling: 300 }).catch(() => {});
             assert.equal(q(`SELECT date_text FROM media WHERE id=${ID['maison.jpg']}`)[0].date_text, '14 août 1998');
             assert.match(await toasts(page), /Date de la photo : 14 août 1998 — probable/);
             assert.ok(await undoLast(page)); await sleep(1200);

@@ -22,6 +22,7 @@ let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromi
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
 const BR = require('../assets/js/heritage-boussole-rues.js');
+const attendre = require('./lib/attendre.js'); // (waitForFunction n’attend pas une promesse)
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -282,7 +283,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => /Réponses gardées effacées/.test([...document.querySelectorAll('.ui-toast, .toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});
             assert.strictEqual((await api('br_about')).cache.count, 0);
             await p.click('.ui-toast button:has-text("Annuler"), .toast button:has-text("Annuler")');
-            await p.waitForFunction(async () => (await window.LCNDA_APP.api('br_about')).cache.count > 0, null, {timeout: 10000});
+            await attendre(p, async () => (await window.LCNDA_APP.api('br_about')).cache.count > 0, null, {timeout: 10000});
             await p.uncheck('[data-br-tg="jour"] input');
             assert.strictEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('genealogie-boussole-rues'))).jour, false);
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
