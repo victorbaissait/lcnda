@@ -26,6 +26,7 @@ $fichiers = array_merge(glob($racine . '/*.php') ?: [], glob($racine . '/config/
     array_filter(array_map(static fn($f) => $racine . '/scripts/' . $f, ['htr_install.php', 'htr_job.php', 'tx_deep_job.php', 'telech-d/argos_install.php', 'atelier_train.php']), 'is_file'));
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($racine . '/lib', FilesystemIterator::SKIP_DOTS)) as $f) { if ($f->getExtension() === 'php') { $fichiers[] = $f->getPathname(); } }
 $permises = ['house_lib_http_mock' => 1]; // un essai la définit à la place du réseau ; l'app demande d'abord si elle existe
+$sansGravite = ['imageavif' => 1];        // écrire des images AVIF : l'app prend WebP à la place
 $definies = []; $appelees = []; $gardees = [];
 foreach ($fichiers as $p) {
     $t = array_values(array_filter(token_get_all((string) file_get_contents($p)), static fn($x) => !is_array($x) || !in_array($x[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)));
@@ -41,14 +42,15 @@ foreach ($fichiers as $p) {
         if ($apres === '(' && !in_array($a, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true)) { $appelees['f:' . $n][] = $ou; }
     }
 }
-$manque = [];
+$manque = []; $petits = [];
 foreach ($appelees as $k => $ou) {
     [$genre, $n] = explode(':', $k, 2);
     if (isset($definies[$k]) || isset($permises[$n]) || in_array($n, ['self', 'static', 'parent'], true)) { continue; }
     if ($tolerant && (isset($gardees[$n]) || str_starts_with($n, 'sodium_') || str_starts_with($n, 'intl') || str_starts_with($n, 'locale_'))) { continue; }
-    if ($genre === 'f' ? !function_exists($n) : !(class_exists($n) || interface_exists($n) || enum_exists($n))) { $manque[] = ($genre === 'c' ? 'classe ' : '') . $n . ' (' . implode(', ', array_slice(array_unique($ou), 0, 2)) . ')'; }
+    if ($genre === 'f' ? !function_exists($n) : !(class_exists($n) || interface_exists($n) || enum_exists($n))) { if (isset($sansGravite[$n])) { $petits[] = $n; continue; } $manque[] = ($genre === 'c' ? 'classe ' : '') . $n . ' (' . implode(', ', array_slice(array_unique($ou), 0, 2)) . ')'; }
 }
 $dire(count($fichiers) . ' fichiers lus, ' . count($appelees) . ' fonctions et classes appelées : toutes connues de ce PHP', !$manque && count($fichiers) > 300 && count($appelees) > 5000, implode(' · ', array_slice($manque, 0, 12)));
+if ($petits) { echo '    absent, sans gravité : ', implode(', ', $petits), "\n"; }
 
 /* 2. toutes les extensions de la recette */
 if (in_array('--recette', $argv, true)) {

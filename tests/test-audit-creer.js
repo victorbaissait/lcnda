@@ -385,8 +385,10 @@ echo json_encode(['inv' => (int) $pdo->lastInsertId(), 'lucie' => $lucie, 'paul'
                 for (let k = 0; k < 8; k++) { g.o[(3 + k * 2) * g.w + 5 + k] = '$'; g.d[(4 + k * 2) * g.w + 15] = '.'; } g.o[12 * g.w + 12] = '@'; });
             await page.click('[data-atn-do="rot"]'); await page.click('[data-atn-do="rot"]'); await page.click('[data-atn-do="rot"]'); await page.click('[data-atn-do="rot"]');
             for (let i = 0; i < 5; i++) {
-                const solve = await page.$('[data-atn-do="solve"]:not([disabled])'); if (!solve) break;
-                await solve.click(); await sleep(150); const stop = await page.$('[data-atn-do="stop"]'); if (stop) await stop.click();
+                // des repères et non des éléments retenus : le panneau se redessine quand le résolveur s'arrête, le bouton retenu n'y serait plus
+                const solve = page.locator('[data-atn-do="solve"]:not([disabled])'), stop = page.locator('[data-atn-do="stop"]');
+                if (!(await solve.count()) && !(await stop.count())) break;
+                await solve.click(); await sleep(150); if (await stop.count()) await stop.click({timeout: 1500}).catch(() => {}); // déjà fini : plus rien à arrêter
             }
             const t0 = Date.now(); await J(() => 1); assert.ok(Date.now() - t0 < 1000, 'la page répond');
             const workers = await J(() => document.querySelectorAll('[data-atn-do="stop"]').length); assert.ok(workers <= 1);

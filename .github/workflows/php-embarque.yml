@@ -36,10 +36,13 @@ jobs:
           - { cle: darwin-arm64, os: macos-15 }
           - { cle: darwin-x64, os: macos-15-intel }
     steps:
+      # la recette, et le code PHP de l'app (le contrôle y cherche les fonctions appelées) : pas les images ni les dictionnaires
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            scripts/php-embarque
+            config
+            lib
+            scripts
 
       - name: Déjà fabriqué avec cette recette ?
         id: reserve
@@ -47,11 +50,6 @@ jobs:
         with:
           path: php-pret
           key: php-embarque-${{ matrix.cle }}-${{ hashFiles('scripts/php-embarque/recette.json', 'scripts/php-embarque/fabriquer.sh') }}
-
-      - name: Tout le code (le contrôle cherche les fonctions que l'app appelle)
-        uses: actions/checkout@v4
-        with:
-          clean: false
 
       # Alpine : le programme obtenu ne dépend d'aucune bibliothèque du système, il marche sur toutes les distributions
       - name: Fabrication (Linux)
