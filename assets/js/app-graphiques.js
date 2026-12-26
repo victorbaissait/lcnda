@@ -345,6 +345,62 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     // le disque du milieu ; chaque anneau suivant montre les parents de la
     // génération précédente, divisé en 2^niveau secteurs égaux qui couvrent
     // tout le cercle (comme dans MacFamilyTree / Heredis).
+    /* ✍️ Les textes d'une part tiennent toujours dedans. Toute une génération garde le même sens et la même taille : en travers tant que la part est large,
+     * le long du rayon quand elle est étroite. Un nom long passe sur deux lignes, les dates aussi ; si la place manque encore, les dates deviennent
+     * des années, puis le prénom ses initiales. Le nom et les dates entiers restent dans la bulle de la part. */
+    const FAN_LIGNE=1.24;
+    /** les façons d'écrire une génération, de la plus lisible à la plus serrée : [le long du rayon ?, taille du nom, 'dates' | 'annees' | 'nom'] */
+    const FAN_PAS=[[0,12.5,'dates'],[0,11.5,'dates'],[0,10.5,'dates'],[1,11.5,'dates'],[1,10.5,'dates'],[0,9.5,'dates'],[1,9.5,'dates'],[1,8.5,'dates'],[1,8.5,'annees'],[1,7.5,'annees'],[1,7.5,'nom'],[1,6.5,'nom'],[1,5.5,'nom']];
+    /** la largeur d'un texte écrit à la taille s, avec la police et l'espacement de l'app */
+    function fanMesure(){const c=document.createElement('canvas').getContext('2d'),b=getComputedStyle(document.body),ls=parseFloat(b.letterSpacing)||0,ws=parseFloat(b.wordSpacing)||0,vus=new Map();c.font=`100px ${b.fontFamily}`;
+        return (texte,s)=>{let w=vus.get(texte);if(w===undefined)vus.set(texte,w=c.measureText(texte).width/100);return (w*s+ls*texte.length+ws*(texte.split(' ').length-1))*1.03;};}
+    /** les lignes [[texte, taille, classe], …] posées au milieu de la part : [[texte, taille, classe, y], …], ou null si l'une en sort (demi : le demi-angle de la part, en radians) */
+    function fanPose(lignes,{inner,outer,demi,radial,retourne},W){
+        const mid=(inner+outer)/2,out=[];let y=-lignes.reduce((h,l)=>h+l[1]*FAN_LIGNE,0)/2;
+        for(const [texte,s,cls] of lignes){
+            const y0=y,y1=y+s*FAN_LIGNE,w=W(texte,s)/2;y=y1;
+            if(radial){const u=Math.max(Math.abs(y0),Math.abs(y1));if(mid-w-3<inner||(mid-w)*Math.tan(demi)<u+1.5||Math.hypot(mid+w+3,u)>outer)return null;}
+            else{const d0=retourne?mid+y0:mid-y1,d1=retourne?mid+y1:mid-y0;if(d0-2<inner||d0*Math.tan(Math.min(demi,1.56))<w+3||Math.hypot(w+3,d1+2)>outer)return null;}
+            out.push([texte,s,cls,y0+s*FAN_LIGNE*.5+s*.35]);
+        }
+        return out;
+    }
+    /** ce qu'on peut écrire d'une personne : nom (en une ou deux lignes), dates entières (une ou deux lignes), années seules, prénom en initiales */
+    function fanMots(person,repeat,W){
+        const devant=repeat?'↪ ':'',nom=devant+personName(person),mots=nom.split(' '),deux=[];let mieux=1e9;
+        for(let i=1+(repeat?1:0);i<mots.length;i++){const a=mots.slice(0,i).join(' '),b=mots.slice(i).join(' '),w=Math.max(W(a,10),W(b,10));if(w<mieux){mieux=w;deux[0]=a;deux[1]=b;}}
+        const vie=years(person),coupe=vie.indexOf(' — '),an=(texte,annee)=>{const x=String(texte||'').trim();if(!x)return annee?String(annee):'?';if(/^(\d{1,2}(er)?\s+\S+\s+|\d{1,2}[\/.]\d{1,2}[\/.])\d{3,4}$/.test(x))return x.match(/\d{3,4}$/)[0];return x.length<=10?x:null;}; // « vers 1865 » reste « vers 1865 »
+        const ne=an(person.birth_date,person.birth_year),mort=person.living_status==='living'?'':an(person.death_date,person.death_year);
+        const prenom=String(person.first_name||'').trim(),init=prenom.replace(/(\p{L})[\p{L}’']*/gu,'$1.');
+        return {nom,deux:deux.length?deux:null,vie,vie2:coupe>0?[vie.slice(0,coupe+2),vie.slice(coupe+3)]:null,annees:ne&&mort!==null?`${ne} — ${mort}`.trim():'',court:prenom&&nom.includes(prenom)?nom.replace(prenom,init):''};
+    }
+    /** les lignes possibles pour une façon d'écrire, de la meilleure à la moins bonne */
+    function fanLignes(m,s,quoi){
+        const n='fan-label-name',a='fan-label-years',d=s>=10?s-2:s-1,N=[[[m.nom,s,n]],...(m.deux?[m.deux.map(x=>[x,s,n])]:[])];
+        if(quoi==='nom')return N;
+        if(quoi==='annees')return m.annees?N.map(l=>[...l,[m.annees,d,a]]):N;
+        return N.flatMap(l=>[[...l,[m.vie,d,a]],...(m.vie2?[[...l,...m.vie2.map(x=>[x,d,a])]]:[])]).sort((x,y)=>x.length-y.length);
+    }
+    /** toutes les parts d'une génération : la même façon d'écrire pour (presque) toutes ; un nom très long s'écrit plus petit, ou avec des initiales */
+    function fanGeneration(parts,W){
+        const essai=(q,[radial,s,quoi],lignes=null)=>{const g={...q.g,radial:!!radial,retourne:!radial&&q.mid>90&&q.mid<270};for(const l of lignes||fanLignes(q.m,s,quoi)){const r=fanPose(l,g,W);if(r)return {radial:g.radial,lignes:r};}return null;};
+        let choix=-1,plus=0;
+        for(let i=0;i<FAN_PAS.length&&choix<0;i++){const n=parts.reduce((k,q)=>k+(essai(q,FAN_PAS[i])?1:0),0);if(n>=parts.length*.9)choix=i;}
+        if(choix<0)FAN_PAS.forEach((pas,i)=>{const n=parts.reduce((k,q)=>k+(essai(q,pas)?1:0),0);if(n>plus){plus=n;choix=i;}});
+        if(choix<0)choix=FAN_PAS.length-3;
+        const sens=FAN_PAS[choix][0];
+        for(const q of parts){let r=null;for(let i=choix;i<FAN_PAS.length&&!r;i++)if(FAN_PAS[i][0]===sens)r=essai(q,FAN_PAS[i]);
+            if(!r&&q.m.court)for(const s of [8.5,7.5,6.5,5.5]){r=essai(q,[1,s,'nom'],[[[q.m.court,s,'fan-label-name']]]);if(r)break;}
+            q.pose=r;}
+    }
+    /** le disque du milieu : le nom et les dates rapetissent tant qu'un coin de ligne touche le cercle */
+    function fanCentre(host){
+        const d=host?.querySelector?.('.fan-center-label'),rond=d&&host.querySelector('.fan-center');if(!rond)return;
+        const k=rond.getBoundingClientRect(),x=k.left+k.width/2,y=k.top+k.height/2,R=k.width/2*.95;if(!R)return;
+        const dedans=()=>{const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);for(let n=w.nextNode();n;n=w.nextNode()){if(!n.data.trim())continue;const q=document.createRange();q.selectNode(n);
+            for(const b of q.getClientRects())if([[b.left,b.top],[b.right,b.top],[b.left,b.bottom],[b.right,b.bottom]].some(([u,v])=>Math.hypot(u-x,v-y)>R))return false;}return true;};
+        for(let s=16;s>=7;s--){d.style.fontSize=`${s}px`;if(dedans())return;}
+    }
     function renderFanChart(root){
         if(!root) return emptyState({text: 'Aucune ascendance disponible.', icon:'🌳',hint:'Ajoute des parents sur la fiche pour voir l’arbre.'});
         const nodes=flattenDiagramTree(root);
@@ -360,6 +416,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         const fmt=([x,y])=>`${x.toFixed(2)},${y.toFixed(2)}`;
         let svgParts=[];
         let labelParts=[];
+        const generations=[],W=fanMesure();
         const stroke=gpWedgeStroke(); // 🎨 le trait des cases du design, aussi sur les parts
         nodes.forEach(node=>{
             const person=node.person;
@@ -369,28 +426,27 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             if(node.level===0){
                 const own=gpCardParts(person,ctx);
                 svgParts.push(`<circle class="fan-wedge fan-center gender-${gender}" cx="${cx}" cy="${cy}" r="${centerR}" data-tree-person="${person.id}"${stroke}><title>${title}</title></circle>`);
-                labelParts.push(`<foreignObject x="${cx-centerR+10}" y="${cy-centerR+10}" width="${(centerR-10)*2}" height="${(centerR-10)*2}" style="pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" class="fan-center-label${own.cls?' '+escapeHtml(own.cls):''}">${own.html||`<strong>${escapeHtml(personName(person))}</strong><small>${escapeHtml(years(person))}</small>`}</div></foreignObject>`);
+                labelParts.push(`<foreignObject x="${cx-centerR+10}" y="${cy-centerR+10}" width="${(centerR-10)*2}" height="${(centerR-10)*2}" style="pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" class="fan-center-label gender-${gender}${own.cls?' '+escapeHtml(own.cls):''}">${own.html||`<strong>${escapeHtml(personName(person))}</strong><small>${escapeHtml(years(person))}</small>`}</div></foreignObject>`);
                 return;
             }
             const span=360/Math.pow(2,node.level);
-            const start=node.pos*360+gapDeg/2;
-            const end=node.pos*360+span-gapDeg/2;
+            const gap=Math.min(gapDeg,span*.12); // au loin les parts sont fines : l'écart aussi, sinon il les mange
+            const start=node.pos*360+gap/2;
+            const end=node.pos*360+span-gap/2;
             const inner=centerR+(node.level-1)*ringH;
             const outer=inner+ringH-Math.min(6,ringH*.06);
             const p1=point(inner,start), p2=point(outer,start), p3=point(outer,end), p4=point(inner,end);
             const largeArc=(end-start)>180?1:0;
             const path=`M${fmt(p1)} L${fmt(p2)} A${outer.toFixed(2)} ${outer.toFixed(2)} 0 ${largeArc} 1 ${fmt(p3)} L${fmt(p4)} A${inner.toFixed(2)} ${inner.toFixed(2)} 0 ${largeArc} 0 ${fmt(p1)} Z`;
             svgParts.push(`<path class="fan-wedge gender-${gender}${node.repeatOf?' fan-repeat':''}" d="${path}" data-tree-person="${Number(person.id)||0}" data-sosa="${ctx.sosa??''}"${stroke}><title>${title}</title></path>`);
-            const midDeg=(start+end)/2;
-            const midR=(inner+outer)/2;
-            const arcLen=(end-start)*Math.PI/180*midR;
-            if(arcLen>16){
-                let rot=midDeg;
-                if(rot>90&&rot<270)rot+=180;
-                const [tx,ty]=point(midR,midDeg);
-                const fontSize=Math.max(8.5,Math.min(12.5,arcLen/9));
-                labelParts.push(`<g class="fan-label" transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) rotate(${rot.toFixed(2)})" style="pointer-events:none"><text class="fan-label-name" font-size="${fontSize}" text-anchor="middle" dy="-1">${node.repeatOf?'↪ ':''}${escapeHtml(personName(person))}</text>${years(person)?`<text class="fan-label-years" font-size="${Math.max(7,fontSize-2)}" text-anchor="middle" dy="${fontSize+1}">${escapeHtml(years(person))}</text>`:''}</g>`);
-            }
+            (generations[node.level]??=[]).push({gender,mid:(start+end)/2,m:fanMots(person,!!node.repeatOf,W),g:{inner,outer,demi:(end-start)*Math.PI/360}});
+        });
+        generations.forEach(parts=>{if(parts[0].g.outer*parts[0].g.demi*2<7)return; // trop fin pour une seule ligne : la bulle dit le nom
+            fanGeneration(parts,W);
+            parts.forEach(({gender,mid,g,pose})=>{if(!pose)return;
+                const rot=pose.radial?(mid<=180?mid-90:mid+90):(mid>90&&mid<270?mid+180:mid),[tx,ty]=point((g.inner+g.outer)/2,mid);
+                labelParts.push(`<g class="fan-label gender-${gender}" transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) rotate(${rot.toFixed(2)})" style="pointer-events:none">${pose.lignes.map(([texte,s,cls,y])=>`<text class="${cls}" font-size="${s}" text-anchor="middle" y="${y.toFixed(1)}">${escapeHtml(texte)}</text>`).join('')}</g>`);
+            });
         });
         const svg=`<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${svgParts.join('')}${labelParts.join('')}</svg>`;
         return `<div class="fan-chart-radial" style="width:${size}px;height:${size}px">${svg}</div>`;
@@ -769,7 +825,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             const key=`${W}x${H}`;
             if(key!==sizeKey||!rects){sizeKey=key;const lr=layer.getBoundingClientRect(),z=1;let els=$$('[data-tree-person], .tree-card, .fan-sector, path[data-person]',layer);const stp=Math.max(1,Math.ceil(els.length/1500));if(stp>1)els=els.filter((_,i)=>i%stp===0); // un très grand arbre : un échantillon suffit au mini-plan
                 rects=els.map(c=>{const r=c.getBoundingClientRect();return [(r.left-lr.left)/z,(r.top-lr.top)/z,r.width,r.height,c.classList.contains('gender-male')?'#7aa7e6':c.classList.contains('gender-female')?'#e690ad':'#b8b8b8'];});}
-            ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+            ctx.fillStyle=getComputedStyle(box).backgroundColor;ctx.fillRect(0,0,cv.width,cv.height); // le fond du thème
             rects.forEach(([x,y,w,h,c])=>{ctx.fillStyle=c;ctx.fillRect(x*k,y*k,Math.max(1,w*k),Math.max(1,h*k));});
             ctx.strokeStyle='#055dff';ctx.lineWidth=2;ctx.fillStyle='rgba(5,93,255,.10)';
             const vx=stage.scrollLeft*k,vy=stage.scrollTop*k,vw=stage.clientWidth*k,vh=stage.clientHeight*k;ctx.fillRect(vx,vy,vw,vh);ctx.strokeRect(vx+1,vy+1,Math.max(2,vw-2),Math.max(2,vh-2));
@@ -938,6 +994,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     }
     function gpAfterRender(){
         if(state.module!=='graphiques')return;
+        fanCentre($('#workspace'));TD()?.ajusteFormes?.($('#workspace'));
         gpDecorate();
         $('#gp-portraits')?.addEventListener('change',async e=>{gpSet('genealogie-tree-portraits',e.target.checked);await renderGraph();});
         // « Sans source » allumé ou éteint : l'arbre est redessiné (drapeaux du serveur, cases du design) ; une étiquette ou une branche : les repères seuls

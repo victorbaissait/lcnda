@@ -30,10 +30,10 @@ header('X-Content-Type-Options: nosniff');
     <script src="assets/js/app-csp.js?v=1"<?= csp_nonce_attr() ?>></script><!-- 🛡 le jeton de la page pour ce que l’app dessine dans un cadre, et les petits gestes sans « onclick=… » (lib/csp.php) -->
     <script src="assets/js/app-observateurs.js?v=6"></script>
     <script src="assets/js/heritage-desk-view.js?v=1"></script><!-- 🪟 la vue « un seul widget, lecture seule » d’un widget posé sur le bureau (avant app.js ; sans ?view={…"desk"…} elle ne fait rien) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=335">
+    <link rel="stylesheet" href="assets/css/app.css?v=336">
     <link rel="stylesheet" href="assets/css/picker.css?v=8">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=3">
-    <link rel="stylesheet" href="assets/css/heritage.css?v=309">
+    <link rel="stylesheet" href="assets/css/heritage.css?v=310">
     <link rel="stylesheet" href="assets/css/atelier-suite.css?v=2"><!-- 📚 Atelier de recherche, la suite (heritage-research-plus.js) -->
     <link rel="stylesheet" href="assets/css/champs-plus.css?v=2"><!-- 🧩 champs des blocs : palette en catégories, ⚙ Ranger, nouvelles sortes (heritage-champs-*.js) -->
     <link rel="stylesheet" href="assets/css/champs-plus-3.css?v=2"><!-- 🧩 champs 📝 textes et 🖼️ médias (heritage-champs-textes.js, heritage-champs-medias.js) -->
@@ -66,8 +66,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors-t1.css?v=1"><!-- ⚙️ Réglages de ce trésor -->
     <link rel="stylesheet" href="assets/css/manques-saisie.css?v=1"><!-- 🔤 correcteur d’orthographe, ✍️ phrases du récit -->
     <link rel="stylesheet" href="assets/css/tresors-t2.css?v=4"><!-- 🖼 portraits, 🎨 styles tout prêts, l’accueil des trésors (📌 🎁 tri, affichage, 🏷 étiquettes), 📚 livret -->
-    <link rel="stylesheet" href="assets/css/tresors-mes.css?v=4"><!-- 🪄 Créer son trésor -->
-    <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
+    <link rel="stylesheet" href="assets/css/tresors-mes.css?v=5"><!-- 🪄 Créer son trésor -->
+    <link rel="stylesheet" href="assets/css/diagrams.css?v=31">
     <link rel="stylesheet" href="assets/css/ui.css?v=55">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
@@ -96,15 +96,15 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/blocs-enquetes-2.css?v=2"><!-- 🧱 blocs d’enquête, 2e série (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/blocs-fisc.css?v=2"><!-- 🧾 La mort vue par le fisc (enquête, fiche, pièces numérotées) -->
     <link rel="stylesheet" href="assets/css/greffes.css?v=1">
-    <link rel="stylesheet" href="assets/css/bureaux.css?v=1"><!-- les greffes des archives : la faute d’un acte, la mention marginale -->
+    <link rel="stylesheet" href="assets/css/bureaux.css?v=2"><!-- les greffes des archives : la faute d’un acte, la mention marginale -->
     <link rel="stylesheet" href="assets/css/blocs-modeles-3.css?v=1"><!-- 🧩 pièces des modèles de blocs, 3e série : photo numérotée, âges et durées calculés -->
     <link rel="stylesheet" href="assets/css/blocs-fiches-3.css?v=1"><!-- 📒 blocs des fiches, 3e série (fiches et enquête) -->
     <link rel="stylesheet" href="assets/css/fiches-plus.css?v=1"><!-- 📒 fiches : 10 blocs de plus, mise en page, page de garde -->
-    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=13">
-    <link rel="stylesheet" href="assets/css/arbre-design.css?v=7"><!-- 🎨 design des arbres (app-arbre-design.js) -->
+    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=14">
+    <link rel="stylesheet" href="assets/css/arbre-design.css?v=8"><!-- 🎨 design des arbres (app-arbre-design.js) -->
     <link rel="stylesheet" href="assets/css/arbre-design-formes.css?v=3"><!-- 🎨 design des arbres ++ : formes, liens, bandes, fonds, « Créer le mien » (app-arbre-design-formes.js) -->
     <link rel="stylesheet" href="assets/css/arbre-calques.css?v=1"><!-- 🎨 calques des vrais arbres : liens en SVG, bande des générations (app-arbre-calques.js) -->
-    <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
+    <link rel="stylesheet" href="assets/css/audit-personnes.css?v=8">
     <link rel="stylesheet" href="assets/css/sources-partagees.css?v=1"><!-- 📎 sources partagées : réutiliser une source, « ↪ Utiliser aussi pour… », liste des Sources (app-sources-partagees.js) -->
     <link rel="stylesheet" href="assets/css/saisie-acte.css?v=3"><!-- 🧾 « Saisir depuis l’acte », 🖼 image de l’acte d’une citation, 👥 « Partager avec… » (app-saisie-acte.js) -->
     <link rel="stylesheet" href="assets/css/sources-partagees-cd.css?v=2"><!-- 🏠 recensement, foyer partagé et 👥 événements partagés (app-sources-partagees-cd.js) -->
@@ -256,7 +256,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/pays-memoire.css?v=2">
     <link rel="stylesheet" href="assets/css/brevets-annuaires.css?v=2">
     <link rel="stylesheet" href="assets/css/droit-pouvoir.css?v=1">
-    <link rel="stylesheet" href="assets/css/tout-sur.css?v=5">
+    <link rel="stylesheet" href="assets/css/tout-sur.css?v=6">
     <link rel="stylesheet" href="assets/css/boussole-rues.css?v=1">
     <link rel="stylesheet" href="assets/css/gedcom-rapport.css?v=2">
     <link rel="stylesheet" href="assets/css/commune-culture.css?v=4">
@@ -310,7 +310,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/convertir.css?v=3"><!-- 🔄 Convertir, compresser, Convertisseur -->
     <link rel="stylesheet" href="assets/css/reseau-local.css?v=4">
     <link rel="stylesheet" href="assets/css/harmo-noms.css?v=1"><!-- 🧱 📅 📤 🗑 harmonisation des noms (maquette harmonisation-32) -->
-    <link rel="stylesheet" href="assets/css/indicateurs.css?v=2">
+    <link rel="stylesheet" href="assets/css/indicateurs.css?v=3">
     <link rel="stylesheet" href="assets/css/mode-simple.css?v=7">
     <link rel="stylesheet" href="assets/css/formats.css?v=2">
     <link rel="stylesheet" href="assets/css/tableur.css?v=8">
@@ -326,7 +326,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/lecture-autrefois.css?v=3">
     <link rel="stylesheet" href="assets/css/prenoms-france.css?v=4">
     <link rel="stylesheet" href="assets/css/visite.css?v=1">
-    <link rel="stylesheet" href="assets/css/je-veux.css?v=2"><!-- 🧭 Je veux… -->
+    <link rel="stylesheet" href="assets/css/je-veux.css?v=3"><!-- 🧭 Je veux… -->
     <link rel="stylesheet" href="assets/css/cadastre.css?v=5">
     <link rel="stylesheet" href="assets/css/successions.css?v=5">
     <link rel="stylesheet" href="assets/css/plus-famille.css?v=2">
@@ -357,8 +357,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=94" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=147" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=95" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=148" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -375,10 +375,10 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/battue-carte.css?v=1"><!-- 🗺 Battue « Sur la carte » (heritage-battue-carte.js) -->
     <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=2"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
     <link rel="stylesheet" href="assets/css/look-nav.css?v=3"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
-    <link rel="stylesheet" href="assets/css/widgets-choisir.css?v=2"><!-- ＋ Choisir un widget, 📏 hauteur d’un widget (heritage-widget-picker.js) -->
+    <link rel="stylesheet" href="assets/css/widgets-choisir.css?v=3"><!-- ＋ Choisir un widget, 📏 hauteur d’un widget (heritage-widget-picker.js) -->
     <link rel="stylesheet" href="assets/css/manques-garder.css?v=2"><!-- 🕊 Transmettre, 💾 clé USB, 🗓 entre deux dates, 🧠 par le sens -->
     <link rel="stylesheet" href="assets/css/fiche-widgets.css?v=1"><!-- 🧩 le bloc « Widgets » des fiches et des enquêtes (heritage-fiche-widgets.js) -->
-    <link rel="stylesheet" href="assets/css/lecteurs-ecran.css?v=4"><!-- ♿ lecteurs d’écran et clavier : « Aller au contenu », texte caché, contrastes -->
+    <link rel="stylesheet" href="assets/css/lecteurs-ecran.css?v=5"><!-- ♿ lecteurs d’écran et clavier : « Aller au contenu », texte caché, contrastes -->
     <link rel="stylesheet" href="assets/css/grandes-idees-a.css?v=2"><!-- 💡 Grandes idées 1-7 : Préparer l’après, plan 3-2-1, objets de valeur -->
     <link rel="stylesheet" href="assets/css/vie-famille.css?v=1"><!-- 🏡 Vie de famille (grandes idées 8-15) : fêtes, deuil, grossesse, toise, semences, classe, chiffres, audio-guide -->
     <link rel="stylesheet" href="assets/css/dossiers-personnes.css?v=2"><!-- 📁 Dossiers de personnes (onglet Personnes) -->
@@ -391,7 +391,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/carnets-secours.css?v=1"><!-- 🔒 Carnets confidentiels : mot de passe de secours, feuille à imprimer -->
     <link rel="stylesheet" href="assets/css/carnets-vie.css?v=2"><!-- 📒 Carnets de la vie (les 25 carnets du quotidien : maison, véhicules, cave… mon journal) -->
     <link rel="stylesheet" href="assets/css/inattendues-2a.css?v=1"><!-- 💡 idées inattendues 2, lot a (vidéothèque, liseuse, wiki, roman, messages, mbox, signets, réveil, écran de veille) -->
-    <link rel="stylesheet" href="assets/css/ma-musique.css?v=3"><!-- 🎵 Ma musique (lecteur, habillages Vinyle, Cassette, Poste TSF ; mini-lecteur) -->
+    <link rel="stylesheet" href="assets/css/ma-musique.css?v=4"><!-- 🎵 Ma musique (lecteur, habillages Vinyle, Cassette, Poste TSF ; mini-lecteur) -->
     <script<?= csp_nonce_attr() ?>>/* 🎨 Designs au choix (app-designs.js) : le style choisi est posé avant le premier dessin, sans clignotement */
     (function(){try{var c=JSON.parse(localStorage.getItem('lcnda-designs-ui-v2')||'null');if(!c||typeof c!=='object'||!c.a)return;var r=document.documentElement,k;
     for(k in c.a)if(/^data-lc-[a-z]+$/.test(k)&&/^[a-z0-9-]{1,20}$/.test(String(c.a[k])))r.setAttribute(k,c.a[k]);
@@ -1425,7 +1425,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=3"></script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=330"></script>
+<script src="assets/js/app-i18n.js?v=331"></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond-degrade.js?v=2" defer></script><!-- 🌈 le moteur commun des dégradés (fond des pages, design des arbres) et l’éditeur « Dégradé derrière le motif » -->
 <script src="assets/js/app-fond.js?v=20" defer></script>
@@ -1436,7 +1436,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=22" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=855" defer></script>
+<script src="assets/js/app.js?v=856" defer></script>
 <script src="assets/js/app-media-limits.js?v=4" defer></script>
 <script src="assets/js/app-heic.js?v=1" defer></script>
 <script src="assets/js/app-originaux.js?v=1" defer></script>
@@ -1455,7 +1455,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=3" defer></script>
 <script src="assets/js/app-media-picker.js?v=8" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=82" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=83" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=56" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=19" defer></script>
@@ -1596,10 +1596,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-tout-chercher-vues.js?v=6" defer></script><!-- 🔎 Tout chercher : Liste groupée, Frise, Compter, ⚖ Comparer, 🔔 alertes, essais quand rien n'est trouvé -->
 <script src="assets/js/app-tout-chercher.js?v=14" defer></script><!-- 🔎 Recherche › Tout chercher (lib/tout_chercher.php) -->
 <script src="assets/js/app-recherche-kit.js?v=4" defer></script><!-- 🔎 🗺 Carte · 🧺 📎 sur les résultats de recherche -->
-<script src="assets/js/app-arbre-design-formes.js?v=7" defer></script><!-- 🎨 design des arbres ++ : catalogues, dessins, « Mes … », panneaux « Créer le mien » (LCNDA_EXT.treeDesignShapes), avant app-arbre-design.js -->
-<script src="assets/js/app-arbre-design.js?v=13" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
+<script src="assets/js/app-arbre-design-formes.js?v=8" defer></script><!-- 🎨 design des arbres ++ : catalogues, dessins, « Mes … », panneaux « Créer le mien » (LCNDA_EXT.treeDesignShapes), avant app-arbre-design.js -->
+<script src="assets/js/app-arbre-design.js?v=14" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
 <script src="assets/js/app-arbre-calques.js?v=3" defer></script><!-- 🎨 calques des vrais arbres de Graphiques : liens en SVG, bande des générations (LCNDA_EXT.treeLayers) -->
-<script src="assets/js/app-graphiques.js?v=44" defer></script>
+<script src="assets/js/app-graphiques.js?v=45" defer></script>
 <script src="assets/js/app-graphiques-onglets.js?v=3" defer></script><!-- 📊 Graphiques | 📈 Diagrammes | Enregistrées dans la colonne ; « Aussi en diagramme / en graphique » -->
 <script src="assets/js/app-side-folders.js?v=7" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>
@@ -1697,10 +1697,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-suggestions.js?v=7" defer></script>
 <script src="assets/js/heritage-employers.js?v=14" defer></script>
 <script src="assets/js/heritage-book.js?v=15" defer></script>
-<script src="assets/js/heritage-layout-facts.js?v=4" defer></script>
+<script src="assets/js/heritage-layout-facts.js?v=5" defer></script>
 <script src="assets/js/heritage-qr.js?v=2" defer></script>
 <script src="assets/js/heritage-layout-v1b.js?v=6" defer></script>
-<script src="assets/js/heritage-layout.js?v=84" defer></script>
+<script src="assets/js/heritage-layout.js?v=85" defer></script>
 <script src="assets/js/heritage-layout-pdfa.js?v=3" defer></script>
 <script src="assets/js/heritage-layout-livret.js?v=4" defer></script>
 <script src="assets/js/heritage-edittools.js?v=35" defer></script>
@@ -1829,7 +1829,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-periodicals.js?v=24" defer></script>
 <script src="assets/js/app-refaire-core.js?v=1" defer></script><!-- 🎨 Refaire le dessin : le moteur des retouches gardées dans un diagramme (l’écran : heritage-diagram-refaire.js, à la demande) -->
 <script src="assets/js/heritage-diagrams-render.js?v=24" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=83" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=84" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=15" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=16" defer></script>
 <script src="assets/js/heritage-diagram-source.js?v=4" defer></script><!-- 🎯 Qui, les années, ce qui est compté : seulement dans « Partir des données » ; ＋ plusieurs données par type -->
@@ -1987,7 +1987,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-artist-page.js?v=20" defer></script>
 <script src="assets/js/heritage-artist-list.js?v=19" defer></script>
 <script src="assets/js/heritage-artist-import.js?v=18" defer></script>
-<script src="assets/js/heritage-artist-catalogue.js?v=17" defer></script>
+<script src="assets/js/heritage-artist-catalogue.js?v=18" defer></script>
 <script src="assets/js/heritage-scene.js?v=11" defer></script>
 <script src="assets/js/heritage-scene-list.js?v=7" defer></script>
 <script src="assets/js/heritage-scene-actor.js?v=8" defer></script>

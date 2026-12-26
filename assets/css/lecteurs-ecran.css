@@ -36,11 +36,7 @@
 /* texte d'aide d'une case vide de la colonne des jeux : pas de transparence sur un texte déjà gris */
 .goose-side-menu .empty-box small { opacity: 1; }
 :root[data-theme="dark"] .empty-box small { color: #b5b5b5; }
-/* arbres : une case de couleur « homme / femme / inconnu » garde le texte de sa couleur (le thème sombre mettait un texte clair
-   sur le fond clair de la case) */
-:root[data-theme="dark"] .tree-card.gender-male { color: var(--gender-male-text, #000); }
-:root[data-theme="dark"] .tree-card.gender-female { color: var(--gender-female-text, #000); }
-:root[data-theme="dark"] .tree-card.gender-unknown { color: var(--gender-unknown-text, #000); }
+/* (arbres : le texte d'une case de couleur en sombre est réglé dans arbre-design.css, « thème sombre ») */
 /* trophées gagnés (fond doré foncé) */
 :root[data-theme="dark"] .dashboard-achievements article.is-earned small { color: #e2d6a8; }
 :root[data-theme="dark"] .ui-actmenu-t { color: #b4bac3; } /* titre du menu ⋯ : gris lisible sur le fond sombre */

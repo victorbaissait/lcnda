@@ -290,7 +290,9 @@
             if (HEX.test(g.male?.bg || '')) d.box.male = g.male.bg.toLowerCase();
             if (HEX.test(g.female?.bg || '')) d.box.female = g.female.bg.toLowerCase();
             if (HEX.test(g.unknown?.bg || '')) d.box.other = g.unknown.bg.toLowerCase();
-            if (HEX.test(g.male?.text || '') && g.male.text.toLowerCase() !== '#000000') d.box.text = g.male.text.toLowerCase();
+            // une seule couleur de texte pour tous : elle devient celle du dessin ; plusieurs : chaque case garde la sienne (texteGenre)
+            const textes = [g.male?.text, g.female?.text, g.unknown?.text].map(x => String(x || '').toLowerCase());
+            if (HEX.test(textes[0]) && textes[0] !== '#000000' && textes.every(x => x === textes[0])) d.box.text = textes[0];
         }
         const on = (k, o = {}) => { const i = d.fields.findIndex(f => f.k === k); if (i < 0) return; const f = {...d.fields.splice(i, 1)[0], on: true, ...o}; const last = d.fields.reduce((n, x, j) => (x.on ? j : n), -1); d.fields.splice(last + 1, 0, f); };
         const off = k => { const f = d.fields.find(x => x.k === k); if (f) f.on = false; };
@@ -444,7 +446,23 @@
         }
     }
     const condOk = (f, c) => !(f.cond === 'gen2' && c.gen > 1) && !(f.cond === 'root' && !c.isRoot);
-    const fStyle = f => `font-size:${f.size}%;font-weight:${f.bold ? 700 : 400};${f.italic ? 'font-style:italic;' : ''}${f.color ? `color:${f.color};` : ''}`;
+    /* Une case blanche au texte « comme l'app » suit le thème : son blanc, son gris des dates, son bleu et son trait sont des variables que
+       le thème sombre remplace (assets/css/arbre-design.css). Une couleur choisie, elle, reste telle quelle dans les deux thèmes. */
+    const BLANC = /^#(?:fff|ffffff)$/i, suitTheme = (b, fill) => !b.text && BLANC.test(fill);
+    const fondCss = (b, fill) => (suitTheme(b, fill) ? 'var(--td-blanc, #ffffff)' : fill), traitCss = c => (c === 'var(--ink)' ? 'var(--td-trait, var(--ink))' : c);
+    const ligneCss = c => (/^#(?:555|555555)$/i.test(c) ? 'var(--td-gris, #555555)' : /^#(?:06c|0066cc)$/i.test(c) ? 'var(--td-bleu, #0066cc)' : c);
+    const lumi = h => { const [r, v, b] = [1, 3, 5].map(i => { const n = parseInt(h.slice(i, i + 2), 16) / 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * v + .0722 * b; };
+    const seLit = (c, fond) => { const [h, b] = [lumi(c), lumi(fond)].sort((x, y) => y - x); return (h + .05) / (b + .05) >= 4.5; };
+    /** la couleur du texte choisie dans « Couleurs des genres » pour cette personne ('' = aucune) ; relue seulement quand elle change */
+    let genreBrut, genreLu = null;
+    const texteGenre = p => { let brut = null; try { brut = localStorage.getItem(OLD_GENDER); } catch (_) { /* rien */ } if (brut !== genreBrut) { genreBrut = brut; genreLu = readJSON(OLD_GENDER); } const s = sexOf(p), c = (s === 'm' ? genreLu?.male : s === 'f' ? genreLu?.female : genreLu?.unknown)?.text || ''; return HEX.test(c) ? c.toLowerCase() : ''; };
+    /** une case qui garde sa couleur : l'encre, le gris et le bleu qui s'y lisent, dans les deux thèmes */
+    const encreCss = (b, fill, p) => {
+        if (suitTheme(b, fill) || !HEX.test(fill)) return '';
+        const g = texteGenre(p), encre = HEX.test(b.text || '') ? b.text : g && seLit(g, fill) ? g : lumi(fill) > .18 ? '#000000' : '#ffffff', teinte = (...L) => L.find(c => seLit(c, fill)) || encre;
+        return `--td-encre:${encre};--td-encre-gris:${teinte('#555555', '#dddddd')};--td-encre-bleu:${teinte('#0066cc', '#9cc9ff')};`;
+    };
+    const fStyle = f => `font-size:${f.size}%;font-weight:${f.bold ? 700 : 400};${f.italic ? 'font-style:italic;' : ''}${f.color ? `color:${ligneCss(f.color)};` : ''}`;
     /* ── la boîte à formes : un choix nouveau et ses réglages (« ✎ Créer le mien » ou « Mes … ») ── */
     const slug = k => String(k || '').replace(/[^a-z0-9_-]/gi, '-');
     const mineMk = (cat, ref) => { const m = MINE_RE.exec(ref || ''); if (!m) return null; const x = shTry(() => SH()?.mine?.get?.(cat, m[1]), null); return x && typeof x === 'object' ? (x.mk && typeof x.mk === 'object' ? x.mk : x) : null; };
@@ -564,7 +582,22 @@
         }
     }
     /** coins : la forme choisie, ou « Régler en pixels » (tous pareils, ou coin par coin : haut-gauche, haut-droit, bas-droit, bas-gauche) */
-    const radiusCss = b => (b.radiusExact ? (b.radiusEach ? `${b.rTL}px ${b.rTR}px ${b.rBR}px ${b.rBL}px` : `${b.radiusAll}px`) : b.shape === 'round' ? `${Math.max(4, b.radius)}px` : b.shape === 'pill' ? '999px' : b.shape === 'oval' ? '50%' : '0');
+    const radiusCss = b => (b.radiusExact ? (b.radiusEach ? `${b.rTL}px ${b.rTR}px ${b.rBR}px ${b.rBL}px` : `${b.radiusAll}px`) : b.shape === 'round' ? `${Math.max(4, b.radius)}px` : b.shape === 'pill' ? '30px' : b.shape === 'oval' ? '50%' : '0');
+    /** la marge intérieure : plus large quand la forme arrondit les coins (sans quoi le début des lignes sortait de la case) */
+    const margeCss = b => (b.radiusExact ? `${b.pad}px` : b.shape === 'pill' ? `${b.pad}px ${b.pad + 8}px` : b.shape === 'oval' ? `${b.pad + 12}px ${b.pad + 17}px` : `${b.pad}px`);
+    /** 📐 une forme nouvelle est dessinée pour une case de 64 de haut, puis tendue : une fois la page posée, chacune est redessinée à la vraie
+     *  hauteur de sa case (une pointe ou une vague garde sa taille, le texte reste dedans). Tout est mesuré d'abord, puis écrit. */
+    function ajusteFormes(racine) {
+        const S = SH(); if (!S?.shapeOf || !racine) return;
+        const L = [...racine.querySelectorAll('.td-card > svg.td-shape[data-forme]')].map(svg => [svg, svg.parentElement.offsetWidth, svg.parentElement.offsetHeight]), vus = new Map();
+        for (const [svg, w, h] of L) {
+            if (!w || !h || svg.getAttribute('viewBox') === `0 0 ${w} ${h}`) continue;
+            const k = svg.dataset.forme, cle = `${k} ${w} ${h} ${svg.dataset.trait}`; let g = vus.get(cle);
+            if (!g) { g = shTry(() => S.shapeOf(k, w, h, Number(svg.dataset.trait), null, {}), null); if (!g?.d) continue; vus.set(cle, g); }
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.firstElementChild?.setAttribute('d', g.d);
+            while (svg.childElementCount > 1) svg.lastElementChild.remove(); if (g.deco) svg.insertAdjacentHTML('beforeend', g.deco);
+        }
+    }
     function cardStyleD(d, person, ctx) {
         const p = person && typeof person === 'object' ? person : {}, c = normCtx(p, ctx), b = d.box, bd = borderFor(d, p, c);
         const sh = isNew('box', b.shape) ? boxShape(d, bd.w) : null, svgMode = sh && sh.svg && !isBulk();
@@ -572,14 +605,14 @@
         let s;
         if (svgMode) { // la forme est le SVG derrière le contenu (cardHtml) : la case elle-même n'a ni fond ni trait
             s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:0;border-radius:0;background:transparent;${b.text ? `color:${b.text};` : ''}box-shadow:none;`
-                + `--td-fill:${fill};--td-line:${bd.style === 'none' || !bd.w ? 'transparent' : bd.color};isolation:isolate;${b.shadow ? 'filter:drop-shadow(4px 4px 0 rgba(5,93,255,.28));' : ''}${/^[\d.]+px( [\d.]+px){0,3}$/.test(sh.pad || '') ? `padding:${sh.pad};` : ''}`;
+                + `--td-fill:${fondCss(b, fill)};--td-line:${bd.style === 'none' || !bd.w ? 'transparent' : traitCss(bd.color)};isolation:isolate;${b.shadow ? 'filter:drop-shadow(4px 4px 0 rgba(5,93,255,.28));' : ''}${/^[\d.]+px( [\d.]+px){0,3}$/.test(sh.pad || '') ? `padding:${sh.pad};` : ''}`;
         } else {
             const bi = traitImg(bd); // 🖌 un trait des Cadres : posé en border-image (coins carrés), sinon le style simple comme avant
-            s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:${bd.style === 'none' || !bd.w ? '0' : `${bd.w}px ${bi ? 'solid' : bd.style} ${bd.color}`};${bi ? `border-image:${bi};` : ''}border-radius:${radius};`
-                + `background:${fill};${b.text ? `color:${b.text};` : ''}box-shadow:${b.shadow ? 'var(--shadow-small, 4px 4px 0 rgba(5,93,255,.28))' : 'none'};`;
+            s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${margeCss(b)};border:${bd.style === 'none' || !bd.w ? '0' : `${bd.w}px ${bi ? 'solid' : bd.style} ${traitCss(bd.color)}`};${bi ? `border-image:${bi};` : ''}border-radius:${radius};`
+                + `background:${fondCss(b, fill)};${b.text ? `color:${b.text};` : ''}box-shadow:${b.shadow ? 'var(--shadow-small, 4px 4px 0 rgba(5,93,255,.28))' : 'none'};`;
         }
         const ff = fontStack(d.font.name.f);
-        s += `font-size:${d.fontSize}px;${ff ? `font-family:${ff};` : ''}${b.shape === 'oval' || sh?.center ? 'text-align:center;' : 'text-align:left;'}`;
+        s += `${encreCss(b, fill, person)}font-size:${d.fontSize}px;${ff ? `font-family:${ff};` : ''}${b.shape === 'oval' || sh?.center ? 'text-align:center;' : 'text-align:left;'}`;
         if (b.shape === 'cut' && !b.radiusExact) s += 'clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);';
         if (sh && !svgMode && sh.css) s += String(sh.css).replace(/[<>]/g, '');
         if (nsOn(d, p, c)) { const nn = nsNew(d); s += nn ? String(nn.boxCss || '').replace(/[<>]/g, '') : nsCss(d); }
@@ -1031,6 +1064,7 @@
             const ns = marksShown() || tab === 'ns';
             let r = previewHtml(cfg, avail, zoomPick, 0, personName, ns); host.innerHTML = r.html;
             if (cfg.layout.orient !== 'fan') { const mh = Math.max(0, ...[...host.querySelectorAll('.td-card')].map(b => b.offsetHeight)); if (mh > r.bh + 1) { r = previewHtml(cfg, avail, zoomPick, mh, personName, ns); host.innerHTML = r.html; } }
+            ajusteFormes(host);
         };
         const schedule = () => { cancelAnimationFrame(pvTimer); pvTimer = requestAnimationFrame(renderPreview); };
         const ro = W.ResizeObserver ? new ResizeObserver(schedule) : null; ro?.observe(q('[data-td-preview]'));
@@ -1480,7 +1514,7 @@
     const api = {
         current: () => clone(cur()),
         cardHtml: (person, ctx) => { tick(); return cardHtmlD(cur(), person, ctx); },
-        cardClass: (person, ctx) => cardClassD(cur(), person, ctx),
+        cardClass: (person, ctx) => cardClassD(cur(), person, ctx), ajusteFormes,
         cardStyle: (person, ctx) => cardStyleD(cur(), person, ctx),
         nsStyle: () => nsStyleD(cur()),
         linkStyle: () => linkStyleD(cur()),

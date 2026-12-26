@@ -27,6 +27,9 @@
     ];
     const APPROX = /\b(vers|environ|abt|est|cal|avant|apres|bef|aft|entre|bet|and|circa|ca)\b|~|\?/i;
 
+    // ce qui, juste avant un nom, dit que cette personne accompagne le sujet (texte sans accents, en minuscules)
+    const LIEN = /(?:\b(?:fils|filles?|enfants?|nee?s?|issue?s?|petits?-fils|petites?-filles?|freres?|soeurs?|neveux?|nieces?|veu(?:f|ve)s?|epou(?:x|ses?)|femme|mari|parrain|marraine|filleule?s?|temoins?|cousine?s?|gendre|bru|descendante?s?)\b[^.;:()\n]{0,90}?\b(?:de|du|des|avec)\s+|\b(?:epous(?:e|a|ent|erent)|avec|chez|et de)\s+)$/;
+
     let cache = null, loading = null;
     const sosaMaps = new Map(), placeCache = new Map(); // numéros Sosa (par personne de départ) ; lieux déjà vérifiés auprès du serveur
     async function facts() {
@@ -121,6 +124,7 @@
         const findNames = (words, raw) => { const ms = []; for (let i = 0; i < words.length; i++) for (let n = Math.min(maxWords, words.length - i); n >= 2; n--) {
             const ps = byKey.get(words.slice(i, i + n).map(x => x.w).join(' '));
             if (ps) { ms.push({at: words[i].at, end: words[i + n - 1].end, ps: [...ps], name: raw.slice(words[i].at, words[i + n - 1].end)}); i += n - 1; break; } } return ms; };
+        const motsDe = s => [...s.matchAll(/[a-z0-9'-]+/g)].map(m => ({w: m[0], at: m.index, end: m.index + m[0].length}));
         const placeAsk = [], sosaClaims = [];
         for (const b of blocks) {
             const raw = String(b.text || ''); if (!raw.trim()) continue;
@@ -137,10 +141,12 @@
                 out.push({lvl: 'warn', page: b.page, id: b.id, text: i18n('✍️ « {said} » : aucune fiche à ce nom. Tu voulais écrire « {fix} » ?', {said: m[0].replace(/\s+/g, ' '), fix})});
             }
             // 1. les personnes nommées (deux ou trois mots de suite qui forment un nom connu)
-            const words = [...low.matchAll(/[a-z0-9'-]+/g)].map(m => ({w: m[0], at: m.index, end: m.index + m[0].length}));
+            const words = motsDe(low);
             const mentions = findNames(words, raw);
+            // « fils de X et de Y », « veuve de X », « épouse X », « avec X » : X et Y accompagnent, ils ne sont pas le sujet des phrases qui suivent
+            mentions.forEach(x => { const avant = low.slice(Math.max(raw.lastIndexOf('\n', x.at - 1) + 1, low.lastIndexOf('. ', x.at) + 1), x.at); x.autre = LIEN.test(avant); });
             // le nom en titre de la page (une fiche par page) : sujet des lignes « Naissance — Tulle » qui ne nomment personne
-            const ctx = (b.ctx || []).map(t => { const lw = norm(t), ws = [...lw.matchAll(/[a-z0-9'-]+/g)].map(m => ({w: m[0], at: m.index, end: m.index + m[0].length})), ms = findNames(ws, t); return ms.length === 1 && ms[0].end - ms[0].at >= lw.trim().length * .6 ? ms[0] : null; }).find(Boolean);
+            const ctx = (b.ctx || []).map(t => { const lw = norm(t), ms = findNames(motsDe(lw), t); return ms.length === 1 && ms[0].end - ms[0].at >= lw.trim().length * .6 ? ms[0] : null; }).find(Boolean);
             const lineOf = i => [raw.lastIndexOf('\n', i - 1) + 1, (raw.indexOf('\n', i) + 1 || raw.length + 1) - 1];
             // un nom seul sur sa ligne (le titre d'un bloc « Jean MARTIN / 1802 – 1871 · Sosa 8 ») vaut pour les lignes suivantes du bloc
             const titleLine = i => mentions.filter(x => x.end <= i).reverse().find(x => { const [a, z] = lineOf(x.at); return (x.end - x.at) >= raw.slice(a, z).trim().length * .6; });
@@ -149,12 +155,12 @@
             const subjectAt = (i, withTitle = false) => {
                 const [ps0, pe0] = lineOf(i), before = mentions.filter(x => x.end <= i);
                 const sentence = low.slice(Math.max(ps0, low.lastIndexOf('. ', i) + 1), i).trim();
-                const alone = !mentions.some(x => x.at >= ps0 && x.at < pe0);
-                return before.filter(x => x.at >= ps0).at(-1) || (/^(il|elle|ils|elles)\b/.test(sentence) ? before.filter(x => i - x.end < 400).at(-1) : null) || (alone && withTitle ? titleLine(i) : null) || (alone ? ctx : null) || null;
+                const alone = !mentions.some(x => !x.autre && x.at >= ps0 && x.at < pe0);
+                return before.filter(x => !x.autre && x.at >= ps0).at(-1) || (/^(il|elle|ils|elles)\b/.test(sentence) ? before.filter(x => !x.autre && i - x.end < 400).at(-1) : null) || (alone && withTitle ? titleLine(i) : null) || (alone ? ctx : null) || null;
             };
             // les lieux écrits après un fait (« né à Tull ») : vérifiés auprès de la base, ensemble, à la fin
-            const hits = KEYS.flatMap(([tag, re]) => [...low.matchAll(re)].map(m => ({tag, m}))).sort((x, y) => x.m.index - y.m.index);
-            for (const {m} of hits) { const [, pe0] = lineOf(m.index), rawAfter = raw.slice(m.index + m[0].length, Math.min(pe0, m.index + m[0].length + 90)), dash = (rawAfter.match(/^\s*[—–]\s*(\p{Lu}[^,(\n—]*)/u) || [])[1]?.trim(); const pl = (placeIn(rawAfter) || dash || '').trim(); if (pl.length >= 3 && pl.length <= 60 && !/\d/.test(pl) && !/(?<![\p{L}])\p{Lu}{2,}(?![\p{Ll}])/u.test(pl)) placeAsk.push({b, place: pl}); } // un NOM en capitales : une personne, pas un lieu
+            const hits = KEYS.flatMap(([tag, re]) => [...low.matchAll(re)].map(m => ({tag, m}))).filter(({tag, m}) => !(tag === 'MARR' && /^Maries?(?!\p{L})/u.test(raw.slice(m.index, m.index + 7)))).sort((x, y) => x.m.index - y.m.index);
+            for (const {m} of hits) { const [, pe0] = lineOf(m.index), rawAfter = raw.slice(m.index + m[0].length, Math.min(pe0, m.index + m[0].length + 90)), dash = (rawAfter.match(/^\s*[—–]\s*(\p{Lu}[^,(\n—]*)/u) || [])[1]?.trim(); const pl = (placeIn(rawAfter) || dash || '').trim(); if (pl.length >= 3 && pl.length <= 60 && !/\d/.test(pl) && !/(?<![\p{L}])\p{Lu}{2,}(?![\p{Ll}])/u.test(pl) && !findNames(motsDe(norm(pl)), pl).length && !(pl === dash && allFirsts.has(norm(pl).split(/[\s-]+/)[0]))) placeAsk.push({b, place: pl}); } // un NOM en capitales, une personne de la base, un prénom porté (« Naissance — Léonard Mazaud ») : une personne, pas un lieu
             // les numéros Sosa cités (« Jean MARTIN, Sosa 12 ») : comparés à la fin, d'après la personne de départ
             for (const m of low.matchAll(/\bsosa\s*(?:n[°o]\s*)?(\d{1,7}(?:\s*(?:,|et|&)\s*\d{1,7})*)/g)) { const subj = subjectAt(m.index, true); if (subj) sosaClaims.push({b, subj, nums: (m[1].match(/\d+/g) || []).map(Number), said: raw.substr(m.index, m[0].length).trim()}); }
             if (!mentions.length && !ctx) {

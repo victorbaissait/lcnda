@@ -56,7 +56,10 @@
 .person-hero-status .ui-badge { font-size: 11px; padding: 6px 9px; }
 .person-badge-preview { display: flex; flex-wrap: wrap; gap: 6px; }
 a.ui-badge, a.ar-badge { text-decoration: none; }
-.h-acts-table .h-badge { white-space: normal; }
+/* « Réservé à la famille directe jusqu'au… » : la pastille passe à la ligne, sinon elle pousse la colonne des boutons hors du cadre */
+.h-acts-table .h-badge { white-space: normal; width: auto; }
+.h-acts-table .ad-badge { flex-wrap: wrap; white-space: normal; text-align: left; border-radius: 8px; padding-block: 2px; }
+@media (max-width: 1200px) { .h-acts-table :is(th, td) { padding-inline: 8px; } }
 
 /* ═════ K4 — date de création / modification : texte gris, date complète au survol ═════ */
 .ui-when { font-variant-numeric: tabular-nums; white-space: nowrap; }

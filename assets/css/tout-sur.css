@@ -10,6 +10,7 @@
 .ts-sum { display: block; overflow-wrap: anywhere; }
 .ts-meta { display: block; color: var(--muted, #666); }
 .ts-hint { color: var(--accent, #2f6f4f); }
+:root[data-theme="dark"] .ts-hint { color: #8fd6b0; }
 .ts-onsheet { font-style: italic; }
 .ts-acts { display: inline-flex; gap: .25rem; flex: 0 0 auto; }
 .ts-kept { color: var(--green, #2f8f5b); white-space: nowrap; }

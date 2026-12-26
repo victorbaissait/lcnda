@@ -258,7 +258,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .person-list-item.has-thumb { display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: center; gap: 10px; }
 .person-thumb { width: 42px; height: 42px; object-fit: cover; border: 1.5px solid var(--ink); filter: grayscale(1); }
 .person-list-copy { min-width: 0; }
-.person-list-item.is-active small { color: rgba(255,255,255,.75); }
+.person-list-item.is-active small { color: rgba(255,255,255,.9); }
 .person-list-item .life-dot { position: absolute; top: 12px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: #aaa; border: 1px solid var(--ink); }
 .person-list-item .life-dot.living { background: #20c56b; }
 .person-list-item .life-dot.deceased { background: var(--ink); border-color: white; }
@@ -414,7 +414,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .event-annotations .proof-item, .event-annotations .hypothesis-item { background: #fbfdff; border-bottom: 0; padding: 9px 10px 9px 12px; }
 .orphan-annotations { background: rgba(0,102,204,.035); }
 .item-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.item-title-row h4 { min-width: 0; }
+.item-title-row :is(h3, h4) { min-width: 0; }
 .inline-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; } /* 📐 rien de collé : 6 px entre deux boutons, centrés */
 .item-title-extra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 .icon-action { width: 29px; height: 29px; flex: 0 0 29px; display: inline-grid; place-items: center; padding: 0; border: 1.5px solid var(--ink); background: white; color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 rgba(5,93,255,.2); transition: transform .12s ease,background .12s ease,color .12s ease,box-shadow .12s ease; }
@@ -440,6 +440,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .lightbox-correspondence-fields label:first-child { margin-top: 0; }
 .lightbox-correspondence-fields .lightbox-input:last-child { margin-bottom: 0; }
 .media-item { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 2px solid var(--ink); background: #eee; aspect-ratio: 1; overflow: hidden; cursor: zoom-in; }
+/* une photo suivie de sa légende (âge, étiquettes) : elle reste carrée, sinon elle prend toute la case et pousse la légende hors du cadre */
+.media-card-item > .media-item { height: auto; }
 .media-item img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); transition: .2s ease; }
 .media-item:hover img { filter: none; transform: scale(1.035); }
 .media-item > span:not(.media-type-mark):not(.pdf-mark) { position: absolute; left: 0; right: 0; bottom: 0; padding: 7px; background: rgba(0,0,0,.76); color: white; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -811,16 +813,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .tree-zoom-layer { position: relative; min-width: 100%; min-height: 100%; }
 .tree-scale-content { position: absolute; left: 0; top: 0; width: max-content; min-width: max-content; transform-origin: 0 0; will-change: transform; }
 .wheel-hint { color: var(--muted); font-size: 10px; }
-.tree { display: flex; justify-content: center; min-width: max-content; }
-.tree ul { padding-top: 36px; position: relative; display: flex; justify-content: center; gap: 18px; }
+.tree { --tree-gap: 18px; display: flex; justify-content: center; min-width: max-content; }
+.tree ul { padding: 36px 0 0; position: relative; display: flex; justify-content: center; gap: var(--tree-gap); }
 .tree li { list-style: none; text-align: center; position: relative; padding: 36px 7px 0; }
-.tree li::before, .tree li::after { content: ''; position: absolute; top: 0; width: 50%; height: 36px; border-top: 2px solid var(--ink); }
+/* le trait déborde de la moitié de l'écart : d'un frère à l'autre il est continu */
+.tree li::before, .tree li::after { content: ''; position: absolute; top: 0; width: calc(50% + var(--tree-gap) / 2 + .5px); height: 36px; border-top: 2px solid var(--ink); }
 .tree li::before { right: 50%; }
 .tree li::after { left: 50%; border-left: 2px solid var(--ink); }
 .tree li:only-child::before, .tree li:only-child::after { display: none; }
 .tree li:first-child::before, .tree li:last-child::after { border: 0; }
 .tree li:last-child::before { border-right: 2px solid var(--ink); }
 .tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 36px; border-left: 2px solid var(--ink); }
+/* un enfant seul n'a pas de trait à lui : celui de ses parents descend jusqu'à sa case */
+.tree ul ul:has(> li:only-child)::before { height: 72px; }
 .tree-card { width: 175px; min-height: 78px; border: 2px solid var(--ink); background: white; box-shadow: var(--shadow-small); padding: 11px; cursor: pointer; text-align: left; }
 .tree-card:hover { background: var(--blue); color: var(--on-blue, #fff); }
 .tree-card strong { display: block; font-size: 13px; line-height: 1.15; }
@@ -868,13 +873,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .fan-wedge.gender-female { fill: var(--gender-female-bg); }
 .fan-wedge.gender-unknown { fill: var(--gender-unknown-bg); }
 .fan-wedge.fan-center { stroke-width: 2.5; }
-.fan-label-name, .fan-label-years { font-family: inherit; fill: var(--ink); }
-.fan-label-years { fill: var(--muted); }
+/* les textes suivent la couleur de leur case (Réglages → couleurs des hommes et des femmes), dans les deux thèmes */
+.fan-label, .fan-center-label { --fan-encre: var(--gender-unknown-text); }
+:is(.fan-label, .fan-center-label).gender-male { --fan-encre: var(--gender-male-text); }
+:is(.fan-label, .fan-center-label).gender-female { --fan-encre: var(--gender-female-text); }
+.fan-label-name, .fan-label-years { font-family: inherit; fill: var(--fan-encre); }
+.fan-label-years { fill-opacity: .7; }
 .fan-center-label { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; padding: 6px; box-sizing: border-box; }
-.fan-center-label strong { font-size: 13px; line-height: 1.2; }
-.fan-center-label small { font-size: 11px; color: var(--muted); }
-:root[data-theme="dark"] .fan-label-name, :root[data-theme="dark"] .fan-center-label strong { fill: #f1f1f1; color: #f1f1f1; }
-:root[data-theme="dark"] .fan-wedge { stroke: #444; }
+.fan-center-label { color: var(--fan-encre); }
+.fan-center-label strong { font-size: 1em; line-height: 1.2; }
+.fan-center-label small { font-size: .8em; color: inherit; opacity: .7; }
+:root .fan-center-label.td-card { --td-gris: var(--fan-encre); --td-bleu: var(--fan-encre); } /* le milieu de l’éventail a l’encre de sa case, pas celle des cartes de l’arbre */
+:root .fan-center-label.td-card small { opacity: .7; }
+/* thème sombre, sans couleurs à soi : des cases sombres et des noms clairs, comme les cartes de l’arbre */
+:root[data-theme="dark"]:not([data-genre-perso]) .fan-chart-radial { --gender-male-bg: #2a2a2a; --gender-female-bg: #2a2a2a; --gender-unknown-bg: #2a2a2a; --gender-male-text: #f1f1f1; --gender-female-text: #f1f1f1; --gender-unknown-text: #f1f1f1; }
+:root[data-theme="dark"] .fan-wedge { stroke: #666; }
 
 
 .special-diagram { position: relative; }
@@ -1244,12 +1257,12 @@ img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(
 .dashboard-person-widget-settings { display: grid; gap: 12px; }
 .dashboard-person-widget-settings label { position: relative; }
 .dashboard-person-suggestions { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; }
-.dashboard-widget-catalog { display: grid; gap: 8px; padding: 0 20px 20px; }
+.dashboard-widget-catalog { display: grid; gap: 8px; padding: 0 0 20px; } /* (la colonne a déjà sa marge : la même largeur que dans les autres onglets) */
 .dashboard-widget-catalog .side-button { margin: 0; }
 .dashboard-widget-catalog-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; border: 2px solid var(--ink); background: #fff; box-shadow: var(--shadow-small); padding: 9px 10px; }
 .dashboard-widget-catalog-item div:first-child { min-width: 0; display: flex; align-items: center; gap: 10px; }
 .dashboard-widget-catalog-item span { color: var(--blue); font-size: 11px; font-weight: 900; }
-.dashboard-widget-catalog-item strong { font-size: 14px; line-height: 1.15; }
+.dashboard-widget-catalog-item strong { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.15; }
 .dashboard-widget-catalog-actions { display: inline-flex; gap: 5px; }
 .dashboard-widget-catalog-actions button { display: grid; place-items: center; width: 29px; height: 29px; border: 2px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 #dce7ff; font-weight: 900; cursor: pointer; }
 .dashboard-widget-catalog-actions button:hover { background: var(--blue); color: var(--on-blue, #fff); }
@@ -1259,6 +1272,7 @@ img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(
 .dashboard-widget-overview strong { font-size: 15px; }
 .dashboard-metrics,
 .dashboard-mini-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.dashboard-metrics { grid-template-columns: repeat(auto-fit, minmax(max(140px, 25% - 9px), 1fr)); } /* huit chiffres : deux lignes de quatre, jamais un seul sur la dernière */
 .dashboard-metrics div,
 .dashboard-mini-metrics button { border: 2px solid var(--ink); background: white; padding: 14px; text-align: left; box-shadow: var(--shadow-small); }
 .dashboard-mini-metrics button { cursor: pointer; font: inherit; }
@@ -1846,7 +1860,7 @@ dialog .h-dk-group header > span { display: inline-flex; flex-wrap: wrap; gap: 4
 :root[data-theme="dark"] .nav-item:hover { background: #2e2e2e; border-color: #555; }
 :root[data-theme="dark"] .nav-item.is-active { background: var(--blue); color: var(--on-blue, #fff); border-color: var(--blue); }
 :root[data-theme="dark"] .nav-item span { color: var(--blue-bright); }
-:root[data-theme="dark"] .nav-item.is-active span { color: rgba(255,255,255,.75); }
+:root[data-theme="dark"] .nav-item.is-active span { color: inherit; opacity: .85; }
 
 /* Formulaires */
 :root[data-theme="dark"] input,
@@ -1998,7 +2012,7 @@ dialog .h-dk-group header > span { display: inline-flex; flex-wrap: wrap; gap: 4
 :root[data-theme="dark"] .saved-item.is-active { background: var(--blue); color: var(--on-blue, #fff); }
 :root[data-theme="dark"] .person-list-item.is-active small,
 :root[data-theme="dark"] .side-menu-item.is-active small,
-:root[data-theme="dark"] .saved-item.is-active small { color: rgba(255,255,255,.8); }
+:root[data-theme="dark"] .saved-item.is-active small { color: inherit; opacity: .85; } /* le bleu du thème sombre porte un texte sombre */
 
 :root[data-theme="dark"] .dashboard-widget,
 :root[data-theme="dark"] .dashboard-widget .card-head,
@@ -4729,7 +4743,7 @@ dialog .modal-actions > :is(.danger:not([type=submit]), [data-h-delete]) { margi
 .lck-shape-t.is-add { border-style: dashed; color: var(--blue); }
 .lck-shape-t.is-add .lck-shape-ic { font-size: 24px; color: var(--blue); }
 .lck-shape-slot .lc-shapes { border: 0; box-shadow: none; padding: 0; margin: 12px 0 0; background: none; }
-.lck-shape-slot .lc-shapes > .item-title-row { justify-content: flex-end; }
+.lck-shape-slot .lc-shapes > .item-title-row { justify-content: flex-start; margin-bottom: 12px; }
 .lck-shape-slot .lc-shapes > .item-title-row h3, .lck-shape-slot [data-shp-new] { display: none; }
 .lck-where { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .lck-where > div { display: grid; justify-items: center; align-content: end; gap: 6px; border: 1px solid var(--line-color); padding: 10px; min-height: 92px; }
@@ -5367,6 +5381,7 @@ html:not([lang="fr"]) .dashboard-widget-catalog-item strong,html:not([lang="fr"]
 :root[data-theme="dark"] .goose-board.is-horses .goose-cell:not(.is-horse-gate){background:#fff;color:#080808}
 :root[data-theme="dark"] .upkeep-summary .is-ok{color:#aae4c4}
 :root[data-theme="dark"] .upkeep-summary .is-moved{color:#f4cf9a}
+:root[data-theme="dark"] .upkeep-summary .is-dead{color:#ff9b8f}
 :root[data-theme="dark"] .upkeep-table tr.upkeep-moved td:nth-child(3){color:#f4cf9a}
 :root[data-theme="dark"] .fair-badge{color:#aae4c4}
 :root[data-theme="dark"] .progress-up{color:#aae4c4}
@@ -5378,6 +5393,7 @@ html:not([lang="fr"]) .dashboard-widget-catalog-item strong,html:not([lang="fr"]
 :root[data-theme="dark"] .branch-closed-badge.certainty-doubtful{background:#3a1b1b;color:#e3aaaa}
 :root[data-theme="dark"] .merge-missing{color:#aae4c4}
 :root[data-theme="dark"] .shortcut-table th{color:#ffffff}
+.data-table.shortcut-table th,:root[data-theme="dark"] .data-table.shortcut-table th{color:var(--on-blue,#fff)} /* dans les Réglages, le titre est sur une bande bleue */
 :root[data-theme="dark"] .shortcut-capture-warning .is-ok{color:#aae4c4}
 :root[data-theme="dark"] .event-date-check small{color:#d5c5b9}
 :root[data-theme="dark"] .archive-room-piece{background:#212121}

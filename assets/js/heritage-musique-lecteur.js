@@ -93,6 +93,8 @@
         eqNodes.forEach((b, i) => { b.gain.value = s.eqOn ? s.eq[i] : 0; });
         if (ctx && active && !fading) { const g = gOf(active); if (g) g.gain.value = normOf(cur()); }
         document.documentElement.style.setProperty('--mm-accent', s.accent || ''); if (!s.accent) document.documentElement.style.removeProperty('--mm-accent');
+        const encre = s.accent && window.LCNDA_UI?.inkOn?.(s.accent); // une couleur choisie : l'encre qui s'y lit
+        if (encre) document.documentElement.style.setProperty('--mm-accent-ink', encre); else document.documentElement.style.removeProperty('--mm-accent-ink');
         if (s.bg) document.documentElement.style.setProperty('--mm-bg', s.bg); else document.documentElement.style.removeProperty('--mm-bg');
     }
     const urlOf = t => `api.php?action=musique_file&id=${Number(t.id)}${window.LCNDA_GENEALOGY && window.LCNDA_GENEALOGY !== 'main' ? `&g=${encodeURIComponent(window.LCNDA_GENEALOGY)}` : ''}`;

@@ -67,7 +67,7 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         const html = api.cardHtml(P, {sosa: 2});
         assert.match(html, /<strong class="td-line td-name"[^>]*>.*Pierre.*MAZAUD/); assert.match(html, /02\/07\/1901 — 18\/01\/1975/);
         assert.doesNotMatch(html, /123/);
-        const st = api.cardStyle(P, {sosa: 2}); assert.match(st, /width:175px/); assert.match(st, /border:2px solid var\(--ink\)/); assert.match(st, /box-shadow:var\(--shadow-small/);
+        const st = api.cardStyle(P, {sosa: 2}); assert.match(st, /width:175px/); assert.match(st, /border:2px solid var\(--td-trait, var\(--ink\)\)/); assert.match(st, /background:var\(--td-blanc, #ffffff\)/, 'suit le thème sombre'); assert.match(st, /box-shadow:var\(--shadow-small/);
         assert.equal(d.fields.length, api.FIELD_KEYS.length); assert.ok(api.FIELD_KEYS.length >= 17);
         assert.equal(api.starts().join(','), 'blank,lcnda,blanches,genre,photo,mini,parchemin,pastel,fan,nb');
     });
@@ -205,11 +205,16 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         for (const o of ['up', 'down', 'right', 'fan']) cases.push(deepMerge(base, {layout: {orient: o, band: {on: true}}, title: {on: true, text: 'Arbre de {personne}'}}));
         for (const f of ['app', 'arial', 'georgia', 'palatino', 'times', 'mono', 'trebuchet']) cases.push(deepMerge(base, {font: f, fontSize: 14}));
         cases.push(deepMerge(base, {box: {radiusExact: true, radiusEach: true, rTL: 3, rTR: 9, rBR: 0, rBL: 20}, rules: {sex: true, gen: true, genColor: '#445566', branch: true, status: true, root: true}}), deepMerge(base, {theme: 'nuit', box: {fill: 'gen'}}));
+        // le même dessin en thème clair : les variables du thème valent leur valeur de départ, l'encre des cases de couleur n'existe que pour le thème sombre et les couleurs choisies
+        const clair = x => JSON.parse(JSON.stringify(x).replace(/var\(--td-(?:blanc|gris|bleu), (#[0-9a-f]{6})\)/g, '$1').replace(/var\(--td-trait, var\(--ink\)\)/g, 'var(--ink)').replace(/--td-encre(?:-gris|-bleu)?:#[0-9a-f]{6};/g, ''));
+        // pilule et ovale : la marge et l'arrondi ont changé exprès (le début des lignes sortait de la case, tests/test-cartes-arbre-lisibles.js) ; tout le reste est comparé
+        const sansMarge = x => JSON.parse(JSON.stringify(x).replace(/padding:[\d.]+px(?: [\d.]+px)?;/g, 'padding:·;').replace(/border-radius:(?:999|30)px/g, 'border-radius:·'));
         let n = 0;
         for (const d of cases) for (const marks of ['""', '"nosource"']) {
             const st = () => ({'genealogie-tree-design': JSON.stringify(d), 'genealogie-graph-marks': marks});
             const want = renderAll(st(), {src: v1Src});
-            for (const shapes of [false, true]) { assert.deepEqual(renderAll(st(), {shapes}), want, `${JSON.stringify(d).slice(0, 120)}… ${marks}${shapes ? ' (boîte à formes)' : ''}`); n++; }
+            const v = /^(pill|oval)$/.test(d.box?.shape || '') && !d.box.radiusExact ? sansMarge : x => x;
+            for (const shapes of [false, true]) { assert.deepEqual(v(clair(renderAll(st(), {shapes}))), v(clair(want)), `${JSON.stringify(d).slice(0, 120)}… ${marks}${shapes ? ' (boîte à formes)' : ''}`); n++; }
         }
         assert.ok(n >= 260, `${n} rendus comparés`);
     });
@@ -230,7 +235,7 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         d.fields = [{k: 'first', on: true}, {k: 'years', on: true}]; store['genealogie-tree-design'] = JSON.stringify(d);
         const c = api.current(); assert.equal(c.box.shape, box); assert.equal(c.ns.kind, ns); assert.equal(c.link.style, ls); assert.equal(c.bg.kind, bg);
         const h = api.cardHtml(P, {sosa: 2, nosource: true}), st = api.cardStyle(P, {sosa: 2, nosource: true});
-        assert.match(h, /^<svg class="td-shape/); assert.match(st, /background:transparent/); assert.match(st, /--td-fill:#/); assert.match(st, /font-family:Georgia, serif/);
+        assert.match(h, /^<svg class="td-shape/); assert.match(st, /background:transparent/); assert.match(st, /--td-fill:(#|var\(--td-blanc, #ffffff\))/); assert.match(st, /font-family:Georgia, serif/);
         assert.match(h, /text-transform:uppercase/); assert.match(h, /td-k-years" style="[^"]*Courier New/);
         assert.match(api.cardClass(P, {sosa: 2, nosource: true}), new RegExp(`td-ns-k-${ns}`));
         const el = {classList: {s: new Set(), add(...a) { a.forEach(x => this.s.add(x)); }, remove(...a) { a.forEach(x => this.s.delete(x)); }}, style: {v: {}, setProperty(k, x) { this.v[k] = x; }}};

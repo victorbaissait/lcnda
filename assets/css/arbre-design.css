@@ -11,6 +11,19 @@
 .td-card .td-ns-badge { position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; border: 1.5px solid #000; border-radius: 50%; }
 .td-card .td-ns-label { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 80%; }
 .td-card .td-repeat-of { font-style: italic; font-size: 85%; }
+/* une ligne de la case a la couleur du dessin, telle quelle (l'arbre pâlissait toutes les petites lignes) ; le lien de parenté, un peu plus discret */
+.tree-card.td-card:not(:hover) small { color: inherit; opacity: .75; }
+.tree-card.td-card:not(:hover) small.td-line { opacity: 1; }
+/* une case de couleur : l'encre, le gris des dates et le bleu qui s'y lisent (posés par le dessin quand la case n'est pas blanche) */
+:is(.tree-card, .diagram-person, .td-pv-canvas *).td-card { --td-gris: var(--td-encre-gris, #555555); --td-bleu: var(--td-encre-bleu, #0066cc); }
+:is(.tree-card, .diagram-person).td-card.gender-male:not(:hover) { color: var(--td-encre, var(--gender-male-text)); }
+:is(.tree-card, .diagram-person).td-card.gender-female:not(:hover) { color: var(--td-encre, var(--gender-female-text)); }
+:is(.tree-card, .diagram-person).td-card.gender-unknown:not(:hover) { color: var(--td-encre, var(--gender-unknown-text)); }
+/* thème sombre : cases sombres, noms clairs, dates grises lisibles ; une case de couleur garde sa couleur, avec une encre qui s'y lit */
+:root[data-theme="dark"] :is(.tree-card, .diagram-person, .td-pv-canvas *).td-card { --td-blanc: #2a2a2a; --td-trait: #666; --td-gris: var(--td-encre-gris, #b3b3b3); --td-bleu: var(--td-encre-bleu, #6db1ff); }
+:root[data-theme="dark"] :is(.tree-card, .diagram-person, .td-pv-canvas *).td-card:is(.gender-male, .gender-female, .gender-unknown, *):not(:hover) { color: var(--td-encre, #e8e8e8); }
+:root[data-theme="dark"] .tree-card.td-card small { color: inherit; }
+:root[data-theme="dark"] .tree-card.td-card:hover small { opacity: 1; }
 button.td-card:hover { background: var(--blue) !important; color: var(--on-blue, #fff) !important; }
 button.td-card:hover .td-v { color: inherit !important; }
 /* une forme nouvelle (boîte à formes) : un SVG derrière le contenu (--td-fill, --td-line) ; la case n'a alors ni fond ni trait (cardStyle) */
@@ -156,7 +169,7 @@ dialog.modal.td-editor { scroll-padding: calc(var(--td-stick-h, 0px) + 8px) 0 ca
 .td-pv-canvas .td-title { position: absolute; left: 0; right: 0; top: 4px; margin: 0; }
 .td-pv-legend { position: absolute; left: 12px; right: 12px; bottom: 6px; }
 .td-namebar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: end; margin: 12px 0 8px; }
-.td-name { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; font-size: 13px; font-weight: 600; }
+.td-namebar > .td-name { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; font-size: 13px; font-weight: 600; }
 .td-dirty { font-size: 12px; color: var(--muted); }
 .td-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .td-presets .ui-presets { margin: 0; }

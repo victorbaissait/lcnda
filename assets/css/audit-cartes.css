@@ -111,11 +111,11 @@ svg .gp-ns::before { content: none; }
 :root[data-theme="dark"] .gp-legend, :root[data-theme="dark"] .tree-card-repeat { background: #222; color: #e8e8e8; }
 .tree-card.is-branch-hidden { position: relative; }
 .tree-card.is-branch-hidden::after { content: "▸ …"; position: absolute; top: -12px; right: -6px; background: #fff3bf; border: 1px solid #111; font-size: 10px; padding: 0 4px; }
-.gp-minimap { position: absolute; right: 14px; bottom: 14px; z-index: 8; background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(0,0,0,.2); padding: 3px; }
+.gp-minimap { position: absolute; right: 14px; bottom: 14px; z-index: 8; background: var(--white, #fff); border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(0,0,0,.2); padding: 3px; }
 .gp-minimap[hidden] { display: none; }
 .gp-minimap canvas { display: block; cursor: grab; touch-action: none; }
 .gp-minimap.is-closed canvas { display: none; }
-.gp-mm-toggle { position: absolute; top: -14px; left: -14px; width: 26px; height: 26px; border: 2px solid var(--ink); background: #fff; border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1; }
+.gp-mm-toggle { position: absolute; top: -14px; left: -14px; width: 26px; height: 26px; border: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1; }
 .gp-minimap.is-closed { padding: 0; border: 0; box-shadow: none; background: transparent; }
 .gp-minimap.is-closed .gp-mm-toggle { position: static; }
 .stats-stage.is-loading, .tree-stage.is-loading { opacity: .55; transition: opacity .2s; }

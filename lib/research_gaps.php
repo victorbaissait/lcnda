@@ -236,7 +236,9 @@ function research_gaps_data(PDO $pdo, array $q = []): array
             $ys = array_values(array_filter($census, static fn($y) => $y >= $a && $y <= $b));
             if ($ys) { $fem = $p['gender'] === 'female'; $add($pid, 'census', 'recensements', $ys[0], end($ys), $p['lplace'] ?: $p['bplace'], count($ys) > 6
                 ? i18n_t($fem ? 'vivante aux recensements de {a} à {b} ({n})' : 'vivant aux recensements de {a} à {b} ({n})', ['a' => $ys[0], 'b' => end($ys), 'n' => count($ys)])
-                : i18n_t($fem ? 'vivante aux recensements de {years}' : 'vivant aux recensements de {years}', ['years' => implode(', ', $ys)])); }
+                : (count($ys) === 1
+                    ? i18n_t($fem ? 'vivante au recensement de {years}' : 'vivant au recensement de {years}', ['years' => (string) $ys[0]])
+                    : i18n_t($fem ? 'vivante aux recensements de {years}' : 'vivant aux recensements de {years}', ['years' => implode(', ', $ys)]))); }
         }
         // registre matricule : homme né de 1847 à 1921 (classes 1867 à 1941), sans dossier militaire
         if ($male && $by && $by >= 1847 && $by <= 1921 && trim((string) $p['mil'], " {}[]\n") === '') { $add($pid, 'military', 'registre matricule', $by + 20, $by + 20, $p['bplace'], i18n_t('classe {c} (né en {y})', ['c' => $by + 20, 'y' => $by])); }

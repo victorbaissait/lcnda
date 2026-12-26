@@ -8293,11 +8293,12 @@ function family_book_branch(PDO $pdo, array $people, int $rootId, string $scope,
     return [$kept, $numbers, $title];
 }
 
-function family_book_life_label(string $status): string
+function family_book_life_label(string $status, string $gender = 'unknown'): string
 {
+    $selon = static fn(string $homme, string $femme, string $autre) => match ($gender) { 'male' => $homme, 'female' => $femme, default => $autre };
     return match ($status) {
-        'living' => 'Vivante',
-        'deceased' => 'Décédée',
+        'living' => $selon('Vivant', 'Vivante', 'Vivant(e)'),
+        'deceased' => $selon('Décédé', 'Décédée', 'Décédé(e)'),
         default => 'À vérifier',
     };
 }

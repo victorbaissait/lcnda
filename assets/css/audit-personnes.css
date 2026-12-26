@@ -67,7 +67,7 @@ body.is-kiosk #pa-quick-family, body.is-kiosk [data-pa-quick-family], body.is-ki
 .pa-event-extra textarea { width: 100%; }
 
 /* ── 🖼 Âge sur la photo ── */
-.pa-media-age { display: block; padding: 2px 6px 4px; font-size: .78em; color: var(--muted, #667); }
+.pa-media-age { display: block; padding: 6px 6px 4px; font-size: .78em; color: var(--muted, #667); }
 
 /* ── 👪 Fiche familiale ── */
 .pa-family-sheet { width: min(980px, 96vw); }

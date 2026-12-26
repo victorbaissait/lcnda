@@ -68,6 +68,8 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         await p.addStyleTag({url: base + 'assets/css/audit-cartes.css'}); // (le <link> est ajouté dans index.php par ailleurs)
         const api = (x, q = {}) => p.evaluate(([y, z]) => window.LCNDA_APP.api(y, z).catch(e => ({error: e.message})), [x, q]);
         const pointPeople = () => p.evaluate(() => [...new Set(window.LCNDA_APP.state.mapPoints.map(x => Number(x.person_id)))].sort((a, b) => a - b));
+        // la carte a fini de se redessiner quand ses points sont ceux qu'on attend (une attente fixe ne suffit pas sur une machine chargée)
+        const gens = async voulu => { const v = JSON.stringify([...voulu].sort((a, b) => a - b)); for (let i = 0; i < 60 && JSON.stringify(await pointPeople()) !== v; i++) await sleep(100); assert.strictEqual(JSON.stringify(await pointPeople()), v); };
         const waitRender = async () => { await sleep(150); await p.waitForFunction(() => document.querySelector('#map-stage') && !document.querySelector('#map-stage.is-loading'), null, {timeout: 15000}); await sleep(250); };
 
         await t('serveur : filtres de lignée (moteur de Mes cartes), sans source, centre de gravité, lieux sans position, lieu', async () => {
@@ -101,24 +103,24 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             for (const sel of ['#map-gender', '#map-year-from', '#map-surname', '#map-age-from', '#map-location-mode', '#map-lin-sosa', '#map-lin-side', '#map-lin-label', '#map-lin-person', '#map-reset']) assert.ok(await p.$(sel), sel);
         });
         await t('Carte : filtres de lignée — Sosa, côté du père, ascendants de…, étiquette ; pastilles « × » et « Tout effacer »', async () => {
-            assert.deepStrictEqual(await pointPeople(), [ID.jean, ID.pierre, ID.marie, ID.louis, ID.paul].sort((a, b) => a - b));
+            await gens([ID.jean, ID.pierre, ID.marie, ID.louis, ID.paul]);
             await p.check('#map-lin-sosa'); await waitRender();
-            assert.deepStrictEqual(await pointPeople(), [ID.jean, ID.pierre, ID.marie, ID.louis].sort((a, b) => a - b));
+            await gens([ID.jean, ID.pierre, ID.marie, ID.louis]);
             assert.ok(await p.isVisible('#map-filter-panel'), 'le panneau reste ouvert');
             await p.selectOption('#map-lin-side', 'father'); await waitRender();
-            assert.deepStrictEqual(await pointPeople(), [ID.pierre, ID.louis].sort((a, b) => a - b));
+            await gens([ID.pierre, ID.louis]);
             assert.ok((await p.$$('.map-chip')).length >= 2, 'pastilles');
             await p.click('[data-map-chip-all]'); await waitRender();
-            assert.strictEqual((await pointPeople()).length, 5);
+            await gens([ID.jean, ID.pierre, ID.marie, ID.louis, ID.paul]);
             await p.evaluate(([id]) => document.querySelector('#map-lin-person').dispatchEvent(new CustomEvent('picker-change', {bubbles: true, detail: {item: {id, title: 'Pierre MAZAUD', kind: 'person'}}})), [ID.pierre]);
             await waitRender();
-            assert.deepStrictEqual(await pointPeople(), [ID.pierre, ID.louis].sort((a, b) => a - b));
+            await gens([ID.pierre, ID.louis]);
             assert.match(await p.textContent('.map-filter-strip'), /Ascendants de Pierre MAZAUD/);
             assert.ok(JSON.parse(await p.evaluate(() => localStorage.getItem('genealogie-map-lineage'))).person.id === ID.pierre, 'retenu en genealogie-*');
             await p.click('#map-reset'); await waitRender();
             if (!await p.isVisible('#map-filter-panel')) await p.click('#map-filter-btn');
             await p.selectOption('#map-lin-label', String(ID.label)); await waitRender();
-            assert.deepStrictEqual(await pointPeople(), [ID.paul]);
+            await gens([ID.paul]);
             await p.click('#map-reset'); await waitRender();
             await p.click('#map-filter-close'); assert.ok(!(await p.isVisible('#map-filter-panel')));
         });
@@ -150,7 +152,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('Carte : centre de gravité par génération (calque G1, G2, G3 + flèche)', async () => {
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.mapCenter = {lat: 46, lon: 2.5}; A.state.mapZoom = 6; });
-            await p.click('[data-map-opt="gravity"]'); await sleep(600);
+            await p.click('[data-map-opt="gravity"]'); await p.waitForFunction(() => document.querySelectorAll('#map-gravity-layer .map-grav-pt text').length >= 3, null, {timeout: 8000}).catch(() => {}); await sleep(150);
             assert.deepStrictEqual(await p.$$eval('#map-gravity-layer .map-grav-pt text', x => x.map(e => e.textContent)), ['G3', 'G2', 'G1']);
             assert.ok(await p.$('#map-gravity-layer path[marker-end]'));
             await p.click('[data-map-opt="gravity"]'); await sleep(200);

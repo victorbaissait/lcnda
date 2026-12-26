@@ -112,7 +112,7 @@
         archivesDessin: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'heritage-diagram-archives.js?v=2'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
         bureaux: ['app-bureaux-core.js?v=2', 'heritage-bureaux.js?v=1'], // 🏛 Quel bureau pour quelle commune ? (heritage-greffes.js : ensureBur())
-        musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=3', 'heritage-musique-b.js?v=4'],
+        musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=2', 'heritage-musique.js?v=3', 'heritage-musique-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
         inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=3', 'heritage-inattendues-2b-fete.js?v=2', 'heritage-inattendues-2b-plus.js?v=2'],
         // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())

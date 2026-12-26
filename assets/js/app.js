@@ -686,6 +686,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         root.style.setProperty('--gender-female-text',colors.female.text);
         root.style.setProperty('--gender-unknown-bg',colors.unknown.bg);
         root.style.setProperty('--gender-unknown-text',colors.unknown.text);
+        root.toggleAttribute('data-genre-perso',['male','female','unknown'].some(k=>['bg','text'].some(c=>String(colors[k][c]).toLowerCase()!==DEFAULT_GENDER_COLORS[k][c].toLowerCase()))); // des couleurs choisies : l’éventail les garde aussi en sombre
     }
     let persisted = {};
     try { persisted = JSON.parse(localStorage.getItem(PERSIST_KEY) || '{}'); } catch (_) { persisted = {}; }
@@ -2264,6 +2265,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         Array.from(document.styleSheets).forEach(sheet=>{
             try{css.push(Array.from(sheet.cssRules).map(rule=>rule.cssText).join('\n'));}catch(_){}
         });
+        // la police choisie est posée par l'app sur la page : le fichier la reçoit ici (et un dessin SVG n'a pas de <body> : sans son cadre, tout partirait en « Times »)
+        const corps=getComputedStyle(document.body);css.push(`body,.graph-export-snapshot{font-family:${corps.fontFamily};font-size:${corps.fontSize};line-height:${corps.lineHeight};color:#000}`);
         css.push('body{margin:0;background:#fff;color:#000}.no-export,.graph-export-toolbar,.stats-year-filter{display:none!important}.stats-stage,.tree-stage{height:auto!important;overflow:visible!important}.tree-scale-content{position:relative!important;left:0!important;top:0!important;transform:none!important}.tree,.special-diagram,.distribution-diagram{margin:0 auto}');
         return css.join('\n');
     }
@@ -5050,7 +5053,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
 
     // 🪪 jamais « Personne #N » à l'écran (règle de l'utilisateur, docs/REGLES-INTERFACE.md) : le nom de la fiche, cherché au besoin (person_labels)
     const namedPeople=new Map();
-    function summaryFromState(){const id=Number(state.currentPersonId)||0;return state.currentPerson?.person || state.people.find(p=>Number(p.id)===id) || namedPeople.get(id) || {id,first_name:'',last_name:'',unknownName:true};}
+    function summaryFromState(){const id=Number(state.currentPersonId)||0,ouverte=state.currentPerson?.person;/* la dernière fiche ouverte ne vaut que pour elle : un clic dans l'arbre change de personne sans ouvrir de fiche */return (ouverte&&(!id||Number(ouverte.id)===id)?ouverte:null) || state.people.find(p=>Number(p.id)===id) || namedPeople.get(id) || {id,first_name:'',last_name:'',unknownName:true};}
     /** la fiche (au moins son nom et ses années) d'un id : déjà chargée, sinon demandée au serveur ; null si elle n'existe pas */
     async function ensurePersonName(id){id=Number(id)||0;if(!id)return null;const have=(Number(state.currentPerson?.person?.id)===id?state.currentPerson.person:null)||state.people.find(p=>Number(p.id)===id)||namedPeople.get(id);if(have)return have;
         try{(await api('person_labels',{ids:String(id)})).people?.forEach(p=>namedPeople.set(Number(p.id),p));}catch(_){}return namedPeople.get(id)||null;}

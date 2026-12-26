@@ -341,7 +341,7 @@ function bio_write(array $F, array $o): array
                 }
             } else {
                 $years = array_map(static fn($c) => (string) $c['year'] . (bio_place($c) ? ' ' . bio_place($c) : ''), $rows);
-                $P4[] = 'On ' . ($f ? 'la' : 'le') . ' retrouve aux recensements de ' . bio_join($years) . '.';
+                $P4[] = 'On ' . ($f ? 'la' : 'le') . ' retrouve ' . (count($years) > 1 ? 'aux recensements de ' : 'au recensement de ') . bio_join($years) . '.';
             }
         }
         if ($long || $own) {

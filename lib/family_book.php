@@ -132,7 +132,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
             'id' => $id, 'name' => full_name($p) ?: 'Personne sans nom', 'number' => $numberLabel($id), 'life' => $life($p),
             'first_name' => (string) ($p['first_name'] ?? ''), 'last_name' => (string) ($p['last_name'] ?? ''), 'gender' => (string) ($p['gender'] ?? 'unknown'),
             'birth' => (string) (display_date($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '')), 'death' => (string) (display_date($p['death_date'] ?? '') ?: ($p['death_year'] ?? '')),
-            'status' => family_book_life_label($p['living_status'] ?? 'unknown'), 'group' => (string) ($p['surname_group'] ?? ''),
+            'status' => family_book_life_label($p['living_status'] ?? 'unknown', (string) ($p['gender'] ?? 'unknown')), 'group' => (string) ($p['surname_group'] ?? ''),
             'portrait' => (string) ($p['portrait'] ?? ''),
             'bio' => automatic_biography($p, $evs, $parents, $partners, $children),
             'parents' => array_map(static fn($x) => full_name($x), $parents), 'partners' => array_map(static fn($x) => full_name($x), $partners), 'children' => array_map(static fn($x) => full_name($x), $children),
@@ -238,7 +238,7 @@ function family_book_html(array $m, array $o, string $mode = 'html'): string
         h1,h2,h3{font-family:' . $head . ';color:' . $ink . '}
         .eyebrow{color:' . $accent . ';font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:bold}
         .sheet{background:' . $paper . ';padding:16mm 18mm;' . $brk . '}
-        .sheet:first-of-type{break-before:auto;page-break-before:auto}
+        .sheet:first-of-type{break-before:auto;page-break-before:auto}.sheet~.sheet{' . $brk . '}
         .cover{min-height:' . ($word ? 'auto' : '88vh') . ';display:' . ($word ? 'block' : 'grid') . ';align-content:center;text-align:' . (in_array($o['theme'], ['classic', 'elegant'], true) ? 'center' : 'left') . '}
         .cover h1{font-size:48px;line-height:1.05;margin:10px 0}.cover .sub{font-size:20px;color:#555;margin:0 0 18px}.cover .meta{color:#666}
         .cover .rule{width:120px;height:3px;background:' . $accent . ';margin:18px ' . (in_array($o['theme'], ['classic', 'elegant'], true) ? 'auto' : '0') . '}
@@ -252,7 +252,7 @@ function family_book_html(array $m, array $o, string $mode = 'html'): string
         table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
         td.d{font-weight:bold;white-space:nowrap;width:110px}
         .photos{display:flex;flex-wrap:wrap;gap:8px}.photos figure{margin:0;width:31%;break-inside:avoid}.photos img{width:100%;height:130px;object-fit:cover;border:' . $line . '}.photos figcaption{font-size:11px;color:#666}
-        .gen{break-inside:avoid;margin-bottom:12px}.gen ol{list-style:none;padding:0;margin:0;columns:2;column-gap:24px}.gen li{padding:2px 0;border-bottom:1px solid #eee;break-inside:avoid}.gen b,.desc b{color:' . $accent . ';display:inline-block;min-width:56px}
+        .gen{break-inside:avoid;margin-bottom:12px}.gen ol{list-style:none;padding:0;margin:0;columns:2;column-gap:24px}.gen li{padding:2px 0 2px 56px;text-indent:-56px;border-bottom:1px solid #eee;break-inside:avoid}.gen b,.desc b{color:' . $accent . ';display:inline-block;min-width:56px;text-indent:0}
         .desc{list-style:none;padding:0;margin:0}.desc li{padding:2px 0;border-bottom:1px solid #eee}
         .stats{display:flex;flex-wrap:wrap;gap:12px}.stat{border:' . $line . ';padding:10px 14px;min-width:120px}.stat strong{display:block;font-size:26px;color:' . $accent . '}
         .index{columns:2;column-gap:28px;font-size:13px}.index div{break-inside:avoid;padding:1px 0}

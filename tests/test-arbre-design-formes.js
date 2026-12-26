@@ -72,7 +72,7 @@ const deq = (a, b, m) => assert.deepEqual(J(a), J(b), m); // les tableaux du bac
         assert.match(S.nsLook('text', '#d6336c', {text: 'à sourcer'}).html, /td-ns-label.*à sourcer/);
         assert.equal(S.bandLook('stripes', 1, null, {}).css, 'background:rgba(5,93,255,.08);'); assert.equal(S.bandLook('ruler', 0, null, {}).css, 'border-top:1px dashed #888;');
         assert.match(S.bandLook('ruler', 0, null, {label: 'Moi', years: 'vers 1932'}).html, /vers 1932/);
-        assert.equal(S.shapeOf('pill', 150, 60, 2).css, 'border-radius:999px;'); assert.equal(S.shapeOf('oval', 150, 60, 2).css, 'border-radius:50%;text-align:center;');
+        assert.equal(S.shapeOf('pill', 150, 60, 2).css, 'border-radius:30px;', 'une vraie pilule jusqu’à 60 de haut, au-delà les textes restent dans la case'); assert.equal(S.shapeOf('oval', 150, 60, 2).css, 'border-radius:50%;text-align:center;');
         assert.match(S.shapeOf('cut', 150, 60, 2).css, /clip-path:polygon\(10px 0,100% 0/); assert.equal(S.shapeOf('round', 150, 60, 2, null, {radius: 2}).css, 'border-radius:4px;');
         assert.equal(S.bandLabel({layout: {band: {label: 'sosa'}}}, 2), 'Sosa 4–7', 'design v1 : label');
         assert.equal(S.bandLabel({names: 'preset:num'}, 0), 'Génération 1'); assert.equal(S.bandLabel({names: 'word'}, 1), 'Parents');

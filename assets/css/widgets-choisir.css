@@ -39,7 +39,7 @@ dialog.h-modal.h-modal-wide.wpk-dialog { width: var(--modal-l); max-width: calc(
 }
 
 /* ── colonne de gauche : « ＋ Choisir un widget… » en haut ── */
-.dashboard-pick-top { padding: 0 20px 10px; }
+.dashboard-pick-top { padding: 0 0 10px; }
 .dashboard-pick-top .button { width: 100%; }
 
 /* ── 📏 la hauteur : Régler (à côté de la largeur) ── */

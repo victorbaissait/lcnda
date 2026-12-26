@@ -47,7 +47,7 @@ const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', n
         assert.match(css, /\.card-head h3 small \{ color: var\(--muted\);/, 'compteur « (3) » des cartes : var(--muted), pas #aaa');
         assert.match(css, /\.map-stage\.has-tile-error::after \{[^}]*background: var\(--card-bg, white\); color: var\(--ink\);/);
         assert.match(css, /\.map-route-chip \{[^}]*background: var\(--card-bg, white\); color: var\(--ink\);/);
-        assert.match(css, /:root\[data-theme="dark"\] \.saved-item\.is-active small \{ color: rgba\(255,255,255,\.8\); \}/);
+        assert.match(css, /:root\[data-theme="dark"\] \.saved-item\.is-active small \{ color: inherit; opacity: \.85; \}/, 'le bleu du thème sombre porte un texte sombre (du blanc y serait trop pâle : 2,7)');
         assert.match(css, /:root\[data-theme="dark"\] \.goose-side-menu \.side-button strong\+small\{color:color-mix/);
         assert.match(dg, /:root\[data-theme="dark"\] \.diagram-person small\{color:inherit/);
         assert.match(dg, /:root\[data-theme="dark"\] \.distribution-diagram\{color:#111\}/);

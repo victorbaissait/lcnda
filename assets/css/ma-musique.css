@@ -2,11 +2,11 @@
  * Bords noirs nets, coins carrés, ombre bleue décalée ; sombre plus bas ; rien ne dépasse à 390 px.
  * Habillages en CSS pur (aucune image copiée) : Classique, Vinyle (le disque tourne), Cassette (les bobines tournent), Poste TSF, Minimal.
  * Mouvement réduit (prefers-reduced-motion) : rien ne tourne. Couleurs à soi : --mm-accent, --mm-bg (posées par le lecteur). */
-:root { --mm-a: #055dff; --mm-line: #d6d9df; --mm-pale: #e8efff; --mm-card: var(--card-bg, #fff); --mm-ink: var(--ink, #111); --mm-wood: #8a5a2b; --mm-wood2: #5e3a17; --mm-k7: #2b2f36; --mm-miss: #b54708; }
-:root[data-theme="dark"] { --mm-a: #5b93ff; --mm-line: #3a3d44; --mm-pale: #1d2840; --mm-wood: #6b4524; --mm-wood2: #3f2711; --mm-k7: #14171c; --mm-miss: #fb923c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mm-a: #5b93ff; --mm-line: #3a3d44; --mm-pale: #1d2840; --mm-wood: #6b4524; --mm-wood2: #3f2711; --mm-k7: #14171c; --mm-miss: #fb923c; } }
+:root { --mm-a: #055dff; --mm-a-ink: #fff; --mm-line: #d6d9df; --mm-pale: #e8efff; --mm-card: var(--card-bg, #fff); --mm-ink: var(--ink, #111); --mm-wood: #8a5a2b; --mm-wood2: #5e3a17; --mm-k7: #2b2f36; --mm-miss: #b54708; }
+:root[data-theme="dark"] { --mm-a: #5b93ff; --mm-a-ink: #111; --mm-line: #3a3d44; --mm-pale: #1d2840; --mm-wood: #6b4524; --mm-wood2: #3f2711; --mm-k7: #14171c; --mm-miss: #fb923c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mm-a: #5b93ff; --mm-a-ink: #111; --mm-line: #3a3d44; --mm-pale: #1d2840; --mm-wood: #6b4524; --mm-wood2: #3f2711; --mm-k7: #14171c; --mm-miss: #fb923c; } }
 
-.mm-page { --mm-acc: var(--mm-accent, var(--mm-a)); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.mm-page { --mm-acc: var(--mm-accent, var(--mm-a)); --mm-acc-ink: var(--mm-accent-ink, var(--mm-a-ink)); /* l’encre qui se lit sur l’accent */ min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .mm-page * { box-sizing: border-box; min-width: 0; }
 .mm-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; justify-content: space-between; margin: 0 0 12px; }
 .mm-head h2 { margin: 0; font-size: 1.4rem; }
@@ -19,7 +19,7 @@
 .mm-nav hr { border: 0; border-top: 1px solid var(--mm-line); margin: 4px 0; width: 100%; }
 .mm-navb { text-align: left; background: none; border: 0; padding: 7px 8px; font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .mm-navb:hover, .mm-navb:focus-visible { background: var(--mm-pale); outline: 2px solid var(--mm-acc); outline-offset: -2px; }
-.mm-navb.is-active { background: var(--mm-acc); color: #fff; font-weight: 700; }
+.mm-navb.is-active { background: var(--mm-acc); color: var(--mm-acc-ink); font-weight: 700; }
 .mm-main { display: grid; gap: 14px; min-width: 0; }
 
 /* le lecteur */
@@ -35,7 +35,7 @@
 .mm-b { min-width: 42px; min-height: 42px; border: 2px solid var(--mm-ink); background: var(--mm-card); color: inherit; font-size: 1.1rem; cursor: pointer; border-radius: 0; }
 .mm-b[aria-pressed="true"] { background: var(--mm-pale); box-shadow: inset 0 -3px 0 var(--mm-acc); }
 .mm-b:focus-visible { outline: 3px solid var(--mm-acc); outline-offset: 1px; }
-.mm-play { min-width: 56px; background: var(--mm-acc); color: #fff; }
+.mm-play { min-width: 56px; background: var(--mm-acc); color: var(--mm-acc-ink); }
 .mm-seek { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
 .mm-seek input, .mm-vol input { width: 100%; accent-color: var(--mm-acc); }
 .mm-vol { display: flex; gap: 6px; align-items: center; max-width: 280px; }
@@ -119,8 +119,8 @@
 .mm-tree, .mm-tree ul { list-style: none; margin: 0; padding: 0 0 0 10px; }
 .mm-tree { padding: 0; }
 .mm-listb { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 5px 6px; color: inherit; font: inherit; cursor: pointer; }
-.mm-listb.is-active { background: var(--mm-acc); color: #fff; }
-.mm-listb.is-active .muted { color: #fff; }
+.mm-listb.is-active { background: var(--mm-acc); color: var(--mm-acc-ink); }
+.mm-listb.is-active .muted { color: inherit; }
 .mm-folder summary { cursor: pointer; padding: 3px 0; }
 .mm-litems li.is-missing { opacity: .7; }
 .mm-plinks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

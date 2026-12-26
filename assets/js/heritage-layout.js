@@ -413,9 +413,11 @@
             if (!bands.length) return '';
             bands.sort((a, b) => a[0] - b[0]);
             const FW = Math.max(1, ...bands.map(b => b[2]));
-            const pts = [[0, 0]]; bands.forEach(([a, b, x]) => { pts.push([0, a], [x, a], [x, b], [0, b]); }); pts.push([0, H]);
+            // il s'arrête sous le dernier objet, et toujours un peu avant le bas du bloc : un demi-pixel de trop, et tout le texte partait dans une colonne de plus
+            const HF = Math.max(1, Math.min(Math.ceil(Math.max(...bands.map(b => b[1]))), Math.floor(H) - 1));
+            const pts = [[0, 0]]; bands.forEach(([a, b, x]) => { pts.push([0, a], [x, a], [x, b], [0, b]); }); pts.push([0, HF]);
             const P = pts.map(([x, y]) => side === 'left' ? `${r1(x)}px ${r1(y)}px` : `${r1(FW - x)}px ${r1(y)}px`).join(',');
-            return `<div class="ly-wrapf" contenteditable="false" aria-hidden="true" style="float:${side};width:${r1(FW)}px;height:${r1(H)}px;shape-outside:polygon(${P})"></div>`;
+            return `<div class="ly-wrapf" contenteditable="false" aria-hidden="true" style="float:${side};width:${r1(FW)}px;height:${HF}px;shape-outside:polygon(${P})"></div>`;
         };
         return poly(left, 'left') + poly(right, 'right');
     }
@@ -588,6 +590,21 @@
             const r = fill(doc, frame, rest, ob); frame.html = r.html; pg.items.push(frame); rest = r.rest; k++;
         }
     }
+    /** Un livre fait tout seul ne perd aucun texte : un nom, un titre ou une légende trop longs pour leur bloc l'allongent dans la place libre dessous, sinon s'écrivent plus petit */
+    function toutTient(doc) {
+        const petit = (html, t) => { const d = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html').body.firstElementChild; d.querySelectorAll('p[data-ps]').forEach(e => { const s = doc.paraStyles.find(x => x.id === e.dataset.ps); if (!s?.size) return; e.style.fontSize = `${r1(s.size * PT * t)}px`; if (s.lead) e.style.lineHeight = `${r1(s.lead * PT * t)}px`; }); return d.innerHTML; };
+        doc.pages.forEach((pg, i) => {
+            const b = box(doc, i);
+            pg.items.forEach(it => {
+                if (it.type !== 'text' || it.next || !it.html) return;
+                const autour = pg.items.filter(o => o !== it), deborde = o => measureOverflow(doc, {...it, ...o}, autour); if (!deborde({})) return;
+                const dessous = autour.filter(o => o.y >= it.y + it.h - .5 && o.x < it.x + it.w - .5 && o.x + o.w > it.x + .5).map(o => o.y - 1), h = Math.max(it.h, r1(Math.min(b.y + b.h, ...dessous) - it.y));
+                if (!deborde({h})) { let bas = it.h, haut = h; while (haut - bas > .5) { const m = (bas + haut) / 2; if (deborde({h: m})) bas = m; else haut = m; } it.h = r1(haut + .05); return; }
+                for (const t of [.92, .85, .78, .71, .65, .58, .5]) { const html = petit(it.html, t); if (t === .5 || !deborde({h, html})) { it.h = h; it.html = html; return; } }
+            });
+        });
+        return doc;
+    }
     function personPage(doc, i, th, p, paras, pg) {
         const b = box(doc, i), items = pg.items, photo = p.portrait ? `media/${p.portrait}` : (p.photos?.[0]?.file ? `media/${p.photos[0].file}` : '');
         items.push(textItem({x: b.x, y: b.y, w: b.w, h: 22, html: `<p data-ps="ps-name">${esc(p.name)}</p><p data-ps="ps-dates">${esc([p.life, p.number].filter(Boolean).join(' · '))}</p>`, name: 'Nom'}));
@@ -645,7 +662,7 @@
             if (sec === 'epilogue' && o.epilogue) chapter('Mot de la fin', String(o.epilogue).split(/\n+/).filter(Boolean).map(t => ({ps: 'ps-body', text: t})));
         });
         if (!doc.pages.length) doc.pages.push({id: nid('p'), master: 'A', items: []});
-        return doc;
+        return toutTient(doc);
     }
     /* ═════════════ 📚 Gabarits de livre de famille prêts à l'emploi : remplis avec une personne (objets dynamiques) ═════════════ */
     const BOOK_TEMPLATES = [['bio', '📜 Biographie d’un ancêtre', 'Page de titre, portrait, repères en frise, sa vie racontée, ses sources.'], ['tree2', '🌳 Arbre en double page', 'Son arbre étalé sur deux pages en vis-à-vis.'],
@@ -732,7 +749,7 @@
             for (const t of ['Souvenirs de la journée', 'Autographes des cousins']) { const {pg, b} = page(); pg.items.push(head(b, t)); for (let y = b.y + 26; y < b.y + b.h - 4; y += 9) pg.items.push(shapeItem('line', {x: b.x, y: r1(y), w: b.w, h: 0, stroke: {c: 'sw-soft', w: 0.25}, name: 'Ligne'})); }
         }
         if (!doc.pages.length) page();
-        return doc;
+        return toutTient(doc);
     }
     /** 📚 Nouveau livre d'après un gabarit prêt à l'emploi */
     function templateWizard(onSaved, kind = 'bio', root0 = 0) {
@@ -3009,7 +3026,7 @@ ${chFiles.map((c, k) => `<item id="ch${k + 1}" href="${c.file}" media-type="appl
     ext.openLayoutDoc = async (id, onSaved) => { const r = await api('layout_doc', {id}); return openEditor({id: r.id, name: r.name, doc: r.doc, isDesign: !!r.is_design, onSaved, rev: r.rev}); };
     ext.newLayoutDoc = (mode, onSaved) => newDocWizard(mode, onSaved);
     // 🎨 pour heritage-artist-catalogue.js : fabriquer un livre (catalogue raisonné, discographie) avec les mêmes briques que le livre de famille
-    ext.layoutKit = {SIZES, THEMES, themeDoc, baseStyles, baseSwatches, folioMaster, defaults, cleanDoc, nid, box, flow, textItem, shapeItem, coverItems, openEditor, printHtml, buildEpub, resolveDoc, pageHtml, pageSize, docCss, BASE_CSS, px}; // les cinq derniers : ⤓ PDF/A (heritage-layout-pdfa.js)
+    ext.layoutKit = {SIZES, THEMES, themeDoc, baseStyles, baseSwatches, folioMaster, defaults, cleanDoc, nid, box, flow, toutTient, textItem, shapeItem, coverItems, openEditor, printHtml, buildEpub, resolveDoc, pageHtml, pageSize, docCss, BASE_CSS, px}; // les cinq derniers : ⤓ PDF/A (heritage-layout-pdfa.js)
     ext.layoutCoverHtml = (cover, w) => coverHtml(cover, w);
     ext.lists.layout_books = async token => {
         const S = A().state, ws = A().$('#workspace'), UI = window.LCNDA_UI;

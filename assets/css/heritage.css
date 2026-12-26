@@ -275,7 +275,7 @@ fieldset.h-citation legend{font-weight:700;font-size:.85em;padding:0 .3rem}
 .h-legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.85em}
 .h-legend i{display:inline-block;width:.9em;height:.9em;margin-right:.3rem;vertical-align:-.1em}
 .h-crisis{border-left:5px solid var(--crisis,#999)}
-.h-crisis.is-quiet{opacity:.6}
+.h-crisis.is-quiet{opacity:.85}
 .h-res-profile{line-height:1.8}
 .h-res-steps{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.35rem}
 .h-res-steps li.is-arrestation,.h-res-steps li.is-execution,.h-res-steps li.is-deportation{color:#b5523b}

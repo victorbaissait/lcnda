@@ -8,4 +8,4 @@
 .distribution-diagram{position:relative;background:#fff;padding-top:110px}.distribution-diagram header{position:absolute;left:90px;top:26px}.distribution-diagram header h2{font-size:34px;margin:3px 0}.distribution-diagram header p{color:var(--muted)}.distribution-diagram svg{width:100%;height:100%}.distribution-grid line{stroke:#dfe4ea;stroke-width:1}.distribution-grid text,.distribution-name{font-size:11px;fill:#525c67;font-family:inherit}.distribution-violins polygon{fill:var(--blue);stroke:#003f80;stroke-width:1;opacity:.9}
 /* Mode sombre : les cases et la distribution restent claires, leur texte reste foncé (audit des écrans) */
 :root[data-theme="dark"] .diagram-person small{color:inherit;opacity:.72}
-:root[data-theme="dark"] .distribution-diagram{color:#111}:root[data-theme="dark"] .distribution-diagram header p{color:#555}:root[data-theme="dark"] .distribution-diagram .eyebrow{color:#0b5cad}
+:root[data-theme="dark"] .distribution-diagram{color:#111}:root[data-theme="dark"] .distribution-diagram header p{color:#555}:root[data-theme="dark"] .distribution-diagram .eyebrow{color:#0b5cad!important}

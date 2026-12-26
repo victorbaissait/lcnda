@@ -234,20 +234,20 @@ async function suite(phpPath, pool) {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
   await step('fichiers versionnés (/assets/…?v=) gardés par la fenêtre ; page, API, médias, fichiers sans numéro : jamais', async () => {
-    for (const u of ['/assets/js/app.js?v=593', '/assets/css/app.css?v=15', '/assets/i18n/en.json?v=75', '/assets/js/x.js?a=1&v=2']) assert.ok(isVersionedAsset({ method: 'GET', url: u }), u);
+    for (const u of ['/assets/js/app.js?v=594', '/assets/css/app.css?v=16', '/assets/i18n/en.json?v=76', '/assets/js/x.js?a=1&v=2']) assert.ok(isVersionedAsset({ method: 'GET', url: u }), u);
     for (const u of ['/assets/js/app.js', '/api.php?action=bootstrap&v=1', '/?v=1', '/media/a.jpg?v=1', '/index.php?v=2', '/assets/js/app.js?vv=1']) assert.ok(!isVersionedAsset({ method: 'GET', url: u }), u);
-    assert.ok(!isVersionedAsset({ method: 'POST', url: '/assets/js/app.js?v=593' }));
+    assert.ok(!isVersionedAsset({ method: 'POST', url: '/assets/js/app.js?v=594' }));
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'carnet-cache-'));
     const server = new PhpServer({ phpPath, appRoot, pool: 2, cacheAssets: true, dataDir: path.join(tmp, 'd'), mediaDir: path.join(tmp, 'm'), sessionDir: path.join(tmp, 's'), logFile: path.join(tmp, 'l', 'php.log') });
     try {
       await server.start();
-      const js = await server.request('/assets/js/app-i18n.js?v=78');
+      const js = await server.request('/assets/js/app-i18n.js?v=79');
       assert.equal(js.status, 200); assert.match(js.headers['cache-control'] || '', /immutable/);
       for (const u of ['/', '/api.php?action=kiosk_state', '/assets/js/app-i18n.js', '/assets/js/absent.js?v=1']) {
         const r = await server.request(u);
         assert.doesNotMatch(r.headers['cache-control'] || '', /immutable|max-age=31536000/, u);
       }
-      assert.equal((await server.request('/assets/js/app-i18n.js?v=78', { withSecret: false })).status, 403, 'toujours le secret');
+      assert.equal((await server.request('/assets/js/app-i18n.js?v=79', { withSecret: false })).status, 403, 'toujours le secret');
       // la page ne recopie plus le dictionnaire de la langue (3 à 5 Mo) : app-i18n.js le lit à part
       const en = await server.request('/', { headers: { cookie: 'lcnda_lang=en' } });
       assert.doesNotMatch(en.body.toString(), /LCNDA_I18N_DATA=/);
@@ -290,12 +290,13 @@ async function suite(phpPath, pool) {
       assert.equal(fr.ok, false); assert.equal(fr.busy, true, JSON.stringify(fr));
       assert.match(fr.error, /occupée par un autre programme.*Ferme cet autre programme ou attends la fin de la synchronisation, puis relance/s);
       assert.match(fr.detail, /database is locked/);
-      assert.ok(ms >= 4000 && ms < 9000, `message après ${ms} ms (attendu : environ 5 s)`);
+      const patience = process.env.CI ? 25000 : 9000; // une machine de fabrication très chargée répond plus lentement (9,5 s vus sur un Mac) ; sans la correction : 96 s
+      assert.ok(ms >= 4000 && ms < patience, `message après ${ms} ms (attendu : environ 5 s)`);
       t0 = Date.now();
       const en = await server.prepareDatabase({ lang: 'en' });
       assert.equal(en.busy, true);
       assert.match(en.error, /being used by another program.*wait for the sync to finish/s, 'message traduit (cookie lcnda_lang de l’app)');
-      assert.ok(Date.now() - t0 < 9000);
+      assert.ok(Date.now() - t0 < patience);
       // une page déjà ouverte : une seule attente (au lieu de trois de 30 s), même message, réponse 503
       t0 = Date.now();
       const page = await server.request('/api.php?action=bootstrap', { timeout: 0 });

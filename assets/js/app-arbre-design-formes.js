@@ -339,20 +339,21 @@
             // ── d'avant : les mêmes coins que radiusCss / clip-path d'avant ──
             case 'rect': return {d: poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), css: 'border-radius:0;'};
             case 'round': { const r = Math.max(4, num(o.radius, 0, 60, 10)); return {d: rrect(x0, y0, x1, y1, r), css: `border-radius:${r}px;`}; }
-            case 'pill': return {d: rrect(x0, y0, x1, y1, h), css: 'border-radius:999px;'};
+            case 'pill': return {d: rrect(x0, y0, x1, y1, 30), css: 'border-radius:30px;'}; // au-delà de 60 de haut, un arrondi plus grand couperait les textes
             case 'cut': return {d: poly([[x0 + 10, y0], [x1, y0], [x1, y1 - 10], [x1 - 10, y1], [x0, y1], [x0, y0 + 10]]), css: 'border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);'};
             case 'oval': return {d: ellipse(x0, y0, x1, y1), center: true, css: 'border-radius:50%;text-align:center;'};
             // ── nouvelles ──
             case 'hex': return {...P([[x0 + 14, y0], [x1 - 14, y0], [x1, cy], [x1 - 14, y1], [x0 + 14, y1], [x0, cy]]), center: true, pad: '6px 16px'};
             case 'octo': { const k = 13; return {...P([[x0 + k, y0], [x1 - k, y0], [x1, y0 + k], [x1, y1 - k], [x1 - k, y1], [x0 + k, y1], [x0, y1 - k], [x0, y0 + k]]), center: true}; }
-            case 'diamond': return {...P([[cx, y0], [x1, cy], [cx, y1], [x0, cy]]), center: true, pad: '6px 26px'};
-            case 'ecusson': return {...P([[x0, y0], [x1, y0], [x1, y1 - 14], [cx, y1], [x0, y1 - 14]]), center: true, pad: '5px 9px 14px'};
-            case 'blason': return {d: `M${x0} ${y0}H${x1}V${f1(cy)}Q${x1} ${y1} ${f1(cx)} ${y1}Q${x0} ${y1} ${x0} ${f1(cy)}Z`, center: true, pad: '5px 9px 12px', css: 'border-radius:0 0 50% 50% / 0 0 60% 60%;text-align:center;'};
+            case 'diamond': { const k = Math.min(cy - y0, 30); // une case basse : un vrai losange ; plus haute : ses côtés s'allongent, sans quoi le nom sortait de la forme
+                return {...P([[cx, y0], [x1, y0 + k], [x1, y1 - k], [cx, y1], [x0, y1 - k], [x0, y0 + k]]), center: true, pad: '26px 11px', css: 'clip-path:polygon(50% 0,100% 30px,100% calc(100% - 30px),50% 100%,0 calc(100% - 30px),0 30px);text-align:center;'}; }
+            case 'ecusson': return {...P([[x0, y0], [x1, y0], [x1, y1 - 14], [cx, y1], [x0, y1 - 14]]), center: true, pad: '7px 9px 15px', css: 'clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),50% 100%,0 calc(100% - 14px));text-align:center;'};
+            case 'blason': return {d: `M${x0} ${y0}H${x1}V${f1(cy)}Q${x1} ${y1} ${f1(cx)} ${y1}Q${x0} ${y1} ${x0} ${f1(cy)}Z`, center: true, pad: '6px 12px 18px', css: 'border-radius:0 0 50% 50% / 0 0 60% 60%;text-align:center;'};
             case 'cartouche': { const cr = {tl: 'creux', tr: 'creux', br: 'creux', bl: 'creux'}; return {d: cornerPath(x0, y0, x1, y1, cr, 9), deco: `<path d="${cornerPath(x0 + 4, y0 + 4, x1 - 4, y1 - 4, cr, 7)}" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>`, center: true, css: 'border-radius:10px;text-align:center;'}; }
             case 'etiquette': return {...P([[x0, y0], [x1 - 14, y0], [x1, cy], [x1 - 14, y1], [x0, y1]]), deco: `<circle cx="${f1(x1 - 13)}" cy="${f1(cy)}" r="2.6" fill="none" stroke="currentColor" stroke-width="1"/>`, pad: '6px 20px 6px 9px'};
-            case 'parchemin': return {d: `M${x0} ${y0 + 5}Q${f1(x0 + (x1 - x0) / 4)} ${y0 - 3} ${f1(cx)} ${y0 + 5}T${x1} ${y0 + 5}V${y1 - 5}Q${f1(x1 - (x1 - x0) / 4)} ${y1 + 3} ${f1(cx)} ${y1 - 5}T${x0} ${y1 - 5}Z`, center: true, css: 'border-radius:4px;text-align:center;'};
-            case 'bulle': return {d: `M${x0 + 8} ${y0}H${x1 - 8}Q${x1} ${y0} ${x1} ${y0 + 8}V${y1 - 15}Q${x1} ${y1 - 7} ${x1 - 8} ${y1 - 7}H${x0 + 30}L${x0 + 16} ${y1}L${x0 + 19} ${y1 - 7}H${x0 + 8}Q${x0} ${y1 - 7} ${x0} ${y1 - 15}V${y0 + 8}Q${x0} ${y0} ${x0 + 8} ${y0}Z`, pad: '5px 9px 11px', css: 'border-radius:8px;'};
-            case 'medaillon2': return {d: ellipse(x0, y0, x1, y1), deco: `<path d="${ellipse(x0 + 4, y0 + 4, x1 - 4, y1 - 4)}" fill="none" stroke="currentColor" stroke-width="1"/>`, center: true, pad: '6px 18px', css: 'border-radius:50%;text-align:center;'};
+            case 'parchemin': return {d: `M${x0} ${y0 + 5}Q${f1(x0 + (x1 - x0) / 4)} ${y0 - 3} ${f1(cx)} ${y0 + 5}T${x1} ${y0 + 5}V${y1 - 5}Q${f1(x1 - (x1 - x0) / 4)} ${y1 + 3} ${f1(cx)} ${y1 - 5}T${x0} ${y1 - 5}Z`, center: true, pad: '12px 10px 13px', css: 'border-radius:4px;text-align:center;'};
+            case 'bulle': return {d: `M${x0 + 8} ${y0}H${x1 - 8}Q${x1} ${y0} ${x1} ${y0 + 8}V${y1 - 15}Q${x1} ${y1 - 7} ${x1 - 8} ${y1 - 7}H${x0 + 30}L${x0 + 16} ${y1}L${x0 + 19} ${y1 - 7}H${x0 + 8}Q${x0} ${y1 - 7} ${x0} ${y1 - 15}V${y0 + 8}Q${x0} ${y0} ${x0 + 8} ${y0}Z`, pad: '7px 10px 15px', css: 'border-radius:8px;'};
+            case 'medaillon2': return {d: ellipse(x0, y0, x1, y1), deco: `<path d="${ellipse(x0 + 4, y0 + 4, x1 - 4, y1 - 4)}" fill="none" stroke="currentColor" stroke-width="1"/>`, center: true, pad: '25px 27px', css: 'border-radius:50%;text-align:center;'};
             case 'photo': return {d: poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), deco: `<rect x="${x0 + 4}" y="${y0 + 4}" width="${f1(x1 - x0 - 8)}" height="${f1(y1 - y0 - 8)}" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"/><path d="M${x0 + 4} ${y0 + 12}L${x0 + 12} ${y0 + 4}M${x1 - 12} ${y0 + 4}L${x1 - 4} ${y0 + 12}M${x0 + 4} ${y1 - 12}L${x0 + 12} ${y1 - 4}M${x1 - 12} ${y1 - 4}L${x1 - 4} ${y1 - 12}" stroke="currentColor" stroke-width="2.4" opacity=".7"/>`, css: 'border-radius:0;'};
             case 'onglet': return {...P([[x0, y0 + 8], [x0 + 6, y0 + 8], [x0 + 12, y0], [x0 + 46, y0], [x0 + 52, y0 + 8], [x1, y0 + 8], [x1, y1], [x0, y1]]), pad: '12px 9px 5px'};
             case 'ticket': return {d: `M${x0} ${y0}H${x1}V${f1(cy - 6)}A6 6 0 0 0 ${x1} ${f1(cy + 6)}V${y1}H${x0}V${f1(cy + 6)}A6 6 0 0 0 ${x0} ${f1(cy - 6)}Z`, deco: `<path d="M${x1 - 18} ${y0 + 3}V${y1 - 3}" stroke="currentColor" stroke-dasharray="2 3" opacity=".6"/>`, pad: '6px 22px 6px 12px', css: 'border-radius:0;'};
@@ -378,15 +379,17 @@
             }
         }
     }
+    /** les formes dessinées ici, que l'arbre redessine à la vraie hauteur de chaque case (ajusteFormes, app-arbre-design.js) ; pas celles de l'utilisateur, faites pour être tendues */
+    const NEUVES = new Set(BOX_SHAPES.filter(x => !x.old && !/custom|mine/.test(x.k)).map(x => x.k));
     function shapeOf(kind, w, h, stroke, mk, opts = {}) {
         const W0 = num(w, 8, 4000, 150), H0 = num(h, 8, 4000, 60), sw = num(stroke, 0, 12, 2), s = Math.max(.5, sw / 2);
         const g = geomOf(kind, W0, H0, s, mk, opts);
         const fill = HEX.test(opts.fill || '') ? opts.fill : 'var(--td-fill, var(--white, #fff))', line = HEX.test(opts.line || '') ? opts.line : 'var(--td-line, var(--ink, #080808))';
         const dash = /^[0-9. ]{1,40}$/.test(opts.dash || '') ? `stroke-dasharray:${opts.dash};` : '';
         const tr = g.scaled ? ` transform="translate(${s} ${s}) scale(${r2((W0 - 2 * s) / 100)} ${r2((H0 - 2 * s) / 100)})" vector-effect="non-scaling-stroke"` : '';
-        const svg = `<svg class="td-shape" viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none" aria-hidden="true" focusable="false" style="color:${line}"><path d="${g.d}"${tr} style="fill:${fill};stroke:${line};stroke-width:${sw};${dash}"/>${g.deco || ''}</svg>`;
+        const svg = `<svg class="td-shape"${NEUVES.has(kind) ? ` data-forme="${kind}" data-trait="${sw}"` : ''} viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none" aria-hidden="true" focusable="false" style="color:${line}"><path d="${g.d}"${tr} style="fill:${fill};stroke:${line};stroke-width:${sw};${dash}"/>${g.deco || ''}</svg>`;
         const css = g.css != null ? g.css : g.pts ? pctPoly(g.pts, W0, H0) + (g.center ? 'text-align:center;' : '') : '';
-        return {svg, css, d: g.d, center: !!g.center, pad: g.pad || ''};
+        return {svg, css, d: g.d, deco: g.deco || '', center: !!g.center, pad: g.pad || ''};
     }
 
     /* ═════════════ 4. « Sans source » ═════════════ */

@@ -342,12 +342,14 @@
     /** les lignes [from, to[ d'un tableau (HTML), pour la grille et pour « Voir les suivants » */
     function gridRowsHtml(g, gi, spec, from, to) {
         const cols = gridCols(g, spec), rows = spec[g.key] || [], pal = R().PALETTES[spec.o?.palette] || R().PALETTES.vive;
+        // la place va aux colonnes qui en ont besoin : un numéro prend peu, un nom se lit en entier
+        const large = new Map(cols.map(c => [c, Math.min(c.type === 'number' ? 10 : 24, Math.max(c.type === 'number' ? 4 : 6, ...rows.slice(0, 200).map(r => String(r[c.k] ?? '').length + (c.type === 'number' ? 0 : 2))))]));
         const cell = (c, r, ri) => {
             const v = r[c.k] ?? '', at = `data-g="${gi}" data-r="${ri}" data-k="${esc(c.k)}"`;
             if (c.type === 'readonly') return `<td class="h-dg-ro">${esc(v)}</td>`;
             if (c.type === 'color') return `<td class="h-dg-colcell"><input type="color" ${at} value="${esc(R().color(v, pal[ri % pal.length]).startsWith('#') && /^#[0-9a-f]{6}$/i.test(R().color(v, '')) ? v : pal[ri % pal.length])}" title="${v ? 'Couleur choisie' : 'Couleur automatique'}" class="${v ? '' : 'is-auto'}">${v ? `<button type="button" class="h-dg-x" data-dg-autocolor ${at} title="Revenir à la couleur automatique">↺</button>` : ''}</td>`;
             if (c.type === 'select') return `<td><select ${at}>${c.choices.map(([k, l]) => `<option value="${esc(k)}" ${String(v) === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td>`;
-            return `<td><input ${at} value="${esc(v)}" ${c.type === 'number' ? 'inputmode="decimal" class="is-num"' : ''}${c.unit != null ? ` data-unit="${esc(c.unit)}"` : ''} placeholder="${esc(c.ph || '')}"></td>`;
+            return `<td><input ${at} size="${large.get(c)}" value="${esc(v)}" ${c.type === 'number' ? 'inputmode="decimal" class="is-num"' : ''}${c.unit != null ? ` data-unit="${esc(c.unit)}"` : ''} placeholder="${esc(c.ph || '')}"></td>`;
         };
         return rows.slice(from, to).map((r, k) => { const ri = from + k; return `<tr>${cols.map(c => cell(c, r, ri)).join('')}<td class="h-dg-rowtools">${g.fixed ? '' : `<button type="button" data-dg-row="up" data-g="${gi}" data-r="${ri}" title="Monter">↑</button><button type="button" data-dg-row="down" data-g="${gi}" data-r="${ri}" title="Descendre">↓</button><button type="button" data-dg-row="dup" data-g="${gi}" data-r="${ri}" title="Dupliquer">⧉</button><button type="button" data-dg-row="del" data-g="${gi}" data-r="${ri}" title="Supprimer">✕</button>`}</td></tr>`; }).join('');
     }

@@ -5661,7 +5661,7 @@
 :root[data-lc-density] .h-tr-mine-tag{padding:1px calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tr-create{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tr-create{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp))}
-:root[data-lc-density] .h-tr-sec.is-mes > h4{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .h-tr-sec.is-mes > .h-tr-group{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .tm-seg > button{padding:calc(4px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .tm-pill{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .tm-pill{padding:calc(3px * var(--lc-sp)) calc(9px * var(--lc-sp))}
@@ -7691,7 +7691,7 @@
 :root[data-lc-density] .td-preview{padding:calc(8px * var(--lc-sp)) calc(2px * var(--lc-sp))}
 :root[data-lc-density] .td-pv-band{padding-left:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .td-namebar{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
-:root[data-lc-density] .td-name{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .td-namebar > .td-name{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .td-actions{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .td-actions{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .td-foot{gap:calc(8px * var(--lc-sp))}
@@ -7772,7 +7772,7 @@
 :root[data-lc-density] .pa-note-btn{padding:0 calc(2px * var(--lc-sp))}
 :root[data-lc-density] .pa-event-extra .pa-research-note{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .pa-event-extra .pa-research-note{margin-top:calc(8px * var(--lc-sp))}
-:root[data-lc-density] .pa-media-age{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp)) calc(4px * var(--lc-sp))}
+:root[data-lc-density] .pa-media-age{padding:calc(6px * var(--lc-sp)) calc(6px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .pa-fs-family{margin-bottom:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .pa-fs-couple{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pa-fs-person{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -14830,6 +14830,9 @@
 :root[data-lc-density] .sosa-star,:root[data-lc-density] .daboville-tag,:root[data-lc-density] .investigation-status{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .sosa-star,:root[data-lc-density] .daboville-tag,:root[data-lc-density] .investigation-status{padding:calc(4px * var(--lc-sp)) calc(7px * var(--lc-sp))}
 :root[data-lc-density] .label-chip{padding:calc(4px * var(--lc-sp)) calc(7px * var(--lc-sp))}
+@media (max-width: 1200px){
+  :root[data-lc-density] .h-acts-table :is(th, td){padding-inline:calc(8px * var(--lc-sp))}
+}
 :root[data-lc-density] .empty-line{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .empty-line{padding:calc(6px * var(--lc-sp)) 0}
 /* mode-simple.css */

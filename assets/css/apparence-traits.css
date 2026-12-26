@@ -8073,6 +8073,7 @@ html[data-theme="dark"].lc-frame .dop-book, html[data-theme="dark"] .dop-book:is
 :root.lc-frame .jv-k[aria-pressed="true"], :root .jv-k[aria-pressed="true"]:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue-bright, #055dff)}
 :root.lc-frame .jv-ask, :root .jv-ask:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .jv-ask input, :root .jv-ask input:is([data-lc-lines], [data-lc-lines] *) {border:0 !important}
+:root.lc-frame .jv-ask:has(> .ui-search), :root .jv-ask:has(> .ui-search):is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .jv-kiosk, :root .jv-kiosk:is([data-lc-lines], [data-lc-lines] *) {border-left:4px solid var(--blue-bright, #055dff)}
 :root.lc-frame .jv-und.is-low, :root .jv-und.is-low:is([data-lc-lines], [data-lc-lines] *) {border-left-color:#d9480f}
 :root[data-theme="dark"].lc-frame .jv-und.is-low, :root[data-theme="dark"] .jv-und.is-low:is([data-lc-lines], [data-lc-lines] *) {border-left-color:#ff8a4c}

@@ -179,7 +179,7 @@
             if (part === 'credits') { const m = new Map(); list.forEach(r => [...ART.normPeople(r.data.credits), ...ART.arr(r.data.tracks).flatMap(x => ART.normPeople(x.credits))].forEach(c => { const n = c.title || c.txt; if (!n) return; if (!m.has(n)) m.set(n, new Set()); m.get(n).add(`${c.role ? `${c.role}, ` : ''}${r.title}`); })); chapter('Musiciens et crédits', [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([n, s]) => ({ps: 'ps-list', text: `${n} — ${[...s].join(' ; ')}`})), 2); }
         });
         if (!doc.pages.length) page();
-        return doc;
+        return K.toutTient ? K.toutTient(doc) : doc;
     }
 
     /* ═════════ Sans la mise en page : un livre à imprimer ═════════ */

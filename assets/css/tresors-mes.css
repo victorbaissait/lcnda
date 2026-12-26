@@ -8,7 +8,8 @@
 .h-tr-create:hover, .h-tr-create:focus-visible { box-shadow: var(--shadow-small); outline: none; }
 .h-tr-create small { color: var(--muted); font-weight: 400; }
 .h-tr-create .h-tr-ic { font-size: 26px; line-height: 1; }
-.h-tr-sec.is-mes > h4 { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.h-tr-sec.is-mes > .h-tr-group { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.h-tr-manage { color: var(--blue); font-size: 13px; font-weight: 600; letter-spacing: 0; }
 
 /* ── Petits éléments communs ── */
 .tm-muted, .tm-small { color: var(--muted); }
