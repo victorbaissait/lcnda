@@ -1098,6 +1098,7 @@ async function boot() {
           + (app.isPackaged ? '\n\nRéinstalle l’application.' : '\n\nEn développement : npm run fetch:php'),
       vc ? { action: { label: 'Installer le composant Microsoft', run: () => shell.openPath(vc) } } : {});
   }
+  if (check.forgets) appLog(`SQLite ${check.sqlite} (${phpPath}) oublie des lignes dans certaines recherches`);
   setLoadingStatus('Démarrage en cours…');
 
   const config = readConfig(p.configFile);
@@ -1223,6 +1224,13 @@ async function boot() {
   appLog(`lancement : PHP vérifié en ${lap.php} ms, ${server.poolSize} PHP prêts à ${lap.server} ms, base prête à ${lap.base} ms, page chargée à ${lap.page ?? '—'} ms`
     + ` (${Math.round(process.uptime() * 1000)} ms depuis l'ouverture du programme)${prepared.noDatabase ? ' ; pas encore de généalogie' : ''}`);
   if (quitting) return; // fermée pendant la préparation de la base : plus aucune fenêtre ne s'ouvre pendant que l'app se range
+  // 🔎 lancée avec le PHP de l'ordinateur (npm start) et un SQLite qui oublie des lignes : on le dit, sans rien bloquer
+  if (check.forgets && !selfTestFile) {
+    dialog.showMessageBox({ type: 'warning', title: APP_TITLE, buttons: ['J’ai compris'], noLink: true,
+      message: 'Des recherches peuvent oublier des personnes',
+      detail: `Le PHP de cet ordinateur (${phpPath}) contient SQLite ${check.sqlite}, une version qui a un défaut connu : des recherches et des listes peuvent oublier des fiches qui existent pourtant.\n\n`
+        + 'Mets PHP et SQLite à jour (il faut SQLite 3.53.1 ou plus récent), ou prends l’application installable : elle a son propre PHP, vérifié.' }).catch(() => {});
+  }
   // 🪟 les widgets laissés sur le bureau la dernière fois ; Mac : ouvert au démarrage de la session = les widgets seulement
   if (!selfTestFile && !prepared.noDatabase) {
     try { if (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin && readConfig(p.configFile).deskAutostart) startHidden = true; } catch { /* ignore */ }

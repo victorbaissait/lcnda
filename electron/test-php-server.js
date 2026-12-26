@@ -140,6 +140,9 @@ async function suite(phpPath, pool) {
   await step('vérification sans bloquer (checkPhpAsync) : même réponse que checkPhp', async () => {
     const c = await checkPhpAsync(phpPath);
     assert.ok(c.ok, c.error || ''); assert.equal(c.version, checkPhp(phpPath).version);
+    // une recherche n'oublie personne (SQLite 3.51.0 à 3.53.0 a ce défaut) : la réponse est la même des deux façons
+    assert.match(c.sqlite, /^3\.\d+\.\d+/); assert.equal(c.forgets, checkPhp(phpPath).forgets); assert.equal(typeof c.forgets, 'boolean');
+    const [, mi, pa] = c.sqlite.split('.').map(Number); assert.equal(c.forgets, mi === 51 || mi === 52 || (mi === 53 && pa === 0), `SQLite ${c.sqlite}`);
   });
   if (process.platform !== 'win32') await step('PHP trop lent au premier lancement (antivirus, macOS) : « Démarrage trop lent », pas « ne convient pas », et sans attendre la fin du processus', async () => {
     const slow = path.join(os.tmpdir(), 'lcnda-slow-php-' + process.pid + '.sh');

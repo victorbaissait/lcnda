@@ -193,30 +193,35 @@ function isVcRuntimeMissing(r) {
   return (r.platform || process.platform) === 'win32' && (r.status === 3221225781 || r.status === -1073741515);
 }
 
+/** Ce qu'on demande au PHP trouvé : ses extensions, la recherche plein texte, et une petite recherche qui doit retrouver la fiche 1.
+ * SQLite 3.51.0 à 3.53.0 l'oublie (« une ligne, par l'un OU l'autre index, qui… » s'arrête à la première ligne venue) → forgets.
+ * Le PHP livré est vérifié à la fabrication (scripts/php-embarque/verifier.php) ; celui de l'ordinateur (npm start), seulement ici. */
+const CHECK_CODE = [
+  "$need=['pdo_sqlite','sqlite3','mbstring','fileinfo','zip','gd','session','curl'];",
+  '$miss=array_values(array_filter($need,fn($e)=>!extension_loaded($e)));',
+  "try{$p=new PDO('sqlite::memory:');$p->exec('CREATE VIRTUAL TABLE t USING fts5(a)');}catch(Throwable $e){$miss[]='fts5';}",
+  "$sq='';$forgets=false;try{$p=new PDO('sqlite::memory:');$sq=(string)$p->query('SELECT sqlite_version()')->fetchColumn();",
+  "$p->exec('CREATE TABLE p(id INTEGER PRIMARY KEY); CREATE TABLE f(id INTEGER PRIMARY KEY, a INT, b INT); CREATE TABLE e(id INTEGER PRIMARY KEY, p INT, f INT, n INT);",
+  " CREATE INDEX ep ON e(p); CREATE INDEX ef ON e(f); CREATE INDEX fa ON f(a); CREATE INDEX fb ON f(b);",
+  " INSERT INTO p VALUES (1), (2), (3); INSERT INTO f VALUES (1, 1, 2); INSERT INTO e(p, f, n) VALUES (1, NULL, 0), (1, NULL, 1), (NULL, 1, 0)');",
+  "$forgets=(int)$p->query('SELECT count(*) FROM p WHERE EXISTS(SELECT 1 FROM e WHERE (e.p=p.id OR e.f IN (SELECT id FROM f WHERE a=p.id OR b=p.id)) AND COALESCE(e.n, 0)=1)')->fetchColumn()!==1;}catch(Throwable $e){}",
+  "echo json_encode(['version'=>PHP_VERSION,'missing'=>$miss,'sqlite'=>$sq,'forgets'=>$forgets]);",
+].join('');
+
 /** Vérifie que ce PHP possède tout ce dont l'application a besoin. */
 function checkPhp(phpPath) {
-  const code = [
-    "$need=['pdo_sqlite','sqlite3','mbstring','fileinfo','zip','gd','session','curl'];",
-    '$miss=array_values(array_filter($need,fn($e)=>!extension_loaded($e)));',
-    "try{$p=new PDO('sqlite::memory:');$p->exec('CREATE VIRTUAL TABLE t USING fts5(a)');}catch(Throwable $e){$miss[]='fts5';}",
-    "echo json_encode(['version'=>PHP_VERSION,'missing'=>$miss]);",
-  ].join('');
+  const code = CHECK_CODE;
   const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { encoding: 'utf8', timeout: 10000, windowsHide: true });
   let info = null;
   try { info = JSON.parse(r.stdout); } catch { /* ignore */ }
   if (!info) return { ok: false, error: explainPhpFailure(r), missing: [] };
-  return { ok: info.missing.length === 0, version: info.version, missing: info.missing };
+  return { ok: info.missing.length === 0, version: info.version, missing: info.missing, sqlite: info.sqlite, forgets: info.forgets === true };
 }
 
 /** Comme checkPhp, sans bloquer l'application (la fenêtre reste vivante) ; délai long et un second essai : le premier
  * lancement peut être lent pendant que l'antivirus ou macOS examine le PHP livré (ETIMEDOUT / SIGTERM après 10 s sinon). */
 function checkPhpAsync(phpPath, { timeouts = [60000, 120000] } = {}) {
-  const code = [
-    "$need=['pdo_sqlite','sqlite3','mbstring','fileinfo','zip','gd','session','curl'];",
-    '$miss=array_values(array_filter($need,fn($e)=>!extension_loaded($e)));',
-    "try{$p=new PDO('sqlite::memory:');$p->exec('CREATE VIRTUAL TABLE t USING fts5(a)');}catch(Throwable $e){$miss[]='fts5';}",
-    "echo json_encode(['version'=>PHP_VERSION,'missing'=>$miss]);",
-  ].join('');
+  const code = CHECK_CODE;
   const once = (timeoutMs) => new Promise((resolve) => {
     let out = '', err = '', done = false, timedOut = false, child;
     const finish = (r) => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
@@ -244,7 +249,7 @@ function checkPhpAsync(phpPath, { timeouts = [60000, 120000] } = {}) {
     let info = null;
     try { info = JSON.parse(r.stdout); } catch { /* ignore */ }
     if (!info) return { ok: false, error: explainPhpFailure(r), missing: [], slow: (r.error && r.error.code === 'ETIMEDOUT') || r.signal === 'SIGTERM', vcRuntime: isVcRuntimeMissing(r) };
-    return { ok: info.missing.length === 0, version: info.version, missing: info.missing };
+    return { ok: info.missing.length === 0, version: info.version, missing: info.missing, sqlite: info.sqlite, forgets: info.forgets === true };
   })();
 }
 
