@@ -96,7 +96,8 @@ function detect3(opts) {
         if (e.matches(BARSEL) && inner.bottom - r.bottom < 2 && (!bar || r.top < bar.getBoundingClientRect().top)) bar = e;
     }
     const zoneTop = head ? head.getBoundingClientRect().bottom : inner.top, zoneBottom = bar ? bar.getBoundingClientRect().top : inner.bottom;
-    const SKIP = '.leaflet-container *, .maplibregl-map *, svg *, canvas, .ui-toast, .toast, [data-no-glue-check], .CodeMirror *, .tox *, iframe *, option, script, style, template, noscript, .sr-only, .visually-hidden, [aria-hidden="true"]';
+    // (.ui-export-prev : la vignette d’un export, la page en tout petit : rien ne s’y mesure en pixels)
+    const SKIP = '.leaflet-container *, .maplibregl-map *, svg *, canvas, .ui-toast, .toast, [data-no-glue-check], .CodeMirror *, .tox *, iframe *, .ui-export-prev *, option, script, style, template, noscript, .sr-only, .visually-hidden, [aria-hidden="true"]';
     const isFrame = el => {
         const s = cs(el), r = el.getBoundingClientRect(); if (r.width < 16 || r.height < 12) return false;
         if (/^(inline)$/.test(s.display)) return false;

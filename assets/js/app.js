@@ -2277,6 +2277,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const clone=target.cloneNode(true);
         if(nobg)graphNoFond(clone);
         clone.querySelectorAll('.no-export,.graph-export-toolbar,script').forEach(node=>node.remove());
+        // la monographie d'une commune : ce qu'on lit, pas les commandes de l'écran (filtres, boutons, champs) ; un nom cliquable (.table-link) reste
+        if(clone.matches('.place-monograph-stage'))clone.querySelectorAll('.place-monograph-filter,.button,.icon-button,label:has(input,select,textarea),input,select,textarea').forEach(node=>node.remove());
         absoluteMediaSources(clone);
         return clone;
     }
