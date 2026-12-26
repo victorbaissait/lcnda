@@ -1,2 +1,3 @@
-# Fichiers officiels de l'INSEE vérifiés par empreinte (SHA256SUMS) : jamais de conversion des fins de ligne (Windows)
-data/reference/frontieres/** -text
+# Les mêmes octets sur tous les ordinateurs : Git ne convertit jamais les fins de ligne (sous Windows il le ferait : les dictionnaires,
+# lus au fil des lignes, et les fichiers officiels vérifiés par empreinte (data/reference/frontieres) n'y seraient plus les mêmes)
+* -text

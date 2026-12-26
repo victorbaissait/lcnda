@@ -164,6 +164,7 @@ jobs:
           Write-Host "Signé par : $($sig.SignerCertificate.Subject)"
 
       - name: Tests (serveur PHP, sécurité, relais, migrations, GEDCOM, ouverture de base)
+        shell: bash # le premier essai rouge arrête la fabrication, sous Windows aussi (PowerShell ne regarde que la dernière ligne)
         run: |
           node tests/test-php-livre.js
           npm run test:php

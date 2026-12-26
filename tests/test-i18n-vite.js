@@ -28,6 +28,25 @@ else for (const code of ['en', 'pl', 'ru', 'el', 'vi']) t(`serveur, ${code} : un
     assert.deepEqual(o.bad, []); assert.ok(o.n > 250, `${o.n} textes`); assert.equal(o.absent, null); assert.equal(o.fr, null); assert.ok(o.ms < 20, `${o.ms} ms par texte`);
 });
 
+if (php) t('serveur : un dictionnaire passé par Windows (fins de ligne converties) répond la même chose', () => {
+    const d = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'lcnda-i18n-crlf-'));
+    try {
+        for (const x of ['lib', 'assets/i18n']) fs.mkdirSync(path.join(d, x), {recursive: true});
+        fs.copyFileSync(path.join(root, 'lib/i18n.php'), path.join(d, 'lib/i18n.php'));
+        fs.writeFileSync(path.join(d, 'assets/i18n/en.json'), fs.readFileSync(path.join(root, 'assets/i18n/en.json'), 'utf8').replace(/\r?\n/g, '\r\n'));
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`
+            require 'lib/i18n.php'; $d = json_decode(file_get_contents('assets/i18n/en.json'), true); $keys = array_values(array_filter(array_keys($d), fn($k) => !is_int($k) && $k !== '_meta')); $n = count($keys); $bad = [];
+            for ($i = 0; $i < 300; $i++) { $x = $keys[intdiv($i * ($n - 1), 299)]; if (i18n_find($x, 'en') !== $d[$x]) { $bad[] = $x; } } echo json_encode([$n, count($bad), array_slice($bad, 0, 3)], JSON_UNESCAPED_UNICODE);`], {cwd: d, encoding: 'utf8', maxBuffer: 1 << 24});
+        const [n, bad, qui] = JSON.parse(r.stdout || `[0, 1, ${JSON.stringify([r.stderr.slice(0, 300)])}]`); assert.ok(n > 100000, `${n} textes`); assert.equal(bad, 0, `${bad} textes perdus sur 300, dont ${JSON.stringify(qui)}`);
+    } finally { fs.rmSync(d, {recursive: true, force: true}); }
+});
+
+t('fabrication : les mêmes octets sur les trois systèmes, et un essai rouge arrête tout, sous Windows aussi', () => {
+    assert.match(fs.readFileSync(path.join(root, '.gitattributes'), 'utf8'), /^\* -text$/m, 'Git ne doit pas convertir les fins de ligne');
+    const y = fs.readFileSync(path.join(root, '.github/workflows/build.yml'), 'utf8').split(/\n(?= {6}- name: )/), e = y.filter(x => /npm run test:|node tests\//.test(x));
+    assert.ok(e.length >= 1); for (const x of e) assert.match(x, /\n {8}shell: bash\b/, x.split('\n')[0]);
+});
+
 t(`les ${codes.length} langues : les clés dans l’ordre de leurs octets`, () => {
     assert.ok(codes.length >= 31, `${codes.length} langues`);
     for (const code of codes) {

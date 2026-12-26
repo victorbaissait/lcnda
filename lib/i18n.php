@@ -82,7 +82,7 @@ function i18n_find(string $key, ?string $lang = null)
     if ($p !== false) {
         $from = $p + strlen($needle); $end = strpos($part, "\n \"", $from); if ($end === false) { $end = strpos($part, "\n}", $from); }
         if ($end === false) { return $memo[$lang . '|' . $key] = i18n_dict($lang)[$key] ?? null; } // (une traduction plus longue que le morceau lu)
-        $v = json_decode(rtrim(substr($part, $from, $end - $from), ", \n"), true);
+        $v = json_decode(rtrim(substr($part, $from, $end - $from), ", \r\n"), true); // (\r : un fichier passé par Windows)
     }
     return $memo[$lang . '|' . $key] = $v;
 }

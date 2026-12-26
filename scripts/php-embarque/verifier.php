@@ -76,8 +76,8 @@ $dire('copie chiffrée (AES-256-CTR)', $essai(static fn() => openssl_decrypt(ope
 $dire('base : recherche plein texte, JSON, calculs', $essai(static function () {
     $p = new PDO('sqlite::memory:'); $p->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $p->exec("CREATE VIRTUAL TABLE t USING fts5(a, tokenize='unicode61 remove_diacritics 2')"); $p->exec("INSERT INTO t VALUES ('né à Montval')");
-    return $p->query("SELECT count(*) || '|' || json_extract('{\"a\":5}','$.a') || '|' || round(sqrt(9)) FROM t WHERE t MATCH 'ne'")->fetchColumn();
-}) === '1|5|3.0');
+    return $p->query("SELECT count(*) || '|' || json_extract('{\"a\":5}','$.a') || '|' || CAST(round(8.6) AS INTEGER) FROM t WHERE t MATCH 'ne'")->fetchColumn();
+}) === '1|5|9'); // (sans sqrt et compagnie : l'app ne les demande jamais à la base, et le SQLite de Windows ne les a pas)
 // WAL-reset : un défaut rare de SQLite (deux programmes qui écrivent au même instant), corrigé dans la 3.51.3, la 3.50.7 et la 3.44.6
 $sq = class_exists('SQLite3') ? (string) (SQLite3::version()['versionString'] ?? '') : '';
 $sain = version_compare($sq, '3.51.3', '>=') || (version_compare($sq, '3.50.7', '>=') && version_compare($sq, '3.51', '<')) || (version_compare($sq, '3.44.6', '>=') && version_compare($sq, '3.45', '<'));
