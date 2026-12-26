@@ -794,6 +794,26 @@ class Work:
         self.db.execute('UPDATE stations SET heures_debut=(SELECT MIN(annee) FROM hourly WHERE station_id=?) WHERE id=?', (sid, sid))
         return n
 
+    def ecarter_impossibles(self):
+        """ce qu'aucun appareil n'a pu mesurer (des capteurs belges ont écrit 160 °C en 2002-2004) est retiré avant le choix des stations et les normales"""
+        retires = {}
+        for sid, source, nom in self.db.execute('SELECT id, source, nom FROM stations').fetchall():
+            bornes = {**BORNES, **BORNES_DE.get(source, {})}
+            for annee, blob in self.db.execute('SELECT annee, blob FROM daily WHERE station_id=?', (sid,)).fetchall():
+                cols, n = dict(F.decode(blob)[1]), 0
+                for c, (bas, haut) in bornes.items():
+                    v = cols.get(c)
+                    if v and any(x is not None and not bas <= x <= haut for x in v):
+                        n += sum(1 for x in v if x is not None and not bas <= x <= haut)
+                        cols[c] = [x if x is None or bas <= x <= haut else None for x in v]
+                if n:
+                    self.db.execute('UPDATE daily SET blob=? WHERE station_id=? AND annee=?', (F.encode([(c, cols[c]) for c in DAILY_COLS if c in cols]), sid, annee))
+                    retires.setdefault(source, []).append((nom, annee, n))
+        for source, l in retires.items():
+            say(f'   • {source} : {sum(x[2] for x in l)} valeurs impossibles écartées ({", ".join(sorted({x[0] for x in l})[:8])})')
+        self.db.commit()
+        return retires
+
     def compute_scores(self):
         self.db.execute('DELETE FROM score')
         for (sid,) in self.db.execute('SELECT id FROM stations').fetchall():
@@ -897,6 +917,11 @@ def do_meteofrance(net, work, deps, years, hourly=False):
                 say(f'   • Météo-France horaire {dep} · {name} : {len(data)} stations')
             work.mark(step)
     work.db.commit()
+
+
+# ce qu'un appareil peut mesurer : dixièmes de °C (records du monde : −89,2 et 56,7) et de m/s ; plus serré là où des valeurs fausses ont été vues
+BORNES = {'TN': (-900, 570), 'TX': (-900, 570)}
+BORNES_DE = {'irm': {'TN': (-350, 430), 'TX': (-350, 430), 'FX': (0, 500)}}
 
 
 def check_days(name, days):
@@ -2776,10 +2801,12 @@ def main(argv=None):
                         print(f'::warning::{fn.__name__[3:]} sauté : {str(e).splitlines()[0]}', flush=True)
                     else:
                         raise
+            work.ecarter_impossibles()
             work.compute_scores()
         if 'europe' in kinds:
             say('1b. Les stations d’Europe (DWD, KNMI, DMI, MIDAS-Open, AEMET, IMGW, ČHMÚ, GHCN)')
             europe_done = europe_sources(net, work, years, a)
+            work.ecarter_impossibles()
             work.compute_scores()
         if 'socle' in kinds:
             say('2. Le socle : les meilleures stations, bien réparties')

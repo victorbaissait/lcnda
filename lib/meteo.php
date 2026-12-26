@@ -173,6 +173,8 @@ function meteo_row(array $block, int $i): ?array
     $row = ['tn' => $d($g('TN'), 0.1), 'tx' => $d($g('TX'), 0.1), 't' => $d($g('T'), 0.1), 'rr' => $d($g('RR'), 0.1), 'sn' => $g('SN'),
         'fx' => $g('FX') === null ? null : (int) round($g('FX') * 0.36), // 0,1 m/s → km/h
         'nn' => $g('NN'), 'ss' => $g('SS'), 'ww' => $g('WW')];
+    // une température qu'aucun thermomètre n'a pu lire (capteur en panne, dans un pack déjà téléchargé) reste inconnue : jamais « 1 600 °C »
+    foreach (['tn', 'tx', 't'] as $k) { if ($row[$k] !== null && ($row[$k] > 57 || $row[$k] < -90)) { $row[$k] = null; } }
     return array_filter($row, static fn($v) => $v !== null) ?: null;
 }
 

@@ -118,9 +118,11 @@ async function importPack(S, file = pack) {
                 $b = ['tn' => 1.0, 'tx' => 5.0, 'rr' => 0.0]; $db = meteo_complete($b, 43.646, 0.586, 1978, $i);
                 $k = ['tn' => 1.0, 'tx' => 5.0, 'rr' => 0.0, 'nn' => 40]; $dk = meteo_complete($k, 43.646, 0.586, 1978, $i);
                 $v = ['tn' => 1.0, 'tx' => 5.0]; $dv = meteo_complete($v, 43.646, 0.586, 1900, $i);
-                echo json_encode(compact('e', 'a', 'da', 'b', 'db', 'k', 'dk', 'v', 'dv'));`;
+                $x = meteo_row(['n' => 1, 'cols' => ['TN' => [120], 'TX' => [16000], 'RR' => [5]]], 0);
+                echo json_encode(compact('x', 'e', 'a', 'da', 'b', 'db', 'k', 'dk', 'v', 'dv'));`;
             const o = JSON.parse(execFileSync(phpPath, ['-r', code], { cwd: appRoot, env: envFor(dir), encoding: 'utf8' }));
             assert.ok(o.da.includes('rr') && o.da.includes('nn')); assert.equal(o.a.rr, o.e.rr); assert.equal(o.a.nn, o.e.nn); assert.equal(o.a.tn, 1, 'la température de la station reste');
+            assert.deepEqual(o.x, { tn: 12, rr: 0.5 }, 'un capteur en panne (1 600 °C) : la valeur reste inconnue');
             assert.deepEqual(o.db, ['nn']); assert.equal(o.b.rr, 0, 'la pluie notée par la station reste');
             assert.deepEqual([o.dk, o.k.nn], [[], 40]); assert.deepEqual([o.dv, Object.keys(o.v)], [[], ['tn', 'tx']]);
         });

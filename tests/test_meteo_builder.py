@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIX = os.path.join(ROOT, 'tests', 'fixtures', 'meteo')
@@ -90,6 +91,21 @@ class Sources(unittest.TestCase):
             d = B.parse_generic_daily(s.join(['DATE', 'DXT (C)', 'DNT (C)', 'DRR06_06 (mm)', 'DINS (Hours)']) + '\n' + s.join(['01.01.1947', '-1.5', '-6.2', '0.3', '2.5']) + '\n')
             self.assertEqual({k: v for k, v in d[19470101].items() if v is not None}, {'TN': -62, 'TX': -15, 'RR': 3, 'SS': 150})
         self.assertRegex(B.LU_DATASET_API, r'^https://data\.public\.lu/api/1/datasets/daily-meteorological-parameters-')
+
+    def test_valeurs_impossibles(self):
+        """160 °C (capteur belge en panne) : retiré ; le reste du jour, et une vraie canicule, restent"""
+        with tempfile.TemporaryDirectory() as d:
+            w = B.Work(os.path.join(d, 'stations.sqlite'))
+            meta = {'code': 'x1', 'nom': 'Essai', 'pays': 'BE', 'lat': 50.8, 'lon': 4.3, 'alt': 20}
+            w.add_daily('irm', meta, {20030806: {'TN': 180, 'TX': 16000, 'RR': 0}, 20190725: {'TN': 201, 'TX': 397, 'RR': 0}})
+            w.add_daily('meteofrance', {**meta, 'code': 'x2', 'pays': 'FR'}, {19850116: {'TN': -412, 'TX': -120}})
+            r = w.ecarter_impossibles()
+            self.assertEqual({s: sum(x[2] for x in l) for s, l in r.items()}, {'irm': 1})
+            lu = {y: dict(B.F.decode(b)[1]) for y, b in w.db.execute('SELECT annee, blob FROM daily')}
+            i, j, k = (date(2003, 8, 6) - date(2003, 1, 1)).days, (date(2019, 7, 25) - date(2019, 1, 1)).days, 15
+            self.assertEqual((lu[2003]['TN'][i], lu[2003]['TX'][i], lu[2003]['RR'][i]), (180, None, 0))
+            self.assertEqual((lu[2019]['TX'][j], lu[1985]['TN'][k]), (397, -412))
+            self.assertEqual(w.ecarter_impossibles(), {})
 
     def test_dwd_and_generic(self):
         dwd = B.parse_dwd_kl('STATIONS_ID;MESS_DATUM;QN_3;  FX;  FM;QN_4; RSK;RSKF; SDK;SHK_TAG;  NM; VPM;  PM; TMK; UPM; TXK; TNK; TGK;eor\n'
