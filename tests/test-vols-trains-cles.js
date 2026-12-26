@@ -227,6 +227,7 @@ echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             assert.ok(hits.filter(h => h.url.startsWith('/t/')).every(h => /^LCNDA-genealogie\//.test(h.ua)), 'User-Agent descriptif');
         });
         await t('🔄 migration : les anciennes copies en clair (Discogs, TMDb, Europeana, xeno-canto, NARA) passent chiffrées, puis disparaissent des réglages', async () => {
+            assert.match(fs.readFileSync(path.join(__dirname, '../lib/bootstrap.php'), 'utf8'), /\$pdo->exec\('PRAGMA secure_delete = ON'\)/, 'effacé = vraiment effacé du fichier, quel que soit le SQLite');
             fs.writeFileSync(path.join(tmp, 'genealogie-nara-cle.json'), JSON.stringify({key: 'NARAkey-DURAND-0123456789'}));
             const r = await php({
                 seed: `$pdo->exec("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT)"); $pdo->prepare('INSERT OR REPLACE INTO app_settings(key, value) VALUES(?, ?)')->execute(['genealogie-lot9-cles', json_encode(['eu' => '${EURO}', 'xc' => '${XC}'])]); $pdo->prepare('INSERT OR REPLACE INTO app_settings(key, value) VALUES(?, ?)')->execute(['genealogie-artist-keys', json_encode(['tmdb' => '${TMDB}'])]); return 1;`,

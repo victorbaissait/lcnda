@@ -140,7 +140,7 @@ require_once __DIR__ . '/settings.php';   // réglages de l'interface rangés da
 // afficherait « réponse illisible du serveur ». Les erreurs restent journalisées (visibles dans le Terminal).
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
-error_reporting(E_ALL);
+error_reporting(E_ALL & ~E_DEPRECATED); // ce qu'un PHP futur changera n'est pas une erreur : sinon une ligne au journal pour chaque ligne d'un tableau importé
 
 const DEFAULT_DB_PATH = DATA_DIR . '/genealogy.sqlite';
 
@@ -421,6 +421,9 @@ function db(): PDO
     }
     $pdo = $c;
     $pdo->exec('PRAGMA foreign_keys = ON');
+    // Ce qui est effacé ou remplacé (une clé, une page confidentielle) l'est vraiment dans le fichier. Certains SQLite le font d'eux-mêmes
+    // (celui de Debian), pas celui de l'app : on le demande à chaque ouverture.
+    $pdo->exec('PRAGMA secure_delete = ON');
     register_search_fold($pdo); // lc_fold(x) : recherche sans accents ni tirets (lib/text.php)
     // Une écriture qui trouve la base occupée attend jusqu'à 30 s (au lieu d'échouer) : utile quand plusieurs
     // processus PHP travaillent en même temps (relais) pendant une opération longue.
