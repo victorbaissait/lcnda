@@ -452,6 +452,23 @@ async function importPack(S, file = pack) {
                         assert.deepEqual(posts.filter(u => !/save_settings/.test(u)), []);
                     });
                 }
+                if (name === '390') await t('la phrase du jour : la neige qui tombe et celle qui est au sol, et rien ne reste en français dans une autre langue', async () => {
+                    const jours = [{tn: -8, tx: -3, rr: 3, sn: 3, nn: 90}, {tn: -8, tx: -3, rr: 0, sn: 40, nn: 10}, {tn: 1, tx: 2.5, rr: 6, sn: 2, nn: 100}, {tn: -2, tx: 4, rr: 0, nn: 10}, {tn: 12, tx: 18, rr: 3, nn: 80, fx: 62}];
+                    const dit = () => p.evaluate(L => L.map(day => { const x = window.LCNDA_EXT.meteo.look({day}); return `${x.title} | ${x.desc}`; }), jours);
+                    assert.deepEqual(await dit(), [
+                        'Il neigeait | −8 °C au matin, −3 °C l’après-midi, 3 cm de neige.', // il gelait toute la journée : pas de « mm de pluie »
+                        'Il faisait très froid | −8 °C au matin, −3 °C l’après-midi, ciel clair, 40 cm de neige.', // la neige est au sol, rien n'est tombé
+                        'Il neigeait | 1 °C au matin, 3 °C l’après-midi, 6 mm de pluie, 2 cm de neige.',
+                        'Froid mais ensoleillé | −2 °C au matin, 4 °C l’après-midi, ciel clair.',
+                        'Pluie faible | 12 °C au matin, 18 °C l’après-midi, 3 mm de pluie, vent fort (rafales à 62 km/h).']);
+                    await p.evaluate(() => window.LCNDA_I18N.setLang('en'));
+                    try {
+                        const en = await dit();
+                        assert.match(en[0], /\| −8 °C in the morning, −3 °C in the afternoon, Snow: 3 cm\.$/);
+                        assert.match(en[4], /3 mm of rain, strong wind \(gusts at 62 km\/h\)\.$/);
+                        for (const x of en) assert.doesNotMatch(x.split(' | ')[1], /au matin|après-midi|pluie|neige|ciel|vent/);
+                    } finally { await p.evaluate(() => window.LCNDA_I18N.setLang('fr')); }
+                });
                 if (name === '390') await t('[390] réglages sans défilement de côté', async () => {
                     await p.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'meteo'; A.setModule('maintenance'); });
                     await p.waitForSelector('.wx-settings'); await noScroll(p); await shot(p, 'meteo-reglages-390.png');

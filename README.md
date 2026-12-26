@@ -195,6 +195,11 @@ La fiche d'une espèce animale (🧰 Données → « 🐾 Espèces animales ») 
 Wikipédia (CC BY-SA 4.0), Wikimedia Commons (seulement CC0, domaine public, CC BY, CC BY-SA, avec auteur et licence) et GBIF
 (classification CC BY 4.0, observations CC0 et CC BY 4.0 seulement) : voir [docs/especes-animales.md](docs/especes-animales.md).
 
+La météo d’autrefois (paquets à télécharger, seulement si vous le demandez) vient de Météo-France (Licence Ouverte 2.0),
+de l’IRM / KMI et de MétéoSuisse (CC BY 4.0), de MeteoLux (CC0), de GHCN-Daily (NOAA), de 20CRv3 (NOAA / DOE, CC BY 4.0) et
+d’ERA5 (Copernicus, CC BY 4.0), lu en partie dans la copie libre du NCAR ([doi:10.5065/BH6N-5N20](https://doi.org/10.5065/BH6N-5N20)) ;
+le détail et les mentions sont dans l’app, « À propos des données » de la météo.
+
 L’alerte chaleur et gel des animaux demande les prévisions à [MET Norway](https://api.met.no/) (NLOD 2.0 et CC BY 4.0),
 seulement quand vous cliquez : la position du lieu choisi, arrondie à environ 1 km, et rien d’autre.
 

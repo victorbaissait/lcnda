@@ -34,7 +34,7 @@ ouverts que FranceArchives dépose sur data.gouv.fr.
 
 ## (A) Promis mais pas encore fini
 
-1. **🌦 Météo d'autrefois — le socle** (`meteo-socle.sqlite`, ≈ 550 Mo) : l'atelier « Données météo » tourne depuis le
+1. **🌦 Météo d'autrefois — le socle** (`meteo-socle.sqlite`, ≈ 2,3 Go) : l'atelier « Données météo » tourne depuis le
    26/11 à 19 h 31 (UTC) ; aucune version « meteo-donnees » n'existe encore, donc rien à installer. Idem pack Europe et
    compléments Copernicus.
 2. **🗺 Cartes OpenStreetMap hors ligne** : 6 régions fabriquées (Auvergne, Bourgogne, Centre, Île-de-France, Limousin,

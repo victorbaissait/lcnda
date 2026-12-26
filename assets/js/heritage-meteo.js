@@ -54,15 +54,27 @@
     const MONTHS_S = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
     const ymd = iso => String(iso || '').split('-').map(Number);
-    const weekday = iso => { const [y, m, d] = ymd(iso); return DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };
-    const dayLong = iso => { const [y, m, d] = ymd(iso); return `${d === 1 ? '1er' : d} ${MONTHS[m - 1]} ${y}`; };
-    const dayShort = (iso, year = true) => { const [y, m, d] = ymd(iso); return `${d === 1 ? '1er' : d} ${MONTHS_S[m - 1]}${year ? ' ' + y : ''}`; };
+    const weekday = iso => { if (!FR()) return dateIn(iso, {weekday: 'long'}); const [y, m, d] = ymd(iso); return DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };
+    const dayLong = iso => { if (!FR()) return dateIn(iso, {day: 'numeric', month: 'long', year: 'numeric'}); const [y, m, d] = ymd(iso); return `${d === 1 ? '1er' : d} ${MONTHS[m - 1]} ${y}`; };
+    const dayShort = (iso, year = true) => { if (!FR()) return dateIn(iso, {day: 'numeric', month: 'short', ...(year ? {year: 'numeric'} : {})}); const [y, m, d] = ymd(iso); return `${d === 1 ? '1er' : d} ${MONTHS_S[m - 1]}${year ? ' ' + y : ''}`; };
     const cap = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
     const num = v => String(v).replace('-', '−');
     const T = (c, s = settings(), unit = true) => { if (c == null) return '?'; const v = s.temp === 'f' ? c * 9 / 5 + 32 : c; return `${num(Math.round(v))}${unit ? (s.temp === 'f' ? ' °F' : ' °C') : '°'}`; };
     const dT = (c, s = settings()) => { const v = Math.abs(s.temp === 'f' ? c * 9 / 5 : c); return `${Math.round(v)} ${s.temp === 'f' ? '°F' : '°C'}`; };
     const R = (mm, s = settings()) => (s.rain === 'in' ? `${String(Math.round(mm / 25.4 * 100) / 100).replace('.', ',')} po` : `${String(Math.round(mm)).replace('.', ',')} mm`);
     const wind = kmh => (kmh == null ? '' : kmh < 15 ? 'vent faible' : kmh < 40 ? `vent ${kmh} km/h` : `vent fort (rafales à ${kmh} km/h)`);
+    // les dates de l'écran : comme on les écrit dans la langue choisie
+    const FR = () => (window.LCNDA_I18N?.lang || 'fr') === 'fr';
+    const dateIn = (iso, opts) => { const [y, m, d] = ymd(iso); return window.LCNDA_I18N.fmtDate(new Date(y, m - 1, d), opts); };
+    // Une phrase collée en français (« 12 °C au matin, 3 mm de pluie ») n'est pas trouvée par le dictionnaire : dans les autres langues, chaque morceau est demandé entier
+    const DIT = {
+        matin: (c, s, lever) => (FR() ? `${T(c, s)} au ${lever ? 'lever' : 'matin'}` : i18n('{t} °C au matin', {t: T(c, s).replace(/\s*°[CF]$/, '')}).replace('°C', s.temp === 'f' ? '°F' : '°C')),
+        midi: (c, s) => (FR() ? `${T(c, s)} l’après-midi` : i18n('{x} l’après-midi', {x: T(c, s)})),
+        pluie: (mm, s) => (FR() ? `${R(mm, s)} de pluie` : s.rain === 'in' ? `${i18n('Pluie')}: ${R(mm, s)}` : i18n('{r} mm de pluie', {r: Math.round(mm)})),
+        sec: clair => (FR() ? (clair ? 'ciel clair' : 'pas de pluie') : i18n('sans pluie')),
+        neige: cm => (FR() ? `${cm} cm de neige` : `${i18n('Neige')}: ${cm} cm`),
+        vent: kmh => (FR() ? wind(kmh) : kmh >= 40 ? i18n('vent fort (rafales à {a} km/h)', {a: kmh}) : i18n('vent {x} km/h', {x: kmh})),
+    };
     const EV_NOUN = {BIRT: 'Naissance', BAPM: 'Baptême', MARR: 'Mariage', DEAT: 'Décès', BURI: 'Inhumation', CENS: 'Recensement', TRAVEL: 'Départ'};
     const EV_OF = {BIRT: 'la naissance', BAPM: 'le baptême', MARR: 'le mariage', DEAT: 'le décès', BURI: 'l’inhumation', CENS: 'le recensement', TRAVEL: 'le départ', OTHER: 'l’événement'};
     const EV_PHRASE = {
@@ -80,7 +92,8 @@
     function look(r, s = settings()) {
         const d = r?.day || {}, ww = Number(d.ww) || 0, rr = Number(d.rr) || 0, nn = d.nn ?? 50, tn = d.tn, tx = d.tx;
         let icon = '☁️', title = 'Couvert', verb = 'le ciel était gris';
-        if ((ww & 8) || (d.sn > 0 && (tx ?? 5) < 3)) { icon = '🌨️'; title = 'Il neigeait'; verb = 'il neigeait'; }
+        // (« neige » peut être celle qui est au sol : il neigeait seulement si quelque chose est tombé ce jour-là)
+        if ((ww & 8) || (d.sn > 0 && rr >= 0.3 && (tx ?? 5) < 3)) { icon = '🌨️'; title = 'Il neigeait'; verb = 'il neigeait'; }
         else if (ww & 2) { icon = '⛈️'; title = 'Orage'; verb = 'il y avait de l’orage'; }
         else if (rr >= 10) { icon = '🌧️'; title = 'Pluie toute la journée'; verb = 'il pleuvait'; }
         else if (rr >= 2) { icon = '🌧️'; title = 'Pluie faible'; verb = 'il pleuvait un peu'; }
@@ -99,13 +112,13 @@
             return {icon, adj, title: i18n('Sans doute {temps}', {temps: i18n(adj)}), desc: tn != null && tx != null ? i18n(rr >= 2 ? 'Entre {a} et {b}, peut-être de la pluie.' : 'Entre {a} et {b}.', {a: T(tn, s, false).replace('°', ''), b: T(tx, s)}) : '', verb: `il faisait sans doute ${adj}`};
         }
         const parts = [];
-        if (tn != null) parts.push(`${T(tn, s)} au ${ww & 1 ? 'lever' : 'matin'}`);
-        if (tx != null) parts.push(`${T(tx, s)} l’après-midi`);
-        if (regional && rr >= 0.3) parts.push('il a plu dans la région');
-        else if (rr >= 0.3) parts.push(`${R(rr, s)} de pluie`);
-        else parts.push(nn < 25 && !(ww & 1) ? 'ciel clair' : 'pas de pluie');
-        if (d.sn > 0) parts.push(`${d.sn} cm de neige`);
-        const w = wind(d.fx); if (w && (d.fx < 15 || d.fx >= 40)) parts.push(w);
+        if (tn != null) parts.push(DIT.matin(tn, s, ww & 1));
+        if (tx != null) parts.push(DIT.midi(tx, s));
+        if (regional && rr >= 0.3) parts.push(i18n('il a plu dans la région'));
+        else if (rr >= 0.3) { if (!(d.sn > 0 && tx != null && tx <= 1)) parts.push(DIT.pluie(rr, s)); } // il gelait toute la journée : c'est tombé en neige, pas en pluie
+        else parts.push(DIT.sec(nn < 25 && !(ww & 1)));
+        if (d.sn > 0) parts.push(DIT.neige(d.sn));
+        const w = d.fx == null ? '' : DIT.vent(d.fx); if (w && (d.fx < 15 || d.fx >= 40)) parts.push(w);
         return {icon, title, desc: cap(parts.join(', ')) + '.', verb};
     }
     const momentT = r => (r?.moment?.t != null ? r.moment.t : r?.day?.tx ?? r?.day?.tn);
@@ -127,7 +140,7 @@
     const emptyText = r => outOfSpan(r) ? i18n(outOfSpan(r) > r.span.to ? 'Pas encore de météo pour {year} ici : les données installées couvrent ce lieu de {from} à {to}.' : 'Pas de météo pour {year} ici : les données installées couvrent ce lieu de {from} à {to}.', {year: String(outOfSpan(r)), from: String(r.span.from), to: String(r.span.to)}) : i18n(r.why === 'nodata' ? 'Les données météo ne sont pas installées.' : r.why === 'place' ? 'Le lieu n’a pas de coordonnées : place-le sur la carte pour avoir sa météo.'
         : r.why === 'date' ? 'La date n’est pas connue au jour près.'
         : r.why === 'out' ? 'Pas de météo pour ce lieu : aucune station connue à moins de 150 km dans les données installées (Réglages → 🌦 Météo d’autrefois : le pack Europe et les packs du monde ajoutent les autres pays).' : r.first ? 'Pas de relevé connu près d’ici avant {year} (première station : {name}).' : 'Pas de relevé connu près d’ici avant {year}.', {year: String(r.first?.year || 1836), name: r.first?.name || ''});
-    const sourcesLine = r => (r.sources || []).map(x => { const m = x.mention || x.nom || ''; return `${x.id === 'era5' && r.hours_source && r.reliability !== 'estimated' ? 'Heures : ' : ''}${m}${x.licence && !/Copernicus|20th/.test(m) ? ', ' + x.licence : ''}`; }).join(' · ');
+    const sourcesLine = r => (r.sources || []).map(x => { const m0 = x.mention || x.nom || '', m = FR() ? m0 : m0.replace(' — copie du NCAR (', ' — NCAR ('); return `${x.id === 'era5' && r.hours_source && r.reliability !== 'estimated' ? `${i18n('Heures')}${FR() ? ' :' : ':'} ` : ''}${m}${x.licence && !/Copernicus|20th/.test(m) ? ', ' + x.licence : ''}`; }).join(' · ');
     const shown = (r, s = settings()) => r && r.ok && (r.reliability !== 'coarse' || s.coarse);
 
     /* ═════════════════ M1 : la pastille sur la fiche ═════════════════ */
@@ -233,29 +246,38 @@
     function dayHtml(r, s = settings(), {compact = false} = {}) {
         if (!r.ok) return (A().empty ? A().empty(emptyText(r), {icon: '🌦'}) : esc(emptyText(r))) + (r.alt ? `<dl class="wx-kv"><dt>Ton lieu</dt><dd>${esc(`${r.alt.from === 'carte' ? '≈ ' : ''}${metres(r.alt.m)}${r.alt.from === 'carte' ? ' (carte du relief)' : ''}`)}</dd></dl>` : '');
         const lk = look(r, s), parts = [];
-        parts.push(`<div class="wx-say"><span class="wx-big" aria-hidden="true">${lk.icon}</span><p><b>${esc(lk.title)}.</b>${s.phrase ? `<br>${esc(lk.desc)}` : ''}</p></div>`);
+        parts.push(`<div class="wx-say"><span class="wx-big" aria-hidden="true">${lk.icon}</span><p><b>${esc(i18n(lk.title))}.</b>${s.phrase ? `<br>${esc(lk.desc)}` : ''}</p></div>`);
         if (r.hours?.length) {
             parts.push(`<div class="wx-cols">${r.hours.map(h => { const on = r.moment?.kind === 'hour' && r.moment.h === h.h; const hl = look({day: {tn: h.t, tx: h.t, rr: h.rr, nn: h.nn, ww: h.ww}}, s);
                 return `<div class="${on ? 'is-on' : ''}"><small>${esc(MOMENTS[h.h] || '')} · ${h.h} h</small><span class="wx-i" aria-hidden="true">${hl.icon}</span><span class="wx-d">${esc(T(h.t, s))}</span><span class="wx-e">${esc(R(h.rr || 0, s))}${h.fx != null ? `<br>vent ${h.fx} km/h` : ''}</span></div>`; }).join('')}</div>`);
         }
-        if (r.time?.label) parts.push(`<div class="wx-ok">✓ Compris : ${esc(r.time.label)}${r.moment?.kind === 'hour' ? ` → valeur la plus proche : ${esc(r.moment.label)}${r.hours?.length ? ' (en bleu)' : ''}` : ' — avant 1940 : la journée seulement'}.</div>`);
+        if (r.time?.label && !FR()) parts.push(`<div class="wx-ok">✓ ${esc(i18n('Compris'))} : ${esc(r.time.label.replace(/, (.+?) ≈ /, (m, z) => `, ${i18n(z)} ≈ `))}${r.moment?.kind === 'hour' ? ` → ${esc(r.moment.label)}` : ''}</div>`);
+        else if (r.time?.label) parts.push(`<div class="wx-ok">✓ Compris : ${esc(r.time.label)}${r.moment?.kind === 'hour' ? ` → valeur la plus proche : ${esc(r.moment.label)}${r.hours?.length ? ' (en bleu)' : ''}` : ' — avant 1940 : la journée seulement'}.</div>`);
         if (s.normal && r.normal && r.normal.anomaly != null) {
             const a = r.normal.anomaly, near = Math.abs(a) < 1;
             const where = r.station?.short ? ` à ${r.station.short}` : '';
-            parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span>${near ? '<b>Proche de la normale</b>' : `<b>${esc(i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b>`} ${MONTHS[r.normal.month - 1] && /^[aeiouéo]/.test(MONTHS[r.normal.month - 1]) ? 'd’' : 'de '}${esc(MONTHS[r.normal.month - 1])} ${esc(r.normal.period)}${esc(where)} (min. ${esc(T(r.normal.tn, s))}, max. ${esc(T(r.normal.tx, s))}).</span></div>`);
+            if (!FR()) parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span><b>${esc(near ? i18n('Proche de la normale') : i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b> — ${esc([r.station?.short, `${i18n(MONTHS[r.normal.month - 1])} ${r.normal.period}`].filter(Boolean).join(', '))} (min. ${esc(T(r.normal.tn, s))}, max. ${esc(T(r.normal.tx, s))}).</span></div>`);
+            else parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span>${near ? '<b>Proche de la normale</b>' : `<b>${esc(i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b>`} ${MONTHS[r.normal.month - 1] && /^[aeiouéo]/.test(MONTHS[r.normal.month - 1]) ? 'd’' : 'de '}${esc(MONTHS[r.normal.month - 1])} ${esc(r.normal.period)}${esc(where)} (min. ${esc(T(r.normal.tn, s))}, max. ${esc(T(r.normal.tx, s))}).</span></div>`);
         }
         if (s.plus && r.plus) parts.push(plusHtml(r, s, {compact}));
         if (!compact) {
-            const rows = [['Fiabilité', badge(r)]];
+            const rows = [['Fiabilité', badge(r)]], chezToi = r.alt ? `${r.alt.from === 'carte' ? '≈ ' : ''}${metres(r.alt.m)}` : '';
+            if (!FR()) {
+                if (r.station) rows.push(['Station', esc(`${r.station.name} · ${Math.round(r.station.km)} km${r.station.alt != null ? `, ${metres(r.station.alt)}` : ''}${chezToi ? ` — ${i18n('Ton lieu')} : ${chezToi}` : ''}`)]);
+                else if (chezToi) rows.push([i18n('Ton lieu'), esc(chezToi)]);
+                if (r.cell) rows.push([i18n('Carreau {x}', {x: ''}).trim(), esc(`${r.cell.source === '20cr' ? '20CR, ≈ 100 km' : 'ERA5, ≈ 30 km'} · ${Math.round(r.cell.km)} km`)]);
+                if (r.hours_source) rows.push([i18n('Heures'), esc(r.hours_source.replace(/carreau |^station /g, ''))]);
+            } else {
             if (r.station) rows.push(['Station', esc(`${r.station.name} · à ${Math.round(r.station.km)} km${r.station.alt != null ? `, ${metres(r.station.alt)}` : ''}${r.alt ? ` — ton lieu ${r.alt.from === 'carte' ? '≈ ' : ''}${metres(r.alt.m)}` : ''}`)]);
             else if (r.alt) rows.push(['Ton lieu', esc(`${r.alt.from === 'carte' ? '≈ ' : ''}${metres(r.alt.m)}${r.alt.from === 'carte' ? ' (carte du relief)' : ''}`)]);
             if (r.cell) rows.push(['Carreau', esc(`${r.cell.source === '20cr' ? '20CR, ≈ 100 km' : 'ERA5, ≈ 30 km'} · centre à ${Math.round(r.cell.km)} km`)]);
             if (r.hours_source) rows.push(['Heures', esc(r.hours_source)]);
+            }
             parts.push(`<dl class="wx-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`);
             if (r.around?.length) parts.push(`<span class="wx-lab">3 jours avant · 3 jours après</span><div class="wx-strip">${r.around.map(a => { const al = look({day: a.day || {}}, s);
                 return `<div class="${a.on ? 'is-on' : ''}"><small>${esc(dayShort(a.date, false))}</small><span class="wx-i" aria-hidden="true">${a.day ? al.icon : '·'}</span>${a.day?.tx != null ? esc(T(a.day.tx, s, false)) : '—'}</div>`; }).join('')}</div>`);
         } else {
-            parts.push(`<div class="wx-fold-meta">${badge(r)}<span class="muted">${esc([r.station ? `${r.station.short}, ${Math.round(r.station.km)} km` : '', r.normal?.anomaly != null && Math.abs(r.normal.anomaly) >= 1 ? `${dT(r.normal.anomaly, s)} ${r.normal.anomaly < 0 ? 'sous' : 'au-dessus de'} la normale` : ''].filter(Boolean).join(' · '))}</span></div>`);
+            parts.push(`<div class="wx-fold-meta">${badge(r)}<span class="muted">${esc([r.station ? `${r.station.short}, ${Math.round(r.station.km)} km` : '', r.normal?.anomaly != null && Math.abs(r.normal.anomaly) >= 1 ? i18n(r.normal.anomaly < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(r.normal.anomaly, s)}) : ''].filter(Boolean).join(' · '))}</span></div>`);
         }
         const cx = !compact && !kiosk() && ext.connexions && ext.connexions.enabled?.() !== false ? `<button type="button" class="link-button" data-wx-cxtake>🧺 ${esc(i18n('Au panier'))}</button><button type="button" class="link-button" data-wx-cxput>📍 ${esc(i18n('Mettre dans…'))}</button>` : '';
         parts.push(`<div class="wx-links">${cx}${compact ? `<button type="button" class="link-button" data-wx-full="${Number(r.event_id) || ''}">Tout le détail…</button>` : ''}<button type="button" class="link-button" data-wx-about>↗ Source</button><button type="button" class="link-button" data-wx-map>🗺 Voir sur la carte</button>${r.place_id && !kiosk() && !compact ? `<button type="button" class="link-button" data-wx-place-edit="${Number(r.place_id)}">⛰ Altitude du lieu</button>` : ''}${r.event_id ? `<button type="button" class="icon-button wx-more" data-wx-more title="Plus d’actions" aria-label="Plus d’actions">⋯</button>` : ''}</div>`);
@@ -310,8 +332,8 @@
         try { if (!r) r = (await api('meteo_event', {id})).result; }
         catch (e) { dlg.querySelector('[data-wx-body]').innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); return; }
         const s = settings();
-        const what = `${r.type || 'Événement'}${r.who ? ' ' + deNom(r.who) : ''}`;
-        dlg.querySelector('[data-wx-eye]').textContent = `${i18n('🌦 MÉTÉO D’AUTREFOIS')} · ${i18n(what).toUpperCase()}`;
+        const what = FR() ? `${r.type || 'Événement'}${r.who ? ' ' + deNom(r.who) : ''}` : [i18n(r.type || 'Événement'), r.who].filter(Boolean).join(' · ');
+        dlg.querySelector('[data-wx-eye]').textContent = `${i18n('🌦 MÉTÉO D’AUTREFOIS')} · ${what.toUpperCase()}`;
         dlg.querySelector('[data-wx-title]').textContent = r.date ? `${cap(weekday(r.date))} ${dayLong(r.date)}${r.place ? ' · ' + r.place : ''}` : (r.place || 'Météo');
         const body = dlg.querySelector('[data-wx-body]');
         body.innerHTML = dayHtml(r, s);
@@ -333,7 +355,7 @@
     const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
     function factsOf(r, s = settings()) {
         const lk = look(r, s), d = r.day || {}, out = [], url = (r.sources || []).map(x => x.url).find(Boolean) || '', src = sourcesLine(r);
-        out.push({label: i18n('Le temps'), value: `${lk.icon} ${lk.title}. ${lk.desc}`.trim()});
+        out.push({label: i18n('Le temps'), value: `${lk.icon} ${i18n(lk.title)}. ${lk.desc}`.trim()});
         if (d.tn != null) out.push({label: i18n('Température la plus basse'), value: T(d.tn, s)});
         if (d.tx != null) out.push({label: i18n('Température la plus haute'), value: T(d.tx, s)});
         if (d.rr != null) out.push({label: i18n('Pluie'), value: R(d.rr, s)});
@@ -446,9 +468,24 @@
     }
 
     /* ═════════════════ M10 : à propos des données ═════════════════ */
+    // les lignes du serveur sont en français : dans les autres langues, elles sont redites avec des mots du dictionnaire (les mentions et les licences gardent leur texte officiel)
+    const ABOUT_OF = {meteofrance: 'FR', meteoswiss: 'CH', irm: 'BE', meteolux: 'LU', dwd: 'DE', knmi: 'NL', dmi: 'DK', midas: 'GB', aemet: 'ES', imgw: 'PL', chmi: 'CZ'};
+    function aboutRow(x) {
+        const pays = c => window.LCNDA_I18N.pays?.(c, c) || c, o = {...x};
+        if (ABOUT_OF[x.id]) { o.what = `${i18n('Stations')} : ${pays(ABOUT_OF[x.id])}, ${i18n('chaque jour')}`; o.nom = x.nom.replace(/\s*\([^)]*\)$/, ''); }
+        else if (x.id === 'era5') o.what = i18n('Estimé (carreau ≈ 30 km)');
+        else if (x.id === '20cr') o.what = i18n('Reconstitution grossière (≈ 100 km)');
+        else if (x.id === 'copdem') o.what = `${i18n('Altitude')} (≈ 1 km)`;
+        o.years = String(x.years).replace(/ ; heures depuis (\d{4})/, (m, y) => ` · ${i18n('Heures')} : ${y} → `);
+        o.in = x.countries?.length ? `${i18n('Socle')} : ${x.countries.map(pays).join(', ')}` : String(x.in).replace(/\s*\([^)]*\)/g, '').split(' · ').map(v => i18n(v)).join(' · ');
+        const [lic, copie] = String(x.licence).split(' ; lu en partie dans la copie du NCAR : ');
+        o.licence = x.id === 'normals' ? '' : i18n(lic) !== lic ? i18n(lic) : lic.replace(/\s*[(—].*$/, '') + (copie ? ` ; ${copie}` : '');
+        return o;
+    }
     async function openAbout() {
         let d = {sources: []};
         try { d = await api('meteo_about'); } catch (_) {}
+        if (!FR()) d.sources = d.sources.map(aboutRow);
         const rows = d.sources.map(x => `<tr><td>${esc(x.nom)}</td><td>${esc(x.what)}</td><td>${esc(x.years)}</td><td>${esc(x.in)}${x.installed?.length ? ` ${UI().badge ? UI().badge('Installé', 'green') : ''}` : ''}</td><td class="wx-lic">${esc(x.licence)}${x.mention ? ` — « ${esc(x.mention)} »` : ''}</td></tr>`).join('');
         const body = `<div class="wx-scroll"><table class="data-table wx-tbl"><thead><tr><th>Source</th><th>Ce qu’elle donne</th><th>Années</th><th>Dans</th><th>Licence et mention</th></tr></thead><tbody>${rows}</tbody></table></div>
             ${UI().notice ? UI().notice('warn', 'Une météo ancienne reste une estimation : elle aide à imaginer la journée, elle ne remplace pas ce que dit l’acte ou un journal de l’époque.') : ''}
@@ -537,16 +574,16 @@
     /* ═════════════════ M5 : les réglages (Réglages → 🌦 Météo d'autrefois) ═════════════════ */
     const SEG = (key, val, opts) => `<span class="segmented wx-seg" role="group">${opts.map(([v, l]) => `<button type="button" class="${val === v ? 'is-active' : ''}" aria-pressed="${val === v}" data-wx-set="${key}" data-wx-val="${esc(v)}">${esc(l)}</button>`).join('')}</span>`;
     const fmtSize = b => (b >= 1e9 ? `${String(Math.round(b / 1e8) / 10).replace('.', ',')} Go` : b >= 1e6 ? `${Math.round(b / 1e6)} Mo` : `${Math.max(1, Math.round(b / 1e3))} Ko`);
-    const PACKS = [['socle', 'Socle', '1836 à 2025 · France, Belgique, Suisse, Luxembourg · ≈ 300 stations chaque jour, 4 heures par jour depuis 1940 · ≈ 550 Mo'],
-        ['complet', 'Pack complet', 'Toutes les stations (≈ 14 700), heure par heure depuis 1950 · ≈ 3 Go'],
+    const PACKS = [['socle', 'Socle', '1836 à 2025 · France, Belgique, Suisse, Luxembourg · ≈ 300 stations chaque jour, 4 heures par jour depuis 1940 · ≈ 2,3 Go'],
+        ['complet', 'Pack complet', 'Toutes les stations (≈ 14 700), heure par heure depuis 1950 · ≈ 1,7 Go'],
         ['europe', 'Pack Europe', 'Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe · ≈ 1,5 à 3,5 Go'],
         // les packs du monde (NOAA GHCN-Daily) : un par continent, les plus longues séries bien réparties, chaque jour (températures, pluie, neige)
         ['monde-amerique-nord', 'Amérique du Nord', '≈ 2 500 stations (États-Unis, Canada, Mexique, Amérique centrale, Caraïbes, Groenland) · ≈ 300 Mo'],
         ['monde-amerique-sud', 'Amérique du Sud', '≈ 400 stations · ≈ 15 Mo'],
         ['monde-afrique', 'Afrique', '≈ 600 stations · ≈ 25 Mo'],
-        ['monde-asie', 'Asie', '≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) · ≈ 100 Mo'],
-        ['monde-oceanie', 'Océanie', '≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) · ≈ 50 Mo'],
-        ['monde-europe', 'Europe (hors pack Europe)', '≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) · ≈ 80 Mo'],
+        ['monde-asie', 'Asie', '≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) · ≈ 130 Mo'],
+        ['monde-oceanie', 'Océanie', '≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) · ≈ 65 Mo'],
+        ['monde-europe', 'Europe (hors pack Europe)', '≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) · ≈ 110 Mo'],
         // les compléments Copernicus (scripts/meteo/meteo_plus.py) : facultatifs, chacun s'installe à part (France, Belgique, Suisse, Luxembourg)
         ['plus-neige', 'Neige et températures fines', 'ERA5-Land : neige au sol, neige tombée, min. et max. sur des carreaux de ≈ 9 km · 1950 → · ≈ 150 à 300 Mo'],
         ['plus-cerra', 'Températures très fines', 'CERRA : min. et max. sur des carreaux de ≈ 5,5 km · 1985 → 2021 · ≈ 300 à 600 Mo'],
@@ -580,7 +617,7 @@
                 const head = k === 'monde-amerique-nord' ? `<div class="wx-data-head"><b>${esc(i18n('Le reste du monde'))}</b><small>${esc(i18n('Un pack par continent (NOAA GHCN-Daily) : chaque jour, températures, pluie et neige des plus longues séries. Là où les stations sont rares, la plus proche jusqu’à 150 km.'))}</small></div>`
                     : k === 'plus-neige' ? `<div class="wx-data-head"><b>${esc(i18n('Compléments Copernicus (facultatifs)'))}</b><small>${esc(i18n('Chacun s’installe à part et s’ajoute au détail d’un jour : neige, ressenti, rivière, températures plus fines, relevés d’avant 1836. France, Belgique, Suisse, Luxembourg (les relevés anciens : toute l’Europe).'))}</small></div>` : '';
                 const plusSrc = isPlus(k) && PLUS_SRC[k] ? `<small class="wx-plus-src">${esc(i18n('Source : {s} · {l} · citation demandée', {s: PLUS_SRC[k][0], l: i18n(PLUS_LIC[k] || 'CC BY 4.0')}))} <a href="${esc(PLUS_SRC[k][1])}" target="_blank" rel="noopener">${esc(i18n('↗ source'))}</a></small>` : '';
-                const desc = on ? `${isWorld(k) && f.station_countries?.length ? `${A().plural(f.station_countries.length, 'pays', 'pays')} · ` : ''}${k === 'europe' && f.station_countries?.length ? `Stations : ${f.station_countries.map(countryName).join(', ')} · ` : ''}${k === 'europe' && f.c20?.n ? `20CR ${f.c20.a}–${f.c20.b} (toute l’Europe) · ` : ''}${f.stations ? A().plural(f.stations, 'station') : ''}${f.cells ? ` · ${A().plural(f.cells, 'carreau', 'carreaux')}` : ''}${f.from ? ` · ${f.from} → ${f.to}` : ''}${f.hours_from ? ` · heures depuis ${f.hours_from}` : ''}${f.relief ? ` · altitudes : ${A().plural(f.relief, 'carré')} de 1°${f.relief_countries?.length ? ` (${f.relief_countries.map(countryName).join(', ')})` : ''}` : ''} · ${fmtSize(f.size)}${f.fixture ? ' · jeu d’essai fabriqué' : ''}` : sub;
+                const desc = on ? `${isWorld(k) && f.station_countries?.length ? `${A().plural(f.station_countries.length, 'pays', 'pays')} · ` : ''}${k === 'europe' && f.station_countries?.length ? `Stations : ${f.station_countries.map(countryName).join(', ')} · ` : ''}${k === 'europe' && f.c20?.n ? `20CR ${f.c20.a}–${f.c20.b} (toute l’Europe) · ` : ''}${f.stations ? A().plural(f.stations, 'station') : ''}${f.cells ? ` · ${A().plural(f.cells, 'carreau', 'carreaux')}` : ''}${f.from ? ` · ${f.from} → ${f.to}` : ''}${f.hours_from ? ` · heures depuis ${f.hours_from}` : ''}${f.relief ? ` · ${FR() ? `altitudes : ${A().plural(f.relief, 'carré')} de 1°` : `${i18n('Altitude')}: ${A().plural(f.relief, 'carré')} (1°)`}${f.relief_countries?.length ? ` (${f.relief_countries.map(countryName).join(', ')})` : ''}` : ''} · ${fmtSize(f.size)}${f.fixture ? ' · jeu d’essai fabriqué' : ''}` : sub;
                 const desc1 = desc.replace(/^ · /, '');
                 const acts = on ? (f.removable ? `<button type="button" class="button small secondary" data-wx-remove="${k}">🗑 Supprimer le pack</button>` : '')
                     : dlActs(k);

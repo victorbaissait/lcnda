@@ -1581,7 +1581,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-donnees-accueil.js?v=12" defer></script><!-- 📊 Récap des données et la question en français : Listes → 🧰 Données et l’onglet 📊 Données (un seul écran) -->
 <script src="assets/js/app-donnees-onglet.js?v=4" defer></script><!-- 📊 l’onglet Données : on y reste (thèmes, listes réunies, listes), sa colonne de gauche, ranger / masquer les thèmes -->
 <script src="assets/js/app-donnees-plus.js?v=22" defer></script><!-- 📊 Données, en plus : ⚙ Organiser le récap, Réglages → 📊 Données, ⭐ 🕘 🆕 💾 📊 👤 🕳 📝 ➕ ⚠️ 🔎 📶 -->
-<script src="assets/js/app-donnees-plus-outils.js?v=13" defer></script><!-- ⚖️ 🗺 🕳 📖 📜 📄 🎞 🔗 💽 🕰 -->
+<script src="assets/js/app-donnees-plus-outils.js?v=14" defer></script><!-- ⚖️ 🗺 🕳 📖 📜 📄 🎞 🔗 💽 🕰 -->
 <script src="assets/js/app-autour-lieu.js?v=4" defer></script><!-- 🗺 Tout autour d’un lieu : données, ma famille ou les deux ; carte | tableau | dans le temps | comparer, 🖨 fiche (📊 Données et 🔍 Recherche) -->
 <script src="assets/js/app-listes-personnes.js?v=5" defer></script>
 <script src="assets/js/app-listes-perso-core.js?v=2" defer></script>
@@ -2179,7 +2179,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-widgets-nouveaux.js?v=3" defer></script><!-- 🧩 dix nouveaux widgets du tableau de bord : records, nom du jour, ancêtres près d’ici, souvenir, journal, cousinade, budget, colis, compte à rebours, livre (lib/widgets_nouveaux.php) -->
 <script src="assets/js/heritage-widgets-nouveaux2.js?v=4" defer></script><!-- 🧩 douze widgets de plus : village du jour, signature, lettre, maison, édifice, métier, œuvre, cousin du jour, ce jour-là dans l’histoire, ce mois-ci autrefois, sépultures à visiter, à lire à voir (lib/widgets_nouveaux2.php) -->
 <script src="assets/js/heritage-widgets-nouveaux3.js?v=3" defer></script><!-- 🧩 nouveaux widgets (2ᵉ moitié des 24) : enquêtes, transcription, courriers, visite aux archives, portraits, lieux à photographier, variantes, panier, question aux proches, actes, fiches bientôt montrables, partages (lib/widgets_nouveaux3.php) -->
-<script src="assets/js/heritage-meteo.js?v=25" defer></script>
+<script src="assets/js/heritage-meteo.js?v=26" defer></script>
 <script src="assets/js/heritage-elections.js?v=6" defer></script>
 <script src="assets/js/heritage-gov.js?v=5" defer></script>
 <script src="assets/js/heritage-bases-officielles.js?v=7" defer></script>
@@ -2188,7 +2188,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-histoire.js?v=7" defer></script>
 <script src="assets/js/heritage-monde-contexte.js?v=3" defer></script>
 <script src="assets/js/heritage-prix-europe.js?v=3" defer></script>
-<script src="assets/js/heritage-terre-quotidien.js?v=8" defer></script>
+<script src="assets/js/heritage-terre-quotidien.js?v=9" defer></script>
 <script src="assets/js/heritage-commune-plus.js?v=6" defer></script>
 <script src="assets/js/heritage-lieux-patrimoine.js?v=6" defer></script>
 <script src="assets/js/heritage-metiers-rivieres.js?v=9" defer></script>

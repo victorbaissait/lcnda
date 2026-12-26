@@ -215,16 +215,17 @@ def un_champ(base, dossier, code, y, m, I, J, dit=False):
     return out
 
 
-def mois_par_mois(base, voulus, lats, lons, ouvriers=16, avance=4, dit=False):
+def mois_par_mois(base, voulus, lats, lons, ouvriers=16, avance=4, dit=False, champs=None):
     """les mois voulus, dans l'ordre : (année, mois, {variable: heures × points}, None) ou (année, mois, None, pourquoi) quand un mois manque.
-    Chaque champ est lu par un autre ouvrier ; les mois suivants sont déjà en route pendant qu'on range celui-ci"""
+    Chaque champ est lu par un autre ouvrier ; les mois suivants sont déjà en route pendant qu'on range celui-ci.
+    <champs> : seulement ceux-là (« sf » : la neige), sinon tous"""
     I, J = indices(lats, lons)
     with multiprocessing.get_context('spawn').Pool(ouvriers) as eq:
         reste, file = iter(voulus), collections.deque()
 
         def lance(n):
             for y, m in itertools.islice(reste, n):
-                file.append((y, m, {k: [eq.apply_async(un_champ, (base, d, c, y, m, I, J, dit)) for d, c in L] for k, L in CHAMPS.items()}))
+                file.append((y, m, {k: [eq.apply_async(un_champ, (base, d, c, y, m, I, J, dit)) for d, c in L] for k, L in CHAMPS.items() if not champs or k in champs}))
         lance(avance)
         while file:
             y, m, R = file.popleft()

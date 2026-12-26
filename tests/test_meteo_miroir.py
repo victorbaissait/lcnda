@@ -220,6 +220,43 @@ class Miroir(unittest.TestCase):
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_neige_en_cm(self):
+        """les années rangées avant avaient la neige en cm d'eau (2 mm d'eau → 0) : elle seule est relue, une fois ; si elle ne redonne pas l'ancienne valeur, rien n'est écrit"""
+        tmp = tempfile.mkdtemp(prefix='meteo-miroir-db-')
+        try:
+            self.lance(tmp)
+            db = sqlite3.connect(os.path.join(tmp, 'rea.sqlite'))
+            lit = lambda: {g: F.decode(b)[1] for g, b in db.execute('SELECT grid_id, blob FROM grid_daily').fetchall()}
+            bon = lit()
+            self.assertEqual({c['SN'][0] for c in bon.values()}, {2})
+
+            def avant(jour2):
+                for g, c in bon.items():
+                    db.execute('UPDATE grid_daily SET blob=? WHERE grid_id=?', (F.encode(list(dict(c, SN=[0, jour2] + [0] * 29).items())), g))
+                db.execute("DELETE FROM meta WHERE key='neige-2001'")
+                db.commit()
+            avant(0)
+            self.lance(tmp)
+            self.assertEqual(lit(), bon, 'la neige est revenue en cm, le reste n’a pas bougé')
+            self.assertEqual(db.execute("SELECT value FROM meta WHERE key='neige-2001'").fetchone()[0], 'cm')
+            Serveur.demandes.clear()
+            self.lance(tmp)
+            self.assertEqual(sum(Serveur.demandes), 0, 'déjà relue : rien n’est redemandé')
+            avant(3)  # 3 cm d'eau le 2 janvier, alors que la copie n'en a pas : quelque chose ne va pas
+            with self.assertRaises(B.Stop) as e:
+                self.lance(tmp)
+            self.assertIn('ne correspond pas', str(e.exception))
+            self.assertEqual({c['SN'][1] for c in lit().values()}, {3}, 'rien n’a été écrit')
+            # sans la copie : au moment de ranger le pack, la même unité que les autres années
+            pack = sqlite3.connect(':memory:')
+            pack.executescript(F.SCHEMA)
+            B.merge_grid(db, pack, 'era5')
+            self.assertEqual({F.decode(b)[1]['SN'][1] for (b,) in pack.execute('SELECT blob FROM grid_daily')}, {30})
+            pack.close()
+            db.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_mois_absent(self):
         """une année que la copie n'a pas : rien n'est inventé, l'année reste à faire"""
         tmp = tempfile.mkdtemp(prefix='meteo-miroir-db-')
@@ -234,7 +271,7 @@ class Miroir(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
-F_SN = round(0.002 * 1000 / 10)  # 2 mm d'eau en un jour, comme l'écrit era5_write_year (v × 24 h × 1000 / 10)
+F_SN = 2  # 2 mm d'eau en un jour ≈ 2 cm de neige fraîche
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)

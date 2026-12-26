@@ -4,7 +4,7 @@
 Mode d'emploi pas à pas, en français simple : docs/METEO.md. En bref :
 
     python3 scripts/meteo/build-meteo.py --test        # essai rapide : le Gers (32) et une seule année (≈ 5 minutes)
-    python3 scripts/meteo/build-meteo.py socle         # le socle livré avec l'app (≈ 550 Mo, plusieurs heures)
+    python3 scripts/meteo/build-meteo.py socle         # le socle (≈ 2,3 Go, plusieurs heures)
     python3 scripts/meteo/build-meteo.py complet       # le pack complet (≈ 3 Go, une nuit ou plus)
     python3 scripts/meteo/build-meteo.py europe        # le pack Europe (≈ 2 Go, une nuit ou plus)
     python3 scripts/meteo/build-meteo.py tout          # les trois
@@ -72,7 +72,7 @@ IRM_DAILY_SORTED = IRM_DAILY + '&sortBy={sort}'
 IRM_DAILY_YEAR = IRM_WFS + '?service=WFS&version=2.0.0&request=GetFeature&typenames=aws:aws_1day&outputFormat=csv&CQL_FILTER={cql}'
 IRM_FIRST_YEAR = 1995
 # MeteoLux : Luxembourg-Findel (data.public.lu, CC0)
-LU_DATASET_API = 'https://data.public.lu/api/1/datasets/climatological-daily-data-luxembourg-findel/'
+LU_DATASET_API = 'https://data.public.lu/api/1/datasets/daily-meteorological-parameters-luxembourg-findel-airport-wmo-id-06590/'
 LU_FINDEL = ('Luxembourg – Findel', 49.6266, 6.2045, 376.0)
 # Copernicus DEM GLO-90 (altitudes, carrés de 1° en GeoTIFF « COG » sur AWS Open Data ; absents en pleine mer)
 COPDEM_URL = 'https://copernicus-dem-90m.s3.amazonaws.com/{name}/{name}.tif'
@@ -335,11 +335,42 @@ def parse_meteoswiss_meta(text):
     return out
 
 
-CH_COLS = {'tre200dn': ('TN', 10), 'tre200dx': ('TX', 10), 'rre150d0': ('RR', 10), 'sre000d0': ('SS', 1), 'nto000d0': ('NN', 1), 'hto000d0': ('SN', 1), 'fkl010d1': ('FX', 10)}
+# Un code de MétéoSuisse = la grandeur (t température, r pluie, s soleil, n nuages, h neige au sol, f vent), la série (« re », « to », « kl » : relevée ;
+# « hs » : homogénéisée), la hauteur, puis la période (dn le plus bas du jour, dx le plus haut, d0 et d1 le jour). Les fichiers ont changé de série (« tre200dn »
+# n'y est plus) : une colonne n'est donc plus cherchée sous un seul nom, elle est reconnue à son code ET à l'unité que donne la liste officielle.
+CH_COLS = {  # colonne du pack : (la forme du code, le code relevé — pris d'abord —, {unité: facteur})
+    'TN': (r't[a-z]{2}200dn', 'tre200dn', {'°c': 10}), 'TX': (r't[a-z]{2}200dx', 'tre200dx', {'°c': 10}), 'RR': (r'r[a-z]{2}150d0', 'rre150d0', {'mm': 10}),
+    'SS': (r's[a-z]{2}000d0', 'sre000d0', {'min': 1, 'h': 60}), 'NN': (r'n[a-z]{2}000d0', 'nto000d0', {'%': 1}), 'SN': (r'h[a-z]{2}000d0', 'hto000d0', {'cm': 1}),
+    'FX': (r'f[a-z]{2}010d1', 'fkl010d1', {'m/s': 10})}
 
 
-def parse_meteoswiss_daily(text):
-    """CSV quotidien NBCN (nouveau format « ogd-nbcn_gve_d_historical.csv » ; aussi l'ancien « stn time … ») → {AAAAMMJJ: valeurs}"""
+def parse_meteoswiss_params(text):
+    """la liste officielle des paramètres (ogd-nbcn_meta_parameters.csv) → {code: (unité, description)}"""
+    out = {}
+    for r in csv.DictReader(io.StringIO(text), delimiter=';' if text[:2000].count(';') > text[:2000].count(',') else ','):
+        k = {kk.strip().lower(): (vv or '').strip() for kk, vv in r.items() if kk and not isinstance(vv, list)}
+        code = next((v for n, v in k.items() if 'shortname' in n), '')
+        if code:
+            dit = [v for n, v in k.items() if 'description' in n and n.endswith('fr')] + [v for n, v in k.items() if 'description' in n]
+            out[code.lower()] = (next((v for n, v in k.items() if n.endswith('unit')), '').replace('º', '°').lower(), dit[0] if dit else '')
+    return out
+
+
+def meteoswiss_columns(cols, params=None):
+    """les colonnes d'un fichier → {colonne du pack: (colonne du fichier, facteur)} ; une unité inattendue : la colonne est laissée de côté"""
+    out = {}
+    for k, (forme, releve, unites) in CH_COLS.items():
+        for c in sorted((c for c in cols if re.fullmatch(forme, c)), key=lambda c: c != releve):
+            u = (params or {}).get(c, ('', ''))[0]
+            if not u or u in unites:
+                out[k] = (c, unites[u] if u else next(iter(unites.values())))
+                break
+    return out
+
+
+def parse_meteoswiss_daily(text, params=None, vues=None):
+    """CSV quotidien NBCN (nouveau format « ogd-nbcn_gve_d_historical.csv » ; aussi l'ancien « stn time … ») → {AAAAMMJJ: valeurs}
+    <vues> (un dictionnaire) reçoit les colonnes reconnues, pour le dire dans le journal"""
     days = {}
     lines = text.splitlines()
     head = next((i for i, l in enumerate(lines) if re.match(r'^\s*(station_abbr|stn)\b', l)), None)
@@ -349,6 +380,10 @@ def parse_meteoswiss_daily(text):
     def split(l):
         return [x.strip() for x in (l.split(';') if delim else l.split())]
     cols = split(lines[head])
+    want = meteoswiss_columns(cols, params)
+    if vues is not None:
+        vues.update({k: c for k, (c, _) in want.items()})
+        vues.setdefault('fichier', cols)
     for l in lines[head + 1:]:
         if not l.strip():
             continue
@@ -359,7 +394,7 @@ def parse_meteoswiss_daily(text):
         if not date:
             continue
         row = {}
-        for col, (k, f) in CH_COLS.items():
+        for k, (col, f) in want.items():
             x = num(v.get(col))
             row[k] = None if x is None else int(round(x * f))
         days[date] = row
@@ -419,8 +454,9 @@ def parse_generic_daily(text):
             if any(k in h for k in keys):
                 return i
         return None
-    ci = {'date': col('date', 'jour', 'day'), 'TN': col('tmin', 't_min', 'tn', 'minimum'), 'TX': col('tmax', 't_max', 'tx', 'maximum'),
-          'RR': col('precip', 'rr', 'pluie', 'rain', 'niederschlag'), 'SS': col('sun', 'soleil', 'insol'), 'FX': col('gust', 'rafale', 'fx')}
+    # MeteoLux écrit « DATE, DXT (C), DNT (C), DRR06_06 (mm), DINS (Hours) » : le plus haut, le plus bas, la pluie de 6 h à 6 h, le soleil
+    ci = {'date': col('date', 'jour', 'day'), 'TN': col('tmin', 't_min', 'tn', 'dnt', 'minimum'), 'TX': col('tmax', 't_max', 'tx', 'dxt', 'maximum'),
+          'RR': col('precip', 'rr', 'pluie', 'rain', 'niederschlag'), 'SS': col('sun', 'soleil', 'insol', 'dins'), 'FX': col('gust', 'rafale', 'fx')}
     days = {}
     for r in rows[1:]:
         if ci['date'] is None or ci['date'] >= len(r):
@@ -431,7 +467,7 @@ def parse_generic_daily(text):
             continue
         y, mo, d = (m.group(1), m.group(2), m.group(3)) if len(m.group(1)) == 4 else (m.group(3), m.group(2), m.group(1))
         g = lambda k: num(r[ci[k]]) if ci[k] is not None and ci[k] < len(r) else None
-        days[int(f'{y}{mo}{d}')] = {'TN': tenth(g('TN')), 'TX': tenth(g('TX')), 'RR': tenth(g('RR')), 'FX': tenth(g('FX')),
+        days[int(f'{y}{mo}{d}')] = {'TN': tenth(g('TN')), 'TX': tenth(g('TX')), 'RR': None if g('RR') is None else max(0, tenth(g('RR'))), 'FX': tenth(g('FX')),
                                     'SS': None if g('SS') is None else int(round(g('SS') * (60 if (g('SS') or 0) < 24 else 1)))}
     return days
 
@@ -773,6 +809,9 @@ class Work:
                 last = y if last is None else max(last, y)
             self.db.execute('INSERT INTO score(station_id, years, good, first, last) VALUES(?,?,?,?,?)', (sid, years, good, first, last))
         self.db.commit()
+        for src, n, tout in self.db.execute('SELECT source, SUM(debut IS NULL), COUNT(*) FROM stations GROUP BY source').fetchall():
+            if n and n > tout / 10:
+                print(f'::warning::{src} : {n} stations sur {tout} n’ont aucun relevé', flush=True)
 
 
 def select_stations(rows, n=300, quotas=None, min_km=45.0):
@@ -860,17 +899,29 @@ def do_meteofrance(net, work, deps, years, hourly=False):
     work.db.commit()
 
 
+def check_days(name, days):
+    """des relevés vraisemblables ? (deux colonnes inversées, une autre unité : on s'arrête au lieu d'écrire n'importe quoi)"""
+    both = [(v['TN'], v['TX']) for v in days.values() if v.get('TN') is not None and v.get('TX') is not None]
+    if both and (sum(1 for a, b in both if a > b) > len(both) / 50 or min(a for a, _ in both) < -600 or max(b for _, b in both) > 550):
+        raise Stop(f'{name} : les températures lues ne sont pas vraisemblables — les colonnes du fichier ont peut-être changé.')
+
+
 def do_meteoswiss(net, work, years, only=None):
-    if work.done('ch'):
+    # « ch-2 » : la première lecture (« ch ») n'avait reconnu aucune colonne, les stations étaient restées vides
+    if work.done('ch-2'):
         return
     if net.offline:
         files = os.listdir(net.offline)
         meta_f = next((f for f in files if 'meta_stations' in f), None)
         metas = parse_meteoswiss_meta(open_text(os.path.join(net.offline, meta_f))) if meta_f else {}
+        params_f = next((f for f in files if 'nbcn_meta_parameters' in f), None)
+        params = parse_meteoswiss_params(open_text(os.path.join(net.offline, params_f))) if params_f else {}
         datas = [(re.search(r'nbcn_([a-z]{3})_d', f).group(1).upper(), os.path.join(net.offline, f)) for f in files if re.search(r'nbcn_[a-z]{3}_d_.*\.csv', f)]
     else:
         coll = net.json(CH_STAC_COLLECTION, 'ch-collection.json', 'MétéoSuisse (catalogue)')
-        meta_url = next((a['href'] for a in coll.get('assets', {}).values() if 'meta_stations' in a.get('href', '')), None)
+        asset = lambda name: next((a['href'] for a in coll.get('assets', {}).values() if name in a.get('href', '')), None)
+        meta_url, params_url = asset('meta_stations'), asset('meta_parameters')
+        params = parse_meteoswiss_params(open_text(net.get(params_url, 'ch-meta_parameters.csv', 'MétéoSuisse (paramètres)'))) if params_url else {}
         metas = parse_meteoswiss_meta(open_text(net.get(meta_url, 'ch-meta_stations.csv', 'MétéoSuisse (stations)'))) if meta_url else {}
         datas = []
         url = CH_STAC_ITEMS
@@ -887,16 +938,27 @@ def do_meteoswiss(net, work, years, only=None):
                     if re.search(r'_d_(historical|recent)\.csv$', h):
                         datas.append((abbr, net.get(h, 'ch-' + h.rsplit('/', 1)[-1], f'MétéoSuisse {abbr}')))
             url = next((l['href'] for l in d.get('links', []) if l.get('rel') == 'next'), None)
-    by = {}
+    by, vues, kept, empty = {}, {}, 0, []
     for abbr, p in datas:
-        by.setdefault(abbr, {}).update(parse_meteoswiss_daily(open_text(p)))
+        by.setdefault(abbr, {}).update(parse_meteoswiss_daily(open_text(p), params, vues))
+    seen = vues.pop('fichier', [])
+    if by and not {'TN', 'TX'} & set(vues):
+        raise Stop('MétéoSuisse : aucune colonne de température reconnue (' + ', '.join(seen[:24]) + ') — les noms ont encore changé : voir CH_COLS.')
     for abbr, days in by.items():
         meta = metas.get(abbr) or {'code': abbr, 'nom': abbr, 'pays': 'CH', 'lat': None, 'lon': None, 'alt': None}
+        check_days(f'MétéoSuisse {abbr}', days)
         if meta.get('lat') is not None:
             fill_clouds(days, meta['lat'])
-        work.add_daily('meteoswiss', meta, days, years)
-    say(f'   • MétéoSuisse : {plural(len(by), "station")}')
-    work.mark('ch')
+        if work.add_daily('meteoswiss', meta, days, years):
+            kept += 1
+        else:
+            empty.append(abbr)
+    if vues:
+        say('     colonnes : ' + ' ; '.join(f'{k} = {c}' + (f' ({params[c][1]}, {params[c][0]})' if c in params else '') for k, c in vues.items()))
+    say(f'   • MétéoSuisse : {plural(kept, "station")}' + (f' ; sans relevés ou sans position : {", ".join(empty)}' if empty else ''))
+    if by and not kept and not net.offline:
+        raise Stop('MétéoSuisse : aucune station n’a donné de relevé.')
+    work.mark('ch-2')
 
 
 def irm_pages(net, url_for, prefix, count, test=False):
@@ -953,7 +1015,8 @@ def do_irm(net, work, years, test=False):
 
 
 def do_meteolux(net, work, years, csv_path=None):
-    if work.done('lu'):
+    # « lu-2 » : l'adresse d'avant n'existait plus, et la station avait été notée « faite » sans être lue
+    if work.done('lu-2'):
         return
     p = csv_path
     if not p:
@@ -962,7 +1025,8 @@ def do_meteolux(net, work, years, csv_path=None):
                 p = next((os.path.join(net.offline, f) for f in os.listdir(net.offline) if 'meteolux' in f.lower() or 'findel' in f.lower()), None)
             else:
                 d = net.json(LU_DATASET_API, 'lu-dataset.json', 'MeteoLux (catalogue)')
-                url = next((r['url'] for r in d.get('resources', []) if re.search(r'\.(csv|txt)$', r.get('url', ''), re.I)), None)
+                files = [r for r in d.get('resources', []) if re.search(r'\.(csv|txt)(\?|$)', r.get('url', ''), re.I) or (r.get('format') or '').lower() in ('csv', 'txt')]
+                url = next((r['url'] for r in sorted(files, key=lambda r: 'daily' not in r.get('url', '').rsplit('/', 1)[-1].lower())), None)
                 p = net.get(url, 'lu-findel.csv', 'MeteoLux Findel') if url else None
         except Stop as e:
             say(f'   ⚠️ MeteoLux : {e}\n      Télécharge le fichier quotidien de Findel à la main (data.public.lu) et relance avec --meteolux-csv FICHIER.')
@@ -970,10 +1034,15 @@ def do_meteolux(net, work, years, csv_path=None):
     if p:
         days = parse_generic_daily(open_text(p))
         nom, lat, lon, alt = LU_FINDEL
+        check_days('MeteoLux', days)
         fill_clouds(days, lat)
-        work.add_daily('meteolux', {'code': 'FINDEL', 'nom': nom, 'pays': 'LU', 'lat': lat, 'lon': lon, 'alt': alt}, days, years)
-        say(f'   • MeteoLux : Findel, {len(days)} jours')
-    work.mark('lu')
+        n = work.add_daily('meteolux', {'code': 'FINDEL', 'nom': nom, 'pays': 'LU', 'lat': lat, 'lon': lon, 'alt': alt}, days, years)
+        if n:
+            say(f'   • MeteoLux : Findel, {len(days)} jours, {plural(n, "année")}')
+            work.mark('lu-2')  # seulement quand elle a vraiment été lue : sinon on réessaiera la prochaine fois
+        elif not net.offline:
+            say('   ⚠️ MeteoLux : aucun relevé reconnu dans le fichier — les noms de ses colonnes ont peut-être changé.')
+            print('::warning::MeteoLux : aucun relevé reconnu', flush=True)
 
 
 def do_dwd(net, work, years, test=False):
@@ -1993,7 +2062,8 @@ def era5_entiers(daily, hourly, hours_step):
     """les valeurs réduites (kelvins, mètres, m/s, 0 à 1) → les entiers du pack : ({colonne: jours × carreaux}, {colonne: heures × carreaux})"""
     import numpy as np
     conv_d = {'TN': lambda v: (v - 273.15) * 10, 'TX': lambda v: (v - 273.15) * 10, 'FX': lambda v: v * 10,
-              'RR': lambda v: v * 24 * 1000 * 10, 'SN': lambda v: v * 24 * 1000 / 10, 'NN': lambda v: v * 100}
+              # SN : la neige d'ERA5 est donnée en eau (mètres d'eau par heure) ; 1 mm d'eau ≈ 1 cm de neige fraîche → des cm de neige, comme les stations
+              'RR': lambda v: v * 24 * 1000 * 10, 'SN': lambda v: v * 24 * 1000, 'NN': lambda v: v * 100}
     conv_h = {'T': lambda v: (v - 273.15) * 10, 'RR': lambda v: v * 1000 * 10 * hours_step, 'FX': lambda v: v * 10, 'NN': lambda v: v * 100}
     return ({c: np.rint(conv_d[c](daily[i].astype('f8'))) for i, (c, _, _) in enumerate(ERA5_DAILY)},
             {c: np.rint(conv_h[c](hourly[i].astype('f8'))) for i, (c, _) in enumerate(ERA5_HOURLY)})
@@ -2052,8 +2122,51 @@ def era5_write_year(db, y, ids, parts, hours_step, test):
         h = [(c, col(H[c], j, hrows)) for c, _ in ERA5_HOURLY]
         db.execute('INSERT OR REPLACE INTO grid_hourly(grid_id, annee, blob) VALUES(?,?,?)', (gid, y, F.encode(h, step=hours_step)))
     db.execute("UPDATE grid SET debut=MIN(COALESCE(debut, ?), ?), fin=MAX(COALESCE(fin, ?), ?), heures_debut=MIN(COALESCE(heures_debut, ?), ?) WHERE source='era5'", (y, y, y, y, y, y))
-    F.set_meta(db, **{f'era5-{y}': 'ok'})
+    F.set_meta(db, **{f'era5-{y}': 'ok', f'neige-{y}': 'cm'})
     db.commit()
+
+
+def era5_neige(db, M, miroir, ys):
+    """les années rangées avant que la neige soit en cm : elle y était en cm d'EAU, arrondis (une chute de moins de 5 cm disparaissait). La neige seule est
+    relue dans la copie du NCAR et remplace cette colonne ; rien d'autre ne change. Chaque valeur doit redonner l'ancienne, à l'arrondi près"""
+    import numpy as np
+    rows = db.execute("SELECT id, lat, lon FROM grid WHERE source='era5' ORDER BY id").fetchall()
+    if not ys or not rows:
+        return
+    say(f'   ERA5 : la neige de {plural(len(ys), "année")} à relire en cm ({min(ys)}–{max(ys)})')
+    ids, lats, lons = [r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows]
+    mois, manque = {}, []
+    for y, m, got, raison in M.mois_par_mois(miroir, [(y, m) for y in ys for m in range(1, 13)], lats, lons, avance=16, champs=('sf',)):
+        mois.setdefault(y, {})[m] = None if raison else np.rint(np.nanmean(got['sf'].reshape(-1, 24, len(ids)).astype('f8'), axis=1) * 24 * 1000)
+        if m < 12:
+            continue
+        parts = mois.pop(y)
+        blobs = {g: F.decode(blob) for g, blob in db.execute('SELECT grid_id, blob FROM grid_daily WHERE annee=?', (y,)).fetchall()}
+        n = max((len(c.get('TN') or []) for _, c in blobs.values()), default=0)
+        voulus = [k for k in range(1, 13) if (datetime.date(y, k, 1) - datetime.date(y, 1, 1)).days < n]  # (un essai ne garde que janvier)
+        if any(parts.get(k) is None for k in voulus):
+            manque.append(y)
+            continue
+        S = np.concatenate([parts[k] for k in voulus])[:n]
+        loin = tout = 0
+        for j, g in enumerate(ids):
+            if g not in blobs:
+                continue
+            avant = np.array([np.nan if v is None else v for v in blobs[g][1].get('SN') or [0] * n], dtype='f8')
+            e = np.abs(S[:, j] / 10 - avant)
+            loin, tout = loin + int((e > 0.66).sum()), tout + n
+        if loin > tout / 1000:
+            raise Stop(f'ERA5 : la neige relue pour {y} ne correspond pas à celle déjà rangée ({loin} jours sur {tout}) : rien n’a été écrit.')
+        for j, g in enumerate(ids):
+            if g in blobs:
+                step, cols = blobs[g]
+                cols = dict(cols, SN=[None if v != v else int(v) for v in S[:, j].tolist()])
+                db.execute('UPDATE grid_daily SET blob=? WHERE grid_id=? AND annee=?', (F.encode(list(cols.items()), step), g, y))
+        F.set_meta(db, **{f'neige-{y}': 'cm'})
+        db.commit()
+        say(f'   • ERA5 {y} : la neige en cm (jusqu’à {int(np.nanmax(S))} cm en un jour ; {loin} écarts sur {tout})')
+    if manque:
+        raise Stop(f'ERA5 : la neige de {plural(len(manque), "année")} n’a pas pu être relue (la copie du NCAR n’a pas répondu) : relance, ce qui est fait est gardé.')
 
 
 def era5_copy(a):
@@ -2182,6 +2295,8 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
             say(f'     ERA5 {y} : pas complète dans la copie du NCAR ({" · ".join(L[:3])}{" …" if len(L) > 3 else ""}) — à refaire')
         if todo:
             raise Stop(f'ERA5 : {plural(len(todo), "année")} à refaire (la copie du NCAR n’a pas répondu ou n’a pas encore ces mois) : relance, ce qui est fait est gardé.')
+        faites = {k for (k,) in db.execute('SELECT key FROM meta')}
+        era5_neige(db, M, miroir, [y for y in range(first, last + 1) if f'era5-{y}' in faites and f'neige-{y}' not in faites])
         return
 
     def reduce_groups():
@@ -2613,7 +2728,7 @@ def main(argv=None):
     ap.add_argument('--era5-miroir', dest='miroir', nargs='?', const='ncar', default='', help='ERA5 lu dans la copie libre du NCAR (sans compte ni file d’attente) ; il faut h5py')
     ap.add_argument('--sans-altitudes', action='store_true', help='sans la grille des altitudes (Copernicus DEM)')
     ap.add_argument('--altitudes-europe', action='store_true', help='aussi la grille des altitudes de toute l’Europe dans le pack Europe (long : ≈ 2 600 carrés à lire)')
-    ap.add_argument('--stations', type=int, default=300)
+    ap.add_argument('--stations', type=int, default=330)  # ≈ 300 en France et en Belgique, plus les stations suisses et le Luxembourg
     ap.add_argument('--depuis', type=int, default=None, help='première année (1836 ; 1750 pour les packs du monde)')
     ap.add_argument('--jusqu-a', dest='until', type=int, default=datetime.date.today().year)
     ap.add_argument('--departements', default='')
@@ -2727,7 +2842,7 @@ def main(argv=None):
             F.set_meta(db, countries='FR,BE,CH,LU')
             got = {r[0] for r in work.db.execute("SELECT DISTINCT source FROM stations WHERE pays IN ('FR','BE','CH','LU')")}
             F.add_sources(db, [x for x in ['meteofrance', 'meteoswiss', 'irm', 'meteolux'] if x in got], a.until)
-            ids = [r[0] for r in work.db.execute("SELECT id FROM stations WHERE pays IN ('FR','BE','CH','LU')")]
+            ids = [r[0] for r in work.db.execute("SELECT id FROM stations WHERE pays IN ('FR','BE','CH','LU') AND (debut IS NOT NULL OR heures_debut IS NOT NULL)")]
             copy_stations(work.db, db, ids, hourly=True)
             write_normals(db, 'station', 'daily', 'station_id')
             db.close()
@@ -2802,10 +2917,16 @@ def build_plus(a):
 
 
 def merge_grid(src, dst, source):
+    # (sans la copie du NCAR, la neige des années d'avant n'est pas relue : × 10, au moins dans la bonne unité)
+    faites = {k for (k,) in src.execute('SELECT key FROM meta')} if source == 'era5' else set()
+    en_eau = {int(k[5:]) for k in faites if re.fullmatch(r'era5-\d{4}', k) and f'neige-{k[5:]}' not in faites}
     for gid, lat, lon, alt, debut, fin, pas, hd in src.execute('SELECT id, lat, lon, alt, debut, fin, pas, heures_debut FROM grid WHERE source=?', (source,)).fetchall():
         cur = dst.execute('INSERT INTO grid(source, lat, lon, alt, debut, fin, pas, heures_debut) VALUES(?,?,?,?,?,?,?,?)', (source, lat, lon, alt, debut, fin, pas, hd))
         nid = cur.lastrowid
         for y, blob in src.execute('SELECT annee, blob FROM grid_daily WHERE grid_id=?', (gid,)):
+            if y in en_eau:
+                step, cols = F.decode(blob)
+                blob = F.encode([(c, [None if x is None else x * 10 for x in v] if c == 'SN' else v) for c, v in cols.items()], step)
             dst.execute('INSERT INTO grid_daily(grid_id, annee, blob) VALUES(?,?,?)', (nid, y, blob))
         for y, blob in src.execute('SELECT annee, blob FROM grid_hourly WHERE grid_id=?', (gid,)):
             dst.execute('INSERT INTO grid_hourly(grid_id, annee, blob) VALUES(?,?,?)', (nid, y, blob))

@@ -232,6 +232,10 @@
         return {byTheme, fam, packs};
     }
     const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    // les paquets de la météo d'autrefois (le détail, avec la citation demandée par le NCAR, est aussi dans « À propos des données » de la météo)
+    const METEO_SRC = [['Météo-France', 'Licence Ouverte 2.0', 'https://meteo.data.gouv.fr'], ['IRM / KMI', 'CC BY 4.0', 'https://opendata.meteo.be'], ['MeteoSwiss', 'CC BY 4.0', 'https://opendata.swiss'], ['MeteoLux', 'CC0', 'https://data.public.lu'],
+        ['GHCN-Daily (NOAA)', 'NOAA · WMO Resolution 40', 'https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily'], ['ERA5 (Copernicus, ECMWF) · NSF NCAR, doi:10.5065/BH6N-5N20', 'CC BY 4.0', 'https://doi.org/10.5065/BH6N-5N20'],
+        ['20CRv3 (NOAA / DOE)', 'CC BY 4.0', 'https://psl.noaa.gov/data/20thC_Rean/'], ['GloFAS (Copernicus CEMS)', 'CEMS-FLOODS', 'https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical'], ['Copernicus DEM GLO-90 · © DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018', 'Copernicus DEM GLO-90', 'https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM']];
     /** 📜 le contenu (fenêtre « Aide → Crédits et licences », bas de chaque liste, Réglages → ❓ Aide → 📜) : les sources des listes par thème,
      *  les packs à télécharger, le fond des cartes, les packs installés et leur version, et les LICENCES.txt livrés (GET dplus_licences) */
     async function creditsInto(box) {
@@ -244,6 +248,7 @@
             ${tl.map(t => `<tr class="dp-thm"><td colspan="3">${esc(t.icon)} ${esc(T(t.label))}</td></tr>${[...c.byTheme.get(t.id).values()].map(row).join('')}`).join('')}
             ${c.fam.length ? `<tr class="dp-thm"><td colspan="3">⤓ ${esc(T('Packs à télécharger'))}</td></tr>${[...new Map(c.fam.map(x => [x.source, x])).values()].map(row).join('')}` : ''}
             <tr class="dp-thm"><td colspan="3">🗺 ${esc(T('Fond des cartes'))}</td></tr>${BASEMAPS.map(([s, l, u]) => row({source: s, licence: T(l), url: u, shipped: true})).join('')}
+            <tr class="dp-thm" data-dp-cred-meteo><td colspan="3">🌦 ${esc(T('Météo d’autrefois'))}</td></tr>${METEO_SRC.map(([s, l, u]) => row({source: s, licence: T(l), url: u, shipped: false})).join('')}
             <tr class="dp-thm"><td colspan="3">🌡 ${esc(T('Prévisions météo'))}</td></tr>${row({source: 'MET Norway', licence: 'NLOD 2.0 · CC BY 4.0', url: 'https://api.met.no/doc/License', shipped: false})}
             <tr class="dp-thm" data-dp-cred-fleuves><td colspan="3">🌊 ${esc(T('Fleuves et bassins'))}</td></tr>${RIVERS.map(([s, l, u]) => row({source: T(s), licence: T(l), url: u, shipped: true})).join('')}</tbody></table></div>
             <details class="dp-packs"><summary>${esc(T('Les {n} packs livrés et installés, avec leur version', {n: nf(c.packs.length)}))}</summary><ul>${c.packs.map(p => `<li><b>${esc(p.id)}</b> · ${esc(fmtDate(p.version))}${p.state === 'updated' ? ` (${esc(T('mis à jour'))})` : ''}${p.licence ? ` · ${esc(p.licence)}` : ''}${p.source ? ` · <small class="muted">${esc(String(p.source).slice(0, 160))}</small>` : ''}</li>`).join('')}</ul></details>

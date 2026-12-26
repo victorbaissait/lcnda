@@ -68,6 +68,29 @@ class Sources(unittest.TestCase):
         old = B.parse_meteoswiss_daily('stn time tre200dn tre200dx rre150d0\nGVE 18640101 -3.1 2.0 0.0\n')
         self.assertEqual(old[18640101]['TN'], -31)
 
+    def test_meteoswiss_series_homogeneisees(self):
+        """les fichiers ont changé de série (« ths200dn » au lieu de « tre200dn ») : reconnue à son code et à l'unité de la liste officielle"""
+        params = B.parse_meteoswiss_params('parameter_shortname;parameter_description_de;parameter_description_fr;parameter_granularity;parameter_unit\n'
+                                           'ths200dn;Lufttemperatur;Température, minimum journalier;D;°C\nths200dx;Lufttemperatur;Température, maximum journalier;D;°C\n'
+                                           'rhs150d0;Niederschlag;Précipitations, total journalier;D;mm\nshs000d0;Sonne;Ensoleillement;D;h\nhns000d0;Schnee;Neige;D;kg/m2\n')
+        self.assertEqual(params['ths200dn'], ('°c', 'Température, minimum journalier'))
+        vues = {}
+        days = B.parse_meteoswiss_daily('station_abbr;reference_timestamp;ths200d0;ths200dn;ths200dx;rhs150d0;shs000d0;hns000d0\n'
+                                        'GVE;01.01.1864 00:00;-1.2;-4.3;1.5;0.4;2.5;7\nGVE;02.01.1864 00:00;;;;;;\n', params, vues)
+        self.assertEqual({k: v for k, v in days[18640101].items() if v is not None}, {'TN': -43, 'TX': 15, 'RR': 4, 'SS': 150}, 'l’unité « kg/m2 » n’est pas des cm : laissée de côté')
+        self.assertEqual({k: c for k, c in vues.items() if k != 'fichier'}, {'TN': 'ths200dn', 'TX': 'ths200dx', 'RR': 'rhs150d0', 'SS': 'shs000d0'})
+        self.assertEqual(B.meteoswiss_columns(['ths200dn', 'tre200dn'])['TN'][0], 'tre200dn', 'la valeur relevée d’abord')
+        for bad in ({1: {'TN': 80, 'TX': 10}}, {1: {'TN': -900, 'TX': 10}}):  # deux colonnes inversées ; une autre unité
+            self.assertRaises(B.Stop, B.check_days, 'X', bad)
+        B.check_days('X', days)
+
+    def test_meteolux(self):
+        """le fichier de Findel, tel qu'il est écrit aujourd'hui (deux séparateurs possibles)"""
+        for s in ',;':
+            d = B.parse_generic_daily(s.join(['DATE', 'DXT (C)', 'DNT (C)', 'DRR06_06 (mm)', 'DINS (Hours)']) + '\n' + s.join(['01.01.1947', '-1.5', '-6.2', '0.3', '2.5']) + '\n')
+            self.assertEqual({k: v for k, v in d[19470101].items() if v is not None}, {'TN': -62, 'TX': -15, 'RR': 3, 'SS': 150})
+        self.assertRegex(B.LU_DATASET_API, r'^https://data\.public\.lu/api/1/datasets/daily-meteorological-parameters-')
+
     def test_dwd_and_generic(self):
         dwd = B.parse_dwd_kl('STATIONS_ID;MESS_DATUM;QN_3;  FX;  FM;QN_4; RSK;RSKF; SDK;SHK_TAG;  NM; VPM;  PM; TMK; UPM; TXK; TNK; TGK;eor\n'
                              '        44;19710301;    5;  14.0;   4.2;    3;   0.0;   0;   7.5;   0;   2.0;   6.1; 1008.0;   2.1;  77.00;   8.6;  -3.0;  -5.2;eor\n')

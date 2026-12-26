@@ -112,6 +112,10 @@
     const inName = n => (/^(Angleterre)/.test(n) ? `en ${n}` : /^(Pays-Bas)$/.test(n) ? `aux ${n}` : /^(Portugal|Danemark|Royaume-Uni|Luxembourg)$/.test(n) ? `au ${n}` : `en ${n}`);
     function climateText(r, what = 'birth') {
         const lead = what === 'birth' ? T('L’année de sa naissance ({y})', {y: r.y}) : T('L’année {y}', {y: r.y});
+        if ((globalThis.LCNDA_I18N?.lang || 'fr') !== 'fr') { // une phrase bâtie de morceaux français ne se traduit pas : l'écart est donné tel quel
+            const pays = T(r.name), rien = NAMED_YEARS[r.y] ? ` — « ${T(NAMED_YEARS[r.y])} »` : '';
+            return `${lead} — ${T('Écart à la moyenne du siècle (°C)')}: ${r.d > 0 ? '+' : r.d < 0 ? '−' : ''}${nf(Math.abs(r.d), 1)} · ${pays}${r.partial ? ` (${r.kFrom}–${r.kTo})` : ''}${rien}.`;
+        }
         const cen = r.partial ? T('des années {a}–{b}', {a: r.kFrom, b: r.kTo}) : T('du {s}', {s: r.century.label});
         const body = Math.abs(r.d) < 0.3 ? T('{lead} a été proche de la moyenne {cen} {pays}', {lead, cen, pays: inName(r.name)})
             : T('{lead} a été {d} °C plus {mot} que la moyenne {cen} {pays}', {lead, d: nf(Math.abs(r.d), 1), mot: r.d < 0 ? T('froide') : T('chaude'), cen, pays: inName(r.name)});
