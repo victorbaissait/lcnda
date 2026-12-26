@@ -132,7 +132,7 @@ Ces composants gardent leur propre licence :
 |---|---|---|
 | [Electron](https://www.electronjs.org) | fenêtre de l'application (inclut Chromium et Node.js) | MIT (+ licences Chromium, fournies avec l'application) |
 | [PHP](https://www.php.net) | moteur de l'application | PHP License 3.01 |
-| [static-php-cli](https://github.com/crazywhalecc/static-php-cli) | PHP embarqué pour macOS et Linux | MIT (bibliothèques incluses sous leurs licences) |
+| [static-php-cli](https://github.com/crazywhalecc/static-php-cli) | fabrique le PHP embarqué pour macOS et Linux (recette : `scripts/php-embarque/`) | MIT (bibliothèques incluses sous leurs licences, livrées à côté dans `php/LICENCES`) |
 | [SQLite](https://sqlite.org) | base de données | domaine public |
 | [three.js](https://threejs.org) r162 | graphiques en 3D | MIT |
 | [zip.js](https://github.com/gildas-lormeau/zip.js) 2.7.62 | 🗜 Compresser : ZIP avec mot de passe AES-256 et niveaux, lecture des ZIP chiffrés (`assets/vendor/zipjs`, chargé à la demande) | BSD-3-Clause |

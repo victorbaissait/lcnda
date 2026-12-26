@@ -305,7 +305,7 @@ const VAULT_MAGIC = "LCNDA-COFFRE-1\n";   // anciennes copies : PBKDF2-SHA256 à
 const VAULT_MAGIC2 = "LCNDA-COFFRE-2\n";  // depuis 0.4.3 : Argon2id (ou PBKDF2 à 600 000 tours sans sodium), paramètres dans l'en-tête signé
 const VAULT_PBKDF2_V2 = 600000;
 
-/** Réglages de dérivation pour une nouvelle copie : Argon2id si PHP a sodium (Mac, Linux), sinon PBKDF2 renforcé (Windows). */
+/** Réglages de dérivation pour une nouvelle copie : Argon2id si PHP a sodium (celui livré avec l'app l'a partout), sinon PBKDF2 renforcé. */
 function vault_new_kdf(): array
 {
     if (function_exists('sodium_crypto_pwhash') && defined('SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13')) {

@@ -106,10 +106,15 @@ jobs:
           echo "$SYSTEME → $m"
           echo "matrice=$m" >> "$GITHUB_OUTPUT"
 
+  # Le PHP de macOS et de Linux, avec le chiffrement (gardé en réserve tant que sa recette ne change pas)
+  php:
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v') || inputs.systeme != 'windows' }}
+    uses: ./.github/workflows/php-embarque.yml
+
   build:
     name: ${{ matrix.name }}
-    needs: [prepare, systemes]
-    if: ${{ !cancelled() && needs.prepare.result != 'failure' && needs.systemes.result == 'success' }}
+    needs: [prepare, systemes, php]
+    if: ${{ !cancelled() && needs.prepare.result != 'failure' && needs.systemes.result == 'success' && needs.php.result != 'failure' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60  # jamais plus d'une heure (un blocage a duré 6 h le 2026-10-08)
     permissions:
@@ -128,8 +133,18 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: PHP embarqué (téléchargé et vérifié par empreinte sha256)
+      - name: PHP fabriqué avec le chiffrement (macOS, Linux)
+        if: runner.os != 'Windows'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: php-*
+          path: vendor/php-pret
+          merge-multiple: true
+
+      - name: PHP embarqué, vérifié par empreinte sha256 (Windows, téléchargé chez php.net)
         shell: bash
+        env:
+          LCNDA_PHP_PRET: ${{ runner.os != 'Windows' && 'vendor/php-pret' || '' }}
         run: for key in ${{ matrix.php }}; do node electron/fetch-php.js "$key"; done
 
       - name: Répertoire mondial des lieux (GeoNames allCountries, ~420 Mo → ~140 Mo)
@@ -150,6 +165,7 @@ jobs:
 
       - name: Tests (serveur PHP, sécurité, relais, migrations, GEDCOM, ouverture de base)
         run: |
+          node tests/test-php-livre.js
           npm run test:php
           npm run test:migrations
           npm run test:gedcom

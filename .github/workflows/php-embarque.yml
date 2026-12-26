@@ -1,0 +1,95 @@
+# Le PHP livré avec l'app pour macOS et Linux, fabriqué avec le chiffrement (sodium) et les dates dans toutes les langues (intl).
+#
+# - Appelé par « Installateurs » (build.yml) à chaque version ; lancement manuel possible pour un essai (fichiers dans « Artifacts », 1 jour).
+# - Recette : scripts/php-embarque/recette.json (version de PHP, extensions, empreinte de l'outil) ; scripts/php-embarque/fabriquer.sh la suit,
+#   scripts/php-embarque/verifier.php contrôle le résultat sur son propre système (Mac Intel et Linux ARM compris).
+# - Le résultat est gardé en réserve (cache) : tant que la recette ne change pas, il n'est pas refait à chaque fois.
+#
+# Pourquoi ne pas prendre les archives toutes prêtes : la variante « common » n'a ni sodium ni intl (« Mes clés » et les carnets
+# confidentiels ne s'enregistraient pas), la variante « bulk » embarque des bibliothèques inutiles ici, dont une sous GPL.
+
+name: PHP embarqué
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/php-embarque.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP ${{ matrix.cle }}
+    # un envoi sur une branche ne fabrique rien (il fait seulement connaître ce fichier à GitHub)
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cle: linux-x64, os: ubuntu-24.04 }
+          - { cle: linux-arm64, os: ubuntu-24.04-arm }
+          - { cle: darwin-arm64, os: macos-15 }
+          - { cle: darwin-x64, os: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/php-embarque
+
+      - name: Déjà fabriqué avec cette recette ?
+        id: reserve
+        uses: actions/cache/restore@v4
+        with:
+          path: php-pret
+          key: php-embarque-${{ matrix.cle }}-${{ hashFiles('scripts/php-embarque/recette.json', 'scripts/php-embarque/fabriquer.sh') }}
+
+      - name: Tout le code (le contrôle cherche les fonctions que l'app appelle)
+        uses: actions/checkout@v4
+        with:
+          clean: false
+
+      # Alpine : le programme obtenu ne dépend d'aucune bibliothèque du système, il marche sur toutes les distributions
+      - name: Fabrication (Linux)
+        if: steps.reserve.outputs.cache-hit != 'true' && runner.os == 'Linux'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p php-pret
+          docker run --rm -e GITHUB_TOKEN -v "$PWD":/lcnda:ro -v "$PWD/php-pret":/sortie public.ecr.aws/docker/library/alpine:3.22 sh -c '
+            apk add --no-cache autoconf automake bash binutils-gold bison build-base cmake coreutils curl file flex g++ gcc gettext-dev git jq libtool linux-headers m4 make patch perl pkgconfig python3 re2c tar wget xz &&
+            bash /lcnda/scripts/php-embarque/fabriquer.sh ${{ matrix.cle }} /sortie'
+          sudo chown -R "$(id -u):$(id -g)" php-pret
+
+      - name: Fabrication (macOS)
+        if: steps.reserve.outputs.cache-hit != 'true' && runner.os == 'macOS'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/php-embarque/fabriquer.sh ${{ matrix.cle }} php-pret
+
+      # hors d'Alpine, avec le code de l'app tel qu'il est aujourd'hui (même quand le PHP vient de la réserve)
+      - name: Contrôle sur ce système
+        run: |
+          cd php-pret
+          if command -v sha256sum >/dev/null; then sha256sum -c ./*.sha256; else shasum -a 256 -c ./*.sha256; fi
+          mkdir -p "$RUNNER_TEMP/essai" && tar -xzf ./*.tar.gz -C "$RUNNER_TEMP/essai"
+          "$RUNNER_TEMP/essai/php" -n ../scripts/php-embarque/verifier.php --recette
+          ls -l "$RUNNER_TEMP/essai/php"; ls "$RUNNER_TEMP/essai/LICENCES" | wc -l
+
+      - name: Mettre en réserve
+        if: steps.reserve.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: php-pret
+          key: ${{ steps.reserve.outputs.cache-primary-key }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: php-${{ matrix.cle }}
+          path: php-pret/*
+          if-no-files-found: error
+          retention-days: 1

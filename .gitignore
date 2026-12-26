@@ -101,6 +101,7 @@
 *.lcmeteo
 /node_modules/
 /vendor/php
+/vendor/php-pret
 /vendor/geo/
 /dist/
 /build/

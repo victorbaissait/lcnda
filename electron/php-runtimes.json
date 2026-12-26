@@ -1,5 +1,5 @@
 {
-  "_comment": "PHP embarqué, un par système. Mac et Linux : static-php-cli (https://static-php.dev), version « common », un seul fichier avec toutes les extensions. Windows : PHP officiel (windows.php.net), extensions chargées depuis ext/. L'empreinte sha256 garantit qu'on installe exactement ce fichier. Pour changer de version : modifier url + sha256, puis npm run fetch:php.",
+  "_comment": "PHP embarqué, un par système. Mac et Linux : static-php-cli (https://static-php.dev), version « common », un seul fichier, mais sans le chiffrement (sodium) ni intl : pour développer seulement ; les versions livrent celui que fabrique scripts/php-embarque. Windows : PHP officiel (windows.php.net), extensions chargées depuis ext/. L'empreinte sha256 garantit qu'on installe exactement ce fichier. Pour changer de version : modifier url + sha256, puis npm run fetch:php.",
   "darwin-arm64": {
     "version": "8.5.8",
     "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.8-cli-macos-aarch64.tar.gz",
@@ -29,7 +29,7 @@
     "url": "https://windows.php.net/downloads/releases/php-8.5.11-nts-Win32-vs17-x64.zip",
     "sha256": "0ea96e0d2b9b737a6036f05cf4e95c49313faa6d0f27bd97edb2742503f0c043",
     "binary": "php.exe",
-    "extensions": ["mbstring", "fileinfo", "gd", "zip", "pdo_sqlite", "sqlite3", "openssl", "curl", "sodium"],
+    "extensions": ["mbstring", "fileinfo", "gd", "zip", "pdo_sqlite", "sqlite3", "openssl", "curl", "sodium", "intl"],
     "_note": "Nécessite le « Visual C++ Redistributable 2015-2022 » (vcruntime140.dll) : à fournir par l'installateur (étape 5)."
   }
 }

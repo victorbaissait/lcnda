@@ -1,0 +1,22 @@
+{
+  "_lire": "Le PHP livré avec l'app pour macOS et Linux. Même outil que les archives toutes prêtes de static-php.dev (variante « common »), avec le chiffrement (sodium) et les dates dans toutes les langues (intl) en plus. Fabriqué par .github/workflows/php-embarque.yml avec fabriquer.sh, contrôlé par verifier.php. Windows : PHP officiel (electron/php-runtimes.json). Pour changer de version de PHP : modifier « php ».",
+  "php": "8.5.11",
+  "outil": {
+    "nom": "static-php-cli",
+    "version": "2.8.6",
+    "licence": "MIT",
+    "url": "https://dl.static-php.dev/static-php-cli/spc-bin/nightly/spc-%s.tar.gz",
+    "sha256": {
+      "linux-x86_64": "c05305a12ea4eaf519bc03fb1c312ed5ca8d455b21c18781997bafedbab86dad",
+      "linux-aarch64": "129ea7bac2efa31f76be2cfc04493343b9ec08b3546fe5a0837e0d43556ac4d1",
+      "macos-aarch64": "124cba11a4413a1c1226aca5ac84a276e5c7751dd560f1ff2c8e04e716ec5615",
+      "macos-x86_64": "ea7506d6ef9db79ec84825a35a46b1c969e5fe9d104b915c068f3b75d5c1f459"
+    }
+  },
+  "macos_au_plus": "13.0",
+  "extensions": [
+    "bcmath", "bz2", "calendar", "ctype", "curl", "dom", "exif", "fileinfo", "filter", "ftp", "gd", "gmp", "iconv", "intl", "xml",
+    "mbstring", "mbregex", "mysqlnd", "openssl", "pcntl", "pdo", "pdo_mysql", "pdo_sqlite", "pdo_pgsql", "pgsql", "phar", "posix",
+    "redis", "session", "simplexml", "soap", "sockets", "sodium", "sqlite3", "tokenizer", "xmlwriter", "xmlreader", "zlib", "zip"
+  ]
+}

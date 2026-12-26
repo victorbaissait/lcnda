@@ -6,6 +6,10 @@
  *  - garde l'archive dans vendor/php/.cache (pas de nouveau téléchargement si elle est déjà là et intacte) ;
  *  - refuse un fichier dont l'empreinte ne correspond pas ;
  *  - installe dans vendor/php/<système>-<processeur>/ et vérifie les extensions (SQLite, FTS5, gd…).
+ *
+ * Une version (.github/workflows/build.yml) n'utilise pas les archives toutes prêtes de macOS et de Linux : elles n'ont pas le
+ * chiffrement. Elle donne, dans LCNDA_PHP_PRET, le dossier des PHP fabriqués par scripts/php-embarque (php-<version>-<système>.tar.gz
+ * et son .sha256) ; s'il en manque un, tout s'arrête.
  */
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -16,6 +20,18 @@ const { checkPhp, phpRuntimeKey, devBundledPhp, phpRuntimeArgs } = require('./ph
 const ROOT = path.resolve(__dirname, '..');
 const VENDOR = path.join(ROOT, 'vendor', 'php');
 const CACHE = path.join(VENDOR, '.cache');
+const PRET = process.env.LCNDA_PHP_PRET ? path.resolve(process.env.LCNDA_PHP_PRET) : '';
+
+/** Le PHP fabriqué par scripts/php-embarque pour ce système (dossier LCNDA_PHP_PRET), ou null : celui de php-runtimes.json. */
+function phpPret(key) {
+  if (!PRET || key.startsWith('win32')) return null;
+  const re = new RegExp('^php-(\\d+\\.\\d+\\.\\d+)-' + key + '\\.tar\\.gz$');
+  const name = (fs.existsSync(PRET) ? fs.readdirSync(PRET) : []).filter((n) => re.test(n)).sort().pop();
+  if (!name) throw new Error(`aucun PHP fabriqué pour « ${key} » dans ${PRET}`);
+  const attendu = fs.readFileSync(path.join(PRET, name + '.sha256'), 'utf8').trim().split(/\s+/)[0];
+  if (!/^[a-f0-9]{64}$/.test(attendu)) throw new Error('empreinte illisible : ' + name + '.sha256');
+  return { version: name.match(re)[1], url: 'scripts/php-embarque/recette.json', sha256: attendu, binary: 'php', fichier: path.join(PRET, name) };
+}
 
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -34,15 +50,17 @@ async function main() {
   const wanted = process.argv[2] || phpRuntimeKey();
   // « all » : tous les systèmes (pour préparer les installateurs des autres plateformes).
   const keys = wanted === 'all' ? Object.keys(all).filter((k) => !k.startsWith('_')) : [wanted];
-  for (const key of keys) await install(key, all[key]);
+  for (const key of keys) await install(key, phpPret(key) || all[key]);
 }
 
 async function install(key, rt) {
   if (!rt) throw new Error(`pas de PHP prévu pour « ${key} » dans php-runtimes.json`);
 
   fs.mkdirSync(CACHE, { recursive: true });
-  const archive = path.join(CACHE, path.basename(new URL(rt.url).pathname));
-  if (fs.existsSync(archive) && sha256(archive) === rt.sha256) {
+  const archive = rt.fichier || path.join(CACHE, path.basename(new URL(rt.url).pathname));
+  if (rt.fichier) {
+    console.log(`PHP ${rt.version} fabriqué avec le chiffrement (${key}) : ${path.basename(archive)}`);
+  } else if (fs.existsSync(archive) && sha256(archive) === rt.sha256) {
     console.log('Archive déjà présente : ' + path.basename(archive));
   } else {
     console.log('Téléchargement de PHP ' + rt.version + ' (' + key + ')…');
@@ -58,7 +76,7 @@ async function install(key, rt) {
   }
   const got = sha256(archive);
   if (got !== rt.sha256) {
-    fs.rmSync(archive, { force: true });
+    if (!rt.fichier) fs.rmSync(archive, { force: true });
     throw new Error(`empreinte incorrecte : fichier refusé et supprimé.\n  attendue : ${rt.sha256}\n  obtenue  : ${got}`);
   }
   console.log('  ✓ empreinte sha256 vérifiée');
@@ -92,8 +110,12 @@ async function install(key, rt) {
     const c = checkPhp(bin);
     if (!c.ok) throw new Error('PHP installé mais incomplet : ' + (c.error || c.missing.join(', ')));
     console.log(`  ✓ PHP ${c.version} fonctionne, extensions complètes (SQLite + FTS5, gd, zip…)`);
-    // l'app démarre sans elle, mais « Mes clés » et les carnets confidentiels ne s'enregistreraient pas (« ::warning:: » : visible dans la fabrication sur GitHub)
-    if (spawnSync(bin, [...phpRuntimeArgs(bin), '-r', "echo extension_loaded('sodium') ? 'oui' : 'non';"], { encoding: 'utf8' }).stdout !== 'oui') console.log('::warning::PHP livré sans l’extension sodium : « Mes clés » et les carnets confidentiels ne marcheront pas');
+    // l'app démarre sans elle, mais « Mes clés » et les carnets confidentiels ne s'enregistreraient pas : jamais dans une version
+    if (spawnSync(bin, [...phpRuntimeArgs(bin), '-r', "echo extension_loaded('sodium') ? 'oui' : 'non';"], { encoding: 'utf8' }).stdout !== 'oui') {
+      const quoi = 'PHP sans le chiffrement (extension sodium) : « Mes clés » et les carnets confidentiels ne marcheront pas';
+      if (rt.fichier || key.startsWith('win32')) throw new Error(quoi);
+      console.log('  ⚠ ' + quoi + ' (sans effet si ton ordinateur a déjà PHP). Avec le chiffrement : scripts/php-embarque.');
+    }
     if (devBundledPhp() !== bin) throw new Error('chemin inattendu : ' + bin);
   } else {
     console.log('  (autre système : vérification des extensions à faire sur ce système)');
