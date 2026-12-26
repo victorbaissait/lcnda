@@ -50,7 +50,8 @@
         return idxP;
     }
     const entry = cc => (idx || []).find(e => e.c === String(cc).toUpperCase()) || null;
-    const countryName = cc => entry(cc)?.n || DC()?.paysName?.(String(cc).toUpperCase()) || String(cc).toUpperCase();
+    const countryName = cc => { const c = String(cc).toUpperCase(), n = entry(cc)?.n; return (n ? window.LCNDA_I18N?.pays?.(c, n) || n : DC()?.paysName?.(c)) || c; };
+    const parNom = (a, b) => countryName(a).localeCompare(countryName(b), window.LCNDA_I18N?.lang || 'fr');
     // « les communes d’Allemagne, du Brésil, des Pays-Bas, de Pologne » : en français, la préposition va avec le pays ; ailleurs, le nom seul
     const DU = new Set(['BR', 'CA', 'DK', 'MX', 'MA', 'PT', 'LU', 'JP', 'CL', 'PE', 'VE', 'SN', 'CM', 'NE', 'TD', 'GA', 'KE', 'NG', 'GH', 'BJ', 'TG', 'MR', 'ML', 'BF', 'VN', 'LB', 'QA', 'YE', 'KW', 'PK', 'NP', 'CO', 'EC', 'PY', 'UY', 'NI', 'SV', 'HN', 'GT', 'BZ', 'SR', 'GY', 'MZ', 'ZW', 'MW', 'RW', 'BI', 'SD', 'SS', 'SO', 'KZ', 'KG', 'TJ', 'TM', 'UZ', 'AF', 'BT', 'MM', 'KH', 'LA', 'BN', 'TL', 'VU']);
     const DES = new Set(['NL', 'US', 'AE', 'PH', 'KM', 'MV', 'SC', 'BS', 'MH', 'SB', 'FM']);
@@ -85,7 +86,7 @@
     const isInstalled = cc => { ensure(); return installed.has(String(cc || '').toUpperCase()); };
     /** les packs installés d'un pays (pour le lire : heritage-diagram-cartes.js les réunit) */
     const installedPacks = cc => { cc = String(cc || '').toUpperCase(); ensure(); if (!installed.has(cc)) return []; const ps = parts.get(cc); return ps?.size ? [...ps].sort().map(p => `${packOf(cc)}_${p}`) : [packOf(cc)]; };
-    const installedList = () => { ensure(); return [...installed].sort((a, b) => countryName(a).localeCompare(countryName(b), 'fr')); };
+    const installedList = () => { ensure(); return [...installed].sort(parNom); };
     /** un pays installé ou retiré : le fond est relu, les réglages ouverts se refont, la carte libre connaît la source */
     function changed() {
         const dc = DC(); if (dc?.forget) { (idx || []).forEach(e => dc.forget(baseId(e.c))); installed.forEach(cc => dc.forget(baseId(cc))); }
@@ -164,7 +165,7 @@
     async function catalogDialog(focus = '') {
         await index(); await refresh();
         if (!ext.openDialog) return false;
-        const k = kiosk(), list = (idx || []).slice().sort((a, b) => countryName(a.c).localeCompare(countryName(b.c), 'fr'));
+        const k = kiosk(), list = (idx || []).slice().sort((a, b) => parNom(a.c, b.c));
         const row = e => {
             const on = installed.has(e.c), size = Number(e.size) || 0;
             const act = e.off ? `<span class="muted">${esc(T('licence à vérifier'))}</span>` : k ? '' : on ? `${isSplit(e.c) ? `<button type="button" class="btn-link" data-cmw-choose="${esc(e.c)}">＋ ${esc(T('régions'))}</button> ` : ''}<button type="button" class="btn-link" data-cmw-remove="${esc(e.c)}">🗑 ${esc(T('Désinstaller'))}</button>`

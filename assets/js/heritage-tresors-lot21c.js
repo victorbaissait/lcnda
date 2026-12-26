@@ -250,7 +250,7 @@
     async function renderPlaque(host, T) {
         const tr = await T.tree(), list = tr.people.filter(H().safe);
         if (!list.length) { H().injectCss(); host.innerHTML = T.empty(i18n('Il faut au moins une personne disparue dans l’arbre.'), {icon: '🪧'}); return; }
-        const placesOf = p => [...new Set([...tr.events.filter(e => e.p === p.id && e.tag === 'RESI' && e.place).map(e => e.place), p.dplace, p.bplace].filter(Boolean))];
+        const placesOf = p => [...new Set([...(tr.evBy.get('p' + p.id) || []).filter(e => e.tag === 'RESI' && e.place).map(e => e.place), p.dplace, p.bplace].filter(Boolean))];
         const def = list.find(p => placesOf(p).length) || list[0];
         H().creation(host, T, {controls: `<label>${esc(i18n('Qui'))}<select name="who">${H().personOptions(T, list, def.id)}</select></label><label>${esc(i18n('Où'))}<select name="place"></select></label><div><span class="pk-lab">${esc(i18n('Le style'))}</span>${H().seg('style', [['email', i18n('Émail bleu')], ['pierre', i18n('Pierre gravée')], ['laiton', i18n('Laiton')]], 'email')}</div><label>${esc(i18n('Une ligne en plus'))}<input name="extra" maxlength="60"></label>`,
             intro: `<p class="h-l21-note">${esc(i18n('Une plaque souvenir pour la maison de famille (pas une plaque officielle) : à imprimer, encadrer, ou faire graver.'))}</p>`,
@@ -374,7 +374,7 @@
     /* ═════════ 🧳 Le voyage d'un objet ═════════ */
     C.trip = (T, tr, o) => {
         const who = (p, txt) => { if (p) { const q = tr.byId.get(Number(p.id)); if (!q || q.priv) return {name: i18n('une personne de la famille'), q: null}; return {name: H().safe(q) ? T.name(q) : q.first || i18n('une personne de la famille'), q}; } return {name: txt || '?', q: null}; };
-        const home = q => { if (!q) return null; const e = tr.events.filter(x => x.p === q.id && x.place && tr.places[x.place]?.lat != null).sort((a, b) => (b.y || 0) - (a.y || 0))[0]; return e ? tr.places[e.place] : null; };
+        const home = q => { if (!q) return null; const e = (tr.evBy.get('p' + q.id) || []).filter(x => x.place && tr.places[x.place]?.lat != null).sort((a, b) => (b.y || 0) - (a.y || 0))[0]; return e ? tr.places[e.place] : null; };
         const steps = []; (o.transfers || []).forEach((t, i) => { if (!i) { const f = who(t.from_person, t.from_text); steps.push({...f, when: o.origin_text || '', how: i18n('le premier propriétaire connu')}); } const to = who(t.to_person, t.to_text); steps.push({...to, when: t.date_text || (t.year ? String(t.year) : ''), how: i18n('l’a reçu')}); });
         const h = who(o.holder_person, o.holder_text); if (h.name && h.name !== '?' && (!steps.length || steps.at(-1).name !== h.name)) steps.push({...h, when: i18n('aujourd’hui'), how: o.location_text || ''});
         return steps.map(s => ({...s, place: home(s.q)}));

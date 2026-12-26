@@ -86,7 +86,7 @@
         .then(r => { if (!r.ok) throw new Error('Liste des pays introuvable.'); return r.json(); }).then(j => { paysIdx = Array.isArray(j?.countries) ? j.countries : []; redrawWaiting(); return paysIdx; })
         .catch(e => { paysIdxP = null; throw e; }));
     const paysEntry = cc => paysIdx?.find(x => x.c === cc) || null;
-    const paysName = cc => paysEntry(cc)?.n || PAYS_FR[cc] || cc;
+    const paysName = cc => { const n = paysEntry(cc)?.n || PAYS_FR[cc] || ''; return window.LCNDA_I18N?.pays?.(cc, n) || n || cc; };
     const paysOf = o => /^[A-Z]{2}$/.test(String(o?.country || '')) ? String(o.country) : 'DE';
     /** les niveaux de détail d'un pays : [niveau, fond, nom] */
     // 🏘 com : les communes de ce pays, si elles sont installées (heritage-communes-monde.js) ; toujours en dernier

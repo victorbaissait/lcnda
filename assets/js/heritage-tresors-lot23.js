@@ -221,7 +221,7 @@
         const out = [], ok = H().safe, mo = d => (d ? Number(d.slice(5, 7)) || 13 : 13), age = T.ageAt(p, null, Y), at = id => (id ? ' ' + T.at(X.short(T.place(tr, id))) : '');
         const add = (m, text) => out.push({m, text});
         if (p.by === Y) add(mo(p.bd), T.g(p, '{name} naît{where}.', '{name} naît{where}.', {name: T.name(p), where: at(p.bplace)}));
-        tr.events.filter(e => e.p === p.id && e.y === Y && !['BIRT', 'DEAT', 'CHR', 'BAPM'].includes(e.tag)).forEach(e => add(mo(e.d), `${e.label}${e.what ? ' : ' + e.what : ''}${at(e.place)}.`));
+        (tr.evBy.get('p' + p.id) || []).filter(e => e.y === Y && !['BIRT', 'DEAT', 'CHR', 'BAPM'].includes(e.tag)).forEach(e => add(mo(e.d), `${e.label}${e.what ? ' : ' + e.what : ''}${at(e.place)}.`));
         (tr.fams.get(p.id) || []).forEach(f => { const o = tr.byId.get(f.a === p.id ? f.b : f.a); if (f.my === Y && ok(o)) add(mo(f.md), T.g(p, '{name} épouse {other}{where}.', '{name} épouse {other}{where}.', {name: X.first(p), other: T.name(o), where: at(f.mplace)}));
             f.children.map(k => tr.byId.get(k)).filter(ok).forEach(k => { if (k.by === Y) add(mo(k.bd), T.g(k, 'Naissance de son fils {name}{where}.', 'Naissance de sa fille {name}{where}.', {name: T.name(k), where: at(k.bplace)})); if (k.dy === Y) add(mo(k.dd), T.g(k, 'Son fils {name} meurt.', 'Sa fille {name} meurt.', {name: T.name(k)}));
                 (tr.fams.get(k.id) || []).forEach(kf => { if (kf.my === Y) { const ko = tr.byId.get(kf.a === k.id ? kf.b : kf.a); if (ok(ko)) add(mo(kf.md), i18n('{name} se marie avec {other}.', {name: X.first(k), other: T.name(ko)})); } }); }); });
@@ -243,7 +243,7 @@
             const cur = keep && l.some(([y]) => y === keep) ? keep : best?.[0]; form.elements.year.innerHTML = l.map(([y, n]) => `<option value="${y}" ${y === cur ? 'selected' : ''}>${y} (${n})</option>`).join(''); };
         const draw = () => { const p = tr.byId.get(Number(form.elements.who.value)) || def, Y = Number(form.elements.year.value); X.setPref('annee-vie', {who: p.id, year: Y});
             if (!Y) { out.innerHTML = T.empty(i18n('Aucun fait daté pour cette personne.'), {icon: '📆'}); text = ''; return; }
-            const facts = X.yearFacts(T, tr, p, Y), age = T.ageAt(p, null, Y), home = tr.events.filter(e => e.p === p.id && e.tag === 'RESI' && e.y && e.y <= Y && e.place).pop(), place = home ? X.short(T.place(tr, home.place)) : X.short(T.place(tr, p.bplace));
+            const facts = X.yearFacts(T, tr, p, Y), age = T.ageAt(p, null, Y), home = (tr.evBy.get('p' + p.id) || []).filter(e => e.tag === 'RESI' && e.y && e.y <= Y && e.place).pop(), place = home ? X.short(T.place(tr, home.place)) : X.short(T.place(tr, p.bplace));
             const spouse = (tr.fams.get(p.id) || []).filter(f => !f.my || f.my <= Y).map(f => tr.byId.get(f.a === p.id ? f.b : f.a)).find(o => H().safe(o) && (!o.dy || o.dy >= Y));
             const kids = [...new Set(tr.kids.get(p.id) || [])].map(k => tr.byId.get(k)).filter(k => H().safe(k) && k.by && k.by <= Y && (!k.dy || k.dy >= Y));
             const intro = [age != null && age >= 0 ? T.g(p, 'En {year}, {name} a {n} ans.', 'En {year}, {name} a {n} ans.', {year: String(Y), name: T.name(p), n: String(age)}) : '',

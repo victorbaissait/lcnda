@@ -293,7 +293,7 @@
     /** les habitants d'une maison à travers le temps : [{p, from, to, how, dated}] — habitants notés dans la maison (outil Maison),
      *  puis les fiches qui ont vécu au même lieu (naissance, résidence, mariage, décès : ext.tresorHouses.dwellers) */
     function houseRows(T, tr, h) {
-        const rows = new Map(), evAt = (pid, plId) => tr.events.filter(e => e.p === pid && e.place === plId && e.y);
+        const rows = new Map(), evAt = (pid, plId) => (tr.evBy.get('p' + pid) || []).filter(e => e.place === plId && e.y);
         (h.links?.people || []).forEach(x => {
             const p = tr.byId.get(Number(x.id)); if (!p || p.priv) return;
             const ev = h.place_id ? evAt(p.id, h.place_id) : [], ys = ev.map(e => e.y);

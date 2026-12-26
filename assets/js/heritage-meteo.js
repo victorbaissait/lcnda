@@ -120,7 +120,8 @@
     const badgeShort = r => (r.reliability === 'station' ? (UI().badge ? UI().badge(`${Math.round(r.station?.km || 0)} km`, 'yellow') : '') : badge(r));
     const COUNTRY = {FR: 'France', BE: 'Belgique', CH: 'Suisse', LU: 'Luxembourg', IT: 'Italie', NL: 'Pays-Bas', ES: 'Espagne', DE: 'Allemagne', PT: 'Portugal', GB: 'Royaume-Uni', PL: 'Pologne', DK: 'Danemark', CZ: 'Tchéquie', SK: 'Slovaquie'};
     let regionNames = null; // les autres pays (packs du monde) : le nom donné par le navigateur
-    const countryName = c => COUNTRY[c] || (() => { try { regionNames = regionNames || new Intl.DisplayNames(['fr'], {type: 'region'}); return regionNames.of(c) || c; } catch (_) { return c; } })();
+    const countryFr = c => COUNTRY[c] || (() => { try { regionNames = regionNames || new Intl.DisplayNames(['fr'], {type: 'region'}); return regionNames.of(c) || c; } catch (_) { return c; } })();
+    const countryName = c => { const n = countryFr(c); return window.LCNDA_I18N?.pays?.(c, n) || n; };
     // 🧺 une date hors des données installées ici (trop tôt, ou pas encore dans les packs) : dire de quand à quand c'est possible
     const outOfSpan = r => { const y = Number(String(r?.date || '').slice(0, 4)); return r?.why === 'far' && r.span && y && (y < r.span.from || y > r.span.to) ? y : 0; };
     const emptyText = r => outOfSpan(r) ? i18n(outOfSpan(r) > r.span.to ? 'Pas encore de météo pour {year} ici : les données installées couvrent ce lieu de {from} à {to}.' : 'Pas de météo pour {year} ici : les données installées couvrent ce lieu de {from} à {to}.', {year: String(outOfSpan(r)), from: String(r.span.from), to: String(r.span.to)}) : i18n(r.why === 'nodata' ? 'Les données météo ne sont pas installées.' : r.why === 'place' ? 'Le lieu n’a pas de coordonnées : place-le sur la carte pour avoir sa météo.'

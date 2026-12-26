@@ -121,7 +121,9 @@
 
     /* ═════════ 🗾 12. Le puzzle des départements de la famille ═════════ */
     X.familyDeps = async (T, tr) => { const [deps, D] = await Promise.all([X.deps(), X.places25()]), used = new Map();
-        const ok = id => { const n = new Set(); tr.people.filter(H().safe).forEach(p => { if (p.bplace == id || p.dplace == id) n.add(p.id); }); tr.events.forEach(e => { if (e.place == id && e.p && H().safe(tr.byId.get(e.p))) n.add(e.p); }); return n; };
+        // qui est passé dans chaque lieu, rangé une fois pour toutes
+        const par = new Map(), met = (id, pid) => { if (!id) return; const k = String(id); if (!par.has(k)) par.set(k, new Set()); par.get(k).add(pid); }, ok = id => par.get(String(id)) || new Set();
+        tr.people.filter(H().safe).forEach(p => { met(p.bplace, p.id); met(p.dplace, p.id); }); tr.events.forEach(e => { if (e.place && e.p && H().safe(tr.byId.get(e.p))) met(e.place, e.p); });
         D.rows.forEach(r => { if (!r.dep) return; const n = ok(r.id); if (!n.size) return; const o = used.get(r.dep) || {places: new Set(), people: new Set()}; o.places.add(T.place(tr, r.id)); n.forEach(v => o.people.add(v)); used.set(r.dep, o); });
         if (!used.size) Object.entries(tr.places).forEach(([id, pl]) => { const d = deps.find(z => pl.county && H().fold(z.name) === H().fold(pl.county)); if (!d) return; const n = ok(Number(id)); if (!n.size) return; const o = used.get(d.code) || {places: new Set(), people: new Set()}; o.places.add(pl.name); n.forEach(v => o.people.add(v)); used.set(d.code, o); });
         return {deps, list: deps.filter(d => used.has(d.code)).map(d => ({...d, ...used.get(d.code)}))}; };

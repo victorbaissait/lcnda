@@ -86,12 +86,15 @@
         const ids = JSON.parse(head.dataset.colOrig), cfg = get(list);
         // place voulue de chaque colonne d'origine
         const order = [...ids.keys()].sort((a, b) => { const ia = cfg.order.indexOf(ids[a]), ib = cfg.order.indexOf(ids[b]); return (ia < 0 ? 900 + a : ia) - (ib < 0 ? 900 + b : ib); });
+        const off = ids.map(id => cfg.hidden.includes(id));
         const arrange = tr => {
             if (tr.cells.length !== ids.length) return; // ligne « rien ne correspond », etc.
             const orig = tr.dataset.colCells ? JSON.parse(tr.dataset.colCells) : null;
             const cells = orig ? orig.map(k => tr.querySelector(`[data-col-o="${k}"]`)) : [...tr.cells];
             if (!orig) { cells.forEach((c, k) => { c.dataset.colO = k; }); tr.dataset.colCells = JSON.stringify(cells.map((_, k) => k)); }
-            order.forEach(k => { const c = cells[k]; if (!c) return; c.hidden = cfg.hidden.includes(ids[k]); tr.appendChild(c); });
+            cells.forEach((c, k) => { if (c && c.hidden !== off[k]) c.hidden = off[k]; });
+            // déjà dans le bon ordre : rien à déplacer (remettre en place des milliers de lignes pour rien réveillait toute la page)
+            const want = order.map(k => cells[k]).filter(Boolean); if (want.some((c, i) => tr.cells[i] !== c)) want.forEach(c => tr.appendChild(c));
         };
         arrange(head);
         [...head.cells].forEach((c, pos) => { const b = c.querySelector('[data-sort-column]'); if (b) b.dataset.sortColumn = String(pos); });

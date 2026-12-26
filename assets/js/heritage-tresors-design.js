@@ -84,19 +84,21 @@
     const NOT_BLOCK = 'svg, canvas, button, input, select, textarea, label, summary, table *, .h-tr-noprint *, .pk-box, .pk-box *, [class*="picker"]'; // (le choix d'une personne : un champ, pas un bloc)
     function mark(page) {
         const body = page.querySelector('[data-tr-body]'); if (!body) return;
-        let n = 0;
+        let n = 0; const seen = [], put = []; // tout mesurer d'abord, tout écrire ensuite
         for (const el of body.querySelectorAll('div, section, article, aside, li, details, figure, form, fieldset, dl, table, ul, ol')) {
             if (++n > 4000) break;
-            if (el.dataset.trdSeen) continue; el.dataset.trdSeen = '1';
-            if (el.matches(NOT_BLOCK) || el.closest('svg') || el.parentElement?.closest('form')) continue;
-            const r = el.getBoundingClientRect(); if (r.width < 60 || r.height < 22) { delete el.dataset.trdSeen; continue; } // (pas encore à sa taille : revu plus tard)
+            if (el.dataset.trdSeen) continue;
+            if (el.matches(NOT_BLOCK) || el.closest('svg') || el.parentElement?.closest('form')) { seen.push(el); continue; }
+            const r = el.getBoundingClientRect(); if (r.width < 60 || r.height < 22) continue; // (pas encore à sa taille : revu plus tard)
+            seen.push(el);
             const cs = getComputedStyle(el);
             const sides = ['Top', 'Right', 'Bottom', 'Left'].filter(s => parseFloat(cs[`border${s}Width`]) >= 1 && !/none|hidden/.test(cs[`border${s}Style`]) && !/rgba\([^)]*,\s*0\)$|transparent/.test(cs[`border${s}Color`])).length;
             if (sides >= 3 || el.classList.contains('trd-grp')) {
-                el.classList.add('trd-b');
-                const p = el.parentElement; if (p && p !== page) { const d = getComputedStyle(p).display; p.classList.add(/grid|flex/.test(d) ? 'trd-c' : 'trd-f'); }
+                const p = el.parentElement; put.push([el, p && p !== page ? p : null, p && p !== page && /grid|flex/.test(getComputedStyle(p).display) ? 'trd-c' : 'trd-f']);
             }
         }
+        seen.forEach(el => { el.dataset.trdSeen = '1'; });
+        put.forEach(([el, p, c]) => { el.classList.add('trd-b'); if (p) p.classList.add(c); });
         // les listes : la plus extérieure seulement (des colonnes dans des colonnes seraient trop serrées)
         for (const el of body.querySelectorAll(LIST_SEL)) {
             if (el.classList.contains('trd-l') || el.closest('svg, form, .h-tr-noprint, table')) continue;

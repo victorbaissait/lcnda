@@ -72,7 +72,10 @@
     /** la lignée : la personne de départ et ses ancêtres (jusqu'à gens générations) qu'on peut imprimer → [{p, gen}] */
     H.lineage = (T, tr, gens = 6, fn = H.safe) => { const st = T.start(tr); if (!st) return []; return [{p: st, gen: 0}, ...T.ancestors(tr, st.id, gens).map(a => ({p: tr.byId.get(a.id), gen: a.gen}))].filter(x => fn(x.p)); };
     /** une option de menu par personne (triées) */
-    H.personOptions = (T, list, cur) => list.slice().sort((a, b) => T.name(a).localeCompare(T.name(b), 'fr')).map(p => `<option value="${p.id}" ${Number(cur) === p.id ? 'selected' : ''}>${esc(T.name(p))}${T.life(p) ? ` (${esc(T.life(p))})` : ''}</option>`).join('');
+    const OPTS = new WeakMap(), byName = new Intl.Collator('fr'); // (une page qui montre six fois la même liste ne la trie qu'une fois)
+    H.personOptions = (T, list, cur) => { let l = OPTS.get(list);
+        if (!l) { l = list.map(p => [T.name(p), p]).sort((a, b) => byName.compare(a[0], b[0])).map(([name, p]) => [p.id, `>${esc(name)}${T.life(p) ? ` (${esc(T.life(p))})` : ''}</option>`]); OPTS.set(list, l); }
+        return l.map(([id, rest]) => `<option value="${id}" ${Number(cur) === id ? 'selected' : ''}${rest}`).join(''); };
     /** une image de l'app → data: (pour qu'elle reste dans le SVG téléchargé et le PNG) */
     const dataCache = new Map();
     H.dataUrl = url => { if (!url || /^data:/.test(url)) return Promise.resolve(url || ''); if (!dataCache.has(url)) dataCache.set(url, fetch(url, {credentials: 'same-origin'}).then(r => (r.ok ? r.blob() : null)).then(b => (b ? new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(''); fr.readAsDataURL(b); }) : '')).catch(() => '')); return dataCache.get(url); };
@@ -174,7 +177,7 @@
     /* ═════════ 🎴 Les cartes à collectionner des ancêtres ═════════ */
     function ancestorCard(T, tr, p, gen, n, total, x, y) {
         const W = 63, Hc = 88, kids = new Set(tr.kids.get(p.id) || []).size, age = p.dy && p.by ? p.dy - p.by : null;
-        const places = new Set(tr.events.filter(e => e.p === p.id && e.place).map(e => e.place)).size;
+        const places = new Set((tr.evBy.get('p' + p.id) || []).filter(e => e.place).map(e => e.place)).size;
         const stars = Math.min(5, 1 + [p.bd, p.dd, p.occ, p.portrait, kids > 3, age > 75].filter(Boolean).length);
         const col = gen === 0 ? '#2a7de1' : (() => { const st = T.start(tr); const fa = new Set(st?.father ? [st.father, ...T.ancestors(tr, st.father, 30).map(a => a.id)] : []); return fa.has(p.id) ? '#1e6b2f' : '#9b1c1c'; })();
         const stat = (i, label, v) => `<text x="${x + 5}" y="${H.r(y + 63 + i * 5)}" font-size="3.3" font-family="system-ui,sans-serif">${H.x(label)}</text><text x="${x + W - 5}" y="${H.r(y + 63 + i * 5)}" font-size="3.3" text-anchor="end" font-weight="700" font-family="system-ui,sans-serif">${H.x(v)}</text>`;

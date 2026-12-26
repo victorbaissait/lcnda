@@ -229,13 +229,16 @@
     /** les questions tirées de l'arbre (fiches montrables dans un jeu) : {y, q, a, opts} */
     C.questions = (T, tr, rnd = Math.random) => { const ppl = tr.people.filter(p => H().play(p) && p.by), out = [];
         const places = [...new Set(ppl.map(p => T.place(tr, p.bplace)).filter(Boolean))], jobs = [...new Set(ppl.map(p => p.occ).filter(Boolean))];
-        const opts = (a, pool) => { const o = shuffle([...new Set(pool.filter(v => v !== a))], rnd).slice(0, 2); return o.length ? shuffle([a, ...o], rnd) : null; };
+        // deux autres réponses au hasard ; une grande réserve (des milliers de noms ou de lieux) n'est pas mélangée en entier à chaque question
+        const BIG = 400, men = ppl.filter(q => q.gender === 'male'), menNames = men.length > BIG ? men.map(q => T.name(q)) : null;
+        const opts = (a, pool, not) => { if (pool.length > BIG) { const two = new Set(); for (let k = 0; k < 60 && two.size < 2; k++) { const v = pool[Math.floor(rnd() * pool.length)]; if (v && v !== a && v !== not) two.add(v); } return two.size ? shuffle([a, ...two], rnd) : null; }
+            const o = shuffle([...new Set(pool.filter(v => v !== a))], rnd).slice(0, 2); return o.length ? shuffle([a, ...o], rnd) : null; };
         ppl.forEach(p => { const name = T.name(p);
             const ys = opts(String(p.by), [String(p.by + 3 + Math.floor(rnd() * 12)), String(p.by - 3 - Math.floor(rnd() * 12)), String(p.by + 20 + Math.floor(rnd() * 10))]);
             out.push({y: p.by, q: T.g(p, 'En quelle année est né {name} ?', 'En quelle année est née {name} ?', {name}), a: String(p.by), opts: ys});
             const pl = T.place(tr, p.bplace), po = pl && opts(pl, places); if (po) out.push({y: p.by, q: T.g(p, 'Où est né {name} ?', 'Où est née {name} ?', {name}), a: pl, opts: po});
             const jo = p.occ && opts(p.occ, jobs); if (jo) out.push({y: p.by + 25, q: i18n('Quel était le métier de {name} ?', {name}), a: p.occ, opts: jo});
-            const f = tr.byId.get(p.father), fo = f && H().play(f) && opts(T.name(f), ppl.filter(q => q.gender === 'male' && q.id !== p.id).map(q => T.name(q))); if (fo) out.push({y: p.by, q: i18n('Qui est le père de {name} ?', {name}), a: T.name(f), opts: fo});
+            const f = tr.byId.get(p.father), fo = f && H().play(f) && opts(T.name(f), menNames || men.filter(q => q.id !== p.id).map(q => T.name(q)), name); if (fo) out.push({y: p.by, q: i18n('Qui est le père de {name} ?', {name}), a: T.name(f), opts: fo});
         });
         return out.filter(q => q.opts && q.opts.length >= 2); };
     /** les cases du plateau : une par décennie (ou par 20 ans quand la frise est longue), de la plus vieille naissance à aujourd'hui */

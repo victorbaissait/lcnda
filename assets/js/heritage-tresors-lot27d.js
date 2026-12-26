@@ -86,7 +86,9 @@
         const [tr, g] = await Promise.all([T.tree(), Y.get(T, 'graves')]), list = Y.graves(T, tr, g.rows || []); let visits = new Map();
         if (!list.length) { host.innerHTML = T.empty(i18n('Aucune sépulture connue pour un ancêtre disparu.'), {icon: '🪦', hint: i18n('Note les tombes dans le module Cimetière, ou ajoute une inhumation avec son lieu sur la fiche.')}); return; }
         const load = async () => { visits = new Map(((ro ? {} : await Y.get(T, 'visits')).rows || []).map(v => [v.grave_key, v])); draw(); };
-        const draw = () => { host.querySelector('[data-gv-list]').innerHTML = list.map(o => { const v = visits.get(o.key) || {};
+        const STEP = 60; let shown = STEP; // un très grand arbre a des milliers de tombes : la suite à la demande (le carnet à imprimer et le tableau les ont toutes)
+        const draw = () => { const left = list.length - shown, more = host.querySelector('[data-tr-suite]'); more.hidden = left <= 0; more.textContent = i18n('Montrer la suite ({n})', {n: String(Math.max(0, left))});
+            host.querySelector('[data-gv-list]').innerHTML = list.slice(0, shown).map(o => { const v = visits.get(o.key) || {};
             return `<article class="h-l26-card" data-gv="${o.key}"><h4>${esc(o.who.map(p => T.name(p)).join(', '))}</h4><p class="h-l26-muted">${esc(o.who.map(p => T.life(p)).join(' · '))}</p>
                 <p>📍 ${esc(o.where || i18n('lieu à préciser'))}${o.plan ? ` · ${esc(i18n('emplacement {ref}', {ref: o.plan}))}` : ''}${o.state ? ` · ${esc(o.state)}` : ''}</p>
                 ${o.photo ? `<img src="${esc(o.photo)}" alt="" loading="lazy" style="max-width:100%;max-height:140px;border:2px solid var(--ink,#111)">` : `<p class="h-l26-muted">${esc(i18n('📷 Pas encore de photo de la tombe'))}</p>`}
@@ -94,7 +96,8 @@
                     <label>${esc(i18n('Fleuri le'))}<input type="date" data-gv-date value="${esc(v.flowered || '')}"></label><label style="flex:1 1 180px">${esc(i18n('Une note'))}<input data-gv-note maxlength="300" value="${esc(v.note || '')}"></label>
                     ${v.id ? `<button type="button" class="button small secondary" data-gv-clear>${esc(i18n('✕ Effacer la visite'))}</button>` : ''}</div>`}
                 ${!ro && v.flowered ? `<p data-gv-done>🌷 ${esc(i18n('Fleuri le {date}', {date: T.dateFr(v.flowered)}))}</p>` : ''}</article>`; }).join(''); };
-        host.innerHTML = `<p class="h-l21-note">${esc(i18n('Les sépultures connues de la famille, à emporter le jour de la visite : le cimetière, l’emplacement, l’état de la tombe, la photo qui manque. Note quand tu l’as fleurie : c’est gardé.'))}</p><div class="h-l26-cards" data-gv-list></div>`;
+        host.innerHTML = `<p class="h-l21-note">${esc(i18n('Les sépultures connues de la famille, à emporter le jour de la visite : le cimetière, l’emplacement, l’état de la tombe, la photo qui manque. Note quand tu l’as fleurie : c’est gardé.'))}</p><div class="h-l26-cards" data-gv-list></div><p class="h-tr-noprint"><button type="button" class="button secondary" data-tr-suite hidden></button></p>`;
+        const suite = host.querySelector('[data-tr-suite]'); suite.addEventListener('click', () => { shown += STEP; draw(); }); suite.addEventListener('tr:suite', () => { shown = list.length; draw(); });
         const save = async art => { const k = art.dataset.gv, v = visits.get(k) || {};
             try { await Y.write(T, {op: 'visit_save', row: {id: v.id || 0, grave_key: k, flowered: art.querySelector('[data-gv-date]').value, photo: art.querySelector('[data-gv-photo]').checked, note: art.querySelector('[data-gv-note]').value.trim()}}); await load(); T.toast(i18n('Enregistré.'), 'success'); } catch (err) { T.toast(err.message || String(err), 'error'); } };
         const L = host.querySelector('[data-gv-list]');

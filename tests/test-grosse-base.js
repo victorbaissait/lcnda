@@ -196,10 +196,10 @@ const ko = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.round(n / 
                 };
                 const step = async (name, kind, fn, shot) => {
                     slow.length = 0; p._wantPoll = /tableau de bord|démarrage|liste/.test(name); // les widgets du tableau de bord et les données d'une liste comptent
-                    const t0 = performance.now(); await fn(); const ms = await settle(t0);
+                    const t0 = performance.now(); await fn(); const vu = Math.round(performance.now() - t0), ms = await settle(t0); // vu : l'écran est là ; ms : tout ce qu'il a demandé est arrivé
                     const dom = await p.evaluate(() => document.querySelectorAll('#workspace *').length).catch(() => 0);
                     const worst = slow.sort((a, b) => b[1] - a[1])[0];
-                    note('UI', name, ms, kind, `DOM ${dom}${worst ? ` · ${worst[0]} ${worst[1]} ms` : ''}`);
+                    note('UI', name, ms, kind, `affiché ${vu} ms · DOM ${dom}${worst ? ` · ${worst[0]} ${worst[1]} ms` : ''}`);
                     if (SHOTS && shot) { await p.screenshot({ path: path.join(SHOTS, `grosse-${shot}.png`) }); }
                 };
                 let started = true;

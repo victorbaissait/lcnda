@@ -450,18 +450,22 @@
     };
     // les input type=color déjà là : la pastille se pose dessus, l'input reste (valeur et événements inchangés)
     const COMPACT_IN = '[class*=toolbar], [class*=-tools], [class*=tbar], [class*=-sw], [class*=swatch], .h-rt-fg, .vx-fs, .h-bd-sws, [class*=colors]';
+    /** ce qu'il faut savoir d'une case avant de l'habiller : mesuré d'un coup pour toutes celles qui arrivent ensemble (scan), sinon chaque pastille posée dans un grand tableau refait toute la mise en page */
+    let looks = null;
+    const lookOf = inp => { const cs = getComputedStyle(inp), p = inp.parentElement; return {op: Number(cs.opacity), w: inp.offsetWidth, h: inp.offsetHeight, pw: p ? p.offsetWidth : NaN, ml: cs.marginLeft, mr: cs.marginRight, g1: cs.gridColumnStart, g2: cs.gridColumnEnd, grid: !!p && /grid/.test(getComputedStyle(p).display)}; };
     function enhanceColor(inp) {
         if (inp.dataset.uiDone) return true;
         if (isOff(inp) || inp.closest('.ui-color, .ui-pop')) { inp.dataset.uiDone = 'off'; return true; }
         if (!shown(inp)) return false;
-        if (Number(getComputedStyle(inp).opacity) < 0.1) { inp.dataset.uiDone = 'custom'; return true; } // input transparent posé sur un dessin de l'outil (🎨) : déjà habillé
+        const m = looks?.get(inp) || lookOf(inp);
+        if (m.op < 0.1) { inp.dataset.uiDone = 'custom'; return true; } // input transparent posé sur un dessin de l'outil (🎨) : déjà habillé
         inp.dataset.uiDone = '1';
-        const compact = inp.hasAttribute('data-ui-compact') || inp.offsetWidth < 40 || (inp.offsetWidth < 100 && inp.parentElement?.offsetWidth < 110) || !!inp.closest(COMPACT_IN) || /autre couleur/i.test(inp.title || '');
-        const w = h('span', `ui-color is-native${compact ? ' is-compact' : ''}${!compact && inp.offsetWidth < 140 && inp.parentElement?.offsetWidth < 160 ? ' is-tight' : ''}`);
-        const cs = getComputedStyle(inp); if (cs.marginLeft !== '0px') w.style.marginLeft = cs.marginLeft; if (cs.marginRight !== '0px') w.style.marginRight = cs.marginRight;
-        if (cs.gridColumnStart !== 'auto') w.style.gridColumn = `${cs.gridColumnStart} / ${cs.gridColumnEnd}`;
-        if (inp.style.width === '100%' || (inp.parentElement && /grid/.test(getComputedStyle(inp.parentElement).display) && !compact)) w.classList.add('is-wide');
-        if (!compact && inp.offsetHeight >= 30) w.style.setProperty('--ui-ch', `${Math.min(46, inp.offsetHeight)}px`);
+        const compact = inp.hasAttribute('data-ui-compact') || m.w < 40 || (m.w < 100 && m.pw < 110) || !!inp.closest(COMPACT_IN) || /autre couleur/i.test(inp.title || '');
+        const w = h('span', `ui-color is-native${compact ? ' is-compact' : ''}${!compact && m.w < 140 && m.pw < 160 ? ' is-tight' : ''}`);
+        if (m.ml !== '0px') w.style.marginLeft = m.ml; if (m.mr !== '0px') w.style.marginRight = m.mr;
+        if (m.g1 !== 'auto') w.style.gridColumn = `${m.g1} / ${m.g2}`;
+        if (inp.style.width === '100%' || (m.grid && !compact)) w.classList.add('is-wide');
+        if (!compact && m.h >= 30) w.style.setProperty('--ui-ch', `${Math.min(46, m.h)}px`);
         inp.parentNode.insertBefore(w, inp); w.appendChild(inp); inp.classList.add('ui-color-native'); inp.tabIndex = -1;
         inp._uiColorBtn = true; // (le filet ci-dessous laisse cet input à sa pastille)
         const paint = colorButton(w, {get: () => rawGet(inp), set: (v, final) => { rawSet(inp, (v || '#000000').slice(0, 7)); fire(inp, 'input'); if (final) fire(inp, 'change'); },
@@ -1734,7 +1738,8 @@
         const els = root.matches?.(WANT) ? [root] : [];
         els.push(...root.querySelectorAll(WANT));
         const todo = els.filter(el => !el.dataset.uiDone && !el._uiSeen); known = todo.length > 1 ? new Map(todo.map(el => [el, shown(el)])) : null;
-        try { todo.forEach(el => { if (el.dataset.uiDone || el._uiSeen) return; el._uiSeen = true; if (!enhanceOne(el)) { if (io) io.observe(el); else el._uiSeen = false; } }); } finally { known = null; }
+        looks = known && new Map(todo.filter(el => el.type === 'color' && known.get(el)).map(el => [el, lookOf(el)]));
+        try { todo.forEach(el => { if (el.dataset.uiDone || el._uiSeen) return; el._uiSeen = true; if (!enhanceOne(el)) { if (io) io.observe(el); else el._uiSeen = false; } }); } finally { known = looks = null; }
         (root.matches?.('[data-help]') ? [root] : []).concat([...root.querySelectorAll('[data-help]')]).forEach(enhanceHelp);
         (root.matches?.('input[data-ui-date]') ? [root] : []).concat([...root.querySelectorAll('input[data-ui-date]')]).forEach(inp => { if (!inp.dataset.uiDone && !isOff(inp)) buildDate(inp, {calendar: inp.dataset.uiDate !== 'nocal'}); });
     }

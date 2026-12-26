@@ -38,12 +38,25 @@
     const tableOf = body => [...body.querySelectorAll('table')].filter(t => shown(t) && t.rows.length >= 2).sort((a, b) => b.rows.length - a.rows.length)[0] || null;
     const mediaEl = (body, tag) => [...body.querySelectorAll(tag)].find(el => el.currentSrc || el.src || el.querySelector('source[src]')) || null;
     const SKIP_TEXT = 'button, input, select, textarea, option, datalist, nav, script, style, svg, canvas, audio, video, summary, [hidden], [aria-hidden="true"], .h-tr-noprint, .page-header, dialog, template';
+    /** une copie de la page sans ce qui est caché, ni les boutons, ni les champs (une liste de 20 000 noms à choisir n'est pas recopiée) ; la page elle-même n'est pas touchée */
+    function plainCopy(body) {
+        let n = 0;
+        const copy = (el, folded) => { const c = el.cloneNode(false);
+            for (const k of el.childNodes) {
+                if (k.nodeType !== 1) { if (k.nodeType === 3) c.appendChild(k.cloneNode()); continue; }
+                if (k.matches(SKIP_TEXT)) continue;
+                const inside = folded || (k.tagName === 'DETAILS' && !k.open); // (un bloc replié : son contenu compte)
+                if (!inside && ++n <= 6000) { const cs = getComputedStyle(k); if (cs.display === 'none' || cs.visibility === 'hidden') continue; }
+                c.appendChild(copy(k, inside));
+            }
+            return c; };
+        return copy(body, false);
+    }
+    /** une page qui montre sa liste par morceaux la montre en entier avant que son texte parte */
+    const whole = body => { body.querySelectorAll('[data-tr-suite]:not([hidden])').forEach(b => b.dispatchEvent(new Event('tr:suite'))); return body; };
     /** le texte de la page, en HTML simple (titres, paragraphes, listes, tableaux), sans les boutons ni les champs */
     function textHtml(body) {
-        const marks = []; let n = 0;
-        for (const el of body.querySelectorAll('*')) { if (++n > 6000) break; if (el.closest('details:not([open])') && !el.closest('summary')) continue; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') { el.setAttribute('data-t3-off', ''); marks.push(el); } }
-        const c = body.cloneNode(true); marks.forEach(el => el.removeAttribute('data-t3-off'));
-        c.querySelectorAll(`[data-t3-off], ${SKIP_TEXT}`).forEach(x => x.remove());
+        const c = plainCopy(body);
         const KEEP = new Set(['H1', 'H2', 'H3', 'H4', 'P', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'B', 'STRONG', 'I', 'EM', 'BR', 'BLOCKQUOTE']);
         const BLOCK = /^(DIV|SECTION|ARTICLE|ASIDE|HEADER|FOOTER|FIGURE|FIGCAPTION|DETAILS|DL|DT|DD|LABEL|FIELDSET|LEGEND|FORM|H5|H6|MAIN)$/;
         const walk = node => [...node.children].forEach(el => {
@@ -71,7 +84,7 @@
         if (tableOf(body)) out.push({kind: 'rows', icon: '🧾', label: i18n('Le tableau')});
         if (mediaEl(body, 'audio')) out.push({kind: 'audio', icon: '🔊', label: i18n('Le son')});
         if (mediaEl(body, 'video')) out.push({kind: 'video', icon: '🎬', label: i18n('La vidéo')});
-        if (textLen(textHtml(body)) >= 30) out.push({kind: 'text', icon: '📝', label: i18n('Le texte')});
+        const long = clean(plainCopy(body).textContent).length; if (long >= 200 || (long && textLen(textHtml(body)) >= 30)) out.push({kind: 'text', icon: '📝', label: i18n('Le texte')});
         return out;
     }
 
@@ -137,7 +150,7 @@
             const m = mediaEl(body, kind), u = m.currentSrc || m.src || m.querySelector('source[src]')?.src, res = await fetch(u, {credentials: 'same-origin'}); if (!res.ok) throw new Error(i18n('Fichier introuvable.'));
             return {kind, blob: await res.blob(), name: title, title};
         }
-        if (kind === 'text') { const s = scrubHtml(textHtml(body), names); removedMsg(s.n); const d = document.createElement('div'); d.innerHTML = s.html;
+        if (kind === 'text') { const s = scrubHtml(textHtml(whole(body)), names); removedMsg(s.n); const d = document.createElement('div'); d.innerHTML = s.html;
             return {kind, html: `<h1>${esc(title)}</h1>${s.html}`, text: `${title}\n\n${d.innerText || d.textContent}`, name: title, title}; }
         return null;
     }
@@ -240,7 +253,7 @@
             if (src) { const r = main.getBoundingClientRect(), iw = W - 2 * m, ih = Math.min((H - 2 * m) * 0.45, iw * r.height / Math.max(1, r.width));
                 first.items.push(K.shapeItem('frame', {x: m, y: top, w: iw, h: ih, src, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: i18n('Image')})); top += ih + 5; }
         }
-        const s = scrubHtml(textHtml(body), names), tmp = document.createElement('div'); tmp.innerHTML = s.html; removedMsg(s.n);
+        const s = scrubHtml(textHtml(whole(body)), names), tmp = document.createElement('div'); tmp.innerHTML = s.html; removedMsg(s.n);
         if (rasterSkipped) toast(SECRET());
         const paras = [];
         const add = (ps, el) => { const t = clean(el.textContent); if (t) paras.push({ps, text: t}); };

@@ -233,7 +233,9 @@
                 tr.people.forEach(p => { if (p.priv || !p.by) return; const k = `${H().fold(p.name || '')}|${p.by}|${p.dy || ''}`; if (seen.has(k)) return; seen.add(k); if (p.dy && p.dy >= p.by) lives.push({p, a: p.by, b: p.dy, dead: true}); else if (!p.dy && p.by > now - 110) { if (all && !p.dy) lives.push({p, a: p.by, b: now, dead: false}); } else if (!p.dy) skipped++; });
                 if (!lives.length) return {empty: T.empty(i18n('Il faut des dates de naissance et de décès dans l’arbre.'), {icon: '⏳'})};
                 const total = lives.reduce((s0, l) => s0 + (l.b - l.a), 0), first = Math.min(...lives.map(l => l.a)), marks = [];
-                const upTo = y => lives.reduce((s0, l) => s0 + Math.max(0, Math.min(y, l.b) - l.a), 0); for (const m of [1000, 2000, 5000, 10000, 20000, 50000]) { if (m > total) break; let y = first; while (upTo(y) < m) y++; marks.push([m, y]); }
+                // année après année, en une seule passe : sum = les années vécues avant y, n = les vies en cours
+                const change = new Map(), add = (y, n) => change.set(y, (change.get(y) || 0) + n); lives.forEach(l => { add(l.a, 1); add(l.b, -1); });
+                let y = first, n = change.get(first) || 0, sum = 0; for (const m of [1000, 2000, 5000, 10000, 20000, 50000]) { if (m > total) break; while (sum < m) { sum += n; y++; n += change.get(y) || 0; } marks.push([m, y]); }
                 const longest = lives.filter(l => l.dead && Z.dead(l.p) && H().safe(l.p)).sort((a, b) => (b.b - b.a) - (a.b - a.a))[0], gens = Math.max(1, ...T.ancestors(tr, T.start(tr)?.id || 0, 30).map(a => a.gen + 1));
                 const fmt = v => v.toLocaleString(window.LCNDA_I18N?.locale?.() || 'fr-FR');
                 let s = `<rect x="8" y="8" width="194" height="281" fill="#fff" stroke="${ink}" stroke-width="2"/><text x="105" y="40" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="1">${x(Z.clean(form.elements.title.value, 50).toUpperCase())}</text>`;

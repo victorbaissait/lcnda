@@ -74,9 +74,12 @@
     ext.tresorWorld = {travelStats};
 
     /* ── 🏡 Les maisons dans le temps ── */
+    const AT = new WeakMap(), FAM = new WeakMap(); // rangés une fois pour toutes les maisons (gardés avec la liste même : l'arbre filtré a la sienne)
+    const atPlace = (tr, id) => { let m = AT.get(tr.events); if (!m) { m = new Map(); tr.events.forEach(e => { if (!m.has(e.place)) m.set(e.place, []); m.get(e.place).push(e); }); AT.set(tr.events, m); } return m.get(id) || []; };
+    const famOf = (tr, id) => { let m = FAM.get(tr.families); if (!m) { m = new Map(tr.families.map(f => [f.id, f])); FAM.set(tr.families, m); } return m.get(id); };
     function dwellers(T, tr, placeId) {
         const rows = new Map(), add = (pid, y, what) => { if (!pid || !y) return; const r = rows.get(pid) || {p: tr.byId.get(pid), from: y, to: y, what: []}; if (!r.p) return; r.from = Math.min(r.from, y); r.to = Math.max(r.to, y); r.what.push(`${what} ${y}`); rows.set(pid, r); };
-        tr.events.filter(e => e.place === placeId).forEach(e => { if (e.p) add(e.p, e.y, e.label.toLowerCase()); else { const f = tr.families.find(x => x.id === e.f); if (f) [f.a, f.b].forEach(x => add(x, e.y, e.label.toLowerCase())); } });
+        atPlace(tr, placeId).forEach(e => { if (e.p) add(e.p, e.y, e.label.toLowerCase()); else { const f = famOf(tr, e.f); if (f) [f.a, f.b].forEach(x => add(x, e.y, e.label.toLowerCase())); } });
         // né ici et mort ici : toute la vie ; né ici : on suppose l'enfance (15 ans)
         [...rows.values()].forEach(r => { if (r.p.bplace === placeId && r.p.by) { r.from = Math.min(r.from, r.p.by); if (r.p.dplace === placeId && r.p.dy) r.to = Math.max(r.to, r.p.dy); else r.to = Math.max(r.to, r.p.by + 15); } });
         return [...rows.values()].sort((a, b) => a.from - b.from || a.to - b.to);

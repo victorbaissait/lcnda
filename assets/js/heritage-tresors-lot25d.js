@@ -232,7 +232,8 @@
             ${exit ? `<line x1="${r(w * 0.06)}" y1="${r(h * 0.9)}" x2="${r(w * 0.94)}" y2="${r(h * 0.1)}" stroke="#c8102e" stroke-width="${r(h * 0.07)}" stroke-linecap="round"/>` : ''}`; };
     async function renderSign(host, T) {
         X.host(host); const tr = await T.tree(), list = surnames(tr), places = X.geoPlaces(T, tr).map(p => p.name), st = H().startSafe(T, tr);
-        const names = [...new Set([...places, ...Object.values(tr.places).filter(pl => tr.people.some(p => H().safe(p) && (tr.places[p.bplace] === pl || tr.places[p.dplace] === pl))).map(pl => pl.name)])].sort((a, b) => a.localeCompare(b, 'fr'));
+        const vus = new Set(); tr.people.forEach(p => { if (H().safe(p)) { vus.add(tr.places[p.bplace]); vus.add(tr.places[p.dplace]); } }); // (une seule lecture de l'arbre)
+        const names = [...new Set([...places, ...Object.values(tr.places).filter(pl => vus.has(pl)).map(pl => pl.name)])].sort((a, b) => a.localeCompare(b, 'fr'));
         const nom = list[0]?.[0] || (st ? st.last : '') || '';
         const c = H().creation(host, T, {intro: `<p class="h-l21-note">${esc(i18n('Un panneau à la manière des panneaux d’entrée de ville (un dessin générique, sans aucun logo) : le village de la famille, ou ton nom comme si c’était un village. Pour une fête de famille, une porte de chambre, une photo souvenir.'))}</p>`, one: true,
             controls: `<label>${esc(i18n('Sur le panneau'))}<input name="top" maxlength="28" value="${esc(nom ? i18n('{name}-les-Bains', {name: nom}) : (names[0] || ''))}" list="l25-sign-places"></label><datalist id="l25-sign-places">${names.map(n => `<option value="${esc(n)}">`).join('')}${list.map(([s]) => `<option value="${esc(s)}">`).join('')}</datalist>

@@ -145,7 +145,10 @@
 
     /* ═════════ 🎭 20. Les métiers à mimer ou à dessiner ═════════ */
     B.tradeIndex = M => { const list = []; (M?.trades || []).forEach(t => [t.name, t.fem, ...(t.variants || []), t.key].filter(Boolean).forEach(w => list.push([H().fold(w), t]))); return list.sort((a, b) => b[0].length - a[0].length); };
-    B.classify = (idx, occ) => { const f = H().fold(occ); if (!f) return null; for (const [w, t] of idx) if (w.length > 2 && new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z])`).test(f)) return t; return null; };
+    /** le même métier revient chez des centaines de personnes : cherché une fois, puis retenu avec la liste */
+    B.classify = (idx, occ) => { const f = H().fold(occ); if (!f) return null; const known = idx.known ||= new Map(); if (known.has(f)) return known.get(f);
+        let hit = null; for (const [w, t] of idx) if (w.length > 2 && f.includes(w) && new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z])`).test(f)) { hit = t; break; }
+        known.set(f, hit); return hit; };
     B.tradeCards = async (T, tr) => { const M = await L().data('metiers-anciens.json'), idx = B.tradeIndex(M), cards = new Map();
         tr.people.filter(H().play).forEach(p => { if (!p.occ) return; const t = B.classify(idx, p.occ), key = t ? t.key : H().fold(p.occ); if (!cards.has(key)) cards.set(key, {name: t ? t.name : p.occ, desc: t?.desc || '', tools: t?.tools || [], dom: t?.domain || '', who: []}); cards.get(key).who.push(p); });
         const fam = [...cards.values()], extra = shuffle((M?.trades || []).filter(t => !cards.has(t.key) && t.tools?.length), T.rng(5)).slice(0, Math.max(0, 16 - fam.length)).map(t => ({name: t.name, desc: t.desc, tools: t.tools || [], dom: t.domain, who: []}));

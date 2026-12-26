@@ -626,11 +626,13 @@
         if(token!==state.workspaceToken||!document.body.contains(box))return;
         const details=data.details||Object.fromEntries(Object.entries(data.available||{}).map(([code,name])=>[code,{name,region:'Autres',present:true,size:0}]));
         if(!Object.keys(details).length){box.innerHTML='';return;}
+        const lang=window.LCNDA_I18N?.lang||'fr';
+        const paysNom=code=>{const fr=details[code].name,n=window.LCNDA_I18N?.pays?.(code,fr)||fr;return code==='CA'&&n!==fr&&n===window.LCNDA_I18N.pays('CA','')?`${n} (− ${i18n('Québec')})`:n;}; // « Canada (hors Québec) » garde sa précision
         const active=new Set(data.active||[]);
         const byRegion=new Map(battueRegionOrder.map(region=>[region,[]]));
         Object.entries(details).forEach(([code,info])=>{const region=byRegion.has(info.region)?info.region:'Autres';byRegion.get(region).push(code);});
-        const groups=[...byRegion].filter(([,codes])=>codes.length).map(([title,codes])=>[title,codes.sort((a,b)=>details[a].name.localeCompare(details[b].name,'fr'))]);
-        const checkbox=code=>{const info=details[code];const extra=!info.present&&!active.has(code)?` <small class="muted">${i18n('{size} à télécharger',{size:escapeHtml(megabytes(info.size||0))})}</small>`:'';return `<label class="check-row"><input type="checkbox" data-battue-country="${escapeHtml(code)}" ${active.has(code)?'checked':''}> ${escapeHtml(info.name)}${extra}</label>`;};
+        const groups=[...byRegion].filter(([,codes])=>codes.length).map(([title,codes])=>[title,codes.sort((a,b)=>paysNom(a).localeCompare(paysNom(b),lang))]);
+        const checkbox=code=>{const info=details[code];const extra=!info.present&&!active.has(code)?` <small class="muted">${i18n('{size} à télécharger',{size:escapeHtml(megabytes(info.size||0))})}</small>`:'';return `<label class="check-row"><input type="checkbox" data-battue-country="${escapeHtml(code)}" ${active.has(code)?'checked':''}> ${escapeHtml(paysNom(code))}${extra}</label>`;};
         const counted=codes=>{const n=codes.filter(code=>active.has(code)).length;return n?` <small>${n}/${codes.length}</small>`:'';};
         box.innerHTML=`<section class="maintenance-panel battue-countries"><h3>Pays des battues</h3><p>La France est toujours disponible. Ajoute les pays utiles à tes recherches : leurs communes, leurs anciennes communes et les communes voisines de part et d’autre des frontières. Certains pays sont téléchargés la première fois qu’on les coche (il faut alors internet), puis restent sur l’ordinateur.</p>${groups.map(([title,codes],index)=>`<details class="battue-country-group" ${codes.some(code=>active.has(code))||title==='Europe de l’Ouest'?'open':''}><summary>${escapeHtml(title)}${counted(codes)}</summary><div class="check-row-list">${codes.map(checkbox).join('')}</div><div class="battue-countries-actions"><button type="button" class="button small secondary" data-battue-countries-all="1" data-battue-group="${index}">Tout cocher</button><button type="button" class="button small secondary" data-battue-countries-all="0" data-battue-group="${index}">Tout décocher</button></div></details>`).join('')}<div class="battue-countries-actions"><button type="button" class="button small" data-battue-countries-all="1">Tout cocher (tous les pays)</button><button type="button" class="button small" data-battue-countries-all="0">Tout décocher (tous les pays)</button></div><p class="muted" data-battue-country-status></p></section>`;
         const status=box.querySelector('[data-battue-country-status]');
@@ -640,10 +642,10 @@
             try{return await api('set_reference_country',{}, {method:'POST',body:{country,enabled}});}
             catch(error){
                 if(!enabled||!/téléchargées/.test(String(error.message||'')))throw error;
-                status.textContent=i18n('Téléchargement : {name} ({size})…',{name:details[country]?.name||country,size:megabytes(details[country]?.size||0)});
+                status.textContent=i18n('Téléchargement : {name} ({size})…',{name:details[country]?paysNom(country):country,size:megabytes(details[country]?.size||0)});
                 if(window.lcnda?.downloadReference){const r=await window.lcnda.downloadReference(country);if(!r?.ok)throw new Error(r?.error||'Téléchargement impossible.');}
                 else await api('download_reference_country',{}, {method:'POST',body:{country}});
-                status.textContent=i18n('Ajout des communes : {name}…',{name:details[country]?.name||country});
+                status.textContent=i18n('Ajout des communes : {name}…',{name:details[country]?paysNom(country):country});
                 return api('set_reference_country',{}, {method:'POST',body:{country,enabled}});
             }
         };
@@ -670,7 +672,7 @@
             lock(true);
             let communes=0;const refused=[];
             for(const [index,input] of todo.entries()){
-                const name=details[input.dataset.battueCountry]?.name||input.dataset.battueCountry;
+                const name=details[input.dataset.battueCountry]?paysNom(input.dataset.battueCountry):input.dataset.battueCountry;
                 status.textContent=`${enabled?'Ajout':'Retrait'} : ${name} (${index+1}/${todo.length})…`;
                 try{communes+=Number((await setCountry(input.dataset.battueCountry,enabled)).communes||0);}
                 catch(_){refused.push(name);}

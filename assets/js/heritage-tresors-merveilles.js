@@ -253,7 +253,8 @@
                 <path d="M${X(L.root)} ${H - 40} L${X(L.root)} ${Y(L.root)}" stroke="#6b4423" stroke-width="${Math.min(40, 8 + L.nodes.length / 4)}" stroke-linecap="round" data-gr-trunk/>
                 ${L.nodes.filter(n => n.parent).map(n => { const a = n.parent, d = `M${X(a)} ${Y(a)} C${X(a)} ${Y(a) - 60} ${X(n)} ${Y(n) + 60} ${X(n)} ${Y(n)}`; return `<path d="${d}" stroke="#7a5230" fill="none" stroke-width="${Math.max(2, 10 - n.gen * 1.5)}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" data-gr-b="${n.id}"/>`; }).join('')}
                 ${L.nodes.map(n => `<g data-gr-n="${n.id}" opacity="0" transform="translate(${X(n)} ${Y(n)})"><circle r="17" fill="#4caf50"/><text y="34" text-anchor="middle" font-size="13" font-family="system-ui" fill="#2b2b2b">${T.esc(n.p.first || T.name(n.p))}</text><text y="49" text-anchor="middle" font-size="11" font-family="system-ui" fill="#666">${n.p.by || ''}</text></g>`).join('')}</svg>`;
-            els = L.nodes.map(n => ({n, g: box.querySelector(`[data-gr-n="${n.id}"]`), b: box.querySelector(`[data-gr-b="${n.id}"]`), c: box.querySelector(`[data-gr-n="${n.id}"] circle`)}));
+            const gs = box.querySelectorAll('[data-gr-n]'), bs = box.querySelectorAll('[data-gr-b]'); let ib = 0; // (dans l'ordre de L.nodes)
+            els = L.nodes.map((n, i) => ({n, g: gs[i], b: n.parent ? bs[ib++] : null, c: gs[i].querySelector('circle')}));
             show(y0);
         };
         const show = y => { range.value = y; yEl.textContent = Math.floor(y);

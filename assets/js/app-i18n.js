@@ -614,6 +614,14 @@
     function garder(v) { if (ETIQUETTE.test(v)) return; for (const x of new Set([v, ...v.split(/[\s,/()-]+/)])) if (x.length > 1 && dict[x] != null && !NOMS.has(x) && x[0] !== x[0].toLowerCase()) { NOMS.add(x); memo.clear(); } }
     const CLE_LIEU = /^(?:\w+_)?(?:place|place_name|place_county|county|city|commune)$/, ETIQUETTE_LIEU = /^(?:autres? )?(?:lieux?|communes?|villes?|villages?|paroisses?|pays|hameaux?|adresses?|localités?|endroits?|départements?|régions?|provinces?|comtés?|inconnue?s?|aucune?|né|née|naissances?|baptêmes?|mariages?|décès|sépultures?|inhumations?|enterrements?|résidences?|domiciles?|origines?|naturalisations?)(?:[ -]|$)/i, SUITE_LIEU = / [a-zà-ÿœ]{4,}/;
     function garderLieu(v) { const x = v.split(/\s*[,(]/)[0]; if (x.length > 1 && dict[x] != null && !NOMS.has(x) && x[0] !== x[0].toLowerCase() && !ETIQUETTE_LIEU.test(x) && !SUITE_LIEU.test(x)) { NOMS.add(x); memo.clear(); } }
+    /** 🌍 le nom d'un pays dans la langue choisie : en français, celui de l'app (fr) ; ailleurs, celui du dictionnaire, sinon celui que connaît le navigateur */
+    let regions = null;
+    function pays(cc, fr = '') {
+        const c = String(cc || '').toUpperCase(); if (lang === 'fr') return fr || c;
+        const su = fr ? t(fr) : ''; if (su && su !== fr) return su;
+        try { if (regions?.lang !== lang) regions = {lang, dn: new Intl.DisplayNames([lang], {type: 'region'})}; const n = /^[A-Z]{2}$/.test(c) ? regions.dn.of(c) : ''; if (n && n !== c) return n; } catch (_) { /* liste absente : le nom français */ }
+        return fr || c;
+    }
     function apprendre(o, prof = 0) {
         if (lang === 'fr' || !o || typeof o !== 'object' || prof > 8) return;
         if (Array.isArray(o)) { for (const x of o) if (x && typeof x === 'object') apprendre(x, prof + 1); return; }
@@ -849,7 +857,7 @@
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
         t, has, enFrancais, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
-        setLang, provide, load, translateText, sens, _mots: {keyWord, eachWord, HOLE}, translate: walk, revert, compose, apprendre, parente: x => (lang === 'fr' ? null : parente(String(x ?? ''))),
+        setLang, provide, load, translateText, sens, _mots: {keyWord, eachWord, HOLE}, translate: walk, revert, compose, apprendre, pays, parente: x => (lang === 'fr' ? null : parente(String(x ?? ''))),
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,
     };

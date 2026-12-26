@@ -131,7 +131,7 @@
 
     /* ─────────── Listes → Histoire → 🌒 Éclipses vues par la famille ─────────── */
     const hashOf = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; };
-    let computed = null; // {sig, items}
+    let computed = null; // {sig, items, lives, all, next, done} : le travail en cours aussi (page quittée puis rouverte : il reprend là où il en était)
     /** les vies : de quand à quand, et où à chaque date */
     function livesOf(people) {
         const X = L(), now = X.jd(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate());
@@ -147,41 +147,55 @@
             return {...pp, evs, birth, from, to, at};
         }).filter(Boolean);
     }
-    async function compute(d, onProgress, alive) {
-        const X = L(), sig = hashOf(JSON.stringify(d));
-        if (computed?.sig === sig) return computed.items;
-        const lives = livesOf(d.people || []); if (!lives.length) return (computed = {sig, items: []}).items;
-        const y1 = Math.max(1000, Math.min(...lives.map(l => X.fromJd(l.from).y))), y2 = Math.min(2150, Math.max(...lives.map(l => X.fromJd(l.to).y)));
-        const all = [...X.solarEclipses(y1, y2), ...X.lunarEclipses(y1, y2)].sort((a, b) => a.jd - b.jd);
-        const cache = new Map(), items = [];
-        let t0 = performance.now();
-        for (let i = 0; i < all.length; i++) {
-            const e = all[i], who = [];
+    function begin(d, sig) {
+        const X = L(), lives = livesOf(d.people || []); if (!lives.length) return {sig, items: [], lives, all: [], next: 0, done: true};
+        const years = lives.flatMap(l => [X.fromJd(l.from).y, X.fromJd(l.to).y]), y1 = Math.max(1000, years.reduce((a, b) => Math.min(a, b))), y2 = Math.min(2150, years.reduce((a, b) => Math.max(a, b)));
+        // les vies rangées une fois pour toutes par nom : chaque éclipse n'a plus qu'à ranger par part cachée. Un grand arbre a des
+        // milliers de témoins par éclipse : on garde la personne, son lieu et ce qu'on voyait de là (partagé), pas une copie pour chacun
+        lives.sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+        return {sig, items: [], lives, all: [...X.solarEclipses(y1, y2), ...X.lunarEclipses(y1, y2)].sort((a, b) => a.jd - b.jd), next: 0, done: false};
+    }
+    async function compute(d, onProgress, alive, onItem) {
+        const sig = `${window.LCNDA_I18N?.lang || ''}|${hashOf(JSON.stringify(d))}`; // (les textes gardés sont dans la langue du moment)
+        if (computed?.sig === sig && computed.done) return computed.items;
+        if (computed?.sig !== sig) computed = begin(d, sig);
+        const work = computed, {items, lives, all} = work, pause = async f => { onProgress?.(f); await new Promise(r => setTimeout(r, 0)); };
+        items.forEach(it => onItem?.(it));
+        let t0 = performance.now(), k = 0;
+        for (let i = work.next; i < all.length; i++) {
+            const e = all[i], who = [], near = new Map(), seen = new Map();
             for (const l of lives) {
+                if (!(++k & 255) && performance.now() - t0 > 40) { await pause(i / all.length); if (!alive()) return null; t0 = performance.now(); }
                 if (e.jd < l.from || e.jd > l.to) continue;
-                const p = l.at(e.jd), key = `${e.id}|${p.lat.toFixed(2)}|${p.lon.toFixed(2)}`;
-                if (!cache.has(key)) cache.set(key, seenFrom(e, p));
-                const r = cache.get(key); if (!visible(e, r)) continue;
-                const s = seenText(e, r, p), age = l.birth ? Math.floor((e.jd - l.birth.jd) / 365.25) : null;
-                who.push({id: l.id, name: l.name, place: p.name, pct: s.pct, text: s.short, label: s.label, type: r.type, age: age != null && age >= 0 ? age : null, when: clock(e.kind === 'solar' ? r.jd : e.jd, p)});
+                const p = l.at(e.jd), key = `${p.lat}|${p.lon}|${p.country || ''}`;
+                let v = seen.get(key);
+                if (v === undefined) {
+                    const nk = `${p.lat.toFixed(2)}|${p.lon.toFixed(2)}`; if (!near.has(nk)) near.set(nk, seenFrom(e, p));
+                    const r = near.get(nk); v = null;
+                    if (visible(e, r)) { const s = seenText(e, r, p); v = {pct: s.pct, text: s.short, label: s.label, type: r.type, when: clock(e.kind === 'solar' ? r.jd : e.jd, p)}; }
+                    seen.set(key, v);
+                }
+                if (v) who.push({l, p, v});
             }
-            if (who.length) {
-                const best = who.reduce((a, b) => (b.pct > a.pct ? b : a));
-                items.push({e, who: who.sort((a, b) => b.pct - a.pct || String(a.name).localeCompare(String(b.name), 'fr')), best, date: best.when});
-            }
-            if (performance.now() - t0 > 40) { onProgress?.(i / all.length); await new Promise(r => setTimeout(r, 0)); if (!alive()) return null; t0 = performance.now(); }
+            if (who.length) { who.sort((a, b) => b.v.pct - a.v.pct); const best = who[0].v; const it = {e, who, best, date: best.when}; items.push(it); onItem?.(it); }
+            work.next = i + 1;
+            if (performance.now() - t0 > 40) { await pause(i / all.length); if (!alive()) return null; t0 = performance.now(); }
         }
-        computed = {sig, items};
+        work.done = true;
         return items;
     }
     const kindOf = it => `${it.e.kind}-${it.best.type}`;
     const KINDS = [['solar-total', '🌑 Soleil : totale'], ['solar-annular', '💍 Soleil : annulaire'], ['solar-partial', '🌗 Soleil : partielle'], ['lunar-total', '🔴 Lune : totale'], ['lunar-partial', '🌘 Lune : partielle'], ['lunar-penumbral', '🌫 Lune : pénombre']];
+    const WHO = 12, MORE = 200; // les premiers témoins ; la suite à la demande (« Voir les {n} autres »)
+    const whoHtml = (e, {l, p, v}) => { const y = l.birth ? Math.floor((e.jd - l.birth.jd) / 365.25) : null, age = y != null && y >= 0 ? y : null;
+        return `<li>${e.kind === 'solar' || v.pct ? `<span class="lune-meter" title="${v.pct} %"><i style="width:${v.pct}%"></i></span>` : ''}<button type="button" class="table-link" data-lune-open="${l.id}">${esc(l.name || '?')}</button>
+                <span class="muted">${esc(p.name ? T('à {pl}', {pl: p.name}) : '')}${age != null ? esc(', ' + (age ? T(age > 1 ? '{n} ans' : '{n} an', {n: age}) : T('moins d’un an'))) : ''}</span> : ${esc(v.text)}</li>`; };
+    const moreText = n => T('Voir les {n} autres ↓', {n: n.toLocaleString('fr-FR')});
     function cardHtml(it) {
         const {e, who, best} = it;
         return `<article class="lune-card" data-lune-ecl="${esc(e.id)}"><h3>${eclIcon(e)} ${esc(best.label)} — ${esc(dateFr(it.date))}</h3>
             <p class="muted">${esc(T('Vue par {n}', {n: plural(who.length, T('personne'))}))}${e.kind === 'solar' ? ` · ${esc(T('gamma {g}', {g: e.gamma.toFixed(3)}))}` : ''}</p>
-            <ul>${who.map(w => `<li>${e.kind === 'solar' || w.pct ? `<span class="lune-meter" title="${w.pct} %"><i style="width:${w.pct}%"></i></span>` : ''}<button type="button" class="table-link" data-lune-open="${w.id}">${esc(w.name || '?')}</button>
-                <span class="muted">${esc(w.place ? T('à {pl}', {pl: w.place}) : '')}${w.age != null ? esc(', ' + (w.age ? T(w.age > 1 ? '{n} ans' : '{n} an', {n: w.age}) : T('moins d’un an'))) : ''}</span> : ${esc(w.text)}</li>`).join('')}</ul></article>`;
+            <ul>${who.slice(0, WHO).map(w => whoHtml(e, w)).join('')}</ul>${who.length > WHO ? `<p><button type="button" class="button small secondary" data-lune-more="${esc(e.id)}">${esc(moreText(who.length - WHO))}</button></p>` : ''}</article>`;
     }
     ext.lists.lune_eclipses = async token => {
         const ws = A().$('#workspace'), KEY = 'listes:lune_eclipses';
@@ -190,8 +204,10 @@
         let d; try { d = await A().api('lune_family', {}); } catch (err) { ws.innerHTML = A().emptyState({icon: '⛔', text: err.message}); return; }
         const alive = () => token === S().workspaceToken && S().module === 'listes' && S().listType === 'lune_eclipses';
         if (!alive()) return;
-        ws.innerHTML = `<section class="page collection-page lune-page">${head}<div data-lune-body>${UI().spinner ? UI().spinner(T('On calcule les éclipses…')) : T('On calcule les éclipses…')}<p class="muted" data-lune-progress></p></div></section>`;
-        const items = await compute(d, f => { const el = ws.querySelector('[data-lune-progress]'); if (el) el.textContent = `${Math.round(f * 100)} %`; }, alive);
+        ws.innerHTML = `<section class="page collection-page lune-page">${head}<div data-lune-body>${UI().spinner ? UI().spinner(T('On calcule les éclipses…')) : T('On calcule les éclipses…')}<p class="muted" data-lune-progress></p><div data-lune-early></div></div></section>`;
+        // les premières trouvées se lisent pendant que le reste se calcule (un grand arbre demande du temps)
+        const early = ws.querySelector('[data-lune-early]'); let shown = 0;
+        const items = await compute(d, f => { const el = ws.querySelector('[data-lune-progress]'); if (el) el.textContent = `${Math.round(f * 100)} %`; }, alive, it => { if (shown++ < 40) early.insertAdjacentHTML('beforeend', cardHtml(it)); });
         if (!items || !alive()) return;
         const body = ws.querySelector('[data-lune-body]');
         const note = `<section class="maintenance-panel"><h3>${T('Comment c’est calculé ?')}</h3><p>${esc(T('Positions du Soleil et de la Lune d’après Jean Meeus, « Astronomical Algorithms » (chapitres 25, 47 et 54), ΔT d’Espenak et Meeus. Pour chaque lieu, la Lune et le Soleil sont suivis minute par minute, vus de l’endroit même. Les heures sont à quelques minutes près : heure légale française depuis 1891, heure solaire du lieu avant (et hors de France). Le lieu de chaque personne à une date est celui de son dernier événement noté.'))}</p></section>`;
@@ -214,9 +230,12 @@
         body.querySelector('[data-lune-bar]').replaceWith(bar);
         function paint() {
             const st = bar.state, f = st.filters, words = fold(st.q).split(/\s+/).filter(Boolean), from = yearOf(f.from), to = yearOf(f.to);
+            // pour chaque mot : les personnes et les lieux qui le contiennent (l'arbre lu une seule fois), puis les éclipses qui en ont un
+            const names = new Map(), has = (n, w) => { if (!names.has(n)) names.set(n, fold(n)); return names.get(n).includes(w); };
+            const tests = words.map(w => { const l1 = new Set(), p1 = new Set(); computed.lives.forEach(l => { if (has(l.name, w)) l1.add(l); l.evs.forEach(p => { if (p.name && has(p.name, w)) p1.add(p); }); }); return it => fold(`${it.best.label} ${it.date.y} ${dateFr(it.date)}`).includes(w) || it.who.some(x => l1.has(x.l) || p1.has(x.p)); });
             let rows = items.filter(it => (!f.kind?.length || f.kind.includes(kindOf(it))) && (!f.big || it.best.pct >= 80 || ['total', 'annular'].includes(it.best.type))
                 && (!from || it.date.y >= from) && (!to || it.date.y <= to)
-                && (!words.length || words.every(w => fold(`${it.best.label} ${it.date.y} ${dateFr(it.date)} ${it.who.map(x => `${x.name} ${x.place}`).join(' ')}`).includes(w))));
+                && tests.every(f => f(it)));
             if (st.sort === 'recent') rows = [...rows].reverse(); else if (st.sort === 'most') rows = [...rows].sort((a, b) => b.who.length - a.who.length || b.best.pct - a.best.pct);
             bar.setCount(`${plural(rows.length, T('éclipse'))}${rows.length !== items.length ? ` ${T('sur {n}', {n: items.length.toLocaleString('fr-FR')})}` : ''}`);
             body.querySelector('[data-lune-rows]').innerHTML = rows.length ? rows.slice(0, 400).map(cardHtml).join('') + (rows.length > 400 ? `<p class="muted">${esc(T('Les 400 premières seulement : précise la recherche.'))}</p>` : '')
@@ -229,6 +248,11 @@
     document.addEventListener('click', e => {
         const t = e.target;
         const op = t.closest?.('[data-lune-open]'); if (op) { S().currentPersonId = Number(op.dataset.luneOpen); A().setModule('personnes'); return; }
+        const more = t.closest?.('[data-lune-more]'); if (more) {
+            const it = computed?.items.find(x => x.e.id === more.dataset.luneMore), ul = more.closest('.lune-card')?.querySelector('ul'); if (!it || !ul) return;
+            const n = ul.children.length; ul.insertAdjacentHTML('beforeend', it.who.slice(n, n + MORE).map(w => whoHtml(it.e, w)).join(''));
+            const left = it.who.length - ul.children.length; if (left > 0) more.textContent = moreText(left); else more.parentElement.remove(); ul.children[n]?.querySelector('button')?.focus({preventScroll: true}); return;
+        }
         if (t.closest?.('[data-lune-list]')) { e.preventDefault(); S().listType = 'lune_eclipses'; A().setModule('listes'); }
     });
     document.addEventListener('change', e => { if (e.target.matches?.('[data-lune-rare]')) { setPref({rare: e.target.checked}); refreshBlocks(); } });

@@ -307,8 +307,10 @@
     /* ═════════ 📔 7. Le livre photo automatique d'une année ═════════ */
     async function renderYearBook(host, T) {
         injectCss(); const tr = await T.tree(), photos = await L.photos(T, tr);
-        const evs = tr.events.filter(e => e.y && (!e.p || H().safe(tr.byId.get(e.p))) && (!e.f || (() => { const f = tr.families.find(x => x.id === e.f); return f && [f.a, f.b].every(id => !id || H().safe(tr.byId.get(id))); })()) && ['BIRT', 'MARR', 'DEAT', 'OCCU', 'RESI', 'CHR', 'BAPM', 'BURI', 'EDUC', 'GRAD', 'MILI', 'EMIG', 'IMMI'].includes(e.tag));
-        const years = [...new Set([...evs.map(e => e.y), ...photos.map(m => m.y).filter(Boolean)])].sort((a, b) => a - b), score = y => evs.filter(e => e.y === y).length + 3 * photos.filter(m => m.y === y).length;
+        const fam = new Map(tr.families.map(f => [f.id, f])), nb = new Map();
+        const evs = tr.events.filter(e => e.y && (!e.p || H().safe(tr.byId.get(e.p))) && (!e.f || (() => { const f = fam.get(e.f); return f && [f.a, f.b].every(id => !id || H().safe(tr.byId.get(id))); })()) && ['BIRT', 'MARR', 'DEAT', 'OCCU', 'RESI', 'CHR', 'BAPM', 'BURI', 'EDUC', 'GRAD', 'MILI', 'EMIG', 'IMMI'].includes(e.tag));
+        const years = [...new Set([...evs.map(e => e.y), ...photos.map(m => m.y).filter(Boolean)])].sort((a, b) => a - b), score = y => nb.get(y) || 0;
+        evs.forEach(e => nb.set(e.y, score(e.y) + 1)); photos.forEach(m => nb.set(m.y, score(m.y) + 3));
         if (!years.length) { host.innerHTML = T.empty(i18n('Pas encore d’année avec des événements datés ou des photos datées.'), {icon: '📔'}); return; }
         const best = years.slice().sort((a, b) => score(b) - score(a))[0];
         H().creation(host, T, {controls: `<label>${esc(i18n('L’année'))}<select name="y">${years.map(y => `<option value="${y}" ${y === best ? 'selected' : ''}>${y} (${score(y)})</option>`).join('')}</select></label>`,

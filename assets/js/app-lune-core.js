@@ -179,7 +179,7 @@
         const p = body === 'moon' ? moon(jde(jdUT)) : sun(jde(jdUT));
         return topoOf(vecOf(p), lat, sidereal(jdUT) + lon, body === 'moon' ? R_MOON : R_SUN);
     }
-    const angle = (a, b) => { const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; return atan2D(Math.hypot(...c), a[0] * b[0] + a[1] * b[1] + a[2] * b[2]); };
+    const angle = (a, b) => { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0]; return atan2D(Math.sqrt(x * x + y * y + z * z), a[0] * b[0] + a[1] * b[1] + a[2] * b[2]); };
 
     /* ─────────── phases (ch. 48 pour la fraction éclairée) ─────────── */
     const elong = jdUT => { const J = jde(jdUT); return norm(moon(J).lon - sun(J).lon); };
@@ -283,6 +283,22 @@
         if (tracks.size > 400) tracks.clear();
         tracks.set(e.id, tr); return tr;
     }
+    /* des milliers de lieux regardent la même éclipse : ce qui ne dépend que de l'instant (temps sidéral, Lune, Soleil) est calculé une fois
+       pour tous (seulement l'éclipse en cours), ce qui ne dépend que du lieu une fois pour tous les instants */
+    let instants = new Map(), instantsOf = '';
+    function instant(e, tr, j, keep) {
+        if (instantsOf !== e.id) { instantsOf = e.id; instants = new Map(); }
+        let v = instants.get(j); if (v) return v;
+        const s = sidereal(j); v = {s: sin(s), c: cos(s), m: tr.moon(j), u: e.kind === 'solar' ? tr.sun(j) : null};
+        if (keep) instants.set(j, v);
+        return v;
+    }
+    const siteOf = (lat, lon) => { const u = Math.atan(0.99664719 * Math.tan(lat * R)); return {a: RE * Math.cos(u), z: RE * 0.99664719 * Math.sin(u), sl: sin(lat), cl: cos(lat), sL: sin(lon), cL: cos(lon)}; };
+    /** un astre vu du lieu à cet instant : direction, demi-diamètre et hauteur (les formules de topoOf, sans les angles qui ne servent pas ici) */
+    function sight(v, P, i, radius) {
+        const c = i.c * P.cL - i.s * P.sL, s = i.s * P.cL + i.c * P.sL, x = v[0] - P.a * c, y = v[1] - P.a * s, z = v[2] - P.z, dist = Math.sqrt(x * x + y * y + z * z);
+        return {vec: [x, y, z], radius: asinD(radius / dist), alt: asinD((P.sl * z + P.cl * (x * c + y * s)) / dist)};
+    }
     /** la part du disque du Soleil cachée par la Lune (rayons rs, rm, distance des centres d, en degrés) */
     function obscuration(rs, rm, d) {
         if (d >= rs + rm) return 0;
@@ -294,15 +310,15 @@
     /** une éclipse de Soleil vue d'un lieu : séparation topocentrique des centres minute par minute (Soleil levé) */
     function solarAt(e, lat, lon) {
         if (!e || e.kind !== 'solar') return null;
-        const tr = track(e), st = j => {
-            const lst = sidereal(j) + lon, m = topoOf(tr.moon(j), lat, lst, R_MOON), s = topoOf(tr.sun(j), lat, lst, R_SUN), d = angle(m.vec, s.vec);
+        const tr = track(e), P = siteOf(lat, lon), st = (j, keep) => {
+            const i = instant(e, tr, j, keep), m = sight(i.m, P, i, R_MOON), s = sight(i.u, P, i, R_SUN), d = angle(m.vec, s.vec);
             return {j, d, rm: m.radius, rs: s.radius, alt: s.alt, f: d - (m.radius + s.radius), g: d - Math.abs(m.radius - s.radius)};
         };
         // un premier tour tous les 15 min : la Lune ne passe pas devant le Soleil vu d'ici (ou le Soleil est couché) → rien
         let a = null, b = null;
-        for (let j = tr.t0; j <= tr.t1 + 1e-9; j += 15 / 1440) { const p = st(j); if (p.f < 0.3 && p.alt > -3) { if (a == null) a = j; b = j; } }
+        for (let j = tr.t0; j <= tr.t1 + 1e-9; j += 15 / 1440) { const p = st(j, true); if (p.f < 0.3 && p.alt > -3) { if (a == null) a = j; b = j; } }
         if (a == null) return null;
-        const pts = []; for (let j = Math.max(tr.t0, a - 15 / 1440); j <= Math.min(tr.t1, b + 15 / 1440) + 1e-9; j += 1 / 1440) pts.push(st(j));
+        const pts = []; for (let j = Math.max(tr.t0, a - 15 / 1440); j <= Math.min(tr.t1, b + 15 / 1440) + 1e-9; j += 1 / 1440) pts.push(st(j, true));
         const magOf = p => (p.rs + p.rm - p.d) / (2 * p.rs);
         let best = null;
         for (const p of pts) { if (p.f < 0 && p.alt > -0.8333 && (!best || magOf(p) > magOf(best))) best = p; }
@@ -324,18 +340,19 @@
     /** une éclipse de Lune vue d'un lieu : la Lune est-elle levée pendant la pénombre, l'ombre, la totalité ? */
     function lunarAt(e, lat, lon) {
         if (!e || e.kind !== 'lunar') return null;
-        const c = e.contacts, tr = track(e), up = j => { const m = topoOf(tr.moon(j), lat, sidereal(j) + lon, R_MOON); return m.alt > -(0.5667 + m.radius); };
+        const c = e.contacts, tr = track(e), P = siteOf(lat, lon), up = (j, keep) => { const i = instant(e, tr, j, keep), m = sight(i.m, P, i, R_MOON); return m.alt > -(0.5667 + m.radius); };
         const seen = (a, b) => {
             if (a == null || b == null) return null;
             let first = null, last = null; const n = Math.max(1, Math.ceil((b - a) * 720)), h = (b - a) / n; // tous les 2 min environ
-            for (let i = 0; i <= n; i++) { const j = a + i * h; if (up(j)) { if (first == null) first = j; last = j; } }
+            for (let i = 0; i <= n; i++) { const j = a + i * h; if (up(j, true)) { if (first == null) first = j; last = j; } }
             if (first == null) return null;
             const edge = (lo, hi) => { const ulo = up(lo); for (let k = 0; k < 10; k++) { const mid = (lo + hi) / 2; if (up(mid) === ulo) lo = mid; else hi = mid; } return (lo + hi) / 2; };
             if (first > a) first = edge(first - h, first); if (last < b) last = edge(last, last + h);
             return {from: first, to: last};
         };
         const pen = seen(c.p1, c.p4); if (!pen) return null;
-        const umb = seen(c.u1, c.u4), tot = seen(c.u2, c.u3), mx = topo('moon', e.jd, lat, lon), sunAlt = topo('sun', e.jd, lat, lon).alt;
+        const umb = seen(c.u1, c.u4), tot = seen(c.u2, c.u3), mid = tr.mid ||= {s: sidereal(e.jd), m: vecOf(moon(jde(e.jd))), u: vecOf(sun(jde(e.jd)))},
+            mx = topoOf(mid.m, lat, mid.s + lon, R_MOON), sunAlt = topoOf(mid.u, lat, mid.s + lon, R_SUN).alt;
         const seenType = tot ? 'total' : umb ? 'partial' : 'penumbral';
         return {type: seenType, penumbral: pen, umbral: umb, total: tot, maxVisible: mx.alt > -(0.5667 + mx.radius), moonAlt: mx.alt, sunAlt,
             mag: seenType === 'penumbral' ? e.magPen : e.magUmb};
