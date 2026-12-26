@@ -34,7 +34,7 @@ Sur la fiche, sous le lieu de chaque événement, une petite pastille « 🌦 »
 
 ### Que veulent dire « Mesuré », « Station à 31 km », « Estimé » et « Reconstitution grossière » ?
 
-« Mesuré » : une station à moins de 15 km (et moins de 150 m d’écart d’altitude) a relevé ce jour-là. « Station à … km » : la plus proche est entre 15 et 40 km, c’est indicatif ; la pluie devient « il a plu dans la région », car elle change vite d’un village à l’autre. « Estimé (carreau ≈ 30 km) » : aucune station assez proche, la valeur vient de la réanalyse ERA5 (1940 → aujourd’hui). « Reconstitution grossière » : de 1836 à 1939, la réanalyse 20CR (≈ 100 km), cachée tant qu’on ne l’a pas demandée dans les réglages. Avant, ou sans rien : « Pas de relevé connu près d’ici avant 1863 (première station : Toulouse) ».
+« Mesuré » : une station à moins de 15 km (et moins de 150 m d’écart d’altitude) a relevé ce jour-là. « Station à … km » : la plus proche est entre 15 et 40 km, c’est indicatif ; la pluie devient « il a plu dans la région », car elle change vite d’un village à l’autre. « Estimé (carreau ≈ 30 km) » : aucune station assez proche, la valeur vient de la réanalyse ERA5 (1940 → aujourd’hui). « Reconstitution grossière » : de 1836 à 1939, la réanalyse 20CR (≈ 100 km), cachée tant qu’on ne l’a pas demandée dans les réglages. Avant, ou sans rien : « Pas de relevé connu près d’ici avant 1863 (première station : Toulouse) ». Si la station n’a pas noté le ciel ou la pluie, l’app prend l’estimation la plus proche (1940 et après) et le dit : « Estimé ». Avant 1940, elle n’en parle pas.
 
 ### Comment comparer deux cartes anciennes sur la même zone (deux époques) ?
 

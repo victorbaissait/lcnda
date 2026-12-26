@@ -91,6 +91,9 @@
     /** l'allure d'une journée : icône, titre (« Matin de brouillard glacé »), phrase (« −2 °C au lever, 7 °C l'après-midi, pas de pluie ») */
     function look(r, s = settings()) {
         const d = r?.day || {}, ww = Number(d.ww) || 0, rr = Number(d.rr) || 0, nn = d.nn ?? 50, tn = d.tn, tx = d.tx;
+        const ciel = d.nn != null, pluie = d.rr != null; // ce que personne n'a noté reste inconnu : ni « pas de pluie », ni « nuages et éclaircies »
+        const mean = tn != null && tx != null ? (tn + tx) / 2 : tx ?? tn;
+        const adj = mean == null ? 'variable' : mean < 0 ? 'très froid' : mean < 5 ? 'froid' : mean < 11 ? SENS('frais', 'cool') : mean < 19 ? SENS('doux', 'mild') : mean < 25 ? 'chaud' : 'très chaud';
         let icon = '☁️', title = 'Couvert', verb = 'le ciel était gris';
         // (« neige » peut être celle qui est au sol : il neigeait seulement si quelque chose est tombé ce jour-là)
         if ((ww & 8) || (d.sn > 0 && rr >= 0.3 && (tx ?? 5) < 3)) { icon = '🌨️'; title = 'Il neigeait'; verb = 'il neigeait'; }
@@ -100,27 +103,29 @@
         else if (rr >= 0.3) { icon = '🌦️'; title = 'Quelques gouttes'; verb = 'il y a eu quelques gouttes'; }
         else if (ww & 1) { icon = '🌫️'; title = tn != null && tn <= 0 ? 'Matin de brouillard glacé' : 'Brouillard le matin'; verb = 'il y avait du brouillard'; }
         else if (tn != null && tn <= -5) { icon = '❄️'; title = 'Il faisait très froid'; verb = 'il faisait très froid'; }
-        else if (tx != null && tx >= 30) { icon = '☀️'; title = 'Grand soleil et chaleur'; verb = 'il faisait très chaud'; }
+        else if (tx != null && tx >= 30 && ciel && nn < 60) { icon = '☀️'; title = 'Grand soleil et chaleur'; verb = 'il faisait très chaud'; }
+        else if (tx != null && tx >= 30) { icon = '🌡️'; title = cap(i18n('très chaud')); verb = 'il faisait très chaud'; }
+        else if (!ciel) { icon = '🌡️'; title = cap(i18n(adj)); verb = i18n('il faisait {temps}', {temps: i18n(adj)}); }
         else if (nn >= 75) { icon = '☁️'; title = tx != null && tx < 10 ? 'Gris et frais' : 'Couvert'; verb = 'le ciel était gris'; }
         else if (nn >= 40) { icon = '⛅'; title = 'Nuages et éclaircies'; verb = 'le temps était mitigé'; }
         else { icon = '☀️'; title = tn != null && tn <= 0 ? 'Froid mais ensoleillé' : 'Beau temps'; verb = 'il faisait beau'; }
         const regional = !!r?.regional_rain;
-        if (regional && rr >= 0.3 && !(ww & 8)) { title = icon === '🌧️' || icon === '🌦️' ? 'Gris, de la pluie dans la région' : title; verb = 'il a plu dans la région'; }
+        if (regional && rr >= 0.3 && icon !== '🌨️') { title = icon === '🌧️' || icon === '🌦️' ? 'Gris, de la pluie dans la région' : title; verb = 'il a plu dans la région'; }
         if (r?.reliability === 'coarse') {
-            const mean = tn != null && tx != null ? (tn + tx) / 2 : tx;
-            const adj = mean == null ? 'variable' : mean < 0 ? 'très froid' : mean < 5 ? 'froid' : mean < 11 ? SENS('frais', 'cool') : mean < 19 ? SENS('doux', 'mild') : mean < 25 ? 'chaud' : 'très chaud';
             return {icon, adj, title: i18n('Sans doute {temps}', {temps: i18n(adj)}), desc: tn != null && tx != null ? i18n(rr >= 2 ? 'Entre {a} et {b}, peut-être de la pluie.' : 'Entre {a} et {b}.', {a: T(tn, s, false).replace('°', ''), b: T(tx, s)}) : '', verb: `il faisait sans doute ${adj}`};
         }
         const parts = [];
         if (tn != null) parts.push(DIT.matin(tn, s, ww & 1));
         if (tx != null) parts.push(DIT.midi(tx, s));
-        if (regional && rr >= 0.3) parts.push(i18n('il a plu dans la région'));
-        else if (rr >= 0.3) { if (!(d.sn > 0 && tx != null && tx <= 1)) parts.push(DIT.pluie(rr, s)); } // il gelait toute la journée : c'est tombé en neige, pas en pluie
-        else parts.push(DIT.sec(nn < 25 && !(ww & 1)));
+        const enNeige = d.sn > 0 && tx != null && tx <= 1; // il gelait toute la journée : c'est tombé en neige, pas en pluie
+        if (rr >= 0.3) { if (!enNeige) parts.push(regional ? i18n('il a plu dans la région') : DIT.pluie(rr, s)); }
+        else if (pluie) parts.push(DIT.sec(ciel && nn < 25 && !(ww & 1)));
         if (d.sn > 0) parts.push(DIT.neige(d.sn));
         const w = d.fx == null ? '' : DIT.vent(d.fx); if (w && (d.fx < 15 || d.fx >= 40)) parts.push(w);
-        return {icon, title, desc: cap(parts.join(', ')) + '.', verb};
+        return {icon, title, desc: parts.length ? cap(parts.join(', ')) + '.' : '', verb};
     }
+    /** ce qui, ce jour-là, n'a pas été noté par la station et vient du carreau ERA5 : « ciel », « pluie, ciel » */
+    const estime = r => (r?.completed || []).map(k => (FR() ? {rr: 'pluie', sn: 'neige', nn: 'ciel'}[k] : i18n({rr: 'Pluie', sn: 'Neige', nn: 'Ciel'}[k]))).filter(Boolean).join(', ');
     const momentT = r => (r?.moment?.t != null ? r.moment.t : r?.day?.tx ?? r?.day?.tn);
     function badge(r) {
         const B = UI().badge || ((t, k) => `<span class="ui-badge is-${k}">${esc(t)}</span>`);
@@ -181,7 +186,7 @@
         hidePop();
         pop = document.createElement('div'); pop.className = 'wx-pop'; pop.setAttribute('role', 'tooltip');
         const when = r.moment?.kind === 'hour' ? `À l’heure de l’acte (≈ ${esc(r.moment.label)}) : ${esc(T(r.moment.t, s))}.` : r.moment?.kind === 'night' ? 'L’acte est de la nuit : la température la plus basse de la journée (avant 1940, la journée seulement).' : '';
-        pop.innerHTML = `<b>${lk.icon} ${esc(lk.title)}</b><br>${s.phrase ? esc(lk.desc) : ''}${when ? `<br><span class="muted">${when}</span>` : ''}<div class="wx-pop-foot">${badge(r)}<span class="wx-link">Cliquer pour le détail</span></div>`;
+        pop.innerHTML = `<b>${lk.icon} ${esc(lk.title)}</b><br>${s.phrase ? esc(lk.desc) : ''}${when ? `<br><span class="muted">${when}</span>` : ''}<div class="wx-pop-foot">${badge(r)}${estime(r) ? `<small class="muted">${esc(`${i18n('Estimé')}${FR() ? ' :' : ':'} ${estime(r)}`)}</small>` : ''}<span class="wx-link">Cliquer pour le détail</span></div>`;
         document.body.appendChild(pop);
         const b = btn.getBoundingClientRect(), p = pop.getBoundingClientRect();
         const left = Math.max(8, Math.min(innerWidth - p.width - 8, b.left));
@@ -248,16 +253,16 @@
         const lk = look(r, s), parts = [];
         parts.push(`<div class="wx-say"><span class="wx-big" aria-hidden="true">${lk.icon}</span><p><b>${esc(i18n(lk.title))}.</b>${s.phrase ? `<br>${esc(lk.desc)}` : ''}</p></div>`);
         if (r.hours?.length) {
-            parts.push(`<div class="wx-cols">${r.hours.map(h => { const on = r.moment?.kind === 'hour' && r.moment.h === h.h; const hl = look({day: {tn: h.t, tx: h.t, rr: h.rr, nn: h.nn, ww: h.ww}}, s);
-                return `<div class="${on ? 'is-on' : ''}"><small>${esc(MOMENTS[h.h] || '')} · ${h.h} h</small><span class="wx-i" aria-hidden="true">${hl.icon}</span><span class="wx-d">${esc(T(h.t, s))}</span><span class="wx-e">${esc(R(h.rr || 0, s))}${h.fx != null ? `<br>vent ${h.fx} km/h` : ''}</span></div>`; }).join('')}</div>`);
+            parts.push(`<div class="wx-cols">${r.hours.map(h => { const on = r.moment?.kind === 'hour' && r.moment.h === h.h; const hl = look({day: {tn: h.t, tx: h.t, rr: h.rr, nn: h.nn, ww: h.ww, sn: r.day?.sn > 0 && h.t <= 1 && h.rr >= 0.3 ? 1 : 0}}, s);
+                return `<div class="${on ? 'is-on' : ''}"><small>${esc(MOMENTS[h.h] || '')} · ${h.h} h</small><span class="wx-i" aria-hidden="true">${hl.icon}</span><span class="wx-d">${esc(T(h.t, s))}</span><span class="wx-e">${h.rr == null ? '' : esc(R(h.rr, s))}${h.fx != null ? `<br>vent ${h.fx} km/h` : ''}</span></div>`; }).join('')}</div>`);
         }
         if (r.time?.label && !FR()) parts.push(`<div class="wx-ok">✓ ${esc(i18n('Compris'))} : ${esc(r.time.label.replace(/, (.+?) ≈ /, (m, z) => `, ${i18n(z)} ≈ `))}${r.moment?.kind === 'hour' ? ` → ${esc(r.moment.label)}` : ''}</div>`);
         else if (r.time?.label) parts.push(`<div class="wx-ok">✓ Compris : ${esc(r.time.label)}${r.moment?.kind === 'hour' ? ` → valeur la plus proche : ${esc(r.moment.label)}${r.hours?.length ? ' (en bleu)' : ''}` : ' — avant 1940 : la journée seulement'}.</div>`);
         if (s.normal && r.normal && r.normal.anomaly != null) {
-            const a = r.normal.anomaly, near = Math.abs(a) < 1;
+            const a = r.normal.anomaly, near = Math.abs(a) < 1, uni = x => esc(x).replace(/ (?=°)/g, '&nbsp;'); // « 5 °C » ne se coupe pas en bout de ligne
             const where = r.station?.short ? ` à ${r.station.short}` : '';
-            if (!FR()) parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span><b>${esc(near ? i18n('Proche de la normale') : i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b> — ${esc([r.station?.short, `${i18n(MONTHS[r.normal.month - 1])} ${r.normal.period}`].filter(Boolean).join(', '))} (min. ${esc(T(r.normal.tn, s))}, max. ${esc(T(r.normal.tx, s))}).</span></div>`);
-            else parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span>${near ? '<b>Proche de la normale</b>' : `<b>${esc(i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b>`} ${MONTHS[r.normal.month - 1] && /^[aeiouéo]/.test(MONTHS[r.normal.month - 1]) ? 'd’' : 'de '}${esc(MONTHS[r.normal.month - 1])} ${esc(r.normal.period)}${esc(where)} (min. ${esc(T(r.normal.tn, s))}, max. ${esc(T(r.normal.tx, s))}).</span></div>`);
+            if (!FR()) parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span><b>${esc(near ? i18n('Proche de la normale') : i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b> — ${esc([r.station?.short, `${i18n(MONTHS[r.normal.month - 1])} ${r.normal.period}`].filter(Boolean).join(', '))} (min. ${uni(T(r.normal.tn, s))}, max. ${uni(T(r.normal.tx, s))}).</span></div>`);
+            else parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span>${near ? '<b>Proche de la normale</b>' : `<b>${esc(i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b>`} ${MONTHS[r.normal.month - 1] && /^[aeiouéo]/.test(MONTHS[r.normal.month - 1]) ? 'd’' : 'de '}${esc(MONTHS[r.normal.month - 1])} ${esc(r.normal.period)}${esc(where)} (min. ${uni(T(r.normal.tn, s))}, max. ${uni(T(r.normal.tx, s))}).</span></div>`);
         }
         if (s.plus && r.plus) parts.push(plusHtml(r, s, {compact}));
         if (!compact) {
@@ -265,11 +270,13 @@
             if (!FR()) {
                 if (r.station) rows.push(['Station', esc(`${r.station.name} · ${Math.round(r.station.km)} km${r.station.alt != null ? `, ${metres(r.station.alt)}` : ''}${chezToi ? ` — ${i18n('Ton lieu')} : ${chezToi}` : ''}`)]);
                 else if (chezToi) rows.push([i18n('Ton lieu'), esc(chezToi)]);
+                if (estime(r)) rows.push([i18n('Estimé'), esc(`${estime(r)} — ERA5, ≈ 30 km`)]);
                 if (r.cell) rows.push([i18n('Carreau {x}', {x: ''}).trim(), esc(`${r.cell.source === '20cr' ? '20CR, ≈ 100 km' : 'ERA5, ≈ 30 km'} · ${Math.round(r.cell.km)} km`)]);
                 if (r.hours_source) rows.push([i18n('Heures'), esc(r.hours_source.replace(/carreau |^station /g, ''))]);
             } else {
             if (r.station) rows.push(['Station', esc(`${r.station.name} · à ${Math.round(r.station.km)} km${r.station.alt != null ? `, ${metres(r.station.alt)}` : ''}${r.alt ? ` — ton lieu ${r.alt.from === 'carte' ? '≈ ' : ''}${metres(r.alt.m)}` : ''}`)]);
             else if (r.alt) rows.push(['Ton lieu', esc(`${r.alt.from === 'carte' ? '≈ ' : ''}${metres(r.alt.m)}${r.alt.from === 'carte' ? ' (carte du relief)' : ''}`)]);
+            if (estime(r)) rows.push(['Estimé', esc(`${estime(r)} — la station ne l’a pas noté : carreau ERA5 (≈ 30 km)`)]);
             if (r.cell) rows.push(['Carreau', esc(`${r.cell.source === '20cr' ? '20CR, ≈ 100 km' : 'ERA5, ≈ 30 km'} · centre à ${Math.round(r.cell.km)} km`)]);
             if (r.hours_source) rows.push(['Heures', esc(r.hours_source)]);
             }

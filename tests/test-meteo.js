@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const net = require('node:net');
 const path = require('node:path');
-const { spawn, spawnSync } = require('node:child_process');
+const { spawn, spawnSync, execFileSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
 
 const appRoot = path.resolve(__dirname, '..');
@@ -111,6 +111,18 @@ async function importPack(S, file = pack) {
             assert.equal(r.around.length, 7); assert.ok(r.around[3].on);
             const ment = r.sources.map(s => s.mention).join(' | ');
             assert.match(ment, /Météo-France/); assert.match(ment, /Copernicus/);
+        });
+        await t('ce que la station n’a pas noté (pluie, neige, ciel) vient du carreau ERA5, et c’est dit ; avant 1940, cela reste inconnu', async () => {
+            const code = `require 'lib/bootstrap.php'; require_once 'lib/meteo.php'; $i = meteo_doy(1978, 2, 3); $c = meteo_near_cell('era5', 43.646, 0.586, 1978); $e = meteo_row(meteo_block($c['file'], 'grid_daily', (int) $c['id'], 1978), $i);
+                $a = ['tn' => 1.0, 'tx' => 5.0]; $da = meteo_complete($a, 43.646, 0.586, 1978, $i);
+                $b = ['tn' => 1.0, 'tx' => 5.0, 'rr' => 0.0]; $db = meteo_complete($b, 43.646, 0.586, 1978, $i);
+                $k = ['tn' => 1.0, 'tx' => 5.0, 'rr' => 0.0, 'nn' => 40]; $dk = meteo_complete($k, 43.646, 0.586, 1978, $i);
+                $v = ['tn' => 1.0, 'tx' => 5.0]; $dv = meteo_complete($v, 43.646, 0.586, 1900, $i);
+                echo json_encode(compact('e', 'a', 'da', 'b', 'db', 'k', 'dk', 'v', 'dv'));`;
+            const o = JSON.parse(execFileSync(phpPath, ['-r', code], { cwd: appRoot, env: envFor(dir), encoding: 'utf8' }));
+            assert.ok(o.da.includes('rr') && o.da.includes('nn')); assert.equal(o.a.rr, o.e.rr); assert.equal(o.a.nn, o.e.nn); assert.equal(o.a.tn, 1, 'la température de la station reste');
+            assert.deepEqual(o.db, ['nn']); assert.equal(o.b.rr, 0, 'la pluie notée par la station reste');
+            assert.deepEqual([o.dk, o.k.nn], [[], 40]); assert.deepEqual([o.dv, Object.keys(o.v)], [[], ['tn', 'tx']]);
         });
         await t('la source suit la distance, l’altitude et la date', async () => {
             const at = async (lat, lon, date, q = {}) => (await get('meteo_point', { lat, lon, date, detail: '0', ...q })).result;
@@ -453,18 +465,22 @@ async function importPack(S, file = pack) {
                     });
                 }
                 if (name === '390') await t('la phrase du jour : la neige qui tombe et celle qui est au sol, et rien ne reste en français dans une autre langue', async () => {
-                    const jours = [{tn: -8, tx: -3, rr: 3, sn: 3, nn: 90}, {tn: -8, tx: -3, rr: 0, sn: 40, nn: 10}, {tn: 1, tx: 2.5, rr: 6, sn: 2, nn: 100}, {tn: -2, tx: 4, rr: 0, nn: 10}, {tn: 12, tx: 18, rr: 3, nn: 80, fx: 62}];
+                    const jours = [{tn: -8, tx: -3, rr: 3, sn: 3, nn: 90}, {tn: -8, tx: -3, rr: 0, sn: 40, nn: 10}, {tn: 1, tx: 2.5, rr: 6, sn: 2, nn: 100}, {tn: -2, tx: 4, rr: 0, nn: 10}, {tn: 12, tx: 18, rr: 3, nn: 80, fx: 62},
+                        {tn: 12, tx: 18, rr: 0}, {tn: 2, tx: 9}, {tn: 18, tx: 32, rr: 0}]; // le ciel, ou la pluie, que personne n'a notés
                     const dit = () => p.evaluate(L => L.map(day => { const x = window.LCNDA_EXT.meteo.look({day}); return `${x.title} | ${x.desc}`; }), jours);
                     assert.deepEqual(await dit(), [
                         'Il neigeait | −8 °C au matin, −3 °C l’après-midi, 3 cm de neige.', // il gelait toute la journée : pas de « mm de pluie »
                         'Il faisait très froid | −8 °C au matin, −3 °C l’après-midi, ciel clair, 40 cm de neige.', // la neige est au sol, rien n'est tombé
                         'Il neigeait | 1 °C au matin, 3 °C l’après-midi, 6 mm de pluie, 2 cm de neige.',
                         'Froid mais ensoleillé | −2 °C au matin, 4 °C l’après-midi, ciel clair.',
-                        'Pluie faible | 12 °C au matin, 18 °C l’après-midi, 3 mm de pluie, vent fort (rafales à 62 km/h).']);
+                        'Pluie faible | 12 °C au matin, 18 °C l’après-midi, 3 mm de pluie, vent fort (rafales à 62 km/h).',
+                        'Doux | 12 °C au matin, 18 °C l’après-midi, pas de pluie.', 'Frais | 2 °C au matin, 9 °C l’après-midi.', 'Très chaud | 18 °C au matin, 32 °C l’après-midi, pas de pluie.']);
+                    assert.equal(await p.evaluate(() => window.LCNDA_EXT.meteo.look({regional_rain: true, day: {tn: -2, tx: -0.2, rr: 0.6, sn: 1, nn: 85}}).desc), '−2 °C au matin, 0 °C l’après-midi, 1 cm de neige.', 'il neigeait : pas de « il a plu dans la région »');
                     await p.evaluate(() => window.LCNDA_I18N.setLang('en'));
                     try {
                         const en = await dit();
                         assert.match(en[0], /\| −8 °C in the morning, −3 °C in the afternoon, Snow: 3 cm\.$/);
+                        assert.match(en[5], /^Mild \| .*no rain\.$/); assert.match(en[6], /^Cool \| 2 °C in the morning, 9 °C in the afternoon\.$/);
                         assert.match(en[4], /3 mm of rain, strong wind \(gusts at 62 km\/h\)\.$/);
                         for (const x of en) assert.doesNotMatch(x.split(' | ')[1], /au matin|après-midi|pluie|neige|ciel|vent/);
                     } finally { await p.evaluate(() => window.LCNDA_I18N.setLang('fr')); }

@@ -310,7 +310,7 @@ correspondence|correspondance ¦ переписка ¦ листування
 original|création ¦ оригинальный ¦ оригінальний
 king|dame ¦ дамка ¦ дамка
 coins|deniers ¦ монеты ¦ монети
-mild|doux ¦ мягкая погода ¦ м’яка погода
+mild|doux ¦ довольно тепло ¦ досить тепло
 entrance|entrée ¦ вход ¦ вхід
 starter|entrée ¦ закуска ¦ закуска
 fact|fait ¦ факт ¦ факт
@@ -456,3 +456,4 @@ C’est bon ¦ Так хорошо ¦ Так добре
 Canada (hors Québec) ¦ Канада (без Квебека) ¦ Канада (без Квебеку)
 Réutilisation libre avec mention ¦ Свободное использование с указанием источника ¦ Вільне використання із зазначенням джерела
 Données publiques, mention obligatoire ¦ Открытые данные, указание источника обязательно ¦ Відкриті дані, зазначення джерела обов’язкове
+il faisait {temps} ¦ было {temps} ¦ було {temps}

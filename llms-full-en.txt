@@ -34,7 +34,7 @@ On the record, under the place of each event, a small “🌦” badge gives the
 
 ### What do “Measured”, “Station 31 km away”, “Estimated” and “Rough reconstruction” mean?
 
-“Measured”: a station less than 15 km away (and less than 150 m difference in altitude) took readings that day. “Station … km away”: the nearest is between 15 and 40 km away, so it is indicative; rain becomes “it rained in the area”, because it changes quickly from one village to the next. “Estimated (grid square ≈ 30 km)”: no station close enough, the value comes from the ERA5 reanalysis (1940 → today). “Rough reconstruction”: from 1836 to 1939, the 20CR reanalysis (≈ 100 km), hidden until you ask for it in the settings. Before that, or with nothing: “No known reading near here before 1863 (first station: Toulouse)”.
+“Measured”: a station less than 15 km away (and less than 150 m difference in altitude) took readings that day. “Station … km away”: the nearest is between 15 and 40 km away, so it is indicative; rain becomes “it rained in the area”, because it changes quickly from one village to the next. “Estimated (grid square ≈ 30 km)”: no station close enough, the value comes from the ERA5 reanalysis (1940 → today). “Rough reconstruction”: from 1836 to 1939, the 20CR reanalysis (≈ 100 km), hidden until you ask for it in the settings. Before that, or with nothing: “No known reading near here before 1863 (first station: Toulouse)”. If the station did not record the sky or the rain, the app uses the nearest estimate (1940 onwards) and says so: “Estimated”. Before 1940, it says nothing about them.
 
 ### How do I compare two old maps of the same area (two periods)?
 

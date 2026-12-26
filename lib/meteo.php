@@ -176,6 +176,25 @@ function meteo_row(array $block, int $i): ?array
     return array_filter($row, static fn($v) => $v !== null) ?: null;
 }
 
+/**
+ * Ce que la station n'a pas noté ce jour-là (le ciel surtout, parfois la pluie) est pris au carreau ERA5 du lieu (1940 →), et la liste en est rendue
+ * pour que l'écran dise « Estimé ». Sans carreau, cela reste inconnu : jamais un « pas de pluie » ni un « nuages et éclaircies » que personne n'a relevé.
+ */
+function meteo_complete(array &$day, float $lat, float $lon, int $y, int $i): array
+{
+    $pluie = isset($day['rr']); $neige = isset($day['sn']) || ($pluie && $day['rr'] < 0.3);
+    if ($y < 1940 || ($pluie && $neige && isset($day['nn']))) { return []; }
+    $cell = meteo_near_cell('era5', $lat, $lon, $y);
+    $b = $cell ? meteo_block($cell['file'], 'grid_daily', (int) $cell['id'], $y) : null;
+    $c = $b ? meteo_row($b, $i) : null;
+    if (!$c) { return []; }
+    $done = [];
+    if (!$pluie && isset($c['rr'])) { $day['rr'] = $c['rr']; $done[] = 'rr'; }
+    if (!$neige && !empty($c['sn']) && ($day['rr'] ?? 0) >= 0.3) { $day['sn'] = $c['sn']; $done[] = 'sn'; }
+    if (!isset($day['nn']) && isset($c['nn'])) { $day['nn'] = $c['nn']; $done[] = 'nn'; }
+    return $done;
+}
+
 function meteo_doy(int $y, int $m, int $d): int { return (int) (new DateTimeImmutable(sprintf('%04d-%02d-%02d', $y, $m, $d)))->format('z'); }
 
 /* ═════════════════════════ Distances, stations, carreaux ═════════════════════════ */
@@ -583,6 +602,8 @@ function meteo_day(float $lat, float $lon, ?float $alt, string $date, ?string $t
             'station' => ['name' => (string) $st['nom'], 'short' => meteo_short_name((string) $st['nom']), 'km' => round($st['km'], 1), 'dalt' => $st['dalt'] === null ? null : (int) round($st['dalt']), 'alt' => $st['alt'] === null ? null : (int) round((float) $st['alt']), 'country' => $st['pays'], 'source' => $st['source'], 'lat' => (float) $st['lat'], 'lon' => (float) $st['lon']]];
         if (!$measured) { $res['regional_rain'] = true; }
         $sources[] = $st['source'];
+        $done = meteo_complete($res['day'], $lat, $lon, $y, $i);
+        if ($done) { $res['completed'] = $done; $sources[] = 'era5'; if (in_array('rr', $done, true)) { $res['regional_rain'] = true; } }
         $series = [$st['file'], 'daily', (int) $st['id'], 'station'];
     } elseif ($y >= 1940 && ($cell = meteo_near_cell('era5', $lat, $lon, $y))) {
         $b = meteo_block($cell['file'], 'grid_daily', (int) $cell['id'], $y);
@@ -673,6 +694,7 @@ function meteo_day(float $lat, float $lon, ?float $alt, string $date, ?string $t
             $yy = (int) $dd->format('Y');
             $bb = meteo_block($series[0], $series[1], $series[2], $yy);
             $row = $bb ? meteo_row($bb, (int) $dd->format('z')) : null;
+            if ($row && $series[3] === 'station') { meteo_complete($row, $lat, $lon, $yy, (int) $dd->format('z')); }
             $around[] = ['date' => $dd->format('Y-m-d'), 'day' => $row, 'on' => $k === 0];
         }
         $res['around'] = $around;
