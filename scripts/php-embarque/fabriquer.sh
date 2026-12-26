@@ -36,14 +36,34 @@ tar -xzf spc.tar.gz; chmod +x spc
 echo "== Préparation de la machine"
 ./spc doctor --auto-fix --no-interaction --no-motd
 
+SQLITE=$(jq -r .sqlite.version "$recette")
+sqlite=$(jq -r .sqlite.url "$recette")
 echo "== Sources de PHP $PHP"
-./spc download --with-php="${PHP%.*}" --custom-url="php-src:https://www.php.net/distributions/php-$PHP.tar.xz" \
+./spc download --with-php="${PHP%.*}" --custom-url="php-src:https://www.php.net/distributions/php-$PHP.tar.xz" --custom-url="sqlite:$sqlite" \
   --for-extensions="$EXT" --prefer-pre-built --retry=4 --no-interaction --no-motd
 # l'empreinte publiée par php.net pour cette version
 publie=$(curl -fsSL --retry 4 "https://www.php.net/releases/index.php?json&version=$PHP" | jq -r --arg f "php-$PHP.tar.xz" '.source[] | select(.filename == $f) | .sha256')
 recu=$(empreinte "downloads/php-$PHP.tar.xz")
 if [ -z "$publie" ] || [ "$recu" != "$publie" ]; then echo "::error::Source de PHP $PHP : empreinte différente de celle de php.net ($recu / $publie)"; exit 1; fi
 echo "  ✓ source de PHP $PHP : $recu"
+
+echo "== SQLite $SQLITE"
+recu=$(empreinte "downloads/$(basename "$sqlite")"); attendu=$(jq -r .sqlite.sha256 "$recette")
+if [ -z "$attendu" ]; then echo "::warning::Source de SQLite $SQLITE sans empreinte dans recette.json : $recu"
+elif [ "$recu" != "$attendu" ]; then echo "::error::Source de SQLite $SQLITE : attendu $attendu, obtenu $recu"; exit 1; fi
+racine="$travail/buildroot"
+mkdir -p sqlite "$racine/lib/pkgconfig" "$racine/include"
+tar -xzf "downloads/$(basename "$sqlite")" -C sqlite --strip-components=1
+# les réglages habituels de SQLite, plus COLUMN_METADATA ; l'outil voit la brique déjà en place et ne la refait pas
+( if [ "${cle%%-*}" = darwin ]; then export MACOSX_DEPLOYMENT_TARGET=12.0; fi
+  cc -c -O2 -fPIC -fstack-protector-strong -D_REENTRANT=1 -DSQLITE_THREADSAFE=1 -DHAVE_USLEEP=1 -DHAVE_LOCALTIME_R=1 -DHAVE_GMTIME_R=1 \
+    -DSQLITE_ENABLE_COLUMN_METADATA=1 -DSQLITE_ENABLE_MATH_FUNCTIONS -DSQLITE_ENABLE_FTS3 -DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5 \
+    -DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_GEOPOLY sqlite/sqlite3.c -o sqlite/sqlite3.o )
+ar rcs "$racine/lib/libsqlite3.a" sqlite/sqlite3.o
+cp sqlite/sqlite3.h sqlite/sqlite3ext.h "$racine/include/"
+printf 'prefix=%s\nlibdir=${prefix}/lib\nincludedir=${prefix}/include\n\nName: SQLite\nDescription: SQL database engine\nVersion: %s\nLibs: -L${libdir} -lsqlite3\nLibs.private: -lm\nCflags: -I${includedir}\n' \
+  "$racine" "$SQLITE" > "$racine/lib/pkgconfig/sqlite3.pc"
+echo "  ✓ $(grep -m1 'define SQLITE_SOURCE_ID' sqlite/sqlite3.h | cut -d'"' -f2)"
 
 echo "== Compilation"
 ./spc build "$EXT" --build-cli --with-suggested-libs --no-interaction --no-motd

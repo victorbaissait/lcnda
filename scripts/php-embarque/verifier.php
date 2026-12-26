@@ -78,6 +78,11 @@ $dire('base : recherche plein texte, JSON, calculs', $essai(static function () {
     $p->exec("CREATE VIRTUAL TABLE t USING fts5(a, tokenize='unicode61 remove_diacritics 2')"); $p->exec("INSERT INTO t VALUES ('né à Montval')");
     return $p->query("SELECT count(*) || '|' || json_extract('{\"a\":5}','$.a') || '|' || round(sqrt(9)) FROM t WHERE t MATCH 'ne'")->fetchColumn();
 }) === '1|5|3.0');
+// WAL-reset : un défaut rare de SQLite (deux programmes qui écrivent au même instant), corrigé dans la 3.51.3, la 3.50.7 et la 3.44.6
+$sq = class_exists('SQLite3') ? (string) (SQLite3::version()['versionString'] ?? '') : '';
+$sain = version_compare($sq, '3.51.3', '>=') || (version_compare($sq, '3.50.7', '>=') && version_compare($sq, '3.51', '<')) || (version_compare($sq, '3.44.6', '>=') && version_compare($sq, '3.45', '<'));
+if (in_array('--recette', $argv, true)) { $dire('SQLite de la recette', $sain && $sq === (string) (json_decode((string) file_get_contents(__DIR__ . '/recette.json'), true)['sqlite']['version'] ?? '?'), $sq); }
+else { echo '    SQLite ', $sq, $sain ? '' : ' : sans la correction « WAL-reset »', "\n"; }
 $dire('photos : JPEG, PNG, WebP, GIF, écriture sur image', $essai(static function () {
     $g = gd_info(); $im = imagecreatetruecolor(20, 10);
     foreach (['imagejpeg', 'imagepng', 'imagewebp', 'imagegif'] as $f) { ob_start(); $f($im); $d = (string) ob_get_clean(); $r = @imagecreatefromstring($d); if (!$r || imagesx($r) !== 20) { return $f; } }
