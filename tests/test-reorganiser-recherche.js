@@ -334,7 +334,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             const cfg = x => { const A = window.LCNDA_APP; A.state.maintenanceTab = x; return A.setModule('maintenance'); };
             pages = [...mods.map(m => go(m, 700, x => window.LCNDA_APP.setModule(x), m)),
                 go('une fiche', 1000, id => { window.LCNDA_APP.state.ficheId = id; return window.LCNDA_APP.setModule('fiches'); }, ID.fiche),
-                ...tabs.map(m => go('Réglages : ' + m, 400, cfg, m)), go('Réglages : éditeur des fiches', 2500, cfg, 'design_sheets'),
+                ...tabs.map(m => go('Réglages : ' + m, 400, cfg, m)), go('Réglages : éditeur des fiches', 2500, x => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'design_sheets'; A.state.fsecFocus = x; return A.setModule('maintenance'); }, 'fsec-blocks'), // (page rangée en onglets : on ouvre « Sections et blocs »)
                 go('une personne', 1500, async () => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; await A.setModule('personnes'); await A.selectPerson(1, false); })];
             await both(pages.filter(g => FIRST.has(g.name)), WINS);
         });

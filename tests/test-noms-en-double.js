@@ -76,6 +76,8 @@ const SAFE = {
     // « Tout ce qui le concerne » : le <h2 data-ts-title> de l'en-tête vient avant le <div data-ts-title> du corps (où le titre est rangé) ;
     // querySelector prend toujours le <h2>, le bon
     '[data-ts-title]|assets/js/heritage-tout-sur.js': 'le <h2> de l’en-tête est toujours le premier : c’est lui qu’on remplit',
+    // « 🎨 Refaire le dessin » : « y a-t-il au moins un morceau repérable dans l'image ? », l'élément trouvé n'est jamais utilisé
+    '[data-rk]|assets/js/heritage-diagram-refaire.js': 'on demande seulement s’il y en a un : lequel n’a pas d’importance',
 };
 
 /* ═════════ Dans la page, avant tout le reste ═════════ */
@@ -177,6 +179,8 @@ process.on('uncaughtException', e => { if (/InterceptionId|Target closed|has bee
             const w = {b: null}; let p = await page(w), n = 0;
             while (next < tasks.length) {
                 const task = tasks[next++]; const t1 = Date.now();
+                // un bouton essayé juste avant a pu recharger l'app (« Revoir l'accueil »…) : on attend qu'elle soit revenue, sinon les écrans suivants étaient sautés
+                await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs && window.__dupIds, null, {timeout: 60000}).catch(() => {});
                 for (let k = 0; k < 3; k++) {
                     // une page qui ne répond plus (un evaluate sans fin) : abandonnée au bout de 5 minutes, on repart d'une page neuve (sans refaire la tâche)
                     try { let tm; await Promise.race([fn(p, task), new Promise((_, no) => { tm = setTimeout(() => no(new Error('DÉLAI : plus de réponse en 5 minutes')), 300000); })]).finally(() => clearTimeout(tm)); await harvest(p); break; }

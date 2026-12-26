@@ -221,7 +221,7 @@
                 for (const [tx, ty, an] of cand) { const bx = an === 'start' ? tx : an === 'end' ? tx - tw : tx - tw / 2, b = [bx, ty, bx + tw, ty + th2]; if (b[0] < 1 || b[2] > S - 1 || b[1] < 1 || b[3] > ih - 1 || hit(b, iplaced)) continue; iplaced.push(b);
                     ilabs += `<g class="cv-label">${T(tx, ty + ifs * .6, nm, {size: ifs, weight: 700, anchor: an, fill: ink, halo})}${date ? dateText(tx, ty + ifs * 1.62, date, ifs * .9, an) : ''}</g>`; break; } });
             const tt = ititle || i18n('Encart'), tf = Math.min(cap, (S - 10) / Math.max(1, textW(tt, 1)));
-            inset = `<g class="cv-inset" transform="translate(${r1(x0)} ${r1(y0)})"><rect width="${r1(S)}" height="${r1(ih + cap * 1.6)}" fill="${th.panel}"/><g transform="translate(0 ${r1(cap * 1.6)})">${Bi.svg}<g clip-path="url(#${uid}ic)">${routesSvg(routes, ipr, {o, lw: lw * .9, curRow, arrows: o.arrows || '', halo, scale: .6})}${isyms}${ilabs}</g></g>`
+            inset = `<g class="cv-inset" transform="translate(${r1(x0)} ${r1(y0)})"><rect width="${r1(S)}" height="${r1(ih + cap * 1.6)}" fill="${th.panel}"/><g transform="translate(0 ${r1(cap * 1.6)})">${Bi.svg}<g clip-path="url(#${uid}ir)">${routesSvg(routes, ipr, {o, lw: lw * .9, curRow, arrows: o.arrows || '', halo, scale: .6})}${isyms}${ilabs}</g></g>`
                 + `<rect width="${r1(S)}" height="${r1(ih + cap * 1.6)}" fill="none" stroke="${ink}" stroke-width="2"/><text x="${r1(S / 2)}" y="${r1(cap * 1.05)}" font-size="${r2(tf)}" font-style="italic" text-anchor="middle" fill="${seaInk}" font-family="${sf}">${esc(tt)}</text></g>`;
             if (insetRect) insetRect[3] = y0 + ih + cap * 1.6;
             const a = pr.p(ibox[0], ibox[3]), b = pr.p(ibox[2], ibox[1]);
@@ -229,7 +229,7 @@
                 insetMark = `<g class="cv-zoombox" pointer-events="none"><rect x="${r1(zx0)}" y="${r1(zy0)}" width="${r1(Math.max(3, zx1 - zx0))}" height="${r1(Math.max(3, zy1 - zy0))}" fill="none" stroke="${ink}" stroke-width="1.3"/>`
                     + (insetBelow ? '' : `<line x1="${r1(x0 + S / 2 < (zx0 + zx1) / 2 ? zx0 : zx1)}" y1="${r1(zy0)}" x2="${r1(x0 + S / 2 < (zx0 + zx1) / 2 ? x0 + S : x0)}" y2="${r1(y0)}" stroke="${ink}" stroke-width=".9"/><line x1="${r1(x0 + S / 2 < (zx0 + zx1) / 2 ? zx0 : zx1)}" y1="${r1(zy1)}" x2="${r1(x0 + S / 2 < (zx0 + zx1) / 2 ? x0 + S : x0)}" y2="${r1(y0 + ih + cap * 1.6)}" stroke="${ink}" stroke-width=".9"/>`) + '</g>';
                 placed.push([zx0, zy0, zx1, zy1]); }
-            inset = `<defs><clipPath id="${uid}ic"><rect width="${r1(S)}" height="${r1(ih)}"/></clipPath></defs>` + inset;
+            inset = `<defs><clipPath id="${uid}ir"><rect width="${r1(S)}" height="${r1(ih)}"/></clipPath></defs>` + inset;
         }
 
         // ── les symboles : une fois par lieu et par sorte (deux sortes au même lieu : côte à côte) ; leurs places réservées

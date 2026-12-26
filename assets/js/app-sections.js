@@ -788,7 +788,8 @@
         }
         if (st.fsecFocus) { // le cadre demandé : défilé jusqu'à lui (encore une fois quand les grands aperçus sont dessinés) et mis en évidence
             const id = st.fsecFocus; st.fsecFocus = '';
-            const go = () => document.getElementById(id)?.scrollIntoView({block: 'start'});
+            // la page est rangée en onglets : celui qui contient le cadre d'abord (sinon on défilait vers un cadre caché)
+            const go = () => { const el = document.getElementById(id); if (!el) return; if (!el.getClientRects().length) A().regAReveal?.(el); el.scrollIntoView({block: 'start'}); };
             SPOT.id = id; SPOT.until = 0; SPOT.at = Date.now(); // (les 3 s se comptent quand le cadre est vraiment à l'écran : une page lente ne mange pas la mise en évidence)
             setTimeout(() => { go(); const h = document.getElementById(id)?.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } }, 50);
             setTimeout(go, 700);

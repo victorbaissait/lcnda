@@ -220,7 +220,7 @@
             setTimeout(() => (el.querySelector('[data-cr-more-q]') || btns()[0])?.focus(), 30);
         }});
     }
-    function openArrange() { const st = A().state; if (!st) return; st.maintenanceTab = 'design'; A().setModule?.('maintenance'); setTimeout(() => document.getElementById('lc-topbar-buttons')?.scrollIntoView({block: 'start'}), 900); }
+    function openArrange() { A().openReglage?.('nav_menus', 'lc-topbar-buttons'); }
     function watchBar() {
         const m = meta(); if (!m) return;
         obs = new MutationObserver(() => { if (!laying) scheduleLayout(); });
