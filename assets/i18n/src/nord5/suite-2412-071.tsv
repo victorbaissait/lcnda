@@ -2187,22 +2187,22 @@ l’enquête « {name} » ¦ istraga „{name}” ¦ preiskava »{name}«
 pour : {what} ¦ za: {what} ¦ za: {what}
 ✓ Widget ajouté ¦ ✓ Widget dodan ¦ ✓ Gradnik dodan
 # widgets-nouveaux
-Les enfants de {names} ¦ Djeca od {names} ¦ Otroci: {names}
+Les enfants de {names} ¦ Djeca od {names} ¦ Starši: {names}
 Les records ne sont pas disponibles ici. ¦ Rekordi ovdje nisu dostupni. ¦ Rekordi tu niso na voljo.
 🏆 Records de la famille ¦ 🏆 Obiteljski rekordi ¦ 🏆 Družinski rekordi
 vérifier : {name} ¦ provjeri: {name} ¦ preveri: {name}
 D’après les dates des fiches, sans les vivants ni les fiches confidentielles : un record faux vient souvent d’une date fausse. ¦ Prema datumima zapisa, bez živih osoba i povjerljivih zapisa: pogrešan rekord često dolazi od pogrešnog datuma. ¦ Po datumih v zapisih, brez živih in zaupnih zapisov: napačen rekord pogosto pride iz napačnega datuma.
 Il faut des naissances, des décès et des mariages datés. ¦ Potrebna su datirana rođenja, smrti i vjenčanja. ¦ Potrebna so datirana rojstva, smrti in poroke.
 Les records à montrer ¦ Rekordi za prikaz ¦ Rekordi za prikaz
-Aucun nom ne convient : baisse le nombre de porteurs ou retire des noms exclus (crayon ✎). ¦ Nijedno ime ne odgovara: smanji broj nositelja ili ukloni isključena imena (olovka ✎). ¦ Nobeno ime ne ustreza: zmanjšaj število nosilcev ali odstrani izključena imena (svinčnik ✎).
+Aucun nom ne convient : baisse le nombre de porteurs ou retire des noms exclus (crayon ✎). ¦ Nijedno ime ne odgovara: smanji broj nositelja ili ukloni isključena imena (olovka ✎). ¦ Noben priimek ne ustreza: zmanjšaj število nosilcev ali odstrani izključene priimke (svinčnik ✎).
 Aucun nom de famille dans l’arbre pour l’instant. ¦ Još nema prezimena u stablu. ¦ V drevesu za zdaj ni nobenega priimka.
 🔤 Le nom de famille du jour ¦ 🔤 Prezime dana ¦ 🔤 Priimek dneva
 Variantes : {list} ¦ Varijante: {list} ¦ Variante: {list}
-Un autre nom pour aujourd’hui ¦ Drugo ime za danas ¦ Drugo ime za danes
-Un nom chaque jour parmi {n}. ¦ Jedno ime dnevno od {n}. ¦ Vsak dan eno ime od {n}.
+Un autre nom pour aujourd’hui ¦ Drugo ime za danas ¦ Drug priimek za danes
+Un nom chaque jour parmi {n}. ¦ Jedno ime dnevno od {n}. ¦ Vsak dan en priimek od {n}.
 Le nom de famille du jour ¦ Prezime dana ¦ Priimek dneva
-Seulement les noms portés par au moins ¦ Samo imena koja nosi barem ¦ Samo imena, ki jih nosi vsaj
-✓ les grands noms d’abord · ✗ les petites branches ne passent plus ¦ ✓ prvo velike loze · ✗ male grane se više ne prikazuju ¦ ✓ najprej velika imena · ✗ majhne veje se ne prikazujejo več
+Seulement les noms portés par au moins ¦ Samo imena koja nosi barem ¦ Samo priimki, ki jih nosi vsaj
+✓ les grands noms d’abord · ✗ les petites branches ne passent plus ¦ ✓ prvo velike loze · ✗ male grane se više ne prikazuju ¦ ✓ najprej pogosti priimki · ✗ majhne veje se ne prikazujejo več
 Noms à ne jamais montrer (séparés par des virgules) ¦ Imena koja se nikad ne smiju prikazati (odvojena zarezima) ¦ Priimki, ki naj se nikoli ne prikažejo (ločeni z vejicami)
 Ta commune n’est pas connue : écris ta ville dans 📮 Demander l’acte → ⚙️, ou choisis un lieu avec le crayon ✎. ¦ Tvoja općina nije poznata: upiši svoj grad u 📮 Zatraži akt → ⚙️, ili odaberi mjesto olovkom ✎. ¦ Tvoja občina ni znana: vpiši svoje mesto v 📮 Zahtevaj matični vpis → ⚙️ ali izberi kraj s svinčnikom ✎.
 Choisis un lieu et un rayon avec le crayon ✎ (ou « ma commune »). ¦ Odaberi mjesto i radijus olovkom ✎ (ili „moja općina”). ¦ Izberi kraj in polmer s svinčnikom ✎ (ali »moja občina«).
@@ -2222,7 +2222,7 @@ Ajoute-les dans Listes → Médias, Audios ou Vidéos. ¦ Dodaj ih u Popisi → 
 ▶ Regarder ¦ ▶ Gledaj ¦ ▶ Oglej si
 📄 Ouvrir ¦ 📄 Otvori ¦ 📄 Odpri
 Quelles sortes de souvenirs ¦ Koje vrste uspomena ¦ Kakšni spomini
-Rien de noté dans le Journal des recherches pour l’instant. ¦ Još ništa nije zabilježeno u Dnevniku istraživanja. ¦ V Dnevniku raziskav za zdaj ni nič zapisanega.
+Rien de noté dans le Journal des recherches pour l’instant. ¦ Još ništa nije zabilježeno u Dnevniku istraživanja. ¦ V Dnevniku raziskovanja za zdaj ni nič zapisanega.
 Tes dépouillements, visites d’archives, pistes et battues s’afficheront ici. ¦ Tvoji indeksi, posjeti arhivima, tragovi i pretrage pojavit će se ovdje. ¦ Tvoji indeksi vpisov, obiski arhivov, sledi in sistematična iskanja se bodo prikazali tukaj.
 C’était hier ¦ Bilo je jučer ¦ Bilo je včeraj
 C’était il y a {n} jours ¦ Bilo je prije {n} dana ¦ Bilo je pred {n} dnevi
@@ -2242,7 +2242,7 @@ Le Budget de recherche ¦ Istraživački proračun ¦ Proračun raziskovanja
 Aucune dépense notée en {month}. ¦ Nema zabilježenih troškova u {month}. ¦ V mesecu {month} ni zapisanih stroškov.
 Note tes actes payants, abonnements et déplacements dans Listes → 💶 Budget de recherche. ¦ Zabilježi plaćene akte, pretplate i putovanja u Popisi → 💶 Istraživački proračun. ¦ Zapiši plačljive listine, naročnine in potovanja v Seznami → 💶 Proračun raziskovanja.
 💶 Le Budget de recherche ¦ 💶 Istraživački proračun ¦ 💶 Proračun raziskovanja
-Budget de recherche du mois ¦ Istraživački proračun za mjesec ¦ Proračun raziskovanja za mesec
+Budget de recherche du mois ¦ Istraživački proračun za mjesec ¦ Proračun raziskovanja za ta mesec
 Prévu chaque mois ¦ Planirano svaki mjesec ¦ Načrtovano vsak mesec
 ✓ évite les mauvaises surprises · ✗ seulement si tu notes tes dépenses ¦ ✓ izbjegava neugodna iznenađenja · ✗ samo ako bilježiš troškove ¦ ✓ prepreči neprijetna presenečenja · ✗ samo če zapisuješ stroške
 Pas en consultation ni pour un invité : les colis sont ton travail. ¦ Ne u pregledavanju ni za gosta: paketi su tvoj posao. ¦ Ne v načinu ogleda in ne za gosta: paketi so tvoje delo.
@@ -2250,15 +2250,15 @@ Aucun colis préparé, envoyé ni reçu pour l’instant. ¦ Još nijedan paket 
 « 📦 Mettre dans un colis » se trouve dans le ⋯ d’un album, d’un recueil ou d’une fiche. ¦ „📦 Stavi u paket” nalazi se u ⋯ albuma, zbirke ili zapisa. ¦ »📦 Daj v paket« je v ⋯ albuma, zbirke ali zapisa.
 📦 Les colis ¦ 📦 Paketi ¦ 📦 Paketi
 Ouvrir les colis ¦ Otvori pakete ¦ Odpri pakete
-Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ Ne razumijem ovaj datum: napiši npr. „14. srpnja 2027.” ili „14/07/2027”. ¦ Ne razumem tega datuma: na primer vpiši »14. julij 2027« ali »14/07/2027«.
+Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ Ne razumijem ovaj datum: napiši npr. „14. srpnja 2027.” ili „14/07/2027”. ¦ Ne razumem tega datuma: na primer vpiši »14 juillet 2027« ali »14/07/2027«.
 Aucune date réglée : choisis-la avec le crayon ✎. ¦ Nijedan datum nije postavljen: odaberi ga olovkom ✎. ¦ Datum ni nastavljen: izberi ga s svinčnikom ✎.
 La même date que le compte à rebours du bureau. ¦ Isti datum kao odbrojavanje na radnoj površini. ¦ Enak datum kot odštevanje na namizju.
 La même date que le widget du bureau ¦ Isti datum kao widget na radnoj površini ¦ Enak datum kot gradnik na namizju
 ✓ une seule date à tenir · ✗ changer l’une change l’autre ¦ ✓ samo jedan datum za pamćenje · ✗ promjena jednog mijenja i drugi ¦ ✓ samo en datum, ki ga je treba posodabljati · ✗ sprememba enega spremeni drugega
 Une date à ce widget ¦ Datum samo za ovaj widget ¦ Datum samo za ta gradnik
 ✓ plusieurs comptes à rebours · ✗ une date de plus à tenir ¦ ✓ više odbrojavanja · ✗ još jedan datum za pamćenje ¦ ✓ več odštevanj · ✗ še en datum, ki ga je treba posodabljati
-Aucun livre de famille dans l’atelier de mise en page pour l’instant. ¦ Još nema obiteljske knjige u studiju za prijelom. ¦ V oblikovalski delavnici za zdaj ni družinske knjige.
-📐 Ouvrir l’atelier de mise en page ¦ 📐 Otvori studio za prijelom ¦ 📐 Odpri oblikovalsko delavnico
+Aucun livre de famille dans l’atelier de mise en page pour l’instant. ¦ Još nema obiteljske knjige u studiju za prijelom. ¦ V delavnici postavitve za zdaj ni družinske knjige.
+📐 Ouvrir l’atelier de mise en page ¦ 📐 Otvori studio za prijelom ¦ 📐 Odpri delavnico postavitve
 Pages faites ¦ Gotove stranice ¦ Narejene strani
 Chapitres vides : {list} ¦ Prazna poglavlja: {list} ¦ Prazna poglavja: {list}
 Cadres sans photo : pages {list} ¦ Okviri bez fotografije: stranice {list} ¦ Okvirji brez fotografije: strani {list}
@@ -2268,8 +2268,8 @@ Le dernier modifié ¦ Posljednje promijenjena ¦ Nazadnje spremenjena
 Mon livre de famille ¦ Moja obiteljska knjiga ¦ Moja družinska knjiga
 Quel livre ¦ Koja knjiga ¦ Katera knjiga
 {n} enfant ¦ Djeca: {n} ¦ Otrok: {n}
-{n} lieu de l’arbre n’a pas encore de coordonnées. ¦ Mjesta u stablu bez koordinata: {n} ¦ Krajev na drevesu brez koordinat: {n}
-{n} lieux de l’arbre n’ont pas encore de coordonnées. ¦ Mjesta u stablu bez koordinata: {n} ¦ Krajev na drevesu brez koordinat: {n}
+{n} lieu de l’arbre n’a pas encore de coordonnées. ¦ Mjesta u stablu bez koordinata: {n} ¦ Krajev v drevesu brez koordinat: {n}
+{n} lieux de l’arbre n’ont pas encore de coordonnées. ¦ Mjesta u stablu bez koordinata: {n} ¦ Krajev v drevesu brez koordinat: {n}
 … et {n} autre plus loin. ¦ … i još {n} dalje. ¦ … in še {n} dlje.
 … et {n} autres plus loin. ¦ … i još {n} dalje. ¦ … in še {n} dlje.
 {n} invité ¦ Gostiju: {n} ¦ Gosti: {n}
@@ -2290,18 +2290,18 @@ Un nom de ton arbre chaque jour : combien le portent, où, de quand à quand, se
 Un lieu (ou ta commune) et un rayon : ceux qui y sont nés, se sont mariés ou sont morts, du plus proche au plus loin. Seulement les lieux placés sur la carte. ¦ Mjesto (ili tvoja općina) i radijus: oni koji su tamo rođeni, vjenčali se ili umrli, od najbližeg do najdaljeg. Samo mjesta na karti. ¦ Kraj (ali tvoja občina) in polmer: tisti, ki so se tam rodili, poročili ali umrli, od najbližjega do najbolj oddaljenega. Samo kraji na zemljevidu.
 🎞 Un souvenir au hasard ¦ 🎞 Uspomena nasumično ¦ 🎞 Naključni spomin
 Comme « Image au hasard », pour tes sons, tes vidéos et tes documents ; la lecture ne démarre que sur un clic. ¦ Kao „Nasumična slika”, za tvoje zvukove, videe i dokumente; reprodukcija počinje tek na klik. ¦ Kot »Naključna slika«, za tvoje zvoke, videe in dokumente; predvajanje se začne šele s klikom.
-🧾 Journal des recherches : dernières notes ¦ 🧾 Dnevnik istraživanja: posljednje bilješke ¦ 🧾 Dnevnik raziskav: zadnji zapisi
-Les 5 dernières entrées du Journal des recherches, et « ＋ Noter » sans quitter le tableau de bord. ¦ Zadnjih 5 unosa Dnevnika istraživanja i „＋ Bilješka” bez napuštanja nadzorne ploče. ¦ Zadnjih 5 vnosov v Dnevniku raziskav in »＋ Zapiši« brez zapuščanja nadzorne plošče.
+🧾 Journal des recherches : dernières notes ¦ 🧾 Dnevnik istraživanja: posljednje bilješke ¦ 🧾 Dnevnik raziskovanja: zadnji zapisi
+Les 5 dernières entrées du Journal des recherches, et « ＋ Noter » sans quitter le tableau de bord. ¦ Zadnjih 5 unosa Dnevnika istraživanja i „＋ Bilješka” bez napuštanja nadzorne ploče. ¦ Zadnjih 5 vnosov v Dnevniku raziskovanja in »＋ Zapiši« brez zapuščanja nadzorne plošče.
 🎉 Prochaine cousinade ¦ 🎉 Sljedeći obiteljski susret ¦ 🎉 Naslednje družinsko srečanje
 Le compte à rebours, les réponses reçues et les tâches qui restent, pris dans l’outil Cousinade. Jamais en consultation. ¦ Odbrojavanje, primljeni odgovori i preostali zadaci, iz alata Obiteljski susret. Nikad u pregledavanju. ¦ Odštevanje, prejeti odgovori in preostale naloge iz orodja Družinsko srečanje. Nikoli v načinu ogleda.
-💶 Budget de recherche du mois ¦ 💶 Istraživački proračun za mjesec ¦ 💶 Proračun raziskovanja za mesec
+💶 Budget de recherche du mois ¦ 💶 Istraživački proračun za mjesec ¦ 💶 Proračun raziskovanja za ta mesec
 Ce qui est dépensé ce mois-ci, par catégorie, depuis le Budget de recherche ; le prévu se règle avec le crayon ✎. ¦ Što je potrošeno ovaj mjesec po kategorijama, iz Istraživačkog proračuna; planirani iznos se postavlja olovkom ✎. ¦ Koliko je porabljeno ta mesec, po kategorijah, iz Proračuna raziskovanja; načrtovani znesek se nastavi s svinčnikom ✎.
 📦 Colis en cours ¦ 📦 Paketi u tijeku ¦ 📦 Paketi v teku
 Les colis à envoyer, envoyés et reçus. Jamais montré aux invités ni en consultation. ¦ Paketi za slanje, poslani i primljeni. Nikad se ne prikazuju gostima ni u pregledavanju. ¦ Paketi za pošiljanje, poslani in prejeti. Nikoli se ne prikažejo gostom ali v načinu ogleda.
 ⏳ Compte à rebours ¦ ⏳ Odbrojavanje ¦ ⏳ Odštevanje
 Les jours avant une date : la même que le compte à rebours du bureau, ou une date à lui. ¦ Dani do datuma: isti kao odbrojavanje na radnoj površini, ili vlastiti datum. ¦ Dnevi pred datumom: enak kot odštevanje na namizju ali lasten datum.
-📖 Mon livre de famille : où j’en suis ¦ 📖 Moja obiteljska knjiga: dokle sam stigao ¦ 📖 Moja družinska knjiga: kje sem
-Les pages faites, les chapitres vides et les photos à trouver d’un livre de l’atelier de mise en page. ¦ Gotove stranice, prazna poglavlja i fotografije za pronaći u knjizi iz studija za prijelom. ¦ Narejene strani, prazna poglavja in fotografije za iskanje v knjigi iz oblikovalske delavnice.
+📖 Mon livre de famille : où j’en suis ¦ 📖 Moja obiteljska knjiga: dokle sam stigao ¦ 📖 Moja družinska knjiga: napredek
+Les pages faites, les chapitres vides et les photos à trouver d’un livre de l’atelier de mise en page. ¦ Gotove stranice, prazna poglavlja i fotografije za pronaći u knjizi iz studija za prijelom. ¦ Narejene strani, prazna poglavja in fotografije za iskanje v knjigi iz delavnice postavitve.
 La plus longue vie ¦ Najduži život ¦ Najdaljše življenje
 Le plus jeune marié ou la plus jeune mariée ¦ Najmlađi mladoženja ili najmlađa mladenka ¦ Najmlajši ženin ali najmlajša nevesta
 Le plus âgé ou la plus âgée au mariage ¦ Najstariji ili najstarija pri vjenčanju ¦ Najstarejši ali najstarejša ob poroki
@@ -2315,12 +2315,12 @@ envoyés ¦ Poslano ¦ poslani
 reçus ¦ Primljeno ¦ prejeti
 arrivés, pas encore ouverts ¦ Stiglo, još nije otvoreno ¦ prispeli, še ne odprti
 arrivé, pas encore ouvert ¦ Stiglo, još nije otvoreno ¦ prispel, še ne odprt
-🧾 Journal des recherches ¦ 🧾 Dnevnik istraživanja ¦ 🧾 Dnevnik raziskav
+🧾 Journal des recherches ¦ 🧾 Dnevnik istraživanja ¦ 🧾 Dnevnik raziskovanja
 📖 Mon livre de famille ¦ 📖 Moja obiteljska knjiga ¦ 📖 Moja družinska knjiga
 Abonnement ¦ Pretplata ¦ Naročnina
 Revue / livre ¦ Časopis / knjiga ¦ Revija / knjiga
 # widgets-nouveaux2
-Un autre pour aujourd’hui ¦ Još jedan za danas ¦ Še en za danes
+Un autre pour aujourd’hui ¦ Još jedan za danas ¦ Drug za danes
 Aucune commune ne convient : baisse le nombre de personnes (crayon ✎). ¦ Nijedna općina ne odgovara: smanji broj osoba (olovka ✎). ¦ Nobena občina ne ustreza: zmanjšaj število oseb (svinčnik ✎).
 Aucune commune dans l’arbre pour l’instant. ¦ Još nema općina u stablu. ¦ V drevesu za zdaj ni nobene občine.
 🏘 Fiche d’un village ¦ 🏘 Listić sela ¦ 🏘 Zapis vasi
@@ -2349,13 +2349,13 @@ Le plan de {name} ¦ Tlocrt: {name} ¦ Tloris: {name}
 Personne n’y est encore rattaché. ¦ Još nitko nije vezan uz nju. ¦ Nihče še ni povezan z njo.
 Toutes les maisons ¦ Sve kuće ¦ Vse hiše
 Aucune fiche d’édifice pour l’instant. ¦ Još nema zapisa o građevini. ¦ Za zdaj ni zapisa stavbe.
-Sur la fiche d’un village : « 🏰⛪ Les édifices de la commune » → « ＋ Faire une fiche ». ¦ Na zapisu o selu: „🏰⛪ Građevine općine” → „＋ Napravi zapis”. ¦ Na zapisu vasi: »🏰⛪ Stavbe občine« → »＋ Ustvari zapis«.
+Sur la fiche d’un village : « 🏰⛪ Les édifices de la commune » → « ＋ Faire une fiche ». ¦ Na zapisu o selu: „🏰⛪ Građevine općine” → „＋ Napravi zapis”. ¦ V zapisu vasi: »🏰⛪ Stavbe občine« → »＋ Ustvari zapis«.
 ⛪ Un édifice de la famille ¦ ⛪ Obiteljska građevina ¦ ⛪ Družinska stavba
 Commune à préciser ¦ Općinu treba navesti ¦ Občino je treba navesti
 Aucun acte de la famille relié à cet édifice pour l’instant. ¦ Još nijedan obiteljski zapis nije vezan uz ovu građevinu. ¦ Za zdaj ni družinske listine, povezane s to stavbo.
 La fiche de l’édifice ¦ Listić građevine ¦ Zapis stavbe
 Aucun métier noté dans l’arbre pour l’instant. ¦ Još nije zabilježeno zanimanje u stablu. ¦ Za zdaj v drevesu ni zapisanega poklica.
-Note le métier sur la fiche (Identité → Métier), dans un événement « Profession » ou un recensement. ¦ Zabilježi zanimanje na listiću (Identitet → Zanimanje), u događaju „Profesija” ili u popisu. ¦ Poklic zapiši na osebni kartici (Identiteta → Poklic), v dogodku »Poklic« ali v popisu.
+Note le métier sur la fiche (Identité → Métier), dans un événement « Profession » ou un recensement. ¦ Zabilježi zanimanje na listiću (Identitet → Zanimanje), u događaju „Profesija” ili u popisu. ¦ Poklic zapiši v zapis osebe (Identiteta → Poklic), v dogodek »Poklic« ali v popis.
 🛠 Métiers anciens ¦ 🛠 Stari obrti ¦ 🛠 Stari poklici
 🛠 Le métier d’un ancêtre ¦ 🛠 Zanimanje jednog pretka ¦ 🛠 Poklic prednika
 Aussi écrit : {list} ¦ Također napisano: {list} ¦ Napisano tudi: {list}
@@ -2366,7 +2366,7 @@ Tout ce qui a été créé ¦ Sve što je stvoreno ¦ Vse, kar je bilo ustvarjen
 Choisis d’abord la personne de départ (toi) dans l’arbre. ¦ Najprije odaberi polaznu osobu (tebe) u stablu. ¦ Najprej izberi začetno osebo (sebe) v drevesu.
 Personne d’aussi éloigné : choisis « Toute la parenté » avec le crayon ✎. ¦ Nema nikoga tako dalekog: olovkom ✎ odaberi „Sva rodbina”. ¦ Tako daljnih sorodnikov ni: izberi »Vse sorodstvo« s svinčnikom ✎.
 Aucun cousin dans l’arbre pour l’instant : il faut des frères et sœurs de tes ancêtres et leurs descendants. ¦ Još nema rođaka u stablu: potrebna su braća i sestre tvojih predaka i njihovi potomci. ¦ Za zdaj v drevesu ni bratranca: potrebuješ brate in sestre svojih prednikov ter njihove potomce.
-{label} de {root} ¦ {label} od {root} ¦ {label} od {root}
+{label} de {root} ¦ {label} od {root} ¦ {label} osebe {root}
 🧑‍🤝‍🧑 Le cousin du jour ¦ 🧑‍🤝‍🧑 Rođak dana ¦ 🧑‍🤝‍🧑 Bratranec dneva
 Ancêtre commun : {names} ¦ Zajednički predak: {names} ¦ Skupni prednik: {names}
 Un cousin chaque jour parmi {n}. ¦ Jedan rođak dnevno od {n}. ¦ Vsak dan en bratranec od {n}.
@@ -2377,7 +2377,7 @@ Les jours célèbres sont éteints dans Réglages → 🎡 Le monde du village. 
 Les rallumer ¦ Uključi ih ponovo ¦ Znova jih vklopi
 Les données « Grands événements et dates » ne sont pas installées. ¦ Podaci „Velikih događaja i datuma” nisu instalirani. ¦ Podatki »Veliki dogodki in datumi« niso nameščeni.
 Elles viennent avec l’app : Listes → Données → 🌍 Grands événements et dates. ¦ Dolaze s aplikacijom: Popisi → Podaci → 🌍 Veliki događaji i datumi. ¦ Pridejo z aplikacijo: Seznami → Podatki → 🌍 Veliki dogodki in datumi.
-Personne de la famille n’est daté de ce temps-là. ¦ Nitko iz obitelji nema datum iz tog vremena. ¦ Nihče iz družine ni datiran v tistem času.
+Personne de la famille n’est daté de ce temps-là. ¦ Nitko iz obitelji nema datum iz tog vremena. ¦ Nihče iz družine nima datuma iz tistega časa.
 🌍 Ce jour-là dans l’histoire ¦ 🌍 Ovaj dan u povijesti ¦ 🌍 Ta dan v zgodovini
 Rien de connu un {day} : le plus proche. ¦ Ništa poznato na dan {day}: najbliži datum. ¦ Za {day} ni nič znanega: najbližji dogodek.
 Source : « Le monde autour » et Wikidata (CC0), données livrées avec l’app. ¦ Izvor: „Svijet oko” i Wikidata (CC0), podaci isporučeni s aplikacijom. ¦ Vir: »Svet okoli« in Wikidata (CC0), podatki, priloženi aplikaciji.
@@ -2404,8 +2404,8 @@ Aucun livre, aucune revue ni aucun documentaire dans ta liste pour l’instant. 
 📚 Revues, livres et documentaires ¦ 📚 Časopisi, knjige i dokumentarci ¦ 📚 Revije, knjige in dokumentarci
 Les lettres, cartes et télégrammes des médias ¦ Pisma, razglednice i telegrami u medijima ¦ Pisma, razglednice in telegrami v medijih
 Les lettres du mois gardées (Lettres de famille) ¦ Sačuvana mjesečna pisma (Obiteljska pisma) ¦ Shranjena pisma meseca (Družinska pisma)
-Cousins germains et plus loin ¦ Prvi rođaci i dalji ¦ Bratranci in sestrične ter dlje
-Cousins issus de germains et plus loin ¦ Drugi rođaci i dalji ¦ Bratranci in sestrične v drugem kolenu ter dlje
+Cousins germains et plus loin ¦ Prvi rođaci i dalji ¦ Bratranci in sestrične ter daljnejši sorodniki
+Cousins issus de germains et plus loin ¦ Drugi rođaci i dalji ¦ Bratranci in sestrične v drugem kolenu ter daljnejši sorodniki
 Toute la parenté (oncles, neveux…) ¦ Sva rodbina (stričevi, ujaci, nećaci…) ¦ Vse sorodstvo (strici, nečaki …)
 Une commune de ton arbre chaque jour : combien de personnes de la famille y ont vécu, de quand à quand ; ↗ la fiche du village, ↻ pour une autre. ¦ Jedna općina iz tvog stabla svaki dan: koliko članova obitelji je tamo živjelo, od kada do kada; ↗ listić sela, ↻ za drugu. ¦ Ena občina iz tvojega drevesa vsak dan: koliko članov družine je tam živelo, od kdaj do kdaj; ↗ zapis vasi, ↻ za drugo.
 ✍️ La signature du jour ¦ ✍️ Potpis dana ¦ ✍️ Podpis dneva
@@ -2415,7 +2415,7 @@ Une lettre ancienne de tes médias (qui écrit à qui, la date, les premières l
 🏠 Une maison de famille ¦ 🏠 Obiteljska kuća ¦ 🏠 Družinska hiša
 Une de tes Maisons de famille : le plan, le lieu, les époques, qui y a vécu. ¦ Jedna od tvojih Obiteljskih kuća: tlocrt, mjesto, razdoblja, tko je tamo živio. ¦ Ena od tvojih družinskih hiš: tloris, kraj, obdobja, kdo je živel tam.
 Une église, une chapelle, un château de tes Fiches des édifices, et les actes de la famille qui s’y sont passés. ¦ Crkva, kapela, dvorac iz tvojih Listića građevina i obiteljski zapisi koji su se tamo dogodili. ¦ Cerkev, kapela ali grad iz tvojih zapisov stavb in družinske listine o dogodkih, ki so se tam zgodili.
-Un métier de ton arbre et ce qu’il voulait dire, d’après les Métiers anciens ; ↻ pour un autre. ¦ Zanimanje iz tvog stabla i što je značilo, prema Starim obrtima; ↻ za drugo. ¦ Poklic iz tvojega drevesa in kaj je pomenil po »Stari poklici«; ↻ za drugega.
+Un métier de ton arbre et ce qu’il voulait dire, d’après les Métiers anciens ; ↻ pour un autre. ¦ Zanimanje iz tvog stabla i što je značilo, prema Starim obrtima; ↻ za drugo. ¦ Poklic iz tvojega drevesa in kaj je pomenil po »Starih poklicih«; ↻ za drugega.
 🎨 Une œuvre de la famille ¦ 🎨 Obiteljsko djelo ¦ 🎨 Družinsko delo
 Une création au hasard : un tableau, un morceau, un livre, une recette… (Tout ce qui a été créé ou vécu). ¦ Nasumično stvaralaštvo: slika, skladba, knjiga, recept… (Sve što je stvoreno ili doživljeno). ¦ Naključna stvaritev: slika, skladba, knjiga, recept … (Vse, kar je bilo ustvarjeno ali doživeto).
 Une personne éloignée de ton arbre et votre lien de parenté, en une phrase ; ⚖️ Comparer ouvre le lien entre vous deux. ¦ Osoba daleka iz tvog stabla i vaše srodstvo, u jednoj rečenici; ⚖️ Usporedi otvara vezu između vas dvoje. ¦ Daljni sorodnik iz tvojega drevesa in vajino sorodstvo v enem stavku; ⚖️ Primerjaj odpre povezavo med vama.
@@ -2434,10 +2434,10 @@ Basilique ¦ Bazilika ¦ Bazilika
 Prieuré ¦ Priorat ¦ Priorat
 Monastère ¦ Samostan ¦ Samostan
 Commanderie ¦ Komandorija ¦ Komenda
-Temple ¦ Hram ¦ Tempelj
+Temple ¦ Hram ¦ Protestantska cerkev
 Mosquée ¦ Džamija ¦ Mošeja
 =personne de la famille ¦ član obitelji|člana obitelji|članova obitelji ¦ družinski član|družinska člana|družinski člani|družinskih članov
-=personne de la famille vivait alors ¦ član obitelji bio je tada živ|člana obitelji bila su tada živa|članova obitelji bila su tada živa ¦ je takrat živel|sta takrat živela|so takrat živeli|je takrat živelo
+=personne de la famille vivait alors ¦ član obitelji bio je tada živ|člana obitelji bila su tada živa|članova obitelji bila su tada živa ¦ družinski član je takrat živel|družinska člana sta takrat živela|družinski člani so takrat živeli|družinskih članov je takrat živelo
 =personne notée (seigneur, curé…) ¦ zabilježena osoba (gospodar, župnik…)|zabilježene osobe (gospodari, župnici…)|zabilježenih osoba (gospodara, župnika…) ¦ zabeležena oseba (plemič, župnik …)|zabeleženi osebi (plemič, župnik …)|zabeležene osebe (plemiči, župniki …)|zabeleženih oseb (plemiči, župniki …)
 =recensement ¦ popis|popisa|popisa ¦ popis|popisa|popisi|popisov
 # widgets-nouveaux3
@@ -2481,7 +2481,7 @@ Ouvrir la visite ¦ Otvori posjet ¦ Odpri obisk
 🖼 Portraits manquants ¦ 🖼 Nedostajući portreti ¦ 🖼 Manjkajoči portreti
 Tes ancêtres directs les plus proches (numéros Sosa) qui n’ont pas encore de portrait. ¦ Tvoji najbliži izravni preci (Sosa brojevi) koji još nemaju portret. ¦ Tvoji najbližji neposredni predniki (številke Sosa), ki še nimajo portreta.
 Pas encore d’ancêtres directs dans l’arbre. ¦ Još nema izravnih predaka u stablu. ¦ V drevesu še ni neposrednih prednikov.
-Il faut une personne de départ et ses parents. ¦ Potrebni su polazna osoba i njeni roditelji. ¦ Potrebna sta začetna oseba in njeni starši.
+Il faut une personne de départ et ses parents. ¦ Potrebni su polazna osoba i njeni roditelji. ¦ Potrebni so začetna oseba in njeni starši.
 Tous tes ancêtres directs ont un portrait. Bravo ! ¦ Svi tvoji izravni preci imaju portret. Bravo! ¦ Vsi tvoji neposredni predniki imajo portret. Bravo!
 {n} ancêtres directs sur {all} sans portrait. ¦ {n} od {all} izravnih predaka bez portreta. ¦ Neposredni predniki brez portreta: {n} od {all}.
 📷 Lieux à photographier ¦ 📷 Mjesta za fotografiranje ¦ 📷 Kraji za fotografiranje
@@ -2489,8 +2489,8 @@ Les lieux de tes ancêtres directs sans aucune image, du plus proche de chez toi
 Aucun lieu d’ancêtre direct sans image. ¦ Nema mjesta izravnog pretka bez slike. ¦ Noben kraj neposrednega prednika ni brez slike.
 Les lieux viennent des naissances, mariages et décès de tes ancêtres directs. ¦ Mjesta dolaze iz rođenja, vjenčanja i smrti tvojih izravnih predaka. ¦ Kraji izhajajo iz rojstev, porok in smrti tvojih neposrednih prednikov.
 Du plus proche au plus loin de {c} ¦ Od najbližeg do najdaljeg od {c} ¦ Od najbližjega do najbolj oddaljenega od kraja {c}
-{n} lieu à moins de 20 km de {c} ¦ Mjesta na manje od 20 km od {c}: {n} ¦ Krajev manj kot 20 km od {c}: {n}
-{n} lieux à moins de 20 km de {c} ¦ Mjesta na manje od 20 km od {c}: {n} ¦ Krajev manj kot 20 km od {c}: {n}
+{n} lieu à moins de 20 km de {c} ¦ Mjesta na manje od 20 km od {c}: {n} ¦ Krajev manj kot 20 km od kraja {c}: {n}
+{n} lieux à moins de 20 km de {c} ¦ Mjesta na manje od 20 km od {c}: {n} ¦ Krajev manj kot 20 km od kraja {c}: {n}
 # widgets-nouveaux3
 « {city} » n’est pas un lieu placé sur la carte : les lieux sont rangés par ancêtre, du plus proche au plus lointain. ¦ „{city}” nije mjesto na karti: mjesta su poredana po pretku, od najbližeg do najdaljeg. ¦ »{city}« ni kraj, postavljen na zemljevid: kraji so razvrščeni po prednikih, od najbližjega do najbolj oddaljenega.
 Rangés par ancêtre, du plus proche au plus lointain (choisis « chez moi » avec le crayon ✎ pour les distances). ¦ Poredano po pretku, od najbližeg do najdaljeg (odaberi „kod mene” olovkom ✎ za udaljenosti). ¦ Razvrščeno po prednikih, od najbližjega do najbolj oddaljenega (za razdalje izberi »doma« s svinčnikom ✎).

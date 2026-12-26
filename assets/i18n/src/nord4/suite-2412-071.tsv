@@ -2176,17 +2176,17 @@ On y écrit dans la base : sa place est au tableau de bord. ¦ Se kirjoittaa tie
 Pose ici des widgets : ils se règlent tout seuls sur la personne de l’enquête, et les mêmes se retrouvent sur toutes les enquêtes. ¦ Sijoita pienoisohjelmia tähän: ne asettuvat itse selvityksen henkilöön, ja samat löytyvät kaikista selvityksistä. ¦ Helyezz ide widgeteket: magukat a nyomozás személyére állítják be, és ugyanezek minden nyomozásban megjelennek.
 Pose ici des widgets : ils se règlent tout seuls sur la personne ouverte, et les mêmes se retrouvent sur toutes les fiches. ¦ Sijoita pienoisohjelmia tähän: ne asettuvat itse avoinna olevaan henkilöön, ja samat löytyvät kaikista korteista. ¦ Helyezz ide widgeteket: magukat a megnyitott személyre állítják be, és ugyanezek minden adatlapon megjelennek.
 Quel bloc ? ¦ Mikä lohko? ¦ Melyik blokk?
-Un widget du Suivi des animaux : ses boutons ne marchent que dans le Suivi. ¦ Eläinseurannan pienoisohjelma: sen painikkeet toimivat vain Seurannassa. ¦ Az állatkövetés widgetje: gombjai csak a Követésben működnek.
+Un widget du Suivi des animaux : ses boutons ne marchent que dans le Suivi. ¦ Eläinten seurannan pienoisohjelma: sen painikkeet toimivat vain Seurannassa. ¦ Az állatkövetés widgetje: gombjai csak a Követésben működnek.
 Widget déplacé ¦ Pienoisohjelma siirretty ¦ Widget áthelyezve
 Widget « {name} » retiré ¦ Pienoisohjelma ”{name}” poistettu ¦ „{name}” widget eltávolítva
 Widget « {name} » réglé ¦ Pienoisohjelma ”{name}” säädetty ¦ „{name}” widget beállítva
 cette fiche ¦ tämä kortti ¦ ezen az adatlapon
 la page de {name} ¦ henkilön {name} sivu ¦ {name} oldala
 l’enquête « {name} » ¦ selvitys ”{name}” ¦ a(z) „{name}” nyomozás
-pour : {what} ¦ varten: {what} ¦ ehhez: {what}
+pour : {what} ¦ kohde: {what} ¦ ehhez: {what}
 ✓ Widget ajouté ¦ ✓ Pienoisohjelma lisätty ¦ ✓ Widget hozzáadva
 # widgets-nouveaux
-Les enfants de {names} ¦ Henkilön {names} lapset ¦ {names} gyermekei
+Les enfants de {names} ¦ Vanhemmat: {names} ¦ {names} gyermekei
 Les records ne sont pas disponibles ici. ¦ Ennätyksiä ei ole saatavilla täällä. ¦ A rekordok itt nem érhetők el.
 🏆 Records de la famille ¦ 🏆 Suvun ennätykset ¦ 🏆 Családi rekordok
 vérifier : {name} ¦ tarkistettava: {name} ¦ ellenőrizendő: {name}
@@ -2221,7 +2221,7 @@ Ajoute-les dans Listes → Médias, Audios ou Vidéos. ¦ Lisää ne kohtaan Lue
 ▶ Regarder ¦ ▶ Katso ¦ ▶ Megtekintés
 📄 Ouvrir ¦ 📄 Avaa ¦ 📄 Megnyitás
 Quelles sortes de souvenirs ¦ Millaisia muistoja ¦ Milyen emlékek
-Rien de noté dans le Journal des recherches pour l’instant. ¦ Tutkimuslokiin ei ole vielä merkitty mitään. ¦ Egyelőre nincs semmi a Kutatási naplóban.
+Rien de noté dans le Journal des recherches pour l’instant. ¦ Tutkimuspäiväkirjaan ei ole vielä merkitty mitään. ¦ Egyelőre nincs semmi a Kutatási naplóban.
 Tes dépouillements, visites d’archives, pistes et battues s’afficheront ici. ¦ Indeksoinnit, arkistokäynnit, johtolangat ja laajat haut näkyvät tässä. ¦ Feldolgozásaid, levéltári látogatásaid, nyomaid és átfésüléseid itt jelennek meg.
 C’était hier ¦ Se oli eilen ¦ Tegnap volt
 C’était il y a {n} jours ¦ Se oli {n} päivää sitten ¦ {n} napja volt
@@ -2235,7 +2235,7 @@ Ouvrir la cousinade ¦ Avaa sukukokous ¦ Családi találkozó megnyitása
 {spent} sur {planned} ¦ {spent} / {planned} ¦ {spent} / {planned}
 prévu : pas encore réglé (crayon ✎) ¦ suunniteltu: ei vielä määritelty (kynä ✎) ¦ tervezett: még nincs rögzítve (ceruza ✎)
 Dépensé sur prévu ¦ Käytetty suunnitellusta ¦ Költött a tervezetthez képest
-Dépassé de {m} ¦ Ylitetty {m} ¦ {m}-val túllépve
+Dépassé de {m} ¦ Ylitys: {m} ¦ {m}-val túllépve
 Reste {m} ¦ Jäljellä {m} ¦ Maradt: {m}
 Le Budget de recherche ¦ Tutkimusbudjetti ¦ A kutatási költségvetés
 Aucune dépense notée en {month}. ¦ Kuukaudelle {month} ei ole merkitty menoja. ¦ Egyetlen kiadás sincs feljegyezve ebben: {month}.
@@ -2249,13 +2249,13 @@ Aucun colis préparé, envoyé ni reçu pour l’instant. ¦ Ei vielä valmistel
 « 📦 Mettre dans un colis » se trouve dans le ⋯ d’un album, d’un recueil ou d’une fiche. ¦ ”📦 Laita pakettiin” löytyy albumin, kokoelman tai kortin ⋯-valikosta. ¦ „📦 Csomagba tétel” egy album, egy gyűjtemény vagy egy adatlap ⋯ menüjében található.
 📦 Les colis ¦ 📦 Paketit ¦ 📦 Csomagok
 Ouvrir les colis ¦ Avaa paketit ¦ Csomagok megnyitása
-Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ En ymmärrä tätä päivämäärää: kirjoita esimerkiksi ”14. heinäkuuta 2027” tai ”14/07/2027”. ¦ Nem értem ezt a dátumot: írj például „2027. július 14.” vagy „14/07/2027” formában.
+Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ En ymmärrä tätä päivämäärää: kirjoita esimerkiksi ”14 juillet 2027” tai ”14/07/2027”. ¦ Nem értem ezt a dátumot: írj például „2027. július 14.” vagy „14/07/2027” formában.
 Aucune date réglée : choisis-la avec le crayon ✎. ¦ Päivämäärää ei ole määritelty: valitse se kynällä ✎. ¦ Nincs dátum rögzítve: válaszd ki a ceruzával ✎.
-La même date que le compte à rebours du bureau. ¦ Sama päivämäärä kuin työpöydän laskurissa. ¦ Ugyanaz a dátum, mint az asztali visszaszámlálóé.
+La même date que le compte à rebours du bureau. ¦ Sama päivämäärä kuin työpöydän lähtölaskennassa. ¦ Ugyanaz a dátum, mint az asztali visszaszámlálóé.
 La même date que le widget du bureau ¦ Sama päivämäärä kuin työpöydän pienoisohjelmassa ¦ Ugyanaz a dátum, mint az asztali widgeté
 ✓ une seule date à tenir · ✗ changer l’une change l’autre ¦ ✓ vain yksi päivämäärä seurattavana · ✗ toisen muuttaminen muuttaa toista ¦ ✓ csak egy dátumot kell tartani · ✗ az egyik megváltoztatása a másikat is változtatja
 Une date à ce widget ¦ Päivämäärä vain tälle pienoisohjelmalle ¦ Dátum csak ehhez a widgethez
-✓ plusieurs comptes à rebours · ✗ une date de plus à tenir ¦ ✓ useita laskureita · ✗ yksi päivämäärä lisää seurattavana ¦ ✓ több visszaszámláló · ✗ egy dátummal több a követendő
+✓ plusieurs comptes à rebours · ✗ une date de plus à tenir ¦ ✓ useita lähtölaskentoja · ✗ yksi päivämäärä lisää seurattavana ¦ ✓ több visszaszámláló · ✗ egy dátummal több a követendő
 Aucun livre de famille dans l’atelier de mise en page pour l’instant. ¦ Taittotyöpajassa ei ole vielä sukukirjaa. ¦ Egyelőre nincs családi könyv az elrendezőműhelyben.
 📐 Ouvrir l’atelier de mise en page ¦ 📐 Avaa taittotyöpaja ¦ 📐 Az elrendezőműhely megnyitása
 Pages faites ¦ Valmiit sivut ¦ Kész oldalak
@@ -2269,7 +2269,7 @@ Quel livre ¦ Mikä kirja ¦ Melyik könyv
 {n} enfant ¦ {n} lapsi ¦ {n} gyermek
 {n} lieu de l’arbre n’a pas encore de coordonnées. ¦ {n} paikalla sukupuussa ei ole vielä koordinaatteja. ¦ {n} hely a fában még nem rendelkezik koordinátákkal.
 {n} lieux de l’arbre n’ont pas encore de coordonnées. ¦ {n} paikalla sukupuussa ei ole vielä koordinaatteja. ¦ {n} hely a fában még nem rendelkezik koordinátákkal.
-… et {n} autre plus loin. ¦ … ja {n} muuta kauempana. ¦ … és {n} további, távolabb.
+… et {n} autre plus loin. ¦ … ja {n} muu kauempana. ¦ … és {n} további, távolabb.
 … et {n} autres plus loin. ¦ … ja {n} muuta kauempana. ¦ … és {n} további, távolabb.
 {n} invité ¦ {n} vieras ¦ {n} vendég
 {n} invités ¦ {n} vierasta ¦ {n} vendég
@@ -2283,28 +2283,28 @@ Quel livre ¦ Mikä kirja ¦ Melyik könyv
 {n} chapitres vides ¦ {n} tyhjää lukua ¦ {n} üres fejezet
 {n} photo à trouver ¦ {n} valokuva löydettävänä ¦ {n} megtalálandó fénykép
 {n} photos à trouver ¦ {n} valokuvaa löydettävänä ¦ {n} megtalálandó fénykép
-La plus longue vie, la plus grande fratrie, le plus jeune marié, le plus âgé au mariage, le plus grand écart d’âge dans un couple ; « vérifier » ouvre la fiche. Sans les vivants ni les fiches confidentielles. ¦ Pisin elämä, suurin sisarusparvi, nuorin puoliso, vanhin avioituessa, suurin ikäero parissa; ”tarkistettava” avaa kortin. Ilman eläviä henkilöitä ja luottamuksellisia kortteja. ¦ A leghosszabb élet, a legnagyobb testvérsereg, a legfiatalabb házasságkötő, a házasságkor legidősebb, a legnagyobb korkülönbség egy párban; „ellenőrizendő” megnyitja az adatlapot. Élők és bizalmas adatlapok nélkül.
-Un nom de ton arbre chaque jour : combien le portent, où, de quand à quand, ses variantes ; ↻ pour un autre. Réglages : noms à exclure, nombre de porteurs. ¦ Yksi sukunimi sukupuustasi päivässä: kuinka moni sen kantaa, missä, miltä ajalta, sen muunnelmat; ↻ toiselle. Asetukset: poissuljettavat nimet, kantajien määrä. ¦ Naponta egy név a fádból: hányan viselik, hol, mettől meddig, változatai; ↻ egy másikért. Beállítások: kizárandó nevek, viselők száma.
+La plus longue vie, la plus grande fratrie, le plus jeune marié, le plus âgé au mariage, le plus grand écart d’âge dans un couple ; « vérifier » ouvre la fiche. Sans les vivants ni les fiches confidentielles. ¦ Pisin elämä, suurin sisarusparvi, nuorin puoliso, vanhin avioituessaan, suurin ikäero puolisoiden välillä; ”tarkistettava” avaa kortin. Ilman eläviä henkilöitä ja luottamuksellisia kortteja. ¦ A leghosszabb élet, a legnagyobb testvérsereg, a legfiatalabb házasságkötő, a házasságkor legidősebb, a legnagyobb korkülönbség egy párban; „ellenőrizendő” megnyitja az adatlapot. Élők és bizalmas adatlapok nélkül.
+Un nom de ton arbre chaque jour : combien le portent, où, de quand à quand, ses variantes ; ↻ pour un autre. Réglages : noms à exclure, nombre de porteurs. ¦ Yksi sukunimi sukupuustasi päivässä: kuinka moni sitä kantaa, missä, miltä ajalta, sen muunnelmat; ↻ toiselle. Asetukset: poissuljettavat nimet, kantajien määrä. ¦ Naponta egy név a fádból: hányan viselik, hol, mettől meddig, változatai; ↻ egy másikért. Beállítások: kizárandó nevek, viselők száma.
 📍 Ancêtres près d’ici ¦ 📍 Esivanhempia lähistöllä ¦ 📍 Közeli ősök
 Un lieu (ou ta commune) et un rayon : ceux qui y sont nés, se sont mariés ou sont morts, du plus proche au plus loin. Seulement les lieux placés sur la carte. ¦ Paikka (tai oma kuntasi) ja säde: ne, jotka syntyivät, menivät naimisiin tai kuolivat siellä, lähimmästä kauimpaan. Vain kartalle sijoitetut paikat. ¦ Egy hely (vagy a településed) és egy sugár: akik ott születtek, házasodtak vagy haltak meg, a legközelebbitől a legtávolabbiig. Csak a térképen elhelyezett helyek.
 🎞 Un souvenir au hasard ¦ 🎞 Satunnainen muisto ¦ 🎞 Egy véletlen emlék
 Comme « Image au hasard », pour tes sons, tes vidéos et tes documents ; la lecture ne démarre que sur un clic. ¦ Kuten ”Satunnainen kuva”, äänillesi, videoillesi ja asiakirjoillesi; toisto alkaa vasta napsautuksesta. ¦ Mint a „Véletlen kép”, a hangjaidra, videóidra és dokumentumaidra; a lejátszás csak kattintásra indul.
-🧾 Journal des recherches : dernières notes ¦ 🧾 Tutkimusloki: viimeisimmät merkinnät ¦ 🧾 Kutatási napló: legutóbbi bejegyzések
-Les 5 dernières entrées du Journal des recherches, et « ＋ Noter » sans quitter le tableau de bord. ¦ Tutkimuslokin viisi viimeisintä merkintää ja ”＋ Merkitse” poistumatta kojelaudalta. ¦ A Kutatási napló utolsó 5 bejegyzése, és a „＋ Jegyzet” az irányítópult elhagyása nélkül.
+🧾 Journal des recherches : dernières notes ¦ 🧾 Tutkimuspäiväkirja: viimeisimmät merkinnät ¦ 🧾 Kutatási napló: legutóbbi bejegyzések
+Les 5 dernières entrées du Journal des recherches, et « ＋ Noter » sans quitter le tableau de bord. ¦ Tutkimuspäiväkirjan viisi viimeisintä merkintää ja ”＋ Merkitse” poistumatta kojelaudalta. ¦ A Kutatási napló utolsó 5 bejegyzése, és a „＋ Jegyzet” az irányítópult elhagyása nélkül.
 🎉 Prochaine cousinade ¦ 🎉 Seuraava sukukokous ¦ 🎉 Következő családi találkozó
-Le compte à rebours, les réponses reçues et les tâches qui restent, pris dans l’outil Cousinade. Jamais en consultation. ¦ Laskuri, saadut vastaukset ja jäljellä olevat tehtävät sukukokoustyökalusta. Ei koskaan selaustilassa. ¦ A visszaszámláló, a kapott válaszok és a hátralévő feladatok a Családi találkozó eszközből. Soha nem megtekintő módban.
+Le compte à rebours, les réponses reçues et les tâches qui restent, pris dans l’outil Cousinade. Jamais en consultation. ¦ Lähtölaskenta, saadut vastaukset ja jäljellä olevat tehtävät sukukokoustyökalusta. Ei koskaan selaustilassa. ¦ A visszaszámláló, a kapott válaszok és a hátralévő feladatok a Családi találkozó eszközből. Soha nem megtekintő módban.
 💶 Budget de recherche du mois ¦ 💶 Kuukauden tutkimusbudjetti ¦ 💶 A havi kutatási költségvetés
 Ce qui est dépensé ce mois-ci, par catégorie, depuis le Budget de recherche ; le prévu se règle avec le crayon ✎. ¦ Tässä kuussa käytetty summa kategorioittain tutkimusbudjetista; suunniteltu summa asetetaan kynällä ✎. ¦ Ebben a hónapban mire költöttél, kategóriánként, a Kutatási költségvetésből; a tervezett összeg a ceruzával ✎ állítható.
 📦 Colis en cours ¦ 📦 Käynnissä olevat paketit ¦ 📦 Folyamatban lévő csomagok
 Les colis à envoyer, envoyés et reçus. Jamais montré aux invités ni en consultation. ¦ Lähetettävät, lähetetyt ja vastaanotetut paketit. Ei koskaan näytetä vieraille tai selaustilassa. ¦ Küldendő, elküldött és megérkezett csomagok. Soha nem mutatjuk vendégeknek vagy megtekintő módban.
-⏳ Compte à rebours ¦ ⏳ Laskuri ¦ ⏳ Visszaszámláló
-Les jours avant une date : la même que le compte à rebours du bureau, ou une date à lui. ¦ Päivien määrä ennen päivämäärää: sama kuin työpöydän laskurissa tai oma päivämäärä. ¦ Egy dátumig hátralévő napok: ugyanaz, mint az asztali visszaszámlálóé, vagy saját dátum.
+⏳ Compte à rebours ¦ ⏳ Lähtölaskenta ¦ ⏳ Visszaszámláló
+Les jours avant une date : la même que le compte à rebours du bureau, ou une date à lui. ¦ Päivien määrä ennen päivämäärää: sama kuin työpöydän lähtölaskennassa tai oma päivämäärä. ¦ Egy dátumig hátralévő napok: ugyanaz, mint az asztali visszaszámlálóé, vagy saját dátum.
 📖 Mon livre de famille : où j’en suis ¦ 📖 Sukukirjani: missä olen menossa ¦ 📖 Családi könyvem: hol tartok
 Les pages faites, les chapitres vides et les photos à trouver d’un livre de l’atelier de mise en page. ¦ Valmiit sivut, tyhjät luvut ja löydettävät valokuvat taittotyöpajan kirjasta. ¦ Egy elrendezőműhelybeli könyv kész oldalai, üres fejezetei és megtalálandó fényképei.
 La plus longue vie ¦ Pisin elämä ¦ A leghosszabb élet
 Le plus jeune marié ou la plus jeune mariée ¦ Nuorin sulhanen tai morsian ¦ A legfiatalabb vőlegény vagy menyasszony
-Le plus âgé ou la plus âgée au mariage ¦ Vanhin avioituessa ¦ A házasságkor legidősebb férfi vagy nő
-Le plus grand écart d’âge dans un couple ¦ Suurin ikäero parissa ¦ A legnagyobb korkülönbség egy párban
+Le plus âgé ou la plus âgée au mariage ¦ Vanhin avioituessaan ¦ A házasságkor legidősebb férfi vagy nő
+Le plus grand écart d’âge dans un couple ¦ Suurin ikäero puolisoiden välillä ¦ A legnagyobb korkülönbség egy párban
 Les sons ¦ Äänet ¦ Hangok
 Les vidéos ¦ Videot ¦ Videók
 Les documents ¦ Asiakirjat ¦ Dokumentumok
@@ -2312,9 +2312,9 @@ choses à envoyer ¦ lähetettävää ¦ elküldendő tárgy
 chose à envoyer ¦ lähetettävä ¦ elküldendő tárgy
 envoyés ¦ lähetetty ¦ elküldve
 reçus ¦ vastaanotettu ¦ megérkezett
-arrivés, pas encore ouverts ¦ saapuneet, ei vielä avattu ¦ megérkezve, még nem kinyitva
+arrivés, pas encore ouverts ¦ saapunutta, ei vielä avattu ¦ megérkezve, még nem kinyitva
 arrivé, pas encore ouvert ¦ saapunut, ei vielä avattu ¦ megérkezve, még nem kinyitva
-🧾 Journal des recherches ¦ 🧾 Tutkimusloki ¦ 🧾 Kutatási napló
+🧾 Journal des recherches ¦ 🧾 Tutkimuspäiväkirja ¦ 🧾 Kutatási napló
 📖 Mon livre de famille ¦ 📖 Sukukirjani ¦ 📖 Családi könyvem
 Abonnement ¦ Tilaus ¦ Előfizetés
 Revue / livre ¦ Lehti / kirja ¦ Folyóirat / könyv
@@ -2328,13 +2328,13 @@ Fiche du village ¦ Kylän kortti ¦ A falu adatlapja
 Une commune chaque jour parmi {n}. ¦ Yksi kunta päivässä, {n}:stä. ¦ Naponta egy település a(z) {n} közül.
 Le village du jour ¦ Päivän kylä ¦ A nap faluja
 Seulement les communes où ont vécu au moins ¦ Vain kunnat, joissa on asunut vähintään ¦ Csak azok a települések, ahol legalább
-✓ les grands villages de la famille d’abord · ✗ les hameaux d’un seul acte ne passent plus ¦ ✓ suvun suuret kylät ensin · ✗ yhden asiakirjan kylänpahaset eivät enää näy ¦ ✓ előbb a család nagy falvai · ✗ az egyetlen aktusos tanyák már nem jelennek meg
+✓ les grands villages de la famille d’abord · ✗ les hameaux d’un seul acte ne passent plus ¦ ✓ suvun suuret kylät ensin · ✗ yhden asiakirjan pikkukylät eivät enää näy ¦ ✓ előbb a család nagy falvai · ✗ az egyetlen aktusos tanyák már nem jelennek meg
 Aucune signature relevée pour l’instant. ¦ Allekirjoituksia ei ole vielä merkitty. ¦ Egyelőre nincs rögzített aláírás.
 Ouvre l’image d’un acte et clique « ＋ Identifier une signature ». ¦ Avaa asiakirjan kuva ja napsauta ”＋ Tunnista allekirjoitus”. ¦ Nyisd meg egy anyakönyvi bejegyzés képét, és kattints a „＋ Aláírás azonosítása” gombra.
 ✍️ Les signatures ¦ ✍️ Allekirjoitukset ¦ ✍️ Aláírások
 Toutes les signatures ¦ Kaikki allekirjoitukset ¦ Minden aláírás
 Aucune lettre de famille pour l’instant. ¦ Sukukirjettä ei ole vielä. ¦ Egyelőre nincs családi levél.
-Une lettre ancienne : dans un média, choisis « Correspondance ». Une lettre du mois : ✨ Trésors → 💌 Lettre de famille → 💾 Garder. ¦ Vanha kirje: valitse median kohdalta ”Kirjeenvaihto”. Kuukauden kirje: ✨ Aarteet → 💌 Sukukirje → 💾 Säilytä. ¦ Egy régi levél: egy médiaelemnél válaszd a „Levelezés” lehetőséget. A hónap levele: ✨ Kincsek → 💌 Családi levél → 💾 Megőrzés.
+Une lettre ancienne : dans un média, choisis « Correspondance ». Une lettre du mois : ✨ Trésors → 💌 Lettre de famille → 💾 Garder. ¦ Vanha kirje: valitse median kohdalta ”Kirjeenvaihto”. Kuukauden kirje: ✨ Aarteet → 💌 Sukukirje → 💾 Tallenna. ¦ Egy régi levél: egy médiaelemnél válaszd a „Levelezés” lehetőséget. A hónap levele: ✨ Kincsek → 💌 Családi levél → 💾 Megőrzés.
 💌 Les lettres de famille ¦ 💌 Sukukirjeet ¦ 💌 Családi levelek
 Les lettres de famille ¦ Sukukirjeet ¦ Családi levelek
 Lire la lettre ¦ Lue kirje ¦ A levél elolvasása
@@ -2344,7 +2344,7 @@ Les lettres du mois nomment les vivants : jamais en consultation. ¦ Kuukauden k
 Aucune maison de famille pour l’instant. ¦ Sukutaloa ei ole vielä. ¦ Egyelőre nincs családi ház.
 Dessine le plan d’une maison dans Listes → 🏠 Maisons de famille. ¦ Piirrä talon pohjapiirros kohtaan Luettelot → 🏠 Sukutalot. ¦ Rajzold meg egy ház alaprajzát a Listák → 🏠 Családi házak menüben.
 Ouvrir le plan ¦ Avaa pohjapiirros ¦ Az alaprajz megnyitása
-Le plan de {name} ¦ Henkilön {name} pohjapiirros ¦ {name} alaprajza
+Le plan de {name} ¦ Pohjapiirros: {name} ¦ {name} alaprajza
 Personne n’y est encore rattaché. ¦ Siihen ei ole vielä liitetty ketään. ¦ Még senki sincs hozzá kapcsolva.
 Toutes les maisons ¦ Kaikki talot ¦ Minden ház
 Aucune fiche d’édifice pour l’instant. ¦ Rakennuskorttia ei ole vielä. ¦ Egyelőre nincs épületadatlap.
@@ -2354,7 +2354,7 @@ Commune à préciser ¦ Kunta täsmennettävä ¦ Megadandó település
 Aucun acte de la famille relié à cet édifice pour l’instant. ¦ Tähän rakennukseen ei ole vielä liitetty suvun asiakirjaa. ¦ Egyelőre nincs ehhez az épülethez kapcsolt családi bejegyzés.
 La fiche de l’édifice ¦ Rakennuskortti ¦ Az épület adatlapja
 Aucun métier noté dans l’arbre pour l’instant. ¦ Sukupuussa ei ole vielä merkittyä ammattia. ¦ Egyelőre nincs foglalkozás feljegyezve a fában.
-Note le métier sur la fiche (Identité → Métier), dans un événement « Profession » ou un recensement. ¦ Merkitse ammatti henkilökorttiin (Henkilöllisyys → Ammatti), tapahtumaan ”Ammatti” tai väestölaskentaan. ¦ Jegyezd fel a foglalkozást az adatlapon (Személyazonosság → Foglalkozás), egy „Foglalkozás” eseményben vagy népszámlálásban.
+Note le métier sur la fiche (Identité → Métier), dans un événement « Profession » ou un recensement. ¦ Merkitse ammatti korttiin (Henkilöllisyys → Ammatti), tapahtumaan ”Ammatti” tai väestölaskentaan. ¦ Jegyezd fel a foglalkozást az adatlapon (Személyazonosság → Foglalkozás), egy „Foglalkozás” eseményben vagy népszámlálásban.
 🛠 Métiers anciens ¦ 🛠 Vanhat ammatit ¦ 🛠 Régi foglalkozások
 🛠 Le métier d’un ancêtre ¦ 🛠 Esivanhemman ammatti ¦ 🛠 Egy ős foglalkozása
 Aussi écrit : {list} ¦ Myös kirjoitettu: {list} ¦ Így is írva: {list}
@@ -2365,7 +2365,7 @@ Tout ce qui a été créé ¦ Kaikki luotu ¦ Minden, ami alkotott
 Choisis d’abord la personne de départ (toi) dans l’arbre. ¦ Valitse ensin lähtöhenkilö (sinä) sukupuusta. ¦ Először válaszd ki a kiinduló személyt (téged) a fában.
 Personne d’aussi éloigné : choisis « Toute la parenté » avec le crayon ✎. ¦ Näin kaukaista henkilöä ei ole: valitse kynällä ✎ ”Koko suku”. ¦ Ilyen távoli személy nincs: válaszd az „Összes rokon” lehetőséget a ceruzával ✎.
 Aucun cousin dans l’arbre pour l’instant : il faut des frères et sœurs de tes ancêtres et leurs descendants. ¦ Sukupuussa ei ole vielä serkkuja: tarvitaan esivanhempien sisaruksia ja heidän jälkeläisiään. ¦ Egyelőre nincs unokatestvér a fában: kellenek őseid testvérei és leszármazottaik.
-{label} de {root} ¦ {label}: {root} ¦ {label}: {root}
+{label} de {root} ¦ Henkilön {root} {label} ¦ {label}: {root}
 🧑‍🤝‍🧑 Le cousin du jour ¦ 🧑‍🤝‍🧑 Päivän serkku ¦ 🧑‍🤝‍🧑 A nap unokatestvére
 Ancêtre commun : {names} ¦ Yhteinen esivanhempi: {names} ¦ Közös ős: {names}
 Un cousin chaque jour parmi {n}. ¦ Yksi serkku päivässä, {n}:stä. ¦ Naponta egy unokatestvér a(z) {n} közül.
@@ -2426,22 +2426,22 @@ Le prochain livre, la prochaine revue ou le prochain documentaire de ta liste «
 Forteresse ¦ Linnoitus ¦ Erődítmény
 Manoir ¦ Kartano ¦ Kúria
 Maison forte ¦ Linnamainen talo ¦ Megerősített ház
-Motte castrale ¦ Motte ¦ Motte-vár
+Motte castrale ¦ Linnamäki ¦ Motte-vár
 Collégiale ¦ Kollegiaattikirkko ¦ Társaskáptalani templom
 Cathédrale ¦ Tuomiokirkko ¦ Székesegyház
 Basilique ¦ Basilika ¦ Bazilika
 Prieuré ¦ Prioraatti ¦ Priorátus
 Monastère ¦ Luostari ¦ Kolostor
-Commanderie ¦ Komendori ¦ Parancsnokság
-Temple ¦ Temppeli ¦ Templom
+Commanderie ¦ Komenturia ¦ Parancsnokság
+Temple ¦ Protestanttinen kirkko ¦ Templom
 Mosquée ¦ Moskeija ¦ Mecset
 =personne de la famille ¦ suvun jäsen|suvun jäsentä ¦ családtag|családtag
 =personne de la famille vivait alors ¦ suvun jäsen eli silloin|suvun jäsentä eli silloin ¦ akkor élő családtag|akkor élő családtag
-=personne notée (seigneur, curé…) ¦ kirjattu henkilö (herra, pappi …)|kirjatut henkilöt (herrat, papit …) ¦ feljegyzett személy (úr, pap…)|feljegyzett személy (úr, pap…)
+=personne notée (seigneur, curé…) ¦ kirjattu henkilö (herra, pappi …)|kirjattua henkilöä (herra, pappi …) ¦ feljegyzett személy (úr, pap…)|feljegyzett személy (úr, pap…)
 =recensement ¦ väestölaskenta|väestölaskentaa ¦ népszámlálás|népszámlálás
 # widgets-nouveaux3
 🕵️ Mes enquêtes en cours ¦ 🕵️ Käynnissä olevat selvitykseni ¦ 🕵️ Folyamatban lévő nyomozásaim
-Chaque enquête ouverte avec sa prochaine étape : « Ma prochaine action » si tu l’as choisie, sinon la première piste à explorer. Jamais pour un invité ni en consultation. ¦ Jokainen avoin selvitys seuraavalla askeleellaan: ”Seuraava toimeni”, jos valitsit sen, muuten ensimmäinen tutkittava johtolanka. Ei koskaan vieraalle eikä selaustilassa. ¦ Minden nyitott nyomozás a következő lépésével: a „Következő lépésem”, ha választottad, különben az első követendő nyom. Soha vendégnek vagy megtekintő módban.
+Chaque enquête ouverte avec sa prochaine étape : « Ma prochaine action » si tu l’as choisie, sinon la première piste à explorer. Jamais pour un invité ni en consultation. ¦ Jokainen avoin selvitys ja sen seuraava askel: ”Seuraava toimeni”, jos valitsit sen, muuten ensimmäinen tutkittava johtolanka. Ei koskaan vieraalle eikä selaustilassa. ¦ Minden nyitott nyomozás a következő lépésével: a „Következő lépésem”, ha választottad, különben az első követendő nyom. Soha vendégnek vagy megtekintő módban.
 Pas encore de prochaine étape : ouvre l’enquête pour en choisir une. ¦ Ei vielä seuraavaa askelta: avaa selvitys valitaksesi yhden. ¦ Egyelőre nincs következő lépés: nyisd meg a nyomozást egy kiválasztásához.
 … et {n} de plus. ¦ … ja {n} lisää. ¦ … és {n} további.
 Aucune enquête ouverte pour l’instant. ¦ Ei avointa selvitystä tällä hetkellä. ¦ Egyelőre nincs nyitott nyomozás.
@@ -2460,14 +2460,14 @@ Une transcription commencée et pas finie revient ici. ¦ Aloitettu mutta kesken
 Encore {n} autre transcription en cours. ¦ Vielä {n} muu litterointi käynnissä. ¦ Még {n} átírás van folyamatban.
 Encore {n} autres transcriptions en cours. ¦ Vielä {n} muuta litterointia käynnissä. ¦ Még {n} átírás van folyamatban.
 📬 Réponses attendues ¦ 📬 Odotettavat vastaukset ¦ 📬 Várt válaszok
-Les courriers du Registre de courriers envoyés sans réponse, avec le nombre de jours d’attente. Jamais pour un invité ni en consultation. ¦ Lähetetyt kirjeet Lähetyslokista ilman vastausta, odotettujen päivien määrän kanssa. Ei koskaan vieraalle eikä selaustilassa. ¦ Az Elküldött levelek naplójában válasz nélkül elküldött levelek, a várakozási napok számával. Soha vendégnek vagy megtekintő módban.
+Les courriers du Registre de courriers envoyés sans réponse, avec le nombre de jours d’attente. Jamais pour un invité ni en consultation. ¦ Kirjeenvaihdon rekisterin lähetetyt kirjeet, joihin ei ole vastattu, ja odotuspäivien määrä. Ei koskaan vieraalle eikä selaustilassa. ¦ Az Elküldött levelek naplójában válasz nélkül elküldött levelek, a várakozási napok számával. Soha vendégnek vagy megtekintő módban.
 Destinataire ? ¦ Vastaanottaja? ¦ Címzett?
 à relancer ¦ muistutettava ¦ sürgetni
 Aucun courrier en attente de réponse. ¦ Ei kirjettä, joka odottaa vastausta. ¦ Egyetlen levél sem vár válaszra.
 🏛 Ma prochaine visite aux archives ¦ 🏛 Seuraava arkistokäyntini ¦ 🏛 Következő levéltári látogatásom
-La date, le service et les cotes à voir, pris dans le Planificateur de visite d’archives. Jamais pour un invité ni en consultation. ¦ Päivämäärä, laitos ja katsottavat signumit Arkistokäyntisuunnittelijasta. Ei koskaan vieraalle eikä selaustilassa. ¦ A dátum, a szolgálat és a megtekintendő jelzetek a Levéltári látogatás tervezőből. Soha vendégnek vagy megtekintő módban.
+La date, le service et les cotes à voir, pris dans le Planificateur de visite d’archives. Jamais pour un invité ni en consultation. ¦ Päivämäärä, laitos ja katsottavat signumit Arkistokäynnin suunnittelijasta. Ei koskaan vieraalle eikä selaustilassa. ¦ A dátum, a szolgálat és a megtekintendő jelzetek a Levéltári látogatás tervezőből. Soha vendégnek vagy megtekintő módban.
 Aucune visite d’archives prévue. ¦ Arkistokäyntiä ei ole suunniteltu. ¦ Nincs tervezett levéltári látogatás.
-↗ Planificateur de visite d’archives ¦ ↗ Arkistokäyntisuunnittelija ¦ ↗ Levéltári látogatás tervező
+↗ Planificateur de visite d’archives ¦ ↗ Arkistokäynnin suunnittelija ¦ ↗ Levéltári látogatás tervező
 {n} visite préparée n’a pas encore de date. ¦ {n} valmisteltu käynti ei ole vielä päivätty. ¦ {n} előkészített látogatásnak még nincs dátuma.
 {n} visites préparées n’ont pas encore de date. ¦ {n} valmisteltua käyntiä ei ole vielä päivätty. ¦ {n} előkészített látogatásnak még nincs dátuma.
 {n} cote à voir ¦ {n} signum katsottavana ¦ {n} megtekintendő jelzet
@@ -2484,7 +2484,7 @@ Il faut une personne de départ et ses parents. ¦ Tarvitaan lähtöhenkilö ja 
 Tous tes ancêtres directs ont un portrait. Bravo ! ¦ Kaikilla suorilla esivanhemmillasi on muotokuva. Hienoa! ¦ Minden egyenes ági ősödnek van portréja. Bravó!
 {n} ancêtres directs sur {all} sans portrait. ¦ {n} / {all} suoraa esivanhempaa ilman muotokuvaa. ¦ {all} egyenes ági ősből {n} portré nélkül.
 📷 Lieux à photographier ¦ 📷 Valokuvattavat paikat ¦ 📷 Lefotózandó helyek
-Les lieux de tes ancêtres directs sans aucune image, du plus proche de chez toi au plus loin (✎ : ta commune ou un lieu). ¦ Suorien esivanhempiesi paikat, joista ei ole ainuttakaan kuvaa, lähimmästä kotiisi kauimpaan (✎: oma kuntasi tai paikka). ¦ Az egyenes ági őseid helyei, képek nélkül, a legközelebbitől (otthonodtól) a legtávolabbiig (✎: a településed vagy egy hely).
+Les lieux de tes ancêtres directs sans aucune image, du plus proche de chez toi au plus loin (✎ : ta commune ou un lieu). ¦ Suorien esivanhempiesi paikat, joista ei ole ainuttakaan kuvaa, kotiasi lähimmästä kauimpaan (✎: oma kuntasi tai paikka). ¦ Az egyenes ági őseid helyei, képek nélkül, a legközelebbitől (otthonodtól) a legtávolabbiig (✎: a településed vagy egy hely).
 Aucun lieu d’ancêtre direct sans image. ¦ Ei yhtään suoran esivanhemman paikkaa ilman kuvaa. ¦ Nincs olyan egyenes ági őshelyszín, amelynek ne lenne képe.
 Les lieux viennent des naissances, mariages et décès de tes ancêtres directs. ¦ Paikat tulevat suorien esivanhempiesi syntymistä, avioliitoista ja kuolemista. ¦ A helyek az egyenes ági őseid születéseiből, házasságaiból és halálaiból származnak.
 Du plus proche au plus loin de {c} ¦ Lähimmästä kauimpaan paikasta {c} ¦ A legközelebbitől a legtávolabbiig: {c}

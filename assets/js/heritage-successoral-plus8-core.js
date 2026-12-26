@@ -101,13 +101,15 @@
         return d + (a.length - i) + (b.length - j) <= 1;
     }
     const MONTHS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
+    /** le rang d'un mois d'après ses 3 premières lettres (4 pour « juil » : sur 3, juin passerait devant) ; -1 si inconnu */
+    const monthIndex = w => MONTHS.findIndex(n => n.startsWith(w.slice(0, w.startsWith('juil') ? 4 : 3)));
     /** une date tapée ou lue → AAAA-MM-JJ (ou AAAA-MM, AAAA) ; '' si rien de compris */
     function parseDate(s) {
         const x = fold(s).replace(/\b1er\b/, '1'); if (!x) return '';
         let m = x.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/); if (m) return iso3(+m[1], +m[2], +m[3]);
         m = x.match(/^(\d{1,2}) (\d{1,2}) (\d{4})$/); if (m) return iso3(+m[3], +m[2], +m[1]);
-        m = x.match(/^(?:le )?(\d{1,2}) ([a-z]+) (\d{4})$/); if (m) { const k = MONTHS.findIndex(n => n.startsWith(m[2].slice(0, 3)) && (m[2].length >= 3)); if (k >= 0) return iso3(+m[3], k + 1, +m[1]); }
-        m = x.match(/^([a-z]+) (\d{4})$/); if (m) { const k = MONTHS.findIndex(n => n.startsWith(m[1].slice(0, 3))); if (k >= 0) return `${m[2]}-${String(k + 1).padStart(2, '0')}`; }
+        m = x.match(/^(?:le )?(\d{1,2}) ([a-z]+) (\d{4})$/); if (m) { const k = m[2].length >= 3 ? monthIndex(m[2]) : -1; if (k >= 0) return iso3(+m[3], k + 1, +m[1]); }
+        m = x.match(/^([a-z]+) (\d{4})$/); if (m) { const k = monthIndex(m[1]); if (k >= 0) return `${m[2]}-${String(k + 1).padStart(2, '0')}`; }
         m = x.match(/^(?:vers |en )?(\d{4})$/); if (m) return m[1];
         return '';
     }

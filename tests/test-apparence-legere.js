@@ -78,7 +78,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
                 p.on('console', m => { if (m.type() !== 'error') return; if (/INSUFFICIENT_RESOURCES/.test(m.text())) insufficient++; else if (!/Failed to load resource|net::ERR/.test(m.text())) errs.push(`${pg} console : ${m.text().slice(0, 300)}`); });
                 p.on('requestfailed', rq => { if (/INSUFFICIENT_RESOURCES/.test(rq.failure()?.errorText || '')) insufficient++; });
                 await p.goto(base, {waitUntil: 'load'}); await p.waitForTimeout(1500);
-                p.on('request', rq => { reqs++; if (!/\.css(\?|$)/.test(rq.url())) return; cssSeen.set(rq.url(), (cssSeen.get(rq.url()) || 0) + 1); if (rq.frame() !== p.mainFrame()) cssFromFrames++; });
+                p.on('request', rq => { reqs++; if (!/\.css(\?|$)/.test(rq.url())) return; const qui = `${rq.url()} ${rq.resourceType() === 'stylesheet' ? '(la page)' : '(les aperçus)'}`; cssSeen.set(qui, (cssSeen.get(qui) || 0) + 1); if (rq.frame() !== p.mainFrame()) cssFromFrames++; });
                 const t0 = Date.now();
                 await p.evaluate(h => { location.hash = h; }, `#maintenance/${pg}`);
                 // la page est posée quand plus aucun aperçu ne charge et plus aucune requête ne part depuis 1,5 s

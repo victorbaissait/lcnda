@@ -2171,21 +2171,21 @@ La personne : celle de l’enquête ouverte (réglée toute seule). ¦ Το πρ
 Largeur {x} ¦ Πλάτος {x} ¦ Ширина {x}
 Les mêmes partout, réglés sur la page ouverte. ¦ Τα ίδια παντού, ρυθμισμένα στην ανοιχτή σελίδα. ¦ Същото навсякъде, настроено на отворената страница.
 # widgets-fiches
-Les mêmes widgets sur toutes les enquêtes : ceux qui le savent se règlent tout seuls sur la personne de l’enquête. Les graphiques posés avec « 📌 Le poser aussi sur… » sont dans le bloc « 📊 Diagrammes ». ¦ Τα ίδια widgets σε όλες τις έρευνες: όσα μπορούν, ρυθμίζονται μόνα τους στο άτομο της έρευνας. Τα γραφήματα που τοποθετούνται με «📌 Τοποθέτησέ το και σε…» βρίσκονται στο μπλοκ «📊 Διαγράμματα». ¦ Същите джаджи във всички проучвания: тези, които могат, се нагласяват сами на човека от проучването. Графиките, поставени с „📌 Постави го и в…“, са в блока „📊 Диаграми“.
-Les mêmes widgets sur toutes les fiches : ceux qui le savent se règlent tout seuls sur la personne ouverte. Les graphiques posés avec « 📌 Le poser aussi sur… » sont dans le bloc « 📊 Diagrammes ». ¦ Τα ίδια widgets σε όλες τις καρτέλες: όσα μπορούν, ρυθμίζονται μόνα τους στο ανοιχτό άτομο. Τα γραφήματα που τοποθετούνται με «📌 Τοποθέτησέ το και σε…» βρίσκονται στο μπλοκ «📊 Διαγράμματα». ¦ Същите джаджи във всички картони: тези, които могат, се нагласяват сами на отворения човек. Графиките, поставени с „📌 Постави го и в…“, са в блока „📊 Диаграми“.
-On y écrit dans la base : sa place est au tableau de bord. ¦ Γράφει στη βάση δεδομένων: η θέση του είναι στον πίνακα ελέγχου. ¦ Тук се пише в базата данни: мястото ѝ е на таблото.
-Pose ici des widgets : ils se règlent tout seuls sur la personne de l’enquête, et les mêmes se retrouvent sur toutes les enquêtes. ¦ Τοποθέτησε εδώ widgets: ρυθμίζονται μόνα τους στο άτομο της έρευνας, και τα ίδια εμφανίζονται σε όλες τις έρευνες. ¦ Постави джаджи тук: те се нагласяват сами на човека от проучването, а същите се появяват във всички проучвания.
-Pose ici des widgets : ils se règlent tout seuls sur la personne ouverte, et les mêmes se retrouvent sur toutes les fiches. ¦ Τοποθέτησε εδώ widgets: ρυθμίζονται μόνα τους στο ανοιχτό άτομο, και τα ίδια εμφανίζονται σε όλες τις καρτέλες. ¦ Постави джаджи тук: те се нагласяват сами на отворения човек, а същите се появяват във всички картони.
+Les mêmes widgets sur toutes les enquêtes : ceux qui le savent se règlent tout seuls sur la personne de l’enquête. Les graphiques posés avec « 📌 Le poser aussi sur… » sont dans le bloc « 📊 Diagrammes ». ¦ Τα ίδια widgets σε όλες τις έρευνες: όσα μπορούν, ρυθμίζονται μόνα τους στο άτομο της έρευνας. Τα γραφήματα που τοποθετούνται με «📌 Τοποθέτησέ το και σε…» βρίσκονται στο μπλοκ «📊 Διαγράμματα». ¦ Същите уиджети във всички разследвания: тези, които могат, се нагласяват сами на човека от разследването. Графиките, поставени с „📌 Постави го и в…“, са в блока „📊 Диаграми“.
+Les mêmes widgets sur toutes les fiches : ceux qui le savent se règlent tout seuls sur la personne ouverte. Les graphiques posés avec « 📌 Le poser aussi sur… » sont dans le bloc « 📊 Diagrammes ». ¦ Τα ίδια widgets σε όλες τις καρτέλες: όσα μπορούν, ρυθμίζονται μόνα τους στο ανοιχτό άτομο. Τα γραφήματα που τοποθετούνται με «📌 Τοποθέτησέ το και σε…» βρίσκονται στο μπλοκ «📊 Διαγράμματα». ¦ Същите уиджети във всички картони: тези, които могат, се нагласяват сами на отворения човек. Графиките, поставени с „📌 Постави го и в…“, са в блока „📊 Диаграми“.
+On y écrit dans la base : sa place est au tableau de bord. ¦ Γράφει στη βάση δεδομένων: η θέση του είναι στον πίνακα ελέγχου. ¦ Тук се пише в базата данни: мястото му е на таблото.
+Pose ici des widgets : ils se règlent tout seuls sur la personne de l’enquête, et les mêmes se retrouvent sur toutes les enquêtes. ¦ Τοποθέτησε εδώ widgets: ρυθμίζονται μόνα τους στο άτομο της έρευνας, και τα ίδια εμφανίζονται σε όλες τις έρευνες. ¦ Постави уиджети тук: те се нагласяват сами на човека от разследването, а същите се появяват във всички разследвания.
+Pose ici des widgets : ils se règlent tout seuls sur la personne ouverte, et les mêmes se retrouvent sur toutes les fiches. ¦ Τοποθέτησε εδώ widgets: ρυθμίζονται μόνα τους στο ανοιχτό άτομο, και τα ίδια εμφανίζονται σε όλες τις καρτέλες. ¦ Постави уиджети тук: те се нагласяват сами на отворения човек, а същите се появяват във всички картони.
 Quel bloc ? ¦ Ποιο μπλοκ; ¦ Кой блок?
-Un widget du Suivi des animaux : ses boutons ne marchent que dans le Suivi. ¦ Ένα widget του Παρακολούθησης ζώων: τα κουμπιά του λειτουργούν μόνο στην Παρακολούθηση. ¦ Джаджа от Проследяване на животни: бутоните ѝ работят само в Проследяването.
-Widget déplacé ¦ Το widget μετακινήθηκε ¦ Джаджата е преместена
-Widget « {name} » retiré ¦ Το widget «{name}» αφαιρέθηκε ¦ Джаджата „{name}“ е премахната
-Widget « {name} » réglé ¦ Το widget «{name}» ρυθμίστηκε ¦ Джаджата „{name}“ е настроена
+Un widget du Suivi des animaux : ses boutons ne marchent que dans le Suivi. ¦ Ένα widget του Παρακολούθησης ζώων: τα κουμπιά του λειτουργούν μόνο στην Παρακολούθηση. ¦ Уиджет от Проследяване на животни: бутоните му работят само в Проследяването.
+Widget déplacé ¦ Το widget μετακινήθηκε ¦ Уиджетът е преместен
+Widget « {name} » retiré ¦ Το widget «{name}» αφαιρέθηκε ¦ Уиджетът „{name}“ е премахнат
+Widget « {name} » réglé ¦ Το widget «{name}» ρυθμίστηκε ¦ Уиджетът „{name}“ е настроен
 cette fiche ¦ αυτή την καρτέλα ¦ този картон
 la page de {name} ¦ τη σελίδα {name} ¦ страницата на {name}
-l’enquête « {name} » ¦ την έρευνα «{name}» ¦ проучването „{name}“
+l’enquête « {name} » ¦ την έρευνα «{name}» ¦ разследването „{name}“
 pour : {what} ¦ για: {what} ¦ за: {what}
-✓ Widget ajouté ¦ ✓ Το widget προστέθηκε ¦ ✓ Джаджата е добавена
+✓ Widget ajouté ¦ ✓ Το widget προστέθηκε ¦ ✓ Уиджетът е добавен
 # widgets-nouveaux
 Les enfants de {names} ¦ Τα παιδιά των {names} ¦ Децата на {names}
 Les records ne sont pas disponibles ici. ¦ Τα ρεκόρ δεν είναι διαθέσιμα εδώ. ¦ Рекордите не са налични тук.
@@ -2204,7 +2204,7 @@ Le nom de famille du jour ¦ Το επώνυμο της ημέρας ¦ Фами
 Seulement les noms portés par au moins ¦ Μόνο τα ονόματα που φέρουν τουλάχιστον ¦ Само имена, които носят поне
 ✓ les grands noms d’abord · ✗ les petites branches ne passent plus ¦ ✓ πρώτα τα μεγάλα ονόματα · ✗ οι μικροί κλάδοι δεν εμφανίζονται πια ¦ ✓ първо големите имена · ✗ малките клонове вече не се появяват
 Noms à ne jamais montrer (séparés par des virgules) ¦ Ονόματα που δεν πρέπει ποτέ να εμφανίζονται (χωρισμένα με κόμματα) ¦ Имена, които никога да не се показват (разделени със запетаи)
-Ta commune n’est pas connue : écris ta ville dans 📮 Demander l’acte → ⚙️, ou choisis un lieu avec le crayon ✎. ¦ Ο δήμος σου δεν είναι γνωστός: γράψε την πόλη σου στο 📮 Ζήτησε πράξη → ⚙️, ή επίλεξε τόπο με το μολύβι ✎. ¦ Общината ти не е известна: напиши града си в 📮 Поискай акт → ⚙️ или избери място с молива ✎.
+Ta commune n’est pas connue : écris ta ville dans 📮 Demander l’acte → ⚙️, ou choisis un lieu avec le crayon ✎. ¦ Ο δήμος σου δεν είναι γνωστός: γράψε την πόλη σου στο 📮 Ζήτησε πράξη → ⚙️, ή επίλεξε τόπο με το μολύβι ✎. ¦ Общината ти не е известна: напиши града си в 📮 Поискай акта → ⚙️ или избери място с молива ✎.
 Choisis un lieu et un rayon avec le crayon ✎ (ou « ma commune »). ¦ Επίλεξε τόπο και ακτίνα με το μολύβι ✎ (ή «ο δήμος μου»). ¦ Избери място и радиус с молива ✎ (или „моята община“).
 Seulement les lieux placés sur la carte. ¦ Μόνο τόποι τοποθετημένοι στον χάρτη. ¦ Само места, поставени на картата.
 « {city} » n’est pas un lieu placé sur la carte dans ta généalogie. ¦ Το «{city}» δεν είναι τόπος τοποθετημένος στον χάρτη της γενεαλογίας σου. ¦ „{city}“ не е място, поставено на картата в твоята генеалогия.
@@ -2215,7 +2215,7 @@ Personne de la famille n’est né, ne s’est marié ni n’est mort à moins d
 🔒 Mode consultation : sans les vivants. ¦ 🔒 Λειτουργία προβολής: χωρίς τους ζώντες. ¦ 🔒 Режим на разглеждане: без живите.
 Ancêtres près d’ici ¦ Πρόγονοι κοντά εδώ ¦ Предци наблизо
 Ma commune : {city} ¦ Ο δήμος μου: {city} ¦ Моята община: {city}
-Ma commune (pas encore connue : 📮 Demander l’acte → ⚙️ Ta ville) ¦ Ο δήμος μου (δεν είναι ακόμα γνωστός: 📮 Ζήτησε πράξη → ⚙️ Η πόλη σου) ¦ Моята община (още не е известна: 📮 Поискай акт → ⚙️ Твоят град)
+Ma commune (pas encore connue : 📮 Demander l’acte → ⚙️ Ta ville) ¦ Ο δήμος μου (δεν είναι ακόμα γνωστός: 📮 Ζήτησε πράξη → ⚙️ Η πόλη σου) ¦ Моята община (още не е известна: 📮 Поискай акта → ⚙️ Твоят град)
 ✓ prépare une sortie sur le terrain · ✗ seulement les lieux placés sur la carte ¦ ✓ βοηθά να προγραμματίσεις μια εξόρμηση · ✗ μόνο τόποι στον χάρτη ¦ ✓ помага за планиране на теренна обиколка · ✗ само места на картата
 Aucun son, aucune vidéo ni aucun document dans tes médias pour l’instant. ¦ Κανένας ήχος, βίντεο ή έγγραφο στα πολυμέσα σου προς το παρόν. ¦ Все още няма звук, видео или документ в твоите медии.
 Ajoute-les dans Listes → Médias, Audios ou Vidéos. ¦ Πρόσθεσέ τα στις Λίστες → Πολυμέσα, Ήχοι ή Βίντεο. ¦ Добави ги в Списъци → Медии, Аудио или Видео.
@@ -2223,7 +2223,7 @@ Ajoute-les dans Listes → Médias, Audios ou Vidéos. ¦ Πρόσθεσέ τα 
 📄 Ouvrir ¦ 📄 Άνοιγμα ¦ 📄 Отвори
 Quelles sortes de souvenirs ¦ Ποια είδη αναμνήσεων ¦ Какви спомени
 Rien de noté dans le Journal des recherches pour l’instant. ¦ Τίποτα δεν έχει σημειωθεί στο Ημερολόγιο ερευνών προς το παρόν. ¦ Все още нищо не е записано в Дневника на проучванията.
-Tes dépouillements, visites d’archives, pistes et battues s’afficheront ici. ¦ Οι αποδελτιώσεις, οι επισκέψεις αρχείων, τα στοιχεία και τα χτενίσματα θα εμφανίζονται εδώ. ¦ Твоите извличания, посещения в архиви, следи и претърсвания ще се показват тук.
+Tes dépouillements, visites d’archives, pistes et battues s’afficheront ici. ¦ Οι αποδελτιώσεις, οι επισκέψεις αρχείων, τα στοιχεία και τα χτενίσματα θα εμφανίζονται εδώ. ¦ Твоите извлечения, посещения в архиви, следи и претърсвания ще се показват тук.
 C’était hier ¦ Ήταν χθες ¦ Беше вчера
 C’était il y a {n} jours ¦ Ήταν πριν από {n} μέρες ¦ Беше преди {n} дни
 Pas en consultation : une cousinade contient les adresses des vivants. ¦ Όχι σε λειτουργία προβολής: μια συγκέντρωση συγγενών περιέχει τις διευθύνσεις των ζώντων. ¦ Не в режим на разглеждане: семейната среща съдържа адресите на живите.
@@ -2238,24 +2238,24 @@ prévu : pas encore réglé (crayon ✎) ¦ προγραμματισμένο: δ
 Dépensé sur prévu ¦ Δαπάνη από τον προγραμματισμό ¦ Похарчено от планираното
 Dépassé de {m} ¦ Ξεπέρασμα κατά {m} ¦ Превишено с {m}
 Reste {m} ¦ Απομένουν {m} ¦ Остават {m}
-Le Budget de recherche ¦ Ο Προϋπολογισμός έρευνας ¦ Бюджетът за проучвания
+Le Budget de recherche ¦ Ο Προϋπολογισμός έρευνας ¦ Бюджетът за проучване
 Aucune dépense notée en {month}. ¦ Καμία δαπάνη δεν έχει σημειωθεί τον {month}. ¦ Няма записани разходи през {month}.
-Note tes actes payants, abonnements et déplacements dans Listes → 💶 Budget de recherche. ¦ Σημείωσε τις πληρωμένες πράξεις, τις συνδρομές και τις μετακινήσεις σου στις Λίστες → 💶 Προϋπολογισμός έρευνας. ¦ Запиши платените актове, абонаментите и пътуванията в Списъци → 💶 Бюджет за проучвания.
-💶 Le Budget de recherche ¦ 💶 Ο Προϋπολογισμός έρευνας ¦ 💶 Бюджетът за проучвания
-Budget de recherche du mois ¦ Προϋπολογισμός έρευνας του μήνα ¦ Бюджет за проучвания за месеца
-Prévu chaque mois ¦ Προγραμματίζεται κάθε μήνα ¦ Планира се всеки месец
+Note tes actes payants, abonnements et déplacements dans Listes → 💶 Budget de recherche. ¦ Σημείωσε τις πληρωμένες πράξεις, τις συνδρομές και τις μετακινήσεις σου στις Λίστες → 💶 Προϋπολογισμός έρευνας. ¦ Запиши платените актове, абонаментите и пътуванията в Списъци → 💶 Бюджет за проучване.
+💶 Le Budget de recherche ¦ 💶 Ο Προϋπολογισμός έρευνας ¦ 💶 Бюджетът за проучване
+Budget de recherche du mois ¦ Προϋπολογισμός έρευνας του μήνα ¦ Бюджет за проучване за месеца
+Prévu chaque mois ¦ Προγραμματίζεται κάθε μήνα ¦ Планирано за всеки месец
 ✓ évite les mauvaises surprises · ✗ seulement si tu notes tes dépenses ¦ ✓ αποφεύγει δυσάρεστες εκπλήξεις · ✗ μόνο αν σημειώνεις τις δαπάνες σου ¦ ✓ избягва неприятни изненади · ✗ само ако записваш разходите си
 Pas en consultation ni pour un invité : les colis sont ton travail. ¦ Όχι σε λειτουργία προβολής ούτε για καλεσμένο: τα πακέτα είναι δική σου δουλειά. ¦ Не в режим на разглеждане и не за гост: пратките са твоя работа.
 Aucun colis préparé, envoyé ni reçu pour l’instant. ¦ Κανένα πακέτο δεν έχει ετοιμαστεί, σταλεί ή παραληφθεί προς το παρόν. ¦ Все още няма подготвена, изпратена или получена пратка.
 « 📦 Mettre dans un colis » se trouve dans le ⋯ d’un album, d’un recueil ou d’une fiche. ¦ Το «📦 Προσθήκη σε πακέτο» βρίσκεται στο ⋯ ενός άλμπουμ, μιας συλλογής ή μιας καρτέλας. ¦ „📦 Сложи в пратка“ е в ⋯ на албум, сборник или картон.
 📦 Les colis ¦ 📦 Τα πακέτα ¦ 📦 Пратки
 Ouvrir les colis ¦ Άνοιξε τα πακέτα ¦ Отвори пратките
-Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ Δεν καταλαβαίνω αυτή την ημερομηνία: γράψε για παράδειγμα «14 Ιουλίου 2027» ή «14/07/2027». ¦ Не разбирам тази дата: напиши например „14 юли 2027“ или „14/07/2027“.
+Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ Δεν καταλαβαίνω αυτή την ημερομηνία: γράψε για παράδειγμα «14 Ιουλίου 2027» ή «14/07/2027». ¦ Не разбирам тази дата: напиши например „14 juillet 2027“ или „14/07/2027“.
 Aucune date réglée : choisis-la avec le crayon ✎. ¦ Καμία ημερομηνία δεν έχει οριστεί: επίλεξέ την με το μολύβι ✎. ¦ Няма определена дата: избери я с молива ✎.
 La même date que le compte à rebours du bureau. ¦ Η ίδια ημερομηνία με το αντίστροφο μέτρημα του γραφείου. ¦ Същата дата като обратното броене на работния плот.
-La même date que le widget du bureau ¦ Η ίδια ημερομηνία με το widget του γραφείου ¦ Същата дата като джаджата на работния плот
+La même date que le widget du bureau ¦ Η ίδια ημερομηνία με το widget του γραφείου ¦ Същата дата като уиджета на работния плот
 ✓ une seule date à tenir · ✗ changer l’une change l’autre ¦ ✓ μία μόνο ημερομηνία να θυμάσαι · ✗ αλλάζοντας τη μία αλλάζει και η άλλη ¦ ✓ само една дата за следене · ✗ промяна на едната променя другата
-Une date à ce widget ¦ Μια ημερομηνία μόνο για αυτό το widget ¦ Дата само за тази джаджа
+Une date à ce widget ¦ Μια ημερομηνία μόνο για αυτό το widget ¦ Дата само за този уиджет
 ✓ plusieurs comptes à rebours · ✗ une date de plus à tenir ¦ ✓ πολλά αντίστροφα μετρήματα · ✗ μία ακόμα ημερομηνία να θυμάσαι ¦ ✓ няколко обратни броения · ✗ още една дата за следене
 Aucun livre de famille dans l’atelier de mise en page pour l’instant. ¦ Κανένα οικογενειακό βιβλίο στο εργαστήριο σελιδοποίησης προς το παρόν. ¦ Все още няма семейна книга в ателието за оформление.
 📐 Ouvrir l’atelier de mise en page ¦ 📐 Άνοιξε το εργαστήριο σελιδοποίησης ¦ 📐 Отвори ателието за оформление
@@ -2270,8 +2270,8 @@ Quel livre ¦ Ποιο βιβλίο ¦ Коя книга
 {n} enfant ¦ {n} παιδί ¦ {n} дете
 {n} lieu de l’arbre n’a pas encore de coordonnées. ¦ {n} τόπος του δέντρου δεν έχει ακόμα συντεταγμένες. ¦ {n} място в дървото още няма координати.
 {n} lieux de l’arbre n’ont pas encore de coordonnées. ¦ {n} τόποι του δέντρου δεν έχουν ακόμα συντεταγμένες. ¦ {n} места в дървото още нямат координати.
-… et {n} autre plus loin. ¦ … και {n} ακόμα πιο μακριά. ¦ … и {n} още по-далече.
-… et {n} autres plus loin. ¦ … και {n} ακόμα πιο μακριά. ¦ … и {n} още по-далече.
+… et {n} autre plus loin. ¦ … και {n} ακόμα πιο μακριά. ¦ … и още {n} по-далече.
+… et {n} autres plus loin. ¦ … και {n} ακόμα πιο μακριά. ¦ … и още {n} по-далече.
 {n} invité ¦ {n} καλεσμένος ¦ {n} гост
 {n} invités ¦ {n} καλεσμένοι ¦ {n} гости
 {n} tâche restante ¦ {n} εργασία απομένει ¦ {n} останала задача
@@ -2294,8 +2294,8 @@ Comme « Image au hasard », pour tes sons, tes vidéos et tes documents ; la le
 Les 5 dernières entrées du Journal des recherches, et « ＋ Noter » sans quitter le tableau de bord. ¦ Οι 5 τελευταίες εγγραφές του Ημερολογίου ερευνών, και το «＋ Σημείωση» χωρίς να φύγεις από τον πίνακα ελέγχου. ¦ Последните 5 записа от Дневника на проучванията и „＋ Бележка“, без да напускаш таблото.
 🎉 Prochaine cousinade ¦ 🎉 Επόμενη συγκέντρωση συγγενών ¦ 🎉 Следваща семейна среща
 Le compte à rebours, les réponses reçues et les tâches qui restent, pris dans l’outil Cousinade. Jamais en consultation. ¦ Το αντίστροφο μέτρημα, οι απαντήσεις που ελήφθησαν και οι εργασίες που απομένουν, από το εργαλείο Συγκέντρωση συγγενών. Ποτέ σε λειτουργία προβολής. ¦ Обратното броене, получените отговори и оставащите задачи, взети от инструмента Семейна среща. Никога в режим на разглеждане.
-💶 Budget de recherche du mois ¦ 💶 Προϋπολογισμός έρευνας του μήνα ¦ 💶 Бюджет за проучвания за месеца
-Ce qui est dépensé ce mois-ci, par catégorie, depuis le Budget de recherche ; le prévu se règle avec le crayon ✎. ¦ Τι δαπανήθηκε αυτόν τον μήνα, ανά κατηγορία, από τον Προϋπολογισμό έρευνας· το προγραμματισμένο ρυθμίζεται με το μολύβι ✎. ¦ Какво е похарчено този месец, по категории, от Бюджета за проучвания; планираната сума се нагласява с молива ✎.
+💶 Budget de recherche du mois ¦ 💶 Προϋπολογισμός έρευνας του μήνα ¦ 💶 Бюджет за проучване за месеца
+Ce qui est dépensé ce mois-ci, par catégorie, depuis le Budget de recherche ; le prévu se règle avec le crayon ✎. ¦ Τι δαπανήθηκε αυτόν τον μήνα, ανά κατηγορία, από τον Προϋπολογισμό έρευνας· το προγραμματισμένο ρυθμίζεται με το μολύβι ✎. ¦ Какво е похарчено този месец, по категории, от Бюджета за проучване; планираната сума се нагласява с молива ✎.
 📦 Colis en cours ¦ 📦 Πακέτα σε εξέλιξη ¦ 📦 Пратки в ход
 Les colis à envoyer, envoyés et reçus. Jamais montré aux invités ni en consultation. ¦ Τα πακέτα προς αποστολή, αποσταλμένα και ληφθέντα. Ποτέ δεν εμφανίζονται σε καλεσμένους ούτε σε λειτουργία προβολής. ¦ Пратки за изпращане, изпратени и получени. Никога не се показват на гости или в режим на разглеждане.
 ⏳ Compte à rebours ¦ ⏳ Αντίστροφο μέτρημα ¦ ⏳ Обратно броене
@@ -2355,12 +2355,12 @@ Commune à préciser ¦ Πρέπει να οριστεί η κοινότητα �
 Aucun acte de la famille relié à cet édifice pour l’instant. ¦ Καμία οικογενειακή πράξη δεν έχει συνδεθεί με αυτό το κτίριο προς το παρόν. ¦ Все още няма семеен акт, свързан с тази сграда.
 La fiche de l’édifice ¦ Η καρτέλα του κτιρίου ¦ Картонът на сградата
 Aucun métier noté dans l’arbre pour l’instant. ¦ Κανένα επάγγελμα δεν έχει σημειωθεί στο δέντρο προς το παρόν. ¦ Все още в дървото няма записан занаят.
-Note le métier sur la fiche (Identité → Métier), dans un événement « Profession » ou un recensement. ¦ Σημείωσε το επάγγελμα στην καρτέλα (Ταυτότητα → Επάγγελμα), σε ένα γεγονός «Επάγγελμα» ή σε μια απογραφή. ¦ Запиши занаята в профила (Самоличност → Професия), в събитие „Професия“ или в преброяване.
+Note le métier sur la fiche (Identité → Métier), dans un événement « Profession » ou un recensement. ¦ Σημείωσε το επάγγελμα στην καρτέλα (Ταυτότητα → Επάγγελμα), σε ένα γεγονός «Επάγγελμα» ή σε μια απογραφή. ¦ Запиши занаята в картона (Самоличност → Професия), в събитие „Професия“ или в преброяване.
 🛠 Métiers anciens ¦ 🛠 Παλιά επαγγέλματα ¦ 🛠 Стари занаяти
 🛠 Le métier d’un ancêtre ¦ 🛠 Το επάγγελμα ενός προγόνου ¦ 🛠 Занаятът на един предък
 Aussi écrit : {list} ¦ Γράφεται επίσης: {list} ¦ Записано и като: {list}
 Aucune création notée pour l’instant. ¦ Καμία δημιουργία δεν έχει σημειωθεί προς το παρόν. ¦ Все още няма записано творчество.
-Un tableau, un morceau, un livre, une recette… : sur la page d’une personne, ou dans Listes → 🎨 Créations et carrières. ¦ Ένας πίνακας, ένα κομμάτι, ένα βιβλίο, μια συνταγή…: στη σελίδα ενός ατόμου ή στις Λίστες → 🎨 Δημιουργίες και καριέρες. ¦ Картина, музикално произведение, книга, рецепта…: на страницата на човек или в Списъци → 🎨 Творчество и кариери.
+Un tableau, un morceau, un livre, une recette… : sur la page d’une personne, ou dans Listes → 🎨 Créations et carrières. ¦ Ένας πίνακας, ένα κομμάτι, ένα βιβλίο, μια συνταγή…: στη σελίδα ενός ατόμου ή στις Λίστες → 🎨 Δημιουργίες και καριέρες. ¦ Картина, музикално произведение, книга, рецепта…: на страницата на човек или в Списъци → 🎨 Творби и кариери.
 🎨 Tout ce qui a été créé ou vécu ¦ 🎨 Ό,τι δημιουργήθηκε ή βιώθηκε ¦ 🎨 Всичко създадено или преживяно
 Tout ce qui a été créé ¦ Ό,τι δημιουργήθηκε ¦ Всичко създадено
 Choisis d’abord la personne de départ (toi) dans l’arbre. ¦ Επίλεξε πρώτα το άτομο εκκίνησης (εσένα) στο δέντρο. ¦ Първо избери началния човек (теб) в дървото.
@@ -2377,7 +2377,7 @@ Les jours célèbres sont éteints dans Réglages → 🎡 Le monde du village. 
 Les rallumer ¦ Ενεργοποίησέ τις ξανά ¦ Включи ги отново
 Les données « Grands événements et dates » ne sont pas installées. ¦ Τα δεδομένα «Μεγάλα γεγονότα και ημερομηνίες» δεν είναι εγκατεστημένα. ¦ Данните „Големи събития и дати“ не са инсталирани.
 Elles viennent avec l’app : Listes → Données → 🌍 Grands événements et dates. ¦ Έρχονται με την εφαρμογή: Λίστες → Δεδομένα → 🌍 Μεγάλα γεγονότα και ημερομηνίες. ¦ Идват с приложението: Списъци → Данни → 🌍 Големи събития и дати.
-Personne de la famille n’est daté de ce temps-là. ¦ Κανένα μέλος της οικογένειας δεν χρονολογείται σε εκείνη την εποχή. ¦ Никой от семейството не е датиран от това време.
+Personne de la famille n’est daté de ce temps-là. ¦ Κανένα μέλος της οικογένειας δεν χρονολογείται σε εκείνη την εποχή. ¦ Никой от семейството няма дата от онова време.
 🌍 Ce jour-là dans l’histoire ¦ 🌍 Αυτή την ημέρα στην ιστορία ¦ 🌍 Този ден в историята
 Rien de connu un {day} : le plus proche. ¦ Τίποτα γνωστό στις {day}: το πλησιέστερο. ¦ Нищо известно на {day}: най-близкото.
 Source : « Le monde autour » et Wikidata (CC0), données livrées avec l’app. ¦ Πηγή: «Ο κόσμος γύρω» και Wikidata (CC0), δεδομένα που παρέχονται με την εφαρμογή. ¦ Източник: „Светът наоколо“ и Wikidata (CC0), данни, доставени с приложението.
@@ -2396,7 +2396,7 @@ Sur la page d’une personne, bloc « Sépulture » : le cimetière, l’emplace
 Toussaint {when} ¦ Όλων των Αγίων {when} ¦ Вси светии {when}
 Ni Toussaint ni anniversaire de décès dans les {n} prochains jours (Toussaint {when}). ¦ Ούτε Όλων των Αγίων ούτε επέτειος θανάτου τις επόμενες {n} μέρες (Όλων των Αγίων {when}). ¦ Нито Вси светии, нито годишнина от смърт през следващите {n} дни (Вси светии {when}).
 Sépultures à visiter ¦ Τάφοι για επίσκεψη ¦ Гробове за посещение
-Prévenir à l’avance de ¦ Ειδοποίηση εκ των προτέρων για ¦ Напомняне предварително за
+Prévenir à l’avance de ¦ Ειδοποίηση εκ των προτέρων για ¦ Напомни предварително
 ✓ le temps de prévoir la visite · ✗ plus la durée est longue, plus la liste l’est aussi ¦ ✓ χρόνος να προγραμματίσεις την επίσκεψη · ✗ όσο μεγαλύτερη η περίοδος, τόσο μεγαλύτερη η λίστα ¦ ✓ време за планиране на посещението · ✗ колкото по-дълъг период, толкова по-дълъг списък
 Pas en consultation ni pour un invité : c’est ta liste à toi. ¦ Όχι σε λειτουργία προβολής ούτε για καλεσμένο: είναι δική σου λίστα. ¦ Не в режим на разглеждане и не за гост: това е твоят списък.
 Tout est lu et vu : bravo ! ¦ Όλα διαβάστηκαν και είδαν: μπράβο! ¦ Всичко е прочетено и видяно: браво!
@@ -2427,26 +2427,26 @@ Le prochain livre, la prochaine revue ou le prochain documentaire de ta liste «
 Forteresse ¦ Φρούριο ¦ Крепост
 Manoir ¦ Αρχοντικό ¦ Имение
 Maison forte ¦ Οχυρωμένο σπίτι ¦ Укрепена къща
-Motte castrale ¦ Μότε ¦ Мота
+Motte castrale ¦ Μότε ¦ Замъчна могила
 Collégiale ¦ Κολλεγιακή εκκλησία ¦ Колегиална църква
 Cathédrale ¦ Καθεδρικός ναός ¦ Катедрала
 Basilique ¦ Βασιλική ¦ Базилика
 Prieuré ¦ Πριοράτο ¦ Приорат
 Monastère ¦ Μοναστήρι ¦ Манастир
 Commanderie ¦ Κομαντερία ¦ Командорство
-Temple ¦ Ναός ¦ Храм
+Temple ¦ Ναός ¦ Протестантска църква
 Mosquée ¦ Τζαμί ¦ Джамия
-=personne de la famille ¦ μέλος της οικογένειας|μέλη της οικογένειας ¦ член на семейството|члена на семейството
-=personne de la famille vivait alors ¦ μέλος της οικογένειας ζούσε τότε|μέλη της οικογένειας ζούσαν τότε ¦ член на семейството е бил жив тогава|члена на семейството са били живи тогава
+=personne de la famille ¦ μέλος της οικογένειας|μέλη της οικογένειας ¦ член на семейството|членове на семейството
+=personne de la famille vivait alors ¦ μέλος της οικογένειας ζούσε τότε|μέλη της οικογένειας ζούσαν τότε ¦ член на семейството е бил жив тогава|членове на семейството са били живи тогава
 =personne notée (seigneur, curé…) ¦ καταγεγραμμένο πρόσωπο (άρχοντας, ιερέας…)|καταγεγραμμένα πρόσωπα (άρχοντες, ιερείς…) ¦ записано лице (господар, свещеник…)|записани лица (господари, свещеници…)
 =recensement ¦ απογραφή|απογραφές ¦ преброяване|преброявания
 # widgets-nouveaux3
-🕵️ Mes enquêtes en cours ¦ 🕵️ Οι τρέχουσες έρευνές μου ¦ 🕵️ Моите текущи проучвания
-Chaque enquête ouverte avec sa prochaine étape : « Ma prochaine action » si tu l’as choisie, sinon la première piste à explorer. Jamais pour un invité ni en consultation. ¦ Κάθε ανοιχτή έρευνα με το επόμενο βήμα της: «Η επόμενη ενέργειά μου» αν την επέλεξες, αλλιώς το πρώτο στοιχείο προς εξερεύνηση. Ποτέ για καλεσμένο ούτε σε λειτουργία προβολής. ¦ Всяко отворено проучване със следващата му стъпка: „Моето следващо действие“, ако е избрано, иначе първата следа за проучване. Никога за гост или в режим на разглеждане.
-Pas encore de prochaine étape : ouvre l’enquête pour en choisir une. ¦ Κανένα επόμενο βήμα προς το παρόν: άνοιξε την έρευνα για να διαλέξεις ένα. ¦ Все още няма следваща стъпка: отвори проучването, за да избереш.
-… et {n} de plus. ¦ … και {n} ακόμα. ¦ … и {n} още.
-Aucune enquête ouverte pour l’instant. ¦ Καμία ανοιχτή έρευνα προς το παρόν. ¦ Все още няма отворено проучване.
-↗ Les enquêtes ¦ ↗ Οι έρευνες ¦ ↗ Проучвания
+🕵️ Mes enquêtes en cours ¦ 🕵️ Οι τρέχουσες έρευνές μου ¦ 🕵️ Моите текущи разследвания
+Chaque enquête ouverte avec sa prochaine étape : « Ma prochaine action » si tu l’as choisie, sinon la première piste à explorer. Jamais pour un invité ni en consultation. ¦ Κάθε ανοιχτή έρευνα με το επόμενο βήμα της: «Η επόμενη ενέργειά μου» αν την επέλεξες, αλλιώς το πρώτο στοιχείο προς εξερεύνηση. Ποτέ για καλεσμένο ούτε σε λειτουργία προβολής. ¦ Всяко отворено разследване със следващата му стъпка: „Моето следващо действие“, ако е избрано, иначе първата следа за проучване. Никога за гост или в режим на разглеждане.
+Pas encore de prochaine étape : ouvre l’enquête pour en choisir une. ¦ Κανένα επόμενο βήμα προς το παρόν: άνοιξε την έρευνα για να διαλέξεις ένα. ¦ Все още няма следваща стъпка: отвори разследването, за да избереш.
+… et {n} de plus. ¦ … και {n} ακόμα. ¦ … и още {n}.
+Aucune enquête ouverte pour l’instant. ¦ Καμία ανοιχτή έρευνα προς το παρόν. ¦ Все още няма отворено разследване.
+↗ Les enquêtes ¦ ↗ Οι έρευνες ¦ ↗ Разследвания
 {n} piste ¦ {n} στοιχείο έρευνας ¦ {n} следа
 {n} pistes ¦ {n} στοιχεία έρευνας ¦ {n} следи
 🧾 Transcription à reprendre ¦ 🧾 Μεταγραφή προς συνέχεια ¦ 🧾 Препис за продължаване
@@ -2461,14 +2461,14 @@ Une transcription commencée et pas finie revient ici. ¦ Μια μεταγρα�
 Encore {n} autre transcription en cours. ¦ Ακόμα {n} άλλη μεταγραφή σε εξέλιξη. ¦ Още {n} друг препис в ход.
 Encore {n} autres transcriptions en cours. ¦ Ακόμα {n} άλλες μεταγραφές σε εξέλιξη. ¦ Още {n} други преписа в ход.
 📬 Réponses attendues ¦ 📬 Αναμενόμενες απαντήσεις ¦ 📬 Очаквани отговори
-Les courriers du Registre de courriers envoyés sans réponse, avec le nombre de jours d’attente. Jamais pour un invité ni en consultation. ¦ Οι επιστολές του Μητρώου απεσταλμένων επιστολών χωρίς απάντηση, με τον αριθμό των ημερών αναμονής. Ποτέ για καλεσμένο ούτε σε λειτουργία προβολής. ¦ Писмата от Регистъра на изпратените писма без отговор, с броя дни на чакане. Никога за гост или в режим на разглеждане.
+Les courriers du Registre de courriers envoyés sans réponse, avec le nombre de jours d’attente. Jamais pour un invité ni en consultation. ¦ Οι επιστολές του Μητρώου απεσταλμένων επιστολών χωρίς απάντηση, με τον αριθμό των ημερών αναμονής. Ποτέ για καλεσμένο ούτε σε λειτουργία προβολής. ¦ Писмата от Регистъра на кореспонденцията, изпратени и останали без отговор, с броя дни на чакане. Никога за гост или в режим на разглеждане.
 Destinataire ? ¦ Παραλήπτης; ¦ Получател?
 à relancer ¦ για υπενθύμιση ¦ за напомняне
 Aucun courrier en attente de réponse. ¦ Καμία επιστολή δεν περιμένει απάντηση. ¦ Няма писмо, което чака отговор.
 🏛 Ma prochaine visite aux archives ¦ 🏛 Η επόμενη επίσκεψή μου στα αρχεία ¦ 🏛 Следващото ми посещение в архив
-La date, le service et les cotes à voir, pris dans le Planificateur de visite d’archives. Jamais pour un invité ni en consultation. ¦ Η ημερομηνία, η υπηρεσία και τα έγγραφα προς εξέταση, από τον Προγραμματιστή επίσκεψης αρχείων. Ποτέ για καλεσμένο ούτε σε λειτουργία προβολής. ¦ Датата, службата и сигнатурите за преглед, взети от Планировчика на посещения в архив. Никога за гост или в режим на разглеждане.
+La date, le service et les cotes à voir, pris dans le Planificateur de visite d’archives. Jamais pour un invité ni en consultation. ¦ Η ημερομηνία, η υπηρεσία και τα έγγραφα προς εξέταση, από τον Προγραμματιστή επίσκεψης αρχείων. Ποτέ για καλεσμένο ούτε σε λειτουργία προβολής. ¦ Датата, службата и сигнатурите за преглед, взети от „Планиране на посещение в архив“. Никога за гост или в режим на разглеждане.
 Aucune visite d’archives prévue. ¦ Καμία επίσκεψη σε αρχεία δεν είναι προγραμματισμένη. ¦ Няма планирано посещение в архив.
-↗ Planificateur de visite d’archives ¦ ↗ Σχεδιασμός επίσκεψης στα αρχεία ¦ ↗ Планировчик на посещения в архив
+↗ Planificateur de visite d’archives ¦ ↗ Σχεδιασμός επίσκεψης στα αρχεία ¦ ↗ Планиране на посещение в архив
 {n} visite préparée n’a pas encore de date. ¦ {n} προετοιμασμένη επίσκεψη δεν έχει ακόμα ημερομηνία. ¦ {n} подготвено посещение все още няма дата.
 {n} visites préparées n’ont pas encore de date. ¦ {n} προετοιμασμένες επισκέψεις δεν έχουν ακόμα ημερομηνία. ¦ {n} подготвени посещения все още нямат дата.
 {n} cote à voir ¦ {n} έγγραφο προς εξέταση ¦ {n} сигнатура за преглед
@@ -2479,15 +2479,15 @@ Puis {n} autre visite prévue. ¦ Έπειτα {n} ακόμα προγραμμα
 Puis {n} autres visites prévues. ¦ Έπειτα {n} ακόμα προγραμματισμένες επισκέψεις. ¦ След това {n} други планирани посещения.
 Ouvrir la visite ¦ Άνοιξε την επίσκεψη ¦ Отвори посещението
 🖼 Portraits manquants ¦ 🖼 Λείπουν πορτρέτα ¦ 🖼 Липсващи портрети
-Tes ancêtres directs les plus proches (numéros Sosa) qui n’ont pas encore de portrait. ¦ Οι πιο κοντινοί άμεσοι πρόγονοί σου (αριθμοί Sosa) που δεν έχουν ακόμα πορτρέτο. ¦ Твоите най-близки прави предци (номера Соса), които още нямат портрет.
-Pas encore d’ancêtres directs dans l’arbre. ¦ Κανένας άμεσος πρόγονος στο δέντρο προς το παρόν. ¦ Все още няма прави предци в дървото.
+Tes ancêtres directs les plus proches (numéros Sosa) qui n’ont pas encore de portrait. ¦ Οι πιο κοντινοί άμεσοι πρόγονοί σου (αριθμοί Sosa) που δεν έχουν ακόμα πορτρέτο. ¦ Твоите най-близки преки предци (номера Sosa), които още нямат портрет.
+Pas encore d’ancêtres directs dans l’arbre. ¦ Κανένας άμεσος πρόγονος στο δέντρο προς το παρόν. ¦ Все още няма преки предци в дървото.
 Il faut une personne de départ et ses parents. ¦ Χρειάζεται ένα άτομο εκκίνησης και οι γονείς του. ¦ Нужни са начален човек и неговите родители.
-Tous tes ancêtres directs ont un portrait. Bravo ! ¦ Όλοι οι άμεσοι πρόγονοί σου έχουν πορτρέτο. Μπράβο! ¦ Всичките ти прави предци имат портрет. Браво!
-{n} ancêtres directs sur {all} sans portrait. ¦ {n} από {all} άμεσους προγόνους χωρίς πορτρέτο. ¦ {n} от {all} прави предци без портрет.
+Tous tes ancêtres directs ont un portrait. Bravo ! ¦ Όλοι οι άμεσοι πρόγονοί σου έχουν πορτρέτο. Μπράβο! ¦ Всичките ти преки предци имат портрет. Браво!
+{n} ancêtres directs sur {all} sans portrait. ¦ {n} από {all} άμεσους προγόνους χωρίς πορτρέτο. ¦ {n} от {all} преки предци без портрет.
 📷 Lieux à photographier ¦ 📷 Τόποι προς φωτογράφιση ¦ 📷 Места за снимане
-Les lieux de tes ancêtres directs sans aucune image, du plus proche de chez toi au plus loin (✎ : ta commune ou un lieu). ¦ Οι τόποι των άμεσων προγόνων σου χωρίς καμία εικόνα, από τον πιο κοντινό στο σπίτι σου έως τον πιο μακρινό (✎: ο δήμος σου ή ένας τόπος). ¦ Местата на твоите прави предци без никакво изображение, от най-близкото до дома ти до най-далечното (✎: твоята община или място).
-Aucun lieu d’ancêtre direct sans image. ¦ Κανένας τόπος άμεσου προγόνου χωρίς εικόνα. ¦ Няма място на прав предък без изображение.
-Les lieux viennent des naissances, mariages et décès de tes ancêtres directs. ¦ Οι τόποι προέρχονται από τις γεννήσεις, γάμους και θανάτους των άμεσων προγόνων σου. ¦ Местата идват от раждания, бракове и смърти на твоите прави предци.
+Les lieux de tes ancêtres directs sans aucune image, du plus proche de chez toi au plus loin (✎ : ta commune ou un lieu). ¦ Οι τόποι των άμεσων προγόνων σου χωρίς καμία εικόνα, από τον πιο κοντινό στο σπίτι σου έως τον πιο μακρινό (✎: ο δήμος σου ή ένας τόπος). ¦ Местата на твоите преки предци без никакво изображение, от най-близкото до дома ти до най-далечното (✎: твоята община или място).
+Aucun lieu d’ancêtre direct sans image. ¦ Κανένας τόπος άμεσου προγόνου χωρίς εικόνα. ¦ Няма място на пряк предък без изображение.
+Les lieux viennent des naissances, mariages et décès de tes ancêtres directs. ¦ Οι τόποι προέρχονται από τις γεννήσεις, γάμους και θανάτους των άμεσων προγόνων σου. ¦ Местата идват от раждания, бракове и смърти на твоите преки предци.
 Du plus proche au plus loin de {c} ¦ Από τον πιο κοντινό στον πιο μακρινό από {c} ¦ От най-близкото до най-далечното от {c}
 {n} lieu à moins de 20 km de {c} ¦ {n} τόπος σε λιγότερο από 20 χλμ από {c} ¦ {n} място на по-малко от 20 км от {c}
 {n} lieux à moins de 20 km de {c} ¦ {n} τόποι σε λιγότερο από 20 χλμ από {c} ¦ {n} места на по-малко от 20 км от {c}

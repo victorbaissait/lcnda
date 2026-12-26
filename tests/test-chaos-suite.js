@@ -117,13 +117,17 @@ const finish = () => { console.log(`\n${count} réussi(s), ${failed} échec(s)`)
         try {
             const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 } }), page = await ctx.newPage();
             page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|409/.test(m.text())) errors.push(m.text()); });
+            // la page pose elle-même la question « kiosk_state » en s'ouvrant ; api() ne renvoie pas une lecture identique déjà en route (elle partage la réponse) :
+            // on attend donc la fin de celle-là avant de compter celle de l'image absente
+            const premiere = page.waitForResponse(r => /action=kiosk_state/.test(r.url()), {timeout: 30000});
             await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.openDialog && window.LCNDA_EXT?.openTextDoc);
             await page.waitForTimeout(400);
+            await (await premiere).finished();
             const toasts = () => page.evaluate(() => [...document.querySelectorAll('.toast, .h7-toast, [class*="toast"]')].map(x => x.textContent).join(' | '));
 
             await t('1. une seule fenêtre : une image media/ absente ne montre aucun message de généalogie', async () => {
                 // (une vérification au plus toutes les 30 s : l'accueil a pu en faire une à l'instant pour une image à lui ; on avance l'heure de 31 s)
-                const n = await page.evaluate(async () => { let calls = 0; const heure = Date.now; Date.now = () => heure.call(Date) + 31000; const of = window.fetch; window.fetch = function (u, i) { if (String(u?.url || u).includes('kiosk_state')) calls++; return of.call(this, u, i); }; const img = new Image(); img.src = 'media/nexiste-pas.jpg'; document.body.appendChild(img); await new Promise(r => setTimeout(r, 900)); window.fetch = of; Date.now = heure; img.remove(); return calls; });
+                const n = await page.evaluate(async () => { let calls = 0; const heure = Date.now; Date.now = () => heure.call(Date) + 31000; const of = window.fetch; window.fetch = function (u, i) { if (String(u?.url || u).includes('kiosk_state')) calls++; return of.call(this, u, i); }; const img = new Image(), ratee = new Promise(r => { img.addEventListener('error', r, {once: true}); setTimeout(r, 20000); }); img.src = 'media/nexiste-pas.jpg'; document.body.appendChild(img); await ratee; await new Promise(r => setTimeout(r, 900)); window.fetch = of; Date.now = heure; img.remove(); return calls; });
                 assert.equal(n, 1, 'un petit appel de vérification'); assert.doesNotMatch(await toasts(), /autre généalogie/);
             });
             await t('1. fenêtre restée sur une autre généalogie : image media/ en 404 → « recharge la page » avec « ↻ Recharger »', async () => {

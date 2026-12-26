@@ -20,7 +20,7 @@
     const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     /** « 12 mai 1951 », « 12/05/1951 », « 1951-05-12 », « 1er juin 1952 » → {y, m, d} */
     const frDate = s => { s = OE.norm(s).replace(/1er/, '1'); let m = s.match(/(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})/);
-        if (m) { const mi = MONTHS.findIndex(x => OE.norm(x).startsWith(m[2].slice(0, 3))); if (mi >= 0) return {y: +m[3], m: mi, d: +m[1]}; }
+        if (m) { const mi = MONTHS.findIndex(x => OE.norm(x).startsWith(m[2].slice(0, m[2].startsWith('juil') ? 4 : 3))); if (mi >= 0) return {y: +m[3], m: mi, d: +m[1]}; } // 4 lettres pour « juil » : sur 3, juin passerait devant
         m = s.match(/(\d{1,2})[/.](\d{1,2})[/.](\d{4})/); if (m) return {y: +m[3], m: +m[2] - 1, d: +m[1]};
         m = s.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return {y: +m[1], m: +m[2] - 1, d: +m[3]}; return null; };
     OE.frDate = frDate;

@@ -233,7 +233,7 @@
     /** une date complète (« 7 mai 1925 », « 08/12/1960 ») → Date, sinon null (pour un âge exact) */
     function fullDate(txt) {
         const d = fold(clean(txt)).replace(/^le\s+/, '').replace(/^1er/, '1');
-        let m = d.match(/^(\d{1,2})\s+([a-z]+)\.?\s+(\d{3,4})$/); if (m) { const mi = MONTHS.findIndex(x => fold(x).startsWith(m[2].slice(0, 3))); if (mi >= 0) return new Date(Number(m[3]), mi, Number(m[1])); }
+        let m = d.match(/^(\d{1,2})\s+([a-z]+)\.?\s+(\d{3,4})$/); if (m) { const mi = MONTHS.findIndex(x => fold(x).startsWith(m[2].slice(0, m[2].startsWith('juil') ? 4 : 3))); if (mi >= 0) return new Date(Number(m[3]), mi, Number(m[1])); } // 4 lettres pour « juil » : sur 3, juin passerait devant
         m = d.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/); if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
         m = d.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
         return null;

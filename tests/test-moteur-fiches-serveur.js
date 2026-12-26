@@ -117,7 +117,7 @@ assert.deepEqual(del.links_types, ['release', 't_ma_sorte'], 'seuls les vrais no
 // ── 3 bis. données de mauvaise forme (un tableau à la place d'un texte) : refus clair, jamais « Array » ni avertissement PHP ──
 const shape = php(String.raw`
 require 'lib/paths.php'; require 'lib/bootstrap.php'; require_once 'lib/picker.php'; require_once 'lib/artist_catalog.php'; require_once 'lib/scene.php'; require_once 'lib/sciences.php'; $pdo = db();
-set_error_handler(static function (int $no, string $msg) { throw new ErrorException('AVERTISSEMENT PHP : ' . $msg); });
+set_error_handler(static function (int $no, string $msg) { if ($no === E_DEPRECATED && !(error_reporting() & $no)) { return true; } throw new ErrorException('AVERTISSEMENT PHP : ' . $msg); });
 $try = static function (callable $f) { try { $f(); return 'ok'; } catch (LcndaBadInput $e) { return 'refus'; } catch (Throwable $e) { return get_class($e) . ' : ' . $e->getMessage(); } };
 $bad = [['x'], ['a' => 1]];
 $out = [];
