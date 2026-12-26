@@ -69,12 +69,18 @@ echo "== Compilation"
 ./spc build "$EXT" --build-cli --with-suggested-libs --no-interaction --no-motd
 
 echo "== Licences"
-libs=$(jq -r 'join(",")' buildroot/build-libraries.json 2>/dev/null || true)
-./spc dump-license --for-extensions="$EXT" ${libs:+--for-libs="$libs"} --dump-dir="$travail/LICENCES" --no-interaction --no-motd
-
 mkdir -p paquet
 cp buildroot/bin/php paquet/php; chmod 755 paquet/php
-cp -R LICENCES paquet/LICENCES
+# l'outil les a réunies pendant la compilation : celles de PHP, des extensions et de toutes les bibliothèques, facultatives comprises
+cp -R buildroot/license paquet/LICENCES
+sans=
+for l in $(jq -r '.[]' buildroot/build-libraries.json); do
+  if ! ls paquet/LICENCES/lib_"$l"_* >/dev/null 2>&1; then sans="$sans $l"; fi
+done
+echo "  $(find paquet/LICENCES -type f | wc -l) fichiers ; bibliothèques sans fichier à elles :${sans:- aucune}"
+for l in curl icu libsodium openssl sqlite zlib; do
+  ls paquet/LICENCES/lib_"$l"_* >/dev/null 2>&1 || { echo "::error::Licence absente : $l"; exit 1; }
+done
 [ "$(find paquet/LICENCES -type f | wc -l)" -ge 20 ] || { echo "::error::Il manque des licences"; exit 1; }
 printf 'PHP %s, fabriqué avec %s %s (%s)\nExtensions : %s\n' "$PHP" "$(jq -r .outil.nom "$recette")" "$(jq -r .outil.version "$recette")" "$cle" "$EXT" > paquet/LICENCES/LISEZ-MOI.txt
 
