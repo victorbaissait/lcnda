@@ -150,7 +150,7 @@
     /** « chez moi » : ta ville réglée dans 📮 Mes courriers (heritage-courriers-actes.js), comme « Ancêtres près d’ici » */
     const myCity = () => { try { const v = JSON.parse(localStorage.getItem('genealogie-courriers-lettres') || '{}'); return String(v?.sender?.city || '').trim().slice(0, 120); } catch (_) { return ''; } };
     const lieuxCfg = w => ({place: 0, placeName: '', mine: true, ...(w?.config || {})});
-    const kmTxt = k => `${k < 10 ? String(Math.round(k * 10) / 10).replace('.', ',') : nf(Math.round(k))} km`;
+    const kmTxt = k => `${nf(k < 10 ? Math.round(k * 10) / 10 : Math.round(k))} km`;
     ext.dashboard.w3_lieux = widget('w3_lieux', '📷 Lieux à photographier', async (box, w) => {
         const c = lieuxCfg(w), city = c.mine && !c.place ? myCity() : '';
         const r = await wapi('lieux', {root: rootId() || undefined, limit: limitOf(w), place_id: c.place || undefined, city: city || undefined});

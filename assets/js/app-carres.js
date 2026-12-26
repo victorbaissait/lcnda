@@ -415,7 +415,8 @@
         try {
             if (cal === 'julian') return julian(t, L);
             if (cal === 'hebrew') return new Intl.DateTimeFormat(L + '-u-ca-hebrew', {day: 'numeric', month: 'long', year: 'numeric'}).format(t);
-            if (cal === 'islamic') return `${new Intl.DateTimeFormat(L + '-u-ca-islamic-umalqura', {day: 'numeric', month: 'long', year: 'numeric'}).format(t).replace(/\s*(AH|ap\. ?H\.?|H)$/u, '')} (${T('hég.')})`;
+            // sans la mention de l'ère, qui change de forme et de place selon la langue (« AH », « EH », « Ε.Ε. »)
+            if (cal === 'islamic') return `${new Intl.DateTimeFormat(L + '-u-ca-islamic-umalqura', {day: 'numeric', month: 'long', year: 'numeric'}).formatToParts(t).filter(p => p.type !== 'era').map(p => p.value).join('').trim()} (${T('hég.')})`;
         } catch (_) {}
         return '';
     }

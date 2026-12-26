@@ -156,7 +156,7 @@
     const J = () => ext.telechJ || null;
     const E = () => ext.dataListsEngine || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const nf = n => Number(n || 0).toLocaleString('fr-FR');
+    const nf = n => Number(n || 0).toLocaleString(loc());
     const toast = (m, k) => A().toast?.(m, k);
     const kiosk = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly');
     const offline = () => kiosk() || !!root.LCNDA_GUEST;

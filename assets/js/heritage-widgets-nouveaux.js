@@ -139,7 +139,7 @@
     /** « ma commune » : ta ville réglée dans 📮 Mes courriers (heritage-courriers-actes.js) */
     const myCity = () => { try { const v = JSON.parse(localStorage.getItem('genealogie-courriers-lettres') || '{}'); return String(v?.sender?.city || '').trim().slice(0, 120); } catch (_) { return ''; } };
     const KIND_IC = {births: '👶', marriages: '💍', deaths: '✝'};
-    const kmTxt = k => `${k < 10 ? String(Math.round(k * 10) / 10).replace('.', ',') : nf(Math.round(k))} km`;
+    const kmTxt = k => `${nf(k < 10 ? Math.round(k * 10) / 10 : Math.round(k))} km`;
     ext.dashboard.wn_pres = widget('wn_pres', '📍 Ancêtres près d’ici', async (box, w) => {
         const c = presCfg(w), city = c.mine ? myCity() : '';
         if (!c.place && !city) { box.innerHTML = empty(c.mine ? i18n('Ta commune n’est pas connue : écris ta ville dans 📮 Demander l’acte → ⚙️, ou choisis un lieu avec le crayon ✎.') : i18n('Choisis un lieu et un rayon avec le crayon ✎ (ou « ma commune »).'), {icon: '📍'}); return; }

@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 329; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 330; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -93,9 +93,9 @@
         return 'fr';
     }
     const info = c => LANGS.find(l => l.code === c) || LANGS[0];
-    /** la locale donnée à Intl (dates, nombres, pluriels) : celle de la langue, sinon son repli si le navigateur ne la connaît pas (lb-LU → de-LU → fr-LU) */
+    /** la locale donnée à Intl (dates, nombres, pluriels) : celle de la langue (sans code : celle de l'écran), sinon son repli si le navigateur ne la connaît pas (lb-LU → de-LU → fr-LU) */
     const intlCache = new Map();
-    function intlLocale(code) {
+    function intlLocale(code = lang) {
         const l = info(code);
         if (!l.intlFallback) return l.locale;
         if (!intlCache.has(code)) {

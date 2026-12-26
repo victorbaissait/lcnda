@@ -27,6 +27,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const ro = () => { try { return document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST || document.documentElement.classList.contains('base-readonly'); } catch (_) { return false; } };
     const regA = () => { try { return A().reglagesA ? !!A().reglagesA() : localStorage.getItem('genealogie-reglages-presentation') !== 'old'; } catch (_) { return true; } };
+    const nf = n => window.LCNDA_I18N?.fmtNumber?.(Number(n)) ?? String(n).replace('.', ','); // « 1,5 », « 1.5 » : selon la langue
     const KEY = 'genealogie-look-plus', NAV_KEY = 'genealogie-nav-sets';
     const dis = () => (ro() ? ' disabled' : '');
     const tag = (k, txt) => `<span class="lnv-tag is-${k}">${esc(T(txt))}</span>`;
@@ -181,7 +182,7 @@
         const pl = [['', 'Comme partout'], ['emoji', 'Émojis'], ['trait', 'Trait']];
         return card('lnv-icons-more', 'ICÔNES', `${esc(T('Dessin au trait : plus de choix'))} ${tag('new', 'Nouveau')}`,
             `<div class="lnv-row"><span class="lnv-ico-demo" aria-hidden="true"><svg viewBox="0 0 24 24" data-lnv-icodemo style="stroke-width:${w}"><path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/></svg></span>
-                <label class="lnv-field">${esc(T('Épaisseur du trait'))} <output data-lnv-icw-out>${esc(String(w).replace('.', ','))}</output><input type="range" min="1" max="3.5" step=".5" value="${w}" data-lnv-range="icw"${dis()}></label>
+                <label class="lnv-field">${esc(T('Épaisseur du trait'))} <output data-lnv-icw-out>${esc(nf(w))}</output><input type="range" min="1" max="3.5" step=".5" value="${w}" data-lnv-range="icw"${dis()}></label>
                 ${v.icw ? `<button type="button" class="button small secondary" data-lnv-reset="icw"${dis()}>${esc(T('↺ Remettre comme au départ'))}</button>` : ''}</div>
             <h4>${esc(T('Un style par endroit'))}</h4><p class="muted lnv-small">${esc(T('✓ des émojis dans la colonne et des traits dans les barres d’outils, par exemple · ✗ un endroit de plus à régler (au départ, tout suit le choix du dessus)'))}</p>
             <div class="lnv-row">${select('data-lnv="icBar"', v.icBar || '', pl, 'Barres d’outils')}${select('data-lnv="icSide"', v.icSide || '', pl, 'Colonne de gauche')}${select('data-lnv="icFiche"', v.icFiche || '', pl, 'Fiche')}</div>`);
@@ -327,7 +328,7 @@
     });
     document.addEventListener('input', e => {
         const t = e.target; if (!t?.matches?.('[data-lnv-range]')) return;
-        if (t.dataset.lnvRange === 'icw') { document.querySelector('[data-lnv-icodemo]')?.style.setProperty('stroke-width', t.value); const o = document.querySelector('[data-lnv-icw-out]'); if (o) o.textContent = String(t.value).replace('.', ','); }
+        if (t.dataset.lnvRange === 'icw') { document.querySelector('[data-lnv-icodemo]')?.style.setProperty('stroke-width', t.value); const o = document.querySelector('[data-lnv-icw-out]'); if (o) o.textContent = nf(t.value); }
         if (t.dataset.lnvRange === 'focusW') { const o = document.querySelector('[data-lnv-fw-out]'); if (o) o.textContent = T('{n} px', {n: t.value}); }
     });
     document.addEventListener('click', e => {
