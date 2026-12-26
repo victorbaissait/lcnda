@@ -2179,7 +2179,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-widgets-nouveaux.js?v=3" defer></script><!-- 🧩 dix nouveaux widgets du tableau de bord : records, nom du jour, ancêtres près d’ici, souvenir, journal, cousinade, budget, colis, compte à rebours, livre (lib/widgets_nouveaux.php) -->
 <script src="assets/js/heritage-widgets-nouveaux2.js?v=4" defer></script><!-- 🧩 douze widgets de plus : village du jour, signature, lettre, maison, édifice, métier, œuvre, cousin du jour, ce jour-là dans l’histoire, ce mois-ci autrefois, sépultures à visiter, à lire à voir (lib/widgets_nouveaux2.php) -->
 <script src="assets/js/heritage-widgets-nouveaux3.js?v=3" defer></script><!-- 🧩 nouveaux widgets (2ᵉ moitié des 24) : enquêtes, transcription, courriers, visite aux archives, portraits, lieux à photographier, variantes, panier, question aux proches, actes, fiches bientôt montrables, partages (lib/widgets_nouveaux3.php) -->
-<script src="assets/js/heritage-meteo.js?v=28" defer></script>
+<script src="assets/js/heritage-meteo.js?v=29" defer></script>
 <script src="assets/js/heritage-elections.js?v=6" defer></script>
 <script src="assets/js/heritage-gov.js?v=5" defer></script>
 <script src="assets/js/heritage-bases-officielles.js?v=7" defer></script>

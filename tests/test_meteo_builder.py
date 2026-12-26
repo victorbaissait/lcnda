@@ -58,6 +58,12 @@ class Sources(unittest.TestCase):
         self.assertTrue(day['WW'] & F.WW_FOG)
         self.assertIsNotNone(day['NN'])  # estimés d'après le soleil
 
+    def test_departements(self):
+        # Météo-France range toute la Corse au 20 et Mayotte au 985 : avec 2A, 2B et 976, ces îles n'avaient aucune station
+        D = set(B.DEPARTEMENTS)
+        self.assertEqual(len(D), len(B.DEPARTEMENTS)); self.assertEqual(len(D), 105)
+        self.assertTrue({'20', '75', '971', '974', '985'} <= D); self.assertFalse({'2A', '2B', '976'} & D)
+
     def test_meteoswiss(self):
         metas = B.parse_meteoswiss_meta(open(os.path.join(FIX, 'ogd-nbcn_meta_stations.csv'), encoding='cp1252').read())
         self.assertAlmostEqual(metas['GVE']['lat'], 46.2475, places=3)

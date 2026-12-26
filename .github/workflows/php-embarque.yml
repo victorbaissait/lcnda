@@ -58,7 +58,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p php-pret
-          docker run --rm -e GITHUB_TOKEN -v "$PWD":/lcnda:ro -v "$PWD/php-pret":/sortie public.ecr.aws/docker/library/alpine:3.22 sh -c '
+          # la même image officielle d'Alpine, à trois adresses : l'une ou l'autre refuse parfois (trop de demandes)
+          image=
+          for essai in 1 2 3; do
+            for i in public.ecr.aws/docker/library/alpine:3.22 mirror.gcr.io/library/alpine:3.22 docker.io/library/alpine:3.22; do
+              if docker pull -q "$i"; then image="$i"; break 2; fi
+            done
+            sleep $((essai * 20))
+          done
+          docker run --rm -e GITHUB_TOKEN -v "$PWD":/lcnda:ro -v "$PWD/php-pret":/sortie "${image:?aucune image Alpine disponible}" sh -c '
             apk add --no-cache autoconf automake bash binutils-gold bison build-base cmake coreutils curl file flex g++ gcc gettext-dev git jq libtool linux-headers m4 make patch perl pkgconfig python3 re2c tar wget xz &&
             bash /lcnda/scripts/php-embarque/fabriquer.sh ${{ matrix.cle }} /sortie'
           sudo chown -R "$(id -u):$(id -g)" php-pret

@@ -61,7 +61,8 @@
     const num = v => String(v).replace('-', '−');
     const T = (c, s = settings(), unit = true) => { if (c == null) return '?'; const v = s.temp === 'f' ? c * 9 / 5 + 32 : c; return `${num(Math.round(v))}${unit ? (s.temp === 'f' ? ' °F' : ' °C') : '°'}`; };
     const dT = (c, s = settings()) => { const v = Math.abs(s.temp === 'f' ? c * 9 / 5 : c); return `${Math.round(v)} ${s.temp === 'f' ? '°F' : '°C'}`; };
-    const R = (mm, s = settings()) => (s.rain === 'in' ? `${String(Math.round(mm / 25.4 * 100) / 100).replace('.', ',')} po` : `${String(Math.round(mm)).replace('.', ',')} mm`);
+    const arrondi = mm => (mm < 1 ? Math.round(mm * 10) / 10 : Math.round(mm)); // 0,4 mm, et non « 0 mm »
+    const R = (mm, s = settings()) => (s.rain === 'in' ? `${String(Math.round(mm / 25.4 * 100) / 100).replace('.', ',')} po` : `${String(arrondi(mm)).replace('.', ',')} mm`);
     const wind = kmh => (kmh == null ? '' : kmh < 15 ? 'vent faible' : kmh < 40 ? `vent ${kmh} km/h` : `vent fort (rafales à ${kmh} km/h)`);
     // les dates de l'écran : comme on les écrit dans la langue choisie
     const FR = () => (window.LCNDA_I18N?.lang || 'fr') === 'fr';
@@ -70,7 +71,7 @@
     const DIT = {
         matin: (c, s, lever) => (FR() ? `${T(c, s)} au ${lever ? 'lever' : 'matin'}` : i18n('{t} °C au matin', {t: T(c, s).replace(/\s*°[CF]$/, '')}).replace('°C', s.temp === 'f' ? '°F' : '°C')),
         midi: (c, s) => (FR() ? `${T(c, s)} l’après-midi` : i18n('{x} l’après-midi', {x: T(c, s)})),
-        pluie: (mm, s) => (FR() ? `${R(mm, s)} de pluie` : s.rain === 'in' ? `${i18n('Pluie')}: ${R(mm, s)}` : i18n('{r} mm de pluie', {r: Math.round(mm)})),
+        pluie: (mm, s) => (FR() ? `${R(mm, s)} de pluie` : s.rain === 'in' ? `${i18n('Pluie')}: ${R(mm, s)}` : i18n('{r} mm de pluie', {r: arrondi(mm)})),
         sec: clair => (FR() ? (clair ? 'ciel clair' : 'pas de pluie') : i18n('sans pluie')),
         neige: cm => (FR() ? `${cm} cm de neige` : `${i18n('Neige')}: ${cm} cm`),
         vent: kmh => (FR() ? wind(kmh) : kmh >= 40 ? i18n('vent fort (rafales à {a} km/h)', {a: kmh}) : i18n('vent {x} km/h', {x: kmh})),
@@ -95,10 +96,11 @@
         const mean = tn != null && tx != null ? (tn + tx) / 2 : tx ?? tn;
         const adj = mean == null ? 'variable' : mean < 0 ? 'très froid' : mean < 5 ? 'froid' : mean < 11 ? SENS('frais', 'cool') : mean < 19 ? SENS('doux', 'mild') : mean < 25 ? 'chaud' : 'très chaud';
         // la pluie « de la région » (station éloignée, carreau) ne fait le titre que si le ciel était couvert : un jour de 40 °C au soleil n'est pas « gris »
-        const regional = !!r?.regional_rain, ici = regional && !(nn >= 60 && ciel) ? 0 : rr;
+        const regional = !!r?.regional_rain, gel = tx != null && tx <= 0; // il a gelé toute la journée : ce qui tombe est de la neige
+        const ici = regional && (gel || !(nn >= 60 && ciel)) ? 0 : rr;
         let icon = '☁️', title = 'Couvert', verb = 'le ciel était gris';
         // (« neige » peut être celle qui est au sol : il neigeait seulement si quelque chose est tombé ce jour-là)
-        if ((ww & 8) || (d.sn > 0 && rr >= 0.3 && (tx ?? 5) < 3)) { icon = '🌨️'; title = 'Il neigeait'; verb = 'il neigeait'; }
+        if ((ww & 8) || (d.sn > 0 && rr >= 0.3 && (tx ?? 5) < 3) || (gel && ici >= 0.3)) { icon = '🌨️'; title = 'Il neigeait'; verb = 'il neigeait'; }
         else if (ww & 2) { icon = '⛈️'; title = 'Orage'; verb = 'il y avait de l’orage'; }
         else if (ici >= 10) { icon = '🌧️'; title = 'Pluie toute la journée'; verb = 'il pleuvait'; }
         else if (ici >= 2) { icon = '🌧️'; title = 'Pluie faible'; verb = 'il pleuvait un peu'; }
@@ -118,7 +120,7 @@
         const parts = [];
         if (tn != null) parts.push(DIT.matin(tn, s, ww & 1));
         if (tx != null) parts.push(DIT.midi(tx, s));
-        const enNeige = d.sn > 0 && tx != null && tx <= 1; // il gelait toute la journée : c'est tombé en neige, pas en pluie
+        const enNeige = gel || (d.sn > 0 && tx != null && tx <= 1); // c'est tombé en neige, pas en pluie
         if (rr >= 0.3) { if (!enNeige) parts.push(regional ? i18n('il a plu dans la région') : DIT.pluie(rr, s)); }
         else if (pluie) parts.push(DIT.sec(ciel && nn < 25 && !(ww & 1)));
         if (d.sn > 0) parts.push(DIT.neige(d.sn));
