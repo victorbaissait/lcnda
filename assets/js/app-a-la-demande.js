@@ -100,7 +100,7 @@
         documentLu: ['app-document-lu-core.js?v=6', 'app-registre-entier-core.js?v=5', 'app-photos-citees-core.js?v=1', 'heritage-document-lu.js?v=6', 'heritage-document-lu-b.js?v=7', 'heritage-document-lu-c.js?v=9', 'heritage-document-lu-photos.js?v=1'],
         documentLuExemple: ['app-document-lu-exemple.js?v=2'],
         rangerEnsemble: ['app-registre-entier-core.js?v=5', 'heritage-ranger-ensemble.js?v=1'],
-        registreEntier: ['app-registre-entier-core.js?v=5', 'heritage-registre-entier.js?v=8', 'heritage-registre-entier-b.js?v=7'],
+        registreEntier: ['app-registre-entier-core.js?v=5', 'heritage-registre-entier.js?v=8', 'heritage-registre-entier-b.js?v=8'],
         registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
         // 📚 les noms d'un registre dans la page d'un recueil et d'un dépouillement (heritage-recueils.js, heritage-depouillements.js)
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],

@@ -15,13 +15,14 @@ const root = path.resolve(__dirname, '..');
 let failed = 0, count = 0;
 const t = async (name, fn) => { try { await fn(); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 const dict = code => JSON.parse(fs.readFileSync(path.join(root, 'assets/i18n', code + '.json'), 'utf8'));
+const NOMBRE = dict('es').Nombre; // le nombre (la quantité), en espagnol : lu dans le dictionnaire, qui peut choisir un autre mot
 
 (async () => {
     const I = require('../assets/js/app-i18n.js');
     const use = code => { I.provide(code, dict(code)); I.setLang(code); };
     await t('espagnol : « Prénom » rendu « Nombre » n’est pas repris comme le mot français « Nombre »', () => {
         use('es');
-        assert.equal(I.translateText('Nombre'), 'Cantidad', 'le mot français écrit en dur est traduit');
+        assert.ok(NOMBRE && NOMBRE !== 'Nombre', 'le mot français « Nombre » a sa traduction espagnole'); assert.equal(I.translateText('Nombre'), NOMBRE, 'le mot français écrit en dur est traduit');
         assert.equal(I.t('Prénom'), 'Nombre');
         assert.equal(I.translateText('Nombre'), null, 'le mot rendu par t() est laissé');
         assert.equal(I.translateText('✎ Nombre'), null, 'avec un symbole devant');
@@ -34,7 +35,7 @@ const dict = code => JSON.parse(fs.readFileSync(path.join(root, 'assets/i18n', c
     });
     await t('changer de langue oublie ce qui a été rendu avant', () => {
         use('es'); I.t('Prénom'); use('en'); use('es');
-        assert.equal(I.translateText('Nombre'), 'Cantidad');
+        assert.equal(I.translateText('Nombre'), NOMBRE);
     });
     await t('le français écrit en dur reste traduit, même après des milliers de textes rendus', () => {
         use('en');
@@ -72,7 +73,7 @@ const dict = code => JSON.parse(fs.readFileSync(path.join(root, 'assets/i18n', c
                 res.b = z.querySelector('b').textContent; res.i = z.querySelector('i').textContent; res.title = z.querySelector('i').title; res.value = z.querySelector('input').value; res.em = z.querySelector('em').textContent;
                 I.setLang('fr'); await wait(); res.fr = brut.textContent; I.setLang('en'); await wait(); res.en = brut.textContent; return res;
             });
-            assert.deepEqual(out, {brut: 'Cantidad', b: 'Nombre', i: '✎ Nombre', title: 'Nombre', value: 'Nombre', em: 'Guardar', fr: 'Nombre', en: dict('en').Nombre ?? out.en});
+            assert.deepEqual(out, {brut: NOMBRE, b: 'Nombre', i: '✎ Nombre', title: 'Nombre', value: 'Nombre', em: 'Guardar', fr: 'Nombre', en: dict('en').Nombre ?? out.en});
             assert.deepEqual(errors, []);
         } finally { await b.close(); }
     });
