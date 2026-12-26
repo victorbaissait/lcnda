@@ -231,7 +231,7 @@ function vm_read_zip(?array $file): array
         foreach ($extraL as $r) { if (!is_array($r)) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['cote', 'title', 'note', 'result', 'photos', 'at', 'views']); }
         // la somme calculée par la page sur ce qu'elle a écrit : un fichier modifié à la main est refusé
         if (isset($j['sum']) && vm_fnv((string) json_encode([$items, $extraL], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS)) !== $j['sum']) { throw new RuntimeException('Fichier refusé : il a été modifié depuis le téléphone (somme de contrôle).'); }
-        foreach ($photos as $n => $idx) { $head = (string) $zip->getFromIndex($idx, 16); if (vm_photo_ok($head) === '') { throw new RuntimeException('Fichier refusé : une photo n’est pas une image.'); } }
+        foreach ($photos as $n => $idx) { $head = substr(vm_zip_bytes($zip, (int) $idx, 65536), 0, 16); if (vm_photo_ok($head) === '' && !zip_entry_damaged($zip, (int) $idx, hash('crc32b', vm_zip_bytes($zip, (int) $idx, VM_MAX_PHOTO)))) { throw new RuntimeException('Fichier refusé : une photo n’est pas une image.'); } }
     } catch (Throwable $e) { $zip->close(); throw $e; }
     return [$j, $zip, $photos];
 }
@@ -292,6 +292,14 @@ function vm_piece_key(PDO $pdo, array $plan, array $item): string
     $s = $pdo->prepare('SELECT 1 FROM succ_case_persons WHERE case_id=? AND person_id=? AND deleted_at IS NULL'); $s->execute([$cid, $pid]);
     return $s->fetchColumn() ? $key : '';
 }
+/** Les octets d'un fichier du .zip, même abîmé : selon sa version, ZipArchive rend le contenu ou rien ; en le lisant morceau par morceau, on a ce qui se lit encore. */
+function vm_zip_bytes(ZipArchive $zip, int $idx, int $max): string
+{
+    $b = @$zip->getFromIndex($idx, $max); if (is_string($b) && $b !== '') { return $b; }
+    $s = @$zip->getStream((string) $zip->getNameIndex($idx)); if (!$s) { return ''; }
+    $b = ''; while (strlen($b) < $max && is_string($x = @fread($s, 65536)) && $x !== '') { $b .= $x; }
+    fclose($s); return substr($b, 0, $max);
+}
 /** Une photo du téléphone entre dans les médias (nom tiré au hasard, jamais celui du fichier). */
 function vm_store_photo(string $bytes, string $title, array &$files): array
 {
@@ -349,9 +357,9 @@ function visite_import(PDO $pdo, array $d, ?array $file): array
             if (!$dig && $res !== '' && $res !== 'not_consulted') { $mk = archive_visit_item_make_digest($pdo, ['id' => $iid]); $dig = (int) $mk['id']; if (empty($mk['existing'])) { $rec['digests'][] = $dig; $nDig++; if ((int) $it['person_id'] && function_exists('archive_digest_set_sought')) { archive_digest_set_sought($pdo, $dig, [(int) $it['person_id']]); } } }
             $k = 0;
             foreach ($r['photos'] ?? [] as $ph) {
-                $bytes = (string) $zip->getFromIndex($photos[$ph], VM_MAX_PHOTO);
-                if (zip_entry_damaged($zip, (int) $photos[$ph], hash('crc32b', $bytes))) { $damaged[] = (string) $ph; }
+                $bytes = vm_zip_bytes($zip, (int) $photos[$ph], VM_MAX_PHOTO);
                 $k++;
+                if (zip_entry_damaged($zip, (int) $photos[$ph], hash('crc32b', $bytes))) { $damaged[] = (string) $ph; if (vm_photo_ok(substr($bytes, 0, 16)) === '') { continue; } } // dite abîmée ; gardée si elle se lit encore
                 $f = vm_store_photo($bytes, '', $files);
                 $vw = $r['views'][$ph] ?? []; // 📸 « vue 123 », « p. 14 », « ⚠ floue » notés par l'assistant de prise de vue
                 $title = trim((string) $it['archive_reference']) . ' — ' . $where . (!empty($vw['view']) ? ' — ' . i18n_t('vue {n}', ['n' => (string) $vw['view']]) : (count($r['photos']) > 1 ? ' (' . $k . ')' : ''))
