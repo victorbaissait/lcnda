@@ -94,13 +94,15 @@
         const ciel = d.nn != null, pluie = d.rr != null; // ce que personne n'a noté reste inconnu : ni « pas de pluie », ni « nuages et éclaircies »
         const mean = tn != null && tx != null ? (tn + tx) / 2 : tx ?? tn;
         const adj = mean == null ? 'variable' : mean < 0 ? 'très froid' : mean < 5 ? 'froid' : mean < 11 ? SENS('frais', 'cool') : mean < 19 ? SENS('doux', 'mild') : mean < 25 ? 'chaud' : 'très chaud';
+        // la pluie « de la région » (station éloignée, carreau) ne fait le titre que si le ciel était couvert : un jour de 40 °C au soleil n'est pas « gris »
+        const regional = !!r?.regional_rain, ici = regional && !(nn >= 60 && ciel) ? 0 : rr;
         let icon = '☁️', title = 'Couvert', verb = 'le ciel était gris';
         // (« neige » peut être celle qui est au sol : il neigeait seulement si quelque chose est tombé ce jour-là)
         if ((ww & 8) || (d.sn > 0 && rr >= 0.3 && (tx ?? 5) < 3)) { icon = '🌨️'; title = 'Il neigeait'; verb = 'il neigeait'; }
         else if (ww & 2) { icon = '⛈️'; title = 'Orage'; verb = 'il y avait de l’orage'; }
-        else if (rr >= 10) { icon = '🌧️'; title = 'Pluie toute la journée'; verb = 'il pleuvait'; }
-        else if (rr >= 2) { icon = '🌧️'; title = 'Pluie faible'; verb = 'il pleuvait un peu'; }
-        else if (rr >= 0.3) { icon = '🌦️'; title = 'Quelques gouttes'; verb = 'il y a eu quelques gouttes'; }
+        else if (ici >= 10) { icon = '🌧️'; title = 'Pluie toute la journée'; verb = 'il pleuvait'; }
+        else if (ici >= 2) { icon = '🌧️'; title = 'Pluie faible'; verb = 'il pleuvait un peu'; }
+        else if (ici >= 0.3) { icon = '🌦️'; title = 'Quelques gouttes'; verb = 'il y a eu quelques gouttes'; }
         else if (ww & 1) { icon = '🌫️'; title = tn != null && tn <= 0 ? 'Matin de brouillard glacé' : 'Brouillard le matin'; verb = 'il y avait du brouillard'; }
         else if (tn != null && tn <= -5) { icon = '❄️'; title = 'Il faisait très froid'; verb = 'il faisait très froid'; }
         else if (tx != null && tx >= 30 && ciel && nn < 60) { icon = '☀️'; title = 'Grand soleil et chaleur'; verb = 'il faisait très chaud'; }
@@ -109,8 +111,7 @@
         else if (nn >= 75) { icon = '☁️'; title = tx != null && tx < 10 ? 'Gris et frais' : 'Couvert'; verb = 'le ciel était gris'; }
         else if (nn >= 40) { icon = '⛅'; title = 'Nuages et éclaircies'; verb = 'le temps était mitigé'; }
         else { icon = '☀️'; title = tn != null && tn <= 0 ? 'Froid mais ensoleillé' : 'Beau temps'; verb = 'il faisait beau'; }
-        const regional = !!r?.regional_rain;
-        if (regional && rr >= 0.3 && icon !== '🌨️') { title = icon === '🌧️' || icon === '🌦️' ? 'Gris, de la pluie dans la région' : title; verb = 'il a plu dans la région'; }
+        if (regional && (icon === '🌧️' || icon === '🌦️')) { title = 'Gris, de la pluie dans la région'; verb = 'il a plu dans la région'; }
         if (r?.reliability === 'coarse') {
             return {icon, adj, title: i18n('Sans doute {temps}', {temps: i18n(adj)}), desc: tn != null && tx != null ? i18n(rr >= 2 ? 'Entre {a} et {b}, peut-être de la pluie.' : 'Entre {a} et {b}.', {a: T(tn, s, false).replace('°', ''), b: T(tx, s)}) : '', verb: `il faisait sans doute ${adj}`};
         }

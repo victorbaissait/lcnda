@@ -478,6 +478,9 @@ async function importPack(S, file = pack) {
                         'Pluie faible | 12 °C au matin, 18 °C l’après-midi, 3 mm de pluie, vent fort (rafales à 62 km/h).',
                         'Doux | 12 °C au matin, 18 °C l’après-midi, pas de pluie.', 'Frais | 2 °C au matin, 9 °C l’après-midi.', 'Très chaud | 18 °C au matin, 32 °C l’après-midi, pas de pluie.']);
                     assert.equal(await p.evaluate(() => window.LCNDA_EXT.meteo.look({regional_rain: true, day: {tn: -2, tx: -0.2, rr: 0.6, sn: 1, nn: 85}}).desc), '−2 °C au matin, 0 °C l’après-midi, 1 cm de neige.', 'il neigeait : pas de « il a plu dans la région »');
+                    const region = nn => p.evaluate(nn => { const x = window.LCNDA_EXT.meteo.look({regional_rain: true, day: {tn: 21, tx: 39.7, rr: 4, nn}}); return `${x.icon} ${x.title} | ${x.desc}`; }, nn);
+                    assert.equal(await region(30), '☀️ Grand soleil et chaleur | 21 °C au matin, 40 °C l’après-midi, il a plu dans la région.', 'pas de « Gris » un jour de soleil');
+                    assert.match(await region(85), /^🌧️ Gris, de la pluie dans la région \| .*il a plu dans la région\.$/);
                     await p.evaluate(() => window.LCNDA_I18N.setLang('en'));
                     try {
                         const en = await dit();
