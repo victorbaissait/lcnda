@@ -107,10 +107,27 @@ const EXEMPLE_IMAGES = {
   'port.jpg': '197196d00b0eff9232b20042f9c6433e50521b6974614840a99e0a701007474a',
   'recensement.jpg': 'd1a3ef4ffb110a0e84cd58379e9a5140c545146930a2499d55f66677d858471b',
 };
+/** 🌍 La Terre vue de l'espace, de jour et de nuit (NASA, domaine public : assets/data/vue-terre/LICENCES.txt) : ces quatre images-là, même règle. */
+const TERRE_IMAGES = {
+  'jour-europe.webp': 'd60522252cfbf060f6be8791c3d10810287a8b0f9ebb42e620ce687a1524ae74',
+  'jour-monde.webp': '6e39a820f11b8c4684a12ac438df77f05e467052f98c245a0906c9cb7271d7eb',
+  'nuit-europe.webp': '3d935680ae954a313260488fbcc21ad6d11acaa77760c1d0ed401ded92ced3e8',
+  'nuit-monde.webp': 'dc78b525e7965f49c639a38f3909ed2e9e335cc91ff795fb4ff10f7e04ce4776',
+};
 const sha256File = full => require('node:crypto').createHash('sha256').update(fs.readFileSync(full)).digest('hex');
 function isExempleImage(full) {
   const m = full.match(/[\\/]php-app[\\/]assets[\\/]exemple[\\/]([^\\/]+)$/);
   return !!(m && EXEMPLE_IMAGES[m[1]] && sha256File(full) === EXEMPLE_IMAGES[m[1]]);
+}
+function isTerreImage(full) {
+  const m = full.match(/[\\/]php-app[\\/]assets[\\/]data[\\/]vue-terre[\\/]([^\\/]+)$/);
+  return !!(m && TERRE_IMAGES[m[1]] && sha256File(full) === TERRE_IMAGES[m[1]]);
+}
+/** Pourquoi ce fichier de l'app arrête la fabrication ('' : il peut partir). Aussi pour tests/test-paquet-complet.js. */
+function refus(full, dossier = false) {
+  const name = path.basename(full);
+  if (dossier) return FORBIDDEN_DIRS.has(name) ? 'dossier interdit : ' + full : '';
+  return MEDIA.test(name) && !isExempleImage(full) && !isTerreImage(full) ? 'média : ' + full : '';
 }
 
 /**
@@ -139,8 +156,8 @@ function verifyPackage(context) {
   if (!fs.existsSync(path.join(phpApp, 'api.php'))) problems.push('code de l’application absent : ' + phpApp);
   if (fs.existsSync(phpApp)) {
     walk(phpApp, (full, entry) => {
-      if (entry.isDirectory() && FORBIDDEN_DIRS.has(entry.name)) problems.push('dossier interdit : ' + full);
-      if (entry.isFile() && MEDIA.test(entry.name) && !isExempleImage(full)) problems.push('média : ' + full);
+      const non = entry.isDirectory() ? refus(full, true) : entry.isFile() ? refus(full) : '';
+      if (non) problems.push(non);
     });
     const dataDir = path.join(phpApp, 'data');
     const dataFiles = fs.existsSync(dataDir) ? fs.readdirSync(dataDir) : [];
@@ -162,3 +179,5 @@ exports.afterPack = async (context) => {
   verifyPackage(context);
 };
 exports.verifyPackage = verifyPackage;
+exports.refus = refus;
+exports.FORBIDDEN_ANYWHERE = FORBIDDEN_ANYWHERE;
