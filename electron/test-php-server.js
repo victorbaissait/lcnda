@@ -234,9 +234,9 @@ async function suite(phpPath, pool) {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
   await step('fichiers versionnés (/assets/…?v=) gardés par la fenêtre ; page, API, médias, fichiers sans numéro : jamais', async () => {
-    for (const u of ['/assets/js/app.js?v=594', '/assets/css/app.css?v=16', '/assets/i18n/en.json?v=76', '/assets/js/x.js?a=1&v=2']) assert.ok(isVersionedAsset({ method: 'GET', url: u }), u);
+    for (const u of ['/assets/js/app.js?v=595', '/assets/css/app.css?v=17', '/assets/i18n/en.json?v=76', '/assets/js/x.js?a=1&v=2']) assert.ok(isVersionedAsset({ method: 'GET', url: u }), u);
     for (const u of ['/assets/js/app.js', '/api.php?action=bootstrap&v=1', '/?v=1', '/media/a.jpg?v=1', '/index.php?v=2', '/assets/js/app.js?vv=1']) assert.ok(!isVersionedAsset({ method: 'GET', url: u }), u);
-    assert.ok(!isVersionedAsset({ method: 'POST', url: '/assets/js/app.js?v=594' }));
+    assert.ok(!isVersionedAsset({ method: 'POST', url: '/assets/js/app.js?v=595' }));
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'carnet-cache-'));
     const server = new PhpServer({ phpPath, appRoot, pool: 2, cacheAssets: true, dataDir: path.join(tmp, 'd'), mediaDir: path.join(tmp, 'm'), sessionDir: path.join(tmp, 's'), logFile: path.join(tmp, 'l', 'php.log') });
     try {

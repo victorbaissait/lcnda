@@ -192,11 +192,12 @@ async function start(o = {}) {
     const errs = []; const popups = [];
     const attach = page => {
         page.inflight = 0; page.lastNet = Date.now(); page.pend = new Map();
-        page.on('request', q => { page.inflight++; page.lastNet = Date.now(); page.pend.set(q, Date.now()); if (q.isNavigationRequest() && q.frame() === page.mainFrame()) page.navAt = Date.now(); });
+        page.on('request', q => { page.inflight++; page.lastNet = Date.now(); page.pend.set(q, Date.now()); if (q.isNavigationRequest() && q.frame() === page.mainFrame()) { page.navAt = Date.now(); page.navQ = q; } });
         const end = q => { if (!page.pend.delete(q)) return; page.inflight = Math.max(0, page.inflight - 1); page.lastNet = Date.now(); };
         // les réglages envoyés (save_settings) : l'app ne lit pas la réponse, le navigateur ne signale donc jamais leur fin ; la réponse arrivée suffit (sinon « réseau calme » attend 30 s à chaque écran)
         page.on('response', r => { if (/[?&]action=save_settings\b/.test(r.url())) end(r.request()); });
         // page rechargée : le navigateur ne signale pas toujours la fin des demandes de l'ancienne page (même attente de 30 s à chaque écran)
+        page.on('framenavigated', f => { if (f !== page.mainFrame() || !page.navQ) return; for (const q of [...page.pend.keys()]) if (q !== page.navQ) end(q); page.navQ = null; }); // la nouvelle page remplace l'ancienne : même une demande partie pendant le rechargement est coupée
         page.on('domcontentloaded', () => { for (const [q, quand] of [...page.pend]) if (quand < (page.navAt || 0)) end(q); });
         page.on('requestfinished', end); page.on('requestfailed', q => { end(q); const f = q.failure()?.errorText || ''; if (q.url().startsWith(url) && !/ERR_ABORTED/.test(f)) errs.push(`requête coupée ${f} ${q.url().slice(url.length, url.length + 160)}`); });
         page.on('pageerror', e => errs.push('JS ' + String(e && e.stack || e).split('\n').slice(0, 4).join(' ⏎ ').slice(0, 600)));

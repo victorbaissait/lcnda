@@ -1091,7 +1091,7 @@
                     <figcaption><span>08</span>Statistics: the most common first names</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-9" aria-roledescription="slide" aria-label="9 of 23">
-                    <img src="/prod/Genealogie/captures/lcnda-09.jpg" alt="Monograph of the municipality of Tulle" width="1600" height="1034" loading="lazy">
+                    <img src="/prod/Genealogie/captures/lcnda-09.jpg" alt="Monograph of a municipality" width="1600" height="1034" loading="lazy">
                     <figcaption><span>09</span>A municipality monograph: records, people, indexes</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-10" aria-roledescription="slide" aria-label="10 of 23">

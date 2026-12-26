@@ -11,6 +11,7 @@
 .wn-note { font-size: .86em; }
 .wn-lock { margin: 0; padding: 8px 10px; border: 2px dashed var(--wn-ink); }
 .wn-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+:is(ul, ol) + .wn-actions { margin-top: 10px; }
 .wn-big { font-size: 1.6em; font-weight: 800; line-height: 1.15; }
 .wn-warn { color: var(--wn-warn); font-weight: 700; }
 .wn-cfg { display: grid; gap: 8px; border: 1px solid var(--wn-ink); padding: 8px 10px; min-width: 0; }

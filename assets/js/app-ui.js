@@ -39,10 +39,12 @@
     /* petite fenêtre posée sous un élément (couleurs, aide) : au-dessus de tout, même d'une fenêtre ouverte */
     const CAN_POP = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
     let openPop = null;
+    /** où accrocher ce qui passe au-dessus : la page, ou le morceau de page qui est en plein écran (hors de lui, le navigateur ne laisse rien cliquer) */
+    UI.porte = function porte() { const f = document.fullscreenElement; return f && f !== document.documentElement && f !== document.body && !/^(VIDEO|CANVAS|IMG|IFRAME|OBJECT|EMBED)$/.test(f.tagName) ? f : document.body; };
     function popup(anchor, el, {onClose, align = 'left'} = {}) {
         closePop();
         el.classList.add('ui-pop');
-        const host = anchor.closest('dialog') || document.body;
+        const host = anchor.closest('dialog') || UI.porte();
         if (CAN_POP) el.setAttribute('popover', 'manual');
         host.appendChild(el);
         if (CAN_POP) { try { el.showPopover(); } catch (_) {} }
@@ -79,6 +81,22 @@
         return openPop;
     }
     function closePop() { openPop?.close(); }
+
+    /* ⛶ L'écran en cours prend toute la place (Graphiques, Carte). C'est la page entière qui passe en plein écran, sans sa barre du haut ni sa
+       colonne, et pas seulement le dessin : sinon les menus, les bulles de la carte et « ↶ Annuler » ne se cliquent plus, et le plein écran se
+       ferme dès que le dessin est refait (une génération de plus, un clic sur une case…). On en sort par ⛶, Échap, ou en changeant d'écran. */
+    const SEUL = 'is-ecran-seul'; let dejaPlein = false, autrePage = null;
+    UI.ecranSeul = function ecranSeul(on = !document.documentElement.classList.contains(SEUL)) {
+        const root = document.documentElement; if (on === root.classList.contains(SEUL)) return;
+        closePop(); root.classList.toggle(SEUL, on); autrePage?.disconnect(); autrePage = null;
+        if (on) {
+            dejaPlein = !!document.fullscreenElement; if (!dejaPlein) root.requestFullscreen?.({navigationUI: 'hide'})?.catch?.(() => {}); // refusé par le navigateur : l'écran remplit au moins la fenêtre
+            const page = root.dataset.pageOuverte; autrePage = new MutationObserver(() => { if (root.dataset.pageOuverte !== page) ecranSeul(false); }); autrePage.observe(root, {attributes: true, attributeFilter: ['data-page-ouverte']});
+        } else if (!dejaPlein && document.fullscreenElement) document.exitFullscreen?.()?.catch?.(() => {});
+        requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+    };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) UI.ecranSeul(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.fullscreenElement && !document.querySelector('dialog[open]')) UI.ecranSeul(false); });
     // filet : une fenêtre <dialog> qui reçoit « cancel » (Échap) pendant qu'un petit menu est ouvert ne se ferme pas, c'est le menu qui se ferme
     document.addEventListener('cancel', e => {
         if (!openPop || !(e.target instanceof HTMLDialogElement) || !e.target.contains(openPop.el)) return;
@@ -390,7 +408,7 @@
         if (anchor && !at && openPop && openPop.el._uiFor === anchor) { closePop(); return null; }
         let ghost = null;
         if (at) { ghost = h('span', 'ui-menu-ghost'); ghost.style.cssText = `position:fixed;left:${Math.round(at.x)}px;top:${Math.round(at.y) - 6}px;width:0;height:0;pointer-events:none`;
-            const under = document.elementFromPoint?.(at.x, at.y), host = under?.closest?.('dialog[open]') || anchor?.closest?.('dialog[open]') || [...document.querySelectorAll('dialog[open]')].at(-1) || document.body; host.appendChild(ghost); }
+            const under = document.elementFromPoint?.(at.x, at.y), host = under?.closest?.('dialog[open]') || anchor?.closest?.('dialog[open]') || [...document.querySelectorAll('dialog[open]')].at(-1) || UI.porte(); host.appendChild(ghost); }
         const list = (items || []).filter(it => it !== undefined && it !== false);
         const plain = [], danger = []; list.forEach(it => (it && it !== '-' && it.danger ? danger : plain).push(it));
         let rows = [...plain, ...(danger.length && plain.some(x => x && x !== '-') ? ['-'] : []), ...danger].filter((it, i, arr) => !((it === '-' || it === null) && (i === 0 || i === arr.length - 1 || arr[i - 1] === '-' || arr[i - 1] === null)));
@@ -530,7 +548,7 @@
         colorGhost?.remove(); colorGhost = h('span', 'ui-menu-ghost');
         const x = lastPtr && Date.now() - lastPtr.t < 2000 ? lastPtr.x : innerWidth / 2 - 165, y = lastPtr && Date.now() - lastPtr.t < 2000 ? lastPtr.y : 80;
         colorGhost.style.cssText = `position:fixed;left:${Math.round(x)}px;top:${Math.round(y)}px;width:1px;height:1px;pointer-events:none`;
-        (modal || [...document.querySelectorAll('dialog[open]')].at(-1) || document.body).appendChild(colorGhost);
+        (modal || [...document.querySelectorAll('dialog[open]')].at(-1) || UI.porte()).appendChild(colorGhost);
         return colorGhost;
     }
     function openAppColor(inp) {

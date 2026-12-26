@@ -280,32 +280,40 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         const zoomLayer=$('.tree-zoom-layer');
         const scaleContent=$('.tree-scale-content');
         const measureGraphContent=()=>{const child=scaleContent.firstElementChild;const width=child?.offsetWidth||scaleContent.scrollWidth||stage.clientWidth;const height=child?.offsetHeight||scaleContent.scrollHeight||stage.clientHeight;return{width,height};};
-        const applyGraphZoom=(recenter=false,anchor=null)=>{
+        /** la place vraiment libre dans le cadre (marges enlevées) : un dessin qui tient est au milieu et ne défile pas */
+        const stageRoom=()=>{const c=getComputedStyle(stage),n=v=>parseFloat(v)||0,l=n(c.paddingLeft),t=n(c.paddingTop);return{l,t,w:Math.max(1,Math.floor(stage.clientWidth-l-n(c.paddingRight))),h:Math.max(1,Math.floor(stage.clientHeight-t-n(c.paddingBottom)))};};
+        let stageSize='',stageMid={x:0,y:0};const sizeNow=()=>{const m=measureGraphContent();return`${stage.clientWidth}x${stage.clientHeight}|${m.width}x${m.height}`;};
+        /** anchor : le point du cadre qui ne bouge pas (la souris, le milieu) ; from : où il était avant, si le cadre a changé de taille */
+        const applyGraphZoom=(recenter=false,anchor=null,from=anchor)=>{
             const previousZoom=Math.max(.3,Math.min(1.8,Number(state.graphZoom)||1));
             const oldZoom=Number(zoomLayer.dataset.zoom)||previousZoom||1;
             const oldOffsetX=parseFloat(scaleContent.style.left)||0;
             const oldOffsetY=parseFloat(scaleContent.style.top)||0;
-            const before=anchor?{x:(stage.scrollLeft+anchor.x-oldOffsetX)/oldZoom,y:(stage.scrollTop+anchor.y-oldOffsetY)/oldZoom}:null;
+            const room=stageRoom();stageSize=sizeNow();stageMid={x:stage.clientWidth/2,y:stage.clientHeight/2};
+            const before=anchor?{x:(stage.scrollLeft+from.x-room.l-oldOffsetX)/oldZoom,y:(stage.scrollTop+from.y-room.t-oldOffsetY)/oldZoom}:null;
             state.graphZoom=previousZoom;
             const size=measureGraphContent();
             const scaledWidth=size.width*state.graphZoom;
             const scaledHeight=size.height*state.graphZoom;
-            const offsetX=Math.max(0,(stage.clientWidth-scaledWidth)/2);
-            const offsetY=Math.max(0,(stage.clientHeight-scaledHeight)/2);
+            const fitsX=scaledWidth<=stage.clientWidth,fitsY=scaledHeight<=stage.clientHeight; // un peu plus grand que la place libre : il prend sur la marge plutôt que de défiler
+            const offsetX=fitsX?(room.w-scaledWidth)/2:0;
+            const offsetY=fitsY?(room.h-scaledHeight)/2:0;
             scaleContent.style.left=`${offsetX}px`;
             scaleContent.style.top=`${offsetY}px`;
             scaleContent.style.transform=`scale(${state.graphZoom})`;
-            zoomLayer.style.width=`${Math.ceil(Math.max(scaledWidth,stage.clientWidth))}px`;
-            zoomLayer.style.height=`${Math.ceil(Math.max(scaledHeight,stage.clientHeight))}px`;
+            zoomLayer.style.width=`${fitsX?room.w:Math.ceil(scaledWidth)}px`;
+            zoomLayer.style.height=`${fitsY?room.h:Math.ceil(scaledHeight)}px`;
             zoomLayer.dataset.zoom=String(state.graphZoom);
             $('#graph-zoom').value=state.graphZoom;
             $('#graph-zoom-value').textContent=`${Math.round(state.graphZoom*100)} %`;
             persistUiState();
-            if(before){stage.scrollLeft=before.x*state.graphZoom+offsetX-anchor.x;stage.scrollTop=before.y*state.graphZoom+offsetY-anchor.y;}
+            if(before){stage.scrollLeft=before.x*state.graphZoom+room.l+offsetX-anchor.x;stage.scrollTop=before.y*state.graphZoom+room.t+offsetY-anchor.y;}
             if(recenter)requestAnimationFrame(centerTree);
             gpLayersSoon();
         };
-        const centerTree = () => { stage.scrollLeft = Math.max(0, (stage.scrollWidth - stage.clientWidth) / 2); stage.scrollTop = 0; };
+        let home = {l: 0, t: 0};
+        // un arbre trop grand s'ouvre par le haut, un éventail par son milieu (la personne de départ)
+        const centerTree = () => { stage.scrollLeft = Math.max(0, (stage.scrollWidth - stage.clientWidth) / 2); stage.scrollTop = state.graphMode === 'fan' ? Math.max(0, (stage.scrollHeight - stage.clientHeight) / 2) : 0; home = {l: stage.scrollLeft, t: stage.scrollTop}; };
         applyGraphZoom();
         $('#graph-zoom').addEventListener('input',event=>{state.graphZoom=Number(event.target.value);applyGraphZoom(false,{x:stage.clientWidth/2,y:stage.clientHeight/2});});
         $('#graph-zoom-out').addEventListener('click',()=>{state.graphZoom-=.1;applyGraphZoom(false,{x:stage.clientWidth/2,y:stage.clientHeight/2});});
@@ -313,6 +321,14 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         $('#graph-reset-zoom').addEventListener('click',()=>{state.graphZoom=1;applyGraphZoom(true);});
         requestAnimationFrame(() => requestAnimationFrame(centerTree));
         setTimeout(centerTree, 120);
+        // la barre du haut et les cases (liens de parenté…) se complètent après coup, la fenêtre change de taille : on recale ; un dessin que l'on a déplacé garde son milieu
+        const fitAgain = new ResizeObserver((entries, observer) => {
+            if (!stage.isConnected) { observer.disconnect(); return; }
+            if (!stage.clientHeight || stageSize === sizeNow()) return;
+            const moved = Math.abs(stage.scrollLeft - home.l) > 2 || Math.abs(stage.scrollTop - home.t) > 2;
+            applyGraphZoom(!moved, moved ? {x: stage.clientWidth / 2, y: stage.clientHeight / 2} : null, stageMid);
+        });
+        fitAgain.observe(stage); if (scaleContent.firstElementChild) fitAgain.observe(scaleContent.firstElementChild);
         stage.addEventListener('wheel',event=>{
             if(!event.shiftKey){event.preventDefault();const rect=stage.getBoundingClientRect();state.graphZoom+=event.deltaY<0?.1:-.1;applyGraphZoom(false,{x:event.clientX-rect.left,y:event.clientY-rect.top});return;}
             const canHorizontal=stage.scrollWidth>stage.clientWidth;
@@ -856,7 +872,6 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     function gpHasFond(el){return !!el&&(!!el.matches?.('.td-on[data-td-fond]')||!!el.querySelector?.('.td-on[data-td-fond]'));}
     function gpNoFond(clone){[clone,...clone.querySelectorAll('[data-td-fond]')].forEach(n=>{if(n.dataset?.tdFond!=null)n.style.setProperty('--td-bg','#ffffff');});return clone;}
     function gpNoFondOption(){const c=window.LCNDA_FOND_PARTOUT?.exportCheck?.();return {key:'nobg',label:c?.label||i18n('Sans le fond (moins d’encre)'),checked:false};}
-    function gpFull(el){if(!el)return;if(document.fullscreenElement){document.exitFullscreen?.();return;}const r=el.requestFullscreen?.();if(r?.catch)r.catch(()=>el.classList.toggle('is-full'));else if(!r)el.classList.toggle('is-full');}
 
     /* ── 🧩 grand arbre en feuilles A4/A3 à assembler (F12) ── */
     const COLS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -988,7 +1003,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             tools.querySelector('[data-gp-poster]')?.addEventListener('click',gpPoster);
             tools.querySelector('[data-gp-print]').addEventListener('click',gpPrint);
             tools.querySelector('[data-gp-save]')?.addEventListener('click',saveGraphView);
-            tools.querySelector('[data-gp-full]').addEventListener('click',()=>gpFull($('#workspace .graph-layout')));
+            tools.querySelector('[data-gp-full]').addEventListener('click',()=>window.LCNDA_UI.ecranSeul());
         }
         gpDecorateStats();
     }
@@ -1043,7 +1058,6 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         else if(!mod&&!e.shiftKey&&(k==='ArrowUp'||k==='ArrowDown')){const sel=$('#graph-depth');if(sel){const n=Math.max(1,Math.min(GP_MAXGEN,Number(sel.value)+(k==='ArrowUp'?1:-1)));if(n!==Number(sel.value)){gpEnsureOpt(sel,n);sel.value=String(n);sel.dispatchEvent(new Event('change',{bubbles:true}));}done=true;}}
         if(done){e.preventDefault();e.stopImmediatePropagation();}
     },true);
-    document.addEventListener('fullscreenchange',()=>{if(state.module==='graphiques')$('#graph-reset-zoom')&&requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));});
     window.LCNDA_GRAPH_POSTER={plan:gpPosterPlan}; // pour les essais (tests/test-audit-cartes.js)
 
     window.LCNDA_PARTS = window.LCNDA_PARTS || {};

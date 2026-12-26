@@ -670,8 +670,7 @@
     }
     function fullScreen() {
         const b = document.getElementById('map-full'); if (b) { b.click(); return; }
-        const el = document.querySelector('.map-layout'); if (!el) return;
-        if (document.fullscreenElement) document.exitFullscreen?.(); else { const r = el.requestFullscreen?.(); if (r?.catch) r.catch(() => el.classList.toggle('is-full')); else if (!r) el.classList.toggle('is-full'); }
+        if (document.querySelector('.map-layout')) UI().ecranSeul();
     }
     // une adresse « ?carte-vue=… » : la vue s'ouvre une fois l'app prête, puis l'adresse redevient « #carte »
     (function openFromUrl() {

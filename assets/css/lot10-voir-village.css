@@ -1,5 +1,6 @@
 /* 🖼️ Voir son village (assets/js/heritage-lot10-voir-village.js) : les lignes reprennent .hist-row / .hist-life (histoire.css) */
 .l10v-more { margin-top: 3px; }
+.hist-ul [data-l10v-addtile] { margin-block: 4px; }
 .l10v-more > summary { cursor: pointer; color: var(--blue-bright, #055dff); font-size: 13px; list-style: none; }
 .l10v-more > summary::-webkit-details-marker { display: none; }
 .l10v-more[open] > summary { margin-bottom: 3px; }

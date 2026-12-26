@@ -298,6 +298,7 @@
 .sp-svgbox { overflow-x: auto; max-width: 100%; border: 1.5px solid var(--sv-box); background: #fff; }
 .sp-svgbox svg { display: block; max-width: 100%; height: auto; }
 .sp-thr input { width: 76px; }
+.sp-seuils { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 /* 💶 */
 .sp-exp-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .sp-exp-bar h4 { margin: 0; }

@@ -140,7 +140,7 @@ dialog .segmented.so-kinds { display: grid; grid-template-columns: repeat(4, min
 .so3-kind { display: grid; gap: 3px; max-width: 360px; }
 .so3-rows { max-height: 46vh; overflow: auto; }
 .so3-rows td, .so3-rows th { font-size: 12.5px; }
-.so3-wsbar { display: grid; gap: 6px; margin: 0 0 8px; }
+.so3-wsbar { display: grid; gap: 6px; margin: 10px 0 8px; }
 .so3-wsrub > summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .so3-wsrub .ui-filters { margin-top: 6px; }
 .so3-ws { margin-bottom: 4px; }

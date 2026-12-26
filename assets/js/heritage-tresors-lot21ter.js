@@ -31,6 +31,7 @@
 .h-l21t-play{border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small,4px 4px 0 #2a7de1);padding:14px;min-width:0;overflow-wrap:anywhere}
 .h-l21t-play .h-l21t-q{font-size:clamp(18px,4.5vw,24px);font-weight:700;margin:6px 0 12px}
 .h-l21t-btns{display:flex;flex-wrap:wrap;gap:8px}
+label+.h-l21t-btns{margin-top:10px}
 .h-l21t-btns .button{min-width:0}
 .h-l21t-ok{color:#1e6b2f;font-weight:700}.h-l21t-ko{color:#9b1c1c;font-weight:700}
 :root[data-theme="dark"] .h-l21t-ok{color:#7fd88f}:root[data-theme="dark"] .h-l21t-ko{color:#ff9b9b}

@@ -1093,7 +1093,7 @@
                     <figcaption><span>08</span>Statistiques : les prénoms les plus fréquents</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-9" aria-roledescription="diapositive" aria-label="9 sur 23">
-                    <img src="/prod/Genealogie/captures/lcnda-09.jpg" alt="Monographie de la commune de Tulle" width="1600" height="1034" loading="lazy">
+                    <img src="/prod/Genealogie/captures/lcnda-09.jpg" alt="Monographie d’une commune" width="1600" height="1034" loading="lazy">
                     <figcaption><span>09</span>La monographie d’une commune : actes, personnes, dépouillements</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-10" aria-roledescription="diapositive" aria-label="10 sur 23">

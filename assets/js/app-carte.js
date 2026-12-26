@@ -445,7 +445,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         $('#map-export')?.addEventListener('click',()=>openMapExport());
         $('#map-print')?.addEventListener('click',()=>mapPrint());
         $('#map-save-view')?.addEventListener('click',()=>saveMapView());
-        $('#map-full')?.addEventListener('click',()=>toggleFull($('.map-layout')));
+        $('#map-full')?.addEventListener('click',()=>window.LCNDA_UI.ecranSeul()); // ⛶ (Graphiques le fait pareil)
         const zone=$('#map-zone-panel');
         zone?.addEventListener('click',e=>{if(e.target.closest('[data-zone-close]')){setMapOpt('zone',false);zone.hidden=true;renderSidebar();return;}const it=e.target.closest('[data-zone-key]');if(it)flashGroup(it.dataset.zoneKey);});
         if(!isCemetery)updateUnplaced();
@@ -645,8 +645,6 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         U.openExportDialog({title:mapTitle(),defaultName:mapTitle(),quality:150,
             formats:[{id:'png',run:o=>mapDownload('png',o)},{id:'jpg',run:o=>mapDownload('jpeg',o)},{id:'pdf',hint:i18n('par l’impression : « Enregistrer en PDF »'),quality:false,ext:'',run:async()=>mapPrint(true)},{id:'csv',label:'📊 CSV',hint:i18n('les événements visibles'),ext:'csv',quality:false,run:async o=>mapCsv(o)},{id:'print',quality:false,run:async()=>mapPrint()}]});
     }
-    /* ⛶ plein écran (Graphiques le fait pareil) */
-    function toggleFull(el){if(!el)return;if(document.fullscreenElement){document.exitFullscreen?.();return;}const r=el.requestFullscreen?.();if(r?.catch)r.catch(()=>el.classList.toggle('is-full'));else if(!r)el.classList.toggle('is-full');}
     document.addEventListener('fullscreenchange',()=>{if(state.module==='carte')requestAnimationFrame(drawMap);});
     /* ⌨ ⌘+ ⌘− zoomer, ⌘0 tout voir, ⌘P imprimer (seulement dans la Carte, hors champ de saisie et hors fenêtre) */
     window.addEventListener('keydown',e=>{

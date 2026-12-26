@@ -1916,8 +1916,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     let toastRegion=null;
     function toastHost(){
         const ds=[...document.querySelectorAll('dialog[open]')].filter(d=>{try{return d.matches(':modal');}catch(_){return false;}});
-        return ds.at(-1)||document.body;
+        return ds.at(-1)||window.LCNDA_UI?.porte?.()||document.body;
     }
+    document.addEventListener('fullscreenchange',()=>{if(toastRegion?.children.length)placeToastRegion();}); // ⛶ un message reste lisible et cliquable en entrant dans le plein écran, et en en sortant
     function placeToastRegion(){
         toastRegion=toastRegion||document.getElementById('toast-region');
         if(!toastRegion){toastRegion=document.createElement('div');toastRegion.className='toast-region';toastRegion.id='toast-region';toastRegion.setAttribute('aria-live','polite');}

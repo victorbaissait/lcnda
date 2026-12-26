@@ -25,6 +25,8 @@
     const CSS = `.h-l21q-stage{border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small,4px 4px 0 #2a7de1);padding:12px;min-width:0;overflow-wrap:anywhere;margin:0 0 14px}
 .h-l21q-big{font-size:clamp(26px,8vw,64px);font-weight:800;text-align:center;line-height:1.1;margin:10px 0;overflow-wrap:anywhere}
 .h-l21q-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.h-l21q-row~.h-l21q-row{margin-top:8px}
+.h-l21-form label>select+input{margin-top:5px}
 .h-l21q-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,96px),1fr));gap:8px}
 .h-l21q-tile{border:2px solid var(--ink,#111);background:var(--card-bg,#fff);color:inherit;font:inherit;padding:6px;text-align:center;min-width:0;overflow-wrap:anywhere;cursor:pointer;border-radius:0}
 .h-l21q-tile .e{font-size:34px;display:block;line-height:1.2}
