@@ -223,7 +223,7 @@
         let m, y, mo, d;
         if ((m = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) [y, mo, d] = [+m[1], +m[2], +m[3]];
         else if ((m = /(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/.exec(s))) [d, mo, y] = [+m[1], +m[2], +m[3]];
-        else if ((m = /(1er|\d{1,2})\s+([a-z]+)\.?\s+(\d{4})/.exec(s))) { d = m[1] === '1er' ? 1 : +m[1]; mo = MONTHS.findIndex(x => m[2].startsWith(x.slice(0, 3))) + 1; y = +m[3]; }
+        else if ((m = /(1er|\d{1,2})\s+([a-z]+)\.?\s+(\d{4})/.exec(s))) { d = m[1] === '1er' ? 1 : +m[1]; mo = MONTHS.findIndex(x => m[2].startsWith(x.slice(0, m[2].startsWith('juil') ? 4 : 3))) + 1; y = +m[3]; } // 4 lettres pour « juil » : sur 3, juin passerait devant
         if (!y || !mo || !d) return '';
         const dt = new Date(y, mo - 1, d); return dt.getMonth() === mo - 1 && dt.getDate() === d ? `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
     }

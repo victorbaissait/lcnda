@@ -1993,7 +1993,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-scene-actor.js?v=8" defer></script>
 <script src="assets/js/heritage-scene-series.js?v=9" defer></script>
 <script src="assets/js/heritage-oeuvres.js?v=8" defer></script>
-<script src="assets/js/heritage-oeuvres-fiches.js?v=8" defer></script>
+<script src="assets/js/heritage-oeuvres-fiches.js?v=9" defer></script>
 <script src="assets/js/heritage-oeuvres-types.js?v=3" defer></script>
 <script src="assets/js/heritage-oeuvres-wizard.js?v=9" defer></script>
 <script src="assets/js/heritage-oeuvres-metiers.js?v=7" defer></script>
@@ -2016,7 +2016,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-plus4-core.js?v=3" defer></script>
 <script src="assets/js/heritage-successoral-plus6-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus7-core.js?v=3" defer></script>
-<script src="assets/js/heritage-successoral-plus8-core.js?v=4" defer></script>
+<script src="assets/js/heritage-successoral-plus8-core.js?v=5" defer></script>
 <script src="assets/js/heritage-successoral-plus9-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral.js?v=31" defer></script>
 <script src="assets/js/heritage-successoral-dossiers.js?v=23" defer></script>
@@ -2080,7 +2080,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-atelier-plus3.js?v=8" defer></script><!-- 📜 Atelier, outils en plus (3) : plan, personnes et croquis, rayé / ajout / marge, mots douteux, dictée, relevé comparé, actes jumeaux (lib/atelier_plus3.php) -->
 <script src="assets/js/heritage-atelier-pages-noms-data.js?v=2" defer></script>
 <script src="assets/js/heritage-atelier-pages-noms.js?v=1" defer></script><!-- 📑 Répartir en pages, 👥 renommer / fusionner / séparer / ignorer les personnes repérées (lib/atelier_pages_noms_data.php) -->
-<script src="assets/js/heritage-slideshow.js?v=35" defer></script>
+<script src="assets/js/heritage-slideshow.js?v=36" defer></script>
 <script src="assets/js/heritage-keynote.js?v=43" defer></script>
 <script src="assets/js/heritage-keynote-v5a.js?v=6" defer></script><!-- 🎤 présentation v5a : liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz -->
 <script src="assets/js/heritage-tableur.js?v=21" defer></script>
@@ -2109,7 +2109,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-site-web-avance.js?v=5" defer></script><!-- ✨ site avancé (1re moitié) : grille, blocs avancés, thèmes, clair/sombre, modèles de pages, fil d’Ariane, arbre et frise interactifs, actes, PDF, mur, branches, visionneuse, images légères, verrou des pages -->
 <script src="assets/js/heritage-site-web-v5a.js?v=2" defer></script><!-- 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR -->
 <script src="assets/js/heritage-site-web-avb.js?v=3" defer></script><!-- 🚀 diffusion et qualité : liens, moteurs, langues, hors ligne, visiteurs, auteurs, présentation + télécommande, livre, domaine, ♿ ; 📤 WebDAV/SFTP, journal (lib/website_avance_b.php) -->
-<script src="assets/js/heritage-desk-widgets.js?v=10" defer></script>
+<script src="assets/js/heritage-desk-widgets.js?v=11" defer></script>
 <script src="assets/js/app-signaler.js?v=2" defer></script>
 <script src="assets/js/app-mises-a-jour.js?v=3" defer></script>
 <script src="assets/js/heritage-lot.js?v=14" defer></script>
@@ -2176,7 +2176,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-postcards.js?v=6" defer></script>
 <script src="assets/js/heritage-place-photos.js?v=5" defer></script>
 <script src="assets/js/heritage-dates-feter.js?v=7" defer></script>
-<script src="assets/js/heritage-widgets-nouveaux.js?v=3" defer></script><!-- 🧩 dix nouveaux widgets du tableau de bord : records, nom du jour, ancêtres près d’ici, souvenir, journal, cousinade, budget, colis, compte à rebours, livre (lib/widgets_nouveaux.php) -->
+<script src="assets/js/heritage-widgets-nouveaux.js?v=4" defer></script><!-- 🧩 dix nouveaux widgets du tableau de bord : records, nom du jour, ancêtres près d’ici, souvenir, journal, cousinade, budget, colis, compte à rebours, livre (lib/widgets_nouveaux.php) -->
 <script src="assets/js/heritage-widgets-nouveaux2.js?v=4" defer></script><!-- 🧩 douze widgets de plus : village du jour, signature, lettre, maison, édifice, métier, œuvre, cousin du jour, ce jour-là dans l’histoire, ce mois-ci autrefois, sépultures à visiter, à lire à voir (lib/widgets_nouveaux2.php) -->
 <script src="assets/js/heritage-widgets-nouveaux3.js?v=3" defer></script><!-- 🧩 nouveaux widgets (2ᵉ moitié des 24) : enquêtes, transcription, courriers, visite aux archives, portraits, lieux à photographier, variantes, panier, question aux proches, actes, fiches bientôt montrables, partages (lib/widgets_nouveaux3.php) -->
 <script src="assets/js/heritage-meteo.js?v=30" defer></script>
