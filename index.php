@@ -1495,7 +1495,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-pomodoro.js?v=1" defer></script><!-- 🍅 UN seul Pomodoro : le carré ⏱ Minuteur et le widget ⏳ de l’Atelier montrent le même (genealogie-pomodoro) -->
 <script src="assets/js/app-harmony.js?v=12" defer></script>
 <script src="assets/js/app-fonts.js?v=9" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
-<script src="assets/js/app-ui.js?v=81" defer></script>
+<script src="assets/js/app-ui.js?v=82" defer></script>
 <script src="assets/js/app-menus.js?v=4" defer></script><!-- ⚙ menus d’actions à la carte : « ⚙ Réorganiser ce menu… » au bout de tout ⋯ et clic droit -->
 <script src="assets/js/heritage-cadres.js?v=18" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=6" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->

@@ -87,7 +87,7 @@ echo 'ok';`;
         const open = async key => { await page.evaluate(k => window.LCNDA_EXT.tresors.open(k), key); await page.waitForSelector(`[data-tr-page="${key}"] [data-tr-body] > *`, { timeout: 15000 }); await page.waitForTimeout(500); };
         const body = () => page.$eval('[data-tr-body]', b => b.innerText);
         const shot = async name => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true }); };
-        const pick = async label => { await page.click('[data-tr-page] .page-header [data-tr-export]'); await page.locator('.ui-actmenu .ui-actmenu-i:visible', { hasText: label }).last().click(); };
+        const pick = async label => { await page.click('[data-tr-page] .page-header [data-tr-export]'); const li = page.locator('.ui-actmenu .ui-actmenu-i:visible', { hasText: label }).last(); await li.click({ trial: true }); await li.click({ force: true }); }; // visible et cliquable (trial), puis UN clic : le menu se referme au clic, et Playwright chargé croyait l’avoir manqué
         /** ⤓ Exporter ▾ → la ligne → le fichier téléchargé (nom, taille, début) */
         const download = async label => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }).catch(async e => { throw new Error(e.message + ' — ' + await page.evaluate(() => [...document.querySelectorAll('[class*=toast]')].map(x => x.className + ':' + x.textContent).join(' | ') + ' menus=' + [...document.querySelectorAll('.ui-actmenu')].map(m => m.isConnected + '/' + getComputedStyle(m).display + '/' + m.textContent.slice(0, 80)).join(' ; '))); }), pick(label)]); const f = await dl.path(); const buf = fs.readFileSync(f); return { name: dl.suggestedFilename(), size: buf.length, png: buf.slice(1, 4).toString() === 'PNG' }; };
         const whoSet = async id => { await page.evaluate(v => { const el = document.querySelector('[data-tr-body] form [name="who"]'); window.LCNDA_PICKER.pickerSet(el, v); el.value = String(v); el.dispatchEvent(new Event('change', { bubbles: true })); }, id); await page.waitForTimeout(900); };
@@ -155,7 +155,14 @@ echo 'ok';`;
             const png = await page.evaluate(async () => { const E = window.LCNDA_EXT.tresorEpoque, T = window.LCNDA_EXT.tresors.T, D = await E.prixData(T, 1950, ''); try { return (await T.svgPng(E.prixSvg(T, D, ''), 600)).size; } catch (e) { return 'erreur : ' + e.message + ' ' + E.prixSvg(T, D, '').slice(0, 3000); } });
             assert.ok(Number(png) > 1000, String(png));
             await page.waitForSelector('[data-px-head]'); await page.waitForTimeout(600);
-            const f = await download('PNG').catch(() => download('PNG')); assert.ok(f.png && f.size > 3000, JSON.stringify(f));
+            // on tape l'année et on appuie tout de suite sur Exporter, le doigt reste appuyé le temps d'un vrai clic : l'écran se redessine dessous
+            await page.fill('[data-px-form] [name="y"]', '1949'); await page.waitForTimeout(1200);
+            const box = await page.locator('[data-tr-page] .page-header [data-tr-export]').boundingBox(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+            await page.evaluate(() => { window.__avant = document.querySelector('[data-tr-page] .page-header [data-tr-export]'); }); await page.mouse.down(); await page.waitForFunction(() => !window.__avant.isConnected, null, { timeout: 8000 });
+            await page.waitForSelector('[data-tr-page] .page-header [data-tr-export]'); await page.waitForTimeout(150); await page.mouse.up();
+            await page.waitForSelector('.ui-actmenu .ui-actmenu-i:visible', { timeout: 4000 }); await page.waitForTimeout(400); assert.equal(await page.locator('.ui-actmenu:visible').count(), 1, 'un seul clic suffit, le menu reste ouvert');
+            await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+            const f = await download('PNG'); assert.ok(f.png && f.size > 3000, JSON.stringify(f));
             await shot('prix-des-choses'); await narrow('prix-des-choses');
         });
 

@@ -78,6 +78,13 @@ $dire('base : recherche plein texte, JSON, calculs', $essai(static function () {
     $p->exec("CREATE VIRTUAL TABLE t USING fts5(a, tokenize='unicode61 remove_diacritics 2')"); $p->exec("INSERT INTO t VALUES ('né à Montval')");
     return $p->query("SELECT count(*) || '|' || json_extract('{\"a\":5}','$.a') || '|' || CAST(round(8.6) AS INTEGER) FROM t WHERE t MATCH 'ne'")->fetchColumn();
 }) === '1|5|9'); // (sans sqrt et compagnie : l'app ne les demande jamais à la base, et le SQLite de Windows ne les a pas)
+// SQLite 3.51.0 à 3.53.0 : « y a-t-il une ligne, par l'un OU l'autre index, qui… » s'arrête à la première ligne trouvée, même si elle ne va pas : des fiches manquent
+$dire('base : une recherche n’oublie personne', $essai(static function () {
+    $p = new PDO('sqlite::memory:'); $p->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $p->exec("CREATE TABLE p(id INTEGER PRIMARY KEY); CREATE TABLE f(id INTEGER PRIMARY KEY, a INT, b INT); CREATE TABLE e(id INTEGER PRIMARY KEY, p INT, f INT, n TEXT); CREATE INDEX ep ON e(p); CREATE INDEX ef ON e(f); CREATE INDEX fa ON f(a); CREATE INDEX fb ON f(b)");
+    $p->exec("INSERT INTO p VALUES (1), (2), (3); INSERT INTO f VALUES (1, 1, 2); INSERT INTO e(p, f, n) VALUES (1, NULL, ''), (1, NULL, 'note'), (NULL, 1, '')");
+    return $p->query("SELECT group_concat(id) FROM p WHERE EXISTS(SELECT 1 FROM e WHERE (e.p=p.id OR e.f IN (SELECT id FROM f WHERE a=p.id OR b=p.id)) AND trim(COALESCE(e.n, ''))<>'')")->fetchColumn();
+}) === '1');
 // WAL-reset : un défaut rare de SQLite (deux programmes qui écrivent au même instant), corrigé dans la 3.51.3, la 3.50.7 et la 3.44.6
 $sq = class_exists('SQLite3') ? (string) (SQLite3::version()['versionString'] ?? '') : '';
 $sain = version_compare($sq, '3.51.3', '>=') || (version_compare($sq, '3.50.7', '>=') && version_compare($sq, '3.51', '<')) || (version_compare($sq, '3.44.6', '>=') && version_compare($sq, '3.45', '<'));

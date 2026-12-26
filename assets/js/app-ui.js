@@ -85,6 +85,34 @@
         e.preventDefault(); e.stopImmediatePropagation(); const a = openPop.el._uiFor; closePop(); a?.focus?.();
     }, true);
 
+    /* ═════ Le clic perdu ═════
+     * On tape dans une case, puis on appuie tout de suite sur un bouton : la case prévient (« change »), l'écran se redessine pendant que le
+     * doigt est encore appuyé, le bouton pressé n'existe plus et le navigateur n'envoie AUCUN clic (« il faut cliquer deux fois »).
+     * Au relâché, si le même bouton est revenu (même texte, mêmes données), on clique dessus une fois. S'il y en a plusieurs pareils (une
+     * ligne par personne…), seulement celui qui est sous le doigt et dans la même ligne. Jamais un bouton rouge ni « Supprimer ». */
+    (() => {
+        const SEL = 'button, a[href], summary, [role="button"], [role="menuitem"], [role="tab"]', FIELD = 'input, textarea, select';
+        const sig = b => [b.tagName, b.textContent.trim(), ...[...b.attributes].filter(a => /^(data-|name$|href$|aria-label$|title$|type$)/.test(a.name)).map(a => `${a.name}=${a.value}`).sort()].join('|');
+        const twins = s => [...document.querySelectorAll(SEL)].filter(x => sig(x) === s), row = b => b.parentElement?.textContent.trim() || '';
+        let press = null;
+        document.addEventListener('mousedown', e => {
+            const b = e.button === 0 && document.activeElement?.matches?.(FIELD) ? e.target.closest?.(SEL) : null; press = null;
+            if (!b || b.matches('.danger, :disabled') || /^🗑|supprimer/iu.test(b.textContent.trim())) return;
+            const s = sig(b); press = {b, s, n: twins(s).length, row: row(b), x: e.clientX, y: e.clientY, changed: false, clicked: false};
+        }, true);
+        document.addEventListener('change', e => { if (press && e.target.matches?.(FIELD)) press.changed = true; }, true);
+        document.addEventListener('click', () => { if (press) press.clicked = true; }, true);
+        document.addEventListener('mouseup', e => {
+            const q = press; if (!q?.changed || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 8) return;
+            setTimeout(() => { // le vrai clic, s'il existe, part juste après le relâché
+                if (press === q) press = null; if (q.clicked || q.b.isConnected) return;
+                const l = twins(q.s), under = document.elementFromPoint(e.clientX, e.clientY)?.closest(SEL);
+                const b = q.n === 1 && l.length === 1 ? l[0] : l.find(x => x === under && row(x) === q.row);
+                if (b && !b.disabled && b.getClientRects().length) b.click();
+            });
+        }, true);
+    })();
+
     /* ═════ C1 Cases de recherche ═════ */
     const SEARCH_SEL = 'input[type=search], input[data-ui-search], .search-row > input';
     const fixPlaceholder = inp => { let p = inp.getAttribute('placeholder'); if (/^\s*[🔍🔎]/u.test(p || '')) { p = p.replace(/^\s*[🔍🔎]\ufe0f?\s*/u, ''); inp.setAttribute('placeholder', p); } if (p && /^\s*(rechercher|filtrer)\b/i.test(p)) inp.setAttribute('placeholder', p.replace(/^\s*(rechercher|filtrer)\b/i, 'Chercher')); };

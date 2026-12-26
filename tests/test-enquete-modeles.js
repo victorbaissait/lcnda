@@ -252,7 +252,8 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             assert.notStrictEqual(raw, 'ok', 'fermé sans le mot de passe');
             await q.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.setModule('enquetes'); }, orig);
             await q.waitForSelector('dialog.enqm-unlock[open] [name=pw]', {timeout: 15000});
-            await q.fill('dialog.enqm-unlock [name=pw]', 'pas-le-bon'); await q.keyboard.press('Enter'); await sleep(900);
+            const refus = q.waitForResponse(r => /action=enquete_modeles/.test(r.url()) && r.status() === 422, {timeout: 20000}); // la réponse au faux mot de passe, pas une durée
+            await q.fill('dialog.enqm-unlock [name=pw]', 'pas-le-bon'); await q.keyboard.press('Enter'); await refus; await sleep(400);
             assert.ok(await q.$('dialog.enqm-unlock[open]'), 'faux : la fenêtre reste');
             await q.fill('dialog.enqm-unlock [name=pw]', 'valombre-2026'); await q.keyboard.press('Enter');
             await q.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000});
