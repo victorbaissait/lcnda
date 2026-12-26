@@ -774,7 +774,7 @@ function sa_early(string $action, bool $isWrite, array $payload): void
             }
             json_response(sa_status() + $more);
         }
-        if ($action === 'autobackup_tick') { json_response(sa_tick() + ['to_erase' => function_exists('bdc_expired') ? count(bdc_expired()) : 0]); }
+        if ($action === 'autobackup_tick') { json_response(sa_tick() + ['to_erase' => function_exists('bdc_expired') ? count(bdc_expired()) + count(bdc_restes_meteo()) : 0]); }
         if ($action === 'autobackup_check') {
             $s = sa_clean(['dir' => (string) ($_GET['dir'] ?? '')] + sa_settings());
             $d = sa_check_dir($s, false);

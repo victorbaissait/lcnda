@@ -120,7 +120,16 @@ function bdc_purge(): array
     foreach (bdc_expired() as $b) {
         try { bdc_drop($b); $n++; } catch (Throwable) {}
     }
+    foreach (bdc_restes_meteo() as $f) { if (@unlink($f)) { $n++; } }
     return ['ok' => true, 'erased' => $n];
+}
+
+/** Les paquets météo supprimés ou remplacés (jusqu'à 2,3 Go chacun), gardés un jour pour « ↶ Annuler », et les restes d'une installation coupée. */
+function bdc_restes_meteo(): array
+{
+    $l = [];
+    foreach (['prev', 'removed', '*.tmp'] as $x) { $l = array_merge($l, glob(SHARED_DATA_DIR . "/meteo/meteo-*.sqlite.$x") ?: []); }
+    return array_values(array_filter($l, fn(string $f): bool => (int) @filemtime($f) < time() - 86400));
 }
 
 /** Les bases mises de côté qui ont dépassé leurs 30 jours : une lecture, pour n’envoyer « databases_purge » que s’il y a à effacer. */

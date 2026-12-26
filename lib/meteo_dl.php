@@ -75,6 +75,7 @@ function meteo_dl_start(array $data): array
     $kind = (string) ($data['kind'] ?? '');
     $info = meteo_dl_info(); $p = ((array) $info['packs'])[$kind] ?? null;
     if (!$p) { throw new RuntimeException(i18n_t('Ce pack n’est pas encore en ligne.')); }
+    foreach (['.prev', '.removed'] as $x) { @unlink(meteo_pack_dir() . "/meteo-$kind.sqlite$x"); } // l'ancien, déjà remplacé ou supprimé, ne prend plus la place du nouveau
     $r = meteo_pack_begin(['size' => $p['size']]);
     file_put_contents(substr(meteo_upload_path($r['id']), 0, -5) . '.dl', json_encode(['kind' => $kind, 'parts' => $p['parts']]));
     return ['id' => $r['id'], 'size' => $p['size'], 'kind' => $kind];

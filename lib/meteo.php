@@ -1108,7 +1108,7 @@ function meteo_pack_finish(array $data): array
             $t = null;
         } catch (Throwable) { @unlink($tmp); throw new RuntimeException('Le pack ne peut pas être lu : rien n’a été installé.'); }
         $hadPrev = false;
-        if (is_file($target)) { @unlink($target . '.prev'); $hadPrev = @rename($target, $target . '.prev'); }
+        if (is_file($target)) { @unlink($target . '.prev'); $hadPrev = @rename($target, $target . '.prev'); @touch($target . '.prev'); }
         if (!@rename($tmp, $target)) { @unlink($tmp); if ($hadPrev) { @rename($target . '.prev', $target); } throw new RuntimeException('Pack impossible à ranger.'); }
         @unlink($target . '.removed');
         return ['kind' => $kind, 'stations' => (int) ($h['stations'] ?? 0), 'had_prev' => $hadPrev, 'size' => (int) filesize($target)];
@@ -1135,6 +1135,7 @@ function meteo_pack_remove(array $data): array
     if (!is_file($target)) { throw new RuntimeException('Ce pack n’est pas dans le dossier des données (le socle livré avec l’app ne se supprime pas).'); }
     @unlink($target . '.removed');
     if (!@rename($target, $target . '.removed')) { throw new RuntimeException('Pack impossible à retirer.'); }
+    @touch($target . '.removed'); // gardé un jour pour « ↶ Annuler », puis effacé au démarrage : bdc_restes_meteo()
     return ['kind' => $kind];
 }
 

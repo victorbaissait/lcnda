@@ -78,6 +78,18 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /installé/.test(x.textContent)).querySelector('button').click()); await sleep(800);
             assert.strictEqual((await api('meteo_status')).installed, false, '↶ Annuler');
         });
+        await t('un paquet supprimé ou remplacé ne reste pas sur le disque : un jour pour « ↶ Annuler », puis effacé au démarrage', async () => {
+            const dossier = path.join(tmp, 'meteo'), la = x => fs.existsSync(path.join(dossier, 'meteo-complet.sqlite' + x)), vieux = x => fs.utimesSync(path.join(dossier, 'meteo-complet.sqlite' + x), 1, 1);
+            const pose = async () => { const s = await post('meteo_dl_start', {kind: 'complet'}); while (!(await post('meteo_dl_step', {id: s.id})).done); const r = await post('meteo_pack_finish', {id: s.id}); assert.strictEqual(r.kind, 'complet', JSON.stringify(r)); };
+            await pose(); vieux(''); await post('meteo_pack_remove', {kind: 'complet'}); assert.ok(la('.removed') && !la(''));
+            assert.strictEqual((await api('autobackup_tick')).to_erase, 0, 'supprimé à l’instant : encore là, même si le paquet était installé depuis longtemps');
+            await post('meteo_pack_restore', {kind: 'complet'}); assert.ok(la('') && !la('.removed'), '↶ Annuler le remet');
+            vieux(''); await pose(); assert.ok(la('.prev'), 'l’ancien est gardé'); assert.strictEqual((await api('autobackup_tick')).to_erase, 0);
+            vieux('.prev'); fs.writeFileSync(path.join(dossier, 'meteo-complet.sqlite.0a1b2c3d.tmp'), 'x'); vieux('.0a1b2c3d.tmp');
+            assert.strictEqual((await api('autobackup_tick')).to_erase, 2); assert.strictEqual((await post('databases_purge')).erased, 2);
+            assert.ok(la('') && !la('.prev') && !la('.0a1b2c3d.tmp'), 'le paquet en place reste'); assert.strictEqual((await api('meteo_status')).installed, true);
+            await post('meteo_pack_remove', {kind: 'complet'}); await post('meteo_dl_start', {kind: 'complet'}); assert.ok(!la('.removed'), 'une nouvelle installation libère la place d’abord');
+        });
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });
     } finally { await browser.close(); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); }
     console.log(fails ? `${fails} essai(s) en échec` : 'La météo en un bouton marche.');
