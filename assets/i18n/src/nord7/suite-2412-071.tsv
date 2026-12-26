@@ -2227,7 +2227,7 @@ Tes dépouillements, visites d’archives, pistes et battues s’afficheront ici
 C’était hier ¦ Það var í gær
 C’était il y a {n} jours ¦ Það var fyrir {n} dögum
 Pas en consultation : une cousinade contient les adresses des vivants. ¦ Ekki í skoðunarham: ættarmót inniheldur heimilisföng lifandi fólks.
-Aucune cousinade à venir : la dernière est passée. ¦ Ekkert ættarmót framundan: það síðasta er liðið.
+Aucune cousinade à venir : la dernière est passée. ¦ Ekkert ættarmót fram undan: það síðasta er liðið.
 Aucune cousinade en préparation. ¦ Ekkert ættarmót í undirbúningi.
 🎉 Organiser une cousinade ¦ 🎉 Skipuleggja ættarmót
 Date pas encore fixée ¦ Dagsetning ekki ákveðin enn
@@ -2236,7 +2236,7 @@ Ouvrir la cousinade ¦ Opna ættarmótið
 {spent} sur {planned} ¦ {spent} af {planned}
 prévu : pas encore réglé (crayon ✎) ¦ áætlað: ekki stillt enn (blýantur ✎)
 Dépensé sur prévu ¦ Eytt af áætluðu
-Dépassé de {m} ¦ Yfir um {m}
+Dépassé de {m} ¦ {m} umfram áætlun
 Reste {m} ¦ {m} eftir
 Le Budget de recherche ¦ Rannsóknarfjárhagurinn
 Aucune dépense notée en {month}. ¦ Engin útgjöld skráð í {month}.
@@ -2250,7 +2250,7 @@ Aucun colis préparé, envoyé ni reçu pour l’instant. ¦ Engir pakkar útbú
 « 📦 Mettre dans un colis » se trouve dans le ⋯ d’un album, d’un recueil ou d’une fiche. ¦ „📦 Setja í pakka“ er í ⋯ albúms, safnrits eða spjalds.
 📦 Les colis ¦ 📦 Pakkar
 Ouvrir les colis ¦ Opna pakka
-Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ Ég skil ekki þessa dagsetningu: skrifaðu til dæmis „14. júlí 2027“ eða „14/07/2027“.
+Je ne comprends pas cette date : écris par exemple « 14 juillet 2027 » ou « 14/07/2027 ». ¦ Ég skil ekki þessa dagsetningu: skrifaðu til dæmis „14 juillet 2027“ eða „14/07/2027“.
 Aucune date réglée : choisis-la avec le crayon ✎. ¦ Engin dagsetning stillt: veldu hana með blýantinum ✎.
 La même date que le compte à rebours du bureau. ¦ Sama dagsetning og niðurtalningin á skjáborðinu.
 La même date que le widget du bureau ¦ Sama dagsetning og græjan á skjáborðinu
@@ -2282,8 +2282,8 @@ Quel livre ¦ Hvaða bók
 {n} pages faites ¦ {n} síður tilbúnar
 {n} chapitre vide ¦ {n} auður kafli
 {n} chapitres vides ¦ {n} auðir kaflar
-{n} photo à trouver ¦ {n} ljósmynd til að finna
-{n} photos à trouver ¦ {n} ljósmyndir til að finna
+{n} photo à trouver ¦ {n} ljósmynd sem á eftir að finna
+{n} photos à trouver ¦ {n} ljósmyndir sem á eftir að finna
 La plus longue vie, la plus grande fratrie, le plus jeune marié, le plus âgé au mariage, le plus grand écart d’âge dans un couple ; « vérifier » ouvre la fiche. Sans les vivants ni les fiches confidentielles. ¦ Lengsta ævin, stærsti systkinahópurinn, lægsti og hæsti aldur við giftingu, mesti aldursmunur hjóna; „athuga“ opnar spjaldið. Án lifandi fólks og trúnaðarspjalda.
 Un nom de ton arbre chaque jour : combien le portent, où, de quand à quand, ses variantes ; ↻ pour un autre. Réglages : noms à exclure, nombre de porteurs. ¦ Eitt eftirnafn úr ættartrénu þínu á dag: hversu margir bera það, hvar, á hvaða tímabili, afbrigði þess; ↻ fyrir annað. Stillingar: nöfn sem á að útiloka, fjöldi handhafa.
 📍 Ancêtres près d’ici ¦ 📍 Forfeður í nágrenninu
@@ -2301,7 +2301,7 @@ Les colis à envoyer, envoyés et reçus. Jamais montré aux invités ni en cons
 ⏳ Compte à rebours ¦ ⏳ Niðurtalning
 Les jours avant une date : la même que le compte à rebours du bureau, ou une date à lui. ¦ Dagarnir fram að dagsetningu: þeirri sömu og í niðurtalningunni á skjáborðinu, eða sérstakri dagsetningu.
 📖 Mon livre de famille : où j’en suis ¦ 📖 Ættarbókin mín: staðan
-Les pages faites, les chapitres vides et les photos à trouver d’un livre de l’atelier de mise en page. ¦ Síður tilbúnar, auðir kaflar og ljósmyndir til að finna í bók úr uppsetningarvinnustofunni.
+Les pages faites, les chapitres vides et les photos à trouver d’un livre de l’atelier de mise en page. ¦ Tilbúnar síður, auðir kaflar og ljósmyndir sem á eftir að finna í bók úr uppsetningarvinnustofunni.
 La plus longue vie ¦ Lengsta ævin
 Le plus jeune marié ou la plus jeune mariée ¦ Yngsti brúðgumi eða yngsta brúður
 Le plus âgé ou la plus âgée au mariage ¦ Elsti eða elsta við giftingu
@@ -2329,7 +2329,7 @@ Fiche du village ¦ Spjald þorpsins
 Une commune chaque jour parmi {n}. ¦ Eitt sveitarfélag á dag af {n}.
 Le village du jour ¦ Þorp dagsins
 Seulement les communes où ont vécu au moins ¦ Aðeins sveitarfélög þar sem bjuggu að minnsta kosti
-✓ les grands villages de la famille d’abord · ✗ les hameaux d’un seul acte ne passent plus ¦ ✓ stóru þorp ættarinnar birtast fyrst · ✗ smáþorp með aðeins einni skrá birtast ekki lengur
+✓ les grands villages de la famille d’abord · ✗ les hameaux d’un seul acte ne passent plus ¦ ✓ stóru þorp ættarinnar birtast fyrst · ✗ smáþorp með aðeins einu skjali birtast ekki lengur
 Aucune signature relevée pour l’instant. ¦ Engin undirskrift skráð enn sem komið er.
 Ouvre l’image d’un acte et clique « ＋ Identifier une signature ». ¦ Opnaðu mynd af skjali og smelltu á „＋ Bera kennsl á undirskrift“.
 ✍️ Les signatures ¦ ✍️ Undirskriftir
@@ -2373,11 +2373,11 @@ Un cousin chaque jour parmi {n}. ¦ Einn frændi á dag af {n}.
 Le cousin du jour ¦ Frændi dagsins
 Le lien est compté depuis la personne de départ de l’arbre. ¦ Skyldleikinn er talinn frá upphafsmanneskju ættartrésins.
 Les données « Grands événements et dates » ne sont pas là. ¦ Gögnin „Stórir atburðir og dagsetningar“ eru ekki hér.
-Les jours célèbres sont éteints dans Réglages → 🎡 Le monde du village. ¦ Frægir dagar eru slökktir í Stillingar → 🎡 Heimur þorpsins.
+Les jours célèbres sont éteints dans Réglages → 🎡 Le monde du village. ¦ Slökkt er á frægum dögum í Stillingar → 🎡 Heimur þorpsins.
 Les rallumer ¦ Kveiktu á þeim aftur
 Les données « Grands événements et dates » ne sont pas installées. ¦ Gögnin „Stórir atburðir og dagsetningar“ eru ekki uppsett.
 Elles viennent avec l’app : Listes → Données → 🌍 Grands événements et dates. ¦ Þau fylgja forritinu: Listar → Gögn → 🌍 Stórir atburðir og dagsetningar.
-Personne de la famille n’est daté de ce temps-là. ¦ Enginn í fjölskyldunni er dagsettur frá þessum tíma.
+Personne de la famille n’est daté de ce temps-là. ¦ Enginn í fjölskyldunni er með dagsetningu frá þessum tíma.
 🌍 Ce jour-là dans l’histoire ¦ 🌍 Þennan dag í sögunni
 Rien de connu un {day} : le plus proche. ¦ Ekkert þekkt þann {day}: sýnt er það sem næst er.
 Source : « Le monde autour » et Wikidata (CC0), données livrées avec l’app. ¦ Heimild: „Heimurinn í kring“ og Wikidata (CC0), gögn sem fylgja forritinu.
@@ -2394,7 +2394,7 @@ Sur la page d’une personne, bloc « Sépulture » : le cimetière, l’emplace
 {name} : {n} ans de sa mort, {when} ¦ {name}: {n} ár frá andláti, {when}
 🪦 Sépultures à visiter ¦ 🪦 Grafir til að heimsækja
 Toussaint {when} ¦ Allraheilagramessa {when}
-Ni Toussaint ni anniversaire de décès dans les {n} prochains jours (Toussaint {when}). ¦ Hvorki allraheilagramessa né ártíð andláts á næstu {n} dögum (Allraheilagramessa {when}).
+Ni Toussaint ni anniversaire de décès dans les {n} prochains jours (Toussaint {when}). ¦ Hvorki allraheilagramessa né ártíð á næstu {n} dögum (allraheilagramessa {when}).
 Sépultures à visiter ¦ Grafir til að heimsækja
 Prévenir à l’avance de ¦ Minna á með þessum fyrirvara
 ✓ le temps de prévoir la visite · ✗ plus la durée est longue, plus la liste l’est aussi ¦ ✓ tími til að skipuleggja heimsóknina · ✗ því lengra tímabil, því lengri listi
@@ -2404,7 +2404,7 @@ Aucun livre, aucune revue ni aucun documentaire dans ta liste pour l’instant. 
 📚 Revues, livres et documentaires ¦ 📚 Tímarit, bækur og heimildarmyndir
 Les lettres, cartes et télégrammes des médias ¦ Bréf, kort og skeyti í miðlunum
 Les lettres du mois gardées (Lettres de famille) ¦ Geymd bréf mánaðarins (Fjölskyldubréf)
-Cousins germains et plus loin ¦ Systkinabörn og lengra
+Cousins germains et plus loin ¦ Systkinabörn og fjarskyldari
 Cousins issus de germains et plus loin ¦ Þremenningar og fjarskyldari
 Toute la parenté (oncles, neveux…) ¦ Öll ættin (föður- og móðursystkini, bróður- og systurbörn…)
 Une commune de ton arbre chaque jour : combien de personnes de la famille y ont vécu, de quand à quand ; ↗ la fiche du village, ↻ pour une autre. ¦ Eitt sveitarfélag úr ættartrénu þínu á dag: hversu margir úr fjölskyldunni bjuggu þar og á hvaða tímabili; ↗ spjald þorpsins, ↻ fyrir annað.
@@ -2421,24 +2421,24 @@ Une création au hasard : un tableau, un morceau, un livre, une recette… (Tout
 Une personne éloignée de ton arbre et votre lien de parenté, en une phrase ; ⚖️ Comparer ouvre le lien entre vous deux. ¦ Fjarskyldur einstaklingur úr ættartrénu þínu og skyldleiki ykkar, í einni setningu; ⚖️ Bera saman opnar tengslin milli ykkar tveggja.
 Un grand événement de ce jour (Grands événements et dates) et qui de la famille vivait alors. ¦ Stór atburður þessa dags („Stórir atburðir og dagsetningar“) og hver úr ættinni var þá á lífi.
 Les travaux, la saison, le dicton, les fêtes et les foires de ce mois, d’après « L’almanach de l’année ». ¦ Verkin, árstíðin, málshátturinn, hátíðirnar og markaðirnir þessa mánaðar, samkvæmt „Almanaki ársins“.
-Les tombes notées, avec la Toussaint ou un anniversaire de décès qui approche ; la durée se règle avec le crayon ✎. ¦ Skráðar grafir, með allraheilagramessu eða ártíð andláts sem nálgast; tímabilið er stillt með blýantinum ✎.
+Les tombes notées, avec la Toussaint ou un anniversaire de décès qui approche ; la durée se règle avec le crayon ✎. ¦ Skráðar grafir, með allraheilagramessu eða ártíð sem nálgast; tímabilið er stillt með blýantinum ✎.
 📚 À lire, à voir ¦ 📚 Til að lesa, til að horfa á
 Le prochain livre, la prochaine revue ou le prochain documentaire de ta liste « Revues, livres et documentaires ». Jamais en consultation. ¦ Næsta bók, næsta tímarit eða næsta heimildarmynd á listanum þínum „Tímarit, bækur og heimildarmyndir“. Aldrei í skoðunarham.
 Forteresse ¦ Virki
 Manoir ¦ Setur
 Maison forte ¦ Virkishús
-Motte castrale ¦ Hæðarvirki
+Motte castrale ¦ Kastalahóll
 Collégiale ¦ Kollegíukirkja
 Cathédrale ¦ Dómkirkja
 Basilique ¦ Basilíka
 Prieuré ¦ Príorsklaustur
 Monastère ¦ Klaustur
 Commanderie ¦ Riddarasetur
-Temple ¦ Musteri
+Temple ¦ Mótmælendakirkja
 Mosquée ¦ Moska
 =personne de la famille ¦ ættingi|ættingjar
-=personne de la famille vivait alors ¦ var á lífi þá|voru á lífi þá
-=personne notée (seigneur, curé…) ¦ skráð persóna (herra, prestur …)|skráðar persónur (herrar, prestar …)
+=personne de la famille vivait alors ¦ ættingi var á lífi þá|ættingjar voru á lífi þá
+=personne notée (seigneur, curé…) ¦ skráður einstaklingur (lénsherra, prestur …)|skráðir einstaklingar (lénsherrar, prestar …)
 =recensement ¦ manntal|manntöl
 # widgets-nouveaux3
 🕵️ Mes enquêtes en cours ¦ 🕵️ Athuganirnar mínar í gangi
@@ -2449,7 +2449,7 @@ Aucune enquête ouverte pour l’instant. ¦ Engin opin athugun enn sem komið e
 ↗ Les enquêtes ¦ ↗ Athuganir
 {n} piste ¦ {n} vísbending
 {n} pistes ¦ {n} vísbendingar
-🧾 Transcription à reprendre ¦ 🧾 Uppskrift til að halda áfram
+🧾 Transcription à reprendre ¦ 🧾 Uppskrift til að halda áfram með
 La dernière transcription d’acte laissée en cours, ce qui est déjà écrit, et « ▶ Reprendre ». Jamais pour un invité ni en consultation. ¦ Síðasta uppskrift skjals sem var skilin eftir ókláruð, það sem þegar er skrifað, og „▶ Halda áfram“. Aldrei fyrir gest né í skoðunarham.
 Aucune transcription d’acte en cours. ¦ Engin uppskrift skjals í gangi.
 Une transcription commencée et pas finie revient ici. ¦ Uppskrift sem byrjað var á en ekki lokið við birtist hér.
@@ -2460,7 +2460,7 @@ Une transcription commencée et pas finie revient ici. ¦ Uppskrift sem byrjað 
 {n} zones sur l’image ¦ {n} svæði á myndinni
 Encore {n} autre transcription en cours. ¦ Enn {n} önnur uppskrift í gangi.
 Encore {n} autres transcriptions en cours. ¦ Enn {n} aðrar uppskriftir í gangi.
-📬 Réponses attendues ¦ 📬 Svör sem bíða
+📬 Réponses attendues ¦ 📬 Svör sem beðið er eftir
 Les courriers du Registre de courriers envoyés sans réponse, avec le nombre de jours d’attente. Jamais pour un invité ni en consultation. ¦ Bréf úr Bréfaskránni sem hafa verið send án svars, með fjölda daga sem beðið hefur verið. Aldrei fyrir gest né í skoðunarham.
 Destinataire ? ¦ Viðtakandi?
 à relancer ¦ til eftirfylgni
@@ -2473,7 +2473,7 @@ Aucune visite d’archives prévue. ¦ Engin heimsókn í skjalasafn skipulögð
 {n} visites préparées n’ont pas encore de date. ¦ {n} undirbúnar heimsóknir eru enn án dagsetningar.
 {n} cote à voir ¦ {n} safnmark til að skoða
 {n} cotes à voir ¦ {n} safnmörk til að skoða
-{n} déjà vue ¦ {n} þegar skoðuð
+{n} déjà vue ¦ {n} þegar skoðað
 {n} déjà vues ¦ {n} þegar skoðuð
 Puis {n} autre visite prévue. ¦ Því næst {n} önnur heimsókn skipulögð.
 Puis {n} autres visites prévues. ¦ Því næst {n} aðrar heimsóknir skipulagðar.
@@ -2484,13 +2484,13 @@ Pas encore d’ancêtres directs dans l’arbre. ¦ Engir beinir forfeður í æ
 Il faut une personne de départ et ses parents. ¦ Það þarf upphafsmanneskju og foreldra hennar.
 Tous tes ancêtres directs ont un portrait. Bravo ! ¦ Allir beinu forfeður þínir eru með portrett. Vel gert!
 {n} ancêtres directs sur {all} sans portrait. ¦ {n} af {all} beinum forfeðrum án portretts.
-📷 Lieux à photographier ¦ 📷 Staðir til að mynda
+📷 Lieux à photographier ¦ 📷 Staðir til að ljósmynda
 Les lieux de tes ancêtres directs sans aucune image, du plus proche de chez toi au plus loin (✎ : ta commune ou un lieu). ¦ Staðir beinu forfeðra þinna án nokkurrar myndar, frá þeim sem er næst heimili þínu til þess fjarlægasta (✎: sveitarfélagið þitt eða staður).
 Aucun lieu d’ancêtre direct sans image. ¦ Enginn staður beins forföður er án myndar.
 Les lieux viennent des naissances, mariages et décès de tes ancêtres directs. ¦ Staðirnir koma úr fæðingum, giftingum og andlátum beinu forfeðra þinna.
 Du plus proche au plus loin de {c} ¦ Raðað eftir fjarlægð frá {c}
-{n} lieu à moins de 20 km de {c} ¦ {n} staður í innan við 20 km frá {c}
-{n} lieux à moins de 20 km de {c} ¦ {n} staðir í innan við 20 km frá {c}
+{n} lieu à moins de 20 km de {c} ¦ {n} staður í innan við 20 km fjarlægð frá {c}
+{n} lieux à moins de 20 km de {c} ¦ {n} staðir í innan við 20 km fjarlægð frá {c}
 # widgets-nouveaux3
 « {city} » n’est pas un lieu placé sur la carte : les lieux sont rangés par ancêtre, du plus proche au plus lointain. ¦ „{city}“ er ekki staður á kortinu: staðir eru flokkaðir eftir forföðurum, frá þeim næsta til þess fjarlægasta.
 Rangés par ancêtre, du plus proche au plus lointain (choisis « chez moi » avec le crayon ✎ pour les distances). ¦ Flokkað eftir forföðurum, frá þeim næsta til þess fjarlægasta (veldu „heima“ með blýantinum ✎ fyrir vegalengdir).
