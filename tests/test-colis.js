@@ -273,7 +273,9 @@ echo json_encode(['jeanne' => $jid]);`);
             await pk.goto(B.base); await ready(pk);
             await pk.waitForFunction(() => document.body.classList.contains('is-kiosk'), null, {timeout: 20000});
             await pk.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.id = 'kf'; i.hidden = true; document.body.appendChild(i); i.addEventListener('change', () => window.LCNDA_EXT.colis.openFiles(i.files)); });
-            await pk.setInputFiles('#kf', parts[1]);
+            // une part avec une photo entière : selon le PHP, les photos d'essai pèsent plus ou moins, et la 2e part peut n'avoir qu'un morceau
+            const entiere = parts.find(p => /f\/m\d+\.jpg(?!\.p)/.test(fs.readFileSync(p, 'latin1'))); assert.ok(entiere, 'une part avec une photo entière');
+            await pk.setInputFiles('#kf', entiere);
             await pk.waitForSelector('dialog.cl-recv', {timeout: 30000});
             const txt = await pk.$eval('dialog.cl-recv', d => d.textContent);
             assert.ok(/Mode consultation/.test(txt) && /Il manque/.test(txt), txt.slice(0, 300));
