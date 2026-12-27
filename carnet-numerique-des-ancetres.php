@@ -236,7 +236,7 @@
                     <h3>macOS</h3>
                     <p class="presentation-os-req">macOS 13 Ventura ou plus récent</p>
                     <div class="presentation-os-group">
-                        <a class="button" href="download/LCNDA-0.12.0-mac-arm64.dmg"><span>Mac Apple Silicon<small>M1, M2, M3, M4… · 852 Mo</small></span><span aria-hidden="true">↓</span></a>
+                        <a class="button" href="download/LCNDA-0.12.0-mac-arm64.dmg"><span>Mac Apple Silicon<small>M1, M2, M3, M4… · 853 Mo</small></span><span aria-hidden="true">↓</span></a>
                         <a class="button secondary" href="download/LCNDA-0.12.0-mac-x64.dmg"><span>Mac Intel<small>Modèles 2017 et après · 859 Mo</small></span><span aria-hidden="true">↓</span></a>
                     </div>
                     <p class="presentation-os-help">Votre Mac : menu Pomme → À propos de ce Mac → « Puce » (Apple Silicon) ou « Processeur » (Intel). Ouvrez le fichier .dmg et glissez LCNDA dans Applications.</p>
@@ -249,7 +249,7 @@
                         <a class="button" href="download/LCNDA-0.12.0-windows-x64.exe"><span>Windows 10 / 11<small>64 bits · 814 Mo</small></span><span aria-hidden="true">↓</span></a>
                         <a class="button secondary" href="download/LCNDA-0.12.0-windows-x64-portable.exe"><span>Version portable<small>Sans installation, sur une clé USB · 814 Mo</small></span><span aria-hidden="true">↓</span></a>
                     </div>
-                    <p class="presentation-os-help">Lancez le fichier et suivez l'installation. Le composant Microsoft Visual C++ nécessaire est installé automatiquement s'il manque. Version portable : mettez-la sur la clé avec, à côté, un fichier vide nommé <code>portable.txt</code> ; toutes vos données restent alors sur la clé.</p>
+                    <p class="presentation-os-help">Lancez le fichier et suivez l'installation. Le composant Microsoft Visual C++ nécessaire est installé automatiquement s'il manque ou s'il est trop ancien. Version portable : mettez-la sur la clé avec, à côté, un fichier vide nommé <code>portable.txt</code> ; toutes vos données restent alors sur la clé.</p>
                 </article>
 
                 <article class="presentation-os presentation-os-linux">
@@ -258,12 +258,12 @@
                     <div class="presentation-os-groups">
                         <div class="presentation-os-group">
                             <strong>PC Intel ou AMD</strong>
-                            <a class="button" href="download/LCNDA-0.12.0-linux-x86_64.AppImage"><span>AppImage<small>Toutes distributions · 853 Mo</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button" href="download/LCNDA-0.12.0-linux-x86_64.AppImage"><span>AppImage<small>Toutes distributions · 832 Mo</small></span><span aria-hidden="true">↓</span></a>
                             <a class="button secondary" href="download/LCNDA-0.12.0-linux-amd64.deb"><span>Paquet .deb<small>Ubuntu, Debian, Mint · 785 Mo</small></span><span aria-hidden="true">↓</span></a>
                         </div>
                         <div class="presentation-os-group">
                             <strong>Processeur ARM (Raspberry Pi…)</strong>
-                            <a class="button" href="download/LCNDA-0.12.0-linux-arm64.AppImage"><span>AppImage ARM<small>Toutes distributions · 855 Mo</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button" href="download/LCNDA-0.12.0-linux-arm64.AppImage"><span>AppImage ARM<small>Toutes distributions · 833 Mo</small></span><span aria-hidden="true">↓</span></a>
                             <a class="button secondary" href="download/LCNDA-0.12.0-linux-arm64.deb"><span>Paquet .deb ARM<small>Raspberry Pi OS, Ubuntu, Debian · 780 Mo</small></span><span aria-hidden="true">↓</span></a>
                         </div>
                     </div>
@@ -1004,7 +1004,7 @@
             <div class="presentation-callout">
                 <strong>Premier lancement</strong>
                 <div>
-                    <p>Cette version bêta n'est pas encore signée. <b>Sur Mac</b>, si l'ouverture est bloquée : Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ». <b>Sur Windows</b>, à l'écran « Windows a protégé votre ordinateur » : « Informations complémentaires » → « Exécuter quand même ».</p>
+                    <p>Cette version bêta n'est pas encore signée. <b>Sur Mac</b>, si l'ouverture est bloquée : fermez le message (sans choisir la corbeille), puis Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ». <b>Sur Windows</b>, à l'écran « Windows a protégé votre ordinateur » : « Informations complémentaires » → « Exécuter quand même ».</p>
                     <p>Pour vérifier qu'un fichier n'a pas été modifié, comparez son empreinte avec la liste <a href="download/SHA256SUMS.txt">SHA256SUMS.txt</a>.</p>
                 </div>
             </div>

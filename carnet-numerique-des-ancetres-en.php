@@ -234,7 +234,7 @@
                     <h3>macOS</h3>
                     <p class="presentation-os-req">macOS 13 Ventura or later</p>
                     <div class="presentation-os-group">
-                        <a class="button" href="download/LCNDA-0.12.0-mac-arm64.dmg"><span>Mac Apple Silicon<small>M1, M2, M3, M4… · 852 MB</small></span><span aria-hidden="true">↓</span></a>
+                        <a class="button" href="download/LCNDA-0.12.0-mac-arm64.dmg"><span>Mac Apple Silicon<small>M1, M2, M3, M4… · 853 MB</small></span><span aria-hidden="true">↓</span></a>
                         <a class="button secondary" href="download/LCNDA-0.12.0-mac-x64.dmg"><span>Mac Intel<small>2017 models and later · 859 MB</small></span><span aria-hidden="true">↓</span></a>
                     </div>
                     <p class="presentation-os-help">Which Mac do you have? Apple menu → About This Mac → “Chip” (Apple Silicon) or “Processor” (Intel). Open the .dmg file and drag LCNDA into Applications.</p>
@@ -247,7 +247,7 @@
                         <a class="button" href="download/LCNDA-0.12.0-windows-x64.exe"><span>Windows 10 / 11<small>64-bit · 814 MB</small></span><span aria-hidden="true">↓</span></a>
                         <a class="button secondary" href="download/LCNDA-0.12.0-windows-x64-portable.exe"><span>Portable version<small>No installation, on a USB stick · 814 MB</small></span><span aria-hidden="true">↓</span></a>
                     </div>
-                    <p class="presentation-os-help">Run the file and follow the installer. The required Microsoft Visual C++ component is installed automatically if it is missing. Portable version: put it on the USB stick with an empty file named <code>portable.txt</code> next to it; all your data then stays on the stick.</p>
+                    <p class="presentation-os-help">Run the file and follow the installer. The required Microsoft Visual C++ component is installed automatically if it is missing or too old. Portable version: put it on the USB stick with an empty file named <code>portable.txt</code> next to it; all your data then stays on the stick.</p>
                 </article>
 
                 <article class="presentation-os presentation-os-linux">
@@ -256,12 +256,12 @@
                     <div class="presentation-os-groups">
                         <div class="presentation-os-group">
                             <strong>Intel or AMD PC</strong>
-                            <a class="button" href="download/LCNDA-0.12.0-linux-x86_64.AppImage"><span>AppImage<small>All distributions · 853 MB</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button" href="download/LCNDA-0.12.0-linux-x86_64.AppImage"><span>AppImage<small>All distributions · 832 MB</small></span><span aria-hidden="true">↓</span></a>
                             <a class="button secondary" href="download/LCNDA-0.12.0-linux-amd64.deb"><span>.deb package<small>Ubuntu, Debian, Mint · 785 MB</small></span><span aria-hidden="true">↓</span></a>
                         </div>
                         <div class="presentation-os-group">
                             <strong>ARM processor (Raspberry Pi…)</strong>
-                            <a class="button" href="download/LCNDA-0.12.0-linux-arm64.AppImage"><span>ARM AppImage<small>All distributions · 855 MB</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button" href="download/LCNDA-0.12.0-linux-arm64.AppImage"><span>ARM AppImage<small>All distributions · 833 MB</small></span><span aria-hidden="true">↓</span></a>
                             <a class="button secondary" href="download/LCNDA-0.12.0-linux-arm64.deb"><span>ARM .deb package<small>Raspberry Pi OS, Ubuntu, Debian · 780 MB</small></span><span aria-hidden="true">↓</span></a>
                         </div>
                     </div>
@@ -1002,7 +1002,7 @@
             <div class="presentation-callout">
                 <strong>First launch</strong>
                 <div>
-                    <p>This beta version is not signed yet. <b>On a Mac</b>, if opening is blocked: System Settings → Privacy &amp; Security → “Open Anyway”. <b>On Windows</b>, on the “Windows protected your PC” screen: “More info” → “Run anyway”.</p>
+                    <p>This beta version is not signed yet. <b>On a Mac</b>, if opening is blocked: close the message (don’t choose the Trash), then System Settings → Privacy &amp; Security → “Open Anyway”. <b>On Windows</b>, on the “Windows protected your PC” screen: “More info” → “Run anyway”.</p>
                     <p>To check that a file has not been altered, compare its checksum with the list in <a href="download/SHA256SUMS.txt">SHA256SUMS.txt</a>.</p>
                 </div>
             </div>

@@ -580,12 +580,12 @@ svg.querySelectorAll('[data-k]').forEach(function(el){if(el.getAttribute('data-k
     };
 
     /* ═════════ Branchement ═════════ */
-    /** un dessin remplacé prend le thème avant d'être peint : la barre ▶ en pose un neuf à chaque image, et attendre l'image d'après le ferait clignoter en blanc, une fois sur deux, en sombre */
+    /** un dessin remplacé prend le thème avant d'être peint : la barre ▶ en pose un neuf à chaque image, et attendre l'image d'après montrerait tout le mouvement en clair, en sombre (d'où lcndaImmediate : app-observateurs.js) */
     const atOnce = recs => {
         for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1 && n.tagName.toLowerCase() === 'svg' && n.isConnected && n.matches(DIAGRAM_SVG) && !n.parentElement.closest('svg') && !n.closest(OFF)) { try { themeSvg(n, resolved()); } catch (e) { console.error(e); } }
         later();
     };
-    new MutationObserver(atOnce).observe(document.documentElement, {childList: true, subtree: true});
+    new MutationObserver(atOnce).observe(document.documentElement, {childList: true, subtree: true, lcndaImmediate: true});
     new MutationObserver(() => applyAll(true)).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     window.addEventListener('storage', e => { if (e.key === KEY || e.key === SKEY) { applyAll(true); syncControls(); } });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyAll(true), {once: true}); else applyAll(true);

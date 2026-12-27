@@ -102,6 +102,7 @@ const ko = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.round(n / 
             assert.ok(r.json?.people?.length > 0, 'la recherche phonétique trouve des Martin');
             r = await S.timed('quick_search', { q: 'pierre mar' }); note('API', '⌘K recherche rapide', r.ms, 'usuel');
             r = await S.timed('picker_search', { kind: 'person', q: 'jean bor' }); note('API', 'menu de choix (personne)', r.ms, 'usuel');
+            await S.timed('picker_search', { kind: 'place', q: 'zzz' }); // 🌍 les villes du monde se préparent une seule fois par ordinateur (l'app de bureau le fait en arrière-plan : electron/php-server.js)
             r = await S.timed('picker_search', { kind: 'place', q: 'saint-martin 19' }); note('API', 'menu de choix (lieu)', r.ms, 'usuel');
             r = await S.timed('person', { id: start }); note('API', 'fiche (personne de départ)', r.ms, 'usuel', ko(r.size));
             // le bandeau « ⚠️ N choses à vérifier » : la 1re fois (ou après une modification), tout le contrôle est refait ; ensuite il est gardé
