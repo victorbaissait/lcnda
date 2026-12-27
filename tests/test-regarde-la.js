@@ -144,7 +144,8 @@ async function screen(w, dark) {
     const B = await R.start({base: 'famille', w, h: 900, dark, seed: SEED}), p = B.page, N = B.sql("SELECT id FROM persons WHERE first_name='Nicolas'")[0][0], long = {timeout: 30000}, tag = `${w} ${dark ? 'sombre' : 'clair'} : `;
     const fit = async m => { const o = await p.evaluate(() => { const l = [[document.documentElement.scrollWidth, innerWidth, 'page']]; document.querySelectorAll('dialog[open]').forEach(d => l.push([d.scrollWidth, d.clientWidth, 'fenêtre'])); return l.filter(x => x[0] > x[1] + 1); }); assert.deepEqual(o, [], 'déborde : ' + m); const e = B.take().filter(x => !/adn_livres|connexion/.test(x)); assert.deepEqual(e, [], m); }; // (adn_livres : la BnF, sans Internet)
     const undo = () => p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().map(x => [...x.querySelectorAll('button')].find(b => /Annuler/.test(b.textContent))).find(Boolean).click());
-    const rows = () => B.sql('SELECT act, state, neg_id>0, note FROM regarde_la ORDER BY id').map(r => r.join('|')), until = async (f, m) => { for (let i = 0; i < 100; i++) { if (f()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail(m); };
+    // la table naît au premier enregistrement : avant, il n'y a rien à lire
+    const rows = () => { try { return B.sql('SELECT act, state, neg_id>0, note FROM regarde_la ORDER BY id').map(r => r.join('|')); } catch (e) { if (/no such table: regarde_la/.test(e.message)) return []; throw e; } }, until = async (f, m) => { for (let i = 0; i < 100; i++) { if (f()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail(m); };
     const text = s => p.evaluate(x => (document.querySelector(x)?.innerText || '').replace(/\s+/g, ' '), s);
     try {
         await t(tag + 'Que manque-t-il ? — « Regarde là », puis « ou là » ; ajouter, vu rien (noté dans son enquête), ↶ Annuler', async () => {

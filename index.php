@@ -68,7 +68,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors-t2.css?v=4"><!-- 🖼 portraits, 🎨 styles tout prêts, l’accueil des trésors (📌 🎁 tri, affichage, 🏷 étiquettes), 📚 livret -->
     <link rel="stylesheet" href="assets/css/tresors-mes.css?v=7"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=31">
-    <link rel="stylesheet" href="assets/css/ui.css?v=58">
+    <link rel="stylesheet" href="assets/css/ui.css?v=59">
     <link rel="stylesheet" href="assets/css/saisies.css?v=5">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=5">
@@ -357,7 +357,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=6">
     <link rel="stylesheet" href="assets/css/versions.css?v=4">
     <link rel="stylesheet" href="assets/css/premier.css?v=4">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=96" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=97" id="lc-frame-css" media="not all">
     <link rel="stylesheet" href="assets/css/designs-gen.css?v=150" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=17">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">

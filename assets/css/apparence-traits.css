@@ -3474,6 +3474,10 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .toast-corner, :root .toast-corner:is([data-lc-lines], [data-lc-lines] *) {border:1.5px dashed #9aa4b2}
 :root.lc-frame .toast-corner:hover, :root .toast-corner:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#111}
 :root.lc-frame .toast-corner.is-on, :root .toast-corner.is-on:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root[data-theme="dark"].lc-frame .toast-corner-pick, :root[data-theme="dark"] .toast-corner-pick:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .toast-corner, :root[data-theme="dark"] .toast-corner:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .toast-corner:hover, :root[data-theme="dark"] .toast-corner:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .toast-corner.is-on, :root[data-theme="dark"] .toast-corner.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .toast-more-row select, :root .toast-more-row select:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .toast-son, :root .toast-son:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid var(--line-soft)}
 :root.lc-frame .lc-theme-foot, :root .lc-theme-foot:is([data-lc-lines], [data-lc-lines] *) {border-top:2px solid var(--ui-line)}

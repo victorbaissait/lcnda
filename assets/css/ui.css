@@ -620,6 +620,10 @@ html:not(.nav-bottom)[data-toast-pos="tl"] .toast-region,html:not(.nav-bottom)[d
 .toast-corner.is-tl{left:8px;top:8px}.toast-corner.is-tr{right:8px;top:8px}.toast-corner.is-bl{left:8px;bottom:8px}.toast-corner.is-br{right:8px;bottom:8px}
 .toast-corner:hover{border-color:#111}
 .toast-corner.is-on{border:2px solid #111;background:#111}.toast-corner.is-on i{background:#fff}
+:root[data-theme="dark"] .toast-corner-pick{border-color:#777;background:#1a1a1a}
+:root[data-theme="dark"] .toast-corner{border-color:#777;background:#2a2a2a}:root[data-theme="dark"] .toast-corner i{background:#777}
+:root[data-theme="dark"] .toast-corner:hover{border-color:var(--ink)}
+:root[data-theme="dark"] .toast-corner.is-on{border-color:var(--ink);background:var(--ink)}:root[data-theme="dark"] .toast-corner.is-on i{background:#1a1a1a}
 .toast-color-rows{display:grid;gap:10px}
 .toast-color-row{display:grid;grid-template-columns:minmax(150px,1fr) auto auto auto;gap:12px;align-items:center}
 /* étroit : minmax(0, 1fr) et min-width:0 (un « 1fr » seul s'élargit au contenu et poussait les couleurs et « Essayer » hors du panneau) ;
