@@ -24,9 +24,9 @@ Les installateurs sont publiés dans la page **Releases** de ce dépôt :
 | Windows, version portable (clé USB, sans installation) | `LCNDA-…-windows-x64-portable.exe` | Windows 10 |
 | Linux (x64 ou ARM) | `LCNDA-…-linux-….AppImage` ou `.deb` | distribution récente |
 
-Les versions actuelles ne sont pas encore signées : au premier lancement, macOS demande de l'autoriser dans
-*Réglages Système → Confidentialité et sécurité → Ouvrir quand même*, et Windows affiche « Windows a protégé votre
-ordinateur » (*Informations complémentaires → Exécuter quand même*).
+Les versions actuelles ne sont pas encore signées. Au premier lancement, macOS refuse d'ouvrir l'app : fermer le message (sans
+choisir la corbeille), puis *Réglages Système → Confidentialité et sécurité → Ouvrir quand même*. Windows affiche « Windows a
+protégé votre ordinateur » : *Informations complémentaires → Exécuter quand même*.
 
 **Version portable (Windows)** : un seul `.exe`, rien à installer. Posé sur une clé USB avec, à côté, un fichier
 `portable.txt` (ou un dossier vide `LCNDA-donnees`), il range toutes les données (base, médias, réglages) dans

@@ -1,5 +1,5 @@
 /* 🔣 Les signes rares de l'app (＋ ⤓ ⧉ ⛶ 🖧…) sous Linux : une installation sans grande police les montre en carrés vides.
- *  Windows et macOS les dessinent (sauf six, déclarés dans app.css) : là, rien n'est chargé et rien ne change. La police (20 Ko, libre, SIL OFL :
+ *  Windows et macOS les dessinent (sauf sept, déclarés dans app.css) : là, rien n'est chargé et rien ne change. La police (20 Ko, libre, SIL OFL :
  *  assets/fonts/signes-lcnda) rejoint la famille 'LCNDA signes' d'app.css, prise seulement pour ce que l'ordinateur ne sait pas dessiner.
  *  Fabrication et plage : scripts/police-signes/fabriquer.py. Essai : tests/test-signes-dessines.js. */
 (() => {
@@ -8,5 +8,6 @@
     const lignes = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
     window.LCNDA_SIGNES = {PLAGE, police: "'LCNDA signes'"}; // à la fin de la police d'un canevas ou d'un dessin qui écrit ces signes
     if (!lignes || typeof FontFace !== 'function') return;
-    document.fonts.add(new FontFace('LCNDA signes', "url('assets/fonts/signes-lcnda/signes-rares.woff2') format('woff2')", {unicodeRange: PLAGE, display: 'swap'}));
+    // weight « 100 900 » comme dans app.css : sans lui, un texte en gras (les boutons « ＋ … ») ne prendrait jamais cette police
+    document.fonts.add(new FontFace('LCNDA signes', "url('assets/fonts/signes-lcnda/signes-rares.woff2') format('woff2')", {unicodeRange: PLAGE, weight: '100 900', display: 'swap'}));
 })();

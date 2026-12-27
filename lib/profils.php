@@ -140,7 +140,7 @@ function profils_save_def(PDO $pdo, array $d): array
     if ($label === '') { throw new RuntimeException('Donne un nom à ce profil.'); }
     $key = scalar_text($d['key'] ?? '', 'key');
     if ($key === '') {
-        $base = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower((string) (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) ?: 'profil'))), '_') ?: 'profil';
+        $base = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(ascii_fold($label))), '_') ?: 'profil';
         $key = 'u_' . substr($base, 0, 28); $n = 2;
         $s = $pdo->prepare('SELECT 1 FROM profiles WHERE key=?');
         while (true) { $s->execute([$key]); if (!$s->fetchColumn()) { break; } $key = 'u_' . substr($base, 0, 28) . '_' . $n++; }

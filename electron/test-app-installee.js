@@ -101,9 +101,14 @@ const signes = () => {
 };
 const sansDessin = (p, liste) => p.dans(async liste => {
     const T = 22, c = Object.assign(document.createElement('canvas'), {width: T * 2, height: T * 2}), g = c.getContext('2d', {willReadFrequently: true}), police = getComputedStyle(document.body).fontFamily; g.textBaseline = 'middle';
-    await document.fonts.load(`${T}px ${police}`, liste.map(x => x[0]).join('')).catch(() => {});
-    const image = x => { g.clearRect(0, 0, T * 2, T * 2); g.font = `${T}px ${police}`; g.fillText(x, 4, T); return g.getImageData(0, 0, T * 2, T * 2).data.join(); };
-    const vide = new Set(['\u0378', '\u{1FBFF}', '\u{2FE0F}'].map(image)); return liste.filter(([x]) => vide.has(image(x)));
+    // en maigre et en gras : les boutons sont en gras, et une police déclarée pour une seule graisse n'y servirait pas
+    const manque = new Set();
+    for (const gras of [400, 700, 900]) {
+        const f = `${gras} ${T}px ${police}`; await document.fonts.load(f, liste.map(x => x[0]).join('')).catch(() => {});
+        const image = x => { g.clearRect(0, 0, T * 2, T * 2); g.font = f; g.fillText(x, 4, T); return g.getImageData(0, 0, T * 2, T * 2).data.join(); };
+        const vide = new Set(['\u0378', '\u{1FBFF}', '\u{2FE0F}'].map(image)); for (const [x] of liste) if (vide.has(image(x))) manque.add(x);
+    }
+    return liste.filter(([x]) => manque.has(x));
 }, liste);
 
 (async () => {

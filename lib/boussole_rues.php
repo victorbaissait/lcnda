@@ -54,7 +54,7 @@ function br_cached(string $key, callable $make, bool $fresh = false): array
 
 /* ═════════════════════ le réseau (Wikipédia en français seulement) ═════════════════════ */
 
-function br_step(string $title): string { return 'wp_' . substr((string) preg_replace('/[^a-z0-9]+/', '_', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT', $title))), 0, 60) . '.json'; }
+function br_step(string $title): string { return 'wp_' . substr((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(ascii_fold($title))), 0, 60) . '.json'; }
 function br_http(string $step, string $url): string
 {
     $dir = getenv('GENEALOGY_TEST') === '1' ? (string) getenv('LCNDA_TEST_BR_DIR') : '';

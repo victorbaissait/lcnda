@@ -5,7 +5,8 @@
  *  2. Les deux fichiers dessinent vraiment chaque signe de leur plage (table des caractères lue dans le .woff2).
  *  3. Toute liste de polices d'une feuille de style finit par 'LCNDA signes'.
  *  4. Dans l'app : sous Linux les signes rares s'ajoutent, sous Windows et sur Mac rien de plus n'est chargé.
- *   node tests/test-signes-dessines.js   (NO_BROWSER=1 : sans la partie 4) */
+ *  5. En maigre comme en gras, c'est bien cette police qui les dessine.
+ *   node tests/test-signes-dessines.js   (NO_BROWSER=1 : sans les parties 4 et 5) */
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const R = path.join(__dirname, '..'), lis = f => fs.readFileSync(path.join(R, f), 'utf8');
@@ -43,7 +44,7 @@ function dessine(fichier) {
     await t('2. chaque signe des plages est vraiment dans la police', () => {
         const e = dessine(F + 'emojis-recents.woff2'), r = dessine(F + 'signes-rares.woff2'), mac = plage(/unicode-range:([^;]+);/.exec(regles[2])[1]);
         assert.equal(dit(emojis.filter(c => !e.has(c))), ''); assert.ok(emojis.length >= 130, `${emojis.length} emojis`);
-        assert.equal(dit(rares.filter(c => !r.has(c))), ''); assert.ok(rares.length > 150); assert.match(regles[2], /signes-rares\.woff2/); assert.equal(dit(mac.filter(c => !r.has(c))), ''); assert.ok(mac.includes(0x1F5A7), '🖧');
+        assert.equal(dit(rares.filter(c => !r.has(c))), ''); assert.ok(rares.length > 150); assert.match(regles[2], /signes-rares\.woff2/); assert.equal(dit(mac.filter(c => !r.has(c))), ''); assert.ok(mac.includes(0x1F5A7) && mac.includes(0x23FB), '🖧 (Mac) et ⏻ (Windows 10)');
         for (const f of ['emojis-recents.woff2', 'signes-rares.woff2']) assert.ok(fs.statSync(path.join(R, F + f)).size < 200000, f + ' : petite');
         assert.match(lis(F + 'OFL.txt'), /SIL OPEN FONT LICENSE/i);
     });
@@ -66,6 +67,20 @@ function dessine(fichier) {
                 const r = await p.evaluate(() => ({n: [...document.fonts].length, police: window.LCNDA_SIGNES.police})); assert.deepEqual(r, {n: attendu, police: "'LCNDA signes'"}, ua); await c.close();
             }
         } finally { await nav.close(); }
+    });
+    // vu sur un vrai Linux : la police était bien chargée, mais pour une seule graisse ; les boutons « ＋ … », en gras, restaient en carrés
+    if (!process.env.NO_BROWSER) await t('5. en maigre comme en gras, chaque signe rare est dessiné par la police de l’app', async () => {
+        const types = {css: 'text/css', js: 'text/javascript', woff2: 'font/woff2'}, page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/css/app.css"><script src="/assets/js/app-signes.js"></script>${[400, 700, 900].map(g => `<p id="g${g}" style="font: ${g} 20px 'LCNDA signes'">${rares.map(c => String.fromCodePoint(c)).join('')}</p>`).join('')}`;
+        const s = require('http').createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (q.url === '/') { r.setHeader('content-type', 'text/html'); return r.end(page); } if (!f.startsWith(path.join(R, 'assets')) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[f.split('.').pop()] || 'text/plain'); r.end(fs.readFileSync(f)); });
+        await new Promise(r => s.listen(0, '127.0.0.1', r)); const nav = await require('playwright').chromium.launch();
+        try {
+            const p = await nav.newPage(); await p.goto(`http://127.0.0.1:${s.address().port}/`); await p.evaluate(async () => { document.body.getBoundingClientRect(); await document.fonts.ready; await new Promise(r => setTimeout(r, 300)); });
+            const d = await p.context().newCDPSession(p); await d.send('DOM.enable'); await d.send('CSS.enable'); const {root} = await d.send('DOM.getDocument');
+            for (const g of [400, 700, 900]) {
+                const {nodeId} = await d.send('DOM.querySelector', {nodeId: root.nodeId, selector: '#g' + g}), {fonts} = await d.send('CSS.getPlatformFontsForNode', {nodeId});
+                assert.equal(fonts.filter(f => !f.isCustomFont).map(f => `${f.familyName} ×${f.glyphCount}`).join(', '), '', `graisse ${g} : ces dessins viennent d’ailleurs`); assert.ok(fonts.reduce((n, f) => n + f.glyphCount, 0) >= rares.length - 2, `graisse ${g}`);
+            }
+        } finally { await nav.close(); s.close(); }
     });
     console.log(rates ? `✗ ${rates} en échec` : 'Tout est bon.'); process.exit(rates ? 1 : 0);
 })();

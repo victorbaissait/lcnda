@@ -590,7 +590,7 @@ function pc_download(PDO $pdo, array $d): array
         $head = (string) file_get_contents($tmp, false, null, 0, 16);
         $ext = pc_audio_ext($head, $type, (string) $e['audio_url']);
         if ($ext === '') { throw new LcndaBadInput(i18n_t('Ce fichier n’est pas un son que l’app sait garder (MP3, M4A, Ogg, WAV) : écoute-le en ligne.')); }
-        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string) $e['title']) ?: 'episode')), '-') ?: 'episode';
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(ascii_fold((string) $e['title']))), '-') ?: 'episode';
         $name = 'podcast-' . $id . '-' . substr($slug, 0, 40) . '.' . $ext;
         $rel = $where === 'media' ? $name : 'podcasts/episodes/' . $name;
         if ($where === 'folder') { pc_dir('episodes'); } elseif (!is_dir(MEDIA_DIR)) { @mkdir(MEDIA_DIR, 0775, true); }

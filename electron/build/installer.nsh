@@ -20,7 +20,7 @@
     ${If} $1 != 0
     ${AndIf} $1 != 1638
     ${AndIf} $1 != 3010
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Le composant Microsoft Visual C++ n'a pas pu être installé (code $1).$\r$\nLCNDA en a besoin : installe-le depuis https://aka.ms/vs/17/release/vc_redist.x64.exe"
+      MessageBox MB_ICONEXCLAMATION|MB_OK "Le composant Microsoft Visual C++ n'a pas pu être installé (code $1).$\r$\nLCNDA en a besoin : installe-le depuis https://aka.ms/vs/17/release/vc_redist.x64.exe$\r$\n$\r$\nThe Microsoft Visual C++ component could not be installed. LCNDA needs it: please install it from the address above."
     ${EndIf}
   ${EndIf}
 !macroend

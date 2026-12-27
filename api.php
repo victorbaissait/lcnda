@@ -7230,7 +7230,7 @@ function genealogy_action(string $action, array $data): array
     $name = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($data['name'] ?? ''))), 0, 80);
     if ($action === 'genealogy_create') {
         if ($name === '') { throw new RuntimeException('Donne un nom à la nouvelle généalogie.'); }
-        $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: '')), '-') ?: 'genealogie';
+        $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(ascii_fold($name))), '-') ?: 'genealogie';
         $slug = substr($slug, 0, 30); $new = $slug; $n = 2;
         while (in_array($new, array_column($reg['list'], 'id'), true) || is_dir(genealogy_dir($new))) { $new = $slug . '-' . $n++; }
         foreach ([genealogy_dir($new), genealogy_dir($new) . '/media', genealogy_dir($new) . '/backups'] as $dir) {
