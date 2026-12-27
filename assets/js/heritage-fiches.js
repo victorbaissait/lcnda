@@ -889,7 +889,7 @@
             if (fam) c.push(g && p ? LF().text(LF().presence(g[0], g[1], p[0], fk)) : '');
             return {c, s: String(src.s).slice(0, 200), u: src.u, g: g ? [Number(g[0].toFixed(5)), Number(g[1].toFixed(5))] : null, y: p ? p[0] : null};
         });
-        return {at: new Date().toISOString().slice(0, 10), list: (d0 || d).id, label: i18n(d.label), icon: d.icon || '📋', source: d.source || '', sourceUrl: httpUrl(d.sourceUrl), licence: dLicence(d), crit: dCrit(b, res), total: res.total, cols, rows: out};
+        return {at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), list: (d0 || d).id, label: i18n(d.label), icon: d.icon || '📋', source: d.source || '', sourceUrl: httpUrl(d.sourceUrl), licence: dLicence(d), crit: dCrit(b, res), total: res.total, cols, rows: out};
     }
     /** le bloc dessiné (à l'écran, exporté, imprimé : o.actions = les boutons, o.print = sans carte) */
     function dHtml(m, b, o = {}) {

@@ -166,7 +166,7 @@
         const r = await get('page', {kind}); let data = r.data || {};
         if (r.unreadable) setTimeout(() => ext.carnetsSecours?.place(body), 0);
         body.innerHTML = `${o.intro}${r.unreadable ? notice('warn', i18n('Cette page a été chiffrée sur un autre ordinateur et ne peut pas être lue ici.')) + '<div data-csec="ferme" data-csec-g="apres" hidden></div>' : ''}
-            <form class="gia-panel gia-form" data-gia-form data-lc-nosubmit>${o.form(data)}<div class="gia-acts"><button type="submit" class="button">${esc(i18n('Enregistrer'))}</button><span class="gia-saved" data-gia-saved role="status">${r.updated_at ? esc(i18n('Enregistré le {d}', {d: frDate(r.updated_at.slice(0, 10))})) : ''}</span></div></form>
+            <form class="gia-panel gia-form" data-gia-form data-lc-nosubmit>${o.form(data)}<div class="gia-acts"><button type="submit" class="button">${esc(i18n('Enregistrer'))}</button><span class="gia-saved" data-gia-saved role="status">${r.updated_at ? esc(i18n('Enregistré le {d}', {d: frDate(window.LCNDA_I18N.jourIci(r.updated_at))})) : ''}</span></div></form>
             ${printBar(kind, o.printLabel)}${o.after || ''}`;
         const f = body.querySelector('form'), bad = guard(f); o.wire?.(f);
         f.addEventListener('submit', async e => { e.preventDefault(); if (bad()) return;

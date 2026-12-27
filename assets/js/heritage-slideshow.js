@@ -394,7 +394,7 @@
         const tot = slides.reduce((a, s) => a + s.dur, 0), target = Number(o.target) || 0;
         if (target > 0 && tot > 0) { const f = target / tot; slides.forEach(s => { s.dur = clamp(Math.round(s.dur * f * 2) / 2, 3, 40); }); }
         slides.forEach((s, i) => { if (!s.trans || i === 0) s.trans = 'fade'; });
-        const show = {...newShow(), aspect: ASPECTS[o.aspect] ? o.aspect : '16:9', theme: THEMES[o.theme] ? o.theme : 'classique', slides, musicVol: .4, story: {pid, made: new Date().toISOString().slice(0, 10)}};
+        const show = {...newShow(), aspect: ASPECTS[o.aspect] ? o.aspect : '16:9', theme: THEMES[o.theme] ? o.theme : 'classique', slides, musicVol: .4, story: {pid, made: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}};
         if (o.music?.filename) show.music = {media_id: Number(o.music.id || o.music.media_id) || 0, filename: o.music.filename, title: o.music.title || i18n('Musique')};
         return {name: i18n('Récit d’une vie — {name}', {name: nm}), show, person: p, count: slides.length, skipped: !birth && !deathE};
     }

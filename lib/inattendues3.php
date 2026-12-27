@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 💡 Idées inattendues, 3e série (maquette validée docs/design/idees-inattendues-3.html) : ce que le serveur sait faire.
@@ -54,7 +55,7 @@ function i3_schema(PDO $pdo): void
 function i3_urgence(PDO $pdo, int $min, string $today): array
 {
     $min = max(60, min(100, $min));
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $today)) { $today = date('Y-m-d'); }
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $today)) { $today = date_ici('Y-m-d'); }
     $ty = (int) substr($today, 0, 4);
     $pc = i3_cols($pdo, 'persons');
     $kind = in_array('kind', $pc, true) ? "AND COALESCE(p.kind,'human')<>'animal'" : '';
@@ -145,19 +146,19 @@ function i3_stats(PDO $pdo): array
         }
     };
     $pk = in_array('kind', i3_cols($pdo, 'persons'), true) ? "WHERE COALESCE(kind,'human')<>'animal'" : '';
-    $add('persons', "SELECT substr(created_at,1,10) AS d, count(*) AS n FROM persons $pk GROUP BY d");
-    if (in_array('created_at', i3_cols($pdo, 'events'), true)) { $add('events', 'SELECT substr(created_at,1,10) AS d, count(*) AS n FROM events GROUP BY d'); }
-    if (in_array('created_at', i3_cols($pdo, 'sources'), true)) { $add('sources', 'SELECT substr(created_at,1,10) AS d, count(*) AS n FROM sources GROUP BY d'); }
-    if (in_array('created_at', i3_cols($pdo, 'media'), true)) { $add('media', 'SELECT substr(created_at,1,10) AS d, count(*) AS n FROM media GROUP BY d'); }
-    if (i3_has($pdo, 'act_transcriptions')) { $add('acts', "SELECT substr(created_at,1,10) AS d, count(*) AS n FROM act_transcriptions WHERE trim(body)<>'' GROUP BY d"); }
-    if (i3_has($pdo, 'archive_digest_entries') && in_array('created_at', i3_cols($pdo, 'archive_digest_entries'), true)) { $add('acts', 'SELECT substr(created_at,1,10) AS d, count(*) AS n FROM archive_digest_entries GROUP BY d'); }
+    $add('persons', "SELECT CASE WHEN length(created_at)>10 THEN date(created_at,'localtime') ELSE created_at END AS d, count(*) AS n FROM persons $pk GROUP BY d");
+    if (in_array('created_at', i3_cols($pdo, 'events'), true)) { $add('events', "SELECT CASE WHEN length(created_at)>10 THEN date(created_at,'localtime') ELSE created_at END AS d, count(*) AS n FROM events GROUP BY d"); }
+    if (in_array('created_at', i3_cols($pdo, 'sources'), true)) { $add('sources', "SELECT CASE WHEN length(created_at)>10 THEN date(created_at,'localtime') ELSE created_at END AS d, count(*) AS n FROM sources GROUP BY d"); }
+    if (in_array('created_at', i3_cols($pdo, 'media'), true)) { $add('media', "SELECT CASE WHEN length(created_at)>10 THEN date(created_at,'localtime') ELSE created_at END AS d, count(*) AS n FROM media GROUP BY d"); }
+    if (i3_has($pdo, 'act_transcriptions')) { $add('acts', "SELECT CASE WHEN length(created_at)>10 THEN date(created_at,'localtime') ELSE created_at END AS d, count(*) AS n FROM act_transcriptions WHERE trim(body)<>'' GROUP BY d"); }
+    if (i3_has($pdo, 'archive_digest_entries') && in_array('created_at', i3_cols($pdo, 'archive_digest_entries'), true)) { $add('acts', "SELECT CASE WHEN length(created_at)>10 THEN date(created_at,'localtime') ELSE created_at END AS d, count(*) AS n FROM archive_digest_entries GROUP BY d"); }
     $visits = 0;
     if (i3_has($pdo, 'archive_visit_plans')) {
         $vc = i3_cols($pdo, 'archive_visit_plans');
         $doneCol = in_array('done_at', $vc, true) ? "COALESCE(done_at,'')<>''" : '0';
         $dateCol = in_array('visit_date', $vc, true) ? 'visit_date' : 'created_at';
-        $add('visits', "SELECT substr($dateCol,1,10) AS d, count(*) AS n FROM archive_visit_plans WHERE $doneCol OR (substr($dateCol,1,10)<>'' AND substr($dateCol,1,10)<=date('now')) GROUP BY d");
-        $visits = (int) $pdo->query("SELECT count(*) FROM archive_visit_plans WHERE $doneCol OR (substr($dateCol,1,10)<>'' AND substr($dateCol,1,10)<=date('now'))")->fetchColumn();
+        $add('visits', "SELECT substr($dateCol,1,10) AS d, count(*) AS n FROM archive_visit_plans WHERE $doneCol OR (substr($dateCol,1,10)<>'' AND substr($dateCol,1,10)<=date('now','localtime')) GROUP BY d");
+        $visits = (int) $pdo->query("SELECT count(*) FROM archive_visit_plans WHERE $doneCol OR (substr($dateCol,1,10)<>'' AND substr($dateCol,1,10)<=date('now','localtime'))")->fetchColumn();
     }
     ksort($months); ksort($days);
     // 🏅 les faits des médailles
@@ -261,7 +262,7 @@ function i3_contest_count(PDO $main, string $file, string $name): array
                 $rows = merge_candidates(merge_person_profiles($tmp), $minePeople);
                 foreach ($rows as $r) {
                     $p = $r['person'];
-                    $old = ($p['death'] ?? '') !== '' || (preg_match('/(\d{4})/', (string) ($p['birth'] ?? ''), $m) && (int) $m[1] < (int) date('Y') - 100);
+                    $old = ($p['death'] ?? '') !== '' || (preg_match('/(\d{4})/', (string) ($p['birth'] ?? ''), $m) && (int) $m[1] < (int) date_ici('Y') - 100);
                     if ($r['proposal'] === 'new') { if ($old) { $ancestors++; } }
                     else { $facts += count($r['missing']); }
                 }
@@ -407,7 +408,7 @@ function i3_get(PDO $pdo, array $q): array
     $op = (string) ($q['op'] ?? '');
     if (i3_ro()) { return ['locked' => true]; } // 🔒 rien en consultation ni pour un appareil invité
     return match ($op) {
-        'urgence' => i3_urgence($pdo, (int) ($q['age'] ?? 80), (string) ($q['today'] ?? date('Y-m-d'))),
+        'urgence' => i3_urgence($pdo, (int) ($q['age'] ?? 80), (string) ($q['today'] ?? date_ici('Y-m-d'))),
         'nearest' => ['places' => i3_nearest($pdo, (string) ($q['pts'] ?? ''))],
         'stats' => i3_stats($pdo),
         'defi' => ['unsourced' => i3_unsourced($pdo)],

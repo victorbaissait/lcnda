@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🦴 Les ancêtres très anciens de ta lignée (ADN ancien) et 📚 « Ton ancêtre a peut-être écrit un livre » (data.bnf.fr).
@@ -112,7 +113,7 @@ function adnl_person(PDO $pdo, int $pid): array
     if ((int) ($p['is_private'] ?? 0) === 1) { $why = 'private'; }
     elseif (($p['kind'] ?? 'person') === 'animal') { $why = 'animal'; }
     elseif ((string) $p['living_status'] === 'living') { $why = 'living'; }
-    elseif ((string) $p['living_status'] !== 'deceased' && !$dy && !($by && $by <= (int) date('Y') - 110)) { $why = 'living'; } // peut-être vivant : jamais
+    elseif ((string) $p['living_status'] !== 'deceased' && !$dy && !($by && $by <= (int) date_ici('Y') - 110)) { $why = 'living'; } // peut-être vivant : jamais
     elseif ($first === '' || $last === '' || !$by) { $why = 'incomplete'; }
     return ['id' => (int) $p['id'], 'first' => $first, 'last' => $last, 'birth' => $by, 'death' => $dy, 'gender' => (string) ($p['gender'] ?? ''), 'why' => $why, 'locked' => (int) ($p['is_locked'] ?? 0) === 1];
 }
@@ -261,7 +262,7 @@ function adnl_lookup(PDO $pdo, int $pid, bool $fresh = false, bool $cachedOnly =
     $marks = []; foreach ($m->fetchAll(PDO::FETCH_ASSOC) as $x) { $marks[$x['ark']] = $x; }
     foreach ($cands as &$c) { $c['verdict'] = $marks[$c['ark']]['verdict'] ?? ''; $c['batch'] = $marks[$c['ark']]['batch'] ?? ''; }
     unset($c);
-    return ['candidates' => $cands, 'fetched_at' => date('Y-m-d', $at), 'searched' => true] + $base;
+    return ['candidates' => $cands, 'fetched_at' => date_ici('Y-m-d', $at), 'searched' => true] + $base;
 }
 
 /** GET adn_livres&op=ancestors : ses ancêtres qu'on peut chercher (12 générations, 600 au plus), déjà cherchés ou non */

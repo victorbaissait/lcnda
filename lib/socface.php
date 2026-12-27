@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧾 Recensements SocFace (FranceArchives) : les listes nominatives des recensements de 1836 à 1936 lues par intelligence
@@ -529,7 +530,7 @@ function socface_gap_items(PDO $pdo, array $ids, array $sosaOf, array $people, i
         $s = $pdo->prepare("SELECT ds.person_id, a.year_text FROM archive_digest_sought ds JOIN archive_digest_entries a ON a.id=ds.archive_digest_id WHERE a.record_type='recensement' AND a.archive_service LIKE '%SocFace%' AND ds.person_id IN ($marks)"); $s->execute($ids);
         foreach ($s->fetchAll() as $r) { if (preg_match('/\d{4}/', (string) $r['year_text'], $m)) { $have[(int) $r['person_id'] . ':' . (int) $m[0]] = true; } }
     } catch (Throwable $_) {}
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $out = [];
     foreach ($ids as $pid) {
         $p = $people[$pid] ?? null; if (!$p) { continue; }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧱 La bibliothèque commune des blocs riches, lots 5 et 6 (assets/js/heritage-blocs-communs5.js, heritage-blocs-communs6.js) :
@@ -387,7 +388,7 @@ function enqp5_hist(PDO $pdo, array $q): array
 function enqp5_trip(PDO $pdo, array $q): array
 {
     if (!function_exists('hist_trip')) { require_once __DIR__ . '/histoire.php'; }
-    $y = enqp5_year($q['y'] ?? 0) ?: (int) date('Y');
+    $y = enqp5_year($q['y'] ?? 0) ?: (int) date_ici('Y');
     $one = static function (int $id) use ($pdo): ?array { if ($id <= 0) { return null; } $s = $pdo->prepare('SELECT id, name, latitude, longitude FROM places WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
         return $r ? ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'lat' => is_numeric($r['latitude']) ? (float) $r['latitude'] : null, 'lon' => is_numeric($r['longitude']) ? (float) $r['longitude'] : null] : null; };
     $a = $one(safe_int($q['a'] ?? 0)); $b = $one(safe_int($q['b'] ?? 0));

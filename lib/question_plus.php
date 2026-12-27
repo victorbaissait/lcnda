@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔎 « Poser une question en français », suite (avec lib/heritage_links.php, lib/question_more.php, lib/question_famille.php).
@@ -563,7 +564,7 @@ function qp_where(PDO $pdo, array $c): array
     if (!empty($c['no_occupation'])) { $w[] = "trim(COALESCE(p.occupation,''))='' AND NOT EXISTS(SELECT 1 FROM events oe JOIN event_types ot ON ot.id=oe.event_type_id WHERE oe.person_id=p.id AND ot.gedcom_tag='OCCU')"; }
     if (!empty($c['probably_living'])) { // la règle « probablement vivant » de l'export (api.php, export_person_allowed)
         $w[] = "(p.living_status='living' OR (COALESCE(p.living_status,'') IN ('','unknown') AND NOT EXISTS(SELECT 1 FROM events de JOIN event_types dt ON dt.id=de.event_type_id WHERE de.person_id=p.id AND dt.gedcom_tag IN ('DEAT','BURI'))
-            AND (SELECT min(be.year) FROM events be JOIN event_types bt ON bt.id=be.event_type_id WHERE be.person_id=p.id AND bt.gedcom_tag IN ('BIRT','CHR','BAPM')) > " . ((int) date('Y') - 100) . '))'; // un nombre écrit dans le SQL : une année en texte ne se compare pas à un nombre
+            AND (SELECT min(be.year) FROM events be JOIN event_types bt ON bt.id=be.event_type_id WHERE be.person_id=p.id AND bt.gedcom_tag IN ('BIRT','CHR','BAPM')) > " . ((int) date_ici('Y') - 100) . '))'; // un nombre écrit dans le SQL : une année en texte ne se compare pas à un nombre
     }
     if (($c['not_place'] ?? '') !== '') {
         $tg = $tags((string) ($c['not_place_event'] ?? 'any'));

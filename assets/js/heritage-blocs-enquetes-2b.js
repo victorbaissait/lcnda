@@ -25,7 +25,7 @@
     const tools = (o, html) => (o.ro || o.plain ? '' : `<div class="enq-k-tools">${html}</div>`);
     const kioskOn = () => document.body.classList.contains('is-kiosk');
     const ctxOf = H => obj(H?.ctx?.());
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const mediaSrc = f => `media/${String(f || '').split('/').map(encodeURIComponent).join('/')}`;
     const askText = async (title, label, value = '', multi = false) => (A().askText ? A().askText({title, label, value, multiline: multi}) : window.prompt(label, value));
     const E2 = () => ext.blocsEnquetes2 || {};

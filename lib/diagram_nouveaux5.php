@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📊 Douze diagrammes de plus (assets/js/heritage-diagram-nouveaux5.js) : ce qui se lit dans la base et que anim_people ne
@@ -105,7 +106,7 @@ function dn5_events(PDO $pdo, string $theme): array
 /** les recensements (ménages dans l'ordre de la liste, habitants dans l'ordre) et les résidences avec adresse */
 function dn5_census(PDO $pdo): array
 {
-    $P = dn5_people($pdo); $h = dl17_hidden($pdo); $lim = (int) date('Y') - 100; $out = []; $resi = [];
+    $P = dn5_people($pdo); $h = dl17_hidden($pdo); $lim = (int) date_ici('Y') - 100; $out = []; $resi = [];
     if (dl17_has_table($pdo, 'census_records') && dl17_has_table($pdo, 'census_members')) {
         $places = []; foreach ($pdo->query('SELECT id, name FROM places') as $p) { $places[(int) $p['id']] = (string) $p['name']; }
         $rec = [];

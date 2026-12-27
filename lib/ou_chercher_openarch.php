@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌍 Où chercher ? → 🇳🇱🇧🇪 Open Archives (openarchieven.nl / openarch.nl) : chercher une personne dans les actes indexés
@@ -210,7 +211,7 @@ function ouc_oa_search(PDO $pdo, array $g): array
     $pdo->prepare('DELETE FROM ouc_oa_searches WHERE person_id=? AND query=?')->execute([$pid, $said]); // la même recherche refaite : une seule ligne, à la date du jour
     $pdo->prepare('INSERT INTO ouc_oa_searches(person_id, query, found) VALUES(?,?,?)')->execute([$pid, $said, $found]);
     return ['person' => $p, 'query' => ['first' => $first, 'last' => $last, 'y1' => $y1, 'y2' => $y2, 'type' => $type, 'place' => $place, 'start' => $start, 'how' => $how, 'with' => $with, 'sent' => $q['name']],
-        'found' => $found, 'rows' => $rows, 'cached' => $cached, 'fetched_at' => date('Y-m-d H:i', $at),
+        'found' => $found, 'rows' => $rows, 'cached' => $cached, 'fetched_at' => date_ici('Y-m-d H:i', $at),
         'marks' => ouc_oa_marks($pdo, $pid), 'history' => ouc_oa_history($pdo, $pid),
         'search_url' => 'https://www.openarchieven.nl/search.php?lang=fr&name=' . rawurlencode($q['name']) . ($place !== '' ? '&eventplace=' . rawurlencode($place) : ''),
         'attribution' => i18n_t('Données : les archives citées sur chaque acte, via Open Archives (openarchieven.nl) — données ouvertes, le plus souvent CC0 1.0, parfois CC BY-SA 4.0.')];
@@ -351,7 +352,7 @@ function ouc_oa_add(PDO $pdo, array $d): array
     $ev = $rec['event'];
     $what = trim(($ev['type'] ?: 'Acte') . ($who ? ' — ' . $who['name'] . ($who['role'] ? ' (' . $who['role'] . ')' : '') : '') . ($ev['date'] ? ', ' . $ev['date'] : '') . ($ev['place'] ? ', ' . $ev['place'] : ''));
     $archive = $rec['source']['institution'] ?: $rec['archive_code'];
-    $lines = [i18n_t('Trouvé dans Open Archives avec « 🌍 Où chercher ? » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['date' => date('d/m/Y'), 'name' => $name])];
+    $lines = [i18n_t('Trouvé dans Open Archives avec « 🌍 Où chercher ? » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['date' => date_ici('d/m/Y'), 'name' => $name])];
     if ($rec['source']['reference'] !== '') { $lines[] = i18n_t('Référence : {ref}', ['ref' => $rec['source']['reference']]); }
     if ($rec['persons']) { $lines[] = i18n_t('Personnes de l’acte :') . "\n" . implode("\n", array_map(static fn($p) => '- ' . $p['name'] . ($p['role'] ? ' — ' . $p['role'] : '') . ($p['birth'] ? ', ' . i18n_t('né(e) {d}', ['d' => $p['birth']]) : '') . ($p['age'] ? ', ' . $p['age'] . ' ans' : '') . ($p['profession'] ? ', ' . $p['profession'] : ''), array_slice($rec['persons'], 0, 30))); }
     if ($rec['source']['scan'] !== '') { $lines[] = i18n_t('Image de l’acte : {url}', ['url' => $rec['source']['scan']]); }

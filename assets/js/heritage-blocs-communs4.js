@@ -422,7 +422,7 @@
     /** les choses datées de l'enquête : [{d: 'AAAA-MM-JJ', ic, t}] */
     function calEvents(c, cx) {
         const out = [], push = (d, ic, t) => { const x = ymd(d); if (x) out.push({d: x, ic, t}); };
-        arr(cx.items).forEach(i => { push(i.created_at, '📌', T('Piste : {t}', {t: i.title})); const f = obj(cx.fields?.(i.id)); push(f.asked, '📤', T('Demande : {t}', {t: i.title})); if (!f.answered) push(f.due, '⏰', T('Réponse attendue : {t}', {t: i.title})); });
+        arr(cx.items).forEach(i => { push(window.LCNDA_I18N.jourIci(i.created_at), '📌', T('Piste : {t}', {t: i.title})); const f = obj(cx.fields?.(i.id)); push(f.asked, '📤', T('Demande : {t}', {t: i.title})); if (!f.answered) push(f.due, '⏰', T('Réponse attendue : {t}', {t: i.title})); });
         arr(cx.neg).forEach(n => push(n.searched_on, '🚫', T('Recherche sans résultat : {t}', {t: [n.repository, n.cote].filter(Boolean).join(' ')})));
         arr(cx.custom).forEach(b => { if (b.kind === 'sched') arr(b.tasks).forEach(x => push(x.d, x.done ? '✅' : '📅', x.t)); if (b.kind === 'mail') arr(b.mails).forEach(m => { push(m.d, '✉️', T('Courrier : {t}', {t: [m.who, m.subj].filter(Boolean).join(' — ')})); if (!m.got) push(m.exp, '⏰', T('Réponse au courrier : {t}', {t: m.who || m.subj || ''})); }); });
         arr(c.own).forEach(x => push(x.d, '📍', x.t));

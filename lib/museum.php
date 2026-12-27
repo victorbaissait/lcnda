@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏛️ Musée de famille (structure n°16) : on y entre par la Pièce d'archives (porte « Musée »).
@@ -268,10 +269,10 @@ function museum_get(PDO $pdo, int $id, ?array $mask = null): array
         $out[] = $room;
     }
     $book = $pdo->prepare('SELECT id, name, message, created_at FROM museum_guestbook WHERE museum_id=? ORDER BY id'); $book->execute([$id]);
-    $guestbook = array_map(static fn($g) => ['id' => (int) $g['id'], 'name' => $g['name'], 'message' => $g['message'], 'date' => date('d/m/Y', strtotime((string) $g['created_at']) ?: time())], $book->fetchAll());
+    $guestbook = array_map(static fn($g) => ['id' => (int) $g['id'], 'name' => $g['name'], 'message' => $g['message'], 'date' => date_ici('d/m/Y', strtotime((string) $g['created_at']) ?: time())], $book->fetchAll());
     $ms = museum_settings((string) $m['settings_json']);
     return ['id' => (int) $m['id'], 'title' => $m['title'], 'subtitle' => $m['subtitle'], 'intro' => $m['intro'], 'author' => $m['author'], 'imported' => (int) $m['imported'],
-        'settings' => $ms, 'music' => museum_url((string) ($ms['music'] ?? '')), 'rooms' => $out, 'guestbook' => $guestbook, 'today' => date('Y-m-d')];
+        'settings' => $ms, 'music' => museum_url((string) ($ms['music'] ?? '')), 'rooms' => $out, 'guestbook' => $guestbook, 'today' => date_ici('Y-m-d')];
 }
 
 /** Un musée reçu se visite mais ne se modifie pas (sauf pendant son import). */
@@ -767,7 +768,7 @@ function museum_shrunk_image(string $path, int $max): array
 function museum_package(PDO $pdo, int $id, string $format, ZipArchive $zip): array
 {
     $m = museum_get($pdo, $id, museum_hidden($pdo));
-    $today = date('Y-m-d');
+    $today = date_ici('Y-m-d');
     $n = 0; $done = [];
     $add = function (string $relative, bool $image) use ($zip, $format, &$n, &$done): string {
         if ($relative === '') { return ''; }

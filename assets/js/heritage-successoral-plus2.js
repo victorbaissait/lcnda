@@ -223,7 +223,7 @@
             const pid = Number(tr.dataset.succPid), td = tr.firstElementChild; if (!td) return;
             const row = R.rows.find(r => r.id === pid); if (!row || row.role === 'out') return;
             const bits = [];
-            const l = last[pid]; if (l && ['surv'].includes(row.timing)) bits.push(badge(l.n ? i18n('⚰️ INSEE : {n} piste(s)', {n: l.n}) : i18n('⚰️ vérifié le {d}', {d: fmtDate(String(l.at).slice(0, 10))}), l.n ? 'yellow' : 'green'));
+            const l = last[pid]; if (l && ['surv'].includes(row.timing)) bits.push(badge(l.n ? i18n('⚰️ INSEE : {n} piste(s)', {n: l.n}) : i18n('⚰️ vérifié le {d}', {d: fmtDate(window.LCNDA_I18N.jourIci(l.at))}), l.n ? 'yellow' : 'green'));
             bits.push(`<button type="button" class="link-button sp2-mini" data-sp2-research="${pid}" title="${esc(i18n('🕵️ Recherches'))}">🕵️</button>`);
             if (!ro) bits.push(`<button type="button" class="link-button sp2-mini" data-sp2-call-for="${pid}" title="${esc(i18n('📞 Noter un échange'))}">📞</button>`);
             const lc = calls.find(c => c.person_id === pid);
@@ -361,7 +361,7 @@
             sel.closest('td')?.insertAdjacentHTML('beforeend', ` <span class="sp2-recbadge">${recBadge(r)}</span>${ro ? '' : ` <button type="button" class="icon-button small" data-sp2-rec="${id}" title="${esc(i18n('📮 Recommandé'))}" aria-label="${esc(i18n('📮 Recommandé'))}">📮</button>`}`);
         });
         const q = D.p2?.questionnaires || [];
-        if (q.length) after(body, `<section class="succ-box"><h3>📝 ${esc(i18n('Questionnaires'))}</h3><ul>${q.map(x => `<li>${esc(nameOf(D, x.person_id))} · ${esc(i18n('préparé le {d}', {d: fmtDate(x.made_at.slice(0, 10))}))}${x.answered_at ? ' · ' + badge(i18n('réponses écrites le {d}', {d: fmtDate(x.answered_at.slice(0, 10))}), 'green') : ''}</li>`).join('')}</ul></section>`, 'contacts');
+        if (q.length) after(body, `<section class="succ-box"><h3>📝 ${esc(i18n('Questionnaires'))}</h3><ul>${q.map(x => `<li>${esc(nameOf(D, x.person_id))} · ${esc(i18n('préparé le {d}', {d: fmtDate(window.LCNDA_I18N.jourIci(x.made_at))}))}${x.answered_at ? ' · ' + badge(i18n('réponses écrites le {d}', {d: fmtDate(window.LCNDA_I18N.jourIci(x.answered_at))}), 'green') : ''}</li>`).join('')}</ul></section>`, 'contacts');
     }
 
     /* ═════ 2. 📝 Questionnaire ═════ */
@@ -668,7 +668,7 @@
     function notaryExtra(body, D, R, P_) {
         const box = after(body, `<section class="succ-box sp2-notary"><div class="succ-box-head"><h3>🤝 ${esc(i18n('Copie à envoyer au notaire'))}</h3><div class="succ-acts"><button type="button" class="button" data-sp2-ncopy>🤝 ${esc(i18n('Copie à envoyer au notaire…'))}</button></div></div>
             <p class="muted">${esc(i18n('Un fichier que le notaire ouvre d’un double-clic, sans rien pouvoir modifier, chiffré si tu le veux.'))}</p>
-            ${(D.p2?.notary_copies || []).length ? `<p>${D.p2.notary_copies.map(x => badge(`v${x.v} · ${fmtDate(String(x.at).slice(0, 10))}${x.encrypted ? ' 🔐' : ''}`, 'violet')).join(' ')}</p>` : ''}</section>`, 'notary');
+            ${(D.p2?.notary_copies || []).length ? `<p>${D.p2.notary_copies.map(x => badge(`v${x.v} · ${fmtDate(window.LCNDA_I18N.jourIci(x.at))}${x.encrypted ? ' 🔐' : ''}`, 'violet')).join(' ')}</p>` : ''}</section>`, 'notary');
         return box;
     }
 

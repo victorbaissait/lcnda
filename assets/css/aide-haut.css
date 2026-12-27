@@ -39,7 +39,7 @@ html.a11y-simple .screen-tool.ah-topbtn, html.is-screen-embed .screen-tool.ah-to
 .ah-opt:hover, .ah-opt.is-active { background: var(--blue-soft); }
 .ah-opt.is-active { border-color: var(--blue-bright, #055dff); }
 .ah-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 900; line-height: 1; }
-.ah-opt.is-do .ah-mark { background: var(--blue-bright, #055dff); color: #fff; padding-left: 2px; box-sizing: border-box; }
+.ah-opt.is-do .ah-mark { background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); padding-left: 2px; box-sizing: border-box; }
 .ah-opt:is(.is-faq, .is-cat, .is-back) .ah-mark { border: 2px solid var(--ink); color: var(--ink); box-sizing: border-box; font-size: 12px; }
 .ah-ico { flex: none; width: 22px; text-align: center; font-size: 17px; line-height: 22px; }
 .ah-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -73,7 +73,7 @@ html.a11y-simple .screen-tool.ah-topbtn, html.is-screen-embed .screen-tool.ah-to
 .ah-pdo-list { display: grid; gap: 6px; max-width: 720px; }
 .ah-pdo-go { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border: var(--line); background: var(--card-bg, #fff); color: var(--ink); font: inherit; cursor: pointer; }
 .ah-pdo-go:hover, .ah-pdo-go:focus-visible { background: var(--blue-soft); border-color: var(--blue-bright, #055dff); }
-.ah-pdo-go .ah-mark { background: var(--blue-bright, #055dff); color: #fff; padding-left: 2px; box-sizing: border-box; }
+.ah-pdo-go .ah-mark { background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); padding-left: 2px; box-sizing: border-box; }
 /* la case devenue « .ui-search » (UI.scan, comme sur la page FAQ) : un seul cadre */
 .ah-search:has(.ui-search) { border: 0; padding: 0; background: none; box-shadow: none; }
 .ah-search:has(.ui-search) > span[aria-hidden] { display: none; }

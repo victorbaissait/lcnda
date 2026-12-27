@@ -26,7 +26,7 @@
     const post = (op, b = {}) => A().api('annonce_write', {}, {method: 'POST', body: {op, ...b}}).then(r => (r && r.result !== undefined ? r.result : r));
     const STRIPS = 8, CARD = 1080, A4 = [1240, 1754];
     const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const safeName = s => (A().safeExportFilename ? A().safeExportFilename(s, 'annonce') : fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'annonce');
 

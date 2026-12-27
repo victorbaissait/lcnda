@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Ranger ce qu’on a trouvé → « Des trouvailles » : ce qu’une IA, un cousin, une association ou un forum a trouvé, vérifié ligne par
@@ -571,7 +572,7 @@ function trv_lot_clean(PDO $pdo, array $d): array
     $inv = safe_int($d['investigation_id'] ?? 0); if ($inv && !record_exists($pdo, 'investigations', $inv)) { throw new LcndaBadInput(i18n_t('Cette enquête n’existe plus : choisis-en une autre.')); }
     $day = rgd_str($d['date'] ?? '', 10); $keep = in_array($d['keep'] ?? '', TRV_KEEP, true) ? (string) $d['keep'] : 'ext';
     return ['person_id' => $pid ?: null, 'investigation_id' => $inv ?: null, 'who' => in_array($d['who'] ?? '', TRV_WHO, true) ? (string) $d['who'] : 'ia', 'who_name' => rgd_str($d['who_name'] ?? '', 120), 'via' => in_array($d['via'] ?? '', TRV_VIA, true) ? (string) $d['via'] : 'coller',
-        'found_on' => trv_day($day) !== '' ? $day : date('Y-m-d'), 'title' => rgd_str($d['title'] ?? '', 200), 'keep' => $keep, 'raw_text' => $keep === 'tout' ? rgd_long($d['raw'] ?? '', TRV_RAW) : ''];
+        'found_on' => trv_day($day) !== '' ? $day : date_ici('Y-m-d'), 'title' => rgd_str($d['title'] ?? '', 200), 'keep' => $keep, 'raw_text' => $keep === 'tout' ? rgd_long($d['raw'] ?? '', TRV_RAW) : ''];
 }
 
 function trv_lot_new(PDO $pdo, array $v): int

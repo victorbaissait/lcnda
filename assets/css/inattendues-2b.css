@@ -83,7 +83,7 @@
 /* 📽️ écran de la cousinade */
 .i2b-screen { border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 var(--i2b-shadow); background: var(--card-bg, #fff); }
 .i2b-scenes { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 2px solid var(--ink, #111); }
-.i2b-scenes [aria-pressed="true"] { background: var(--i2b-shadow); color: #fff; }
+.i2b-scenes [aria-pressed="true"] { background: var(--i2b-shadow); color: var(--on-blue-bright, #fff); }
 .i2b-stagebig { min-height: 320px; padding: 14px; display: grid; align-content: center; }
 .i2b-screen:fullscreen { display: grid; grid-template-rows: auto 1fr; background: #fffdf6; color: #111; }
 .i2b-screen:fullscreen .i2b-stagebig { font-size: 1.6rem; }

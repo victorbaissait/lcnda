@@ -118,7 +118,7 @@ const inDays = n => iso(new Date(Date.now() + n * 864e5));
             const cou = await text('wn2_cousin'); assert.match(cou, /Jules DURAND|Léa DURAND/); assert.match(cou, /[Cc]ousin(e)? germain(e)? de Paul MAZAUD/);
             const his = await text('wn2_histoire'); assert.match(his, /\d{4}/); assert.match(his, /Le monde autour/);
             const moi = await text('wn2_mois'); assert.match(moi, /Les travaux/);
-            const sep = await text('wn2_sepultures'); assert.match(sep, /Cimetière du bourg/); assert.match(sep, /Jules DURAND : 76 ans de sa mort, dans 5 jours/);
+            const sep = await text('wn2_sepultures'); assert.match(sep, /Cimetière du bourg/); const dans5 = new Date(); dans5.setDate(dans5.getDate() + 5); assert.ok(sep.includes(`Jules DURAND : ${dans5.getFullYear() - 1950} ans de sa mort, dans 5 jours`), sep);
             const li = await text('wn2_lire'); assert.match(li, /Les meuniers de Treignac/); assert.doesNotMatch(li, /Déjà lu/);
             const all = await p.$eval('#workspace', b => b.innerText); assert.doesNotMatch(all, /Hortense|VALOMBRE|Valombre/);
         });

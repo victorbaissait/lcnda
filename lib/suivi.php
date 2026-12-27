@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🐾 Suivi des animaux (maquette docs/design/animaux-suivi.html, S1 à S19) : pour tout animal (une fiche de « pets »),
@@ -132,9 +133,9 @@ function suivi_iso(string $text): string
 {
     $t = mb_strtolower(trim($text));
     if ($t === '') { return ''; }
-    if (preg_match('/^(aujourd.?hui|auj\.?)/u', $t)) { return date('Y-m-d'); }
-    if (str_starts_with($t, 'hier')) { return date('Y-m-d', time() - 86400); }
-    if (str_starts_with($t, 'avant-hier')) { return date('Y-m-d', time() - 2 * 86400); }
+    if (preg_match('/^(aujourd.?hui|auj\.?)/u', $t)) { return date_ici('Y-m-d'); }
+    if (str_starts_with($t, 'hier')) { return date_ici('Y-m-d', time() - 86400); }
+    if (str_starts_with($t, 'avant-hier')) { return date_ici('Y-m-d', time() - 2 * 86400); }
     $p = function_exists('cal_parse_date') ? cal_parse_date($t) : null;
     if ($p) {
         if ($p[1] && $p[2]) { return sprintf('%04d-%02d-%02d', $p[0], $p[1], $p[2]); }

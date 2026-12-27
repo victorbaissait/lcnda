@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Successoral, la suite (plus9) — maquette docs/design/succession-suite.html (22 idées).
@@ -40,7 +41,7 @@ function succ_p9_clean(PDO $pdo, string $part, mixed $v): mixed
     $keyOk = static fn($k) => (bool) preg_match('/^[NDMVR]:\d{1,10}$/', (string) $k);
     switch ($part) {
         case 'bord':
-            $at = succ_txt($v['at'] ?? date('Y-m-d'), 10); if (!succ_date_ok($at)) { throw new LcndaBadInput('Date incorrecte.'); }
+            $at = succ_txt($v['at'] ?? date_ici('Y-m-d'), 10); if (!succ_date_ok($at)) { throw new LcndaBadInput('Date incorrecte.'); }
             return ['at' => $at, 'keys' => array_slice(array_values(array_filter(array_map('strval', (array) ($v['keys'] ?? [])), $keyOk)), 0, 500)];
         case 'noto':
             $lines = [];
@@ -51,17 +52,17 @@ function succ_p9_clean(PDO $pdo, string $part, mixed $v): mixed
                 $lines[] = ['name' => $n, 'share' => $s];
             }
             if (!$lines) { throw new LcndaBadInput('Aucune ligne validée.'); }
-            return ['at' => date('Y-m-d'), 'lines' => $lines];
+            return ['at' => date_ici('Y-m-d'), 'lines' => $lines];
         case 'retract':
             $out = [];
             foreach ($v as $k => $x) { if (preg_match('/^\d{1,10}$/', (string) $k) && in_array($x, SUCC_P9_RETRACT, true)) { $out[(string) $k] = $x; } }
             return $out;
         case 'dates_ok':
             $out = [];
-            foreach (array_slice($v, 0, 200, true) as $k => $x) { if (preg_match('/^[a-z0-9]{2,8}(:\d{1,10}){1,2}$/', (string) $k) && $x) { $out[(string) $k] = succ_date_ok((string) $x) ? (string) $x : date('Y-m-d'); } }
+            foreach (array_slice($v, 0, 200, true) as $k => $x) { if (preg_match('/^[a-z0-9]{2,8}(:\d{1,10}){1,2}$/', (string) $k) && $x) { $out[(string) $k] = succ_date_ok((string) $x) ? (string) $x : date_ici('Y-m-d'); } }
             return $out;
         case 'remise':
-            $at = succ_txt($v['at'] ?? date('Y-m-d'), 10); if (!succ_date_ok($at)) { throw new LcndaBadInput('Date incorrecte.'); }
+            $at = succ_txt($v['at'] ?? date_ici('Y-m-d'), 10); if (!succ_date_ok($at)) { throw new LcndaBadInput('Date incorrecte.'); }
             $shares = []; $names = [];
             foreach (array_slice((array) ($v['shares'] ?? []), 0, 500, true) as $k => $s) { if (preg_match('/^\d{1,10}$/', (string) $k) && preg_match('#^(\d{1,12}/\d{1,12}|1|0)$#', (string) $s)) { $shares[(string) $k] = (string) $s; $names[(string) $k] = succ_txt(($v['names'][$k] ?? ''), 160); } }
             if (!$shares) { throw new LcndaBadInput('Calcule d’abord la dévolution.'); }

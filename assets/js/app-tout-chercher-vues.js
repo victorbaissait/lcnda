@@ -240,7 +240,7 @@
         if (!cur.res) return toast(T('Fais d’abord une recherche.'));
         const name = await A().askText?.({title: T('🔔 Me prévenir'), message: T('À chaque ouverture de « Tout chercher », l’app refait cette recherche et dit s’il y a de nouveaux résultats.'), value: (cur.q || T('Mes critères')).slice(0, 80), okLabel: T('Me prévenir')});
         if (!name || !String(name).trim()) return;
-        const item = {id: `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: String(name).trim().slice(0, 80), q: cur.q, o: JSON.parse(JSON.stringify(cur.o)), seen: ctx.items().map(keyOf).slice(0, 3000), at: new Date().toISOString().slice(0, 10)};
+        const item = {id: `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: String(name).trim().slice(0, 80), q: cur.q, o: JSON.parse(JSON.stringify(cur.o)), seen: ctx.items().map(keyOf).slice(0, 3000), at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
         const add = () => { ctx.writeK(v => { v.alerts = [...alertList(ctx).filter(x => x.id !== item.id), item]; }); ctx.drawAlerts(); };
         const del = () => { ctx.writeK(v => { v.alerts = alertList(ctx).filter(x => x.id !== item.id); }); ctx.drawAlerts(); };
         add();

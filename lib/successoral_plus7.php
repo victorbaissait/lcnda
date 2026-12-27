@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Dossiers de succession, vingt ajouts de plus (plus7) : l'onglet « 🧷 Compléments » d'un dossier et quatre outils de la page.
@@ -305,7 +306,7 @@ function succ_p7_partners(PDO $pdo): array
         $who = (int) $c['notary_person_id'] ? succ_person_name($pdo, (int) $c['notary_person_id']) : trim((string) $c['notary_text']);
         $key = $who === '' ? '' : succ_p7_fold($who);
         $by[$key] ??= ['who' => $who, 'cases' => 0, 'open' => 0, 'ht' => 0, 'minutes' => 0, 'first' => '', 'last' => ''];
-        $o = (string) ($c['opened_at'] ?: substr((string) $c['created_at'], 0, 10));
+        $o = (string) ($c['opened_at'] ?: jour_note((string) $c['created_at']));
         $b = &$by[$key];
         $b['cases']++; if (!in_array($c['state'], ['clos', 'archive'], true)) { $b['open']++; }
         $b['ht'] += $ht[(string) $c['number']] ?? 0; $b['minutes'] += $min[(int) $c['id']] ?? 0;

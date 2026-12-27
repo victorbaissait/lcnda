@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🐾 Espèces animales (🧰 Données → 🌾 Champs, bêtes et plantes ; bouton « 🐾 L'espèce » de la fiche d'un animal) — la fiche d'une
@@ -441,7 +442,7 @@ function esp_map(array $q): array
         foreach ($j['facets'][0]['counts'] ?? [] as $f) { if (preg_match('/^[A-Z]{2}$/', (string) ($f['name'] ?? ''))) { $countries[] = [(string) $f['name'], (int) $f['count']]; } }
         return ['ok' => true, 'points' => $points, 'total' => (int) ($j['count'] ?? 0), 'shown' => array_sum($cells), 'countries' => array_slice($countries, 0, 250), 'licences' => $lic, 'datasets' => count($datasets),
             'url' => 'https://www.gbif.org/occurrence/search?' . http_build_query(['taxon_key' => $key, 'has_coordinate' => 'true', 'occurrence_status' => 'present']) . '&license=CC0_1_0&license=CC_BY_4_0',
-            'date' => date('Y-m-d')];
+            'date' => date_ici('Y-m-d')];
     });
     return $r + ['source' => ESP_SOURCES['gbif'], 'no_net' => esp_no_net()];
 }

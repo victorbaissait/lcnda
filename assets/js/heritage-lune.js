@@ -134,7 +134,7 @@
     let computed = null; // {sig, items, lives, all, next, done} : le travail en cours aussi (page quittée puis rouverte : il reprend là où il en était)
     /** les vies : de quand à quand, et où à chaque date */
     function livesOf(people) {
-        const X = L(), now = X.jd(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate());
+        const X = L(), now = X.jd(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
         return people.map(pp => {
             const evs = pp.events.map(([dt, sd, y, lat, lon, place, country, tag]) => {
                 const c = X.dayOf(dt, sd); const jd = c ? X.jd(c.y, c.m, c.d, 12) : y ? X.jd(y, 7, 1) : null;

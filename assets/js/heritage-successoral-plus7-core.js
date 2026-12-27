@@ -212,7 +212,7 @@
         L.push(t('Pièces : {h} en main · {a} demandées, en attente de réponse', {h: pieces.filter(p => p.state === 'have').length, a: asked.length}));
         L.push('');
         L.push(t('Ce qui a été fait ce mois-ci :'));
-        if (jr.length) jr.forEach(j => L.push(`– ${fmt(String(j.at).slice(0, 10))} : ${String(j.text).replace(/\s+/g, ' ').slice(0, 220)}`)); else L.push(`– ${t('rien de noté au journal ce mois-ci')}`);
+        if (jr.length) jr.forEach(j => L.push(`– ${fmt(globalThis.LCNDA_I18N?.jourIci?.(j.at) ?? String(j.at).slice(0, 10))} : ${String(j.text).replace(/\s+/g, ' ').slice(0, 220)}`)); else L.push(`– ${t('rien de noté au journal ce mois-ci')}`);
         L.push('');
         L.push(t('Prochaines étapes :'));
         if (next.length) next.forEach(d => L.push(`– ${fmt(d.due)} : ${d.label}`)); else L.push(`– ${t('aucune échéance notée')}`);

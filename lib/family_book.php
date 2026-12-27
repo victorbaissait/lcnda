@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📖 Livre de famille (Réglages → Export propre) : on choisit les parties du livre et leur ordre (couverture, préface,
@@ -192,7 +193,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
     $index = $persons;
     usort($index, static fn($a, $b) => strcmp(fold_lower($a['last_name'] . ' ' . $a['first_name']), fold_lower($b['last_name'] . ' ' . $b['first_name'])));
     require_once __DIR__ . '/noms_caches.php'; // « Mode confidentialité » : le nom d'une personne laissée de côté, écrit dans une note, une légende… (l'auteur du livre est un choix : il reste)
-    return ['author' => $o['author']] + export_sans_noms($pdo, ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'date' => date('d/m/Y'),
+    return ['author' => $o['author']] + export_sans_noms($pdo, ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'date' => date_ici('d/m/Y'),
         'persons' => $persons, 'tree' => $tree, 'tables' => $tables, 'tables_info' => $tablesInfo, 'chronology' => $chrono, 'places' => array_values($places), 'stats' => $stats,
         'index' => array_map(static fn($p) => ['id' => $p['id'], 'name' => ($p['last_name'] !== '' ? mb_strtoupper($p['last_name']) . ' ' : '') . $p['first_name'], 'life' => $p['life'], 'number' => $p['number']], $index)]);
 }

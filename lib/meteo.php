@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌦 Météo d'autrefois (maquette docs/design/meteo.html, M1 à M11 ; écran : assets/js/heritage-meteo.js).
@@ -938,7 +939,7 @@ function meteo_curiosities(array $r): array
 function meteo_today_data(PDO $pdo, array $q): array
 {
     if (!meteo_files()) { return ['installed' => false, 'pick' => null]; }
-    $today = new DateTimeImmutable('today');
+    $today = jour_ici();
     $md = preg_match('/^(\d{2})-(\d{2})$/', (string) ($q['date'] ?? ''), $m) ? $m[1] . '-' . $m[2] : $today->format('m-d');
     $year = isset($q['year']) && preg_match('/^\d{4}$/', (string) $q['year']) ? (int) $q['year'] : (int) $today->format('Y');
     if (!function_exists('df_hidden_people')) { require_once __DIR__ . '/dates_feter.php'; }

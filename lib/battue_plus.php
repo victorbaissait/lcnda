@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔦 Battue, ce qui s'ajoute (maquette docs/design/battue-ajouts.html : 📅 Les années, 🔎 Quand on trouve, ⏱ Le suivi, 🤝 Avec les autres).
@@ -137,7 +138,7 @@ function bplus_seen(PDO $pdo, array $q): array
         foreach ($rows as $r) {
             $ry = bplus_years((string) $r['period']); $rk = bplus_fold((string) $r['register']);
             $hit = ($ys[0] && $ry[0]) ? bplus_overlap($ys, $ry) : ($key !== '' && $rk === $key);
-            if ($hit) { $out[] = ['kind' => 'battue', 'battue_id' => (int) $r['battue_id'], 'title' => (string) $r['battue_title'], 'commune' => (string) ($r['commune'] ?? ''), 'period' => (string) $r['period'], 'register' => (string) $r['register'], 'status' => (string) $r['status'], 'date' => substr((string) $r['updated_at'], 0, 10)]; }
+            if ($hit) { $out[] = ['kind' => 'battue', 'battue_id' => (int) $r['battue_id'], 'title' => (string) $r['battue_title'], 'commune' => (string) ($r['commune'] ?? ''), 'period' => (string) $r['period'], 'register' => (string) $r['register'], 'status' => (string) $r['status'], 'date' => jour_note((string) $r['updated_at'])]; }
         }
     }
     if ($key !== '' && bplus_has($pdo, 'investigation_negatives')) { // les recherches négatives des enquêtes : même cote (comme enqp_check_negative)
@@ -163,7 +164,7 @@ function bplus_battue_cote_matches(PDO $pdo, string $key, int $from, int $to): a
         $ry = bplus_years((string) $r['period']);
         if ($from && $ry[0] && !bplus_overlap([$from, $to ?: $from], $ry)) { continue; }
         $out[] = ['id' => -(int) $r['id'], 'investigation_id' => 0, 'battue_id' => (int) $r['battue_id'], 'investigation_title' => (string) $r['title'], // app-enquetes.js écrit « battue « … » » quand battue_id est là
-            'repository' => '', 'cote' => (string) $r['register'], 'year_from' => $ry[0], 'year_to' => $ry[1], 'searched_on' => substr((string) $r['updated_at'], 0, 10)];
+            'repository' => '', 'cote' => (string) $r['register'], 'year_from' => $ry[0], 'year_to' => $ry[1], 'searched_on' => jour_note((string) $r['updated_at'])];
     }
     return $out;
 }
@@ -214,7 +215,7 @@ function bplus_hidden_names(PDO $pdo, int $battueId): array
     foreach ($rows as $r) {
         if ($r['living_status'] === 'unknown' && !(int) $r['priv']) {
             $y = (int) bplus_one($pdo, "SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag IN ('BIRT','CHR','BAPM') AND e.year IS NOT NULL ORDER BY e.id LIMIT 1", [(int) $r['id']]);
-            if ($y && $y < (int) date('Y') - 110) { continue; }
+            if ($y && $y < (int) date_ici('Y') - 110) { continue; }
         }
         $out[] = ['id' => (int) $r['id'], 'first' => (string) $r['first_name'], 'last' => (string) $r['last_name']];
     }
@@ -280,7 +281,7 @@ function bplus_colis_export(PDO $pdo, array $q): array
     if (bplus_has($pdo, 'bplus_homonyms')) {
         foreach (bplus_rows($pdo, "SELECT * FROM bplus_homonyms WHERE battue_id=? AND insee_code IN ($in)", [$id, ...$want]) as $h) {
             [$hy] = bplus_years((string) $h['date_text']);
-            if (!$hy || $hy > (int) date('Y') - 100) { continue; } // un homonyme sans date, ou de moins de 100 ans : il pourrait être vivant
+            if (!$hy || $hy > (int) date_ici('Y') - 100) { continue; } // un homonyme sans date, ou de moins de 100 ans : il pourrait être vivant
             $homs[] = ['insee_code' => (string) $h['insee_code'], 'name' => $sc($h['name']), 'date_text' => (string) $h['date_text'], 'place' => (string) $h['place'], 'cote' => (string) $h['cote'], 'note' => $sc($h['note'])];
         }
     }

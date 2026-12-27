@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Nouveaux widgets du tableau de bord, 2ᵉ moitié de « Encore 24 idées » (maquette docs/design/widgets-partout.html, section 8 ;
@@ -138,7 +139,7 @@ function w3_courriers(PDO $pdo, array $q): array
     $total = (int) $pdo->query("SELECT count(*) FROM courriers WHERE $where")->fetchColumn();
     $s = $pdo->prepare("SELECT id, organisme, destinataire, objet, date_envoi, relance_date FROM courriers WHERE $where ORDER BY substr(date_envoi,1,10) ASC, id ASC LIMIT ?");
     $s->bindValue(1, $limit, PDO::PARAM_INT); $s->execute();
-    $today = new DateTimeImmutable('today'); $out = [];
+    $today = jour_ici(); $out = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $c) {
         $d = substr((string) $c['date_envoi'], 0, 10);
         $days = w3_date_ok($d) ? (int) (new DateTimeImmutable($d))->diff($today)->format('%r%a') : null;
@@ -154,7 +155,7 @@ function w3_visite(PDO $pdo): array
 {
     if (!db_table_exists($pdo, 'archive_visit_plans')) { return ['visit' => null, 'undated' => 0]; }
     $done = w3_has_col($pdo, 'archive_visit_plans', 'done_at') ? "COALESCE(v.done_at,'')='' AND " : '';
-    $today = date('Y-m-d');
+    $today = date_ici('Y-m-d');
     // seulement une vraie date AAAA-MM-JJ (une date tapée de travers ne fait pas planter le widget : elle est sautée)
     $dated = "substr(v.visit_date,1,10) GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'";
     $s = $pdo->prepare("SELECT v.* FROM archive_visit_plans v WHERE {$done}$dated AND substr(v.visit_date,1,10)>=? ORDER BY substr(v.visit_date,1,10), v.id LIMIT 50");
@@ -168,7 +169,7 @@ function w3_visite(PDO $pdo): array
     $it->execute([(int) $v['id']]); $items = $it->fetchAll(PDO::FETCH_ASSOC);
     $d = substr((string) $v['visit_date'], 0, 10);
     return ['visit' => ['id' => (int) $v['id'], 'title' => trim((string) $v['title']), 'center' => trim((string) $v['archive_center']), 'date' => $d,
-        'days' => (int) (new DateTimeImmutable('today'))->diff(new DateTimeImmutable($d))->format('%r%a'), 'hours' => trim((string) $v['opening_hours']), 'closure' => trim((string) $v['closure_notice']),
+        'days' => (int) jour_ici()->diff(new DateTimeImmutable($d))->format('%r%a'), 'hours' => trim((string) $v['opening_hours']), 'closure' => trim((string) $v['closure_notice']),
         'count' => count($items), 'checked' => count(array_filter($items, static fn($i) => (int) $i['checked'] === 1)),
         'cotes' => array_map(static fn($i) => ['ref' => trim((string) $i['archive_reference']), 'title' => trim((string) $i['title']), 'place' => trim((string) $i['place_label']), 'checked' => (int) $i['checked'] === 1], array_slice($items, 0, 8))],
         'undated' => $undated, 'later' => $later];
@@ -289,7 +290,7 @@ function w3_question(PDO $pdo, array $q): array
 {
     if (!db_table_exists($pdo, 'family_questionnaires')) { return ['question' => null, 'total' => 0]; }
     require_once __DIR__ . '/questions_proches.php';
-    $day = preg_match('/^\d{4}-\d\d-\d\d$/', (string) ($q['day'] ?? '')) ? (string) $q['day'] : date('Y-m-d');
+    $day = preg_match('/^\d{4}-\d\d-\d\d$/', (string) ($q['day'] ?? '')) ? (string) $q['day'] : date_ici('Y-m-d');
     $skip = max(0, min(100000, safe_int($q['skip'] ?? 0)));
     $priv = w3_hidden($pdo);
     $cands = [];
@@ -315,12 +316,12 @@ function w3_question(PDO $pdo, array $q): array
 /* ═════════════ 📂 actes qui s'ouvrent cette année ═════════════ */
 function w3_actes(PDO $pdo, array $q): array
 {
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $year = max($now - 1, min($now + 5, safe_int($q['year'] ?? $now) ?: $now));
     $limit = max(1, min(40, safe_int($q['limit'] ?? 8) ?: 8));
     if (!function_exists('recent_acts')) { return ['items' => [], 'total' => 0, 'year' => $year]; }
     // 🐘 gardé tant que fiches, événements et lieux ne changent pas (comme la route recent_acts d'api.php)
-    $acts = function_exists('calc_cached') ? calc_cached($pdo, 'w3_actes_' . date('Y-m-d'), ['events', 'event_types', 'places', 'families', 'persons', 'media_links', 'source_links', 'courriers'], [date('Y-m-d')], static fn() => recent_acts($pdo)) : recent_acts($pdo);
+    $acts = function_exists('calc_cached') ? calc_cached($pdo, 'w3_actes_' . date_ici('Y-m-d'), ['events', 'event_types', 'places', 'families', 'persons', 'media_links', 'source_links', 'courriers'], [date_ici('Y-m-d')], static fn() => recent_acts($pdo)) : recent_acts($pdo);
     $hidden = w3_hidden($pdo);
     $privEv = [];
     if (w3_has_col($pdo, 'events', 'is_private')) { foreach ($pdo->query('SELECT id FROM events WHERE COALESCE(is_private,0)=1') as $r) { $privEv[(int) $r['id']] = true; } }
@@ -331,7 +332,7 @@ function w3_actes(PDO $pdo, array $q): array
         $who = array_values(array_filter($a['people'] ?? [], static fn($p) => is_array($p) && !isset($hidden[(int) ($p['id'] ?? 0)]) && (int) ($p['is_private'] ?? 0) !== 1));
         if (count($who) < count($a['people'] ?? [])) { continue; } // une personne cachée dans l'acte : l'acte n'est pas montré
         $out[] = ['event_id' => (int) $a['event_id'], 'tag' => (string) $a['tag'], 'date' => (string) $a['date_text'], 'year' => (int) $a['year'], 'place' => (string) ($a['place'] ?? ''), 'open_at' => (string) $a['open_at'],
-            'open' => (string) $a['open_at'] <= date('Y-m-d'), 'has_copy' => !empty($a['has_copy']), 'courrier' => !empty($a['courrier_id']),
+            'open' => (string) $a['open_at'] <= date_ici('Y-m-d'), 'has_copy' => !empty($a['has_copy']), 'courrier' => !empty($a['courrier_id']),
             'people' => array_map(static fn($p) => ['id' => (int) $p['id'], 'name' => trim((string) ($p['first_name'] ?? '') . ' ' . (string) ($p['last_name'] ?? ''))], $who)];
     }
     usort($out, static fn($a, $b) => [$a['open_at'], $a['event_id']] <=> [$b['open_at'], $b['event_id']]);
@@ -373,12 +374,12 @@ function w3_montrables(PDO $pdo, array $q): array
             for ($k = 1; $k <= $years && $wait; $k++) {
                 $shift = array_map(static function ($r) use ($k) { foreach (['birth_year', 'death_year', 'marr_year'] as $c) { if ($r[$c] !== null && $r[$c] !== '' && (int) $r[$c] > 0) { $r[$c] = (int) $r[$c] - $k; } } return $r; }, $rows);
                 $h = gedcom_share_hidden($pdo, $shift, $families);
-                foreach (array_keys($wait) as $id) { if (!isset($h[$id])) { $out[$id] = (int) date('Y') + $k; unset($wait[$id]); } }
+                foreach (array_keys($wait) as $id) { if (!isset($h[$id])) { $out[$id] = (int) date_ici('Y') + $k; unset($wait[$id]); } }
             }
             return $out;
         } finally { if ($saved !== null) { $_GET['death_cutoff_year'] = $saved; } }
     };
-    $soon = function_exists('calc_cached') ? calc_cached($pdo, 'w3_montrables_' . $years, ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y'), $years], $calc) : $calc();
+    $soon = function_exists('calc_cached') ? calc_cached($pdo, 'w3_montrables_' . $years, ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date_ici('Y'), $years], $calc) : $calc();
     $priv = w3_hidden($pdo);
     $soon = array_filter(is_array($soon) ? $soon : [], static fn($y, $id) => !isset($priv[(int) $id]), ARRAY_FILTER_USE_BOTH);
     asort($soon, SORT_NUMERIC);

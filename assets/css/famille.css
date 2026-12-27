@@ -1,6 +1,6 @@
 /* LCNDA — 👪 La page de la famille (assets/js/app-famille.js, famille.php). Ordinateur et téléphone : une colonne sous 640 px. */
-:root { --fam-bg: #f4f5f7; --fam-paper: #fff; --fam-ink: #111; --fam-muted: #555; --fam-line: #d9dde4; --fam-blue: #055dff; --fam-blue-bg: #eef4ff; --fam-red: #c62828; --fam-yel-bg: #fff8d6; --fam-yel-ink: #7a5d00; --fam-green: #1a7f37; }
-@media (prefers-color-scheme: dark) { :root { --fam-bg: #121417; --fam-paper: #1c1f24; --fam-ink: #eceef2; --fam-muted: #b4b9c3; --fam-line: #3a3f48; --fam-blue: #5b93ff; --fam-blue-bg: #18233a; --fam-red: #ff6b6b; --fam-yel-bg: #2c2612; --fam-yel-ink: #f0d276; --fam-green: #4cc070; } }
+:root { --fam-bg: #f4f5f7; --fam-on: #fff; --fam-paper: #fff; --fam-ink: #111; --fam-muted: #555; --fam-line: #d9dde4; --fam-blue: #055dff; --fam-blue-bg: #eef4ff; --fam-red: #c62828; --fam-yel-bg: #fff8d6; --fam-yel-ink: #7a5d00; --fam-green: #1a7f37; }
+@media (prefers-color-scheme: dark) { :root { --fam-bg: #121417; --fam-on: #111; --fam-paper: #1c1f24; --fam-ink: #eceef2; --fam-muted: #b4b9c3; --fam-line: #3a3f48; --fam-blue: #5b93ff; --fam-blue-bg: #18233a; --fam-red: #ff6b6b; --fam-yel-bg: #2c2612; --fam-yel-ink: #f0d276; --fam-green: #4cc070; } }
 * { box-sizing: border-box; }
 .fam-body { margin: 0; background: var(--fam-bg); color: var(--fam-ink); font: 1rem/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .fam { max-width: 980px; margin: 0 auto; padding: 12px 16px 80px; }
@@ -23,7 +23,7 @@ input, textarea, select { width: 100%; padding: 9px 10px; border: 1.5px solid va
 textarea { min-height: 70px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--fam-blue); outline-offset: 2px; }
 button { cursor: pointer; }
-.fam-button { background: var(--fam-blue); color: #fff; border: 0; padding: 10px 16px; border-radius: 4px; font-weight: 700; min-height: 44px; }
+.fam-button { background: var(--fam-blue); color: var(--fam-on); border: 0; padding: 10px 16px; border-radius: 4px; font-weight: 700; min-height: 44px; }
 .fam-search button { background: var(--fam-paper); border: 1.5px solid var(--fam-ink); padding: 0 12px; border-radius: 4px; }
 .fam-link { background: none; border: 0; color: var(--fam-blue); text-decoration: underline; padding: 6px 2px; min-height: 36px; }
 .fam-msg { color: var(--fam-red); min-height: 1.2em; margin: 0; }
@@ -92,7 +92,7 @@ html.fam-fs-120 { font-size: 120%; } html.fam-fs-140 { font-size: 140%; } html.f
 .fam-card, .fam-top, .fam-page { min-width: 0; overflow-wrap: anywhere; }
 .fam-read { max-width: 980px; margin: 0 auto; padding: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .fam-read button { min-width: 44px; min-height: 44px; padding: 4px 10px; border: 2px solid var(--fam-ink); background: var(--fam-paper); color: var(--fam-ink); font-weight: 800; border-radius: 0; box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
-.fam-read button[aria-pressed="true"] { background: var(--fam-blue); border-color: var(--fam-blue); color: #fff; }
+.fam-read button[aria-pressed="true"] { background: var(--fam-blue); border-color: var(--fam-blue); color: var(--fam-on); }
 .fam-read button[aria-disabled="true"] { opacity: .45; cursor: default; }
 html.fam-hc { --fam-bg: #000; --fam-paper: #000; --fam-ink: #fff; --fam-muted: #fff; --fam-line: #fff; --fam-blue: #7fd4ff; --fam-blue-bg: #000; --fam-red: #ff8b7e; --fam-yel-bg: #000; --fam-yel-ink: #ffe14d; --fam-green: #8df0a8; color-scheme: dark; }
 html.fam-hc .fam-card h1, html.fam-hc .fam-card h2, html.fam-hc .fam-card h3, html.fam-hc .fam-brand b, html.fam-hc .fam-list h2, html.fam-hc .fam-shared h2 { color: #ffe14d; }

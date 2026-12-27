@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📷 Les originaux des photos : la photo telle qu’elle était avant d’être tournée, ou le fichier HEIC d’un iPhone avant sa conversion en JPEG.
@@ -398,7 +399,7 @@ function po_scan_import(PDO $pdo, string $name, ?array $file): array
     if (!received_file_keep((string) $file['tmp_name'], MEDIA_DIR . '/' . $stored)) { throw new LcndaBadInput('Enregistrement impossible (disque plein ?).'); }
     po_keep($pdo, $f['path'], $stored, 'heic', $f['name'], 'heic');
     $pdo->prepare('INSERT INTO media(title, media_type, filename, thumbnail, description) VALUES(?,?,?,?,?)')
-        ->execute([pathinfo($f['name'], PATHINFO_FILENAME), 'image', $stored, $stored, 'Arrivé par le dossier Scans le ' . date('d/m/Y à H:i') . ' (' . $f['name'] . ')']);
+        ->execute([pathinfo($f['name'], PATHINFO_FILENAME), 'image', $stored, $stored, 'Arrivé par le dossier Scans le ' . date_ici('d/m/Y à H:i') . ' (' . $f['name'] . ')']);
     $id = (int) $pdo->lastInsertId();
     $pdo->prepare('INSERT OR REPLACE INTO scan_inbox_files(hash, filename, media_id) VALUES(?,?,?)')->execute([$f['hash'], $f['name'], $id]);
     if (!empty(scan_inbox_settings($pdo)['move_imported'])) {

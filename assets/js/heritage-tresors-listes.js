@@ -33,7 +33,7 @@
     const when = d => (window.LCNDA_UI?.when ? window.LCNDA_UI.when(d) : esc(dateFr(d)));
     const openBtn = key => `<button type="button" class="button small secondary" data-trl-open="${esc(key)}">Ouvrir</button>`;
     function mount(ws, html) { ws.innerHTML = html; A().bindTableLinks?.(); }
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const fold = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const cmpTxt = (a, b) => String(a ?? '').localeCompare(String(b ?? ''), 'fr', {sensitivity: 'base', numeric: true});
     /** compare deux valeurs d'une colonne : nombres d'abord comme des nombres, le vide toujours à la fin */

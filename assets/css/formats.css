@@ -24,7 +24,7 @@
 .fmt-before-after dd { margin: 0; font-weight: 700; }
 .fmt-anchor { display: inline-grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 34px); gap: 3px; }
 .fmt-anchor button { width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--ui-line); background: var(--ui-bg); color: var(--ui-ink); border-radius: 4px; cursor: pointer; font-size: 15px; line-height: 1; }
-.fmt-anchor button.is-active { background: var(--ui-blue); border-color: var(--ui-blue); color: #fff; }
+.fmt-anchor button.is-active { background: var(--ui-blue); border-color: var(--ui-blue); color: var(--on-blue-bright, #fff); }
 .fmt-anchor button:focus-visible { outline: 2px solid var(--ui-blue); outline-offset: 2px; }
 .fmt-pagesel { display: grid; gap: 6px; }
 .fmt-pagesel input[type=text] { max-width: 220px; }
@@ -41,7 +41,7 @@
 .h-rt-board.is-transparent { background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-color: #fff; }
 .h-rt-canvaswrap.has-board > canvas[data-rt-canvas] { position: relative; z-index: 1; }
 .h-rt-canvaswrap.has-board > canvas.h-rt-overlay { z-index: 2; }
-.h-rt-sizechip { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); z-index: 3; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--ui-blue); color: #fff; pointer-events: none; }
+.h-rt-sizechip { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); z-index: 3; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--ui-blue); color: var(--on-blue-bright, #fff); pointer-events: none; }
 @media (max-width: 700px) {
     .fmt-dlg-grid, .fmt-info-grid { grid-template-columns: minmax(0, 1fr); }
     .fmt-dims { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }

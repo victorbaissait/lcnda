@@ -15,7 +15,7 @@
     if (!Z) return;
     const {i18n, esc, N, css} = Z;
     const x = v => H().x(v), r = n => H().r(n);
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const fmtDay = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(window.LCNDA_I18N?.locale?.() || 'fr-FR', {day: 'numeric', month: 'long'}); } catch (_) { return d; } };
     const roNote = () => (Z.ro() ? `<p class="h-l31-muted">${esc(i18n('En consultation : on regarde sans modifier.'))}</p>` : '');
 

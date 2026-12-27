@@ -469,7 +469,7 @@ draw();})();`;
         const files = [...new Set([...allObjs.filter(o => o.filename).map(o => String(o.filename)), ...show.slides.flatMap(s => [s.bg?.filename, s.v5a?.voice?.filename]).filter(Boolean).map(String)])];
         const pr = await privacyOf(pids, files), hid = new Set(pr.hidden.map(Number)), refused = new Set(pr.refused.map(String)), res = window.LCNDA_NOMS_DATES.nameScrubber(pr.forbidden); let masked = 0;
         allObjs.forEach(o => {
-            if (o.t === 'person') { const safe = pr.people[String(Number(o.pid))]; if (!Number(o.pid) || hid.has(Number(o.pid)) || !safe) { o.hide = true; masked++; return; } o.data = {...safe, at: new Date().toISOString().slice(0, 10)}; o.name = safe.name; }
+            if (o.t === 'person') { const safe = pr.people[String(Number(o.pid))]; if (!Number(o.pid) || hid.has(Number(o.pid)) || !safe) { o.hide = true; masked++; return; } o.data = {...safe, at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}; o.name = safe.name; }
             if (o.filename && refused.has(String(o.filename))) { o.hide = true; masked++; return; }
             if (o.t === 'text' && o.html) o.html = redactHtml(o.html, res);
             if (o.t === 'shape' && o.text) o.text = redactText(o.text, res);

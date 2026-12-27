@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🐾 Suivi des animaux, « encore 20 idées » (maquette validée docs/design/suivi-animaux-complet.html, section 2) :
@@ -108,7 +109,7 @@ function sp2_remind(PDO $pdo, string $key, string $due, string $title, string $n
 {
     if (!function_exists('sp_remind_set')) { return null; }
     suivi_plus_schema($pdo);
-    if ($due === '' || $due < date('Y-m-d')) { sp_remind_clear($pdo, ['key' => $key]); return null; }
+    if ($due === '' || $due < date_ici('Y-m-d')) { sp_remind_clear($pdo, ['key' => $key]); return null; }
     return sp_remind_set($pdo, ['key' => $key, 'due' => $due, 'title' => $title, 'notes' => $notes]);
 }
 function sp2_reminders(PDO $pdo, string $prefix): array
@@ -446,7 +447,7 @@ function sp2_task_save(PDO $pdo, array $d): array
     $id = safe_int($d['id'] ?? 0);
     if ($id) { $s = $pdo->prepare('UPDATE sp2_tasks SET title=?, month=?, day=?, species=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted=0'); $s->execute([...$vals, $id]); if (!$s->rowCount()) { throw new RuntimeException('Tâche introuvable.'); } }
     else { $pdo->prepare('INSERT INTO sp2_tasks(title, month, day, species, note) VALUES(?,?,?,?,?)')->execute($vals); $id = (int) $pdo->lastInsertId(); }
-    $rem = !empty($d['remind']) ? sp2_remind($pdo, 'task:' . $id, sp2_next_occurrence($m, $day, date('Y-m-d')), '🗓 ' . $title, sp2_txt($d['note'] ?? '', 100000)) : null;
+    $rem = !empty($d['remind']) ? sp2_remind($pdo, 'task:' . $id, sp2_next_occurrence($m, $day, date_ici('Y-m-d')), '🗓 ' . $title, sp2_txt($d['note'] ?? '', 100000)) : null;
     if (empty($d['remind']) && function_exists('sp_remind_clear')) { suivi_plus_schema($pdo); sp_remind_clear($pdo, ['key' => 'task:' . $id]); }
     return ['id' => $id, 'reminder' => $rem];
 }
@@ -463,7 +464,7 @@ function sp2_task_remind_all(PDO $pdo, array $d): array
     $ids = array_slice(array_values(array_filter(array_map('intval', (array) ($d['ids'] ?? [])))), 0, 500); $n = 0;
     foreach ($ids as $id) {
         $s = $pdo->prepare('SELECT * FROM sp2_tasks WHERE id=? AND deleted=0'); $s->execute([$id]); $t = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); if (!$t) { continue; }
-        if (sp2_remind($pdo, 'task:' . $id, sp2_next_occurrence((int) $t['month'], (int) $t['day'], date('Y-m-d')), '🗓 ' . $t['title'], (string) $t['note'])) { $n++; }
+        if (sp2_remind($pdo, 'task:' . $id, sp2_next_occurrence((int) $t['month'], (int) $t['day'], date_ici('Y-m-d')), '🗓 ' . $t['title'], (string) $t['note'])) { $n++; }
     }
     return ['n' => $n];
 }
@@ -491,7 +492,7 @@ function sp2_place_move(PDO $pdo, array $d): array
     $plan = safe_int($d['plan_id'] ?? 0); if (!sp2_row($pdo, 'sp2_plans', $plan)) { throw new RuntimeException('Plan introuvable.'); }
     $pets = array_values(array_unique(array_filter(array_map('intval', is_array($d['pet_ids'] ?? null) ? $d['pet_ids'] : [$d['pet_id'] ?? 0]))));
     $cell = preg_match('/^[a-z0-9_-]{1,24}$/i', (string) ($d['cell'] ?? '')) ? (string) $d['cell'] : throw new RuntimeException('Case inconnue.');
-    $iso = sp2_iso($d['date'] ?? '') ?: date('Y-m-d');
+    $iso = sp2_iso($d['date'] ?? '') ?: date_ici('Y-m-d');
     $undo = ['created' => [], 'closed' => []];
     foreach ($pets as $pet) {
         sp2_pet_ok($pdo, $pet);
@@ -531,7 +532,7 @@ function sp2_lot_save(PDO $pdo, array $d): array
     $id = safe_int($d['id'] ?? 0);
     $name = sp2_txt($d['name'] ?? '', 160); if ($name === '') { throw new RuntimeException('Donne un nom au lot.'); }
     $pets = array_values(array_unique(array_filter(array_map('intval', (array) ($d['pet_ids'] ?? [])), static fn($x) => $x > 0 && suivi_pet_exists($pdo, $x))));
-    $today = date('Y-m-d'); $todayFr = date('d/m/Y');
+    $today = date_ici('Y-m-d'); $todayFr = date_ici('d/m/Y');
     if ($id) {
         $s = $pdo->prepare("SELECT 1 FROM animal_groups WHERE id=? AND kind='lot'"); $s->execute([$id]); if (!$s->fetchColumn()) { throw new RuntimeException('Lot introuvable.'); } $s->closeCursor();
         $pdo->prepare('UPDATE animal_groups SET name=?, species=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, sp2_txt($d['species'] ?? '', 120), sp2_txt($d['note'] ?? '', 100000), $id]);
@@ -552,7 +553,7 @@ function sp2_lot_action(PDO $pdo, array $d): array
 {
     suivi_schema($pdo);
     $action = (string) ($d['action'] ?? '');
-    $date = sp2_txt($d['date'] ?? '', 60) ?: date('d/m/Y');
+    $date = sp2_txt($d['date'] ?? '', 60) ?: date_ici('d/m/Y');
     $undo = ['health' => [], 'pasture' => [], 'closed_pasture' => [], 'created' => [], 'closed' => []];
     $pets = array_values(array_unique(array_filter(array_map('intval', (array) ($d['pet_ids'] ?? [])), static fn($x) => $x > 0)));
     if (!$pets) { throw new RuntimeException('Le lot est vide.'); }
@@ -571,13 +572,13 @@ function sp2_lot_action(PDO $pdo, array $d): array
         return ['batch' => sp2_batch($pdo, 'lot_weigh', $n . ' pesée(s)', $undo), 'n' => $n];
     }
     if ($action === 'move') {
-        if (safe_int($d['plan_id'] ?? 0)) { $r = sp2_place_move($pdo, ['plan_id' => $d['plan_id'], 'cell' => $d['cell'] ?? '', 'pet_ids' => $pets, 'date' => sp2_iso($date) ?: date('Y-m-d')]); return $r; }
+        if (safe_int($d['plan_id'] ?? 0)) { $r = sp2_place_move($pdo, ['plan_id' => $d['plan_id'], 'cell' => $d['cell'] ?? '', 'pet_ids' => $pets, 'date' => sp2_iso($date) ?: date_ici('Y-m-d')]); return $r; }
         $site = safe_int($d['site_id'] ?? 0); if (!$site || !function_exists('sp_move_save')) { throw new RuntimeException('Choisis une case du plan ou une parcelle.'); }
         suivi_plus_schema($pdo);
         foreach ($pets as $p) {
             $s = $pdo->prepare("SELECT id FROM pasture_moves WHERE pet_id=? AND end_iso='' AND end_date=''"); $s->execute([$p]); $open = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); $s->closeCursor();
-            foreach ($open as $o) { $pdo->prepare('UPDATE pasture_moves SET end_date=?, end_iso=? WHERE id=?')->execute([$date, sp2_iso($date) ?: date('Y-m-d'), $o]); $undo['closed_pasture'][] = $o; }
-            $pdo->prepare('INSERT INTO pasture_moves(site_id, pet_id, start_date, start_iso) VALUES(?,?,?,?)')->execute([$site, $p, $date, sp2_iso($date) ?: date('Y-m-d')]); $undo['pasture'][] = (int) $pdo->lastInsertId();
+            foreach ($open as $o) { $pdo->prepare('UPDATE pasture_moves SET end_date=?, end_iso=? WHERE id=?')->execute([$date, sp2_iso($date) ?: date_ici('Y-m-d'), $o]); $undo['closed_pasture'][] = $o; }
+            $pdo->prepare('INSERT INTO pasture_moves(site_id, pet_id, start_date, start_iso) VALUES(?,?,?,?)')->execute([$site, $p, $date, sp2_iso($date) ?: date_ici('Y-m-d')]); $undo['pasture'][] = (int) $pdo->lastInsertId();
         }
         return ['batch' => sp2_batch($pdo, 'lot_move', count($pets) . ' déplacement(s)', $undo), 'n' => count($pets)];
     }

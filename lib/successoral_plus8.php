@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Successoral, cinq outils de plus (plus8) — maquette docs/design/successoral-plus-8.html.
@@ -40,7 +41,7 @@ function succ_p8_rel_clean(mixed $r, string $src = 'typed'): array
 {
     if (!is_array($r)) { throw new LcndaBadInput('Relevé incorrect.'); }
     $kind = in_array($r['kind'] ?? '', SUCC_P8_REL_KINDS, true) ? (string) $r['kind'] : 'autre';
-    $x = ['id' => bin2hex(random_bytes(6)), 'src' => $src === 'q' ? 'q' : 'typed', 'kind' => $kind, 'label' => succ_txt($r['label'] ?? '', 160), 'at' => date('Y-m-d')];
+    $x = ['id' => bin2hex(random_bytes(6)), 'src' => $src === 'q' ? 'q' : 'typed', 'kind' => $kind, 'label' => succ_txt($r['label'] ?? '', 160), 'at' => date_ici('Y-m-d')];
     $n = 0;
     foreach (SUCC_P8_FIELDS as $f) { $x[$f] = succ_txt($r[$f] ?? '', $f === 'first' || $f === 'place' ? 160 : 120); if ($x[$f] !== '') { $n++; } }
     if (!$n) { throw new LcndaBadInput('Le relevé est vide : tape au moins une valeur.'); }
@@ -97,11 +98,11 @@ function succ_p8_id_set(PDO $pdo, array $d): array
     if ($part === 'choices') {
         $f = (string) ($d['field'] ?? ''); if (!in_array($f, SUCC_P8_FIELDS, true)) { throw new LcndaBadInput('Champ inconnu.'); }
         $prev = $e['choices'][$f] ?? null;
-        if (is_array($v) && in_array($v['v'] ?? '', ['same', 'check'], true)) { $e['choices'][$f] = ['v' => (string) $v['v'], 'note' => succ_txt($v['note'] ?? '', 500, true), 'sig' => succ_txt($v['sig'] ?? '', 600), 'at' => date('Y-m-d')]; }
+        if (is_array($v) && in_array($v['v'] ?? '', ['same', 'check'], true)) { $e['choices'][$f] = ['v' => (string) $v['v'], 'note' => succ_txt($v['note'] ?? '', 500, true), 'sig' => succ_txt($v['sig'] ?? '', 600), 'at' => date_ici('Y-m-d')]; }
         else { unset($e['choices'][$f]); }
     } elseif ($part === 'done') {
         $prev = $e['done'] ?? null;
-        if (is_array($v)) { $e['done'] = ['at' => date('Y-m-d'), 'sig' => succ_txt($v['sig'] ?? '', 4000)]; } else { unset($e['done']); }
+        if (is_array($v)) { $e['done'] = ['at' => date_ici('Y-m-d'), 'sig' => succ_txt($v['sig'] ?? '', 4000)]; } else { unset($e['done']); }
         if (empty($d['undo'])) { succ_journal($pdo, $cid, 'note', '🪪 ' . $name . (is_array($v) ? ' : identité contrôlée' : ' : identité à revoir')); }
     } elseif ($part === 'keep') {
         $prev = $e['keep'] ?? null;
@@ -137,7 +138,7 @@ function succ_p8_identity(PDO $pdo, array $g): array
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $o = (int) $r['a'] === $pid ? (int) $r['b'] : (int) $r['a'];
             $p = succ_persons($pdo, [$o])[$o] ?? null; if (!$p) { continue; }
-            $out[] = ['other_id' => $o, 'name' => !empty($p['private']) ? '' : succ_name($p), 'year' => $p['birth']['year'] ?? null, 'place' => !empty($p['private']) ? '' : (string) ($p['birth']['place'] ?? ''), 'at' => substr((string) $r['created_at'], 0, 10)];
+            $out[] = ['other_id' => $o, 'name' => !empty($p['private']) ? '' : succ_name($p), 'year' => $p['birth']['year'] ?? null, 'place' => !empty($p['private']) ? '' : (string) ($p['birth']['place'] ?? ''), 'at' => jour_note((string) $r['created_at'])];
         }
     } catch (Throwable $_) {}
     return ['case_id' => (int) $c['id'], 'homonyms' => $out];
@@ -196,7 +197,7 @@ function succ_p8_como_set(PDO $pdo, array $d): array
     $prev = ['status' => (string) ($ov[$pid]['status'] ?? ''), 'como' => $m['como'][(string) $pid] ?? null];
     succ_override($pdo, ['case_id' => $cid, 'person_id' => $pid, 'field' => 'status', 'value' => SUCC_P8_COMO[$choice]]);
     if ($choice === 'none') { unset($m['como'][(string) $pid]); }
-    else { $m['como'][(string) $pid] = ['choice' => $choice, 'source' => $src, 'at' => date('Y-m-d')]; }
+    else { $m['como'][(string) $pid] = ['choice' => $choice, 'source' => $src, 'at' => date_ici('Y-m-d')]; }
     succ_p8_meta_put($pdo, $cid, $m);
     $label = ['before' => 'mort avant le défunt', 'after' => 'mort après le défunt', 'unknown' => 'ordre inconnu (chacun hérite sans l’autre, calculé comme « mort avant »)', 'none' => 'je ne sais pas encore'][$choice];
     succ_journal($pdo, $cid, 'calc', '⚱️ ' . succ_person_name($pdo, $pid) . ', mort le même jour que le défunt : ' . $label . ($src !== '' ? ' — source : ' . $src : ''));
@@ -210,7 +211,7 @@ function succ_p8_como_undo(PDO $pdo, array $d): array
     $st = (string) ($p['status'] ?? ''); if (!in_array($st, SUCC_OV_STATUS, true)) { $st = ''; }
     succ_override($pdo, ['case_id' => $cid, 'person_id' => $pid, 'field' => 'status', 'value' => $st]);
     $m = succ_p8_meta($pdo, $cid); $cm = $p['como'] ?? null;
-    if (is_array($cm) && isset(SUCC_P8_COMO[$cm['choice'] ?? ''])) { $m['como'][(string) $pid] = ['choice' => (string) $cm['choice'], 'source' => succ_txt($cm['source'] ?? '', 1000, true), 'at' => succ_date_ok((string) ($cm['at'] ?? '')) ? (string) $cm['at'] : date('Y-m-d')]; }
+    if (is_array($cm) && isset(SUCC_P8_COMO[$cm['choice'] ?? ''])) { $m['como'][(string) $pid] = ['choice' => (string) $cm['choice'], 'source' => succ_txt($cm['source'] ?? '', 1000, true), 'at' => succ_date_ok((string) ($cm['at'] ?? '')) ? (string) $cm['at'] : date_ici('Y-m-d')]; }
     else { unset($m['como'][(string) $pid]); }
     succ_p8_meta_put($pdo, $cid, $m);
     return ['ok' => true];

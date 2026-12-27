@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏡 Vie de famille (maquette validée docs/design/grandes-idees.html, idées 8 à 15) : ce qui se garde.
@@ -215,7 +216,7 @@ function vf_plants(PDO $pdo): array
  *  réglage du carnet) le nombre de jours avant une date difficile — sans nom. */
 function vf_widget(PDO $pdo): array
 {
-    $today = date('Y-m-d');
+    $today = date_ici('Y-m-d');
     $fetes = array_values(array_filter(vf_rows($pdo, "kind='fete' AND parent_id=0", []), static fn($x) => $x['date'] === '' || $x['date'] >= $today));
     $gro = array_values(array_filter(vf_rows($pdo, "kind='grossesse' AND parent_id=0", []), static fn($x) => empty(((array) $x['data'])['born_id'])));
     $plants = vf_rows($pdo, "kind='plante' AND parent_id=0", []);

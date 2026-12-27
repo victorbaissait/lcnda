@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧾 Tableur — lien avec la base (maquette validée « 🧾 Tableur », écran E « Lien avec la base — remplir, tenir à jour, envoyer »).
@@ -577,7 +578,7 @@ function sheet_push_analyze(PDO $pdo, string $target, array $rows, array $ctx, a
 {
     $idx = sheet_people_index($pdo);
     $byId = []; foreach ($idx as $list) { foreach ($list as $p) { $byId[(int) $p['id']] = $p; } }
-    $now = (int) date('Y'); $year = (int) ($ctx['year'] ?? 0);
+    $now = (int) date_ici('Y'); $year = (int) ($ctx['year'] ?? 0);
     $out = [];
     foreach ($rows as $r) {
         $f = $r['f']; $a = ['i' => $r['i'], 'row' => $r['row'], 'key' => $r['key'], 'f' => $f, 'status' => 'new', 'problem' => '', 'person' => null, 'candidates' => []];

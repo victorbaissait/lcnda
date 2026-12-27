@@ -38,7 +38,7 @@
 /* les onglets */
 .cv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
 .cv-tabs button { border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); color: inherit; font: inherit; font-weight: 700; padding: 6px 10px; min-height: 40px; cursor: pointer; border-radius: 0; }
-.cv-tabs button.is-on { background: var(--cv-shadow); color: #fff; box-shadow: 3px 3px 0 var(--ink, #111); }
+.cv-tabs button.is-on { background: var(--cv-shadow); color: var(--on-blue-bright, #fff); box-shadow: 3px 3px 0 var(--ink, #111); }
 .cv-tabs button:focus-visible { outline: 3px solid var(--cv-shadow); outline-offset: 2px; }
 
 /* listes, entrées, rappels */

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌐 Mon site web, version avancée — idées 14 à 26 (maquette docs/design/site-web-avance.html, groupes « Publier », « Qualité »,
@@ -84,7 +85,7 @@ function website_avb_clean(mixed $v, int &$removed = 0, array $slugs = []): arra
     foreach (is_array($c['entries'] ?? null) ? array_slice(array_values($c['entries']), 0, SITE_AVB_ENTRIES_MAX) : [] as $e) {
         if (!is_array($e)) { $removed++; continue; }
         $t = website_avb_txt($e['text'] ?? '', 2000); if ($t === '') { continue; }
-        $out['contact']['entries'][] = ['name' => website_avb_txt($e['name'] ?? '', 80), 'text' => $t, 'date' => is_string($e['date'] ?? null) && preg_match('/^\d{4}-\d\d-\d\d$/', $e['date']) ? $e['date'] : date('Y-m-d')];
+        $out['contact']['entries'][] = ['name' => website_avb_txt($e['name'] ?? '', 80), 'text' => $t, 'date' => is_string($e['date'] ?? null) && preg_match('/^\d{4}-\d\d-\d\d$/', $e['date']) ? $e['date'] : date_ici('Y-m-d')];
     }
     $tr = is_array($v['tr'] ?? null) ? $v['tr'] : [];
     foreach (is_array($tr['langs'] ?? null) ? array_slice($tr['langs'], 0, 8) : [] as $l) { if (is_string($l) && in_array($l, SITE_AVB_LANGS, true) && !in_array($l, $out['tr']['langs'], true)) { $out['tr']['langs'][] = $l; } }
@@ -469,7 +470,7 @@ function website_avb_book(PDO $pdo, array $row, array $site): array
         . "body{max-width:none!important;margin:0!important;background:#fff!important;color:#111!important}.lc-book-cover{break-after:page;display:flex;flex-direction:column;justify-content:center;min-height:240mm;text-align:center}"
         . ".lc-book-cover h1{font-size:34pt;margin:0 0 12pt}.lc-book-toc{break-after:page}.lc-book-toc li a::after{content:leader('.') target-counter(attr(href),page)}.lc-book-toc a{color:inherit;text-decoration:none}"
         . ".lc-book-ch{break-before:page}.lc-book-num{font:700 11pt Georgia,serif;letter-spacing:.2em;color:#666}.lc-book-index{break-before:page;columns:2}img{max-width:100%;height:auto;break-inside:avoid}nav,.lc-avb-langs{display:none}</style></head><body>"
-        . '<section class="lc-book-cover"><h1>' . website_e($title) . '</h1>' . ($site['settings']['desc'] !== '' ? '<p>' . website_e($site['settings']['desc']) . '</p>' : '') . '<p>' . website_e(date('Y')) . '</p></section>'
+        . '<section class="lc-book-cover"><h1>' . website_e($title) . '</h1>' . ($site['settings']['desc'] !== '' ? '<p>' . website_e($site['settings']['desc']) . '</p>' : '') . '<p>' . website_e(date_ici('Y')) . '</p></section>'
         . '<section class="lc-book-toc"><h2>Sommaire</h2><ol>' . $toc . '</ol></section>' . $main
         . ($idx !== '' ? '<section class="lc-book-index" id="index-des-noms"><h2>Index des noms</h2><ul>' . $idx . '</ul></section>' : '') . '</body></html>';
     return ['html' => $html, 'title' => $title, 'chapters' => count($chapters), 'names' => count($index), 'index' => array_values($index)];

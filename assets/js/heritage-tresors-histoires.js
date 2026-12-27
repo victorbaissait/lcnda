@@ -58,7 +58,7 @@
     ext.tresorHunt = {huntPlan};
 
     /* ── 🕵️ L'ancêtre mystère ── */
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     /** les indices, du plus vague au plus précis */
     function clues(T, tr, p) {
         const out = [], kids = [...new Set(tr.kids.get(p.id) || [])].map(k => tr.byId.get(k)).filter(Boolean);

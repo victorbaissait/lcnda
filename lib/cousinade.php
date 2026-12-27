@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🎉 Organiser une cousinade (Listes → Recherche et organisation → « 🎉 Cousinades », assets/js/heritage-cousinade.js,
@@ -118,7 +119,7 @@ function cous_alive(array $p, ?int $parentBirth = null): string
 {
     if ($p['status'] === 'living') { return 'yes'; }
     if ($p['status'] === 'deceased' || $p['dead_event'] || $p['death']) { return 'no'; }
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     if ($p['birth']) { return $p['birth'] >= $now - 100 ? 'maybe' : 'no'; }
     if ($parentBirth && $parentBirth >= $now - 125) { return 'maybe'; }
     return 'no';
@@ -169,7 +170,7 @@ function cous_scan(PDO $pdo, int $a, int $b, bool $spouses): array
     $spouseIds = [];
     if ($spouses) { foreach ($ids as $id) { foreach ($G['partners'][$id] ?? [] as $s => $_) { if (!isset($desc[$s]) && $s !== $a && $s !== $b) { $spouseIds[$s][] = $id; } } } }
     $info = cous_people($pdo, array_merge($ids, array_keys($spouseIds)));
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $guests = []; $private = 0; $dead = 0; $kept = [];
     foreach ($desc as $id => $d) {
         $p = $info[$id] ?? null; if (!$p) { continue; }

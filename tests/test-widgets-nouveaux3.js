@@ -57,8 +57,8 @@ const renderAll = (p, types, cfg = {}) => p.evaluate(async ([types, cfg]) => { c
                 [3005,'Hortense','VALOMBRE','female','deceased',1],[3006,'Léonard','DURAND','male','deceased',0],[3007,'Anne','DURAND','female','deceased',0],
                 [3008,'André','DURAND','male','deceased',0],[3009,'Léa','MAZAUD','female','living',0],[3010,'Jeanne','DURAND','female','unknown',0],[3011,'Jacques','Mazaud','male','deceased',0]] as $r) { $per->execute($r); }
             $ev = $p->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,sort_date,place_id) VALUES('person',?,?,?,?,?,?)");
-            foreach ([[3001,1980,null,5],[3002,1950,2015,5],[3003,1952,2020,1],[3004,1920,1990,4],[3005,1922,1999,6],[3006,1925,1995,3],[3007,1926,2001,2],[3008,1951,2010,5],[3009,1951,null,5],[3010,1927,null,null],[3011,1800,1860,5]] as [$id, $b, $d, $pl]) {
-                $ev->execute([$id, $B, $b === 1951 ? '3 mars 1951' : (string) $b, $b, $b === 1951 ? '1951-03-03' : "$b-06-01", $pl]); if ($d) { $ev->execute([$id, $D, (string) $d, $d, "$d-05-01", $pl]); } }
+            $an = (int) date('Y') - 2026; /* les années d'exemple avancent avec l'année en cours */ $trois = 1951 + $an; foreach ([[3001,1980,null,5],[3002,1950,2015,5],[3003,1952,2020,1],[3004,1920,1990,4],[3005,1922,1999,6],[3006,1925,1995,3],[3007,1926,2001,2],[3008,1951,2010,5],[3009,1951,null,5],[3010,1927,null,null],[3011,1800,1860,5]] as [$id, $b, $d, $pl]) { if ($b > 1900) { $b += $an; if ($d) { $d += $an; } }
+                $ev->execute([$id, $B, $b === $trois ? "3 mars $trois" : (string) $b, $b, $b === $trois ? "$trois-03-03" : "$b-06-01", $pl]); if ($d) { $ev->execute([$id, $D, (string) $d, $d, "$d-05-01", $pl]); } }
             $fam = $p->prepare('INSERT INTO families(id,partner1_id,partner2_id) VALUES(?,?,?)'); $ch = $p->prepare('INSERT INTO family_children(family_id,child_id,position) VALUES(?,?,0)');
             foreach ([[901,3002,3003,3001],[902,3004,3005,3002],[903,3006,3007,3003]] as [$f, $a, $b, $c]) { $fam->execute([$f, $a, $b]); $ch->execute([$f, $c]); }
             // 🖼 Pierre a un portrait ; 📷 Tulle a déjà une image
@@ -116,7 +116,7 @@ const renderAll = (p, types, cfg = {}) => p.evaluate(async ([types, cfg]) => { c
             const va = await text('w3_variantes'); assert.match(va, /MAZAUD/); assert.match(va, /Mazaud/); assert.match(va, /Noms de famille/);
             const pa = await text('w3_panier'); assert.match(pa, /2 fiches/); assert.match(pa, /1 acte/); assert.match(pa, /Ouvrir le panier/);
             const qu = await text('w3_question'); assert.match(qu, /Où se sont rencontrés tes parents|Quel métier faisait ton grand-père/); assert.match(qu, /Cousine Anne/); assert.match(qu, /Noter la réponse/);
-            const ac = await text('w3_actes'); assert.match(ac, /André DURAND/); assert.match(ac, /Léa MAZAUD/); assert.match(ac, /consultable depuis le 3 mars/); assert.match(ac, /délais légaux/);
+            const ac = await text('w3_actes'); assert.match(ac, /André DURAND/); assert.match(ac, /Léa MAZAUD/); assert.match(ac, /consultable (depuis )?le 3 mars/ /* avant ou après le 3 mars */); assert.match(ac, /délais légaux/);
             const mo = await text('w3_montrables'); assert.match(mo, /Jeanne DURAND/); assert.match(mo, new RegExp(String(YEAR + 2)));
             const sh = await text('w3_partages'); assert.match(sh, /Branche MAZAUD/); assert.match(sh, /se ferme dans 3 jours/); assert.doesNotMatch(sh, /Branche fermée/);
             const all = await p.$eval('#workspace', b => b.innerText); assert.doesNotMatch(all, /Hortense|VALOMBRE/);

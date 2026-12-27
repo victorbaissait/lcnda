@@ -70,7 +70,7 @@ label+.h-l21t-btns{margin-top:10px}
     /** ce trésor parle des vivants d'aujourd'hui : rien en mode consultation (ni chez un invité du réseau local) */
     L.noKiosk = (host, T) => { injectCss(); host.innerHTML = T.empty(i18n('Pas en mode consultation : ce trésor parle des vivants d’aujourd’hui.'), {icon: '🔒'}); };
     /** le nombre de jours depuis 1970 (le même tirage toute la journée) */
-    L.day = () => Math.floor(Date.now() / 864e5);
+    L.day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); // le jour change à minuit ici, pas à Londres
     /** des petits motifs d'hiver (SVG) : flocon, sapin ; aucun symbole religieux */
     L.flake = (x, y, s, c = '#fff', w = 0.5) => `<g transform="translate(${H().r(x)} ${H().r(y)})" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none">${[0, 60, 120].map(a => `<g transform="rotate(${a})"><line x1="${-s}" y1="0" x2="${s}" y2="0"/><path d="M${H().r(s * .55)},0 l${H().r(s * .25)},${H().r(-s * .25)} M${H().r(s * .55)},0 l${H().r(s * .25)},${H().r(s * .25)} M${H().r(-s * .55)},0 l${H().r(-s * .25)},${H().r(-s * .25)} M${H().r(-s * .55)},0 l${H().r(-s * .25)},${H().r(s * .25)}"/></g>`).join('')}</g>`;
     L.fir = (x, y, s, c = '#1e6b3a') => { const r = H().r; return `<g><path d="M${r(x)},${r(y - s)} L${r(x + .45 * s)},${r(y - .45 * s)} L${r(x + .25 * s)},${r(y - .45 * s)} L${r(x + .6 * s)},${r(y)} L${r(x - .6 * s)},${r(y)} L${r(x - .25 * s)},${r(y - .45 * s)} L${r(x - .45 * s)},${r(y - .45 * s)} Z" fill="${c}"/><rect x="${r(x - .08 * s)}" y="${r(y)}" width="${r(.16 * s)}" height="${r(.2 * s)}" fill="#6d4c41"/></g>`; };
@@ -81,7 +81,7 @@ label+.h-l21t-btns{margin-top:10px}
      */
     L.kept = async (host, T, cfg) => {
         injectCss(); if (cfg.hidden && kiosk()) return L.noKiosk(host, T);
-        const tr = await T.tree(), today = new Date().toISOString().slice(0, 10), people = tr.people.filter(H().safe);
+        const tr = await T.tree(), today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), people = tr.people.filter(H().safe);
         const field = f => { const req = f.req ? ' required' : '', ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '', mx = ` maxlength="${f.max || 120}"`;
             const inner = f.t === 'area' ? `<textarea name="${f.n}" rows="${f.rows || 3}"${mx}${req}${ph}></textarea>` : f.t === 'date' ? `<input type="date" name="${f.n}" value="${f.today === false ? '' : today}"${req}>`
                 : f.t === 'number' ? `<input type="number" name="${f.n}" min="${f.min ?? 0}" max="${f.mx ?? 9999}" style="width:6.5em"${req}${ph}>` : f.t === 'person' ? `<select name="${f.n}"${req}><option value="">${esc(i18n('(personne)'))}</option>${H().personOptions(T, people, null)}</select>`
@@ -476,7 +476,7 @@ label+.h-l21t-btns{margin-top:10px}
     const DIPLO = [N('a trouvé une date dans un vieil acte'), N('a déchiffré une écriture ancienne'), N('a posé des questions à un aîné de la famille'), N('a dessiné l’arbre de la famille'), N('a retrouvé un village des ancêtres sur la carte')];
     async function renderDiploma(host, T) {
         injectCss(); const tr = await T.tree(), anc = H().lineage(T, tr, 30).filter(x => x.gen > 0), oldest = anc.map(x => x.p).filter(p => p.by).sort((a, b) => a.by - b.by)[0], fam = H().surname(T, tr) || 'MAZAUD';
-        H().creation(host, T, {controls: `<label>${esc(i18n('Le prénom de l’enfant'))}<input name="kid" maxlength="40" placeholder="Lucie" value="${esc('Lucie')}"></label><label>${esc(i18n('Signé par'))}<input name="by" maxlength="40" value="${esc(i18n('Mamie'))}"></label><label>${esc(i18n('La date'))}<input type="date" name="d" value="${new Date().toISOString().slice(0, 10)}"></label>
+        H().creation(host, T, {controls: `<label>${esc(i18n('Le prénom de l’enfant'))}<input name="kid" maxlength="40" placeholder="Lucie" value="${esc('Lucie')}"></label><label>${esc(i18n('Signé par'))}<input name="by" maxlength="40" value="${esc(i18n('Mamie'))}"></label><label>${esc(i18n('La date'))}<input type="date" name="d" value="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"></label>
                 <div class="h-l21t-wide"><span class="pk-lab">${esc(i18n('Ce qu’il ou elle a fait'))}</span>${DIPLO.map((k, i) => `<label class="checkbox-line"><input type="checkbox" name="d${i}" ${i < 3 ? 'checked' : ''}> ${esc(i18n(k))}</label>`).join('')}</div>`,
             draw: form => {
                 const kid = form.elements.kid.value.trim() || '…', title = i18n('Diplôme du petit généalogiste'), done = DIPLO.filter((k, i) => form.elements['d' + i].checked).map(k => '✓ ' + i18n(k));

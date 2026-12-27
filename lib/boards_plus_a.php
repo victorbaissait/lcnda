@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Tableaux, ajouts « plus-a » (assets/js/heritage-boards-plus-a.js ; maquette docs/design/tableaux-plus.html, cartes 1 à 3, 6 à 11, 18 à 22) :
@@ -198,7 +199,7 @@ function bpa_post(PDO $pdo, array $data): array
     $d['items'] = $items;
     $json = json_encode($d, JSON_UNESCAPED_UNICODE);
     if (strlen((string) $json) > 20 * 1024 * 1024) { throw new RuntimeException('Tableau trop lourd.'); }
-    $label = mb_substr((string) preg_replace('/^[\x{23F1}\x{FE0F}\s]+/u', '', safe_text($data['label'] ?? '')), 0, 160) ?: 'Rejeu du ' . date('d/m/Y H:i');
+    $label = mb_substr((string) preg_replace('/^[\x{23F1}\x{FE0F}\s]+/u', '', safe_text($data['label'] ?? '')), 0, 160) ?: 'Rejeu du ' . date_ici('d/m/Y H:i');
     $pdo->prepare('INSERT INTO board_snapshots(board_id, label, data_json, thumb, item_count) VALUES(?,?,?,?,?)')->execute([$id, $label, $json, '', count($items)]);
     return ['id' => (int) $pdo->lastInsertId(), 'label' => $label];
 }

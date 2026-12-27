@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔑 Services avec ma clé (maquette VALIDÉE : docs/design/services-avec-cle.html — les 9 idées cochées ; l'IA en ligne n'est PAS faite).
@@ -162,7 +163,7 @@ function svk_people_flags(PDO $pdo, array $ids): array
         EXISTS(SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI','CREM')) AS d FROM persons p WHERE p.id IN ($in)";
     foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) as $p) {
         if ((int) $p['priv'] === 1) { $private[] = (int) $p['id']; }
-        $alive = $p['st'] === 'living' || ($p['st'] !== 'deceased' && !(int) $p['d'] && (int) $p['b'] > (int) date('Y') - 100);
+        $alive = $p['st'] === 'living' || ($p['st'] !== 'deceased' && !(int) $p['d'] && (int) $p['b'] > (int) date_ici('Y') - 100);
         if ($alive) { $living[] = (int) $p['id']; }
     }
     return ['living' => $living, 'private' => $private];
@@ -413,7 +414,7 @@ function svk_escr_send(PDO $pdo, array $d): array
     if (filesize($file) > 40 * 1024 * 1024) { throw new LcndaBadInput(i18n_t('Image trop grosse (40 Mo au plus).')); }
     $mime = (string) (@getimagesize($file)['mime'] ?? ''); if (!in_array($mime, ['image/jpeg', 'image/png', 'image/tiff', 'image/webp'], true)) { throw new LcndaBadInput(i18n_t('Format d’image non pris par eScriptorium (JPEG, PNG, TIFF).')); }
     // le nom du document ne dit rien de la famille : « LCNDA, document n° … »
-    $doc = svk_escr_req($c, 'POST', 'documents/', array_filter(['name' => 'LCNDA ' . date('Y-m-d') . ' #' . $mid, 'main_script' => $c['script'] ?: 'Latin', 'read_direction' => 'ltr', 'project' => $c['project'] !== '' ? (int) $c['project'] : null], static fn($v) => $v !== null));
+    $doc = svk_escr_req($c, 'POST', 'documents/', array_filter(['name' => 'LCNDA ' . date_ici('Y-m-d') . ' #' . $mid, 'main_script' => $c['script'] ?: 'Latin', 'read_direction' => 'ltr', 'project' => $c['project'] !== '' ? (int) $c['project'] : null], static fn($v) => $v !== null));
     $docId = (int) ($doc['pk'] ?? 0); if (!$docId) { throw new RuntimeException(i18n_t('eScriptorium n’a pas créé le document.')); }
     $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/tiff' => 'tif', 'image/webp' => 'webp'][$mime];
     $part = svk_escr_req($c, 'POST', "documents/{$docId}/parts/", ['image' => new CURLFile($file, $mime, 'page-' . $mid . '.' . $ext)], false);

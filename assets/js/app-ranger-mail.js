@@ -188,7 +188,7 @@
             <small class="ob-pc">${esc(T('Un mail contient des adresses et des noms de vivants : confidentiel d’office, il ne part dans aucun partage ni export.'))}</small>`;
         const dlg = open({eyebrow: T('📧 MAIL REÇU'), title: `📧 ${T('Ranger un mail')}`, wide: true, submitLabel: T('📧 Ranger'),
             body: `<div class="ob rm"><div class="ob-grid2 rm-two"><div class="rm-left">
-                ${data.already ? `<p class="ob-warn">⚠ ${esc(T('Ce mail est déjà rangé (le {d}).', {d: fmtDay(String(data.already.created_at).slice(0, 10))}))}</p>` : ''}
+                ${data.already ? `<p class="ob-warn">⚠ ${esc(T('Ce mail est déjà rangé (le {d}).', {d: fmtDay(window.LCNDA_I18N.jourIci(data.already.created_at))}))}</p>` : ''}
                 ${(mail.warnings || []).map(w => `<p class="ob-warn">${esc(T(w))}</p>`).join('')}
                 <div class="rm-f">
                     <label for="rm-from">${esc(T('De'))}${found(fromTxt)}</label><input type="text" id="rm-from" name="rm_from" maxlength="400" value="${esc(fromTxt)}">

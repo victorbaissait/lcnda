@@ -35,7 +35,7 @@ dialog.ui-vers { width: var(--modal-l); max-width: none; }
 .ui-vers-audio { display: grid; gap: 8px; }
 .ui-vers-audio audio { width: 100%; }
 .ui-vers-wave { width: 100%; height: 56px; display: block; color: var(--blue-bright); background: var(--card-head-bg); }
-.ui-vers-wave.is-b { color: #1aa34a; }
+.ui-vers-wave.is-b { color: var(--green-ink, #157a3a); }
 .ui-vers-cmp { border: 2px solid var(--ink); background: var(--white); padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
 .ui-vers-ct { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .ui-vers-ct .link-button { margin-left: auto; }
@@ -50,7 +50,7 @@ dialog.ui-vers { width: var(--modal-l); max-width: none; }
 .ui-vers-slide img { display: block; width: 100%; max-height: 336px; object-fit: contain; pointer-events: none; }
 .ui-vers-slide img.is-a { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0); }
 .ui-vers-cut { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 0; border-left: 3px solid var(--blue-bright); }
-.ui-vers-cut i { position: absolute; top: calc(50% - 14px); left: -15px; width: 26px; height: 26px; display: grid; place-items: center; font-style: normal; font-size: 13px; background: var(--blue-bright); color: #fff; border: 2px solid #fff; }
+.ui-vers-cut i { position: absolute; top: calc(50% - 14px); left: -15px; width: 26px; height: 26px; display: grid; place-items: center; font-style: normal; font-size: 13px; background: var(--blue-bright); color: var(--on-blue-bright, #fff); border: 2px solid #fff; }
 .ui-vers-cut:focus-visible { outline: none; }
 .ui-vers-cut:focus-visible i { outline: 3px solid var(--blue); outline-offset: 2px; }
 .ui-vers-lab { position: absolute; top: 6px; font: 700 11px/1.2 system-ui, sans-serif; background: rgba(0, 0, 0, .66); color: #fff; padding: 3px 6px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -58,7 +58,7 @@ dialog.ui-vers { width: var(--modal-l); max-width: none; }
 .ui-vers-lab.is-b { right: 6px; }
 .ui-vers-ab { display: grid; gap: 6px; }
 .ui-vers-abbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ui-vers-abbar .is-on { background: var(--blue-bright); color: #fff; border-color: var(--blue-bright); }
+.ui-vers-abbar .is-on { background: var(--blue-bright); color: var(--on-blue-bright, #fff); border-color: var(--blue-bright); }
 /* la ligne des versions dans un éditeur (retouche, son, montage) : « 🕘 Versions (3)… » */
 .ui-vers-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; }
 .ui-vers-line small { color: var(--muted); }

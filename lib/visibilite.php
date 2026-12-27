@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🔒 Visibilité d'un élément : « Confidentiel » et « 🙈 Masqué à l'écran » (maquettes docs/design/confidentiel-partout.html et
  * docs/design/images-masquees.html ; écran : assets/js/app-visibilite.js, assets/css/visibilite.css).
@@ -327,7 +328,7 @@ function vis_guest_hidden_ids(PDO $pdo, ?array $set = null): array
     };
     // gardé tant que les fiches ne changent pas ; tout est lu dans main.* : juste aussi derrière les vues déjà posées
     return $memo[$k] = function_exists('calc_cached')
-        ? calc_cached($pdo, 'vis_invites', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y')], $run, true, true) : $run();
+        ? calc_cached($pdo, 'vis_invites', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date_ici('Y')], $run, true, true) : $run();
 }
 
 /** La condition SQL « cette fiche est cachée aux invités » sur l'alias $a de persons (temp.vis_hid_person : les n°, posés une fois par requête) */
@@ -526,7 +527,7 @@ function vis_guest_names(PDO $pdo): array
         }
         return $out;
     };
-    $r = function_exists('calc_cached') ? calc_cached($pdo, 'vis_noms', ['persons', 'name_variants', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y')], $run, true, true) : $run();
+    $r = function_exists('calc_cached') ? calc_cached($pdo, 'vis_noms', ['persons', 'name_variants', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date_ici('Y')], $run, true, true) : $run();
     foreach ($r['entiers'] as $key => $list) { foreach ($list as $full) { noms_entiers((string) $key, $full); } }
     return $memo[$k] = $r['noms'];
 }
@@ -653,7 +654,7 @@ function vis_guest_files(): ?array
     clearstatcache();
     $state = []; $last = 0;
     foreach ([$db, $db . '-wal'] as $f) { $st = @stat($f); $state[] = $st ? [$st['mtime'], $st['size']] : null; $last = max($last, $st ? (int) $st['mtime'] : 0); }
-    $sig = md5(json_encode([$state, date('Y-m-d'), MEDIA_DIR, (int) @filemtime(__FILE__), 1]));
+    $sig = md5(json_encode([$state, date_ici('Y-m-d'), MEDIA_DIR, (int) @filemtime(__FILE__), 1]));
     $file = DATA_DIR . '/cache/vis-fichiers-' . substr(sha1($db), 0, 12) . '.json';
     $c = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
     if (is_array($c) && ($c['sig'] ?? '') === $sig && is_array($c['files'] ?? null)) { return array_fill_keys($c['files'], true); }

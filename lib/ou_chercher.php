@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌍 Où chercher ? et 🧩 Les murs de brique.
@@ -184,7 +185,7 @@ function ouc_person_context(PDO $pdo, int $pid): array
     // ce qui manque
     $byear = null; $dyear = null;
     foreach ($events as $e) { if ($byear === null && in_array($e['tag'], ['BIRT', 'CHR', 'BAPM'], true) && $e['year']) { $byear = $e['year']; } if ($dyear === null && in_array($e['tag'], ['DEAT', 'BURI', 'CREM'], true) && $e['year']) { $dyear = $e['year']; } }
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $living = (string) ($p['living_status'] ?? '');
     $missing = [];
     if (!$has(['BIRT', 'CHR', 'BAPM'])) { $missing[] = 'birth'; }
@@ -261,7 +262,7 @@ function ouc_plan_week(PDO $pdo, array $d): array
     if ((string) ($d['op'] ?? 'add') === 'add') {
         $title = mb_substr(trim(safe_text($d['title'] ?? '')), 0, 160); $why = mb_substr(trim(safe_text($d['why'] ?? '')), 0, 400);
         if ($title === '') { throw new RuntimeException('Étape sans titre.'); }
-        array_unshift($all, ['pid' => $pid, 'tip' => $tip, 'title' => $title, 'why' => $why, 'at' => date('Y-m-d')]);
+        array_unshift($all, ['pid' => $pid, 'tip' => $tip, 'title' => $title, 'why' => $why, 'at' => date_ici('Y-m-d')]);
     }
     $all = array_slice(array_values($all), 0, 40);
     $pdo->prepare('INSERT OR REPLACE INTO app_settings(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)')->execute([OUC_PLAN_KEY, json_encode($all, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
@@ -572,7 +573,7 @@ function ouc_semaine_rows(PDO $pdo): array
     try { $d = ouc_walls_data($pdo, ['gen' => 10]); } catch (Throwable $_) { return $plan; }
     $open = array_values(array_filter($d['items'] ?? [], static fn($w) => in_array($w['status'], ['open', 'progress'], true)));
     if (!$open) { return $plan; }
-    $week = (int) date('oW');
+    $week = (int) date_ici('oW');
     // les murs « en cours » d'abord ; parmi les 8 premiers, un par semaine (le même toute la semaine)
     usort($open, static fn($a, $b) => [($a['status'] === 'progress') ? 0 : 1, $a['generation'] ?? 99, $a['sosa'] ?? PHP_INT_MAX] <=> [($b['status'] === 'progress') ? 0 : 1, $b['generation'] ?? 99, $b['sosa'] ?? PHP_INT_MAX]);
     $pool = array_slice($open, 0, 8);

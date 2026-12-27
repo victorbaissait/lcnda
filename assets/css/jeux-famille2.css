@@ -38,7 +38,7 @@
 .jlo-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); border-left: 2px solid #000; border-top: 2px solid #000; }
 .jlo-c { min-height: 52px; min-width: 0; padding: 3px 2px; border: 0; border-right: 2px solid #000; border-bottom: 2px solid #000; border-radius: 0; background: #fff; color: #111; font: inherit; display: grid; justify-items: center; align-content: center; gap: 2px; cursor: pointer; }
 .jlo-c b { font-size: 13px; overflow-wrap: anywhere; hyphens: auto; line-height: 1.15; }
-.jlo-c.is-on { background: #2a7de1; color: #fff; }
+.jlo-c.is-on { background: #1f6fd0; color: #fff; }
 .jlo-c.is-on .ui-avatar { outline: 2px solid #fff; }
 .jlo-drawn { overflow-wrap: anywhere; }
 
@@ -104,7 +104,7 @@
 :root[data-theme="dark"] .jf2-demo { background: #1f2d45; color: #fff; border-color: #ddd; }
 :root[data-theme="dark"] .jf2-veil, :root[data-theme="dark"] .jlo-ball, :root[data-theme="dark"] .jpv-card, :root[data-theme="dark"] .jrb-slot, :root[data-theme="dark"] .jrb-p, :root[data-theme="dark"] .jlo-card, :root[data-theme="dark"] .jlo-c { background: #1f1f1f; color: #f2f2f2; border-color: #ddd; }
 :root[data-theme="dark"] .jlo-grid, :root[data-theme="dark"] .jlo-c { border-color: #ddd; }
-:root[data-theme="dark"] .jlo-c.is-on { background: #2a7de1; color: #fff; }
+:root[data-theme="dark"] .jlo-c.is-on { background: #1f6fd0; color: #fff; }
 :root[data-theme="dark"] .jrb-slot.is-root, :root[data-theme="dark"] .jrb-tray, :root[data-theme="dark"] .jrb-slot.is-lock, :root[data-theme="dark"] .jrb-slot.is-none { background: #2a2a2a; color: #f2f2f2; border-color: #ddd; }
 :root[data-theme="dark"] .jrb-slot.is-ok, :root[data-theme="dark"] .jpv-card.is-ok { background: #17402a; }
 :root[data-theme="dark"] .jrb-slot.is-ko, :root[data-theme="dark"] .jpv-card.is-ko { background: #4a1d1a; }

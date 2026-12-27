@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🌐 « Poser une question » en hongrois (contrat : LISEZMOI.md à côté).
  *
@@ -269,11 +270,11 @@ return (static function (): array {
         // « legkésőbb 1800-ban » : avant 1801 ; « legkorábban 1800-ban » : après 1799
         $q = (string) preg_replace_callback('/(?<!\p{L})legk(?:[eé]s[oöő]bb|or[aá]bban) (\d{4})(?:-[bi]\p{L}+)?(?![\p{L}\d])/iu', static fn($m) => preg_match('/^legke/', qi_fold($m[0])) ? ($m[1] + 1) . ' előtt' : ($m[1] - 1) . ' után', $q);
         // « Kinek van ma születésnapja? », « ma született » : le jour et le mois d'aujourd'hui ; « külföldön » : hors de France
-        $today = date('j') . ' ' . explode(' ', $months)[(int) date('n') - 1]; $was = '(sz[üu]let(?:ett|tek|ettek))';
+        $today = date_ici('j') . ' ' . explode(' ', $months)[(int) date_ici('n') - 1]; $was = '(sz[üu]let(?:ett|tek|ettek))';
         $q = (string) preg_replace(['/(?<!\p{L})(?:ma )?(?:kinek|kiknek|akinek|akiknek) (?:van|lesz|volt) (?:ma )?(?:a )?sz[üu]let[ée]snap\p{L}*(?: ma)?(?!\p{L}| )/iu', "/(?<!\\p{L})(?:ma|a mai napon) {$was}(?!\\p{L})/iu", "/(?<!\\p{L}){$was} (?:ma|a mai napon)(?!\\p{L})/iu", '/(?<!\p{L})k[üu]lf[öo]ld[öo]n(?!\p{L})/iu'], ["születettek {$today}", "\$1 {$today}", "\$1 {$today}", 'Franciaországon kívül'], $q);
         // « 100 évvel ezelőtt », « több mint kétszáz évvel ezelőtt », « 100 éve született » : l'année ; « az 1914-18-as háború » : la première guerre mondiale
         $q = (string) preg_replace_callback('/(?<![\p{L}\d-])(?:(t[öo]bb,? mint|legal[áa]bb) |(kevesebb,? mint) |(k[öo]r[üu]lbel[üu]l|kb\.?|nagyj[áa]b[óo]l|majdnem|[úu]gy|k[öo]zel) )?(\d{1,4}|\p{L}{2,12}) (?:(?:[ée]vvel|esztend[őo]vel) ezel[őo]tt|[ée]ve(?= (?:sz[üu]let|halt |h[áa]zas)|[?.!]*$))(?!\p{L})/iu', static function ($m) use ($numbers): string {
-            $n = ctype_digit($m[4]) ? (int) $m[4] : (int) ((['egy' => 1, 'szazotven' => 150, 'masfelszaz' => 150, 'ketszaz' => 200, 'haromszaz' => 300, 'negyszaz' => 400, 'otszaz' => 500] + $numbers)[qi_fold($m[4])] ?? 0); $y = (int) date('Y') - $n;
+            $n = ctype_digit($m[4]) ? (int) $m[4] : (int) ((['egy' => 1, 'szazotven' => 150, 'masfelszaz' => 150, 'ketszaz' => 200, 'haromszaz' => 300, 'negyszaz' => 400, 'otszaz' => 500] + $numbers)[qi_fold($m[4])] ?? 0); $y = (int) date_ici('Y') - $n;
             return $n < 1 || $y < 1 ? $m[0] : ($m[1] !== '' ? "{$y} előtt" : ($m[2] !== '' ? "{$y} után" : ($m[3] !== '' ? "{$y} körül" : "{$y}-ban")));
         }, $q);
         $q = (string) preg_replace(['/(?<![\p{L}\d])1914 ?[-–] ?(?:19)?18(?:-?[aá]s)? (?=h[áa]bor[úu])/iu', '/(?<![\p{L}\d])1939 ?[-–] ?(?:19)?45(?:-?[öo]s)? (?=h[áa]bor[úu])/iu'], ['első világ', 'második világ'], $q);

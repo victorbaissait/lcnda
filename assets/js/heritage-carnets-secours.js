@@ -74,7 +74,7 @@
         const plural = (n, un, des) => (A().plural ? A().plural(n, un, des) : `${n} ${n > 1 ? des : un}`);
         const lang = () => root.LCNDA_I18N?.lang || 'fr';
         const liste = a => { if (a.length < 2) return a.join(''); if (lang() === 'fr') return `${a.slice(0, -1).join(', ')} et ${a[a.length - 1]}`; try { return new Intl.ListFormat(root.LCNDA_I18N?.locale?.() || lang(), {type: 'conjunction'}).format(a); } catch (_) { return a.join(', '); } };
-        const jour = iso => (iso ? (root.LCNDA_I18N?.fmtDate ? root.LCNDA_I18N.fmtDate(new Date(iso), {day: 'numeric', month: 'long', year: 'numeric'}) : new Date(iso).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})) : '');
+        const jour = iso => (iso ? (root.LCNDA_I18N?.fmtDate ? root.LCNDA_I18N.fmtDate(iso, {day: 'numeric', month: 'long', year: 'numeric'}) : new Date(iso).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})) : '');
         const CARNETS = new Set(['journal', 'aidant', 'scolaire', 'comptes']);
         let E = null; // le dernier état connu (lib/carnets_secours.php : csec_etat)
 

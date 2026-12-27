@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 📊 Prénoms d'ici et d'ailleurs : combien d'enfants recevaient tel prénom, l'année et là où une personne est née.
  * Écran : assets/js/heritage-prenoms-pays.js (la petite ligne de la fiche, « voir la courbe », le bloc « ⤓ Installer » de
@@ -342,7 +343,7 @@ function pp_person_row(PDO $pdo, int $id): ?array
         if (!$birth && $r['year']) { $birth = $r; }
     }
     $by = $birth ? (int) $birth['year'] : 0;
-    $hidden = (int) $p['priv'] === 1 || $p['living_status'] === 'living' || ($p['living_status'] !== 'deceased' && !$dead && (!$by || $by > (int) date('Y') - 100));
+    $hidden = (int) $p['priv'] === 1 || $p['living_status'] === 'living' || ($p['living_status'] !== 'deceased' && !$dead && (!$by || $by > (int) date_ici('Y') - 100));
     return ['id' => (int) $p['id'], 'first' => trim((string) $p['first_name']), 'g' => (string) $p['gender'], 'birth' => $birth, 'year' => $by, 'hidden' => $hidden];
 }
 

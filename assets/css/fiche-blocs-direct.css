@@ -30,7 +30,7 @@ dialog.fbd-add-dlg .modal-actions { flex-wrap: wrap; align-items: center; gap: 1
 .fbd-w { border: 2px solid var(--ink); background: var(--card-bg, #fff); color: inherit; padding: 8px; min-height: 44px; text-align: center; cursor: pointer; border-radius: 0; font: inherit; }
 .fbd-w b { display: block; font-size: 14px; }
 .fbd-w i { display: block; height: 8px; margin: 6px auto 0; background: #cfd5df; }
-.fbd-w.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.fbd-w.is-on { background: var(--blue); border-color: var(--blue); color: var(--on-blue, #fff); }
 .fbd-w.is-on i { background: #fff; }
 .fbd-w:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 :root[data-theme="dark"] .fbd-w { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }

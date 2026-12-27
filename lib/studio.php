@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🖼️ Retouche des photos (visionneuse → « Retoucher ») : luminosité, contraste, couleurs et courbe sont calculés
@@ -63,7 +64,7 @@ function retouch_media(PDO $pdo, ?array $file, array $post): never
         $kind = (string) $post['kind'];
         try { $name = retouch_store_upload($file, $kind); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); }
         $duration = isset($post['duration']) && is_numeric($post['duration']) && (float) $post['duration'] > 0 ? round((float) $post['duration'], 2) : null;
-        $title = mb_substr(safe_text($post['title'] ?? ''), 0, 300) ?: ($kind === 'video' ? 'Montage vidéo' : ($kind === 'audio' ? 'Montage son' : 'Photo importée')) . ' du ' . date('d/m/Y');
+        $title = mb_substr(safe_text($post['title'] ?? ''), 0, 300) ?: ($kind === 'video' ? 'Montage vidéo' : ($kind === 'audio' ? 'Montage son' : 'Photo importée')) . ' du ' . date_ici('d/m/Y');
         try {
             $pdo->prepare('INSERT INTO media(title, media_type, filename, thumbnail) VALUES(?, ?, ?, ?)')->execute([$title, $kind, $name, $kind === 'image' ? $name : '']);
             $newId = (int) $pdo->lastInsertId();
@@ -117,7 +118,7 @@ function retouch_media(PDO $pdo, ?array $file, array $post): never
             $word = $av ? 'Montage' : 'Retouche';
             $n = $pdo->prepare("SELECT COALESCE(max(CAST(substr(label, ?, instr(substr(label, ?), ' ')) AS INTEGER)), 0) FROM media_versions WHERE media_id=? AND label LIKE ?");
             $n->execute([mb_strlen($word) + 2, mb_strlen($word) + 2, $id, $word . ' %']);
-            $label = $word . ' ' . ((int) $n->fetchColumn() + 1) . ' — ' . date('d/m/Y'); // jamais deux fois le même numéro, même après une suppression
+            $label = $word . ' ' . ((int) $n->fetchColumn() + 1) . ' — ' . date_ici('d/m/Y'); // jamais deux fois le même numéro, même après une suppression
             $note = mb_substr(safe_text($post['note'] ?? ''), 0, 120);
             if ($note !== '') { $label .= ' — ' . $note; }
             $pdo->prepare('INSERT INTO media_versions(media_id, filename, label, is_original) VALUES(?,?,?,0)')->execute([$id, $name, $label]);

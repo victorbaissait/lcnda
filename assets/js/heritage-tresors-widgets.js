@@ -99,8 +99,8 @@
     document.addEventListener('click', e => { const b = e.target.closest('[data-trw-gz]'); if (b) { e.preventDefault(); openGazette(b.dataset.trwGz); } });
 
     /* ═════════ Les autres widgets des Trésors ═════════ */
-    const todayIso = () => new Date().toISOString().slice(0, 10);
-    const dayN = () => Math.floor(Date.now() / 864e5);
+    const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const dayN = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); // le jour change à minuit ici, pas à Londres
     const card = (index, w, dflt, body, span, actions = '') => A().card(index, titleOf(w, dflt), '', body, span, actions);
     const open = (key, label = 'Ouvrir') => `<button type="button" class="button small secondary" data-trw-open="${esc(key)}">${esc(label)}</button>`;
     document.addEventListener('click', e => { const b = e.target.closest('[data-trw-open]'); if (b) { e.preventDefault(); ext.tresors?.open(b.dataset.trwOpen); } });
@@ -135,7 +135,7 @@
     W('tr_mystery', '🕵️ L’ancêtre mystère du jour', (index, w, span, tr) => {
         const M = ext.tresorMystery; if (!M) return card(index, w, '🕵️ L’ancêtre mystère du jour', off('Le jeu n’est pas là.'), span);
         const p = M.mysteryOf(T(), tr, todayIso()); if (!p) return card(index, w, '🕵️ L’ancêtre mystère du jour', off('Il faut des ancêtres avec un prénom et une date.'), span);
-        const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10), py = M.mysteryOf(T(), tr, y), cl = M.clues(T(), tr, p).slice(0, 3);
+        const y = new Date(Date.now() - 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), py = M.mysteryOf(T(), tr, y), cl = M.clues(T(), tr, p).slice(0, 3);
         return card(index, w, '🕵️ L’ancêtre mystère du jour', `<ol class="h-trw-clues">${cl.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${py && py.id !== p.id ? `<details><summary>La réponse d’hier</summary><button type="button" class="table-link" data-h-person="${py.id}">${esc(T().name(py))}</button></details>` : ''}`, span, open('mystere', 'Deviner'));
     });
 

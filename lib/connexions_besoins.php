@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🧩 Les besoins (maquette validée docs/design/connexions-besoins.html, étapes 3 et 4 ; réponses retenues : celles conseillées).
@@ -206,7 +207,7 @@ function cxn_answers(PDO $pdo, array $n, int $limit = 4): array
             if (!$byId && !cxn_name_in($p, $a['title'] . "\n" . $a['body'])) { continue; }
             if (!cxn_in_years(cxn_year((string) $a['date_text']) ?? cxn_year((string) $a['title']), $n)) { continue; }
             $out[] = ['have' => 'yes', 'provider' => 'atelier', 'kind' => 'act', 'ref_id' => (int) $a['id'], 'title' => (string) $a['title'],
-                'value' => trim(implode(' · ', array_filter([(string) $a['date_text'], (string) $a['place']]))), 'at' => substr((string) $a['updated_at'], 0, 10), 'sure' => $byId];
+                'value' => trim(implode(' · ', array_filter([(string) $a['date_text'], (string) $a['place']]))), 'at' => jour_note((string) $a['updated_at']), 'sure' => $byId];
             if (count($out) >= $limit) { break; }
         }
     }
@@ -231,7 +232,7 @@ function cxn_answers(PDO $pdo, array $n, int $limit = 4): array
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $j) {
             $f = cxn_fold($j['title'] . ' ' . $j['body'] . ' ' . $j['result']);
             if (cxn_what_of_text($j['title'] . ' ' . $j['body']) !== $n['what'] || !preg_match('/rien|aucun|pas trouve|introuvable|negati|neant|lacune|manque/', cxn_fold((string) $j['result']) ?: $f)) { continue; }
-            $out[] = ['have' => 'searched', 'provider' => 'journal', 'kind' => 'journal', 'ref_id' => (int) $j['id'], 'title' => (string) $j['title'], 'value' => trim((string) $j['result']), 'at' => substr((string) $j['updated_at'], 0, 10)];
+            $out[] = ['have' => 'searched', 'provider' => 'journal', 'kind' => 'journal', 'ref_id' => (int) $j['id'], 'title' => (string) $j['title'], 'value' => trim((string) $j['result']), 'at' => jour_note((string) $j['updated_at'])];
             break;
         }
     }
@@ -379,7 +380,7 @@ function cxn_file(PDO $pdo, array $d): array
     $rec = cx_inv_receive($pdo, ['investigation_id' => (int) $row['investigation_id'], 'item_id' => (int) $row['item_id'], 'items' => [$item]]);
     $c = cx_clean_item($item);
     $pdo->prepare("UPDATE cx_needs SET state='done', filled_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
-        ->execute([cx_json(['kind' => $c['kind'], 'ref_id' => $c['ref_id'], 'title' => $c['title'], 'at' => date('Y-m-d')]), $id]);
+        ->execute([cx_json(['kind' => $c['kind'], 'ref_id' => $c['ref_id'], 'title' => $c['title'], 'at' => date_ici('Y-m-d')]), $id]);
     return ['receive' => $rec, 'need_id' => $id, 'prev' => $created ? null : $row, 'created' => $created, 'investigation_id' => (int) $row['investigation_id'], 'item_id' => (int) $row['item_id']];
 }
 

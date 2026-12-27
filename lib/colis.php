@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 📦 Colis (maquette docs/design/colis.html ; écran assets/js/app-colis.js, assets/css/colis.css) : envoyer à quelqu'un qui a
  * l'app un mélange (recueil, album, photos, vidéos, sons, documents, textes, panier, et tout ce que les modules inscrivent dans
@@ -557,7 +558,7 @@ function colis_build(PDO $pdo, array $d): array
     $dir = colis_dir('colis') . '/' . bin2hex(random_bytes(16));
     @mkdir($dir, 0700, true);
     $token = basename($dir);
-    $job = ['id' => $id, 'made' => date('Y-m-d'), 'at' => date('c'), 'from' => $from, 'to' => $to, 'message' => colis_txt($d['message'] ?? '', 2000), 'lang' => $lang, 'part' => $part,
+    $job = ['id' => $id, 'made' => date_ici('Y-m-d'), 'at' => date('c'), 'from' => $from, 'to' => $to, 'message' => colis_txt($d['message'] ?? '', 2000), 'lang' => $lang, 'part' => $part,
         'opts' => $opts, 'encrypted' => $pw !== '', 'living' => $living, 'phase' => 'prep', 'cursor' => 0, 'order' => array_keys($fileMeta), 'files' => $fileMeta,
         'groups' => array_map(static fn($g) => ['key' => $g['key'], 'kind' => $g['kind'], 'type' => $g['type'] ?? '', 'title' => $g['title'], 'icon' => $g['icon'], 'sub' => $g['sub'], 'files' => array_map(static fn($m) => 'm' . $m, $g['files']), 'data' => $g['data'] ?? null], $groups),
         'persons' => $persons, 'tags' => $tags, 'names' => $named, 'parts' => [], 'written' => 0, 'base' => colis_txt($d['name'] ?? '', 60)];
@@ -861,7 +862,7 @@ function colis_carnet(PDO $pdo): array
         $pk = $r['peer'] !== '' ? $r['peer'] : '—';
         $stats['peers'][$pk] ??= ['peer' => $pk, 'sent' => 0, 'recv' => 0, 'files' => 0];
         $stats['peers'][$pk][$r['dir']]++; $stats['peers'][$pk]['files'] += $nm;
-        if ($r['dir'] === 'sent') { foreach (array_keys(is_array($j['media'] ?? null) ? $j['media'] : []) as $mid) { $who[(int) $mid][$pk] = substr((string) $r['at'], 0, 10); } }
+        if ($r['dir'] === 'sent') { foreach (array_keys(is_array($j['media'] ?? null) ? $j['media'] : []) as $mid) { $who[(int) $mid][$pk] = jour_note((string) $r['at']); } }
     }
     $stats['peers'] = array_values($stats['peers']);
     // 🧭 qui a quoi : les titres des médias envoyés (500 au plus)
@@ -1150,9 +1151,9 @@ function colis_import(PDO $pdo, array $d): array
     $keep = array_flip(array_map('strval', is_array($d['keep'] ?? null) ? $d['keep'] : []));
     $dupMode = ($d['dup'] ?? 'skip') === 'both' ? 'both' : 'skip';
     $pchoice = is_array($d['persons'] ?? null) ? $d['persons'] : [];
-    $from = colis_txt($g['from'] ?? '', 120); $made = colis_txt($g['made'] ?? '', 10); $today = date('Y-m-d');
+    $from = colis_txt($g['from'] ?? '', 120); $made = colis_txt($g['made'] ?? '', 10); $today = date_ici('Y-m-d');
     $nodiff = !empty($g['nodiffuse']);
-    $prov = $from !== '' ? i18n_t('📦 reçu de {who}, le {d}', ['who' => $from, 'd' => date('d/m/Y')]) : i18n_t('📦 reçu dans un colis, le {d}', ['d' => date('d/m/Y')]);
+    $prov = $from !== '' ? i18n_t('📦 reçu de {who}, le {d}', ['who' => $from, 'd' => date_ici('d/m/Y')]) : i18n_t('📦 reçu dans un colis, le {d}', ['d' => date_ici('d/m/Y')]);
     $nodiffTxt = $nodiff ? i18n_t('🚫 à ne pas diffuser, demande de {who}', ['who' => $from !== '' ? $from : i18n_t('l’envoyeur')]) : '';
     $files = is_array($g['files'] ?? null) ? $g['files'] : [];
     $groups = array_values(array_filter(is_array($g['groups'] ?? null) ? $g['groups'] : [], static fn($x) => is_array($x) && isset($keep[(string) ($x['key'] ?? '')])));

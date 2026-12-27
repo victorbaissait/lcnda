@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌐 « Poser une question » en serbe (mode d'emploi : LISEZMOI.md). Le serbe n'est pas une langue de l'app : la réponse reste dans celle de l'app.
@@ -281,9 +282,9 @@ $prepare = static function (string $q, callable $isName) use (&$exact, $options,
     $q = $re("/$W(?:$tens)(?:e|oj|u)$Z/iu", static fn($m) => $ordTen($m[0]), $q);
     $q = $re("/$W(\\p{L}{3,12})(?=\\s+godin(?:a|e)$Z)/iu", static fn($m) => ($a = $num($m[1])) !== null ? (string) $a : $m[0], $q);
     $q = $re("/{$W}pre\\s+koliko\\s+godina$Z/iu", 'kada', $q);
-    $q = $re("/{$W}pre\\s+(?:(više\\s+od|vise\\s+od|preko|najmanje|bar)|(manje\\s+od)|(?:oko|skoro|gotovo|otprilike|približno|priblizno|nekih))\\s+(\\d{1,3})\\s+godin(?:a|e)$Z/iu", static fn($m) => ($m[1] !== '' ? 'pre ' : ($m[2] !== '' ? 'posle ' : 'oko ')) . ((int) date('Y') - (int) $m[3]), $q);
-    $q = $re("/{$W}(?:(?:u|za|tokom)\\s+)?(?:pos?lj?ednj|zadnj|protekl)(?:ih|e)\\s+(\\d{1,3})\\s+godin(?:a|e)$Z/iu", static fn($m) => 'posle ' . ((int) date('Y') - (int) $m[1]), $q);
-    $q = $re("/{$W}pre\\s+(\\d{1,3})\\s+godin(?:a|e)$Z(?!\\s+(?:starosti|života|zivota))/iu", static fn($m) => 'u ' . ((int) date('Y') - (int) $m[1]), $q);
+    $q = $re("/{$W}pre\\s+(?:(više\\s+od|vise\\s+od|preko|najmanje|bar)|(manje\\s+od)|(?:oko|skoro|gotovo|otprilike|približno|priblizno|nekih))\\s+(\\d{1,3})\\s+godin(?:a|e)$Z/iu", static fn($m) => ($m[1] !== '' ? 'pre ' : ($m[2] !== '' ? 'posle ' : 'oko ')) . ((int) date_ici('Y') - (int) $m[3]), $q);
+    $q = $re("/{$W}(?:(?:u|za|tokom)\\s+)?(?:pos?lj?ednj|zadnj|protekl)(?:ih|e)\\s+(\\d{1,3})\\s+godin(?:a|e)$Z/iu", static fn($m) => 'posle ' . ((int) date_ici('Y') - (int) $m[1]), $q);
+    $q = $re("/{$W}pre\\s+(\\d{1,3})\\s+godin(?:a|e)$Z(?!\\s+(?:starosti|života|zivota))/iu", static fn($m) => 'u ' . ((int) date_ici('Y') - (int) $m[1]), $q);
     $q = $re("/{$W}pre\\s+(?:svoj(?:e|ih|oj)\\s+)?(?:navršen\\p{L}*\\s+|navrsen\\p{L}*\\s+)?(\\d{1,3})\\.(?:\\s*godin(?:e|a))?(?:\\s+(?:života|zivota|starosti))?(?!\\s*\\p{L}*\\s*(?:vek|stole))/iu", 'mlađi od $1 godina', $q);
     $q = $re("/{$W}posle\\s+(?:svoj(?:e|ih|oj)\\s+)?(?:navršen\\p{L}*\\s+|navrsen\\p{L}*\\s+)?(\\d{1,3})\\.(?:\\s*godin(?:e|a))?(?:\\s+(?:života|zivota|starosti))?(?!\\s*\\p{L}*\\s*(?:vek|stole))/iu", 'stariji od $1 godina', $q);
     $q = $re("/{$W}(?:u|sa|s)\\s+(?:svojoj\\s+)?(\\d{1,3})\\.\\s*godini(?:\\s+(?:života|zivota))?$Z/iu", 'sa $1 godina', $q);

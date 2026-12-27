@@ -43,9 +43,9 @@
 /* Bandeau : une bande de la couleur principale (Apparence), titre en blanc */
 .fsec-wrap.is-band .fsec-head { background: var(--blue); color: var(--on-blue, #fff); padding: 4px 8px 4px 14px; }
 .fsec-wrap.is-band .fsec-num { color: var(--blue); background: #fff; padding: 1px 6px; font-size: 12px; }
-.fsec-wrap.is-band .fsec-meta { color: rgba(255,255,255,.82); }
-.fsec-wrap.is-band .fsec-chev { border-color: rgba(255,255,255,.6); color: #fff; }
-.fsec-wrap.is-band .fsec-more { color: #fff; border-color: rgba(255,255,255,.6); background: transparent; }
+.fsec-wrap.is-band .fsec-meta { color: inherit; opacity: .85; }
+.fsec-wrap.is-band .fsec-chev { border-color: currentColor; color: inherit; }
+.fsec-wrap.is-band .fsec-more { color: inherit; border-color: currentColor; background: transparent; }
 /* Centré : le titre au milieu, un trait de chaque côté */
 .fsec-wrap.is-center .fsec-toggle { justify-content: center; flex: 1 1 auto; }
 .fsec-wrap.is-center .fsec-toggle::before, .fsec-wrap.is-center .fsec-toggle::after { content: ''; flex: 1 1 30px; height: 2px; background: var(--ink); align-self: center; min-width: 20px; }

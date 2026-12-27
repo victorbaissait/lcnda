@@ -362,7 +362,7 @@
         if(token!==state.workspaceToken||state.listType!=='archive_visits')return;
         const plans=data.plans||[];
         // H10 : 🔍 · Filtrer ▾ (État = les anciens onglets « À venir / ✓ Visites faites / Passés / Tous », Centre d’archives, Période) · Liste | Fiches (les feuilles de mission) · Trier
-        const UI=window.LCNDA_UI,LM=UI.listMatch,today=new Date().toISOString().slice(0,10),day=plan=>/^\d{4}-\d{2}-\d{2}/.test(String(plan.visit_date||''))?String(plan.visit_date).slice(0,10):'',isPast=plan=>!!day(plan)&&day(plan)<today;
+        const UI=window.LCNDA_UI,LM=UI.listMatch,today=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),day=plan=>/^\d{4}-\d{2}-\d{2}/.test(String(plan.visit_date||''))?String(plan.visit_date).slice(0,10):'',isPast=plan=>!!day(plan)&&day(plan)<today;
         const isDone=plan=>Boolean(plan.done_at); // 🗓 « ✓ Fait le … » : le passé reste lisible dans « Visites faites »
         const stateOf=plan=>isDone(plan)?'done':isPast(plan)?'past':'upcoming',host=$('#archive-visit-plans');
         if(!plans.length){host.innerHTML=emptyState({icon:'🗄️',text:'Aucune feuille de mission pour l’instant',hint:'Crée une visite pour réunir les cotes à consulter.',action:{label:'＋ Feuille de mission',attrs:'data-empty-click="#add-archive-visit"'}});$('#add-archive-visit')?.addEventListener('click',()=>openArchiveVisitPlanDialog());return;}
@@ -654,7 +654,7 @@
         if(!row||Number(row.fait||0)===1||row.statut==='reponse_recue')return false;
         const date=row.relance_date||'';
         if(!date)return false;
-        return date<=new Date().toISOString().slice(0,10);
+        return date<=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     }
     function courrierStateHtml(row){
         const fait=Number(row.fait||0)===1;

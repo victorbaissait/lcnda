@@ -141,7 +141,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
             }[k]}</div>${k === 'backup' ? `<p class="tm-warn" data-tm-backup-warn ${p.no_living ? '' : 'hidden'}>⚠️ ${esc(T('« Sans les vivants » : la sauvegarde complète les contient quand même. Garde-la pour toi, ou protège-la par un mot de passe.'))}</p><p class="muted">${esc(T('🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique).'))}</p>` : ''}</li>`;
         ws.innerHTML = `<section class="page tm-page" data-tm-page>${head}
             ${r.due ? notice('warn', T('Ton dernier paquet date de plus d’un an : c’est le moment de le refaire.')) : ''}
-            <p class="tm-saved-line"><span class="muted" data-tm-saved aria-live="polite">${p.updated_at ? esc(T('✓ Enregistré')) : ''}</span>${p.last_made ? ` · ${esc(T('Dernier paquet rangé le {d}', {d: new Date(p.last_made.replace(' ', 'T')).toLocaleDateString(document.documentElement.lang || 'fr-FR')}))}` : ''}</p>
+            <p class="tm-saved-line"><span class="muted" data-tm-saved aria-live="polite">${p.updated_at ? esc(T('✓ Enregistré')) : ''}</span>${p.last_made ? ` · ${esc(T('Dernier paquet rangé le {d}', {d: new Date(window.LCNDA_I18N.jourIci(p.last_made) + 'T12:00:00').toLocaleDateString(document.documentElement.lang || 'fr-FR')}))}` : ''}</p>
             <section class="maintenance-panel tm-step"><h3>1. ${esc(T('Qui reprendra mes recherches ?'))}</h3>
                 <div class="tm-grid"><label class="trm-f"><span>${esc(T('Son nom'))}</span><input data-tm="successor" value="${esc(p.successor)}" maxlength="160" placeholder="Claire VALOMBRE"></label>
                 <label class="trm-f"><span>${esc(T('Son lien avec moi'))}</span><input data-tm="link" value="${esc(p.link)}" maxlength="120" placeholder="${esc(T('ma nièce'))}"></label></div>
@@ -207,7 +207,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
                     let remId = 0;
                     if (cur.reminder) {
                         const d = new Date(); d.setFullYear(d.getFullYear() + 1);
-                        try { const rr = await post('save_standalone_reminder', {title: T('🕊 Refaire le paquet de ma généalogie'), notes: T('Réglages → 🕊 Transmettre ma généalogie.'), reminder_mode: 'on', reminder_due_at: d.toISOString().slice(0, 10), reminder_category: 'autre'}); remId = Number(rr?.id || rr?.result?.id || 0); } catch (_) {}
+                        try { const rr = await post('save_standalone_reminder', {title: T('🕊 Refaire le paquet de ma généalogie'), notes: T('Réglages → 🕊 Transmettre ma généalogie.'), reminder_mode: 'on', reminder_due_at: new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), reminder_category: 'autre'}); remId = Number(rr?.id || rr?.result?.id || 0); } catch (_) {}
                     }
                     undoToast(cur.reminder ? T('🕊 Paquet noté, rappel dans un an.') : T('🕊 Paquet noté.'), {icon: '🕊', undo: async () => { await post('transm_done', {undo: before}); if (remId) { try { await post('delete_standalone_reminder', {id: remId}); } catch (_) {} } if (S().module === 'maintenance' && S().maintenanceTab === 'transmettre') ext.maintenance.transmettre(++S().workspaceToken); }});
                     ext.maintenance.transmettre(++S().workspaceToken);

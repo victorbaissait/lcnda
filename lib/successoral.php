@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Généalogiste successoral : les dossiers de succession (onglet « ⚖️ Successions », Listes → Recherche et organisation →
@@ -439,8 +440,8 @@ function succ_save(PDO $pdo, array $d): array
         $vals['death_iso'] = succ_iso($vals['death_date_text']) ?: (string) ($p['death']['date'] ?? '');
     }
     if (!$id) {
-        $vals += ['opened_at' => date('Y-m-d'), 'state' => 'ouvert'];
-        if (($vals['number'] ?? '') === '') { $vals['number'] = succ_next_number($pdo, substr($vals['opened_at'] ?: date('Y-m-d'), 0, 4)); }
+        $vals += ['opened_at' => date_ici('Y-m-d'), 'state' => 'ouvert'];
+        if (($vals['number'] ?? '') === '') { $vals['number'] = succ_next_number($pdo, substr($vals['opened_at'] ?: date_ici('Y-m-d'), 0, 4)); }
         $cols = array_keys($vals);
         $pdo->prepare('INSERT INTO succ_cases(' . implode(',', $cols) . ') VALUES(' . implode(',', array_fill(0, count($cols), '?')) . ')')->execute(array_values($vals));
         $id = (int) $pdo->lastInsertId();
@@ -548,7 +549,7 @@ function succ_fee(PDO $pdo, array $d, string $op): array
     $id = safe_int($d['id'] ?? 0);
     if ($op === 'fee_save') {
         $kind = in_array($d['kind'] ?? '', SUCC_FEE_KINDS, true) ? (string) $d['kind'] : 'time';
-        $day = succ_txt($d['day'] ?? date('Y-m-d'), 10); if ($day !== '' && !succ_date_ok($day)) { throw new LcndaBadInput('Date incorrecte.'); }
+        $day = succ_txt($d['day'] ?? date_ici('Y-m-d'), 10); if ($day !== '' && !succ_date_ok($day)) { throw new LcndaBadInput('Date incorrecte.'); }
         $label = succ_txt($d['label'] ?? '', 300);
         $min = max(0, min(100000, safe_int($d['minutes'] ?? 0)));
         $cents = max(0, min(100000000, safe_int($d['amount_cents'] ?? 0)));
@@ -591,7 +592,7 @@ function succ_file_letter(PDO $pdo, array $d): array
     if ($c['state'] === 'archive') { throw new LcndaBadInput('Ce dossier est archivé.'); }
     $pid = safe_int($d['person_id'] ?? 0); if (!succ_person_ok($pdo, $pid)) { throw new LcndaBadInput('Choisis l’héritier.'); }
     $kind = in_array($d['kind'] ?? '', ['contact', 'contrat', 'relance', 'etranger'], true) ? (string) $d['kind'] : 'contact';
-    $date = succ_txt($d['date_envoi'] ?? date('Y-m-d'), 10); if (!succ_date_ok($date)) { throw new LcndaBadInput('Date d’envoi incorrecte.'); }
+    $date = succ_txt($d['date_envoi'] ?? date_ici('Y-m-d'), 10); if (!succ_date_ok($date)) { throw new LcndaBadInput('Date d’envoi incorrecte.'); }
     $letter = succ_txt($d['letter'] ?? '', 20000, true); if ($letter === '') { throw new LcndaBadInput('La lettre est vide.'); }
     $objet = succ_txt($d['objet'] ?? '', 300) ?: ['contact' => 'Premier contact', 'contrat' => 'Contrat de révélation', 'relance' => 'Relance', 'etranger' => 'Recherche d’un héritier'][$kind];
     $delay = max(0, min(365, safe_int($d['relance_jours'] ?? 30)));

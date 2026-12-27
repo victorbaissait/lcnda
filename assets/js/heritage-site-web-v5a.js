@@ -42,7 +42,7 @@
         out.legal = {...d.legal, ...(o.legal && typeof o.legal === 'object' ? o.legal : {})}; out.legal.on = !!out.legal.on;
         ['owner', 'contact', 'host', 'hostAddr', 'extra'].forEach(k => { out.legal[k] = String(out.legal[k] ?? '').slice(0, k === 'extra' ? 4000 : 300); });
         out.langs = (Array.isArray(o.langs) ? o.langs : []).filter(l => LANGS.some(([c]) => c === l)).filter((l, i, a) => a.indexOf(l) === i);
-        out.news = (Array.isArray(o.news) ? o.news : []).filter(n => n && typeof n === 'object').slice(0, 100).map(n => ({id: /^[a-z0-9-]{1,40}$/.test(n.id || '') ? n.id : nid(), date: /^\d{4}-\d\d-\d\d$/.test(n.date || '') ? n.date : new Date().toISOString().slice(0, 10), title: String(n.title ?? '').slice(0, 160), text: String(n.text ?? '').slice(0, 6000)}));
+        out.news = (Array.isArray(o.news) ? o.news : []).filter(n => n && typeof n === 'object').slice(0, 100).map(n => ({id: /^[a-z0-9-]{1,40}$/.test(n.id || '') ? n.id : nid(), date: /^\d{4}-\d\d-\d\d$/.test(n.date || '') ? n.date : new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), title: String(n.title ?? '').slice(0, 160), text: String(n.text ?? '').slice(0, 6000)}));
         return out;
     }
     /** les cases du QR code (lignes de 0 et 1), envoyées au serveur qui dessine lui-même le SVG */
@@ -111,7 +111,7 @@
                 ${F('Hébergeur', `<input name="host" maxlength="200" value="${esc(v.legal.host)}">`)}${F('Adresse de l’hébergeur', `<input name="hostAddr" maxlength="300" value="${esc(v.legal.hostAddr)}">`)}</div>${F('Texte en plus (facultatif)', `<textarea name="extra" rows="3" maxlength="4000">${esc(v.legal.extra)}</textarea>`)}</section>
             <section class="sw5-sec"><h3>🌍 ${esc(i18n('Langues des pages fabriquées'))}</h3><p class="sw5-note">${esc(i18n('La langue du site (🎨 Styles → réglages) en premier ; les autres dans un dossier à leur nom (en/, de/…). Les noms et les lieux ne sont pas traduits.'))}</p><div class="sw5-langs">${LANGS.map(([c, l]) => `<label class="checkbox-line"><input type="checkbox" name="lang" value="${c}"${v.langs.includes(c) ? ' checked' : ''}> ${esc(l)}</label>`).join('')}</div></section>
             <section class="sw5-sec"><h3>📰 ${esc(i18n('Actualités'))}</h3><ul class="sw5-news" data-sw5-news>${newsHtml()}</ul>
-                <div class="sw5-g2">${F('Date', `<input type="date" name="ndate" value="${new Date().toISOString().slice(0, 10)}">`)}${F('Titre', `<input name="ntitle" maxlength="160">`)}</div>${F('Texte', `<textarea name="ntext" rows="3" maxlength="6000"></textarea>`)}
+                <div class="sw5-g2">${F('Date', `<input type="date" name="ndate" value="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}">`)}${F('Titre', `<input name="ntitle" maxlength="160">`)}</div>${F('Texte', `<textarea name="ntext" rows="3" maxlength="6000"></textarea>`)}
                 <div class="sw5-row"><button type="button" class="button small secondary" data-sw5-nadd>${esc(i18n('＋ Ajouter l’actualité'))}</button>${CB('rss', 'Flux RSS (rss.xml)', v.rss)}</div></section>
             <section class="sw5-sec"><h3>▦ ${esc(i18n('QR code du site'))}</h3><div class="sw5-qr"><div class="sw5-qrimg" data-sw5-qrimg></div><div style="flex:1 1 200px;min-width:0">${CB('qr', 'Mettre le QR code de l’adresse en bas des pages fabriquées (qr-site.svg)', v.qr)}<p class="sw5-note" data-sw5-qrinfo></p><button type="button" class="button small secondary" data-sw5-qrlay>${esc(i18n('📐 Améliorer dans l’atelier de mise en page'))}</button></div></div></section>
             <section class="sw5-sec"><h3>⤓ ${esc(i18n('Fabriquer'))}</h3><div class="sw5-g2" data-sw5-pw hidden>${F('Mot de passe du verrou', '<input type="password" name="pw" autocomplete="new-password" maxlength="200">', '8 caractères au moins ; une phrase est mieux.')}${F('Le même, encore une fois', '<input type="password" name="pw2" autocomplete="new-password" maxlength="200">')}</div>
@@ -142,7 +142,7 @@
                 d.querySelector('[data-sw5-ogx]').addEventListener('click', e => { v.ogImage = ''; d.querySelector('[data-sw5-ogname]').textContent = i18n('aucune'); e.target.hidden = true; });
                 const newsBox = d.querySelector('[data-sw5-news]'); let editing = -1;
                 d.querySelector('[data-sw5-nadd]').addEventListener('click', () => { const t = f.elements.ntitle.value.trim(), x = f.elements.ntext.value.trim(); if (!t && !x) return UI().fail?.(f.elements.ntitle, i18n('⛔ Un titre ou un texte.'));
-                    const n = {id: editing >= 0 ? v.news[editing].id : nid(), date: /^\d{4}-\d\d-\d\d$/.test(f.elements.ndate.value) ? f.elements.ndate.value : new Date().toISOString().slice(0, 10), title: t.slice(0, 160), text: x.slice(0, 6000)};
+                    const n = {id: editing >= 0 ? v.news[editing].id : nid(), date: /^\d{4}-\d\d-\d\d$/.test(f.elements.ndate.value) ? f.elements.ndate.value : new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), title: t.slice(0, 160), text: x.slice(0, 6000)};
                     if (editing >= 0) v.news[editing] = n; else v.news.unshift(n); v.news = v.news.slice(0, 100); editing = -1; d.querySelector('[data-sw5-nadd]').textContent = i18n('＋ Ajouter l’actualité');
                     f.elements.ntitle.value = ''; f.elements.ntext.value = ''; newsBox.innerHTML = newsHtml(); apply(f, true); });
                 newsBox.addEventListener('click', e => { const li = e.target.closest('[data-sw5-n]'); if (!li) return; const i = Number(li.dataset.sw5N);
@@ -164,7 +164,7 @@
                         if (!r.ok || !/zip/.test(r.headers.get('content-type') || '')) { const j = await r.json().catch(() => ({})); throw new Error(j.error || i18n('Le site n’a pas pu être fabriqué.')); }
                         const blob = await r.blob(), name = (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'site-familial.zip';
                         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-                        f.elements.pw.value = ''; f.elements.pw2.value = ''; savePref({lastZip: new Date().toISOString().slice(0, 10)});
+                        f.elements.pw.value = ''; f.elements.pw2.value = ''; savePref({lastZip: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)});
                         out.textContent = i18n('Site prêt : {name}. Décompresse-le et ouvre index.html ; c’est toi qui le mets en ligne, si tu le veux.', {name}); toast(i18n('Site familial fabriqué : {name}', {name}), 'success');
                     } catch (e) { out.textContent = e.message; toast(e.message, 'error'); } });
                 if (P.lastSec) d.querySelector(`.sw5-sec:nth-of-type(${Number(P.lastSec) || 1})`)?.scrollIntoView({block: 'nearest'});

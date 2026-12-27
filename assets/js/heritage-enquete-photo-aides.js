@@ -22,7 +22,7 @@
     const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     const monthName = m => T(MONTHS[m - 1]);
     const dlgOpen = o => ext.openDialog?.(o);
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const download = (blob, name) => { const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     const safeName = s => (A().safeExportFilename ? A().safeExportFilename(s) : String(s || 'enquete').replace(/[^\w-]+/g, '-'));
 
@@ -547,7 +547,7 @@
             <h2>${esc(T('Les indices'))}</h2><ol>${clues.map(x => `<li class="${x.certainty === 'refuted' ? 'r' : ''}"><b>${esc(x.text)}</b> <span class="b">${esc(certW(x.certainty))}</span>${x.why && !safe ? ` — ${esc(x.why)}` : ''}${x.url ? ` (<a href="${esc(x.url)}">${esc(T('source'))}</a>)` : ''}</li>`).join('')}</ol>
             ${(inq.hypotheses || []).length ? `<h2>${esc(T('Les hypothèses'))}</h2><ul>${inq.hypotheses.map(h => { const s = C().hypScore(h, api.clues); return `<li>${esc(say(h.label))} — ${esc(T('Pour : {a} · À vérifier : {b} · Contre : {c}', {a: s.pour, b: s.check, c: s.contre}))}</li>`; }).join('')}</ul>` : ''}
             <h2>${esc(T('Ma conclusion'))}</h2><p>${c.place ? `🗺 ${esc(say(c.place.name || ''))} <span class="b">${esc(certW(c.place.certainty))}</span>` : ''}${c.date ? `<br>📅 ${esc(say(c.date.text || ''))} <span class="b">${esc(certW(c.date.certainty))}</span>` : ''}${!c.place && !c.date ? esc(T('Pas encore de conclusion.')) : ''}</p>
-            ${!safe && (inq.journal || []).length ? `<h2>${esc(T('Le journal de l’enquête'))}</h2><ul>${inq.journal.slice().reverse().map(j => `<li>${esc(j.created_at.slice(0, 10))} — ${esc(j.what)}${j.result ? ` : ${esc(j.result)}` : ''}</li>`).join('')}</ul>` : ''}
+            ${!safe && (inq.journal || []).length ? `<h2>${esc(T('Le journal de l’enquête'))}</h2><ul>${inq.journal.slice().reverse().map(j => `<li>${esc(window.LCNDA_I18N.jourIci(j.created_at))} — ${esc(j.what)}${j.result ? ` : ${esc(j.result)}` : ''}</li>`).join('')}</ul>` : ''}
             ${safe ? `<p><small>${esc(T('Partagé sans risque : visages des vivants floutés, données privées retirées.'))}</small></p>` : ''}</body></html>`;
     }
     async function story(api, {safe = false} = {}) {

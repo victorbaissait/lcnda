@@ -194,7 +194,7 @@ ${body}
         return tool.spec();
     }
     const refresh = tool => freeze(tool, {refresh: true});
-    const fmtDate = iso => { try { return new Date(iso).toLocaleDateString(document.documentElement.lang || 'fr', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return String(iso || '').slice(0, 10); } };
+    const fmtDate = iso => { try { return new Date(String(iso).length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString(document.documentElement.lang || 'fr', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return String(iso || '').slice(0, 10); } };
     function linkMenu(tool, btn) {
         const s = tool.spec(), frozen = !!s.frozen;
         const items = frozen ? [

@@ -75,7 +75,7 @@
         const L = VIEW.lines[site]; if (!L || !L.items.length) return L ? `<p class="muted">${esc(T('Rien de nouveau ni de différent dans le dernier fichier reçu.'))}</p>` : '';
         const shown = L.items.filter(l => VIEW.filter === 'all' || l.status === 'pending');
         const easy = L.items.filter(l => l.status === 'pending' && ['event', 'note', 'person', 'couple', 'child'].includes(l.kind));
-        return `<p>${esc(T('Fichier comparé : {f} ({d}).', {f: L.file, d: L.received_at ? String(L.received_at).slice(0, 16) : ''}))} <b>${esc(plural(L.pending, 'ligne à décider', 'lignes à décider'))}</b></p>
+        return `<p>${esc(T('Fichier comparé : {f} ({d}).', {f: L.file, d: L.received_at ? window.LCNDA_I18N.heureIci(L.received_at) : ''}))} <b>${esc(plural(L.pending, 'ligne à décider', 'lignes à décider'))}</b></p>
             <div class="segmented"><button type="button" data-ael-filter="pending" class="${VIEW.filter === 'pending' ? 'is-active' : ''}">${esc(T('À décider'))}</button><button type="button" data-ael-filter="all" class="${VIEW.filter === 'all' ? 'is-active' : ''}">${esc(T('Tout'))}</button></div>
             ${easy.length ? `<div class="page-actions"><button type="button" class="button small secondary" data-ael-all="${site}">${esc(T('✓ Tout ajouter ({n} : ajouts, notes, personnes et liens ; pas les différences ni « à vérifier »)', {n: easy.length}))}</button></div>` : ''}
             <ul class="ael-lines">${shown.map(lineHtml).join('') || `<li class="muted">${esc(T('Tout est décidé.'))}</li>`}</ul>`;
@@ -83,7 +83,7 @@
     function sitePanel(s, ch) {
         const X = EXPORT[s.site];
         const changes = ch.never ? `<p>${esc(T('Jamais envoyé depuis l’app : tout l’arbre partira ({n}).', {n: plural(ch.total, 'fiche')}))}</p>`
-            : ch.total ? `<details class="cplus-more"><summary>${esc(T('▸ Ce qui a changé depuis le dernier envoi ({n})', {n: ch.total}))}</summary><ul class="ael-changes">${ch.items.map(c => `<li><small class="muted">${esc(String(c.created_at).slice(0, 16))}</small> ${esc(c.summary)}${c.hidden ? ` <small class="muted">${esc(T('(reste cachée : personne vivante ou confidentielle)'))}</small>` : ''}</li>`).join('')}</ul>${ch.total > ch.items.length ? `<p class="muted">${esc(T('… et {n} de plus.', {n: ch.total - ch.items.length}))}</p>` : ''}</details>`
+            : ch.total ? `<details class="cplus-more"><summary>${esc(T('▸ Ce qui a changé depuis le dernier envoi ({n})', {n: ch.total}))}</summary><ul class="ael-changes">${ch.items.map(c => `<li><small class="muted">${esc(window.LCNDA_I18N.heureIci(c.created_at))}</small> ${esc(c.summary)}${c.hidden ? ` <small class="muted">${esc(T('(reste cachée : personne vivante ou confidentielle)'))}</small>` : ''}</li>`).join('')}</ul>${ch.total > ch.items.length ? `<p class="muted">${esc(T('… et {n} de plus.', {n: ch.total - ch.items.length}))}</p>` : ''}</details>`
             : `<p class="muted">${esc(T('Rien n’a changé depuis le dernier envoi ({d}).', {d: String(ch.since).slice(0, 16)}))}</p>`;
         return `<div class="maintenance-panel ael-site" data-ael-site="${s.site}">
             <h3>${esc(s.icon)} ${esc(s.name)}</h3>
@@ -183,7 +183,7 @@
     ext.dashboard.arbres_en_ligne = {
         load: () => get('enligne_status').catch(() => null),
         render: (index, widget, span, d) => {
-            const rows = d ? Object.values(d.sites).map(s => `<li><b>${esc(s.icon)} ${esc(s.name)}</b> — ${esc(T('envoyé : {a}', {a: s.last_sent_at ? String(s.last_sent_at).slice(0, 10) : T('jamais')}))}${s.changes ? ` · ${esc(plural(s.changes, 'changement depuis', 'changements depuis'))}` : ''}${s.pending ? ` · ${esc(T('{n} à décider', {n: s.pending}))}` : ''}</li>`).join('') : '';
+            const rows = d ? Object.values(d.sites).map(s => `<li><b>${esc(s.icon)} ${esc(s.name)}</b> — ${esc(T('envoyé : {a}', {a: s.last_sent_at ? window.LCNDA_I18N.jourIci(s.last_sent_at) : T('jamais')}))}${s.changes ? ` · ${esc(plural(s.changes, 'changement depuis', 'changements depuis'))}` : ''}${s.pending ? ` · ${esc(T('{n} à décider', {n: s.pending}))}` : ''}</li>`).join('') : '';
             const html = `<div class="ael-widget">${d ? `<ul class="ael-w-list">${rows}</ul>` : `<p class="muted">${esc(T('Pas pu être lu.'))}</p>`}</div>`;
             return A().card ? A().card(index, `🌐 ${T('Mes arbres en ligne')}`, '', html, span, `<button type="button" class="button small secondary" data-ael-open="">${esc(T('Voir'))}</button>`) : html;
         },
@@ -191,11 +191,11 @@
     /** le rappel : une fois par jour au plus, seulement pour un site dont le rappel est réglé */
     async function remind() {
         if (kiosk()) return;
-        const today = new Date().toISOString().slice(0, 10); if (ls.get('lcnda-ael-reminded') === today) return;
+        const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); if (ls.get('lcnda-ael-reminded') === today) return;
         let st; try { st = await get('enligne_status'); } catch (_) { return; }
         const due = Object.values(st.sites).filter(s => s.reminder_due); if (!due.length) return;
         ls.set('lcnda-ael-reminded', today);
-        due.forEach(s => A().toast?.(T('🌐 Ton arbre {s} n’a pas été mis à jour depuis le {d} : {n}.', {s: s.name, d: String(s.last_sent_at).slice(0, 10), n: plural(s.changes, 'changement', 'changements')}), '', {action: {label: T('Voir'), run: () => open(s.site)}}));
+        due.forEach(s => A().toast?.(T('🌐 Ton arbre {s} n’a pas été mis à jour depuis le {d} : {n}.', {s: s.name, d: window.LCNDA_I18N.jourIci(s.last_sent_at), n: plural(s.changes, 'changement', 'changements')}), '', {action: {label: T('Voir'), run: () => open(s.site)}}));
     }
     function register() {
         const app = A(), tabs = app.defaultMaintenanceTabs;

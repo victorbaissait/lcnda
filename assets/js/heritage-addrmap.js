@@ -76,7 +76,7 @@
 
         function shell() {
             const b = D.ban;
-            const banLine = b.count ? `${T('🏛️ BAN : {adresses} d’aujourd’hui pour {nom}', {adresses: plural(b.count, 'adresse', 'adresses'), nom: esc(D.commune.name || D.insee)})}${b.import?.imported_at ? ` <small class="muted">(${window.LCNDA_UI?.when?.(b.import.imported_at, {label: 'lues'}) || 'lues le ' + esc(new Date(b.import.imported_at.replace(' ', 'T')).toLocaleDateString('fr-FR'))})</small>` : ''} <button type="button" class="link-button" data-am-ban="reload" title="Retélécharger le fichier du département (adresses récentes)">↻ mettre à jour</button>`
+            const banLine = b.count ? `${T('🏛️ BAN : {adresses} d’aujourd’hui pour {nom}', {adresses: plural(b.count, 'adresse', 'adresses'), nom: esc(D.commune.name || D.insee)})}${b.import?.imported_at ? ` <small class="muted">(${window.LCNDA_UI?.when?.(b.import.imported_at, {label: 'lues'}) || 'lues le ' + esc(new Date(window.LCNDA_I18N.jourIci(b.import.imported_at) + 'T12:00:00').toLocaleDateString('fr-FR'))})</small>` : ''} <button type="button" class="link-button" data-am-ban="reload" title="Retélécharger le fichier du département (adresses récentes)">↻ mettre à jour</button>`
                 : b.file ? `${T('🏛️ Le fichier des adresses du département {dept} est là :', {dept: esc(b.dept)})} <button type="button" class="button small" data-am-ban="import">${T('Lire les adresses de {commune}', {commune: esc(D.commune.name || D.insee)})}</button>`
                 : `🏛️ Pour placer les adresses automatiquement, sans Internet ensuite : <button type="button" class="button small" data-am-ban="download">⤓ Télécharger les adresses du département ${esc(b.dept)} (BAN, une fois)</button>`;
             box.innerHTML = `<div class="h-am">

@@ -4,7 +4,8 @@
  *   2. un arbre exporté en dessin SVG garde la police de l'app ;
  *   3. sous une photo, « Léon avait 29 ans » reste dans le cadre des médias ;
  *   4. « 📮 Actes à demander à la mairie » : la colonne des boutons reste dans son cadre ;
- *   5. Trésors : « Gérer mes trésors › » n'est pas collé au titre.
+ *   5. un bloc qui se replie, sur un téléphone : son titre ne passe pas sous le ⋯ ;
+ *   6. Trésors : « Gérer mes trésors › » n'est pas collé au titre.
  * node tests/test-famille-exemple.js */
 'use strict';
 const assert = require('node:assert/strict'), fs = require('node:fs');
@@ -65,6 +66,14 @@ const t = async (nom, f) => { try { await f(); ok++; console.log('  ✓ ' + nom)
         for (const w of [1440, 1100]) await t(`« Actes à demander à la mairie » à ${w} px : le tableau et ses boutons restent dans leur cadre`, async () => {
             await p.setViewportSize({width: w, height: 960}); await p.evaluate(() => { window.LCNDA_APP.state.listType = 'courriers'; return window.LCNDA_APP.setModule('listes'); }); await p.waitForSelector('.h-acts-table [data-h-act-letter]'); await B.quiet(600);
             const r = await dehors('.h-acts-table, .h-acts-table [data-h-act-letter], .h-acts-table [data-h-act-remind]', '.h-acts'); assert.ok(r.length > 5); assert.deepEqual(r.filter(([, droite]) => droite > 0), []);
+        });
+        await t('un bloc qui se replie, sur un téléphone : son titre ne passe pas sous le ⋯', async () => {
+            await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => { window.LCNDA_APP.state.listType = 'courriers'; return window.LCNDA_APP.setModule('listes'); });
+            await p.waitForSelector('details.h-acts > summary > .pb-more', {state: 'attached'}); await B.quiet(600);
+            const r = await p.evaluate(() => { const s = document.querySelector('details.h-acts > summary'), b = s.querySelector('.pb-more').getBoundingClientRect(), w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT), out = []; let n, lus = 0;
+                while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('.pb-more')) continue; const q = document.createRange(); q.selectNodeContents(n); for (const x of q.getClientRects()) { lus++; if (Math.min(b.right, x.right) - Math.max(b.left, x.left) > 1 && Math.min(b.bottom, x.bottom) - Math.max(b.top, x.top) > 1) out.push(n.data.trim()); } }
+                return {lus, out, bouton: Math.round(b.width)}; });
+            assert.ok(r.lus >= 2 && r.bouton >= 20, JSON.stringify(r)); assert.deepEqual(r.out, []); await p.setViewportSize({width: 1440, height: 960});
         });
         await t('Trésors : « Gérer mes trésors › » est à l’écart du titre, et se voit comme un lien', async () => {
             await p.evaluate(() => window.LCNDA_APP.setModule('tresors')); await p.waitForSelector('.h-tr-manage'); await B.quiet(500);

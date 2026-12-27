@@ -29,6 +29,7 @@
 .pb-more.is-in { top: 4px; right: 4px; }
 .pb-b > .pb-room { padding-right: 30px; box-sizing: border-box; } /* la rangée du haut laisse sa place au ⋯ (pas collé sur un bouton) */
 details.pb-b > summary { position: relative; }
+details.pb-b > summary:has(> .pb-more) { padding-right: 36px; } /* le titre ne passe pas sous le ⋯ */
 details.pb-b > summary > .pb-more { top: 50%; right: 5px; transform: translateY(-50%); }
 
 /* ✥ ranger sur la page */

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 💡 36 idées nouvelles, onglet par onglet (maquette docs/design/idees-par-onglet.html) — lot « a » (assets/js/heritage-idees36-a.js,
@@ -63,7 +64,7 @@ function i36a_living(array $p, ?int $birthYear = null): bool
     $st = (string) ($p['living_status'] ?? 'unknown');
     if ($st === 'living') { return true; }
     if ($st === 'deceased') { return false; }
-    return $birthYear !== null && $birthYear > (int) date('Y') - 100;
+    return $birthYear !== null && $birthYear > (int) date_ici('Y') - 100;
 }
 /** fiches lues : [id => {id, name, first, last, gender, living, private, by, dy, occupation}] */
 function i36a_people(PDO $pdo, array $ids): array
@@ -107,7 +108,7 @@ function i36a_parse_day(string $t): ?string
     $t = trim($t);
     if ($t === '') { return null; }
     $d = cal_parse_date($t);
-    if (!$d && preg_match('/^\s*(\d{1,2})(?:er)?\s+([a-zéûè]+)\.?\s*$/iu', $t)) { $d = cal_parse_date($t . ' ' . date('Y')); } // « 4 août » : cette année
+    if (!$d && preg_match('/^\s*(\d{1,2})(?:er)?\s+([a-zéûè]+)\.?\s*$/iu', $t)) { $d = cal_parse_date($t . ' ' . date_ici('Y')); } // « 4 août » : cette année
     if (!$d || !$d[1] || !$d[2]) { return null; }
     return sprintf('%04d-%02d-%02d', $d[0], $d[1], $d[2]);
 }
@@ -122,10 +123,10 @@ function i36a_year(string $t): ?int
 function i36a_this_day(PDO $pdo, array $q): array
 {
     if (i36a_kiosk()) { return ['kiosk' => true, 'years' => []]; } // ton carnet de travail : jamais en consultation
-    $today = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($q['today'] ?? '')) ? (string) $q['today'] : date('Y-m-d');
+    $today = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($q['today'] ?? '')) ? (string) $q['today'] : date_ici('Y-m-d');
     $md = substr($today, 5, 5); $y = (int) substr($today, 0, 4);
     $s = $pdo->prepare("SELECT id, entity_type, entity_id, action, summary, before_json, after_json, created_at FROM change_log
-        WHERE substr(created_at,6,5)=? AND CAST(substr(created_at,1,4) AS INTEGER) < ? ORDER BY created_at DESC, id DESC LIMIT 400");
+        WHERE strftime('%m-%d',created_at,'localtime')=? AND CAST(strftime('%Y',created_at,'localtime') AS INTEGER) < ? ORDER BY created_at DESC, id DESC LIMIT 400");
     $s->execute([$md, $y]);
     $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
     if (function_exists('change_log_hide_private')) { $rows = change_log_hide_private($pdo, $rows); }
@@ -154,7 +155,7 @@ function i36a_forgotten(PDO $pdo, array $q): array
     $all = !empty($q['all']);
     $cut = date('Y-m-d H:i:s', strtotime("-$years years"));
     $snooze = function_exists('ht_setting') ? ht_setting($pdo, 'i36a_forgotten_snooze', []) : [];
-    $now = date('Y-m-d');
+    $now = date_ici('Y-m-d');
     // la dernière fois qu'on a touché la fiche : sa date de modification, ou une ligne du Journal des modifications
     $last = [];
     foreach ($pdo->query("SELECT id, updated_at FROM persons") as $r) { $last[(int) $r['id']] = (string) $r['updated_at']; }
@@ -205,8 +206,8 @@ function i36a_forgotten_snooze(PDO $pdo, array $d): array
     $map = ht_setting($pdo, 'i36a_forgotten_snooze', []);
     $before = $map[$id] ?? null;
     if (!empty($d['undo'])) { if (!empty($d['until'])) { $map[$id] = (string) $d['until']; } else { unset($map[$id]); } }
-    else { $map[$id] = date('Y-m-d', strtotime('+6 months')); }
-    $today = date('Y-m-d');
+    else { $map[$id] = date_ici('Y-m-d', strtotime('+6 months')); }
+    $today = date_ici('Y-m-d');
     $map = array_filter($map, static fn($v) => (string) $v > $today);
     ht_save_setting($pdo, 'i36a_forgotten_snooze', $map);
     return ['ok' => true, 'until' => $map[$id] ?? '', 'before' => $before ?? ''];
@@ -221,7 +222,7 @@ function i36a_center_key(string $c): string
 function i36a_closures(PDO $pdo, array $q): array
 {
     if (i36a_kiosk() || !i36a_has($pdo, 'archive_closures')) { return ['items' => [], 'soon' => [], 'kiosk' => i36a_kiosk()]; }
-    $today = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($q['today'] ?? '')) ? (string) $q['today'] : date('Y-m-d');
+    $today = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($q['today'] ?? '')) ? (string) $q['today'] : date_ici('Y-m-d');
     $center = trim((string) ($q['center'] ?? ''));
     $rows = $pdo->query('SELECT * FROM archive_closures ORDER BY date_from, id')->fetchAll(PDO::FETCH_ASSOC);
     $items = $center !== '' ? array_values(array_filter($rows, static fn($r) => i36a_center_key((string) $r['center']) === i36a_center_key($center))) : $rows;
@@ -352,7 +353,7 @@ function i36a_bio_child(array $F, array $o): array
     $p = $F['person']; $f = ($p['gender'] ?? '') === 'female'; $e = $f ? 'e' : '';
     $il = $f ? 'elle' : 'il'; $Il = $f ? 'Elle' : 'Il';
     $first = trim((string) ($p['first_name'] ?? '')) ?: bio_name($p);
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $find = static function (array $tags) use ($F): ?array { foreach ($F['events'] as $ev) { if (in_array(strtoupper((string) $ev['tag']), $tags, true) && empty($ev['is_private'])) { return $ev; } } return null; };
     $place = static fn(?array $ev) => $ev && trim((string) ($ev['place_name'] ?? '')) !== '' ? 'à ' . trim((string) $ev['place_name']) : '';
     $P = [];
@@ -604,7 +605,7 @@ function i36a_sample_history(PDO $pdo): array
     $out = [];
     foreach ($pdo->query("SELECT draw, theme, MIN(checked_at) AS at, COUNT(*) AS n, SUM(verdict='ok') AS ok, SUM(verdict='wrong') AS wrong, SUM(verdict='nosource') AS nosource
         FROM random_checks GROUP BY draw ORDER BY at DESC LIMIT 12") as $r) {
-        $out[] = ['draw' => (string) $r['draw'], 'theme' => (string) $r['theme'], 'at' => substr((string) $r['at'], 0, 10), 'n' => (int) $r['n'], 'ok' => (int) $r['ok'], 'wrong' => (int) $r['wrong'], 'nosource' => (int) $r['nosource']];
+        $out[] = ['draw' => (string) $r['draw'], 'theme' => (string) $r['theme'], 'at' => jour_note((string) $r['at']), 'n' => (int) $r['n'], 'ok' => (int) $r['ok'], 'wrong' => (int) $r['wrong'], 'nosource' => (int) $r['nosource']];
     }
     return $out;
 }

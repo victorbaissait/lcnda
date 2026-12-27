@@ -192,7 +192,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             assert.equal(ok.stdout.trim(), 'ok', ok.stderr);
             const d = await get('p4_dashboard', { year: '2026' });
             const c = d.cases.find(x => x.id === A); assert.deepEqual([c.minutes, c.costs, c.ht, c.ttc], [90, 2500, 150000, 180000]);
-            assert.deepEqual(d.months.find(m => m.month === '2026-11'), { month: '2026-11', minutes: 90, ht: 150000, ttc: 180000 }); assert.ok(d.years.includes('2026'));
+            assert.deepEqual(d.months.find(m => m.month === '2026-11'), { month: '2026-11', minutes: 90, ht: 150000, ttc: 180000 }); assert.ok(d.years.includes(String(new Date().getFullYear())));
             const r = await get('p4_report', { year: String(new Date().getFullYear()) });
             assert.ok(r.opened >= 2); assert.equal(r.months.length, 12); assert.ok('avg_days' in r);
             assert.doesNotMatch(JSON.stringify(r), /DURAND|LACOMBE|Luc MAZAUD/, 'aucun nom d’héritier');

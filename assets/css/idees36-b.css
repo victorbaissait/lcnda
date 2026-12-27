@@ -79,7 +79,7 @@ p.i36b-word { font-size: 1.6rem; font-weight: 700; margin: 0; overflow-wrap: any
 /* 👵 profils */
 .i36b-prof { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 .i36b-prof-btn { border: 2px solid var(--i36b-ink); border-radius: 0; background: var(--i36b-paper); color: inherit; padding: 8px 14px; font-weight: 600; cursor: pointer; }
-.i36b-prof-btn.is-on { background: var(--i36b-shadow); color: #fff; box-shadow: 3px 3px 0 var(--i36b-ink); }
+.i36b-prof-btn.is-on { background: var(--blue, #0066cc); color: var(--on-blue, #fff); box-shadow: 3px 3px 0 var(--i36b-ink); }
 .i36b-prof.is-compact .i36b-prof-btn { padding: 6px 10px; }
 
 /* 📝 mot pour l'autre ordinateur */

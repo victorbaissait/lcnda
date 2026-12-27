@@ -15,7 +15,7 @@
 .ar-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
 .ar-tabs button { white-space: nowrap; }
 .ar-tabs button small { opacity: .7; }
-.ar-status { font-size: 12px; font-weight: 700; color: #1aa34a; white-space: nowrap; }
+.ar-status { font-size: 12px; font-weight: 700; color: var(--green-ink, #157a3a); white-space: nowrap; }
 .ar-wrap { flex: 1; display: flex; min-height: 0; }
 .ar-body { flex: 1; overflow: auto; padding: 12px 18px 50px; min-width: 0; }
 .ar-panel { width: 420px; max-width: 46vw; border-left: var(--line); background: var(--white); overflow: auto; display: flex; flex-direction: column; }
@@ -51,7 +51,7 @@
 .ar-long { white-space: normal; line-height: 1.5; }
 .ar-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
 .ar-badge { font: 700 10.5px system-ui, sans-serif; border: 1.5px solid var(--ink); padding: 1px 5px; white-space: nowrap; background: var(--white); }
-.ar-badge.ok { border-color: #1aa34a; color: #1aa34a; }
+.ar-badge.ok { border-color: #1aa34a; color: var(--green-ink, #157a3a); }
 .ar-badge.w { border-color: #e1a500; color: #a87900; background: #fff8e1; }
 .ar-badge.b { border-color: var(--blue-bright); color: var(--blue-bright); }
 .ar-tag { font: 700 10.5px system-ui, sans-serif; border: 1px solid var(--ink); padding: 0 5px; background: var(--white); }
@@ -115,7 +115,7 @@ button.ar-ochip { cursor: pointer; }
 .ar-credits.is-cols { columns: 2; column-gap: 24px; }
 .ar-credits > div { break-inside: avoid; margin-bottom: 3px; font-size: 13px; }
 .ar-player { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--ink); padding: 4px 8px; background: var(--white); min-width: 150px; max-width: 100%; }
-.ar-pl { width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bright); color: #fff; display: grid; place-items: center; font-size: 10px; border: 0; cursor: pointer; flex: none; padding: 0; }
+.ar-pl { width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bright); color: var(--on-blue-bright, #fff); display: grid; place-items: center; font-size: 10px; border: 0; cursor: pointer; flex: none; padding: 0; }
 .ar-wave { flex: 1; height: 20px; min-width: 70px; --p: 0%; background: linear-gradient(90deg, rgba(5, 93, 255, .9) var(--p), rgba(5, 93, 255, .35) var(--p)); -webkit-mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px); mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px); clip-path: polygon(0 50%, 4% 20%, 8% 70%, 12% 30%, 16% 60%, 20% 10%, 24% 80%, 28% 40%, 32% 60%, 36% 25%, 40% 75%, 44% 35%, 48% 65%, 52% 15%, 56% 85%, 60% 30%, 64% 70%, 68% 20%, 72% 60%, 76% 40%, 80% 80%, 84% 25%, 88% 55%, 92% 35%, 96% 70%, 100% 50%, 100% 52%, 0 52%); }
 .ar-dur { font-size: 12px; font-variant-numeric: tabular-nums; }
 
@@ -243,7 +243,7 @@ textarea.ar-in { resize: vertical; }
 .ar-phelp { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
 .ar-pgrp { border-bottom: 1px solid #e3e5ea; padding: 6px 0; }
 .ar-pgrp summary { font: 800 13px system-ui, sans-serif; display: flex; gap: 6px; align-items: center; cursor: pointer; }
-.ar-pgrp summary .c { font: 600 11px system-ui, sans-serif; color: #888; margin-left: auto; }
+.ar-pgrp summary .c { font: 600 11px system-ui, sans-serif; color: var(--muted, #6d6d6d); margin-left: auto; }
 .ar-pgrp summary .gtools button, .ar-fr .tools button { width: 22px; height: 22px; border: 1px solid #bbb; background: var(--white); font-size: 11px; padding: 0; cursor: pointer; color: inherit; }
 .ar-fr { display: grid; grid-template-columns: 16px 26px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; padding: 4px 2px; border-bottom: 1px dashed #eceef2; font-size: 13px; }
 .ar-fr .lbl { overflow-wrap: anywhere; }
@@ -303,7 +303,7 @@ textarea.ar-in { resize: vertical; }
 .ar-spread .ti { font: italic 700 17px Georgia, serif; margin: 0 0 4px; }
 .ar-spread .lbl { font: 700 7.5px system-ui, sans-serif; letter-spacing: .14em; color: #8a6a3a; text-transform: uppercase; margin: 8px 0 2px; }
 .ar-spread .ar-ptext p { margin: 0 0 2px; }
-.ar-spread .folio { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 9px; color: #888; }
+.ar-spread .folio { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 9px; color: var(--muted, #6d6d6d); }
 
 /* le panneau ouvert : la fiche passe sur deux colonnes (les encadrés de droite sous la fiche) */
 .ar-dlg.has-panel .ar-sheet { grid-template-columns: 220px minmax(0, 1fr); }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏠 Maison, outils v5b (assets/js/heritage-house-v5b.js) — lecture seule, rien n'est écrit ici :
@@ -53,7 +54,7 @@ function maison5b_census(PDO $pdo, int $id): array
     $m->execute([$id]);
     $rows = $m->fetchAll(PDO::FETCH_ASSOC);
     $hidden = maison5b_hidden($pdo, array_map(static fn($r) => (int) $r['person_id'], $rows));
-    $year = (int) $c['year']; $recent = $year <= 0 || $year > (int) date('Y') - 100; // sans fiche, un recensement récent peut nommer des vivants
+    $year = (int) $c['year']; $recent = $year <= 0 || $year > (int) date_ici('Y') - 100; // sans fiche, un recensement récent peut nommer des vivants
     $kiosk = maison5b_kiosk();
     $members = []; $heads = 0;
     foreach ($rows as $r) {

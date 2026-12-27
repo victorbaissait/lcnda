@@ -700,7 +700,7 @@
 .cq3g-groups{display:grid;gap:4px;margin:4px 0}.cq3g-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--ink,#000);border-radius:0;padding:4px}
 .cq3g-grp input[type=text]{flex:1 1 120px;min-width:0}.cq3g-grp input[type=color]{width:40px;height:30px;padding:1px;flex:0 0 40px}
 .cq3g-rect{position:fixed;border:2px solid var(--blue,#2563c9);background:rgba(37,99,201,.15);pointer-events:none;z-index:2147483000}
-.cq3g-dlg [aria-pressed=true]{background:var(--blue,#2563c9);color:#fff}`;
+.cq3g-dlg [aria-pressed=true]{background:var(--blue,#2563c9);color:var(--on-blue,#fff)}`;
         document.head.appendChild(st);
     }
     /** une grille toute faite (ou calculée) → ses cases, chacune rattachée à sa zone (null si un code couvre plusieurs zones) */

@@ -619,7 +619,7 @@
             d.querySelector('[data-q2-tgt]').addEventListener('change', tgx);
             d.querySelector('[data-q2-ssave]').addEventListener('click', () => {
                 if (!steps.length) { msg(T('Aucune étape à garder.')); return; } const name = d.querySelector('[data-q2-sname]').value.trim().slice(0, 60) || T('Ma suite');
-                let sv; try { sv = Q().validateSuite({v: 1, name, steps: pubSteps(steps), at: new Date().toISOString().slice(0, 10)}); } catch (e) { msg(e.message); return; }
+                let sv; try { sv = Q().validateSuite({v: 1, name, steps: pubSteps(steps), at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}); } catch (e) { msg(e.message); return; }
                 const old = mySuites(); saveSuites([...old.filter(x => x.name !== name), sv]);
                 const s = tool.spec(); s.qgis2 = {...(s.qgis2 || {}), suites: [...((s.qgis2?.suites) || []).filter(x => x?.name !== name), sv].slice(-10)}; tool.set(s);
                 drawList(); undoT(tool, T('Suite « {n} » gardée ({k} étapes)', {n: name, k: sv.steps.length}));

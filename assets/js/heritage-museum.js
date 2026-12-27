@@ -78,7 +78,7 @@
         const dlg = document.createElement('dialog');
         dlg.className = 'modal h-modal h-modal-wide h-museum-editor'; dlg.id = 'h-museum-editor';
         const readOnly = Number(data.imported) === 1;
-        const floorList = floorsOf(data), levels = floorList.length, floor = levelOf(room), today = new Date().toISOString().slice(0, 10); // 🪜 de la cave au 5e étage
+        const floorList = floorsOf(data), levels = floorList.length, floor = levelOf(room), today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); // 🪜 de la cave au 5e étage
         const roomReserve = r => V().expoState?.(r, today) === 'ended' && (r.settings.expo.after || 'reserve') === 'reserve';
         const expoTag = r => { const st = V().expoState?.(r, today); return st ? ` <small class="h-me-tag">🗓 ${esc(st === 'open' ? i18n('exposition en cours') : st === 'soon' ? i18n('exposition à venir') : i18n('exposition finie'))}</small>` : ''; };
         const thumb = it => it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : `<span>${esc((KINDS[it.kind] || '').split(' ')[0] || '•')}</span>`;
@@ -676,7 +676,7 @@
         if (!ext.pickDiagram) return toast(i18n('Les diagrammes ne sont pas disponibles ici.'), 'error');
         const id = await ext.pickDiagram({title: i18n('Accrocher un diagramme')}); if (!id) return;
         try {
-            const snap = await diagramSnap(id), day = new Date().toISOString().slice(0, 10);
+            const snap = await diagramSnap(id), day = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             const saved = await post('save_museum_item', {room_id: room.id, kind: 'diagram', wall: 'back', title: snap.title, cartel: i18n('Diagramme · état du {date}', {date: fmtDay(day)}), in_tour: 1, settings: {diagram: Number(id), snap: day}});
             await uploadCanvas(saved.result.id, snap.canvas); toast(i18n('Diagramme accroché (✎ pour le cartel, ↻ pour le mettre à jour).')); done();
         } catch (error) { toast(error.message, 'error'); }
@@ -786,7 +786,7 @@
         d.querySelector('[data-me-remap]')?.addEventListener('click', () => { d.close(); mapDialog(room, it, done); });
         d.querySelector('[data-me-resnap]')?.addEventListener('click', async e => { // ↻ l'image du diagramme refaite (après une mise à jour des chiffres)
             e.target.disabled = true;
-            try { const snap = await diagramSnap(st.diagram), day = new Date().toISOString().slice(0, 10); await post('save_museum_item', {...itemPayload(it), settings: {...st, snap: day}}); await uploadCanvas(it.id, snap.canvas); toast(i18n('Diagramme mis à jour.')); d.close(); done(); }
+            try { const snap = await diagramSnap(st.diagram), day = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); await post('save_museum_item', {...itemPayload(it), settings: {...st, snap: day}}); await uploadCanvas(it.id, snap.canvas); toast(i18n('Diagramme mis à jour.')); d.close(); done(); }
             catch (error) { toast(error.message, 'error'); e.target.disabled = false; }
         });
         const ml = d.querySelector('[data-mem-list]');

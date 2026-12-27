@@ -64,7 +64,7 @@ body.is-kiosk .nav-add-tab, html.ms-open .nav-add-tab { display: none !important
 .tp-radio small { display: block; }
 .tp-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .tp-chip { border: 2px solid var(--line-color, var(--ink, #111)); background: var(--card-bg, transparent); color: inherit; font: inherit; padding: 6px 10px; min-height: 40px; cursor: pointer; }
-.tp-chip[aria-pressed="true"] { background: var(--blue, #2563eb); border-color: var(--blue, #2563eb); color: #fff; }
+.tp-chip[aria-pressed="true"] { background: var(--blue, #2563eb); border-color: var(--blue, #2563eb); color: var(--on-blue, #fff); }
 .tp-arrange { margin: 4px 0 10px; }
 .tp-arrange > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .tp-arrange fieldset { border: 1px solid var(--tp-line); padding: 6px 10px; margin: 6px 0; min-width: 0; }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 👶 Transmission des prénoms et 📊 Ta famille et l'histoire de France (Graphiques → Statistiques,
@@ -94,12 +95,12 @@ function pf_people(PDO $pdo): array
     if ($cache !== null) { return $cache; }
     // 🐘 toute la base (1,8 s à 200 000 fiches, à chaque fiche ouverte : « Transmission des prénoms ») : gardée tant que
     // fiches et événements ne changent pas ; l'année compte (une fiche de moins de 100 ans sans décès reste cachée)
-    if (function_exists('calc_cached')) { return $cache = calc_cached($pdo, 'pf_people', ['persons', 'events', 'event_types'], [date('Y')], static fn() => pf_people_raw($pdo)); }
+    if (function_exists('calc_cached')) { return $cache = calc_cached($pdo, 'pf_people', ['persons', 'events', 'event_types'], [date_ici('Y')], static fn() => pf_people_raw($pdo)); }
     return $cache = pf_people_raw($pdo);
 }
 function pf_people_raw(PDO $pdo): array
 {
-    $lives = dmo_lives($pdo); $now = (int) date('Y');
+    $lives = dmo_lives($pdo); $now = (int) date_ici('Y');
     $hasPriv = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('persons') WHERE name='is_private'")->fetchColumn();
     $out = [];
     foreach ($pdo->query("SELECT id, first_name, COALESCE(middle_name,'') AS middle_name, last_name, gender, living_status" . ($hasPriv ? ', COALESCE(is_private,0) AS priv' : ', 0 AS priv') . " FROM persons WHERE COALESCE(kind,'')<>'animal'") as $r) {

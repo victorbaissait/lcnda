@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * B ⚠️ Homonyme avant de contacter un héritier (maquette docs/design/complements-existants.html, partie B).
@@ -40,7 +41,7 @@ function hom_people(PDO $pdo, array $ids): array
                 (SELECT pl.county FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN places pl ON pl.id=e.place_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM') ORDER BY t.gedcom_tag<>'BIRT', e.id LIMIT 1) AS bc
                 FROM persons p WHERE p.id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $p) {
             $out[(int) $p['id']] = ['id' => (int) $p['id'], 'name' => compl_person_name($p), 'first' => (string) $p['first_name'], 'last' => (string) $p['last_name'], 'gender' => (string) $p['gender'],
-                'living' => (string) $p['living_status'] === 'living', 'private' => (int) $p['is_private'] === 1, 'added' => substr((string) $p['created_at'], 0, 10),
+                'living' => (string) $p['living_status'] === 'living', 'private' => (int) $p['is_private'] === 1, 'added' => jour_note((string) $p['created_at']),
                 'year' => $p['by'] === null ? null : (int) $p['by'], 'birth' => (string) $p['bd'], 'place' => (string) $p['bp'], 'dept' => hom_dept((string) $p['bp'], (string) $p['bc']), 'commune' => hom_commune((string) $p['bp'])];
         }
     }

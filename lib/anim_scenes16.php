@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 🎞 Studio d'animation : les données des scènes de assets/js/heritage-anim-scenes16.js (32 sortes : voyage, cortège, village,
@@ -286,7 +287,7 @@ function as16_k_timemachine(PDO $pdo, array $q): array
     $max = as16_int($q, 'max', 24, 2, 80); $pick = []; $seen = [];
     foreach ($cands as $m) { $k = intdiv($m['year'], 5); if (isset($seen[$k])) { continue; } $seen[$k] = true; $pick[] = $m; if (count($pick) >= $max) { break; } }
     $pl = $p ? as16_places($pdo, [$p['bp'], $p['dp']]) : [];
-    return ['who' => $p ? as16_pub($p, $pl) : null, 'target' => $target, 'now' => (int) date('Y'), 'photos' => $pick, 'portrait' => $p ? as16_media_one($pdo, $p['pm']) : null];
+    return ['who' => $p ? as16_pub($p, $pl) : null, 'target' => $target, 'now' => (int) date_ici('Y'), 'photos' => $pick, 'portrait' => $p ? as16_media_one($pdo, $p['pm']) : null];
 }
 /** 🧩 le puzzle de la preuve : un dossier de preuve (lib/preuve.php), ses pièces, sa conclusion */
 function as16_k_preuve(PDO $pdo, array $q): array
@@ -469,7 +470,7 @@ function as16_k_recensement(PDO $pdo, array $q): array
     $id = as16_int($q, 'census') ?: (int) ($pdo->query('SELECT r.id FROM census_records r WHERE (SELECT count(*) FROM census_members m WHERE m.census_id=r.id)>1 ORDER BY r.year, r.id LIMIT 1')->fetchColumn() ?: 0);
     $s = $pdo->prepare('SELECT * FROM census_records WHERE id=?'); $s->execute([$id]); $c = $s->fetch(PDO::FETCH_ASSOC); if (!$c) { return ['census' => null]; }
     $m = $pdo->prepare('SELECT * FROM census_members WHERE census_id=? ORDER BY is_primary DESC, id'); $m->execute([$id]);
-    $H = as16_hidden($pdo); $recent = (int) $c['year'] > (int) date('Y') - 100; $rows = [];
+    $H = as16_hidden($pdo); $recent = (int) $c['year'] > (int) date_ici('Y') - 100; $rows = [];
     foreach ($m->fetchAll(PDO::FETCH_ASSOC) as $x) {
         $p = (int) ($x['person_id'] ?? 0); $hide = $p ? isset($H[$p]) : $recent;
         $rows[] = ['name' => $hide ? '' : as16_str($x['display_name'], 80), 'age' => $hide ? '' : as16_str($x['age_text'], 20), 'occ' => $hide ? '' : as16_str($x['occupation'], 80), 'pos' => as16_str($x['household_position'], 40), 'born' => $hide ? '' : as16_str($x['birth_place'], 60), 'hidden' => $hide];
@@ -634,7 +635,7 @@ function as16_k_valise(PDO $pdo, array $q): array
 /** 🎁 mes trouvailles de l'année (+ la rétrospective) : comme les affiches des Trésors — les vivants seulement comptés */
 function as16_k_trouvailles(PDO $pdo, array $q): array
 {
-    $y = as16_int($q, 'year', (int) date('Y'), 1900, 2200); $H = as16_hidden($pdo);
+    $y = as16_int($q, 'year', (int) date_ici('Y'), 1900, 2200); $H = as16_hidden($pdo);
     $s = $pdo->prepare("SELECT id FROM persons WHERE substr(COALESCE(updated_at,''),1,4)=? ORDER BY updated_at"); $s->execute([(string) $y]); $ids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
     $an = as16_animals($pdo); $ids = array_values(array_filter($ids, static fn($i) => !isset($an[$i])));
     $P = as16_people($pdo, $ids); $named = array_values(array_map(static fn($p) => ['name' => $p['name'], 'by' => $p['by'], 'dy' => $p['dy'], 'month' => 0], $P));

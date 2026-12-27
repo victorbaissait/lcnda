@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Compléter quatre choses qui existent déjà (maquette validée docs/design/complements-existants.html) :
@@ -135,7 +136,7 @@ function compl_need(PDO $pdo): void { if (!compl_ready($pdo)) { throw new Runtim
 function compl_courrier_received(PDO $pdo, int $id, ?string $day = null): void
 {
     if ($id <= 0 || !compl_has($pdo, 'courriers', 'recu_le')) { return; }
-    $day = $day !== null && compl_date_ok($day) ? $day : date('Y-m-d');
+    $day = $day !== null && compl_date_ok($day) ? $day : date_ici('Y-m-d');
     $pdo->prepare("UPDATE courriers SET recu_le=? WHERE id=? AND COALESCE(recu_le,'')='' AND statut='reponse_recue'")->execute([$day, $id]);
 }
 /** Le formulaire du Registre : « Réponse reçue le » modifiable (vide = rien de noté). */

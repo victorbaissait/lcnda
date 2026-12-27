@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Dossiers de succession, six aides de plus : l'onglet « 🧭 Aides » d'un dossier et deux outils de la page des successions.
@@ -98,12 +99,12 @@ function succ_p6_delays(PDO $pdo): array
     $steps = []; // « ouvert>recherche » → [jours…]
     $j = $pdo->prepare("SELECT at, text FROM succ_journal WHERE case_id=? AND kind='state' ORDER BY at, id");
     foreach ($cases as $c) {
-        $reached = ['ouvert' => (string) ($c['opened_at'] ?: substr((string) $c['created_at'], 0, 10))];
+        $reached = ['ouvert' => (string) ($c['opened_at'] ?: jour_note((string) $c['created_at']))];
         $j->execute([(int) $c['id']]);
         foreach ($j->fetchAll(PDO::FETCH_ASSOC) as $e) {
             if (!preg_match('/→ (.+?)(?: \(|$)/u', (string) $e['text'], $m)) { continue; }
             $k = $label[trim($m[1])] ?? null;
-            if ($k !== null && !isset($reached[$k])) { $reached[$k] = substr((string) $e['at'], 0, 10); }
+            if ($k !== null && !isset($reached[$k])) { $reached[$k] = jour_note((string) $e['at']); }
         }
         $prevK = null;
         foreach (SUCC_P6_STEPS as $k) {
@@ -191,11 +192,11 @@ function succ_p6_example_open(PDO $pdo): array
     if ($id) { return ['id' => $id, 'created' => false]; }
     $pdo->prepare("INSERT INTO succ_cases(number, title, death_date_text, death_iso, death_place_text, opened_at, state, testament, situation, notary_text, options_json, is_example)
         VALUES('EXEMPLE', ?, '4 novembre 2025', '2025-11-04', 'Tulle', ?, 'recherche', 'Aucun testament connu (exemple).', 'Marié en secondes noces avec Jeanne LACOMBE ; un premier mariage avec Germaine DURAND, dissous par divorce (exemple).', 'Étude LACOMBE (fictive)', '{}', 1)")
-        ->execute(['Exemple — Succession VALOMBRE (fictive)', date('Y-m-d')]);
+        ->execute(['Exemple — Succession VALOMBRE (fictive)', date_ici('Y-m-d')]);
     $id = (int) $pdo->lastInsertId();
     $dl = $pdo->prepare('INSERT INTO succ_deadlines(case_id, due, label, kind) VALUES(?,?,?,?)');
     $dl->execute([$id, '2026-05-04', 'Exemple : déclaration de succession (6 mois après le décès)', 'declaration']);
-    $dl->execute([$id, date('Y-m-d', strtotime('+14 days')), 'Exemple : relancer la mairie de Tulle', 'relance']);
+    $dl->execute([$id, date_ici('Y-m-d', strtotime('+14 days')), 'Exemple : relancer la mairie de Tulle', 'relance']);
     succ_journal($pdo, $id, 'open', '🎓 Dossier d’exemple ouvert : famille VALOMBRE, entièrement fictive (aucune fiche de la généalogie)');
     if (function_exists('succ_p4_ensure')) {
         succ_p4_ensure($pdo);

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧾 « La mort vue par le fisc » : la ligne d'un mort dans la table des décès (avant 1825) ou des successions et absences
@@ -327,7 +328,7 @@ function fd_sync_neg(PDO $pdo, int $invId, array &$custom, array $before): void
                 }
                 $c['nid'] = $nid;
             } elseif (!$was || !$nid) {
-                $pdo->prepare('INSERT INTO investigation_negatives(repository, cote, year_from, year_to, note, searched_on, investigation_id) VALUES(?,?,?,?,?,?,?)')->execute([...$v, date('Y-m-d'), $invId]);
+                $pdo->prepare('INSERT INTO investigation_negatives(repository, cote, year_from, year_to, note, searched_on, investigation_id) VALUES(?,?,?,?,?,?,?)')->execute([...$v, date_ici('Y-m-d'), $invId]);
                 $c['nid'] = (int) $pdo->lastInsertId();
             } else { $c['nid'] = $nid; } // effacée à la main : on ne la remet pas
         } else {

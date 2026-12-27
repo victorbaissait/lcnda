@@ -36,8 +36,8 @@
     const reload = () => { if (S().module === 'enquetes' && S().currentBattueId) return A().refreshScreen?.(); };
     const yearsOf = s => { const y = (String(s || '').match(/(?<!\d)(1\d{3}|20\d{2})(?!\d)/g) || []).map(Number); return y.length ? [Math.min(...y), Math.max(...y)] : null; };
     const hm = sec => { sec = Math.max(0, Math.round(Number(sec) || 0)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return h ? i18n('{h} h {m}', {h, m: String(m).padStart(2, '0')}) : i18n('{m} min', {m}); };
-    const today = () => new Date().toISOString().slice(0, 10);
-    const frDate = d => { try { return new Date(d).toLocaleDateString(document.documentElement.lang || 'fr', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return d; } };
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const frDate = d => { try { return new Date(String(d).length === 10 ? d + 'T12:00:00' : d).toLocaleDateString(document.documentElement.lang || 'fr', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return d; } };
     const pc = (pro, con) => `<p class="bp-pc"><span class="bp-ok">✓ ${esc(pro)}</span> · <span class="bp-ko">✗ ${esc(con)}</span></p>`;
     const typeText = t => i18n(detail()?.target_types?.[t] || t || '');
 
@@ -236,7 +236,7 @@
         const left = lvl => (d0.communes || []).filter(c => (lvl == null || Number(c.level) === lvl) && !isDone(c.commune_status || 'not_started')).length;
         const levels = [...new Set((d0.communes || []).map(c => Number(c.level)))].sort((a, b) => a - b);
         const lvl = levels.find(l => left(l) > 0); if (lvl == null) return '';
-        const when = k => frDate(new Date(Date.now() + Math.ceil(k / rate) * 86400000).toISOString().slice(0, 10));
+        const when = k => frDate(new Date(Date.now() + Math.ceil(k / rate) * 86400000 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10));
         const all = left(null), one = left(lvl);
         return `📈 ${i18n('Au rythme actuel ({n} communes en 30 jours), le niveau {l} sera fini vers le {d}.', {n, l: lvl, d: when(one)})}${all > one ? ` ${i18n('Toute la battue : vers le {d}.', {d: when(all)})}` : ''}`;
     }

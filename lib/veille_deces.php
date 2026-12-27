@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚰️ Veille des décès — les fiches « vivantes » (ou au statut inconnu) nées il y a moins de 110 ans comparées au fichier des
@@ -65,7 +66,7 @@ function vd_insee(PDO $pdo): array
 {
     $has = (int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='insee_deces'")->fetchColumn();
     if (!$has || !(int) $pdo->query('SELECT count(*) FROM (SELECT 1 FROM insee_deces LIMIT 1)')->fetchColumn()) { return ['installed' => false, 'max_import' => 0]; }
-    $r = $pdo->query('SELECT MIN(annee_deces), MAX(annee_deces) FROM insee_deces WHERE annee_deces BETWEEN 1900 AND ' . ((int) date('Y') + 1))->fetch(PDO::FETCH_NUM) ?: [null, null];
+    $r = $pdo->query('SELECT MIN(annee_deces), MAX(annee_deces) FROM insee_deces WHERE annee_deces BETWEEN 1900 AND ' . ((int) date_ici('Y') + 1))->fetch(PDO::FETCH_NUM) ?: [null, null];
     $max = 0; try { $max = (int) $pdo->query('SELECT MAX(id) FROM insee_deces_imports')->fetchColumn(); } catch (Throwable $_) {}
     return ['installed' => true, 'from' => $r[0] === null ? null : (int) $r[0], 'to' => $r[1] === null ? null : (int) $r[1], 'max_import' => $max];
 }
@@ -73,7 +74,7 @@ function vd_insee(PDO $pdo): array
 /** les fiches surveillées : pas décédées, sans décès ni inhumation notés, nées il y a moins de 110 ans (année connue), pas un animal */
 function vd_watched_sql(PDO $pdo): string
 {
-    $min = (int) date('Y') - VD_MAX_AGE;
+    $min = (int) date_ici('Y') - VD_MAX_AGE;
     $hasKind = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('persons') WHERE name='kind'")->fetchColumn();
     return "SELECT p.id FROM persons p WHERE p.living_status <> 'deceased'" . ($hasKind ? " AND COALESCE(p.kind,'person') <> 'animal'" : '') . "
         AND NOT EXISTS (SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI','CREM'))

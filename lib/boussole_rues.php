@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧭 La boussole de son époque · 🗞️ Ce jour-là dans le monde · 📍 Les anciens noms des rues
@@ -202,7 +203,7 @@ function br_day(array $q): array
     $date = (string) ($q['date'] ?? '');
     if (!preg_match('/^(\d{3,4})-(\d{2})-(\d{2})$/', $date, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) { throw new LcndaBadInput(i18n_t('Date à écrire ainsi : 1852-02-12.')); }
     [$y, $mo, $d] = [(int) $m[1], (int) $m[2], (int) $m[3]];
-    if ($y < 1000 || $y > (int) date('Y')) { throw new LcndaBadInput(i18n_t('Une année entre 1000 et aujourd’hui.')); }
+    if ($y < 1000 || $y > (int) date_ici('Y')) { throw new LcndaBadInput(i18n_t('Une année entre 1000 et aujourd’hui.')); }
     $fresh = !empty($q['fresh']);
     $md = sprintf('%02d-%02d', $mo, $d);
     $month = BR_MONTHS[$mo - 1];

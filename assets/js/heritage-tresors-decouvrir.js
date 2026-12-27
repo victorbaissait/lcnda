@@ -66,7 +66,7 @@
     async function renderAge(host, T) {
         const tr = await T.tree(), st = T.start(tr);
         if (!st) { host.innerHTML = T.empty(i18n('L’arbre est vide')); return; }
-        const myAge = p => (p?.by ? T.ageAt(p, new Date().toISOString().slice(0, 10)) : null);
+        const myAge = p => (p?.by ? T.ageAt(p, new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)) : null);
         host.innerHTML = `<form class="h-tr-panel h-tr-row h-tr-noprint" data-age-form><div style="min-width:260px"><span class="pk-lab">${i18n('À partir de')}</span>${T.personField('ref', st.id)}</div>
             <label>${i18n('L’âge')}<input type="number" name="age" min="0" max="110" value="${myAge(st) ?? 30}" style="width:6em"></label><button class="button secondary" type="submit">${i18n('Voir')}</button><button type="button" class="button secondary" data-age-mine>${i18n('Mon âge')}</button></form><div data-age-out></div>`;
         const out = host.querySelector('[data-age-out]'), form = host.querySelector('[data-age-form]');
@@ -211,10 +211,10 @@
     }
     async function renderCeJour(host, T) {
         const tr = await T.tree(), now = new Date();
-        host.innerHTML = `<form class="h-tr-panel h-tr-row" data-cj-form><label>${i18n('Le jour')}<input type="date" name="day" value="${now.toISOString().slice(0, 10)}"></label>
+        host.innerHTML = `<form class="h-tr-panel h-tr-row" data-cj-form><label>${i18n('Le jour')}<input type="date" name="day" value="${new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"></label>
             <button type="button" class="button small secondary" data-cj-shift="-1">${i18n('‹ Veille')}</button><button type="button" class="button small secondary" data-cj-shift="1">${i18n('Lendemain ›')}</button><button type="button" class="button small secondary" data-cj-today>${i18n('Aujourd’hui')}</button></form><div data-cj-out></div>`;
         const form = host.querySelector('[data-cj-form]'), out = host.querySelector('[data-cj-out]');
-        const md = () => { const v = form.elements.day.value || now.toISOString().slice(0, 10); return [Number(v.slice(5, 7)), Number(v.slice(8, 10))]; };
+        const md = () => { const v = form.elements.day.value || new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); return [Number(v.slice(5, 7)), Number(v.slice(8, 10))]; };
         let list = [];
         const draw = () => {
             const [m, d] = md(); list = cjDayEvents(T, tr, m, d);
@@ -224,7 +224,7 @@
         form.addEventListener('change', draw);
         form.addEventListener('click', e => {
             const s = e.target.closest('[data-cj-shift]'), t = e.target.closest('[data-cj-today]'); if (!s && !t) return; e.preventDefault();
-            const cur = new Date((form.elements.day.value || now.toISOString().slice(0, 10)) + 'T12:00'); if (s) cur.setDate(cur.getDate() + Number(s.dataset.cjShift));
+            const cur = new Date((form.elements.day.value || new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)) + 'T12:00'); if (s) cur.setDate(cur.getDate() + Number(s.dataset.cjShift));
             form.elements.day.value = (t ? now : cur).toISOString().slice(0, 10); draw();
         });
         out.addEventListener('click', e => { const o = e.target.closest('[data-cj-open]'); if (o) T.openPerson(Number(o.dataset.cjOpen)); });

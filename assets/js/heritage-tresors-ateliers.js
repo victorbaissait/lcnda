@@ -335,7 +335,7 @@
         x.textAlign = 'left';
     }
     async function renderWallpaper(host, T) {
-        const tr = await T.tree(), day = new Date().toISOString().slice(0, 10), a = ancestorOfDay(T, tr, day);
+        const tr = await T.tree(), day = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), a = ancestorOfDay(T, tr, day);
         if (!a) { host.innerHTML = T.empty(i18n('Il faut des ancêtres avec une date de naissance')); return; }
         const KEY = 'lcnda-fond-ecran'; let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {}
         const o = {...WP_DEFAULTS, ...saved}, sel = (n, opts, cur) => `<select name="${n}">${Object.entries(opts).map(([k, l]) => `<option value="${k}"${String(cur) === k ? ' selected' : ''}>${T.esc(i18n(Array.isArray(l) ? l[0] : l))}</option>`).join('')}</select>`, chk = (n, l) => `<label class="checkbox-line"><input type="checkbox" name="${n}"${o[n] ? ' checked' : ''}> ${i18n(l)}</label>`;

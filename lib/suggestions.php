@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 💡 Suggestions de recherche (widget du tableau de bord) : les trous de la lignée Sosa du de cujus, avec où et quand
@@ -53,7 +54,7 @@ function research_suggestions_data(PDO $pdo, int $limit = 40, int $root = 0, ?ar
         $marriages[$key] ??= ['year' => $m['year'] !== null ? (int) $m['year'] : null, 'text' => (string) $m['date_text'], 'place' => (string) $m['place']];
     }
     $coupleKey = static fn(int $a, int $b) => min($a, $b) . '-' . max($a, $b);
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $items = [];
     $add = static function (int $sosa, int $pid, string $kind, string $what, ?int $from, ?int $to, string $place, string $why) use (&$items, $now) {
         if ($from !== null && $to !== null && $from > $to) { [$from, $to] = [$to, $from]; }

@@ -13,7 +13,7 @@
 .aia-ibtn:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
 .aia-thread{flex:1;overflow:auto;padding:.8rem .9rem;display:flex;flex-direction:column;gap:.6rem}
 .aia-msg{max-width:100%;overflow-wrap:anywhere}
-.aia-msg.is-user{align-self:flex-end;max-width:88%;padding:.5rem .75rem;border-radius:14px 14px 4px 14px;background:var(--blue,#055dff);color:#fff}
+.aia-msg.is-user{align-self:flex-end;max-width:88%;padding:.5rem .75rem;border-radius:14px 14px 4px 14px;background:var(--blue,#055dff);color:var(--on-blue,#fff)}
 .aia-msg.is-bot{padding:.55rem .75rem;border-radius:14px 14px 14px 4px;border:1px solid var(--line,#e5e5e5)}
 .aia-answer p{margin:.2rem 0 .45rem}
 .aia-answer ul{margin:.2rem 0 .45rem;padding-left:1.2rem}

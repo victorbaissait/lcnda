@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /* LCNDA — 📊 Diagrammes « Chiffres » : les données de l'arbre pour les nouvelles sortes
  * (classement qui évolue, courants empilés, histogramme, boîte à moustaches, haltères, pente, cascade,
@@ -93,7 +94,7 @@ function dchf_anim_year(PDO $pdo, bool $births): callable
         foreach ($pdo->query("SELECT e.person_id AS a, f.partner1_id AS b, f.partner2_id AS c FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN families f ON f.id=e.family_id
             WHERE COALESCE(e.is_private,0)=1 AND t.gedcom_tag IN ('BIRT','CHR','BAPM','DEAT','BURI'" . ($births ? '' : ",'MARR','MRCI','MRRE','MARB','MARC'") . ')')->fetchAll(PDO::FETCH_NUM) as $r) { foreach ($r as $id) { if ($id) { $hidden[(int) $id] = true; } } }
     }
-    $max = $births ? (int) date('Y') - 100 : PHP_INT_MAX;
+    $max = $births ? (int) date_ici('Y') - 100 : PHP_INT_MAX;
     return static fn(int $id, int $y): string => isset($hidden[$id]) || $y > $max ? '' : (string) $y;
 }
 
@@ -199,10 +200,10 @@ function diagram_numbers(PDO $pdo, array $q): array
         $births = []; $deaths = [];
         foreach (dchf_people($pdo) as $p) {
             if ($p['birth']) { $births[] = $p['birth'][0]; }
-            if ($p['death']) { $deaths[] = $p['death'][0]; } elseif ($p['birth'] && $p['birth'][0] < (int) date('Y') - 100) { $deaths[] = $p['birth'][0] + 60; } // décès inconnu, naissance ancienne : on suppose une vie de 60 ans
+            if ($p['death']) { $deaths[] = $p['death'][0]; } elseif ($p['birth'] && $p['birth'][0] < (int) date_ici('Y') - 100) { $deaths[] = $p['birth'][0] + 60; } // décès inconnu, naissance ancienne : on suppose une vie de 60 ans
         }
         if (!$births) { return ['rows' => []]; }
-        $from = intdiv(min($births), $step) * $step; $to = (int) date('Y');
+        $from = intdiv(min($births), $step) * $step; $to = (int) date_ici('Y');
         $periods = []; for ($y = $from; $y <= $to && count($periods) < 30; $y += $step) { $periods[] = $y; }
         $rows = [];
         foreach ($periods as $i => $y) {
@@ -234,7 +235,7 @@ function diagram_numbers(PDO $pdo, array $q): array
                 $st->execute([$since]); $byMonth = [];
                 foreach ($st as $r) { $byMonth[$r['m']] = (int) $r['n']; }
                 $acc = $n - array_sum($byMonth);
-                for ($i = 11; $i >= 0; $i--) { $m = date('Y-m', strtotime("-$i months", strtotime(date('Y-m-15')))); $acc += $byMonth[$m] ?? 0; $spark[] = $acc; }
+                for ($i = 11; $i >= 0; $i--) { $m = date('Y-m', strtotime("-$i months", strtotime(date_ici('Y-m-15')))); $acc += $byMonth[$m] ?? 0; $spark[] = $acc; }
             } catch (Throwable $e) { $spark = []; }
             $out[] = ['label' => $label, 'value' => $n, 'previous' => $spark ? $spark[max(0, count($spark) - 2)] : '', 'spark' => $spark];
         }

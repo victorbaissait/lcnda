@@ -53,7 +53,7 @@
 .h-l31-big{font-size:clamp(26px,8vw,48px);font-weight:800;font-family:Georgia,serif;line-height:1.1;margin:4px 0}
 .h-l31-q{font-size:clamp(19px,5vw,26px);font-family:Georgia,serif;margin:8px 0}
 .h-l31-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,90px),1fr));gap:8px;margin:0 0 12px}
-.h-l31-grid button{aspect-ratio:1/1;border:2px solid var(--ink,#111);background:var(--blue,#2a7de1);color:#fff;font:inherit;font-size:13px;cursor:pointer;padding:4px;min-width:0;overflow:hidden;border-radius:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+.h-l31-grid button{aspect-ratio:1/1;border:2px solid var(--ink,#111);background:var(--blue,#2a7de1);color:var(--on-blue,#fff);font:inherit;font-size:13px;cursor:pointer;padding:4px;min-width:0;overflow:hidden;border-radius:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
 .h-l31-grid button.is-up,.h-l31-grid button.is-ok{background:#fff;color:#111}
 .h-l31-grid img{width:100%;height:100%;object-fit:cover;display:block}
 .h-l31-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px;margin:0 0 12px}
@@ -194,7 +194,7 @@
     Z.branches = (T, tr, n = 4) => { const st = T.start(tr), out = []; if (st) T.ancestors(tr, st.id, 4).forEach(a => { const p = tr.byId.get(a.id), l = String(p?.last || '').toUpperCase().trim(); if (a.gen >= 2 && l && !out.includes(l)) out.push(l); });
         if (out.length < n) Z.deadList(tr).forEach(p => { const l = String(p.last || '').toUpperCase().trim(); if (l && !out.includes(l)) out.push(l); });
         return out.slice(0, n); };
-    Z.olymp = T => { const s = Z.ici('olympiades', null), today = new Date().toISOString().slice(0, 10);
+    Z.olymp = T => { const s = Z.ici('olympiades', null), today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         if (s && s.day === today && Array.isArray(s.teams) && Array.isArray(s.events)) return s; // gardés jusqu'au soir
         return {day: today, teams: s?.teams || [], events: s?.events?.length ? s.events : EVENTS.map(([ic, l]) => ({ic, l: i18n(l)})), scores: {}, players: ''}; };
     Z.olympTotals = s => s.teams.map((t, i) => ({t, i, n: s.events.reduce((a, e, k) => a + (Number(s.scores?.[k]?.[i]) || 0), 0), quiz: Number(s.scores?.[s.events.findIndex(e => e.ic === '🧠')]?.[i]) || 0}))

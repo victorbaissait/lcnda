@@ -95,7 +95,7 @@
     const idbDo = (mode, fn) => idb().then(db => new Promise((res, rej) => { const tx = db.transaction('s', mode), st = tx.objectStore('s'), rq = fn(st); tx.oncomplete = () => { db.close(); res(rq?.result); }; tx.onerror = () => { db.close(); rej(tx.error); }; }));
     const frozen = new Map(); // scope → {at, data} (lu une fois)
     const frozenGet = async scope => { if (frozen.has(scope)) return frozen.get(scope); const v = await idbDo('readonly', st => st.get(scope)).catch(() => null); frozen.set(scope, v || null); return v || null; };
-    const frozenPut = async (scope, data) => { const v = {at: new Date().toISOString().slice(0, 10), data}; await idbDo('readwrite', st => st.put(v, scope)); frozen.set(scope, v); return v; };
+    const frozenPut = async (scope, data) => { const v = {at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), data}; await idbDo('readwrite', st => st.put(v, scope)); frozen.set(scope, v); return v; };
     const frozenDel = async scope => { await idbDo('readwrite', st => st.delete(scope)).catch(() => null); frozen.set(scope, null); };
     const raw = tr => ({people: tr.people, families: tr.families, events: tr.events, places: tr.places, ...Object.fromEntries(Object.entries(tr).filter(([k, v]) => !['people', 'families', 'events', 'places', 'byId', 'kids', 'fams', 'evBy'].includes(k) && !(v instanceof Map)))});
 
@@ -375,11 +375,11 @@
                 if (k === '_scope') { scope = v; return draw(); }
                 if (k === '_fige') {
                     if (!v) { const was = own().fige; set('fige', undefined); if (was) await frozenDel(scope); return; }
-                    try { const T = ext.tresors.T; await frozenPut(scope, raw(await origTree(T))); set('fige', new Date().toISOString().slice(0, 10)); toast(i18n('🧊 Trésor figé : il ne bouge plus, même si l’arbre change.'), 'success'); } catch (err) { toast(i18n('Impossible de figer : {err}', {err: err?.message || err}), 'error'); }
+                    try { const T = ext.tresors.T; await frozenPut(scope, raw(await origTree(T))); set('fige', new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)); toast(i18n('🧊 Trésor figé : il ne bouge plus, même si l’arbre change.'), 'success'); } catch (err) { toast(i18n('Impossible de figer : {err}', {err: err?.message || err}), 'error'); }
                     return;
                 }
                 return set(k, v); }
-            if (e.target.closest('[data-trp-refreeze]')) { try { const sc = effective(scope === ALL ? ALL : key)._figeFrom || scope; await frozenPut(sc, raw(await origTree(ext.tresors.T))); commit(t => { const d = clean(t[sc]); d.fige = new Date().toISOString().slice(0, 10); t[sc] = d; }); toast(i18n('Copie figée mise à jour.'), 'success'); } catch (err) { toast(String(err?.message || err), 'error'); } return; }
+            if (e.target.closest('[data-trp-refreeze]')) { try { const sc = effective(scope === ALL ? ALL : key)._figeFrom || scope; await frozenPut(sc, raw(await origTree(ext.tresors.T))); commit(t => { const d = clean(t[sc]); d.fige = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); t[sc] = d; }); toast(i18n('Copie figée mise à jour.'), 'success'); } catch (err) { toast(String(err?.message || err), 'error'); } return; }
             if (e.target.closest('[data-trp-undo]')) { const prev = hist.pop(); if (prev === undefined) return; try { if (prev == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, prev); } catch (_) {} ver++; draw(); rerender(key); return; }
             if (e.target.closest('[data-trp-reset]')) { const before = snap(); commit(t => { delete t[scope]; });
                 A()?.undoToast?.(i18n('Réglages remis comme au départ.'), {undo: () => { try { if (before == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, before); } catch (_) {} ver++; if (el.isConnected) draw(); rerender(key); }}); return; }

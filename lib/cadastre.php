@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🗺 Cadastre (écran : assets/js/heritage-cadastre.js ; Listes → Lieux et maisons → « 🗺 Cadastre »).
@@ -763,7 +764,7 @@ function cadastre_dvf(PDO $pdo, array $get): array
     $idu = strtoupper(preg_replace('/\s+/', '', safe_text($get['idu'] ?? '')) ?? '');
     if (!preg_match('/^(\d{5}|2[AB]\d{3})\d{3}[0-9A-Z]{2}\d{4}$/', $idu)) { throw new RuntimeException('Il faut une parcelle avec sa commune, sa section et son numéro.'); }
     $insee = substr($idu, 0, 5); $dept = cadastre_dept($insee);
-    $year = (int) date('Y');
+    $year = (int) date_ici('Y');
     $sales = []; $years = []; $errors = 0;
     for ($y = $year - 1; $y >= max(2014, $year - 7); $y--) {
         try { $csv = cadastre_http(sprintf(CADASTRE_DVF, $y, $dept, $insee), 40000000, 30); }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📊 Diagrammes du lot 17 ter (assets/js/heritage-diagram-lot17c.js, heritage-diagram-lot17d.js) : ce qui se lit dans la base
@@ -74,7 +75,7 @@ function dl17t_dates(PDO $pdo, string $which): array
 function dl17t_households(PDO $pdo, bool $mask): array
 {
     if (!dl17_has_table($pdo, 'census_records') || !dl17_has_table($pdo, 'census_members')) { return ['rows' => []]; }
-    $names = dl17_names($pdo, $mask); $h = dl17_hidden($pdo); $lim = (int) date('Y') - 100;
+    $names = dl17_names($pdo, $mask); $h = dl17_hidden($pdo); $lim = (int) date_ici('Y') - 100;
     $places = []; foreach ($pdo->query('SELECT id, name FROM places') as $p) { $places[(int) $p['id']] = (string) $p['name']; }
     $rec = [];
     foreach ($pdo->query('SELECT id, year, address, place_id FROM census_records ORDER BY year, id LIMIT 400') as $r) { $rec[(int) $r['id']] = $r; }

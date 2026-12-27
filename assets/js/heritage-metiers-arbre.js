@@ -59,7 +59,7 @@
     function linkColor(c, n, r) {
         if (r !== 'same') return '';
         const L = last, a = L.data.jobs[c.person.id] || [], b = new Set((L.data.jobs[n.person.id] || []).map(j => j.key)), j = a.find(x => b.has(x.key));
-        const s = j && L.sectors[j.sector]; return s ? `--occ-c:${esc(s.color)}` : '';
+        const s = j && L.sectors[j.sector]; return s ? `--occ-c:${esc(s.color)};--occ-i:${UI().inkOn?.(s.color) || '#fff'}` : ''; // la couleur du secteur, et l'encre qui s'y lit
     }
     const rate = (a, b) => (b ? `${a} sur ${b} (${CORE().pct(a, b)} %)` : '—');
     function statsHtml() {

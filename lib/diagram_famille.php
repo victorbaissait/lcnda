@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📊 Diagrammes « de famille » (assets/js/heritage-diagram-famille.js) : les chiffres pris dans l'arbre.
@@ -101,7 +102,7 @@ function dfa_survival(PDO $pdo, string $by, string $scope, int $root): array
     $sosa = [];
     if ($by === 'branch' || $by === 'gen') { $scope = 'anc'; $r = dgn_root($pdo, $root); foreach (dgn_sosa($pdo, $r, 30, 120000) as $s => $id) { if (!isset($sosa[$id])) { $sosa[$id] = $s; } } }
     $keep = $scope === 'anc' && $sosa ? dgo_restrict($pdo, array_map(static fn() => true, $sosa)) : dfa_scope($pdo, $scope, $root);
-    $now = [(int) date('Y'), (int) date('n'), (int) date('j'), true];
+    $now = [(int) date_ici('Y'), (int) date_ici('n'), (int) date_ici('j'), true];
     $rows = []; $unknown = 0; $yearFor = dchf_anim_year($pdo, true);
     foreach ($lives as $id => $p) {
         if ($keep !== null && !isset($keep[$id])) { continue; }
@@ -341,7 +342,7 @@ function dfa_places(PDO $pdo, array $ids, int $root, int $gens, string $mode): a
             $pl[(int) $p['id']] = ['n' => mb_substr(trim(explode(',', (string) $p['name'])[0]), 0, 60), 'c' => mb_substr(trim((string) $p['county']), 0, 50), 'k' => mb_substr(trim((string) $p['country']), 0, 50)];
         }
     }
-    $rows = []; $nowIso = date('Y-m-d');
+    $rows = []; $nowIso = date_ici('Y-m-d');
     foreach ($ids as $pid) {
         $p = $lives[$pid]; $list = [];
         foreach ($ev[$pid] ?? [] as $e) {

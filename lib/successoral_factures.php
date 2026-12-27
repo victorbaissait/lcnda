@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Successoral : 🧾 devis et factures, 💶 suivi des fonds par héritier, 📈 tableau de bord de l'activité
@@ -167,7 +168,7 @@ function succ_inv_take(PDO $b, string $kind, string $day): string
  */
 function succ_inv_today(PDO $b, array $d, string $kind): string
 {
-    $srv = date('Y-m-d'); $t = (string) ($d['today'] ?? '');
+    $srv = date_ici('Y-m-d'); $t = (string) ($d['today'] ?? '');
     $day = succ_date_ok($t) && abs(strtotime($t . ' 12:00:00') - strtotime($srv . ' 12:00:00')) <= 86400 ? $t : $srv;
     $s = $b->prepare("SELECT MAX(day) FROM succ_invoices WHERE kind=? AND number<>''"); $s->execute([$kind]); $last = (string) $s->fetchColumn();
     if ($last !== '' && $day < $last) {
@@ -189,7 +190,7 @@ function succ_inv_save(PDO $pdo, array $d): array
         }
         $kind = in_array($d['kind'] ?? '', ['facture', 'devis'], true) ? (string) $d['kind'] : 'facture';
         if ($id) { $kind = (string) succ_inv_row($b, $id)['kind']; }
-        $day = succ_txt($d['day'] ?? date('Y-m-d'), 10); if (!succ_date_ok($day)) { throw new LcndaBadInput('Date incorrecte.'); }
+        $day = succ_txt($d['day'] ?? date_ici('Y-m-d'), 10); if (!succ_date_ok($day)) { throw new LcndaBadInput('Date incorrecte.'); }
         $rateText = succ_txt($d['rate_text'] ?? '', 8); $bp = $rateText === '' ? null : succ_inv_rate($rateText);
         if ($rateText !== '' && $bp === null) { throw new LcndaBadInput('Taux de TVA incorrect (ex. : le taux que t’a indiqué ton comptable).'); }
         $lines = succ_inv_clean_lines($d['lines'] ?? []);
@@ -278,7 +279,7 @@ function succ_inv_quote(PDO $pdo, array $d, string $act): array
         // une seule facture par devis (brouillon ou émise) : sinon le même devis serait facturé deux fois
         $s = $b->prepare("SELECT number FROM succ_invoices WHERE kind='facture' AND ref_id=? LIMIT 1"); $s->execute([(int) $q['id']]);
         if ($s->fetch()) { throw new LcndaBadInput('Ce devis a déjà sa facture (brouillon ou émise) : ouvre-la dans le registre.'); }
-        $b->prepare("INSERT INTO succ_invoices(kind, day, client_name, client_address, person_id, case_number, case_title, genealogy, rate_text, rate_bp, total_ht, total_vat, total_ttc, ref_id) SELECT 'facture', ?, client_name, client_address, person_id, case_number, case_title, genealogy, rate_text, rate_bp, total_ht, total_vat, total_ttc, id FROM succ_invoices WHERE id=?")->execute([date('Y-m-d'), (int) $q['id']]);
+        $b->prepare("INSERT INTO succ_invoices(kind, day, client_name, client_address, person_id, case_number, case_title, genealogy, rate_text, rate_bp, total_ht, total_vat, total_ttc, ref_id) SELECT 'facture', ?, client_name, client_address, person_id, case_number, case_title, genealogy, rate_text, rate_bp, total_ht, total_vat, total_ttc, id FROM succ_invoices WHERE id=?")->execute([date_ici('Y-m-d'), (int) $q['id']]);
         $id = (int) $b->lastInsertId();
         $b->prepare('INSERT INTO succ_invoice_lines(invoice_id, pos, label, qty_milli, unit_cents, total_cents) SELECT ?, pos, label, qty_milli, unit_cents, total_cents FROM succ_invoice_lines WHERE invoice_id=?')->execute([$id, (int) $q['id']]);
         return ['id' => $id];
@@ -287,7 +288,7 @@ function succ_inv_quote(PDO $pdo, array $d, string $act): array
 /** ⤓ CSV pour le comptable : n°, date, client, dossier, HT, taux, TVA, TTC, payée le, moyen (les fonds, si coché) */
 function succ_inv_csv(PDO $pdo, array $g): never
 {
-    $b = succ_inv_pdo($pdo); $year = preg_match('/^\d{4}$/', (string) ($g['year'] ?? '')) ? (string) $g['year'] : date('Y');
+    $b = succ_inv_pdo($pdo); $year = preg_match('/^\d{4}$/', (string) ($g['year'] ?? '')) ? (string) $g['year'] : date_ici('Y');
     $cell = static function (string $v): string { if ($v !== '' && strpbrk($v[0], "=+-@\t\r") !== false && !preg_match('/^-?\d+(?:[.,]\d+)?$/', $v)) { $v = "'" . $v; } return '"' . str_replace('"', '""', $v) . '"'; };
     $eur = static fn(int $c): string => ($c < 0 ? '-' : '') . intdiv(abs($c), 100) . ',' . str_pad((string) (abs($c) % 100), 2, '0', STR_PAD_LEFT);
     $lines = [implode(';', array_map($cell, ['n°', 'date', 'client', 'dossier', 'généalogie', 'HT', 'taux', 'TVA', 'TTC', 'payée le', 'moyen']))];
@@ -321,7 +322,7 @@ function succ_fund_save(PDO $pdo, array $d): array
     $id = safe_int($d['id'] ?? 0);
     $pid = safe_int($d['person_id'] ?? 0); if (!succ_person_ok($pdo, $pid)) { throw new LcndaBadInput('Choisis l’héritier.'); }
     $sens = in_array($d['sens'] ?? '', SUCC_FUND_SENS, true) ? (string) $d['sens'] : throw new LcndaBadInput('Valeur inconnue.');
-    $day = succ_txt($d['day'] ?? date('Y-m-d'), 10); if (!succ_date_ok($day)) { throw new LcndaBadInput('Date incorrecte.'); }
+    $day = succ_txt($d['day'] ?? date_ici('Y-m-d'), 10); if (!succ_date_ok($day)) { throw new LcndaBadInput('Date incorrecte.'); }
     $cents = safe_int($d['cents'] ?? 0); if ($cents <= 0 || $cents > 100000000000) { throw new LcndaBadInput('Montant incorrect.'); }
     $vals = [$cid, $pid, $day, $sens, $cents, succ_txt($d['moyen'] ?? '', 60), succ_txt($d['paid_to'] ?? '', 200), safe_int($d['media_id'] ?? 0) ?: null, succ_txt($d['note'] ?? '', 400), succ_txt($d['invoice'] ?? '', 40)];
     $prev = null;
@@ -353,11 +354,11 @@ function succ_fund_undo_edit(PDO $pdo, array $d): array
 /* ═════════ 📈 Tableau de bord de l'activité (lecture seule ; aucun nom d'héritier) ═════════ */
 function succ_act_period(string $p, string $from = '', string $to = ''): array
 {
-    $today = date('Y-m-d');
+    $today = date_ici('Y-m-d');
     return match ($p) {
-        'month' => [date('Y-m-01'), $today], 'quarter' => [date('Y') . '-' . str_pad((string) (intdiv((int) date('n') - 1, 3) * 3 + 1), 2, '0', STR_PAD_LEFT) . '-01', $today],
-        '12m' => [date('Y-m-d', strtotime('-12 months +1 day')), $today], 'custom' => [succ_date_ok($from) ? $from : date('Y-01-01'), succ_date_ok($to) ? $to : $today],
-        default => [date('Y-01-01'), $today],
+        'month' => [date_ici('Y-m-01'), $today], 'quarter' => [date_ici('Y') . '-' . str_pad((string) (intdiv((int) date_ici('n') - 1, 3) * 3 + 1), 2, '0', STR_PAD_LEFT) . '-01', $today],
+        '12m' => [date_ici('Y-m-d', strtotime('-12 months +1 day')), $today], 'custom' => [succ_date_ok($from) ? $from : date_ici('Y-01-01'), succ_date_ok($to) ? $to : $today],
+        default => [date_ici('Y-01-01'), $today],
     };
 }
 function succ_activity(PDO $pdo, array $g): array
@@ -376,7 +377,7 @@ function succ_activity(PDO $pdo, array $g): array
                 $j = $b->prepare("SELECT MIN(at) FROM succ_journal WHERE case_id=? AND kind='state' AND text LIKE '%→ Remis au notaire%'"); $j->execute([(int) $c['id']]); $remis = substr((string) $j->fetchColumn(), 0, 10);
                 $m = (int) $b->query("SELECT COALESCE(SUM(minutes),0) FROM succ_fees WHERE case_id=" . (int) $c['id'] . " AND kind='time' AND deleted_at IS NULL")->fetchColumn();
                 $last = ''; if (preg_match('/([A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ\'’ -]+)$/u', succ_person_name($b, (int) $c['deceased_id']), $mm)) { $last = trim($mm[1]); }
-                $opened = (string) ($c['opened_at'] ?: substr((string) $c['created_at'], 0, 10));
+                $opened = (string) ($c['opened_at'] ?: jour_note((string) $c['created_at']));
                 $cases[] = ['number' => (string) $c['number'], 'label' => trim($c['number'] . ' ' . $last), 'opened' => $opened, 'remis' => $remis, 'state' => (string) $c['state'], 'minutes' => $m, 'gid' => (string) $gid];
             }
             if (succ_p2_has($b, 'courriers', 'succ_case_id')) {
@@ -416,7 +417,7 @@ function succ_activity(PDO $pdo, array $g): array
 function succ_fact_get(PDO $pdo, string $op, array $g): array
 {
     return match ($op) {
-        'p2_invoices' => ['items' => succ_inv_list(succ_inv_pdo($pdo), $g), 'register' => succ_p2_set()['inv_register'], 'next' => ['facture' => succ_inv_peek(succ_inv_pdo($pdo), 'facture', date('Y-m-d')), 'devis' => succ_inv_peek(succ_inv_pdo($pdo), 'devis', date('Y-m-d'))],
+        'p2_invoices' => ['items' => succ_inv_list(succ_inv_pdo($pdo), $g), 'register' => succ_p2_set()['inv_register'], 'next' => ['facture' => succ_inv_peek(succ_inv_pdo($pdo), 'facture', date_ici('Y-m-d')), 'devis' => succ_inv_peek(succ_inv_pdo($pdo), 'devis', date_ici('Y-m-d'))],
             'last_rate' => (static function () use ($pdo): string { [$vis, $vp] = succ_inv_visible_sql(); $s = succ_inv_pdo($pdo)->prepare("SELECT rate_text FROM succ_invoices WHERE number<>'' AND kind='facture' AND rate_text<>'' AND $vis ORDER BY emitted_at DESC, id DESC LIMIT 1"); $s->execute($vp); return (string) ($s->fetchColumn() ?: ''); })(),
             'cabinet_missing' => succ_inv_missing(succ_p2_cabinet(), false), 'locked' => succ_inv_locked_count(succ_inv_pdo($pdo))],
         'p2_invoice_csv' => succ_inv_csv($pdo, $g),

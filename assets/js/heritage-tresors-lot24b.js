@@ -156,7 +156,7 @@
 
     /* ═════════ 🍽 50. L'ancêtre du jour à raconter à table ═════════ */
     X.dayAncestor = (T, tr, date) => { const pool = tr.people.filter(p => H().play(p) && p.first && (p.by || p.occ || p.bplace)); if (!pool.length) return null;
-        return pool[Math.floor(T.rng(Number(date.toISOString().slice(0, 10).replace(/-/g, '')) % 2147483000 + 13)() * pool.length)]; };
+        return pool[Math.floor(T.rng(Number(new Date(date - date.getTimezoneOffset() * 6e4).toISOString().slice(0, 10).replace(/-/g, '')) % 2147483000 + 13)() * pool.length)]; };
     X.tableQuestions = (T, tr, p) => { const out = [], kids = [...new Set(tr.kids.get(p.id) || [])].length;
         if (p.occ) out.push([i18n('Devinez son métier !'), p.occ]);
         if (p.bplace) out.push([T.g(p, 'Où est-il né ?', 'Où est-elle née ?'), T.place(tr, p.bplace)]);
@@ -169,7 +169,7 @@
         const pick = () => { const d = new Date(); d.setDate(d.getDate() + off); let p = X.dayAncestor(T, tr, d); if (extra) { const pool = tr.people.filter(q => H().play(q) && q.first && (q.by || q.occ || q.bplace)); p = pool[(pool.indexOf(p) + extra) % pool.length]; } return {p, d}; };
         const card = (p, d) => { const story = H().kidStory(T, tr, p), qs = X.tableQuestions(T, tr, p), r = H().r, x = H().x;
             const fact = p.by ? T.g(p, 'Il est né il y a {n} ans.', 'Elle est née il y a {n} ans.', {n: String(d.getFullYear() - p.by)}) : '';
-            const svg = H().a4(`<rect x="15" y="15" width="180" height="267" fill="#fffaf0" stroke="#8a6b3a" stroke-width="1"/><text x="105" y="32" text-anchor="middle" font-size="5" fill="#8a6b3a">${x(i18n('L’ancêtre du jour — {date}', {date: T.dateFr(d.toISOString().slice(0, 10))}))}</text>
+            const svg = H().a4(`<rect x="15" y="15" width="180" height="267" fill="#fffaf0" stroke="#8a6b3a" stroke-width="1"/><text x="105" y="32" text-anchor="middle" font-size="5" fill="#8a6b3a">${x(i18n('L’ancêtre du jour — {date}', {date: T.dateFr(new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}))}</text>
                 ${H().face(T, p, 80, 40, 50, 60)}<text x="105" y="114" text-anchor="middle" font-size="9" font-weight="700">${x(T.name(p))}</text><text x="105" y="122" text-anchor="middle" font-size="5" fill="#555">${x(T.life(p))}</text>
                 ${H().lines(28, 136, [...story, fact].filter(Boolean).flatMap(t => H().wrap(t, 64)).slice(0, 14), 4.3, 1.4)}
                 <text x="28" y="${r(212)}" font-size="5" font-weight="700" fill="#8a6b3a">${x(i18n('Les questions à poser à table'))}</text>${qs.map((q, i) => `<text x="30" y="${222 + i * 9}" font-size="4.2">${x(`${i + 1}. ${q[0]}`)}</text>`).join('')}
@@ -179,14 +179,14 @@
             if (!p) { host.innerHTML = T.empty(i18n('Pas encore d’ancêtre disparu à raconter.'), {icon: '🍽'}); T.actions(host, {}); return; }
             const c = card(p, d);
             host.innerHTML = `<p class="h-l21-note">${esc(i18n('Chaque jour, un ancêtre disparu à raconter pendant le repas : sa vie en quelques phrases simples, et trois questions pour faire deviner les enfants.'))}</p>
-                <div class="h-l24-card" data-tab-card><h3>🍽 ${esc(T.name(p))} <small class="h-tr-muted">${esc(T.life(p))}</small></h3><p class="h-tr-muted" data-tab-date>${esc(T.dateFr(d.toISOString().slice(0, 10)))}</p>
+                <div class="h-l24-card" data-tab-card><h3>🍽 ${esc(T.name(p))} <small class="h-tr-muted">${esc(T.life(p))}</small></h3><p class="h-tr-muted" data-tab-date>${esc(T.dateFr(new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)))}</p>
                 ${[...c.story, c.fact].filter(Boolean).map(t => `<p class="h-l24-big">${esc(t)}</p>`).join('')}
                 <h4>${esc(i18n('Les questions à poser à table'))}</h4><ol data-tab-q>${c.qs.map(q => `<li>${esc(q[0])} <details><summary>${esc(i18n('La réponse'))}</summary>${esc(q[1])}</details></li>`).join('')}</ol>
                 <p>${esc(i18n('Et toi, qu’aurais-tu aimé lui demander ?'))}</p></div>
                 <div class="h-l24-row h-tr-noprint"><button type="button" class="button secondary" data-tab-prev>${esc(i18n('◀ La veille'))}</button><button type="button" class="button secondary" data-tab-next>${esc(i18n('Le lendemain ▶'))}</button><button type="button" class="button secondary" data-tab-other>${esc(i18n('🎲 Un autre'))}</button><button type="button" class="button secondary" data-tab-stop>${esc(i18n('⏹ Silence'))}</button></div>`;
             T.actions(host, {primary: {label: i18n('🔊 Raconter à voix haute'), attrs: 'data-tab-say', run: async () => { T.hush(); await T.say([...c.story, c.fact, ...c.qs.map(q => q[0])].filter(Boolean).join(' ')); }},
                 print: {attrs: 'data-l21-print', title: i18n('La carte à poser sur la table (les réponses à l’envers, en bas)'), run: () => H().print(i18n('L’ancêtre du jour'), [c.svg])},
-                exports: [{icon: '🖼', label: i18n('Image PNG'), name: `ancetre-du-jour-${d.toISOString().slice(0, 10)}.png`, make: async () => T.svgPng(await H().inline(c.svg), 1600)}], media: X.ro() ? null : true}); };
+                exports: [{icon: '🖼', label: i18n('Image PNG'), name: `ancetre-du-jour-${new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}.png`, make: async () => T.svgPng(await H().inline(c.svg), 1600)}], media: X.ro() ? null : true}); };
         host.addEventListener('click', e => { if (e.target.closest('[data-tab-prev]')) { off--; extra = 0; draw(); } else if (e.target.closest('[data-tab-next]')) { off++; extra = 0; draw(); } else if (e.target.closest('[data-tab-other]')) { extra++; draw(); } else if (e.target.closest('[data-tab-stop]')) T.hush(); });
         draw();
     }

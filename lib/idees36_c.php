@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /* LCNDA — idées par onglet (docs/design/idees-par-onglet.html), lot « c » : le serveur de deux idées.
  *  - 🎯 La visite commentée d'un document (n° 8) : des zones posées sur l'image d'un document (x, y, l, h entre 0 et 1) avec une phrase
@@ -128,7 +129,7 @@ function i36c_sorties(PDO $pdo): array
             $center = (string) $p['archive_center'];
             $kind = preg_match('/mairie|h[oô]tel de ville/iu', $center . ' ' . $p['title']) ? 'mairie' : (preg_match('/cimeti|tombe|s[ée]pulture/iu', $center . ' ' . $p['title']) ? 'cimetiere' : 'archives');
             $rows[] = ['key' => 'v' . $p['id'], 'from' => 'visit', 'id' => (int) $p['id'], 'kind' => $kind, 'title' => $center !== '' ? $center : (string) $p['title'],
-                'date' => substr((string) $p['done_at'], 0, 10), 'lat' => $c[0] ?? null, 'lon' => $c[1] ?? null, 'where' => $c[2] ?? '',
+                'date' => jour_note((string) $p['done_at']), 'lat' => $c[0] ?? null, 'lon' => $c[1] ?? null, 'where' => $c[2] ?? '',
                 'n' => (int) $p['n'], 'found' => (int) $p['found'], 'partial' => (int) $p['partial'], 'nothing' => (int) $p['none_n'], 'note' => mb_substr((string) $p['notes'], 0, 300)];
         }
     }

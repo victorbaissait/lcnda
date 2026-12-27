@@ -131,7 +131,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('serveur : ⏱ temps_enquetes — le temps des enquêtes du jour et de la semaine, chronomètre en marche compris', async () => {
             php(String.raw`$pdo->exec("INSERT INTO investigations(title, person_id) VALUES('Origines DURAND', 2)"); $id = (int) $pdo->lastInsertId();
-                require_once 'lib/enquete_blocs.php'; enqb_time_log($pdo, $id, date('Y-m-d H:i:s', strtotime('today') + 60), 55 * 60);
+                require_once 'lib/enquete_blocs.php'; enqb_time_log($pdo, $id, date('Y-m-d H:i:s', (new DateTimeImmutable(date_ici('Y-m-d') . ' 00:01:00', fuseau_ici()))->getTimestamp()), 55 * 60); // une minute après minuit, d'ici
                 enqb_time_log($pdo, $id, date('Y-m-d H:i:s', strtotime('-3 days')), 600); echo 'ok';`);
             const r = await get('temps_enquetes');
             assert.strictEqual(r.list.length, 1, JSON.stringify(r)); assert.strictEqual(r.list[0].title, 'Origines DURAND');

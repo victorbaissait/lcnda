@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Import d'un fichier Hérédis natif (Hérédis 2019 et suivants, Mac et PC).
@@ -392,7 +393,7 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
             $notesText = trim(implode("\n\n", array_filter([$txt($t['Description']), $priority !== '' ? 'Hérédis : ' . $priority : '',
                 !empty($taskPeople[(int) $t['CodeID']]) ? 'Personnes : ' . implode(', ', $taskPeople[(int) $t['CodeID']]) : ''])));
             $done = (int) $t['TacheRealisee'] ? 1 : 0;
-            $insertReminder->execute([$txt($t['Titre']) ?: 'Tâche Hérédis', $notesText, $due !== '' ? 'on' : 'after', $due !== '' ? $due : date('Y-m-d'), $done, $done ? date('Y-m-d H:i:s') : '', '']);
+            $insertReminder->execute([$txt($t['Titre']) ?: 'Tâche Hérédis', $notesText, $due !== '' ? 'on' : 'after', $due !== '' ? $due : date_ici('Y-m-d'), $done, $done ? date('Y-m-d H:i:s') : '', '']);
             $stats['tasks']++;
         }
     }

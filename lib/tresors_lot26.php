@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✨ Trésors — lot 26 (écran : assets/js/heritage-tresors-lot26.js, -lot26b.js, -lot26c.js) : ce que les trésors lisent en plus
@@ -129,7 +130,7 @@ function t26_page_clean(array $p): array
 {
     $uid = (string) ($p['uid'] ?? ''); if (!preg_match('/^[a-z0-9-]{8,64}$/', $uid)) { $uid = bin2hex(random_bytes(10)); }
     $color = (string) ($p['color'] ?? ''); if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) { $color = '#2a7de1'; }
-    $at = (string) ($p['written_at'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $at)) { $at = date('Y-m-d'); }
+    $at = (string) ($p['written_at'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $at)) { $at = date_ici('Y-m-d'); }
     $s = static fn($k, $n) => mb_substr(trim(str_replace("\0", '', (string) (is_scalar($p[$k] ?? null) ? $p[$k] : ''))), 0, $n);
     return ['uid' => $uid, 'author' => $s('author', 80), 'title' => $s('title', 120), 'body' => $s('body', 6000), 'color' => $color, 'written_at' => $at];
 }

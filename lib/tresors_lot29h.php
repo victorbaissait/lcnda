@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✨ Trésors — lot 29 (groupe H : biens, fêtes, enfants ; écran : assets/js/heritage-tresors-lot29h.js) : ce que ces trésors lisent
@@ -48,7 +49,7 @@ function t29h_acts(PDO $pdo, string $kind): array
     if (!is_file(__DIR__ . '/successions.php')) { return ['rows' => []]; }
     require_once __DIR__ . '/successions.php';
     if (!successions_ready($pdo)) { return ['rows' => []]; }
-    $hid = t29h_hidden($pdo); $old = (int) date('Y') - 100; $out = [];
+    $hid = t29h_hidden($pdo); $old = (int) date_ici('Y') - 100; $out = [];
     foreach (succession_rows($pdo) as $a) {
         if ($a['kind'] !== $kind) { continue; }
         $main = array_values(array_filter($a['people'], static fn($p) => $p['zone'] === 'main'));

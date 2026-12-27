@@ -447,7 +447,7 @@
             + (m === 'period' ? `<div class="tm-row">${fld('De', `<input type="number" data-tm-ab="from" value="${esc(ab.from || '')}" style="width:6em">`)}${fld('À', `<input type="number" data-tm-ab="to" value="${esc(ab.to || '')}" style="width:6em">`)}</div>` : '')
             + ck('data-tm-ask', 'Laisser choisir à l’ouverture (« Pour qui ? ») — le même trésor sert pour n’importe qui', ab.mode === 'ask'));
         const refresh = sect('🔄', 'Mise à jour', seg('data-tm-refresh', [['open', 'À chaque ouverture'], ['day', 'Une fois par jour'], ['frozen', 'Figé à une date']], d.refresh || 'open')
-            + (d.refresh === 'frozen' ? fld('La date', `<input type="date" data-tm-frozen value="${esc(d.frozenAt || new Date().toISOString().slice(0, 10))}">`) : '') + ck('data-tm-daily', 'Changer le « au hasard » chaque jour (comme un widget)', d.dailyRandom !== false));
+            + (d.refresh === 'frozen' ? fld('La date', `<input type="date" data-tm-frozen value="${esc(d.frozenAt || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}">`) : '') + ck('data-tm-daily', 'Changer le « au hasard » chaque jour (comme un widget)', d.dailyRandom !== false));
         const look = sect('🎨', 'Allure', `<button type="button" class="button small secondary" data-tm-design>${esc(i18n('🎨 Design de ce trésor… (police, couleurs, cadres)'))}</button>` + ck('data-tm-follow', 'Les morceaux suivent le design du trésor', d.follow !== false));
         const places = sect('📍', 'Où le voir', ck('data-tm-where="tresors"', 'Dans ✨ Trésors', w.tresors !== false) + ck('data-tm-where="widget"', 'En widget sur le tableau de bord', w.widget) + ck('data-tm-where="fiche"', 'En bloc sur la fiche des personnes concernées', w.fiche) + ck('data-tm-where="tab"', 'Dans un onglet à moi (Éditeur d’onglets)', w.tab));
         return `<div class="tm-sect tm-first">${id}</div>${about}${refresh}${look}${places}`;
@@ -524,7 +524,7 @@
             if (t.closest('[data-tm-draw]') && p) return drawDialog(p);
             if (t.closest('[data-tm-mycolor]') && p) { const b = t.closest('[data-tm-mycolor]'); UI().openColorBox?.(b, {get: () => (/^#/.test(p.style.color || '') ? p.style.color : '#3c78d8'), set: (v, fin) => { if (fin !== false && /^#[0-9a-f]{6}$/i.test(v || '')) upd(i18n('Couleur'), () => { p.style.color = v; }, {coalesce: 'color'}); }}); return; }
             const ab = t.closest('[data-tm-about]'); if (ab) { const v = ab.dataset.val; upd(i18n('De qui parle le trésor'), it => { const a = it.data.about; it.data.about = {...a, mode: a.mode === 'ask' && ['person', 'branch'].includes(v) ? 'ask' : v, was: v}; if (it.data.about.mode === 'ask' && !['person', 'branch'].includes(v)) it.data.about.mode = v; if (v === 'period' && !a.from) { it.data.about.from = 1900; it.data.about.to = 1950; } }); return; }
-            const rf = t.closest('[data-tm-refresh]'); if (rf) { upd(i18n('Mise à jour'), it => { it.data.refresh = rf.dataset.val; if (rf.dataset.val === 'frozen' && !it.data.frozenAt) it.data.frozenAt = new Date().toISOString().slice(0, 10); }); return; }
+            const rf = t.closest('[data-tm-refresh]'); if (rf) { upd(i18n('Mise à jour'), it => { it.data.refresh = rf.dataset.val; if (rf.dataset.val === 'frozen' && !it.data.frozenAt) it.data.frozenAt = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }); return; }
         });
         root.addEventListener('input', e => {
             const t = e.target, p = S.sel && piece(S.sel);

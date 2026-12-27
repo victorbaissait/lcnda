@@ -299,7 +299,7 @@
             if (b.dataset.clBtn !== 'ok') { dlg.close(); return; }
             b.disabled = true; // double clic : un seul rappel
             const d = new Date(); d.setMonth(d.getMonth() + Number(dlg.querySelector('[data-cl-months]').value || 3));
-            try { await post('save_standalone_reminder', {title: T('📦 Envoyer les nouveautés à {to}', {to}), notes: T('Réglages → 📤 Partager → 📦 Colis → « 🔁 Colis de suite » pour {to}.', {to}), reminder_mode: 'on', reminder_due_at: d.toISOString().slice(0, 10), reminder_category: 'autre'}); toast(T('🗓 Rappel ajouté pour le {d}.', {d: d.toLocaleDateString('fr-FR')})); dlg.close(); }
+            try { await post('save_standalone_reminder', {title: T('📦 Envoyer les nouveautés à {to}', {to}), notes: T('Réglages → 📤 Partager → 📦 Colis → « 🔁 Colis de suite » pour {to}.', {to}), reminder_mode: 'on', reminder_due_at: new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), reminder_category: 'autre'}); toast(T('🗓 Rappel ajouté pour le {d}.', {d: d.toLocaleDateString('fr-FR')})); dlg.close(); }
             catch (err) { b.disabled = false; toast(err.message, 'error'); }
         });
     }
@@ -585,7 +585,7 @@
             if (b.dataset.clBtn !== 'ok') { dlg.close(); return; }
             const v = s => dlg.querySelector(s).value.trim();
             const persons = v('[data-a-persons]').split('\n').map(clean).filter(Boolean).slice(0, 50).map(l => { const m = l.match(/^(.*?)[\s,]+(\d{3,4}(?:\s*[-–]\s*\d{3,4})?)\s*$/); return m ? {name: m[1].trim().slice(0, 120), dates: m[2]} : {name: l.slice(0, 120), dates: ''}; });
-            const req = {format: 'lcnda-demande-colis', version: 1, from: v('[data-a-from]').slice(0, 120), made: new Date().toISOString().slice(0, 10), message: v('[data-a-msg]').slice(0, 2000), persons, kinds: [...dlg.querySelectorAll('[data-a-kind]:checked')].map(i => i.dataset.aKind), text: v('[data-a-free]').slice(0, 400)};
+            const req = {format: 'lcnda-demande-colis', version: 1, from: v('[data-a-from]').slice(0, 120), made: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), message: v('[data-a-msg]').slice(0, 2000), persons, kinds: [...dlg.querySelectorAll('[data-a-kind]:checked')].map(i => i.dataset.aKind), text: v('[data-a-free]').slice(0, 400)};
             setPrefs({from: req.from});
             downloadBlob(new Blob([JSON.stringify(req, null, 1)], {type: 'application/json'}), `demande-colis${req.from ? '-' + req.from.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase().slice(0, 30) : ''}.lcnda-demande-colis`);
             toast(T('📮 Demande prête : envoie le fichier comme tu veux.')); dlg.close();

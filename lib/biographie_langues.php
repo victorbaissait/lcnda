@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✍️ Phrases du récit à choisir, et 🌐 la biographie dans d'autres langues (idée « ce qui manque », docs/design/ce-qui-manque.html).
@@ -417,7 +418,7 @@ function biol_write(array $F, array $o, string $lang, array $own = []): array
         if ($long && trim((string) $death['cause']) !== '') { $s = rtrim($s, '.') . strtr($W['cause'], ['{c}' => mb_strtolower(trim((string) $death['cause']))]) . '.'; }
         $P5[] = $lk($death) . $withCite($s, $cite($srcOf($death)));
     } elseif (($p['living_status'] ?? '') === 'living' && $bD && !$short) {
-        $age = bio_age($bD, [(int) date('Y'), (int) date('n'), (int) date('j'), false]);
+        $age = bio_age($bD, [(int) date_ici('Y'), (int) date_ici('n'), (int) date_ici('j'), false]);
         if ($age) { $P5[] = $fx($age[1] ? $W['today'] : $W['today_about'], ['{n}' => (string) $age[0]]); }
     }
     if ($buri && !$short && ($buri['place_name'] || trim((string) $buri['date_text']) !== '')) {

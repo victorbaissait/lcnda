@@ -249,7 +249,7 @@
     let tdAt = 0, tdP = null, tdMove = null;
     const tasks = (fresh = false) => { if (!fresh && tdP && Date.now() - tdAt < 15000) return tdP; tdAt = Date.now(); tdP = A().api('carre_taches').catch(e => { tdAt = 0; throw e; }); return tdP; };
     const todoMove = () => { if (readOnly() || data().todoMoved || !todoOld().length) return Promise.resolve(null);
-        tdMove = tdMove || A().api('carre_taches_write', {}, {method: 'POST', body: {op: 'migrate', items: todoOld()}}).then(r => { setData('todoMoved', new Date().toISOString().slice(0, 10)); tdAt = 0; return r; }).finally(() => { tdMove = null; });
+        tdMove = tdMove || A().api('carre_taches_write', {}, {method: 'POST', body: {op: 'migrate', items: todoOld()}}).then(r => { setData('todoMoved', new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)); tdAt = 0; return r; }).finally(() => { tdMove = null; });
         return tdMove; };
     const dueLabel = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return T('sans date'); const d = new Date(+m[1], +m[2] - 1, +m[3], 12); try { return new Intl.DateTimeFormat(locale(), {weekday: 'short', day: 'numeric', month: 'short'}).format(d); } catch (_) { return iso; } };
     reg({id: 'afaire', icon: '✅', label: 'Ma liste à faire', tip: 'Ma liste à faire : des cases à cocher, rangées dans les ⏰ Rappels (catégorie « À faire »)', group: 'Mon travail', pop: true,
@@ -418,7 +418,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && focusOn() && !document.querySelector('dialog[open], .lc-cr-pop')) setFocus(false); });
     reg({id: 'concentration', icon: '◎', label: 'Mode concentration', tip: 'Mode concentration : seulement l’écran ouvert (Échap pour sortir)', group: 'Mon rythme',
         go: () => { setFocus(!focusOn()); if (focusOn()) toast(T('◎ Mode concentration : Échap pour sortir.')); }});
-    const remDue = r => { const m = /(\d{4}-\d{2}-\d{2})/.exec(r.date_label || ''); return m ? m[1] <= new Date().toISOString().slice(0, 10) : false; };
+    const remDue = r => { const m = /(\d{4}-\d{2}-\d{2})/.exec(r.date_label || ''); return m ? m[1] <= new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : false; };
     reg({id: 'rappels', icon: '⏰', label: 'Mes rappels', tip: 'Mes rappels à faire (Listes → Rappels ; existait déjà)', group: 'Mon rythme', pop: true,
         badge: async () => ((await dash()).reminders || []).filter(remDue).length,
         go: a => popAsync(a, {title: `⏰ ${esc(T('Mes rappels'))}`, cls: 'lc-cr-p-rappels', foot: `<button type="button" class="link-button" data-cr-rall>${esc(T('Tous les rappels ↗'))}</button>`}, async p => {

@@ -102,7 +102,7 @@ html.lis-open, html.lis-open body { overflow: hidden; }
 .lcr .lcr-hl { position: absolute; border: 2px solid var(--c, #e8590c); background: color-mix(in srgb, var(--c, #e8590c) 18%, transparent); border-radius: 3px; pointer-events: none; box-sizing: border-box; }
 .lcr .lcr-where { font-size: .78em; color: var(--muted, #555); font-weight: 600; }
 .lcr .lcr-ln.is-other .lcr-crop canvas { border-style: dashed; }
-.ong-trsec .button.ong-lineimg[aria-pressed="true"], :root[data-theme="dark"] .ong-trsec .button.ong-lineimg[aria-pressed="true"] { background: var(--blue, #055dff); color: #fff; border-color: #000; }
+.ong-trsec .button.ong-lineimg[aria-pressed="true"], :root[data-theme="dark"] .ong-trsec .button.ong-lineimg[aria-pressed="true"] { background: var(--blue, #055dff); color: var(--on-blue, #fff); border-color: #000; }
 @media (max-width: 600px) {
     .lcr .lcr-ln { flex-direction: column-reverse; align-items: stretch; gap: 3px; }
     .lcr .lcr-tx, .lcr .lcr-crop { flex: none; }

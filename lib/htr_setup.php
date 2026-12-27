@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✍️ Lecture d'écriture manuscrite (HTR) : installation, modèles, lectures en arrière-plan.
@@ -191,7 +192,7 @@ function htr_install_start(array $data): array
     $py = in_array($data['python'] ?? '', ['embedded', 'system'], true) ? (string) $data['python'] : 'auto';
     $simFail = htr_simulated() ? preg_replace('/[^a-z_]/', '', (string) ($data['simulate_fail'] ?? '')) : ''; // tests seulement
     @file_put_contents(htr_dir() . '/status.json', json_encode(['state' => 'running', 'step' => 'Démarrage…', 'pct' => 1, 'phase' => $only === 'check' ? 'check' : (str_starts_with($only, 'model') ? 'model' : 'engine'), 'updated' => time()]));
-    @file_put_contents(htr_dir() . '/install.log', '[' . date('H:i:s') . "] Installation demandée ({$only}" . ($only === '' ? 'tout' : '') . ", python : {$py})\n");
+    @file_put_contents(htr_dir() . '/install.log', '[' . date_ici('H:i:s') . "] Installation demandée ({$only}" . ($only === '' ? 'tout' : '') . ", python : {$py})\n");
     htr_spawn_php([$script, htr_dir(), APP_ROOT, $only, $py, (string) $simFail], htr_dir() . '/install.log');
     return ['started' => true];
 }

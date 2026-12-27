@@ -631,7 +631,7 @@
             if (!MCATS.includes(c)) return '';
             const st = readStore(); st[c] = st[c] || {}; if (Object.keys(st[c]).length >= 60) return '';
             const id = newId(st);
-            st[c][id] = {name: cleanName(name) || `${t(CAT_NOUN[c])} ${Object.keys(st[c]).length + 1}`, mk: CLEAN_MK[c](mk), date: new Date().toISOString().slice(0, 10)};
+            st[c][id] = {name: cleanName(name) || `${t(CAT_NOUN[c])} ${Object.keys(st[c]).length + 1}`, mk: CLEAN_MK[c](mk), date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
             return writeStore(st) ? id : '';
         },
         remove(c, id) {

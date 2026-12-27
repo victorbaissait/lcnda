@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🔌 Connexions : 🧺 le panier, 📍 « Mettre dans… », les pistes à plusieurs pièces, les liens courrier / rappel ↔ enquête.
@@ -566,7 +567,7 @@ function cx_reminder_add(PDO $pdo, array $d): array
     if ($title === '') { throw new LcndaBadInput('Le rappel n’a pas de titre.'); }
     $due = cx_str($d['due'] ?? '', 10);
     if ($due !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $due)) { throw new LcndaBadInput('Date du rappel incorrecte.'); }
-    $pdo->prepare("INSERT INTO standalone_reminders(title, notes, reminder_mode, reminder_due_at) VALUES(?,?,'on',?)")->execute([$title, cx_str($d['notes'] ?? '', 20000), $due ?: date('Y-m-d', strtotime('+7 days'))]);
+    $pdo->prepare("INSERT INTO standalone_reminders(title, notes, reminder_mode, reminder_due_at) VALUES(?,?,'on',?)")->execute([$title, cx_str($d['notes'] ?? '', 20000), $due ?: date_ici('Y-m-d', strtotime('+7 days'))]);
     $rid = (int) $pdo->lastInsertId(); $link = 0;
     foreach (['investigation_item', 'investigation', 'request'] as $t) { // request : un rappel pour une demande d'archives (lib/liens_outils2.php)
         $b = safe_int($d[$t . '_id'] ?? 0);
@@ -676,7 +677,7 @@ function cx_fetch_url(array $d): array
         throw new LcndaBadInput('C’est une page web, pas un fichier de données : donne l’adresse du fichier lui-même (.csv, .json…).');
     }
     if (preg_match('/[\x00-\x08\x0E-\x1F]/', substr($body, 0, 2000)) && !str_starts_with($body, "PK")) { throw new LcndaBadInput('Ce fichier n’est pas un tableau lisible (CSV, TSV, JSON, XLSX, ODS).'); }
-    return ['name' => $name, 'url' => $url, 'type' => $type, 'base64' => base64_encode($body), 'size' => strlen($body), 'at' => date('Y-m-d')];
+    return ['name' => $name, 'url' => $url, 'type' => $type, 'base64' => base64_encode($body), 'size' => strlen($body), 'at' => date_ici('Y-m-d')];
 }
 
 /* ═════════════ « Déjà utilisé dans… » (fenêtre « Prendre depuis… ») : les enquêtes où ces éléments sont déjà rangés ═════════════

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✨ Mon site web, version avancée — 1re moitié (docs/design/site-web-avance.html, idées 1 à 13 ; interface :
@@ -267,7 +268,7 @@ function website_avA_block(PDO $pdo, array $a, callable $img, array $ctx = []): 
             foreach (array_keys($ids) as $id) {
                 $p = $pv['persons'][$id] ?? null; if (!$p) { continue; }
                 $b = website_avA_byear($p); $d = website_avA_dyear($p); if (!$b && !$d) { continue; }
-                $b = $b ?: $d - 1; $d = $d ?: min((int) date('Y'), $b + 1);
+                $b = $b ?: $d - 1; $d = $d ?: min((int) date_ici('Y'), $b + 1);
                 $rows[] = ['id' => $id, 'b' => $b, 'd' => max($d, $b), 'p' => $p];
             }
             if (!$rows) { return '<p class="lc-note">' . website_e(website_avA_t($lang, 'empty')) . '</p>'; }
@@ -664,7 +665,7 @@ function website_avA_dispatch(PDO $pdo, bool $isWrite, array $q): never
             foreach ($b['files'] as $path => $bytes) { $zip->addFromString((string) $path, $bytes); }
             $zip->close();
             header('Content-Type: application/zip');
-            header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . website_slug(website_redact($pdo, (string) $br['name'])[0]) . '-' . date('Y-m-d') . '.zip"');
+            header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . website_slug(website_redact($pdo, (string) $br['name'])[0]) . '-' . date_ici('Y-m-d') . '.zip"');
             header('Content-Length: ' . filesize($tmp)); header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
             readfile($tmp); @unlink($tmp);
             exit;

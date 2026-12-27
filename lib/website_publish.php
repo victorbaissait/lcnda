@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📤 Mon site web → « Publier en ligne » : Netlify (dépôt du .zip par leur API), GitHub Pages (un dépôt GitHub, branche
@@ -440,7 +441,7 @@ function pub_github(array $c, array &$mine, array $files, array $d, string $name
         return ['url' => (string) ($mine['github_url'] ?? ''), 'where' => $repo, 'sent' => 0, 'removed' => 0];
     }
     $t = $j('POST', "/repos/{$repo}/git/trees", ['tree' => $tree] + ($baseTree !== '' ? ['base_tree' => $baseTree] : []), [201])['json'];
-    $commit = $j('POST', "/repos/{$repo}/git/commits", ['message' => 'Site mis à jour avec LCNDA (' . date('d/m/Y H:i') . ')', 'tree' => (string) ($t['sha'] ?? ''), 'parents' => $parent !== '' ? [$parent] : []], [201])['json'];
+    $commit = $j('POST', "/repos/{$repo}/git/commits", ['message' => 'Site mis à jour avec LCNDA (' . date_ici('d/m/Y H:i') . ')', 'tree' => (string) ($t['sha'] ?? ''), 'parents' => $parent !== '' ? [$parent] : []], [201])['json'];
     if ($parent !== '') { $j('PATCH', "/repos/{$repo}/git/refs/heads/" . $branch, ['sha' => $commit['sha'] ?? '', 'force' => true]); }
     else { $j('POST', "/repos/{$repo}/git/refs", ['ref' => 'refs/heads/' . $branch, 'sha' => $commit['sha'] ?? ''], [201]); }
     // GitHub Pages : allumé sur cette branche (déjà allumé : 409, on continue)

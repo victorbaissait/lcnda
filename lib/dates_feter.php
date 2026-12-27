@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🎂 Dates à fêter (F10 ; widget du tableau de bord, assets/js/heritage-dates-feter.js).
@@ -63,7 +64,7 @@ function dates_feter_data(PDO $pdo, array $q): array
     $kinds = array_values(array_intersect(explode(',', (string) ($q['kinds'] ?? 'birth,union,death')), ['birth', 'union', 'death'])) ?: ['birth', 'union', 'death'];
     $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
     // « aujourd'hui » : ?today=AAAA-MM-JJ pour les essais (comme « Ce jour-là » du mode simple), sinon la date du serveur
-    $todayIso = preg_match('/^\d{4}-\d\d-\d\d$/', (string) ($q['today'] ?? '')) && checkdate((int) substr($q['today'], 5, 2), (int) substr($q['today'], 8, 2), (int) substr($q['today'], 0, 4)) ? (string) $q['today'] : date('Y-m-d');
+    $todayIso = preg_match('/^\d{4}-\d\d-\d\d$/', (string) ($q['today'] ?? '')) && checkdate((int) substr($q['today'], 5, 2), (int) substr($q['today'], 8, 2), (int) substr($q['today'], 0, 4)) ? (string) $q['today'] : date_ici('Y-m-d');
     $today = new DateTimeImmutable($todayIso);
 
     $hidden = df_hidden_people($pdo);

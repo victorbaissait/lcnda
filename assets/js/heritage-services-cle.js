@@ -189,7 +189,7 @@
     async function daily() {
         if (ro() || SECONDARY || !A().state?.csrf) return;
         let last = ''; try { last = sessionStorage.getItem('lcnda-svk-daily') || ''; } catch (_) {}
-        const today = new Date().toISOString().slice(0, 10); if (last === today) return;
+        const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); if (last === today) return;
         try { sessionStorage.setItem('lcnda-svk-daily', today); } catch (_) {}
         await status();
         const o = st?.options || {};

@@ -52,7 +52,7 @@
 .etp-node{border:2px solid var(--blue,#055dff);padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .etp-svg{display:block;width:100%;max-width:420px;height:auto;border:2px solid var(--ink,#111);touch-action:none;background:#1b1e24}
 .etp-svg .ax{stroke:#fff;opacity:.25}.etp-svg .cv{fill:none;stroke:#fff;stroke-width:2}.etp-svg circle{fill:var(--blue,#055dff);stroke:#fff;stroke-width:1.5;cursor:grab}
-.etp-ab{display:inline-flex;border:2px solid var(--ink,#111)}.etp-ab button{border:0;border-radius:0;min-height:32px;padding:2px 12px;font-weight:800;background:transparent;color:inherit;cursor:pointer}.etp-ab button.is-on{background:var(--blue,#055dff);color:#fff}
+.etp-ab{display:inline-flex;border:2px solid var(--ink,#111)}.etp-ab button{border:0;border-radius:0;min-height:32px;padding:2px 12px;font-weight:800;background:transparent;color:inherit;cursor:pointer}.etp-ab button.is-on{background:var(--blue,#055dff);color:var(--on-blue,#fff)}
 .etp-scope{position:absolute;left:14px;top:70px;z-index:30;background:#121418;color:#e8ecf2;border:2px solid #e8ecf2;box-shadow:4px 4px 0 var(--blue,#055dff);padding:8px;display:grid;gap:6px;width:min(300px,calc(100% - 28px));box-sizing:border-box}
 .etp-scope canvas{width:100%;height:auto;display:block;background:#0d0f12}
 .etp-scope .etp-row{justify-content:space-between}.etp-scope select{min-height:30px;background:#121418;color:#e8ecf2;border:1px solid #e8ecf2}

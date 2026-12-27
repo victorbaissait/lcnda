@@ -452,7 +452,7 @@
         const files = [...(e.target.files || [])]; let n = 0, bad = 0;
         for (const f of files) {
             const r = addTableText(await f.text());
-            if (r.ok) { n += r.added.length; const day = new Date().toISOString().slice(0, 10); saveTables(tables().map(t => (r.added.some(a => tableId(a) === tableId(t)) ? {...t, added: day, file: f.name} : t))); } else bad++;
+            if (r.ok) { n += r.added.length; const day = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); saveTables(tables().map(t => (r.added.some(a => tableId(a) === tableId(t)) ? {...t, added: day, file: f.name} : t))); } else bad++;
         }
         drawSettings();
         if (n) A().toast?.(T('{n} table(s) ouverte(s).', {n: String(n)}), 'success');

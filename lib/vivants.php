@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * « Probablement vivante ? » — une seule règle pour tout ce qui sort (GEDCOM « Pour partager », site, 📤 partage, colis, livre…) et
  * pour les invités : gedcom_share_hidden() (lib/gedcom.php) et vis_guests_shadow() (lib/visibilite.php) passent par ici.
@@ -24,7 +25,7 @@ const VIVANTS_GENERATION = 25;
  */
 function vivants_hidden(PDO $pdo, array $persons, ?int $cutoff = null): array
 {
-    $limit = (int) date('Y') - VIVANTS_AGE;
+    $limit = (int) date_ici('Y') - VIVANTS_AGE;
     $year = static fn($v): ?int => $v !== null && $v !== '' && (int) $v > 0 ? (int) $v : null;
     $dead = array_fill_keys(array_map('intval', $pdo->query("SELECT DISTINCT e.person_id FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id WHERE t.gedcom_tag IN ('DEAT','BURI','CREM') AND e.person_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN)), true);
     $known = []; $hidden = []; $ask = [];
@@ -89,7 +90,7 @@ function vivants_birth_years(PDO $pdo, array $known): array
     $spread();
     // une vivante déclarée sans aucune date dans sa famille : comptée comme ayant 40 ans, pour ses enfants, son conjoint, ses parents
     $more = false;
-    foreach ($pdo->query("SELECT id FROM main.persons WHERE living_status='living'")->fetchAll(PDO::FETCH_COLUMN) as $id) { if (!isset($known[(int) $id])) { $known[(int) $id] = (int) date('Y') - 40; $more = true; } }
+    foreach ($pdo->query("SELECT id FROM main.persons WHERE living_status='living'")->fetchAll(PDO::FETCH_COLUMN) as $id) { if (!isset($known[(int) $id])) { $known[(int) $id] = (int) date_ici('Y') - 40; $more = true; } }
     if ($more) { $spread(); }
     return $known;
 }

@@ -9,6 +9,7 @@
  *  3. Fiche : les 6 proposés et dessinés ; 390 px. 4. Éditeur de blocs : 5 d'entre eux sont des morceaux possibles (bloc composé).
  *  Noms inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE.   node tests/test-blocs-enquetes-3.js */
 'use strict';
+const BIENTOT = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10); // toujours à venir, quel que soit le jour de l'essai
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -238,15 +239,15 @@ echo json_encode(['c' => $c, 'r' => $pdo->query("SELECT title, reminder_due_at F
             await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: ps});
             await openInv(ID.inv); await settled();
             await p.click(inBlk('c_next', '[data-k8-nx-set]')); await p.waitForSelector('dialog[open] [name=t]');
-            await p.fill('dialog[open] [name=t]', 'Écrire à la mairie de Tulle'); await p.fill('dialog[open] [name=d]', '2027-02-01'); await submit();
+            await p.fill('dialog[open] [name=t]', 'Écrire à la mairie de Tulle'); await p.fill('dialog[open] [name=d]', BIENTOT); await submit();
             await until(async () => (await cust(ID.inv, 'c_next')).tasks?.[0]?.rid > 0, 'action + rappel');
-            await p.waitForSelector(inBlk('c_next', '.enq-k8-mine'));
+            await p.waitForFunction(s => /Écrire/.test(document.querySelector(s)?.textContent || ''), inBlk('c_next', '.enq-k8-mine'), {timeout: 15000}); // la carte d'avant (« Choisir… ») porte la même classe
             assert.match(await p.textContent(inBlk('c_next', '.enq-k8-mine')), /Écrire à la mairie de Tulle/);
             await p.click(inBlk('c_next', '[data-k8-nx-done]')); await until(async () => (await cust(ID.inv, 'c_next')).tasks[0].done === true, 'faite');
             // ✉️ un courrier : relance, puis réponse reçue le
             await p.click(inBlk('c_mail', '[data-enq-k-mail-add]')); await p.waitForSelector('dialog[open] [name=rel]');
-            await p.fill('dialog[open] [name=who]', 'Mairie de Tulle'); await p.fill('dialog[open] [name=subj]', 'Naissance 1806'); await p.fill('dialog[open] [name=rel]', '2027-01-10'); await submit();
-            await until(async () => (await cust(ID.inv, 'c_mail')).mails.some(m => m.rel === '2027-01-10' && m.rid > 0), 'relance + rappel');
+            await p.fill('dialog[open] [name=who]', 'Mairie de Tulle'); await p.fill('dialog[open] [name=subj]', 'Naissance 1806'); await p.fill('dialog[open] [name=rel]', BIENTOT); await submit();
+            await until(async () => (await cust(ID.inv, 'c_mail')).mails.some(m => m.rel === BIENTOT && m.rid > 0), 'relance + rappel');
             await p.waitForFunction(() => /relance prévue le/.test(document.querySelector('#workspace [data-enq-cbody="c_mail"]')?.textContent || ''), null, {timeout: 10000});
             await p.click(inBlk('c_mail', '[data-enq-k-mail-edit]')); await p.waitForSelector('dialog[open] [name=gotd]'); await p.fill('dialog[open] [name=gotd]', '2026-12-08'); await submit();
             await until(async () => (await cust(ID.inv, 'c_mail')).mails.some(m => m.gotd === '2026-12-08' && m.got === true), 'reçue le');

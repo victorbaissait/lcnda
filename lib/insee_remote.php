@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Décès INSEE : les fichiers publiés par l'INSEE sur data.gouv.fr (« Fichier des personnes décédées »),
@@ -400,7 +401,7 @@ function insee_maj_updates(PDO $pdo, array $catalog, array $installed): array
     $instYears = array_filter(array_keys($installed));
     if (!$instYears) { return []; }
     $maxY = max($instYears);
-    $following = $scope === 'all' || $maxY >= (int) date('Y') - 1 || (is_array($scope) && max(array_map('intval', $scope) ?: [0]) >= (int) date('Y') - 1);
+    $following = $scope === 'all' || $maxY >= (int) date_ici('Y') - 1 || (is_array($scope) && max(array_map('intval', $scope) ?: [0]) >= (int) date_ici('Y') - 1);
     if (!$following) { return []; }
     $years = [];
     foreach (array_keys($catalog) as $y) {

@@ -59,7 +59,7 @@
                 <p class="ui-hint">${esc(i18n('{defunt} n’existe pas : le nom du défunt n’est jamais dans un courrier envoyé avant signature. {pourcentage} vient de 💶 « Honoraires d’un contrat ».'))} ${H().setLink('contract_builtin')}</p></div>`,
             onOpen: d => {
                 const f = d.querySelector('form'); let at = 0;
-                const loadV = async () => { const sel = d.querySelector('[data-sp2-vers]'); versions = cur ? ((await T.get('p2_tpl_versions', {id: cur.id})).items || []) : []; sel.innerHTML = versions.length ? versions.map(v => `<option value="${v.version}">${esc(i18n('version {n}', {n: v.version}))} · ${esc(H().fmtDate(String(v.saved_at).slice(0, 10)))}</option>`).join('') : '<option value="">—</option>'; };
+                const loadV = async () => { const sel = d.querySelector('[data-sp2-vers]'); versions = cur ? ((await T.get('p2_tpl_versions', {id: cur.id})).items || []) : []; sel.innerHTML = versions.length ? versions.map(v => `<option value="${v.version}">${esc(i18n('version {n}', {n: v.version}))} · ${esc(H().fmtDate(window.LCNDA_I18N.jourIci(v.saved_at)))}</option>`).join('') : '<option value="">—</option>'; };
                 const warn = () => { const b = OC().unknownFields(f.body.value); d.querySelector('[data-sp2-cwarn]').innerHTML = b.length ? UI().notice('warn', i18n('Champ inconnu : {f} (ligne {l}). Corrige-le avant d’enregistrer.', {f: b.map(x => `{${x.name}}`).join(', '), l: b.map(x => x.line).join(', ')})) : ''; return b; };
                 loadV(); warn();
                 f.body.addEventListener('input', warn);

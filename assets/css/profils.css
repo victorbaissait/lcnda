@@ -35,7 +35,7 @@
 .pf-steps span { padding: 4px 10px; font: 700 12px system-ui, sans-serif; border-right: 2px solid var(--ink, #111); background: var(--white, #fff); }
 .pf-steps span:last-child { border-right: 0; }
 .pf-steps span.on { background: #055dff; color: #fff; }
-.pf-steps span.dn { background: #e8f7ee; color: #1aa34a; }
+.pf-steps span.dn { background: #e8f7ee; color: var(--green-ink, #157a3a); }
 .pf-fld { display: flex; flex-direction: column; gap: 3px; font-size: 13px; margin-bottom: 8px; font-weight: 600; }
 .pf-fld input, .pf-fld select { font-weight: 400; }
 .pf-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -76,7 +76,7 @@
 /* la frise */
 .pf-gantt { font-size: 12px; overflow: hidden; }
 .pf-gax, .pf-grow { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px; align-items: center; }
-.pf-gax { font: 600 10.5px system-ui, sans-serif; color: #888; margin-bottom: 2px; }
+.pf-gax { font: 600 10.5px system-ui, sans-serif; color: var(--muted, #6d6d6d); margin-bottom: 2px; }
 .pf-gax > div { position: relative; height: 14px; }
 .pf-gax > div span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .pf-gax > div span:first-child { transform: none; }
@@ -91,7 +91,7 @@ button.pf-bar:hover { filter: brightness(1.12); z-index: 1; }
 /* tableaux, résultats, médailles */
 .pf-t td { vertical-align: top; }
 .pf-res { font: 700 11px system-ui, sans-serif; padding: 0 5px; border: 1.5px solid var(--ink, #111); white-space: nowrap; }
-.pf-res.w { background: #e8f7ee; border-color: #1aa34a; color: #1aa34a; }
+.pf-res.w { background: #e8f7ee; border-color: #1aa34a; color: var(--green-ink, #157a3a); }
 .pf-res.l { background: #fdecee; border-color: #d0182f; color: #d0182f; }
 .pf-medal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 11px system-ui, sans-serif; color: #111; border: 2px solid #111; margin-right: 5px; flex: none; }
 .pf-medal.o { background: #f4c542; } .pf-medal.a { background: #d5d8de; } .pf-medal.b { background: #d99a5b; }

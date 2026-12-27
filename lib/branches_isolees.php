@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Branches isolées (« diagnostic de l'arbre ») : les groupes de fiches qu'AUCUN lien de parenté ou d'union ne relie à
@@ -68,11 +69,11 @@ function bis_origins(PDO $pdo): array
         foreach (glob(import_receipt_dir() . '/*.json') ?: [] as $f) {
             $r = json_decode((string) @file_get_contents($f), true);
             if (!is_array($r) || !isset($r['ranges']['persons'])) { continue; }
-            $out['imports'][] = ['from' => (int) $r['ranges']['persons'][0], 'to' => (int) $r['ranges']['persons'][1], 'label' => (string) ($r['label'] ?? ''), 'at' => substr((string) ($r['at'] ?? ''), 0, 10), 'kind' => (string) ($r['kind'] ?? '')];
+            $out['imports'][] = ['from' => (int) $r['ranges']['persons'][0], 'to' => (int) $r['ranges']['persons'][1], 'label' => (string) ($r['label'] ?? ''), 'at' => jour_note((string) ($r['at'] ?? '')), 'kind' => (string) ($r['kind'] ?? '')];
         }
     }
     try {
-        foreach ($pdo->query("SELECT summary, created_at FROM change_log WHERE entity_type='meta' AND summary LIKE 'Fusion de l''arbre%' ORDER BY id DESC LIMIT 20") as $r) { $out['merges'][] = ['label' => (string) $r['summary'], 'at' => substr((string) $r['created_at'], 0, 10)]; }
+        foreach ($pdo->query("SELECT summary, created_at FROM change_log WHERE entity_type='meta' AND summary LIKE 'Fusion de l''arbre%' ORDER BY id DESC LIMIT 20") as $r) { $out['merges'][] = ['label' => (string) $r['summary'], 'at' => jour_note((string) $r['created_at'])]; }
     } catch (Throwable $_) {}
     return $out;
 }
@@ -110,7 +111,7 @@ function bis_list(PDO $pdo, bool $withIds = false): array
             foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) {
                 $ln = trim((string) $p['last_name']); $k = mb_strtoupper($ln);
                 if ($k !== '') { $names[$k] = ($names[$k] ?? 0) + 1; }
-                $created[] = substr((string) $p['created_at'], 0, 10);
+                $created[] = jour_note((string) $p['created_at']);
                 if ($p['gedcom_id'] !== '') { $gedcom++; }
                 if (count($sample) < 6) { $sample[] = ['id' => (int) $p['id'], 'name' => trim($p['first_name'] . ' ' . mb_strtoupper($ln)) ?: 'Personne sans nom', 'gender' => (string) $p['gender']]; }
             }

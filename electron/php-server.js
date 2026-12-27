@@ -459,6 +459,7 @@ class PhpServer extends EventEmitter {
     const o = this.o;
     const env = {
       ...process.env,
+      LCNDA_FUSEAU: process.env.LCNDA_FUSEAU || Intl.DateTimeFormat().resolvedOptions().timeZone || '', // « aujourd'hui » à l'heure de l'ordinateur (lib/date_ici.php)
       GENEALOGY_DATA_DIR: o.dataDir,
       GENEALOGY_MEDIA_DIR: o.mediaDir,
       GENEALOGY_SESSION_DIR: o.sessionDir,

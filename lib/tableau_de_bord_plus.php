@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏠 Tableau de bord — les calculs en plus (écran : assets/js/app-tableau-de-bord.js) :
@@ -42,7 +43,7 @@ function dashplus_totals(PDO $pdo): array
 function dashplus_growth(PDO $pdo, int $months): array
 {
     $months = max(3, min(60, $months));
-    $now = new DateTimeImmutable('now');
+    $now = jour_ici();
     $out = [];
     for ($i = $months - 1; $i >= 0; $i--) {
         $start = $now->modify("first day of -{$i} month")->format('Y-m-01');

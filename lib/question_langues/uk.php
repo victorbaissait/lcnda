@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌐 « Poser une question » en ukrainien (mode d'emploi : LISEZMOI.md).
@@ -124,7 +125,7 @@ $prepare = static function (string $q, callable $isName) use ($numbers, $kin): s
     // « скільки років тому помер X? » → « коли » ; « понад 100 років тому » → « до 1926 »
     $q = $re('/(?<![\p{L}])скільки\s+років\s+тому(?![\p{L}])/iu', 'коли', $q);
     $q = $re('/(?<![\p{L}])(понад|більше|більш|щонайменше|не\s+менше|менше|менш|близько|приблизно|майже)(?:\s+(?:ніж|як|за))?\s+(\d{1,3})\s+(?:років|роки|рік|літ)\s+тому(?![\p{L}])/iu', static function ($m) {
-        $w = mb_strtolower($m[1]); $y = (int) date('Y') - (int) $m[2];
+        $w = mb_strtolower($m[1]); $y = (int) date_ici('Y') - (int) $m[2];
         return (str_starts_with($w, 'менш') ? 'після ' : (in_array($w, ['близько', 'приблизно', 'майже'], true) ? 'близько ' : 'до ')) . $y;
     }, $q);
     // « на початку XX століття » : le moteur prend tout le siècle et le dit (« je n'ai pas tenu compte de : « початку » », sans « à » devant)

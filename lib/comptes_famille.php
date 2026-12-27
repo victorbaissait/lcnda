@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 👪 Le site familial, partie MAISON (maquette validée docs/design/site-familial-comptes.html).
@@ -523,7 +524,7 @@ function fc_journal_add(PDO $pdo, ?array $a, string $kind, int $pid = 0, string 
 function fc_visit(PDO $pdo, array $a): void
 {
     if (fc_settings($pdo)['visites'] !== 'oui') { return; }
-    $day = date('Y-m-d', fc_now());
+    $day = date_ici('Y-m-d', fc_now());
     $s = $pdo->prepare("UPDATE fc_journal SET n=n+1, ts=? WHERE account_id=? AND kind='visite' AND day=?"); $s->execute([fc_now(), (int) $a['id'], $day]);
     if ($s->rowCount() === 0) {
         $pdo->prepare("INSERT INTO fc_journal(ts, account_id, account_name, device_name, kind, day, n) VALUES(?,?,?,?, 'visite', ?, 1)")
@@ -1196,7 +1197,7 @@ function fc_apply(PDO $pdo, array $prop, array $o, string $who): array
             $text = array_key_exists('value', $o) ? fc_text($o['value'], 4000) : (string) ($new['text'] ?? '');
             if ($text === '') { throw new FcRefuse('Le texte est vide.'); }
             $title = i18n_t('Souvenir de {who}', ['who' => (string) $prop['account_name']]);
-            $body = htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '<br><br><em>— ' . htmlspecialchars((string) $prop['account_name'] . ', ' . date('d/m/Y', (int) $prop['created_ts'] ?: fc_now()), ENT_QUOTES, 'UTF-8') . '</em>';
+            $body = htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '<br><br><em>— ' . htmlspecialchars((string) $prop['account_name'] . ', ' . date_ici('d/m/Y', (int) $prop['created_ts'] ?: fc_now()), ENT_QUOTES, 'UTF-8') . '</em>';
             $pdo->prepare("INSERT INTO notes(entity_type, entity_id, title, body, created_at, updated_at) VALUES('person',?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)")->execute([$pid, $title, str_replace("\n", '<br>', $body)]);
             $ops[] = ['t' => 'ins', 'table' => 'notes', 'id' => (int) $pdo->lastInsertId()];
             log_change($pdo, 'note', (int) $pdo->lastInsertId(), 'create', $note('👪 ' . $title));

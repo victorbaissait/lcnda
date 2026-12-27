@@ -50,7 +50,7 @@
 .ep-layerlist li.is-hidden .ep-ln { opacity: .5; }
 .ep-ln { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ep-exportline { font-size: 12.5px; margin: 4px 0 0; }
-.ep-pill { position: absolute; top: 4px; right: 4px; z-index: 2; font: 700 11px system-ui, sans-serif; background: var(--blue-bright, #055dff); color: #fff; padding: 1px 6px; border-radius: 9px; pointer-events: none; }
+.ep-pill { position: absolute; top: 4px; right: 4px; z-index: 2; font: 700 11px system-ui, sans-serif; background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); padding: 1px 6px; border-radius: 9px; pointer-events: none; }
 .ep-pill-host { position: relative; }
 .ep-tabs { position: sticky; top: -10px; z-index: 2; background: var(--card-bg, #fff); margin-bottom: 8px; }
 .ep-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -64,7 +64,7 @@
 .ep-qh { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; border: 0; color: inherit; font: inherit; padding: 8px 10px; cursor: pointer; flex-wrap: wrap; }
 .ep-qn { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--paper, #fbfbfb); border: 1px solid var(--line-color, #d6d6d6); font-size: 12px; font-weight: 700; }
 .ep-q.is-done .ep-qn { background: #1a7f37; color: #fff; border-color: #1a7f37; }
-.ep-q.is-open .ep-qn { background: var(--blue-bright, #055dff); color: #fff; border-color: var(--blue-bright, #055dff); }
+.ep-q.is-open .ep-qn { background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); border-color: var(--blue-bright, #055dff); }
 .ep-qt { font-weight: 700; flex: 1 1 150px; }
 .ep-qs-sum { color: var(--muted, #6d6d6d); font-size: 12px; flex-basis: 100%; padding-left: 30px; }
 .ep-qb { padding: 0 10px 10px; display: grid; gap: 8px; }
@@ -78,7 +78,7 @@
 .ep-clue { display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; border: var(--line); cursor: pointer; }
 .ep-clue.is-flash { box-shadow: 0 0 0 3px var(--blue-soft, #eaf2ff); }
 .ep-clues.is-mini .ep-clue { padding: 4px 6px; }
-.ep-cnum { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bright, #055dff); color: #fff; font: 700 12px system-ui, sans-serif; }
+.ep-cnum { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); font: 700 12px system-ui, sans-serif; }
 .ep-cbody { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ep-cbody small { font-size: 12px; }
 .ep-clue.is-refuted .ep-cbody b { text-decoration: line-through; opacity: .7; }
@@ -217,7 +217,7 @@
 .ep-tabs > button.is-temp { font-style: italic; }
 .ep-tabs-more { flex: 0 0 auto; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 10px; border: 2px solid var(--ui-ink); border-left: 0; border-radius: 0; box-shadow: none; background: var(--ui-bg); color: var(--ui-ink); font: 700 16px/1 system-ui, sans-serif; cursor: pointer; }
 .ep-tabs-more:hover, .ep-tabs-more:focus-visible { background: var(--ui-soft); }
-.ep-tabs-more small { font: 700 11px/1.3 system-ui, sans-serif; padding: 0 4px; background: var(--ui-blue); color: #fff; }
+.ep-tabs-more small { font: 700 11px/1.3 system-ui, sans-serif; padding: 0 4px; background: var(--ui-blue); color: var(--on-blue-bright, #fff); }
 @media (max-width: 760px) { .ep-tabbar { position: static; } }
 
 /* ─── 🎚️ Mieux voir (le panneau de l'atelier, ext.txView) dans la barre de l'image ─── */

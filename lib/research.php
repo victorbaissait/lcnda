@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Aide à la recherche : estimation des dates manquantes et implexe.
@@ -404,7 +405,7 @@ function research_progress_data(PDO $pdo): array
         $upload->closeCursor();
         $edited = $pdo->prepare("SELECT count(DISTINCT entity_id) FROM change_log WHERE entity_type='person' AND action NOT IN ('create','delete','lock','unlock') AND created_at>=? AND created_at<?");
         $edited->execute([$from, $to]); $editedPeople = (int) $edited->fetchColumn(); $edited->closeCursor();
-        $days = $pdo->prepare('SELECT count(DISTINCT substr(created_at,1,10)) FROM change_log WHERE created_at>=? AND created_at<?');
+        $days = $pdo->prepare("SELECT count(DISTINCT date(created_at,'localtime')) FROM change_log WHERE created_at>=? AND created_at<?");
         $days->execute([$from, $to]); $workDays = (int) $days->fetchColumn(); $days->closeCursor();
         $closed = static function (string $table) use ($pdo, $from, $to): int {
             try { $s = $pdo->prepare("SELECT count(*) FROM {$table} WHERE status='closed' AND updated_at>=? AND updated_at<?"); $s->execute([$from, $to]); return (int) $s->fetchColumn(); } catch (Throwable) { return 0; }
@@ -423,7 +424,7 @@ function research_progress_data(PDO $pdo): array
             'work_days' => $workDays,
         ];
     };
-    $now = new DateTimeImmutable('now');
+    $now = jour_ici();
     $monthStart = $now->format('Y-m-01');
     $nextMonth = $now->modify('first day of next month')->format('Y-m-01');
     $yearStart = $now->format('Y-01-01');

@@ -195,7 +195,7 @@
         } else if (c.view === 'day') {
             const dk = dayKey(), dateF = (d.fields || []).find(f => f.type === 'date');
             const today = dateF ? all.filter(r => String(r[dateF.key] || '').slice(5, 10) === dk) : [];
-            const seed = Number(new Date().toISOString().slice(0, 10).replace(/-/g, '')), pick = today.length ? today : [all[seed % all.length]];
+            const seed = Number(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10).replace(/-/g, '')), pick = today.length ? today : [all[seed % all.length]];
             body = `<p class="atd-daylab">${esc(today.length ? T('📅 Ce jour-là') : T('🎲 La ligne du jour'))}</p><ul class="atd-rows">${pick.slice(0, n).map(r => rowLi(d, r, idx(r) >= 0 ? idx(r) : 0)).join('')}</ul>`;
         } else if (c.view === 'ticker') {
             body = `<div class="atd-ticker" data-atd-ticker><button type="button" class="icon-button" data-atd-tick="-1" aria-label="${esc(T('Précédente'))}">‹</button><ul class="atd-rows">${rows.map((r, i) => rowLi(d, r, idx(r)).replace('<li class="', `<li ${i ? 'hidden ' : ''}class="`)).join('')}</ul><button type="button" class="icon-button" data-atd-tick="1" aria-label="${esc(T('Suivante'))}">›</button></div>${moreLine}`;
@@ -388,7 +388,7 @@
             if (mode === 'rows' && !rows.length) throw new Error(T('Coche au moins une ligne, ou garde toute la liste filtrée.'));
             const label = mode === 'rows' && rows.length === 1 ? `${rows[0].t} — ${T(d.label)}` : [T(d.label), cur.ask && !cur.src ? `« ${cur.ask} »` : filtersText(cur)].filter(Boolean).join(' · ');
             const extra = mode === 'rows' ? T('Lignes gardées : {n}', {n: rows.length}) : T('Toute la liste filtrée · lignes : {n}', {n: nf(r.total)});
-            return {key: d.id, label: label.slice(0, 290), extra, ds: {list: d.id, label: T(d.label), icon: d.icon || '📋', source: d.source || '', url: okUrl(d.sourceUrl), cfg: {...cur, src: cur.src || d.id, ask: cur.src ? '' : cur.ask}, mode, rows, total: r.total, at: new Date().toISOString().slice(0, 10)}};
+            return {key: d.id, label: label.slice(0, 290), extra, ds: {list: d.id, label: T(d.label), icon: d.icon || '📋', source: d.source || '', url: okUrl(d.sourceUrl), cfg: {...cur, src: cur.src || d.id, ask: cur.src ? '' : cur.ask}, mode, rows, total: r.total, at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}};
         };
         const api = {read, collect, root}; host._atd = api; return api;
     }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏛 Cet acte est-il en ligne aux archives ? (maquette validée : docs/design/archives-en-ligne.html ; interface :
@@ -163,7 +164,7 @@ function ad_limit_raw(PDO $pdo, string $dept, string $key, string $commune = '')
         elseif ($v === 'limit') { $lim['until'] = $y; $lim['confirmed'] = $y; if ((string) $c['url'] !== '') { $lim['source'] = (string) $c['url']; } }
         else { continue; } // « pas trouvé dans le registre » : la limite ne bouge pas
         if ($lim['origin'] === 'lcnda') { $lim['origin'] = 'moi'; }
-        $lim['mine'][] = ['id' => (int) $c['id'], 'verdict' => $v, 'year' => $y, 'commune' => (string) $c['commune_label'], 'about' => (string) $c['about'], 'date' => substr((string) $c['created_at'], 0, 10)];
+        $lim['mine'][] = ['id' => (int) $c['id'], 'verdict' => $v, 'year' => $y, 'commune' => (string) $c['commune_label'], 'about' => (string) $c['about'], 'date' => jour_note((string) $c['created_at'])];
     }
     return $lim;
 }
@@ -217,7 +218,7 @@ function ad_place_info(string $place, string $county, string $countryRaw, string
  */
 function ad_status(PDO $pdo, array $e, ?string $today = null): array
 {
-    $today = $today ?: date('Y-m-d');
+    $today = $today ?: date_ici('Y-m-d');
     $nowY = (int) substr($today, 0, 4);
     $tag = (string) ($e['tag'] ?? '');
     $out = ['event_id' => (int) ($e['id'] ?? 0), 'tag' => $tag, 'status' => 'verify', 'reason' => '', 'key' => '', 'dept' => null, 'range' => null, 'limit' => null,
@@ -329,7 +330,7 @@ function ad_counts(PDO $pdo, bool $sosaOnly = false, ?string $today = null): arr
     // 🐘 gardé tant que les actes, les lieux, les liens et les corrections ne changent pas (le jour compte : 75 ans, 100 ans)
     $cfg = ad_config_path();
     return calc_cached($pdo, 'ad_counts' . ($sosaOnly ? '_sosa' : ''), ['events', 'event_types', 'places', 'source_links', 'media_links', 'persons', 'families', 'family_children', 'archives_dispo_corr'],
-        [date('Y-m-d'), $cfg, is_file($cfg) ? filemtime($cfg) . ':' . filesize($cfg) : '-'], static fn() => ad_counts_raw($pdo, $sosaOnly, null));
+        [date_ici('Y-m-d'), $cfg, is_file($cfg) ? filemtime($cfg) . ':' . filesize($cfg) : '-'], static fn() => ad_counts_raw($pdo, $sosaOnly, null));
 }
 function ad_counts_raw(PDO $pdo, bool $sosaOnly = false, ?string $today = null): array
 {
@@ -352,7 +353,7 @@ function ad_counts_raw(PDO $pdo, bool $sosaOnly = false, ?string $today = null):
     $n = ['online' => 0, 'maybe' => 0, 'ask' => 0, 'restricted' => 0, 'verify' => 0];
     $todo = ['N' => 0, 'M' => 0, 'D' => 0, 'B' => 0, 'S' => 0];
     $ids = [];
-    $today = $today ?: date('Y-m-d');
+    $today = $today ?: date_ici('Y-m-d');
     foreach (ad_event_rows($pdo, $where) as $r) {
         if (!empty($r['linked'])) { continue; } // un acte déjà lié à une source ou à un média ne compte nulle part
         $s = ad_status($pdo, $r, $today);
@@ -379,7 +380,7 @@ function ad_table(PDO $pdo): array
         $rows[] = ['code' => (string) $code, 'name' => $d['name'], 'site' => $c['site'] ?? '', 'note' => $c['note'] ?? '', 'acts' => $acts];
     }
     $mine = array_map(static fn($c) => ['id' => (int) $c['id'], 'dept' => (string) $c['dept_code'], 'act' => (string) $c['act_key'], 'commune' => (string) $c['commune_label'], 'verdict' => (string) $c['verdict'],
-        'year' => (int) $c['year'], 'url' => (string) $c['url'], 'about' => (string) $c['about'], 'date' => substr((string) $c['created_at'], 0, 10)], ad_corrections($pdo));
+        'year' => (int) $c['year'], 'url' => (string) $c['url'], 'about' => (string) $c['about'], 'date' => jour_note((string) $c['created_at'])], ad_corrections($pdo));
     return ['rows' => $rows, 'mine' => $mine, 'generated' => $cfg['generated'], 'present' => $cfg['present'], 'note' => $cfg['note'], 'acts' => AD_ACTS, 'who' => AD_WHO, 'legifrance' => AD_LEGI];
 }
 
@@ -405,7 +406,7 @@ function ad_write(PDO $pdo, array $in): array
         $url = ad_url((string) ($in['url'] ?? ''));
         if (!function_exists('gaps_departments') || !isset(gaps_departments()[$dept])) { throw new LcndaBadInput('Département inconnu.'); }
         if (!isset(AD_ACTS[$act])) { throw new LcndaBadInput('Type d’acte inconnu.'); }
-        if ($year < 1500 || $year > (int) date('Y')) { throw new LcndaBadInput('Année incorrecte.'); }
+        if ($year < 1500 || $year > (int) date_ici('Y')) { throw new LcndaBadInput('Année incorrecte.'); }
         if ($url === '') { throw new LcndaBadInput('L’adresse de la page qui le dit est obligatoire.'); }
         $pdo->prepare("INSERT INTO archives_dispo_corr(dept_code, act_key, verdict, year, url, about) VALUES(?,?,'limit',?,?,?)")->execute([$dept, $act, $year, $url, mb_substr((string) ($in['about'] ?? ''), 0, 200)]);
         return ['ok' => true, 'id' => (int) $pdo->lastInsertId()];

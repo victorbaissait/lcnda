@@ -862,7 +862,7 @@
                     const images = {}; if (this.images.length > 1) this.images.forEach(im => { if (f.elements[`img_${im.id}`]?.checked) images[im.id] = c.images?.[im.id] === 'check' ? 'check' : 'yes'; }); else if (this.img) images[this.img.id] = 'yes';
                     const lang = v.lang || (f.elements.lang && !v.lang ? (ext.enquetePhotoAides?.guessLang?.(v.text)?.lang ? T(ext.enquetePhotoAides.guessLang(v.text).lang) : '') : '');
                     const body = {id: c.id || 0, inquiry_id: this.inq.id, text: v.text, kind: v.kind, certainty: f.elements.certainty?.value || c.certainty, why: v.why, date_from: v.date_from || null, date_to: v.date_to || null,
-                        place_id: Number(v.place_id) || null, url: v.url, images, source: c.source || 'moi', shape_id: c.shape_id || '', lang: lang || c.lang || '', data: c.data || {}, consulted_at: c.consulted_at || (c.url !== v.url && v.url ? new Date().toISOString().slice(0, 10) : c.consulted_at || ''), confirmed: c.confirmed ? 1 : 0};
+                        place_id: Number(v.place_id) || null, url: v.url, images, source: c.source || 'moi', shape_id: c.shape_id || '', lang: lang || c.lang || '', data: c.data || {}, consulted_at: c.consulted_at || (c.url !== v.url && v.url ? new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : c.consulted_at || ''), confirmed: c.confirmed ? 1 : 0};
                     const r = await post('clue_save', body);
                     if (isNew) this.inq.clues = [...this.clues, r.clue]; else Object.assign(this.clues.find(x => x.id === c.id) || {}, r.clue);
                     onSaved?.(r.clue); this.renderSide(); this.refreshCount();

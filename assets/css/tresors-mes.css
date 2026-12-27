@@ -17,7 +17,7 @@
 .tm-seg { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--ink); background: var(--card-bg); max-width: 100%; }
 .tm-seg > button { font: inherit; font-size: 12px; padding: 4px 9px; border: 0; border-right: 1px solid var(--line-color); background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
 .tm-seg > button:last-child { border-right: 0; }
-.tm-seg > button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.tm-seg > button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
 .tm-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border: 2px solid var(--ink); background: var(--card-bg); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
 .tm-pill.is-on, .tm-pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .tm-pill.is-add { border-style: dashed; color: var(--blue); }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧾 Tableur (interface : assets/js/heritage-tableur.js ; moteur commun : assets/js/app-tableur-engine.js) :
@@ -213,7 +214,7 @@ function save_workbook_version(PDO $pdo, array $data): array
     [$clean, $info] = workbook_check($data['data'] ?? null);
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
     if ($json === false || strlen($json) > WORKBOOK_MAX) { throw new LcndaBadInput('Version trop lourde.'); }
-    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: (empty($data['auto']) ? 'Version du ' . date('d/m/Y à H:i') : 'Enregistrement automatique');
+    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: (empty($data['auto']) ? 'Version du ' . date_ici('d/m/Y à H:i') : 'Enregistrement automatique');
     $keepId = safe_int($data['restore_id'] ?? 0); $at = (string) ($data['created_at'] ?? '');
     $at = preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/', $at) ? str_replace('T', ' ', $at) : null;
     if ($keepId > 0) { $u = $pdo->prepare('SELECT 1 FROM workbook_versions WHERE id=?'); $u->execute([$keepId]); if ($u->fetchColumn()) { $keepId = 0; } }

@@ -166,7 +166,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await showFrame('a8'); await page.click('[data-lcd-sec="a8"] [data-lcd-v="avant"]'); await page.waitForTimeout(1500);
             assert.deepEqual(await lcAttrs(page), {});
         });
-        const toutApp = async () => { await page.evaluate(() => [...document.querySelectorAll('#workspace .segmented button, #workspace [role=tab]')].find(b => /Toute l/.test(b.textContent))?.click()); await page.waitForTimeout(1500); };
+        const toutApp = async () => { await page.waitForFunction(() => [...document.querySelectorAll('#workspace .segmented button, #workspace [role=tab]')].some(b => /Toute l/.test(b.textContent)), null, {timeout: 30000}).catch(() => {}); await page.evaluate(() => [...document.querySelectorAll('#workspace .segmented button, #workspace [role=tab]')].find(b => /Toute l/.test(b.textContent))?.click()); await page.waitForTimeout(1500); };
         await t('Accessibilité : une case pose sa classe, gardée ; ↺ Remettre comme au départ l’enlève sans question', async () => {
             await go(page, '#maintenance/accessibilite', 2600); await toutApp();
             await page.click('#workspace label:has-text("Liens toujours soulignés") input', {force: true}); await page.waitForTimeout(600);

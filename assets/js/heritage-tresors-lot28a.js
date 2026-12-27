@@ -376,7 +376,7 @@
     Q.BIG = new Set([25, 50, 60, 70]);
     /** les couples mariés qu'on peut montrer, avec les noces fêtées ensemble et le prochain grand anniversaire de leur mariage */
     Q.weddings = (T, tr, now = new Date()) => {
-        const yNow = now.getFullYear(), today = now.toISOString().slice(0, 10);
+        const yNow = now.getFullYear(), today = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         return tr.families.filter(f => f.my && f.a && f.b && H().safe(tr.byId.get(f.a)) && H().safe(tr.byId.get(f.b))).map(f => {
             const a = tr.byId.get(f.a), b = tr.byId.get(f.b), together = a.dy && b.dy ? Math.min(a.dy, b.dy) - f.my : null;
             const reached = together != null ? Q.NOCES.filter(([n]) => n <= together).map(([n, l]) => ({n, label: i18n(l), y: f.my + n, big: Q.BIG.has(n)})) : [];

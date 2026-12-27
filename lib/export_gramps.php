@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⤓ Vers Gramps : fichier .gramps (XML Gramps 1.7.1 gzippé, lu par Gramps 5.1 et 5.2), valide selon le schéma RELAX NG de
@@ -64,7 +65,7 @@ function export_gramps(PDO $pdo, ?array &$capture = null): void
     $w->startElement('database');
     $w->writeAttribute('xmlns', 'http://gramps-project.org/xml/1.7.1/');
     $w->startElement('header');
-    $el('created', null, ['date' => date('Y-m-d'), 'version' => '5.1.6']);
+    $el('created', null, ['date' => date_ici('Y-m-d'), 'version' => '5.1.6']);
     $w->startElement('researcher'); $el('resname', 'LCNDA (Le Carnet numérique des ancêtres)'); $w->endElement();
     $w->endElement();
 

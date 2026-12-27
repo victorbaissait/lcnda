@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🔒 Avant qu'un texte ou un document parte vers un service en ligne (🤖 IA, traduction, relecture, lecture d'actes, recherche, message) :
  * une personne vivante, peut-être vivante ou confidentielle y est-elle ? Une seule réponse pour tous les services : la règle du site et
@@ -65,7 +66,7 @@ function envoi_fiche(PDO $pdo, int $pid): string
         $memo[spl_object_id($pdo)] ??= calc_cached($pdo, 'annees-estimees', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [], $years, true, true);
         $born = $memo[spl_object_id($pdo)][$pid] ?? null;
     }
-    return $born !== null && (int) $born < (int) date('Y') - VIVANTS_AGE ? '' : 'living';
+    return $born !== null && (int) $born < (int) date_ici('Y') - VIVANTS_AGE ? '' : 'living';
 }
 
 /** toutes les fiches d'un document : reliées (fiche, événement, couple), visage repéré, portrait */

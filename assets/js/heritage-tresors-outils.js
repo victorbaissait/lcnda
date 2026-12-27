@@ -81,7 +81,7 @@
         });
         return out.sort((a, b) => (b.months ?? 0) - (a.months ?? 0));
     }
-    const isoIn = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };
+    const isoIn = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
     function remindDialog(T, title, notes) {
         ext.openDialog({eyebrow: i18n('RAPPEL DE RECHERCHE'), title: i18n('⏰ Me le rappeler'), submitLabel: i18n('Créer le rappel'), body: `<div class="form-grid"><label class="span-2">${i18n('Le rappel')}<input name="title" maxlength="200" value="${T.esc(title)}"></label>
             <label>${i18n('Le', {ctx: 'date'})}<input type="date" name="due" value="${isoIn(1)}"></label><label>${i18n('Dans')}<select name="in"><option value="">—</option><option value="1">${i18n('{n} mois', {n: '1'})}</option><option value="3">${i18n('{n} mois', {n: '3'})}</option><option value="6">${i18n('{n} mois', {n: '6'})}</option><option value="12">${i18n('{n} an', {n: '1'})}</option></select></label>

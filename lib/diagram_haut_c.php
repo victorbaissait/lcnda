@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 🛰 Diagrammes « vus d'en haut », lot C (assets/js/heritage-diagram-haut-c.js) : les deux demandes faites sur un clic.
@@ -47,7 +48,7 @@ function dhc_maisons_calc(float $lat, float $lon, int $m): array
         if (!$c || !in_array($g['type'] ?? '', ['Polygon', 'MultiPolygon'], true)) { continue; }
         $nature = mb_strtolower((string) ($p['nature'] ?? '')); $usage = mb_strtolower((string) ($p['usage_1'] ?? ''));
         $k = preg_match('/[eé]glise|chapelle/u', $nature) ? 'e' : ($usage === 'agricole' ? 'a' : ($usage === 'annexe' ? 'l' : 'm'));
-        $an = preg_match('/^(\d{4})/', (string) ($p['date_d_apparition'] ?? ''), $x) && (int) $x[1] >= 1000 && (int) $x[1] <= (int) date('Y') ? (int) $x[1] : 0;
+        $an = preg_match('/^(\d{4})/', (string) ($p['date_d_apparition'] ?? ''), $x) && (int) $x[1] >= 1000 && (int) $x[1] <= (int) date_ici('Y') ? (int) $x[1] : 0;
         foreach ($g['type'] === 'Polygon' ? [$c] : $c as $po) {
             $o = []; foreach (array_slice(is_array($po[0] ?? null) ? $po[0] : [], 0, DHC_POINTS) as $v) { if (is_array($v) && is_numeric($v[0] ?? null) && is_numeric($v[1] ?? null)) { $o[] = round((float) $v[0], 6); $o[] = round((float) $v[1], 6); } }
             if (count($o) >= 6) { $items[] = [$k, $an, $o]; }

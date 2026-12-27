@@ -79,7 +79,7 @@ html.is-desk-view .dashboard-widget-tools{display:none!important}
 html.is-desk-view .desk-bar{position:fixed;inset:0 0 auto 0;height:30px;z-index:2147483000;display:flex;align-items:center;gap:4px;padding:0 4px 0 10px;background:var(--card-bg,#fff);color:var(--ink,#111);border-bottom:2px solid var(--ink,#111);-webkit-app-region:drag;user-select:none;cursor:move;font:700 12px/1 system-ui,sans-serif}
 html.is-desk-view .desk-bar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.is-desk-view .desk-bar button{-webkit-app-region:no-drag;border:0;background:none;color:inherit;font-size:16px;width:28px;height:26px;cursor:pointer}
-html.is-desk-view .desk-bar button:hover,html.is-desk-view .desk-bar button:focus-visible{background:var(--blue-bright,#055dff);color:#fff;outline:0}
+html.is-desk-view .desk-bar button:hover,html.is-desk-view .desk-bar button:focus-visible{background:var(--blue-bright,#055dff);color:var(--on-blue-bright,#fff);outline:0}
 html.is-desk-view .desk-empty{position:fixed;inset:30px 0 0 0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--muted,#5b6270);font:14px/1.4 system-ui,sans-serif}`;
     const st = document.createElement('style'); st.textContent = css; (document.head || html).appendChild(st);
 

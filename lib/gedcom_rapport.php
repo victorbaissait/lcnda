@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔎 Rapports GEDCOM : ce qui est perdu, ce qui s'est bien passé (export et import, 5.5.1 et 7).
@@ -529,7 +530,7 @@ function gedcom_report_text(array $r): string
     $o = [];
     $isExport = ($r['kind'] ?? '') === 'export';
     $o[] = $isExport ? i18n_t('Rapport d’export GEDCOM {v} — LCNDA', ['v' => $r['version'] ?? '']) : i18n_t('Rapport d’import GEDCOM {v} — LCNDA', ['v' => $r['version'] ?? '']);
-    $o[] = date('Y-m-d H:i');
+    $o[] = date_ici('Y-m-d H:i');
     $o[] = '';
     $o[] = '== ' . i18n_t('Ce qui s’est bien passé') . ' ==';
     foreach ($r['rows'] ?? [] as $row) {
@@ -575,7 +576,7 @@ function gedcom_rapport_export(PDO $pdo): never
     $r['text'] = gedcom_report_text($r);
     if (($_GET['format'] ?? '') === 'txt') {
         header('Content-Type: text/plain; charset=utf-8');
-        header('Content-Disposition: attachment; filename="rapport-export-gedcom-' . date('Ymd-His') . '.txt"');
+        header('Content-Disposition: attachment; filename="rapport-export-gedcom-' . date_ici('Ymd-His') . '.txt"');
         echo $r['text'];
         exit;
     }

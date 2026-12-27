@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 require_once __DIR__ . '/dates_deux_chiffres.php';
 
 /**
@@ -267,7 +268,7 @@ function controle_compute(PDO $pdo, array $th): array
     };
     $fpOf = static fn(array ...$ds) => md5(implode('|', array_map(static fn($d) => $d ? ($d['e'] . '=' . $d['t']) : '-', $ds)));
     $dt = static fn(?array $d, string $label, int $pid = 0) => $d ? ['label' => $label, 'text' => $d['t'], 'y' => $d['y'], 'j' => $d['j'], 'event_id' => $d['e'], 'person_id' => $pid] : null;
-    $current = (int) date('Y');
+    $current = (int) date_ici('Y');
 
     // ═══ 📅 DATES ═══
     // 1. une date qui n'existe pas (31 février, 31 avril, mois 13…), calendrier grégorien ou julien

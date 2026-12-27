@@ -34,7 +34,7 @@
     const LANGS = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski'], ['nl', 'Nederlands']];
     const LNAME = Object.fromEntries(LANGS);
     const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : d);
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const F = (label, html, note = '') => `<label class="avb-f"><span>${esc(i18n(label))}</span>${html}${note ? `<small class="avb-note">${esc(i18n(note))}</small>` : ''}</label>`;
     const CB = (name, label, on, extra = '') => `<label class="checkbox-line"><input type="checkbox" name="${name}"${on ? ' checked' : ''}${extra}> ${esc(i18n(label))}</label>`;
     /** une case ronde empilée : « ✓ avantage · ✗ inconvénient » */
@@ -398,7 +398,7 @@
         const add = d0?.added ?? 0, del = d0?.removed ?? 0;
         const moved = dr.base && dr.base !== hash(p.html);
         ext.openDialog({eyebrow: i18n('MON SITE WEB'), title: i18n('🤝 Brouillon de « {p} »', {p: p.name}), wide: true, submitLabel: i18n('✓ Accepter le brouillon'),
-            body: `<div class="avb"><p>${esc(i18n('Écrit par {a}', {a: dr.author || i18n('(sans nom)')}))}${dr.at ? ' · ' + esc(dr.at.slice(0, 10)) : ''}</p>
+            body: `<div class="avb"><p>${esc(i18n('Écrit par {a}', {a: dr.author || i18n('(sans nom)')}))}${dr.at ? ' · ' + esc(window.LCNDA_I18N.jourIci(dr.at)) : ''}</p>
                 ${dr.comment ? `<blockquote class="avb-quote">${esc(dr.comment)}</blockquote>` : ''}
                 ${moved ? UI().notice('warn', esc(i18n('La page a changé ici depuis l’envoi du brouillon : accepter remplace aussi ces changements (↶ Annuler reste possible).'))) : ''}
                 ${d0 && c.diffHtml ? `<details class="sw-vdiff" open><summary>${esc(p.name)} · <span class="sw-add">+${add}</span> <span class="sw-del">−${del}</span></summary><div class="sw-vdl-box">${c.diffHtml(d0)}</div></details>` : ''}
@@ -476,7 +476,7 @@
     function journalHtml(st) {
         const J = st.journal || []; if (!J.length) return `<p class="avb-note">${esc(i18n('Pas encore de publication.'))}</p>`;
         const NAME = {netlify: 'Netlify', github: 'GitHub Pages', ftps: i18n('FTP sécurisé'), webdav: 'WebDAV', sftp: 'SFTP'};
-        return `<p class="avb-note">${esc(i18n('Seuls les fichiers changés partent ; ceux qui ont disparu sont effacés.'))}</p><ul class="avb-list">${J.map((e, i) => `<li><b>${esc(String(e.at || '').slice(0, 16).replace('T', ' '))}</b> · ${esc(NAME[e.provider] || e.provider)} · ${esc(i18n('{s} envoyé(s) sur {t}, {r} effacé(s)', {s: e.sent ?? 0, t: e.total ?? 0, r: e.removed ?? 0}))}${e.revert_of ? ' · ↶' : ''}
+        return `<p class="avb-note">${esc(i18n('Seuls les fichiers changés partent ; ceux qui ont disparu sont effacés.'))}</p><ul class="avb-list">${J.map((e, i) => `<li><b>${esc(window.LCNDA_I18N.heureIci(e.at))}</b> · ${esc(NAME[e.provider] || e.provider)} · ${esc(i18n('{s} envoyé(s) sur {t}, {r} effacé(s)', {s: e.sent ?? 0, t: e.total ?? 0, r: e.removed ?? 0}))}${e.revert_of ? ' · ↶' : ''}
             ${i > 0 && e.snap ? `<button type="button" class="link-button" data-avb-revert="${esc(e.n)}" data-avb-prov="${esc(e.provider)}">↶ ${esc(i18n('revenir à cette publication'))}</button>` : ''}</li>`).join('')}</ul>${J.length > 1 && J[1].snap ? `<button type="button" class="button small secondary" data-avb-revert="${esc(J[1].n)}" data-avb-prov="${esc(J[1].provider)}">↶ ${esc(i18n('Revenir à la publication d’avant'))}</button>` : ''}`;
     }
     function pubOpen(d, st, ed) {

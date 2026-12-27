@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⤓ Exports « réseau » (Réglages → Export → « ⤓ Vers d'autres logiciels et sites », interface : assets/js/heritage-echanges.js) :
@@ -269,7 +270,7 @@ function export_obsidian(PDO $pdo): never
         $files['Lieux/' . $plname[$id] . '.md'] = implode("\n", $md);
     }
     // la note d'accueil
-    $idx = ['---', 'tags: [genealogie]', '---', '', '# Généalogie', '', 'Exporté depuis LCNDA (Le Carnet numérique des ancêtres) le ' . date('d/m/Y') . '.', ''];
+    $idx = ['---', 'tags: [genealogie]', '---', '', '# Généalogie', '', 'Exporté depuis LCNDA (Le Carnet numérique des ancêtres) le ' . date_ici('d/m/Y') . '.', ''];
     if ($root && isset($pname[$root])) { $idx[] = 'Personne n°1 : ' . $plink($root); $idx[] = ''; }
     $idx[] = '## Personnes (' . count($pname) . ')'; $idx[] = '';
     $sorted = $pname; uasort($sorted, static fn($a, $b) => fold_cmp((string) $a, (string) $b));
@@ -284,7 +285,7 @@ function export_obsidian(PDO $pdo): never
     foreach ($files as $name => $body) { $zip->addFromString($folder . $name, rtrim($body) . "\n"); }
     $zip->close();
     $body = (string) file_get_contents($tmp); @unlink($tmp);
-    echanges_send('obsidian-genealogie-' . date('Ymd') . '.zip', 'application/zip', $body, ['X-LCNDA-Count' => (string) count($pname), 'X-LCNDA-Skipped' => (string) count($plname)]);
+    echanges_send('obsidian-genealogie-' . date_ici('Ymd') . '.zip', 'application/zip', $body, ['X-LCNDA-Count' => (string) count($pname), 'X-LCNDA-Skipped' => (string) count($plname)]);
 }
 
 // ─── 🕸 Réseau familial : GraphML et DOT ───────────────────────────────────────────────────
@@ -331,7 +332,7 @@ function export_graphml(PDO $pdo): never
         ['generation', 'node', 'int'], ['sosa', 'node', 'long'], ['sosa_all', 'node', 'string'], ['living', 'node', 'boolean'], ['relation', 'edge', 'string']];
     $x = ['<?xml version="1.0" encoding="UTF-8"?>',
         '<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">',
-        '<!-- Exporté depuis LCNDA le ' . date('d/m/Y') . ' : ' . count($g['nodes']) . ' nœuds. -->'];
+        '<!-- Exporté depuis LCNDA le ' . date_ici('d/m/Y') . ' : ' . count($g['nodes']) . ' nœuds. -->'];
     foreach ($keys as [$name, $for, $type]) { $x[] = '<key id="' . $name . '" for="' . $for . '" attr.name="' . $name . '" attr.type="' . $type . '"/>'; }
     $x[] = '<graph id="famille" edgedefault="directed">';
     foreach ($g['nodes'] as $id => $n) {
@@ -349,7 +350,7 @@ function export_graphml(PDO $pdo): never
         $x[] = '<edge id="e' . (++$i) . '" source="' . $a . '" target="' . $b . '"' . ($kind === 'spouse' ? ' directed="false"' : '') . '><data key="relation">' . $kind . '</data></edge>';
     }
     $x[] = '</graph>'; $x[] = '</graphml>';
-    echanges_send('reseau-familial-' . date('Ymd') . '.graphml', 'application/graphml+xml; charset=utf-8', implode("\n", $x) . "\n",
+    echanges_send('reseau-familial-' . date_ici('Ymd') . '.graphml', 'application/graphml+xml; charset=utf-8', implode("\n", $x) . "\n",
         ['X-LCNDA-Count' => (string) count(array_filter($g['nodes'], static fn($n) => $n['kind'] === 'person')), 'X-LCNDA-Skipped' => (string) count($g['edges'])]);
 }
 
@@ -363,7 +364,7 @@ function ech_net_dot(string $v): string
 function export_dot(PDO $pdo): never
 {
     $g = ech_net_graph($pdo);
-    $o = ['// Réseau familial exporté depuis LCNDA le ' . date('d/m/Y') . ' : dessine-le avec Graphviz (dot -Tsvg reseau.dot -o reseau.svg)',
+    $o = ['// Réseau familial exporté depuis LCNDA le ' . date_ici('d/m/Y') . ' : dessine-le avec Graphviz (dot -Tsvg reseau.dot -o reseau.svg)',
         'digraph famille {', '  graph [rankdir=TB, charset="UTF-8", fontname="Helvetica", label=' . ech_net_dot('Réseau familial') . ', labelloc=t];',
         '  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="#f2f2f2"];', '  edge [color="#666666", arrowsize=0.6];'];
     $fill = ['M' => '#dbe8f7', 'F' => '#f9dfe8', 'U' => '#eeeeee'];
@@ -384,6 +385,6 @@ function export_dot(PDO $pdo): never
         $o[] = '  ' . $a . ' -> ' . $b . ($kind === 'spouse' ? ' [dir=none, style=dashed, constraint=false, relation=spouse]' : ' [relation=' . $kind . ']') . ';';
     }
     $o[] = '}';
-    echanges_send('reseau-familial-' . date('Ymd') . '.dot', 'text/vnd.graphviz; charset=utf-8', implode("\n", $o) . "\n",
+    echanges_send('reseau-familial-' . date_ici('Ymd') . '.dot', 'text/vnd.graphviz; charset=utf-8', implode("\n", $o) . "\n",
         ['X-LCNDA-Count' => (string) count(array_filter($g['nodes'], static fn($n) => $n['kind'] === 'person')), 'X-LCNDA-Skipped' => (string) count($g['edges'])]);
 }

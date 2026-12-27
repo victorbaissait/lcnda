@@ -1,6 +1,6 @@
 /* LCNDA — ⚖️ Successoral, la suite (plus9 : assets/js/heritage-successoral-plus9.js) — maquette docs/design/succession-suite.html.
  * Bordures noires nettes, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
-:root { --sp9-ink: #000; --sp9-box: #fff; --sp9-soft: #f5f7fb; --sp9-warn: #fff6d6; --sp9-bad: #ffe4e1; --sp9-ok: #e6f6ea; --sp9-info: #e8f0ff; --sp9-acc: #055dff; --sp9-g: #1f9d4c; --sp9-r: #d1302f; }
+:root { --sp9-ink: #000; --sp9-box: #fff; --sp9-soft: #f5f7fb; --sp9-warn: #fff6d6; --sp9-bad: #ffe4e1; --sp9-ok: #e6f6ea; --sp9-info: #e8f0ff; --sp9-acc: #055dff; --sp9-g: #187a3b; --sp9-r: #d1302f; }
 :root[data-theme="dark"] { --sp9-ink: #e8ebf1; --sp9-box: #12151b; --sp9-soft: #1d2129; --sp9-warn: #3a3215; --sp9-bad: #3d1d1d; --sp9-ok: #15301f; --sp9-info: #172340; --sp9-acc: #6fa0ff; --sp9-g: #4cc27a; --sp9-r: #ff7b73; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sp9-ink: #e8ebf1; --sp9-box: #12151b; --sp9-soft: #1d2129; --sp9-warn: #3a3215; --sp9-bad: #3d1d1d; --sp9-ok: #15301f; --sp9-info: #172340; --sp9-acc: #6fa0ff; --sp9-g: #4cc27a; --sp9-r: #ff7b73; } }
 .sp9-box { border: 2px solid var(--sp9-ink); border-radius: 0; box-shadow: 4px 4px 0 var(--sp9-acc); background: var(--sp9-box); margin: 0 0 12px; min-width: 0; max-width: 100%; }
@@ -27,6 +27,7 @@
 .sp9-field input, .sp9-field select, .sp9-field textarea { max-width: 100%; min-width: 0; box-sizing: border-box; width: 100%; }
 .sp9-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; } .sp9-row .sp9-field { flex: 1 1 200px; }
 .sp9-dlg { min-width: 0; overflow-wrap: anywhere; }
+:root .sp9-paper.sp9-paper :is(h1, h2, h3, h4) { color: inherit; }
 .sp9-paper { border: 2px solid var(--sp9-ink); background: #fff; color: #111; padding: 12px; margin: 8px 0; max-width: 100%; overflow-x: auto; box-sizing: border-box; }
 .sp9-paper table { max-width: 100%; }
 .sp9-ck { list-style: none; padding-left: 0; } .sp9-ck li { margin: 2px 0; }

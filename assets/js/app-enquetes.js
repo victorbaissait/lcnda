@@ -187,7 +187,7 @@
     /* ── 🖨 rapport d'enquête : question, chronologie des pistes, recherches négatives, pièces (vignettes), conclusion ── */
     const ITEM_KIND={lead:'Piste',link:'Lien',source:'Source',document:'Document',note:'Note',event:'Événement'};
     const ITEM_STATUS={promising:'Prometteuse',closed:'Fermée / écartée',to_explore_priority:'À explorer (prioritaire)',to_explore:'À explorer (pas prioritaire)',explored:'Explorée'};
-    const frDate=s=>{const d=new Date(String(s||'').replace(' ','T'));return isNaN(d)?String(s||''):d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});};
+    const frDate=s=>{const d=new Date(window.LCNDA_I18N.jourIci(s)+'T12:00:00');return isNaN(d)?String(s||''):d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});};
     const RPT_KEYS=['question','known','documents','journal','negatives','pieces','conclusion']; // 🖨 les blocs du rapport, dans l'ordre de départ
     const FX=()=>window.LCNDA_EXT?.fiscDeces; // 🧾 les pièces et leur numéro (heritage-blocs-fisc.js)
     const pieceTxt=(t,plain=false)=>EP()?.pieceText?.(t,plain)??escapeHtml(t); // « P9 » : un lien vers la pièce
@@ -350,7 +350,7 @@
     function openNegativeDialog(id,n,reload){
         n=n||{};
         const dlg=document.createElement('dialog');dlg.className='modal enq-neg-dialog';
-        const today=new Date().toISOString().slice(0,10);
+        const today=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         dlg.innerHTML=`<form method="dialog" novalidate><div class="modal-head"><div><span class="eyebrow">${escapeHtml(i18n('ENQUÊTE'))}</span><h2>🚫 ${escapeHtml(n.id?i18n('Modifier la recherche sans résultat'):i18n('Recherche sans résultat'))}</h2></div><button type="button" class="icon-button" data-x aria-label="${escapeHtml(i18n('Fermer'))}">×</button></div>
             <div class="form-grid"><label class="span-2">${escapeHtml(i18n('Fonds ou archives'))}<input name="repository" value="${escapeHtml(n.repository||'')}" placeholder="${escapeHtml(i18n('Ex. AD de la Corrèze, registres paroissiaux de Naves'))}"></label>
             <label class="span-2">${escapeHtml(i18n('Cote'))}<input name="cote" value="${escapeHtml(n.cote||'')}" placeholder="${escapeHtml(i18n('Ex. 3 E 145/2'))}" data-enq-neg-cote></label>

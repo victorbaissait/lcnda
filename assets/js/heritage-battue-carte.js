@@ -439,7 +439,7 @@
         async function openPlayer() {
             let X; try { X = await loadExtra(id); } catch (e) { toast(e.message || String(e), 'error'); return; }
             T = timeline(X.dates); if (!T.days.length) { toast(i18n('Rien à rejouer : aucune commune n’a encore d’état ni d’annotation.')); return; }
-            T.days.push(new Date().toISOString().slice(0, 10)); T.days = [...new Set(T.days)].sort();
+            T.days.push(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)); T.days = [...new Set(T.days)].sort();
             player.hidden = false; gReplay.removeAttribute('hidden'); range.max = String(T.days.length - 1); frame = 0; paintFrame();
             player.querySelector('[data-bc-video]').hidden = !ext.diagramPerso?.recordSvgs;
             playing = true; pp.textContent = '❚❚'; pp.setAttribute('aria-label', i18n('Pause')); timer = setTimeout(tick, 700 / p.speed);
@@ -496,7 +496,7 @@
         bar.querySelector('[data-bc-planche]')?.addEventListener('click', async () => {
             const P = ext.mapPlanche; if (!P) return;
             let X = {}; try { X = await loadExtra(id); } catch (_) { /* sans dates : les fonds seulement */ }
-            const tl = timeline(X.dates || []), today = new Date().toISOString().slice(0, 10);
+            const tl = timeline(X.dates || []), today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             let days = [...new Set([...tl.days, today])].sort();
             if (days.length > 12) days = days.filter((d, i) => i === days.length - 1 || i % Math.ceil(days.length / 11) === 0);
             const kiosk = ro();

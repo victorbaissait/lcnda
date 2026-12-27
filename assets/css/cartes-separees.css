@@ -10,7 +10,7 @@
 .csep-tab { display: inline-flex; flex: 0 0 auto; border: 2px solid var(--ink, #080808); background: var(--paper, #fbfbfb); max-width: 220px; }
 .csep-tab button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; min-height: 32px; padding: 4px 9px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .csep-tab .csep-dots { padding: 4px 7px; flex: 0 0 auto; }
-.csep-tab.is-on { background: var(--blue-bright, #055dff); color: #fff; }
+.csep-tab.is-on { background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); }
 .csep-tab button:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: -3px; }
 .csep-tab.is-on button:focus-visible { outline-color: #fff; }
 .csep-pc { display: block; font-size: 12px; font-weight: 400; color: var(--muted, #6d6d6d); }

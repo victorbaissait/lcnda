@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏰 Lieux anciens d'Allemagne et d'Europe centrale (GOV, « Geschichtliches Orts-Verzeichnis », gov.genealogy.net ;
@@ -225,7 +226,7 @@ function gov_object_data(PDO $g, string $gov, ?int $y = null): array
     $seen = []; $names = array_values(array_filter($names, static function ($n) use (&$seen) { $k = $n['name'] . '|' . $n['lang'] . '|' . $n['from'] . '|' . $n['to']; if (isset($seen[$k])) { return false; } return $seen[$k] = true; }));
     $s = $g->prepare('SELECT code, y1, y2, yr FROM postal WHERE obj=?'); $s->execute([$id]);
     $postal = array_values(array_unique(array_column($s->fetchAll(), 'code')));
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     [$lat, $lon] = gov_position($g, $id);
     $t = gov_type_at($g, $id, $y);
     return ['gov' => $o['gov'], 'url' => GOV_ITEM_URL . rawurlencode((string) $o['gov']), 'lat' => $lat, 'lon' => $lon, 'coords_from_parent' => $o['lat'] === null && $lat !== null,
@@ -257,7 +258,7 @@ function gov_search(string $q, int $limit = 30): array
     $s->execute([$f, $f . "\u{10FFFF}"]);
     $byObj = [];
     foreach ($s->fetchAll() as $r) { $byObj[(int) $r['obj']][] = $r; }
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $items = [];
     foreach ($byObj as $id => $hits) {
         $o = gov_obj_by_id($g, $id); if (!$o) { continue; }
@@ -335,7 +336,7 @@ function gov_resolve(PDO $pdo, PDO $g, int $placeId): array
     if ($link !== '' && ($o = gov_obj($g, $link))) { return ['place' => $place, 'gov' => $link, 'id' => (int) $o['id'], 'how' => 'link', 'choices' => []]; }
     $c = gov_candidates($g, $place);
     if ($c && $c[0]['km'] !== null && $c[0]['km'] <= 5.0) { return ['place' => $place, 'gov' => $c[0]['gov'], 'id' => $c[0]['id'], 'how' => 'near', 'km' => round($c[0]['km'], 1), 'choices' => []]; }
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $choices = array_map(static function ($x) use ($g, $now) {
         $today = gov_chain($g, $x['id'], $now);
         return ['gov' => $x['gov'], 'type' => $x['type'], 'km' => $x['km'] === null ? null : round($x['km']), 'lat' => $x['lat'], 'lon' => $x['lon'],
@@ -411,7 +412,7 @@ function gov_place_add(PDO $pdo, array $data): array
     gov_links_table($pdo);
     $s = $pdo->prepare('SELECT place_id FROM gov_place_links WHERE gov_id=? LIMIT 1'); $s->execute([$gov]);
     if ($had = (int) $s->fetchColumn()) { return ['place_id' => $had, 'created' => false]; }
-    $id = (int) $o['id']; $now = (int) date('Y');
+    $id = (int) $o['id']; $now = (int) date_ici('Y');
     $name = gov_name_at($g, $id, $now, ['pol', 'ces', 'cze', 'deu']);
     $today = gov_chain($g, $id, $now)['admin'];
     $lvl = static function (array $levels) use ($today) { foreach ($today as $x) { if ($x['kind'] === 'admin' && in_array($x['level'], $levels, true)) { return $x['name']; } } return ''; };

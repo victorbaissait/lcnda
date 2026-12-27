@@ -512,7 +512,7 @@
         ws.addEventListener('click', async e => {
             // une icône : on clique et on choisit (les animaux d'abord pour une espèce)
             const ic = e.target.closest('.h-pp-icon'); if (ic && ext.pickEmoji) { ext.pickEmoji(ic, null, {first: ic.matches('[data-sp-icon],[data-sp-newicon]') ? 'Animaux' : ''}); return; }
-            if (e.target.closest('[data-pp-allexport]')) { collect(); download(`reglages-animaux-${new Date().toISOString().slice(0, 10)}.json`, {type: 'lcnda-pet-prefs', version: 1, prefs: pr, presets: presets()}); return; }
+            if (e.target.closest('[data-pp-allexport]')) { collect(); download(`reglages-animaux-${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}.json`, {type: 'lcnda-pet-prefs', version: 1, prefs: pr, presets: presets()}); return; }
             const mv = (sel, up) => { const r = e.target.closest(sel); if (!r) return false; if (up && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); if (!up && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r); return true; };
             if (e.target.closest('[data-sp-up]')) { mv('[data-sp]', true); return; } if (e.target.closest('[data-sp-down]')) { mv('[data-sp]', false); return; }
             if (e.target.closest('[data-sec-up]')) { mv('[data-sec]', true); return; } if (e.target.closest('[data-sec-down]')) { mv('[data-sec]', false); return; }

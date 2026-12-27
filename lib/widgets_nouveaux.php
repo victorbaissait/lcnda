@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Dix nouveaux widgets du tableau de bord (maquette docs/design/widgets-partout.html, section 7 ; écran :
@@ -71,7 +72,7 @@ function wn_get(PDO $pdo, array $q): array
 function wn_surname_day(PDO $pdo, array $q): array
 {
     if (is_file(__DIR__ . '/listes_plus.php')) { require_once __DIR__ . '/listes_plus.php'; }
-    $day = preg_match('/^\d{4}-\d\d-\d\d$/', (string) ($q['day'] ?? '')) ? (string) $q['day'] : date('Y-m-d');
+    $day = preg_match('/^\d{4}-\d\d-\d\d$/', (string) ($q['day'] ?? '')) ? (string) $q['day'] : date_ici('Y-m-d');
     $skip = max(0, min(100000, safe_int($q['skip'] ?? 0)));
     $min = max(1, min(500, safe_int($q['min'] ?? 1) ?: 1));
     $ex = [];
@@ -208,7 +209,7 @@ function wn_souvenir(PDO $pdo, array $q): array
 /* ═════════════ 💶 le Budget de recherche du mois ═════════════ */
 function wn_budget(PDO $pdo, array $q): array
 {
-    $month = preg_match('/^\d{4}-\d\d$/', (string) ($q['month'] ?? '')) ? (string) $q['month'] : date('Y-m');
+    $month = preg_match('/^\d{4}-\d\d$/', (string) ($q['month'] ?? '')) ? (string) $q['month'] : date_ici('Y-m');
     $cats = function_exists('research_budget_categories') ? research_budget_categories() : [];
     if (!db_table_exists($pdo, 'research_budget')) { return ['month' => $month, 'total' => 0.0, 'lines' => 0, 'by' => [], 'all_lines' => 0, 'categories' => $cats]; }
     $s = $pdo->prepare("SELECT category, COALESCE(SUM(amount),0) AS s, count(*) AS n FROM research_budget WHERE expense_date LIKE ? GROUP BY category ORDER BY s DESC");

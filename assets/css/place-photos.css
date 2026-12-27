@@ -34,7 +34,7 @@
 .pp-gform { border: 2px solid var(--blue-bright, #1f6feb); padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; background: var(--card-bg, #fff); }
 .pp-tools { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
 .pp-tools .pk-lab { width: 100%; }
-.pp-tools .segmented button.is-active { background: var(--blue-bright, #1f6feb); color: #fff; }
+.pp-tools .segmented button.is-active { background: var(--blue-bright, #1f6feb); color: var(--on-blue-bright, #fff); }
 .pp-tools .ui-hint { width: 100%; margin: 0; }
 .pp-grid { display: grid; grid-template-columns: 1fr 1fr 150px; gap: 8px; }
 .pp-cert { display: flex; flex-wrap: wrap; gap: 6px; }

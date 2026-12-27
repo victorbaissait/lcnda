@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 💡 Grandes idées en plus, 1 à 7 (maquette validée docs/design/grandes-idees.html) :
@@ -143,7 +144,7 @@ function gia_values(PDO $pdo): array
 /** ce qui arrive à échéance : les papiers (expirés ou dans « warn » jours) et les estimations à refaire (au bout de « years » ans) */
 function gia_due(PDO $pdo, array $g): array
 {
-    $warn = max(1, min(365, safe_int($g['warn'] ?? 60, 60))); $today = gia_iso((string) ($g['today'] ?? '')) ?: date('Y-m-d');
+    $warn = max(1, min(365, safe_int($g['warn'] ?? 60, 60))); $today = gia_iso((string) ($g['today'] ?? '')) ?: date_ici('Y-m-d');
     $years = max(1, min(30, safe_int($g['years'] ?? 5, 5)));
     $t0 = new DateTimeImmutable($today);
     $papers = [];

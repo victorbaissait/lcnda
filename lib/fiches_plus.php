@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📒 Fiches, 10 blocs de plus (assets/js/heritage-fiches-plus.js) et la mise en page d'une fiche (assets/js/heritage-fiches-plus2.js) :
@@ -209,7 +210,7 @@ function fp_world(PDO $pdo, int $pid, bool $local): array
     if (!$b && $life) { $b = $life[0]['y']; }
     if (!$d) { $d = $life ? max(array_column($life, 'y')) : 0; }
     if (!$b) { return ['who' => $who, 'life' => $life, 'world' => [], 'from' => 0, 'to' => 0, 'reason' => 'Aucune date connue : impossible de la placer dans l’Histoire.']; }
-    if (!$d || $d < $b) { $d = min((int) date('Y'), $b + 80); }
+    if (!$d || $d < $b) { $d = min((int) date_ici('Y'), $b + 80); }
     if (!function_exists('world_events_bundled')) { require_once __DIR__ . '/monde_autour.php'; }
     $w = ['list' => []];
     try { $w = enqp3_epoque($pdo, ['from' => $b, 'to' => $d, 'pl' => $pl, 'local' => $local ? 1 : 0]); } catch (Throwable $_) {}

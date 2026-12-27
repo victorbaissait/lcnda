@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🐾 📤 Suivi des animaux — partager et fusionner (assets/js/heritage-suivi-partage.js).
@@ -453,7 +454,7 @@ function suivi_share_apply(PDO $pdo, array $pkg, array $an, array $dec, array $m
     $summary = implode(', ', [$pl($n['animals_new'], 'animal ajouté', 'animaux ajoutés'), $pl($n['animals_merged'], 'complété', 'complétés'), $pl($n['lines'], 'ligne ajoutée', 'lignes ajoutées'), $pl($n['replaced'], 'remplacée', 'remplacées'), $pl($n['gps'], 'point GPS', 'points GPS')]);
     $pdo->prepare('INSERT INTO suivi_receipts(source, summary, undo_json) VALUES(?,?,?)')->execute([$source, $summary, json_encode($undo, JSON_UNESCAPED_UNICODE)]);
     $rid = (int) $pdo->lastInsertId();
-    log_change($pdo, 'suivi_share', $rid, 'create', 'Suivi des animaux reçu' . ($source !== '' ? ' ' . i18n_fr_de($source) : '') . ' le ' . date('d/m/Y') . ' : ' . $summary);
+    log_change($pdo, 'suivi_share', $rid, 'create', 'Suivi des animaux reçu' . ($source !== '' ? ' ' . i18n_fr_de($source) : '') . ' le ' . date_ici('d/m/Y') . ' : ' . $summary);
     return ['receipt' => $rid, 'counts' => $n, 'summary' => $summary];
 }
 

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔐 B7 — Mot de passe d'une généalogie (verrou d'ouverture) et 📜 B8 — registre « Qui a vu quoi ».
@@ -760,7 +761,7 @@ function access_log_purge(PDO $pdo, bool $force = false): int
 {
     try {
         $s = access_log_settings($pdo);
-        $today = date('Y-m-d', glock_now());
+        $today = date_ici('Y-m-d', glock_now());
         $mark = DATA_DIR . '/cache/qui-a-vu-purge.txt';
         if (!$force && is_file($mark) && trim((string) @file_get_contents($mark)) === $today) { return 0; }
         $n = 0;
@@ -801,7 +802,7 @@ function access_log_csv(PDO $pdo): never
     foreach ($rows as $r) { $out .= implode(';', array_map($cell, [$r['at'], $r['kind'], $r['obj_type'], (string) ($r['obj_id'] ?? ''), $r['obj_label'], $r['what'], $r['machine'], $r['device']])) . "\r\n"; }
     while (ob_get_level() > 0) { ob_end_clean(); }
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="qui-a-vu-quoi-' . date('Ymd') . '.csv"');
+    header('Content-Disposition: attachment; filename="qui-a-vu-quoi-' . date_ici('Ymd') . '.csv"');
     header('Cache-Control: no-store, private');
     header('X-Content-Type-Options: nosniff');
     echo $out;

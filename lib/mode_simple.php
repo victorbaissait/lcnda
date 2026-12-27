@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧓 Mode simple (mode grand-parent) : les données, en lecture seule (GET mode_simple_data).
@@ -39,7 +40,7 @@ function ms_media_src(?string $filename, ?string $thumb): array
 
 function mode_simple_data(PDO $pdo): array
 {
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $persons = [];
     $cols = array_flip(array_column($pdo->query('PRAGMA table_info(persons)')->fetchAll(PDO::FETCH_ASSOC), 'name'));
     $kind = isset($cols['kind']) ? "COALESCE(p.kind,'')" : "''";
@@ -166,5 +167,5 @@ function mode_simple_data(PDO $pdo): array
     if (function_exists('sealed_letter_media_ids')) { $sealed = sealed_letter_media_ids($pdo); $media = array_diff_key($media, $sealed); $av = array_diff_key($av, $sealed); } // lettres scellées : pas avant le jour
     $start = 0;
     foreach ($persons as $p) { if ($p['start']) { $start = $p['id']; break; } }
-    return ['persons' => array_values($persons), 'families' => $families, 'media' => array_values($media), 'av' => array_values($av), 'start' => $start, 'today' => date('Y-m-d')];
+    return ['persons' => array_values($persons), 'families' => $families, 'media' => array_values($media), 'av' => array_values($av), 'start' => $start, 'today' => date_ici('Y-m-d')];
 }

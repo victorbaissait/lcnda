@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Outils du généalogiste successoral (maquette docs/design/onglets-et-successoral-outils.html, B1 à B6).
@@ -48,7 +49,7 @@ function succ_outils_ensure(PDO $pdo): void { if (!succ_outils_ready($pdo)) { su
 /** échéances non faites et relances de courriers jusqu'à 7 jours devant : date, texte, sorte (jamais un nom d'héritier ni une adresse) */
 function succ_due_items(PDO $pdo, int $caseId): array
 {
-    $until = date('Y-m-d', strtotime('+7 days'));
+    $until = date_ici('Y-m-d', strtotime('+7 days'));
     $out = [];
     $s = $pdo->prepare("SELECT id, due, label, kind FROM succ_deadlines WHERE case_id=? AND deleted_at IS NULL AND done=0 AND due<>'' AND due<=? ORDER BY due, id LIMIT 60");
     $s->execute([$caseId, $until]);
@@ -212,7 +213,7 @@ function succ_file_letters(PDO $pdo, array $d): array
     $ids = [];
     foreach ($letters as $l) {
         if (!is_array($l)) { continue; }
-        $r = succ_file_letter($pdo, ['case_id' => $cid, 'person_id' => $l['person_id'] ?? 0, 'kind' => $kind, 'letter' => $l['letter'] ?? '', 'objet' => $d['objet'] ?? '', 'date_envoi' => $d['date_envoi'] ?? date('Y-m-d'),
+        $r = succ_file_letter($pdo, ['case_id' => $cid, 'person_id' => $l['person_id'] ?? 0, 'kind' => $kind, 'letter' => $l['letter'] ?? '', 'objet' => $d['objet'] ?? '', 'date_envoi' => $d['date_envoi'] ?? date_ici('Y-m-d'),
             'relance_jours' => $d['relance_jours'] ?? 30, 'recipient_address' => $l['recipient_address'] ?? '', 'recipient_email' => $l['recipient_email'] ?? '', 'quiet' => 1]);
         $ids[] = (int) $r['courrier_id'];
     }

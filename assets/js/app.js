@@ -2353,14 +2353,16 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         return graphImageOk;
     }
     /** ✒ SVG : le graphique tel qu'il est à l'écran, dans un dessin SVG (le même que pour les images PNG et JPG) */
-    function exportGraphSvg({filename='',nobg=false}={}){
+    function graphSvgText({nobg=false}={}){
         const target=graphExportTarget();if(!target)throw new Error('Aucun graphique à exporter.');
         const clone=cloneGraphForExport({nobg}),rect=target.getBoundingClientRect();
         const width=Math.min(14000,Math.max(640,Math.ceil(target.scrollWidth||rect.width||1000))),height=Math.min(14000,Math.max(360,Math.ceil(target.scrollHeight||rect.height||700)));
         clone.style.width=`${width}px`;clone.style.minHeight=`${height}px`;
         const xml=new XMLSerializer().serializeToString(clone);
-        const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" class="graph-export-snapshot"><style><![CDATA[${graphExportCss().replace(/\]\]>/g,']] >')}]]></style>${xml}</div></foreignObject></svg>`;
-        const name=filename||`${safeExportFilename(graphExportTitle())}.svg`,link=document.createElement('a');
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" class="graph-export-snapshot"><style><![CDATA[${graphExportCss().replace(/\]\]>/g,']] >')}]]></style>${xml}</div></foreignObject></svg>`;
+    }
+    function exportGraphSvg({filename='',nobg=false}={}){
+        const svg=graphSvgText({nobg}),name=filename||`${safeExportFilename(graphExportTitle())}.svg`,link=document.createElement('a');
         link.download=name;link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
         document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
     }
@@ -2371,8 +2373,10 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const FP=window.LCNDA_FOND_PARTOUT,nobg=o=>!!o?.checks?.nobg; // 🧩 « Sans le fond » : seulement si l'arbre a un fond du catalogue commun
         UI.openExportDialog({title,defaultName:title,quality:images?150:false,saveCopy:images&&!!window.LCNDA_APP?.importMediaFile,checks:graphHasFond()&&FP?.exportCheck?[FP.exportCheck(id=>['pdf','png','jpg','svg','print'].includes(id))]:[],
             info:images?'':'Ce navigateur ne sait pas faire une image PNG ou JPG de ce graphique : « PDF » donne un fichier net, à imprimer ou à envoyer.',
-            // aperçu : le graphique lui-même, en tout petit
-            preview:async()=>{const box=document.createElement('div');box.style.cssText='width:100%;height:100%;overflow:hidden;background:#fff;pointer-events:none';const clone=cloneGraphForExport();const w=Math.max(1,graphExportTarget().scrollWidth||800);clone.style.cssText+=`;zoom:${Math.min(1,236/w)};position:static;transform:none`;box.appendChild(clone);return box;},
+            // aperçu : le graphique lui-même, en tout petit ; l'app en sombre : le dessin exporté (une copie dans la page prendrait les couleurs sombres, le fichier non)
+            preview:async()=>{const box=document.createElement('div');box.style.cssText='width:100%;height:100%;overflow:hidden;background:#fff;color:#000;pointer-events:none';
+                if(document.documentElement.dataset.theme==='dark'){const url=URL.createObjectURL(new Blob([graphSvgText()],{type:'image/svg+xml;charset=utf-8'})),img=new Image();img.alt='';img.style.cssText='display:block;width:100%;height:auto;max-height:none';try{img.src=url;await img.decode();box.appendChild(img);return box;}catch(_){}finally{setTimeout(()=>URL.revokeObjectURL(url),4000);}}
+                const clone=cloneGraphForExport();const w=Math.max(1,graphExportTarget().scrollWidth||800);clone.style.cssText+=`;zoom:${Math.min(1,236/w)};position:static;transform:none`;box.appendChild(clone);return box;},
             formats:[
                 {id:'pdf',hint:'par l’impression : « Enregistrer en PDF »',quality:false,ext:'',run:async o=>printGraphExport(true,{nobg:nobg(o)})},
                 ...(images?[{id:'png',run:o=>exportGraphImage('png',{...o,nobg:nobg(o)})},{id:'jpg',run:o=>exportGraphImage('jpeg',{...o,nobg:nobg(o)})}]:[]),
@@ -2653,6 +2657,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     const CONTRAST_MIN=4.5;
     const contrastLum=c=>{const n=parseInt(String(c).slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;};return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255);};
     const contrastRatio=(a,b)=>{const x=contrastLum(a),y=contrastLum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+    /** le texte écrit SUR une couleur : blanc s'il se lit bien, sinon presque noir (bleu clair du thème sombre) */
+    const encreSur=c=>{const w=contrastRatio('#ffffff',c),k=contrastRatio('#111111',c),z=contrastRatio('#000000',c);return w>=CONTRAST_MIN||w>=z?'#ffffff':k>=CONTRAST_MIN?'#111111':'#000000';};
     function cleanPresetColors(p,base=BUILTIN_DESIGN_PRESETS.portfolio){const out={};PRESET_COLOR_KEYS.forEach(([k])=>{out[k]=isHex(p?.[k])?p[k].toLowerCase():(base[k]||presetInkDefault(!!p?.dark));});out.lineW=presetLineW(p?.lineW);out.dark=!!p?.dark;return out;}
     function allDesignPresets(){const st=presetStore();const out={...BUILTIN_DESIGN_PRESETS};Object.entries(st.custom).forEach(([id,p])=>{if(/^my_[a-z0-9]+$/.test(id))out[id]=cleanPresetColors(p);});return out;}
     window.LCNDA_ALL_DESIGN_PRESETS=()=>allDesignPresets(); // lu par app-apparence.js (couleur principale reprise du thème choisi)
@@ -2680,7 +2686,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     }
     const MY_PRESET_CSS=`.my-presets .order-row{flex-wrap:wrap}.my-preset-sws{display:inline-flex;gap:3px;margin:0 8px}.my-preset-sw{display:inline-block;width:16px;height:16px;border:1px solid rgba(0,0,0,.25)}
         .my-preset-row-actions{display:inline-flex;gap:4px}.my-preset-editor .my-preset-prev{border:2px solid #111;padding:12px;min-height:170px}.my-preset-prev .pv-card{border:2px solid #111;margin-top:10px}.my-preset-prev .pv-head{padding:6px 10px;font-weight:800}
-        .my-preset-prev .pv-body{padding:10px}.my-preset-prev .pv-btn{display:inline-block;padding:6px 12px;color:#fff;font-weight:700;margin-top:8px}.my-preset-prev a{font-weight:700}.my-preset-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+        .my-preset-prev .pv-body{padding:10px}.my-preset-prev .pv-btn{display:inline-block;padding:6px 12px;font-weight:700;margin-top:8px}.my-preset-prev a{font-weight:700}.my-preset-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
         @media (max-width:640px){.my-preset-grid{grid-template-columns:1fr}}`;
     /** Éditeur d'un design : « tel élément = telle couleur », aperçu en direct */
     function openPresetEditor({id='',from='portfolio'}={}){
@@ -2702,7 +2708,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // lisibilité : écart de luminosité entre le texte et les fonds (contrastRatio, règle WCAG, CONTRAST_MIN = 4,5 au moins)
         const lum=contrastLum,ratio=contrastRatio;
         const paint=()=>{const o=read(),ink=o.ink,ln=`${o.lineW}px solid ${o.line}`;q('[data-prev]').style.cssText=`background:${o.bg};color:${ink};border:${ln};box-sizing:border-box;max-width:100%`;
-            q('[data-prev]').innerHTML=`<div style="background:${o.paper};padding:8px;border:${ln}">${i18n('Fond des panneaux')} · <a style="color:${o.blue}">${i18n('un lien')}</a></div><div class="pv-card" style="background:${o.card};border:${ln}"><div class="pv-head" style="background:${o.cardHead};border-bottom:${ln}">En-tête d’une carte</div><div class="pv-body">Jean MARTIN, ° 1890<br><span class="pv-btn" style="background:${o.blue};border:${ln}">Bouton</span></div></div>`;
+            q('[data-prev]').innerHTML=`<div style="background:${o.paper};padding:8px;border:${ln}">${i18n('Fond des panneaux')} · <a style="color:${o.blue}">${i18n('un lien')}</a></div><div class="pv-card" style="background:${o.card};border:${ln}"><div class="pv-head" style="background:${o.cardHead};border-bottom:${ln}">En-tête d’une carte</div><div class="pv-body">Jean MARTIN, ° 1890<br><span class="pv-btn" style="background:${o.blue};color:${isHex(o.blue)?encreSur(o.blue):'#fff'};border:${ln}">Bouton</span></div></div>`;
             const bad=[['bg','le fond de la page'],['paper','le fond des panneaux'],['card','le fond des cartes']].filter(([k])=>ratio(ink,o[k])<CONTRAST_MIN).map(([,t])=>t);
             q('[data-contrast]').innerHTML=bad.length?(window.LCNDA_UI?.notice?window.LCNDA_UI.notice('warn',(lum(ink)>.4?i18n('Le texte se lit mal sur {list} : choisis un texte plus foncé',{list:bad.map(x=>i18n(x)).join(', ')}):i18n('Le texte se lit mal sur {list} : choisis un texte plus clair',{list:bad.map(x=>i18n(x)).join(', ')}))+(!o.dark&&lum(o.bg)<.2?i18n(', ou coche « Thème sombre »'):'')+'.'):''):'';};
         dlg.addEventListener('input',paint);dlg.addEventListener('change',e=>{if(e.target.matches('[data-f="dark"]')){const on=e.target.checked,was=presetInkDefault(!on);['ink','line'].forEach(k=>{const inp=q(`[data-c="${k}"]`);if(inp.value.toLowerCase()===was)inp.value=presetInkDefault(on);});}
@@ -2917,7 +2923,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         document.documentElement.dataset.theme=preset.dark?'dark':'';
         const cardBg=designCardBg(preset,design.cardBackground);
         document.documentElement.style.setProperty('--blue',designBlue||preset.blue);
-        {const bl=isHex(designBlue)?designBlue:(isHex(preset.blue)?preset.blue:'#055dff'),w=contrastRatio('#ffffff',bl),k=contrastRatio('#111111',bl),z=contrastRatio('#000000',bl);document.documentElement.style.setProperty('--on-blue',w>=CONTRAST_MIN||w>=z?'#ffffff':k>=CONTRAST_MIN?'#111111':'#000000');} // texte écrit SUR la couleur principale : blanc s'il se lit bien, sinon presque noir (bleu clair du thème sombre)
+        document.documentElement.style.setProperty('--on-blue',encreSur(isHex(designBlue)?designBlue:(isHex(preset.blue)?preset.blue:'#055dff'))); // texte écrit SUR la couleur principale
         document.documentElement.style.setProperty('--bg',preset.bg);
         document.documentElement.style.setProperty('--paper',preset.paper);
         document.documentElement.style.setProperty('--card-bg',cardBg.card);
@@ -5100,7 +5106,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function reminderIsPast(row){
         const date=row.reminder_due_at||'';
         if(!date)return false;
-        return date < new Date().toISOString().slice(0,10);
+        return date < new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     }
     function openBudgetEditForm(row){
         const form=$('#research-budget-form');if(!form)return;
@@ -5259,7 +5265,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     }
     // Une fois par jour : y a-t-il de nouveaux fichiers ? (seulement si des décès INSEE ont déjà été importés)
     async function checkInseeRemote(){
-        let today=new Date().toISOString().slice(0,10),last='',told=[];
+        let today=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),last='',told=[];
         try{last=localStorage.getItem('lcnda-insee-checked')||'';told=JSON.parse(localStorage.getItem('lcnda-insee-told')||'[]');}catch(_){}
         if(last===today||navigator.onLine===false)return;
         try{
@@ -6492,7 +6498,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             <div class="upkeep-summary"><span class="is-ok">${counts.ok} ${counts.ok>1?'fonctionnent':'fonctionne'}</span><span class="is-moved">${plural(counts.moved,'déplacé')}</span><span class="is-dead">${plural(counts.dead,'ne répond plus','ne répondent plus')}</span><span class="is-doubt">${i18n('{n} à vérifier',{n:counts.doubt})}</span><span>${plural(counts.unknown,'jamais vérifié','jamais vérifiés')}</span></div>
             <label>Afficher <select id="upkeep-filter"><option value="problems" ${filter==='problems'?'selected':''}>Les liens à regarder</option><option value="all" ${filter==='all'?'selected':''}>Tous les liens</option><option value="unknown" ${filter==='unknown'?'selected':''}>Jamais vérifiés</option><option value="ok" ${filter==='ok'?'selected':''}>Qui fonctionnent</option></select></label></section>
             ${shown.length?`<table class="data-table upkeep-table"><thead><tr><th>Lien</th><th>Où il est enregistré</th><th>État</th><th>Proposition</th></tr></thead><tbody>${shown.map(l=>{const [k,label]=status(l);const c=state.linkResults?.[l.url]||l.check||{};const proposal=c.final_url||c.archive_url||'';
-                return `<tr class="upkeep-${k}"><td>${window.LCNDA_UI.extLink(safeUrl(l.url), l.url)}</td><td>${l.uses.map(u=>`${escapeHtml(u.what)}${u.label?` : ${escapeHtml(u.label)}`:''}${u.person_id?` <button type="button" class="table-link" data-open-person="${u.person_id}">${i18n('fiche')}</button>`:''}`).join('<br>')}</td><td>${escapeHtml(label)}${c.checked_at?`<br><small class="muted">${escapeHtml(String(c.checked_at).slice(0,16))}</small>`:''}</td>
+                return `<tr class="upkeep-${k}"><td>${window.LCNDA_UI.extLink(safeUrl(l.url), l.url)}</td><td>${l.uses.map(u=>`${escapeHtml(u.what)}${u.label?` : ${escapeHtml(u.label)}`:''}${u.person_id?` <button type="button" class="table-link" data-open-person="${u.person_id}">${i18n('fiche')}</button>`:''}`).join('<br>')}</td><td>${escapeHtml(label)}${c.checked_at?`<br><small class="muted">${escapeHtml(window.LCNDA_I18N.heureIci(c.checked_at))}</small>`:''}</td>
                 <td>${proposal?`${window.LCNDA_UI.extLink(safeUrl(proposal), c.final_url?'Nouvelle adresse':'Copie archivée')}<br><button type="button" class="button small" data-upkeep-replace="${escapeHtml(l.url)}" data-upkeep-new="${escapeHtml(proposal)}" data-upkeep-local="${l.uses.some(u=>u.local)?'1':''}">Remplacer le lien</button>`:(k==='dead'?'<small class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">'+escapeHtml(/archive\.org/.test(c.error||'')?i18n('{site} ne répond pas pour le moment.',{site:'archive.org'}):'Aucune copie trouvée')+'</span></small>':'')}</td></tr>`;}).join('')}</tbody></table>`:empty(filter==='problems'?'Aucun lien à regarder. Lance une vérification pour mettre à jour.':'Aucun lien.',{icon:'🔗'})}</section>`;
         $('#upkeep-filter').addEventListener('change',event=>{state.upkeepFilter=event.target.value;renderUpkeep();});
         $('#upkeep-check').addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;state.linkResults=state.linkResults||{};const urls=links.map(l=>l.url);
@@ -6515,7 +6521,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         return `${d(f.date_start)}${f.date_end&&f.date_end!==f.date_start?` au ${d(f.date_end)}`:''} · ${when}`;
     }
     function fairCardHtml(f){
-        const today=new Date().toISOString().slice(0,10);const past=(f.date_end||f.date_start)&&(f.date_end||f.date_start)<today;
+        const today=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);const past=(f.date_end||f.date_start)&&(f.date_end||f.date_start)<today;
         const section=(title,text)=>text?`<div class="fair-section"><h5>${escapeHtml(title)}</h5><p>${escapeHtml(text)}</p></div>`:'';
         return `<article class="fair-card${past?' is-past':''}"><header><div><span class="collection-kind">${escapeHtml(f.kind||'Salon')}</span>${Number(f.attended)?' <span class="fair-badge">J’y suis allé</span>':''}<h4>${escapeHtml(f.title)}</h4><p class="fair-when">${escapeHtml(fairDateText(f))}${f.hours_text?` · ${escapeHtml(f.hours_text)}`:''}</p>${f.place_text||f.address?`<p class="muted">${escapeHtml([f.place_text,f.address].filter(Boolean).join(' · '))}</p>`:''}</div><button type="button" class="button small secondary" data-edit-fair="${f.id}">Modifier</button></header>
             <details${past?'':' open'}><summary>Détails</summary>${section('Tarif',f.price_text)}${section('Comment y aller',f.access_text)}${section('Que prévoir',f.prepare_text)}${section('Stands à voir',f.stands_text)}
@@ -6524,7 +6530,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     async function renderFairsList(token,editId=null){
         const data=await api('genealogy_fairs');if(token!==state.workspaceToken||state.module!=='listes')return;
         const rows=data.fairs||[];const editing=editId===0?{id:0,kind:'Salon'}:rows.find(f=>Number(f.id)===Number(editId));
-        const UIx=window.LCNDA_UI,today=new Date().toISOString().slice(0,10);
+        const UIx=window.LCNDA_UI,today=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         const isPast=f=>!!(f.date_start&&(f.date_end||f.date_start)<today);
         $('#workspace').innerHTML=`<section class="page collection-page">${UIx.pageHeader({title:'Salons et événements',help:'Salons, forums, congrès, journées portes ouvertes des archives… avec la date, le lieu, comment y aller, que prévoir, les stands à voir et les liens utiles.',actions:['<button type="button" class="button" id="fair-add">＋ Salon ou événement</button>']})}
             ${editing?fairFormHtml(editing):''}

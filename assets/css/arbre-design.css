@@ -72,7 +72,7 @@ button.td-card:has(> svg.td-shape):hover { background: transparent !important; -
 .td-trait-chip { display: inline-flex; justify-self: start; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; margin-top: 8px; padding: 6px 10px; border: 2px solid var(--blue); background: var(--soft, #eef4ff); color: var(--ink); font: 700 13px/1.2 inherit; border-radius: 0; cursor: pointer; text-align: left; }
 .td-trait-chip small { font-weight: 400; color: var(--muted); }
 .td-trait-sw { display: inline-block; width: 46px; height: 18px; flex: none; border: 6px solid; box-sizing: border-box; background: #fff; }
-.td-tile-x:hover { background: var(--danger, #c92a2a); color: #fff; }
+.td-tile-x:hover { background: #d0182f; color: #fff; }
 .td-pvbox { width: 46px; height: 26px; display: grid; place-items: center; box-sizing: border-box; border: 2px solid #080808; background: #fff; position: relative; font-size: 8px; }
 .td-pvns { border-width: 1px; }
 .td-pvns-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; border: 1px solid #000; border-radius: 50%; }
@@ -118,7 +118,7 @@ dialog.td-editor .td-tabs.ui-tabs { display: grid; grid-template-columns: repeat
 dialog.td-editor .td-tabs.ui-tabs > button { grid-column: span 3; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-radius: 0; box-shadow: none; background: var(--ui-bg, var(--white)); color: var(--ui-ink, var(--ink)); font: 700 12.5px/1.2 system-ui, sans-serif; text-align: center; white-space: normal; overflow-wrap: anywhere; hyphens: auto; display: flex; align-items: center; justify-content: center; }
 dialog.td-editor .td-tabs.ui-tabs > button:nth-child(n+5) { grid-column: span 4; }
 dialog.td-editor .td-tabs.ui-tabs > button:hover:not(.is-active) { background: var(--ui-soft, var(--soft, #eef4ff)); }
-dialog.td-editor .td-tabs.ui-tabs > button.is-active { background: var(--ui-blue, var(--blue)); color: #fff; }
+dialog.td-editor .td-tabs.ui-tabs > button.is-active { background: var(--ui-blue, var(--blue)); color: var(--on-blue-bright, #fff); }
 dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
 .td-ns-show { padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
 .td-ns-show .td-help { margin: 0; }
@@ -215,7 +215,7 @@ dialog.modal.td-editor > .td-foot { position: sticky; bottom: 0; z-index: 5; bac
 .td-md-edit { flex: 1 1 100%; }
 .td-md-edit input { flex: 1 1 160px; min-width: 0; box-sizing: border-box; }
 .td-md-acts .button { white-space: normal; max-width: 100%; }
-.td-md-del:hover { background: var(--danger, #c92a2a); color: #fff; }
+.td-md-del:hover { background: #d0182f; color: #fff; }
 :root[data-theme="dark"] .td-designs, :root[data-theme="dark"] .td-designs-list li { background: #232323; }
 :root[data-theme="dark"] .td-savebar { background: #1f2c3d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .td-designs, :root:not([data-theme="light"]) .td-designs-list li { background: #232323; } :root:not([data-theme="light"]) .td-savebar { background: #1f2c3d; } }

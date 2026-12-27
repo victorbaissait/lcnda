@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 331; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 332; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -225,10 +225,19 @@
     const nfOf = loc => { let f = NF.get(loc); if (!f) { f = new Intl.NumberFormat(loc); NF.set(loc, f); } return f; };
     function frNumber(v) { try { return nfOf('fr-FR').format(v); } catch (_) { return v.toLocaleString('fr-FR'); } }
     function fmtNumber(n, opts) { const v = Number(n); if (!Number.isFinite(v)) return String(n); try { return opts === undefined ? nfOf(locale()).format(v) : v.toLocaleString(locale(), opts); } catch (_) { return String(v); } }
+    /* « 2026-12-27 » est un jour, pas un instant : new Date('2026-12-27') le met à minuit à Londres, et l'écran montrait donc le 26 en Amérique */
+    const instant = d => (d instanceof Date ? d : new Date(typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d));
     function fmtDate(d, opts = {day: 'numeric', month: 'short', year: 'numeric'}) {
-        const x = d instanceof Date ? d : new Date(d); if (isNaN(x)) return '';
+        const x = instant(d); if (isNaN(x)) return '';
         try { return x.toLocaleDateString(locale(), opts); } catch (_) { return x.toISOString().slice(0, 10); }
     }
+    /* 🕛 l'app enregistre ses heures en temps universel (« 2026-12-26 22:43:10 ») : les mêmes à l'heure de l'ordinateur, pour être lues.
+       Un jour seul, ou une heure tapée à la main (sans secondes ni fuseau), reste comme elle est écrite. */
+    function heureIci(s, n = 16) {
+        const v = String(s ?? ''), m = v.match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d(?:\.\d+)?)(Z|[+-]\d\d:?\d\d)?$/), d = m && new Date(`${m[1]}T${m[2]}${m[3] || 'Z'}`);
+        return (d && !isNaN(d) ? new Date(d - d.getTimezoneOffset() * 6e4).toISOString() : v).slice(0, n).replace('T', ' ');
+    }
+    const jourIci = s => heureIci(s, 10);
     function fmtTime(d) { const x = d instanceof Date ? d : new Date(d); if (isNaN(x)) return ''; try { return x.toLocaleTimeString(locale(), {hour: '2-digit', minute: '2-digit'}); } catch (_) { return ''; } }
     /* 📅 une année n'est pas une quantité : « 1840 », jamais « 1 840 » (ni « 1,840 » en anglais), même passée comme un nombre.
        {y}, {year}… sont reconnus par leur nom ; {a}, {from}… par leur place dans la phrase française (« en {a} », « de {a} à {b} »,
@@ -856,7 +865,7 @@
     return {
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
-        t, has, enFrancais, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
+        t, has, enFrancais, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime, jourIci, heureIci,
         setLang, provide, load, translateText, sens, _mots: {keyWord, eachWord, HOLE}, translate: walk, revert, compose, apprendre, pays, parente: x => (lang === 'fr' ? null : parente(String(x ?? ''))),
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,

@@ -275,7 +275,7 @@
                     lines: () => r.gaps.map(g => `${g.a} – ${g.b} : ${g.ideas.map(x => x.text).join(', ')}`)});
                 const pb = e.target.closest('[data-i36-blank-piste]'); if (!pb) return;
                 const g = r.gaps[Number(pb.dataset.i36BlankPiste)]; if (!g || pb._busy) return; pb._busy = true; // double clic : un seul rappel
-                const due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+                const due = new Date(Date.now() + 7 * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
                 try {
                     const res = await post('save_standalone_reminder', {title: `🕳 ${T('Chercher {x} entre {a} et {b}', {x: r.name, a: String(g.a), b: String(g.b)})}`, reminder_due_at: due, reminder_mode: 'on', reminder_category: 'chercher_acte',
                         notes: `${T('Années blanches de la fiche.')}\n${g.ideas.map(x => '· ' + x.text).join('\n')}\n${T('Fiche')} : ${r.name}`});

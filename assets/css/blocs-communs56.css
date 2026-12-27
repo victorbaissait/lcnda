@@ -130,7 +130,7 @@ details.enq-k5-more > div { padding: 6px 10px; overflow-wrap: anywhere; }
 :root[data-theme="dark"] .enq-k5-pop .y { stroke: #ff8a7e; fill: #ff8a7e; }
 :root[data-theme="dark"] .enq-k5-tabs, :root[data-theme="dark"] .enq-k5-tabs [role=tab] { border-color: #e8e8e8; }
 :root[data-theme="dark"] .enq-k5-tabs [role=tab] { background: #242424; color: #e8e8e8; }
-:root[data-theme="dark"] .enq-k5-tabs [role=tab][aria-selected=true] { background: #3b7bff; color: #fff; }
+:root[data-theme="dark"] .enq-k5-tabs [role=tab][aria-selected=true] { background: #2f62d9; color: #fff; }
 :root[data-theme="dark"] .enq-k5-space.has-line { background-image: linear-gradient(#e8e8e8, #e8e8e8); }
 :root[data-theme="dark"] .enq-k5-cut span { background: #1a1a1a; color: #c9ced6; }
 :root[data-theme="dark"] .enq-k5-read, :root[data-theme="dark"] .enq-k5-vote li { border-left-color: #5a5f68; }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🧩 Sortes de champs du lot A : réglages et valeurs nettoyés, relus côté serveur
@@ -48,7 +49,7 @@ champs_plus_register('ageat', [
         if (!is_array($v)) { return null; }
         if (cpa_kiosk()) { // 🔒 une date de moins de 100 ans : ni la date ni la naissance déduite
             $y = preg_match('/\b(\d{3,4})\b/', (string) ($v['at'] ?? ''), $m) ? (int) $m[1] : 0;
-            if ($y === 0 || $y > (int) date('Y') - 100) { $v['at'] = ''; $v['hid'] = 1; }
+            if ($y === 0 || $y > (int) date_ici('Y') - 100) { $v['at'] = ''; $v['hid'] = 1; }
         }
         return $v;
     },

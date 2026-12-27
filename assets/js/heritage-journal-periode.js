@@ -29,7 +29,7 @@
         if (by === 'day') {
             const m = new Map();
             [...d.groups.flatMap(g => g.rows.map(r => ({...r, who: g.name}))), ...d.others].sort((a, b) => String(a.when).localeCompare(String(b.when)))
-                .forEach(r => { const k = String(r.when).slice(0, 10); if (!m.has(k)) m.set(k, {name: dayText(k), rows: []}); m.get(k).rows.push({...r, summary: r.who ? `${r.who} — ${r.summary || r.label}` : r.summary}); });
+                .forEach(r => { const k = window.LCNDA_I18N.jourIci(r.when); if (!m.has(k)) m.set(k, {name: dayText(k), rows: []}); m.get(k).rows.push({...r, summary: r.who ? `${r.who} — ${r.summary || r.label}` : r.summary}); });
             return [...m.values()];
         }
         return [...d.groups, ...(d.others.length ? [{name: T('Autres changements (lieux, sources, réglages…)'), rows: d.others}] : [])];

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧬 ADN (onglet « ADN », masqué au départ ; interface : assets/js/heritage-dna.js).
@@ -520,7 +521,7 @@ function dna_follow_ups(PDO $pdo): array
     foreach ($pdo->query("SELECT id, name, shared_cm, status, data_json FROM dna_matches WHERE data_json LIKE '%follow_up%'")->fetchAll(PDO::FETCH_ASSOC) as $m) {
         $d = json_decode((string) $m['data_json'], true) ?: []; $due = (string) ($d['follow_up'] ?? '');
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $due) || in_array($m['status'], ['replied', 'placed', 'ignore', 'tree_shared'], true)) { continue; }
-        $out[] = ['id' => (int) $m['id'], 'name' => $m['name'], 'shared_cm' => (float) $m['shared_cm'], 'status' => $m['status'], 'due' => $due, 'late' => $due <= date('Y-m-d')];
+        $out[] = ['id' => (int) $m['id'], 'name' => $m['name'], 'shared_cm' => (float) $m['shared_cm'], 'status' => $m['status'], 'due' => $due, 'late' => $due <= date_ici('Y-m-d')];
     }
     usort($out, static fn($a, $b) => strcmp($a['due'], $b['due']));
     return $out;
@@ -547,7 +548,7 @@ function dna_plus_post(PDO $pdo, array $d): array
         $id = safe_int($d['id'] ?? 0); $s = $pdo->prepare('SELECT data_json, status FROM dna_matches WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
         if (!$r) { throw new RuntimeException('Correspondance introuvable.'); }
         $data = json_decode((string) $r['data_json'], true) ?: []; $old = (string) ($data['follow_up'] ?? '');
-        $due = (string) ($d['date'] ?? ''); if ($due === '' && isset($d['days'])) { $due = date('Y-m-d', strtotime('+' . max(1, min(3650, safe_int($d['days']))) . ' days')); }
+        $due = (string) ($d['date'] ?? ''); if ($due === '' && isset($d['days'])) { $due = date_ici('Y-m-d', strtotime('+' . max(1, min(3650, safe_int($d['days']))) . ' days')); }
         if ($due !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $due)) { throw new RuntimeException('Date de relance invalide.'); }
         if ($due === '') { unset($data['follow_up']); } else { $data['follow_up'] = $due; }
         $status = $r['status'];

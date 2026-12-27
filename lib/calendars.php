@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 📅 Calendriers (onglet Listes ; écran : assets/js/heritage-calendars.js)
@@ -46,7 +47,7 @@ function genea_calendar_events(PDO $pdo, array $q = [], ?array $onlyDays = null,
     $annivDays = max(0, min(400, safe_int($q['anniv_days'] ?? 0)));
     if ($onlyDays === null && $annivDays > 0) {
         $onlyDays = [];
-        $day = new DateTimeImmutable('yesterday'); // un jour de marge de chaque côté (le fuseau du navigateur peut différer)
+        $day = jour_ici()->modify('-1 day'); // un jour de marge de chaque côté (le fuseau du navigateur peut différer)
         for ($k = 0; $k <= $annivDays + 1; $k++) { $onlyDays[(int) $day->format('n') * 100 + (int) $day->format('j')] = true; $day = $day->modify('+1 day'); }
     }
     $person = safe_int($q['person_id'] ?? 0);
@@ -194,7 +195,7 @@ function my_agenda(PDO $pdo): array
     $safe(function () use ($pdo, $add) { foreach ($pdo->query('SELECT id, title, date_start, date_end, place_text, hours_text, attended FROM genealogy_fairs') as $r) {
         $add(['src' => 'fair', 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'start' => cal_iso($r['date_start']), 'end' => cal_iso($r['date_end']), 'sub' => trim($r['place_text'] . ($r['hours_text'] ? ' · ' . $r['hours_text'] : '')), 'done' => (bool) $r['attended']]); } });
     $safe(function () use ($pdo, $add) { foreach ($pdo->query('SELECT id, title, archive_center, visit_date, address FROM archive_visit_plans') as $r) {
-        $add(['src' => 'archive_visit', 'id' => (int) $r['id'], 'title' => (string) ($r['title'] ?: 'Visite — ' . $r['archive_center']), 'start' => cal_iso($r['visit_date']), 'end' => '', 'sub' => (string) $r['archive_center'], 'done' => cal_iso($r['visit_date']) !== '' && cal_iso($r['visit_date']) < date('Y-m-d')]); } });
+        $add(['src' => 'archive_visit', 'id' => (int) $r['id'], 'title' => (string) ($r['title'] ?: 'Visite — ' . $r['archive_center']), 'start' => cal_iso($r['visit_date']), 'end' => '', 'sub' => (string) $r['archive_center'], 'done' => cal_iso($r['visit_date']) !== '' && cal_iso($r['visit_date']) < date_ici('Y-m-d')]); } });
     $safe(function () use ($pdo, $add) { foreach ($pdo->query('SELECT id, title, reminder_due_at, reminder_category, reminder_done FROM standalone_reminders') as $r) {
         $add(['src' => 'reminder', 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'start' => cal_iso($r['reminder_due_at']), 'end' => '', 'sub' => $r['reminder_category'] === 'a_faire' ? 'À faire' : (string) $r['reminder_category'], 'done' => (bool) $r['reminder_done']]); } }); // ✅ « À faire » : les tâches du carré (lib/taches_carre.php), ici dès qu'elles ont une date
     $safe(function () use ($pdo, $add) { foreach ($pdo->query('SELECT id, objet, destinataire, organisme, date_envoi, relance_date, statut FROM courriers') as $r) {
@@ -216,7 +217,7 @@ function my_agenda(PDO $pdo): array
     usort($out, static fn($a, $b) => [$a['start'], $a['title']] <=> [$b['start'], $b['title']]);
     $projects = [];
     $safe(function () use ($pdo, &$projects) { $projects = $pdo->query('SELECT id, title FROM atelier_projects ORDER BY title COLLATE NOCASE')->fetchAll(); });
-    return ['items' => $out, 'today' => date('Y-m-d'), 'atelier_projects' => array_map(static fn($p) => ['id' => (int) $p['id'], 'title' => (string) $p['title']], $projects)];
+    return ['items' => $out, 'today' => date_ici('Y-m-d'), 'atelier_projects' => array_map(static fn($p) => ['id' => (int) $p['id'], 'title' => (string) $p['title']], $projects)];
 }
 
 /*

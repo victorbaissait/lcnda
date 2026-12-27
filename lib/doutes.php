@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * C 📋 Une seule liste des doutes (maquette docs/design/complements-existants.html, partie C). Rien n'est recopié : chaque ligne
@@ -250,7 +251,7 @@ function doute_vu(PDO $pdo, array $d): array
     $marks = doutes_marks($pdo);
     $prev = $marks[$key] ?? null;
     if (!empty($d['off'])) { unset($marks[$key]); }
-    else { $marks[$key] = ['fp' => compl_txt($d['fp'] ?? '', 64), 'at' => date('Y-m-d'), 'title' => compl_txt($d['title'] ?? '', 160)]; }
+    else { $marks[$key] = ['fp' => compl_txt($d['fp'] ?? '', 64), 'at' => date_ici('Y-m-d'), 'title' => compl_txt($d['title'] ?? '', 160)]; }
     doutes_marks_save($pdo, $marks);
     return ['key' => $key, 'prev' => $prev];
 }
@@ -260,7 +261,7 @@ function doute_vu_undo(PDO $pdo, array $d): array
     if (!preg_match('/^(' . implode('|', DOUTES_SORTS) . '):[\p{L}0-9:_.-]{1,180}$/iu', $key)) { throw new LcndaBadInput('Ligne inconnue.'); }
     $marks = doutes_marks($pdo);
     $p = $d['prev'] ?? null;
-    if (is_array($p)) { $marks[$key] = ['fp' => compl_txt($p['fp'] ?? '', 64), 'at' => compl_date_ok((string) ($p['at'] ?? '')) ? $p['at'] : date('Y-m-d'), 'title' => compl_txt($p['title'] ?? '', 160)]; }
+    if (is_array($p)) { $marks[$key] = ['fp' => compl_txt($p['fp'] ?? '', 64), 'at' => compl_date_ok((string) ($p['at'] ?? '')) ? $p['at'] : date_ici('Y-m-d'), 'title' => compl_txt($p['title'] ?? '', 160)]; }
     else { unset($marks[$key]); }
     doutes_marks_save($pdo, $marks);
     return ['key' => $key];
@@ -277,7 +278,7 @@ function doutes_csv(PDO $pdo, array $q): never
         $lines[] = implode(';', array_map($cell, [$r['sort'], $lv[$r['level']] ?? $r['level'], $r['title'], $r['detail'], implode(' ', array_map(static fn($p) => '#' . $p, $r['people'])), $r['sosa'] ? (string) $r['sosa'] : '', $r['seen'] ? (string) $r['seen_at'] : '']));
     }
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="doutes-' . date('Y-m-d') . '.csv"');
+    header('Content-Disposition: attachment; filename="doutes-' . date_ici('Y-m-d') . '.csv"');
     header('X-Content-Type-Options: nosniff');
     echo "\xEF\xBB\xBF" . implode("\r\n", $lines) . "\r\n";
     exit;

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * ➕ Recueils, les idées en plus (maquette docs/design/registres-etat-fonds.html, partie 9) :
@@ -35,7 +36,7 @@ function recueil_progress_record(PDO $pdo, int $rid, array $c): void
         recueil_plus_ensure($pdo);
         $live = $c['todo'] + $c['doing'] + $c['checked'] + $c['done'];
         $pdo->prepare('INSERT OR REPLACE INTO recueil_progress(recueil_id, day, live, tr, rel, photos, absent) VALUES(?,?,?,?,?,?,?)')
-            ->execute([$rid, date('Y-m-d'), $live, $c['doing'] + $c['checked'] + $c['done'], $c['checked'] + $c['done'], $c['photos'], $c['absent']]);
+            ->execute([$rid, date_ici('Y-m-d'), $live, $c['doing'] + $c['checked'] + $c['done'], $c['checked'] + $c['done'], $c['photos'], $c['absent']]);
     } catch (Throwable $_) {} // une base en lecture seule (mode consultation) : pas de point, rien de grave
 }
 
@@ -92,7 +93,7 @@ function recueils_ead(PDO $pdo, int $sid = 0): array
                     . ($r['series'] ? '<odd><p>Série : ' . $x($r['series']) . '</p></odd>' : '')
                     . '<accessrestrict><p>' . $x($access) . '</p></accessrestrict>'
                     . (!empty($r['reuse']) ? '<userestrict><p>' . $x($reuse[$r['reuse']] ?? $r['reuse']) . '</p></userestrict>' : '')
-                    . '<processinfo><p>' . $x(sprintf('Pages : %d · photographiées : %d · transcrites : %d · relues : %d · absentes : %d (LCNDA, %s).', $r['pages'], $e['photos'] ?? 0, $e['doing'] + $e['checked'] + $e['done'], $e['checked'] + $e['done'], $e['absent'], date('Y-m-d'))) . '</p></processinfo>'
+                    . '<processinfo><p>' . $x(sprintf('Pages : %d · photographiées : %d · transcrites : %d · relues : %d · absentes : %d (LCNDA, %s).', $r['pages'], $e['photos'] ?? 0, $e['doing'] + $e['checked'] + $e['done'], $e['checked'] + $e['done'], $e['absent'], date_ici('Y-m-d'))) . '</p></processinfo>'
                     . $toc((int) $r['id']) . '</c>';
             }
             $dsc .= '</c>';
@@ -100,8 +101,8 @@ function recueils_ead(PDO $pdo, int $sid = 0): array
         $dsc .= '</c>';
     }
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
-        . '<ead xmlns="urn:isbn:1-931666-22-9" xmlns:xlink="http://www.w3.org/1999/xlink"><eadheader langencoding="iso639-2b"><eadid>lcnda-etat-des-fonds-' . date('Ymd') . '</eadid>'
-        . '<filedesc><titlestmt><titleproper>État des fonds</titleproper></titlestmt></filedesc><profiledesc><creation>LCNDA, <date normal="' . date('Y-m-d') . '">' . date('Y-m-d') . '</date></creation><langusage><language langcode="fre">français</language></langusage></profiledesc></eadheader>'
+        . '<ead xmlns="urn:isbn:1-931666-22-9" xmlns:xlink="http://www.w3.org/1999/xlink"><eadheader langencoding="iso639-2b"><eadid>lcnda-etat-des-fonds-' . date_ici('Ymd') . '</eadid>'
+        . '<filedesc><titlestmt><titleproper>État des fonds</titleproper></titlestmt></filedesc><profiledesc><creation>LCNDA, <date normal="' . date_ici('Y-m-d') . '">' . date_ici('Y-m-d') . '</date></creation><langusage><language langcode="fre">français</language></langusage></profiledesc></eadheader>'
         . '<archdesc level="collection"><did><unittitle>État des fonds</unittitle><physdesc><extent>' . count($rows) . ' recueils</extent></physdesc></did><dsc>' . $dsc . '</dsc></archdesc></ead>' . "\n";
     return ['xml' => $xml, 'recueils' => count($rows)];
 }

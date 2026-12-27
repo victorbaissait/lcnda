@@ -5265,6 +5265,7 @@
 :root[data-lc-density] .pb-flow{gap:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .pb-flow{padding-top:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pb-b > .pb-room{padding-right:calc(30px * var(--lc-sp))}
+:root[data-lc-density] details.pb-b > summary:has(> .pb-more){padding-right:calc(36px * var(--lc-sp))}
 :root[data-lc-density] .pb-note{gap:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pb-note{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .is-pb-arranging .pb-b{padding-top:calc(44px * var(--lc-sp)) !important}

@@ -111,7 +111,7 @@
         return A().card(index, T('🔗 Signets'), '', `<div class="i2a-pbm" data-i2a-pbm="${Number(p.id)}"></div>`, 'span-6').replace('<section class="card ', '<section hidden class="card ');
     };
     const host = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (_) { return u; } };
-    const bmState = b => (b.ok === 1 ? `<span class="i2a-ok" title="${esc(T('Vérifié le {d}', {d: (b.checked_at || '').slice(0, 10)}))}">✓</span>` : b.ok === 0 ? `<span class="i2a-bad" title="${esc(b.error || T('Ne répond plus'))}">⚠</span>` : b.ok === 2 ? `<span class="muted" title="${esc(T('Le site refuse les vérifications ; la page existe sans doute'))}">?</span>` : '');
+    const bmState = b => (b.ok === 1 ? `<span class="i2a-ok" title="${esc(T('Vérifié le {d}', {d: window.LCNDA_I18N.jourIci(b.checked_at)}))}">✓</span>` : b.ok === 0 ? `<span class="i2a-bad" title="${esc(b.error || T('Ne répond plus'))}">⚠</span>` : b.ok === 2 ? `<span class="muted" title="${esc(T('Le site refuse les vérifications ; la page existe sans doute'))}">?</span>` : '');
     async function drawPersonBm(h) {
         const pid = Number(h.dataset.i2aPbm); let d;
         try { d = await A().api('i2a', {op: 'bookmarks', person: pid}); } catch (_) { return; }

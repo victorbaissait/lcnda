@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — Lot O (maquette validée docs/design/lot-o.html, idées docs/donnees-idees-lot-o.md, lots O1 et O2) :
@@ -237,7 +238,7 @@ function lo_era(int $y): array
 /** 🤰 le premier enfant né tôt : des parts par époque ; les couples seulement si names=1, et nés il y a plus de 100 ans */
 function lo_prenup(PDO $pdo, int $limit, bool $names): array
 {
-    $in = lo_in($pdo); $lives = dmo_lives($pdo); $eras = []; $list = []; $now = (int) date('Y');
+    $in = lo_in($pdo); $lives = dmo_lives($pdo); $eras = []; $list = []; $now = (int) date_ici('Y');
     foreach (dvi_families($pdo) as $fid => $f) {
         [$a, $b, $d, $kids] = $f; if (!$d || !$kids || !$a || !$b) { continue; }
         if (!lo_ok($pdo, $a) || !lo_ok($pdo, $b) || !($in($a) || $in($b)) || !dgo_year_ok($d[0])) { continue; }

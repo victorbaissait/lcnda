@@ -148,7 +148,7 @@
         const url = it => (/^https?:\/\//i.test(it.origin?.url || '') ? it.origin.url : '');
         const html = items.length === 1 ? `${esc(line(items[0]))} ${url(items[0]) ? `<a href="${esc(url(items[0]))}" target="_blank" rel="noopener" class="cx-qi-src">[↗ ${esc(srcOf(items[0]))}]</a>` : `[↗ ${esc(srcOf(items[0]))}]`}`
             : `<p><b>${esc(title)}</b></p><table><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${body.map((r, i) => `<tr>${r.map((c, j) => `<td>${j === r.length - 1 && url(items[i]) ? `<a href="${esc(url(items[i]))}" target="_blank" rel="noopener">${esc(c)}</a>` : esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
-        const set = {kind: 'set', title, value: '', data: {icon: d.icon || '📋', columns: head, rows: body, source: d.source || T(d.label), url: d.sourceUrl || '', taken: new Date().toISOString().slice(0, 10)},
+        const set = {kind: 'set', title, value: '', data: {icon: d.icon || '📋', columns: head, rows: body, source: d.source || T(d.label), url: d.sourceUrl || '', taken: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)},
             origin: {kind: 'list', id: d.id, label: `${T('Listes')} · ${T(d.label)}`, url: d.sourceUrl || ''}};
         return {text, html, items: items.length === 1 ? items : [set], title};
     }
@@ -156,7 +156,7 @@
      *  (au plus 500), et pour chacune sa source ↗ ; la position et l'année (carte, frise) */
     function sheetSnap(d, rows, items, t2, api) {
         const E = ext.dataListsEngine || {}, http = u => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '');
-        return {at: new Date().toISOString().slice(0, 10), list: d._base?.id || d.id, label: T(d.label), icon: d.icon || '📋', source: d.source || '', sourceUrl: http(d.sourceUrl), licence: d.licence || d.license || '',
+        return {at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), list: d._base?.id || d.id, label: T(d.label), icon: d.icon || '📋', source: d.source || '', sourceUrl: http(d.sourceUrl), licence: d.licence || d.license || '',
             crit: (() => { try { return api.critSummary?.() || ''; } catch (_) { return ''; } })(), total: rows.length, cols: t2[0].map((l, i) => ({k: 'c' + i, l: String(l)})),
             rows: t2.slice(1, 501).map((r, i) => { const g = E.geoOf?.(d, rows[i]), p = E.periodOf?.(d, rows[i]); return {c: r.map(v => String(v ?? '')), s: srcOf(items[i] || {}), u: http(items[i]?.origin?.url), g: g || null, y: p ? p[0] : null}; })};
     }

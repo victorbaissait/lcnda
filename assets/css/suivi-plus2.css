@@ -82,7 +82,7 @@
 .sp2-pchip:focus rect { stroke: var(--ink); stroke-width: 2; }
 .sp2-ghost { fill: var(--blue-bright); fill-opacity: .15; stroke: var(--blue-bright); stroke-dasharray: 4 3; }
 .sp2-tray { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.sp2-drag { position: fixed; z-index: 10000; pointer-events: none; padding: 2px 8px; border: 2px solid var(--ink); background: var(--blue-bright); color: #fff; box-shadow: 3px 3px 0 var(--sp2-shadow); font-size: 12.5px; }
+.sp2-drag { position: fixed; z-index: 10000; pointer-events: none; padding: 2px 8px; border: 2px solid var(--ink); background: var(--blue-bright); color: var(--on-blue-bright, #fff); box-shadow: 3px 3px 0 var(--sp2-shadow); font-size: 12.5px; }
 .sp2-hist summary { cursor: pointer; font-weight: 700; }
 
 /* 📷 piège photo */

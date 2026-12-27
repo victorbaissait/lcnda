@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🔎 Tout chercher — les critères du lot « c3 » (validés : critères 65 à 95 de la liste « Tout chercher, encore plus »).
@@ -102,7 +103,7 @@ function tc3_apply(array &$o, string $k, string $v, string $fv): bool
     // 📅 ajouté:semaine|mois|année (comme ajouté:7j, ajouté:2026) ; modifié: de même
     if (($k === 'ajoute' || $k === 'modifie') && in_array($fv, ['semaine', 'cette-semaine', 'mois', 'ce-mois', 'annee', 'cette-annee'], true)) {
         $on = $k === 'ajoute' ? 'added' : 'modified';
-        if (str_contains($fv, 'annee')) { $y = (int) date('Y'); $o['when']['from'] = $y; $o['when']['to'] = $y; $o['when']['on'] = $on; return true; }
+        if (str_contains($fv, 'annee')) { $y = (int) date_ici('Y'); $o['when']['from'] = $y; $o['when']['to'] = $y; $o['when']['on'] = $on; return true; }
         $o['when']['from'] = null; $o['when']['to'] = null; $o['when']['on'] = $on; $o['when']['days'] = str_contains($fv, 'semaine') ? 7 : 31;
         return true;
     }

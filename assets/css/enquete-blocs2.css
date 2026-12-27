@@ -84,7 +84,7 @@ button.eb2-chip:hover, button.eb2-chip:focus-visible { box-shadow: 3px 3px 0 var
 .eb2-pin { fill: #c0392b; stroke: #080808; stroke-width: 1.5; }
 .eb2-string { stroke: #c0392b; stroke-width: 3; }
 .eb2-wall-tools { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 6px; font-size: 12.5px; }
-.eb2-wall-tools [aria-pressed="true"] { background: var(--blue, #0066cc); color: #fff; }
+.eb2-wall-tools [aria-pressed="true"] { background: var(--blue, #0066cc); color: var(--on-blue, #fff); }
 /* 🖼 comparer */
 .eb2-cmp-tools { margin-bottom: 8px; }
 .eb2-cmp-tools select { flex: 1 1 140px; }

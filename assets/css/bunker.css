@@ -266,3 +266,4 @@
 /* l'aide grise sous un champ (L5), dans la fenêtre du bunker */
 .bk-dlg .ui-hint{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted,#666)}
 .bk-sbody p.muted,.bk-sbody .bk-placecard p{font-size:13px}
+.bk-size input:checked + span small { color: inherit; }

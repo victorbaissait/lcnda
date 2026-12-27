@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🌐 « Poser une question » en finnois (contrat : LISEZMOI.md à côté).
  *
@@ -287,11 +288,11 @@ return (static function (): array {
         // « viimeistään vuonna 1800 » : avant 1801 ; « aikaisintaan vuonna 1800 » : après 1799
         $q = (string) preg_replace_callback('/(?<!\p{L})(viimeist[aä][aä]n|aikaisintaan) (?:vuonna |vuoteen |v\. ?)?(\d{4})(?: menness[aä])?(?![\p{L}\d])/iu', static fn($m) => qi_fold($m[1])[0] === 'v' ? 'ennen vuotta ' . ($m[2] + 1) : 'vuoden ' . ($m[2] - 1) . ' jälkeen', $q);
         // « Kenellä on tänään syntymäpäivä? », « tänään syntyneet » : le jour et le mois d'aujourd'hui ; « ulkomailla » : hors de France
-        $today = date('j') . '. ' . explode(' ', $months)[(int) date('n') - 1] . 'kuuta'; $now = 't[aä]n[aä][aä]n'; $was = '(syntyn(?:yt|eet|eit[aä])|(?:ovat |on )?syntyneet|syntyi(?:v[aä]t)?|on syntynyt)';
+        $today = date_ici('j') . '. ' . explode(' ', $months)[(int) date_ici('n') - 1] . 'kuuta'; $now = 't[aä]n[aä][aä]n'; $was = '(syntyn(?:yt|eet|eit[aä])|(?:ovat |on )?syntyneet|syntyi(?:v[aä]t)?|on syntynyt)';
         $q = (string) preg_replace(["/(?<!\\p{L})(?:{$now} )?(?:kenell[aä]|keill[aä]|joilla|jolla)(?: on)?(?: {$now})?(?: on)? syntym[aä]p[aä]iv[aä](?: {$now})?(?!\\p{L}| )/iu", "/(?<!\\p{L}){$now} t[aä]ytt[aä]\\p{L}* vuosia|(?<!\\p{L})t[aä]ytt[aä]\\p{L}* (?:{$now} vuosia|vuosia {$now})(?!\\p{L})/iu", "/(?<!\\p{L}){$now} {$was}(?!\\p{L})/iu", "/(?<!\\p{L}){$was} {$now}(?!\\p{L})/iu", '/(?<!\p{L})ulkomailla(?!\p{L})/iu'], ["syntyneet {$today}", "syntyneet {$today}", "\$1 {$today}", "\$1 {$today}", 'Ranskan ulkopuolella'], $q);
         // « 100 vuotta sitten », « yli kaksisataa vuotta sitten » : l'année ; « sodassa 1914–1918 » : la première guerre mondiale
         $q = (string) preg_replace_callback('/(?<![\p{L}\d-])(?:(yli|v[äa]hint[äa][äa]n|enemm[äa]n kuin) |(alle|v[äa]hemm[äa]n kuin) |(noin|suunnilleen|l[äa]hes|melkein) )?(\d{1,4}|\p{L}{3,18}) vuotta (?:sitten|takaperin)(?!\p{L})/iu', static function ($m) use ($numbers): string {
-            $n = ctype_digit($m[4]) ? (int) $m[4] : (int) ((['kymmenen' => 10, 'kaksikymmenta' => 20, 'kolmekymmenta' => 30, 'neljakymmenta' => 40, 'viisikymmenta' => 50, 'sata' => 100, 'sataviisikymmenta' => 150, 'kaksisataa' => 200, 'kolmesataa' => 300, 'neljasataa' => 400, 'viisisataa' => 500] + $numbers)[qi_fold($m[4])] ?? 0); $y = (int) date('Y') - $n;
+            $n = ctype_digit($m[4]) ? (int) $m[4] : (int) ((['kymmenen' => 10, 'kaksikymmenta' => 20, 'kolmekymmenta' => 30, 'neljakymmenta' => 40, 'viisikymmenta' => 50, 'sata' => 100, 'sataviisikymmenta' => 150, 'kaksisataa' => 200, 'kolmesataa' => 300, 'neljasataa' => 400, 'viisisataa' => 500] + $numbers)[qi_fold($m[4])] ?? 0); $y = (int) date_ici('Y') - $n;
             return $n < 1 || $y < 1 ? $m[0] : ($m[1] !== '' ? "ennen vuotta {$y}" : ($m[2] !== '' ? "vuoden {$y} jälkeen" : ($m[3] !== '' ? "noin vuonna {$y}" : "vuonna {$y}")));
         }, $q);
         $q = (string) preg_replace(['/(?<!\p{L})(?:(?:vuosi(?:en|na) )?1914 ?[-–] ?(?:19)?18 sodassa|sodassa (?:vuosina )?1914 ?[-–] ?(?:19)?18)(?!\d)/iu', '/(?<!\p{L})(?:(?:vuosi(?:en|na) )?1939 ?[-–] ?(?:19)?45 sodassa|sodassa (?:vuosina )?1939 ?[-–] ?(?:19)?45)(?!\d)/iu'], ['ensimmäisessä maailmansodassa', 'toisessa maailmansodassa'], $q);

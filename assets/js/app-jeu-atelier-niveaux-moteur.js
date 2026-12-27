@@ -559,7 +559,7 @@
 
     /* ───── ⤓ le fichier « niveaux » ───── */
     function fileOf(list) {
-        return {format: 'lcnda-niveaux', v: FORMAT, made: new Date().toISOString().slice(0, 10), levels: list.map(lv => ({code: encode(lv), ...(Array.isArray(lv.recs) && lv.recs.length ? {recs: lv.recs.slice(0, 20).map(r => ({who: cleanName(r.who).slice(0, 30), v: r.v}))} : {})}))};
+        return {format: 'lcnda-niveaux', v: FORMAT, made: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), levels: list.map(lv => ({code: encode(lv), ...(Array.isArray(lv.recs) && lv.recs.length ? {recs: lv.recs.slice(0, 20).map(r => ({who: cleanName(r.who).slice(0, 30), v: r.v}))} : {})}))};
     }
     /** lire un fichier « niveaux » (texte) → {ok, levels: [{level, recs}], refused: [{err}]} ou {ok: false, err} */
     function readFile(text, E = engines()) {

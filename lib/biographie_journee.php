@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⏳ « Une journée dans la vie de… » — un mode du générateur de 📖 biographie (lib/biographie.php : mêmes règles d'écriture,
@@ -122,7 +123,7 @@ function bio_day(PDO $pdo, int $id, array $q = []): array
         $dateText = trim(mb_substr((string) ($q['date'] ?? ''), 0, 80));
         if ($dateText === '') { throw new LcndaBadInput('Choisis un événement de sa vie, ou écris une date.'); }
         $T = bio_day_republican($dateText) ?? bio_date($dateText);
-        if (!$T || $T[0] < 1 || $T[0] > (int) date('Y')) { throw new LcndaBadInput('Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II).'); }
+        if (!$T || $T[0] < 1 || $T[0] > (int) date_ici('Y')) { throw new LcndaBadInput('Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II).'); }
     }
     [$Y, $M, $D, $approx] = [$T[0], $T[1], $T[2], (bool) $T[3]];
     $precise = $M && $D && !$approx;

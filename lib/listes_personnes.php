@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 👤 Listes → Données : relier les noms propres d'une liste (maires, préfets, évêques, Morts pour la France…) aux fiches.
@@ -144,7 +145,7 @@ function lp_add_source(PDO $pdo, int $pid, array $d, int $eventId = 0): ?int
     $src = lp_txt($d, 'source', 200); $lic = lp_txt($d, 'licence', 120);
     $agency = $src . ($lic !== '' && !str_contains($src, $lic) ? ' (' . $lic . ')' : '');
     $data = ['person_id' => $pid, 'title' => $title !== '' ? $title : i18n_t('Liste de données'), 'url' => lp_url(lp_txt($d, 'url', 2000)), 'source_type' => 'internet', 'website' => $agency,
-        'accessed_at' => date('Y-m-d'), 'text' => lp_txt($d, 'summary', 2000), 'note' => i18n_t('Relié depuis Listes → Données')];
+        'accessed_at' => date_ici('Y-m-d'), 'text' => lp_txt($d, 'summary', 2000), 'note' => i18n_t('Relié depuis Listes → Données')];
     if ($eventId) { $data['entity_type'] = 'event'; $data['event_id'] = $eventId; }
     try { return (int) (add_web_source($pdo, $data)['id'] ?? 0) ?: null; } catch (Throwable $_) { return null; } // fiche verrouillée : le lien se fait quand même
 }

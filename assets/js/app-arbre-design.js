@@ -1391,7 +1391,7 @@
         /* designs gardés : « 💾 Enregistrer mon design » (en bas, toujours visible), « 📂 Mes designs » et « 💾 Réglages enregistrés » */
         const after = () => { if (frame?.isConnected) frame.refresh(); paintDesigns(); paintDirty(); };
         const undoKey = (msg, change) => { const r = A().undoLocalChange ? A().undoLocalChange(msg, [KEY_LIST], change, after) : (change(), toast(msg)); after(); return r; };
-        const today = () => new Date().toISOString().slice(0, 10);
+        const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         function saveNamed() {
             const name = cleanText(q('[data-td-name]').value, 60) || t('Mon arbre de famille'); cfg.name = name;
             const st = readList(), same = savedId && st[savedId] ? savedId : Object.keys(st).find(k => st[k]?.name === name);
@@ -1462,13 +1462,13 @@
         }
         function duplicateCurrent() {
             const names = rows().map(([, x]) => x.name), nm = UI().freeName ? UI().freeName(cfg.name || t('Mon design'), names) : `${cfg.name} (2)`;
-            undoKey(t('⧉ Copie « {nm} » créée', {nm}), () => { const s = readList(), id = freshId(s); s[id] = {name: nm, date: new Date().toISOString().slice(0, 10), design: clean({...cfg, name: nm})}; writeList(s); savedId = id; });
+            undoKey(t('⧉ Copie « {nm} » créée', {nm}), () => { const s = readList(), id = freshId(s); s[id] = {name: nm, date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), design: clean({...cfg, name: nm})}; writeList(s); savedId = id; });
             snapshot(); cfg.name = nm; commit(t('Dupliquer')); q('[data-td-name]').value = nm; paintDirty();
         }
         /** ⤒ un .lcnda-arbre.json : par la fenêtre d'import de l'app (K13 : déposer, « Voilà ce qui va entrer », importer), validé avant */
         const takeImported = d => {
             const names = rows().map(([, x]) => x.name), nm = names.includes(d.name) && UI().freeName ? UI().freeName(d.name, names) : d.name; d.name = nm;
-            undoKey(t('⤒ Design « {nm} » ouvert et gardé', {nm}), () => { const s = readList(), id = freshId(s); s[id] = {name: nm, date: new Date().toISOString().slice(0, 10), design: d}; writeList(s); savedId = id; });
+            undoKey(t('⤒ Design « {nm} » ouvert et gardé', {nm}), () => { const s = readList(), id = freshId(s); s[id] = {name: nm, date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), design: d}; writeList(s); savedId = id; });
             addTraits(d.traits);
             replaceCfg(d, t('Ouvrir un fichier'));
         };
@@ -1489,10 +1489,10 @@
                 list: () => rows().map(([, x]) => ({name: x.name, date: typeof x.date === 'string' ? x.date : ''})),
                 defaultName: () => cfg.name,
                 apply: i => { const r = rows()[i]; if (!r) return false; const d = clean(r[1].design); d.name = r[1].name; savedId = r[0]; replaceCfg(d, t('Design « {nm} »', {nm: r[1].name})); paintDesigns(); },
-                save: name => { const st = readList(), same = Object.keys(st).find(k => st[k]?.name === name) || freshId(st); cfg.name = name; st[same] = {name, date: new Date().toISOString().slice(0, 10), design: clean(cfg)}; writeList(st); savedId = same; save(); q('[data-td-name]').value = name; paintDesigns(); paintDirty(); },
-                replace: i => { const r = rows()[i]; if (!r) return false; const st = readList(); st[r[0]] = {...st[r[0]], date: new Date().toISOString().slice(0, 10), design: clean({...cfg, name: r[1].name})}; writeList(st); paintDesigns(); paintDirty(); },
+                save: name => { const st = readList(), same = Object.keys(st).find(k => st[k]?.name === name) || freshId(st); cfg.name = name; st[same] = {name, date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), design: clean(cfg)}; writeList(st); savedId = same; save(); q('[data-td-name]').value = name; paintDesigns(); paintDirty(); },
+                replace: i => { const r = rows()[i]; if (!r) return false; const st = readList(); st[r[0]] = {...st[r[0]], date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), design: clean({...cfg, name: r[1].name})}; writeList(st); paintDesigns(); paintDirty(); },
                 rename: (i, name) => { const r = rows()[i]; if (!r) return false; undoKey(t('✎ Renommé en « {nm} »', {nm: name}), () => { const st = readList(); if (st[r[0]]) { st[r[0]].name = name; st[r[0]].design = clean({...st[r[0]].design, name}); writeList(st); } }); if (r[0] === savedId) { cfg.name = name; q('[data-td-name]').value = name; save(); } },
-                duplicate: i => { const r = rows()[i]; if (!r) return false; const nm = UI().freeName(r[1].name, rows().map(([, x]) => x.name)); undoKey(t('⧉ Copie « {nm} » créée', {nm}), () => { const st = readList(); st[freshId(st)] = {name: nm, date: new Date().toISOString().slice(0, 10), design: clean({...r[1].design, name: nm})}; writeList(st); }); },
+                duplicate: i => { const r = rows()[i]; if (!r) return false; const nm = UI().freeName(r[1].name, rows().map(([, x]) => x.name)); undoKey(t('⧉ Copie « {nm} » créée', {nm}), () => { const st = readList(); st[freshId(st)] = {name: nm, date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), design: clean({...r[1].design, name: nm})}; writeList(st); }); },
                 exportOne: i => { const r = rows()[i]; if (r) download({...clean(r[1].design), name: r[1].name}); return false; },
                 remove: i => { const r = rows()[i]; if (!r) return false; undoKey(t('🗑 Design « {nm} » supprimé', {nm: r[1].name}), () => { const st = readList(); delete st[r[0]]; writeList(st); if (savedId === r[0]) savedId = ''; }); },
                 importOne: () => importFile(),

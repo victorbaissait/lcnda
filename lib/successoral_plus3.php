@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Successoral, dix outils de plus : 🧰 l'onglet « Boîte à outils » d'un dossier de succession.
@@ -128,7 +129,7 @@ function succ_p3_closed_on(PDO $pdo, array $c, array $meta): string
     $s = $pdo->prepare("SELECT at FROM succ_journal WHERE case_id=? AND kind='state' AND text LIKE '%→ Clos%' ORDER BY at DESC, id DESC LIMIT 1"); $s->execute([(int) $c['id']]);
     $at = (string) $s->fetchColumn();
     if ($at === '') { $at = (string) ($c['archived_at'] ?? '') ?: (string) $c['updated_at']; }
-    return substr($at, 0, 10);
+    return jour_note($at);
 }
 function succ_p3_add_years(string $iso, int $years): string
 {
@@ -144,7 +145,7 @@ function succ_p3_keep(PDO $pdo, array $c, ?array $meta = null): array
     $closed = succ_p3_closed_on($pdo, $c, $meta);
     $until = $closed !== '' ? succ_p3_add_years($closed, $years) : '';
     return ['years' => $years, 'years_own' => (int) ($meta['keep']['years'] ?? 0) > 0, 'closed_on' => $closed, 'closed_typed' => (string) ($meta['keep']['closed_on'] ?? ''),
-        'until' => $until, 'due' => $until !== '' && $until <= date('Y-m-d') && empty($meta['purged_at']), 'purged_at' => (string) ($meta['purged_at'] ?? '')];
+        'until' => $until, 'due' => $until !== '' && $until <= date_ici('Y-m-d') && empty($meta['purged_at']), 'purged_at' => (string) ($meta['purged_at'] ?? '')];
 }
 function succ_p3_case_extra(PDO $pdo, int $id, array $r): array
 {
@@ -273,7 +274,7 @@ function succ_p3_purge(PDO $pdo, array $d): array
         }
     } catch (Throwable $_) {}
     $o = json_decode((string) $c['options_json'], true) ?: [];
-    $o['p3'] = ['purged_at' => date('Y-m-d'), 'keep' => $meta['keep'] ?? null];
+    $o['p3'] = ['purged_at' => date_ici('Y-m-d'), 'keep' => $meta['keep'] ?? null];
     $pdo->prepare("UPDATE succ_cases SET last_address='', options_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([json_encode($o, JSON_UNESCAPED_UNICODE), $cid]);
     $token = bin2hex(random_bytes(16));
     $pdo->prepare('INSERT INTO succ_p3_undo(token, case_id, bundle_json, expires_at) VALUES(?,?,?,?)')->execute([$token, $cid, json_encode($bundle, JSON_UNESCAPED_UNICODE), gmdate('Y-m-d H:i:s', time() + SUCC_P3_UNDO_MINUTES * 60)]);

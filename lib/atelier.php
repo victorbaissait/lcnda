@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 📚 Atelier de recherche (onglet Listes) : des projets d'écriture ou de recherche (thèse, livre, article, exposition…),
@@ -306,7 +307,7 @@ function save_atelier_item(PDO $pdo, array $data): array
         $prev = $old ? (json_decode((string) $old['data_json'], true) ?: []) : [];
         $lu = in_array($clean['read'] ?? '', ['lu', 'exploite'], true);
         $at = (string) ($prev['read_at'] ?? '');
-        if ($lu && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $at)) { $at = date('Y-m-d'); }
+        if ($lu && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $at)) { $at = date_ici('Y-m-d'); }
         if ($lu) { $clean['read_at'] = $at; }
     }
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE);

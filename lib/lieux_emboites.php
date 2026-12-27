@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🪆 Lieux emboîtés, avec des dates (maquette docs/design/ce-qui-manque.html, « Lieux » ; comme Gramps, webtrees, GenoPro).
@@ -56,7 +57,7 @@ function lemb_year(string $d): ?int { return preg_match('/^(\d{4})/', $d, $m) ? 
 /** le lien vaut-il à l'année ? (année null = aujourd'hui) */
 function lemb_valid(array $l, ?int $y): bool
 {
-    $y ??= (int) date('Y');
+    $y ??= (int) date_ici('Y');
     $a = lemb_year((string) $l['date_from']); $b = lemb_year((string) $l['date_to']);
     return ($a === null || $a <= $y) && ($b === null || $y < $b || ($b === $y && strlen((string) $l['date_to']) === 4));
 }

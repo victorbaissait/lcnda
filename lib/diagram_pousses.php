@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 🌱 Diagrammes « pousses » (assets/js/heritage-diagram-pousses.js) : ce que le navigateur ne peut pas lire tout seul.
@@ -49,7 +50,7 @@ function diagram_pousses_data(PDO $pdo, string $what, array $q): array
     if (!meteo_files()) { return ['installed' => false, 'rows' => []]; }
     $s = dpp_station($lat, $lon);
     if (!$s) { return ['installed' => true, 'station' => null, 'rows' => []]; }
-    $y0 = max(1600, (int) ($s['debut'] ?? 1850)); $y1 = min((int) date('Y'), (int) ($s['fin'] ?? date('Y')));
+    $y0 = max(1600, (int) ($s['debut'] ?? 1850)); $y1 = min((int) date_ici('Y'), (int) ($s['fin'] ?? date_ici('Y')));
     $info = ['name' => meteo_short_name((string) $s['nom']), 'km' => round((float) $s['km'], 1), 'from' => $y0, 'to' => $y1, 'source' => (string) ($s['source'] ?? '')];
     $rows = [];
     if ($mode === 'days') {

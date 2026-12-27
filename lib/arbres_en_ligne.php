@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌐 Mes arbres en ligne — synchronisation ASSISTÉE, par fichier, avec Ancestry et Geneanet.
@@ -86,7 +87,7 @@ function ael_changes(PDO $pdo, string $site, int $limit = 200): array
     $pids = array_values(array_unique(array_map(static fn($r) => (int) $r['entity_id'], array_filter($items, static fn($r) => $r['entity_type'] === 'person' && (int) $r['entity_id']))));
     $hidden = [];
     if ($pids) {
-        $lim = (int) date('Y') - 100;
+        $lim = (int) date_ici('Y') - 100;
         foreach ($pdo->query('SELECT p.id, p.living_status, COALESCE(p.is_private,0) AS priv, (SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN (\'BIRT\',\'CHR\',\'BAPM\')) AS by,
             (SELECT count(*) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN (\'DEAT\',\'BURI\',\'CREM\')) AS dead FROM persons p WHERE p.id IN (' . implode(',', $pids) . ')') as $p) {
             if ((int) $p['priv'] === 1 || $p['living_status'] === 'living' || (!(int) $p['dead'] && $p['living_status'] !== 'deceased' && $p['by'] !== null && (int) $p['by'] >= $lim)) { $hidden[(int) $p['id']] = true; }
@@ -369,7 +370,7 @@ function ael_insert_event(PDO $pdo, array $e, ?int $pid, ?int $fid, array &$made
     $desc = trim((string) $e['description']);
     $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,sort_date,place_id,address,title,description,cause) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
         ->execute([$fid ? 'family' : 'person', $pid, $fid, $type, (string) $e['date_text'], $e['year'], $e['sort_date'] ?? null, ael_place_id($pdo, $e['place'] ?? []), (string) ($e['address'] ?? ''), (string) ($e['title'] ?? ''),
-            $desc . ($desc !== '' ? "\n" : '') . 'Reçu ' . (preg_match('/^[AEIOUY]/', AEL_SITES[$site]['name']) ? 'd’' : 'de ') . AEL_SITES[$site]['name'] . ' (fichier GEDCOM) le ' . date('d/m/Y') . '.', (string) ($e['cause'] ?? '')]);
+            $desc . ($desc !== '' ? "\n" : '') . 'Reçu ' . (preg_match('/^[AEIOUY]/', AEL_SITES[$site]['name']) ? 'd’' : 'de ') . AEL_SITES[$site]['name'] . ' (fichier GEDCOM) le ' . date_ici('d/m/Y') . '.', (string) ($e['cause'] ?? '')]);
     $id = (int) $pdo->lastInsertId(); $made['events'][] = $id; return $id;
 }
 function ael_family(PDO $pdo, ?int $a, ?int $b, array &$made): int

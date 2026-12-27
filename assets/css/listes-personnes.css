@@ -4,7 +4,7 @@
 .lp-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-left: 6px; vertical-align: middle; max-width: 100%; }
 .lp-chip { border: 1px solid var(--blue-bright, #055dff); background: var(--blue-soft, #eaf2ff); color: var(--ink, #080808); border-radius: 999px; font: inherit; font-size: 12px;
     line-height: 1.3; padding: 1px 8px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lp-chip:hover, .lp-chip:focus-visible { background: var(--blue-bright, #055dff); color: #fff; }
+.lp-chip:hover, .lp-chip:focus-visible { background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); }
 .lp-chip.is-linked { font-weight: 700; border-style: solid; }
 .lp-chip.is-many { border-style: dashed; }
 .lp-act { border: var(--line); background: var(--card-bg, #fff); color: var(--ink, #080808); font-size: 12px; line-height: 1.2; padding: 1px 5px; cursor: pointer; opacity: 0; transition: opacity .12s; }

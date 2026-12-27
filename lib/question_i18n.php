@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔎🌐 « Poser une question » dans d'autres langues : anglais, espagnol, allemand, italien, portugais, polonais, néerlandais ;
@@ -1095,7 +1096,7 @@ function qi_ago(string $q, string $lang): string
     [$re, $before, $after, $about, $in, $end, $hundred] = QI_AGO[$lang];
     return (string) preg_replace_callback('/(?<![\p{L}])' . $re . '(?![\p{L}])/iu', static function (array $m) use ($lang, $before, $after, $about, $in, $end, $hundred): string {
         $w = qi_fold($m[4]); $w = (string) preg_replace('/^(?:a|one) /', '', $w); // « a hundred years ago »
-        $n = ctype_digit($w) ? (int) $w : ($w === $hundred ? 100 : (int) (qi_numbers($lang)[$w] ?? 0)); $y = (int) date('Y') - $n;
+        $n = ctype_digit($w) ? (int) $w : ($w === $hundred ? 100 : (int) (qi_numbers($lang)[$w] ?? 0)); $y = (int) date_ici('Y') - $n;
         return $n < 1 || $y < 1 ? $m[0] : ($m[1] !== '' ? $before : ($m[2] !== '' ? $after : ($m[3] !== '' ? $about : $in))) . $y . $end;
     }, $q);
 }
@@ -1408,7 +1409,7 @@ function qi_person_facts(PDO $pdo, array $p, array $marr, array $all, string $t,
     if ($deathAge !== null) { $facts[] = ['Âge au décès', $bad ? '⚠️ ' . i18n_t('décès avant la naissance') : qm_years($deathAge)]; }
     $ans = static fn(array $u, string $a) => qm_answer($u, $a, ['facts' => $facts, 'ids' => [$id]]);
     if (preg_match('/\b(aurait|aujourd.hui)\b/', $t) && $p['by']) {
-        $age = qm_age($p['bd'], $p['by'], date('Y-m-d'), (int) date('Y'));
+        $age = qm_age($p['bd'], $p['by'], date_ici('Y-m-d'), (int) date_ici('Y'));
         return $ans(['âge aujourd’hui', $n], $p['dy'] ? i18n_t('{name} aurait {age} aujourd’hui (décès en {y}).', ['name' => $n, 'age' => qm_years((float) $age), 'y' => $p['dy']]) : i18n_t('{name} aurait {age} aujourd’hui.', ['name' => $n, 'age' => qm_years((float) $age)]));
     }
     if (preg_match('/\bage\b/', $t) && preg_match('/\b(mariage|marie|mariee)\b/', $tk) && $marr && $marr[0]['my'] && $p['by']) {

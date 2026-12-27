@@ -203,7 +203,7 @@
     };
     const numDone = () => { document.querySelector('.crp-numbers')?.closest('dialog')?.close(); CP.cmd.numbers(); };
     CP.cmd['num-skip'] = async b => { const st = CP.curStore(); if (!st) return; const n0 = await CP.notes(st.pid), before = JSON.parse(JSON.stringify(n0)), n = b.dataset.n;
-        try { await CP.saveNotes(st.pid, {...n0, skipped: [...n0.skipped.filter(x => String(x.n) !== n), {n, at: new Date().toISOString().slice(0, 10)}]}); numDone();
+        try { await CP.saveNotes(st.pid, {...n0, skipped: [...n0.skipped.filter(x => String(x.n) !== n), {n, at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}]}); numDone();
             A().undoToast(T('{n} est marqué « numéro sauté exprès ».', {n: `${CP.numbers(st, n0)?.pre || ''}${n}`}), {undo: async () => { await CP.saveNotes(st.pid, before); numDone(); }}); } catch (e) { toast(e.message, 'error'); } };
     CP.cmd['num-unskip'] = async b => { const st = CP.curStore(); if (!st) return; const n0 = await CP.notes(st.pid), before = JSON.parse(JSON.stringify(n0));
         try { await CP.saveNotes(st.pid, {...n0, skipped: n0.skipped.filter(x => String(x.n) !== b.dataset.n)}); numDone(); A().undoToast(T('Le numéro {n} compte de nouveau comme un trou.', {n: b.dataset.n}), {undo: async () => { await CP.saveNotes(st.pid, before); numDone(); }}); } catch (e) { toast(e.message, 'error'); } };

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔗 Liens entre outils (harmonisation 32) : une chose faite dans un outil peut en devenir une autre, sans rien déplacer.
@@ -328,7 +329,7 @@ function lio_budget_add(PDO $pdo, array $d): array
         : (preg_match('/acte|copie|extrait|registre|reproduction|photocopie/iu', $title . ' ' . $cost) ? 'acte_payant' : 'autre');
     $currency = preg_match('/\$|usd/i', $cost) ? 'USD' : (preg_match('/£|gbp/i', $cost) ? 'GBP' : (preg_match('/chf/i', $cost) ? 'CHF' : 'EUR'));
     $notes = 'Venant de l’enquête « ' . $it['inv_title'] . ' »' . ($cost !== '' ? ' — coût noté : ' . $cost : '') . '.';
-    $id = (int) save_research_budget_item($pdo, ['title' => $title, 'category' => $cat, 'amount' => lio_amount($cost), 'currency' => $currency, 'expense_date' => date('Y-m-d'),
+    $id = (int) save_research_budget_item($pdo, ['title' => $title, 'category' => $cat, 'amount' => lio_amount($cost), 'currency' => $currency, 'expense_date' => date_ici('Y-m-d'),
         'vendor' => mb_substr(trim((string) ($d['depot'] ?? '')), 0, 200), 'notes' => $notes])['id'];
     $lid = lio_put($pdo, 'inv_item', (string) $iid, 'budget', $id, ['made' => 1, 'investigation_id' => (int) $it['investigation_id']]);
     return ['link' => lio_out($pdo, lio_link_row($pdo, $lid)), 'amount' => lio_amount($cost), 'category' => $cat];

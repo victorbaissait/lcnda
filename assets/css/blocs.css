@@ -40,7 +40,7 @@
 .bl-mtag.c4 { background: #1aa34a; }
 .bl-mtag.c5 { background: #7b2ff7; }
 .bl-tone { font: 700 10.5px/1.5 system-ui, sans-serif; padding: 0 5px; border: 1.5px solid #999; color: #666; white-space: nowrap; display: inline-block; }
-.bl-tone.pos { color: #1aa34a; border-color: #1aa34a; }
+.bl-tone.pos { color: var(--green-ink, #157a3a); border-color: #1aa34a; }
 .bl-tone.neg { color: #d0182f; border-color: #d0182f; }
 
 /* — les blocs de la fiche — */
@@ -51,7 +51,7 @@
 .bl-mfilt > button { font-size: 11.5px; padding: 2px 7px; }
 .bl-strip { display: flex; align-items: flex-end; gap: 2px; height: 52px; border-bottom: 2px solid var(--ink); padding: 0 2px; }
 .bl-strip i { flex: 1; background: #d0182f; opacity: .8; min-width: 2px; }
-.bl-axis { display: flex; justify-content: space-between; font: 600 10.5px system-ui, sans-serif; color: #888; margin: 2px 0 8px; }
+.bl-axis { display: flex; justify-content: space-between; font: 600 10.5px system-ui, sans-serif; color: var(--muted, #6d6d6d); margin: 2px 0 8px; }
 .bl-mcards { display: grid; gap: 8px; }
 .bl-mcard { border: 2px solid var(--ink); background: var(--white); padding: 8px 10px; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: start; cursor: pointer; text-align: left; }
 .bl-mcard:hover, .bl-mcard:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 1px; }
@@ -85,7 +85,7 @@
 .bl-tr > small { line-height: 20px; padding-left: 4px; }
 .bl-bar { position: absolute; top: 2px; height: 16px; font: 700 10px/16px system-ui, sans-serif; color: #fff; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bl-dot { position: absolute; top: 2px; width: 6px; height: 16px; margin-left: -3px; }
-.bl-gax { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px; font: 600 10.5px system-ui, sans-serif; color: #888; }
+.bl-gax { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px; font: 600 10.5px system-ui, sans-serif; color: var(--muted, #6d6d6d); }
 .bl-gax div:last-child { display: flex; justify-content: space-between; }
 
 /* — diplômes et formation — */

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🔎 Enquête photo (maquette validée docs/design/enquete-photo.html) — le côté serveur.
  * Écran : assets/js/heritage-enquete-photo.js (+ -aides.js, calculs : app-enquete-photo-core.js). Essais : tests/test-enquete-photo.js.
@@ -179,7 +180,7 @@ function ep_persons(PDO $pdo, array $ids): array
         }
     }
     // sans date de décès et née il y a moins de 100 ans : comptée comme vivante (prudence)
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     foreach ($out as &$p) { if ($p['death'] === null && $p['birth'] !== null && $now - $p['birth'] < 100) { $p['private'] = true; } }
     unset($p);
     return $out;
@@ -1614,5 +1615,5 @@ function ep_person_years(PDO $pdo, array $g): array
     }
     usort($photos, static fn($a, $b) => [$a['year'] === null, $a['year'] ?? 0] <=> [$b['year'] === null, $b['year'] ?? 0]);
     $o = ep_person_out($p);
-    return ['person' => ['id' => $o['id'], 'name' => $o['name'], 'birth' => $p['birth'], 'death' => $p['death']], 'photos' => $photos, 'now' => (int) date('Y')];
+    return ['person' => ['id' => $o['id'], 'name' => $o['name'], 'birth' => $p['birth'], 'death' => $p['death']], 'photos' => $photos, 'now' => (int) date_ici('Y')];
 }

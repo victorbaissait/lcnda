@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Successoral : quinze outils de plus et cinq idées (maquette validée docs/design/successoral-plus-2.html).
@@ -277,7 +278,7 @@ function succ_p2_insee_stats(PDO $pdo): array
     if (!succ_p2_has($pdo, 'insee_deces')) { return ['rows' => 0]; }
     $n = (int) $pdo->query('SELECT count(*) FROM (SELECT 1 FROM insee_deces LIMIT 1)')->fetchColumn();
     if (!$n) { return ['rows' => 0]; }
-    $r = $pdo->query('SELECT MIN(annee_deces), MAX(annee_deces) FROM insee_deces WHERE annee_deces BETWEEN 1900 AND ' . ((int) date('Y') + 1))->fetch(PDO::FETCH_NUM);
+    $r = $pdo->query('SELECT MIN(annee_deces), MAX(annee_deces) FROM insee_deces WHERE annee_deces BETWEEN 1900 AND ' . ((int) date_ici('Y') + 1))->fetch(PDO::FETCH_NUM);
     $last = 0; try { $last = (int) $pdo->query('SELECT MAX(id) FROM insee_deces_imports')->fetchColumn(); } catch (Throwable $_) {}
     return ['rows' => 1, 'from' => (int) $r[0], 'to' => (int) $r[1], 'import' => $last];
 }
@@ -342,7 +343,7 @@ function succ_p2_insee_confirm(PDO $pdo, array $d): array
     if ($mode === 'both' && function_exists('person_is_locked') && person_is_locked($pdo, $pid)) { throw new LcndaBadInput('Fiche verrouillée : le décès n’est pas écrit. Déverrouille la fiche d’abord, ou choisis « Seulement le statut du dossier » dans les réglages.'); }
     if ($mode === 'both') {
         $tag = succ_p2_tag_id($pdo, 'DEAT'); if (!$tag) { throw new LcndaBadInput('Type d’événement « Décès » introuvable.'); }
-        $note = 'Source : Fichier des personnes décédées (INSEE), acte n° ' . ($row['numero_acte_deces'] ?: '—') . ', fichier importé, relevé le ' . succ_p2_fr_date(date('Y-m-d')) . '.';
+        $note = 'Source : Fichier des personnes décédées (INSEE), acte n° ' . ($row['numero_acte_deces'] ?: '—') . ', fichier importé, relevé le ' . succ_p2_fr_date(date_ici('Y-m-d')) . '.';
         $pdo->prepare("INSERT INTO events(scope, person_id, event_type_id, date_text, year, sort_date, place_id, description) VALUES('person',?,?,?,?,?,?,?)")
             ->execute([$pid, $tag, $D['text'] !== '' ? $D['text'] : $dd, $D['year'] ?? ((int) $row['annee_deces'] ?: null), $iso ?: null, succ_p2_place_id($pdo, (string) $row['commune_deces']), $note]);
         $eventId = (int) $pdo->lastInsertId();
@@ -560,7 +561,7 @@ function succ_p2_due_items(PDO $pdo, int $caseId, string $until): array
 {
     $out = [];
     if (!succ_p2_has($pdo, 'succ_deadlines', 'important')) { return $out; }
-    $today = date('Y-m-d');
+    $today = date_ici('Y-m-d');
     try {
         // 🗓 les dates importantes : leurs rappels (J−30, J−7, J−1)
         $s = $pdo->prepare("SELECT id, due, label, reminders, reminders_seen FROM succ_deadlines WHERE case_id=? AND important=1 AND deleted_at IS NULL AND done=0"); $s->execute([$caseId]);
@@ -578,7 +579,7 @@ function succ_p2_due_items(PDO $pdo, int $caseId, string $until): array
         }
         // 💶 un reversement en attente depuis plus de 30 jours (sans nom ni montant)
         $f = $pdo->prepare("SELECT person_id, MIN(CASE WHEN sens='recu' THEN day END) AS first, SUM(CASE WHEN sens='recu' THEN amount_cents ELSE -amount_cents END) AS rest FROM succ_funds WHERE case_id=? AND deleted_at IS NULL GROUP BY person_id"); $f->execute([$caseId]);
-        $late = array_filter($f->fetchAll(PDO::FETCH_ASSOC), static fn($r) => (int) $r['rest'] > 0 && $r['first'] && $r['first'] <= date('Y-m-d', strtotime('-30 days')));
+        $late = array_filter($f->fetchAll(PDO::FETCH_ASSOC), static fn($r) => (int) $r['rest'] > 0 && $r['first'] && $r['first'] <= date_ici('Y-m-d', strtotime('-30 days')));
         $opt = succ_p2_options($pdo, $caseId);
         // ✓ fait : caché tant que les reversements en attente ne changent pas ; ⏭ reporter : caché jusqu'à la date choisie
         $fs = is_array($opt['funds_seen'] ?? null) ? $opt['funds_seen'] : [];
@@ -605,7 +606,7 @@ function succ_p2_insee_bell(PDO $pdo, array $caseRow): ?array
     if ((int) ($o['insee_seen'] ?? 0) >= $stats['import']) { return null; }
     $n = 0; $best = 0;
     foreach (succ_p2_insee_pistes($pdo, $caseRow) as $h) { foreach ($h['pistes'] as $p) { if (!$p['same']) { $n++; $best = max($best, $p['score']); } } }
-    return ['kind' => 'p2insee', 'id' => (int) $caseRow['id'], 'due' => date('Y-m-d'), 'label' => $n ? i18n_fr_s('⚰️ ' . $n . ' nouvelle(s) piste(s) INSEE') . ' (score ' . $best . ')' : '⚰️ Nouveau fichier INSEE : rien de nouveau', 'sort' => 'insee', 'n' => $n];
+    return ['kind' => 'p2insee', 'id' => (int) $caseRow['id'], 'due' => date_ici('Y-m-d'), 'label' => $n ? i18n_fr_s('⚰️ ' . $n . ' nouvelle(s) piste(s) INSEE') . ' (score ' . $best . ')' : '⚰️ Nouveau fichier INSEE : rien de nouveau', 'sort' => 'insee', 'n' => $n];
 }
 /** 💶 l'état des reversements en attente (qui, combien), en empreinte : « ✓ fait » le cache tant qu'il ne change pas */
 function succ_p2_funds_sig(array $rows): string { $x = []; foreach ($rows as $r) { $x[(int) $r['person_id']] = (int) $r['rest']; } ksort($x); return hash('sha256', json_encode($x)); }
@@ -631,7 +632,7 @@ function succ_p2_due_mark(PDO $pdo, array $d): array
             if (!$r) { throw new LcndaBadInput('Courrier introuvable.'); }
             $prev = ['days' => $r['ar_relance_jours'] === null ? null : (int) $r['ar_relance_jours']];
             if ($act === 'undo') { $b->prepare('UPDATE courriers SET ar_relance_jours=? WHERE id=?')->execute([($d['prev']['days'] ?? null) === null ? null : safe_int($d['prev']['days']), $kid]); return ['prev' => $prev]; }
-            $to = $act === 'done' ? date('Y-m-d', strtotime('+7 days')) : succ_txt($d['to'] ?? '', 10);
+            $to = $act === 'done' ? date_ici('Y-m-d', strtotime('+7 days')) : succ_txt($d['to'] ?? '', 10);
             if (!succ_date_ok($to)) { throw new LcndaBadInput('Date incorrecte.'); }
             $days = max(1, (int) round((strtotime($to) - strtotime((string) $r['date_envoi'])) / 86400));
             $b->prepare('UPDATE courriers SET ar_relance_jours=? WHERE id=?')->execute([min(400, $days), $kid]);
@@ -643,11 +644,11 @@ function succ_p2_due_mark(PDO $pdo, array $d): array
             if ($act === 'undo') { foreach (['insee_seen', 'funds_seen', 'valid_seen'] as $k) { unset($o[$k]); } $o = array_merge($o, is_array($d['prev']['o'] ?? null) ? array_intersect_key($d['prev']['o'], array_flip(['insee_seen', 'funds_seen', 'valid_seen'])) : []); }
             elseif ($kind === 'p2insee') { $o['insee_seen'] = succ_p2_insee_stats($b)['import'] ?? 0; }
             else {
-                $to = $act === 'done' ? '' : succ_txt($d['to'] ?? date('Y-m-d', strtotime('+7 days')), 10);
+                $to = $act === 'done' ? '' : succ_txt($d['to'] ?? date_ici('Y-m-d', strtotime('+7 days')), 10);
                 if ($to !== '' && !succ_date_ok($to)) { throw new LcndaBadInput('Date incorrecte.'); }
                 if ($kind === 'p2funds') {
                     $f = $b->prepare("SELECT person_id, SUM(CASE WHEN sens='recu' THEN amount_cents ELSE -amount_cents END) AS rest FROM succ_funds WHERE case_id=? AND deleted_at IS NULL GROUP BY person_id"); $f->execute([$cid]);
-                    $o['funds_seen'] = $act === 'done' ? ['sig' => succ_p2_funds_sig(array_filter($f->fetchAll(PDO::FETCH_ASSOC), static fn($r) => (int) $r['rest'] > 0)), 'at' => date('Y-m-d')] : ['until' => $to];
+                    $o['funds_seen'] = $act === 'done' ? ['sig' => succ_p2_funds_sig(array_filter($f->fetchAll(PDO::FETCH_ASSOC), static fn($r) => (int) $r['rest'] > 0)), 'at' => date_ici('Y-m-d')] : ['until' => $to];
                 } else {
                     $key = (string) (explode(':', $id, 2)[1] ?? ''); if ($key === '') { throw new LcndaBadInput('Pièce introuvable.'); }
                     $p = $b->prepare("SELECT issued_on, valid_months FROM succ_pieces WHERE case_id=? AND piece_key=?"); $p->execute([$cid, $key]); $pr = $p->fetch(PDO::FETCH_ASSOC);
@@ -683,7 +684,7 @@ function succ_p2_proof_ok(PDO $pdo, array $d): array
     $key = (string) ($d['key'] ?? ''); if (!preg_match('/^[NDMVR]:\d{1,10}$/', $key)) { throw new LcndaBadInput('Pièce inconnue.'); }
     $o = succ_p2_options($pdo, $cid); $ok = is_array($o['one_piece_ok'] ?? null) ? $o['one_piece_ok'] : [];
     $prev = $ok[$key] ?? null;
-    if (!empty($d['on'])) { $ok[$key] = ['at' => date('Y-m-d'), 'who' => function_exists('access_log_machine') ? access_log_machine() : '']; } else { unset($ok[$key]); }
+    if (!empty($d['on'])) { $ok[$key] = ['at' => date_ici('Y-m-d'), 'who' => function_exists('access_log_machine') ? access_log_machine() : '']; } else { unset($ok[$key]); }
     $o['one_piece_ok'] = $ok ?: new stdClass(); succ_p2_options_save($pdo, $cid, $o);
     succ_journal($pdo, $cid, 'piece', !empty($d['on']) ? '🔗 Une pièce jugée suffisante : ' . succ_txt($d['what'] ?? $key, 200) : '🔗 « Une pièce me suffit » retiré : ' . succ_txt($d['what'] ?? $key, 200));
     return ['prev' => $prev];
@@ -708,7 +709,7 @@ function succ_p2_group_letters(PDO $pdo, array $d): array
 {
     $c = succ_p2_case_open($pdo, safe_int($d['case_id'] ?? 0)); $cid = (int) $c['id'];
     $groups = array_slice(is_array($d['groups'] ?? null) ? $d['groups'] : [], 0, 40);
-    $date = succ_txt($d['date_envoi'] ?? date('Y-m-d'), 10); if (!succ_date_ok($date)) { throw new LcndaBadInput('Date incorrecte.'); }
+    $date = succ_txt($d['date_envoi'] ?? date_ici('Y-m-d'), 10); if (!succ_date_ok($date)) { throw new LcndaBadInput('Date incorrecte.'); }
     $delay = max(0, min(365, safe_int($d['relance_jours'] ?? 30)));
     $renew = !empty($d['renew']); // ⏳ « Redemander » des copies récentes (successoral_plus8) : la pièce reste « en main »
     $ids = [];
@@ -850,9 +851,9 @@ function succ_p2_research(PDO $pdo, int $caseId, int $pid): array
     }
     try {
         $s = $pdo->prepare("SELECT at, score, verdict FROM succ_insee_checks WHERE case_id=? AND person_id=? AND verdict IN ('run','same') ORDER BY id DESC LIMIT 20"); $s->execute([$caseId, $pid]);
-        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[] = ['date' => substr((string) $r['at'], 0, 10), 'where' => 'Fichier INSEE des décès', 'what' => '⚰️ vérification', 'result' => $r['verdict'] === 'same' ? 'décès confirmé' : ((int) $r['score'] ? i18n_fr_s((int) $r['score'] . ' piste(s)') : 'rien trouvé dans le fichier'), 'negative' => $r['verdict'] === 'run' && !(int) $r['score'], 'src' => 'insee']; }
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[] = ['date' => jour_note((string) $r['at']), 'where' => 'Fichier INSEE des décès', 'what' => '⚰️ vérification', 'result' => $r['verdict'] === 'same' ? 'décès confirmé' : ((int) $r['score'] ? i18n_fr_s((int) $r['score'] . ' piste(s)') : 'rien trouvé dans le fichier'), 'negative' => $r['verdict'] === 'run' && !(int) $r['score'], 'src' => 'insee']; }
         $s = $pdo->prepare("SELECT at, who_text, means, summary FROM succ_calls WHERE case_id=? AND person_id=? AND research=1 AND deleted_at IS NULL ORDER BY at DESC"); $s->execute([$caseId, $pid]);
-        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[] = ['date' => substr((string) $r['at'], 0, 10), 'where' => (string) $r['who_text'] ?: '📞', 'what' => '📞 ' . (string) $r['means'], 'result' => mb_substr((string) $r['summary'], 0, 200), 'negative' => false, 'src' => 'call']; }
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[] = ['date' => jour_note((string) $r['at']), 'where' => (string) $r['who_text'] ?: '📞', 'what' => '📞 ' . (string) $r['means'], 'result' => mb_substr((string) $r['summary'], 0, 200), 'negative' => false, 'src' => 'call']; }
     } catch (Throwable $_) {}
     usort($rows, static fn($a, $b) => strcmp($b['date'], $a['date']));
     return ['rows' => $rows, 'negative' => count(array_filter($rows, static fn($r) => $r['negative']))];
@@ -994,7 +995,7 @@ function succ_p2_q_apply(PDO $pdo, array $d): array
 {
     $chk = succ_p2_q_check($pdo, $d); $cid = safe_int($d['case_id'] ?? 0); $pid = $chk['person_id'];
     $on = array_flip(array_map('strval', is_array($d['keys'] ?? null) ? $d['keys'] : []));
-    $src = 'Source : déclaration de l’héritier, questionnaire du ' . succ_p2_fr_date(date('Y-m-d'));
+    $src = 'Source : déclaration de l’héritier, questionnaire du ' . succ_p2_fr_date(date_ici('Y-m-d'));
     $made = ['persons' => [], 'families' => [], 'events' => [], 'contacts' => [], 'contact_prev' => [], 'deadlines' => []];
     $n = 0;
     $person = succ_persons($pdo, [$pid])[$pid] ?? null;
@@ -1047,7 +1048,7 @@ function succ_p2_q_apply(PDO $pdo, array $d): array
             $old = (string) $pdo->query('SELECT hypothesis_note FROM succ_cases WHERE id=' . $cid)->fetchColumn(); $made['note_prev'] = $old;
             $pdo->prepare('UPDATE succ_cases SET hypothesis_note=? WHERE id=?')->execute([mb_substr(trim($old . "\n" . 'Famille connue (' . $chk['name'] . ') : ' . $r['answer']), 0, 4000), $cid]); $n++;
         } elseif ($r['key'] === 'documents') {
-            $pdo->prepare("INSERT INTO succ_deadlines(case_id, due, label, kind) VALUES(?,?,?, 'relance')")->execute([$cid, date('Y-m-d', strtotime('+21 days')), '📑 Documents promis par ' . $chk['name'] . ' : ' . $r['answer']]);
+            $pdo->prepare("INSERT INTO succ_deadlines(case_id, due, label, kind) VALUES(?,?,?, 'relance')")->execute([$cid, date_ici('Y-m-d', strtotime('+21 days')), '📑 Documents promis par ' . $chk['name'] . ' : ' . $r['answer']]);
             $made['deadlines'][] = (int) $pdo->lastInsertId(); $n++;
         }
     }
@@ -1100,7 +1101,7 @@ function succ_p2_notary_copy(PDO $pdo, array $d): array
     if (empty($d['encrypted']) && succ_p2_protected()) { throw new LcndaBadInput('Cette généalogie est protégée par un mot de passe : la copie pour le notaire doit être chiffrée (coche « Mot de passe »).'); }
     $o = succ_p2_options($pdo, $cid); $list = is_array($o['notary_copies'] ?? null) ? $o['notary_copies'] : [];
     $v = count($list) + 1;
-    $row = ['v' => $v, 'at' => date('Y-m-d H:i'), 'addresses' => !empty($d['addresses']), 'encrypted' => !empty($d['encrypted']), 'pieces' => max(0, safe_int($d['pieces'] ?? 0)), 'research' => !empty($d['research'])];
+    $row = ['v' => $v, 'at' => date_ici('Y-m-d H:i'), 'addresses' => !empty($d['addresses']), 'encrypted' => !empty($d['encrypted']), 'pieces' => max(0, safe_int($d['pieces'] ?? 0)), 'research' => !empty($d['research'])];
     $list[] = $row; $o['notary_copies'] = $list; succ_p2_options_save($pdo, $cid, $o);
     succ_journal($pdo, $cid, 'export', '🤝 Copie pour le notaire v' . $v . ($row['encrypted'] ? ', chiffrée' : ', sans mot de passe') . ($row['addresses'] ? ', avec les adresses' : ', sans adresse'));
     return $row;

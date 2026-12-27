@@ -22,7 +22,7 @@
 .sc-sl-edit .ar-note { margin-top: 4px; }
 .sc-press + .sc-press { margin-top: 6px; }
 .sc-tone { display: inline-block; min-width: 18px; text-align: center; font: 800 12px system-ui, sans-serif; border: 1.5px solid currentColor; }
-.sc-tone.pos { color: #1aa34a; } .sc-tone.neg { color: #d0182f; } .sc-tone.neu { color: #777; }
+.sc-tone.pos { color: var(--green-ink, #157a3a); } .sc-tone.neg { color: #d0182f; } .sc-tone.neu { color: #777; }
 .sc-quote { font: italic 12.5px/1.45 Georgia, serif; color: #444; border-left: 3px solid #d7dbe2; padding-left: 8px; margin-top: 3px; }
 
 [data-fk="setlist"] .ar-cell.w-s { min-width: 128px; }
@@ -70,7 +70,7 @@
 .sc-pkline, .sc-cmp-pk { max-width: 520px; margin-bottom: 8px; }
 .sc-cmp-pk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: none; }
 .sc-cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 12.5px; line-height: 1.5; }
-.sc-cmp .sc-a { color: #7b2ff7; } .sc-cmp .sc-b { color: #1aa34a; }
+.sc-cmp .sc-a { color: #7b2ff7; } .sc-cmp .sc-b { color: var(--green-ink, #157a3a); }
 
 /* — W : les rôles — */
 .sc-notice { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -94,7 +94,7 @@
 .sc-mline { font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .sc-mline + .sc-mline { margin-top: 2px; }
 .sc-res { font: 700 10.5px system-ui, sans-serif; border: 1.5px solid #888; color: #666; padding: 0 4px; }
-.sc-res.w { border-color: #1aa34a; color: #1aa34a; }
+.sc-res.w { border-color: #1aa34a; color: var(--green-ink, #157a3a); }
 .sc-sm { font-size: 11.5px; }
 .sc-d-cinema { --c: #d0182f; } .sc-d-tv { --c: #055dff; } .sc-d-theatre { --c: #7b2ff7; } .sc-d-voice { --c: #1aa34a; } .sc-d-ad { --c: #e1a500; } .sc-d-clip { --c: #d9488f; }
 .sc-d-radio { --c: #0a9bb5; } .sc-d-game { --c: #555; } .sc-d-audiobook { --c: #8a5a2b; } .sc-d-scene { --c: #b5523b; } .sc-d-other { --c: #999; }

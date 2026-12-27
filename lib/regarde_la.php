@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📚 « Regarde là » : les registres à consulter, gardés pour chaque ancêtre (écran : assets/js/heritage-regarde-la.js, heritage-regarde-la-ui.js).
@@ -74,7 +75,7 @@ function rla_quiet(PDO $pdo, array $ids): array
     if (!$ids) { return []; }
     require_once __DIR__ . '/vivants.php';
     require_once __DIR__ . '/calc_cache.php';
-    $limit = (int) date('Y') - RLA_YEARS; $out = []; $ask = [];
+    $limit = (int) date_ici('Y') - RLA_YEARS; $out = []; $ask = [];
     foreach (array_chunk($ids, 400) as $part) {
         $in = implode(',', array_map('intval', $part));
         $q = $pdo->query("SELECT p.id, p.living_status, MAX(COALESCE(t.gedcom_tag IN ('DEAT','BURI','CREM'),0)) AS dead,
@@ -180,7 +181,7 @@ function rla_add(PDO $pdo, array $d): array
     $s = $pdo->prepare('SELECT count(*) FROM regarde_la WHERE person_id=?'); $s->execute([$pid]); $n = (int) $s->fetchColumn(); $s->closeCursor();
     if ($n >= RLA_MAX_PERSON) { throw new LcndaBadInput('Trop de pistes pour cette personne : retire celles qui ne servent plus.'); }
     $pdo->prepare('INSERT INTO regarde_la(person_id, act, ref, title, cote, dates, service, dep, ins, url, note, want_from, want_to, state, seen_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-        ->execute([$pid, $act, $ref, $f['title'], $f['cote'], $f['dates'], $f['service'], $f['dep'], $f['ins'], $f['url'], $f['note'], ...rla_want($d), $state, $state === 'todo' ? '' : date('Y-m-d')]);
+        ->execute([$pid, $act, $ref, $f['title'], $f['cote'], $f['dates'], $f['service'], $f['dep'], $f['ins'], $f['url'], $f['note'], ...rla_want($d), $state, $state === 'todo' ? '' : date_ici('Y-m-d')]);
     return ['row' => rla_row(rla_get($pdo, (int) $pdo->lastInsertId())), 'already' => false];
 }
 
@@ -189,7 +190,7 @@ function rla_state(PDO $pdo, array $d): array
 {
     $r = rla_get($pdo, safe_int(is_scalar($d['id'] ?? 0) ? $d['id'] ?? 0 : 0)); $st = scalar_text($d['state'] ?? '');
     if (!in_array($st, RLA_STATES, true)) { throw new LcndaBadInput('État inconnu.'); }
-    $at = scalar_text($d['seen_at'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $at)) { $at = date('Y-m-d'); }
+    $at = scalar_text($d['seen_at'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $at)) { $at = date_ici('Y-m-d'); }
     $pdo->prepare('UPDATE regarde_la SET state=?, seen_at=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$st, $st === 'todo' ? '' : $at, (int) $r['id']]);
     return ['row' => rla_row(rla_get($pdo, (int) $r['id'])), 'before' => ['state' => (string) $r['state'], 'seen_at' => (string) $r['seen_at']]];
 }

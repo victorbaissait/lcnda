@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 📜 Atelier de transcription, outils en plus (2) — le côté serveur (heritage-atelier-plus2.js).
  *   GET  api.php?action=atelier_plus2&op=…        letters · letter_thumb · hand · releve · pile
@@ -218,7 +219,7 @@ function txp2_releve(PDO $pdo, string $scope, int $actId, bool $private, array $
     $relu = !empty($opt['relu']); $skipUnrev = !empty($opt['skip_unreviewed']); $order = (string) ($opt['order'] ?? '');
     $reviews = [];
     if ($relu || $skipUnrev) { try { foreach ($pdo->query("SELECT act_id, state FROM act_tx_reviews") as $r) { $reviews[(int) $r['act_id']] = (string) $r['state']; } } catch (Throwable $_) { /* pas encore de relecture à plusieurs */ } }
-    $rows = []; $keys = []; $nPriv = 0; $nRecent = 0; $nUnrev = 0; $year = (int) date('Y');
+    $rows = []; $keys = []; $nPriv = 0; $nRecent = 0; $nUnrev = 0; $year = (int) date_ici('Y');
     foreach (array_slice($ids, 0, 5000) as $id) {
         $a = txi_act_row($pdo, (int) $id); if (!$a) { continue; }
         $priv = false; foreach ((array) ($a['data']['people'] ?? []) as $p) { if (is_array($p) && isset($hiddenP[(int) ($p['person_id'] ?? 0)])) { $priv = true; break; } }

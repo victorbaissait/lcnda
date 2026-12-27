@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 🔎 Tout chercher : les critères du lot « c1 » (critères-plus 1 à 32). Inclus par lib/tout_chercher.php,
@@ -326,7 +327,7 @@ function tc1_name_origins(PDO $pdo): array
     if (!function_exists('saint_matching') && is_file(__DIR__ . '/saints.php')) { require_once __DIR__ . '/saints.php'; }
     pf_schema($pdo);
     $n = (string) $pdo->query("SELECT count(*) || '-' || COALESCE(max(id),0) FROM name_origin_choices")->fetchColumn();
-    return tc1_cached($pdo, 'prenoms', ['persons', 'events', 'event_types', 'families', 'family_children'], [$n, date('Y'), tc_has_table($pdo, 'event_witnesses') ? (string) $pdo->query("SELECT count(*) || '-' || COALESCE(max(id),0) FROM event_witnesses")->fetchColumn() : ''], static function () use ($pdo) {
+    return tc1_cached($pdo, 'prenoms', ['persons', 'events', 'event_types', 'families', 'family_children'], [$n, date_ici('Y'), tc_has_table($pdo, 'event_witnesses') ? (string) $pdo->query("SELECT count(*) || '-' || COALESCE(max(id),0) FROM event_witnesses")->fetchColumn() : ''], static function () use ($pdo) {
         $P = pf_people($pdo); $L = dgn_links($pdo); $G = tc_has_table($pdo, 'event_witnesses') ? pf_godparents($pdo) : []; $CH = pf_choices($pdo);
         $out = [];
         foreach ($P as $c => $me) {

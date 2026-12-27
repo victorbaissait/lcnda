@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Les blocs « automatiques » de la page d'une enquête (assets/js/heritage-enquete-perso.js) : calculés ici, d'un seul appel,
@@ -80,7 +81,7 @@ function enqb_person(PDO $pdo, int $pid): ?array
     $b = $b ?: $bx;
     $status = (string) $p['living_status']; $private = (int) $p['is_private'] === 1;
     // comme l'export (export_person_allowed) : vivant, ou statut inconnu, né il y a moins de 100 ans, sans décès connu
-    $living = $status === 'living' || ($status !== 'deceased' && $b && $b > (int) date('Y') - 100 && !$d);
+    $living = $status === 'living' || ($status !== 'deceased' && $b && $b > (int) date_ici('Y') - 100 && !$d);
     return ['id' => (int) $p['id'], 'first' => trim((string) $p['first_name']), 'last' => trim((string) $p['last_name']), 'name' => trim($p['first_name'] . ' ' . $p['last_name']),
         'gender' => (string) $p['gender'], 'birth' => $b ?: null, 'death' => $d ?: null, 'living' => $living, 'private' => $private, 'online_ok' => !$living && !$private,
         'years' => $b || $d ? ($b ?: '?') . '–' . ($d ?: ($status === 'living' ? '' : '?')) : ''];
@@ -122,7 +123,7 @@ function enqb_lifeline(PDO $pdo, array $p, array $events): array
     }
     // après le dernier acte : jusqu'au décès inconnu (s'il est mort, et que la vie a pu durer)
     if ($dated && !$p['death'] && !$p['living']) {
-        $last = end($dated)['year']; $end = min((int) date('Y'), ($p['birth'] ?: $last) + 90);
+        $last = end($dated)['year']; $end = min((int) date_ici('Y'), ($p['birth'] ?: $last) + 90);
         if ($end - $last > ENQB_GAP) { $gaps[] = ['from' => $last, 'to' => null, 'end' => $end]; }
     }
     return ['events' => array_map(static fn($e) => ['year' => $e['year'], 'date' => $e['date'], 'label' => $e['label'], 'tag' => $e['tag'], 'place' => $e['place']], $dated),

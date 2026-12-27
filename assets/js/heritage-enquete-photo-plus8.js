@@ -339,7 +339,7 @@
             if (e.target.closest('[data-p8exp]')) {
                 const from = dg.querySelector('[name=from]').value.trim().slice(0, 80);
                 if (from !== (settings(api).share_from || '')) await saveSettings(api, {share_from: from});
-                const f = C().shareFile(api.inq, api.clues, {from, privNames, now: new Date().toISOString().slice(0, 10)});
+                const f = C().shareFile(api.inq, api.clues, {from, privNames, now: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)});
                 download(new Blob([JSON.stringify(f, null, 1)], {type: 'application/json'}), `${safeName(api.inq.title)}-enquete-a-plusieurs.json`);
                 api.post('log_export', {id: api.inq.id, what: 'a-plusieurs'}).catch(() => {}); toast(T('Fichier prêt : envoie-le à ton cousin.')); return;
             }

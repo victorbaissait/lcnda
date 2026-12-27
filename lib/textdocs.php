@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📝 Traitement de texte (interface : assets/js/heritage-traitement-texte.js ; formats .docx .odt .rtf .md .txt .html :
@@ -290,7 +291,7 @@ function save_textdoc_version(PDO $pdo, array $data): array
     [$clean, $info] = textdoc_check($data['data'] ?? null);
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
     if ($json === false || strlen($json) > TEXTDOC_MAX) { throw new LcndaBadInput('Version trop lourde.'); }
-    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: (empty($data['auto']) ? 'Version du ' . date('d/m/Y à H:i') : 'Enregistrement automatique');
+    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: (empty($data['auto']) ? 'Version du ' . date_ici('d/m/Y à H:i') : 'Enregistrement automatique');
     [$keepId, $keepAt] = versions_keep_identity($pdo, 'text_document_versions', $data);
     $pdo->prepare('INSERT INTO text_document_versions(id, doc_id, label, data_json, words, auto, created_at) VALUES(?,?,?,?,?,?,COALESCE(?,CURRENT_TIMESTAMP))')->execute([$keepId, $docId, $label, $json, $info['words'], empty($data['auto']) ? 0 : 1, $keepAt]);
     $vid = (int) $pdo->lastInsertId();

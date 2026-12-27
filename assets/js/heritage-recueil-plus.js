@@ -36,7 +36,7 @@
     function estimate(points, goal) {
         const last = points.at(-1); if (!last) return {};
         const left = Math.max(0, last.live - last.rel);
-        const day = d => new Date(`${d}T12:00:00`).getTime() / 864e5;
+        const day = d => Date.parse(`${d}T12:00:00Z`) / 864e5; // en temps universel : des jours entiers, même au changement d'heure
         const ref = [...points].reverse().find(p => day(last.day) - day(p.day) >= 30) || points[0];
         const days = day(last.day) - day(ref.day), done = last.rel - ref.rel;
         const rate = days >= 1 ? done / days : 0; // pages relues par jour
@@ -109,7 +109,7 @@ ${r.url ? `<p><a href="${esc(r.url)}">${esc(T('Consulter en ligne'))} ↗</a></p
 <h2>🗂 ${esc(T('État du recueil'))}</h2><div class="k"><div><b>${D.pages.length}</b>${esc(T('pages'))}</div><div><b>${pct((c.doing || 0) + (c.checked || 0) + (c.done || 0), live)} %</b>${esc(T('transcrites'))}</div><div><b>${pct((c.checked || 0) + (c.done || 0), live)} %</b>${esc(T('relues ou finies'))}</div><div><b>${c.absent || 0}</b>${esc(T('absentes'))}</div></div>
 <p class="map">${D.pages.map(p => `<span class="${cls(p)}" title="${esc(tip(p))}">${p.num}</span>`).join('')}</p>
 ${toc.length ? `<h2>📑 ${esc(T('Sommaire'))}</h2>${tree}` : ''}${found}
-<footer>${esc(T('Fait avec LCNDA le {d}.', {d: fmtDate(new Date().toISOString().slice(0, 10))}))}</footer></body></html>`;
+<footer>${esc(T('Fait avec LCNDA le {d}.', {d: fmtDate(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}))}</footer></body></html>`;
         download(html, fname(r.title) + '.html', 'text/html;charset=utf-8');
         A().toast(T('Page à partager enregistrée : un seul fichier, qui s’ouvre dans n’importe quel navigateur.'));
     }

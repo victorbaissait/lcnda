@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📣 Préparer une annonce (maquette docs/design/recherche-origines.html, partie B) : le côté serveur.
@@ -74,7 +75,7 @@ function ann_need_ref(PDO $pdo, string $scope, int $ref): void
 function ann_persons(PDO $pdo, array $ids): array
 {
     $ids = array_values(array_unique(array_filter(array_map('intval', $ids)))); if (!$ids) { return []; }
-    $out = []; $now = (int) date('Y');
+    $out = []; $now = (int) date_ici('Y');
     foreach (array_chunk($ids, 400) as $chunk) {
         $in = implode(',', array_fill(0, count($chunk), '?'));
         $s = $pdo->prepare("SELECT id, first_name, last_name, is_private, living_status FROM persons WHERE id IN ($in)"); $s->execute($chunk);

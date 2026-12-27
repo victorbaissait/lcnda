@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📍 Carte de terrain (fonction 35 de docs/design/cartes-separees-qgis.html) : la partie serveur, appelée par lib/telephone_wifi.php.
@@ -73,7 +74,7 @@ function ct_overview(PDO $pdo): array
     if (tw_has_table($pdo, 'phone_inbox_points')) {
         foreach ($pdo->query("SELECT p.*, i.status, m.name AS map_name FROM phone_inbox_points p LEFT JOIN phone_inbox i ON i.id=p.inbox_id LEFT JOIN phone_maps m ON m.diagram_id=p.diagram_id WHERE p.done_ts=0 AND coalesce(i.status,'')<>'deleted' ORDER BY p.at_ts, p.inbox_id LIMIT 2000") as $r) {
             $points[] = ['id' => (int) $r['inbox_id'], 'map' => (int) $r['diagram_id'], 'map_name' => (string) ($r['map_name'] ?? ''), 'lat' => (float) $r['lat'], 'lon' => (float) $r['lon'], 'acc' => $r['acc'] === null ? null : (float) $r['acc'], 'how' => (string) $r['how'], 'kind' => (string) $r['kind'],
-                'at' => date('Y-m-d H:i', (int) $r['at_ts']), 'note' => (string) $r['note'], 'device' => (string) $r['device_name'], 'photo' => $r['status'] === 'box'];
+                'at' => date_ici('Y-m-d H:i', (int) $r['at_ts']), 'note' => (string) $r['note'], 'device' => (string) $r['device_name'], 'photo' => $r['status'] === 'box'];
         }
     }
     // au-delà de 2 000 points d'un coup, le reste est compté et annoncé (jamais tu)

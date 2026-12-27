@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🗳 Élections d'autrefois : comment votait la commune d'une personne (résultats par commune depuis 1848), et les
  * élections de député à proposer sur son profil « Homme / femme politique ». Caché tant que l'interrupteur de
@@ -354,7 +355,7 @@ function elections_person(PDO $pdo, int $id): array
     }
     $years = array_column($where, 0);
     $from = $birth !== null ? $birth + 18 : ($years ? min($years) : null);
-    $to = $death ?? ($birth !== null && $p['living_status'] !== 'living' ? $birth + 90 : (int) date('Y'));
+    $to = $death ?? ($birth !== null && $p['living_status'] !== 'living' ? $birth + 90 : (int) date_ici('Y'));
     if ($years && $death === null && $birth === null) { $to = max($years); }
     $female = $p['gender'] === 'female';
     $list = [];

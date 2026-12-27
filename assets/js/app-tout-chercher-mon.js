@@ -216,7 +216,7 @@
     }
     function duplicate(x) {
         const names = items().map(y => y.name), nm = UI().freeName ? UI().freeName(x.name, names) : `${x.name} (2)`;
-        const copy = {...x, id: `m${Date.now().toString(36)}`, name: nm, slug: freeSlug(nm), hidden: false, at: new Date().toISOString().slice(0, 10)};
+        const copy = {...x, id: `m${Date.now().toString(36)}`, name: nm, slug: freeSlug(nm), hidden: false, at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
         const before = items(), after = [...before, copy];
         if (save(after)) A().undoToast?.(T('Copie « {n} » créée', {n: copy.name}), undoSave(before, after));
     }
@@ -353,7 +353,7 @@
             }
             const before = items(), at = before.findIndex(y => y.slug === it.slug);
             const next = norm({...it, id: edit ? it.id : `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, slug, name, icon: (form.icon?.value || '').trim() || '🧩', card: form.card.value,
-                form: form.form.value, color: form.color?.value || '', groups: gs, holes: form.holes.value.split(';').map(h => h.trim()).filter(Boolean), hidden: edit ? it.hidden : false, at: edit ? it.at : new Date().toISOString().slice(0, 10)});
+                form: form.form.value, color: form.color?.value || '', groups: gs, holes: form.holes.value.split(';').map(h => h.trim()).filter(Boolean), hidden: edit ? it.hidden : false, at: edit ? it.at : new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)});
             const after = [...before]; if (edit && at >= 0) after[at] = next; else after.push(next);
             if (!save(after)) return;
             d.close();
@@ -398,7 +398,7 @@
         const before = items(), after = [...before];
         const added = (Array.isArray(list) ? list : []).filter(x => x && typeof x === 'object' && Array.isArray(x.groups) && x.groups.length).map(x => {
             const n = norm({...x, card: 'mine', hidden: false}); n.slug = (() => { const base = n.slug || slugOf(n.name) || 'critere', taken = new Set(after.map(y => y.slug)); let s = base, i = 2; while (taken.has(s)) s = `${base}-${i++}`; return s; })();
-            n.id = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`; n.at = new Date().toISOString().slice(0, 10); after.push(n); return n;
+            n.id = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`; n.at = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); after.push(n); return n;
         });
         if (!added.length) { toast(T('Rien à importer dans ce fichier.'), 'error'); return 0; }
         if (save(after)) A().undoToast?.(T('{n} critères importés : {x}', {n: added.length, x: added.map(label).join(', ')}), undoSave(before, after));

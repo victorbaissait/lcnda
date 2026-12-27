@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🪨🏚️🍎☀️🗣️🏷️💬📏🐺🔍🎉🌟👥 Terre et mots du village — le sol, les noms, les mots, les fêtes et les histoires du pays d'une
@@ -296,7 +297,7 @@ function tm_person_years(PDO $pdo, int $pid): array
         if ($y > 0 && in_array($e['tag'], ['DEAT', 'BURI', 'CREM'], true)) { $d = $d === null ? $y : max($d, $y); }
         if ($e['tag'] === 'OCCU') { $occ[] = trim($e['title'] . ' ' . $e['descr']); }
     }
-    $from = $b ?? $min; $to = $d ?? ($from !== null ? min($from + 80, (int) date('Y')) : $max);
+    $from = $b ?? $min; $to = $d ?? ($from !== null ? min($from + 80, (int) date_ici('Y')) : $max);
     return ['birth' => $b, 'death' => $d, 'from' => $from, 'to' => $to, 'occupations' => array_values(array_filter($occ))];
 }
 function tm_person(PDO $pdo, array $q): array

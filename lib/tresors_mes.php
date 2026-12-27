@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✨ Trésors — 🪄 « Mes trésors » : les trésors que l'on fabrique soi-même, morceau par morceau (écran : assets/js/heritage-tresors-mes*.js).
@@ -126,7 +127,7 @@ function tresor_mes_revert(PDO $pdo, int $id, int $version): array
     $st = $pdo->prepare('SELECT * FROM tresor_mes_versions WHERE id=? AND tresor_id=?'); $st->execute([$version, $id]); $v = $st->fetch(PDO::FETCH_ASSOC);
     if (!$v) { throw new LcndaBadInput('Version introuvable.'); }
     $pdo->prepare('UPDATE tresor_mes SET name=?, icon=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$v['name'], $v['icon'], $v['data_json'], $id]);
-    $when = substr((string) $v['created_at'], 0, 16);
+    $when = heure_note((string) $v['created_at']);
     tresor_mes_keep_version($pdo, $id, 'rv' . bin2hex(random_bytes(4)), '↺ Revenu à la version du ' . $when, (string) $v['name'], (string) $v['icon'], (string) $v['data_json']);
     $r = $pdo->prepare('SELECT * FROM tresor_mes WHERE id=?'); $r->execute([$id]);
     return ['ok' => true, 'item' => tresor_mes_row($r->fetch(PDO::FETCH_ASSOC), count(tresor_mes_versions($pdo, $id)))];

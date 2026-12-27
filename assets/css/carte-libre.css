@@ -20,7 +20,7 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 .cl-tb { border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); padding: 4px 9px; font-weight: 700; font-size: 13px; min-height: 32px; white-space: nowrap; }
 .cl-tb:hover:not(:disabled) { background: var(--blue-soft, #eaf2ff); }
 .cl-tb:active:not(:disabled) { transform: translate(1px, 1px); }
-.cl-pri { background: var(--blue-bright, #055dff); border-color: var(--blue-bright, #055dff); color: #fff; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+.cl-pri { background: var(--blue-bright, #055dff); border-color: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
 .cl-pri:hover:not(:disabled) { background: var(--blue, #0066cc); }
 .cl-x { font-size: 20px; line-height: 1; padding: 2px 10px; }
 .cl-status { font-size: 12px; color: var(--muted, #6d6d6d); min-width: 0; }

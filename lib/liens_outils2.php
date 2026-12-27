@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔗 Liens entre outils, deuxième lot (15 passerelles) : rien n'est déplacé, chaque chose garde un « ↗ » vers l'autre.
@@ -572,7 +573,7 @@ function lio2_make(PDO $pdo, array $d): array
                 $vendor = $from === 'courrier' ? (string) (lio2_row($pdo, 'courriers', $fid)['destinataire'] ?? '') : ($from === 'visit' ? (string) (lio2_row($pdo, 'archive_visit_plans', $fid)['archive_center'] ?? '') : (string) (lio2_row($pdo, 'archive_digest_requests', $fid)['archive_service'] ?? ''));
                 $date = $from === 'visit' ? (string) (lio2_row($pdo, 'archive_visit_plans', $fid)['visit_date'] ?? '') : '';
                 $newId = (int) save_research_budget_item($pdo, ['title' => $ftitle, 'category' => $from === 'visit' ? 'deplacement_archives' : 'acte_payant', 'amount' => lio2_amount($d['amount'] ?? ''),
-                    'currency' => 'EUR', 'expense_date' => preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : date('Y-m-d'), 'vendor' => $vendor,
+                    'currency' => 'EUR', 'expense_date' => preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : date_ici('Y-m-d'), 'vendor' => $vendor,
                     'notes' => ['courrier' => 'Venant du courrier « ', 'request' => 'Venant de la demande d’archives « ', 'visit' => 'Venant de la visite « '][$from] . $ftitle . ' ».'])['id'];
                 break;
             }

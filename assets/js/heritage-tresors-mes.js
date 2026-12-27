@@ -295,7 +295,7 @@
             'naissance': () => (s ? Tt.dateFr(s.bd, s.by) : ''), 'annee_naissance': () => (s?.by ? String(s.by) : ''), 'lieu_naissance': () => (s ? Tt.place(tr, s.bplace) : ''),
             'deces': () => (s ? Tt.dateFr(s.dd, s.dy) : ''), 'lieu_deces': () => (s ? Tt.place(tr, s.dplace) : ''), 'metier': () => s?.occ || '', 'age': () => { const a = life(s); return a != null ? i18n('{n} ans', {n: a}) : ''; },
             'lieu.nom': () => ctx.place?.name || '', 'lieu': () => ctx.place?.name || '',
-            'aujourd’hui': () => Tt.dateFr(ctx.today.toISOString().slice(0, 10)), "aujourd'hui": () => Tt.dateFr(ctx.today.toISOString().slice(0, 10)),
+            'aujourd’hui': () => Tt.dateFr(new Date(ctx.today - ctx.today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)), "aujourd'hui": () => Tt.dateFr(new Date(ctx.today - ctx.today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)),
             'compte.descendants': () => String(count('descendants')), 'compte.ancetres': () => String(count('ancetres')), 'compte.personnes': () => String(scope().length),
             'compte.generations': () => String(ctx.subject ? Math.max(0, ...Tt.ancestors(tr, ctx.subject.id).map(x => x.gen)) + 1 : 0),
             'compte.lieux': () => String(new Set(scope().flatMap(q => [q.bplace, q.dplace]).filter(Boolean)).size), 'compte.metiers': () => String(new Set(scope().map(q => fold(q.occ)).filter(Boolean)).size),
@@ -456,7 +456,7 @@
             case 'timeline': { const r = events(p, ctx), pts = r.list.map(e => ({y: e.y, t: evText(ctx, e)}));
                 String(o.extra || '').split('\n').forEach(l => { const m = l.trim().match(/^(\d{3,4})\s+(.+)$/); if (m) pts.push({y: Number(m[1]), t: m[2]}); });
                 return pts.length ? frise(ctx, pts) : null; }
-            case 'today': { const md = ctx.today.toISOString().slice(5, 10), all = events({...p, src: {...p.src, types: ['BIRT', 'MARR', 'DEAT']}}, ctx, {limit: false}).list.filter(e => e.d && e.d.length >= 10);
+            case 'today': { const md = new Date(ctx.today - ctx.today.getTimezoneOffset() * 6e4).toISOString().slice(5, 10), all = events({...p, src: {...p.src, types: ['BIRT', 'MARR', 'DEAT']}}, ctx, {limit: false}).list.filter(e => e.d && e.d.length >= 10);
                 let hit = all.filter(e => e.d.slice(5, 10) === md), soon = false;
                 if (!hit.length) { const t0 = dayNo(ctx.today); const next = all.map(e => { const d = new Date(ctx.today.getFullYear(), Number(e.d.slice(5, 7)) - 1, Number(e.d.slice(8, 10))); let k = dayNo(d) - t0; if (k < 0) k += 365; return [k, e]; }).filter(x => x[0] <= 30).sort((a, b) => a[0] - b[0]); if (next.length) { hit = [next[0][1]]; soon = true; } }
                 const cal = `<span class="tm-cal"><b>${esc(Tt.month(ctx.today.getMonth() + 1).slice(0, 4).toUpperCase())}</b><strong>${ctx.today.getDate()}</strong></span>`;
@@ -513,7 +513,7 @@
                 const cl = [i18n('Je suis né(e) dans les années {d}.', {d: Math.floor(x.by / 10) * 10}), x.bplace ? i18n('Je suis né(e) à {p}.', {p: Tt.place(tr, x.bplace)}) : '', x.occ ? i18n('J’étais {o}.', {o: x.occ}) : '', (tr.kids.get(x.id) || []).length ? i18n('J’ai eu {n} enfants.', {n: new Set(tr.kids.get(x.id)).size}) : '', x.first ? i18n('Mon prénom commence par {l}.', {l: x.first.charAt(0)}) : ''].filter(Boolean);
                 return `<div class="tm-riddle" data-tm-riddle><ol>${cl.map((c, i) => `<li${i ? ' hidden' : ''}>${esc(c)}</li>`).join('')}</ol><p class="h-tr-noprint"><button type="button" class="button small secondary" data-tm-clue>${esc(i18n('Un indice de plus'))}</button> <button type="button" class="button small secondary" data-tm-reveal>${esc(i18n('Voir la réponse'))}</button></p><p class="tm-answer">${esc(i18n('Réponse : {a}', {a: Tt.name(x)}))}</p></div>`; }
             case 'hint': { const opens = /^\d{4}-\d{2}-\d{2}$/.test(o.opens || '') ? o.opens : '';
-                if (opens && opens > ctx.today.toISOString().slice(0, 10)) return `<p class="tm-sealed">🔒 ${esc(i18n('S’ouvre le {date}', {date: Tt.dateFr(opens)}))}</p>`;
+                if (opens && opens > new Date(ctx.today - ctx.today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)) return `<p class="tm-sealed">🔒 ${esc(i18n('S’ouvre le {date}', {date: Tt.dateFr(opens)}))}</p>`;
                 return `<div class="tm-hint"><button type="button" class="button small secondary h-tr-noprint" data-tm-hint>${esc(i18n('🗝️ Ouvrir l’indice'))}</button><div class="tm-answer">${fill(o.text, ctx, p.id)}</div></div>`; }
             case 'sep': return `<hr class="tm-sep is-${esc(o.look || 'line')}">`;
             case 'data': case 'mybloc': case 'feature': return `<div class="tm-async" data-tm-async="${esc(p.id)}">${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(i18n('Lecture…')) : '…'}</div>`;

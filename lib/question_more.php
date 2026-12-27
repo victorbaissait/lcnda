@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔎 « Poser une question en français » — les questions qui demandent un calcul, et pas seulement une liste
@@ -420,7 +421,7 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
     // les statistiques portent sur les personnes ; les animaux seulement si la question parle d'animaux
     $people = null; $P = static function () use ($pdo, &$people, $animals) { return $people ??= qm_humans($pdo, $animals); };
     $all = qm_people($pdo);
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $spouseWord = static fn(array $p) => $p['gender'] === 'female' ? 'l’épouse' : ($p['gender'] === 'male' ? 'l’époux' : 'l’époux ou l’épouse');
 
     // ── lien de parenté entre deux personnes
@@ -505,7 +506,7 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
             $deathAge = $p['by'] && $p['dy'] ? (float) qm_age($p['bd'], $p['by'], $p['dd'], $p['dy']) : null;
             $bad = $deathAge !== null && $deathAge < 0 ? "Attention, dates incohérentes : le décès ({$p['dy']}) est daté avant la naissance ({$p['by']}). Vérifie la fiche " . i18n_fr_de($n) . "." : '';
             if ($deathAge !== null) { $facts[] = ['Âge au décès', $bad ? '⚠️ décès avant la naissance' : qm_years($deathAge)]; }
-            if (preg_match('/\b(aurait|aujourd.hui)\b/', $t) && $p['by']) { $age = qm_age($p['bd'], $p['by'], date('Y-m-d'), $now); return qm_answer(['âge aujourd’hui', $n], "{$n} aurait " . qm_years((float) $age) . ' aujourd’hui' . ($p['dy'] ? " (décédé" . ($p['gender'] === 'female' ? 'e' : '') . " en {$p['dy']})" : '') . '.', ['facts' => $facts, 'ids' => [$id]]); }
+            if (preg_match('/\b(aurait|aujourd.hui)\b/', $t) && $p['by']) { $age = qm_age($p['bd'], $p['by'], date_ici('Y-m-d'), $now); return qm_answer(['âge aujourd’hui', $n], "{$n} aurait " . qm_years((float) $age) . ' aujourd’hui' . ($p['dy'] ? " (décédé" . ($p['gender'] === 'female' ? 'e' : '') . " en {$p['dy']})" : '') . '.', ['facts' => $facts, 'ids' => [$id]]); }
             if (preg_match('/\bage\b/', $t) && preg_match('/\b(mariage|marie|mariee)\b/', $tk) && $marr && $marr[0]['my'] && $p['by']) { $age = qm_age($p['bd'], $p['by'], $marr[0]['md'], $marr[0]['my']); return qm_answer(['âge au mariage', $n], "{$n} avait " . qm_years((float) $age) . " à son mariage ({$marr[0]['my']}).", ['facts' => $facts, 'ids' => [$id]]); }
             // « quel âge avait Louis en 1940 ? » : son âge cette année-là, pas son âge au décès
             if (preg_match('/\bage\b/', $t) && preg_match('/\ben (?:l an )?(1\d{3}|20\d{2})\b/', $tk, $m) && $p['by'] && (int) $m[1] > $p['by'] && (!$p['dy'] || (int) $m[1] < $p['dy'])) { return qm_answer(["âge en {$m[1]}", $n], "{$n} a eu " . qm_years((float) ((int) $m[1] - $p['by'])) . " en {$m[1]}.", ['facts' => $facts, 'ids' => [$id]]); }
@@ -1001,8 +1002,8 @@ function qs_prepare(PDO $pdo, string $q): array
         $day = static function (string $by, string $said) use (&$notes): string { $d = new DateTime($by); $n = (int) $d->format('j'); $m = (int) $d->format('n'); $fr = ($n === 1 ? '1er' : $n) . ' ' . QM_MONTHS[$m]; $notes[] = i18n_t('« {a} » : ce jour-là ({b}), toutes les années', ['a' => qs_show($said), 'b' => !function_exists('qi_fr') || qi_fr() ? $fr : sprintf('%02d/%02d', $n, $m)]); return " un {$fr}"; };
         $rep('/\s+(?:un\s+jour\s+comme\s+|le\s+jour\s+d[\'’]\s*|d[\'’]\s*)?(aujourd[\'’ ]?hui)' . $R . '/iu', static fn($m) => $day('today', $m[1]))
             || $rep('/\s+(avant-hier)' . $R . '/iu', static fn($m) => $day('-2 days', $m[1])) || $rep('/\s+(hier)' . $R . '/iu', static fn($m) => $day('yesterday', $m[1])) || $rep('/\s+(demain)' . $R . '/iu', static fn($m) => $day('tomorrow', $m[1]));
-        $rep('/' . $L . '(?:en\s+)?cette\s+ann[ée]e' . $R . '/iu', 'en ' . date('Y')) || $rep('/' . $L . '(?:l[\'’]\s*an(?:n[ée]e)?\s+(?:derni[eè]re?|pass[ée]e?))' . $R . '/iu', 'en ' . ((int) date('Y') - 1));
-        $rep('/' . $L . '(?:pendant\s+|dans\s+)?ce\s+mois(?:-ci)?' . $R . '/iu', 'en ' . QM_MONTHS[(int) date('n')]);
+        $rep('/' . $L . '(?:en\s+)?cette\s+ann[ée]e' . $R . '/iu', 'en ' . date_ici('Y')) || $rep('/' . $L . '(?:l[\'’]\s*an(?:n[ée]e)?\s+(?:derni[eè]re?|pass[ée]e?))' . $R . '/iu', 'en ' . ((int) date_ici('Y') - 1));
+        $rep('/' . $L . '(?:pendant\s+|dans\s+)?ce\s+mois(?:-ci)?' . $R . '/iu', 'en ' . QM_MONTHS[(int) date_ici('n')]);
     }
     // « nés 1914-1918 », « nés en 1850-1860 » : deux années (« la guerre de 1914-1918 » et « morts en 1914-1918 » restent la guerre)
     if (preg_match('/\b(nee?s?|naissances?|baptis\w+|baptemes?|mariee?s?|mariages?|morte?s?|decedee?s?|deces)\b/', $f, $ev)) {

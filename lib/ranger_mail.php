@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📧 Ranger un mail reçu (maquette approuvée docs/design/ranger-un-mail.html ; écran : assets/js/app-ranger-mail.js, lecture du
@@ -192,7 +193,7 @@ function rm_save(PDO $pdo, array $d, array $files): array
             $c = rm_row($pdo, 'SELECT * FROM courriers WHERE id=?', [$courrierId]);
             if (!$c) { throw new LcndaBadInput(i18n_t('Courrier introuvable.')); }
             $undo['courrier_prev'] = ['statut' => (string) $c['statut'], 'recu_le' => (string) ($c['recu_le'] ?? ''), 'relance_date' => (string) $c['relance_date']];
-            $day = $date !== '' ? $date : date('Y-m-d');
+            $day = $date !== '' ? $date : date_ici('Y-m-d');
             if (function_exists('etude_courrier_recu') && rm_has_col($pdo, 'courriers', 'recu_le')) { etude_courrier_recu($pdo, ['id' => $courrierId, 'recu_le' => $day]); }
             else {
                 $pdo->prepare("UPDATE courriers SET statut='reponse_recue', relance_date='', updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$courrierId]);
@@ -202,9 +203,9 @@ function rm_save(PDO $pdo, array $d, array $files): array
             $suivi = ($newC['suivi'] ?? 'attente') === 'fini' ? 'fini' : 'attente';
             $orga = rm_txt($newC['organisme'] ?? 'autre', 20);
             $saved = save_courrier($pdo, ['organisme' => $orga, 'destinataire' => rm_txt($newC['destinataire'] ?? '', 200) ?: ($fromName ?: $fromAddr ?: i18n_t('Expéditeur inconnu')),
-                'objet' => rm_txt($newC['objet'] ?? '', 300) ?: ($subject ?: i18n_t('Mail reçu')), 'date_envoi' => $date ?: date('Y-m-d'),
+                'objet' => rm_txt($newC['objet'] ?? '', 300) ?: ($subject ?: i18n_t('Mail reçu')), 'date_envoi' => $date ?: date_ici('Y-m-d'),
                 'statut' => $suivi === 'fini' ? 'reponse_recue' : 'en_attente', 'relance_delai_jours' => max(0, min(365, safe_int($newC['relance_jours'] ?? 30))),
-                'notes' => i18n_t('Commencée par un mail reçu de {who}.', ['who' => $fromName ?: $fromAddr ?: '?']), 'recu_le' => $suivi === 'fini' ? ($date ?: date('Y-m-d')) : '']);
+                'notes' => i18n_t('Commencée par un mail reçu de {who}.', ['who' => $fromName ?: $fromAddr ?: '?']), 'recu_le' => $suivi === 'fini' ? ($date ?: date_ici('Y-m-d')) : '']);
             $courrierId = (int) $saved['id'];
             $undo['new_courrier_id'] = $courrierId;
         }
@@ -240,7 +241,7 @@ function rm_save(PDO $pdo, array $d, array $files): array
                 $who = $fromName ?: $fromAddr;
                 $src = add_web_source($pdo, ['person_id' => $personId, 'title' => mb_substr(($subject !== '' ? preg_replace('/^\s*((re|tr|fw|fwd|aw|wg)\s*:\s*)+/i', '', $subject) : $t) . ($who !== '' ? ' — ' . $who : ''), 0, 300),
                     'source_type' => 'archive', 'entity_type' => $eventId ? 'event' : 'person', 'event_id' => $eventId, 'url' => '',
-                    'note' => i18n_t('Reçu par mail le {d} : {f}', ['d' => $date !== '' ? $date : date('Y-m-d'), 'f' => $name])]);
+                    'note' => i18n_t('Reçu par mail le {d} : {f}', ['d' => $date !== '' ? $date : date_ici('Y-m-d'), 'f' => $name])]);
                 $sid = (int) ($src['id'] ?? 0);
                 if ($sid) {
                     $pdo->prepare("INSERT INTO media_links(media_id, entity_type, entity_id, position) VALUES(?, 'source', ?, ?)")->execute([$mid, $sid, microtime(true)]);

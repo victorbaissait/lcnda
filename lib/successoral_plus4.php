@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Dossiers de succession, quatorze ajouts : l'onglet « 🧮 Succession » d'un dossier et deux tableaux du cabinet.
@@ -144,7 +145,7 @@ function succ_p4_tpl_apply(PDO $pdo, array $d): array
     $cid = safe_int($d['case_id'] ?? 0); $c = succ_p3_case_open($pdo, $cid);
     $tpl = (string) ($d['tpl'] ?? '');
     if (!isset(SUCC_P4_TEMPLATES[$tpl])) { throw new LcndaBadInput('Modèle inconnu.'); }
-    $from = succ_date_ok((string) $c['opened_at']) ? (string) $c['opened_at'] : date('Y-m-d');
+    $from = succ_date_ok((string) $c['opened_at']) ? (string) $c['opened_at'] : date_ici('Y-m-d');
     $ids = [];
     $ins = $pdo->prepare('INSERT INTO succ_deadlines(case_id, due, label, kind) VALUES(?,?,?,?)');
     foreach (SUCC_P4_TEMPLATES[$tpl] as $st) {
@@ -226,8 +227,8 @@ function succ_p4_cases(PDO $pdo): array
     $out = [];
     foreach ($rows as $c) {
         $snap = json_decode((string) $c['snapshot_json'], true);
-        $closed = in_array($c['state'], ['clos', 'archive', 'remis'], true) ? (succ_p4_closed_on($pdo, (int) $c['id']) ?: substr((string) $c['updated_at'], 0, 10)) : '';
-        $out[] = ['id' => (int) $c['id'], 'number' => (string) $c['number'], 'title' => (string) $c['title'], 'state' => (string) $c['state'], 'opened' => (string) ($c['opened_at'] ?: substr((string) $c['created_at'], 0, 10)),
+        $closed = in_array($c['state'], ['clos', 'archive', 'remis'], true) ? (succ_p4_closed_on($pdo, (int) $c['id']) ?: jour_note((string) $c['updated_at'])) : '';
+        $out[] = ['id' => (int) $c['id'], 'number' => (string) $c['number'], 'title' => (string) $c['title'], 'state' => (string) $c['state'], 'opened' => (string) ($c['opened_at'] ?: jour_note((string) $c['created_at'])),
             'closed' => $closed, 'heirs' => is_array($snap['shares'] ?? null) ? count($snap['shares']) : 0];
     }
     return $out;
@@ -243,7 +244,7 @@ function succ_p4_dashboard(PDO $pdo, array $g): array
     $idx = array_flip(array_column($cases, 'id'));
     foreach ($pdo->query("SELECT case_id, kind, day, minutes, amount_cents, created_at FROM succ_fees WHERE deleted_at IS NULL AND kind IN ('time','cost')")->fetchAll(PDO::FETCH_ASSOC) as $f) {
         $i = $idx[(int) $f['case_id']] ?? null; if ($i === null) { continue; }
-        $day = (string) ($f['day'] ?: substr((string) $f['created_at'], 0, 10)); if (!$in($day)) { continue; }
+        $day = (string) ($f['day'] ?: jour_note((string) $f['created_at'])); if (!$in($day)) { continue; }
         if ($f['kind'] === 'time') { $cases[$i]['minutes'] += (int) $f['minutes']; $months[$m($day)]['minutes'] += (int) $f['minutes']; } else { $cases[$i]['costs'] += (int) $f['amount_cents']; }
     }
     foreach (succ_p4_invoices($pdo) as $v) {
@@ -260,13 +261,13 @@ function succ_p4_dashboard(PDO $pdo, array $g): array
 }
 function succ_p4_years(PDO $pdo): array
 {
-    $ys = [date('Y')];
+    $ys = [date_ici('Y')];
     foreach ($pdo->query("SELECT DISTINCT substr(COALESCE(NULLIF(opened_at,''), created_at),1,4) FROM succ_cases WHERE deleted_at IS NULL" . (function_exists('succ_p6_real') ? succ_p6_real($pdo) : ''))->fetchAll(PDO::FETCH_COLUMN) as $y) { if (preg_match('/^\d{4}$/', (string) $y)) { $ys[] = (string) $y; } }
     $ys = array_values(array_unique($ys)); rsort($ys); return $ys;
 }
 function succ_p4_report(PDO $pdo, array $g): array
 {
-    $year = preg_match('/^\d{4}$/', (string) ($g['year'] ?? '')) ? (string) $g['year'] : date('Y');
+    $year = preg_match('/^\d{4}$/', (string) ($g['year'] ?? '')) ? (string) $g['year'] : date_ici('Y');
     $cases = succ_p4_cases($pdo);
     $opened = array_values(array_filter($cases, static fn($c) => str_starts_with($c['opened'], $year)));
     $closed = array_values(array_filter($cases, static fn($c) => $c['closed'] !== '' && str_starts_with($c['closed'], $year)));

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🤖 Une IA en ligne avec ta propre clé (maquette validée : docs/design/services-avec-cle.html, carte « 🤖 »).
  * Claude (Anthropic), ChatGPT (OpenAI), Mistral, ou « serveur compatible » (ton propre serveur, adresse saisie). L'IA de
@@ -188,7 +189,7 @@ function iael_journal_add(array $row): void
 }
 function iael_month_spent(?string $month = null): float
 {
-    $month ??= date('Y-m');
+    $month ??= date_ici('Y-m');
     $s = 0.0;
     foreach (iael_journal() as $r) { if (substr((string) ($r['at'] ?? ''), 0, 7) === $month) { $s += (float) ($r['cost'] ?? 0); } }
     return round($s, 6);
@@ -209,7 +210,7 @@ function iael_public(): array
     $price = iael_price($cfg, $cfg['provider'], $cfg['model']);
     return ['guest' => false, 'enabled' => $cfg['enabled'], 'ack_at' => $cfg['ack_at'], 'provider' => $cfg['provider'], 'model' => $cfg['model'], 'base_url' => $cfg['base_url'],
         'private_net' => $cfg['private_net'], 'limit' => $cfg['limit'], 'currency' => $cfg['currency'], 'prices' => $cfg['prices'], 'providers' => $prov,
-        'key_store' => iael_key_store_ready(), 'has_price' => $price !== null, 'month' => ['spent' => iael_month_spent(), 'limit' => $cfg['limit'], 'month' => date('Y-m')],
+        'key_store' => iael_key_store_ready(), 'has_price' => $price !== null, 'month' => ['spent' => iael_month_spent(), 'limit' => $cfg['limit'], 'month' => date_ici('Y-m')],
         'journal' => array_slice(iael_journal(), 0, 200), 'read_on' => IAEL_READ_ON, 'ready' => iael_ready_reason($cfg) === ''];
 }
 
@@ -437,7 +438,7 @@ function iael_refusal(PDO $pdo, array $d, string $text): string
     }
     if ($act) { // un acte de naissance, baptême ou mariage de moins de 75 ans peut concerner une personne vivante
         if (!function_exists('txp2_recent')) { require_once __DIR__ . '/atelier_plus2.php'; }
-        if (txp2_recent($act, (int) date('Y'))) { return i18n_t('Refusé : acte récent (moins de 75 ans), il peut concerner une personne vivante.'); }
+        if (txp2_recent($act, (int) date_ici('Y'))) { return i18n_t('Refusé : acte récent (moins de 75 ans), il peut concerner une personne vivante.'); }
     }
     if ($text !== '') {
         if (envoi_texte($pdo, $text, true) !== '') { return i18n_t('Refusé : le texte nomme une personne vivante ou confidentielle de ton arbre.'); }

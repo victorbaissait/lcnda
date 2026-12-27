@@ -303,7 +303,7 @@
             async function pasteButton() {
                 try {
                     const list = await navigator.clipboard.read(), files = [];
-                    for (const c of list) { const t = c.types.find(x => x.startsWith('image/')); if (t) { const b = await c.getType(t); files.push(new File([b], `image-collée-${new Date().toISOString().slice(0, 10)}.${t.split('/')[1] || 'png'}`, {type: t})); } }
+                    for (const c of list) { const t = c.types.find(x => x.startsWith('image/')); if (t) { const b = await c.getType(t); files.push(new File([b], `image-collée-${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}.${t.split('/')[1] || 'png'}`, {type: t})); } }
                     if (files.length) addFiles(files); else toast(i18n('Aucune image dans le presse-papiers. Copie une image, puis réessaie.'));
                 } catch (_) { toast(i18n('Appuie sur ⌘V (ou Ctrl+V) pour coller l’image ici.')); }
             }

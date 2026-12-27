@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🕵️ Enquêtes : ce qui s'ajoute aux enquêtes (assets/js/app-enquetes.js).
@@ -948,7 +949,7 @@ function enqp_post(PDO $pdo, array $d): array
             $cote = mb_substr(safe_text($d['cote'] ?? ''), 0, 300); $repo = mb_substr(safe_text($d['repository'] ?? ''), 0, 300);
             if ($cote === '' && $repo === '') { throw new RuntimeException('Donne au moins la cote ou le fonds parcouru.'); }
             $from = safe_int($d['year_from'] ?? 0); $to = safe_int($d['year_to'] ?? 0); if ($to && $from > $to) { [$from, $to] = [$to, $from]; }
-            $on = safe_text($d['searched_on'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $on)) { $on = date('Y-m-d'); }
+            $on = safe_text($d['searched_on'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $on)) { $on = date_ici('Y-m-d'); }
             $vals = [$repo, $cote, $from, $to, $on, mb_substr(safe_text($d['note'] ?? ''), 0, 4000)];
             if ($nid) {
                 $c = $pdo->prepare('SELECT 1 FROM investigation_negatives WHERE id=? AND investigation_id=?'); $c->execute([$nid, $id]);
@@ -1086,7 +1087,7 @@ function enqp_post(PDO $pdo, array $d): array
                 $reminder = true;
             }
             $pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
-            return ['fields' => $f ?: new stdClass(), 'before' => $beforeFields, 'before_reminder' => $beforeRem, 'reminder' => $reminder, 'overdue' => $due !== '' && $due < date('Y-m-d') && empty($f['answered'])];
+            return ['fields' => $f ?: new stdClass(), 'before' => $beforeFields, 'before_reminder' => $beforeRem, 'reminder' => $reminder, 'overdue' => $due !== '' && $due < date_ici('Y-m-d') && empty($f['answered'])];
         }
         case 'item_reminder_restore': { // ↶ le rappel d'avant
             $iid = safe_int($d['item_id'] ?? 0); $r = is_array($d['reminder'] ?? null) ? $d['reminder'] : [];

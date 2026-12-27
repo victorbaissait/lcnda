@@ -29,7 +29,7 @@
 .lap-bar { padding-top: 10px; }
 .lap-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
 .lap-chip { border: 1.5px solid var(--line-color); background: transparent; color: inherit; padding: 3px 8px; font-size: 12.5px; cursor: pointer; }
-.lap-chip.is-on { background: var(--blue-bright); border-color: var(--blue-bright); color: #fff; }
+.lap-chip.is-on { background: var(--blue-bright); border-color: var(--blue-bright); color: var(--on-blue-bright, #fff); }
 .lap-sum { font-size: 12.5px; margin: 6px 0; }
 .lap-list { display: grid; gap: 8px; padding: 0 12px 12px; min-width: 0; }
 .lap-item { border: 1.5px solid var(--line-color); padding: 8px 10px; min-width: 0; }

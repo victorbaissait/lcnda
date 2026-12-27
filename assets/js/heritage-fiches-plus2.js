@@ -195,7 +195,7 @@
             if (UI().presetsFrame) slot.replaceWith(UI().presetsFrame({id: 'fiches-impression', what: T('cette mise en page'),
                 list: () => readPresets().map(x => ({name: x.name, date: x.date || ''})),
                 apply: i => { const x = readPresets()[i]; if (!x) return false; set(x.v, T('Mise en page « {nm} » appliquée', {nm: x.name})); },
-                save: name => { const l = readPresets().filter(x => x.name !== name); l.push({name, date: new Date().toISOString().slice(0, 10), v: readDef()}); writePresets(l); },
+                save: name => { const l = readPresets().filter(x => x.name !== name); l.push({name, date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), v: readDef()}); writePresets(l); },
                 replace: i => { const l = readPresets(); if (!l[i]) return false; l[i].v = readDef(); writePresets(l); },
                 rename: (i, name) => { const l = readPresets(); if (!l[i]) return false; l[i].name = name; writePresets(l); },
                 remove: i => { const l = readPresets(), x = l[i]; if (!x) return false; A().undoLocalChange ? A().undoLocalChange(T('Mise en page « {nm} » supprimée', {nm: x.name}), [PKEY], () => writePresets(l.filter((_, k) => k !== i)), () => draw()) : writePresets(l.filter((_, k) => k !== i)); }}));

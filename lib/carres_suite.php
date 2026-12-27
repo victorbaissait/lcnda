@@ -18,6 +18,7 @@
  *   - lune                        🌙 les grands jours datés au jour près de la famille (naissances, mariages), pour la lune
  *  Noms d'essai : MAZAUD, LACOMBE, DURAND, VALOMBRE. Essai : tests/test-carres-plus.js */
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 function cs_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
 function cs_has_table(PDO $pdo, string $t): bool { $s = $pdo->prepare("SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND name=?"); $s->execute([$t]); $ok = (bool) $s->fetchColumn(); $s->closeCursor(); return $ok; }
@@ -104,7 +105,7 @@ function cs_prenom(PDO $pdo, string $name): array
 function cs_prenom_jour(PDO $pdo, int $m, int $d, bool $living): array
 {
     if (!function_exists('saints_calendar')) { require_once __DIR__ . '/saints.php'; }
-    $m = $m >= 1 && $m <= 12 ? $m : (int) date('n'); $d = $d >= 1 && $d <= 31 ? $d : (int) date('j');
+    $m = $m >= 1 && $m <= 12 ? $m : (int) date_ici('n'); $d = $d >= 1 && $d <= 31 ? $d : (int) date_ici('j');
     $md = sprintf('%02d-%02d', $m, $d);
     $saints = saints_calendar()[$md] ?? [];
     $kiosk = cs_kiosk(); $living = $living && !$kiosk;

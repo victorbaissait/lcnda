@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌍 Où chercher ? → 🇬🇧🇺🇸 « Archives britanniques et américaines » : chercher le nom d'une personne (morte, pas confidentielle)
@@ -101,7 +102,7 @@ function ukus_person(PDO $pdo, int $pid): array
         if ($y && $by === null && in_array($e['tag'], ['BIRT', 'CHR', 'BAPM'], true)) { $by = $y; }
     }
     $living = (string) $p['living_status'];
-    $old = ($by ?: $first) !== null && (int) ($by ?: $first) <= (int) date('Y') - 100;
+    $old = ($by ?: $first) !== null && (int) ($by ?: $first) <= (int) date_ici('Y') - 100;
     if ($living === 'living' || (!$dead && $living !== 'deceased' && !$old)) {
         throw new LcndaBadInput(i18n_t('Personne vivante (ou peut-être vivante) : rien n’est envoyé à un site extérieur.'));
     }
@@ -264,7 +265,7 @@ function ukus_nara_search(PDO $pdo, array $g): array
     $rows = [];
     foreach (is_array($hits) ? $hits : [] as $h) { if (is_array($h) && ($x = ukus_nara_row($h))) { $rows[] = $x; } }
     return ['rows' => $rows, 'found' => (int) (is_array($total) ? ($total['value'] ?? count($rows)) : ($total ?? count($rows))), 'sent' => $params['q'] . ($q['y1'] && $q['y2'] ? " {$q['y1']}-{$q['y2']}" : ''),
-        'cached' => $cached, 'fetched_at' => date('Y-m-d H:i', $at), 'search_url' => $link, 'attribution' => $att];
+        'cached' => $cached, 'fetched_at' => date_ici('Y-m-d H:i', $at), 'search_url' => $link, 'attribution' => $att];
 }
 
 /* ═════════════════════ les routes (api.php : préfixe « ukus_ », avant les grands match) ═════════════════════ */

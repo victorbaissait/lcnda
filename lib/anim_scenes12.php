@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 🎞 Douze scènes du Studio d'animation (maquette approuvée : docs/design/animations-douze.html) : les données serveur des scènes de
@@ -372,7 +373,7 @@ function as12_life(PDO $pdo, array $q): array
     if (!$id || isset($hidden[$id])) { throw new RuntimeException('Aucune personne montrable : choisis une fiche (pas un vivant ni une fiche confidentielle).'); }
     [$b, $d] = as12_years($pdo, $id);
     if ($b === null) { throw new RuntimeException('Cette personne n’a pas de date de naissance.'); }
-    $d ??= min((int) date('Y'), $b + 80);
+    $d ??= min((int) date_ici('Y'), $b + 80);
     $ev = [];
     $s = $pdo->prepare("SELECT e.year, e.sort_date, t.gedcom_tag AS tag, t.label, p.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places p ON p.id=e.place_id WHERE e.person_id=? ORDER BY e.id"); $s->execute([$id]);
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $e) { $dd = dchf_date($e['sort_date'], $e['year']); if (!$dd) { continue; } $lab = AS12_TAG[$e['tag']] ?? mb_strtolower((string) $e['label']); $ev[] = [$dd[0], $lab, mb_substr(trim((string) $e['place']), 0, 60)]; }

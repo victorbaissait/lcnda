@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔎 Recherche et 🛠 Réglages — les outils ajoutés par l'audit des onglets (docs/design/audit-onglets.html, §11, §17, manques transversaux).
@@ -379,7 +380,7 @@ function ro_kinship(PDO $pdo, array $q): array
     $people = collection_people($pdo, array_keys($gens));
     $from = safe_int($q['born_after'] ?? 0); $to = safe_int($q['born_before'] ?? 0);
     $living = (string) ($q['living'] ?? ''); $gender = (string) ($q['gender'] ?? '');
-    $nowY = (int) date('Y');
+    $nowY = (int) date_ici('Y');
     $out = [];
     foreach ($people as $id => $p) {
         if (($p['kind'] ?? 'human') === 'animal') { continue; }

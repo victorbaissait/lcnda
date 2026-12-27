@@ -169,7 +169,7 @@
     const GAPS = [0, 1, 3, 7, 16]; // jours avant de revoir un mot, selon sa boîte (1 à 5)
     const glossary = () => { try { const a = JSON.parse(localStorage.getItem('genealogie-tx-glossaire') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.w && x.m) : []; } catch (_) { return []; } };
     const revState = () => here().rev || {};
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     function revStats() {
         const g = glossary(), st = revState(), t = today(); let due = 0, mid = 0, known = 0;
         g.forEach(x => { const s = st[fold(x.w)] || {box: 0, due: ''}; if (!s.due || s.due <= t) due++; if (s.box >= 4) known++; else if (s.box >= 2) mid++; });
@@ -185,7 +185,7 @@
             : `<div class="i36b-card"><p class="muted">${esc(i18n('Que veut dire… ?'))}</p><p class="i36b-word" data-i18n-off>${esc(queue[0].w)}</p>${shown ? `<p class="i36b-answer" data-i18n-off>${esc(queue[0].m)}</p>` : ''}</div>${statsHtml()}`;
         const setBtns = d => { const a = d.querySelector('.modal-actions'); a.querySelectorAll('[data-i36b-b]').forEach(b => { const k = b.dataset.i36bB; b.hidden = !queue.length ? k !== '' : shown ? !['no', 'yes'].includes(k) : k !== 'show'; }); };
         const grade = (ok) => { const x = queue.shift(), key = fold(x.w), s = {...(revState()[key] || {box: 0})};
-            s.box = ok ? Math.min(5, Math.max(2, (s.box || 0) + 1)) : 1; /* su : au moins la boîte 2 (demain) ; pas su : boîte 1 (encore aujourd'hui) */ s.due = new Date(Date.now() + GAPS[s.box - 1] * 864e5).toISOString().slice(0, 10);
+            s.box = ok ? Math.min(5, Math.max(2, (s.box || 0) + 1)) : 1; /* su : au moins la boîte 2 (demain) ; pas su : boîte 1 (encore aujourd'hui) */ s.due = new Date(Date.now() + GAPS[s.box - 1] * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             saveHere({rev: {...revState(), [key]: s}}); if (!ok) queue.push(x); shown = false; };
         dlg({eyebrow: i18n('ATELIER'), title: `🃏 ${i18n('Réviser mon glossaire')}`, body: body(),
             buttons: [['show', i18n('Voir la réponse'), ''], ['no', `😕 ${i18n('Je ne savais pas')}`, 'secondary'], ['yes', `🙂 ${i18n('Je savais')}`, ''], ['', i18n('Fermer'), 'secondary']],

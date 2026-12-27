@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🗺 Carte libre — les données venues d'ailleurs (écran : assets/js/heritage-carte-libre-sources.js ; moteur : heritage-carte-libre.js).
@@ -339,7 +340,7 @@ function cl_hidden_people(PDO $pdo, array $ids): array
 {
     $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
     if (!$ids) { return []; }
-    $hidden = []; $now = (int) date('Y');
+    $hidden = []; $now = (int) date_ici('Y');
     foreach (array_chunk($ids, 400) as $chunk) {
         $mk = implode(',', array_fill(0, count($chunk), '?'));
         $st = $pdo->prepare("SELECT p.id, p.living_status, p.is_private,

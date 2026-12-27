@@ -4,8 +4,8 @@
 .lpx-steps li { display: flex; align-items: center; gap: 8px; color: var(--ui-muted, #666); font-weight: 600; }
 .lpx-steps li span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ui-line, #e3e5ea); background: var(--ui-bg, #fff); color: var(--ui-muted, #666); font-size: .9rem; }
 .lpx-steps li.is-on { color: var(--ui-ink, #111); }
-.lpx-steps li.is-on span { border-color: var(--ui-blue, #055dff); background: var(--ui-blue, #055dff); color: #fff; }
-.lpx-steps li.is-done span { border-color: var(--ui-blue, #055dff); color: var(--ui-blue, #055dff); }
+.lpx-steps li.is-on span { border-color: var(--ui-blue, #055dff); background: var(--ui-blue, #055dff); color: var(--on-blue-bright, #fff); }
+.lpx-steps li.is-done span { border-color: var(--ui-blue, #055dff); color: var(--ui-blue-txt, var(--ui-blue, #055dff)); }
 .lpx-body, .lpx-dlg { display: grid; gap: var(--lpx-gap, 16px); }
 .lpx-import, .lpx-check, .lpx-create { display: grid; gap: 14px; min-width: 0; }
 .lpx-drop { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 28px 18px; border: 2px dashed var(--ui-line, #cfd3da); background: var(--ui-bg, #fff); color: var(--ui-ink, #111); cursor: pointer; transition: border-color .15s, background .15s; }

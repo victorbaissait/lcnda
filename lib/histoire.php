@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏘 Histoire du lieu : le lieu à l'époque d'une personne (écran : assets/js/heritage-histoire.js).
@@ -494,7 +495,7 @@ function hist_person_data(PDO $pdo, int $id): array
     $children = hist_children($pdo, $id, $h);
     if (!$h) { return ['installed' => false, 'person' => $person, 'children' => $children, 'fhmd' => hist_fhmd_status_short()]; }
     $from = $person['birth'] ?? ($person['death'] !== null ? $person['death'] - 60 : null);
-    $to = $person['death'] ?? ($person['birth'] !== null ? min((int) date('Y'), $person['birth'] + 80) : null);
+    $to = $person['death'] ?? ($person['birth'] !== null ? min((int) date_ici('Y'), $person['birth'] + 80) : null);
     $places = []; $seen = [];
     foreach ($events as $e) {
         if (empty($e['place_id']) || isset($seen[(int) $e['place_id']])) { continue; }
@@ -631,7 +632,7 @@ function hist_fhmd_step(array $data): array
     foreach ($m as $p => $v) { if (isset($f[$p])) { $q5[$p] = round(($v + $f[$p]) / 2, 5); } }
     if (!$q5) { throw new RuntimeException(i18n_t('Table de frdata.org vide.')); }
     @mkdir(hist_dir() . '/fhmd', 0775, true);
-    file_put_contents(hist_fhmd_file($code), json_encode(['code' => $code, 'q5' => $q5, 'boys' => $m, 'girls' => $f, 'fetched' => date('Y-m-d'), 'url' => HIST_FHMD_BASE . $code . '[M|F].txt'], JSON_UNESCAPED_UNICODE));
+    file_put_contents(hist_fhmd_file($code), json_encode(['code' => $code, 'q5' => $q5, 'boys' => $m, 'girls' => $f, 'fetched' => date_ici('Y-m-d'), 'url' => HIST_FHMD_BASE . $code . '[M|F].txt'], JSON_UNESCAPED_UNICODE));
     return ['code' => $code, 'periods' => count($q5)];
 }
 

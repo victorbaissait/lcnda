@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🐾 Animaux, la suite (maquette validée docs/design/animaux-suite.html, 19 idées) :
@@ -95,7 +96,7 @@ function sp3_remind(PDO $pdo, string $key, string $due, string $title, string $n
 {
     if (!function_exists('sp_remind_set')) { return null; }
     suivi_plus_schema($pdo);
-    if ($due === '' || $due < date('Y-m-d')) { sp_remind_clear($pdo, ['key' => $key]); return null; }
+    if ($due === '' || $due < date_ici('Y-m-d')) { sp_remind_clear($pdo, ['key' => $key]); return null; }
     return sp_remind_set($pdo, ['key' => $key, 'due' => $due, 'title' => $title, 'notes' => $notes]);
 }
 function sp3_reminders(PDO $pdo, string $prefix): array
@@ -220,8 +221,8 @@ function sp3_chores(PDO $pdo): array
 /** 💶 de quoi estimer l'année qui vient : les dépenses des 12 derniers mois, les soins prévus (⏰ Rappels des animaux), les cotisations d'assurance */
 function sp3_budget(PDO $pdo): array
 {
-    $from = (new DateTimeImmutable('today'))->modify('-12 months')->format('Y-m-d');
-    $to = (new DateTimeImmutable('today'))->modify('+12 months')->format('Y-m-d');
+    $from = jour_ici()->modify('-12 months')->format('Y-m-d');
+    $to = jour_ici()->modify('+12 months')->format('Y-m-d');
     $exp = [];
     if (sp3_has($pdo, 'animal_expenses')) {
         $s = $pdo->prepare('SELECT pet_id, ex_iso, category, amount_cents, note FROM animal_expenses WHERE ex_iso>=? ORDER BY ex_iso'); $s->execute([$from]);
@@ -230,7 +231,7 @@ function sp3_budget(PDO $pdo): array
     $planned = [];
     if (sp3_has($pdo, 'suivi_plus_reminders') && sp3_has($pdo, 'standalone_reminders')) {
         $s = $pdo->prepare("SELECT k.rkey, r.reminder_due_at, r.title FROM suivi_plus_reminders k JOIN standalone_reminders r ON r.id=k.reminder_id WHERE r.reminder_done=0 AND r.reminder_due_at>=? AND r.reminder_due_at<=? ORDER BY r.reminder_due_at");
-        $s->execute([date('Y-m-d'), $to]);
+        $s->execute([date_ici('Y-m-d'), $to]);
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $parts = explode(':', (string) $r['rkey']);
             $kind = $parts[0] ?? '';
@@ -254,7 +255,7 @@ function sp3_visit_sheet(PDO $pdo, int $id): array
     if (sp3_has($pdo, 'sp3_log')) { $s = $pdo->prepare("SELECT * FROM sp3_log WHERE pet_id=? AND kind='visit' AND deleted=0 ORDER BY d_iso DESC, id DESC"); $s->execute([$id]); $visits = array_map('sp3_log_out', $s->fetchAll(PDO::FETCH_ASSOC)); }
     $lastDone = '';
     foreach ($visits as $v) { if (!empty(((array) $v['data'])['done'])) { $lastDone = $v['iso']; break; } }
-    $since = $lastDone ?: (new DateTimeImmutable('today'))->modify('-6 months')->format('Y-m-d');
+    $since = $lastDone ?: jour_ici()->modify('-6 months')->format('Y-m-d');
     $weights = [];
     if (sp3_has($pdo, 'animal_health')) { $s = $pdo->prepare('SELECT ev_iso, weight_g FROM animal_health WHERE pet_id=? AND weight_g IS NOT NULL ORDER BY ev_iso'); $s->execute([$id]); foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $weights[] = ['iso' => substr((string) $r['ev_iso'], 0, 10), 'g' => (float) $r['weight_g']]; } }
     $symptoms = [];

@@ -20,7 +20,7 @@ html.ms-open .qn-win, body.is-kiosk .qn-win { display: none !important; }
 .qn-ib { width: 32px; height: 32px; min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin: 0;
     border: 1.5px solid var(--qn-ink); border-radius: 0; background: var(--qn-bg); color: var(--qn-ink); cursor: pointer; font-size: 16px; line-height: 1; box-shadow: none; }
 .qn-ib:hover, .qn-ib:focus-visible { background: var(--qn-soft); }
-.qn-new { background: var(--qn-blue); border-color: var(--qn-blue); color: #fff; font-weight: 800; }
+.qn-new { background: var(--qn-blue); border-color: var(--qn-blue); color: var(--on-blue-bright, #fff); font-weight: 800; }
 .qn-new:hover, .qn-new:focus-visible { background: var(--qn-blue); filter: brightness(1.1); }
 .qn-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
 .qn-edit { display: flex; flex-direction: column; gap: 4px; flex: none; }

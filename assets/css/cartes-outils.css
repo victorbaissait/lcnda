@@ -4,7 +4,7 @@
 
 /* ── la barre de la Carte ── */
 .cpo-ctl { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.cpo-ctl .button.is-active { background: var(--blue-bright); color: #fff; border-color: var(--blue-bright); }
+.cpo-ctl .button.is-active { background: var(--blue-bright); color: var(--on-blue-bright, #fff); border-color: var(--blue-bright); }
 
 /* ── 1. trajets ── */
 .cpo-travel { display: grid; gap: 12px; min-width: 0; }

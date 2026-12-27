@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✨ Trésors ↔ 📋 Listes (lot 32, maquette docs/design/tresors-plus-12-listes.html) — ce que le serveur fait en plus pour qu'un
@@ -138,7 +139,7 @@ function tl_mem_adopt(PDO $pdo, array $ids): array
         $item = $d; unset($item['_moved'], $item['_moved_at']);
         if (!isset($item['from']) && $r['person_id'] !== null) { $item['from'] = (string) $r['person_id']; }
         $saved = tresor_mem_save($pdo, ['kind' => $r['kind'], 'title' => (string) $r['title'] !== '' ? (string) $r['title'] : 'Sans titre', 'body' => (string) $r['body'], 'data' => $item]);
-        $d['_moved'] = $saved['id']; $d['_moved_at'] = date('Y-m-d');
+        $d['_moved'] = $saved['id']; $d['_moved_at'] = date_ici('Y-m-d');
         $pdo->prepare('UPDATE tresor_items SET data_json=? WHERE id=?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}', $id]);
         $pairs[] = [$id, $saved['id']];
     }

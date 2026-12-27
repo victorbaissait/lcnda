@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⤓ Exports « en plus » (Réglages → Export, « ⤓ Exporter ▾ » des listes) :
@@ -705,7 +706,7 @@ function export_vcard(PDO $pdo): never
         });
     }
     if (!$cards) { throw new RuntimeException('Aucun contact à exporter : ton répertoire, tes services d’archives et tes cousins ADN sont vides.'); }
-    echanges_send('contacts-' . date('Ymd') . '.vcf', 'text/vcard; charset=utf-8', implode('', $cards), ['X-LCNDA-Count' => (string) count($cards)]);
+    echanges_send('contacts-' . date_ici('Ymd') . '.vcf', 'text/vcard; charset=utf-8', implode('', $cards), ['X-LCNDA-Count' => (string) count($cards)]);
 }
 
 // ─── Lieux : KML (Google Earth) et GeoJSON ──────────────────────────────────────────────────
@@ -763,7 +764,7 @@ function export_places_geo(PDO $pdo, string $format): never
         return strtolower('ff' . $m[3] . $m[2] . $m[1]);
     };
     $x = ['<?xml version="1.0" encoding="UTF-8"?>', '<kml xmlns="http://www.opengis.net/kml/2.2">', '<Document>', '<name>' . echanges_xml('Lieux de la famille') . '</name>',
-        '<description>' . echanges_xml('Exporté depuis LCNDA le ' . date('d/m/Y') . ' : ' . i18n_fr_s($count . ' lieu(x).')) . '</description>'];
+        '<description>' . echanges_xml('Exporté depuis LCNDA le ' . date_ici('d/m/Y') . ' : ' . i18n_fr_s($count . ' lieu(x).')) . '</description>'];
     $n = 0;
     foreach ($folders as $kind => $f) { $n++; $x[] = '<Style id="s' . $n . '"><IconStyle><color>' . $kmlColor((string) $f['color']) . '</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>'; }
     $n = 0;

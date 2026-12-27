@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📤 Partager avec la famille (F11 ; fenêtre : assets/js/heritage-partage.js, visionneuse : assets/js/family-share-viewer.js
@@ -389,7 +390,7 @@ function family_share_build(PDO $pdo, array $o): array
     $fams = $walk($fams); $media = $walk($media); $texts = $walk($tx['list']);
 
     $title = $o['title'] !== '' ? $o['title'] : 'L’arbre de la famille';
-    $data = ['v' => 1, 'title' => $title, 'made' => date('Y-m-d'), 'living' => $o['living'], 'root' => $rootId ? ($num[$rootId] ?? 0) : 0,
+    $data = ['v' => 1, 'title' => $title, 'made' => date_ici('Y-m-d'), 'living' => $o['living'], 'root' => $rootId ? ($num[$rootId] ?? 0) : 0,
         'people' => array_values($people), 'fams' => $fams, 'media' => $media,
         'counts' => ['people' => $sum['people']]]; // (combien de vivants et de fiches confidentielles restent ici : dit dans l'aperçu seulement, jamais dans la copie)
     if ($rv) { $data['review'] = ['t' => $rv['token'], 'n' => $rvCount, 'title' => $rv['title']]; $sum['review_facts'] = $rvCount; }
@@ -480,13 +481,13 @@ function family_share_dispatch(PDO $pdo, string $action, array $q): never
             $zip->addFromString("photos/t{$f['n']}.jpg", $small);
         }
         $zip->addFromString('index.html', family_share_html($data));
-        $made = date('d/m/Y');
+        $made = date_ici('d/m/Y');
         $zip->addFromString('LISEZ-MOI.txt', "« {$data['title']} » — copie de l’arbre en lecture seule ({$made})\r\n\r\n"
             . "1. Décompresse ce dossier (clic droit → Extraire tout, ou double-clic sur Mac).\r\n2. Ouvre le fichier index.html (double-clic) : l’arbre s’affiche dans le navigateur, sans internet ni logiciel à installer.\r\n\r\n"
             . "Rien ne peut y être modifié. Les personnes vivantes n’y figurent pas" . ($o['living'] === 'first' ? ' (seulement leur prénom)' : '') . ", ni les fiches et événements confidentiels.\r\n\r\nFait avec LCNDA — Le Carnet numérique des ancêtres.\r\n");
         $zip->close();
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(ascii_fold((string) $data['title']))), '-') ?: 'famille';
-        $name = 'arbre-' . mb_substr($slug, 0, 50) . '-' . date('Ymd') . '.zip';
+        $name = 'arbre-' . mb_substr($slug, 0, 50) . '-' . date_ici('Ymd') . '.zip';
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $name . '"');
         header('Content-Length: ' . filesize($tmp));

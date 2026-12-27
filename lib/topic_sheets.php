@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📒 Fiches (onglet « Fiches », masqué au départ) : une page sur un sujet — « La Pologne avant les guerres
@@ -65,7 +66,7 @@ function topic_clean_data(array $b): array
         $g = is_array($r['g'] ?? null) && count($r['g']) === 2 && is_numeric($r['g'][0]) && is_numeric($r['g'][1]) && abs((float) $r['g'][0]) <= 90 && abs((float) $r['g'][1]) <= 180 ? [round((float) $r['g'][0], 5), round((float) $r['g'][1], 5)] : null;
         $rows[] = ['c' => $cells, 's' => topic_text($r['s'] ?? '', 200), 'u' => $url($r['u'] ?? ''), 'g' => $g, 'y' => $year($r['y'] ?? null)];
     }
-    $snap = ['at' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($s['at'] ?? '')) ? (string) $s['at'] : date('Y-m-d'), 'list' => $key($s['list'] ?? ''), 'label' => topic_text($s['label'] ?? '', 200),
+    $snap = ['at' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($s['at'] ?? '')) ? (string) $s['at'] : date_ici('Y-m-d'), 'list' => $key($s['list'] ?? ''), 'label' => topic_text($s['label'] ?? '', 200),
         'icon' => topic_text($s['icon'] ?? '', 16), 'source' => topic_text($s['source'] ?? '', 400), 'sourceUrl' => $url($s['sourceUrl'] ?? ''), 'licence' => topic_text($s['licence'] ?? '', 200),
         'crit' => topic_text($s['crit'] ?? '', 600), 'total' => max(0, (int) ($s['total'] ?? count($rows))), 'cols' => $cols, 'rows' => $rows];
     while ($snap['rows'] && strlen((string) json_encode($snap, JSON_UNESCAPED_UNICODE)) > TOPIC_DATA_MAX_BYTES) { // trop gros : les dernières lignes s'en vont

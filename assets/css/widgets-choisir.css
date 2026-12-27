@@ -6,7 +6,8 @@ dialog.h-modal.h-modal-wide.wpk-dialog { width: var(--modal-l); max-width: calc(
 .wpk-search { width: 100%; min-height: 42px; border: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: 8px 10px; font: inherit; font-size: 16px; }
 .wpk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .wpk-chip { border: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: 4px 9px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; min-height: 34px; }
-.wpk-chip small { font-weight: 700; opacity: .7; margin-left: 2px; }
+.wpk-chip small { font-weight: 700; opacity: .75; margin-left: 2px; }
+.wpk-chip[aria-pressed="true"] small { opacity: .95; }
 .wpk-chip[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
 .wpk-chip:focus-visible, .wpk-item:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .wpk-all { font-weight: 700; }

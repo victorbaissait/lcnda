@@ -31,10 +31,10 @@
         const lineage = H().lineage(T, tr, 5).filter(x => x.gen > 0);
         const c = H().creation(host, T, {
             intro: i18n('Pour un bébé qui vient de naître (ou un enfant) : sa date de naissance, et ce que disaient le ciel, les prix et la famille ce jour-là. Le prénom et la date sont tapés ici et ne sont gardés nulle part.'),
-            controls: `<label>${esc(i18n('Le prénom du bébé'))}<input name="first" maxlength="40" placeholder="Lucie"></label><label>${esc(i18n('Sa date de naissance'))}<input type="date" name="d" value="${new Date().toISOString().slice(0, 10)}"></label>
+            controls: `<label>${esc(i18n('Le prénom du bébé'))}<input name="first" maxlength="40" placeholder="Lucie"></label><label>${esc(i18n('Sa date de naissance'))}<input type="date" name="d" value="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"></label>
                 <label>${esc(i18n('Le lieu (pour le ciel)'))}<select name="pl"><option value="">${esc(i18n('Paris (par défaut)'))}</option>${places.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select></label>`,
             draw: async form => {
-                const iso = form.elements.d.value || new Date().toISOString().slice(0, 10), [y, m, d] = iso.split('-').map(Number), first = form.elements.first.value.trim().slice(0, 40) || i18n('toi'), P = pl[form.elements.pl.value] || {lat: 48.86, lng: 2.35};
+                const iso = form.elements.d.value || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), [y, m, d] = iso.split('-').map(Number), first = form.elements.first.value.trim().slice(0, 40) || i18n('toi'), P = pl[form.elements.pl.value] || {lat: 48.86, lng: 2.35};
                 const dt = new Date(y, m - 1, d), wd = dt.toLocaleDateString(loc(), {weekday: 'long'}), lines = [];
                 lines.push(i18n('Né(e) un {wd}, le {date}.', {wd, date: T.dateFr(iso)}));
                 try { const sk = ext.tresorSky?.sky({date: iso, hour: 22, lat: P.lat, lng: P.lng, catalog: null}); if (sk?.moon?.phase) lines.push(i18n('Ce soir-là, la Lune était : {phase}.', {phase: i18n(sk.moon.phase)})); } catch (_) { /* sans le ciel */ }

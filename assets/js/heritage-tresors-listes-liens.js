@@ -133,7 +133,7 @@
             onSubmit: async form => {
                 const ids = [...form.querySelectorAll('[name=tl_row]:checked')].map(x => (rows.find(r => String(r.id) === x.value) || {}).id).filter(x => x != null);
                 if (!ids.length) { A().toast(i18n('Coche au moins une ligne.'), 'error'); return false; }
-                try { const r = await mv.run(Tr, ids, rows); moved(key, new Date().toISOString().slice(0, 10));
+                try { const r = await mv.run(Tr, ids, rows); moved(key, new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10));
                     const again = () => { if (document.querySelector(`[data-tr-page="${key}"]`)) ext.tresors.open(key); };
                     A().undoToast(i18n('{n} ligne(s) mise(s) dans la liste « {list} ».', {n: String(r.n), list: label}), {undo: async () => { await r.undo(); again(); }}); again();
                 } catch (err) { A().toast(err.message || String(err), 'error'); return false; }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✨ Trésors — lot 29 (groupe F, « recherche » ; écran : assets/js/heritage-tresors-lot29f.js) : ce que ces trésors lisent en plus
@@ -46,7 +47,7 @@ function t29f_gaps(PDO $pdo, int $gen): array
 {
     if (!function_exists('research_gaps_data')) { return ['root_id' => 0, 'archives' => [], 'items' => []]; }
     $d = research_gaps_data($pdo, ['gen' => max(2, min(12, $gen)), 'limit' => 4000]);
-    $hid = t29f_hidden($pdo); $items = []; $arch = []; $recent = (int) date('Y') - 75;
+    $hid = t29f_hidden($pdo); $items = []; $arch = []; $recent = (int) date_ici('Y') - 75;
     foreach ($d['items'] ?? [] as $it) {
         $pid = (int) ($it['person_id'] ?? 0);
         if ($pid <= 0 || isset($hid[$pid])) { continue; }

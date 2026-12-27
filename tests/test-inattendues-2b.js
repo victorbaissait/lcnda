@@ -381,7 +381,7 @@ echo 'ok';`);
                 for (const [name, vp, dark] of [['390', {width: 390, height: 844}, false], ['sombre', {width: 1280, height: 900}, true]]) {
                     await t(`🎨 ${name} : chaque page s’affiche, rien ne dépasse, aucune erreur`, async () => {
                         const {ctx, p} = await open(vp, {dark});
-                        try { for (const k of KEYS) { await go(p, k); if (name === '390') await noScroll(p, k); } assert.deepEqual(await p.evaluate(() => window.__csp || []), []); }
+                        try { for (const k of KEYS) { await go(p, k); if (name === '390') await noScroll(p, k); const larges = await p.$$eval('.file-pick input[type=file]', l => l.map(e => e.offsetWidth).filter(w => w > 2)); assert.deepEqual(larges, [], `champ « fichier » caché trop large (${k})`); } assert.deepEqual(await p.evaluate(() => window.__csp || []), []); }
                         finally { await ctx.close(); }
                     });
                 }

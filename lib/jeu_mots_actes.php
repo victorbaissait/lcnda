@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✍️ « Lis le vrai mot de l'acte » (jeu, assets/js/app-jeu-mots-memoire.js) : les actes transcrits dans l'Atelier dont on peut découper
@@ -27,7 +28,7 @@ function jeu_mots_actes(PDO $pdo): array
     $sealed = function_exists('sealed_media_sql') ? sealed_media_sql($pdo) : '';
     $rows = $pdo->query("SELECT t.id, t.title, t.kind, t.media_id, t.date_text, t.body, t.data_json, m.filename FROM act_transcriptions t JOIN media m ON m.id=t.media_id
         WHERE COALESCE(m.filename,'') <> ''" . $sealed . ' ORDER BY t.id LIMIT 400')->fetchAll(PDO::FETCH_ASSOC);
-    $out = []; $year = (int) date('Y');
+    $out = []; $year = (int) date_ici('Y');
     foreach ($rows as $r) {
         $stats['acts']++;
         $body = (string) $r['body'];

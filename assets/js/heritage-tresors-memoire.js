@@ -16,7 +16,7 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     const P = () => window.LCNDA_PICKER;
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const daysTo = d => Math.ceil((new Date(d + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const humanWait = n => n <= 0 ? i18n('aujourd’hui') : n < 60 ? (n > 1 ? i18n('dans {n} jours', {n: String(n)}) : i18n('dans {n} jour', {n: String(n)})) : n < 730 ? i18n('dans {n} mois', {n: String(Math.round(n / 30.4))}) : i18n('dans {n} ans', {n: String(Math.round(n / 365.25))});

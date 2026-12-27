@@ -45,7 +45,7 @@
 
     /** ⏳ le délai constaté : {n, enough, days, min, max} — seulement les courriers dont la date de réponse est notée */
     function delay(rows, set = DEFAULTS, today = new Date()) {
-        const cut = set.delay_scope === '3y' ? new Date(today.getFullYear() - 3, today.getMonth(), today.getDate()).toISOString().slice(0, 10) : '0000-00-00';
+        const cut = set.delay_scope === '3y' ? new Date(Date.UTC(today.getFullYear() - 3, today.getMonth(), today.getDate())).toISOString().slice(0, 10) : '0000-00-00';
         const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
         const vals = rows.map(r => { const e = String(r.date_envoi || '').slice(0, 10), x = String(r.recu_le || r.reponse_le || '').slice(0, 10); if (!ok(e) || !ok(x) || e < cut) return null; const d = Math.round((Date.parse(x) - Date.parse(e)) / 864e5); return d >= 0 ? d : null; }).filter(v => v !== null).sort((a, b) => a - b);
         const n = vals.length, enough = n > 0 && n >= Number(set.delay_min);

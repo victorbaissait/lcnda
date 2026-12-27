@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 📇 Les annuaires du commerce de Paris (1787–1914) et 💡 les brevets d'invention du XIXᵉ siècle.
  *
@@ -518,7 +519,7 @@ function ba_add(PDO $pdo, array $d): array
     $f = ba_person_facts($pdo, $pid);
     $who = trim($f['first'] . ' ' . mb_strtoupper($f['last']));
     $entry = trim($r['name'] . ($r['act'] !== '' ? ', ' . $r['act'] : '') . ($r['address'] !== '' ? ', ' . $r['address'] : ''));
-    $lines = [i18n_t('Trouvé dans les annuaires de Paris (SoDUCo) le {date} : {name} reconnu(e) par toi (« C’est lui »).', ['date' => date('d/m/Y'), 'name' => $who])];
+    $lines = [i18n_t('Trouvé dans les annuaires de Paris (SoDUCo) le {date} : {name} reconnu(e) par toi (« C’est lui »).', ['date' => date_ici('d/m/Y'), 'name' => $who])];
     $lines[] = i18n_t('{book}, {y} : « {entry} »', ['book' => $r['book'], 'y' => (string) $r['year'], 'entry' => $entry]);
     if ($r['printed'] !== '' && $r['printed'] !== $r['address']) { $lines[] = i18n_t('Adresse imprimée (lue automatiquement) : {a}', ['a' => $r['printed']]); }
     if ($r['lat'] !== null) { $lines[] = i18n_t('Position donnée par le géocodeur historique : {lat}, {lon}{approx}', ['lat' => (string) $r['lat'], 'lon' => (string) $r['lon'], 'approx' => $r['approx'] ? ' (' . i18n_t('à la rue seulement') . ')' : '']); }

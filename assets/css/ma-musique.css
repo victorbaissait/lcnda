@@ -120,7 +120,7 @@
 .mm-tree { padding: 0; }
 .mm-listb { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 5px 6px; color: inherit; font: inherit; cursor: pointer; }
 .mm-listb.is-active { background: var(--mm-acc); color: var(--mm-acc-ink); }
-.mm-listb.is-active .muted { color: inherit; }
+.mm-listb.is-active .muted { color: inherit !important; }
 .mm-folder summary { cursor: pointer; padding: 3px 0; }
 .mm-litems li.is-missing { opacity: .7; }
 .mm-plinks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

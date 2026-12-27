@@ -222,7 +222,7 @@
     async function duplicate(t, row) {
         const why = canDup(t); if (why) throw new Error(why);
         if (typeof t.duplicate === 'function') return t.duplicate(row);
-        if (t.key === 'lot') { const l = lotList(), x = l[row.id - 1]; if (!x) throw new Error(i18n('Projet introuvable.')); l.splice(row.id, 0, {...JSON.parse(JSON.stringify(x)), name: `${x.name} (${i18n('copie')})`.slice(0, 60), date: new Date().toISOString().slice(0, 10)}); lotSave(l); return {id: row.id + 1, name: l[row.id].name}; }
+        if (t.key === 'lot') { const l = lotList(), x = l[row.id - 1]; if (!x) throw new Error(i18n('Projet introuvable.')); l.splice(row.id, 0, {...JSON.parse(JSON.stringify(x)), name: `${x.name} (${i18n('copie')})`.slice(0, 60), date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}); lotSave(l); return {id: row.id + 1, name: l[row.id].name}; }
         return post('oe_dup', {tool: t.key, id: row.id});
     }
     async function exportProject(t, row) {
@@ -250,7 +250,7 @@
                     const text = await f.text();
                     if (/\.lcnda-rapport$/i.test(f.name)) { const r = await post('rt_import', {json: text}); made.push({tool: r.kind === 'recipe' ? 'traitements' : 'rapports', id: r.id, name: f.name}); continue; }
                     let j = null; try { j = JSON.parse(text); } catch (_) {} // pas du JSON : le serveur le dit avec des mots
-                    if (j?.format === 'lcnda-projet' && j.tool === 'lot') { if (!j.row?.recipe || typeof j.row.name !== 'string') throw new Error(i18n('recette illisible')); const l = lotList(); l.push({name: j.row.name.slice(0, 60), date: new Date().toISOString().slice(0, 10), recipe: j.row.recipe}); lotSave(l); made.push({tool: 'lot', id: l.length, name: j.row.name}); continue; }
+                    if (j?.format === 'lcnda-projet' && j.tool === 'lot') { if (!j.row?.recipe || typeof j.row.name !== 'string') throw new Error(i18n('recette illisible')); const l = lotList(); l.push({name: j.row.name.slice(0, 60), date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), recipe: j.row.recipe}); lotSave(l); made.push({tool: 'lot', id: l.length, name: j.row.name}); continue; }
                     const r = await post('oe_import', {json: text}); made.push({tool: r.tool, id: r.id, name: r.name});
                 } catch (e) { toast(`${f.name} : ${e.message}`, 'error'); }
             }

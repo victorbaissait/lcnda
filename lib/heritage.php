@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Fiches « patrimoine » (structure n°9, lib/migrations.php) :
@@ -694,11 +695,11 @@ function save_field_trip(PDO $pdo, array $data): array
     if ($id) {
         $prev = $pdo->prepare('SELECT status, done_at FROM field_trips WHERE id=?'); $prev->execute([$id]); $before = $prev->fetch();
         if (!$before) { throw new RuntimeException('Circuit introuvable'); }
-        $doneAt = $status === 'done' ? ($before['done_at'] ?: date('Y-m-d')) : '';
+        $doneAt = $status === 'done' ? ($before['done_at'] ?: date_ici('Y-m-d')) : '';
         $pdo->prepare('UPDATE field_trips SET title=?,status=?,date_start=?,date_end=?,start_place=?,stops_per_day=?,people_json=?,notes=?,done_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$fields, $doneAt, $id]);
         log_change($pdo, 'field_trip', $id, 'update', 'Circuit modifié : ' . $title);
     } else {
-        $pdo->prepare('INSERT INTO field_trips(title,status,date_start,date_end,start_place,stops_per_day,people_json,notes,done_at) VALUES(?,?,?,?,?,?,?,?,?)')->execute([...$fields, $status === 'done' ? date('Y-m-d') : '']);
+        $pdo->prepare('INSERT INTO field_trips(title,status,date_start,date_end,start_place,stops_per_day,people_json,notes,done_at) VALUES(?,?,?,?,?,?,?,?,?)')->execute([...$fields, $status === 'done' ? date_ici('Y-m-d') : '']);
         $id = (int) $pdo->lastInsertId();
         log_change($pdo, 'field_trip', $id, 'create', 'Circuit ajouté : ' . $title);
     }
@@ -713,7 +714,7 @@ function set_field_trip_status(PDO $pdo, array $data): array
 {
     $id = safe_int($data['id'] ?? 0);
     $done = ($data['status'] ?? '') === 'done';
-    $pdo->prepare('UPDATE field_trips SET status=?, done_at=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$done ? 'done' : 'todo', $done ? date('Y-m-d') : '', $id]);
+    $pdo->prepare('UPDATE field_trips SET status=?, done_at=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$done ? 'done' : 'todo', $done ? date_ici('Y-m-d') : '', $id]);
     log_change($pdo, 'field_trip', $id, 'update', $done ? 'Circuit fait' : 'Circuit remis à faire');
     return ['id' => $id];
 }

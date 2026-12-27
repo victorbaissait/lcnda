@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 📚 Recueil ↔ 📑 Dépouillements, la suite (22–34) : écran assets/js/heritage-recueil-depouillement2.js ; appelé par rcdp_dispatch
@@ -91,7 +92,7 @@ function rcdp2_living(array $x, int $year): bool
     if (!empty($x['person_id']) && $ls === 'deceased') { return false; }
     if ($year <= 0) { return false; }
     $age = rcdp2_age((string) ($x['age_text'] ?? ''));
-    return ($year - ($age ?? 0)) > (int) date('Y') - 100;
+    return ($year - ($age ?? 0)) > (int) date_ici('Y') - 100;
 }
 function rcdp2_private(array $x): bool { return (int) ($x['p_private'] ?? 0) === 1; }
 
@@ -345,7 +346,7 @@ function rcdp2_hh_fiches(PDO $pdo, array $data): array
     $spec = static function (array $r, string $g) use ($year): array {
         if (!empty($r['person_id'])) { return ['id' => (int) $r['person_id']]; }
         $age = rcdp2_age((string) $r['age_text']);
-        $living = $year > 0 && $age !== null && $year - $age < (int) date('Y') - 110 ? 'deceased' : 'unknown';
+        $living = $year > 0 && $age !== null && $year - $age < (int) date_ici('Y') - 110 ? 'deceased' : 'unknown';
         return ['first_name' => (string) $r['first_name'], 'last_name' => (string) $r['last_name'], 'gender' => $r['gender'] ?: $g, 'living_status' => $living];
     };
     $created = []; $events = []; $links = [];

@@ -149,8 +149,8 @@
 .pn-mv button + button, .pn-yn button + button { margin-left: -2px; }
 .pn-xb { font-size: 17px; line-height: 1; }
 .pn-xb:hover, .pn-mv button:hover, .pn-yn button:hover { background: var(--blue); color: var(--on-blue, #fff); }
-.pn-yn button.is-y[aria-pressed="true"] { background: var(--pn-green); color: #fff; }
-.pn-yn button.is-n[aria-pressed="true"] { background: var(--pn-red); color: #fff; }
+.pn-yn button.is-y[aria-pressed="true"] { background: var(--pn-green); color: var(--card-bg, #fff); }
+.pn-yn button.is-n[aria-pressed="true"] { background: var(--pn-red); color: var(--card-bg, #fff); }
 /* carte, frise */
 .pn-map { margin-top: 14px; }
 .pn-apart { margin: 10px 0 0; }

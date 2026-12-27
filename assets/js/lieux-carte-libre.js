@@ -211,7 +211,7 @@
                 OCR.run = null;
                 if (r.cancelled) { toast(T('Lecture arrêtée : rien n’a été gardé.')); paintState(); return; }
                 const s1 = tool.spec(), L1 = s1.layers.find(x => x.id === st.lid); if (!L1) return;
-                L1.ocr = {v: 1, at: new Date().toISOString().slice(0, 10), w: r.w, h: r.h, lang: 'fra', words: r.words};
+                L1.ocr = {v: 1, at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), w: r.w, h: r.h, lang: 'fra', words: r.words};
                 tool.set(s1); toast(T('✓ {n} noms lus, gardés avec la carte (↶ pour revenir)', {n: r.words.length}));
             } catch (e) { OCR.run = null; toast(e.message || String(e), 'error'); }
             if (d.isConnected) { paintState(); paintRes(); }

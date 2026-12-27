@@ -10,7 +10,7 @@
 .q3-opt > b { font-size: 13.5px; }
 .q3-opt:hover { border-color: var(--ink, #080808); }
 .q3-opt:has(input:checked) { border: 2px solid var(--ink, #080808); box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); background: var(--blue-soft, #eaf2ff); padding: 3px 5px; }
-.q3-opt:has(input:disabled) { opacity: .6; cursor: default; }
+.q3-opt:has(input:disabled) { cursor: default; } .q3-opt:has(input:disabled) > :not(.cl-mini) { opacity: .6; } /* la raison, elle, se lit */
 .q3-opt > .cl-mini { grid-column: 2; }
 .q3-pc { display: block; font-size: 12.5px; margin: 1px 0; overflow-wrap: anywhere; }
 .q3-pc b { color: #0a7a2f; }

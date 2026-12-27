@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📜 Transcription d'actes (interface : assets/js/heritage-transcribe.js) : l'image d'un acte (un média de la base),
@@ -124,7 +125,7 @@ function save_act_transcription_version(PDO $pdo, array $data): array
     $e = $pdo->prepare('SELECT 1 FROM act_transcriptions WHERE id=?'); $e->execute([$actId]);
     if (!$e->fetchColumn()) { throw new RuntimeException('Transcription introuvable.'); }
     $body = mb_substr(str_replace("\0", '', (string) (is_scalar($data['body'] ?? '') ? ($data['body'] ?? '') : '')), 0, ACT_MAX_BODY);
-    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: 'Version du ' . date('d/m/Y à H:i');
+    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: 'Version du ' . date_ici('d/m/Y à H:i');
     $json = json_encode(act_version_data($pdo, $data['data'] ?? []), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}';
     $id = safe_int($data['restore_id'] ?? 0); $at = (string) ($data['created_at'] ?? '');
     $at = preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/', $at) ? str_replace('T', ' ', $at) : null;

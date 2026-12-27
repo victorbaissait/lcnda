@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🔗 Liens entre outils, troisième lot — ce qui se lit déjà dans la base, montré là où on en a besoin (rien n'est recopié).
@@ -54,7 +55,7 @@ function lio3_tresors(PDO $pdo, int $pid): array
     foreach ($rows as $r) {
         if (in_array($r['kind'], $hide, true) || in_array($r['kind'], ['secret', 'object_to'], true) && lio2_kiosk()) { continue; }
         // une lettre scellée : en consultation, seulement qu'elle existe (pas son titre)
-        $sealed = $r['kind'] === 'letter' && (string) $r['open_at'] !== '' && (string) $r['open_at'] > date('Y-m-d');
+        $sealed = $r['kind'] === 'letter' && (string) $r['open_at'] !== '' && (string) $r['open_at'] > date_ici('Y-m-d');
         $out[] = ['kind' => 'tresor', 'id' => (int) $r['id'], 'tkind' => (string) $r['kind'], 'title' => $sealed && lio2_kiosk() ? i18n_t('Lettre scellée') : (trim((string) $r['title']) ?: i18n_t('Trésor')), 'icon' => '✨', 'label' => 'Trésor'];
     }
     return $out;
@@ -168,7 +169,7 @@ function lio3_contact_colis(PDO $pdo, int $cid): array
     if (!$keys) { return []; }
     $s = $pdo->prepare("SELECT id, at, summary FROM colis_log WHERE dir='sent' AND state<>'undone' AND peer_key IN (" . implode(',', array_fill(0, count($keys), '?')) . ') ORDER BY at DESC, id DESC LIMIT 12');
     $s->execute($keys); $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
-    return array_map(static fn($r) => ['kind' => 'colis', 'id' => (int) $r['id'], 'title' => i18n_t('Colis du {d}', ['d' => substr((string) $r['at'], 0, 10)]), 'icon' => '📦', 'label' => 'Colis', 'sub' => mb_substr((string) $r['summary'], 0, 120)], $rows);
+    return array_map(static fn($r) => ['kind' => 'colis', 'id' => (int) $r['id'], 'title' => i18n_t('Colis du {d}', ['d' => jour_note((string) $r['at'])]), 'icon' => '📦', 'label' => 'Colis', 'sub' => mb_substr((string) $r['summary'], 0, 120)], $rows);
 }
 
 /* ═════════════ 25 ❓ doute → demande ; 27 🗓 journal → rappel ═════════════ */
@@ -222,7 +223,7 @@ function lio3_redo(PDO $pdo, array $d): array
     $months = max(1, min(36, safe_int($d['months'] ?? 6, 6)));
     if (!preg_match('/^(digest|visit|lead|battue|request|note):\d{1,10}$/', $key) || $title === '') { throw new LcndaBadInput('Ligne du journal introuvable.'); }
     if (lio3_made_map($pdo, 'lio2:journal', 'reminder')[$key] ?? null) { throw new LcndaBadInput('Un rappel existe déjà pour cette recherche.'); }
-    $due = date('Y-m-d', strtotime('+' . $months . ' months'));
+    $due = date_ici('Y-m-d', strtotime('+' . $months . ' months'));
     $pdo->beginTransaction();
     try {
         $pdo->prepare("INSERT INTO standalone_reminders(title, notes, reminder_mode, reminder_due_at) VALUES(?,?,'on',?)")

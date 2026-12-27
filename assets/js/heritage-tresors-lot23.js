@@ -33,7 +33,7 @@
 .h-l23-form>label{display:grid;gap:5px;font-size:13px;min-width:0;max-width:100%}
 .h-l23-form input:not([type=checkbox]),.h-l23-form select,.h-l23-form textarea{max-width:100%;min-width:0}
 .h-l23-mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,110px),1fr));gap:8px;margin:8px 0}
-.h-l23-mem button{aspect-ratio:1/1;border:2px solid var(--ink,#111);background:var(--blue,#2a7de1);color:#fff;font:inherit;font-size:13px;cursor:pointer;padding:4px;min-width:0;overflow:hidden;border-radius:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+.h-l23-mem button{aspect-ratio:1/1;border:2px solid var(--ink,#111);background:var(--blue,#2a7de1);color:var(--on-blue,#fff);font:inherit;font-size:13px;cursor:pointer;padding:4px;min-width:0;overflow:hidden;border-radius:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
 .h-l23-mem button.is-up,.h-l23-mem button.is-ok{background:#fff;color:#111}
 .h-l23-mem button.is-ok{box-shadow:inset 0 0 0 4px #1e6b3a}
 .h-l23-mem img{width:100%;height:100%;object-fit:cover;display:block}

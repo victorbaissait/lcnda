@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔍 « Qui est sur cette photo ? » à plusieurs (interface : assets/js/heritage-photo-ask.js).
@@ -77,7 +78,7 @@ function pa_people(PDO $pdo, array $ids): array
             (SELECT count(*) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI','CREM')) AS dead
             FROM persons p WHERE p.id IN (" . implode(',', array_fill(0, count($chunk), '?')) . ')');
         $s->execute($chunk);
-        $now = (int) date('Y');
+        $now = (int) date_ici('Y');
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $by = $r['byr'] !== null ? (int) $r['byr'] : null;
             $dead = (int) $r['dead'] > 0 || $r['living_status'] === 'deceased';
@@ -397,7 +398,7 @@ function pa_render(PDO $pdo, array $data): array
         $sums = qp_json($row['checksums_json']);
         if (!in_array($r['checksum'], $sums, true)) { $sums[] = $r['checksum']; $sums = array_slice($sums, -30); }
         $pdo->prepare("UPDATE photo_asks SET checksums_json=?, status=CASE WHEN status='prepared' THEN 'sent' ELSE status END, sent_at=CASE WHEN sent_at='' THEN ? ELSE sent_at END, updated_at=CURRENT_TIMESTAMP WHERE id=?")
-            ->execute([json_encode($sums), date('Y-m-d'), (int) $row['id']]);
+            ->execute([json_encode($sums), date_ici('Y-m-d'), (int) $row['id']]);
     }
     return ['ok' => true] + $r;
 }
@@ -440,7 +441,7 @@ function pa_read(PDO $pdo, array $data): array
     if (!in_array($j['checksum'], qp_json($row['checksums_json']), true)) { throw new RuntimeException('Fichier de réponses refusé : il ne correspond à aucune version envoyée de cette demande (somme de contrôle).'); }
     foreach (['title', 'saved_at', 'sum'] as $k) { if (isset($j[$k]) && !is_string($j[$k])) { throw new LcndaBadInput('Fichier de réponses refusé : « ' . $k . ' » doit être un texte.'); } }
     $from = pa_text($j['from'] ?? '', 120, 'nom');
-    $date = preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string) ($j['saved_at'] ?? ''), $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) && "$m[1]-$m[2]-$m[3]" <= date('Y-m-d', time() + 86400) ? "$m[1]-$m[2]-$m[3]" : date('Y-m-d');
+    $date = preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string) ($j['saved_at'] ?? ''), $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) && "$m[1]-$m[2]-$m[3]" <= date('Y-m-d', time() + 86400) ? "$m[1]-$m[2]-$m[3]" : date_ici('Y-m-d');
     $list = $j['answers'] ?? null;
     if (!is_array($list) || !array_is_list($list)) { throw new RuntimeException('Fichier de réponses refusé : la liste des réponses manque.'); }
     $faces = []; foreach (qp_json($row['faces_json']) as $f) { $faces[(string) $f['k']] = $f; }

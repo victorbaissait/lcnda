@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🩺 🐣 🏡 📢 Suivi des animaux, ce qui manquait (maquette validée docs/design/suivi-animaux-complet.html, 14 ajouts) :
@@ -123,7 +124,7 @@ function ss_animal(PDO $pdo, int $id): array
         $s = $pdo->prepare('SELECT id, filename, first_t, last_t, km FROM animal_gps_imports WHERE pet_id=? ORDER BY first_t'); $s->execute([$id]);
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $g) {
             $t0 = (int) $g['first_t']; $t1 = (int) $g['last_t']; if ($t0 <= 0) { continue; }
-            $gps[] = ['id' => (int) $g['id'], 'iso' => date('Y-m-d', $t0), 'minutes' => $t1 > $t0 ? (int) round(($t1 - $t0) / 60) : 0, 'km' => $g['km'] !== null ? round((float) $g['km'], 2) : null, 'name' => (string) $g['filename']];
+            $gps[] = ['id' => (int) $g['id'], 'iso' => date_ici('Y-m-d', $t0), 'minutes' => $t1 > $t0 ? (int) round(($t1 - $t0) / 60) : 0, 'km' => $g['km'] !== null ? round((float) $g['km'], 2) : null, 'name' => (string) $g['filename']];
         }
     }
     $d = $pet['d'] ?? [];
@@ -145,7 +146,7 @@ function ss_links(PDO $pdo): array
 /** 🧩 Pour les widgets (heritage-suivi-nature.js) : rappels de soins à venir, œufs et promenades des 7 derniers jours. Lecture seule. */
 function ss_overview(PDO $pdo): array
 {
-    $from = date('Y-m-d', strtotime('-6 days')); $pets = []; $pet = static function (int $pid) use ($pdo, &$pets): void {
+    $from = date_ici('Y-m-d', strtotime('-6 days')); $pets = []; $pet = static function (int $pid) use ($pdo, &$pets): void {
         if ($pid && !isset($pets[$pid]) && function_exists('pet_row')) { $r = pet_row($pdo, $pid); if ($r) { $pets[$pid] = ['id' => $pid, 'title' => pet_title($r['d']), 'species' => (string) ($r['d']['species'] ?? ''), 'deceased' => !empty($r['d']['deceased']) || !empty($r['d']['death_date'])]; } }
     };
     $rem = [];
@@ -168,7 +169,7 @@ function ss_overview(PDO $pdo): array
         $s = $pdo->prepare('SELECT pet_id, first_t, last_t, km FROM animal_gps_imports WHERE first_t>=?'); $s->execute([strtotime($from . ' 00:00:00')]);
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $g) {
             $t0 = (int) $g['first_t']; $t1 = (int) $g['last_t']; $pid = (int) $g['pet_id']; $pet($pid);
-            $walks[] = ['pet_id' => $pid, 'iso' => date('Y-m-d', $t0), 'minutes' => $t1 > $t0 ? (int) round(($t1 - $t0) / 60) : 0, 'km' => $g['km'] !== null ? round((float) $g['km'], 2) : 0, 'gps' => true];
+            $walks[] = ['pet_id' => $pid, 'iso' => date_ici('Y-m-d', $t0), 'minutes' => $t1 > $t0 ? (int) round(($t1 - $t0) / 60) : 0, 'km' => $g['km'] !== null ? round((float) $g['km'], 2) : 0, 'gps' => true];
         }
     }
     $c = ss_courses($pdo);
@@ -180,7 +181,7 @@ function ss_overview(PDO $pdo): array
 function ss_courses(PDO $pdo): array
 {
     if (!db_table_exists($pdo, 'animal_care_log')) { return ['courses' => [], 'pets' => (object) []]; }
-    $from = date('Y-m-d', strtotime('-400 days'));
+    $from = date_ici('Y-m-d', strtotime('-400 days'));
     $s = $pdo->prepare("SELECT * FROM animal_care_log WHERE kind='course' AND d_iso>=? ORDER BY d_iso DESC, id DESC LIMIT 300"); $s->execute([$from]);
     $rows = array_map(static fn($r) => ss_out($r, true), $s->fetchAll(PDO::FETCH_ASSOC));
     $pets = [];
@@ -222,7 +223,7 @@ function ss_agenda_items(PDO $pdo): array
 {
     $out = [];
     if (!db_table_exists($pdo, 'pets')) { return $out; }
-    $y = (int) date('Y');
+    $y = (int) date_ici('Y');
     foreach ($pdo->query('SELECT id, data_json FROM pets')->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $d = json_decode((string) $r['data_json'], true) ?: [];
         if (!empty($d['deceased']) || trim((string) ($d['death_date'] ?? '')) !== '') { continue; }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚙️ Traitements par lot (Listes → 🛠️ Outils de modification → « ⚙️ Traitements par lot », assets/js/heritage-lot.js) :
@@ -223,7 +224,7 @@ function lot_item(PDO $pdo, ?array $file, array $post): array
             $n = $pdo->prepare("SELECT COALESCE(max(CAST(substr(label, ?, instr(substr(label, ?), ' ')) AS INTEGER)), 0) FROM media_versions WHERE media_id=? AND label LIKE ?");
             $n->execute([mb_strlen($word) + 2, mb_strlen($word) + 2, $id, $word . ' %']);
             $note = mb_substr(safe_text($post['note'] ?? ''), 0, 120);
-            $label = $word . ' ' . ((int) $n->fetchColumn() + 1) . ' — ' . date('d/m/Y') . ($note !== '' ? ' — ' . $note : '');
+            $label = $word . ' ' . ((int) $n->fetchColumn() + 1) . ' — ' . date_ici('d/m/Y') . ($note !== '' ? ' — ' . $note : '');
             $pdo->prepare('INSERT INTO media_versions(media_id, filename, label, is_original) VALUES(?,?,?,0)')->execute([$id, $stored['name'], $label]);
             $vid = (int) $pdo->lastInsertId();
             $thumb = $stored['family'] === 'image' ? $stored['name'] : ($stored['family'] === 'doc' ? '' : (string) $media['thumbnail']);
@@ -309,7 +310,7 @@ function lot_photo_meta(PDO $pdo, array $post): ?array
     $lat = $post['geo_lat'] ?? ''; $lon = $post['geo_lon'] ?? '';
     if (is_numeric($lat) && is_numeric($lon) && abs((float) $lat) <= 90 && abs((float) $lon) <= 180 && !((float) $lat == 0.0 && (float) $lon == 0.0)) { $m['lat'] = round((float) $lat, 7); $m['lon'] = round((float) $lon, 7); }
     $taken = (string) ($post['taken'] ?? '');
-    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/', $taken, $t) && checkdate((int) $t[2], (int) $t[3], (int) $t[1]) && (int) $t[1] >= 1826 && (int) $t[1] <= (int) date('Y') + 1) {
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/', $taken, $t) && checkdate((int) $t[2], (int) $t[3], (int) $t[1]) && (int) $t[1] >= 1826 && (int) $t[1] <= (int) date_ici('Y') + 1) {
         $m['taken'] = sprintf('%s-%s-%s %s:%s:%s', $t[1], $t[2], $t[3], $t[4], $t[5], $t[6] !== '' ? $t[6] : '00');
     }
     $empty = $m['description'] === '' && $m['date_text'] === '' && !$m['place_id'] && !$m['persons'] && !$m['labels'] && $m['lat'] === null && $m['taken'] === '';

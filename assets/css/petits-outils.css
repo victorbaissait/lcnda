@@ -66,7 +66,7 @@
 .po-diff{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle;border-bottom:3px solid #d98b00;padding:1px 0}
 .po-var{border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;padding:0 5px;cursor:pointer;line-height:1.6}
 .po-var small{opacity:.7;font-size:11px;margin-right:2px}
-.po-var.is-on{background:var(--blue,#2f6fde);color:#fff;border-color:var(--blue,#2f6fde)}
+.po-var.is-on{background:var(--blue,#2f6fde);color:var(--on-blue,#fff);border-color:var(--blue,#2f6fde)}
 .po-side2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .po-side2 h4{margin:0 0 4px}
 .po-dtext del{background:rgba(192,57,43,.2);text-decoration:line-through}.po-dtext ins{background:rgba(26,127,55,.22);text-decoration:none}

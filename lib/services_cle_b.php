@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔑 Services avec ma clé, la suite (voir lib/services_cle.php pour les règles communes) :
@@ -252,11 +253,11 @@ function svk_notify(PDO $pdo, string $event, string $anon, string $named = '', a
 /** une fois par jour (la page ouverte le demande) : « Anniversaire demain » des personnes vivantes, sans nom au départ */
 function svk_daily(PDO $pdo): array
 {
-    $o = svk_options($pdo); $n = $o['ntfy']; $today = date('Y-m-d');
+    $o = svk_options($pdo); $n = $o['ntfy']; $today = date_ici('Y-m-d');
     if (!$n['ev_birthday'] || $n['last_birthday'] === $today || !svk_ready($pdo, 'ntfy', $o)[0]) { return ['sent' => false]; }
     $o['ntfy']['last_birthday'] = $today; svk_options_save($pdo, $o);
     require_once __DIR__ . '/calendars.php'; require_once __DIR__ . '/envoi_prive.php'; envoi_sans_confidentiel($pdo);
-    $t = new DateTimeImmutable('tomorrow'); $md = (int) $t->format('n') * 100 + (int) $t->format('j');
+    $t = jour_ici()->modify('+1 day'); $md = (int) $t->format('n') * 100 + (int) $t->format('j');
     $ids = []; $names = [];
     try { $ev = genea_calendar_events($pdo, [], [$md], ['BIRT'])['events'] ?? []; } catch (Throwable $_) { $ev = []; }
     foreach ($ev as $e) { if ((int) ($e['m'] ?? 0) * 100 + (int) ($e['d'] ?? 0) !== $md) { continue; } foreach ((array) ($e['who'] ?? []) as $w) { $ids[] = (int) $w['id']; $names[(int) $w['id']] = (string) $w['name']; } }

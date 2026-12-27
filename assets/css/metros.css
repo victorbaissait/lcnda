@@ -138,8 +138,8 @@ dialog.h-modal.h-modal-wide.mtr-plan-dlg { width: var(--modal-win-w, min(1500px,
 :root[data-theme="dark"] .mtr-wheel.is-n { color: #ff8a80; }
 /* la liste des villes (des centaines) : filtres métro / tram, continents, pays, badges */
 .mtr-cat-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.mtr-cat-filters .mtr-chip-btn.is-on { background: var(--accent, #2563eb); color: #fff; border-color: transparent; }
-.mtr-cat-filters .mtr-chip-btn.is-on .muted { color: inherit; opacity: .85; }
+.mtr-cat-filters .mtr-chip-btn.is-on { background: var(--blue, #0066cc); color: var(--on-blue, #fff); border-color: var(--ink, #111); }
+.mtr-cat-filters .mtr-chip-btn.is-on .muted { color: inherit !important; opacity: .85; }
 .mtr-cat-h { margin: 10px 0 2px; font-size: 1em; }
 .mtr-cat-cont > summary { font-size: 1.02em; }
 .mtr-cat-cc { padding: 8px 0 2px; border-bottom: 1px solid var(--line-soft, rgba(127,127,127,.25)); }

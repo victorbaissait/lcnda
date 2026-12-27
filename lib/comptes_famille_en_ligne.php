@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 👪🌐 Le site familial EN LIGNE : seulement les FONDATIONS (docs/site-familial-en-ligne.md dit ce qui reste à faire).
@@ -77,7 +78,7 @@ function fc_publish_dispatch(PDO $pdo, string $action): never
         $pdo->prepare('INSERT INTO fc_publish(token, made_ts, map_json, counts_json) VALUES(?,?,?,?)')
             ->execute([$token, fc_now(), json_encode(array_flip(array_map('intval', $pkg['num'] ?? []))), json_encode($counts)]);
         header('Content-Type: application/zip');
-        header('Content-Disposition: attachment; filename="site-familial-' . date('Ymd', fc_now()) . '.zip"');
+        header('Content-Disposition: attachment; filename="site-familial-' . date_ici('Ymd', fc_now()) . '.zip"');
         header('Content-Length: ' . filesize($tmp));
         header('Cache-Control: no-store, private');
         header('X-Content-Type-Options: nosniff');

@@ -21,7 +21,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const ro = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!window.LCNDA_GUEST;
     const kiosk = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST;
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const loadGames = async () => { const LZ = window.LCNDA_LAZY; if (LZ && !LZ.ready('jeux')) await LZ.load('jeux'); return window.LCNDA_JEUX_FAMILLE; };
 
     /* ═════════ 🌳 Les arbres plantés pour les naissances ═════════ */

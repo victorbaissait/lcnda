@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🧺 L'onglet « Paniers » (maquette validée docs/design/onglet-paniers.html ; interface assets/js/app-paniers.js et app-paniers-core.js).
@@ -257,7 +258,7 @@ function pn_person_blocked(PDO $pdo, int $pid): bool
     $e = $pdo->prepare("SELECT t.gedcom_tag AS tag, e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag IN ('BIRT','CHR','BAPM','DEAT','BURI')"); $e->execute([$pid]);
     $by = 0; $dead = false;
     foreach ($e->fetchAll(PDO::FETCH_ASSOC) as $x) { if (in_array($x['tag'], ['DEAT', 'BURI'], true)) { $dead = true; } elseif ((int) $x['year'] && !$by) { $by = (int) $x['year']; } }
-    return $cache[$pid] = !$dead && (!$by || $by > (int) date('Y') - 100);
+    return $cache[$pid] = !$dead && (!$by || $by > (int) date_ici('Y') - 100);
 }
 
 function pn_item_blocked(PDO $pdo, array $r): bool
@@ -326,7 +327,7 @@ function pn_share_build(PDO $pdo, array $d): array
             'data' => pn_clean_data($r['data']), 'source' => pn_txt($o['label'] ?? '', 300), 'url' => pn_url($o['url'] ?? ''),
             'status' => in_array($r['status'] ?? '', PN_STATUSES, true) ? $r['status'] : ''], static fn($v) => $v !== '' && $v !== null);
     }
-    $file = ['format' => 'lcnda-panier', 'version' => 1, 'name' => pn_txt($b['name'], 120), 'icon' => pn_txt($b['icon'], 16), 'made' => date('Y-m-d'), 'items' => $items];
+    $file = ['format' => 'lcnda-panier', 'version' => 1, 'name' => pn_txt($b['name'], 120), 'icon' => pn_txt($b['icon'], 16), 'made' => date_ici('Y-m-d'), 'items' => $items];
     require_once __DIR__ . '/noms_caches.php'; require_once __DIR__ . '/visibilite.php'; // 🔒 le nom d'une personne (peut-être) vivante ou confidentielle, écrit dans un titre, une valeur
     if ($noms = noms_caches($pdo, vis_guest_hidden_ids($pdo))) { noms_retirer_partout($file, $noms); }
     return ['share' => $file, 'counts' => $n, 'fname' => (preg_replace('/[^\p{L}\p{N}]+/u', '-', $file['name']) ?: 'panier') . '.lcnda-panier'];

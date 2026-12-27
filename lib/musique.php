@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🎵 Ma musique (maquette VALIDÉE : docs/design/lecteur-musique.html) : un outil à part pour écouter SES PROPRES fichiers son.
  *
@@ -108,7 +109,7 @@ function mm_persons(PDO $pdo, array $ids): array
         foreach ($rows as $r) {
             $id = (int) $r['id']; $b = (int) ($years[$id]['b'] ?? 0); $d = (int) ($years[$id]['d'] ?? 0);
             $st = (string) $r['living_status'];
-            $hidden = (int) $r['priv'] === 1 || $st === 'living' || ($st !== 'deceased' && !$d && !($b > 0 && $b <= (int) date('Y') - 100));
+            $hidden = (int) $r['priv'] === 1 || $st === 'living' || ($st !== 'deceased' && !$d && !($b > 0 && $b <= (int) date_ici('Y') - 100));
             $name = trim(preg_replace('/\s+/', ' ', trim((string) $r['first_name']) . ' ' . trim((string) $r['last_name'])) ?? '');
             $out[$id] = ['id' => $id, 'name' => $name !== '' ? $name : ((int) $r['priv'] === 1 ? i18n_t('Personne confidentielle') : i18n_t('Personne sans nom')), 'by' => $b ?: null, 'dy' => $d > 1 ? $d : null,
                 'status' => $st, 'priv' => (int) $r['priv'] === 1, 'gender' => (string) $r['gender'], 'hidden' => $hidden];

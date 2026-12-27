@@ -375,7 +375,7 @@
         const box = document.getElementById('h-allsets'), slot = box?.querySelector('[data-presets-slot="allsets"]');
         if (!slot) return;
         const fileOf = (name, saved, settings, reg = ALL_REG) => JSON.stringify({type: 'lcnda-reglages', version: 1, reg: Number(reg) === ALL_REG ? ALL_REG : 1, name, saved, settings}, null, 1); // reg 2 : fait avec le registre (tout « lcnda-… » aussi)
-        box.querySelector('[data-h-allset-export-now]').addEventListener('click', () => { downloadText(`reglages-lcnda-${new Date().toISOString().slice(0, 10)}.lcnda-reglages.json`, fileOf(i18n('Mes réglages'), new Date().toISOString(), currentAll())); toast(i18n('Fichier prêt : il s’importe ici, sur un autre ordinateur.')); });
+        box.querySelector('[data-h-allset-export-now]').addEventListener('click', () => { downloadText(`reglages-lcnda-${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}.lcnda-reglages.json`, fileOf(i18n('Mes réglages'), new Date().toISOString(), currentAll())); toast(i18n('Fichier prêt : il s’importe ici, sur un autre ordinateur.')); });
         slot.replaceWith(profilesFrame({id: 'apparence-tous-les-reglages', key: ALL_PROFILES_KEY, what: i18n('tous les réglages de l’app'), from: i18n('reçu de'), removed: n => i18n('Ensemble « {name} » supprimé', {name: n}),
             list: allProfiles, keep: saveAllProfiles, current: currentAll, summary: allSummary, mark: {reg: ALL_REG},
             apply: async p => {

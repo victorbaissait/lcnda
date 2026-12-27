@@ -109,12 +109,12 @@ html.a11y-underline :is(a[href], .link-button, .stats-chart-link, .back-link) { 
 /* ═════ Contraste élevé ═════ */
 html.a11y-contrast:not([data-theme="dark"]) {
     --ink: #000 !important; --paper: #fff !important; --white: #fff !important; --card-bg: #fff !important; --card-head-bg: #fff !important;
-    --muted: #1a1a1a !important; --line-color: #000 !important; --blue: #0047b3 !important; --blue-bright: #0047b3 !important; --blue-soft: #e6eeff !important;
+    --muted: #1a1a1a !important; --line-color: #000 !important; --blue: #0047b3 !important; --blue-bright: #0047b3 !important; --on-blue: #fff !important; --on-blue-bright: #fff !important; --blue-soft: #e6eeff !important;
     --border: #000 !important; --line-soft: #000 !important; --ui-ink: #000;
 }
 html.a11y-contrast[data-theme="dark"] {
     --ink: #fff !important; --paper: #000 !important; --white: #000 !important; --card-bg: #000 !important; --card-head-bg: #000 !important;
-    --muted: #f2f2f2 !important; --line-color: #fff !important; --line: 2px solid #fff !important; --blue: #8cc4ff !important; --blue-bright: #8cc4ff !important; --blue-soft: #0a1a33 !important;
+    --muted: #f2f2f2 !important; --line-color: #fff !important; --line: 2px solid #fff !important; --blue: #8cc4ff !important; --blue-bright: #8cc4ff !important; --on-blue: #000 !important; --on-blue-bright: #000 !important; --blue-soft: #0a1a33 !important;
     --panel: #000 !important; --surface: #000 !important; --surface-muted: #000 !important; --soft: #000 !important; --light: #000 !important; --border: #fff !important; --line-soft: #fff !important; --ui-ink: #fff;
 }
 html.a11y-contrast .workspace { background-image: none !important; background-color: var(--paper) !important; }

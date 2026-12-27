@@ -1,7 +1,7 @@
 /* 💌 🛡 🖊 🌐 Écrans 9 à 12 de docs/design/successoral-et-plus.html (assets/js/plus-famille*.js) :
  * bloc « 🛡 Fiabilité » de la fiche, pastille de la note (liste des personnes, widget), contrôle avant l'export,
  * lettre de famille (Trésors), pastille 💬 des remarques de relecture, vue « 🌐 Traduire » de l'atelier de transcription. */
-:root { --pf-high: #1f8a4c; --pf-good: #1f6fd1; --pf-medium: #b07d0a; --pf-review: #c93636; --pf-soft: #f5f7fa; --pf-line: #dfe3e8; --pf-formule: #d7f2df; --pf-dico: #dbe9ff; }
+:root { --pf-high: #1c7d45; --pf-good: #1f6fd1; --pf-medium: #8f6500; --pf-review: #c93636; --pf-soft: #f5f7fa; --pf-line: #dfe3e8; --pf-formule: #d7f2df; --pf-dico: #dbe9ff; }
 :root[data-theme="dark"] { --pf-high: #4cc27d; --pf-good: #6ea8ff; --pf-medium: #e2b33c; --pf-review: #ff7a7a; --pf-soft: #1d2129; --pf-line: #3a404c; --pf-formule: #1f4a2e; --pf-dico: #1d3556; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pf-high: #4cc27d; --pf-good: #6ea8ff; --pf-medium: #e2b33c; --pf-review: #ff7a7a; --pf-soft: #1d2129; --pf-line: #3a404c; --pf-formule: #1f4a2e; --pf-dico: #1d3556; } }
 

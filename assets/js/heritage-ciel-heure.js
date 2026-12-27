@@ -145,7 +145,7 @@
             }
         }
         // la même heure à nos montres d'aujourd'hui (les règles de cette année, le même jour)
-        const today = new Date().getUTCFullYear(), zToday = zone.split('~')[0], dayMin = ((u % 1440) + 1440) % 1440;
+        const today = new Date().getFullYear(), zToday = zone.split('~')[0], dayMin = ((u % 1440) + 1440) % 1440;
         const [, rt] = toUtc(TZ.zones[zToday], Date.UTC(today, Mo - 1, Math.min(D, 28), 12) / 60000), nowMin = dayMin + rt[1] / 60;
         const shift = Math.floor((u + rt[1] / 60 - (L - hh * 60 - mi)) / 1440);
         const dayWord = shift < 0 ? i18n(' (la veille)') : shift > 0 ? i18n(' (le lendemain)') : '';
@@ -204,7 +204,7 @@
     /** les comètes et aurores de sa vie : vues à 5 ans ou plus, de son vivant (sans date de décès : jusqu'à 90 ans, « s'il vivait encore ») */
     function seenDuring(life, data) {
         if (!life?.birth || !data?.events) return [];
-        const now = new Date().toISOString().slice(0, 10), maxEnd = life.death || (() => { const y = Number(life.birth.slice(0, 4)) + 90; return `${y}${life.birth.slice(4)}` < now ? `${y}${life.birth.slice(4)}` : now; })();
+        const now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), maxEnd = life.death || (() => { const y = Number(life.birth.slice(0, 4)) + 90; return `${y}${life.birth.slice(4)}` < now ? `${y}${life.birth.slice(4)}` : now; })();
         return data.events.filter(e => e.to >= life.birth && e.from <= maxEnd).map(e => {
             const seenOn = e.from > life.birth ? e.from : life.birth, age = yearsBetween(life.birth, e.peak && e.peak >= seenOn && e.peak <= maxEnd ? e.peak : seenOn);
             return {...e, age, unsure: !life.death && yearsBetween(life.birth, e.from) >= 60};

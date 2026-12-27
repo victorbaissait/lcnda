@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 📚 Recueils (structure n°26) : un ensemble de pages photographiées dans l'ordre (registre, liste de prisonniers, cahier…).
@@ -139,7 +140,7 @@ function save_recueil(PDO $pdo, array $data): array
     } else {
         $pdo->prepare('INSERT INTO recueils(title, icon, description, reference, place_text, date_text) VALUES(?,?,?,?,?,?)')->execute($vals);
         $id = (int) $pdo->lastInsertId();
-        $name = mb_substr(safe_text($data['first_version'] ?? ''), 0, 120) ?: 'Photos ' . date('Y');
+        $name = mb_substr(safe_text($data['first_version'] ?? ''), 0, 120) ?: 'Photos ' . date_ici('Y');
         $pdo->prepare('INSERT INTO recueil_versions(recueil_id, name, position) VALUES(?,?,1)')->execute([$id, $name]);
     }
     if (function_exists('recueil_etat_save_meta')) { recueil_etat_save_meta($pdo, $id, $data); } // 🗂 numérotation, pages attendues
@@ -853,7 +854,7 @@ function recueil_from_documents(PDO $pdo, array $data): array
     $in = $pdo->prepare("SELECT 1 FROM recueil_images WHERE recueil_id=? AND media_id=? AND page_id IS NOT NULL"); $skip = 0; $todo = [];
     foreach ($images as $mid) { $in->execute([$rid, $mid]); if ($in->fetchColumn()) { $skip++; } else { $todo[] = $mid; } }
     $v = $pdo->prepare('SELECT id FROM recueil_versions WHERE recueil_id=? ORDER BY position, id LIMIT 1'); $v->execute([$rid]); $vid = (int) $v->fetchColumn();
-    if (!$vid) { $vid = save_recueil_version($pdo, ['recueil_id' => $rid, 'name' => 'Photos ' . date('Y')])['id']; }
+    if (!$vid) { $vid = save_recueil_version($pdo, ['recueil_id' => $rid, 'name' => 'Photos ' . date_ici('Y')])['id']; }
     $maxP = $pdo->prepare('SELECT COALESCE(MAX(id),0) FROM recueil_pages'); $maxP->execute(); $p0 = (int) $maxP->fetchColumn();
     $maxI = $pdo->prepare('SELECT COALESCE(MAX(id),0) FROM recueil_images'); $maxI->execute(); $i0 = (int) $maxI->fetchColumn();
     $added = $todo ? recueil_add_images($pdo, ['recueil_id' => $rid, 'version_id' => $vid, 'mode' => 'new_pages', 'media_ids' => $todo])['added'] : 0;

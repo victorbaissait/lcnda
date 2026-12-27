@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌳 Mon site web → « Site familial complet » (ajouts v5a ; interface : assets/js/heritage-site-web-v5a.js). L'app fabrique
@@ -52,7 +53,7 @@ function website_v5a_clean(mixed $v, int &$removed = 0): array
         if (!is_array($n)) { $removed++; continue; }
         $title = $txt($n['title'] ?? '', 160); $text = $txt($n['text'] ?? '', 6000);
         if ($title === '' && $text === '') { continue; }
-        $date = is_string($n['date'] ?? null) && preg_match('/^\d{4}-\d\d-\d\d$/', $n['date']) ? $n['date'] : date('Y-m-d');
+        $date = is_string($n['date'] ?? null) && preg_match('/^\d{4}-\d\d-\d\d$/', $n['date']) ? $n['date'] : date_ici('Y-m-d');
         $id = is_string($n['id'] ?? null) && preg_match('/^[a-z0-9-]{1,40}$/', $n['id']) && !isset($ids[$n['id']]) ? $n['id'] : 'n' . bin2hex(random_bytes(4));
         $ids[$id] = true;
         $news[] = ['id' => $id, 'date' => $date, 'title' => $title, 'text' => $text];
@@ -569,7 +570,7 @@ function website_v5a_dispatch(PDO $pdo, array $q): never
         foreach ($b['files'] as $path => $bytes) { $zip->addFromString($path, $bytes); }
         $zip->close();
         header('Content-Type: application/zip');
-        header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-familial-' . date('Y-m-d') . '.zip"');
+        header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-familial-' . date_ici('Y-m-d') . '.zip"');
         website_av_headers($sum);
         header('Content-Length: ' . filesize($tmp));
         header('Cache-Control: no-store, private');

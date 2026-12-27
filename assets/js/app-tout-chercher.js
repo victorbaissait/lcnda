@@ -306,7 +306,7 @@
         if (!bar && JSON.stringify({...o, parts: DEF_PARTS}) === JSON.stringify({...blankO(), accents: o.accents, phon: o.phon, word: o.word, casse: o.casse})) { toast(T('Ajoute d’abord un critère.')); return; }
         const name = await A().askText?.({title: T('💾 Enregistrer ces critères'), message: T('Ils resteront dans le volet « ＋ Ajouter un critère », et dans les « 💾 Réglages enregistrés ».'), value: (bar || T('Mes critères')).slice(0, 80), okLabel: T('Enregistrer')});
         if (!name || !String(name).trim()) return;
-        const item = {id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: String(name).trim().slice(0, 80), bar, o, at: new Date().toISOString().slice(0, 10)};
+        const item = {id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: String(name).trim().slice(0, 80), bar, o, at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
         const add = () => { writeK(v => { v.crit = [...critList().filter(x => x.id !== item.id), item]; }); drawCrit(); };
         const del = () => { writeK(v => { v.crit = critList().filter(x => x.id !== item.id); }); drawCrit(); };
         add();
@@ -556,7 +556,7 @@
         if (kiosk()) return;
         const name = await A().askText?.({title: T('💾 Enregistrer cette recherche'), message: T('Elle restera dans « Mes recherches enregistrées », ici, et dans les « 💾 Réglages enregistrés ».'), value: (cur.q || T('Mes critères')).slice(0, 80), okLabel: T('Enregistrer')});
         if (!name || !String(name).trim()) return;
-        const item = {id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: String(name).trim().slice(0, 80), q: cur.q, o: clone(cur.o), at: new Date().toISOString().slice(0, 10)};
+        const item = {id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: String(name).trim().slice(0, 80), q: cur.q, o: clone(cur.o), at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
         const add = () => { writeK(v => { v.saved = [...savedList().filter(x => x.id !== item.id), item]; }); drawSaved(); };
         const del = () => { writeK(v => { v.saved = savedList().filter(x => x.id !== item.id); }); drawSaved(); };
         add();

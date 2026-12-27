@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✨ Trésors de famille (écran : assets/js/heritage-tresors*.js) — le stockage commun des nouveautés qui gardent quelque chose
@@ -67,7 +68,7 @@ function tresors_list(PDO $pdo, string $kind, int $personId): array
     if ($kind !== '') { $sql .= ' AND kind=?'; $args[] = $kind; }
     if ($personId > 0) { $sql .= ' AND person_id=?'; $args[] = $personId; }
     $st = $pdo->prepare($sql . ' ORDER BY COALESCE(NULLIF(open_at,\'\'), created_at) DESC, id DESC LIMIT 2000'); $st->execute($args);
-    $today = date('Y-m-d');
+    $today = date_ici('Y-m-d');
     return array_map(static function (array $r) use ($today): array {
         $r['id'] = (int) $r['id']; $r['person_id'] = $r['person_id'] !== null ? (int) $r['person_id'] : null; $r['place_id'] = $r['place_id'] !== null ? (int) $r['place_id'] : null;
         $r['data'] = json_decode((string) $r['data_json'], true) ?: new stdClass(); unset($r['data_json']);
@@ -91,7 +92,7 @@ function tresor_save(PDO $pdo, array $item): array
     if ($id > 0) {
         $old = $pdo->prepare('SELECT kind, open_at, body, data_json FROM tresor_items WHERE id=?'); $old->execute([$id]); $o = $old->fetch(PDO::FETCH_ASSOC);
         if (!$o) { throw new LcndaBadInput('Élément introuvable.'); }
-        if ($o['kind'] === 'letter' && $o['open_at'] > date('Y-m-d')) {
+        if ($o['kind'] === 'letter' && $o['open_at'] > date_ici('Y-m-d')) {
             // une lettre scellée ne se relit pas en douce : ni texte renvoyé (donc pas écrasé par du vide), ni changement de sorte,
             // ni date avancée (on peut la repousser, ou la supprimer) ; ses pièces jointes et ses réglages cachés restent
             $kind = 'letter';
@@ -127,7 +128,7 @@ function tresor_tree(PDO $pdo): array
             (SELECT COALESCE(NULLIF(m.thumbnail,''),m.filename) FROM media m WHERE m.id=p.portrait_media_id) AS portrait FROM persons p $where") as $r) {
         $id = (int) $r['id'];
         $people[$id] = ['id' => $id, 'first' => trim((string) $r['first_name']), 'last' => trim((string) $r['last_name']), 'name' => trim(preg_replace('/\s+/', ' ', $r['first_name'] . ' ' . $r['middle_name'] . ' ' . $r['last_name'])),
-            'gender' => $r['gender'], 'living' => $r['living_status'] === 'living', 'start' => (int) $r['is_start'] === 1, 'occ' => trim((string) $r['occupation']), 'portrait' => $r['portrait'] ?: null, 'touched' => substr((string) $r['updated_at'], 0, 10), 'priv' => (int) $r['priv'] === 1, 'mem' => isset($respect[$id]),
+            'gender' => $r['gender'], 'living' => $r['living_status'] === 'living', 'start' => (int) $r['is_start'] === 1, 'occ' => trim((string) $r['occupation']), 'portrait' => $r['portrait'] ?: null, 'touched' => jour_note((string) $r['updated_at']), 'priv' => (int) $r['priv'] === 1, 'mem' => isset($respect[$id]),
             'by' => null, 'bd' => null, 'bplace' => null, 'dy' => null, 'dd' => null, 'dplace' => null, 'father' => null, 'mother' => null];
     }
     // 🪦 « Mort pour la France » noté sur la fiche (le monument aux morts de la famille, heritage-tresors-epoque.js)
@@ -197,7 +198,7 @@ function tresor_share_hidden_all(PDO $pdo): array
     if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
     $run = static fn() => gedcom_share_hidden($pdo, tresor_share_rows($pdo), $pdo->query('SELECT id, partner1_id, partner2_id FROM families')->fetchAll());
     if (!function_exists('calc_cached')) { return $run(); }
-    return calc_cached($pdo, 'share_hidden', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y'), $_GET['death_cutoff_year'] ?? ''], $run);
+    return calc_cached($pdo, 'share_hidden', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date_ici('Y'), $_GET['death_cutoff_year'] ?? ''], $run);
 }
 
 /** En consultation : les personnes à ne jamais montrer (vivants déclarés ou probables, fiches confidentielles) [id => true] ; [] sinon */
@@ -408,7 +409,7 @@ function tresors_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
             // le mode consultation, l'année (« vivant probable » : moins de 100 ans) et les modules chargés comptent
             $kioskOn = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
             json_response_encoded(calc_cached($pdo, 'tresor_tree' . ($kioskOn ? '_kiosk' : ''), ['persons', 'media', 'places', 'families', 'family_children', 'events', 'event_types', 'so_imports', 'items'],
-                [$kioskOn, date('Y'), $_GET['death_cutoff_year'] ?? '', 'cause1', function_exists('so2_respect_ids'), function_exists('so3_respect_ids'), function_exists('so7_respect_ids'), function_exists('person_select')],
+                [$kioskOn, date_ici('Y'), $_GET['death_cutoff_year'] ?? '', 'cause1', function_exists('so2_respect_ids'), function_exists('so3_respect_ids'), function_exists('so7_respect_ids'), function_exists('person_select')],
                 static function () use ($pdo): string { if (function_exists('memory_for_persons')) { memory_for_persons($pdo, 5.5, 1024); } return json_encode(tresor_tree($pdo), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); }));
         }
         if (!$isWrite && $action === 'tresor_media') { // les médias joints (lettres, souvenirs) : nom de fichier et sorte, pour les lire sur place

@@ -140,7 +140,7 @@
     function tabSuivi(body, D, R) {
         const su = suiviOf(D), ro = D.archived || D.state === 'archive';
         const heirs = R.rows.filter(r => (r.role !== 'souche' && DR().parse(r.share).n !== 0n) || r.unknown), stageOf = id => su[id]?.stage || 'trouver';
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         body.innerHTML = `<div class="sd"><p class="muted">${esc(T('Glisse une carte d’une colonne à l’autre (ou choisis l’étape sur la carte). Une date de relance passée apparaît en rouge.'))}</p>
             <div class="sd-kanban" data-sd-kanban>${STAGES.map(([k, ic, l]) => { const list = heirs.filter(h => stageOf(h.id) === k); return `<section class="sd-col" data-sd-col="${k}" aria-label="${esc(T(l))}"><h4>${ic} ${esc(T(l))} <small>${list.length}</small></h4>${list.map(h => { const x = su[h.id] || {}, late = x.remind && x.remind < todayIso, ns = (x.sources || []).length, found = (x.sources || []).filter(s => s.state === 'trouve').length;
                 return `<article class="sd-card" draggable="${!ro}" data-sd-card="${h.id}" tabindex="0"><b>${esc(h.name)}</b><small class="muted">${esc(h.kin)} · ${esc(h.share)}${h.unknown ? ` · ${esc(T('vivant ?'))}` : ''}</small>
@@ -179,8 +179,8 @@
         dg.addEventListener('change', e => { const el = e.target.closest('[data-ss]'); if (!el) return; const [i, k] = el.dataset.ss.split('|'); list[Number(i)][k] = el.value; });
         dg.addEventListener('click', async e => {
             if (e.target.closest('[data-x]')) return done();
-            const ad = e.target.closest('[data-ssadd]'); if (ad) { list.push({what: ad.dataset.ssadd, state: 'en_cours', date: new Date().toISOString().slice(0, 10), note: ''}); return paint(); }
-            if (e.target.closest('[data-ssown]')) { const n = await A().askText({title: T('Une autre source'), okLabel: T('Ajouter')}); if (n?.trim()) { list.push({what: n.trim().slice(0, 120), state: 'en_cours', date: new Date().toISOString().slice(0, 10), note: ''}); paint(); } return; }
+            const ad = e.target.closest('[data-ssadd]'); if (ad) { list.push({what: ad.dataset.ssadd, state: 'en_cours', date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), note: ''}); return paint(); }
+            if (e.target.closest('[data-ssown]')) { const n = await A().askText({title: T('Une autre source'), okLabel: T('Ajouter')}); if (n?.trim()) { list.push({what: n.trim().slice(0, 120), state: 'en_cours', date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), note: ''}); paint(); } return; }
             const dl = e.target.closest('[data-ssdel]'); if (dl) { list.splice(Number(dl.dataset.ssdel), 1); return paint(); }
             if (e.target.closest('[data-ok]')) { const ns = {...suiviOf(D), [id]: {stage: 'trouver', next: '', remind: '', ...(suiviOf(D)[id] || {}), sources: list}}; done(); save(D, 'suivi', ns, {label: T('Sources notées.'), redraw: after}); }
         });

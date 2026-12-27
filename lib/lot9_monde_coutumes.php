@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌍 Le monde et les coutumes de son temps (lot 9) — serveur de assets/js/heritage-lot9-monde-coutumes.js.
@@ -265,7 +266,7 @@ function l9b_these(PDO $pdo, array $q): array
     $pid = safe_int($q['id'] ?? 0);
     $P = l9b_these_person($pdo, $pid);
     if ($P['these_kind'] === '') { return ['ok' => true, 'kind' => '', 'items' => []]; }
-    if ($P['living'] || $P['private'] || ($P['dy'] === null && (!$P['by'] || $P['by'] > (int) date('Y') - 110))) { return ['ok' => true, 'kind' => $P['these_kind'], 'items' => [], 'private' => true]; }
+    if ($P['living'] || $P['private'] || ($P['dy'] === null && (!$P['by'] || $P['by'] > (int) date_ici('Y') - 110))) { return ['ok' => true, 'kind' => $P['these_kind'], 'items' => [], 'private' => true]; }
     if ($P['last'] === '') { return ['ok' => true, 'kind' => $P['these_kind'], 'items' => []]; }
     $key = 'these|' . l9b_fold($P['last']) . '|' . l9b_fold($P['first']);
     $c = l9b_cache_get($key, L9B_TTL['these']);
@@ -328,7 +329,7 @@ function l9b_these_add(PDO $pdo, array $d): array
     $P = l9b_these_person($pdo, $pid);
     $what = trim(($r['kind'] ?: i18n_t('Thèse')) . ($r['discipline'] !== '' ? ' (' . $r['discipline'] . ')' : '') . ($r['city'] !== '' ? ', ' . $r['city'] : '') . ($r['year'] ? ', ' . $r['year'] : ''));
     $text = implode("\n\n", array_filter([
-        i18n_t('Trouvé avec « 🎓 Sa thèse » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['date' => date('d/m/Y'), 'name' => trim($P['first'] . ' ' . mb_strtoupper($P['last']))]),
+        i18n_t('Trouvé avec « 🎓 Sa thèse » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['date' => date_ici('d/m/Y'), 'name' => trim($P['first'] . ' ' . mb_strtoupper($P['last']))]),
         '« ' . $r['title'] . ' »' . ($r['subtitle'] !== '' ? ' — ' . $r['subtitle'] : ''),
         i18n_t('Auteur dans la notice : {a}', ['a' => trim($r['first'] . ' ' . $r['last'] . ($r['dates'] !== '' ? ' (' . $r['dates'] . ')' : ''))]),
         $what,

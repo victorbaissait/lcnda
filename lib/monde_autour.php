@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌍 Le monde autour : la vie d'un ancêtre à côté des grands événements (guerres, épidémies, lois, inventions, régimes)
@@ -165,7 +166,7 @@ function world_around(PDO $pdo, int $id, array $q = []): array
         if (!$by[$k]) { $by[$k] = $y; }
     }
     $b = $by['BIRT'] ?: $by['BAP']; $d = $by['DEAT'] ?: $by['BURI'];
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $living = (string) $p['living_status'] === 'living';
     $from = safe_int($q['from'] ?? 0); $to = safe_int($q['to'] ?? 0);
     if (!$from || !$to) {

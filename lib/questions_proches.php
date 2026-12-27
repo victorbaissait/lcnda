@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 💬 Questions aux proches (F9) : un questionnaire « Te souviens-tu de… » à envoyer à un cousin, et ses réponses
@@ -259,7 +260,7 @@ function qp_out(PDO $pdo, array $row, bool $full = true): array
         'person_id' => (int) $row['person_id'], 'person' => $people[(int) $row['person_id']] ?? null,
         'question_count' => count($questions), 'answer_count' => count(array_filter($answers, static fn($a) => is_array($a) && trim((string) ($a['answer'] ?? '')) !== '')),
         'sent_at' => (string) $row['sent_at'], 'remind_at' => $remind, 'answered_at' => (string) $row['answered_at'],
-        'to_remind' => $row['status'] === 'sent' && $remind !== '' && $remind <= date('Y-m-d'),
+        'to_remind' => $row['status'] === 'sent' && $remind !== '' && $remind <= date_ici('Y-m-d'),
         'notes' => (string) $row['notes'], 'created_at' => (string) $row['created_at'], 'updated_at' => (string) $row['updated_at'],
     ];
     if ($full) {
@@ -398,7 +399,7 @@ function qp_status(PDO $pdo, array $data): array
     if (!isset(QP_STATUSES[$status])) { throw new LcndaBadInput('État inconnu.'); }
     $sent = array_key_exists('sent_at', $data) ? qp_ymd($data['sent_at']) : (string) $row['sent_at'];
     $remind = array_key_exists('remind_at', $data) ? qp_ymd($data['remind_at']) : (string) $row['remind_at'];
-    if ($status === 'sent' && $sent === '') { $sent = date('Y-m-d'); }
+    if ($status === 'sent' && $sent === '') { $sent = date_ici('Y-m-d'); }
     if ($status === 'sent' && $remind === '' && !array_key_exists('remind_at', $data)) { $remind = date('Y-m-d', strtotime($sent . ' +21 days') ?: time()); }
     if ($status === 'prepared') { $sent = ''; $remind = ''; }
     $pdo->prepare('UPDATE family_questionnaires SET status=?, sent_at=?, remind_at=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$status, $sent, $remind, (int) $row['id']]);
@@ -612,7 +613,7 @@ function qp_read_answers(PDO $pdo, array $data): array
         if (!is_array($p)) { throw new LcndaBadInput('Réponse collée incorrecte.'); }
         $row = qp_row($pdo, safe_int($p['questionnaire_id'] ?? 0));
         $from = qp_clean($p['from'] ?? '', 120, false, 'auteur');
-        $date = qp_ymd($p['date'] ?? '') ?: date('Y-m-d');
+        $date = qp_ymd($p['date'] ?? '') ?: date_ici('Y-m-d');
         $list = $p['answers'] ?? null;
         $pasted = true;
     } else {
@@ -635,7 +636,7 @@ function qp_read_answers(PDO $pdo, array $data): array
         if (!in_array($j['checksum'], qp_json($row['checksums_json']), true)) { throw new RuntimeException('Fichier de réponses refusé : il ne correspond à aucune version envoyée de ce questionnaire (somme de contrôle).'); }
         foreach (['title', 'from', 'saved_at', 'sum'] as $k) { if (isset($j[$k]) && !is_string($j[$k])) { throw new LcndaBadInput('Fichier de réponses refusé : « ' . $k . ' » doit être un texte.'); } }
         $from = qp_clean($j['from'] ?? '', 120, false, 'auteur');
-        $date = preg_match('/^(\d{4}-\d{2}-\d{2})/', (string) ($j['saved_at'] ?? ''), $m) && checkdate((int) substr($m[1], 5, 2), (int) substr($m[1], 8, 2), (int) substr($m[1], 0, 4)) && $m[1] <= date('Y-m-d', time() + 86400) ? $m[1] : date('Y-m-d');
+        $date = preg_match('/^(\d{4}-\d{2}-\d{2})/', (string) ($j['saved_at'] ?? ''), $m) && checkdate((int) substr($m[1], 5, 2), (int) substr($m[1], 8, 2), (int) substr($m[1], 0, 4)) && $m[1] <= date('Y-m-d', time() + 86400) ? $m[1] : date_ici('Y-m-d');
         $list = $j['answers'] ?? null;
         $pasted = false;
     }

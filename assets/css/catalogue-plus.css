@@ -3,7 +3,7 @@
 
 .ong-wsrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; min-width: 0; }
 .ong-wsrow .ong-wsview { margin: 0; }
-.crp-filterbtn .crp-badge { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 4px; background: var(--blue, #055dff); color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+.crp-filterbtn .crp-badge { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 4px; background: var(--blue, #055dff); color: var(--on-blue, #fff); font-size: 11px; line-height: 16px; text-align: center; }
 .crp-fbanner { margin: 0 0 10px; flex-wrap: wrap; }
 .crp-roles { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; min-width: 0; }
 .crp-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border: 1.5px solid var(--ink, #111); background: var(--white, #fff); font-size: 11.5px; line-height: 1.5; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -82,7 +82,7 @@
 .crp-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; padding: 0; }
 .crp-steps li { padding: 2px 6px; border: 1.5px solid var(--ink, #111); font-size: 12px; background: var(--white, #fff); color: #666; }
 .crp-steps li.is-done { background: #e3f4e6; color: var(--ink, #111); }
-.crp-steps li.is-cur { background: var(--blue, #055dff); color: #fff; font-weight: 700; }
+.crp-steps li.is-cur { background: var(--blue, #055dff); color: var(--on-blue, #fff); font-weight: 700; }
 .crp-bell { position: relative; }
 .crp-bell b { position: absolute; top: -4px; right: -4px; min-width: 15px; padding: 0 3px; background: #b00020; color: #fff; font-size: 10px; line-height: 15px; text-align: center; }
 .crp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
@@ -123,6 +123,6 @@
 :root[data-theme="dark"] .crp-num.is-gap { background: #4a1f25; }
 :root[data-theme="dark"] .crp-num.is-dup { background: #4a3f12; }
 :root[data-theme="dark"] .crp-num.is-skip { background: #33363c; color: #aaa; }
-:root[data-theme="dark"] .crp-steps li { color: #aaa; }
+:root[data-theme="dark"] .crp-steps li:not(.is-cur) { color: #aaa; }
 :root[data-theme="dark"] .crp-steps li.is-done { background: #1e3b26; color: var(--ink); }
 :root[data-theme="dark"] .crp-tcov, :root[data-theme="dark"] .crp-sig img { background: #23262b; }

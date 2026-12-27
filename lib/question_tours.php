@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 💬 Poser une question : les tournures courantes que les règles ne lisaient pas, ou lisaient de travers.
  *
@@ -77,7 +78,7 @@ function qt_prepare(PDO $pdo, string $q): string
     // l'âge des vivants : leur année de naissance
     $f = strtolower(ascii_fold($s));
     if (preg_match('/\b(vivante?s?|en vie)\b|^\W*(?:qui|combien(?: de personnes)?|quelles personnes|ceux qui|les personnes qui)\s+(?:a|ont)\s+(?:plus|moins|entre|au moins|au plus)\b/', $f) && !preg_match('/\b(morte?s?|deced\w+|deces|mariee?s?|mariages?|nee?s?|naiss\w+|enfants?|etaient|etait|vivaient|vivait|avaient|avait|ans apres|ans avant)\b/', $f)) {
-        $Y = (int) date('Y'); $n = '(\d{1,3})';
+        $Y = (int) date_ici('Y'); $n = '(\d{1,3})';
         $q2 = preg_replace_callback('/\s*(?:[âa]g[ée]e?s?\s+)?(?:qui\s+(?:a|ont)\s+|(?<=\bqui)\s+(?:a|ont)\s+|(?<=\bpersonnes)\s+(?:a|ont)\s+)?(?:(?:de\s+)?(plus|moins)\s+de\s+' . $n . '|(?:d\')?(au\s+moins|au\s+plus)\s+' . $n . '|(?:de\s+|entre\s+)' . $n . '\s+(?:à|a|et)\s+' . $n . ')\s+ans(?![\p{L}])/iu', static function (array $m) use ($Y): string {
             if (($m[5] ?? '') !== '') { [$a, $b] = [min((int) $m[5], (int) $m[6]), max((int) $m[5], (int) $m[6])]; return ' nés entre ' . ($Y - $b) . ' et ' . ($Y - $a); }
             if (($m[3] ?? '') !== '') { $v = (int) $m[4]; return preg_match('/moins/iu', $m[3]) ? ' nés avant ' . ($Y - $v + 1) : ' nés après ' . ($Y - $v - 1); }
@@ -124,7 +125,7 @@ function qt_direct(PDO $pdo, string $q, int $personId = 0): ?array
         $all ??= qm_people($pdo); $say = []; $l = [];
         foreach (qt_ids($pdo, $x, $personId) as $id) {
             $p = $all[$id] ?? null; if (!$p || !$p['by'] || $p['living'] !== 'living' || $p['dy'] !== null || $p['dd'] || $p['dtext'] !== '') { continue; }
-            $age = qm_age($p['bd'], $p['by'], date('Y-m-d'), (int) date('Y')); if ($age === null || $age < 0 || $age > 120) { continue; }
+            $age = qm_age($p['bd'], $p['by'], date_ici('Y-m-d'), (int) date_ici('Y')); if ($age === null || $age < 0 || $age > 120) { continue; }
             $l[] = $id; if (count($say) < 4) { $say[] = i18n_t('{name} : {what}.', ['name' => $name($id), 'what' => ($p['bd'] ? '' : '≈ ') . qm_years($age)]); }
         }
         if ($say) { return qm_answer([qs_show($x)], implode(' ', $say), ['ids' => $l, '_via' => 'suite']); }
@@ -148,7 +149,7 @@ function qt_direct(PDO $pdo, string $q, int $personId = 0): ?array
             // la fin : le premier des deux décès (il faut une année) ; les deux vivants : aujourd'hui
             $ends = []; foreach ([$a, $b] as $p) { if ($p['dy']) { $ends[] = [$p['dd'], $p['dy']]; } elseif ($p['living'] !== 'living') { continue 2; } }
             usort($ends, static fn($x, $y) => $x[1] <=> $y[1] ?: strcmp((string) $x[0], (string) $y[0]));
-            $e = $ends[0] ?? [date('Y-m-d'), (int) date('Y')]; $age = qm_age($c['md'], $c['my'], $e[0], $e[1]);
+            $e = $ends[0] ?? [date_ici('Y-m-d'), (int) date_ici('Y')]; $age = qm_age($c['md'], $c['my'], $e[0], $e[1]);
             if ($age !== null && $age >= 0 && $age < 100) { $l[] = [[$c['a'], $c['b']], i18n_t('{a} et {b} (mariés en {y})', ['a' => qm_name($a), 'b' => qm_name($b), 'y' => $c['my']]), $age]; }
         }
         usort($l, static fn($x, $y) => $short ? $x[2] <=> $y[2] : $y[2] <=> $x[2]);

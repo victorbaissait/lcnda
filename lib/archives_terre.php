@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🗃 « Les archives qui parlent », les listes, la terre et les copies (idées 10, 13, 15, 16, 17, 24, 25, 26), côté serveur
  * (lectures : assets/js/app-archives-terre.js). LECTURE SEULE : une revue de toute la base par idée, et quatre questions.
@@ -142,7 +143,7 @@ function apat_revue_eglise(PDO $pdo, array $o): array
     $B = apa_arbre($pdo); $l = []; $deps = [];
     $dates = ['01' => [[1792, 1919]], '13' => [[1791, 1923]], '30' => [[1793, 1985]], '33' => [[1792, 1915]], '34' => [[1790, 1952]], '37' => [[1804, 1840], [1883, 1904]], '86' => [[1792, 1899]], '93' => [[1801, 1899]]];
     foreach ($pdo->query("SELECT id, admin4_code FROM places WHERE admin4_code <> '' LIMIT 100000") as $r) { $deps[(int) $r['id']] = substr((string) $r['admin4_code'], 0, 2); }
-    $cent = max(50, min(150, (int) (($o['r']['cent'] ?? 0) ?: 100))); $max = (int) date('Y') - $cent;
+    $cent = max(50, min(150, (int) (($o['r']['cent'] ?? 0) ?: 100))); $max = (int) date_ici('Y') - $cent;
     foreach ($B['p'] as $id => $p) {
         $y = (int) $p['by']; if ($y < 1792 || $y > $max) { continue; }
         $d = $deps[$p['bp']] ?? ''; if (!isset($dates[$d])) { continue; }
@@ -214,7 +215,7 @@ function apat_voisins_rec(PDO $pdo, array $q): array
     foreach ($s as $r) {
         $id = (int) $r['person_id']; if ($id && (isset($masque[$id]) || !isset($B['p'][$id]))) { continue; }
         $nom = $id ? apa_nom($B['p'][$id]) : (string) $r['display_name'];
-        if (!$id && (int) $r['year'] > (int) date('Y') - 100) { continue; }
+        if (!$id && (int) $r['year'] > (int) date_ici('Y') - 100) { continue; }
         if (!array_intersect_key($noms, array_flip(explode(' ', apat_cle($nom))))) { continue; }
         $l[] = ['t' => $nom, 'p' => trim(apa_t('Recensement de {y}', ['y' => (int) $r['year']]) . ' · ' . trim(($r['commune'] ?? '') . ' ' . $r['address'])), 'person_id' => $id, 'annee' => (int) $r['year']];
         if (count($l) >= 40) { break; }

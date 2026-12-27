@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔎 Pistes automatiques pour tout l'arbre (comme les « indices » des grands sites, mais avec des sources ouvertes) :
@@ -105,7 +106,7 @@ function pst_private_reason(?array $f): string
     if ($f['animal'] || $f['outside']) { return 'hors_genealogie'; }
     if ($f['living'] === 'living') { return 'vivante'; }
     if ($f['private']) { return 'confidentielle'; }
-    if ($f['living'] !== 'deceased' && !$f['has_death'] && ($f['birth'] === null || $f['birth'] > (int) date('Y') - 100)) { return 'peut_etre_vivante'; }
+    if ($f['living'] !== 'deceased' && !$f['has_death'] && ($f['birth'] === null || $f['birth'] > (int) date_ici('Y') - 100)) { return 'peut_etre_vivante'; }
     return '';
 }
 
@@ -365,7 +366,7 @@ function pst_oa_query(array $f): ?array
     $clean = static fn(string $x) => trim(preg_replace('/\s+/u', ' ', preg_replace('/[&"*?~$%>()\-]+/u', ' ', $x) ?? '') ?? '');
     $last = $clean($f['last']); $first = $clean(trim(preg_split('/[\s,]+/', trim($f['first']))[0] ?? ''));
     if ($last === '' || $f['birth'] === null) { return null; }
-    $y1 = max(1400, $f['birth'] - ($f['estimated'] ? 20 : 2)); $y2 = min((int) date('Y'), ($f['death'] ?? $f['birth'] + 95) + 2);
+    $y1 = max(1400, $f['birth'] - ($f['estimated'] ? 20 : 2)); $y2 = min((int) date_ici('Y'), ($f['death'] ?? $f['birth'] + 95) + 2);
     $name = $first !== '' ? '"' . $first . ' ' . $last . '"' : '>' . str_replace(' ', ' >', $last);
     return ['name' => "$name $y1-$y2", 'lang' => 'fr', 'number_show' => 50, 'sort' => 4];
 }
@@ -614,7 +615,7 @@ function pst_insee_add(PDO $pdo, array $r, string $mode): array
     $f = pst_facts($pdo, $pid);
     $who = trim(($f['first'] ?? '') . ' ' . mb_strtoupper((string) ($f['last'] ?? '')));
     $D = $r['data'];
-    $lines = [i18n_t('Trouvé dans le fichier des personnes décédées de l’INSEE avec « 🔎 Pistes » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['date' => date('d/m/Y'), 'name' => $who]),
+    $lines = [i18n_t('Trouvé dans le fichier des personnes décédées de l’INSEE avec « 🔎 Pistes » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['date' => date_ici('d/m/Y'), 'name' => $who]),
         trim($row['nom'] . ' ' . ($row['prenoms'] ?: $row['prenom'])) . ', ' . i18n_t('né(e) le {d} à {l}', ['d' => (string) $row['date_naissance'], 'l' => trim((string) $row['commune_naissance'] . ' ' . (string) $row['pays_naissance'])]),
         i18n_t('Décédé(e) le {d} à {l}, acte n° {n}', ['d' => (string) $D['date'], 'l' => (string) $row['commune_deces'], 'n' => (string) ($row['numero_acte_deces'] ?: '—')]),
         i18n_t('Données : INSEE, Fichier des personnes décédées — Licence Ouverte 2.0.')];

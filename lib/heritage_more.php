@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Base propre, contexte et modularité (structure n°12, lib/migrations.php) :
@@ -23,7 +24,7 @@ const ACT_KINDS = ['BIRT' => 'naissance', 'MARR' => 'mariage', 'DEAT' => 'décè
 
 function recent_acts(PDO $pdo, int $onlyEventId = 0, ?array $page = null, ?int &$total = null): array
 {
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     // un seul acte (la lettre à la mairie) : seulement lui, pas les 100 000 actes d'une très grosse base
     $one = $onlyEventId > 0 ? ' AND e.id=' . $onlyEventId : '';
     $rows = $pdo->query("SELECT e.id, e.date_text, e.year, e.person_id, e.family_id, t.gedcom_tag, t.label, pl.name AS place, pl.county, pl.country, pl.admin4_code, COALESCE(pl.admin2_code,'') AS admin2_code,
@@ -82,7 +83,7 @@ function recent_acts(PDO $pdo, int $onlyEventId = 0, ?array $page = null, ?int &
         if (!$who) { continue; }
         $exact = function_exists('exact_date') ? exact_date((string) $r['date_text']) : null;
         $openAt = $tag === 'DEAT' ? null : ($exact ? date('Y-m-d', strtotime($exact . ' +75 years')) : (((int) $r['year']) + 75) . '-12-31');
-        $public = $tag === 'DEAT' || ($openAt !== null && $openAt <= date('Y-m-d'));
+        $public = $tag === 'DEAT' || ($openAt !== null && $openAt <= date_ici('Y-m-d'));
         $out[] = [
             'event_id' => (int) $r['id'], 'kind' => ACT_KINDS[$tag], 'tag' => $tag, 'date_text' => $r['date_text'] ?: (string) $r['year'], 'year' => (int) $r['year'],
             'place' => $r['place'], 'county' => $r['county'], 'people' => $who, 'has_copy' => ((int) $r['media_count'] + (int) $r['source_count']) > 0,
@@ -153,7 +154,7 @@ function create_act_request(PDO $pdo, array $data): array
 {
     $eventId = safe_int($data['event_id'] ?? 0);
     $l = act_request_letter($pdo, $eventId, safe_text($data['requester'] ?? ''), safe_text($data['relation'] ?? ''));
-    $saved = save_courrier($pdo, ['organisme' => 'mairie', 'destinataire' => $l['destinataire'], 'objet' => $l['objet'], 'date_envoi' => safe_text($data['date_envoi'] ?? '') ?: date('Y-m-d'),
+    $saved = save_courrier($pdo, ['organisme' => 'mairie', 'destinataire' => $l['destinataire'], 'objet' => $l['objet'], 'date_envoi' => safe_text($data['date_envoi'] ?? '') ?: date_ici('Y-m-d'),
         'statut' => safe_text($data['statut'] ?? 'en_attente') ?: 'en_attente', 'relance_delai_jours' => 45, 'notes' => $l['letter']]);
     $courrierId = (int) ($saved['id'] ?? $pdo->lastInsertId());
     try { $pdo->prepare('UPDATE courriers SET event_id=? WHERE id=?')->execute([$eventId, $courrierId]); } catch (Throwable $_) {}
@@ -483,7 +484,7 @@ function vault_export(PDO $pdo, array $data): never
         json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 400 : 500); // un mauvais mot de passe n'est pas une panne
     }
     header('Content-Type: application/octet-stream');
-    header('Content-Disposition: attachment; filename="copie-chiffree-' . date('Ymd') . '.lcnda-coffre"'); // pas de nom de famille dans le nom du fichier envoyé
+    header('Content-Disposition: attachment; filename="copie-chiffree-' . date_ici('Ymd') . '.lcnda-coffre"'); // pas de nom de famille dans le nom du fichier envoyé
     header('Content-Length: ' . filesize($out));
     readfile($out);
     @unlink($out);

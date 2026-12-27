@@ -857,7 +857,7 @@
         id: 'reminder', icon: '⏰', label: 'Une tâche, un rappel…', group: 'Ranger',
         choose: async items => {
             const c = await new Promise(res => { let done = false; ext.openDialog?.({eyebrow: '⏰', title: T('Un rappel'), submitLabel: T('Créer le rappel'),
-                body: `<label>${esc(T('Titre'))}<input name="t" value="${esc(items.length === 1 ? items[0].title : T('Voir {n}', {n: plural(items.length, T('chose'), T('choses'))}))}" required maxlength="300"></label><label>${esc(T('Pour le'))}<input type="date" name="d" value="${new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)}"></label><label class="checkbox-line"><input type="checkbox" name="inv"> ${esc(T('Le rattacher à une enquête ou une piste'))}</label>`,
+                body: `<label>${esc(T('Titre'))}<input name="t" value="${esc(items.length === 1 ? items[0].title : T('Voir {n}', {n: plural(items.length, T('chose'), T('choses'))}))}" required maxlength="300"></label><label>${esc(T('Pour le'))}<input type="date" name="d" value="${new Date(Date.now() + 7 * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"></label><label class="checkbox-line"><input type="checkbox" name="inv"> ${esc(T('Le rattacher à une enquête ou une piste'))}</label>`,
                 onSubmit: f => { done = true; res({title: f.elements.t.value.trim(), due: f.elements.d.value, inv: f.elements.inv.checked}); }, onOpen: d => d.addEventListener('close', () => { if (!done) res(null); })}); });
             if (!c) return null;
             if (c.inv) { const i = await chooseInvestigation({personId: personOf(items), items: [{}], allowNew: false}); if (i) Object.assign(c, {investigation_id: i.investigation_id, item_id: i.item_id}); }
@@ -1197,7 +1197,7 @@
     const EV_TYPE = {BIRT: 'n', CHR: 'n', BAPM: 'n', MARR: 'm', ENGA: 'm', MARC: 'm', DIV: 'm', DEAT: 'd', BURI: 'd', CREM: 'd'};
     const ACT_KIND = {naissance: 'Acte de naissance', bapteme: 'Acte de baptême', mariage: 'Acte de mariage', deces: 'Acte de décès', sepulture: 'Acte de sépulture', notarial: 'Acte notarié', notoriete: 'Acte de notoriété', recensement: 'Recensement', militaire: 'Registre militaire', lettre: 'Lettre', autre: 'Autre acte'};
     const looksCode = s => /^[0-9a-f-]{16,}$/i.test(String(s || '').trim()) || /^(capture|screenshot|img|dsc|scan)[ _-]?\S*\.(png|jpe?g|pdf|tiff?)$/i.test(String(s || '').trim());
-    const shortDate = s => { const d = new Date(String(s || '').replace(' ', 'T')); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : ''; };
+    const shortDate = s => { const d = new Date(window.LCNDA_I18N.jourIci(s) + 'T12:00:00'); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : ''; };
     /** une ligne du serveur (picker_search) → un élément à prendre, avec sa vue (_v : ce qu'on affiche ; jamais envoyé) */
     function pickItem(kind, x) {
         const v = {ico: x.icon || KIND[kind]?.[0], who: '', date: '', place: '', extra: [], pills: [], thumb: x.thumb || '', fields: [], todo: false, year: null, type: ''};
@@ -1617,7 +1617,7 @@
     function ldSet(d, s, rows) {
         const cs = ldCols(d, s), crit = ldCrit(d, s).join(' · ');
         return {kind: 'set', title: `${d.icon || '📋'} ${T(d.label)}${crit ? ` — ${crit}` : ''}`, value: '',
-            data: {icon: d.icon || '📋', columns: cs.map(f => `${T(f.label)}${f.unit ? ` (${T(f.unit)})` : ''}`), rows: rows.map(r => cs.map(f => ldVal(f, r[f.key]))), source: d.source || T(d.label), url: d.sourceUrl || '', criteria: crit, request: {list: d.id, state: s}, taken: new Date().toISOString().slice(0, 10)},
+            data: {icon: d.icon || '📋', columns: cs.map(f => `${T(f.label)}${f.unit ? ` (${T(f.unit)})` : ''}`), rows: rows.map(r => cs.map(f => ldVal(f, r[f.key]))), source: d.source || T(d.label), url: d.sourceUrl || '', criteria: crit, request: {list: d.id, state: s}, taken: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)},
             origin: {kind: 'list', id: d.id, label: `${T('Listes')} · ${T(d.label)}`, url: d.sourceUrl || '', open: {list: d.id, preset: s}}};
     }
     async function drawListIn(st, res) {
@@ -1856,7 +1856,7 @@
         if (!rows.length) { toast(T('Aucune ligne trouvée avec ces critères.')); return null; }
         const t2 = L.table2d(rows.slice(0, 5000)), crit = [L.critSummary(), part].filter(Boolean).join(' · '), d = L.d;
         return {kind: 'set', title: `${d.icon || '📋'} ${T(d.label)}${crit ? ` — ${crit}` : ''}`, value: '',
-            data: {icon: d.icon || '📋', columns: t2[0], rows: t2.slice(1), source: d.source || T(d.label), url: d.sourceUrl || '', criteria: crit, request: {list: d.id, state: L.state()}, taken: new Date().toISOString().slice(0, 10)},
+            data: {icon: d.icon || '📋', columns: t2[0], rows: t2.slice(1), source: d.source || T(d.label), url: d.sourceUrl || '', criteria: crit, request: {list: d.id, state: L.state()}, taken: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)},
             origin: {kind: 'list', id: d.id, label: `${T('Listes')} · ${T(d.label)}`, url: d.sourceUrl || '', open: {list: d.id, preset: L.state()}}};
     }
 
@@ -1921,7 +1921,7 @@
         const head = rows[0].map((h, i) => h || T('Colonne {n}', {n: i + 1})), body = rows.slice(1);
         const roles = {}; head.forEach((h, i) => { const f = fold(h); const r = COL.find(([k, re]) => re.test(f) && roles[k] == null); if (r) roles[r[0]] = i; });
         if (roles.date == null) { const i = head.findIndex((h, k) => body.slice(0, 20).filter(r => isoOf(r[k])).length >= Math.min(3, body.length)); if (i >= 0) roles.date = i; }
-        const today = new Date().toISOString().slice(0, 10);
+        const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         box.innerHTML = `<div class="cx-imp"><p><b>${esc(prov.name)}</b> · ${esc(plural(body.length, T('ligne')))} · ${esc(T('importé le {d}', {d: frDate(today)}))}</p>
             <div class="cx-roles">${head.map((h, i) => `<label>${esc(h)}<select data-cx-role="${i}"><option value="">—</option>${[['date', T('date')], ['year', T('année')], ['place', T('lieu')], ['lat', T('latitude')], ['lon', T('longitude')], ['name', T('nom')]].map(([k, l]) => `<option value="${k}" ${roles[k] === i ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>
             <div class="cx-filt"><label>${esc(T('du'))}<input type="date" data-cx-from></label><label>${esc(T('au'))}<input type="date" data-cx-to></label><label>${esc(T('contient'))}<input type="search" data-cx-has></label>

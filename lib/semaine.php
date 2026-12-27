@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🗓 Ma semaine de recherche (widget du tableau de bord et du Suivi ; il remplace l'ancienne « Liste de travail quotidienne »,
@@ -22,8 +23,8 @@ const SEMAINE_SORTS = ['rappel', 'courrier', 'visite', 'piste', 'manque', 'verif
 const SEMAINE_MARKS_KEY = 'lcnda-semaine-marks';
 const SEMAINE_MAX_PER_SORT = 200;
 
-function semaine_today(): string { return date('Y-m-d'); }
-function semaine_monday(): string { return date('Y-m-d', strtotime('monday this week')); }
+function semaine_today(): string { return date_ici('Y-m-d'); }
+function semaine_monday(): string { return jour_ici()->modify('monday this week')->format('Y-m-d'); }
 function semaine_plus(int $days, ?string $from = null): string { return date('Y-m-d', strtotime(($from ?? semaine_today()) . ' ' . ($days >= 0 ? '+' : '') . $days . ' days')); }
 function semaine_is_date(string $s): bool { return (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $s) && checkdate((int) substr($s, 5, 2), (int) substr($s, 8, 2), (int) substr($s, 0, 4)); }
 
@@ -302,10 +303,10 @@ function semaine_fait(PDO $pdo, array $marks): array
         } catch (Throwable $_) {}
     }
     try {
-        foreach ($pdo->query("SELECT id, title, reminder_done_at FROM standalone_reminders WHERE reminder_done=1 AND substr(reminder_done_at,1,10)>='$mon'") as $r) {
+        foreach ($pdo->query("SELECT id, title, reminder_done_at FROM standalone_reminders WHERE reminder_done=1 AND date(reminder_done_at,'localtime')>='$mon'") as $r) {
             $add(['key' => 'fait:rappel:s:' . (int) $r['id'], 'title' => (string) $r['title'], 'detail' => i18n_t('Rappel fait'), 'date' => (string) $r['reminder_done_at'], 'open' => ['kind' => 'list', 'list' => 'reminders']]);
         }
-        foreach ($pdo->query("SELECT ii.id, ii.title, ii.reminder_done_at, ii.investigation_id FROM investigation_items ii WHERE ii.reminder_done=1 AND substr(ii.reminder_done_at,1,10)>='$mon'") as $r) {
+        foreach ($pdo->query("SELECT ii.id, ii.title, ii.reminder_done_at, ii.investigation_id FROM investigation_items ii WHERE ii.reminder_done=1 AND date(ii.reminder_done_at,'localtime')>='$mon'") as $r) {
             $add(['key' => 'fait:rappel:i:' . (int) $r['id'], 'title' => (string) $r['title'], 'detail' => i18n_t('Rappel fait'), 'date' => (string) $r['reminder_done_at'], 'open' => ['kind' => 'investigation', 'id' => (int) $r['investigation_id']]]);
         }
     } catch (Throwable $_) {}
@@ -317,12 +318,12 @@ function semaine_fait(PDO $pdo, array $marks): array
         }
     } catch (Throwable $_) {}
     try {
-        foreach ($pdo->query("SELECT id, objet, destinataire, updated_at FROM courriers WHERE statut='reponse_recue' AND substr(updated_at,1,10)>='$mon'") as $c) {
+        foreach ($pdo->query("SELECT id, objet, destinataire, updated_at FROM courriers WHERE statut='reponse_recue' AND date(updated_at,'localtime')>='$mon'") as $c) {
             $add(['key' => 'fait:courrier:' . (int) $c['id'], 'title' => trim((string) $c['objet']) . ' — ' . trim((string) $c['destinataire']), 'detail' => i18n_t('Réponse reçue'), 'date' => (string) $c['updated_at'], 'open' => ['kind' => 'list', 'list' => 'courriers']]);
         }
     } catch (Throwable $_) {}
     try {
-        foreach ($pdo->query("SELECT id, question, updated_at FROM help_requests WHERE status='solved' AND substr(updated_at,1,10)>='$mon'") as $h) {
+        foreach ($pdo->query("SELECT id, question, updated_at FROM help_requests WHERE status='solved' AND date(updated_at,'localtime')>='$mon'") as $h) {
             $add(['key' => 'fait:entraide:' . (int) $h['id'], 'title' => mb_substr(trim((string) $h['question']) ?: 'Demande d’entraide', 0, 140), 'detail' => i18n_t('Demande résolue'), 'date' => (string) $h['updated_at'], 'open' => ['kind' => 'list', 'list' => 'help_requests']]);
         }
     } catch (Throwable $_) {}
@@ -383,7 +384,7 @@ function semaine_parse_key(string $key): array
 
 function semaine_snooze_date(string $until): string
 {
-    return match ($until) { 'tomorrow' => semaine_plus(1), 'nextweek' => date('Y-m-d', strtotime('monday next week')), default => throw new RuntimeException('Report inconnu.') };
+    return match ($until) { 'tomorrow' => semaine_plus(1), 'nextweek' => jour_ici()->modify('monday next week')->format('Y-m-d'), default => throw new RuntimeException('Report inconnu.') };
 }
 
 /** POST semaine_mark */

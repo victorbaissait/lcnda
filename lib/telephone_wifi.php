@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📱 Le téléphone par le wifi (maquette validée docs/design/telephone-wifi.html). Un téléphone accepté sur l'ordinateur avec la
@@ -214,7 +215,7 @@ function tw_phone_list(PDO $pdo, array $set, string $q): array
     $fold = trim((string) preg_replace('/[%_\\\\]+/', ' ', $fold));
     $visits = [];
     if ($set['liste'] !== 'rien' && tw_has_table($pdo, 'archive_visit_plans')) {
-        $today = date('Y-m-d', tw_now());
+        $today = date_ici('Y-m-d', tw_now());
         // les visites à venir et du jour, toujours proposées (10 au plus) : on les reconnaît sans les chercher
         $s = $pdo->prepare("SELECT id, title, archive_center, visit_date FROM archive_visit_plans WHERE visit_date='' OR visit_date>=? ORDER BY visit_date='', visit_date, id LIMIT 10");
         $s->execute([$today]);

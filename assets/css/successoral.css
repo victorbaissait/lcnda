@@ -79,7 +79,7 @@ body.is-kiosk .nav-item[data-module="successoral"], html.ms-open .nav-item[data-
 .succ-fee-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .succ-check { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
 .succ-check li { display: flex; gap: 8px; }
-.succ-check li.is-ok span { color: #16a34a; font-weight: 700; }
+.succ-check li.is-ok span { color: var(--green-ink, #157a3a); font-weight: 700; }
 .succ-check li.is-no span { color: #dc2626; font-weight: 700; }
 .succ-w-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .succ-w-row { all: unset; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; cursor: pointer; width: 100%; padding: 4px 2px; border-radius: 6px; }
@@ -325,7 +325,7 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 .succ-ti { font-style: normal; }
 .succ-k { display: inline-block; min-width: 16px; padding: 0 5px; font: 800 10.5px/15px system-ui, sans-serif; text-align: center; border: 1.5px solid var(--succ-line); background: var(--succ-soft); color: inherit; }
 .succ-k.is-yel { background: var(--succ-warn); border-color: var(--succ-warn-line); color: #7a5d00; }
-.is-active > .succ-k { background: #fff; border-color: #fff; color: var(--ui-blue, #055dff); }
+.is-active > .succ-k { background: #fff; border-color: #fff; color: var(--ui-blue-txt, var(--ui-blue, #055dff)); }
 .succ-tabmore { flex: none; margin-left: -2px; border: 2px solid var(--ui-ink, #111); border-radius: 0; background: var(--ui-bg, #fff); color: var(--ui-ink, #111); font: 700 13px/1.25 system-ui, sans-serif; padding: 7px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; box-shadow: none; min-height: 0; }
 .succ-tabmore:hover, .succ-tabmore.is-open { background: var(--ui-soft, #eaf1ff); }
 .succ-tabmore[hidden] { display: none; }
@@ -335,7 +335,7 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 .succ-fams { display: grid; grid-template-columns: repeat(var(--succ-n, 5), minmax(0, 1fr)); border: 2px solid var(--ui-ink, #111); background: var(--ui-bg, #fff); }
 .succ-fams > button { justify-content: center; border: 0; border-right: 1.5px solid var(--succ-line); border-radius: 0; background: transparent; color: inherit; font: 700 13px/1.25 system-ui, sans-serif; padding: 8px 6px; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; box-shadow: none; min-height: 0; }
 .succ-fams > button:last-child { border-right: 0; }
-.succ-fams > button.is-active { background: var(--ui-blue, #055dff); color: #fff; }
+.succ-fams > button.is-active { background: var(--ui-blue, #055dff); color: var(--on-blue-bright, #fff); }
 .succ-fams .succ-tn { overflow: hidden; text-overflow: ellipsis; }
 .succ-tabbar .succ-subtabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-top: 0; max-width: 100%; }
 .succ-subtabs::-webkit-scrollbar { display: none; }
@@ -346,7 +346,7 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 .succ-sidetabs { display: grid; }
 .succ-sidetabs > .succ-tab { display: flex; justify-content: flex-start; width: 100%; border: 0; border-bottom: 1px solid var(--succ-line); border-radius: 0; background: transparent; color: inherit; padding: 6px 10px; font: 600 13px/1.3 system-ui, sans-serif; cursor: pointer; text-align: left; white-space: normal; box-shadow: none; min-height: 0; }
 .succ-sidetabs > .succ-tab .succ-k { margin-left: auto; }
-.succ-sidetabs > .succ-tab.is-active { background: var(--ui-blue, #055dff); color: #fff; font-weight: 700; }
+.succ-sidetabs > .succ-tab.is-active { background: var(--ui-blue, #055dff); color: var(--on-blue-bright, #fff); font-weight: 700; }
 .succ-sidesel { display: none; width: 100%; font-weight: 700; }
 .succ-side > [data-succ-tabbody] { min-width: 0; }
 /* un dossier étroit (moins de 700 px : téléphone, ou colonnes ouvertes) : classe .succ-narrow posée par fitTabs */
@@ -360,5 +360,5 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 .succ-recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .succ-recap-i { display: grid; gap: 2px; text-align: left; border: 2px solid var(--ui-ink, #111); border-radius: 0; background: var(--ui-bg, #fff); color: inherit; padding: 7px 10px; font: 400 12.5px/1.35 system-ui, sans-serif; cursor: pointer; box-shadow: none; min-height: 0; }
 .succ-recap-i b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.succ-recap-go { color: var(--ui-blue, #055dff); font-size: 12px; }
+.succ-recap-go { color: var(--ui-blue-txt, var(--ui-blue, #055dff)); font-size: 12px; }
 .succ-recap-i:hover { background: var(--ui-soft, #eaf1ff); }

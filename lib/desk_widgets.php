@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🪟 Widgets sur le bureau (PC, Mac, Linux) : quelques widgets du tableau de bord dans une petite fenêtre à part, en lecture
@@ -90,7 +91,7 @@ function desk_widget_data(PDO $pdo, array $o, bool $file): array
         case 'calc':
             return []; // le moteur de la Calculette (assets/js/app-calculette-engine.js) est mis dans la page : tout se calcule sur place
         case 'countdown':
-            return ['label' => $o['label'] !== '' ? $o['label'] : 'La cousinade', 'date' => $o['date'] !== '' ? $o['date'] : date('Y-m-d', strtotime('+30 days'))];
+            return ['label' => $o['label'] !== '' ? $o['label'] : 'La cousinade', 'date' => $o['date'] !== '' ? $o['date'] : date_ici('Y-m-d', strtotime('+30 days'))];
     }
     return [];
 }

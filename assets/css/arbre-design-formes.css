@@ -49,7 +49,7 @@ svg.tds-pv { background: #fff; }
 .tds-text { flex: 1 1 160px; }
 .tds-chips, .tds-btns { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .tds-chip { border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); padding: 3px 8px; font: 700 12px/1.2 system-ui, sans-serif; cursor: pointer; }
-.tds-chip.is-active { background: var(--blue, #055dff); color: #fff; }
+.tds-chip.is-active { background: var(--blue, #055dff); color: var(--on-blue, #fff); }
 .tds-btns .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .tds-corner { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid rgba(0,0,0,.12); }
 .tds-polyed { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 112 / 72; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); touch-action: none; cursor: crosshair; }

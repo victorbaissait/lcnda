@@ -13,6 +13,7 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     de garde, ni en consultation ; 🐕 colis sans personnes tant que la case n'est pas cochée ; 🎂 anniversaire dans l'agenda ;
  *     mode consultation : écriture refusée (423).
  */
+const RECENT = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); // un traitement commencé il y a une semaine, quel que soit le jour de l'essai
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -132,14 +133,14 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
             const ov0 = await get('suivi_soins', { op: 'overview' }); assert.deepEqual([ov0.eggs, ov0.walks, ov0.courses], [[], [], []], '🧩 widgets : vide, sans rien créer');
             assert.equal((await get('suivi_soins', { op: 'sitter', id: ids.rex })).sheet.title, 'Rex');
             const ag = await get('my_agenda');
-            assert.ok(ag.items.some(i => i.src === 'pet_bday' && i.id === ids.rex && /Rex \(3\)/.test(i.title)), '🎂 anniversaire dans l’agenda');
+            assert.ok(ag.items.some(i => i.src === 'pet_bday' && i.id === ids.rex && i.title.includes(`Rex (${new Date().getFullYear() - 2023})`)), '🎂 anniversaire dans l’agenda');
             assert.equal(tables(), t0, 'aucune table créée par une lecture'); assert.ok(!/animal_care_log/.test(tables()));
             assert.equal(logs(), l0, 'aucune ligne au journal');
         });
         await t('lignes : enregistrer, lire, supprimer puis ↶ remettre ; une sorte inconnue est refusée', async () => {
             const r = await w('save', { kind: 'walk', pet_id: ids.rex, date: '2026-12-20', data: { minutes: 40, km: 3.1, note: 'bois de VALOMBRE' } });
             assert.ok(r.id);
-            const c = await w('save', { kind: 'course', pet_id: ids.rex, date: '2026-12-20', data: { name: 'Antibiotique', per_day: 2, days: 5, start: '2026-12-20', doses: ['2026-12-20#1'] } });
+            const c = await w('save', { kind: 'course', pet_id: ids.rex, date: RECENT, data: { name: 'Antibiotique', per_day: 2, days: 5, start: RECENT, doses: [RECENT + '#1'] } });
             let a = await get('suivi_soins', { op: 'animal', id: ids.rex });
             assert.equal(a.rows.length, 2); assert.equal(a.rows.find(x => x.kind === 'walk').data.km, 3.1);
             assert.equal((await get('suivi_soins', { op: 'courses' })).courses[0].id, c.id);

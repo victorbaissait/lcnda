@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📖 Biographie écrite par l'app (bloc « 📖 Biographie » de la fiche, assets/js/heritage-biographie.js).
@@ -371,7 +372,7 @@ function bio_write(array $F, array $o): array
         if ($long && trim((string) $death['cause']) !== '') { $s .= ' (cause notée : ' . mb_strtolower(trim((string) $death['cause'])) . ')'; }
         $P5[] = ($x = $mine('death', $death, ['age' => $age && $age[1] ? (string) $age[0] : ''])) !== null ? $lk($death) . $citeIn($x, $cite($srcOf($death))) : $lk($death) . trim($s) . $cite($srcOf($death)) . '.';
     } elseif (($p['living_status'] ?? '') === 'living' && $bD && !$short) {
-        $now = [(int) date('Y'), (int) date('n'), (int) date('j'), false];
+        $now = [(int) date_ici('Y'), (int) date_ici('n'), (int) date_ici('j'), false];
         $age = bio_age($bD, $now);
         if ($age) { $P5[] = $age[1] ? "Aujourd’hui, " . mb_strtolower($il) . " a {$age[0]} ans." : "Aujourd’hui, " . mb_strtolower($il) . " a environ {$age[0]} ans."; }
     }
@@ -486,7 +487,7 @@ function bio_living_mentions(PDO $pdo): array
     if (!$rows) { return ['items' => []]; }
     $people = [];
     foreach ($pdo->query(person_select())->fetchAll(PDO::FETCH_ASSOC) as $p) { $people[(int) $p['id']] = $p; }
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $hidden = [];
     foreach ($people as $id => $p) {
         $birth = isset($p['birth_year']) && $p['birth_year'] !== null && $p['birth_year'] !== '' ? (int) $p['birth_year'] : null;

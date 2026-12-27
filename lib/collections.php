@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Objets de famille, mémoire familiale, lieux précis (adresses, fermes, maisons) et entretien des liens web.
@@ -703,8 +704,8 @@ function replace_link(PDO $pdo, array $data): array
 
 function genealogy_fairs_data(PDO $pdo): array
 {
-    $rows = $pdo->query("SELECT * FROM genealogy_fairs ORDER BY CASE WHEN COALESCE(NULLIF(date_end,''), date_start) >= date('now') OR date_start='' THEN 0 ELSE 1 END,
-        CASE WHEN COALESCE(NULLIF(date_end,''), date_start) >= date('now') OR date_start='' THEN date_start END ASC, date_start DESC, id DESC")->fetchAll();
+    $rows = $pdo->query("SELECT * FROM genealogy_fairs ORDER BY CASE WHEN COALESCE(NULLIF(date_end,''), date_start) >= date('now','localtime') OR date_start='' THEN 0 ELSE 1 END,
+        CASE WHEN COALESCE(NULLIF(date_end,''), date_start) >= date('now','localtime') OR date_start='' THEN date_start END ASC, date_start DESC, id DESC")->fetchAll();
     foreach ($rows as &$r) {
         $r['link_list'] = array_values(array_filter(array_map(static function ($line) {
             $line = trim($line);

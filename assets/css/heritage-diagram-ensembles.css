@@ -6,9 +6,9 @@
 .dgs-tabs{display:flex;flex-wrap:nowrap;gap:4px;min-width:0;max-width:100%;flex:1 1 220px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:4px 2px}
 .dgs-tab{flex:none;white-space:nowrap;border:1.5px solid var(--ink);background:var(--white,#fff);color:inherit;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
 .dgs-tab:hover{border-color:var(--blue,#0066cc)}
-.dgs-tab.is-active{background:var(--blue,#0066cc);border-color:var(--ink);color:#fff}
+.dgs-tab.is-active{background:var(--blue,#0066cc);border-color:var(--ink);color:var(--on-blue,#fff)}
 .dgs-tab:focus-visible{outline:2px solid var(--blue-bright,#055dff);outline-offset:2px}
-.dgs-n{opacity:.75;font-weight:400}
+.dgs-n{opacity:.8;font-weight:400}.dgs-tab.is-active .dgs-n{opacity:1}
 .dgs-cfgbtn{flex:none}
 .dgs-tools{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12.5px;min-width:0}
 .dgs-tools .link-button{font-size:12.5px}

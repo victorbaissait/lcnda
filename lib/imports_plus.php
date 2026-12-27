@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⤒ Imports et exports « en plus » (Réglages → Import → « ⤒ Relevés, tableaux, références et lieux ») :
@@ -256,7 +257,7 @@ function releves_import(PDO $pdo, array $d): array
             }
             $id = save_archive_digest($pdo, ['place_id' => $placeId, 'city_name' => $a0['commune'], 'department' => $a0['dept'], 'archive_reference' => implode(', ', array_slice($cotes, 0, 6)),
                 'year_text' => $years ? (min($years) === max($years) ? (string) min($years) : min($years) . '–' . max($years)) : '', 'record_type' => $type, 'status' => 'done', 'is_exhaustive' => 0,
-                'notes' => 'Relevé importé (' . ($format ?: 'tableau') . ') depuis « ' . $label . ' » le ' . date('d/m/Y') . ' : ' . ip_plural(count($list), 'acte', 'actes') . '.'])['id'];
+                'notes' => 'Relevé importé (' . ($format ?: 'tableau') . ') depuis « ' . $label . ' » le ' . date_ici('d/m/Y') . ' : ' . ip_plural(count($list), 'acte', 'actes') . '.'])['id'];
             $digestOf[$key] = $id; $newDigests[] = $id;
         }
     }

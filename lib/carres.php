@@ -4,10 +4,11 @@
  *  et 📚 Dernière source utilisée. Rien n'est écrit, rien n'est envoyé ailleurs.
  *  GET api.php?action=carres_jour → {day, created, modified, sources, media, deleted, total, last_sources: [{id, title}]} */
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 function carres_jour(PDO $pdo): array
 {
-    $day = (string) $pdo->query("SELECT date('now','localtime')")->fetchColumn();
+    $day = date_ici('Y-m-d');
     $rows = $pdo->prepare("SELECT entity_type, action, count(*) AS n FROM change_log WHERE date(created_at,'localtime')=? GROUP BY entity_type, action");
     $rows->execute([$day]);
     $out = ['day' => $day, 'created' => 0, 'modified' => 0, 'sources' => 0, 'media' => 0, 'deleted' => 0, 'total' => 0, 'last_sources' => []];

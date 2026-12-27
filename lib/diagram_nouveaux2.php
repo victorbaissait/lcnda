@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📊 Huit diagrammes de plus (assets/js/heritage-diagram-nouveaux2.js) : les données prises dans l'arbre.
@@ -322,7 +323,7 @@ function dn2_life(PDO $pdo, int $id, bool $share): array
     $b = $lives[$id]['b'] ?? null; $dd = $lives[$id]['d'] ?? null; $living = ($hidden[$id] ?? '') === 'living' || ($lives[$id]['living'] ?? false);
     $age = null;
     if ($b && $dd) { $age = dchf_age($b, $dd); }
-    elseif ($b && $living) { $age = dchf_age($b, [(int) date('Y'), (int) date('n'), (int) date('j'), true]); }
+    elseif ($b && $living) { $age = dchf_age($b, [(int) date_ici('Y'), (int) date_ici('n'), (int) date_ici('j'), true]); }
     $pn = static fn(int $pl) => $pl ? (string) ($pdo->query('SELECT name FROM places WHERE id=' . $pl)->fetchColumn() ?: '') : '';
     return ['refused' => '', 'person' => ['name' => dgn_name($me), 'gender' => (string) $me['gender'], 'birth' => dmo_iso($b), 'birth_place' => mb_substr($pn((int) ($lives[$id]['bp'] ?? 0)), 0, 80),
         'death' => dmo_iso($dd), 'death_place' => mb_substr($pn((int) ($lives[$id]['dp'] ?? 0)), 0, 80), 'living' => $living, 'age' => $age, 'jobs' => implode(', ', array_slice(array_values($jobs), 0, 6)),

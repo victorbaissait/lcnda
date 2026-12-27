@@ -4,7 +4,7 @@
 .pq { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pq-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .pq-tab { border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: inherit; font: inherit; font-weight: 700; padding: 6px 10px; cursor: pointer; min-height: 36px; }
-.pq-tab.is-on { background: var(--blue-bright, #055dff); color: #fff; box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); }
+.pq-tab.is-on { background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); }
 .pq-tab:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }
 .pq-safe { margin: 0; padding: 6px 10px; border: 2px solid var(--ink, #111); background: var(--paper, #fbfbfb); font-size: 13px; }
 .pq-q { display: flex; flex-direction: column; gap: 4px; font-weight: 700; min-width: 0; }

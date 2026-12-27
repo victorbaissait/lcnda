@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📊 Douze diagrammes de plus (assets/js/heritage-diagram-plus.js, calculs : assets/js/app-diagram-plus-core.js) :
@@ -292,7 +293,7 @@ function dpl_surnames(PDO $pdo, string $scope, int $root, int $step, int $top): 
 
 function dpl_alive(PDO $pdo, string $scope, int $root, ?int $from, ?int $to): array
 {
-    $now = (int) date('Y'); $diff = []; $lo = null; $hi = null; $n = 0;
+    $now = (int) date_ici('Y'); $diff = []; $lo = null; $hi = null; $n = 0;
     foreach (dpl_people($pdo, $scope, $root) as $p) {
         if (!$p['b']) { continue; }
         $b = $p['b'][0]; $d = $p['d'][0] ?? null;

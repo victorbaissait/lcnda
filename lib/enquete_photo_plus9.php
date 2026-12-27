@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /* LCNDA — 🔎 Enquête photo : le serveur des « 20 aides de plus » (assets/js/heritage-enquete-photo-plus9.js).
  * Chargé par lib/enquete_photo.php ; ops préfixées p9_ (GET ep&op=p9_… ; POST ep_write op=p9_…). Rien ne part sur Internet.
  *  👪 p9_people    : les personnes de la photo (repérées, reliées, ou proposées dans un indice) : naissance, décès, conjoints et
@@ -135,7 +136,7 @@ function ep9_house(PDO $pdo, array $g): array
     if (!preg_match('/^\d{1,4}/', $num) || mb_strlen($street) < 3) { throw new LcndaBadInput(i18n_t('Écris le numéro et le nom de la rue.')); }
     $n0 = (int) $num; $key = ep9_street_key($street);
     if ($key === '') { throw new LcndaBadInput(i18n_t('Écris le numéro et le nom de la rue.')); }
-    $kiosk = ep_kiosk(); $now = (int) date('Y'); $rows = [];
+    $kiosk = ep_kiosk(); $now = (int) date_ici('Y'); $rows = [];
     $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], explode(' ', $key)[0]) . '%';
     // les résidences, annuaires… : des événements avec une adresse
     $s = $pdo->prepare("SELECT e.person_id, e.year, e.address, e.title, e.description, t.gedcom_tag, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
@@ -201,7 +202,7 @@ function ep9_voice_save(PDO $pdo, array $d): array
     if (file_put_contents(MEDIA_DIR . '/' . $file, $bin) === false) { throw new RuntimeException(i18n_t('Enregistrement impossible.')); }
     $title = ep_text($d['title'] ?? '', 200) ?: i18n_t('Témoignage sur « {t} »', ['t' => (string) $inq['title']]);
     $pdo->prepare("INSERT INTO media(title, media_type, filename, description, date_text, source_type) VALUES(?, 'audio', ?, ?, ?, 'local')")
-        ->execute([$title, $file, i18n_t('Enregistré au micro dans l’enquête photo'), date('Y-m-d')]);
+        ->execute([$title, $file, i18n_t('Enregistré au micro dans l’enquête photo'), date_ici('Y-m-d')]);
     $mid = (int) $pdo->lastInsertId();
     try { $pdo->prepare('UPDATE media SET duration_seconds=? WHERE id=?')->execute([max(0, min(36000, safe_int($d['seconds'] ?? 0))), $mid]); } catch (Throwable $_) {}
     ep_journal_add($pdo, $id, i18n_t('🎙 Témoignage enregistré'), $title);

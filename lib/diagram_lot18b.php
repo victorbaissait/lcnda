@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📊 Diagrammes du lot 18 b (assets/js/heritage-diagram-lot18b.js) : ce qui se lit dans la base et que anim_people ne donne pas.
@@ -219,7 +220,7 @@ function dl18b_work(PDO $pdo): array
     $tick = static function (int $id, string $at) use (&$edits, &$last, $P): void { if (!isset($P[$id])) { return; } $edits[$id] = ($edits[$id] ?? 0) + 1; if ($at > ($last[$id] ?? '')) { $last[$id] = $at; } };
     $q = $pdo->query("SELECT entity_type, entity_id, created_at FROM change_log WHERE entity_type IN ('person','event','family') AND entity_id IS NOT NULL ORDER BY id DESC LIMIT 200000");
     foreach ($q as $r) {
-        $id = (int) $r['entity_id']; $at = substr((string) $r['created_at'], 0, 10);
+        $id = (int) $r['entity_id']; $at = jour_note((string) $r['created_at']);
         $who = match ((string) $r['entity_type']) { 'person' => [$id], 'event' => $evOwner[$id] ?? [], default => $fam[$id] ?? [] };
         foreach ($who as $p) { $tick($p, $at); }
     }

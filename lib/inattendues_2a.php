@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 💡 Idées inattendues, suite — lot « a » (maquette VALIDÉE : docs/design/idees-inattendues-2.html, idées 1 à 10).
  *  🎬 Ma vidéothèque (les vidéos des médias + année, lieu, chapitres, « qui est à l'écran », reprise) ;
@@ -92,7 +93,7 @@ function i2a_persons(PDO $pdo, array $ids): array
             FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IN ($in) GROUP BY e.person_id")->fetchAll(PDO::FETCH_ASSOC) as $y) { $years[(int) $y['pid']] = $y; }
         foreach ($rows as $r) {
             $id = (int) $r['id']; $b = (int) ($years[$id]['b'] ?? 0); $d = (int) ($years[$id]['d'] ?? 0); $st = (string) $r['st'];
-            $hidden = (int) $r['priv'] === 1 || $st === 'living' || ($st !== 'deceased' && !$d && !($b > 0 && $b <= (int) date('Y') - 100));
+            $hidden = (int) $r['priv'] === 1 || $st === 'living' || ($st !== 'deceased' && !$d && !($b > 0 && $b <= (int) date_ici('Y') - 100));
             $name = trim(preg_replace('/\s+/', ' ', trim((string) $r['first_name']) . ' ' . trim((string) $r['last_name'])) ?? '');
             $out[$id] = ['id' => $id, 'name' => $name !== '' ? $name : i18n_t('Sans nom'), 'by' => $b ?: null, 'dy' => $d > 1 ? $d : null, 'gender' => (string) $r['gender'], 'hidden' => $hidden];
         }

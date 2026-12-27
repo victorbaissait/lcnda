@@ -63,6 +63,26 @@ const finish = () => { console.log(`\n${count} réussis, ${failed} en échec`); 
         assert.deepEqual(ecrits, [], 'un texte écrit avec une couleur de fond : prends var(--ink) ou var(--muted)');
     });
 
+    /* le bleu de l'app est foncé en clair, clair en sombre : le texte écrit dessus prend --on-blue (ou --on-blue-bright), jamais un blanc écrit en dur */
+    const blocs = src => [...src.matchAll(/\{([^{}]{0,900})\}/g)].map(m => { const d = Math.max(...['{', '}', ';', '`'].map(c => src.lastIndexOf(c, m.index - 1))); return {sel: src.slice(d + 1, m.index).replace(/\s+/g, ' ').trim(), corps: m[1], ligne: src.slice(0, m.index).split('\n').length}; });
+    const feuilles = () => [...fs.readdirSync(path.join(root, 'assets/css')).filter(f => f.endsWith('.css') && !/^(apparence-traits|designs-gen)\.css$/.test(f)).map(f => 'assets/css/' + f), ...fs.readdirSync(path.join(root, 'assets/js')).filter(f => f.endsWith('.js') && !/\.min\./.test(f)).map(f => 'assets/js/' + f)]
+        .map(f => [f, blocs(read(f).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')))]);
+    await t('le texte écrit sur le bleu de l’app prend la couleur qui s’y lit, jamais un blanc écrit en dur', () => {
+        // le bleu de l'app, et celui que chaque outil ou page à part s'est donné (clair, lui aussi, en sombre)
+        const BLEU = /background(-color)?\s*:\s*var\(--(blue|blue-bright|(ui|sw|xl|wp|cm|qn|cv|fam|fs|tw|gl|jcs)-blue|bp-sought|(cv|gia|i2b|i3)-shadow)\s*(,[^)]*)?\)/, BLANC = /(?<![-\w])color\s*:\s*(#fff(fff)?|white|rgba\(255, ?255, ?255[^)]*\))(?![-\w])/i;
+        const l = feuilles(), dur = l.flatMap(([f, r]) => r.filter(x => BLEU.test(x.corps) && BLANC.test(x.corps)).map(x => `${f}:${x.ligne} ${x.sel.slice(-80)}`));
+        assert.deepEqual(dur, [], 'écris color: var(--on-blue, #fff), ou var(--on-blue-bright, #fff) sur --blue-bright et sur le bleu d’un outil (une page à part : sa propre encre, --fam-on, --gl-on…)');
+        // une case qui devient bleue quand on la survole ou la choisit : ses petits textes suivent sa couleur
+        const pale = l.filter(([f]) => f.endsWith('.css')).flatMap(([f, r]) => r.filter(x => /(:hover|\.is-active|\.is-on|\[aria-pressed)/.test(x.sel) && /(?<![-\w])color\s*:\s*rgba\(255, ?255, ?255/.test(x.corps)).map(x => `${f}:${x.ligne} ${x.sel.slice(-80)}`));
+        assert.deepEqual(pale, [], 'écris color: inherit; opacity: .85');
+    });
+    await t('un en-tête de tableau de l’app dont on change le fond dit aussi la couleur de son texte (sinon : blanc sur blanc)', () => {
+        const js = fs.readdirSync(path.join(root, 'assets/js')).filter(f => f.endsWith('.js')).map(f => read('assets/js/' + f)).join('\n'), tables = [...js.matchAll(/class="([^"]*\bdata-table\b[^"]*)"/g)].map(m => m[1].split(/[^\w-]+/));
+        const l = feuilles().filter(([f]) => f.endsWith('.css')).flatMap(([f, r]) => r.filter(x => /(^|[\s>(,])th(?![\w-])/.test(x.sel) && /background(-color)?\s*:\s*(?!var\(--blue|inherit|transparent|none)/.test(x.corps) && !/(?<![-\w])color\s*:/.test(x.corps))
+            .filter(x => [...x.sel.matchAll(/\.([\w-]+)/g)].some(m => m[1] !== 'data-table' && tables.some(c => c.includes(m[1])))).map(x => `${f}:${x.ligne} ${x.sel.slice(-80)}`));
+        assert.ok(tables.length > 20, `tableaux lus : ${tables.length}`); assert.deepEqual(l, []);
+    });
+
     /* ═════ 2. le navigateur ═════ */
     let chromium = null;
     try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }
@@ -230,6 +250,25 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
                 });
                 assert.ok(r >= 4.5, `${blue} : contraste ${r.toFixed(2)}`);
             }
+        });
+        await t('clair, sombre et contraste élevé : la croix d’une bulle de carte, un en-tête de tableau, une étape, une pastille choisie, une petite légende se lisent', async () => {
+            const page = await open(1440, 'old');
+            const mesure = () => page.evaluate(() => {
+                const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true}), rgba = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+                const lum = c => c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0), sur = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3]));
+                const fond = e => { for (let x = e; x; x = x.parentElement) { const c = rgba(getComputedStyle(x).backgroundColor); if (c[3] > .99) return c; } return [255, 255, 255, 1]; };
+                const boite = document.createElement('dialog'); boite.className = 'modal'; boite.open = true; boite.style.cssText = 'display:block;position:fixed;left:0;top:0;z-index:9999'; boite.innerHTML = `<div class="map-tooltip" style="position:static"><button type="button" class="map-tooltip-close" data-v>×</button></div>
+                    <table class="data-table vl-table"><thead><tr><th data-v>Ordre</th></tr></thead></table><div class="i36c-page"><table class="data-table i36c-table"><thead><tr><th data-v>Ordre</th></tr></thead></table></div>
+                    <ol class="crp-steps"><li class="is-cur" data-v>2</li></ol><button type="button" class="tp-chip" aria-pressed="true" data-v>Tous</button><button type="button" class="dgs-tab is-active" data-v>Tous</button><button type="button" class="pq-tab is-on" data-v>Plaque</button>
+                    <div class="oe-steps"><button type="button" class="is-active" data-v>1</button></div><button type="button" class="lap-chip is-on" data-v>Tous</button><p class="ui-font-empty" data-v>Rien</p><div class="pf-lb"><small data-v>18</small></div><div class="sp9-paper"><h2 data-v>Pièces</h2></div>`;
+                document.body.append(boite); const l = [...boite.querySelectorAll('[data-v]')].map(e => { const f = fond(e), c = sur(rgba(getComputedStyle(e).color), f), [a, b] = [lum(c), lum(f)].sort((x, y) => y - x); return [e.className || e.parentElement.closest('[class]').className, Math.round((a + .05) / (b + .05) * 10) / 10]; });
+                boite.remove(); return l;
+            });
+            for (const preset of ['default', 'dark']) for (const fort of [false, true]) {
+                await setDesign(page, {preset, blue: ''}); await page.evaluate(f => document.documentElement.classList.toggle('a11y-contrast', f), fort);
+                const l = await mesure(); assert.equal(l.length, 12); assert.deepEqual(l.filter(x => x[1] < 4.5), [], `${preset}${fort ? ', contraste élevé' : ''} : ${JSON.stringify(l)}`);
+            }
+            await page.evaluate(() => document.documentElement.classList.remove('a11y-contrast')); await page.close();
         });
         await t('aucune erreur (pageerror, console.error, 4xx/5xx)', () => { assert.deepEqual(errs, []); });
     } finally {

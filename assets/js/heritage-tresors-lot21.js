@@ -654,7 +654,7 @@
         injectCss();
         const LZ = window.LCNDA_LAZY; if (LZ && !LZ.ready('jeux')) await LZ.load('jeux');
         const D = window.LCNDA_JEUX_DOMINOS_FAMILLE; if (!D) { host.innerHTML = T.empty(i18n('Les jeux de la famille ne sont pas disponibles ici.'), {icon: '⛔'}); return; }
-        const seed = 'tresor-' + new Date().toISOString().slice(0, 10), fam = await D.famFaces(seed);
+        const seed = 'tresor-' + new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), fam = await D.famFaces(seed);
         const play = () => window.LCNDA_PARTS?.openFamilyGame?.('dominos', {faces: 'famille', draw: true, target: 0});
         if (!fam) { host.innerHTML = T.empty(i18n('Il faut au moins 7 familles (des parents et un enfant, sans les vivants ni les fiches confidentielles) pour les dominos « parents et enfants ».'), {icon: '👪'}); return; }
         const tiles = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) tiles.push([a, b]);

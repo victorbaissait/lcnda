@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🎨 Le catalogue d'un artiste (interface : assets/js/heritage-artist.js) : bibliographie (livres de lui ou sur lui),
@@ -200,7 +201,7 @@ function artist_fetch_image(PDO $pdo, array $d): array
         $r = db_wait_unlocked($pdo, static fn() => artist_http($url, ['Accept: image/*'], 15_000_000));
         if ($r['code'] >= 300 && $r['code'] < 400 && $r['location'] !== '') { $url = $r['location']; continue; }
         if ($r['code'] >= 400) { throw new RuntimeException("Image introuvable ({$r['code']})."); }
-        return artist_store_image($pdo, $personId, $r['body'], (string) ($d['title'] ?? ''), 'Rapatriée de ' . parse_url($url, PHP_URL_HOST) . ' le ' . date('d/m/Y'));
+        return artist_store_image($pdo, $personId, $r['body'], (string) ($d['title'] ?? ''), 'Rapatriée de ' . parse_url($url, PHP_URL_HOST) . ' le ' . date_ici('d/m/Y'));
     }
     throw new RuntimeException('Trop de redirections.');
 }
@@ -211,5 +212,5 @@ function artist_upload_image(PDO $pdo, array $d): array
     if (!preg_match('#^data:image/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=\s]+)$#', (string) ($d['data'] ?? ''), $m)) { throw new RuntimeException('Image illisible.'); }
     if (strlen($m[2]) > 21_000_000) { throw new RuntimeException('Image trop lourde (15 Mo au plus).'); }
     $bin = base64_decode($m[2], true); if ($bin === false) { throw new RuntimeException('Image illisible.'); }
-    return artist_store_image($pdo, safe_int($d['person_id'] ?? 0), $bin, (string) ($d['title'] ?? ''), 'Ajoutée au catalogue de l’artiste le ' . date('d/m/Y'));
+    return artist_store_image($pdo, safe_int($d['person_id'] ?? 0), $bin, (string) ($d['title'] ?? ''), 'Ajoutée au catalogue de l’artiste le ' . date_ici('d/m/Y'));
 }

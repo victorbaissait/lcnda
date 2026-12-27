@@ -754,7 +754,7 @@
         if (c.mode === 'person' && Number(c.person)) return Number(c.person);
         if (c.mode === 'random') {
             try { const TT = ext.tresors?.T, tr = TT && await TT.tree(), st0 = TT?.start(tr), anc = st0 ? TT.ancestors(tr, st0.id, 30) : [];
-                if (anc.length) { const day = Math.floor(Date.now() / 864e5); return Number(anc[day % anc.length].id); } } catch (_) {}
+                if (anc.length) { const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); return Number(anc[day % anc.length].id); } } catch (_) {}
         }
         return startId;
     }

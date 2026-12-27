@@ -29,7 +29,7 @@
     const empty = (ico, text) => `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">${ico}</span><span class="empty-line-text">${esc(text)}</span></p>`;
     const tools = (o, html) => (o.ro || o.plain ? '' : `<div class="enq-k-tools">${html}</div>`);
     const ctxOf = H => obj(H?.ctx?.());
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const lang = () => document.documentElement.lang || 'fr-FR';
     const ymd = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
     const dFr = v => { const d = ymd(v); if (!d) return ''; try { return new Date(d + 'T12:00:00').toLocaleDateString(lang(), {day: 'numeric', month: 'short', year: 'numeric'}); } catch (_) { return d; } };

@@ -153,7 +153,7 @@
                     clearInterval(timer); stream.getTracks().forEach(x => x.stop()); REC = null; b.textContent = `● ${T('Enregistrer')}`; b.classList.remove('is-on');
                     const mime = (mr.mimeType || type || 'audio/webm').split(';')[0], blob = new Blob(chunks, {type: mime}), dur = Math.round((Date.now() - t0) / 1000);
                     if (!blob.size) { out.textContent = ''; A().toast?.(T('Rien d’enregistré.'), 'error'); return; }
-                    keep(blob, `voix-${new Date().toISOString().slice(0, 10)}.${/ogg/.test(mime) ? 'ogg' : /mp4/.test(mime) ? 'm4a' : 'webm'}`, dur);
+                    keep(blob, `voix-${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}.${/ogg/.test(mime) ? 'ogg' : /mp4/.test(mime) ? 'm4a' : 'webm'}`, dur);
                 });
                 mr.start(500);
             });
@@ -195,7 +195,7 @@
             bindClear(box, f, c, o => { const p = box.querySelector('.h-fx-dold'); if (p) p.hidden = !Number(o.id); });
             // à l'enregistrement de la fenêtre : le dessin devient une image PNG, envoyée par upload.php (mêmes contrôles que les Médias)
             beforeSubmit(c.form, {dirty: () => dirty, run: () => new Promise((res, rej) => cv.toBlob(async blob => {
-                try { if (!blob) throw new Error(T('Dessin impossible à garder')); const name = `${f.mode === 'sign' ? 'signature' : 'dessin'}-${new Date().toISOString().slice(0, 10)}.png`;
+                try { if (!blob) throw new Error(T('Dessin impossible à garder')); const name = `${f.mode === 'sign' ? 'signature' : 'dessin'}-${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}.png`;
                     const id = await upload(blob, name, {title: `${f.label} — ${new Date().toLocaleDateString()}`}); h.value = JSON.stringify({id, f: '', t: name, mt: 'image'}); dirty = false; res(); } catch (err) { rej(err); }
             }, 'image/png'))});
         },

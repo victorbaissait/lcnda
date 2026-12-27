@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Douze nouveaux widgets du tableau de bord, 2e moitié des « 24 idées de plus » (maquette docs/design/widgets-partout.html,
@@ -53,7 +54,7 @@ function wn2_col(PDO $pdo, string $t, string $c): bool
 function wn2_day(array $q): string
 {
     $d = is_scalar($q['day'] ?? null) ? (string) $q['day'] : '';
-    return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $d, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $d : date('Y-m-d');
+    return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $d, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $d : date_ici('Y-m-d');
 }
 
 /** le n-ième du jour : stable toute la journée, ↻ (skip) passe au suivant */
@@ -361,7 +362,7 @@ function wn2_cousin(PDO $pdo, array $q): array
 /* ═════════════ 🌍 qui de la famille vivait cette année-là ═════════════ */
 function wn2_alive(PDO $pdo, array $q): array
 {
-    $y = max(1000, min((int) date('Y'), safe_int($q['year'] ?? 0)));
+    $y = max(1000, min((int) date_ici('Y'), safe_int($q['year'] ?? 0)));
     $hidden = wn2_hidden($pdo);
     $animal = wn2_col($pdo, 'persons', 'kind') ? " AND COALESCE(p.kind,'human')<>'animal'" : '';
     $s = $pdo->prepare("SELECT p.id, b.by, d.dy FROM persons p

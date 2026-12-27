@@ -83,7 +83,6 @@ dialog.i36-chap-dialog { max-width: calc(100vw - 24px); }
 .i36c-page .i36c-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .i36c-table thead th:first-child, .i36c-table tbody th { width: 34%; }
 .i36c-table th, .i36c-table td { border: 1px solid var(--i36a-ink); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.i36c-table thead th { background: var(--i36a-soft); }
 .i36c-verdict { margin: 12px 0; padding: 8px 10px; border: 2px solid var(--i36a-ink); box-shadow: 4px 4px 0 var(--i36a-shadow); background: var(--i36a-paper); font-weight: 600; }
 
 @media (max-width: 600px) {

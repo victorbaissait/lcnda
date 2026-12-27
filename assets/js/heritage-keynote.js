@@ -579,7 +579,7 @@
         const evOf = tags => ev.find(e => tags.includes(e.gedcom_tag)), fE = e => e ? [e.date_text, e.place_name].filter(Boolean).join(' · ') : '';
         return {name: nm(p), years: yr(p), occ: p.occupation || '', portrait: fileOk(p.portrait) ? p.portrait : '', sex: p.gender || '', birth: fE(evOf(['BIRT', 'BAPM', 'CHR'])), marriage: fE(evOf(['MARR'])), death: fE(evOf(['DEAT', 'BURI'])),
             parents: (r.parents || []).slice(0, 2).map(x => ({name: nm(x), years: yr(x)})), partners: (r.partners || []).slice(0, 3).map(x => ({name: nm(x), years: yr(x)})), children: (r.children || []).slice(0, 12).map(x => ({name: nm(x), years: yr(x)})),
-            events: ev.filter(e => e.year).sort((a, b) => a.year - b.year).slice(0, 14).map(e => ({year: e.year, label: [e.type_label, e.place_name].filter(Boolean).join(' · ')})), at: new Date().toISOString().slice(0, 10)};
+            events: ev.filter(e => e.year).sort((a, b) => a.year - b.year).slice(0, 14).map(e => ({year: e.year, label: [e.type_label, e.place_name].filter(Boolean).join(' · ')})), at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
     }
     async function uploadBlob(blob, filename, kind = 'image', title = '') {
         const fd = new FormData(); fd.append('file', blob, filename); fd.append('kind', kind); fd.append('title', (title || filename.replace(/\.[^.]+$/, '')).slice(0, 280)); fd.append('csrf', A().state.csrf);

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📸 Cartes de photos (assets/js/heritage-photomaps.js) : des cartes à soi sur lesquelles on pose des photos et des vidéos
@@ -1041,7 +1042,7 @@ function pm_upload(PDO $pdo, array $post, ?array $files): never
         foreach ($pending as [$name, $label, $kind, $file, $meta]) {
             $title = mb_substr(pathinfo($name, PATHINFO_FILENAME), 0, 300) ?: ($kind === 'video' ? 'Vidéo' : 'Photo');
             $dateText = isset($meta['taken']) ? pm_fr_datetime($meta['taken']) : '';
-            $insMedia->execute([$title, $kind, $file, $kind === 'image' ? $file : '', $dateText, 'Importé dans la carte de photos « ' . $map['name'] . ' » le ' . date('d/m/Y')]);
+            $insMedia->execute([$title, $kind, $file, $kind === 'image' ? $file : '', $dateText, 'Importé dans la carte de photos « ' . $map['name'] . ' » le ' . date_ici('d/m/Y')]);
             $mediaId = (int) $pdo->lastInsertId();
             if ($kind === 'video' && isset($cols['duration_seconds']) && isset($meta['duration'])) { $pdo->prepare('UPDATE media SET duration_seconds=? WHERE id=?')->execute([$meta['duration'], $mediaId]); }
             $done[] = ['media_id' => $mediaId, 'name' => $label, 'gps' => isset($meta['lat']), 'date' => $dateText];

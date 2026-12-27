@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Fusionner l'arbre d'un cousin (GEDCOM reçu) : le fichier est d'abord importé dans une base TEMPORAIRE à part
@@ -177,7 +178,7 @@ function merge_gedcom_apply(PDO $main, array $data): never
     try {
         // Étiquette pour retrouver ce qui vient de cet arbre
         $labelName = mb_substr('Fusion : ' . $origin, 0, 80);
-        $main->prepare('INSERT OR IGNORE INTO labels(name,color,description) VALUES(?,?,?)')->execute([$labelName, '#7a5af5', 'Personnes ajoutées ou complétées par la fusion du ' . date('d/m/Y')]);
+        $main->prepare('INSERT OR IGNORE INTO labels(name,color,description) VALUES(?,?,?)')->execute([$labelName, '#7a5af5', 'Personnes ajoutées ou complétées par la fusion du ' . date_ici('d/m/Y')]);
         $labelId = (int) $main->query('SELECT id FROM labels WHERE name=' . $main->quote($labelName))->fetchColumn();
         $tag = $main->prepare("INSERT OR IGNORE INTO label_links(label_id,entity_type,entity_id) VALUES(?,'person',?)");
         $personCols = array_column($main->query('PRAGMA table_info(persons)')->fetchAll(), 'name');

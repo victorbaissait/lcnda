@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Dossiers de succession : rangement, filtre, rattachement, tableau de bord (maquette docs/design/successoral-dossiers.html).
@@ -866,7 +867,7 @@ function succ_case_leave(PDO $pdo, int $caseId, string $why, array $remove): voi
     succ_remove_persons($pdo, $remove);
 }
 function succ_gname(string $id): string { $g = succ_genealogies()[$id] ?? null; return $g ? $g['name'] : $id; }
-function succ_fr_date(): string { $m = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']; return (int) date('j') . ' ' . $m[(int) date('n') - 1] . ' ' . date('Y'); }
+function succ_fr_date(): string { $m = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']; return (int) date_ici('j') . ' ' . $m[(int) date_ici('n') - 1] . ' ' . date_ici('Y'); }
 function succ_media_reader(string $dir): callable
 {
     return static function (string $fn) use ($dir): ?string { $p = $dir . '/' . $fn; return is_file($p) ? (string) file_get_contents($p) : null; };
@@ -1121,7 +1122,7 @@ function succ_reimport_preview(PDO $pdo, string $token, string $to): array
         foreach ($b['persons'] as $p) { $k = succ_fold_name((string) $p['first_name']) . '|' . succ_fold_name((string) $p['last_name']); if (isset($existing[$k]) && !str_starts_with($k, '|')) { $similar[] = succ_name($p); } }
     }
     $dead = null; foreach ($b['persons'] as $p) { if ((int) $p['id'] === (int) $b['case']['deceased_id']) { $dead = $p; } }
-    $closed = ''; foreach (array_reverse($b['journal']) as $j) { if (str_contains((string) $j['text'], '→ Clos')) { $closed = substr((string) $j['at'], 0, 10); break; } }
+    $closed = ''; foreach (array_reverse($b['journal']) as $j) { if (str_contains((string) $j['text'], '→ Clos')) { $closed = jour_note((string) $j['at']); break; } }
     return ['token' => $token, 'number' => (string) $b['case']['number'], 'title' => (string) $b['case']['title'], 'deceased' => $dead ? succ_name($dead) : '', 'closed' => $closed,
         'persons' => count($b['persons']), 'addresses' => !empty($b['addresses']), 'similar' => array_values(array_unique($similar)), 'media' => count($b['media'])];
 }

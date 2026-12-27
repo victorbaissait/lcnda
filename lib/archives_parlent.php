@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🗃 « Les archives qui parlent » : une ligne d'archive recopiée, ce qu'elle prouve, ce qu'elle ferme, où aller ensuite.
  * Le cœur est dans le navigateur (assets/js/app-archives-parlent-core.js + les lectures) ; ici : la revue de toute la base et les questions des
@@ -329,7 +330,7 @@ function apa_do(PDO $pdo, array $d): array
         if (!is_array($x)) { continue; } $c = apa_cid($x['c'] ?? ''); $k = apa_cid($x['k'] ?? '');
         if (!empty($R[$c]['f'][$k]['r']) && rgd_alive($pdo, $R[$c]['f'][$k]['r'])) { $out[] = ['c' => $c, 'k' => $k, 'already' => true, 'label' => (string) ($R[$c]['f'][$k]['r']['label'] ?? '')]; continue; }
         $it = apa_item($r, $x['it'] ?? null); foreach (['person_id', 'related_id'] as $p) { if (!empty($it[$p])) { $it[$p] = apa_personne($pdo, $it[$p]); } }
-        $got = rgd_apply($pdo, $it, $src); $R[$c]['f'][$k] = ['r' => $got, 'at' => date('Y-m-d H:i'), 'd' => $it['dest']]; unset($R[$c]['non']);
+        $got = rgd_apply($pdo, $it, $src); $R[$c]['f'][$k] = ['r' => $got, 'at' => date_ici('Y-m-d H:i'), 'd' => $it['dest']]; unset($R[$c]['non']);
         $out[] = ['c' => $c, 'k' => $k, 'already' => !empty($got['already']), 'label' => (string) $got['label'], 'person_id' => (int) $got['person_id'], 'open' => $got['open']];
     }
     $pdo->prepare('UPDATE archive_readings SET receipt_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([apa_enc($R, 4000000), (int) $r['id']]);
@@ -365,7 +366,7 @@ function apa_vu(PDO $pdo, array $d): array
     $or = static fn (string $a, string $b): string => ($x = apa_str($d[$a] ?? '', 300)) !== '' ? $x : apa_str($s[$b] ?? '', 300);
     $cote = $or('cote', 'cote'); $repo = $or('repository', 'arch'); if ($cote === '' && $repo === '') { $repo = $or('title', 'reg'); } if ($cote === '' && $repo === '') { throw new LcndaBadInput('Écris d’abord la cote ou le dépôt que tu as parcouru.'); }
     enqp_ensure($pdo); $n = (int) enqp_post($pdo, ['op' => 'save_negative', 'investigation_id' => $inv, 'repository' => $repo, 'cote' => $cote, 'year_from' => safe_int($d['year_from'] ?? 0), 'year_to' => safe_int($d['year_to'] ?? 0), 'note' => apa_str($d['note'] ?? '', 4000)])['id'];
-    $R[$c]['vu'] = 1; $R[$c]['f'][$k] = ['r' => ['label' => apa_t('Noté : cherché, rien trouvé'), 'person_id' => 0, 'neg' => $n], 'at' => date('Y-m-d H:i'), 'd' => 'vu'];
+    $R[$c]['vu'] = 1; $R[$c]['f'][$k] = ['r' => ['label' => apa_t('Noté : cherché, rien trouvé'), 'person_id' => 0, 'neg' => $n], 'at' => date_ici('Y-m-d H:i'), 'd' => 'vu'];
     $pdo->prepare('UPDATE archive_readings SET receipt_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([apa_enc($R, 4000000), (int) $r['id']]);
     return ['negative' => $n, 'row' => apa_rows($pdo, [apa_get($pdo, (int) $r['id'])])[0] ?? null];
 }

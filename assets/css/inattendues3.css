@@ -34,7 +34,7 @@
 .i3-chip { display: inline-block; border: 1.5px solid var(--ink, #111); padding: 1px 6px; margin: 2px 2px 0 0; font-size: .85rem; background: var(--i3-pale); }
 .i3-tabs, .i3-seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .i3-tab { border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); color: var(--ink, #111); padding: 6px 10px; font: inherit; font-weight: 700; cursor: pointer; border-radius: 0; min-height: 40px; }
-.i3-tab.is-on { background: var(--i3-shadow); color: #fff; box-shadow: 3px 3px 0 var(--ink, #111); }
+.i3-tab.is-on { background: var(--i3-shadow); color: var(--on-blue-bright, #fff); box-shadow: 3px 3px 0 var(--ink, #111); }
 .i3-tab small { font-weight: 800; }
 .i3-phs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .i3-ph { position: relative; margin: 0; }

@@ -101,7 +101,7 @@
 :root[data-theme="dark"] .h-tx-better{background:#24272c;border-color:#3a3f46;box-shadow:0 12px 32px rgba(0,0,0,.6)}
 :root[data-theme="dark"] .h-tx-better h4,:root[data-theme="dark"] .h-tx-better .h-tx-recipe small{color:#a1a1a6}
 /* 🔴 7 (audit) : la recette choisie (fond bleu) : sa description en clair */
-.h-tx-better .h-tx-recipe:is(.is-active,[aria-pressed=true]) small,:root[data-theme="dark"] .h-tx-better .h-tx-recipe:is(.is-active,[aria-pressed=true]) small{color:rgba(255,255,255,.85)}
+.h-tx-better .h-tx-recipe:is(.is-active,[aria-pressed=true]) small,:root[data-theme="dark"] .h-tx-better .h-tx-recipe:is(.is-active,[aria-pressed=true]) small{color:inherit;opacity:.85}
 :root[data-theme="dark"] .h-tx-better .h-tx-allt{border-color:#3a3f46}
 :root[data-theme="dark"] .h-tx-readpanel{background:#24272c;border-color:#3a3f46;box-shadow:0 12px 32px rgba(0,0,0,.6)}
 :root[data-theme="dark"] .h-tx-tools .h-tx-readpanel .h-tx-readopt{background:none}

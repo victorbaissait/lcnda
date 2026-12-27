@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🌐 Mon site web (Listes → 🛠️ Outils de modification → « 🌐 Mon site web » ; interface : assets/js/heritage-site-web*.js,
@@ -550,7 +551,7 @@ function save_website_version(PDO $pdo, array $data): array
     [$clean] = website_check($data['data'] ?? null);
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false || strlen($json) > SITE_MAX) { throw new LcndaBadInput('Version trop lourde.'); }
-    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: (empty($data['auto']) ? 'Version du ' . date('d/m/Y à H:i') : 'Enregistrement automatique');
+    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: (empty($data['auto']) ? 'Version du ' . date_ici('d/m/Y à H:i') : 'Enregistrement automatique');
     [$keepId, $keepAt] = versions_keep_identity($pdo, 'website_versions', $data);
     $pdo->prepare('INSERT INTO website_versions(id, site_id, label, data_json, auto, created_at) VALUES(?,?,?,?,?,COALESCE(?,CURRENT_TIMESTAMP))')->execute([$keepId, $siteId, $label, $json, empty($data['auto']) ? 0 : 1, $keepAt]);
     $vid = (int) $pdo->lastInsertId();
@@ -1499,7 +1500,7 @@ function website_readme(array $site, array $files, bool $live, array $sum = []):
             'Tu peux aussi le publier depuis LCNDA : Mon site web → 📤 Publier (Netlify, GitHub Pages ou FTP sécurisé).',
         ]],
     ];
-    $date = date('d/m/Y');
+    $date = date_ici('d/m/Y');
     $txt = "« {$title} » — site fait avec LCNDA ({$date})\r\n";
     $htm = '';
     foreach ($parts as [$h, $lines]) {
@@ -1763,7 +1764,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
         if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de préparer le fichier.'); }
         foreach ($b['files'] as $path => $bytes) { $zip->addFromString($path, $bytes); }
         $zip->close();
-        $name = website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . date('Y-m-d') . '.zip'; // nom-du-site-AAAA-MM-JJ.zip
+        $name = website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . date_ici('Y-m-d') . '.zip'; // nom-du-site-AAAA-MM-JJ.zip
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $name . '"');
         header('Content-Length: ' . filesize($tmp));

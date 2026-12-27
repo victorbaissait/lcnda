@@ -49,7 +49,7 @@
     /** un ensemble (tableau) avec sa source : les critères de la recherche */
     function setOf(cfg, rows, columns = cfg.columns, title = cfg.title) {
         return {kind: 'set', title: `${title} — ${rows.length === 1 ? T('1 ligne') : T('{n} lignes', {n: rows.length.toLocaleString('fr-FR')})}`, value: '',
-            data: {icon: '🔎', columns, rows, criteria: cfg.criteria || '', source: `${T('Recherche')} · ${cfg.criteria || title}`, url: '', taken: new Date().toISOString().slice(0, 10)},
+            data: {icon: '🔎', columns, rows, criteria: cfg.criteria || '', source: `${T('Recherche')} · ${cfg.criteria || title}`, url: '', taken: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)},
             origin: {kind: 'research', label: `${T('Recherche')} · ${cfg.criteria || title}`, url: ''}};
     }
     function blockOf(cfg, set) {

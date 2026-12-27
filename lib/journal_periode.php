@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🗓 Ce qui a changé entre deux dates (maquette docs/design/ce-qui-manque.html, « Garder et transmettre ») : le Journal des
@@ -50,7 +51,7 @@ function jp_date(string $v, string $fallback): string
 
 function jp_changes(PDO $pdo, array $q): array
 {
-    $to = jp_date((string) ($q['to'] ?? ''), date('Y-m-d'));
+    $to = jp_date((string) ($q['to'] ?? ''), date_ici('Y-m-d'));
     $from = jp_date((string) ($q['from'] ?? ''), date('Y-m-d', strtotime($to . ' -30 days')));
     if ($from > $to) { [$from, $to] = [$to, $from]; }
     $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);

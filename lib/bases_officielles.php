@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🎖️ Morts pour la France 1914–1918 et 🏅 Légion d'honneur (base Léonore) : deux bases à télécharger une fois
  * (Réglages → 🎖️ Bases officielles, assets/js/heritage-bases-officielles.js), puis lues sans Internet.
@@ -240,7 +241,7 @@ function bo_add(PDO $pdo, array $d): array
     $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$pid]); $P = $s->fetch(PDO::FETCH_ASSOC) ?: [];
     $who = trim(mb_strtoupper((string) $r['nom']) . ' ' . $r['prenoms']);
     $born = trim(($r['naiss'] !== '' ? bo_date_fr($r['naiss']) : '') . ($r['lieu'] !== '' ? ' ' . i18n_t('à {l}', ['l' => $r['lieu'] . ($r['dep'] !== '' ? ' (' . $r['dep'] . ')' : '')]) : ''));
-    $lines = [i18n_t('Trouvé dans « {base} » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['base' => BO_KINDS[$kind][0], 'date' => date('d/m/Y'), 'name' => trim((string) ($P['first_name'] ?? '') . ' ' . mb_strtoupper((string) ($P['last_name'] ?? '')))])];
+    $lines = [i18n_t('Trouvé dans « {base} » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['base' => BO_KINDS[$kind][0], 'date' => date_ici('d/m/Y'), 'name' => trim((string) ($P['first_name'] ?? '') . ' ' . mb_strtoupper((string) ($P['last_name'] ?? '')))])];
     $lines[] = $who . ($born !== '' ? ', ' . i18n_t('né(e) {b}', ['b' => $born]) : '');
     if ($r['deces'] !== '') { $lines[] = i18n_t('Mort(e) le {d}{l}', ['d' => bo_date_fr($r['deces']), 'l' => $r['lieu_deces'] !== '' ? ' ' . i18n_t('à {l}', ['l' => $r['lieu_deces']]) : '']); }
     if ($r['grade'] !== '' || $r['unite'] !== '') { $lines[] = trim($r['grade'] . ($r['grade'] !== '' && $r['unite'] !== '' ? ', ' : '') . $r['unite']); }

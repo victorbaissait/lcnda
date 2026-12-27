@@ -846,7 +846,7 @@
     ext.dashboard.long_goals={
         load:()=>dashApi('goals'),
         render:(index,widget,span,d)=>{
-            const goals=Array.isArray(widget.config?.goals)?widget.config.goals:[],vals=d?.values||{},K=Object.fromEntries(GOAL_KINDS()),today=new Date().toISOString().slice(0,10),ro=kiosk();
+            const goals=Array.isArray(widget.config?.goals)?widget.config.goals:[],vals=d?.values||{},K=Object.fromEntries(GOAL_KINDS()),today=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),ro=kiosk();
             const rows=goals.map((g,i)=>{const v=Number(vals[g.kind]||0),[pct,word,col]=goalState(v,g),late=g.due&&g.due<today&&pct<100;
                 return `<li class="lg-row" data-lg-row="${i}"><div class="lg-top"><b>${escapeHtml(g.label||`${nf(g.target)} ${K[g.kind]||g.kind}`)}</b>${UI().badge?UI().badge(word,col):`<span>${escapeHtml(word)}</span>`}${late?` <span class="lg-late">${escapeHtml(i18n('date dépassée'))}</span>`:''}${ro?'':`<button type="button" class="icon-action" data-lg-more="${i}" title="${escapeHtml(i18n('Plus d’actions'))}" aria-label="${escapeHtml(i18n('Plus d’actions'))}">⋯</button>`}</div>
                     <div class="lg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
@@ -879,7 +879,7 @@
     };
     function bindPlusWidgets(ws){
         ws.querySelectorAll('[data-lg-add]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const t=Number(f.elements.target.value);if(!(t>0))return UI().fail?.(f.elements.target,i18n('Un nombre plus grand que zéro.'));
-            const g={kind:f.elements.kind.value,target:t,due:f.elements.due.value||'',created:new Date().toISOString().slice(0,10)};saveGoals(f.dataset.lgAdd,goals=>goals.push(g),i18n('Objectif ajouté.'));}));
+            const g={kind:f.elements.kind.value,target:t,due:f.elements.due.value||'',created:new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};saveGoals(f.dataset.lgAdd,goals=>goals.push(g),i18n('Objectif ajouté.'));}));
         ws.querySelectorAll('[data-lg-more]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const box=b.closest('[data-lg-box]'),wid=box.dataset.lgBox,i=Number(b.dataset.lgMore);
             const s=dashboardBlockSettings(),g=(s.widgets.find(x=>x.id===wid)?.config?.goals||[])[i];if(!g)return;
             UI().menuAt?.(b,[{icon:g.paused?'▶':'⏸',label:g.paused?i18n('Reprendre'):i18n('Mettre en pause'),run:()=>saveGoals(wid,goals=>{goals[i]={...goals[i],paused:!goals[i].paused};},g.paused?i18n('Objectif repris.'):i18n('Objectif en pause.'))},

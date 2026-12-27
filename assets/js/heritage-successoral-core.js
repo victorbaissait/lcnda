@@ -794,7 +794,7 @@
     /** l'état de contact d'un héritier dans un dossier : {state, at} (D.contact, lu dans succ_case_persons) */
     const contactOf = (D, id) => { const c = D?.contact?.[id] || D?.contact?.[String(id)] || null; return {state: CONTACT_STATES.includes(c?.state) ? c.state : '', at: String(c?.at || '')}; };
     /** introuvable depuis plus d'un an (365 jours) : suggérer la présomption d'absence (❔ Absent ou disparu) */
-    function contactStale(c, today = new Date().toISOString().slice(0, 10)) {
+    function contactStale(c, today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)) {
         if (c?.state !== 'introuvable') return false;
         const a = dayNum(String(c.at || '').slice(0, 10)), b = dayNum(String(today).slice(0, 10));
         return a != null && b != null && b - a > 365;

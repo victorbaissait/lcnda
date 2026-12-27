@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * A 🏛 Études de notaire (maquette docs/design/complements-existants.html, partie A). Une étude n'est pas une nouvelle sorte de
@@ -62,7 +63,7 @@ function etude_delay(array $rows, array $set): array
 function etude_waiting(array $r, array $delay): ?array
 {
     if ((string) $r['statut'] === 'reponse_recue' || (string) ($r['recu_le'] ?? '') !== '' || !compl_date_ok(substr((string) $r['date_envoi'], 0, 10))) { return null; }
-    $wait = (int) floor((strtotime(date('Y-m-d')) - strtotime(substr((string) $r['date_envoi'], 0, 10))) / 86400);
+    $wait = (int) floor((strtotime(date_ici('Y-m-d')) - strtotime(substr((string) $r['date_envoi'], 0, 10))) / 86400);
     if ($wait < 0) { return null; }
     $level = '';
     if ($delay['days'] !== null && $delay['days'] > 0) { $level = $wait > 2 * $delay['days'] ? 'red' : ($wait > $delay['days'] ? 'yellow' : ''); }
@@ -252,7 +253,7 @@ function etude_courrier_recu(PDO $pdo, array $d): array
     $id = safe_int($d['id'] ?? 0);
     $s = $pdo->prepare('SELECT id, statut, recu_le, relance_date FROM courriers WHERE id=?'); $s->execute([$id]);
     $old = $s->fetch(PDO::FETCH_ASSOC); if (!$old) { throw new RuntimeException('Courrier introuvable.'); }
-    $day = array_key_exists('recu_le', $d) ? compl_txt($d['recu_le'], 10) : date('Y-m-d');
+    $day = array_key_exists('recu_le', $d) ? compl_txt($d['recu_le'], 10) : date_ici('Y-m-d');
     if ($day !== '' && !compl_date_ok($day)) { throw new LcndaBadInput('Date incorrecte.'); }
     if (!empty($d['undo']) && is_array($d['prev'] ?? null)) {
         $st = in_array($d['prev']['statut'] ?? '', ['envoye', 'en_attente', 'reponse_recue'], true) ? $d['prev']['statut'] : 'en_attente';

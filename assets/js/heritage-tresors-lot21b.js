@@ -22,7 +22,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const ro = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!window.LCNDA_GUEST;
     const kiosk = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST;
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const dist = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lng - a.lng), h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
     /** un trésor gardé dans tresor_items : la liste, le formulaire (sauf en consultation), ↶ Annuler à la suppression */
     const notInKiosk = (host, T) => { H().injectCss(); host.innerHTML = T.empty(i18n('Pas en mode consultation : ce trésor parle des enfants d’aujourd’hui ou de secrets.'), {icon: '🔒'}); };

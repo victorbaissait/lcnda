@@ -519,7 +519,7 @@
         }
         const cell = v => (A().csvCell ? A().csvCell(v, {sep: ';'}) : `"${String(v ?? '').replace(/"/g, '""')}"`);
         files.push({name: 'documents.csv', data: new TextEncoder().encode('﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n'))});
-        const a = document.createElement('a'); a.href = URL.createObjectURL(zipBlob(files)); a.download = `documents-${new Date().toISOString().slice(0, 10)}.zip`;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(zipBlob(files)); a.download = `documents-${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}.zip`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         A().toast(T('{n} dans le ZIP.', {n: plural(files.length - 1, 'fichier')}), 'success');
     }

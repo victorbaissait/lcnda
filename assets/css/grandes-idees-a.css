@@ -9,7 +9,7 @@
 .gia-lead { max-width: 75ch; }
 .gia-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .gia-tab { border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); color: var(--ink, #111); padding: 7px 11px; font: inherit; font-weight: 800; cursor: pointer; border-radius: 0; min-height: 40px; }
-.gia-tab[aria-selected="true"] { background: var(--gia-shadow); color: #fff; box-shadow: 3px 3px 0 var(--ink, #111); }
+.gia-tab[aria-selected="true"] { background: var(--gia-shadow); color: var(--on-blue-bright, #fff); box-shadow: 3px 3px 0 var(--ink, #111); }
 .gia-tab:focus-visible, .gia-radio input:focus-visible, .gia-check input:focus-visible { outline: 3px solid var(--gia-shadow); outline-offset: 2px; }
 .gia-panel { border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); box-shadow: 5px 5px 0 var(--gia-shadow); padding: 12px 14px; margin: 0 0 16px; border-radius: 0; }
 .gia-panel h3 { margin: 6px 0 8px; }

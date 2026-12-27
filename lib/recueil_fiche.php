@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🏛 La fiche d'identité d'un recueil (maquette docs/design/registres-etat-fonds.html, partie 5) :
@@ -110,7 +111,7 @@ function recueil_fiche_years_kinds(PDO $pdo, array $r): array
  */
 function recueil_communicability(PDO $pdo, array $r): array
 {
-    $mode = (string) ($r['comm_mode'] ?? ''); $now = (int) date('Y');
+    $mode = (string) ($r['comm_mode'] ?? ''); $now = (int) date_ici('Y');
     if ($mode === 'libre') { return ['state' => 'free', 'mode' => 'libre', 'until' => '', 'why' => 'choisi', 'delay' => 0]; }
     if ($mode === 'autorisation') { return ['state' => 'authorization', 'mode' => 'autorisation', 'until' => '', 'why' => 'choisi', 'delay' => 0]; }
     if ($mode === 'reserve') { $u = (int) ($r['comm_until'] ?? 0); return ['state' => $u && $u <= $now ? 'free' : 'reserved', 'mode' => 'reserve', 'until' => $u ? (string) $u : '', 'why' => 'choisi', 'delay' => 0]; }

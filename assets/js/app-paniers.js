@@ -538,7 +538,7 @@
     }
     async function historyDlg(b) {
         const r = await api('cx_basket', {basket_id: b.id, log: 1}); const log = r.log || [];
-        await dlg({title: T('↶ Historique de « {n} »', {n: b.name}), body: log.length ? `<ul class="pn-shl">${log.map(l => `<li><span class="pn-t">${esc(l.label)}<small>${esc(String(l.created_at).slice(0, 16).replace('T', ' '))}</small></span>${Number(l.can_undo) ? `<button type="button" class="pn-b is-ter is-sm" data-pn-undo="${l.id}">↶ ${esc(T('Défaire'))}</button>` : ''}</li>`).join('')}</ul>` : `<p>${esc(T('Rien encore.'))}</p>`,
+        await dlg({title: T('↶ Historique de « {n} »', {n: b.name}), body: log.length ? `<ul class="pn-shl">${log.map(l => `<li><span class="pn-t">${esc(l.label)}<small>${esc(window.LCNDA_I18N.heureIci(l.created_at))}</small></span>${Number(l.can_undo) ? `<button type="button" class="pn-b is-ter is-sm" data-pn-undo="${l.id}">↶ ${esc(T('Défaire'))}</button>` : ''}</li>`).join('')}</ul>` : `<p>${esc(T('Rien encore.'))}</p>`,
             bindIt: d => d.querySelectorAll('[data-pn-undo]').forEach(btn => btn.addEventListener('click', async () => { try { await post('pn_undo', {log_id: btn.dataset.pnUndo}); btn.closest('li').classList.add('is-undone'); btn.remove(); await refresh(); toast(T('↶ Défait')); } catch (e) { toast(e.message, 'error'); } }))});
     }
     async function missingDlg(b) {
@@ -837,7 +837,7 @@
         const r = await post('basket_add', {basket_id: to, items});
         await post('pn_log', {basket_id: to, label: T('{n} ajoutés par la recherche « {q} » ({s} déjà dedans)', {n: r.ids.length, q: s.q.slice(0, 80), s: r.skipped}), undo: {op: 'basket_remove', body: {ids: r.ids}}});
         if (s.target && !bOf(to).query) await post('pn_meta', {basket_id: to, query: queryOf(s.und)});
-        if (bOf(to)?.live) await post('pn_meta', {basket_id: to, live: {...bOf(to).live, news: [], last: new Date().toISOString().slice(0, 10)}});
+        if (bOf(to)?.live) await post('pn_meta', {basket_id: to, live: {...bOf(to).live, news: [], last: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}});
         select('b', to); await refresh();
         undoToast(T('{n} ajoutés dans « {b} » ({s} déjà dedans, sautés)', {n: r.ids.length, b: bOf(to)?.name || '', s: r.skipped}), {undo: async () => { await post('basket_remove', {ids: r.ids}); await refresh(); }});
     }
@@ -850,7 +850,7 @@
         st.s = {q: b.query.text, groups: [], miss: [], target: b.id};
         try { const u = C().parseSmart(b.query.text); Object.assign(u, b.query.und || {}); await resolve(u); await collect(u); } catch (_) { st.s = keepS; return; }
         const news = keptItems(); st.s = keepS; st.view = keepV;
-        const L = {...(b.live || {mode: 'ask'}), last: new Date().toISOString().slice(0, 10)};
+        const L = {...(b.live || {mode: 'ask'}), last: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
         if ((L.mode || 'ask') === 'auto' && news.length) {
             const r = await post('basket_add', {basket_id: b.id, items: news});
             await post('pn_log', {basket_id: b.id, label: T('🔄 {n} nouveautés ajoutées toutes seules', {n: r.ids.length}), undo: {op: 'basket_remove', body: {ids: r.ids}}});
@@ -936,7 +936,7 @@
                 if (a === 'sort') return sortMenu(b, t);
                 if (a === 'sort-main') return meta(b, {sort: {...C().normSort(b.sort), k: 'main', then: ''}});
                 if (a === 'redo') return redo(b);
-                if (a === 'live-on') return metaUndo(b, {live: {mode: 'ask', news: [], last: new Date().toISOString().slice(0, 10)}}, T('🔄 Panier vivant : il refait sa recherche chaque semaine'));
+                if (a === 'live-on') return metaUndo(b, {live: {mode: 'ask', news: [], last: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}}, T('🔄 Panier vivant : il refait sa recherche chaque semaine'));
                 if (a === 'live-off') return metaUndo(b, {live: null}, T('Panier vivant arrêté (il garde sa recherche)'));
                 if (a === 'live-run') return liveRun(b);
                 if (a === 'news-ok') return newsDecide(b, true);

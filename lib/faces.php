@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🏷️ Qui est qui ? — reconnaissance des visages, en local (interface : assets/js/heritage-faces.js). Le navigateur repère
@@ -62,7 +63,7 @@ function faces_index(PDO $pdo): array
         $dir = str_contains((string) $m['filename'], '/') ? mb_substr(dirname((string) $m['filename']), 0, 80) : '';
         $out[] = ['id' => $id, 'filename' => $m['filename'], 'thumbnail' => $m['thumbnail'], 'title' => $m['title'],
             'scanned' => $m['scanned_faces'] !== null && !$skip, 'faces' => (int) ($m['scanned_faces'] ?? 0), 'skipped' => $skip ? mb_substr(substr($model, 5), 0, 80) : '',
-            'year' => $year, 'added' => substr((string) $m['created_at'], 0, 10), 'portrait' => (int) $m['is_person_photo'] === 1 || isset($portraits[$id]),
+            'year' => $year, 'added' => jour_note((string) $m['created_at']), 'portrait' => (int) $m['is_person_photo'] === 1 || isset($portraits[$id]),
             'tagged' => $tagged[$id] ?? 0, 'people' => $people[$id] ?? [], 'labels' => $labels[$id] ?? [], 'albums' => array_values(array_filter(array_merge($albums[$id] ?? [], $dir !== '' ? [$dir] : [])))];
     }
     $prints = !$ready ? [] : $pdo->query("SELECT f.id, f.media_id, f.x, f.y, f.w, f.h, f.score, f.descriptor, f.status, f.tag_id, t.person_id, t.confidence,

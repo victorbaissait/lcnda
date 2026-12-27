@@ -25,7 +25,7 @@
     const toast = (m, k) => A()?.toast?.(m, k);
     const undoToast = (m, o) => (A()?.undoToast ? A().undoToast(m, o) : toast(m));
     const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const base = () => location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
     const I36 = ext.idees36c = ext.idees36c || {};
 

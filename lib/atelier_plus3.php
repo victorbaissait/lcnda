@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 📜 Atelier de transcription, outils en plus (3) — le côté serveur (heritage-atelier-plus3.js).
  *   GET  api.php?action=atelier_plus3&op=…        doubts · word_thumb · twins · privacy · people_info
@@ -337,7 +338,7 @@ function txp3_privacy(PDO $pdo, int $actId): array
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { if ($r['l'] === 'living') { $living = true; } if ((int) $r['p'] === 1) { $priv = true; } }
     }
     require_once __DIR__ . '/atelier_plus2.php';
-    $recent = txp2_recent($a, (int) date('Y'));
+    $recent = txp2_recent($a, (int) date_ici('Y'));
     return ['living' => $living, 'confidential' => $priv || $recent, 'recent' => $recent];
 }
 

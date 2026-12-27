@@ -184,7 +184,7 @@
     };
     CP.cmd['loan-next'] = async b => { const {st, it} = itemOf(b); if (!it || CP.ro(st)) return; const i = Number(b.dataset.i), r = loansOf(it)[i]; if (!r) return;
         const k = stepIdx(r.step), next = STEPS[k + 1]?.[0]; if (!next) return;
-        const go = async back => CP.change(it, d => { const l = arr(d.loans).map(x => ({...x})); const x = l[i]; x.step = next; const today = new Date().toISOString().slice(0, 10);
+        const go = async back => CP.change(it, d => { const l = arr(d.loans).map(x => ({...x})); const x = l[i]; x.step = next; const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             if (next === 'left') { x.prev_status = d.status || ''; d.status = 'prete'; if (x.state_out) d.states = [...arr(d.states), {date: today, state: `${T('Constat au départ')} (${x.borrower}) : ${x.state_out}`, by: '', doc: ''}]; }
             if (next === 'back') { if (x.prev_status) d.status = x.prev_status; else if (d.status === 'prete') d.status = 'famille'; x.state_back = back || ''; x.back_on = today; if (back) d.states = [...arr(d.states), {date: today, state: `${T('Constat au retour')} (${x.borrower}) : ${back}`, by: '', doc: ''}]; }
             d.loans = l; }, next === 'left' ? T('Partie : la fiche est « Prêtée ».') : next === 'back' ? T('Revenue : le statut d’avant est remis, le constat est dans « États et restaurations ».') : T('Étape notée.'));
@@ -370,7 +370,7 @@
         const st = dlgStore(b), a = st?.get(Number(b.dataset.id)); if (!a) return;
         const go = async o => { const ma = mediaOf(a), mb = mediaOf(o); if (!ma || !mb) return toast(T('Il faut une photo (dans les médias) sur les deux fiches.'), 'error');
             ext.openPhotoCompare?.({a: ma, b: mb});
-            if (CP.ro(st)) return; const at = new Date().toISOString().slice(0, 10);
+            if (CP.ro(st)) return; const at = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             for (const [x, y] of [[a, o], [o, a]]) { const d = JSON.parse(JSON.stringify(x.data || {})); if (arr(d.compared).some(c => U()?.ref?.(c.w)?.iid === y.id)) continue; d.compared = [...arr(d.compared), {w: {iid: y.id, title: y.title, kind: 'work'}, at}]; try { await CP.saveData(x, d); } catch (_) {} } };
         if (b.dataset.b) return go(st.get(Number(b.dataset.b)));
         const others = works(st).filter(o => o.id !== a.id && mediaOf(o)); if (!others.length) return toast(T('Aucune autre œuvre avec une photo.'), 'error');

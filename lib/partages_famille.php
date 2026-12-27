@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 📥 « Ce qu'on m'a partagé » sur le site familial (famille.php) : les 🧺 paniers envoyés à un compte (✉ « Envoyer à un compte du
@@ -105,8 +106,8 @@ function pf_sent(PDO $pdo, array $d): array
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $b = json_decode((string) $r['body'], true);
         $st = (int) $r['dismissed_ts'] ? 'retire' : ((int) $r['read_ts'] ? 'lu' : 'envoye');
-        $out[] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'account' => (string) $r['account'], 'at' => (string) $r['created_at'], 'status' => $st,
-            'read' => (int) $r['read_ts'] ? date('Y-m-d H:i', (int) $r['read_ts']) : '', 'n' => is_array($b['items'] ?? null) ? count($b['items']) : 0];
+        $out[] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'account' => (string) $r['account'], 'at' => date_ici('Y-m-d H:i', (int) strtotime($r['created_at'] . ' UTC')), 'status' => $st,
+            'read' => (int) $r['read_ts'] ? date_ici('Y-m-d H:i', (int) $r['read_ts']) : '', 'n' => is_array($b['items'] ?? null) ? count($b['items']) : 0];
     }
     return ['sent' => $out];
 }
@@ -149,7 +150,7 @@ function pf_guest_baskets(PDO $pdo, array $a): array
         }
         $name = (string) $r['name'];
         if (dplus_names_hit($name, $names)) { $name = 'Panier partagé'; }
-        $out[] = ['id' => (int) $r['id'], 'name' => $name, 'icon' => mb_substr((string) ($b['icon'] ?? ''), 0, 16), 'at' => (string) $r['created_at'],
+        $out[] = ['id' => (int) $r['id'], 'name' => $name, 'icon' => mb_substr((string) ($b['icon'] ?? ''), 0, 16), 'at' => date_ici('Y-m-d H:i', (int) strtotime($r['created_at'] . ' UTC')),
             'new' => !(int) $r['read_ts'], 'items' => $items, 'hidden' => $dropped];
     }
     return $out;

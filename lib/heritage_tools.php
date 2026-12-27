@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Outils de recherche et de partage (structure n°10, lib/migrations.php) :
@@ -24,7 +25,7 @@ function sealed_letter_media_ids(PDO $pdo): array
     $memo = [];
     if (!$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tresor_items'")->fetchColumn()) { return $memo; }
     $st = $pdo->prepare("SELECT data_json FROM main.tresor_items WHERE kind='letter' AND open_at<>'' AND open_at>?"); // main : une vue qui cache la lettre (écrite à une personne vivante, à un lieu confidentiel) ferait réapparaître ses photos
-    $st->execute([date('Y-m-d')]);
+    $st->execute([date_ici('Y-m-d')]);
     foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $j) {
         $d = json_decode((string) $j, true);
         foreach ((array) ($d['media'] ?? []) as $m) { $id = (int) (is_array($m) ? ($m['id'] ?? 0) : $m); if ($id > 0) { $memo[$id] = true; } }
@@ -311,7 +312,7 @@ function scan_inbox_run(PDO $pdo): never
             if (in_array($f['ext'], ['heic', 'heif'], true)) { require_once __DIR__ . '/photo_originaux.php'; po_keep($pdo, $f['path'], $file, 'heic', $f['name'], 'heic'); }
             $title = pathinfo($f['name'], PATHINFO_FILENAME);
             $pdo->prepare('INSERT INTO media(title, media_type, filename, thumbnail, description) VALUES(?,?,?,?,?)')
-                ->execute([$title, $type, $file, $type === 'image' ? $file : '', 'Arrivé par le dossier Scans le ' . date('d/m/Y à H:i') . ' (' . $f['name'] . ')']);
+                ->execute([$title, $type, $file, $type === 'image' ? $file : '', 'Arrivé par le dossier Scans le ' . date_ici('d/m/Y à H:i') . ' (' . $f['name'] . ')']);
             $mediaId = (int) $pdo->lastInsertId();
             $pdo->prepare('INSERT OR REPLACE INTO scan_inbox_files(hash, filename, media_id) VALUES(?,?,?)')->execute([$f['hash'], $f['name'], $mediaId]);
             if (!empty($s['move_imported'])) {
@@ -861,7 +862,7 @@ function sync_export(PDO $pdo): never
     if (!$changes) { json_response(['error' => 'Aucune modification depuis le dernier paquet.'], 422); }
     $package = sync_build_package($pdo, $changes);
     header('Content-Type: application/json; charset=utf-8');
-    header('Content-Disposition: attachment; filename="lcnda-modifications-' . preg_replace('/[^a-z0-9]+/i', '-', ascii_fold($s['author'] ?: 'paquet')) . '-' . date('Ymd-His') . '.lcnda-changes.json"');
+    header('Content-Disposition: attachment; filename="lcnda-modifications-' . preg_replace('/[^a-z0-9]+/i', '-', ascii_fold($s['author'] ?: 'paquet')) . '-' . date_ici('Ymd-His') . '.lcnda-changes.json"');
     echo json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }

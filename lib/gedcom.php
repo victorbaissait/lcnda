@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 require_once __DIR__ . '/gedcom_brut.php'; // 🔁 aller-retour : les structures des autres logiciels gardées entières et rendues à l'export
 
@@ -477,7 +478,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     $ancestry = function_exists('echanges_ancestry') && echanges_ancestry();
     if ($ancestry) { $geneanet = true; }
     if ($geneanet) { $version = '5.5.1'; }
-    $filename = 'genealogie-' . ($ancestry ? 'ancestry-' : ($geneanet ? 'geneanet-' : '')) . (($_GET['branch_mode'] ?? '') !== '' ? 'branche-' : '') . date('Ymd-His') . '.ged';
+    $filename = 'genealogie-' . ($ancestry ? 'ancestry-' : ($geneanet ? 'geneanet-' : '')) . (($_GET['branch_mode'] ?? '') !== '' ? 'branche-' : '') . date_ici('Ymd-His') . '.ged';
     if ($sink === null) {
         header('Content-Type: text/plain; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
@@ -896,7 +897,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     $line(2, 'VERS', $version === '7' ? '7.0' : '5.5.1');
     if ($version !== '7') { $line(2, 'FORM', 'LINEAGE-LINKED'); $line(1, 'CHAR', 'UTF-8'); }
     $line(1, 'LANG', $version === '7' ? 'fr' : 'French');
-    $line(1, 'DATE', strtoupper(date('j M Y')));
+    $line(1, 'DATE', strtoupper(date_ici('j M Y')));
     $line(1, 'PLAC');
     $line(2, 'FORM', $ancestry ? 'City, County, State, Country' : ($geneanet ? 'Town, Area code, County, Region, Country' : GEDCOM_PLACE_FORM));
     if ($version !== '7') { $line(1, 'SUBM', '@U1@'); } // obligatoire en 5.5.1 (l'enregistrement est écrit à la fin)

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🎨 Catalogue raisonné, en plus (maquette docs/design/catalogue-raisonne-plus.html, interface assets/js/heritage-catalogue-plus*.js).
@@ -220,7 +221,7 @@ function catplus_biblio(PDO $pdo, int $pid): array
 function catplus_loans_due(PDO $pdo): array
 {
     art_ensure($pdo);
-    $out = []; $today = date('Y-m-d'); $soon = date('Y-m-d', strtotime('+14 days'));
+    $out = []; $today = date_ici('Y-m-d'); $soon = date_ici('Y-m-d', strtotime('+14 days'));
     $rows = $pdo->query("SELECT i.id, i.person_id, i.title, i.data, a.first_name, a.last_name FROM items i JOIN persons a ON a.id=i.person_id WHERE i.type_key='work' AND i.data LIKE '%\"loans\"%'" . catplus_hide_sql('a') . ' LIMIT 5000')->fetchAll(PDO::FETCH_ASSOC);
     foreach ($rows as $r) {
         $d = json_decode((string) $r['data'], true) ?: [];
@@ -276,7 +277,7 @@ function catplus_notes_set(PDO $pdo, array $d): array
     foreach (array_slice(is_array($d['skipped'] ?? null) ? $d['skipped'] : [], 0, 2000) as $x) {
         if (!is_array($x)) { continue; }
         $n = mb_substr(trim(scalar_text($x['n'] ?? '', 'n')), 0, 40);
-        if ($n !== '') { $skipped[] = ['n' => $n, 'at' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($x['at'] ?? '')) ? (string) $x['at'] : date('Y-m-d')]; }
+        if ($n !== '') { $skipped[] = ['n' => $n, 'at' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($x['at'] ?? '')) ? (string) $x['at'] : date_ici('Y-m-d')]; }
     }
     $diff = [];
     foreach (array_slice(is_array($d['different'] ?? null) ? $d['different'] : [], 0, 5000) as $x) { if (is_string($x) && preg_match('/^\d{1,12}-\d{1,12}$/', $x)) { $diff[] = $x; } }

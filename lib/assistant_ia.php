@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🤖 L'assistant IA (maquette validée : docs/design/assistant-ia.html ; écran : assets/js/heritage-assistant-ia.js).
@@ -423,7 +424,7 @@ function aia_gaps(PDO $pdo, int $id): array
     };
     if (!$has(['BIRT', 'BAPM', 'CHR'])) { $add('birth', i18n_t('naissance manquante'), i18n_t('aucune naissance ni baptême'), $first ? $first - 30 : null, $first ? $first - 15 : null); }
     elseif ($bvers) { $add('birth', i18n_t('naissance « vers »'), i18n_t('la date n’est qu’approchée'), $by ? $by - 3 : null, $by ? $by + 3 : null); }
-    if (!$has(['DEAT', 'BURI', 'CREM'])) { $from = $last ?? ($by ? $by + 30 : null); $add('death', i18n_t('décès manquant'), $last ? i18n_t('dernière trace en {y}', ['y' => $last]) : i18n_t('aucune date'), $from, $from ? min((int) date('Y'), ($by ?? $from) + 95) : null); }
+    if (!$has(['DEAT', 'BURI', 'CREM'])) { $from = $last ?? ($by ? $by + 30 : null); $add('death', i18n_t('décès manquant'), $last ? i18n_t('dernière trace en {y}', ['y' => $last]) : i18n_t('aucune date'), $from, $from ? min((int) date_ici('Y'), ($by ?? $from) + 95) : null); }
     if (!aia_parents($pdo, $id)) { $add('parents', i18n_t('parents inconnus'), i18n_t('aucun parent relié'), $by ? $by - 1 : null, $by ? $by + 1 : null); }
     [$sp] = aia_spouses_children($pdo, $id);
     if ($sp && !$has(['MARR'])) { $add('marriage', i18n_t('mariage sans date'), i18n_t('un conjoint, mais pas de mariage'), $by ? $by + 18 : null, $by ? $by + 40 : null); }
@@ -500,7 +501,7 @@ function aia_proposal_summary(PDO $pdo, array $p): string
 /** « voici exactement ce qui sera écrit » : les lignes montrées avant d'accepter */
 function aia_proposal_lines(PDO $pdo, array $p): array
 {
-    $f = $p['fields']; $today = date('d/m/Y');
+    $f = $p['fields']; $today = date_ici('d/m/Y');
     $mark = i18n_t('Proposé par l’assistant IA le {d} : {r}', ['d' => $today, 'r' => $p['raison'] !== '' ? $p['raison'] : i18n_t('à vérifier')]);
     return match ($p['quoi']) {
         'evenement' => [['📅', aia_event_label($pdo, $f['evenement']) . ' : ' . trim($f['date'] . ($f['lieu'] !== '' ? ', ' . $f['lieu'] : '')) . ' — ' . i18n_t('à vérifier')], ['📝', i18n_t('Note de recherche : « {m} »', ['m' => $mark])]],
@@ -532,7 +533,7 @@ function aia_apply(PDO $pdo, array $d): array
     $p = array_merge($p, aia_proposal_make($pdo, ['fiche' => $p['person_id'], 'quoi' => $p['quoi'], 'raison' => $fields['raison'] ?? $p['raison']] + array_merge($p['fields'], array_intersect_key($fields, $p['fields']))), ['id' => $p['id']]);
     $pid = (int) $p['person_id'];
     assert_person_unlocked($pdo, $pid);
-    $f = $p['fields']; $today = date('d/m/Y');
+    $f = $p['fields']; $today = date_ici('d/m/Y');
     $mark = i18n_t('Proposé par l’assistant IA le {d} : {r}', ['d' => $today, 'r' => $p['raison'] !== '' ? $p['raison'] : i18n_t('à vérifier')]);
     $ids = ['events' => [], 'notes' => [], 'sources' => [], 'source_links' => [], 'journal' => []];
     $own = !$pdo->inTransaction();
@@ -740,7 +741,7 @@ function aia_system_prompt(PDO $pdo, string $proto): string
 {
     $root = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
     $me = $root && !aia_is_hidden($pdo, $root) ? i18n_t('La personne de départ de l’arbre (Sosa 1) est la fiche {n}.', ['n' => $root]) : i18n_t('La personne de départ de l’arbre (Sosa 1) est une personne vivante : son nom n’est pas donné.');
-    $p = "Tu es l’assistant généalogique de l’application LCNDA. Nous sommes le " . date('d/m/Y') . ". $me\n"
+    $p = "Tu es l’assistant généalogique de l’application LCNDA. Nous sommes le " . date_ici('d/m/Y') . ". $me\n"
         . "Tu ne vois pas la base de données : pour savoir quelque chose, APPELLE LES OUTILS (chercher_personnes, lire_fiche, poser_question…), puis réponds.\n"
         . "Règles :\n"
         . '1. ' . (i18n_lang() === 'fr' ? 'Réponds en français simple et court.' : 'Réponds en ' . I18N_FR_NAMES[i18n_lang()] . ', en phrases simples et courtes (les outils, eux, parlent français).') . "\n"

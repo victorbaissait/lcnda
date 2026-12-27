@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 💌 🛡 🖊 🌐 « Et quatre outils de plus » (maquette docs/design/successoral-et-plus.html, écrans 9 à 12) — le serveur.
@@ -335,7 +336,7 @@ function pfam_rel_summary(PDO $pdo, int $limit = 5): array
 
 function pfam_month(string $m): string
 {
-    return preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $m) ? $m : date('Y-m');
+    return preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $m) ? $m : date_ici('Y-m');
 }
 
 /** Ce qui remplit la lettre d'un mois : anniversaires, découvertes du mois, photos, ancêtre à l'honneur. */
@@ -385,7 +386,7 @@ function pfam_letter_data(PDO $pdo, string $month): array
     $from = sprintf('%04d-%02d-01', $Y, $M); $to = date('Y-m-d', strtotime($from . ' +1 month'));
     $newPeople = [];
     foreach ($persons as $id => $p) {
-        $c = substr((string) $p['created_at'], 0, 10);
+        $c = jour_note((string) $p['created_at']);
         if ($c >= $from && $c < $to && !isset($hidden[$id])) { $newPeople[] = ['id' => $id, 'name' => trim($p['first_name'] . ' ' . mb_strtoupper((string) $p['last_name'])), 'gender' => (string) $p['gender']]; }
     }
     $mediaPeople = [];
@@ -574,7 +575,7 @@ function pfam_review_read(PDO $pdo, array $d): array
     $keys = [];
     foreach ($pdo->query('SELECT id FROM events') as $e) { $keys[pfam_fact_key((string) $rv['secret'], (int) $e['id'])] = (int) $e['id']; }
     $from = pfam_text($j['from'] ?? '', 120);
-    $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($j['date'] ?? '')) ? (string) $j['date'] : date('Y-m-d');
+    $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($j['date'] ?? '')) ? (string) $j['date'] : date_ici('Y-m-d');
     $done = [];
     $q = $pdo->prepare('SELECT fact_key, verdict, comment FROM family_review_items WHERE review_id=?'); $q->execute([(int) $rv['id']]);
     foreach ($q as $r) { $done[$r['fact_key'] . '|' . $r['verdict'] . '|' . $r['comment']] = true; }
@@ -725,7 +726,7 @@ function pfam_review_decide(PDO $pdo, array $d, bool $undo = false): array
     } else {
         if ($it['decision'] !== '') { throw new RuntimeException('Cette remarque est déjà rangée.'); }
         $dec = ($d['decision'] ?? '') === 'refuse' ? 'refused' : 'accepted';
-        $made = $dec === 'accepted' ? pfam_item_accept($pdo, ['event_id' => (int) $it['event_id'], 'verdict' => $it['verdict'], 'comment' => (string) $it['comment']], (string) $it['reviewer'], (string) $it['review_title'], substr((string) $it['answered_at'], 0, 10) ?: date('Y-m-d')) : [];
+        $made = $dec === 'accepted' ? pfam_item_accept($pdo, ['event_id' => (int) $it['event_id'], 'verdict' => $it['verdict'], 'comment' => (string) $it['comment']], (string) $it['reviewer'], (string) $it['review_title'], jour_note((string) $it['answered_at']) ?: date_ici('Y-m-d')) : [];
         $pdo->prepare('UPDATE family_review_items SET decision=?, made_json=?, decided_at=? WHERE id=?')->execute([$dec, json_encode($made) ?: '{}', date('Y-m-d H:i:s'), (int) $it['id']]);
     }
     pfam_review_refresh_status($pdo, (int) $it['review_id']);
@@ -739,7 +740,7 @@ function pfam_review_pending(PDO $pdo, int $pid): array
     $s = $pdo->prepare("SELECT i.id, i.event_id, i.verdict, i.comment, i.reviewer, r.title, r.answered_at FROM family_review_items i JOIN family_reviews r ON r.id=i.review_id AND r.deleted_at=''
         JOIN events e ON e.id=i.event_id LEFT JOIN families f ON f.id=e.family_id WHERE i.decision='' AND (e.person_id=? OR f.partner1_id=? OR f.partner2_id=?) ORDER BY i.id");
     $s->execute([$pid, $pid, $pid]);
-    return ['items' => array_map(static fn($r) => ['id' => (int) $r['id'], 'event_id' => (int) $r['event_id'], 'verdict' => (string) $r['verdict'], 'comment' => (string) $r['comment'], 'from' => (string) $r['reviewer'], 'review' => (string) $r['title'], 'date' => substr((string) $r['answered_at'], 0, 10)], $s->fetchAll(PDO::FETCH_ASSOC))];
+    return ['items' => array_map(static fn($r) => ['id' => (int) $r['id'], 'event_id' => (int) $r['event_id'], 'verdict' => (string) $r['verdict'], 'comment' => (string) $r['comment'], 'from' => (string) $r['reviewer'], 'review' => (string) $r['title'], 'date' => jour_note((string) $r['answered_at'])], $s->fetchAll(PDO::FETCH_ASSOC))];
 }
 
 function pfam_review_delete(PDO $pdo, array $d, bool $restore = false): array

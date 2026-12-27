@@ -145,7 +145,7 @@
             const r = await run({op: 'place', over: pixels(oi, 640), close: pixels(ci, 400)});
             if (!r) throw new Error(T('Je n’ai pas trouvé où ce gros plan se trouve.'));
             const sure = r.sure ? T('sûr à {p} %', {p: Math.round(r.score * 100)}) : T('à vérifier ({p} %)', {p: Math.round(Math.max(0, r.score) * 100)});
-            await saveZoom(api, z, {x: r.x, y: r.y, w: r.w, h: r.h, data: {...(z.data || {}), auto: {score: r.score, at: new Date().toISOString().slice(0, 10)}}}, T('🪄 Zoom {n} placé tout seul ({how}) : corrige le cadre à la main si besoin', {n: z.num, how: sure}));
+            await saveZoom(api, z, {x: r.x, y: r.y, w: r.w, h: r.h, data: {...(z.data || {}), auto: {score: r.score, at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}}}, T('🪄 Zoom {n} placé tout seul ({how}) : corrige le cadre à la main si besoin', {n: z.num, how: sure}));
             return r;
         } catch (e) { toast(e.message, 'error'); return null; }
         finally { if (btn) { btn.disabled = false; btn.textContent = `🪄 ${T('Placer le zoom tout seul')}`; } }

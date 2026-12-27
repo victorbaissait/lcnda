@@ -94,10 +94,10 @@
         let lv = ed.uid ? byUid(ed.uid) : null;
         if (!lv) {
             if (st.list.length >= MAX_LEVELS) { toast(T('{n} niveaux au plus : supprimes-en un pour en garder un autre.', {n: MAX_LEVELS}), 'error'); return; }
-            lv = {uid: newUid(), made: new Date().toISOString().slice(0, 10), recs: [], ver: null}; ed.uid = lv.uid; st.list.unshift(lv);
+            lv = {uid: newUid(), made: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), recs: [], ver: null}; ed.uid = lv.uid; st.list.unshift(lv);
         }
         const g = ed.g;
-        Object.assign(lv, {name: M().cleanName(ed.name) || T('Sans nom'), part: g.part, w: g.w, h: g.h, d: g.d.join(''), o: g.o.join(''), x: M().cleanX(g.part, g.x), upd: new Date().toISOString().slice(0, 10)});
+        Object.assign(lv, {name: M().cleanName(ed.name) || T('Sans nom'), part: g.part, w: g.w, h: g.h, d: g.d.join(''), o: g.o.join(''), x: M().cleanX(g.part, g.x), upd: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)});
         if (ed.anc) lv.anc = ed.anc; else delete lv.anc;
         if (lv.ver && lv.ver.sig !== M().sig(g)) { lv.ver = null; lv.dif = null; }
         persist();
@@ -544,7 +544,7 @@
     }
     function dup(lv) {
         if (st.list.length >= MAX_LEVELS) { toast(T('{n} niveaux au plus : supprimes-en un pour en garder un autre.', {n: MAX_LEVELS}), 'error'); return; }
-        const n = {...JSON.parse(JSON.stringify(lv)), uid: newUid(), name: M().cleanName(T('{name} (copie)', {name: lv.name})), recs: [], made: new Date().toISOString().slice(0, 10)};
+        const n = {...JSON.parse(JSON.stringify(lv)), uid: newUid(), name: M().cleanName(T('{name} (copie)', {name: lv.name})), recs: [], made: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
         const at = st.list.indexOf(lv); st.list.splice(at + 1, 0, n);
         if (persist()) { render(); A().undoToast ? A().undoToast(T('« {name} » est dupliqué.', {name: lv.name}), {undo: () => { st.list = st.list.filter(x => x.uid !== n.uid); persist(); if (view === 'mes' && here()) render(); }}) : toast(T('« {name} » est dupliqué.', {name: lv.name})); }
     }
@@ -581,7 +581,7 @@
             if (there) { same++; (recs || []).forEach(r => addRec(there, r.who, r.v)); if (!verified(there)) { there.ver = level.ver; there.dif = M().stars(level.part, M().replay(level, level.ver.sol).d, 0); } continue; }
             if (st.list.length >= MAX_LEVELS) { full++; continue; }
             const rp = M().replay(level, level.ver.sol);
-            const lv = {uid: newUid(), name: level.name || T('Niveau reçu'), part: level.part, w: level.w, h: level.h, d: level.d.join(''), o: level.o.join(''), x: level.x, ver: level.ver, dif: M().stars(level.part, rp.d, 0), recs: [], made: new Date().toISOString().slice(0, 10), recv: 1};
+            const lv = {uid: newUid(), name: level.name || T('Niveau reçu'), part: level.part, w: level.w, h: level.h, d: level.d.join(''), o: level.o.join(''), x: level.x, ver: level.ver, dif: M().stars(level.part, rp.d, 0), recs: [], made: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), recv: 1};
             (recs || []).forEach(r => addRec(lv, r.who, r.v));
             st.list.unshift(lv); added.push(lv);
         }

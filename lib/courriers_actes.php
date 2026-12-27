@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📮 Courriers tout prêts : « Demander l'acte » (interface : assets/js/heritage-courriers-actes.js).
@@ -78,7 +79,7 @@ function cl_text(mixed $v, int $max, bool $multi = false): string
 
 function cl_date_fr(?string $ymd = null): string
 {
-    $ymd = $ymd ?: date('Y-m-d');
+    $ymd = $ymd ?: date_ici('Y-m-d');
     if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $ymd, $m)) { return $ymd; }
     $months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     return ((int) $m[3] === 1 ? '1er' : (string) (int) $m[3]) . ' ' . $months[(int) $m[2] - 1] . ' ' . $m[1];
@@ -215,7 +216,7 @@ function cl_context(PDO $pdo, int $personId, int $eventId, string $act): array
  */
 function cl_legal(string $act, ?int $year, ?string $exact, string $relation, string $what, ?string $today = null): array
 {
-    $today = $today ?: date('Y-m-d');
+    $today = $today ?: date_ici('Y-m-d');
     $nowY = (int) substr($today, 0, 4);
     $direct = in_array($relation, ['moi', 'descendant', 'ascendant', 'conjoint', 'representant'], true);
     $kind = CL_ACT_LABEL[$act] ?? $act;
@@ -386,7 +387,7 @@ function cl_file(PDO $pdo, array $in): array
     $date = cl_text($in['date_envoi'] ?? '', 10);
     if ($date !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4)))) { throw new LcndaBadInput('Date d’envoi incorrecte.'); }
     $delay = max(0, min(365, safe_int($in['relance_jours'] ?? 45)));
-    $saved = save_courrier($pdo, ['organisme' => $orga, 'destinataire' => mb_substr($dest, 0, 200), 'objet' => $objet, 'date_envoi' => $date ?: date('Y-m-d'),
+    $saved = save_courrier($pdo, ['organisme' => $orga, 'destinataire' => mb_substr($dest, 0, 200), 'objet' => $objet, 'date_envoi' => $date ?: date_ici('Y-m-d'),
         'statut' => 'en_attente', 'relance_delai_jours' => $delay, 'notes' => $letter]);
     $cid = (int) $saved['id'];
     $mediaId = safe_int($in['media_id'] ?? 0);
@@ -401,7 +402,7 @@ function cl_file(PDO $pdo, array $in): array
         'recipient_email' => cl_text($in['recipient_email'] ?? '', 160), 'by_email' => !empty($in['by_email']), 'precision' => cl_text($in['precision'] ?? '', 2000, true), 'reminder_id' => $reminder, 'tool' => 'cl'];
     $pdo->prepare('UPDATE courriers SET event_id=?, person_id=?, letter_json=?, media_id=? WHERE id=?')
         ->execute([$b['context']['event']['id'] ?? null, $b['context']['person']['id'], json_encode($json, JSON_UNESCAPED_UNICODE), $mediaId ?: null, $cid]);
-    return ['ok' => true, 'courrier_id' => $cid, 'reminder_id' => $reminder, 'relance_date' => courrier_compute_relance($date ?: date('Y-m-d'), $delay)];
+    return ['ok' => true, 'courrier_id' => $cid, 'reminder_id' => $reminder, 'relance_date' => courrier_compute_relance($date ?: date_ici('Y-m-d'), $delay)];
 }
 
 /** ↶ Annuler « Ranger dans les courriers suivis » : seulement un courrier fait par cet outil, et son rappel. */

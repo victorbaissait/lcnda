@@ -39,11 +39,11 @@
     var GROUPS = {
         carteDonnees: [
             'app-carte-geometrie-core.js?v=1', 'app-carte-expressions-core.js?v=2', 'app-carte-formats-core.js?v=2', 'app-carte-raster-core.js?v=2',
-            'heritage-carte-donnees-core.js?v=1', 'heritage-carte-donnees-ui.js?v=3', 'heritage-carte-dessin.js?v=2', 'heritage-carte-dessin-calage.js?v=1'
+            'heritage-carte-donnees-core.js?v=2', 'heritage-carte-donnees-ui.js?v=3', 'heritage-carte-dessin.js?v=2', 'heritage-carte-dessin-calage.js?v=1'
         ],
         jeux: [
             'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=7',
-            'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=10', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
+            'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=10', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=4', 'app-jeu-timeline.js?v=4',
             'app-jeu-quatre-moteur.js?v=1', 'app-jeu-morpion.js?v=5', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=8', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=10',
             'app-jeu-plateau.js?v=8', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=6', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=4',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=5', 'app-jeu-yams-moteur.js?v=2', 'app-jeu-yams.js?v=5',
@@ -57,7 +57,7 @@
             'app-jeu-casse-tete4a-moteur.js?v=1', 'app-jeu-casse-tete4a.js?v=2',
             'app-jeu-casse-tete4b-moteur.js?v=1', 'app-jeu-casse-tete4b.js?v=2',
             'app-jeu-couples-moteur.js?v=1', 'app-jeu-couples.js?v=2', 'app-jeu-alignes-moteur.js?v=1', 'app-jeu-alignes.js?v=2', 'app-jeu-petits-moteur.js?v=1', 'app-jeu-petits.js?v=1',
-            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=8', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=5', 'app-jeu-atelier-niveaux-moteur.js?v=2', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=3', 'app-jeu-defis.js?v=11', 'app-jeu-defis2.js?v=3',
+            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=8', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=5', 'app-jeu-atelier-niveaux-moteur.js?v=3', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=4', 'app-jeu-defis.js?v=11', 'app-jeu-defis2.js?v=3',
             'app-jeu-famille2-moteur.js?v=2', 'app-jeu-famille2.js?v=1', 'app-jeu-famille2b.js?v=1',
             'app-jeu-famille3-moteur.js?v=2', 'app-jeu-famille3.js?v=1', 'app-jeu-famille3b.js?v=1', 'app-jeu-quiz-oeuvres.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',
@@ -106,7 +106,7 @@
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
         trouvailles: ['app-trouvailles-core.js?v=8', 'heritage-trouvailles.js?v=6', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
-        carnetsSecours: ['heritage-carnets-secours.js?v=1'],
+        carnetsSecours: ['heritage-carnets-secours.js?v=2'],
         regardeLa: ['app-inventaires-core.js?v=3', 'app-cotes-core.js?v=2', 'heritage-regarde-la-ui.js?v=9', 'heritage-regarde-la-b.js?v=7'],
         archivesParlent: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'app-archives-feu.js?v=1', 'app-archives-fisc.js?v=2', 'app-archives-famille.js?v=2', 'app-archives-terre.js?v=1', 'heritage-archives-parlent.js?v=2', 'heritage-archives-parlent-b.js?v=1'],
         archivesDessin: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'heritage-diagram-archives.js?v=2'],
@@ -116,9 +116,9 @@
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
         inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=3', 'heritage-inattendues-2b-fete.js?v=2', 'heritage-inattendues-2b-plus.js?v=2'],
         // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())
-        inattendues3: ['heritage-inattendues3.js?v=2', 'heritage-inattendues3-b.js?v=7'],
+        inattendues3: ['heritage-inattendues3.js?v=2', 'heritage-inattendues3-b.js?v=8'],
         // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
-        inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=2', 'heritage-inattendues-2a-b.js?v=3'],
+        inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=3', 'heritage-inattendues-2a-b.js?v=3'],
         // 🎨 « Refaire le dessin » d'un diagramme, morceau par morceau : l'onglet de l'éditeur (heritage-diagrams.js : paint) ; son moteur, app-refaire-core.js, reste dans index.php (il dessine)
         refaire: ['heritage-diagram-refaire.js?v=1'],
         // 📊 Diagrammes étonnants : le dessin de chaque lot, la première fois qu'on en montre un (heritage-diagram-tard.js : ready())
@@ -140,7 +140,7 @@
         'haut-e': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=2', 'heritage-diagram-haut-e.js?v=1'],
         'haut-f': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=2', 'heritage-diagram-haut-f.js?v=1'],
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
-        etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=2'],
+        etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=3'],
         // 🧭 Données ouvertes en plus : le calcul et les écrans (app-donnees-ouvertes-plus.js : ensure())
         donneesOuvertesPlus: ['app-donnees-ouvertes-plus-core.js?v=4', 'heritage-donnees-ouvertes-plus.js?v=4'],
         // 🗂 Cartes séparées : onglets du classeur, tableur, toutes les données, réglages, imports, côte à côte (heritage-cartes-separees.js, à l'ouverture d'une Carte à dessiner)

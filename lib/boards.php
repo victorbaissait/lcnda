@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧩 Tableaux (Enquêtes → Tableaux, façon Freeform, structure n°36) : une toile libre où l'on pose formes, notes, textes,
@@ -368,7 +369,7 @@ function save_board_snapshot(PDO $pdo, array $data): array
     $s = $pdo->prepare('SELECT data_json, thumb, item_count FROM boards WHERE id=?'); $s->execute([$id]); $b = $s->fetch();
     if (!$b) { throw new RuntimeException('Tableau introuvable.'); }
     // « ⏱ » est réservé aux versions automatiques (elles seules sont élaguées)
-    $label = mb_substr((string) preg_replace('/^[\x{23F1}\x{FE0F}\s]+/u', '', safe_text($data['label'] ?? '')), 0, 160) ?: 'Instantané du ' . date('d/m/Y H:i');
+    $label = mb_substr((string) preg_replace('/^[\x{23F1}\x{FE0F}\s]+/u', '', safe_text($data['label'] ?? '')), 0, 160) ?: 'Instantané du ' . date_ici('d/m/Y H:i');
     $pdo->prepare('INSERT INTO board_snapshots(board_id, label, data_json, thumb, item_count) VALUES(?,?,?,?,?)')->execute([$id, $label, (string) $b['data_json'], (string) $b['thumb'], (int) $b['item_count']]);
     return ['id' => (int) $pdo->lastInsertId(), 'label' => $label];
 }
@@ -431,7 +432,7 @@ function board_auto_version(PDO $pdo, int $id, string $newJson): void
         if ($strip((string) $old['data_json']) === $strip($newJson) || (json_decode((string) $old['data_json'], true)['items'] ?? []) === []) { return; }
         $q = $pdo->prepare("SELECT created_at FROM board_snapshots WHERE board_id=? AND label LIKE '⏱%' ORDER BY id DESC LIMIT 1"); $q->execute([$id]); $last = $q->fetchColumn();
         if ($last && strtotime((string) $last . ' UTC') > time() - 86400) { return; }
-        $pdo->prepare('INSERT INTO board_snapshots(board_id, label, data_json, thumb, item_count) VALUES(?,?,?,?,?)')->execute([$id, '⏱ Version automatique du ' . date('d/m/Y à H:i'), (string) $old['data_json'], (string) $old['thumb'], (int) $old['item_count']]);
+        $pdo->prepare('INSERT INTO board_snapshots(board_id, label, data_json, thumb, item_count) VALUES(?,?,?,?,?)')->execute([$id, '⏱ Version automatique du ' . date_ici('d/m/Y à H:i'), (string) $old['data_json'], (string) $old['thumb'], (int) $old['item_count']]);
         $pdo->prepare("DELETE FROM board_snapshots WHERE board_id=? AND label LIKE '⏱%' AND id NOT IN (SELECT id FROM board_snapshots WHERE board_id=? AND label LIKE '⏱%' ORDER BY id DESC LIMIT 30)")->execute([$id, $id]);
     } catch (Throwable) {}
 }

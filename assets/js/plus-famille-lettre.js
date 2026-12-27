@@ -27,7 +27,7 @@
     const SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     const dayMonth = (m, d) => (LNG() !== 'fr' && window.LCNDA_I18N?.fmtDate ? window.LCNDA_I18N.fmtDate(new Date(2000, m - 1, d), {day: 'numeric', month: 'short'}) : `${d === 1 ? '1er' : d} ${SHORT[m - 1]}`);
     const ucfirst = s => s.charAt(0).toUpperCase() + s.slice(1);
-    const thisMonth = () => new Date().toISOString().slice(0, 7);
+    const thisMonth = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 7);
     const SECTIONS = [['birthdays', '🎂', 'Les anniversaires du mois'], ['discoveries', '🔎', 'Les dernières découvertes'], ['photo', '📷', 'Une photo'], ['ancestor', '⭐', 'L’ancêtre à l’honneur']];
     const firstSentences = (text, n = 2) => { const t = String(text || '').split(/\n\s*Notes :\n/)[0].replace(/\[\d+(?:,\d+)*\]/g, '').replace(/\s+/g, ' ').trim(); const parts = t.match(/[^.!?]+[.!?]+/g) || (t ? [t] : []); return parts.slice(0, n).join(' ').trim(); };
 

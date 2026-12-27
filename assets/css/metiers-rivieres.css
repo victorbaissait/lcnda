@@ -10,7 +10,7 @@
 .mr-list { list-style: none; margin: .3rem 0; padding: 0; display: grid; gap: .3rem; max-height: 22rem; overflow: auto; }
 .mr-list li { padding: .3rem .55rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); overflow-wrap: anywhere; }
 .mr-filter { width: 100%; max-width: 22rem; margin: .2rem 0 .4rem; }
-.mr-src { margin: .5rem 0 0; font-size: .82em; opacity: .78; }
+.mr-src { margin: .5rem 0 0; font-size: .82em; }
 .mr-life { font-weight: 600; }
 .mr-off { font-size: .9em; }
 @media (max-width: 640px) { .mr-place { grid-template-columns: 1fr; } }

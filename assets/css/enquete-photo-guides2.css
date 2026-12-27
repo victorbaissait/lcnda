@@ -11,7 +11,7 @@
 .g2-crow { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
 .g2-cl { font-weight: 700; font-size: 13px; }
 .g2-crow .ep-chipset { min-width: 0; }
-.g2-crow .ep-tag.is-on { background: var(--blue-bright, #055dff); color: #fff; }
+.g2-crow .ep-tag.is-on { background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); }
 .g2-year { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; }
 .g2-year input { width: 7em; max-width: 100%; border: 2px solid var(--ink, #111); border-radius: 0; padding: 4px 6px; background: var(--card-bg, #fff); color: inherit; }
 .g2-count { margin: 0; font-size: 13px; color: var(--muted, #555); }

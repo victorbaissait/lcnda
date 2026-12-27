@@ -309,7 +309,7 @@
     async function renderChallenge(host, T) {
         css(); const tr = await T.tree(), ch = L.challenge(T, tr), isRo = ro();
         if (!ch) { host.innerHTML = T.empty(i18n('Choisis d’abord une personne de départ (sa fiche → « Personne de départ »).'), {icon: '🏆'}); return; }
-        const prev = L.data('defi'); if (!isRo) { const today = new Date().toISOString().slice(0, 10); if (prev.day !== today) L.setData('defi', {day: today, score: ch.score, before: prev.score ?? null, best: Math.max(prev.best || 0, ch.score)}); else if (ch.score > (prev.best || 0)) L.setData('defi', {...prev, best: ch.score}); }
+        const prev = L.data('defi'); if (!isRo) { const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); if (prev.day !== today) L.setData('defi', {day: today, score: ch.score, before: prev.score ?? null, best: Math.max(prev.best || 0, ch.score)}); else if (ch.score > (prev.best || 0)) L.setData('defi', {...prev, best: ch.score}); }
         const hist = L.data('defi'), gain = hist.before != null ? ch.score - hist.before : null, md = medal(ch.pct);
         const c = L.creation(host, T, 'defi-5-generations', {
             intro: `<p class="h-l21-note">${esc(i18n('31 cases : toi, tes parents, tes 4 grands-parents, tes 8 arrière-grands-parents et tes 16 arrière-arrière-grands-parents. Chaque case compte 5 points (la personne, la naissance datée et placée, le décès, le métier, une photo), et chaque couple marié 1 point de plus.'))}</p>
@@ -320,7 +320,7 @@
                 if (what === 'diplome') { const s = `<rect x="10" y="10" width="277" height="190" fill="none" stroke="${ink}" stroke-width="2"/><rect x="15" y="15" width="267" height="180" fill="none" stroke="${ink}" stroke-width="0.6"/>
                     <text x="148.5" y="48" text-anchor="middle" font-size="15" font-weight="800" fill="${ink}">${x(i18n('Le défi des 5 générations'))}</text><text x="148.5" y="80" text-anchor="middle" font-size="40">${md[1]}</text>
                     <text x="148.5" y="104" text-anchor="middle" font-size="9" font-weight="700">${x(i18n(md[2]))}</text><text x="148.5" y="122" text-anchor="middle" font-size="7">${x(i18n('{n} points sur {max}', {n: String(ch.score), max: String(ch.max)}))} · ${ch.pct} %</text>
-                    <text x="148.5" y="142" text-anchor="middle" font-size="6">${x(i18n('décerné à la famille de {name}, le {date}', {name: root, date: T.dateFr(new Date().toISOString().slice(0, 10))}))}</text>
+                    <text x="148.5" y="142" text-anchor="middle" font-size="6">${x(i18n('décerné à la famille de {name}, le {date}', {name: root, date: T.dateFr(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}))}</text>
                     <line x1="190" y1="176" x2="260" y2="176" stroke="#111" stroke-width="0.4"/><text x="225" y="183" text-anchor="middle" font-size="4.5">${x(i18n('Le jury des archives'))}</text>`;
                     return {title: i18n('Le défi des 5 générations'), name: 'diplome-5-generations', pages: [pageOf(s, true)], land: true}; }
                 let s = `<text x="148.5" y="14" text-anchor="middle" font-size="9" font-weight="800" fill="${ink}">${x(i18n('Le défi des 5 générations'))}</text><text x="148.5" y="21" text-anchor="middle" font-size="4.6">${x(`${ch.pct} % · ${i18n('{n} points sur {max}', {n: String(ch.score), max: String(ch.max)})} · ${md[1]} ${i18n(md[2])}`)}</text>`;

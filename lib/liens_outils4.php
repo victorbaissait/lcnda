@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 🔗 Liens entre outils, quatrième lot — encore ce qui se lit déjà dans la base, montré là où on en a besoin (rien n'est recopié,
@@ -236,7 +237,7 @@ function lio4_source_history(PDO $pdo, int $sid): array
     $s = $pdo->prepare("SELECT id, action, summary, created_at FROM change_log WHERE entity_type='source' AND entity_id=? ORDER BY id DESC LIMIT 20"); $s->execute([$sid]);
     $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
     return array_map(static fn($r) => ['kind' => 'change', 'id' => (int) $r['id'], 'title' => mb_substr(trim((string) $r['summary']) ?: (string) $r['action'], 0, 140), 'icon' => '🕘', 'label' => 'Journal des modifications',
-        'sub' => substr((string) $r['created_at'], 0, 10)], $rows);
+        'sub' => jour_note((string) $r['created_at'])], $rows);
 }
 
 /* ═════════════ 38 📘 livret de famille : les dates qui ne vont pas ensemble ═════════════ */

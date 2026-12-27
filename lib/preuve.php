@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⚖️ Dossiers de preuve et 🛡 solidité des liens (migration 88).
@@ -770,7 +771,7 @@ function preuve_semaine_rows(PDO $pdo): array
     try { $f = solidite_fragiles($pdo); } catch (Throwable $_) { return []; }
     $pool = array_slice($f['items'], 0, 8);
     if (!$pool) { return []; }
-    $week = (int) date('oW');
+    $week = (int) date_ici('oW');
     $w = $pool[$week % count($pool)];
     $cw = preuve_child_word((string) ($w['child']['gender'] ?? ''));
     return [['key' => 'solidite:' . (int) $w['child_id'] . ':' . (int) $w['parent_id'] . ':' . $week, 'sort' => 'piste', 'urgency' => 'week', 'badge' => i18n_t('🛡 Lien à consolider'),

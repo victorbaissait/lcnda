@@ -51,7 +51,7 @@
             };
             // 🏆 seul : le meilleur score (moins de coups, puis moins de temps) pour cette sorte et ce nombre de paires
             const recKey = `${g.cfg.kind}:${g.pairs}`;
-            const keepRecord = () => { if (g.cfg.players.length > 1) return; const all = records(), mine = {moves: g.moves, ms: Math.round(g.ms), at: new Date().toISOString().slice(0, 10)};
+            const keepRecord = () => { if (g.cfg.players.length > 1) return; const all = records(), mine = {moves: g.moves, ms: Math.round(g.ms), at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
                 g.record = better(mine, all[recKey]); if (!g.record) return; all[recKey] = mine; try { localStorage.setItem(REC_KEY, JSON.stringify(all)); } catch (_) {} };
             const recHtml = () => { if (g.cfg.players.length > 1) return ''; const r = records()[recKey]; return g.record ? `<p class="jfm-rec">🏆 ${esc(i18n('Nouveau record pour {n} !', {n: api.plural(g.pairs, 'paire')}))}</p>` : r ? `<p class="jfm-rec">🏆 ${esc(i18n('Record : {moves} en {time}.', {moves: api.plural(r.moves, 'coup'), time: api.fmtTime(r.ms)}))}</p>` : ''; };
             const endHtml = () => { const best = Math.max(...g.scores), win = g.scores.map((s, i) => s === best ? name(i) : null).filter(Boolean);

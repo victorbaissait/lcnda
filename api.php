@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/lib/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 $filesLeftOut = str_contains((string) (error_get_last()['message'] ?? ''), 'allowable file uploads'); // plus de fichiers que PHP n'en garde par envoi (lu avant tout autre avis de PHP) : voir received_files_left_out()
 require __DIR__ . '/lib/bootstrap.php';
@@ -577,7 +578,7 @@ try {
         $dfQ = array_intersect_key($_GET, array_flip(['period', 'who', 'sosa', 'round', 'branch', 'kinds', 'today']));
         ksort($dfQ);
         json_response(calc_cached($pdo, 'dates_feter_' . substr(md5(json_encode(array_diff_key($dfQ, ['today' => 1]))), 0, 12), ['persons', 'events', 'event_types', 'families', 'family_children', 'places', 'census_members', 'census_records'],
-            [$dfQ, date('Y-m-d'), function_exists('kiosk_state') && !empty(kiosk_state()['on'])], static fn() => dates_feter_data($pdo, $_GET)));
+            [$dfQ, date_ici('Y-m-d'), function_exists('kiosk_state') && !empty(kiosk_state()['on'])], static fn() => dates_feter_data($pdo, $_GET)));
     }
     if (!$isWrite && $action === 'widgets_nouveaux') { // 🧩 dix nouveaux widgets du tableau de bord : nom du jour, ancêtres près d’ici, souvenir, budget, cousinade, livre (lecture seule ; lib/widgets_nouveaux.php)
         require_once __DIR__ . '/lib/widgets_nouveaux.php';
@@ -925,7 +926,7 @@ try {
         'media_av_list' => json_response(media_av_list($pdo, safe_text($_GET['kind'] ?? 'audio'))),
         'recueils' => json_response(recueils_list($pdo, safe_text($_GET['q'] ?? ''))),
         // 🐘 les anniversaires des prochains jours (widget, 2 s et 4 Mo à 200 000 fiches) : gardés pour la journée tant que la base ne change pas
-        'genea_calendar' => safe_int($_GET['anniv_days'] ?? 0) > 0 && !safe_int($_GET['person_id'] ?? 0) && !isset($_GET['succ_cases']) ? json_response(calc_cached($pdo, 'genea_anniv_' . safe_int($_GET['anniv_days'] ?? 0), ['persons', 'events', 'event_types', 'places', 'families'], [date('Y-m-d'), safe_int($_GET['anniv_days'] ?? 0), safe_int($_GET['person_id'] ?? 0)], static fn() => genea_calendar_events($pdo, $_GET))) : (safe_int($_GET['anniv_days'] ?? 0) > 0 ? genea_calendar_stream($pdo, $_GET) : calc_cached_response($pdo, 'genea_calendar_' . safe_int($_GET['person_id'] ?? 0), ['persons', 'events', 'event_types', 'places', 'families'], [safe_int($_GET['person_id'] ?? 0)], static fn() => genea_calendar_stream($pdo, $_GET))), // écrit au fur et à mesure (lib/calendars.php) ; 🐘 tout le calendrier gardé tant que la base ne change pas
+        'genea_calendar' => safe_int($_GET['anniv_days'] ?? 0) > 0 && !safe_int($_GET['person_id'] ?? 0) && !isset($_GET['succ_cases']) ? json_response(calc_cached($pdo, 'genea_anniv_' . safe_int($_GET['anniv_days'] ?? 0), ['persons', 'events', 'event_types', 'places', 'families'], [date_ici('Y-m-d'), safe_int($_GET['anniv_days'] ?? 0), safe_int($_GET['person_id'] ?? 0)], static fn() => genea_calendar_events($pdo, $_GET))) : (safe_int($_GET['anniv_days'] ?? 0) > 0 ? genea_calendar_stream($pdo, $_GET) : calc_cached_response($pdo, 'genea_calendar_' . safe_int($_GET['person_id'] ?? 0), ['persons', 'events', 'event_types', 'places', 'families'], [safe_int($_GET['person_id'] ?? 0)], static fn() => genea_calendar_stream($pdo, $_GET))), // écrit au fur et à mesure (lib/calendars.php) ; 🐘 tout le calendrier gardé tant que la base ne change pas
         'my_agenda' => json_response(my_agenda($pdo)),
         'recueil' => json_response(recueil_detail($pdo, safe_int($_GET['id'] ?? 0))),
         'recueils_for' => json_response(['recueils' => recueils_for_entity($pdo, safe_text($_GET['type'] ?? ''), safe_text($_GET['key'] ?? ''))]),
@@ -960,7 +961,7 @@ try {
         'museum_house_preview' => json_response(museum_house_preview($pdo, $_GET)), // 🏠 ce que donnerait le musée (étages, salles, avertissements), sans rien écrire
         'media_versions' => json_response(['versions' => retouch_versions($pdo, safe_int($_GET['id'] ?? 0))]),
         // 🐘 les actes récents à demander (liste des courriers : 4 s à 200 000 fiches) : gardés pour la journée tant que la base ne change pas
-        'recent_acts' => json_response(isset($_GET['succ_cases']) || !function_exists('ad_config_path') ? recent_acts_page($pdo, $_GET) : calc_cached($pdo, 'recent_acts_' . substr(md5(json_encode([$_GET['all'] ?? null, $_GET['kind'] ?? null, $_GET['limit'] ?? null])), 0, 12), ['courriers', 'events', 'event_types', 'places', 'families', 'persons', 'media', 'media_links', 'source_links', 'archives_dispo_corr', 'surname_groups'], [date('Y-m-d'), $_GET['all'] ?? null, $_GET['kind'] ?? null, $_GET['limit'] ?? null, is_file(ad_config_path()) ? filemtime(ad_config_path()) . ':' . filesize(ad_config_path()) : '-'], static fn() => recent_acts_page($pdo, $_GET))),
+        'recent_acts' => json_response(isset($_GET['succ_cases']) || !function_exists('ad_config_path') ? recent_acts_page($pdo, $_GET) : calc_cached($pdo, 'recent_acts_' . substr(md5(json_encode([$_GET['all'] ?? null, $_GET['kind'] ?? null, $_GET['limit'] ?? null])), 0, 12), ['courriers', 'events', 'event_types', 'places', 'families', 'persons', 'media', 'media_links', 'source_links', 'archives_dispo_corr', 'surname_groups'], [date_ici('Y-m-d'), $_GET['all'] ?? null, $_GET['kind'] ?? null, $_GET['limit'] ?? null, is_file(ad_config_path()) ? filemtime(ad_config_path()) . ':' . filesize(ad_config_path()) : '-'], static fn() => recent_acts_page($pdo, $_GET))),
         'act_request_letter' => json_response(act_request_letter($pdo, safe_int($_GET['event_id'] ?? 0), safe_text($_GET['requester'] ?? ''), safe_text($_GET['relation'] ?? ''))),
         // 🐘 épidémies, guerres, hivers : toute la base (3,5 s et 29 Mo à 200 000 fiches), gardé déjà encodé tant que la base ne change pas
         'historical_context' => json_response_encoded(calc_cached($pdo, 'historical_context', ['persons', 'events', 'event_types', 'places', 'surname_groups', 'families', 'media', 'history_events', 'act_transcriptions'], [], static function () use ($pdo): string { memory_for_persons($pdo, 3, 1024); return json_encode(historical_context($pdo), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); })),
@@ -985,7 +986,7 @@ try {
         'precise_places' => json_response(['places' => precise_places_list($pdo, safe_text($_GET['q'] ?? ''), max(5, min(500, safe_int($_GET['radius'] ?? 30))))]),
         'precise_place' => json_response(precise_place_detail($pdo, safe_text($_GET['key'] ?? ''), max(5, min(500, safe_int($_GET['radius'] ?? 30))))),
         'link_inventory' => json_response(['links' => link_inventory($pdo)]),
-        'saint_of_day' => (static function () use ($pdo) { $m = max(1, min(12, safe_int($_GET['month'] ?? 0) ?: (int) date('n'))); $d = max(1, min(31, safe_int($_GET['day'] ?? 0) ?: (int) date('j'))); $r = saint_of_day_data($pdo, $m, $d);
+        'saint_of_day' => (static function () use ($pdo) { $m = max(1, min(12, safe_int($_GET['month'] ?? 0) ?: (int) date_ici('n'))); $d = max(1, min(31, safe_int($_GET['day'] ?? 0) ?: (int) date_ici('j'))); $r = saint_of_day_data($pdo, $m, $d);
             try { require_once __DIR__ . '/lib/carres_suite.php'; $b = cs_prenom_jour($pdo, $m, $d, false); $r['bearers'] = array_map(static fn($x) => ['id' => $x['id'], 'name' => $x['name'], 'years' => $x['years'], 'second' => $x['second']], array_slice($b['people'], 0, 8)); $r['bearers_total'] = $b['total']; } catch (Throwable $_) {} // 📛 « Portent ce prénom » (personnes décédées seulement)
             json_response($r); })(),
         'saint_stats' => json_response(saint_stats_data($pdo)),
@@ -2593,8 +2594,8 @@ function dashboard_data(PDO $pdo): never
         "SELECT count(DISTINCT p.id) FROM persons p WHERE EXISTS(SELECT 1 FROM media_links ml WHERE ml.entity_type='person' AND ml.entity_id=p.id) OR EXISTS(SELECT 1 FROM media_links ml WHERE ml.entity_type='event' AND ml.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))",
         "SELECT count(DISTINCT p.id) FROM persons p WHERE EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id=p.id) OR EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))",
     ]));
-    $workReminders = (int)$pdo->query("SELECT count(*) FROM investigation_items WHERE reminder_mode<>'none' AND reminder_due_at<>'' AND reminder_done=0 AND reminder_due_at<=date('now','+30 days')")->fetchColumn()
-        + (int)$pdo->query("SELECT count(*) FROM standalone_reminders WHERE reminder_due_at<>'' AND reminder_done=0 AND reminder_due_at<=date('now','+30 days')")->fetchColumn();
+    $workReminders = (int)$pdo->query("SELECT count(*) FROM investigation_items WHERE reminder_mode<>'none' AND reminder_due_at<>'' AND reminder_done=0 AND reminder_due_at<=date('now','localtime','+30 days')")->fetchColumn()
+        + (int)$pdo->query("SELECT count(*) FROM standalone_reminders WHERE reminder_due_at<>'' AND reminder_done=0 AND reminder_due_at<=date('now','localtime','+30 days')")->fetchColumn();
     // ✅ Contrôle de la base (lib/controle.php) : le même nombre que la page et le widget (toutes sortes, sans les exceptions ; gardé en cache)
     try { $controleTotal = controle_summary($pdo)['total']; } catch (Throwable $_) { $controleTotal = 0; }
     $work = [
@@ -2722,7 +2723,7 @@ function dashboard_issue_preview(PDO $pdo): array
 function dashboard_upcoming_dates(PDO $pdo): array
 {
     $stmt=$pdo->query("SELECT e.id,e.date_text,e.year,t.label AS type_label,t.gedcom_tag,COALESCE(p.id,p1.id,p2.id) AS person_id,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS person_name,trim(replace(replace(COALESCE(p1.first_name,'')||' '||COALESCE(p1.middle_name,'')||' '||COALESCE(p1.last_name,''),'  ',' '),'  ',' ')) AS partner1_name,trim(replace(replace(COALESCE(p2.first_name,'')||' '||COALESCE(p2.middle_name,'')||' '||COALESCE(p2.last_name,''),'  ',' '),'  ',' ')) AS partner2_name FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN persons p ON p.id=e.person_id LEFT JOIN families f ON f.id=e.family_id LEFT JOIN persons p1 ON p1.id=f.partner1_id LEFT JOIN persons p2 ON p2.id=f.partner2_id WHERE e.date_text<>'' AND t.gedcom_tag IN ('BIRT','DEAT','MARR','MRCI','MRRE','CHR','BAPM') ORDER BY e.id DESC LIMIT 5000");
-    $today=new DateTimeImmutable('today');
+    $today=jour_ici();
     $items=[];
     foreach($stmt->fetchAll() as $row){
         $md=dashboard_month_day((string)$row['date_text']);
@@ -3541,7 +3542,7 @@ function tree_people_extras(PDO $pdo, array &$people, array $extra, string $mode
         if (isset($want['branch'])) { $p['branch'] = null; }
     }
     unset($p);
-    $today = date('Y-m-d'); $thisYear = (int) date('Y');
+    $today = date_ici('Y-m-d'); $thisYear = (int) date_ici('Y');
     foreach (tree_id_chunks(array_keys($people)) as $chunk) {
         $in = implode(',', $chunk);
         if (isset($want['kids'])) {
@@ -4432,8 +4433,8 @@ function reminder_list_rows(PDO $pdo,string $like,int $limit,int $offset,string 
  */
 function due_reminders_data(PDO $pdo): array
 {
-    $today = date('Y-m-d');
-    $soon = date('Y-m-d', strtotime('+7 days'));
+    $today = date_ici('Y-m-d');
+    $soon = date_ici('Y-m-d', strtotime('+7 days'));
     $due = [];
     foreach (reminder_list_rows($pdo, '%%', 100000, 0) as $row) {
         if ((int)($row['reminder_done'] ?? 0) === 1) continue;
@@ -4461,7 +4462,7 @@ function reminder_list_count(PDO $pdo,string $like,string $reminderMode='',strin
 function reminder_summary(PDO $pdo,string $like,string $reminderMode='',string $reminderCategory=''): array
 {
     $rows = reminder_list_rows($pdo, $like, 100000, 0, $reminderMode, $reminderCategory);
-    $today = new DateTimeImmutable('today');
+    $today = jour_ici();
     $limits = ['1d'=>1,'3d'=>3,'1w'=>7,'1m'=>30];
     $summary = ['1d'=>0,'3d'=>0,'1w'=>0,'1m'=>0];
     foreach ($rows as $row) {
@@ -4518,7 +4519,7 @@ function research_budget_summary(PDO $pdo,string $like): array
         array_push($params, $like, $like, $like, $like);
     }
     $whereSql = $where ? " WHERE ".implode(' AND ', $where) : "";
-    $currentYear = date('Y');
+    $currentYear = date_ici('Y');
     $stmt = $pdo->prepare("SELECT COALESCE(SUM(amount),0) FROM research_budget".$whereSql);
     $stmt->execute($params);
     $total = (float)$stmt->fetchColumn();
@@ -4531,7 +4532,7 @@ function research_budget_summary(PDO $pdo,string $like): array
     $currentYearTotal = (float)$stmt->fetchColumn();
     $renewalWhere = $where;
     $renewalParams = $params;
-    $renewalWhere[] = "renewal_date BETWEEN date('now') AND date('now','+60 day')";
+    $renewalWhere[] = "renewal_date BETWEEN date('now') AND date('now','localtime','+60 day')";
     $stmt = $pdo->prepare("SELECT count(*) FROM research_budget WHERE ".implode(' AND ', $renewalWhere));
     $stmt->execute($renewalParams);
     return ['total'=>$total,'current_year_total'=>$currentYearTotal,'upcoming_renewals'=>(int)$stmt->fetchColumn(),'currency'=>'EUR'];
@@ -6495,7 +6496,7 @@ function insee_deces_stats(PDO $pdo): never
     // l'extraction de date. On les exclut uniquement du calcul de ce bandeau d'affichage — les
     // lignes elles-mêmes restent intactes en base et la recherche continue de toutes les couvrir.
     $plausibleMinYear = 1900;
-    $plausibleMaxYear = (int)date('Y');
+    $plausibleMaxYear = (int)date_ici('Y');
     $rangeStmt = $pdo->prepare("SELECT MIN(annee_deces), MAX(annee_deces) FROM insee_deces WHERE annee_deces BETWEEN ? AND ?");
     $rangeStmt->execute([$plausibleMinYear, $plausibleMaxYear]);
     [$minYearOverall, $maxYearOverall] = $rangeStmt->fetch(PDO::FETCH_NUM) ?: [null, null];
@@ -7058,7 +7059,7 @@ function compute_issues(PDO $pdo): array
         min(CASE WHEN t.gedcom_tag='BIRT' THEN e.year END) birth_year,
         min(CASE WHEN t.gedcom_tag='DEAT' THEN e.year END) death_year
         FROM persons p LEFT JOIN events e ON e.person_id=p.id LEFT JOIN event_types t ON t.id=e.event_type_id GROUP BY p.id")->fetchAll();
-    $issues=[];$current=(int)date('Y');
+    $issues=[];$current=(int)date_ici('Y');
     foreach($rows as $r){
         $birth=$r['birth_year']!==null?(int)$r['birth_year']:null;$death=$r['death_year']!==null?(int)$r['death_year']:null;
         $name=trim($r['first_name'].' '.$r['last_name']);
@@ -7993,7 +7994,7 @@ function csv_row($out, array $fields): void
 function export_csv(PDO $pdo): never
 {
     $type=safe_text($_GET['type']??'persons');
-    $filename='genealogie-'.$type.'-'.date('Ymd-His').'.csv';
+    $filename='genealogie-'.$type.'-'.date_ici('Ymd-His').'.csv';
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="'.$filename.'"');
     $out=fopen('php://output','w');
@@ -8064,7 +8065,7 @@ function export_person_allowed(array $row): bool
 
 function export_csv_global(PDO $pdo): never
 {
-    $filename='genealogie-global-'.date('Ymd-His').'.csv';
+    $filename='genealogie-global-'.date_ici('Ymd-His').'.csv';
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="'.$filename.'"');
     $out=fopen('php://output','w');
@@ -8103,7 +8104,7 @@ function export_csv_global(PDO $pdo): never
 
 function export_json(PDO $pdo): never
 {
-    $filename='genealogie-'.date('Ymd-His').'.json';
+    $filename='genealogie-'.date_ici('Ymd-His').'.json';
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="'.$filename.'"');
 
@@ -8163,7 +8164,7 @@ function export_sqlite(PDO $pdo): never
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
-    $filename = 'genealogie-' . date('Ymd-His') . '.db';
+    $filename = 'genealogie-' . date_ici('Ymd-His') . '.db';
     header('Content-Type: application/octet-stream');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Content-Length: ' . $size);
@@ -8174,7 +8175,7 @@ function export_sqlite(PDO $pdo): never
 
 function export_research_report(PDO $pdo): never
 {
-    $filename = 'rapport-recherche-' . date('Ymd-His') . '.html';
+    $filename = 'rapport-recherche-' . date_ici('Ymd-His') . '.html';
     header('Content-Type: text/html; charset=utf-8');
     header('Content-Disposition: attachment; filename="'.$filename.'"');
     $esc = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -8184,7 +8185,7 @@ function export_research_report(PDO $pdo): never
         'item' => ['explored' => 'Explorée', 'promising' => 'Prometteuse', 'to_explore_priority' => 'À explorer (prioritaire)', 'to_explore' => 'À explorer (pas prioritaire)', 'closed' => 'Fermée / écartée'],
         'quality' => ['unsourced' => 'Non sourcé', 'indirect' => 'Source indirecte', 'original' => 'Acte original', 'concordant' => 'Sources concordantes', 'contradiction' => 'Contradiction']];
     $word = static fn(string $list, $code): string => $words[$list][(string) $code] ?? (string) $code;
-    $day = static fn($utc): string => ($t = strtotime(trim((string) $utc) . ' UTC')) ? date('d/m/Y', $t) : (string) $utc;
+    $day = static fn($utc): string => ($t = strtotime(trim((string) $utc) . ' UTC')) ? date_ici('d/m/Y', $t) : (string) $utc;
     $journal = $pdo->query("SELECT rj.*,trim(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,'')) AS person_name FROM research_journal rj LEFT JOIN persons p ON p.id=rj.person_id ORDER BY rj.updated_at DESC,rj.id DESC")->fetchAll();
     $investigations = $pdo->query("SELECT i.*,trim(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,'')) AS person_name FROM investigations i LEFT JOIN persons p ON p.id=i.person_id ORDER BY i.updated_at DESC,i.id DESC")->fetchAll();
     $items = $pdo->query("SELECT ii.*,i.title AS investigation_title FROM investigation_items ii JOIN investigations i ON i.id=ii.investigation_id ORDER BY i.updated_at DESC,ii.id DESC")->fetchAll();
@@ -8192,7 +8193,7 @@ function export_research_report(PDO $pdo): never
     require_once __DIR__ . '/lib/noms_caches.php';
     [$journal, $investigations, $items, $evidence] = export_sans_noms($pdo, [$journal, $investigations, $items, $evidence]); // « Mode confidentialité »
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport de recherche généalogique</title><style>body{font-family:Arial,sans-serif;line-height:1.45;margin:36px;color:#111}h1{font-size:34px;margin:0 0 8px}h2{border-bottom:3px solid #111;padding-bottom:6px;margin-top:32px}.meta{color:#666}.card{border:2px solid #111;padding:14px;margin:12px 0}.tag{display:inline-block;border:1px solid #111;padding:2px 6px;font-weight:700;font-size:12px;text-transform:uppercase}.muted{color:#666}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:18mm}.card{break-inside:avoid}}</style></head><body>';
-    echo '<h1>Rapport de recherche généalogique</h1><p class="meta">Export généré le '.$esc(date('d/m/Y H:i')).'</p>';
+    echo '<h1>Rapport de recherche généalogique</h1><p class="meta">Export généré le '.$esc(date_ici('d/m/Y H:i')).'</p>';
     echo '<h2>Journal de recherche</h2>';
     if (!$journal) echo '<p class="muted">Aucune entrée de journal.</p>';
     foreach ($journal as $row) {
@@ -9727,7 +9728,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
             $statuses = ['_ToDo_Status_InProgress' => 'en cours', '_ToDo_Status_OnHold' => 'en attente'];
             $todoTypes = ['_ToDo_Type_MissingEvents' => 'Événements manquants', '_ToDo_Type_Verify' => 'Vérifier', '_ToDo_Type_FurtherResearch' => 'Recherches complémentaires',
                 '_ToDo_Type_SourceMissing' => 'Source manquante', '_ToDo_Type_Plausibility' => 'Vraisemblance', '_ToDo_Type_CleanUp' => 'Nettoyage', '_ToDo_Type_MissingNames' => 'Noms manquants'];
-            $today = date('Y-m-d');
+            $today = date_ici('Y-m-d');
             foreach ($src->query("SELECT * FROM ZBASEOBJECT WHERE Z_ENT={$entToDo}") as $td) {
                 $title = '';
                 foreach ($todoTitleCols as $col) { if (trim((string) ($td[$col] ?? '')) !== '') { $title = trim((string) $td[$col]); break; } }
@@ -10896,7 +10897,7 @@ function save_archive_digest_transcription_version(PDO $pdo, array $data): array
     $entryId = safe_int($data['archive_digest_id'] ?? 0); if (!$entryId || !archive_digest_row($pdo, $entryId)) throw new RuntimeException('Dépouillement introuvable.');
     $lines = $pdo->prepare('SELECT media_id,page_number,line_number,content,zone_json FROM archive_digest_transcription_lines WHERE archive_digest_id=? ORDER BY page_number COLLATE NOCASE,line_number,id');$lines->execute([$entryId]);$snapshot=$lines->fetchAll();
     if (!$snapshot) throw new RuntimeException('Ajoute au moins une ligne avant de créer une version.');
-    $title = safe_text($data['title'] ?? '') ?: 'Version du '.date('d/m/Y H:i');
+    $title = safe_text($data['title'] ?? '') ?: 'Version du '.date_ici('d/m/Y H:i');
     $pdo->prepare('INSERT INTO archive_digest_transcription_versions(archive_digest_id,title,lines_json) VALUES(?,?,?)')->execute([$entryId,$title,json_encode($snapshot,JSON_UNESCAPED_UNICODE)]);
     return ['id'=>(int)$pdo->lastInsertId()];
 }
@@ -14590,7 +14591,7 @@ function event_date_is_impossible(string $date, string $calendar = 'gregorian'):
     $t = ' ' . strtolower(ascii_fold(trim($date))) . ' ';
     if (trim($t) === '' || !in_array($calendar, ['', 'gregorian', 'julian'], true) || preg_match('/@#d(?!gregorian|julian)/', $t)) return false;
     if (preg_match('/^\s*[-−]\s*\d|\de[+\-]?\d/u', $t)) return true;           // « -5 », « 1e5 »
-    $max = (int) date('Y') + 1;
+    $max = (int) date_ici('Y') + 1;
     if (preg_match_all('/(?<!\d)\d{4,}(?!\d)/', $t, $all)) foreach ($all[0] as $y) if ((int) $y > $max || (int) $y === 0) return true; // 9999, l'an 0
     $days = static function (int $mo, int $y) use ($calendar): int {
         if ($mo === 2) return ($calendar === 'julian' ? $y % 4 === 0 : ($y % 4 === 0 && ($y % 100 !== 0 || $y % 400 === 0))) || $y === 0 ? 29 : 28;

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /**
  * 🌐 Traduction hors ligne (lot D) : Argos Translate (logiciel libre, licence MIT ou CC0 au choix) et ses modèles, installés UNE
  * fois sur cet ordinateur, dans le dossier des données commun (SHARED_DATA_DIR/traduction) ; ensuite tout marche sans Internet et
@@ -97,7 +98,7 @@ function tdtr_dl_start(array $d): array
     $id = bin2hex(random_bytes(6));
     $dir = tdtr_dir();
     @file_put_contents($dir . '/status.json', json_encode(['state' => 'running', 'id' => $id, 'lang' => $lang, 'step' => i18n_t('Démarrage…'), 'pct' => 1, 'updated' => time()], JSON_UNESCAPED_UNICODE));
-    @file_put_contents($dir . '/install.log', '[' . date('H:i:s') . "] Installation demandée : {$lang}\n", FILE_APPEND);
+    @file_put_contents($dir . '/install.log', '[' . date_ici('H:i:s') . "] Installation demandée : {$lang}\n", FILE_APPEND);
     htr_spawn_php([APP_ROOT . '/scripts/telech-d/argos_install.php', $dir, APP_ROOT, $lang, SHARED_DATA_DIR . '/htr', tdtr_sim() ? '1' : '0'], $dir . '/install.log');
     return ['id' => $id, 'size' => 100];
 }

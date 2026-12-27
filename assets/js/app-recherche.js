@@ -1007,7 +1007,7 @@
         const s=await api('insee_maj_status',check?{check:1}:{});
         if(IM.running&&IM.status?.job&&s.job)s.job=IM.status.job.work_done>s.job.work_done?IM.status.job:s.job;
         IM.status=s;
-        if(check&&s.online&&!s.online_error)imSet(IM_CHECKED,new Date().toISOString().slice(0,10));
+        if(check&&s.online&&!s.online_error)imSet(IM_CHECKED,new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10));
         imPaint();
         if($('#insee-maj-detail'))imDetailPaint();
         return s;
@@ -1301,7 +1301,7 @@
         if(s.job?.status==='running'){toast(i18n('Décès INSEE : l’installation reprend où elle s’était arrêtée.'));imRun();return;}
         if(s.job)return; // en pause ou arrêtée : la pastille le montre, rien ne part tout seul
         if(!imAutoCheck()||navigator.onLine===false||!Number(s.installed?.rows))return;
-        const today=new Date().toISOString().slice(0,10);
+        const today=new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
         if(imGet(IM_CHECKED,'')===today)return;
         try{s=await imLoad(true);}catch(_){return;}
         const ups=s.online?.updates||[];

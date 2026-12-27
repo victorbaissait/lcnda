@@ -59,8 +59,8 @@
     const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const clone = o => JSON.parse(JSON.stringify(o ?? null));
     const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-    const today = () => new Date().toISOString().slice(0, 10);
-    const frDate = s => { if (!s) return ''; const d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? String(s) : d.toLocaleDateString(document.documentElement.lang || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}); };
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const frDate = s => { if (!s) return ''; const d = new Date(window.LCNDA_I18N.jourIci(s) + 'T12:00:00'); return isNaN(d) ? String(s) : d.toLocaleDateString(document.documentElement.lang || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}); };
     const hm = sec => { sec = Math.max(0, Math.round(Number(sec) || 0)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? T('{h} h {m}', {h, m: String(m).padStart(2, '0')}) : m ? T('{m} min', {m}) : T('{s} s', {s: sec}); };
     const hash = s => { let h = 5381; for (const ch of String(s)) h = ((h << 5) + h + ch.codePointAt(0)) >>> 0; return 'd' + h.toString(36); };
     const num = v => { const n = Number(String(v ?? '').replace(/\s/g, '').replace(',', '.').replace(/[^\d.-]/g, '')); return Number.isFinite(n) ? n : 0; };

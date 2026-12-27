@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔍 Images semblables et 👯 doublons d'images (assets/js/app-image-prints.js, assets/js/heritage-images-similaires.js).
@@ -437,7 +438,7 @@ function imgdup_merge(PDO $pdo, array $d): array
     if (!$others) { throw new LcndaBadInput('Choisis au moins une photo à fusionner avec celle qu’on garde.'); }
     if (!function_exists('delete_media')) { throw new RuntimeException('Fusion impossible ici.'); }
     $ops = []; $moved = 0; $tags = 0; $versions = 0;
-    $verDate = date('d/m/Y');
+    $verDate = date_ici('d/m/Y');
     foreach ($others as $oid => ['row' => $O, 'map' => $map]) {
         // 1. les liens aux fiches, événements, familles, sources… (sans doublon : un lien qui existe déjà reste avec la photo écartée)
         $links = $pdo->prepare('SELECT id, entity_type, entity_id FROM media_links WHERE media_id=?');

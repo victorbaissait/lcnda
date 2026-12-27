@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🐾 Suivi des animaux, six nouveautés (maquette approuvée docs/design/suivi-animaux-plus.html) :
@@ -297,7 +298,7 @@ function sp_hive_queen_save(PDO $pdo, array $d): array
         $pdo->prepare('UPDATE hive_queens SET pet_id=?, year=?, marked=?, origin=?, introduced=?, ended=?, end_reason=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
         log_change($pdo, 'hive_queen', $id, 'update', 'Reine modifiée', $before);
     } else {
-        $pdo->prepare("UPDATE hive_queens SET ended=?, end_reason=CASE WHEN end_reason='' THEN 'remplacée' ELSE end_reason END WHERE pet_id=? AND ended=''")->execute([$vals[4] !== '' ? $vals[4] : (string) ($year ?? date('Y')), $pet]);
+        $pdo->prepare("UPDATE hive_queens SET ended=?, end_reason=CASE WHEN end_reason='' THEN 'remplacée' ELSE end_reason END WHERE pet_id=? AND ended=''")->execute([$vals[4] !== '' ? $vals[4] : (string) ($year ?? date_ici('Y')), $pet]);
         $pdo->prepare('INSERT INTO hive_queens(pet_id, year, marked, origin, introduced, ended, end_reason, note) VALUES(?,?,?,?,?,?,?,?)')->execute($vals);
         $id = (int) $pdo->lastInsertId(); log_change($pdo, 'hive_queen', $id, 'create', 'Nouvelle reine');
     }

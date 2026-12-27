@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🧱 La bibliothèque commune des blocs riches, lots 3 et 4 (assets/js/heritage-blocs-communs3.js, heritage-blocs-communs4.js) :
@@ -498,7 +499,7 @@ function enqp3_changes(PDO $pdo, array $q): array
     $since = enqp_ymd($q['since'] ?? '');
     if (($iid = safe_int($q['iid'] ?? 0))) {
         $s = $pdo->prepare('SELECT person_id, created_at FROM investigations WHERE id=?'); $s->execute([$iid]); $r = $s->fetch(PDO::FETCH_ASSOC);
-        if ($r) { $ids[] = (int) $r['person_id']; if ($since === '') { $since = substr((string) $r['created_at'], 0, 10); } }
+        if ($r) { $ids[] = (int) $r['person_id']; if ($since === '') { $since = jour_note((string) $r['created_at']); } }
         try { $l = $pdo->prepare('SELECT person_id FROM investigation_persons WHERE investigation_id=?'); $l->execute([$iid]); foreach ($l->fetchAll(PDO::FETCH_COLUMN) as $x) { $ids[] = (int) $x; } } catch (Throwable $_) {}
     }
     if (($sid = safe_int($q['sheet'] ?? 0)) && $since === '') { try { $s = $pdo->prepare('SELECT created_at FROM topic_sheets WHERE id=?'); $s->execute([$sid]); $since = substr((string) $s->fetchColumn(), 0, 10); } catch (Throwable $_) {} }

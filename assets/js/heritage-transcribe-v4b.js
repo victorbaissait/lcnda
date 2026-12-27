@@ -127,7 +127,7 @@
     const pref = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (_) { return {}; } };
     const setPref = patch => { try { localStorage.setItem(KEY, JSON.stringify({...pref(), ...patch})); } catch (_) {} };
     const myName = () => String(pref().name || root.LCNDA_GUEST?.name || '').slice(0, 60);
-    const when = s => { if (!s) return ''; const d = new Date(String(s).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? s : d.toLocaleString(root.LCNDA_I18N?.lang || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}); };
+    const when = s => { if (!s) return ''; const d = new Date(root.LCNDA_I18N.heureIci(s).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? s : d.toLocaleString(root.LCNDA_I18N?.lang || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}); };
     let seq = 0; const zid = () => 'v' + Date.now().toString(36) + (++seq);
     const needSaved = async plug => { if (plug.t.id) return true; if (ro()) return false; await plug.save(); if (!plug.t.id) { toast(i18n('Enregistre d’abord l’acte (💾).'), 'error'); return false; } return true; };
 

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 📒 Carnets de la vie (maquette validée docs/design/idees-inattendues.html, les 25 carnets « dans l'esprit du suivi des animaux ») :
@@ -211,7 +212,7 @@ function cv_get(PDO $pdo, array $q): array
     if ($op === 'home') { return cv_home($pdo, $ro); }
     if ($op === 'due') { return cv_due($pdo, $ro, max(1, min(400, safe_int($q['days'] ?? 30) ?: 30))); }
     if ($op === 'search') { return cv_search($pdo, $ro, (string) ($q['q'] ?? '')); }
-    if ($op === 'meteo') { return cv_meteo($pdo, safe_int($q['place_id'] ?? 0), safe_int($q['year'] ?? 0) ?: (int) date('Y')); }
+    if ($op === 'meteo') { return cv_meteo($pdo, safe_int($q['place_id'] ?? 0), safe_int($q['year'] ?? 0) ?: (int) date_ici('Y')); }
     if ($op === 'file') { return cv_file($pdo, $ro, safe_int($q['id'] ?? 0)); }
     if ($op === 'spot') {
         if ($ro) { return ['locked' => true]; } // 🎣 jamais un coin secret en consultation ni pour un invité
@@ -235,7 +236,7 @@ function cv_get(PDO $pdo, array $q): array
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $f) { $files[] = ['id' => (int) $f['id'], 'item_id' => (int) $f['item_id'], 'name' => (string) $f['name'], 'mime' => (string) $f['mime'], 'size' => (int) $f['size']]; }
         $s->closeCursor();
     }
-    return ['carnet' => $c, 'ro' => $ro, 'conf' => cv_conf($c), 'items' => $items, 'files' => $files, 'today' => date('Y-m-d')] + cv_refs($pdo, $items);
+    return ['carnet' => $c, 'ro' => $ro, 'conf' => cv_conf($c), 'items' => $items, 'files' => $files, 'today' => date_ici('Y-m-d')] + cv_refs($pdo, $items);
 }
 
 function cv_home(PDO $pdo, bool $ro): array
@@ -249,7 +250,7 @@ function cv_home(PDO $pdo, bool $ro): array
             if ((string) $r['last'] > $out[$c]['last']) { $out[$c]['last'] = (string) $r['last']; }
         }
     }
-    return ['ro' => $ro, 'carnets' => $out, 'conf' => CV_CONF, 'share' => CV_SHARE, 'today' => date('Y-m-d'), 'due' => cv_due($pdo, $ro, 30)['items']];
+    return ['ro' => $ro, 'carnets' => $out, 'conf' => CV_CONF, 'share' => CV_SHARE, 'today' => date_ici('Y-m-d'), 'due' => cv_due($pdo, $ro, 30)['items']];
 }
 
 /** les rappels : ceux qu'on a posés (non faits, échéance ≤ aujourd'hui + days) et ceux qui se calculent (un prêt pas rendu, un bocal à
@@ -257,7 +258,7 @@ function cv_home(PDO $pdo, bool $ro): array
 function cv_due(PDO $pdo, bool $ro, int $days): array
 {
     if (!cv_has($pdo, 'cv_items')) { return ['items' => []]; }
-    $lim = date('Y-m-d', strtotime('+' . $days . ' days')); $today = date('Y-m-d'); $out = [];
+    $lim = date_ici('Y-m-d', strtotime('+' . $days . ' days')); $today = date_ici('Y-m-d'); $out = [];
     $names = [];
     $rows = cv_rows($pdo, "kind='rem' AND d_iso<>'' AND d_iso<=?", [$lim]);
     $parents = [];
@@ -284,7 +285,7 @@ function cv_due(PDO $pdo, bool $ro, int $days): array
     foreach (cv_rows($pdo, "carnet='cave' AND kind='rec'", []) as $r) {
         $o = cv_out($r); $d = (array) $o['data']; $b = cv_iso($d['before'] ?? '');
         if ($b === '' || (float) ($d['qty'] ?? 1) <= 0) { continue; }
-        if ($b <= date('Y-m-d', strtotime('+' . max($days, 60) . ' days'))) { $out[] = ['carnet' => 'cave', 'id' => $o['id'], 'parent_id' => 0, 'date' => $b, 'title' => $o['title'], 'late' => $b < $today, 'auto' => 'before', 'conf' => false]; }
+        if ($b <= date_ici('Y-m-d', strtotime('+' . max($days, 60) . ' days'))) { $out[] = ['carnet' => 'cave', 'id' => $o['id'], 'parent_id' => 0, 'date' => $b, 'title' => $o['title'], 'late' => $b < $today, 'auto' => 'before', 'conf' => false]; }
     }
     // 🪴 à arroser
     foreach (cv_rows($pdo, "carnet='plantes' AND kind='rec'", []) as $r) {
@@ -348,7 +349,7 @@ function cv_meteo(PDO $pdo, int $placeId, int $year): array
     require_once __DIR__ . '/meteo.php';
     if (!function_exists('meteo_files') || !meteo_files()) { return $out; }
     $out['installed'] = true; $out['place'] = (string) $pl['name'];
-    $y = max(1900, min((int) date('Y') - 1, $year));
+    $y = max(1900, min((int) date_ici('Y') - 1, $year));
     for ($m = 1; $m <= 12; $m++) {
         try {
             $r = meteo_day((float) $pl['latitude'], (float) $pl['longitude'], null, sprintf('%04d-%02d-15', $y, $m), null, ['detail' => true, 'country' => (string) $pl['country'], 'place' => (string) $pl['name']]);
@@ -490,12 +491,12 @@ function cv_done(PDO $pdo, int $id, bool $done): array
     $months = max(0, min(240, (int) ($d['every_months'] ?? 0))); $days = max(0, min(3650, (int) ($d['every_days'] ?? 0)));
     $date = $o['date'];
     if ($done && ($months || $days)) {
-        $base = $date !== '' ? $date : date('Y-m-d');
-        $today = date('Y-m-d'); $k = 1;
+        $base = $date !== '' ? $date : date_ici('Y-m-d');
+        $today = date_ici('Y-m-d'); $k = 1;
         $next = $months ? cv_add_months($base, $months) : date('Y-m-d', strtotime($base . ' +' . $days . ' days'));
         while ($next <= $today && $k < 500) { $k++; $next = $months ? cv_add_months($base, $months * $k) : date('Y-m-d', strtotime($base . ' +' . ($days * $k) . ' days')); }
         $d['last_done'] = $today; $date = $next; $d['done'] = false;
-    } else { $d['done'] = $done; if ($done) { $d['last_done'] = date('Y-m-d'); } }
+    } else { $d['done'] = $done; if ($done) { $d['last_done'] = date_ici('Y-m-d'); } }
     cv_save($pdo, ['id' => $id, 'date' => $date, 'title' => $o['title'], 'data' => $d]);
     return ['id' => $id, 'prev' => $prev, 'next' => $date];
 }
@@ -531,7 +532,7 @@ function cv_move_done(PDO $pdo, array $p): array
     if (!$persons) { throw new RuntimeException('Choisis au moins une personne qui déménage.'); }
     $address = cv_txt($p['address'] ?? '', 500); $place = safe_int($p['place_id'] ?? 0);
     if ($address === '' && !$place) { throw new RuntimeException('Écris la nouvelle adresse.'); }
-    $date = cv_iso($p['date'] ?? '') ?: date('Y-m-d');
+    $date = cv_iso($p['date'] ?? '') ?: date_ici('Y-m-d');
     if (!function_exists('add_event')) { throw new RuntimeException('Les domiciles ne peuvent pas être ajoutés ici.'); }
     $s = $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='RESI' ORDER BY id LIMIT 1"); $type = (int) $s->fetchColumn(); $s->closeCursor();
     if (!$type) { throw new RuntimeException('La sorte d’événement « Résidence » manque dans cette base.'); }

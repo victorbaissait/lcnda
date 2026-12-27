@@ -106,7 +106,7 @@
     function panel(c) {
         const L = c.L; if (!L || !['source', 'points'].includes(L.type)) return ''; const b = [], dis = kiosk() ? ' disabled' : '', btn = (k, t) => `<button type="button" class="cl-tb" data-cl-cmd="${k}"${dis}>${esc(T(t))}</button>`;
         if (L.meta?.sql) b.push(`<p class="cl-mini">${esc(T('Couche calculée : {q}', {q: String(L.meta.sql.q).slice(0, 160)}))}</p>${L.meta.sql.error ? `<p class="cl-warn">⚠ ${esc(T('Dernière mise à jour impossible : {e}', {e: L.meta.sql.error}))}</p>` : ''}${btn('cd-sql', '🔎 Changer la question')}`);
-        if (L.meta?.flux) b.push(`<p class="cl-mini">${esc(T('Flux : {u} · lu le {d}', {u: L.meta.flux.title || L.meta.flux.url, d: String(L.meta.flux.at || '').slice(0, 10).split('-').reverse().join('/')}))}</p>${btn('cd-flux', '🌐 Mettre à jour le flux')}`);
+        if (L.meta?.flux) b.push(`<p class="cl-mini">${esc(T('Flux : {u} · lu le {d}', {u: L.meta.flux.title || L.meta.flux.url, d: window.LCNDA_I18N.jourIci(L.meta.flux.at).split('-').reverse().join('/')}))}</p>${btn('cd-flux', '🌐 Mettre à jour le flux')}`);
         if (L.form?.fields?.length) b.push(btn('cd-form', '📝 Son formulaire'));
         if ((c.spec.relations || []).some(r => r.parent === L.id || r.child === L.id)) b.push(`<button type="button" class="cl-tb" data-cl-cmd="cd-rel">${esc(T('🧬 Ses relations'))}</button>`);
         return b.length ? c.sec('cd-plus', '🧾 Ses données', b.map(x => `<div class="cl-row cl-wrap">${x}</div>`).join('')) : '';

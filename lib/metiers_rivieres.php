@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ⛏️🏭⚙️🌊🖼️ Métiers et rivières (assets/js/heritage-metiers-rivieres.js ; données : scripts/metiers-rivieres/*).
@@ -492,11 +493,11 @@ function mr_rivers_data_in(PDO $pdo, array $q): array
     if ($pid > 0) {
         $L = mr_life($pdo, $pid);
         $places = array_values(array_filter($L['places'], 'mr_has_pos'));
-        $from = $L['birth'] ?? ($L['death'] !== null ? $L['death'] - 60 : null); $to = $L['death'] ?? ($L['birth'] !== null ? min((int) date('Y'), $L['birth'] + 80) : null);
+        $from = $L['birth'] ?? ($L['death'] !== null ? $L['death'] - 60 : null); $to = $L['death'] ?? ($L['birth'] !== null ? min((int) date_ici('Y'), $L['birth'] + 80) : null);
     } else {
         $p = mr_place($pdo, $q); $places = mr_has_pos($p) && mr_in_france($p) ? [$p] : []; $L = null;
         // un lieu : toutes les années mesurées (ou celles demandées)
-        $from = is_numeric($q['from'] ?? null) ? (int) $q['from'] : 1000; $to = is_numeric($q['to'] ?? null) ? (int) $q['to'] : (int) date('Y');
+        $from = is_numeric($q['from'] ?? null) ? (int) $q['from'] : 1000; $to = is_numeric($q['to'] ?? null) ? (int) $q['to'] : (int) date_ici('Y');
     }
     $out = ['ok' => true, 'places' => [], 'reperes' => [], 'gauges' => [], 'river_jobs' => [], 'offline' => false, 'person' => $L ? array_diff_key($L, ['places' => 1]) : null];
     if (!$places) { return $out; }
@@ -716,7 +717,7 @@ function mr_list_rows(string $kind, ?array $deps = null): iterable
 }
 function mr_row_period(string $kind, array $r): ?array
 {
-    return match ($kind) { 'mines' => $r['debut'] || $r['fin'] ? [$r['debut'] ?? $r['fin'], $r['fin'] ?? (int) date('Y')] : null, 'reperes' => [$r['annee'], $r['annee']], default => null };
+    return match ($kind) { 'mines' => $r['debut'] || $r['fin'] ? [$r['debut'] ?? $r['fin'], $r['fin'] ?? (int) date_ici('Y')] : null, 'reperes' => [$r['annee'], $r['annee']], default => null };
 }
 /** un filtre {key, op, value} ; textes comparés sans accents ni majuscules */
 function mr_filter_ok(array $row, array $f): bool

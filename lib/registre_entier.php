@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /*
  * 📚 « Tout un registre » (Listes › Ranger ce qu'on a trouvé) : quelqu'un a relevé tous les noms d'un registre (un auteur, un cousin,
@@ -182,7 +183,7 @@ function rgt_an(string $s): int { return preg_match('/(?<!\d)(1[0-9]{3}|20[0-9]{
 /** peut-être vivante ? d'après la naissance, sinon l'âge et l'année du registre, sinon l'année du registre seule */
 function rgt_vivant(array $lu, array $moi, int $annee): int
 {
-    $now = (int) date('Y'); $birth = rgt_an(rgt_val($lu, $moi, 'naissance')); $doc = rgt_an(rgt_val($lu, $moi, 'date')) ?: $annee;
+    $now = (int) date_ici('Y'); $birth = rgt_an(rgt_val($lu, $moi, 'naissance')); $doc = rgt_an(rgt_val($lu, $moi, 'date')) ?: $annee;
     if (!$birth && $doc && preg_match('/^\D*(\d{1,3})\b/', rgt_val($lu, $moi, 'age'), $m) && !preg_match('/mois|jour|sem/i', rgt_val($lu, $moi, 'age'))) { $birth = $doc - (int) $m[1]; }
     if ($birth) { return $birth > $now - RGT_VIVANT ? 1 : 0; }
     return $doc && $doc > $now - RGT_VIVANT ? 1 : 0;
@@ -373,7 +374,7 @@ function rgt_app(PDO $pdo, array $d): array
     $s = $pdo->query('SELECT m.id, m.title, m.filename, m.thumbnail, m.created_at FROM media m WHERE ' . RGT_PHOTO . ' ORDER BY m.id');
     while ($m = $s->fetch(PDO::FETCH_ASSOC)) {
         $k = ''; foreach ([rgt_photo_key(str_replace(['/', '\\'], ' ', (string) $m['title'])), rgt_photo_fin((string) $m['title']), rgt_photo_key((string) $m['filename'])] as $c1) { if ($c1 !== '' && isset($want[$c1])) { $k = $c1; break; } } if ($k === '') { continue; }
-        $jour = 'j' . substr((string) $m['created_at'], 0, 10); $quand[$jour] ??= (string) $m['created_at']; $c[$k][] = $m + ['g' => [...($in[(int) $m['id']] ?? []), $jour]];
+        $jour = 'j' . jour_note((string) $m['created_at']); $quand[$jour] ??= (string) $m['created_at']; $c[$k][] = $m + ['g' => [...($in[(int) $m['id']] ?? []), $jour]];
     }
     $s->closeCursor();
     foreach ($c as $l) { $vu = []; foreach ($l as $m) { foreach ($m['g'] as $g) { $vu[$g] = true; } } foreach ($vu as $g => $_) { $poids[$g] = ($poids[$g] ?? 0) + 1; } }

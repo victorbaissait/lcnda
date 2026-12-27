@@ -798,6 +798,7 @@
 :root.lc-frame .h-fp-ftools button, :root .h-fp-ftools button:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .h-fp-ftools .h-fp-tg.on, :root .h-fp-ftools .h-fp-tg.on:is([data-lc-lines], [data-lc-lines] *) {border-color:#055dff}
 :root.lc-frame .empty-box, :root .empty-box:is([data-lc-lines], [data-lc-lines] *) {border:1.5px dashed var(--line-color,#c9ccd3)}
+:root.lc-frame .file-pick input[type=file], :root .file-pick input[type=file]:is([data-lc-lines], [data-lc-lines] *) {border:0 !important}
 :root.lc-frame .icon-action.ia-auto.ia-tool, :root .icon-action.ia-auto.ia-tool:is([data-lc-lines], [data-lc-lines] *) {border-width:1px !important}
 html:root.lc-frame.lc-frame :is(.icon-action, .icon-button, .button.small, .status-dot, .life-dot, .person-thumb, .outside-genealogy-mark, .pm-filter, .ui-num), html:root.lc-frame :is(.icon-action, .icon-button, .button.small, .status-dot, .life-dot, .person-thumb, .outside-genealogy-mark, .pm-filter, .ui-num):is([data-lc-lines], [data-lc-lines] *) {border-width:min(calc(2px * var(--lc-frame-k)), 4px)}
 :root.lc-frame .sf-add, :root .sf-add:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
@@ -1535,7 +1536,7 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .h-bd-brushmenu, :root .h-bd-brushmenu:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .h-bd-brushwidths, :root .h-bd-brushwidths:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid #eee}
 :root.lc-frame .h-bd-brushwidths button, :root .h-bd-brushwidths button:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #e1e4e8}
-:root.lc-frame .h-bd-brushwidths button.is-on, :root .h-bd-brushwidths button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0a84ff}
+:root.lc-frame .h-bd-brushwidths button.is-on, :root .h-bd-brushwidths button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0969da}
 :root.lc-frame .h-bd-brushrow, :root .h-bd-brushrow:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .h-bd-pencolor, :root .h-bd-pencolor:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #ccc}
 :root.lc-frame .h-bd-ecursor, :root .h-bd-ecursor:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid #333}
@@ -1561,14 +1562,14 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .h-bd-shapelib, :root .h-bd-shapelib:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .h-bd-shcats, :root .h-bd-shcats:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid #eee}
 :root.lc-frame .h-bd-shcats button, :root .h-bd-shcats button:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #dde1e6}
-:root.lc-frame .h-bd-shcats button.is-on, :root .h-bd-shcats button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0a84ff}
+:root.lc-frame .h-bd-shcats button.is-on, :root .h-bd-shcats button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0969da}
 :root.lc-frame .h-bd-shcell, :root .h-bd-shcell:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #eceff3}
 :root.lc-frame .h-bd-shcell:hover, :root .h-bd-shcell:hover:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .h-bd-shcell.is-on, :root .h-bd-shcell.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0a84ff}
 :root.lc-frame .h-bd-makertabs button, :root .h-bd-makertabs button:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #dde1e6}
-:root.lc-frame .h-bd-makertabs button.is-on, :root .h-bd-makertabs button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0a84ff}
+:root.lc-frame .h-bd-makertabs button.is-on, :root .h-bd-makertabs button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0969da}
 :root.lc-frame .h-bd-tracer, :root .h-bd-tracer:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d6dbe1}
 :root.lc-frame .h-bp-tabs button, :root .h-bp-tabs button:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d6dbe1}
-:root.lc-frame .h-bp-tabs button.is-active, :root .h-bp-tabs button.is-active:is([data-lc-lines], [data-lc-lines] *) {border-color:#0a84ff}
+:root.lc-frame .h-bp-tabs button.is-active, :root .h-bp-tabs button.is-active:is([data-lc-lines], [data-lc-lines] *) {border-color:#0969da}
 :root.lc-frame .h-bp-sec, :root .h-bp-sec:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .h-bp-chip, :root .h-bp-chip:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #c9ced6}
 :root.lc-frame .h-bp-x, :root .h-bp-x:is([data-lc-lines], [data-lc-lines] *) {border:0}
@@ -1586,7 +1587,7 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root[data-theme="dark"].lc-frame .h-bd-shcell, :root[data-theme="dark"] .h-bd-shcell:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .h-bp-row, :root[data-theme="dark"] .h-bp-row:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .h-bp-shape, :root[data-theme="dark"] .h-bp-shape:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .h-bp-font, :root[data-theme="dark"] .h-bp-font:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .h-bp-tabs button, :root[data-theme="dark"] .h-bp-tabs button:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .h-pet-chips button, :root .h-pet-chips button:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d6dbe1}
-:root.lc-frame .h-pet-chips button.is-on, :root .h-pet-chips button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0a84ff}
+:root.lc-frame .h-pet-chips button.is-on, :root .h-pet-chips button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0969da}
 :root.lc-frame .h-pet-card, :root .h-pet-card:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #e1e4e8}
 :root.lc-frame .h-pet-sec, :root .h-pet-sec:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #e1e4e8}
 :root.lc-frame .h-pet-gp, :root .h-pet-gp:is([data-lc-lines], [data-lc-lines] *) {border-left:2px solid #e1e4e8}
@@ -1717,7 +1718,7 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .h-mt-rush, :root .h-mt-rush:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #dcdfe4}
 :root.lc-frame .h-mt-rush:hover, :root .h-mt-rush:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#2a7de1}
 :root.lc-frame .h-mt-racts button, :root .h-mt-racts button:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d5d9df}
-:root.lc-frame .h-mt-racts button:hover, :root .h-mt-racts button:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#2a7de1}
+:root.lc-frame .h-mt-racts button:hover, :root .h-mt-racts button:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#1f6fd0}
 :root.lc-frame .h-mt-rempty, :root .h-mt-rempty:is([data-lc-lines], [data-lc-lines] *) {border:1.5px dashed #c8ccd2}
 :root.lc-frame .h-mt-prow, :root .h-mt-prow:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #dcdfe4}
 :root.lc-frame .h-mt-prow.is-cur, :root .h-mt-prow.is-cur:is([data-lc-lines], [data-lc-lines] *) {border-color:#2a7de1}
@@ -1733,11 +1734,11 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .h-rt-popen, :root .h-rt-popen:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root[data-theme="dark"].lc-frame .h-rt-prow, :root[data-theme="dark"] .h-rt-prow:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .h-mt-quick button, :root .h-mt-quick button:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d5d9df}
-:root.lc-frame .h-mt-quick button:hover, :root .h-mt-quick button:hover:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .h-mt-quick button.is-on, :root .h-mt-quick button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#2a7de1}
+:root.lc-frame .h-mt-quick button:hover, :root .h-mt-quick button:hover:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .h-mt-quick button.is-on, :root .h-mt-quick button.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#1f6fd0}
 :root[data-theme="dark"].lc-frame .h-mt-quick button, :root[data-theme="dark"] .h-mt-quick button:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .h-rt2 .h-rt-head .h-rt-menubar, :root .h-rt2 .h-rt-head .h-rt-menubar:is([data-lc-lines], [data-lc-lines] *) {border-bottom:0}
 :root.lc-frame .h-rt-sidetog, :root .h-rt-sidetog:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d5d9df}
-:root.lc-frame .h-rt-sidetog:hover, :root .h-rt-sidetog:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#2a7de1}
+:root.lc-frame .h-rt-sidetog:hover, :root .h-rt-sidetog:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#1f6fd0}
 :root.lc-frame .h-rt2.rt-side-closed .h-rt-side, :root .h-rt2.rt-side-closed .h-rt-side:is([data-lc-lines], [data-lc-lines] *) {border-left:1px solid #e5e5e5}
 :root[data-theme="dark"].lc-frame .h-rt-sidetog, :root[data-theme="dark"] .h-rt-sidetog:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .h-mt-menubar, :root .h-mt-menubar:is([data-lc-lines], [data-lc-lines] *) {border-bottom:0 !important}
@@ -2003,7 +2004,7 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .kn-is, :root .kn-is:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--kn-line)}
 :root.lc-frame .kn-f input:not([type=checkbox]):not([type=color]):not([type=range]), :root .kn-f input:not([type=checkbox]):not([type=color]):not([type=range]):is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .kn-f select, :root .kn-f select:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .kn-f textarea, :root .kn-f textarea:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .kn-is>textarea, :root .kn-is>textarea:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--kn-line)}
 :root.lc-frame .kn-ib, :root .kn-ib:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--kn-line)}
-:root.lc-frame .kn-ib.is-on, :root .kn-ib.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--kn-sel)}
+:root.lc-frame .kn-ib.is-on, :root .kn-ib.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#0969da}
 :root.lc-frame .kn-colw input[type=color], :root .kn-colw input[type=color]:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--kn-line)}
 :root.lc-frame .kn-sub, :root .kn-sub:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--kn-line)}
 :root.lc-frame .kn-brow, :root .kn-brow:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--kn-line)}
@@ -2020,7 +2021,7 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root[data-theme="dark"].lc-frame .kn-choice-card, :root[data-theme="dark"] .kn-choice-card:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .h-hs-vers select, :root .h-hs-vers select:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .h-hs-vstep, :root .h-hs-vstep:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color,#d6d6db)}
-:root.lc-frame .h-hs-vstep.is-on, :root .h-hs-vstep.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#2a7de1}
+:root.lc-frame .h-hs-vstep.is-on, :root .h-hs-vstep.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#1f6fd0}
 :root.lc-frame .h-hs-eplegend, :root .h-hs-eplegend:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d9c3a3}
 :root.lc-frame .h-hs-eplegend .h-hs-epsw, :root .h-hs-eplegend .h-hs-epsw:is([data-lc-lines], [data-lc-lines] *) {border-top:3px dashed #a8743a}
 :root[data-theme="dark"].lc-frame .h-hs-eplegend, :root[data-theme="dark"] .h-hs-eplegend:is([data-lc-lines], [data-lc-lines] *) {border-color:#6b5434}
@@ -5965,8 +5966,8 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .fsec-wrap.is-line .fsec-head, :root .fsec-wrap.is-line .fsec-head:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .fsec-wrap.is-tabs.is-all .fsec-head, :root .fsec-wrap.is-tabs.is-all .fsec-head:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .fsec-wrap.is-box > .fsec:not(.is-loose), :root .fsec-wrap.is-box > .fsec:not(.is-loose):is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .fsec-wrap.is-box .fsec-toggle, :root .fsec-wrap.is-box .fsec-toggle:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
-:root.lc-frame .fsec-wrap.is-band .fsec-chev, :root .fsec-wrap.is-band .fsec-chev:is([data-lc-lines], [data-lc-lines] *) {border-color:rgba(255,255,255,.6)}
-:root.lc-frame .fsec-wrap.is-band .fsec-more, :root .fsec-wrap.is-band .fsec-more:is([data-lc-lines], [data-lc-lines] *) {border-color:rgba(255,255,255,.6)}
+:root.lc-frame .fsec-wrap.is-band .fsec-chev, :root .fsec-wrap.is-band .fsec-chev:is([data-lc-lines], [data-lc-lines] *) {border-color:currentColor}
+:root.lc-frame .fsec-wrap.is-band .fsec-more, :root .fsec-wrap.is-band .fsec-more:is([data-lc-lines], [data-lc-lines] *) {border-color:currentColor}
 :root[data-lc-btn="texte"].lc-frame .segmented button:not(.is-active):not([aria-pressed="true"]), :root[data-lc-btn="texte"] .segmented button:not(.is-active):not([aria-pressed="true"]):is([data-lc-lines], [data-lc-lines] *) {border-color:transparent}
 :root.lc-frame .fsed-empty, :root .fsed-empty:is([data-lc-lines], [data-lc-lines] *) {border:1.5px dashed var(--line-color)}
 :root.lc-frame .fsed .fsed-secrow.is-loose, :root .fsed .fsed-secrow.is-loose:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed var(--line-color)}
@@ -8499,7 +8500,7 @@ html[data-theme="dark"].lc-frame .dop-book, html[data-theme="dark"] .dop-book:is
 :root[data-theme="dark"].lc-frame .mtr-pl-side, :root[data-theme="dark"] .mtr-pl-side:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-pl-card, :root[data-theme="dark"] .mtr-pl-card:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-pl-exit, :root[data-theme="dark"] .mtr-pl-exit:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-chip-btn, :root[data-theme="dark"] .mtr-chip-btn:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .mtr-pl-fs, :root[data-theme="dark"] .mtr-pl-fs:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-pl-f input[type=search], :root[data-theme="dark"] .mtr-pl-f input[type=search]:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-pl-f select, :root[data-theme="dark"] .mtr-pl-f select:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-pl-table th, :root[data-theme="dark"] .mtr-pl-table th:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-pl-table td, :root[data-theme="dark"] .mtr-pl-table td:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .mtr-pl-map .person-map-stage, :root[data-theme="dark"] .mtr-pl-map .person-map-stage:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .mtr-rchip, :root[data-theme="dark"] .mtr-rchip:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
-:root.lc-frame .mtr-cat-filters .mtr-chip-btn.is-on, :root .mtr-cat-filters .mtr-chip-btn.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:transparent}
+:root.lc-frame .mtr-cat-filters .mtr-chip-btn.is-on, :root .mtr-cat-filters .mtr-chip-btn.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--ink, #111)}
 :root.lc-frame .mtr-cat-cc, :root .mtr-cat-cc:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--line-soft, rgba(127,127,127,.25) )}
 :root.lc-frame .mtr-pl-gtog, :root .mtr-pl-gtog:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
 :root.lc-frame .mtr-pl-futset, :root .mtr-pl-futset:is([data-lc-lines], [data-lc-lines] *) {border-left:3px dashed #777}

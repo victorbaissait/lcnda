@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Sauvegarde complète (base + médias) et ouverture d'une base existante.
@@ -199,7 +200,7 @@ function export_full_backup(PDO $pdo, string $password = ''): never
     ignore_user_abort(true);
     while (ob_get_level() > 0) { ob_end_clean(); }
     header('Content-Type: application/zip');
-    header('Content-Disposition: attachment; filename="LCNDA-sauvegarde-complete-' . ($password !== '' ? 'protegee-' : '') . date('Ymd-His') . '.zip"');
+    header('Content-Disposition: attachment; filename="LCNDA-sauvegarde-complete-' . ($password !== '' ? 'protegee-' : '') . date_ici('Ymd-His') . '.zip"');
     header('Content-Length: ' . $size);
     header('Cache-Control: no-store');
     readfile($zipPath);

@@ -28,7 +28,7 @@
 .cvr-seg { display: flex; flex-wrap: wrap; border: 2px solid var(--cv-ink); width: fit-content; max-width: 100%; }
 .cvr-seg button { flex: 1 1 auto; border: 0; border-right: 1.5px solid var(--cv-ink); border-radius: 0; background: var(--cv-card); color: inherit; padding: 8px 12px; font: inherit; cursor: pointer; }
 .cvr-seg button:last-child { border-right: 0; }
-.cvr-seg button.is-on { background: var(--cv-blue); color: #fff; font-weight: 700; }
+.cvr-seg button.is-on { background: var(--cv-blue); color: var(--on-blue-bright, #fff); font-weight: 700; }
 :root[data-theme="dark"] .cvr-seg button.is-on { color: #0d0d0d; }
 
 /* Pour quoi faire ? — les pastilles */

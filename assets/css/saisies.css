@@ -19,7 +19,7 @@
 .ui-hm.is-duration:not(.is-full) .ui-hm-input { width: 130px; }
 .ui-hm.is-compact:not(.is-full) .ui-hm-input { width: 100px; }
 .ui-hm-carrier.ui-hm-carrier { display: none !important; }
-.ui-hm-help { font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--ui-blue, #055dff); text-transform: none; letter-spacing: 0; }
+.ui-hm-help { font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--ui-blue-txt, var(--ui-blue, #055dff)); text-transform: none; letter-spacing: 0; }
 .ui-hm-help:empty { display: none; }
 .ui-hm-help.is-warn { color: #a15c00; }
 .ui-hm.is-compact .ui-hm-help.is-ok { display: none; }
@@ -37,7 +37,7 @@ label.ui-toggle.ui-toggle > i { display: inline-block; flex: none; }
 .ui-toggle > span { min-width: 0; }
 .ui-toggle > span > small, .ui-toggle > small { display: block; font-weight: 400; color: var(--ui-muted, #666); margin-top: 1px; }
 .ui-toggle:has(> input:disabled) { cursor: not-allowed; }
-.ui-toggle:has(> input:disabled) > span { opacity: .45; }
+.ui-toggle:has(> input:disabled) > span { opacity: .62; }
 
 /* ═════ Mode sombre ═════ */
 :root[data-theme="dark"] .ui-unit-u { color: #aaa; }

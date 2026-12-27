@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * Relier les informations (structure n°11, lib/migrations.php) :
@@ -535,7 +536,7 @@ function ask_question_fr(PDO $pdo, string $question, int $personId = 0, string $
     if (mb_strlen($question) > 300) { $question = mb_substr($question, 0, 300); }
     // « mort il y a 100 ans », « nés il y a plus de 50 ans », « ces 100 dernières années » : l'année, pas un âge (« mort à 100 ans »)
     $nb = ['un' => 1, 'deux' => 2, 'trois' => 3, 'quatre' => 4, 'cinq' => 5, 'dix' => 10, 'quinze' => 15, 'vingt' => 20, 'trente' => 30, 'quarante' => 40, 'cinquante' => 50, 'soixante' => 60, 'cent' => 100, 'deux cents' => 200, 'trois cents' => 300, 'deux cent' => 200];
-    $ago = static function (string $w) use ($nb): int { $w = strtolower((string) preg_replace('/\s+/', ' ', $w)); $n = ctype_digit($w) ? (int) $w : ($nb[$w] ?? 0); return $n ? max(0, (int) date('Y') - $n) : 0; };
+    $ago = static function (string $w) use ($nb): int { $w = strtolower((string) preg_replace('/\s+/', ' ', $w)); $n = ctype_digit($w) ? (int) $w : ($nb[$w] ?? 0); return $n ? max(0, (int) date_ici('Y') - $n) : 0; };
     $nbRe = '(\d{1,4}|(?:deux|trois)\s+cents?|cent|un|deux|trois|quatre|cinq|dix|quinze|vingt|trente|quarante|cinquante|soixante)\s+';
     $question = (string) preg_replace_callback('/(?<![\p{L}])il\s+y\s+a\s+(?:(plus\s+d(?:e\s+|[\'’])|au\s+moins\s+)|(moins\s+d(?:e\s+|[\'’]))|((?:environ|presque|à\s+peu\s+près)\s+))?' . $nbRe . 'ans?(?![\p{L}])/iu', static fn(array $m): string => ($y = $ago($m[4])) ? ($m[1] !== '' ? 'avant ' : ($m[2] !== '' ? 'après ' : ($m[3] !== '' ? 'vers ' : 'en '))) . $y : $m[0], $question);
     $question = (string) preg_replace_callback('/(?<![\p{L}])(?:(?:dans|pendant|durant|depuis|au\s+cours\s+d)\s*(?:e\s+)?)?(?:[lcd]es)\s+' . $nbRe . 'derni[èe]res\s+ann[ée]es(?![\p{L}])/iu', static fn(array $m): string => ($y = $ago($m[1])) ? 'après ' . $y : $m[0], $question);

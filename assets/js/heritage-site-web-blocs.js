@@ -120,7 +120,7 @@
     /** ✒️ un dessin du Dessin vectoriel (les miens) → {svg, name} */
     async function pickVectorSvg() {
         let docs = []; try { docs = (await A().api('vector_docs')).docs || []; } catch (_) {}
-        const id = await listPick({title: i18n('✒️ Quel dessin ?'), items: docs.slice(0, 200).map(d => ({id: d.id, name: d.name || i18n('Sans nom'), info: d.updated_at ? String(d.updated_at).slice(0, 10).split('-').reverse().join('/') : ''})), empty: i18n('Aucun dessin enregistré dans le Dessin vectoriel.')});
+        const id = await listPick({title: i18n('✒️ Quel dessin ?'), items: docs.slice(0, 200).map(d => ({id: d.id, name: d.name || i18n('Sans nom'), info: d.updated_at ? window.LCNDA_I18N.jourIci(d.updated_at).split('-').reverse().join('/') : ''})), empty: i18n('Aucun dessin enregistré dans le Dessin vectoriel.')});
         if (!id) return null;
         const r = await A().api('vector_doc', {id: Number(id)}); let raw = '';
         try { raw = ext.vectorInternals?.docSvg?.(r.doc) || ''; } catch (_) { raw = ''; }
@@ -152,7 +152,7 @@
     /** 📝 un de mes documents → {html, name} */
     async function pickTextDoc() {
         let docs = []; try { docs = (await A().api('textdocs')).items || []; } catch (_) {}
-        const id = await listPick({title: i18n('📝 Quel document ?'), items: docs.slice(0, 200).map(d => ({id: d.id, name: d.name || i18n('Sans nom'), info: [d.info?.words ? i18n('{n} mots', {n: d.info.words}) : '', d.updated_at ? String(d.updated_at).slice(0, 10).split('-').reverse().join('/') : ''].filter(Boolean).join(' · ')})), empty: i18n('Aucun document dans le Traitement de texte.')});
+        const id = await listPick({title: i18n('📝 Quel document ?'), items: docs.slice(0, 200).map(d => ({id: d.id, name: d.name || i18n('Sans nom'), info: [d.info?.words ? i18n('{n} mots', {n: d.info.words}) : '', d.updated_at ? window.LCNDA_I18N.jourIci(d.updated_at).split('-').reverse().join('/') : ''].filter(Boolean).join(' · ')})), empty: i18n('Aucun document dans le Traitement de texte.')});
         if (!id) return null;
         const r = await A().api('textdoc', {id: Number(id)}), d = r.data || {};
         const secs = Array.isArray(d.parts) && d.parts.length ? d.parts.flatMap(p => p?.sections || []) : (d.sections || []);

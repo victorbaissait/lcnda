@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📅 Diagrammes animés 1 à 10 : la base, année par année (assets/js/heritage-diagram-anime-temps.js).
@@ -51,7 +52,7 @@ function diagram_epoques(PDO $pdo, array $q): array
     $rows = []; $undated = 0; $total = 0; $capped = null; $guess = []; $limited = null; $of = null; $free = 0;
 
     if ($what === 'ages_death' || $what === 'lives') {
-        $capped = (int) date('Y') - 100; // les vivants ne sont pas comptés : après cette année de naissance, il ne resterait que ceux qui sont morts jeunes
+        $capped = (int) date_ici('Y') - 100; // les vivants ne sont pas comptés : après cette année de naissance, il ne resterait que ceux qui sont morts jeunes
         foreach ($all as $id => $p) {
             if (!$in($id) || !$p['d']) { continue; }
             if (!$p['b']) { $undated++; continue; }

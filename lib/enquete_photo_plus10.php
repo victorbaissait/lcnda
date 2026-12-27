@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 /* LCNDA — 🔎 Enquête photo : le serveur des « 6 aides de plus » (assets/js/heritage-enquete-photo-plus10.js).
  * Chargé par lib/enquete_photo.php ; ops préfixées p10_ (GET ep&op=p10_…), lecture seule. Rien ne part sur Internet.
  *  🔤 p10_names     : les noms connus de l'app qui pourraient coller à des lettres lues avec des « ? » : lieux de la base,
@@ -62,7 +63,7 @@ function ep10_names(PDO $pdo, array $g): array
 {
     $raw = ep_text($g['pattern'] ?? '', 80); $p = ep10_fold($raw); $known = strlen(str_replace(['?', '*'], '', $p));
     if ($known < 2) { throw new LcndaBadInput(i18n_t('Écris au moins deux lettres lisibles.')); }
-    $kiosk = ep_kiosk(); $star = str_contains($p, '*'); $len = strlen($p); $max = max(1, intdiv($known, 3)) * 2; $now = (int) date('Y');
+    $kiosk = ep_kiosk(); $star = str_contains($p, '*'); $len = strlen($p); $max = max(1, intdiv($known, 3)) * 2; $now = (int) date_ici('Y');
     $pools = ['lieu' => [], 'commune' => [], 'rue' => [], 'nom' => []]; $hidden = 0;
     $try = static function (string $kind, string $name, string $extra = '', int $n = 1) use (&$pools, $p, $star, $len, $max): void {
         $name = trim($name); if ($name === '') { return; }
@@ -158,7 +159,7 @@ function ep10_placename(PDO $pdo, array $g): array
             foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
                 $o = gov_obj_by_id($G, (int) $r['obj']); if (!$o) { continue; }
                 $gov['items'][] = ['name' => (string) $r['name'], 'lang' => GOV_LANGS[$r['lang']] ?? (string) $r['lang'], 'from' => $r['y1'] !== null ? (int) $r['y1'] : null, 'to' => $r['y2'] !== null ? (int) $r['y2'] : null,
-                    'attested' => $r['yr'] !== null ? (int) $r['yr'] : null, 'today' => gov_name_at($G, (int) $r['obj'], (int) date('Y'), ['fra', 'deu']), 'url' => GOV_ITEM_URL . rawurlencode((string) $o['gov'])];
+                    'attested' => $r['yr'] !== null ? (int) $r['yr'] : null, 'today' => gov_name_at($G, (int) $r['obj'], (int) date_ici('Y'), ['fra', 'deu']), 'url' => GOV_ITEM_URL . rawurlencode((string) $o['gov'])];
                 if (count($gov['items']) >= 20) { break; }
             }
         }

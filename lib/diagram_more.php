@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * LCNDA — 📊 Diagrammes en plus (assets/js/heritage-diagram-more.js) : les chiffres pris dans l'arbre.
@@ -93,7 +94,7 @@ function dmo_crises(PDO $pdo, array $q): array
     }
     $years = array_keys($b + $d);
     if (!$years) { return ['rows' => [], 'place' => $pname, 'step' => $step]; }
-    $lo = max(min($years), $from ?? -9999); $hi = min(max($years), $to ?? 9999, (int) date('Y'));
+    $lo = max(min($years), $from ?? -9999); $hi = min(max($years), $to ?? 9999, (int) date_ici('Y'));
     if ($hi - $lo > 600 * $step) { $lo = $hi - 600 * $step; } // au plus 600 points
     $rows = [];
     for ($y = intdiv($lo, $step) * $step; $y <= $hi; $y += $step) { $rows[] = ['year' => (string) $y, 'births' => $b[$y] ?? 0, 'deaths' => $d[$y] ?? 0]; }

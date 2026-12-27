@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * D 📱 Visite aux archives sur téléphone (maquette docs/design/complements-existants.html, partie D). Le téléphone ne peut pas
@@ -248,7 +249,7 @@ function vm_plan_of(PDO $pdo, array $j): array
         throw new RuntimeException('Ce fichier vient d’une visite qui n’est pas dans cette généalogie.');
     }
     if (!hash_equals((string) $p['export_sum'], $j['checksum'])) { throw new RuntimeException('Fichier refusé : il ne correspond pas à la page emportée (somme de contrôle).'); }
-    if ((string) $p['imported_at'] !== '') { throw new RuntimeException(i18n_t('Ce fichier a déjà été rangé le {date} : rien n’est fait en double.', ['date' => substr((string) $p['imported_at'], 0, 10)])); }
+    if ((string) $p['imported_at'] !== '') { throw new RuntimeException(i18n_t('Ce fichier a déjà été rangé le {date} : rien n’est fait en double.', ['date' => jour_note((string) $p['imported_at'])])); }
     return $p;
 }
 
@@ -378,9 +379,9 @@ function visite_import(PDO $pdo, array $d, ?array $file): array
             if (!empty($on['i:' . $iid]['report']) && (int) $it['person_id']) { $persons[] = (int) $it['person_id']; }
         }
         if (!$todo) { throw new LcndaBadInput('Coche au moins une cote à ranger.'); }
-        if ($set['visite_done'] === 'auto') { save_archive_visit_done($pdo, ['visit_id' => $vid, 'done_at' => compl_date_ok((string) $p['visit_date']) && $p['visit_date'] <= date('Y-m-d') ? $p['visit_date'] : date('Y-m-d')]); }
+        if ($set['visite_done'] === 'auto') { save_archive_visit_done($pdo, ['visit_id' => $vid, 'done_at' => compl_date_ok((string) $p['visit_date']) && $p['visit_date'] <= date_ici('Y-m-d') ? $p['visit_date'] : date_ici('Y-m-d')]); }
         $imp = vm_json((string) $p['import_json']);
-        $imp['done'][(string) $j['visit']] = date('Y-m-d');
+        $imp['done'][(string) $j['visit']] = date_ici('Y-m-d');
         $imp['done'] = array_slice($imp['done'], -50, null, true);
         $imp['last'] = $rec;
         $pdo->prepare('UPDATE archive_visit_plans SET imported_at=?, import_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([date('Y-m-d H:i:s'), json_encode($imp, JSON_UNESCAPED_UNICODE), $vid]);

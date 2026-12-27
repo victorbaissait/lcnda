@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * ✅ « Ma liste à faire » (le carré de la barre du haut, assets/js/app-carres-plus.js) écrit dans les vrais ⏰ Rappels
@@ -149,7 +150,7 @@ function temps_enquetes_data(PDO $pdo): array
 {
     $out = ['today' => 0, 'week' => 0, 'list' => []];
     if (tcar_kiosk()) { return $out; }
-    $t0 = strtotime('today'); $w0 = strtotime('-6 days', $t0); $now = time();
+    $t0 = (new DateTimeImmutable(date_ici('Y-m-d'), fuseau_ici()))->getTimestamp(); $w0 = strtotime('-6 days', $t0); $now = time();
     $per = [];
     $add = static function (int $id, int $from, int $sec) use (&$per, $t0, $w0, $now): void {
         if ($sec <= 0) { return; }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ordinateur
 
 /**
  * 🔍 Assistant de recherche « Que manque-t-il ? » (Recherche → type « Que manque-t-il ? ») : pour chaque ancêtre de la
@@ -111,7 +112,7 @@ function gaps_where(string $kind, ?int $from, ?int $to, array $arch, string $pla
     $steps = [];
     $td = ($to !== null && $to >= 1792) ? gaps_decennial((int) $from, (int) $to) : [];
     $tdLine = $td ? $T('Commence par les tables décennales (un index alphabétique par décennie), puis le registre de l’année trouvée.') : '';
-    $young = static fn(int $years) => $to !== null && $to > (int) date('Y') - $years;
+    $young = static fn(int $years) => $to !== null && $to > (int) date_ici('Y') - $years;
     switch ($kind) {
         case 'birth':
             if ($old || ($from !== null && $from < 1792)) { $steps[] = ['series' => $T('Registres paroissiaux (BMS)'), 'detail' => $T('Les baptêmes de la paroisse de {commune} (collection communale, série E dépôt ou GG ; ou celle du greffe). Le baptême suit la naissance de 0 à 3 jours.', $c)]; }
@@ -220,7 +221,7 @@ function research_gaps_data(PDO $pdo, array $q = []): array
             unset($p); }
         try { $s = $pdo->prepare("SELECT person_id, count(*) AS n FROM census_members WHERE person_id IN ($marks) GROUP BY person_id"); $s->execute($ids); foreach ($s->fetchAll() as $r) { if (isset($people[(int) $r['person_id']])) { $people[(int) $r['person_id']]['census'] = (int) $r['n']; } } } catch (Throwable $_) {}
     }
-    $now = (int) date('Y');
+    $now = (int) date_ici('Y');
     $add = static function (int $pid, string $kind, string $what, ?int $from, ?int $to, string $place, string $why) use (&$items, $sosaOf, $people) {
         $s = $sosaOf[$pid] ?? 0; $p = $people[$pid];
         $items[] = ['sosa' => $s, 'generation' => $s ? (int) floor(log($s, 2)) + 1 : 0, 'person_id' => $pid, 'kind' => $kind, 'what' => $what, 'from' => $from, 'to' => $to, 'place' => $place, 'why' => $why,

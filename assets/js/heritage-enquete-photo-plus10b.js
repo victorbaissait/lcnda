@@ -291,7 +291,7 @@
             if (ro(api)) return;
             const b = e.target.closest('[data-p10d]'); if (b) { const [k, g] = b.dataset.p10d.split(':'); segPick(b); dm[k] = Number(g); calc(); return; }
             if (e.target.closest('[data-p10csave]')) { const prev = settings(api).conservation ?? null, {p, ...v} = read(); void p;
-                if (await saveSettings(api, {conservation: {...v, updated: new Date().toISOString().slice(0, 10)}})) undoToast(T('Fiche de conservation enregistrée'), {icon: '🗃', undo: async () => { await saveSettings(api, {conservation: prev}); }});
+                if (await saveSettings(api, {conservation: {...v, updated: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}})) undoToast(T('Fiche de conservation enregistrée'), {icon: '🗃', undo: async () => { await saveSettings(api, {conservation: prev}); }});
                 return; }
             const kp = e.target.closest('[data-p10ckeep2]'); if (!kp) return; const v = read(), names = D.filter(d => v.damages[d.k]).map(d => `${T(d.n).split(' (')[0]} (${T(GRAV[v.damages[d.k]][1])})`);
             if (!names.length) return toast(T('Coche d’abord ce que tu vois sur l’original.'), 'error'); kp.disabled = true;

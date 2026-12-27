@@ -41,7 +41,7 @@
     /** Champ « une personne » : le numéro suffit, le composant relit la fiche (nom, années, Sosa). */
     const personPick = (name, person, more = {}) => pf({name, kind: 'person', value: person && typeof person === 'object' ? (Number(person.id) || null) : (Number(person) || null), ...more});
     const designBg = () => { try { return A().mapBackgroundValue(JSON.parse(localStorage.getItem('genealogie-design') || '{}').mapBackground); } catch (_) { return 'bw'; } };
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const dateFr = value => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return String(value || '');
         return new Date(value + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
@@ -1215,7 +1215,7 @@
                 sort: {options: [['near', 'Le départ le plus proche'], ['recent', 'Les plus récents'], ['old', 'Les plus anciens'], ['az', 'A → Z'], ['za', 'Z → A']], value: 'near'},
                 onChange: () => paint()});
             ws.querySelector('[data-h-trip-bar]').replaceWith(bar);
-            const today = new Date().toISOString().slice(0, 10);
+            const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             const near = (x, y) => { const g = t => (!t.date_start ? 2 : t.date_start >= today ? 0 : 1), gx = g(x), gy = g(y); return gx - gy || (gx === 0 ? x.date_start.localeCompare(y.date_start) : gx === 1 ? y.date_start.localeCompare(x.date_start) : 0) || Number(y.id) - Number(x.id); };
             const pid = p => Number(p && typeof p === 'object' ? p.id : p) || 0;
             const card = t => ({thumb: `<span class="ui-card-ico">${t.status === 'done' ? '✅' : '🚗'}</span>`, name: t.title || 'Sans titre', open: `data-h-trip-open="${t.id}"`,

@@ -136,7 +136,7 @@ svg .gp-ns::before { content: none; }
 .gp-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .gp-compare-grid h3 { margin: 0; }
 .saved-more { border: 1px solid #999; background: transparent; width: 22px; height: 22px; cursor: pointer; line-height: 1; flex-shrink: 0; }
-.saved-more:hover { background: var(--ink); color: #fff; }
+.saved-more:hover { background: var(--ink); color: var(--white, #fff); }
 
 /* R6 — mode consultation : rien pour modifier */
 body.is-kiosk .gp-edit, body.is-kiosk .tree-card-unknown, body.is-kiosk [data-open-stats-editor], body.is-kiosk [data-open-diagram-new],
