@@ -883,7 +883,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         if(!window.LCNDA_APP.openGraphPrint?.({title:gpTitle(),options:gpHasFond(t)?[gpNoFondOption()]:[]}))window.print(); // secours
     }
     /* 🧩 « Sans le fond (moins d’encre) » : l'arbre a un fond du catalogue commun (design des arbres, app-fond-partout.js) → du blanc à la place */
-    function gpHasFond(el){return !!el&&(!!el.matches?.('.td-on[data-td-fond]')||!!el.querySelector?.('.td-on[data-td-fond]'));}
+    function gpHasFond(el){return !!window.LCNDA_APP.graphHasFond?.(el);}
     function gpNoFond(clone){[clone,...clone.querySelectorAll('[data-td-fond]')].forEach(n=>{if(n.dataset?.tdFond!=null)n.style.setProperty('--td-bg','#ffffff');});return clone;}
     function gpNoFondOption(){const c=window.LCNDA_FOND_PARTOUT?.exportCheck?.();return {key:'nobg',label:c?.label||i18n('Sans le fond (moins d’encre)'),checked:false};}
 
@@ -940,7 +940,8 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         clone.querySelectorAll('.tree-card-unknown,.tree-continuation').forEach(n=>{if(n.closest('.tree.gp-svg-links,.tree:has(> .gp-calques)'))n.style.visibility='hidden';else n.remove();});clone.querySelectorAll('.gp-l-unk').forEach(n=>n.remove());
         clone.querySelectorAll('img[src]').forEach(img=>{try{img.src=new URL(img.getAttribute('src'),location.href).href;}catch(_){}});
         clone.querySelectorAll('ul[hidden]').forEach(n=>n.remove());
-        return {html:clone.outerHTML,w:Math.max(200,el.scrollWidth||el.offsetWidth),h:Math.max(120,el.scrollHeight||el.offsetHeight),title:gpTitle(),fond:gpHasFond(el)};
+        const A=window.LCNDA_APP,m=2*(A.graphMarge?.(el,nobg)||0); // dans son cadre : ses traits, sa police, son fond (app.js)
+        return {html:(A.graphDansSonCadre?.(clone,el,nobg)||clone).outerHTML,w:Math.max(200,el.scrollWidth||el.offsetWidth)+m,h:Math.max(120,el.scrollHeight||el.offsetHeight)+m,title:gpTitle(),fond:gpHasFond(el)};
     }
     function gpPoster(){
         const U=window.LCNDA_UI,src=gpPosterSource();
