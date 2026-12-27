@@ -1013,8 +1013,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .stats-custom-panel h3, .stats-timeline-bands h3, .stats-word-cloud h3 { margin: 0 0 12px; font-size: 18px; }
 .stats-chart.compact { gap: 7px; }
 .stats-chart.compact .stats-chart-row { grid-template-columns: minmax(58px,90px) 1fr 42px; gap: 7px; }
-.stats-metric-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb,var(--ink) 12%,transparent); }
-.stats-metric-row span { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.stats-metric-row { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb,var(--ink) 12%,transparent); }
+.stats-metric-row span { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; font-weight: 700; } /* case étroite : le nom sur sa ligne, les chiffres dessous */
 .stats-metric-row small { color: var(--muted); font-weight: 700; }
 .stats-timeline-bands, .stats-word-cloud { display: grid; gap: 14px; }
 .stats-timeline-bands section, .stats-word-cloud section { border: 3px solid var(--ink); background: var(--white); padding: 14px 16px; box-shadow: 7px 7px 0 var(--blue-soft); }

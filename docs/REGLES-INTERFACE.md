@@ -216,6 +216,8 @@ Maquette : `docs/design/premier-lancement.html`. Code : `lib/premier.php`, `lib/
 - Une case à cocher et son texte restent sur la même ligne, la case à gauche : `UI.checkHtml` / `UI.toggleHtml` (classe `.checkbox-line`). Une règle d'outil qui met les libellés en colonne
   (`.outil label { flex-direction: column }`, `display: grid`) laisse de côté ceux qui portent une case : `label:not(:has(> input[type="checkbox"]))`.
 - Une carte posée dans une fenêtre (`.sv-map`, `.h-slippy`…) porte `isolation: isolate` : ses boutons et son crédit ne passent pas par-dessus le bouton « Fermer » quand la fenêtre défile.
+- **Un mot n'est jamais coupé en deux au milieu** (« Événement/s ») : une case trop étroite pour son plus long mot passe à moins de colonnes, serre ses écarts ou écrit un peu plus petit (`@container`), et garde `overflow-wrap` pour les seules adresses. **Un champ ne touche pas son libellé** : un `label` écrit sur une ligne est en `inline-flex` avec un écart d'au moins 8 px. **Un interrupteur par ligne** dans un panneau de réglages ; deux interrupteurs à la suite gardent 14 px (`saisies.css`). Gardé par `tests/test-mots-entiers.js`.
+- **Ce qu'on accroche au-dessus d'un champ** (le 📎 de `app-inserer.js`) suit ce champ quand la page ou la fenêtre défile, et disparaît quand son coin n'est plus visible. Gardé par `tests/test-inserer.js`.
 - Un dessin s'imprime entier sur la feuille : `UI.printSheets` avec `fit` (`max` : au plus tant de fois plus grand). Le navigateur, seul, coupe à droite ce qui est bien plus large que la page
   (`tests/test-impression-graphiques.js`).
 - Une date montrée s'écrit en toutes lettres, dans la langue de l'écran (`LCNDA_I18N.fmtDate`), jamais « 2026-12-24 ».

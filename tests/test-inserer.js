@@ -105,6 +105,13 @@ const t = async (name, fn) => { try { await t.before?.(); await fn(); console.lo
             await p.waitForFunction(() => /Samoreau/.test(document.querySelector('.cx-qi .cx-qi-r.is-on')?.textContent || ''), null, {timeout: 15000}); await p.keyboard.press('Enter');
             await p.waitForFunction(() => /1 cochée/.test(document.querySelector('.cx-take [data-cx-n]')?.textContent || ''));
         });
+        await t('le 📎 reste dans le coin de son champ quand la fenêtre défile, et disparaît quand ce coin n’est plus visible', async () => {
+            const V = p.viewportSize(), S = '#investigation-item-dialog[open] textarea[name="notes"]'; await closeAll(); await p.setViewportSize({width: 1000, height: 620});
+            await B.openInv(1); await p.click('[data-edit-investigation-item="1"]'); await p.waitForSelector(S); await p.focus(S); await p.waitForSelector('.cx-qi-btn'); await sleep(500);
+            const a = await p.evaluate(async S => { const f = document.querySelector(S), d = f.closest('dialog'), b = document.querySelector('.cx-qi-btn'), vu = [];
+                for (const y of [0, 60, 9999]) { d.scrollTop = y; await new Promise(r => setTimeout(r, 300)); vu.push([Math.round(b.getBoundingClientRect().top - f.getBoundingClientRect().top), getComputedStyle(b).visibility]); } return vu; }, S);
+            await closeAll(); await p.setViewportSize(V); assert.deepStrictEqual(a.slice(0, 2), [[6, 'visible'], [6, 'visible']]); assert.strictEqual(a[2][1], 'hidden');
+        });
         await t('de l’air : rien de collé aux bords de la petite fenêtre ; 390 px : elle tient dans l’écran', async () => {
             await closeAll(); await p.evaluate(() => window.LCNDA_EXT.openDialog({title: 'Essai', body: '<textarea name="t" rows="4"></textarea>', submitLabel: 'OK', onSubmit: () => true}));
             await p.focus('dialog[open] textarea[name="t"]'); await p.keyboard.type('/'); await p.waitForSelector(QI); await p.keyboard.type('MAZAUD'); await sleep(900);

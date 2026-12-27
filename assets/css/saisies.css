@@ -34,6 +34,9 @@ label.ui-toggle.ui-toggle:not([hidden]) { display: inline-flex !important; align
 /* la vraie case, invisible, sur la moitié gauche du bouton qui glisse : un clic n’importe où sur le libellé la coche, et les outils d’essai trouvent la case comme le bouton */
 label.ui-toggle.ui-toggle > input[type=checkbox] { position: absolute; left: 0; top: 50%; transform: translateY(-50%); opacity: 0; width: 16px; height: 20px; margin: 0; padding: 0; pointer-events: auto; cursor: pointer; z-index: 1; }
 label.ui-toggle.ui-toggle > i { display: inline-block; flex: none; }
+/* deux interrupteurs à la suite ne se touchent pas ; dans un panneau ou une fenêtre qui n'est ni une grille ni une rangée, chacun a sa ligne */
+label.ui-toggle.ui-toggle:has(+ label.ui-toggle) { margin-inline-end: 14px; }
+:is(.ad-page .maintenance-panel, .rfr-page .maintenance-panel, .gov-set .card, .clo-body, .h-fp-mergebox, .h-tbcfg-body > .h-txb) > label.ui-toggle.ui-toggle:not([hidden]) { display: flex !important; width: fit-content; max-width: 100%; margin: 7px 0; }
 .ui-toggle > span { min-width: 0; }
 .ui-toggle > span > small, .ui-toggle > small { display: block; font-weight: 400; color: var(--ui-muted, #666); margin-top: 1px; }
 .ui-toggle:has(> input:disabled) { cursor: not-allowed; }

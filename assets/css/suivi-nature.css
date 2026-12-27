@@ -9,7 +9,7 @@
 .sn-card > header h4 { margin: 0; flex: 1 1 160px; font-size: 16px; }
 .sn-ro, .sn-law { border-left: 4px solid var(--sn-accent); background: var(--sn-soft); padding: 6px 10px; margin: 0; font-size: 13.5px; }
 .sn-law a { font-weight: 700; overflow-wrap: anywhere; }
-.sn-adv { margin: 6px 0; }
+.sn-adv { margin: 6px 0; } .sn-adv > label:has(+ label) { margin-inline-end: 14px; }
 .sn-adv > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .sn-pc { display: block; color: var(--muted, #5b6270); font-size: 12.5px; margin-top: 4px; }
 .sn-ok { color: #1a7f37; } .sn-ko { color: #b42318; }

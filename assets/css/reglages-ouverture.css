@@ -6,6 +6,8 @@
 .lc-theme-follow h4, .lc-start-screen h3 { margin: 0 0 8px; }
 .lc-tf-grid, .lc-ss-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 720px) { .lc-tf-grid, .lc-ss-grid { grid-template-columns: minmax(0, 1fr); } }
+.lc-tf-hours:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+.lc-tf-hours label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .lc-tf-o { display: flex !important; flex-direction: row !important; gap: 8px; align-items: flex-start; padding: 8px; border: 2px solid transparent; cursor: pointer; font-weight: 400; min-width: 0; overflow-wrap: anywhere; }
 .lc-tf-o:has(input:checked) { border-color: var(--ink); background: var(--lc-sel); }
 .lc-tf-o > input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--blue); }

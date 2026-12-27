@@ -30,10 +30,10 @@ header('X-Content-Type-Options: nosniff');
     <script src="assets/js/app-csp.js?v=1"<?= csp_nonce_attr() ?>></script><!-- 🛡 le jeton de la page pour ce que l’app dessine dans un cadre, et les petits gestes sans « onclick=… » (lib/csp.php) -->
     <script src="assets/js/app-observateurs.js?v=6"></script>
     <script src="assets/js/heritage-desk-view.js?v=2"></script><!-- 🪟 la vue « un seul widget, lecture seule » d’un widget posé sur le bureau (avant app.js ; sans ?view={…"desk"…} elle ne fait rien) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=344">
+    <link rel="stylesheet" href="assets/css/app.css?v=345">
     <link rel="stylesheet" href="assets/css/picker.css?v=10">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=4">
-    <link rel="stylesheet" href="assets/css/heritage.css?v=315">
+    <link rel="stylesheet" href="assets/css/heritage.css?v=316">
     <link rel="stylesheet" href="assets/css/atelier-suite.css?v=2"><!-- 📚 Atelier de recherche, la suite (heritage-research-plus.js) -->
     <link rel="stylesheet" href="assets/css/champs-plus.css?v=2"><!-- 🧩 champs des blocs : palette en catégories, ⚙ Ranger, nouvelles sortes (heritage-champs-*.js) -->
     <link rel="stylesheet" href="assets/css/champs-plus-3.css?v=4"><!-- 🧩 champs 📝 textes et 🖼️ médias (heritage-champs-textes.js, heritage-champs-medias.js) -->
@@ -69,7 +69,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors-mes.css?v=7"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=32">
     <link rel="stylesheet" href="assets/css/ui.css?v=61">
-    <link rel="stylesheet" href="assets/css/saisies.css?v=5">
+    <link rel="stylesheet" href="assets/css/saisies.css?v=6">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=3">
     <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=5">
     <link rel="stylesheet" href="assets/css/boards-plus-a.css?v=2">
@@ -79,7 +79,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
     <link rel="stylesheet" href="assets/css/ui-objets.css?v=3"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
     <link rel="stylesheet" href="assets/css/artist.css?v=8">
-    <link rel="stylesheet" href="assets/css/onglets.css?v=25">
+    <link rel="stylesheet" href="assets/css/onglets.css?v=26">
     <link rel="stylesheet" href="assets/css/catalogue-plus.css?v=3">
     <link rel="stylesheet" href="assets/css/audit-chrono.css?v=2">
     <link rel="stylesheet" href="assets/css/audit-listes.css?v=4">
@@ -111,7 +111,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
     <link rel="stylesheet" href="assets/css/anim-studio.css?v=9">
-    <link rel="stylesheet" href="assets/css/onglets-plus.css?v=8">
+    <link rel="stylesheet" href="assets/css/onglets-plus.css?v=9">
     <link rel="stylesheet" href="assets/css/menu-cache.css?v=1"><!-- 👁 Affichage de la barre de menu : se cache toute seule (app-menu-cache.js) -->
     <link rel="stylesheet" href="assets/css/scene.css?v=3">
     <link rel="stylesheet" href="assets/css/oeuvres.css?v=4">
@@ -289,7 +289,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/suivi.css?v=12">
     <link rel="stylesheet" href="assets/css/suivi-plus2.css?v=5">
     <link rel="stylesheet" href="assets/css/suivi-soins.css?v=3">
-    <link rel="stylesheet" href="assets/css/suivi-nature.css?v=3">
+    <link rel="stylesheet" href="assets/css/suivi-nature.css?v=4">
     <link rel="stylesheet" href="assets/css/suivi-plus3.css?v=4">
     <link rel="stylesheet" href="assets/css/photo-courriers.css?v=4">
     <link rel="stylesheet" href="assets/css/sante.css?v=1">
@@ -336,7 +336,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/graphiques-onglets.css?v=1"><!-- 📊 les trois onglets de Graphiques (app-graphiques-onglets.js) -->
     <link rel="stylesheet" href="assets/css/tout-chercher.css?v=8"><!-- 🔎 Recherche › Tout chercher (app-tout-chercher.js) ; « Poser une question » sur toute la largeur -->
     <link rel="stylesheet" href="assets/css/tout-chercher-mon.css?v=2"><!-- 🔎 Tout chercher : « 🧩 Mes critères » (app-tout-chercher-mon.js) -->
-    <link rel="stylesheet" href="assets/css/carte-libre.css?v=11">
+    <link rel="stylesheet" href="assets/css/carte-libre.css?v=12">
     <link rel="stylesheet" href="assets/css/carte-libre-outils.css?v=6">
     <link rel="stylesheet" href="assets/css/carte-libre-export.css?v=5">
     <link rel="stylesheet" href="assets/css/carte-libre-sig.css?v=5">
@@ -358,10 +358,10 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/versions.css?v=4">
     <link rel="stylesheet" href="assets/css/premier.css?v=4">
     <link rel="stylesheet" href="assets/css/apparence-traits.css?v=98" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=152" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=153" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=17">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
-    <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
+    <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=3">
     <link rel="stylesheet" href="assets/css/fiche-village-organiser.css?v=4">
     <link rel="stylesheet" href="assets/css/village-blocs-menu.css?v=1"><!-- 🖌 ⋯ de chaque bloc de la fiche d’un village -->
     <link rel="stylesheet" href="assets/css/idees36-c.css?v=5"><!-- 💡 idées par onglet, lot c (heritage-idees36-c*.js) -->
@@ -373,7 +373,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/zone-carte.css?v=3"><!-- 🌍 la fenêtre « Choisir la zone » (heritage-zone-carte.js) -->
     <link rel="stylesheet" href="assets/css/cartes-comparer.css?v=3"><!-- ⊞ Comparer : la planche de cartes (heritage-cartes-comparer.js) -->
     <link rel="stylesheet" href="assets/css/battue-carte.css?v=3"><!-- 🗺 Battue « Sur la carte » (heritage-battue-carte.js) -->
-    <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=2"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
+    <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=3"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
     <link rel="stylesheet" href="assets/css/look-nav.css?v=6"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
     <link rel="stylesheet" href="assets/css/widgets-choisir.css?v=4"><!-- ＋ Choisir un widget, 📏 hauteur d’un widget (heritage-widget-picker.js) -->
     <link rel="stylesheet" href="assets/css/manques-garder.css?v=3"><!-- 🕊 Transmettre, 💾 clé USB, 🗓 entre deux dates, 🧠 par le sens -->
@@ -1438,7 +1438,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=23" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=863" defer></script>
+<script src="assets/js/app.js?v=864" defer></script>
 <script src="assets/js/app-media-limits.js?v=4" defer></script>
 <script src="assets/js/app-heic.js?v=1" defer></script>
 <script src="assets/js/app-originaux.js?v=1" defer></script>
@@ -2266,7 +2266,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-paniers.js?v=23" defer></script><!-- 🧺 l’onglet Paniers (caché au départ ; lib/paniers.php) -->
 <script src="assets/js/app-paniers-liens-core.js?v=2" defer></script>
 <script src="assets/js/app-paniers-liens.js?v=4" defer></script><!-- 🔗 un lien web / une vidéo dans un panier (maquette docs/design/paniers-videos-liens.html) -->
-<script src="assets/js/app-inserer.js?v=10" defer></script><!-- 📎 Insérer une info à l’endroit du curseur, dans tout texte libre (« / », 📎, ⌥⌘K) -->
+<script src="assets/js/app-inserer.js?v=11" defer></script><!-- 📎 Insérer une info à l’endroit du curseur, dans tout texte libre (« / », 📎, ⌥⌘K) -->
 <script src="assets/js/heritage-connexions-besoins.js?v=8" defer></script>
 <script src="assets/js/heritage-connexions-outils.js?v=7" defer></script><!-- 🧺 📎 dans les outils : « Ici : l’outil ouvert » (Mettre dans…, Prendre depuis…), 📎 · 📥 dans leur barre, la source à leur façon --><!-- 🧩 les besoins : pistes qui disent ce qui leur manque, « Cet acte répond à… », Ma semaine → Ce qui manque, carte (lib/connexions_besoins.php) -->
 <script src="assets/js/ia-serveur.js?v=3" defer></script><!-- 🖥 serveur d’IA : Ollama, Unsloth ou compatible OpenAI (lib/ia_serveur.php) -->

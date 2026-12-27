@@ -418,7 +418,7 @@
 :root .stats-custom-panel:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .stats-chart.compact{gap:calc(7px * var(--lc-sp))}
 :root[data-lc-density] .stats-chart.compact .stats-chart-row{gap:calc(7px * var(--lc-sp))}
-:root[data-lc-density] .stats-metric-row{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .stats-metric-row{gap:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .stats-metric-row{padding:calc(8px * var(--lc-sp)) 0}
 :root[data-lc-density] .stats-timeline-bands,:root[data-lc-density] .stats-word-cloud{gap:calc(14px * var(--lc-sp))}
 :root .stats-timeline-bands section:is([data-lc-r], [data-lc-r] *), :root .stats-word-cloud section:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -16867,6 +16867,13 @@
 :root[data-lc-density] #sidebar-content.sidebar-content{padding-right:calc(18px * var(--lc-sp))}
 :root[data-lc-density] #sidebar-content.sidebar-content{padding-bottom:calc(32px * var(--lc-sp))}
 :root[data-lc-density] #sidebar-content.sidebar-content[data-overlay-scroll]{padding-right:calc(30px * var(--lc-sp))}
+@container colonne (max-width: 13.2rem){
+  :root[data-lc-density] #sidebar-content .side-menu-item{gap:calc(6px * var(--lc-sp))}
+}
+@container colonne (max-width: 12rem){
+  :root[data-lc-density] #sidebar-content .side-menu-item{padding-left:calc(8px * var(--lc-sp))}
+  :root[data-lc-density] #sidebar-content .side-menu-item{padding-right:calc(6px * var(--lc-sp))}
+}
 :root[data-lc-density] #sidebar-footer.sidebar-footer{padding:calc(12px * var(--lc-sp)) calc(18px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] #sidebar-footer.sidebar-footer > * + *{margin-top:calc(10px * var(--lc-sp))}
 @media (max-width: 850px){

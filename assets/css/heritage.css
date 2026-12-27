@@ -2792,7 +2792,7 @@ html.is-screen-embed [data-h-village-back],html.is-screen-embed [data-h-village-
 .h-fi-links { margin:0; padding-left:18px; }
 .h-fi-links li { margin:4px 0; }
 .h-fi-addrow { display:flex; justify-content:center; margin:18px 0; }
-.h-fi-tpls, .h-fi-kinds { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 11.875rem), 1fr)); gap:8px; }
+.h-fi-tpls, .h-fi-kinds { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap:8px; }
 .h-fi-tpl { display:grid; overflow-wrap:break-word; grid-template-columns:auto 28px minmax(0, 1fr); grid-template-rows:auto auto; gap:2px 6px; align-items:center; padding:8px; border:2px solid rgba(127,127,127,.4); cursor:pointer; }
 .h-fi-tpl span { font-size:22px; grid-row:1 / 3; grid-column:2; }
 .h-fi-tpl input { grid-row:1 / 3; }
@@ -3491,7 +3491,7 @@ html.is-screen-embed [data-h-village-back],html.is-screen-embed [data-h-village-
 .h-dna-kit header,.h-dna-group header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.h-dna-kit h3,.h-dna-group h3{margin:0}
 .h-dna-chart svg{width:100%;height:auto;display:block}
 .h-dna-empty{border:1px dashed var(--line);padding:12px 18px;margin-bottom:16px}
-.h-dna-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.h-dna-filters input[type=search]{min-width:240px}.h-dna-filters input[type=number]{width:90px}
+.h-dna-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.h-dna-filters input[type=search]{min-width:240px}.h-dna-filters input[type=number]{width:90px}:is(.h-dna-filters,.h-dna-phase-tools,.h-dna-calc,.h-dna-settings) label:not(.ui-toggle):not(.checkbox-line){display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;max-width:100%}:is(.h-dna-filters,.h-dna-phase-tools,.h-dna-calc,.h-dna-settings) label > *{max-width:100%} /* un champ ne touche pas son libellé */
 .h-dna-bulk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#eef5ff;border:1px solid #bcd3f5;padding:6px 8px;margin-bottom:8px}
 .h-dna-table td{vertical-align:top}.h-dna-table .c-cm{text-align:right;white-space:nowrap}
 .h-dna-side{display:inline-block;padding:1px 7px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid var(--c);font-size:12px;white-space:nowrap}

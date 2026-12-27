@@ -77,10 +77,21 @@
         btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cx-qi-btn'; btn.textContent = '📎'; btn.field = el;
         btn.title = T('Insérer une info ici (« / » en début de ligne, ou {k})', {k: keyHint()}); btn.setAttribute('aria-label', T('Insérer une info ici'));
         (el.closest('dialog[open]') || document.body).appendChild(btn);
-        btn.style.top = `${Math.round(r.top + 6)}px`; btn.style.left = `${Math.round(r.right - 34)}px`;
+        placeBtn(); setTimeout(follow, 350); // une fois la fenêtre en place
         btn.addEventListener('mousedown', ev => ev.preventDefault()); btn.addEventListener('click', () => open(el));
     }
     const hideBtn = () => { btn?.remove(); btn = null; };
+    /** le 📎 reste dans le coin de son champ : il suit le défilement, et disparaît quand ce coin passe sous le pied de la fenêtre ou sort du cadre */
+    function placeBtn() {
+        const b = btn, f = b?.field; if (!b) return; if (!f.isConnected) return hideBtn();
+        const r = f.getBoundingClientRect(), x = Math.round(r.right - 34), y = Math.round(r.top + 6);
+        b.style.top = `${y}px`; b.style.left = `${x}px`;
+        const on = document.elementsFromPoint(x + 14, y + 14).find(e => e !== b), o = on?.getBoundingClientRect();
+        const libre = !!on && (on.contains(f) || f.contains(on) || (o.left >= r.left - 2 && o.right <= r.right + 2 && o.top >= r.top - 2 && o.bottom <= r.bottom + 2));
+        b.style.visibility = libre ? '' : 'hidden';
+    }
+    let suit = 0; const follow = () => { if (btn && !suit) suit = requestAnimationFrame(() => { suit = 0; placeBtn(); }); };
+    document.addEventListener('scroll', follow, {capture: true, passive: true}); addEventListener('resize', follow); document.addEventListener('input', follow, true);
     const keyHint = () => { try { return A().shortcutKit?.hint?.('insert_info') || '⌥⌘K'; } catch (_) { return '⌥⌘K'; } };
     /** le raccourci (Réglages → Raccourcis clavier, « insert_info ») : le champ qui a le curseur, sinon le dernier */
     let lastField = null;

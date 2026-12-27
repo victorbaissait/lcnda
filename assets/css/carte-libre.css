@@ -86,6 +86,7 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 .cl-full { flex: 1 1 100% !important; }
 .cl-year { width: 76px; padding: 5px 6px; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); }
 .cl-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; }
+.cl-chk:has(+ .cl-chk) { margin-inline-end: 14px; }
 .cl-seg { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--ink, #080808); min-width: 0; }
 .cl-seg button { border: 0; border-right: 1px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); padding: 4px 8px; font-size: 12px; min-height: 28px; }
 .cl-seg button:last-child { border-right: 0; }

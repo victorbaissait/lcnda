@@ -222,6 +222,11 @@ button.ong-uname:hover, button.ong-uname:focus-visible { border-style: solid; bo
 
 /* ✉️ Lettres et 🏷 Sortes (maquette correspondances.html) : 6 façons de ranger en 3 × 2, ou 4 + « 📚 Ensembles » */
 .ong-modes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ong-modes { container: ong-modes / inline-size; }
+@container ong-modes (max-width: 12rem) { /* texte agrandi : deux colonnes, rien ne sort de la colonne de gauche */
+    .ong-modebar .segmented.ong-mode.is-grid.is-3 { grid-template-columns: repeat(2, minmax(min-content, 1fr)) !important; }
+    .ong-modebar .segmented.ong-mode.is-grid.is-3 button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .ong-modebar .segmented.ong-mode.is-grid.is-3 { grid-template-columns: repeat(3, minmax(min-content, 1fr)); } /* chaque colonne à la taille de son plus long mot (« 👤 Personnes ») : rien de coupé dans une colonne étroite */
 .ong-submode { display: flex; }
 .ong-submode button { flex: 1; font-size: .85rem; padding: 2px 4px; white-space: nowrap; }
