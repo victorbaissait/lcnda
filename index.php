@@ -30,7 +30,7 @@ header('X-Content-Type-Options: nosniff');
     <script src="assets/js/app-csp.js?v=1"<?= csp_nonce_attr() ?>></script><!-- 🛡 le jeton de la page pour ce que l’app dessine dans un cadre, et les petits gestes sans « onclick=… » (lib/csp.php) -->
     <script src="assets/js/app-observateurs.js?v=6"></script>
     <script src="assets/js/heritage-desk-view.js?v=2"></script><!-- 🪟 la vue « un seul widget, lecture seule » d’un widget posé sur le bureau (avant app.js ; sans ?view={…"desk"…} elle ne fait rien) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=341">
+    <link rel="stylesheet" href="assets/css/app.css?v=342">
     <link rel="stylesheet" href="assets/css/picker.css?v=10">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=4">
     <link rel="stylesheet" href="assets/css/heritage.css?v=313">
@@ -68,7 +68,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors-t2.css?v=4"><!-- 🖼 portraits, 🎨 styles tout prêts, l’accueil des trésors (📌 🎁 tri, affichage, 🏷 étiquettes), 📚 livret -->
     <link rel="stylesheet" href="assets/css/tresors-mes.css?v=7"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=31">
-    <link rel="stylesheet" href="assets/css/ui.css?v=57">
+    <link rel="stylesheet" href="assets/css/ui.css?v=58">
     <link rel="stylesheet" href="assets/css/saisies.css?v=5">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=5">
@@ -77,7 +77,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/fonds-partout.css?v=3">
     <link rel="stylesheet" href="assets/css/fond-degrade.css?v=2"><!-- 🌈 dégradé derrière le motif, 📑 fonds par onglet, la Carte autour de la carte (app-fond-degrade.js, app-fond.js) --><!-- 🧩 la grille commune des fonds dans les autres outils (app-fond-partout.js) -->
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
-    <link rel="stylesheet" href="assets/css/ui-objets.css?v=2"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
+    <link rel="stylesheet" href="assets/css/ui-objets.css?v=3"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
     <link rel="stylesheet" href="assets/css/artist.css?v=8">
     <link rel="stylesheet" href="assets/css/onglets.css?v=25">
     <link rel="stylesheet" href="assets/css/catalogue-plus.css?v=3">
@@ -169,10 +169,10 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/noms-dates.css?v=1"><!-- ✍️ 📅 Noms et dates : le cadre de réglage -->
     <link rel="stylesheet" href="assets/css/couleurs-distances.css?v=1"><!-- 🎨 couleurs des lignes de la liste Personnes, 📏 unité des distances -->
     <link rel="stylesheet" href="assets/css/icone-app.css?v=1"><!-- 🎨 Icône de l’app (app-icone-app.js) -->
-    <link rel="stylesheet" href="assets/css/barres.css?v=7"><!-- ⚙ barres d’actions à la carte -->
+    <link rel="stylesheet" href="assets/css/barres.css?v=8"><!-- ⚙ barres d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/menus.css?v=2"><!-- ⚙ menus d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/reorder-search.css?v=6"><!-- 🔍 chercher dans les listes à ranger -->
-    <link rel="stylesheet" href="assets/css/aller-vers.css?v=1"><!-- 🔗 « Aller vers… » dans le ⋯ des listes -->
+    <link rel="stylesheet" href="assets/css/aller-vers.css?v=2"><!-- 🔗 « Aller vers… » dans le ⋯ des listes -->
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=5">
     <link rel="stylesheet" href="assets/css/carres.css?v=3"><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut -->
     <link rel="stylesheet" href="assets/css/ecouter-podcasts.css?v=2"><!-- 🎧 le carré Écouter et Mes podcasts -->
@@ -372,7 +372,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/villes-carte.css?v=4"><!-- 🏙 la fenêtre « Villes affichées » (heritage-villes-carte.js) -->
     <link rel="stylesheet" href="assets/css/zone-carte.css?v=3"><!-- 🌍 la fenêtre « Choisir la zone » (heritage-zone-carte.js) -->
     <link rel="stylesheet" href="assets/css/cartes-comparer.css?v=3"><!-- ⊞ Comparer : la planche de cartes (heritage-cartes-comparer.js) -->
-    <link rel="stylesheet" href="assets/css/battue-carte.css?v=2"><!-- 🗺 Battue « Sur la carte » (heritage-battue-carte.js) -->
+    <link rel="stylesheet" href="assets/css/battue-carte.css?v=3"><!-- 🗺 Battue « Sur la carte » (heritage-battue-carte.js) -->
     <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=2"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
     <link rel="stylesheet" href="assets/css/look-nav.css?v=5"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
     <link rel="stylesheet" href="assets/css/widgets-choisir.css?v=4"><!-- ＋ Choisir un widget, 📏 hauteur d’un widget (heritage-widget-picker.js) -->

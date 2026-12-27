@@ -155,7 +155,9 @@ def rules_for(sel, body):
     out = []
     has_radius = any(p.startswith('border-radius') or p.endswith('-radius') for p, _, _ in ds)
     for p, v, imp in ds:
-        # ── ombres
+        # ── ombres (« var(--ombre-pale, #dce7ff) » : la couleur claire écrite dans la règle, que le thème sombre remplace)
+        if p == 'box-shadow':
+            v = re.sub(r'var\(--ombre-[a-z]+, (#[0-9a-fA-F]{3,6})\)', r'\1', v)
         if p == 'box-shadow' and v not in ('none', 'inherit', 'initial', 'unset') and 'var(' not in v.replace('var(--blue)', '').replace('var(--ink)', '').replace('var(--blue-soft)', '').replace('var(--blue-bright)', ''):
             parts = split_top(v)
             hs = [hard_shadow(x) for x in parts]

@@ -30,7 +30,7 @@
 .av-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 8px; }
 .av-it { display: flex; gap: 8px; align-items: center; min-height: 44px; border: 2px solid #111; padding: 6px 10px; cursor: pointer; font-size: 15px; min-width: 0; box-sizing: border-box; }
 .av-it[hidden], .av-grp[hidden] { display: none; }
-.av-it:has(input:checked) { border-color: #1463ff; background: #eaf0ff; box-shadow: 3px 3px 0 #c9d6ff; }
+.av-it:has(input:checked) { border-color: #1463ff; background: #eaf0ff; box-shadow: 3px 3px 0 var(--ombre-pale, #c9d6ff); }
 .av-it:has(input:focus-visible) { outline: 3px solid #1463ff; outline-offset: 2px; }
 .av-it input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #1463ff; }
 .av-it-ico { flex: none; }

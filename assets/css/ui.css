@@ -561,7 +561,7 @@ button.secondary.is-busy .ui-spin, .button.secondary.is-busy .ui-spin { border-c
 [data-cb-pane][hidden] { display: none; }
 .ui-colorbox-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 /* menu d'actions (⋯) : carré, ombre bleue, une phrase d'aide sous chaque action */
-.ui-actmenu{position:fixed;z-index:10000;margin:0;padding:0;border:2px solid #111;background:#fff;box-shadow:5px 5px 0 #c9d6ff;min-width:270px;max-width:min(360px,calc(100vw - 16px));display:grid;color:#111}
+.ui-actmenu{position:fixed;z-index:10000;margin:0;padding:0;border:2px solid #111;background:#fff;box-shadow:5px 5px 0 var(--ombre-pale, #c9d6ff);min-width:270px;max-width:min(360px,calc(100vw - 16px));display:grid;color:#111}
 .ui-actmenu-t{padding:7px 12px;font:700 10.5px/1.2 system-ui,sans-serif, 'LCNDA signes';letter-spacing:.1em;text-transform:uppercase;color:#6b7280;border-bottom:1px solid #d9dde3;background:#fafbfc}
 .ui-actmenu-i{display:grid;grid-template-columns:22px 1fr;gap:1px 8px;padding:9px 12px;border:0;border-bottom:1px solid #d9dde3;background:#fff;text-align:left;cursor:pointer;color:inherit;border-radius:0;box-shadow:none;font:inherit}
 .ui-actmenu-i:last-child{border-bottom:0}

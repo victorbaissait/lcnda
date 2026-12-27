@@ -76,6 +76,18 @@ const finish = () => { console.log(`\n${count} réussis, ${failed} en échec`); 
         const pale = l.filter(([f]) => f.endsWith('.css')).flatMap(([f, r]) => r.filter(x => /(:hover|\.is-active|\.is-on|\[aria-pressed)/.test(x.sel) && /(?<![-\w])color\s*:\s*rgba\(255, ?255, ?255/.test(x.corps)).map(x => `${f}:${x.ligne} ${x.sel.slice(-80)}`));
         assert.deepEqual(pale, [], 'écris color: inherit; opacity: .85');
     });
+    await t('thème sombre : une ombre ou un fond de barre de défilement clair, écrit en dur, laisse sa place à celui du thème', () => {
+        const lum = h => { h = h.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); const f = i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(0) + .7152 * f(2) + .0722 * f(4); };
+        // dessins et papiers qui gardent leurs couleurs dans les deux thèmes ; palette pour daltoniens (access.css)
+        const garde = /^(access|bunker|diagrams|jeu|designs-gen|apparence-traits)/, mal = [], dir = path.join(root, 'assets/css');
+        for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.css') && !garde.test(f))) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+            if (/goose/.test(m[1]) || /data-theme="?light/.test(m[1])) continue;
+            for (const x of m[2].matchAll(/box-shadow:\s*(?:inset )?-?\d+px -?\d+px 0(?:px)?(?: -?\d+px)? (#[0-9a-fA-F]{3,6})\b/g)) if (lum(x[1]) > .45) mal.push(`${f} · ${m[1].trim().slice(-60)} : ombre ${x[1]}`);
+            for (const x of m[2].matchAll(/scrollbar-color:\s*\S+ (#[0-9a-fA-F]{3,6})\b/g)) if (lum(x[1]) > .45 && !/lnv-sb/.test(m[1])) mal.push(`${f} · ${m[1].trim().slice(-60)} : barre ${x[1]}`);
+        }
+        assert.deepEqual(mal, [], 'écrire var(--ombre-pale, #…), --ombre-verte, --ombre-ambre, --ombre-rouge ou --barre-fond (assets/css/app.css)');
+        const sombre = /:root\[data-theme="dark"\]\s*\{[^}]*--shadow-small[^}]*\}/.exec(read('assets/css/app.css'))?.[0] || ''; for (const v of ['pale', 'verte', 'ambre', 'rouge', 'grise']) assert.match(sombre, new RegExp(`--ombre-${v}: rgba`), v); assert.match(sombre, /--barre-fond: #/);
+    });
     await t('un en-tête de tableau de l’app dont on change le fond dit aussi la couleur de son texte (sinon : blanc sur blanc)', () => {
         const js = fs.readdirSync(path.join(root, 'assets/js')).filter(f => f.endsWith('.js')).map(f => read('assets/js/' + f)).join('\n'), tables = [...js.matchAll(/class="([^"]*\bdata-table\b[^"]*)"/g)].map(m => m[1].split(/[^\w-]+/));
         const l = feuilles().filter(([f]) => f.endsWith('.css')).flatMap(([f, r]) => r.filter(x => /(^|[\s>(,])th(?![\w-])/.test(x.sel) && /background(-color)?\s*:\s*(?!var\(--blue|inherit|transparent|none)/.test(x.corps) && !/(?<![-\w])color\s*:/.test(x.corps))
