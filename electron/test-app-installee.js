@@ -91,7 +91,8 @@ const combien = p => p.dans(async () => { const r = await window.LCNDA_APP.api('
 
 /** les symboles et les emojis de l'app (lus dans ses fichiers, à côté de cet essai) qui n'ont pas de dessin sur cet ordinateur (« □ ») : [[signe, combien de fois]] */
 const signes = () => {
-    const vus = new Map(), R = path.join(__dirname, '..');
+    // dans l'app installée ; à défaut (version portable, qui se déballe ailleurs) dans le dossier du code
+    const vus = new Map(), R = [path.join(path.dirname(PROG), MAC ? '../Resources' : 'resources', 'php-app'), path.join(__dirname, '..')].find(d => fs.existsSync(path.join(d, 'assets/js'))); if (!R) return [];
     const lis = d => { for (const f of fs.readdirSync(d, {withFileTypes: true})) { const q = path.join(d, f.name); if (f.isDirectory()) { if (!/^(vendor|data|i18n|fonts|img)$/.test(f.name)) lis(q); } else if (/\.(js|css|php)$/.test(f.name))
         for (const [c] of fs.readFileSync(q, 'utf8').matchAll(/[\p{S}\p{P}\p{No}\p{Nl}\p{Lo}\p{Script=Latin}]/gu)) if (c.codePointAt(0) > 0x2010 && !/\p{Emoji_Modifier}|\p{Regional_Indicator}|\p{Co}|\p{Cn}/u.test(c)) vus.set(c, (vus.get(c) || 0) + 1); } };
     for (const d of ['assets/js', 'assets/css', 'lib']) lis(path.join(R, d));
@@ -124,7 +125,7 @@ const sansDessin = (p, liste) => p.dans(async liste => {
         }
         ok(!vides.length, `${ONGLETS.length} onglets ouverts${vides.length ? ' ; vides ou en erreur : ' + vides.join(', ') : ''}`);
         ok(o.dit.err.length === avant, `aucune erreur dans les onglets${o.dit.err.length > avant ? ' : ' + o.dit.err.slice(avant, avant + 5).join(' | ') : ''}`);
-        const S = signes(), s0 = await sansDessin(p, S); ok(!s0.length, `les ${S.length} symboles et emojis de l'app ont un dessin ici${s0.length ? ' ; il en manque ' + s0.length + ' : ' + s0.map(([x, n]) => `${x} ${x.codePointAt(0).toString(16)} ×${n}`).join(', ') : ''}`);
+        const S = signes(), s0 = await sansDessin(p, S); if (S.length) ok(!s0.length, `les ${S.length} symboles et emojis de l'app ont un dessin ici${s0.length ? ' ; il en manque ' + s0.length + ' : ' + s0.map(([x, n]) => `${x} ${x.codePointAt(0).toString(16)} ×${n}`).join(', ') : ''}`);
         const c = await api(p, 'carnets_vie_write', {op: 'save', carnet: 'journal', kind: 'ent', title: 'Jour de neige', date: '2026-12-01', data: {text: TEXTE}}), s = await api(p, 'carnets_secours_write', {op: 'choisir', mot: MOT});
         ok(!c.ERREUR && !s.ERREUR, `un carnet confidentiel et son mot de passe de secours (chiffrement)${c.ERREUR || s.ERREUR ? ' : ' + (c.ERREUR || s.ERREUR) : ''}`);
         const b = await api(p, 'autobackup_now', {}); ok(!b.ERREUR && b.ok !== false, `une copie de sécurité${b.ERREUR ? ' : ' + b.ERREUR : ''}`);
