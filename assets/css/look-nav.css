@@ -46,6 +46,7 @@
 .lnv-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .lnv-table th, .lnv-table td { border: 2px solid var(--ink, #111); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .lnv-table th { background: var(--card-head-bg, #f2f2f2); }
+.lnv-table .button { white-space: nowrap; }
 :root[data-theme="dark"] .lnv-table th, :root[data-theme="dark"] .lnv-table td { border-color: #e8e8e8; }
 :root[data-theme="dark"] .lnv-table th { background: #262626; }
 .lnv-ou-q { margin: 6px 0 10px; max-width: 420px; }

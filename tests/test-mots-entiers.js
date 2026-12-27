@@ -41,6 +41,10 @@ const colles = sel => [...document.querySelectorAll(sel)].flatMap(l => {
             for (const h of ['place', 'calc', 'phasing', 'settings', 'auto']) { const s = S.find(x => (x.id || x.hash) === 'adn/' + h); assert.ok(s, h); await R.show(B, s); await B.quiet(250, 2500);
                 assert.deepEqual(await p.evaluate(colles, ':is(.h-dna-filters, .h-dna-phase-tools, .h-dna-calc, .h-dna-settings) label'), [], h); }
         });
+        await t('« Où est passé ce réglage ? », texte à 125 % : le bouton « ↗ Y aller » tient sur une ligne', async () => {
+            await taille('1.25'); const s = S.find(x => (x.id || x.hash) === 'maintenance/look_ou'); assert.ok(s, 'écran introuvable'); await R.show(B, s); await p.waitForSelector('.lnv-table .button');
+            assert.deepEqual(await p.evaluate(coupes, '.lnv-table .button'), []); await taille('1');
+        });
         await t('réglages : un interrupteur par ligne', async () => {
             for (const m of ['archives_dispo', 'recherche_fr', 'gov']) { await B.go('#maintenance/' + m); await B.quiet(500, 5000);
                 const x = await p.evaluate(() => { const l = [...document.querySelectorAll('#workspace label.ui-toggle')].filter(e => e.checkVisibility()).map(e => ({n: e.textContent.trim().slice(0, 40), r: e.getBoundingClientRect()})); return {n: l.length, colles: l.filter((a, i) => i && a.r.top < l[i - 1].r.bottom - 2 && a.r.left - l[i - 1].r.right < 8 && a.r.left > l[i - 1].r.left).map(a => a.n)}; });

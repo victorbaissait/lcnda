@@ -374,7 +374,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/cartes-comparer.css?v=3"><!-- ⊞ Comparer : la planche de cartes (heritage-cartes-comparer.js) -->
     <link rel="stylesheet" href="assets/css/battue-carte.css?v=3"><!-- 🗺 Battue « Sur la carte » (heritage-battue-carte.js) -->
     <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=3"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
-    <link rel="stylesheet" href="assets/css/look-nav.css?v=6"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
+    <link rel="stylesheet" href="assets/css/look-nav.css?v=7"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
     <link rel="stylesheet" href="assets/css/widgets-choisir.css?v=4"><!-- ＋ Choisir un widget, 📏 hauteur d’un widget (heritage-widget-picker.js) -->
     <link rel="stylesheet" href="assets/css/manques-garder.css?v=3"><!-- 🕊 Transmettre, 💾 clé USB, 🗓 entre deux dates, 🧠 par le sens -->
     <link rel="stylesheet" href="assets/css/fiche-widgets.css?v=1"><!-- 🧩 le bloc « Widgets » des fiches et des enquêtes (heritage-fiche-widgets.js) -->
