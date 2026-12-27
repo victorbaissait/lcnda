@@ -242,7 +242,7 @@ Avec (le mâle) ¦ Kanssa (uros) ¦ Ővele (a hím)
 Durée de gestation ¦ Tiineysaika ¦ Vemhesség hossza
 j ¦ pv ¦ n
 🔔 Me rappeler ¦ 🔔 Muistuta minua ¦ 🔔 Emlékeztess rám
-Donne une date complète (ex. 02/05/2026). ¦ Anna koko päivämäärä (esim. 02/05/2026). ¦ Adj meg teljes dátumot (pl. 2026.05.02.).
+Donne une date complète (ex. 02/05/2026). ¦ Anna koko päivämäärä (esim. 02/05/2026). ¦ Adj meg teljes dátumot (pl. 02/05/2026).
 Saillie enregistrée. ¦ Astutus tallennettu. ¦ Fedeztetés mentve.
 🐣 Naissance prévue le {due} ({sp} : {n} j, entre {a} et {b}). ¦ 🐣 Poikiminen arvioitu {due} ({sp}: {n} pv, välillä {a}–{b}). ¦ 🐣 Várható ellés {due} napon ({sp}: {n} n, {a} és {b} között).
 🔔 Rappel le {dt}. ¦ 🔔 Muistutus {dt}. ¦ 🔔 Emlékeztető {dt} napon.
@@ -3431,7 +3431,7 @@ Ta visite du {d} tombe pendant la fermeture du {a} au {b}. ¦ Vierailusi {d} osu
 Fermeture notée : elle apparaîtra sur le tableau de bord 3 semaines avant. ¦ Sulkeminen merkitty: se näkyy Kojelaudalla 3 viikkoa etukäteen. ¦ Bezárás feljegyezve: 3 héttel előre megjelenik a Műszerfalon.
 Fermeture retirée. ¦ Sulkeminen poistettu. ¦ Bezárás eltávolítva.
 Indique d’abord le centre d’archives. ¦ Anna ensin arkistokeskus. ¦ Előbb add meg a levéltári központot.
-Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Kirjoita sulkemispäivät, esimerkiksi ”4. elokuuta 2027” ja ”22. elokuuta 2027”. ¦ Írd be a zárva tartás napjait, például „2027. augusztus 4.” és „2027. augusztus 22.”.
+Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Kirjoita sulkemispäivät, esimerkiksi ”4 août 2027” ja ”22 août 2027”. ¦ Írd be a zárva tartás napjait, például „4 août 2027” és „22 août 2027”.
 🕳 Années blanches ¦ 🕳 Tyhjät vuodet ¦ 🕳 Üres évek
 Recensements {x} ¦ Henkikirjat {x} ¦ {x} népszámlálás
 Tirage au sort, classe {y} ¦ Asevelvollisuusarvonta, ikäluokka {y} ¦ Sorshúzás, {y}. évi korosztály
@@ -3455,7 +3455,7 @@ Les chapitres de la vie de {x} ¦ Elämän luvut: {x} ¦ {x} életének fejezete
 Chapitre de vie ¦ Elämänvaihe ¦ Életfejezet
 Nom du chapitre ¦ Luvun nimi ¦ A fejezet neve
 Les années à Lyon, Le service militaire, Le veuvage… ¦ Vuodet Lyonissa, asevelvollisuus, leskeys … ¦ A lyoni évek, Katonai szolgálat, Özvegység…
-1858, vers 1860… ¦ 1858, noin 1860 … ¦ 1858, körülbelül 1860…
+1858, vers 1860… ¦ 1858, vers 1860… ¦ 1858, vers 1860…
 Le chapitre est repris dans la 📖 Biographie de la fiche, et donc dans les livres. ¦ Luku käytetään kortin 📖 Elämäkerrassa ja siten kirjoissa. ¦ A fejezet felhasználásra kerül az adatlap 📖 Életrajzában, így a könyvekben is.
 ＋ Ajouter le chapitre ¦ ＋ Lisää luku ¦ ＋ Fejezet hozzáadása
 Chapitre enregistré. ¦ Luku tallennettu. ¦ Fejezet mentve.

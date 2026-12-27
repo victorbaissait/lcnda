@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ �
 Évènement ¦ Γεγονός ¦ Събитие
 naissance, mariage, décès ¦ γέννηση, γάμος, θάνατος ¦ раждане, брак, смърт
 Heure de l’acte ¦ Ώρα του εγγράφου ¦ Час на акта
-4 h du matin, 16:30, midi ¦ 4 το πρωί, 16:30, μεσημέρι ¦ 4 сутринта, 16:30, обед
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle ή «Québec 46.81, -71.21» ¦ Тюл или „Квебек 46.81, -71.21“
 Les autres, à cet instant : où sont-ils ? ¦ Οι άλλοι, εκείνη τη στιγμή: πού βρίσκονται; ¦ Останалите в този момент: къде са?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Жан МАЗО
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Δεν βρέθηκε σ
 la première ligne ¦ η πρώτη γραμμή ¦ първият ред
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Οι άλλοι: ο γνωστός τους τόπος πλησιέστερα σε αυτή την ημερομηνία, σε απόσταση δέκα ετών. ¦ Останалите: известното им място най-близо до тази дата, в рамките на десет години.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Χρειάζεται τόπος για να μάθεις πού ήταν ο Ήλιος: γράψε τον στον πίνακα, ή τη θέση του «Tulle 45.27, 1.77». ¦ Трябва място, за да се знае къде е било Слънцето: напиши го в таблицата или положението му „Тюл 45.27, 1.77“.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Χρειάζεται ημερομηνία: γράψ' την στον πίνακα, για παράδειγμα «14 Ιουλίου 1802». ¦ Трябва дата: напиши я в таблицата, например „14 юли 1802“.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Χρειάζεται ημερομηνία: γράψ' την στον πίνακα, για παράδειγμα «14 juillet 1802». ¦ Трябва дата: напиши я в таблицата, например „14 juillet 1802“.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ ένα γεγονός ¦ събитие
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, στον/στην {name}, είναι {hour}: {sky}. ¦ {atPlace}, при {name}, е {hour}: {sky}.

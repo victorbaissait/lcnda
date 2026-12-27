@@ -483,7 +483,7 @@ caption ¦ myndatexti
 quote ¦ tilvitnun
 number ¦ tala
 Page retirée de l’ensemble ¦ Síðu fjarlægt úr safninu
-1er vendémiaire an I ¦ 1. vendimiaire ár I
+1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Gera úr þessu skýrslu
 ✓ Compris : {nm} ¦ ✓ Skilið: {nm}
 Texte français ¦ Franskur texti
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Búa til þau sem vantar
 Ne rien relier ¦ Tengja ekkert
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Búið spjald fær skjalið (skírn, fæðing, andlát); fyrirliggjandi spjald breytist aldrei, það er aðeins tengt skránni (og fjölskyldu sinni ef þú tengir líka foreldra þess).
 Importer un tableau de personnes ¦ Flytja inn töflu yfir einstaklinga
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Ein lína á hvern einstakling: fornafn, eftirnafn, kyn, dagsetningar (eins og í skjali: „7. maí 1925“, „um 1784“), staðir, starf og tengsl — faðir, móðir, maki — eftir línunúmeri, nafni eða Sosa-númeri.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Ein lína á hvern einstakling: fornafn, eftirnafn, kyn, dagsetningar (eins og í skjali: „7 mai 1925“, „vers 1784“), staðir, starf og tengsl — faðir, móðir, maki — eftir línunúmeri, nafni eða Sosa-númeri.
 aucune ligne sous les titres des colonnes ¦ engin lína undir dálkafyrirsögnunum
 Liens (père, mère, conjoint) ¦ Tengsl (faðir, móðir, maki)
 par le n° de la ligne, sinon par le nom ¦ eftir línunúmeri, annars eftir nafni
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ aðeins forfeður mínir (Sosa-ætt)
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Bæta við fleiri skilyrðum (starf, staður og km, hjónaband, fjöldi barna, lífslengd, skilnaður, ferðalag…)
 Personnes nées en Bretagne ¦ Fólk fætt í Bretagne
 de ce que j’écris ici ¦ af því sem ég skrifa hér
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Frjálsar dagsetningar („12. mars 1943“, „um 1850“…); með fullum dagsetningum telur forritið daga og tímalengdir. Staðurinn sem valinn er á listanum er staðsettur á kortinu.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Frjálsar dagsetningar („12 mars 1943“, „vers 1850“…); með fullum dagsetningum telur forritið daga og tímalengdir. Staðurinn sem valinn er á listanum er staðsettur á kortinu.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Efni hans er áfram það sem er í forritinu (og stillingarnar hans með blýantinum ✎ á stjórnborðinu); titillinn þinn, táknið, liturinn og textinn bætast við.
 Retirer cette partie ¦ Fjarlægja þennan hluta
 🧱 en widget sur le tableau de bord ¦ 🧱 sem græja á stjórnborðinu
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Veldu dag úr lífi hans, eða
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Skrifaðu dagsetningu sem spjaldið gerir þér kleift að segja frá.
 Fiche confidentielle : le récit ne sort pas ¦ Trúnaðarspjald: sagan fer ekki út.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Skrifaðu dagsetningu (dæmi: 7. maí 1925, um 1784, 12. thermidor árið II).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Skrifaðu dagsetningu (dæmi: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Starfaspjaldið er ekki hlaðið.
 Récit copié : colle-le où tu veux. ¦ Sagan afrituð: límdu hana hvar sem þú vilt.
 Dans la mise en page (un nouveau livre) ¦ Í umbroti (ný bók)

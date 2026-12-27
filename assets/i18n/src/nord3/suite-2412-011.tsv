@@ -1171,8 +1171,8 @@ Oublier ¦ Uită
 environ {y} ans ¦ cam {y} ani
 {y} ans, {m} mois, {d} jours ¦ {y} ani, {m} luni, {d} zile
 Âge rapide ¦ Vârstă rapidă
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Vârstă rapidă: între două date („pe la 1870” inclus)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formate: 12/03/1872, 1872-03-12, 1872, pe la 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Vârstă rapidă: între două date („vers 1870” inclus)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formate: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Lupă de ecran
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Lupă: mărește ce este sub mouse (Esc pentru a ieși)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Pentru a citi un act sau o dată mică. Esc pentru a ieși.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Cu data (unde și când)
 Le lieu seul ¦ Doar locul
 Le lieu et la date ¦ Locul și data
 Sorte de date ¦ Tipul datei
-Une date (12 mai 1885, vers 1850…) ¦ O dată (12 mai 1885, pe la 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ O dată (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Ani sau un secol (1750–1780, sec. XVIII)
 Un autre calendrier, converti (républicain, julien) ¦ Alt calendar, convertit (republican, iulian)
 Comment les ajouter ? ¦ Cum se adaugă?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Pus singur pe hartă, cu sau
 Médias et fichiers ¦ Media și fișierele
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Fotografii, videoclipuri, sunete, PDF, tabele: de adăugat, de ales în aplicație sau înregistrate cu microfonul
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ O povestire, o transcriere, amintiri… simplu sau formatat
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, pe la 1850, secolul XVIII, 12 brumar anul III…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ O pagină de arhivă, un articol, un identificator de pe alt site…
 Un site de généalogie, un catalogue… ¦ Un site de genealogie, un catalog…
 Adresse avec l’identifiant ¦ Adresă cu identificatorul
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ este bifat (sau „Da”)
 ne vaut pas ¦ nu valorează
 jusqu’au {b} ¦ până la {b}
 Montrer la durée ¦ Arată durata
-3 août 1914 ¦ 3 august 1914
-11 novembre 1918 ¦ 11 noiembrie 1918
+3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ secolul {c} ({a}–{b})
 à partir de {a} ¦ de la {a}
 ou un siècle ¦ sau un secol
-écris une date du calendrier républicain (12 brumaire an III) ¦ scrie o dată din calendarul republican (12 brumaire anul III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ scrie ziua, luna și anul (12/03/1582, 12 martie 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ scrie o dată din calendarul republican (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ scrie ziua, luna și anul (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ convertorul de calendare nu este încărcat
 Calendrier proposé ¦ Calendar propus
-12 brumaire an III ¦ 12 brumaire anul III
+12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Anul sumei
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Perioada de la… până la…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ De la 3 august 1914 până la 11 noiembrie 1918: durata se calculează singură
 Une heure : naissance à 14 h 30, rendez-vous… ¦ O oră: naștere la 14:30, întâlnire…
 Années ou siècle ¦ Ani sau secol
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Între 1750 și 1780, sau „secolul al XVIII-lea”
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Între 1750 și 1780, sau „XVIIIe siècle”
 Date d’un autre calendrier ¦ Dată dintr-un alt calendar
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republican (12 brumaire anul III) sau iulian, convertită singură în data de azi
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republican (12 brumaire an III) sau iulian, convertită singură în data de azi
 Montant ancien ¦ Sumă de bani veche
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 francs… și cât ar valora azi
 Mesure ancienne ¦ Măsură veche
@@ -1555,7 +1555,7 @@ Texte court ¦ Text scurt
 Texte long ¦ Text lung
 Un nom, une cote, un titre… ¦ Un nume, o cotă, un titlu…
 Un récit, une transcription, des souvenirs… ¦ O poveste, o transcriere, amintiri…
-12 mai 1885, vers 1850… ¦ 12 mai 1885, cam 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ O sumă, o suprafață, un număr de copii…
 # champs-plus-2
 une fiche de la base ¦ o fișă din bază
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Acceptă o sărbătoare („ziua de după Sfântul Martin 1750”, „Paștele 1802”): data reală se calculează
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Cifre romane („XIV mai MDCCL”): înțelese la scriere și afișate
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Cifre romane: „XIV” înțeleasă la scriere, afișată „XIV (14)”
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Înțelegerea formulărilor vechi („3 după-amiaza”, „la Angelus”, „la miezul nopții”): scrise ca atare, ora se completează singură
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Înțelegerea formulărilor vechi („3 heures de relevée”, „à l’Angélus”, „à minuit”): scrise ca atare, ora se completează singură
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Un extras dintr-un video sau sunet: început și sfârșit, scrise la „Umple” (fișierul rămâne întreg)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 generații: cele 8 „cartiere” (străbunicii)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Completitudinea ascendenței sale (pe generație)
@@ -3401,7 +3401,7 @@ Je lis {i} sur {n}… ¦ Citesc {i} din {n}…
 du ¦ din
 Rien trouvé pour ces critères. ¦ Nimic găsit pentru aceste criterii.
 Dis ce qu’il te faut : ¦ Spune ce îți trebuie:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ ex. decesele din Tulle între 1 și 30 iunie 1980 · castelele la 4 km de Brive
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Nu am înțeles ce listă: alege-o mai jos.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Pune rândurile găsite (cu criteriile și sursa lor) în coș, sau într-o anchetă, Atelier…
 Tout prendre ¦ Ia tot

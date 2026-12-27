@@ -2435,7 +2435,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Απορρίφθηκε το όνομα αρχείου: «{a}». ¦ Името на файла е отказано: „{a}“.
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Πάρα πολλές φωτογραφίες μαζί ({a}): το πολύ {b}. Εισήγαγέ τες σε πολλές φορές (ένα άλμπουμ ή μια χρονιά κάθε φορά). ¦ Твърде много снимки наведнъж ({a}): най-много {b}. Импортирай ги на няколко пъти (един албум или една година наведнъж).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: από {c} έως {d} ετών. ¦ {a} {b}: от {c} до {d} години.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ δεν καταλαβαίνω «{a}» (γράψε π.χ. 3 ημ., 2 ω, 1 μήνα 12 ημ., 90 λεπ.) ¦ не разбирам „{a}“ (напиши например 3 д, 2 ч, 1 месец 12 д, 90 мин)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ δεν καταλαβαίνω «{a}» (γράψε π.χ. 3 j, 2 h, 1 mois 12 j, 90 min) ¦ не разбирам „{a}“ (напиши например 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ δεν καταλαβαίνω το «{a}» ¦ не разбирам „{a}“
 {a} et al. ¦ {a} κ.ά. ¦ {a} и др.
 Projet importé : {a}. ¦ Εισήχθη έργο: {a}. ¦ Проектът е импортиран: {a}.

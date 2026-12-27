@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ G
 Évènement ¦ Įvykis ¦ Notikums ¦ Sündmus
 naissance, mariage, décès ¦ gimimas, santuoka, mirtis ¦ dzimšana, laulība, nāve ¦ sünd, abielu, surm
 Heure de l’acte ¦ Valanda akte ¦ Laiks dokumentā ¦ Kellaaeg aktis
-4 h du matin, 16:30, midi ¦ 4 val. ryto, 16:30, vidurdienis ¦ 4 no rīta, 16:30, pusdienlaiks ¦ hommikul kell 4, 16:30, keskpäev
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle arba „Québec 46.81, -71.21“ ¦ Tulle vai „Québec 46.81, -71.21“ ¦ Tulle või „Québec 46.81, -71.21“
 Les autres, à cet instant : où sont-ils ? ¦ Kiti tuo metu: kur jie? ¦ Pārējie šajā brīdī: kur viņi ir? ¦ Teised sel hetkel: kus nad on?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Lentelėje nerasta: prog
 la première ligne ¦ pirmoji eilutė ¦ pirmā rindiņa ¦ esimene rida
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Kiti: jų žinoma vieta, artimiausia šiai datai, ne toliau kaip per dešimt metų. ¦ Pārējie: viņu zināmā vieta, kas vistuvāk šim datumam, desmit gadu robežās. ¦ Teised: nende teadaolev koht, mis on sellele kuupäevale lähim, kümne aasta piires.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Reikia vietos, kad žinotume, kur buvo Saulė: parašyk ją lentelėje arba jos koordinates „Tulle 45.27, 1.77“. ¦ Lai zinātu, kur atradās Saule, vajag vietu: ieraksti to tabulā vai tās atrašanās vietu „Tulle 45.27, 1.77“. ¦ Päikese asukoha teadmiseks on vaja kohta: kirjuta see tabelisse või asukoht „Tulle 45.27, 1.77“.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Reikia datos: parašyk ją lentelėje, pavyzdžiui, „1802 m. liepos 14 d.“. ¦ Vajag datumu: ieraksti to tabulā, piemēram, „1802. gada 14. jūlijs“. ¦ Vaja on kuupäeva: kirjuta see tabelisse, näiteks „14. juuli 1802“.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Reikia datos: parašyk ją lentelėje, pavyzdžiui, „14 juillet 1802“. ¦ Vajag datumu: ieraksti to tabulā, piemēram, „14 juillet 1802“. ¦ Vaja on kuupäeva: kirjuta see tabelisse, näiteks „14 juillet 1802“.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ įvykis ¦ notikums ¦ sündmus
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, pas {name}, dabar {hour}: {sky}. ¦ {atPlace}, pie {name}, ir {hour}: {sky}. ¦ {atPlace}, {name} juures, kell on {hour}: {sky}.

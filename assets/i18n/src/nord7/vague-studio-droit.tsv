@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Enginn með þessar upplýsingar.
 Aucune date avec un mois. ¦ Engin dagsetning með mánuði.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Ein lína fyrir hvern hóp fólks: 1. ás, 2. ás (og 3. ef þú vilt), fjöldi.
 Porteur d’eau ¦ Vatnsberi
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Ein lína fyrir hverja staðreynd: heiti hennar og dagsetningin eins og hún er skrifuð („um 1750“, „fyrir 1802“, „milli 1750 og 1760“).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Ein lína fyrir hverja staðreynd: heiti hennar og dagsetningin eins og hún er skrifuð („vers 1750“, „avant 1802“, „entre 1750 et 1760“).
 12 février 1745 ¦ 12. febrúar 1745
 mariée en 1745 ¦ gift árið 1745
 entre 1750 et 1756 ¦ milli 1750 og 1756
@@ -483,7 +483,7 @@ Le 3e axe ¦ 3. ásinn
 Opacité des bandes ¦ Ógegnsæi borða
 Écart entre catégories ¦ Bil milli flokka
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Óvissar dagsetningar (með vikmörkum: um, fyrir, milli…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Dagsetningarnar eins og þær eru skrifaðar: „um 1750“ verður að vikmörkum, „fyrir 1802“ að ör aftur í tímann.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Dagsetningarnar eins og þær eru skrifaðar: „vers 1750“ verður að vikmörkum, „avant 1802“ að ör aftur í tímann.
 Les faits ¦ Staðreyndirnar
 Date (comme écrite) ¦ Dagsetning (eins og hún er skrifuð)
 Dessin de la marge ¦ Teikning vikmarka

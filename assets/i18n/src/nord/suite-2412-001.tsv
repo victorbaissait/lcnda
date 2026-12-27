@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Titul, postavení, úřad ¦ Titel, rang, ämbete �
 # champs-plus-c
 vers 1910 ¦ kolem roku 1910 ¦ runt 1910 ¦ omkring 1910
 # champs-plus-i
-3 heures de relevée ¦ 3 hodiny odpoledne ¦ Klockan tre på eftermiddagen ¦ kl. 15
+3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée
 fin ¦ konec ¦ slut ¦ slut
 Complétude ¦ Úplnost ¦ Fullständighet ¦ Fuldstændighed
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Server v mé síti ¦ Server på mitt nätverk ¦ Serv
 Mes clés ¦ Moje klíče ¦ Mina nycklar ¦ Mine nøgler
 🔬 Lecture approfondie ¦ 🔬 Podrobné čtení ¦ 🔬 Fördjupad läsning ¦ 🔬 Dybdegående læsning
 # idees36-a
-4 août 2027 ¦ 4. srpna 2027 ¦ 4 augusti 2027 ¦ 4. august 2027
-22 août 2027 ¦ 22. srpna 2027 ¦ 22 augusti 2027 ¦ 22. august 2027
+4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ dne ¦ den ¦ på
 # inattendues-2a
@@ -2648,7 +2648,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Posunout „{nm}“ dolů v nabídce �
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Lišty akcí: zobrazená tlačítka, nabídka ⋯ a její pořadí ¦ Åtgärdslistor: visade knappar, menyn ⋯ och dess ordning ¦ Handlingsbjælker: viste knapper, menuen ⋯ og dens rækkefølge
 Dossiers des Trésors ¦ Poklady: složky ¦ Skattkammarens mappar ¦ Dossiers des Trésors
 # blocs-communs
-7 mai 1925, an II… ¦ 7. května 1925, II. rok… ¦ 7 maj 1925, år II… ¦ 7. maj 1925, an II …
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Nerozumím tomuto datu (příklady: 7 mai 1925, vers 1784, an II). ¦ Jag förstår inte det här datumet (exempel: 7 mai 1925, vers 1784, an II). ¦ Jeg forstår ikke denne dato (eksempler: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Číslo, například 12 nebo 12,5 ¦ Ett tal, till exempel 12 eller 12,5 ¦ Et tal, for eksempel 12 eller 12,5
 Modifier la ligne ¦ Upravit řádek ¦ Redigera raden ¦ Rediger linjen
@@ -2690,7 +2690,7 @@ Partie retirée ¦ Část odebrána ¦ Del borttagen ¦ Del fjernet
 Partie renommée ¦ Část přejmenována ¦ Del omdöpt ¦ Del omdøbt
 Partie déplacée ¦ Část přesunuta ¦ Del flyttad ¦ Del flyttet
 Question : {s} ¦ Otázka: {s} ¦ Fråga: {s} ¦ Spørgsmål: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Napiš datum (např. 7. května 1925, II. rok). ¦ Skriv datumet (t.ex. 7 maj 1925, år II). ¦ Skriv datoen (f.eks. 7. maj 1925, an II).
+Écris la date (ex. 7 mai 1925, an II). ¦ Napiš datum (např. 7 mai 1925, an II). ¦ Skriv datumet (t.ex. 7 mai 1925, an II). ¦ Skriv datoen (f.eks. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Napiš, co se stalo. ¦ Skriv vad som hände. ¦ Skriv, hvad der skete.
 QUESTION ¦ OTÁZKA ¦ FRÅGA ¦ SPØRGSMÅL
 CE QUE JE SAIS ¦ CO VÍM ¦ VAD JAG VET ¦ HVAD JEG VED
@@ -2769,7 +2769,7 @@ Lettre : champs gardés ¦ Dopis: pole uložena ¦ Brev: fält sparade ¦ Brev: 
 {n} séance(s) ¦ {n} sezení ¦ {n} session(er) ¦ {n} møde(r)
 En cours depuis {t} ¦ Běží od {t} ¦ Pågår sedan {t} ¦ Kører siden {t}
 Démarrer ¦ Spustit ¦ Starta ¦ Start
-1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 t 30 min.
+1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ Žádné sezení není zaznamenáno. ¦ Ingen session noterad. ¦ Intet møde noteret.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Žádná osoba: přidej dvě nebo více, jejich vazby se vypočítají z databáze. ¦ Ingen person: lägg till två eller fler, deras släktskap räknas ut i databasen. ¦ Ingen personer: tilføj to eller flere, deres forbindelser beregnes i databasen.
 {n} pas ¦ {n} krok(y) ¦ {n} steg ¦ {n} trin
@@ -3697,7 +3697,7 @@ Autres frais ¦ Ostatní výdaje ¦ Andra kostnader ¦ Andre udgifter
 Par exemple 1,5 ¦ Například 1,5 ¦ Till exempel 1,5 ¦ For eksempel 1,5
 Par exemple 12,50 ¦ Například 12,50 ¦ Till exempel 12,50 ¦ For eksempel 12,50
 Séance du ¦ Sezení ze dne ¦ Arbetspass den ¦ Session den
-Par exemple 1 h 30 ou 45 min ¦ Například 1 h 30 nebo 45 min ¦ Till exempel 1 h 30 eller 45 min ¦ For eksempel 1 t 30 eller 45 min
+Par exemple 1 h 30 ou 45 min ¦ Například 1 h 30 nebo 45 min ¦ Till exempel 1 h 30 eller 45 min ¦ For eksempel 1 h 30 eller 45 min
 Où (archives, site, registre) ¦ Kde (archivy, web, matrika) ¦ Var (arkiv, webbplats, register) ¦ Hvor (arkiver, hjemmeside, bog)
 Ce que j’ai cherché ¦ Co jsem hledal ¦ Vad jag sökte efter ¦ Hvad jeg søgte
 Pour la prochaine fois ¦ Příště ¦ Till nästa gång ¦ Til næste gang
@@ -3709,7 +3709,7 @@ Une cote ¦ Jedna signatura ¦ En beteckning ¦ En signatur
 Une dépense ou du temps ¦ Jeden výdaj nebo čas ¦ En kostnad eller tid ¦ En udgift eller noget tid
 Une séance ¦ Jedno sezení ¦ Ett arbetspass ¦ En session
 Une preuve contraire ¦ Jeden protidůkaz ¦ Ett bevis som talar emot ¦ Et modstridende bevis
-Une durée, par exemple 1 h 30 ou 45 min ¦ Doba trvání, například 1 h 30 nebo 45 min ¦ En tid, till exempel 1 h 30 eller 45 min ¦ En varighed, for eksempel 1 t 30 eller 45 min
+Une durée, par exemple 1 h 30 ou 45 min ¦ Doba trvání, například 1 h 30 nebo 45 min ¦ En tid, till exempel 1 h 30 eller 45 min ¦ En varighed, for eksempel 1 h 30 eller 45 min
 Écris des heures ou un montant. ¦ Zadej hodiny nebo částku. ¦ Skriv timmar eller ett belopp. ¦ Skriv timer eller et beløb.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Žádné kroky: zapiš, co jsi už udělal, s datem a výsledkem. ¦ Inga steg: skriv ned vad du redan gjort, med datum och resultat. ¦ Ingen trin: noter det du allerede har gjort, med dato og resultat.
 {n} étape(s) · {f} avec un résultat ¦ Kroky: {n} · s výsledkem: {f} ¦ {n} steg · {f} med ett resultat ¦ {n} trin · {f} med et resultat

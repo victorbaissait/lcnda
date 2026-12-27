@@ -2432,7 +2432,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Tiedostonimi hylätty: ”{a}”. ¦ Elutasított fájlnév: „{a}”.
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Liian monta kuvaa kerralla ({a}): enintään {b}. Tuo ne useammassa osassa (yksi albumi tai yksi vuosi kerrallaan). ¦ Túl sok fénykép egyszerre ({a}): legfeljebb {b}. Több részletben importáld őket (egyszerre egy albumot vagy egy évet).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: {c}–{d} vuotta. ¦ {a} {b}: {c}–{d} évesen.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ en ymmärrä ”{a}”:ta (kirjoita esimerkiksi 3 pv, 2 t, 1 kk 12 pv, 90 min) ¦ nem értem a(z) „{a}” kifejezést (írj például 3 n, 2 ó, 1 hó 12 n, 90 perc)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ en ymmärrä ”{a}”:ta (kirjoita esimerkiksi 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nem értem a(z) „{a}” kifejezést (írj például 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ en ymmärrä ”{a}”:ta ¦ nem értem a(z) „{a}” kifejezést
 {a} et al. ¦ {a} ym. ¦ {a} et al.
 Projet importé : {a}. ¦ Projekti tuotu: {a}. ¦ Importált projekt: {a}.

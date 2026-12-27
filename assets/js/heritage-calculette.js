@@ -392,7 +392,7 @@
         if (g.units) html += unitsHelper();
         if (g.dates) html += datesHelper();
         if (g.help) html += `<p class="cm-ghelp">${esc(g.help)}</p>`;
-        if (g.ex) html += `<div class="cm-ex"><span class="cm-ex-t">Exemples :</span>${g.ex.map(e => `<button type="button" class="cm-exb" data-cm-ex="${esc(e)}" title="Calculer cet exemple">${esc(e)}</button>`).join('')}</div>`;
+        if (g.ex) html += `<div class="cm-ex"><span class="cm-ex-t">Exemples :</span>${g.ex.map(e => `<button type="button" class="cm-exb" data-cm-ex="${esc(e)}" title="Calculer cet exemple"><span data-i18n-off>${esc(e)}</span></button>`).join('')}</div>`;
         body.innerHTML = html;
         body.dataset.group = g.id;
         if (g.units) fillUnits();

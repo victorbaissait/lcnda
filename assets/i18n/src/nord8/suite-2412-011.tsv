@@ -1171,8 +1171,8 @@ Oublier ¦ Unut
 environ {y} ans ¦ yaklaşık {y} yıl
 {y} ans, {m} mois, {d} jours ¦ {y} yıl, {m} ay, {d} gün
 Âge rapide ¦ Hızlı yaş
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Hızlı yaş: iki tarih arasında (“1870 civarı” dahil)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Biçimler: 12/03/1872, 1872-03-12, 1872, 1870 civarı.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Hızlı yaş: iki tarih arasında (“vers 1870” dahil)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Biçimler: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Ekran büyüteci
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Büyüteç: fare altındakini büyütür (çıkmak için Esc)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Bir kaydı veya küçük bir tarihi okumak için. Çıkmak için Esc.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Tarihle birlikte (nerede ve ne zaman)
 Le lieu seul ¦ Yalnızca yer
 Le lieu et la date ¦ Yer ve tarih
 Sorte de date ¦ Tarih türü
-Une date (12 mai 1885, vers 1850…) ¦ Bir tarih (12 Mayıs 1885, yaklaşık 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Bir tarih (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Yıllar veya bir yüzyıl (1750–1780, 18. yüzyıl)
 Un autre calendrier, converti (républicain, julien) ¦ Başka bir takvim, çevrilmiş (Cumhuriyet, Julyen)
 Comment les ajouter ? ¦ Nasıl eklenir?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Haritaya otomatik yerleşir,
 Médias et fichiers ¦ Medya ve dosyalar
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Fotoğraflar, videolar, sesler, PDF'ler, tablolar: eklenmiş, uygulamadan seçilmiş veya mikrofonla kaydedilmiş
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Bir hikâye, bir transkripsiyon, anılar… düz veya biçimlendirilmiş
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 Mayıs 1885, yaklaşık 1850, 18. yüzyıl, 12 Brumaire Yıl III…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Bir arşiv sayfası, bir makale, başka bir sitedeki bir kimlik…
 Un site de généalogie, un catalogue… ¦ Bir soy ağacı sitesi, bir katalog…
 Adresse avec l’identifiant ¦ Kimlikli adres
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ işaretli (ya da “Evet”)
 ne vaut pas ¦ eşit değil
 jusqu’au {b} ¦ {b} tarihine kadar
 Montrer la durée ¦ Süreyi göster
-3 août 1914 ¦ 3 Ağustos 1914
-11 novembre 1918 ¦ 11 Kasım 1918
+3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c}. yüzyıl ({a}–{b})
 à partir de {a} ¦ {a} yılından itibaren
 ou un siècle ¦ ya da bir yüzyıl
-écris une date du calendrier républicain (12 brumaire an III) ¦ cumhuriyet takvimine göre bir tarih yaz (12 Brumaire III. yıl)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ gün, ay ve yılı yaz (12/03/1582, 12 Mart 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ cumhuriyet takvimine göre bir tarih yaz (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ gün, ay ve yılı yaz (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ takvim dönüştürücü yüklenmedi
 Calendrier proposé ¦ Önerilen takvim
-12 brumaire an III ¦ 12 Brumaire III. yıl
+12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Toplamın yılı
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Dönem… ile…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ 3 Ağustos 1914'ten 11 Kasım 1918'e: süre kendiliğinden hesaplanır
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Bir saat: doğum 14:30'da, randevu…
 Années ou siècle ¦ Yıllar ya da yüzyıl
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ 1750 ile 1780 arası ya da “18. yüzyıl”
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ 1750 ile 1780 arası ya da “XVIIIe siècle”
 Date d’un autre calendrier ¦ Başka bir takvimden tarih
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Cumhuriyet (12 Brumaire III. yıl) ya da Jülyen, kendiliğinden bugünkü tarihe çevrilir
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Cumhuriyet (12 brumaire an III) ya da Jülyen, kendiliğinden bugünkü tarihe çevrilir
 Montant ancien ¦ Eski tutar
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 francs… ve bugün ne değerdi
 Mesure ancienne ¦ Eski ölçü
@@ -1555,7 +1555,7 @@ Texte court ¦ Kısa metin
 Texte long ¦ Uzun metin
 Un nom, une cote, un titre… ¦ Bir ad, bir belge no, bir başlık…
 Un récit, une transcription, des souvenirs… ¦ Bir öykü, bir döküm, anılar…
-12 mai 1885, vers 1850… ¦ 12 Mayıs 1885, yaklaşık 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Bir toplam, bir alan, bir çocuk sayısı…
 # champs-plus-2
 une fiche de la base ¦ veritabanında bir kart
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ yaklaşık {y} ({a} ya da {b})
 {age} le {d} ¦ {d} tarihinde {age}
 naissance déduite : {b} ¦ çıkarılan doğum: {b}
 À la date du (acte, recensement, décès…) ¦ Tarih (belge, nüfus sayımı, ölüm…)
-12 mai 1885 ¦ 12 Mayıs 1885
+12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ en uzun: {n} cM
 avec {n} ¦ {n} ile
 parenté probable : {r} ¦ olası akrabalık: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Sayılan alanlar (hiçbiri işaretl
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Bir tarih ve yer için: hava durumu, dünyada o sırada olanlar, ay, bayramlar, nüfus, uygulamanın verileri
 Ce qui est montré ¦ Gösterilenler
 Le lieu est placé sur la carte à l’enregistrement. ¦ Yer, kaydedilirken haritaya konur.
-Écris une date (12 mai 1885). ¦ Bir tarih yaz (12 Mayıs 1885).
+Écris une date (12 mai 1885). ¦ Bir tarih yaz (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Geçmişin hava durumu: uygulamaya kurulu değil.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Tam gün ve haritaya konmuş bir yer gerekli.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Geçmişin hava durumu: veriler kurulu değil (Ayarlar → 🌦 Geçmişin hava durumu).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Bayram kabul et (“1750 Saint-Martin ertesi günü”, “1802 Paskalya”): gerçek tarih hesaplanır
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Roma rakamları (“XIV Mayıs MDCCL”): yazıldığında anlaşılır ve gösterilir
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Roma rakamları: yazılan “XIV” anlaşılır, “XIV (14)” olarak gösterilir
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Eski ifadeleri anlamak (“öğleden sonra 3”, “Angelus’ta”, “gece yarısında”): yazıldığı gibi kalır, saat kendiliğinden dolar
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Eski ifadeleri anlamak (“3 heures de relevée”, “à l’Angélus”, “à minuit”): yazıldığı gibi kalır, saat kendiliğinden dolar
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Bir video ya da sesten kesit: başlangıç ve bitiş, “Doldur” alanına yazılır (dosya bütün kalır)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 kuşak: 8 “çeyrek” (büyük büyükanne ve büyükbabalar)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Soyunun tamlığı (kuşaklara göre)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ {i} / {n} okunuyor…
 du ¦ tarihinden
 Rien trouvé pour ces critères. ¦ Bu ölçütlere uyan bir şey bulunamadı.
 Dis ce qu’il te faut : ¦ Neye ihtiyacın olduğunu yaz:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ örn. 1–30 Haziran 1980 arasında Tulle'de ölümler · Brive'den 4 km içindeki kaleler
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ örn. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Hangi liste olduğunu anlayamadım: aşağıdan seç.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Bulunan satırları (ölçütleri ve kaynağıyla) sepete ya da bir soruşturmaya, Atölyeye koy…
 Tout prendre ¦ Hepsini al

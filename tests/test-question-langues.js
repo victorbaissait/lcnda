@@ -484,6 +484,20 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
         assert.deepEqual(bad, []);
     });
 
+    await t('aide : ses exemples de questions avec une date sont compris dans les 32 langues, et donnent la réponse du français', () => {
+        // « Puis-je poser une question avec une date précise ? » (repère 0wvqy06) : « nés le 15 brumaire an II », « morts à 70 ans »…
+        const cites = x => [...x.matchAll(/„([^“”]+)[“”]|“([^”]+)”|«([^»]+)»|»([^«]+)«|”([^”]+)”|‘((?:[^’]|’(?=\p{L}))+)’/gu)].map(m => m.slice(1).find(Boolean).trim());
+        const id = '0wvqy06', fr = cites(require('../scripts/build-faq-i18n.js').entries().find(e => e.id === id).a), sens = r => JSON.stringify([r.ids, r.err ? 'pas compris' : '', r.ignored || []]), bad = [];
+        assert.equal(fr.length, 6); const attendu = askAll(fr).slice(0, 6); assert.deepEqual(attendu.filter(r => r.err), []); assert.ok(attendu[4].ids.length, 'morts à 70 ans');
+        for (const f of fs.readdirSync(path.join(__dirname, '../assets/i18n/faq')).filter(x => /^[a-z]{2}\.json$/.test(x))) {
+            const c = f.slice(0, 2); if (ONLY.length && !ONLY.includes(c)) continue;
+            const qs = cites(JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/i18n/faq', f), 'utf8')).items[id][1]); if (qs.length !== 6) { bad.push(`${c} : ${qs.length} questions`); continue; }
+            // la même réponse, posée dans la langue ou en français : les personnes, et la phrase (« … — naissance 15 brumaire an II (5 novembre 1793). »)
+            const r = askAll([...qs, ...fr], c); qs.forEach((q, i) => { if (sens(r[i]) !== sens(attendu[i]) || r[i].a !== r[i + 6].a) bad.push(`${c} « ${q} » → ${r[i].err || r[i].a}`); });
+        }
+        assert.deepEqual(bad, []);
+    });
+
     /* ── 4. pas compris ; nom piégé ── */
     await t('pas compris : le message et ses exemples dans la langue de l’app (en, de) ; en français, comme avant', () => {
         const [en] = askAll(['xyzzy plugh'], 'en'), [de] = askAll(['xyzzy plugh'], 'de'), [fr] = askAll(['xyzzy plugh']);

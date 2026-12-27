@@ -1724,7 +1724,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Nema pretka s datiran
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ {p} rođenja pada zimi: manje od očekivane četvrtine. ¦ {p} rojstev pade pozimi: manj kot pričakovana četrtina.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ {p} rođenja pada zimi: otprilike očekivana četvrtina. ¦ {p} rojstev pade pozimi: približno pričakovana četrtina.
 Ajoute des événements : une date et un nom. ¦ Dodaj događaje: datum i naziv. ¦ Dodaj dogodke: datum in ime.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Dodaj datume do na dan („1925-05-07”, „7. svibnja 1925.”; s vremenom: „1925-05-07 14:30”). ¦ Dodaj datume natanko na dan (»1925-05-07«, »7. maj 1925«; s časom: »1925-05-07 14:30«).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Dodaj datume do na dan („1925-05-07”, „7 mai 1925”; s vremenom: „1925-05-07 14:30”). ¦ Dodaj datume natanko na dan (»1925-05-07«, »7 mai 1925«; s časom: »1925-05-07 14:30«).
 Les noms de ma base, branche par branche ¦ Prezimena u mojoj bazi, po granama ¦ Priimki v moji bazi, po vejah
 Les métiers de la famille, par secteur ¦ Zanimanja obitelji, po sektoru ¦ Poklici družine, po sektorjih
 Les lieux de la famille (pays › département › commune) ¦ Mjesta obitelji (zemlja › departman › općina) ¦ Kraji družine (država › departma › občina)
@@ -2469,7 +2469,7 @@ Lien (page trouvée, source) ¦ Poveznica (pronađena stranica, izvor) ¦ Poveza
 Langue : {l} · probable (mots {w}) ¦ Jezik: {l} · vjerojatno (riječi {w}) ¦ Jezik: {l} · verjetno (besede {w})
 Indice {n} ajouté ¦ Trag {n} dodan ¦ Sled {n} dodana
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Za: {a} · Za provjeru: {b} · Protiv: {c}. ¦ Za: {a} · Za preverjanje: {b} · Proti: {c}.
-vers 1910, entre 1905 et 1915… ¦ oko 1910., između 1905. i 1915. … ¦ okoli 1910, med 1905 in 1915…
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Za dalje: ¦ Za nadaljnje:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ „Stavi ovo mjesto na fotografiju” popunjava mjesto i datum slike, uz sigurnost i poveznicu na istragu kao izvor. ↶ Poništi. ¦ »Daj ta kraj na fotografijo« izpolni kraj in datum slike, s stopnjo gotovosti in povezavo na preiskavo kot vir. ↶ Prekliči.
 Compris : {d} ¦ Razumijem: {d} ¦ Razumljeno: {d}
@@ -2579,7 +2579,7 @@ Hauteur du soleil (degrés) ¦ Visina sunca (stupnjevi) ¦ Višina sonca (stopin
 Marge (±°) ¦ Margina (±°) ¦ Odmik (±°)
 Latitude du lieu supposé ¦ Zemljopisna širina pretpostavljenog mjesta ¦ Zemljepisna širina domnevnega kraja
 Date connue (si on l’a) ¦ Poznat datum (ako ga imamo) ¦ Znani datum (če ga imaš)
-14 juillet 1911 ¦ 14. srpnja 1911. ¦ 14. julij 1911
+14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Sjena ide ¦ Senca gre
 Sens de l’ombre ¦ Smjer sjene ¦ Smer sence
 vers la droite ¦ udesno ¦ na desno

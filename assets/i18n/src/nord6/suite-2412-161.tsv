@@ -3431,7 +3431,7 @@ Ta visite du {d} tombe pendant la fermeture du {a} au {b}. ¦ Tavo vizitas {d} p
 Fermeture notée : elle apparaîtra sur le tableau de bord 3 semaines avant. ¦ Uždarymas pažymėtas: jis pasirodys Prietaisų skydelyje 3 savaites iki. ¦ Slēgšana atzīmēta: tā parādīsies informācijas panelī 3 nedēļas iepriekš. ¦ Sulgemine märgitud: see ilmub töölauale 3 nädalat ette.
 Fermeture retirée. ¦ Uždarymas pašalintas. ¦ Slēgšana noņemta. ¦ Sulgemine eemaldatud.
 Indique d’abord le centre d’archives. ¦ Pirmiausia nurodyk archyvų centrą. ¦ Vispirms norādi arhīva centru. ¦ Kõigepealt sisesta arhiivikeskus.
-Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Įrašyk uždarymo dienas, pavyzdžiui „2027 m. rugpjūčio 4 d.“ ir „2027 m. rugpjūčio 22 d.“. ¦ Ieraksti slēgšanas dienas, piemēram, „2027. gada 4. augusts“ un „2027. gada 22. augusts“. ¦ Kirjuta sulgemispäevad, näiteks „4. august 2027“ ja „22. august 2027“.
+Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Įrašyk uždarymo dienas, pavyzdžiui „4 août 2027“ ir „22 août 2027“. ¦ Ieraksti slēgšanas dienas, piemēram, „4 août 2027“ un „22 août 2027“. ¦ Kirjuta sulgemispäevad, näiteks „4 août 2027“ ja „22 août 2027“.
 🕳 Années blanches ¦ 🕳 Tušti metai ¦ 🕳 Tukšie gadi ¦ 🕳 Tühjad aastad
 Recensements {x} ¦ Surašymai {x} ¦ Tautas skaitīšanas {x} ¦ Rahvaloendused {x}
 Tirage au sort, classe {y} ¦ Šaukimo burtai, {y} m. šauktiniai ¦ Izloze, {y}. gada iesaukums ¦ Kutsealuste loosimine, aastakäik {y}
@@ -3455,7 +3455,7 @@ Les chapitres de la vie de {x} ¦ {x} gyvenimo skyriai ¦ {x} dzīves nodaļas �
 Chapitre de vie ¦ Gyvenimo skyrius ¦ Dzīves nodaļa ¦ Elupeatükk
 Nom du chapitre ¦ Skyriaus pavadinimas ¦ Nodaļas nosaukums ¦ Peatüki nimi
 Les années à Lyon, Le service militaire, Le veuvage… ¦ Metai Lione, Karo tarnyba, Našlystė… ¦ Gadi Lionā, Militārais dienests, Atraitnība… ¦ Aastad Lyonis, ajateenistus, leseks jäämine …
-1858, vers 1860… ¦ 1858, apie 1860… ¦ 1858, ap 1860… ¦ 1858, umbes 1860 …
+1858, vers 1860… ¦ 1858, vers 1860… ¦ 1858, vers 1860… ¦ 1858, vers 1860…
 Le chapitre est repris dans la 📖 Biographie de la fiche, et donc dans les livres. ¦ Skyrius perkeliamas į kortelės 📖 Biografiją, taigi ir į knygas. ¦ Nodaļa tiek izmantota kartītes 📖 Biogrāfijā, līdz ar to grāmatās. ¦ Peatükki kasutatakse uuesti kirje 📖 Elulooga ja seega ka raamatutes.
 ＋ Ajouter le chapitre ¦ ＋ Pridėti skyrių ¦ ＋ Pievienot nodaļu ¦ ＋ Lisa peatükk
 Chapitre enregistré. ¦ Skyrius išsaugotas. ¦ Nodaļa saglabāta. ¦ Peatükk salvestatud.

@@ -1723,7 +1723,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Žádný předek s da
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ {p} narozených připadá na zimu: méně než očekávaná čtvrtina. ¦ {p} av födslarna infaller på vintern: mindre än den förväntade fjärdedelen. ¦ {p} af fødslerne falder om vinteren: mindre end den forventede fjerdedel.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ {p} narozených připadá na zimu: zhruba očekávaná čtvrtina. ¦ {p} av födslarna infaller på vintern: ungefär den förväntade fjärdedelen. ¦ {p} af fødslerne falder om vinteren: cirka den forventede fjerdedel.
 Ajoute des événements : une date et un nom. ¦ Přidej události: datum a název. ¦ Lägg till händelser: ett datum och ett namn. ¦ Tilføj begivenheder: en dato og et navn.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Přidej data přesně na den („1925-05-07“, „7. května 1925“; s časem: „1925-05-07 14:30“). ¦ Lägg till datum på dagen (”1925-05-07”, ”7 maj 1925”; med tid: ”1925-05-07 14:30”). ¦ Tilføj datoer på dagen (»1925-05-07«, »7. maj 1925«; med tid: »1925-05-07 14:30«).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Přidej data přesně na den („1925-05-07“, „7 mai 1925“; s časem: „1925-05-07 14:30“). ¦ Lägg till datum på dagen (”1925-05-07”, ”7 mai 1925”; med tid: ”1925-05-07 14:30”). ¦ Tilføj datoer på dagen (»1925-05-07«, »7 mai 1925«; med tid: »1925-05-07 14:30«).
 Les noms de ma base, branche par branche ¦ Příjmení z mé databáze, větev po větvi ¦ Efternamnen i min databas, gren för gren ¦ Efternavnene i min database, gren for gren
 Les métiers de la famille, par secteur ¦ Povolání rodiny podle sektoru ¦ Familjens yrken, per sektor ¦ Familiens erhverv, efter sektor
 Les lieux de la famille (pays › département › commune) ¦ Místa rodiny (země › departement › obec) ¦ Familjens platser (land › departement › kommun) ¦ Familiens steder (land › departement › kommune)
@@ -2468,7 +2468,7 @@ Lien (page trouvée, source) ¦ Odkaz (nalezená stránka, pramen) ¦ Länk (hit
 Langue : {l} · probable (mots {w}) ¦ Jazyk: {l} · pravděpodobný (slova {w}) ¦ Språk: {l} · sannolikt (ord {w}) ¦ Sprog: {l} · sandsynligt (ord {w})
 Indice {n} ajouté ¦ Indicie {n} přidána ¦ Spår {n} tillagt ¦ Spor {n} tilføjet
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Pro: {a} · K ověření: {b} · Proti: {c}. ¦ För: {a} · Att kontrollera: {b} · Emot: {c}. ¦ For: {a} · At tjekke: {b} · Imod: {c}.
-vers 1910, entre 1905 et 1915… ¦ kolem 1910, mezi 1905 a 1915… ¦ omkring 1910, mellan 1905 och 1915… ¦ ca. 1910, mellem 1905 og 1915…
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Pro další pátrání: ¦ För att gå vidare: ¦ For at komme videre:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ „Umístit toto místo na fotku“ vyplní místo a datum obrázku, s jistotou a odkazem na pátrání jako pramen. ↶ Zpět. ¦ ”Sätt denna plats på fotot” fyller i bildens plats och datum, med säkerheten och en länk till undersökningen som källa. ↶ Ångra. ¦ »Sæt dette sted på fotoet« udfylder billedets sted og dato med sikkerheden og et link til undersøgelsen som kilde. ↶ Fortryd.
 Compris : {d} ¦ Rozumím: {d} ¦ Förstått: {d} ¦ Forstået: {d}
@@ -2578,7 +2578,7 @@ Hauteur du soleil (degrés) ¦ Výška slunce (stupně) ¦ Solens höjd (grader)
 Marge (±°) ¦ Odchylka (±°) ¦ Marginal (±°) ¦ Margin (±°)
 Latitude du lieu supposé ¦ Zeměpisná šířka předpokládaného místa ¦ Latitud för den antagna platsen ¦ Breddegrad for det antagede sted
 Date connue (si on l’a) ¦ Známé datum (pokud je máme) ¦ Känt datum (om vi har det) ¦ Kendt dato (hvis vi har den)
-14 juillet 1911 ¦ 14. července 1911 ¦ 14 juli 1911 ¦ 14. juli 1911
+14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Stín směřuje ¦ Skuggan går ¦ Skyggen går
 Sens de l’ombre ¦ Směr stínu ¦ Skuggans riktning ¦ Skyggens retning
 vers la droite ¦ doprava ¦ åt höger ¦ mod højre

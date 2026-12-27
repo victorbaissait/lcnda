@@ -2435,7 +2435,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Skráarnafni hafnað: „{a}“.
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Of margar myndir í einu ({a}): {b} í mesta lagi. Fluttu þær inn í nokkrum skrefum (eitt albúm eða eitt ár í einu).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: frá {c} til {d} ára.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ ég skil ekki „{a}“ (skrifaðu til dæmis 3 d, 2 klst., 1 mánuð 12 d, 90 mín)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ ég skil ekki „{a}“ (skrifaðu til dæmis 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ ég skil ekki „{a}“
 {a} et al. ¦ {a} o.fl.
 Projet importé : {a}. ¦ Verkefni flutt inn: {a}.

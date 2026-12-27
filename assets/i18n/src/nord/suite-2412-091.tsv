@@ -531,7 +531,7 @@ change tout ce qui suit le motif ¦ změní vše, co následuje za vzorem ¦ än
 la première question vraie gagne ¦ první pravdivá otázka vyhrává ¦ den första sanna frågan vinner ¦ det første sande spørgsmål vinder
 la première valeur non vide ¦ první neprázdná hodnota ¦ det första värdet som inte är tomt ¦ den første værdi, der ikke er tom
 x est l’une des valeurs ¦ x je jednou z hodnot ¦ x är ett av värdena ¦ x er en af værdierne
-lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ přečte datum (12/05/1820, 12. května 1820, 1820-05-12); bez známého dne zachová RRRR-MM nebo RRRR ¦ läser ett datum (12/05/1820, 12 maj 1820, 1820-05-12); utan känd dag behålls ÅÅÅÅ-MM eller ÅÅÅÅ ¦ læser en dato (12/05/1820, 12. maj 1820, 1820-05-12); uden kendt dag beholdes ÅÅÅÅ-MM eller ÅÅÅÅ
+lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ přečte datum (12/05/1820, 12 mai 1820, 1820-05-12); bez známého dne zachová RRRR-MM nebo RRRR ¦ läser ett datum (12/05/1820, 12 mai 1820, 1820-05-12); utan känd dag behålls ÅÅÅÅ-MM eller ÅÅÅÅ ¦ læser en dato (12/05/1820, 12 mai 1820, 1820-05-12); uden kendt dag beholdes ÅÅÅÅ-MM eller ÅÅÅÅ
 le jour du mois ¦ den v měsíci ¦ dagen i månaden ¦ dagen i måneden
 le mois, de 1 à 12 ¦ měsíc, od 1 do 12 ¦ månaden, från 1 till 12 ¦ måneden, fra 1 til 12
 l’année de la date ¦ rok data ¦ datumets år ¦ datoens år

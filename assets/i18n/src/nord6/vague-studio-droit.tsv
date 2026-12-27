@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Nėra asmenų su šiais duomenimis. 
 Aucune date avec un mois. ¦ Nėra datų su mėnesiu. ¦ Nav datumu ar mēnesi. ¦ Kuuga kuupäevi pole.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Po eilutę kiekvienai asmenų grupei: 1-oji ašis, 2-oji ašis (ir 3-ioji, jei nori), kiek. ¦ Rinda katrai personu grupai: 1. ass, 2. ass (un 3., ja gribi), cik. ¦ Üks rida isikute rühma kohta: 1. telg, 2. telg (ja 3., kui tahad), mitu.
 Porteur d’eau ¦ Vandenešys ¦ Ūdens nesējs ¦ Veekandja
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Po eilutę kiekvienam faktui: jo pavadinimas ir data taip, kaip užrašyta („apie 1750“, „iki 1802“, „tarp 1750 ir 1760“). ¦ Rinda katram faktam: tā nosaukums un datums, kā tas rakstīts („ap 1750“, „pirms 1802“, „starp 1750 un 1760“). ¦ Üks rida fakti kohta: selle nimi ja kuupäev nii, nagu see on kirjas („umbes 1750“, „enne 1802“, „1750 ja 1760 vahel“).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Po eilutę kiekvienam faktui: jo pavadinimas ir data taip, kaip užrašyta („vers 1750“, „avant 1802“, „entre 1750 et 1760“). ¦ Rinda katram faktam: tā nosaukums un datums, kā tas rakstīts („vers 1750“, „avant 1802“, „entre 1750 et 1760“). ¦ Üks rida fakti kohta: selle nimi ja kuupäev nii, nagu see on kirjas („vers 1750“, „avant 1802“, „entre 1750 et 1760“).
 12 février 1745 ¦ 1745 m. vasario 12 d. ¦ 1745. gada 12. februāris ¦ 12. veebruar 1745
 mariée en 1745 ¦ ištekėjusi 1745 m. ¦ precējusies 1745. gadā ¦ abiellus 1745
 entre 1750 et 1756 ¦ tarp 1750 ir 1756 ¦ starp 1750 un 1756 ¦ 1750 ja 1756 vahel
@@ -483,7 +483,7 @@ Le 3e axe ¦ 3-ioji ašis ¦ 3. ass ¦ 3. telg
 Opacité des bandes ¦ Juostų nepermatomumas ¦ Joslu necaurredzamība ¦ Ribade läbipaistmatus
 Écart entre catégories ¦ Tarpas tarp kategorijų ¦ Atstarpe starp kategorijām ¦ Vahe kategooriate vahel
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Neaiškios datos (su paklaida: apie, prieš, tarp…) ¦ Nedroši datumi (ar savu robežu: ap, pirms, starp…) ¦ Ebakindlad kuupäevad (oma varuga: umbes, enne, vahel…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datos taip, kaip užrašytos: „apie 1750“ tampa paklaida, „iki 1802“ – rodykle į praeitį. ¦ Datumi, kā tie rakstīti: „ap 1750“ kļūst par robežu, „pirms 1802“ – par bultu uz pagātni. ¦ Kuupäevad nii, nagu need on kirjas: „umbes 1750“ muutub varuks, „enne 1802“ nooleks minevikku.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datos taip, kaip užrašytos: „vers 1750“ tampa paklaida, „avant 1802“ – rodykle į praeitį. ¦ Datumi, kā tie rakstīti: „vers 1750“ kļūst par robežu, „avant 1802“ – par bultu uz pagātni. ¦ Kuupäevad nii, nagu need on kirjas: „vers 1750“ muutub varuks, „avant 1802“ nooleks minevikku.
 Les faits ¦ Faktai ¦ Fakti ¦ Faktid
 Date (comme écrite) ¦ Data (kaip užrašyta) ¦ Datums (kā rakstīts) ¦ Kuupäev (nagu kirjas)
 Dessin de la marge ¦ Paklaidos piešinys ¦ Robežas zīmējums ¦ Varu joonis

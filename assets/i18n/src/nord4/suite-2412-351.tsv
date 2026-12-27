@@ -1030,7 +1030,7 @@ Photos, affiches ¦ Valokuvia, julisteita ¦ Fényképek, plakátok
 Arbre des hypothèses ¦ Hypoteesipuu ¦ Feltevések fája
 Lien vers une enquête ¦ Linkki tutkimukseen ¦ Link egy nyomozáshoz
 # blocs communs3
-12 mars 1784 ¦ 12. maaliskuuta 1784 ¦ 1784. március 12.
+12 mars 1784 ¦ 12 mars 1784 ¦ 12 mars 1784
 14 juillet 1902 ¦ 14. heinäkuuta 1902 ¦ 1902. július 14.
 Le raisonnement est écrit, assez clair pour qu’un autre le suive. ¦ Päättely on kirjoitettu auki, tarpeeksi selvästi, jotta joku muu voi seurata sitä. ¦ Az érvelés le van írva, elég világosan ahhoz, hogy más is követni tudja.
 # blocs communs4
@@ -1439,8 +1439,8 @@ Le carnet numérique des ancêtres ¦ Esi-isiesi digitaalinen muistikirja ¦ Az 
 # carte vie
 Garder comme diagramme ¦ Säilytä kaaviona ¦ Megtartás diagramként
 # cartes perso
-1850, vers 1784 ¦ 1850, noin 1784 ¦ 1850, kb. 1784
-1914, avant 1900 ¦ 1914, ennen 1900 ¦ 1914, 1900 előtt
+1850, vers 1784 ¦ 1850, vers 1784 ¦ 1850, vers 1784
+1914, avant 1900 ¦ 1914, avant 1900 ¦ 1914, avant 1900
 Elle seule ¦ Tämä henkilö yksin ¦ Csak ő
 Traits (trajets, lignes) ¦ Viivat (matkat, linkit) ¦ Vonalak (útvonalak, kapcsolatok)
 Vue automatique ¦ Automaattinen näkymä ¦ Automatikus nézet
@@ -1497,12 +1497,12 @@ Dossier de dispense de mariage ¦ Avioliiton esteen poistamisen asiakirja ¦ Há
 Autre destinataire ¦ Muu vastaanottaja ¦ Másik címzett
 Mes courriers ¦ Omat kirjeeni ¦ Leveleim
 # cousinade
-12 juin 2027 ¦ 12. kesäkuuta 2027 ¦ 2027. június 12.
+12 juin 2027 ¦ 12 juin 2027 ¦ 12 juin 2027
 Listes · Cousinades ¦ Luettelot · Sukukokoukset ¦ Listák · Családi találkozók
 Sans adresse ¦ Ei osoitetta ¦ Cím nélkül
 Sans courriel ¦ Ei sähköpostia ¦ E-mail nélkül
 Faire-part (dessin) ¦ Kutsukortti (suunnittelu) ¦ Meghívó (tervezés)
-1er mai 2027 ¦ 1. toukokuuta 2027 ¦ 2027. május 1.
+1er mai 2027 ¦ 1er mai 2027 ¦ 1er mai 2027
 Ni adresse ni courriel ¦ Ei osoitetta eikä sähköpostia ¦ Sem cím, sem e-mail
 Invitations ¦ Kutsut ¦ Meghívók
 Inviter {nom} ¦ Kutsu {nom} ¦ {nom} meghívása
@@ -1635,7 +1635,7 @@ Grippe de 1918 ¦ Influenssa 1918 ¦ 1918-as spanyolnátha
 # diagram nouveaux3
 Pays › Région › Département › Commune ¦ Maa › Alue › Departementti › Kunta ¦ Ország › Régió › Megye › Település
 # diagram options
-1800, vers 1750 ¦ 1800, noin 1750 ¦ 1800, körülbelül 1750
+1800, vers 1750 ¦ 1800, vers 1750 ¦ 1800, vers 1750
 # diagram perso
 Bande verticale ¦ Pystysuora raita ¦ Függőleges sáv
 Bande horizontale ¦ Vaakasuora raita ¦ Vízszintes sáv

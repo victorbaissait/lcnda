@@ -1171,8 +1171,8 @@ Oublier ¦ Quên ¦ Lupakan
 environ {y} ans ¦ khoảng {y} năm ¦ sekitar {y} tahun
 {y} ans, {m} mois, {d} jours ¦ {y} năm, {m} tháng, {d} ngày ¦ {y} tahun, {m} bulan, {d} hari
 Âge rapide ¦ Tuổi nhanh ¦ Usia cepat
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Tuổi nhanh: giữa hai ngày (có “khoảng 1870”) ¦ Usia cepat: antara dua tanggal (“sekitar 1870” termasuk)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Định dạng: 12/03/1872, 1872-03-12, 1872, khoảng 1870. ¦ Format: 12/03/1872, 1872-03-12, 1872, sekitar 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Tuổi nhanh: giữa hai ngày (có “vers 1870”) ¦ Usia cepat: antara dua tanggal (“vers 1870” termasuk)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Định dạng: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Format: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Kính lúp màn hình ¦ Kaca pembesar layar
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Kính lúp: phóng to phần dưới con chuột (Esc để thoát) ¦ Kaca pembesar: perbesar yang ada di bawah kursor (Esc untuk keluar)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Để đọc một giấy tờ hoặc một ngày nhỏ. Esc để thoát. ¦ Untuk membaca akta atau tanggal kecil. Esc untuk keluar.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Kèm ngày (ở đâu và khi nào) ¦ Dengan tan
 Le lieu seul ¦ Chỉ địa điểm ¦ Hanya tempat
 Le lieu et la date ¦ Địa điểm và ngày ¦ Tempat dan tanggal
 Sorte de date ¦ Loại ngày ¦ Jenis tanggal
-Une date (12 mai 1885, vers 1850…) ¦ Một ngày (12 tháng 5 năm 1885, khoảng 1850…) ¦ Satu tanggal (12 Mei 1885, sekitar 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Một ngày (12 mai 1885, vers 1850…) ¦ Satu tanggal (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Các năm hoặc một thế kỷ (1750–1780, thế kỷ XVIII) ¦ Tahun atau abad (1750–1780, XVIII)
 Un autre calendrier, converti (républicain, julien) ¦ Một lịch khác, đã đổi (Cộng hòa, Julius) ¦ Kalender lain, dikonversi (Republik, Julian)
 Comment les ajouter ? ¦ Thêm chúng bằng cách nào? ¦ Bagaimana menambahkannya?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Tự động đặt lên b�
 Médias et fichiers ¦ Tư liệu và tệp ¦ Media dan berkas
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Ảnh, video, âm thanh, PDF, bảng tính: thêm vào, chọn trong ứng dụng hoặc ghi bằng micro ¦ Foto, video, suara, PDF, spreadsheet: ditambahkan, dipilih dari aplikasi, atau direkam dengan mikrofon
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Một câu chuyện, một bản chép, kỷ niệm… đơn giản hoặc có định dạng ¦ Cerita, transkripsi, kenangan… biasa atau diformat
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 tháng 5 năm 1885, khoảng 1850, thế kỷ XVIII, 12 Brumaire năm III… ¦ 12 Mei 1885, sekitar 1850, abad XVIII, 12 Brumaire tahun III…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Một trang lưu trữ, một bài báo, một mã định danh trên trang web khác… ¦ Halaman arsip, artikel, pengenal di situs lain…
 Un site de généalogie, un catalogue… ¦ Một trang web gia phả, một danh mục… ¦ Situs silsilah, katalog…
 Adresse avec l’identifiant ¦ Địa chỉ kèm mã định danh ¦ Alamat dengan pengenalnya
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ được đánh dấu (hoặc “Có”) ¦ dicenta
 ne vaut pas ¦ không bằng ¦ tidak sama dengan
 jusqu’au {b} ¦ đến {b} ¦ sampai {b}
 Montrer la durée ¦ Hiện khoảng thời gian ¦ Tampilkan durasi
-3 août 1914 ¦ 3 tháng 8 năm 1914 ¦ 3 Agustus 1914
-11 novembre 1918 ¦ 11 tháng 11 năm 1918 ¦ 11 November 1918
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ thế kỷ {c} ({a}–{b}) ¦ abad ke-{c} ({a}–{b})
 à partir de {a} ¦ từ {a} ¦ sejak {a}
 ou un siècle ¦ hoặc một thế kỷ ¦ atau satu abad
-écris une date du calendrier républicain (12 brumaire an III) ¦ nhập một ngày theo lịch Cộng hoà (12 Brumaire năm III) ¦ tulis tanggal kalender Republik (12 Brumaire Tahun III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ nhập ngày, tháng và năm (12/03/1582, 12 tháng 3 năm 1582) ¦ tulis hari, bulan dan tahun (12/03/1582, 12 Maret 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ nhập một ngày theo lịch Cộng hoà (12 brumaire an III) ¦ tulis tanggal kalender Republik (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ nhập ngày, tháng và năm (12/03/1582, 12 mars 1582) ¦ tulis hari, bulan dan tahun (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ chưa tải bộ chuyển đổi lịch ¦ konverter kalender belum dimuat
 Calendrier proposé ¦ Lịch gợi ý ¦ Kalender yang disarankan
-12 brumaire an III ¦ 12 Brumaire năm III ¦ 12 Brumaire Tahun III
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Năm của khoản tiền ¦ Tahun jumlah
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Khoảng từ… đến… ¦ Periode dari… sampai…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Từ 3 tháng 8 năm 1914 đến 11 tháng 11 năm 1918: khoảng thời gian tự tính ¦ Dari 3 Agustus 1914 sampai 11 November 1918: durasi dihitung otomatis
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Một giờ: sinh lúc 14 giờ 30, hẹn… ¦ Waktu: kelahiran pukul 14.30, janji temu…
 Années ou siècle ¦ Năm hoặc thế kỷ ¦ Tahun atau abad
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Từ 1750 đến 1780, hoặc “thế kỷ 18” ¦ Antara 1750 dan 1780, atau “Abad ke-18”
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Từ 1750 đến 1780, hoặc “XVIIIe siècle” ¦ Antara 1750 dan 1780, atau “XVIIIe siècle”
 Date d’un autre calendrier ¦ Ngày theo lịch khác ¦ Tanggal dari kalender lain
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Cộng hoà (12 Brumaire năm III) hoặc Julius, tự chuyển thành ngày hôm nay ¦ Republik (12 Brumaire Tahun III) atau Julian, dikonversi otomatis menjadi tanggal hari ini
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Cộng hoà (12 brumaire an III) hoặc Julius, tự chuyển thành ngày hôm nay ¦ Republik (12 brumaire an III) atau Julian, dikonversi otomatis menjadi tanggal hari ini
 Montant ancien ¦ Khoản tiền cũ ¦ Jumlah uang lama
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 francs… và giá trị hôm nay ¦ 12 livres 10 sous, 300 franc… dan nilainya hari ini
 Mesure ancienne ¦ Đơn vị đo cũ ¦ Ukuran lama
@@ -1555,7 +1555,7 @@ Texte court ¦ Văn bản ngắn ¦ Teks pendek
 Texte long ¦ Văn bản dài ¦ Teks panjang
 Un nom, une cote, un titre… ¦ Một tên, một số hiệu, một tiêu đề… ¦ Sebuah nama, kode arsip, judul…
 Un récit, une transcription, des souvenirs… ¦ Một câu chuyện, một bản chép, ký ức… ¦ Sebuah cerita, transkripsi, kenangan…
-12 mai 1885, vers 1850… ¦ 12 tháng 5 năm 1885, khoảng 1850… ¦ 12 Mei 1885, sekitar 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Một khoản tiền, một diện tích, một số con… ¦ Sebuah jumlah, luas, jumlah anak…
 # champs-plus-2
 une fiche de la base ¦ một hồ sơ trong cơ sở dữ liệu ¦ sebuah profil dari basis data
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ khoảng {y} ({a} hoặc {b}) ¦ sekitar {y} ({a} atau 
 {age} le {d} ¦ {age} vào {d} ¦ {age} pada {d}
 naissance déduite : {b} ¦ ngày sinh suy ra: {b} ¦ kelahiran yang disimpulkan: {b}
 À la date du (acte, recensement, décès…) ¦ Vào ngày (giấy tờ, điều tra dân số, khai tử…) ¦ Pada tanggal (akta, sensus, kematian…)
-12 mai 1885 ¦ 12 tháng 5 năm 1885 ¦ 12 Mei 1885
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ dài nhất: {n} cM ¦ terpanjang: {n} cM
 avec {n} ¦ với {n} ¦ dengan {n}
 parenté probable : {r} ¦ quan hệ có khả năng: {r} ¦ kemungkinan hubungan: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Các trường được đếm (kh�
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Cho một ngày và một nơi: thời tiết, những gì đang xảy ra trên thế giới, mặt trăng, lễ hội, dân số, theo dữ liệu của ứng dụng ¦ Untuk tanggal dan tempat: cuaca, peristiwa dunia saat itu, bulan, hari libur, jumlah penduduk, berdasarkan data app
 Ce qui est montré ¦ Được hiển thị ¦ Yang ditampilkan
 Le lieu est placé sur la carte à l’enregistrement. ¦ Địa điểm được đặt lên bản đồ khi lưu. ¦ Tempat ditandai di peta saat disimpan.
-Écris une date (12 mai 1885). ¦ Hãy viết một ngày (12 tháng 5 năm 1885). ¦ Tulis tanggal (12 Mei 1885).
+Écris une date (12 mai 1885). ¦ Hãy viết một ngày (12 mai 1885). ¦ Tulis tanggal (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Thời tiết xưa: chưa cài trong ứng dụng. ¦ Cuaca masa lalu: tidak terpasang di app.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Cần đúng ngày và một địa điểm đã đặt trên bản đồ. ¦ Dibutuhkan tanggal yang tepat dan tempat yang ditandai di peta.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Thời tiết xưa: dữ liệu chưa cài (Cài đặt → 🌦 Thời tiết xưa). ¦ Cuaca masa lalu: data tidak terpasang (Pengaturan → 🌦 Cuaca masa lalu).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Chấp nhận một ngày lễ (“ngày sau lễ Thánh Martin 1750”, “Lễ Phục Sinh 1802”): ngày thật sẽ được tính ¦ 🎉 Terima hari raya (“hari setelah Santo Martinus 1750”, “Paskah 1802”): tanggal sebenarnya dihitung
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Chữ số La Mã (“XIV tháng Năm MDCCL”): được hiểu khi gõ và hiển thị ¦ 🔢 Angka Romawi (“XIV Mei MDCCL”): dipahami saat diketik dan ditampilkan
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Chữ số La Mã: “XIV” được hiểu khi gõ, hiển thị “XIV (14)” ¦ 🔢 Angka Romawi: “XIV” dipahami saat diketik, ditampilkan sebagai “XIV (14)”
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Hiểu cách diễn đạt cũ (“3 giờ chiều”, “lúc Angelus”, “lúc nửa đêm”): ghi đúng như vậy, giờ tự điền. ¦ 🔔 Memahami ungkapan lama (“jam 3 sore”, “saat Angelus”, “tengah malam”): ditulis apa adanya, jamnya terisi sendiri
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Hiểu cách diễn đạt cũ (“3 heures de relevée”, “à l’Angélus”, “à minuit”): ghi đúng như vậy, giờ tự điền. ¦ 🔔 Memahami ungkapan lama (“3 heures de relevée”, “à l’Angélus”, “à minuit”): ditulis apa adanya, jamnya terisi sendiri
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Đoạn trích video hoặc âm thanh: đầu và cuối, ghi trong “Tô đầy” (tệp vẫn nguyên vẹn) ¦ ✂ Potongan video atau suara: awal dan akhir, ditulis di “Isi” (berkas tetap utuh)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 thế hệ: 8 nhánh tổ tiên (các cụ) ¦ 🌳 4 generasi: 8 “garis leluhur” (kakek-nenek buyut)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Mức đầy đủ tổ tiên của người này (theo thế hệ) ¦ 🧩 Kelengkapan silsilahnya (per generasi)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Đang đọc {i} trên {n}… ¦ Membaca {i} dari {n}�
 du ¦ từ ¦ dari
 Rien trouvé pour ces critères. ¦ Không tìm thấy gì với các tiêu chí này. ¦ Tidak ada yang ditemukan untuk kriteria ini.
 Dis ce qu’il te faut : ¦ Nói cho biết bạn cần gì: ¦ Katakan apa yang kamu butuhkan:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ vd. các ca tử ở Tulle từ 1 đến 30 tháng 6 năm 1980 · các lâu đài cách Brive 4 km ¦ mis. kematian di Tulle dari 1 hingga 30 Juni 1980 · kastil dalam 4 km dari Brive
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ vd. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ mis. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Tôi không hiểu danh sách nào: hãy chọn bên dưới. ¦ Aku tidak paham daftar yang mana: pilih di bawah.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Đưa các dòng tìm được (kèm tiêu chí và nguồn) vào giỏ, hoặc vào một cuộc tìm hiểu, Xưởng… ¦ Taruh baris yang ditemukan (dengan kriteria dan sumbernya) ke keranjang, atau ke penyelidikan, Bengkel…
 Tout prendre ¦ Lấy tất cả ¦ Ambil semuanya

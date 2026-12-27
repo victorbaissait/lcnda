@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Naslov, čin, funkcija ¦ Naziv, položaj, funkcija
 # champs-plus-c
 vers 1910 ¦ oko 1910. ¦ okoli 1910
 # champs-plus-i
-3 heures de relevée ¦ 3 sata poslijepodne ¦ ob 15. uri popoldne
+3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée
 fin ¦ kraj ¦ konec
 Complétude ¦ Potpunost ¦ Popolnost
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Poslužitelj u mojoj mreži ¦ Strežnik v mojem omre�
 Mes clés ¦ Moji ključevi ¦ Moji ključi
 🔬 Lecture approfondie ¦ 🔬 Dublje čitanje ¦ 🔬 Poglobljeno branje
 # idees36-a
-4 août 2027 ¦ 4. kolovoza 2027. ¦ 4. avgust 2027
-22 août 2027 ¦ 22. kolovoza 2027. ¦ 22. avgust 2027
+4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ na ¦ dne
 # inattendues-2a
@@ -2653,7 +2653,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Spusti „{nm}” u izborniku ⋯ ¦ Pr
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Trake radnji: prikazani gumbi, izbornik ⋯ i njihov redoslijed ¦ Vrstice dejanj: prikazani gumbi, meni ⋯ in njegov vrstni red
 Dossiers des Trésors ¦ Mape Blaga ¦ Mape zakladov
 # blocs-communs
-7 mai 1925, an II… ¦ 7. svibnja 1925., god. II… ¦ 7. maj 1925, leto II …
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Ne razumijem ovaj datum (primjeri: 7 mai 1925, vers 1784, an II). ¦ Ne razumem tega datuma (primeri: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Broj, na primjer 12 ili 12,5 ¦ Število, na primer 12 ali 12,5
 Modifier la ligne ¦ Uredi redak ¦ Uredi vrstico
@@ -2695,7 +2695,7 @@ Partie retirée ¦ Dio uklonjen ¦ Del odstranjen
 Partie renommée ¦ Dio preimenovan ¦ Del preimenovan
 Partie déplacée ¦ Dio premješten ¦ Del premaknjen
 Question : {s} ¦ Pitanje: {s} ¦ Vprašanje: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Upiši datum (npr. 7. svibnja 1925., god. II). ¦ Vpiši datum (npr. 7. maj 1925, leto II).
+Écris la date (ex. 7 mai 1925, an II). ¦ Upiši datum (npr. 7 mai 1925, an II). ¦ Vpiši datum (npr. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Upiši što se dogodilo. ¦ Zapiši, kaj se je zgodilo.
 QUESTION ¦ PITANJE ¦ VPRAŠANJE
 CE QUE JE SAIS ¦ ŠTO ZNAM ¦ KAJ VEM

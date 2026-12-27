@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ D
 Évènement ¦ Evenement
 naissance, mariage, décès ¦ Gebuert, Bestietnes, Doud
 Heure de l’acte ¦ Auer vum Akt
-4 h du matin, 16:30, midi ¦ 4 Auer moies, 16:30, Mëtteg
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle oder „Québec 46.81, -71.21“
 Les autres, à cet instant : où sont-ils ? ¦ D'Anerer, zu deem Moment: wou sinn si?
 Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Net an der Tabell fonnt:
 la première ligne ¦ déi éischt Zeil
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ D'Anerer: hir bekannt Plaz, déi dësem Datum am nootste läit, héchstens zéng Joer dervun ewech.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Et brauch eng Plaz fir ze wëssen, wou d'Sonn war: schreif se an d'Tabell, oder hir Positioun „Tulle 45.27, 1.77“.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Et brauch e Datum: schreif et an d'Tabell, zum Beispill „14. Juli 1802“.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Et brauch e Datum: schreif et an d'Tabell, zum Beispill „14 juillet 1802“.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ e Evenement
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, bei {name}, et ass {hour}: {sky}.

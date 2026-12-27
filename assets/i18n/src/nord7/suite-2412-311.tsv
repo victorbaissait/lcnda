@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ F
 Évènement ¦ Atburður
 naissance, mariage, décès ¦ fæðing, hjónaband, andlát
 Heure de l’acte ¦ Tími skjalsins
-4 h du matin, 16:30, midi ¦ 4 að morgni, 16:30, hádegi
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle eða „Québec 46.81, -71.21“
 Les autres, à cet instant : où sont-ils ? ¦ Hinir, á þessari stundu: hvar eru þeir?
 Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Ekki fundið í töflunn
 la première ligne ¦ fyrsta línan
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Hinir: þekktur staður þeirra næst þessari dagsetningu, innan tíu ára.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Þarf stað til að vita hvar sólin var: skrifaðu hann í töfluna, eða staðsetningu hans „Tulle 45.27, 1.77“.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Þarf dagsetningu: skrifaðu hana í töfluna, til dæmis „14. júlí 1802“.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Þarf dagsetningu: skrifaðu hana í töfluna, til dæmis „14 juillet 1802“.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ atburður
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, hjá {name}, er klukkan {hour}: {sky}.

@@ -1171,8 +1171,8 @@ Oublier ¦ Vergiessen
 environ {y} ans ¦ ongeféier {y} Joer
 {y} ans, {m} mois, {d} jours ¦ {y} Joer, {m} Méint, {d} Deeg
 Âge rapide ¦ Schnellen Alter
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Schnellen Alter: tëscht zwee Datumen („ëm 1870“ inbegraff)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formater: 12/03/1872, 1872-03-12, 1872, ëm 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Schnellen Alter: tëscht zwee Datumen („vers 1870“ inbegraff)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formater: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Ecran-Lupp
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Lupp: wat ënnert der Maus ass vergréisseren (Esc fir ze verloossen)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Fir en Akt oder e klengt Datum ze liesen. Esc fir ze verloossen.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Mat dem Datum (wou an wann)
 Le lieu seul ¦ Nëmme de Lieu
 Le lieu et la date ¦ De Lieu an d’Datum
 Sorte de date ¦ Zort vum Datum
-Une date (12 mai 1885, vers 1850…) ¦ E Datum (12. Mee 1885, ëm 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ E Datum (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Joren oder e Joerhonnert (1750–1780, XVIIIe)
 Un autre calendrier, converti (républicain, julien) ¦ En anere Kalenner, ëmgerechent (republikanesch, julianesch)
 Comment les ajouter ? ¦ Wéi ginn se bäigesat?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Automatesch op der Kaart ges
 Médias et fichiers ¦ Medien a Dateien
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Fotoen, Videoen, Sounds, PDF, Tabellen: bäisetzen, an der App auswielen oder mam Mikro opnémmen
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Eng Geschicht, eng Transkriptioun, Erënnerungen… einfach oder formatéiert
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12. Mee 1885, ëm 1850, XVIIIe Joerhonnert, 12 Brumaire Joer III…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Eng Archivsäit, en Artikel, eng Kennung op enger anerer Websäit…
 Un site de généalogie, un catalogue… ¦ E Genealogie-Site, en Katalog…
 Adresse avec l’identifiant ¦ Adress mat der Kennung
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ ass ugekräizt (oder „Jo“)
 ne vaut pas ¦ ass net
 jusqu’au {b} ¦ bis zum {b}
 Montrer la durée ¦ D'Dauer uweisen
-3 août 1914 ¦ 3. August 1914
-11 novembre 1918 ¦ 11. November 1918
+3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c}. Joerhonnert ({a}–{b})
 à partir de {a} ¦ vun {a} un
 ou un siècle ¦ oder e Joerhonnert
-écris une date du calendrier républicain (12 brumaire an III) ¦ Schreif e Datum vum Republikanesche Kalenner (12 Brumaire Joer III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ Schreif den Dag, de Mount an d'Joer (12/03/1582, 12. März 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ Schreif e Datum vum Republikanesche Kalenner (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ Schreif den Dag, de Mount an d'Joer (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ De Kalennerwandler ass net gelueden
 Calendrier proposé ¦ Proposéierten Kalenner
-12 brumaire an III ¦ 12 Brumaire Joer III
+12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 Livres 10 Sous
 Année de la somme ¦ Joer vun der Somme
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Zäit vum… bis zum…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Vum 3. August 1914 bis zum 11. November 1918: d'Dauer gëtt vun alleng ausgerechent
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Eng Zäit: Gebuert um 14 Auer 30, Rendez-vous…
 Années ou siècle ¦ Joren oder Joerhonnert
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Tëscht 1750 an 1780, oder „18. Joerhonnert“
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Tëscht 1750 an 1780, oder „XVIIIe siècle“
 Date d’un autre calendrier ¦ Datum aus engem anere Kalenner
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikanesch (12 Brumaire Joer III) oder julianesch, vun alleng an den haitegen Datum ëmgerechent
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikanesch (12 brumaire an III) oder julianesch, vun alleng an den haitegen Datum ëmgerechent
 Montant ancien ¦ Alen Geldbetrag
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 Livres 10 Sous, 300 Francs… an wat dat haut wäert wier
 Mesure ancienne ¦ Alen Miesswäert
@@ -1555,7 +1555,7 @@ Texte court ¦ Kuerzen Text
 Texte long ¦ Laangen Text
 Un nom, une cote, un titre… ¦ Ee Numm, eng Cote, en Titel…
 Un récit, une transcription, des souvenirs… ¦ Eng Geschicht, eng Transkriptioun, Erënnerungen…
-12 mai 1885, vers 1850… ¦ 12. Mee 1885, ëm 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Eng Somme, eng Fläch, eng Zuel vu Kanner…
 # champs-plus-2
 une fiche de la base ¦ eng Fiche aus der Datebank
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ ëm {y} ({a} oder {b})
 {age} le {d} ¦ {age} um {d}
 naissance déduite : {b} ¦ Gebuert ofgeleet: {b}
 À la date du (acte, recensement, décès…) ¦ Um Datum vum (Akt, Vollekszielung, Doud…)
-12 mai 1885 ¦ 12. Mee 1885
+12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ dat längst: {n} cM
 avec {n} ¦ mat {n}
 parenté probable : {r} ¦ wahrscheinlech Verwandtschaft: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ D’Felder, déi gezielt ginn (wann
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Fir en Datum an e Plaz: d’Wieder, wat op der Welt geschitt ass, de Mound, d’Fester, d’Bevëlkerung, no den Donnéeën vun der App
 Ce qui est montré ¦ Wat gewisen gëtt
 Le lieu est placé sur la carte à l’enregistrement. ¦ D’Plaz gëtt beim Späicheren op d’Kaart gesat.
-Écris une date (12 mai 1885). ¦ Schreif e Datum (12. Mee 1885).
+Écris une date (12 mai 1885). ¦ Schreif e Datum (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Wieder vun deemools: net an der App installéiert.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Et brauch den exakten Dag an e Plaz op der Kaart.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Wieder vun deemools: Donnéeën net installéiert (Astellungen → 🌦 Wieder vun deemools).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 E Feierdag akzeptéieren („den Dag nom Saint-Martin 1750“, „Ouschteren 1802“): d'richteg Datum gëtt ausgerechent
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Réimesch Zuelen („XIV Mee MDCCL“): bei der Agab verstane an gewisen
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Réimesch Zuelen: „XIV“ bei der Agab verstane, als „XIV (14)“ gewisen
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Al Formuléierungen verstoen („3 Auer nomëttes“, „beim Angelus“, „um Mëtternuecht“): wéi geschriwwen, d'Auer fëllt sech vun alleng
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Al Formuléierungen verstoen („3 heures de relevée“, „à l’Angélus“, „à minuit“): wéi geschriwwen, d'Auer fëllt sech vun alleng
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ En Ausschnëtt vun engem Video oder Toun: Ufank an Enn, a „Ausfëllen“ geschriwwen (d'Datei bleift ganz)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 Generatiounen: déi 8 „Quartieren“ (Urgrousselteren)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Vollstännegkeet vun der Ahnelinn (no Generatioun)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Liesen {i} vun {n}…
 du ¦ vum
 Rien trouvé pour ces critères. ¦ Näischt fonnt fir dës Kritäre.
 Dis ce qu’il te faut : ¦ So, wat s de brauchs:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ z.B. d'Stierfäll zu Tulle vum 1. bis den 30. Juni 1980 · d'Schlässer op 4 km vu Brive
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ z.B. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Ech hunn net verstanen, wéi eng Lëscht: wiel se hei ënnen.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ D'fonnt Zeilen (mat hire Kritäre an hirer Quell) an den Kuerf leeën, oder an eng Ënnersichung, de Atelier…
 Tout prendre ¦ All huelen

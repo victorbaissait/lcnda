@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Žiadna osoba s týmito údajmi. ¦ 
 Aucune date avec un mois. ¦ Žiadny dátum s mesiacom. ¦ Ingen datoer med måned.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Jeden riadok na skupinu osôb: 1. os, 2. os (a 3., ak chceš), koľko. ¦ Én linje per gruppe personer: 1. akse, 2. akse (og 3. om du vil), hvor mange.
 Porteur d’eau ¦ Nosič vody ¦ Vannbærer
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Jeden riadok na fakt: jeho názov a dátum, ako je napísaný („okolo 1750“, „pred 1802“, „medzi 1750 a 1760“). ¦ Én linje per faktum: navnet og datoen slik den er skrevet («omkring 1750», «før 1802», «mellom 1750 og 1760»).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Jeden riadok na fakt: jeho názov a dátum, ako je napísaný („vers 1750“, „avant 1802“, „entre 1750 et 1760“). ¦ Én linje per faktum: navnet og datoen slik den er skrevet («vers 1750», «avant 1802», «entre 1750 et 1760»).
 12 février 1745 ¦ 12. februára 1745 ¦ 12. februar 1745
 mariée en 1745 ¦ vydatá v roku 1745 ¦ gift i 1745
 entre 1750 et 1756 ¦ medzi 1750 a 1756 ¦ mellom 1750 og 1756
@@ -483,7 +483,7 @@ Le 3e axe ¦ 3. os ¦ 3. akse
 Opacité des bandes ¦ Nepriehľadnosť pásov ¦ Båndenes dekkevne
 Écart entre catégories ¦ Medzera medzi kategóriami ¦ Avstand mellom kategoriene
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Neisté dátumy (s rozpätím: okolo, pred, medzi…) ¦ Usikre datoer (med margin: omkring, før, mellom…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Dátumy, ako sú napísané: „okolo 1750“ sa stane rozpätím, „pred 1802“ šípkou do minulosti. ¦ Datoene slik de er skrevet: «omkring 1750» blir en margin, «før 1802» en pil mot fortiden.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Dátumy, ako sú napísané: „vers 1750“ sa stane rozpätím, „avant 1802“ šípkou do minulosti. ¦ Datoene slik de er skrevet: «vers 1750» blir en margin, «avant 1802» en pil mot fortiden.
 Les faits ¦ Fakty ¦ Faktaene
 Date (comme écrite) ¦ Dátum (ako je napísaný) ¦ Dato (som skrevet)
 Dessin de la marge ¦ Kresba rozpätia ¦ Tegning av marginen

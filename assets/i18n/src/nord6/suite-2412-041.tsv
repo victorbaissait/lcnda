@@ -635,7 +635,7 @@ Du premier au dernier ¦ Nuo pirmos iki paskutinės ¦ No pirmā līdz pēdējam
 ÂGES ET DURÉES ¦ AMŽIAI IR TRUKMĖS ¦ VECUMI UN ILGUMI ¦ VANUSED JA KESTUSED
 Modifier la date ¦ Redaguoti datą ¦ Rediģēt datumu ¦ Muuda kuupäeva
 Ex. mariage, départ au service, achat de la maison ¦ Pvz. vestuvės, išvykimas į karinę tarnybą, namo pirkimas ¦ Piem., kāzas, aizbraukšana karadienestā, mājas pirkums ¦ Nt pulmad, sõjaväkke minek, maja ost
-7 mai 1925, vers 1850, an II… ¦ 1925 m. gegužės 7 d., apie 1850, II metai… ¦ 1925. gada 7. maijs, ap 1850, II gads… ¦ 7. mai 1925, umbes 1850, II aasta…
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Vienas asmuo (neprivaloma) ¦ Viena persona (neobligāti) ¦ Üks isik (valikuline)
 Écris ce qui s’est passé, ou la date. ¦ Parašyk, kas nutiko, arba datą. ¦ Uzraksti, kas notika, vai datumu. ¦ Kirjuta, mis juhtus, või kuupäev.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Tuščia: paimama iš asmens kortelės (gimimas), jei ji ten yra. ¦ Tukšs: tiek ņemts no personas kartītes (dzimšana), ja tā tur ir. ¦ Tühi: võetakse isiku kaardilt (sünd), kui see seal on.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Amžius šalia 
 on voit l’âge sans calculer ¦ amžių matai be skaičiavimo ¦ redzi vecumu bez aprēķināšanas ¦ vanust näed arvutamata
 plus long ; « environ » quand une date est incomplète ¦ ilgiau; „apie“, kai data neišsami ¦ garāks; „ap“, ja datums nepilnīgs ¦ pikem; „umbes“, kui kuupäev on poolik
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Respublikinis kalendorius: taip įvesta data („22 ventôse an IX“) išlaiko savo rašybą, šalia kortelėje — jos atitikmuo. ¦ Republikāniskais kalendārs: datums, kas ievadīts šādi („22 ventôse an IX“), saglabā savu rakstību, blakus kartītē ar tā ekvivalentu. ¦ Vabariigi kalender: nii sisestatud kuupäev („22 ventôse an IX“) säilitab oma kirjapildi, kõrval kaardil selle vaste.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Data išsaugoma tiksliai taip, kaip įvedei („apie 1890“, „prieš 1702“): keičiasi tik rodymas. Neišsami data lieka neišsami. ¦ Datums tiek saglabāts tieši tā, kā ierakstīts („vers 1890“, „avant 1702“): mainās tikai attēlojums. Nepilnīgs datums paliek nepilnīgs. ¦ Kuupäev salvestatakse nii, nagu sisestasid („umbes 1890“, „enne 1702“): muutub ainult kuvamine. Poolik kuupäev jääb poolikuks.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Data išsaugoma tiksliai taip, kaip įvedei („vers 1890“, „avant 1702“): keičiasi tik rodymas. Neišsami data lieka neišsami. ¦ Datums tiek saglabāts tieši tā, kā ierakstīts („vers 1890“, „avant 1702“): mainās tikai attēlojums. Nepilnīgs datums paliek nepilnīgs. ¦ Kuupäev salvestatakse nii, nagu sisestasid („vers 1890“, „avant 1702“): muutub ainult kuvamine. Poolik kuupäev jääb poolikuks.
 Noms : {what} ¦ Vardai: {what} ¦ Vārdi: {what} ¦ Nimed: {what}
 Dates : {what} ¦ Datos: {what} ¦ Datumi: {what} ¦ Kuupäevad: {what}
 Nom de famille comme écrit ¦ Pavardė, kaip užrašyta ¦ Uzvārds kā rakstīts ¦ Perekonnanimi nii nagu kirjutatud
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Atspalvis, šviesumas, sodrumas ¦ Nokrāsa, Gai
 Rouge, Vert, Bleu (l’écran) ¦ Raudona, žalia, mėlyna (ekranas) ¦ Sarkans, Zaļš, Zils (ekrāns) ¦ Punane, roheline, sinine (ekraan)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Ciano, magenta, geltona, juoda (spauda) ¦ Ciāns, Fuksīns, Dzeltens, Melns (drukāšana) ¦ Tsüaan, magenta, kollane, must (trükk)
 ces réglages ¦ šiuos nustatymus ¦ šos iestatījumus ¦ neid seadeid
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ tai ne data: per ilgas skaičius (pavyzdžiai: 7 gegužės 1925, 08/12/1960, apie 1784, tarp 1880 ir 1885, II metai) ¦ nav datums: pārāk garš skaitlis (piemēri: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ see pole kuupäev: arv on liiga pikk (näited: 7. mai 1925, 08.12.1960, umbes 1784, 1880 kuni 1885, II aasta)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ tai ne data: per ilgas skaičius (pavyzdžiai: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ nav datums: pārāk garš skaitlis (piemēri: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ see pole kuupäev: arv on liiga pikk (näited: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ neįmanoma data: 0 metų nėra (pereinama nuo 1 m. pr. Kr. prie 1 m.) ¦ neiespējams datums: 0. gads neeksistē (pārejam no 1. gs. p.m.ē. uz 1. gs.) ¦ võimatu kuupäev: aastat 0 ei ole olemas (liigume 1. aastast eKr 1. aastasse pKr)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 gegužės 1925, apie 1784, tarp 1880 ir 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7. mai 1925, umbes 1784, 1880 kuni 1885…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Respublikinis kalendorius abiem kryptimis, mėnuo po mėnesio ¦ Republikāņu kalendārs abos virzienos, mēnesi pa mēnesim ¦ Vabariigi kalender mõlemas suunas, kuude kaupa
 aperçu ¦ peržiūra ¦ priekšskatījums ¦ eelvaade
 Glisse ici ¦ Nuvilk čia ¦ Ievelc šeit ¦ Lohista siia
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Tai ne klaida? ¦ Vai tā nav kļūda? ¦ Kas see
 Rien à vérifier avec ces filtres. ¦ Su šiais filtrais nieko tikrinti. ¦ Nav ko pārbaudīt ar šiem filtriem. ¦ Nende filtritega pole midagi kontrollida.
 Frise des dates en cause ¦ Susijusių datų juosta ¦ Saistīto datumu laika skala ¦ Vaidlusaluste kuupäevade ajatelg
 ✓ Tout est passé en revue. ¦ ✓ Viskas peržiūrėta. ¦ ✓ Viss ir pārskatīts. ¦ ✓ Kõik on üle vaadatud.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Susijusios datos taisomos čia (kaip įraše: „7 gegužės 1925“, „apie 1784“); Enter — išsaugoti. ¦ Saistītie datumi tiek laboti šeit (kā dokumentā: „7 mai 1925“, „vers 1784“); Enter, lai saglabātu. ¦ Vaidlusalused kuupäevad parandatakse siin (nagu aktis: „7. mai 1925“, „umbes 1784“); Enter salvestab.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Susijusios datos taisomos čia (kaip įraše: „7 mai 1925“, „vers 1784“); Enter — išsaugoti. ¦ Saistītie datumi tiek laboti šeit (kā dokumentā: „7 mai 1925“, „vers 1784“); Enter, lai saglabātu. ¦ Vaidlusalused kuupäevad parandatakse siin (nagu aktis: „7 mai 1925“, „vers 1784“); Enter salvestab.
 Une à une ¦ Po vieną ¦ Pa vienam ¦ Üks korraga
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Vienas įspėjimas vienu metu, šalia šeima. Datos taisomos čia; įspėjimas iškart perskaičiuojamas. ¦ Viens brīdinājums vienlaikus, ģimene blakus. Datumi tiek laboti šeit; brīdinājums tiek pārrēķināts uzreiz. ¦ Üks hoiatus korraga, pere kõrval. Kuupäevi parandatakse siin; hoiatus arvutatakse kohe uuesti.
 Bandeau « ⚠️ N choses à vérifier » ¦ Juosta „⚠️ N dalykų patikrinti“ ¦ Baneris „⚠️ N lietas jāpārbauda“ ¦ Riba „⚠️ N asja kontrollida“
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ vaizdo įrašo kadras neįmanomas ¦ video att�
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Etapai rodomi vienas po kito, paskui visas gyvenimas. Vaizdo įrašas kuriamas realiu laiku: palik langą atidarytą. Gyvi asmenys ir konfidencialios kortelės į jį niekada neįtraukiami. ¦ Soļi tiek rādīti pēc kārtas, tad visa dzīve. Video tiek veidots reāllaikā: atstāj logu atvērtu. Dzīvas personas un konfidenciālas kartītes tajā nekad netiek iekļautas. ¦ Sammud mängitakse ükshaaval, seejärel kogu elu. Video tehakse reaalajas: jäta aken lahti. Elavaid inimesi ja konfidentsiaalseid kirjeid ei lisata kunagi.
 Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ žingsnis negali būti neigiamas: norėdamas grįžti, naudok ⏮ ¦ solis nevar būt negatīvs: lai atgrieztos, izmanto ⏮ ¦ samm ei saa olla negatiivne: tagasi liikumiseks kasuta ⏮
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mėnesiai ir metai skaičiuojami sveikaisiais skaičiais (rašyk „1 mėn. 15 d.“, o ne „1,5 mėn.“) ¦ mēneši un gadi tiek skaitīti veselos skaitļos (raksti „1 mēnesis 15 d“, nevis „1,5 mēneši“) ¦ kuud ja aastad loetakse täisarvudena (kirjuta „1 kuu 15 p“ mitte „1,5 kuud“)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ skaičius be vieneto: pridėk d, val., min., s, mėn. ar m. ¦ skaitlis bez mērvienības: pievieno d, h, min, s, mēnešus vai gadus ¦ arv ilma ühikuta: lisa p, h, min, s, kuud või aastad
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ žingsnis 0 nejuda į priekį: pavyzdžiui, rašyk 1 d. ¦ solis 0 nekustina uz priekšu: raksti, piemēram, 1 d ¦ samm 0 ei liigu edasi: kirjuta näiteks 1 p
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mėnesiai ir metai skaičiuojami sveikaisiais skaičiais (rašyk „1 mois 15 j“, o ne „1,5 mois“) ¦ mēneši un gadi tiek skaitīti veselos skaitļos (raksti „1 mois 15 j“, nevis „1,5 mois“) ¦ kuud ja aastad loetakse täisarvudena (kirjuta „1 mois 15 j“ mitte „1,5 mois“)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ skaičius be vieneto: pridėk j, h, min, s, mois ar ans ¦ skaitlis bez mērvienības: pievieno j, h, min, s, mois vai ans ¦ arv ilma ühikuta: lisa j, h, min, s, mois või ans
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ žingsnis 0 nejuda į priekį: pavyzdžiui, rašyk 1 j ¦ solis 0 nekustina uz priekšu: raksti, piemēram, 1 j ¦ samm 0 ei liigu edasi: kirjuta näiteks 1 j
 pas trop grand (5 000 ans au plus) ¦ ne per didelis (ne daugiau kaip 5 000 metų) ¦ ne pārāk liels (ne vairāk kā 5 000 gadi) ¦ mitte liiga suur (kõige rohkem 5000 aastat)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (su kolekcijomis ir subkolekcijomis, kurios tampa aplankais, ir pastabomis): dešinysis pelės klavišas ant kolekcijos → ¦ (ar kolekcijām un apakškolekcijām, kas kļūst par mapēm, un piezīmēm): labais klikšķis uz kolekcijas → ¦ (kogude ja alamkogude puhul, mis muutuvad kaustadeks, ning märkmed): parem klõps kogul →
 demande de copie intégrale d’acte ¦ prašymas dėl pilnos dokumento kopijos ¦ pieprasījums pēc pilnas akta kopijas ¦ taotlus akti täiskoopia järele
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Pašalinti šį trūkstamą dokumentą ¦ Noņ
 CORRESPONDANCE ¦ KORESPONDENCIJA ¦ KORESPONDENCE ¦ KIRJAVAHETUS
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Laiškas, apie kurį mini kitas, arba spraga grandinėje: jis užima savo vietą grandinėje be failo, kol jį rasi. ¦ Vēstule, par kuru runā cita, vai caurums pavedienā: tā ieņem vietu pavedienā bez faila, līdz to atrod. ¦ Kiri, millest teine kiri räägib, või lünk kirjavahetuses: see võtab oma koha jadas, ilma failita, kuni sa selle leiad.
 Date (même approximative) ¦ Data (net apytikslė) ¦ Datums (pat aptuvens) ¦ Kuupäev (isegi ligikaudne)
-ex. mai 1916 ¦ pvz., 1916 m. gegužė ¦ piem., 1916. gada maijs ¦ nt mai 1916
+ex. mai 1916 ¦ pvz., mai 1916 ¦ piem., mai 1916 ¦ nt mai 1916
 ex. Lettre de Marie à Jean ¦ pvz., Marijos laiškas Jonui ¦ piem., Vēstule no Marie Jean ¦ nt Kiri Marielt Jeanile
 Placée après ¦ Įdėta po ¦ Novietots pēc ¦ Paigutatud pärast
 — au début du fil — ¦ — grandinės pradžioje — ¦ — pavediena sākumā — ¦ — jada algusesse —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Vaizdas: ratukas — d
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Transkripcijos dar nėra: „📜 Transkripcijos dirbtuvės“, kad ją parašytum. ¦ Vēl nav transkripcijas: „📜 Pārrakstīšanas darbnīca“, lai to uzrakstītu. ¦ Transkriptsiooni veel pole: „📜 Ümberkirjutuse töökoda“, et see kirjutada.
 Peut-être un doublon de : ¦ Galbūt dublikatas: ¦ Iespējams dublikāts no: ¦ Võib-olla duplikaat:
 👯 Voir les doublons ¦ 👯 Rodyti dublikatus ¦ 👯 Skatīt dublikātus ¦ 👯 Vaata duplikaate
-ex. 12 mars 1903, vers 1900 ¦ pvz., 1903 m. kovo 12 d., apie 1900 ¦ piem., 1903. gada 12. marts, ap 1900 ¦ nt 12. märts 1903, umbes 1900
+ex. 12 mars 1903, vers 1900 ¦ pvz., 12 mars 1903, vers 1900 ¦ piem., 12 mars 1903, vers 1900 ¦ nt 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ pvz., 3 E 12/45 ¦ piem., 3 E 12/45 ¦ nt 3 E 12/45
 Donne un titre au document. ¦ Suteik dokumentui pavadinimą. ¦ Dod dokumentam nosaukumu. ¦ Anna dokumendile pealkiri.
 Document « {t} » modifié ¦ Dokumentas „{t}“ pakeistas ¦ Dokuments „{t}“ mainīts ¦ Dokument „{t}“ muudetud

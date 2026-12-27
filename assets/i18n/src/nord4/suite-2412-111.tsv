@@ -1703,7 +1703,7 @@ Le dimanche ¦ Sunnuntaista ¦ Vasárnap
 Quel jour se mariait-on ? (exemple inventé) ¦ Minä päivänä mentiin naimisiin? (keksitty esimerkki) ¦ Melyik napon házasodtak? (kitalált példa)
 {n} {what} ; le jour le plus fréquent : le {d} ({p} %). ¦ {n} {what}; yleisin päivä: {d} ({p} %). ¦ {n} {what}; a leggyakoribb nap: {d} ({p} %).
 Jour de la semaine × mois : {n} {what}. ¦ Viikonpäivä × kuukausi: {n} {what}. ¦ A hét napja × hónap: {n} {what}.
-Ajoute des dates au jour près (12 mars 1850, 1850-03-12…) : une ligne par mariage, baptême ou naissance. ¦ Lisää päivämääriä täsmälleen päivään (12. maaliskuuta 1850, 1850-03-12…): yksi rivi jokaista avioliittoa, kastetta tai syntymää kohden. ¦ Adj hozzá pontos napra szóló dátumokat (1850. március 12., 1850-03-12…): egy sor minden házasságnak, keresztelőnek vagy születésnek.
+Ajoute des dates au jour près (12 mars 1850, 1850-03-12…) : une ligne par mariage, baptême ou naissance. ¦ Lisää päivämääriä täsmälleen päivään (12 mars 1850, 1850-03-12…): yksi rivi jokaista avioliittoa, kastetta tai syntymää kohden. ¦ Adj hozzá pontos napra szóló dátumokat (12 mars 1850, 1850-03-12…): egy sor minden házasságnak, keresztelőnek vagy születésnek.
 {n} dates incomplètes ou d’avant 1583 laissées de côté. ¦ {n} epätäydellistä päivämäärää tai ennen vuotta 1583 olevaa jätetään pois. ¦ {n} hiányos vagy 1583 előtti dátum félretéve.
 Aucune date au jour près dans ta base pour ces événements. ¦ Tietokannassasi ei ole päivämääriä täsmälleen päivään näille tapahtumille. ¦ Ezekhez az eseményekhez nincs pontos napra szóló dátum az adatbázisodban.
 Quel jour de la semaine ? Les {what} de ma base ¦ Mikä viikonpäivä? Tietokantani {what} ¦ A hét melyik napján? Az adatbázisom {what}

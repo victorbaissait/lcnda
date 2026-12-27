@@ -483,7 +483,7 @@ caption ¦ legendă
 quote ¦ citat
 number ¦ număr
 Page retirée de l’ensemble ¦ Pagină scoasă din ansamblu
-1er vendémiaire an I ¦ 1 vendemiar anul I
+1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Transformă-l în raport
 ✓ Compris : {nm} ¦ ✓ Înțeles: {nm}
 Texte français ¦ Text francez
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Creează-le pe cele care lipsesc
 Ne rien relier ¦ Nu lega nimic
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ O fișă creată primește actul (botez, naștere, deces); o fișă existentă nu este niciodată modificată, ci doar legată de tabel (și de familia sa, dacă legi și părinții ei).
 Importer un tableau de personnes ¦ Importă un tabel de persoane
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Un rând pe persoană: prenume, nume, sex, date (ca într-un act: „7 mai 1925”, „cam 1784”), locuri, profesie și legăturile — tată, mamă, soț/soție — prin numărul rândului, prin nume sau prin numărul Sosa.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Un rând pe persoană: prenume, nume, sex, date (ca într-un act: „7 mai 1925”, „vers 1784”), locuri, profesie și legăturile — tată, mamă, soț/soție — prin numărul rândului, prin nume sau prin numărul Sosa.
 aucune ligne sous les titres des colonnes ¦ niciun rând sub titlurile coloanelor
 Liens (père, mère, conjoint) ¦ Legături (tată, mamă, soț/soție)
 par le n° de la ligne, sinon par le nom ¦ prin numărul rândului, altfel prin nume
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ doar strămoșii mei (linia Sosa)
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Adaugă alte condiții (meserie, loc și km, căsătorie, număr de copii, durată de viață, divorț, călătorie…)
 Personnes nées en Bretagne ¦ Persoane născute în Bretania
 de ce que j’écris ici ¦ din ce scriu aici
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Date libere („12 martie 1943”, „în jur de 1850”…); cu date complete, aplicația numără zilele și duratele. Locul ales din listă se plasează pe hartă.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Date libere („12 mars 1943”, „vers 1850”…); cu date complete, aplicația numără zilele și duratele. Locul ales din listă se plasează pe hartă.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Conținutul rămâne cel al aplicației (și setările sale, prin creionul ✎ din tabloul de bord); titlul, pictograma, culoarea și textul tău se adaugă.
 Retirer cette partie ¦ Scoate această parte
 🧱 en widget sur le tableau de bord ¦ 🧱 ca widget pe tabloul de bord
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Alege o zi din viața sa sau s
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Scrie o dată pe care fișa îți permite s-o povestești.
 Fiche confidentielle : le récit ne sort pas ¦ Fișă confidențială: povestirea nu iese din aplicație.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Scrie o dată (exemple: 7 mai 1925, pe la 1784, 12 thermidor anul II).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Scrie o dată (exemple: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Fișa meseriilor nu este încărcată.
 Récit copié : colle-le où tu veux. ¦ Povestire copiată: lipește-o unde vrei.
 Dans la mise en page (un nouveau livre) ¦ În așezarea paginii (o carte nouă)

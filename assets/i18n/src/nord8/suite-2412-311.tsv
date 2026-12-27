@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ D
 Évènement ¦ Olay
 naissance, mariage, décès ¦ doğum, evlilik, ölüm
 Heure de l’acte ¦ Aktaki saat
-4 h du matin, 16:30, midi ¦ Sabah 4, 16:30, öğle
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle ya da “Québec 46.81, -71.21”
 Les autres, à cet instant : où sont-ils ? ¦ Diğerleri, o anda: nerede?
 Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Tabloda bulunamadı: uyg
 la première ligne ¦ ilk satır
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Diğerleri: bu tarihe en yakın bilinen yerleri, on yıl içinde.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Güneş'in nerede olduğunu bilmek için bir yer gerekir: tabloya yaz ya da konumunu “Tulle 45.27, 1.77” olarak yaz.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Bir tarih gerekir: tabloya yaz, örneğin “14 Temmuz 1802”.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Bir tarih gerekir: tabloya yaz, örneğin “14 juillet 1802”.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ bir olay
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, {name} adlı kişinin evinde, saat {hour}: {sky}.

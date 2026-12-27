@@ -483,7 +483,7 @@ caption ¦ kuvateksti ¦ képaláírás
 quote ¦ lainaus ¦ idézet
 number ¦ numero ¦ szám
 Page retirée de l’ensemble ¦ Sivu poistettu sarjasta ¦ Oldal eltávolítva a csoportból
-1er vendémiaire an I ¦ 1. vendémiaire vuosi I ¦ I. évi vendémiaire 1.
+1er vendémiaire an I ¦ 1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Tee tästä raportti ¦ Jelentéssé alakítás
 ✓ Compris : {nm} ¦ ✓ Ymmärretty: {nm} ¦ ✓ Értettem: {nm}
 Texte français ¦ Ranskankielinen teksti ¦ Francia szöveg
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Luo puuttuvat ¦ A hiányzók létrehozása
 Ne rien relier ¦ Älä linkitä mitään ¦ Ne kapcsolj össze semmit
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Luotu kortti saa asiakirjan (kaste, syntymä, kuolema); olemassa oleva kortti ei koskaan muutu, siihen vain linkitetään indeksi (ja sen perhe, jos linkität myös sen vanhemmat). ¦ A létrehozott adatlap megkapja a bejegyzést (keresztelő, születés, halál); a meglévő adatlapot soha nem módosítjuk, csak összekapcsoljuk a feldolgozással (és a családjával, ha a szüleit is összekapcsolod).
 Importer un tableau de personnes ¦ Tuo henkilötaulukko ¦ Személyek táblázatának importálása
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Yksi rivi per henkilö: etunimi, sukunimi, sukupuoli, päivämäärät (kuten asiakirjassa: ”7. toukokuuta 1925”, ”noin 1784”), paikat, ammatti ja linkit — isä, äiti, puoliso — rivinumeron, nimen tai Sosa-numeron mukaan. ¦ Soronként egy személy: keresztnév, vezetéknév, nem, dátumok (mint egy bejegyzésben: „1925. május 7.”, „kb. 1784”), helyek, foglalkozás, és a kapcsolatok — apa, anya, házastárs — a sorszámmal, névvel vagy Sosa-számmal.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Yksi rivi per henkilö: etunimi, sukunimi, sukupuoli, päivämäärät (kuten asiakirjassa: ”7 mai 1925”, ”vers 1784”), paikat, ammatti ja linkit — isä, äiti, puoliso — rivinumeron, nimen tai Sosa-numeron mukaan. ¦ Soronként egy személy: keresztnév, vezetéknév, nem, dátumok (mint egy bejegyzésben: „7 mai 1925”, „vers 1784”), helyek, foglalkozás, és a kapcsolatok — apa, anya, házastárs — a sorszámmal, névvel vagy Sosa-számmal.
 aucune ligne sous les titres des colonnes ¦ sarakeotsikoiden alla ei ole riviä ¦ nincs adat az oszlopcímek alatt
 Liens (père, mère, conjoint) ¦ Linkit (isä, äiti, puoliso) ¦ Kapcsolatok (apa, anya, házastárs)
 par le n° de la ligne, sinon par le nom ¦ rivinumeron mukaan, muuten nimen ¦ a sorszámmal, különben névvel
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ vain omat esivanhempani (Sosa-linja) �
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Lisää muita ehtoja (ammatti, paikka ja km, avioliitto, lasten määrä, elinikä, avioero, matka…) ¦ ＋ További feltételek hozzáadása (foglalkozás, hely és km, házasság, gyermekek száma, élettartam, válás, utazás…)
 Personnes nées en Bretagne ¦ Bretagnessa syntyneet henkilöt ¦ Bretagne-ban született személyek
 de ce que j’écris ici ¦ siitä, mitä kirjoitan tähän ¦ abból, amit itt írok
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Vapaat päivämäärät (”12. maaliskuuta 1943”, ”noin 1850”…); täydellisillä päivämäärillä sovellus laskee päiviä ja kestoja. Luettelosta valittu paikka sijoittuu kartalle. ¦ Szabad dátumok („1943. március 12.”, „1850 körül”…); teljes dátumok esetén az alkalmazás számolja a napokat és az időtartamokat. A listából kiválasztott hely a térképre kerül.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Vapaat päivämäärät (”12 mars 1943”, ”vers 1850”…); täydellisillä päivämäärillä sovellus laskee päiviä ja kestoja. Luettelosta valittu paikka sijoittuu kartalle. ¦ Szabad dátumok („12 mars 1943”, „vers 1850”…); teljes dátumok esetén az alkalmazás számolja a napokat és az időtartamokat. A listából kiválasztott hely a térképre kerül.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Sen sisältö pysyy sovelluksen sisältönä (ja sen asetukset kynän ✎ kautta kojelaudalla); otsikkosi, kuvakkeesi, värisi ja tekstisi lisätään siihen. ¦ Tartalma az alkalmazásé marad (és beállításai a műszerfal ✎ ceruzájával érhetők el); a saját címed, ikonod, színed és szöveged hozzáadódik.
 Retirer cette partie ¦ Poista tämä osa ¦ Ez a rész eltávolítása
 🧱 en widget sur le tableau de bord ¦ 🧱 pienoisohjelmana kojelaudalla ¦ 🧱 widgetként a műszerfalon
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Valitse päivä hänen elämä
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Kirjoita päivämäärä, jonka kortti antaa sinun kertoa. ¦ Írj egy dátumot, amelyet az adatlap lehetővé tesz, hogy elmesélj.
 Fiche confidentielle : le récit ne sort pas ¦ Luottamuksellinen kortti: tarina ei poistu. ¦ Bizalmas adatlap: a történet nem kerül ki innen.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Kirjoita päivämäärä (esimerkkejä: 7. toukokuuta 1925, noin 1784, 12. termidor vuosi II). ¦ Írj egy dátumot (példák: 1925. május 7., 1784 körül, II. évi 12 thermidor).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Kirjoita päivämäärä (esimerkkejä: 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Írj egy dátumot (példák: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Ammattikorttia ei ole ladattu. ¦ A foglalkozások adatlapja nincs betöltve.
 Récit copié : colle-le où tu veux. ¦ Tarina kopioitu: liitä se mihin haluat. ¦ Történet másolva: illeszd be, ahova szeretnéd.
 Dans la mise en page (un nouveau livre) ¦ Taittonäkymässä (uusi kirja) ¦ Az oldalbeállításban (új könyv)

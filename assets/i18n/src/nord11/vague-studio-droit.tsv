@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Không có ai có những thông tin
 Aucune date avec un mois. ¦ Không có ngày tháng nào có tháng. ¦ Tidak ada tanggal yang memuat bulan.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Mỗi nhóm người một dòng: trục thứ 1, trục thứ 2 (và thứ 3 nếu bạn muốn), bao nhiêu. ¦ Satu baris per kelompok orang: sumbu ke-1, sumbu ke-2 (dan ke-3 jika kamu mau), berapa.
 Porteur d’eau ¦ Người gánh nước ¦ Pengangkut air
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Mỗi sự kiện một dòng: tên và ngày tháng như được viết (“khoảng 1750”, “trước 1802”, “giữa 1750 và 1760”). ¦ Satu baris per fakta: namanya dan tanggalnya seperti tertulis (“sekitar 1750”, “sebelum 1802”, “antara 1750 dan 1760”).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Mỗi sự kiện một dòng: tên và ngày tháng như được viết (“vers 1750”, “avant 1802”, “entre 1750 et 1760”). ¦ Satu baris per fakta: namanya dan tanggalnya seperti tertulis (“vers 1750”, “avant 1802”, “entre 1750 et 1760”).
 12 février 1745 ¦ 12 tháng hai 1745 ¦ 12 Februari 1745
 mariée en 1745 ¦ kết hôn năm 1745 ¦ menikah tahun 1745
 entre 1750 et 1756 ¦ giữa 1750 và 1756 ¦ antara 1750 dan 1756
@@ -483,7 +483,7 @@ Le 3e axe ¦ Trục thứ 3 ¦ Sumbu ke-3
 Opacité des bandes ¦ Độ mờ đục của các dải ¦ Opasitas pita
 Écart entre catégories ¦ Khoảng cách giữa các loại ¦ Jarak antarkategori
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Ngày tháng không chắc chắn (với khoảng sai lệch: khoảng, trước, giữa…) ¦ Tanggal tidak pasti (dengan rentangnya: sekitar, sebelum, antara…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Ngày tháng như được viết: “khoảng 1750” thành một khoảng sai lệch, “trước 1802” thành một mũi tên về quá khứ. ¦ Tanggal seperti tertulis: “sekitar 1750” menjadi rentang, “sebelum 1802” menjadi panah ke masa lalu.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Ngày tháng như được viết: “vers 1750” thành một khoảng sai lệch, “avant 1802” thành một mũi tên về quá khứ. ¦ Tanggal seperti tertulis: “vers 1750” menjadi rentang, “avant 1802” menjadi panah ke masa lalu.
 Les faits ¦ Các sự kiện ¦ Fakta-fakta
 Date (comme écrite) ¦ Ngày tháng (như được viết) ¦ Tanggal (seperti tertulis)
 Dessin de la marge ¦ Cách vẽ khoảng sai lệch ¦ Gambar rentang

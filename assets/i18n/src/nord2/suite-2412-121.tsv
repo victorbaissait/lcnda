@@ -1724,7 +1724,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Žiadny predok s dato
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ {p} narodení pripadá na zimu: menej ako očakávaná štvrtina. ¦ {p} av fødslene faller om vinteren: mindre enn den forventede fjerdedelen.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ {p} narodení pripadá na zimu: približne očakávaná štvrtina. ¦ {p} av fødslene faller om vinteren: omtrent den forventede fjerdedelen.
 Ajoute des événements : une date et un nom. ¦ Pridaj udalosti: dátum a názov. ¦ Legg til hendelser: en dato og et navn.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Pridaj dátumy na deň presne („1925-05-07“, „7. mája 1925“; s časom: „1925-05-07 14:30“). ¦ Legg til datoer til dagen («1925-05-07», «7. mai 1925»; med klokkeslett: «1925-05-07 14:30»).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Pridaj dátumy na deň presne („1925-05-07“, „7 mai 1925“; s časom: „1925-05-07 14:30“). ¦ Legg til datoer til dagen («1925-05-07», «7 mai 1925»; med klokkeslett: «1925-05-07 14:30»).
 Les noms de ma base, branche par branche ¦ Priezviská v mojej databáze, vetva po vetve ¦ Etternavnene i databasen min, gren for gren
 Les métiers de la famille, par secteur ¦ Povolania rodiny podľa odvetvia ¦ Familiens yrker, etter sektor
 Les lieux de la famille (pays › département › commune) ¦ Miesta rodiny (krajina › departement › obec) ¦ Familiens steder (land › departement › kommune)
@@ -2469,7 +2469,7 @@ Lien (page trouvée, source) ¦ Odkaz (nájdená stránka, zdroj) ¦ Lenke (funn
 Langue : {l} · probable (mots {w}) ¦ Jazyk: {l} · pravdepodobný (slová {w}) ¦ Språk: {l} · sannsynlig (ord {w})
 Indice {n} ajouté ¦ Stopa {n} pridaná ¦ Spor {n} lagt til
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Za: {a} · Na overenie: {b} · Proti: {c}. ¦ For: {a} · Å sjekke: {b} · Mot: {c}.
-vers 1910, entre 1905 et 1915… ¦ okolo 1910, medzi 1905 a 1915… ¦ rundt 1910, mellom 1905 og 1915…
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Ak chceš ísť ďalej: ¦ For å gå videre:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ „Umiestniť toto miesto na fotku“ vyplní miesto a dátum obrázka, s istotou a odkazom na pátranie ako zdroj. ↶ Zrušiť. ¦ «Legg dette stedet på bildet» fyller ut bildets sted og dato, med sikkerheten og en lenke til undersøkelsen som kilde. ↶ Angre.
 Compris : {d} ¦ Rozumiem: {d} ¦ Forstått: {d}
@@ -2579,7 +2579,7 @@ Hauteur du soleil (degrés) ¦ Výška slnka (stupne) ¦ Solens høyde (grader)
 Marge (±°) ¦ Odchýlka (±°) ¦ Margin (±°)
 Latitude du lieu supposé ¦ Zemepisná šírka predpokladaného miesta ¦ Breddegrad for det antatte stedet
 Date connue (si on l’a) ¦ Známy dátum (ak ho máme) ¦ Kjent dato (hvis vi har den)
-14 juillet 1911 ¦ 14. júla 1911 ¦ 14. juli 1911
+14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Tieň smeruje ¦ Skyggen går
 Sens de l’ombre ¦ Smer tieňa ¦ Skyggens retning
 vers la droite ¦ doprava ¦ mot høyre

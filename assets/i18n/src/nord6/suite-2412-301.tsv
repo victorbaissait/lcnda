@@ -420,7 +420,7 @@ Des virgules entre les mots. ¦ Kableliais atskirti žodžiai. ¦ Komats starp v
 Années montrées avant et après les actes ¦ Metai, rodomi prieš ir po įrašų ¦ Gadi, kas rādīti pirms un pēc dokumentiem ¦ Aastad, mis näidatakse aktide ees ja järel
 Jusqu’à quel âge il faut l’accord des parents ¦ Iki kokio amžiaus reikia tėvų sutikimo ¦ Līdz kādam vecumam vajadzīga vecāku piekrišana ¦ Mis vanuseni on vanemate nõusolek vajalik
 ＋ Une époque ¦ ＋ Laikotarpis ¦ ＋ Periods ¦ ＋ Üks periood
-Ex. 21 mars 1804 ¦ Pvz. 1804 m. kovo 21 d. ¦ Piem., 1804. gada 21. marts ¦ Nt 21. märts 1804
+Ex. 21 mars 1804 ¦ Pvz. 21 mars 1804 ¦ Piem., 21 mars 1804 ¦ Nt 21 mars 1804
 Un fils ¦ Sūnus ¦ Dēls ¦ Poeg
 Cet âge est ¦ Šis amžius yra ¦ Šis vecums ir ¦ See vanus on
 une loi, partout la même ¦ įstatymas, visur tas pats ¦ likums, visur vienāds ¦ seadus, kõikjal sama
@@ -439,7 +439,7 @@ Autour de {nom} ¦ Apie {nom} ¦ Ap {nom} ¦ Ümber {nom}
 Aucun parent ni grand-parent dans l’arbre. ¦ Medyje nėra nei tėvų, nei senelių. ¦ Kokā nav neviena vecāka vai vecvecāka. ¦ Puu sees pole vanemat ega vanavanemat.
 Les morts que tes actes encadrent déjà ¦ Mirtys, kurias tavo įrašai jau susiaurina ¦ Nāves, ko tavi dokumenti jau ierobežo ¦ Surmad, mida su aktid juba piiritlevad
 Les personnes sans date de décès : le dernier acte où elles vivent, le premier où elles sont mortes. ¦ Asmenys be mirties datos: paskutinis įrašas, kuriame jie gyvi, pirmas, kuriame jie miręs. ¦ Personas bez nāves datuma: pēdējais dokuments, kur tās ir dzīvas, pirmais, kur tās ir mirušas. ¦ Isikud ilma surmakuupäevata: viimane akt, kus nad on elus, esimene, kus nad on surnud.
-Ex. 28 juin 1824 ¦ Pvz. 1824 m. birželio 28 d. ¦ Piem., 1824. gada 28. jūnijs ¦ Nt 28. juuni 1824
+Ex. 28 juin 1824 ¦ Pvz. 28 juin 1824 ¦ Piem., 28 juin 1824 ¦ Nt 28 juin 1824
 Rien d’écrit ¦ Nieko neužrašyta ¦ Nekas nav uzrakstīts ¦ Midagi pole kirjas
 Un nom, ou une fiche ¦ Vardas arba kortelė ¦ Vārds vai kartīte ¦ Nimi või kaart
 D’où vient cette ligne ¦ Iš kur ši eilutė ¦ No kurienes šī rinda ¦ Kust see rida pärineb
@@ -1119,7 +1119,7 @@ pièces annexes naissance notoriété consentement bans greffe ¦ priedai: gimim
 Commune de naissance écrite ¦ Įrašyta gimimo vietovė ¦ Ierakstīta dzimšanas pilsēta ¦ Sünnikoht kirjutatud
 Ex. La Vergne ¦ Pvz. La Vergne ¦ Piem., La Vergne ¦ Nt La Vergne
 Jour de naissance écrit ¦ Įrašyta gimimo diena ¦ Ierakstīta dzimšanas diena ¦ Sünnipäev kirjutatud
-Ex. 3 mai 1802 ¦ Pvz. 1802 m. gegužės 3 d. ¦ Piem., 1802. gada 3. maijs ¦ Nt 3. mai 1802
+Ex. 3 mai 1802 ¦ Pvz. 3 mai 1802 ¦ Piem., 3 mai 1802 ¦ Nt 3 mai 1802
 Ou son année de naissance ¦ Arba to asmens gimimo metai ¦ Vai viņa dzimšanas gads ¦ Või tema sünniaasta
 Ex. sa mère et son grand-père paternel ¦ Pvz. motina ir tėvo pusės senelis ¦ Piem., viņa māte un tēva puses vectēvs ¦ Nt tema ema ja isapoolne vanaisa
 Date de son décès ¦ Mirties data ¦ Viņu miršanas datums ¦ Tema surma kuupäev
@@ -2225,7 +2225,7 @@ une seule page donne toute la fratrie, avec métiers et adresses ¦ viename pusl
 il faut avoir trouvé le registre, rarement en ligne ¦ reikia rasti knygą, retai internete ¦ jāatrod reģistrs, reti tiešsaistē ¦ tuleb leida register, harva võrgus
 déclaration succession héritiers parts fraction usufruit revenu mutation décès série 3 Q ¦ deklaracija palikimas paveldėtojai dalys trupmena naudojimo teisė pajamos perleidimas mirtis 3 Q serija ¦ deklarācija mantojums mantinieki daļas daļa lietošanas tiesības ienākums pāreja nāve 3 Q sērija ¦ pärimisavaldus pärijad osad murdosa kasutusõigus tulu üleminek surm seeria 3 Q
 Date de la déclaration ¦ Deklaracijos data ¦ Deklarācijas datums ¦ Avalduse kuupäev
-Ex. 9 janvier 1824 ¦ Pvz. 1824 m. sausio 9 d. ¦ Piem., 1824. gada 9. janvāris ¦ Nt 9. jaanuar 1824
+Ex. 9 janvier 1824 ¦ Pvz. 9 janvier 1824 ¦ Piem., 9 janvier 1824 ¦ Nt 9 janvier 1824
 Qui est venu déclarer ¦ Kas atėjo deklaruoti ¦ Kas nāca deklarēt ¦ Kes tuli avaldust esitama
 Les héritiers nommés ¦ Įvardyti paveldėtojai ¦ Nosauktie mantinieki ¦ Nimetatud pärijad
 ＋ Un héritier ¦ ＋ Paveldėtojas ¦ ＋ Viens mantinieks ¦ ＋ Pärija
@@ -2549,7 +2549,7 @@ Cette table est masquée dans tes réglages ¦ Ši lentelė paslėpta tavo nusta
 Elle est lue quand même. ¦ Ji vis tiek skaitoma. ¦ Tā tiek lasīta tāpat. ¦ Seda loetakse ikka.
 Recopie une ligne ¦ Perrašyk eilutę ¦ Pārraksti vienu rindu ¦ Kopeeri üks rida
 Les noms et la date : c’est la date qui fait parler la table. ¦ Vardai ir data: būtent data verčia lentelę kalbėti. ¦ Vārdi un datums: datums liek tabulai runāt. ¦ Nimed ja kuupäev: just kuupäev paneb tabeli rääkima.
-Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Rašyk kaip „1812 m. sausio 14 d.“. Revoliucijos data taip pat skaitoma. ¦ Raksti to kā „1812. gada 14. janvāris“. Arī revolūcijas datumu var nolasīt. ¦ Kirjuta see kujul „14. jaanuar 1812“. Revolutsiooni kuupäeva võib samuti lugeda.
+Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Rašyk kaip „14 janvier 1812“. Revoliucijos data taip pat skaitoma. ¦ Raksti to kā „14 janvier 1812“. Arī revolūcijas datumu var nolasīt. ¦ Kirjuta see kujul „14 janvier 1812“. Revolutsiooni kuupäeva võib samuti lugeda.
 Avant 1791, les registres ont d’autres noms ¦ Prieš 1791 m. knygos turi kitus pavadinimus ¦ Pirms 1791. gada reģistriem ir citi nosaukumi ¦ Enne 1791 on registritel teised nimed
 Contrôle des actes, insinuation, centième denier. ¦ Aktų kontrolė, insinuacija, centième denier. ¦ Dokumentu kontrole, insinuācija, centième denier. ¦ Contrôle des actes, insinuation, centième denier.
 {x}, le {d} ¦ {x}, {d} ¦ {x}, {d} ¦ {x}, {d}
@@ -2639,12 +2639,12 @@ table contrats de mariage testaments donations vendeurs acquéreurs partages bau
 Quelle table ? ¦ Kokia lentelė? ¦ Kura tabula? ¦ Milline tabel?
 Les lignes recopiées ¦ Nukopijuotos eilutės ¦ Nokopētās rindas ¦ Ülekirjutatud read
 La date écrite sur la ligne ¦ Eilutėje parašyta data ¦ Datums, kas rakstīts rindā ¦ Real kirjutatud kuupäev
-Ex. 14 janvier 1812 ¦ Pvz. 1812 m. sausio 14 d. ¦ Piem. 1812. gada 14. janvāris ¦ Nt 14. jaanuar 1812
+Ex. 14 janvier 1812 ¦ Pvz. 14 janvier 1812 ¦ Piem. 14 janvier 1812 ¦ Nt 14 janvier 1812
 Ex. Jean, Marie et Anne Mazaud ¦ Pvz. Jean, Marie ir Anne Mazaud ¦ Piem. Jean, Marie un Anne Mazaud ¦ Nt Jean, Marie ja Anne Mazaud
 Ex. Mᵉ Valombre ¦ Pvz. Mᵉ Valombre ¦ Piem. Mᵉ Valombre ¦ Nt Mᵉ Valombre
 Enfants nommés ¦ Įvardyti vaikai ¦ Minēti bērni ¦ Nimetatud lapsed
 Ou colle plusieurs lignes ¦ Arba įklijuok kelias eilutes ¦ Vai ielīmē vairākas rindas ¦ Või kleebi mitu rida
-Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 1812 m. sausio 14 d. ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 1812. gada 14. janvāris ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14. jaanuar 1812
+Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812
 Une ligne du registre par ligne, des points-virgules entre les noms, le notaire et la date. ¦ Viena registro eilutė eilutėje, kabliataškiai tarp vardų, notaro ir datos. ¦ Viena reģistra rinda katrā rindā, semikoli starp vārdiem, notāru un datumu. ¦ Üks registri rida real, nimede, notari ja kuupäeva vahel semikoolonid.
 Lacombe Jeanne ¦ Lacombe Jeanne ¦ Lacombe Jeanne ¦ Lacombe Jeanne
 Mᵉ Valombre ¦ Mᵉ Valombre ¦ Mᵉ Valombre ¦ Mᵉ Valombre
@@ -2803,7 +2803,7 @@ souvent la seule trace d’un acte perdu ¦ dažnai vienintelis pražuvusio akto
 contrôle des actes insinuation centième denier série C tribunal bailliage sénéchaussée ancien régime ¦ aktų kontrolė insinuation centième denier C serija teismas bailiažas senešosė senasis režimas ¦ aktu kontrole insinuācija centième denier sērija C tiesa bailliage sénéchaussée vecais režīms ¦ contrôle des actes insinuation centième denier sari C kohus bailliage sénéchaussée vana režiim
 Quel registre ? ¦ Koks registras? ¦ Kurš reģistrs? ¦ Milline register?
 Jour écrit sur la ligne ¦ Eilutėje parašyta diena ¦ Diena, kas rakstīta rindā ¦ Real kirjutatud päev
-Ex. 8 mai ¦ Pvz. gegužės 8 d. ¦ Piem. 8. maijs ¦ Nt 8. mai
+Ex. 8 mai ¦ Pvz. 8 mai ¦ Piem. 8 mai ¦ Nt 8 mai
 Qui paie ¦ Kas moka ¦ Kas maksā ¦ Kes maksab
 Qui a écrit ou donné ¦ Kas parašė ar padovanojo ¦ Kas rakstīja vai dāvāja ¦ Kes kirjutas või andis
 Ex. Durand Jean ¦ Pvz. Durand Jean ¦ Piem. Durand Jean ¦ Nt Durand Jean
@@ -2924,16 +2924,16 @@ Au bas d’un acte de notaire, la petite ligne donne la date, le bureau et la pa
 un résumé de l’acte existe, même si l’original a disparu ¦ aktų santrauka egzistuoja, net jei originalas dingo ¦ aktam ir kopsavilkums, pat ja oriģināls ir pazudis ¦ akti kokkuvõte on olemas, isegi kui originaal on kadunud
 écriture minuscule, souvent abrégée ¦ labai smulkus rašymas, dažnai sutrumpintas ¦ ļoti sīks raksts, bieži saīsināts ¦ pisike kiri, sageli lühendatud
 enregistré folio case receveur quittance notaire acte perdu série Q ¦ įregistruota lapas langelis gavėjas kvitas notaras prarastas aktas serija Q ¦ reģistrēts folio lodziņš saņēmējs kvītis notārs pazudis akts sērija Q ¦ registreeritud folio kast vastuvõtja kviitung notar kadunud akt sari Q
-Ex. 3 mai 1824 ¦ Pvz. 1824 m. gegužės 3 d. ¦ Piem. 1824. gada 3. maijs ¦ Nt 3. mai 1824
+Ex. 3 mai 1824 ¦ Pvz. 3 mai 1824 ¦ Piem. 3 mai 1824 ¦ Nt 3 mai 1824
 Mort du testateur le ¦ Testatoriaus mirtis ¦ Testatora nāve ¦ Testamendi tegija surm
-Ex. 12 mai 1824 ¦ Pvz. 1824 m. gegužės 12 d. ¦ Piem. 1824. gada 12. maijs ¦ Nt 12. mai 1824
+Ex. 12 mai 1824 ¦ Pvz. 12 mai 1824 ¦ Piem. 12 mai 1824 ¦ Nt 12 mai 1824
 Bureau de ¦ Biuras ¦ Nodaļa ¦ Büroo
 Ex. cinq francs ¦ Pvz. penki frankai ¦ Piem. pieci franki ¦ Nt viis franki
 Deux droits payés, et pas un seul ¦ Sumokėti du mokesčiai, o ne vienas ¦ Samaksātas divas nodevas, nevis viena ¦ Kaks maksu makstud, mitte üks
 Le notaire habite ¦ Notaras gyvena ¦ Notārs dzīvo ¦ Notar elab
 Prix écrit dans l’acte, en francs ¦ Kaina, parašyta akte, frankais ¦ Cena rakstīta aktā, frankos ¦ Aktis kirjutatud hind, frankides
 Ou la petite ligne telle qu’elle est écrite ¦ Arba mažoji eilutė tokia, kokia parašyta ¦ Vai mazā rindiņa tā, kā tā rakstīta ¦ Või väike rida, nagu see on kirjutatud
-Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Įregistruota Villeneuve 1824 m. gegužės 12 d. fo 32 case 4, gauta penki frankai ¦ Reģistrēts Villeneuve 1824. gada 12. maijā fo 32 lodziņš 4, saņemti pieci franki ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
+Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
 Au bas de l’acte ¦ Akto apačioje ¦ Akta apakšā ¦ Akti allservas
 {q}, devant {n}, {d}… Enregistré à {b} le {e}, folio {f}, case {c}. Reçu {r}. Signé : le receveur. ¦ {q}, prieš {n}, {d}… Įregistruota {b} {e}, lapas {f}, langelis {c}. Gauta {r}. Pasirašė: gavėjas. ¦ {q}, mēra {n} priekšā, {d}… Reģistrēts {b} {e}, folio {f}, lodziņš {c}. Saņemts {r}. Parakstīts: saņēmējs. ¦ {q}, {n} ees, {d}… Registreeritud {b}, {e}, folio {f}, kast {c}. Saadud {r}. Allkirjastatud: vastuvõtja.
 Recopie la petite ligne ¦ Nukopijuok mažąją eilutę ¦ Pārraksti mazo rindiņu ¦ Kopeeri väike rida
@@ -2953,7 +2953,7 @@ Le résumé au bureau de {b} ¦ Santrauka {b} biure ¦ Kopsavilkums nodaļā {b}
 Registre des actes de notaires, série 3 Q. ¦ Notarinių aktų registras, serija 3 Q. ¦ Notāru aktu reģistrs, sērija 3 Q. ¦ Notariaalaktide register, sari 3 Q.
 Enregistrement de l’acte ¦ Akto įregistravimas ¦ Akta reģistrācija ¦ Akti registreerimine
 Date de l’acte illisible ¦ Akto data neskaitoma ¦ Akta datums nelasāms ¦ Akti kuupäev loetamatu
-Écris-la comme « 12 mai 1824 ». ¦ Įrašyk kaip „1824 m. gegužės 12 d.“. ¦ Uzraksti to kā „1824. gada 12. maijs“. ¦ Kirjuta see kujul „12. mai 1824“.
+Écris-la comme « 12 mai 1824 ». ¦ Įrašyk kaip „12 mai 1824“. ¦ Uzraksti to kā „12 mai 1824“. ¦ Kirjuta see kujul „12 mai 1824“.
 Date d’enregistrement illisible ¦ Įregistravimo data neskaitoma ¦ Reģistrācijas datums nelasāms ¦ Registreerimise kuupäev loetamatu
 Avant 1791 : le contrôle des actes ¦ Iki 1791: aktų kontrolė ¦ Pirms 1791: aktu kontrole ¦ Enne 1791: aktide kontroll
 L’enregistrement commence en 1791. ¦ Įregistravimas prasideda 1791 m. ¦ Reģistrācija sākas 1791. gadā. ¦ Registreerimine algab 1791.

@@ -3431,7 +3431,7 @@ Ta visite du {d} tombe pendant la fermeture du {a} au {b}. ¦ Tvoj posjet {d} pa
 Fermeture notée : elle apparaîtra sur le tableau de bord 3 semaines avant. ¦ Zatvaranje zabilježeno: pojavit će se na Nadzornoj ploči 3 tjedna unaprijed. ¦ Zaprtje zabeleženo: prikazalo se bo na Nadzorni plošči 3 tedne prej.
 Fermeture retirée. ¦ Zatvaranje uklonjeno. ¦ Zaprtje odstranjeno.
 Indique d’abord le centre d’archives. ¦ Prvo upiši arhivski centar. ¦ Najprej vnesi arhivski center.
-Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Upiši dane zatvaranja, npr. „4. kolovoza 2027.” i „22. kolovoza 2027.” ¦ Zapiši dneve zaprtja, na primer »4. avgust 2027« in »22. avgust 2027«.
+Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Upiši dane zatvaranja, npr. „4 août 2027” i „22 août 2027” ¦ Zapiši dneve zaprtja, na primer »4 août 2027« in »22 août 2027«.
 🕳 Années blanches ¦ 🕳 Prazne godine ¦ 🕳 Prazna leta
 Recensements {x} ¦ Popisi {x} ¦ Popisi prebivalstva {x}
 Tirage au sort, classe {y} ¦ Novačenje, godište {y} ¦ Naborniški žreb, letnik {y}
@@ -3455,7 +3455,7 @@ Les chapitres de la vie de {x} ¦ Poglavlja života {x} ¦ Poglavja življenja: 
 Chapitre de vie ¦ Poglavlje života ¦ Življenjsko poglavje
 Nom du chapitre ¦ Naziv poglavlja ¦ Ime poglavja
 Les années à Lyon, Le service militaire, Le veuvage… ¦ Godine u Lyonu, vojni rok, udovištvo… ¦ Leta v Lyonu, vojaški rok, vdovstvo …
-1858, vers 1860… ¦ 1858, oko 1860… ¦ 1858, okoli 1860 …
+1858, vers 1860… ¦ 1858, vers 1860… ¦ 1858, vers 1860…
 Le chapitre est repris dans la 📖 Biographie de la fiche, et donc dans les livres. ¦ Poglavlje se ponovno koristi u 📖 Biografiji zapisa, pa tako i u knjigama. ¦ Poglavje se prenese v 📖 Biografijo zapisa in s tem v knjige.
 ＋ Ajouter le chapitre ¦ ＋ Dodaj poglavlje ¦ ＋ Dodaj poglavje
 Chapitre enregistré. ¦ Poglavlje spremljeno. ¦ Poglavje shranjeno.

@@ -635,7 +635,7 @@ Du premier au dernier ¦ С первой до последней ¦ Від пе�
 ÂGES ET DURÉES ¦ ВОЗРАСТЫ И ПРОМЕЖУТКИ ¦ ВІКИ І ТРИВАЛОСТІ
 Modifier la date ¦ Изменить дату ¦ Змінити дату
 Ex. mariage, départ au service, achat de la maison ¦ Напр. свадьба, уход в армию, покупка дома ¦ Наприклад: весілля, відʼїзд на службу, купівля будинку
-7 mai 1925, vers 1850, an II… ¦ 7 мая 1925, около 1850, II год… ¦ 7 травня 1925, близько 1850, II рік…
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Один человек (необязательно) ¦ Одна людина (необов’язково)
 Écris ce qui s’est passé, ou la date. ¦ Напиши, что произошло, или дату. ¦ Напиши, що сталося, або дату.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Пусто: берётся из карточки человека (рождение), если она там есть. ¦ Порожньо: береться з картки людини (народження), якщо вона там є.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Возраст 
 on voit l’âge sans calculer ¦ возраст видно без подсчёта ¦ вік видно без обчислень
 plus long ; « environ » quand une date est incomplète ¦ длиннее; «около», если дата неполная ¦ довше; «близько», коли дата неповна
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Республиканский календарь: дата, введённая так («22 ventôse an IX»), сохраняет своё написание, с эквивалентом рядом на карточке. ¦ Республіканський календар: дата, введена так («22 ventôse an IX»), зберігає свій запис, поруч на картці — її еквівалент.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Дата сохраняется точно так, как она введена («около 1890», «до 1702»): меняется только отображение. Неполная дата остаётся неполной. ¦ Дата зберігається так, як її введено («близько 1890», «до 1702»): змінюється лише відображення. Неповна дата лишається неповною.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Дата сохраняется точно так, как она введена («vers 1890», «avant 1702»): меняется только отображение. Неполная дата остаётся неполной. ¦ Дата зберігається так, як її введено («vers 1890», «avant 1702»): змінюється лише відображення. Неповна дата лишається неповною.
 Noms : {what} ¦ Имена: {what} ¦ Імена: {what}
 Dates : {what} ¦ Даты: {what} ¦ Дати: {what}
 Nom de famille comme écrit ¦ Фамилия как написано ¦ Прізвище, як записано
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Оттенок, Светлота, Насыщен
 Rouge, Vert, Bleu (l’écran) ¦ Красный, Зелёный, Синий (экран) ¦ Червоний, зелений, синій (екран)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Голубой, Пурпурный, Жёлтый, Чёрный (печать) ¦ Блакитний, пурпуровий, жовтий, чорний (друк)
 ces réglages ¦ эти настройки ¦ ці налаштування
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ это не дата: слишком длинное число (примеры: 7 мая 1925, 08/12/1960, около 1784, между 1880 и 1885, год II) ¦ це не дата: число занадто довге (приклади: 7 травня 1925, 08.12.1960, близько 1784, між 1880 і 1885, рік II)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ это не дата: слишком длинное число (примеры: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ це не дата: число занадто довге (приклади: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ невозможная дата: года 0 не существует (переход от 1 года до н. э. к 1 году) ¦ неможлива дата: року 0 не існує (переходимо від 1 року до н. е. до 1 року)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 мая 1925, около 1784, между 1880 и 1885… ¦ 7 травня 1925, близько 1784, між 1880 і 1885…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Республиканский календарь в обе стороны, месяц за месяцем ¦ Республіканський календар в обидва боки, місяць за місяцем
 aperçu ¦ предпросмотр ¦ попередній перегляд
 Glisse ici ¦ Перетащи сюда ¦ Перетягни сюди
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Это не ошибка? ¦ Це не помил
 Rien à vérifier avec ces filtres. ¦ По этим фильтрам нечего проверять. ¦ Нічого перевіряти за цими фільтрами.
 Frise des dates en cause ¦ Лента затронутых дат ¦ Стрічка спірних дат
 ✓ Tout est passé en revue. ¦ ✓ Всё просмотрено. ¦ ✓ Усе переглянуто.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Затронутые даты исправляются здесь (как в акте: «7 мая 1925», «около 1784»); Enter — сохранить. ¦ Спірні дати виправляються тут (як в акті: «7 травня 1925», «близько 1784»); Enter — зберегти.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Затронутые даты исправляются здесь (как в акте: «7 mai 1925», «vers 1784»); Enter — сохранить. ¦ Спірні дати виправляються тут (як в акті: «7 mai 1925», «vers 1784»); Enter — зберегти.
 Une à une ¦ По одной ¦ По одному
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Одно предупреждение за раз, рядом семья. Даты исправляются здесь; предупреждение пересчитывается сразу. ¦ По одному попередженню, з родиною поруч. Дати виправляються тут; попередження перераховується одразу.
 Bandeau « ⚠️ N choses à vérifier » ¦ Полоса «⚠️ N вещей для проверки» ¦ Смуга «⚠️ N речей для перевірки»
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ изображение для видео нев
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Этапы идут один за другим, затем вся жизнь. Видео создаётся в реальном времени: оставь окно открытым. Живые люди и конфиденциальные карточки в него никогда не попадают. ¦ Кроки відтворюються один за одним, потім усе життя. Відео створюється в реальному часі: залиш вікно відкритим. Живі люди і конфіденційні картки ніколи не включаються.
 Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ шаг не может быть отрицательным: чтобы вернуться назад, используй ⏮ ¦ крок не може бути від’ємним: щоб відступити, використовуй ⏮
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ месяцы и годы считаются целыми числами (пиши «1 мес. 15 дн.», а не «1,5 мес.») ¦ місяці й роки рахуються цілими числами (пиши «1 місяць 15 д», а не «1,5 місяця»)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ число без единицы: добавь д, ч, мин, с, мес. или лет ¦ число без одиниці: додай д, г, хв, с, місяців або років
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ шаг 0 не двигает вперёд: напиши, например, 1 д ¦ крок 0 не рухає вперед: напиши, наприклад, 1 д
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ месяцы и годы считаются целыми числами (пиши «1 mois 15 j», а не «1,5 mois») ¦ місяці й роки рахуються цілими числами (пиши «1 mois 15 j», а не «1,5 mois»)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ число без единицы: добавь j, h, min, s, mois или ans ¦ число без одиниці: додай j, h, min, s, mois або ans
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ шаг 0 не двигает вперёд: напиши, например, 1 j ¦ крок 0 не рухає вперед: напиши, наприклад, 1 j
 pas trop grand (5 000 ans au plus) ¦ не слишком большой (не более 5 000 лет) ¦ не надто великий (не більше 5 000 років)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (с коллекциями и подколлекциями, которые становятся папками, и заметками): правый щелчок на коллекции → ¦ (з колекціями та підколекціями, які стають теками, і нотатками): клацни правою на колекцію →
 demande de copie intégrale d’acte ¦ запрос полной копии записи акта ¦ запит на повну копію акта
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Убрать этот отсутствующи
 CORRESPONDANCE ¦ ПЕРЕПИСКА ¦ КОРЕСПОНДЕНЦІЯ
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Письмо, о котором говорит другое, или дыра в цепочке: оно занимает своё место в цепочке без файла, пока ты его не найдёшь. ¦ Лист, про який говориться в іншому, або прогалина в листуванні: він займає своє місце в ланцюжку, без файлу, доки ти його не знайдеш.
 Date (même approximative) ¦ Дата (даже приблизительная) ¦ Дата (навіть приблизна)
-ex. mai 1916 ¦ напр. май 1916 ¦ напр. травень 1916
+ex. mai 1916 ¦ напр. mai 1916 ¦ напр. mai 1916
 ex. Lettre de Marie à Jean ¦ напр. Письмо от Мари к Жану ¦ напр. Лист від Marie до Jean
 Placée après ¦ Расположено после ¦ Розміщено після
 — au début du fil — ¦ — в начале цепочки — ¦ — на початку ланцюжка —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Изображение
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Расшифровки пока нет: «📜 Мастерская расшифровки», чтобы её написать. ¦ Ще немає транскрипції: «📜 Майстерня транскрипції», щоб її написати.
 Peut-être un doublon de : ¦ Возможно, дубликат: ¦ Можливо, дублікат:
 👯 Voir les doublons ¦ 👯 Смотреть дубликаты ¦ 👯 Переглянути дублікати
-ex. 12 mars 1903, vers 1900 ¦ напр. 12 марта 1903, около 1900 ¦ напр. 12 березня 1903, близько 1900
+ex. 12 mars 1903, vers 1900 ¦ напр. 12 mars 1903, vers 1900 ¦ напр. 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ напр. 3 E 12/45 ¦ напр. 3 E 12/45
 Donne un titre au document. ¦ Дай документу название. ¦ Дай документу назву.
 Document « {t} » modifié ¦ Документ «{t}» изменён ¦ Документ «{t}» змінено

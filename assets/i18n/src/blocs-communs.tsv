@@ -1,6 +1,6 @@
 fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
 # 🧱 Bibliothèque commune des blocs riches (enquête et fiches) et cadre commun des blocs (assets/js/heritage-blocs-communs.js, heritage-blocs-communs2.js, heritage-enquete-perso.js, heritage-fiches.js)
-7 mai 1925, an II… ¦ 7 May 1925, Year II… ¦ 7 de mayo de 1925, año II… ¦ 7. Mai 1925, Jahr II… ¦ 7 maggio 1925, anno II… ¦ 7 de maio de 1925, ano II… ¦ 7 maja 1925, rok II… ¦ 7 mei 1925, jaar II…
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ I don’t understand this date (examples: 7 mai 1925, vers 1784, an II). ¦ No entiendo esta fecha (ejemplos: 7 mai 1925, vers 1784, an II). ¦ Dieses Datum verstehe ich nicht (Beispiele: 7 mai 1925, vers 1784, an II). ¦ Non capisco questa data (esempi: 7 mai 1925, vers 1784, an II). ¦ Não percebo esta data (exemplos: 7 mai 1925, vers 1784, an II). ¦ Nie rozumiem tej daty (przykłady: 7 mai 1925, vers 1784, an II). ¦ Deze datum begrijp ik niet (voorbeelden: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ A number, for example 12 or 12.5 ¦ Un número, por ejemplo 12 o 12,5 ¦ Eine Zahl, zum Beispiel 12 oder 12,5 ¦ Un numero, per esempio 12 o 12,5 ¦ Um número, por exemplo 12 ou 12,5 ¦ Liczba, na przykład 12 lub 12,5 ¦ Een getal, bijvoorbeeld 12 of 12,5
 Modifier la ligne ¦ Edit the row ¦ Modificar la fila ¦ Zeile bearbeiten ¦ Modifica la riga ¦ Alterar a linha ¦ Edytuj wiersz ¦ Rij bewerken
@@ -42,7 +42,7 @@ Partie retirée ¦ Part removed ¦ Parte quitada ¦ Teil entfernt ¦ Parte tolta
 Partie renommée ¦ Part renamed ¦ Parte renombrada ¦ Teil umbenannt ¦ Parte rinominata ¦ Parte renomeada ¦ Zmieniono nazwę części ¦ Deel hernoemd
 Partie déplacée ¦ Part moved ¦ Parte movida ¦ Teil verschoben ¦ Parte spostata ¦ Parte movida ¦ Część przeniesiona ¦ Deel verplaatst
 Question : {s} ¦ Question: {s} ¦ Pregunta: {s} ¦ Frage: {s} ¦ Domanda: {s} ¦ Pergunta: {s} ¦ Pytanie: {s} ¦ Vraag: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Write the date (e.g. 7 May 1925, Year II). ¦ Escribe la fecha (ej. 7 de mayo de 1925, año II). ¦ Schreib das Datum (z. B. 7. Mai 1925, Jahr II). ¦ Scrivi la data (es. 7 maggio 1925, anno II). ¦ Escreve a data (ex. 7 de maio de 1925, ano II). ¦ Wpisz datę (np. 7 maja 1925, rok II). ¦ Schrijf de datum (bijv. 7 mei 1925, jaar II).
+Écris la date (ex. 7 mai 1925, an II). ¦ Write the date (e.g. 7 mai 1925, an II). ¦ Escribe la fecha (ej. 7 mai 1925, an II). ¦ Schreib das Datum (z. B. 7 mai 1925, an II). ¦ Scrivi la data (es. 7 mai 1925, an II). ¦ Escreve a data (ex. 7 mai 1925, an II). ¦ Wpisz datę (np. 7 mai 1925, an II). ¦ Schrijf de datum (bijv. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Write what happened. ¦ Escribe lo que pasó. ¦ Schreib, was passiert ist. ¦ Scrivi cosa è successo. ¦ Escreve o que aconteceu. ¦ Wpisz, co się wydarzyło. ¦ Schrijf wat er gebeurde.
 QUESTION ¦ QUESTION ¦ PREGUNTA ¦ FRAGE ¦ DOMANDA ¦ PERGUNTA ¦ PYTANIE ¦ VRAAG
 CE QUE JE SAIS ¦ WHAT I KNOW ¦ LO QUE SÉ ¦ WAS ICH WEISS ¦ CIÒ CHE SO ¦ O QUE SEI ¦ CO WIEM ¦ WAT IK WEET
@@ -123,7 +123,7 @@ Lettre : champs gardés ¦ Letter: fields kept ¦ Carta: campos guardados ¦ Bri
 {n} séance(s) ¦ {n} session(s) ¦ {n} sesión(es) ¦ {n} Sitzung(en) ¦ {n} sessione/i ¦ {n} sessão(ões) ¦ Sesji: {n} ¦ {n} sessie(s)
 En cours depuis {t} ¦ Running since {t} ¦ En curso desde las {t} ¦ Läuft seit {t} ¦ In corso dalle {t} ¦ Em curso desde as {t} ¦ Trwa od {t} ¦ Loopt sinds {t}
 Démarrer ¦ Start ¦ Iniciar ¦ Starten ¦ Avvia ¦ Iniciar ¦ Start ¦ Starten
-1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 Std. 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 godz. 30 ¦ 1 u 30
+1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ No session noted. ¦ Ninguna sesión anotada. ¦ Keine Sitzung notiert. ¦ Nessuna sessione annotata. ¦ Nenhuma sessão anotada. ¦ Brak zapisanych sesji. ¦ Geen sessie genoteerd.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ No person: add two or more, their links are worked out from the database. ¦ Ninguna persona: añade dos o más, sus vínculos se calculan en la base. ¦ Keine Person: Füge zwei oder mehr hinzu, ihre Verbindungen werden aus der Datenbank berechnet. ¦ Nessuna persona: aggiungine due o più, i loro legami sono calcolati nella base. ¦ Nenhuma pessoa: adiciona duas ou mais, as ligações são calculadas na base. ¦ Brak osób: dodaj dwie lub więcej, ich powiązania zostaną wyliczone z bazy. ¦ Geen persoon: voeg er twee of meer toe, hun banden worden uit de database berekend.
 {n} pas ¦ {n} step(s) ¦ {n} paso(s) ¦ {n} Schritt(e) ¦ {n} passo/i ¦ {n} passo(s) ¦ Kroków: {n} ¦ {n} stap(pen)
@@ -194,7 +194,7 @@ Note vocale retirée ¦ Voice note removed ¦ Nota de voz quitada ¦ Sprachnotiz
 Branche : {s} ¦ Branch: {s} ¦ Rama: {s} ¦ Zweig: {s} ¦ Ramo: {s} ¦ Ramo: {s} ¦ Gałąź: {s} ¦ Tak: {s}
 Écris la tâche. ¦ Write the task. ¦ Escribe la tarea. ¦ Schreib die Aufgabe. ¦ Scrivi il compito. ¦ Escreve a tarefa. ¦ Wpisz zadanie. ¦ Schrijf de taak.
 Tâche du {d} ajoutée (avec son rappel) ¦ Task of {d} added (with its reminder) ¦ Tarea del {d} añadida (con su recordatorio) ¦ Aufgabe vom {d} hinzugefügt (mit Erinnerung) ¦ Compito del {d} aggiunto (con il suo promemoria) ¦ Tarefa de {d} adicionada (com o seu lembrete) ¦ Dodano zadanie na {d} (z przypomnieniem) ¦ Taak van {d} toegevoegd (met herinnering)
-Une durée : 45, 1 h 30 ou 1:30 ¦ A duration: 45, 1 h 30 or 1:30 ¦ Una duración: 45, 1 h 30 o 1:30 ¦ Eine Dauer: 45, 1 Std. 30 oder 1:30 ¦ Una durata: 45, 1 h 30 o 1:30 ¦ Uma duração: 45, 1 h 30 ou 1:30 ¦ Czas trwania: 45, 1 godz. 30 lub 1:30 ¦ Een duur: 45, 1 u 30 of 1:30
+Une durée : 45, 1 h 30 ou 1:30 ¦ A duration: 45, 1 h 30 or 1:30 ¦ Una duración: 45, 1 h 30 o 1:30 ¦ Eine Dauer: 45, 1 h 30 oder 1:30 ¦ Una durata: 45, 1 h 30 o 1:30 ¦ Uma duração: 45, 1 h 30 ou 1:30 ¦ Czas trwania: 45, 1 h 30 lub 1:30 ¦ Een duur: 45, 1 h 30 of 1:30
 Carte mise dans « {c} » ¦ Card put in “{c}” ¦ Tarjeta puesta en «{c}» ¦ Karte in „{c}“ gelegt ¦ Scheda messa in «{c}» ¦ Cartão posto em «{c}» ¦ Kartę przeniesiono do „{c}” ¦ Kaart in ‘{c}’ gezet
 Carte de l’enquête ¦ Investigation map ¦ Mapa de la investigación ¦ Karte der Untersuchung ¦ Mappa dell’indagine ¦ Mapa da investigação ¦ Mapa dochodzenia ¦ Kaart van het onderzoek
 Grille des sources ¦ Source grid ¦ Cuadrícula de fuentes ¦ Quellenraster ¦ Griglia delle fonti ¦ Grelha de fontes ¦ Siatka źródeł ¦ Bronnenraster

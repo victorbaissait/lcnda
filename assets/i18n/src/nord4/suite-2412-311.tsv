@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ S
 Évènement ¦ Tapahtuma ¦ Esemény
 naissance, mariage, décès ¦ syntymä, avioliitto, kuolema ¦ születés, házasság, halál
 Heure de l’acte ¦ Asiakirjan kellonaika ¦ Az akta időpontja
-4 h du matin, 16:30, midi ¦ 4 aamulla, 16:30, keskipäivä ¦ Reggel 4, 16:30, dél
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle tai ”Québec 46.81, -71.21” ¦ Tulle vagy „Québec 46.81, -71.21”
 Les autres, à cet instant : où sont-ils ? ¦ Muut tällä hetkellä: missä he ovat? ¦ A többiek abban a pillanatban: hol vannak?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Ei löytynyt taulukosta:
 la première ligne ¦ ensimmäinen rivi ¦ az első sor
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Muut: heidän tunnettu paikkansa lähinnä tätä päivää, kymmenen vuoden sisällä. ¦ A többiek: a dátumhoz legközelebbi ismert helyük, tíz éven belül.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Paikka tarvitaan, jotta tiedetään, missä aurinko oli: kirjoita se taulukkoon tai sen sijainti ”Tulle 45.27, 1.77”. ¦ Hely kell ahhoz, hogy tudjuk, hol járt a Nap: írd be a táblázatba, vagy a helyzetét: „Tulle 45.27, 1.77”.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Päivämäärä tarvitaan: kirjoita se taulukkoon, esimerkiksi ”14. heinäkuuta 1802”. ¦ Dátum kell: írd be a táblázatba, például „1802. július 14.”.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Päivämäärä tarvitaan: kirjoita se taulukkoon, esimerkiksi ”14 juillet 1802”. ¦ Dátum kell: írd be a táblázatba, például „14 juillet 1802”.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ tapahtuma ¦ egy esemény
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, {name}n luona, kello on {hour}: {sky}. ¦ {atPlace}, {name} házánál, az idő {hour}: {sky}.

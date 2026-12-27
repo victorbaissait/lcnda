@@ -420,7 +420,7 @@ Des virgules entre les mots. ¦ Sözcükler arasında virgüller.
 Années montrées avant et après les actes ¦ Kayıtların önünde ve sonrasında gösterilen yıllar
 Jusqu’à quel âge il faut l’accord des parents ¦ Ebeveyn onayının gerekli olduğu yaşa kadar
 ＋ Une époque ¦ ＋ Bir dönem
-Ex. 21 mars 1804 ¦ Örn. 21 Mart 1804
+Ex. 21 mars 1804 ¦ Örn. 21 mars 1804
 Un fils ¦ Bir oğul
 Cet âge est ¦ Bu yaş
 une loi, partout la même ¦ bir kanun, her yerde aynı
@@ -439,7 +439,7 @@ Autour de {nom} ¦ {nom} çevresinde
 Aucun parent ni grand-parent dans l’arbre. ¦ Ağaçta hiçbir ebeveyn, büyükanne ya da büyükbaba yok.
 Les morts que tes actes encadrent déjà ¦ Kayıtlarının zaten daralttığı ölümler
 Les personnes sans date de décès : le dernier acte où elles vivent, le premier où elles sont mortes. ¦ Ölüm tarihi olmayan kişiler: hayatta oldukları son kayıt, öldükleri ilk kayıt.
-Ex. 28 juin 1824 ¦ Örn. 28 Haziran 1824
+Ex. 28 juin 1824 ¦ Örn. 28 juin 1824
 Rien d’écrit ¦ Hiçbir yerde yazılı değil
 Un nom, ou une fiche ¦ Bir ad ya da bir kart
 D’où vient cette ligne ¦ Bu satır nereden geliyor
@@ -1119,7 +1119,7 @@ pièces annexes naissance notoriété consentement bans greffe ¦ Ekler: doğum,
 Commune de naissance écrite ¦ Yazılı doğum yeri
 Ex. La Vergne ¦ Örn. La Vergne
 Jour de naissance écrit ¦ Yazılı doğum günü
-Ex. 3 mai 1802 ¦ Örn. 3 Mayıs 1802
+Ex. 3 mai 1802 ¦ Örn. 3 mai 1802
 Ou son année de naissance ¦ Ya da doğum yılı
 Ex. sa mère et son grand-père paternel ¦ Örn. annesi ve baba tarafından büyükbabası
 Date de son décès ¦ Ölüm tarihi
@@ -2225,7 +2225,7 @@ une seule page donne toute la fratrie, avec métiers et adresses ¦ tek bir sayf
 il faut avoir trouvé le registre, rarement en ligne ¦ sicili bulmak gerekir, çevrim içinde nadiren bulunur
 déclaration succession héritiers parts fraction usufruit revenu mutation décès série 3 Q ¦ beyanname miras mirasçılar paylar kesir intifa gelir intikal ölüm 3 Q serisi
 Date de la déclaration ¦ Beyanname tarihi
-Ex. 9 janvier 1824 ¦ Örn. 9 Ocak 1824
+Ex. 9 janvier 1824 ¦ Örn. 9 janvier 1824
 Qui est venu déclarer ¦ Beyanda bulunmaya kim geldi
 Les héritiers nommés ¦ Adı geçen mirasçılar
 ＋ Un héritier ¦ ＋ Bir mirasçı
@@ -2549,7 +2549,7 @@ Cette table est masquée dans tes réglages ¦ Bu tablo ayarlarında gizli
 Elle est lue quand même. ¦ Yine de okunur.
 Recopie une ligne ¦ Bir satır kopyala
 Les noms et la date : c’est la date qui fait parler la table. ¦ Adlar ve tarih: tabloyu konuşturan tarihtir.
-Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ “14 Ocak 1812” biçiminde yaz. Devrim dönemine ait bir tarih de okunur.
+Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ “14 janvier 1812” biçiminde yaz. Devrim dönemine ait bir tarih de okunur.
 Avant 1791, les registres ont d’autres noms ¦ 1791'den önce sicillerin başka adları var
 Contrôle des actes, insinuation, centième denier. ¦ Contrôle des actes, insinuation, centième denier.
 {x}, le {d} ¦ {x}, {d}
@@ -2639,12 +2639,12 @@ table contrats de mariage testaments donations vendeurs acquéreurs partages bau
 Quelle table ? ¦ Hangi tablo?
 Les lignes recopiées ¦ Kopyalanan satırlar
 La date écrite sur la ligne ¦ Satırda yazan tarih
-Ex. 14 janvier 1812 ¦ Örn. 14 Ocak 1812
+Ex. 14 janvier 1812 ¦ Örn. 14 janvier 1812
 Ex. Jean, Marie et Anne Mazaud ¦ Örn. Jean, Marie ve Anne Mazaud
 Ex. Mᵉ Valombre ¦ Örn. Mᵉ Valombre
 Enfants nommés ¦ Adı geçen çocuklar
 Ou colle plusieurs lignes ¦ Ya da birkaç satır yapıştır
-Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14 Ocak 1812
+Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812
 Une ligne du registre par ligne, des points-virgules entre les noms, le notaire et la date. ¦ Sicilden her satıra bir satır, isimler, noter ve tarih arasında noktalı virgül.
 Lacombe Jeanne ¦ Lacombe Jeanne
 Mᵉ Valombre ¦ Mᵉ Valombre
@@ -2803,7 +2803,7 @@ souvent la seule trace d’un acte perdu ¦ çoğu zaman kaybolmuş bir senedin 
 contrôle des actes insinuation centième denier série C tribunal bailliage sénéchaussée ancien régime ¦ senet kontrolü insinüasyon centième denier C serisi mahkeme bailliage sénéchaussée eski rejim
 Quel registre ? ¦ Hangi sicil?
 Jour écrit sur la ligne ¦ Satırda yazan gün
-Ex. 8 mai ¦ Örn. 8 Mayıs
+Ex. 8 mai ¦ Örn. 8 mai
 Qui paie ¦ Kim öder
 Qui a écrit ou donné ¦ Kim yazdı ya da verdi
 Ex. Durand Jean ¦ Örn. Durand Jean
@@ -2924,16 +2924,16 @@ Au bas d’un acte de notaire, la petite ligne donne la date, le bureau et la pa
 un résumé de l’acte existe, même si l’original a disparu ¦ senedin özeti var, asıl nüsha kaybolmuş olsa bile
 écriture minuscule, souvent abrégée ¦ küçük yazı, çoğu zaman kısaltılmış
 enregistré folio case receveur quittance notaire acte perdu série Q ¦ kaydedildi folio kutu alındı makbuz noter kayıp senet Q serisi
-Ex. 3 mai 1824 ¦ Örn. 3 Mayıs 1824
+Ex. 3 mai 1824 ¦ Örn. 3 mai 1824
 Mort du testateur le ¦ Vasiyet edenin ölüm tarihi
-Ex. 12 mai 1824 ¦ Örn. 12 Mayıs 1824
+Ex. 12 mai 1824 ¦ Örn. 12 mai 1824
 Bureau de ¦ Büro:
 Ex. cinq francs ¦ Örn. beş frank
 Deux droits payés, et pas un seul ¦ İki vergi ödendi, sadece bir tane değil
 Le notaire habite ¦ Noter yaşıyor
 Prix écrit dans l’acte, en francs ¦ Senette yazılı fiyat, frank cinsinden
 Ou la petite ligne telle qu’elle est écrite ¦ Ya da küçük satır yazıldığı gibi
-Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Villeneuve’de 12 Mayıs 1824 tarihinde kaydedildi, fo 32, kutu 4, beş frank alındı
+Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
 Au bas de l’acte ¦ Senedin altında
 {q}, devant {n}, {d}… Enregistré à {b} le {e}, folio {f}, case {c}. Reçu {r}. Signé : le receveur. ¦ {q}, {n} huzurunda, {d}… {b} dairesinde {e} tarihinde kaydedildi, folio {f}, kutu {c}. Alınan {r}. İmza: alıcı memur.
 Recopie la petite ligne ¦ Küçük satırı kopyala
@@ -2953,7 +2953,7 @@ Le résumé au bureau de {b} ¦ {b} bürosundaki özet
 Registre des actes de notaires, série 3 Q. ¦ Noter senetleri sicili, 3 Q serisi.
 Enregistrement de l’acte ¦ Senedin tescili
 Date de l’acte illisible ¦ Senedin tarihi okunamıyor
-Écris-la comme « 12 mai 1824 ». ¦ “12 Mayıs 1824” gibi yaz.
+Écris-la comme « 12 mai 1824 ». ¦ “12 mai 1824” gibi yaz.
 Date d’enregistrement illisible ¦ Tescil tarihi okunamıyor
 Avant 1791 : le contrôle des actes ¦ 1791’den önce: senet kontrolü
 L’enregistrement commence en 1791. ¦ Tescil 1791’de başlar.

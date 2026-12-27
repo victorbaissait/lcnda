@@ -60,7 +60,7 @@
     };
     F.register({type: 'years', icon: '📆', label: 'Années ou siècle', help: 'Entre 1750 et 1780, ou « XVIIIe siècle »', cat: 'dates',
         valueEditorHtml: (f, v, c) => { const o = obj(v); return `<span class="h-fx-pair"><input type="number" inputmode="numeric" name="${c.name}_from" value="${esc(o.from ?? '')}" placeholder="1750" aria-label="${esc(T('De l’année'))}"><span aria-hidden="true">–</span><input type="number" inputmode="numeric" name="${c.name}_to" value="${esc(o.to ?? '')}" placeholder="1780" aria-label="${esc(T('À l’année'))}"></span>
-            <label class="h-fx-sub">${esc(T('ou un siècle'))}<input name="${c.name}_cent" value="${esc(o.cent || '')}" placeholder="${esc(T('XVIIIe'))}" size="8"></label><output class="h-fx-out muted" data-fx-years></output>`; },
+            <label class="h-fx-sub">${esc(T('ou un siècle'))}<input name="${c.name}_cent" value="${esc(o.cent || '')}" placeholder="XVIIIe" data-i18n-off size="8"></label><output class="h-fx-out muted" data-fx-years></output>`; },
         readValue: (box, f, c) => { const a = val(box, `${c.name}_from`); if (!a) return undefined; const n = x => (String(x).trim() === '' ? '' : Math.trunc(Number(x)) || ''); return {from: n(a.value), to: n(val(box, `${c.name}_to`).value), cent: val(box, `${c.name}_cent`).value.trim()}; },
         live: (box, f, data) => { const out = box.querySelector('[data-fx-years]'); if (out) out.textContent = obj(data[f.key]).cent ? yearsText(f, data[f.key]) : ''; },
         toText: yearsText});

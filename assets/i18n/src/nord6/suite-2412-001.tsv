@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Titulas, laipsnis, pareigos ¦ Tituls, kārta, amat
 # champs-plus-c
 vers 1910 ¦ apie 1910 ¦ ap 1910. gadu ¦ umbes 1910
 # champs-plus-i
-3 heures de relevée ¦ 3 valandą popiet ¦ 3 pēcpusdienā ¦ kell 15 pärastlõunal
+3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée
 fin ¦ pabaiga ¦ beigas ¦ lõpp
 Complétude ¦ Pilnumas ¦ Pilnība ¦ Täielikkus
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Serveris mano tinkle ¦ Serveris manā tīklā ¦ Minu
 Mes clés ¦ Mano raktai ¦ Mani atslēgas ¦ Minu võtmed
 🔬 Lecture approfondie ¦ 🔬 Gilus skaitymas ¦ 🔬 Padziļināta lasīšana ¦ 🔬 Põhjalik lugemine
 # idees36-a
-4 août 2027 ¦ 2027 m. rugpjūčio 4 d. ¦ 2027. gada 4. augusts ¦ 4. august 2027
-22 août 2027 ¦ 2027 m. rugpjūčio 22 d. ¦ 2027. gada 22. augusts ¦ 22. august 2027
+4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ ant ¦ uz ¦ kuupäeval
 # inattendues-2a
@@ -2653,7 +2653,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Nuleisti „{nm}“ ⋯ meniu ¦ Nolais
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Veiksmų juostos: rodomi mygtukai, ⋯ meniu ir jo tvarka ¦ Darbību joslas: rādītās pogas, ⋯ izvēlne un tās secība ¦ Tegevusribad: näidatud nupud, ⋯ menüü ja selle järjestus
 Dossiers des Trésors ¦ Lobynų aplankai ¦ Dossiers des Trésors ¦ Aardekaustad
 # blocs-communs
-7 mai 1925, an II… ¦ 1925 m. gegužės 7 d., II m. … ¦ 1925. gada 7. maijs, an II… ¦ 7. mai 1925, II aasta…
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Nesuprantu šios datos (pavyzdžiai: 7 mai 1925, vers 1784, an II). ¦ Es nesaprotu šo datumu (piemēri: 7 mai 1925, vers 1784, an II). ¦ Ma ei saa sellest kuupäevast aru (näited: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Skaičius, pavyzdžiui, 12 arba 12,5 ¦ Skaitlis, piemēram, 12 vai 12,5 ¦ Number, näiteks 12 või 12,5
 Modifier la ligne ¦ Redaguoti eilutę ¦ Rediģēt rindu ¦ Muuda rida
@@ -2695,7 +2695,7 @@ Partie retirée ¦ Dalis pašalinta ¦ Daļa noņemta ¦ Osa eemaldatud
 Partie renommée ¦ Dalis pervardyta ¦ Daļa pārdēvēta ¦ Osa ümber nimetatud
 Partie déplacée ¦ Dalis perkelta ¦ Daļa pārvietota ¦ Osa teisaldatud
 Question : {s} ¦ Klausimas: {s} ¦ Jautājums: {s} ¦ Küsimus: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Įrašyk datą (pvz., 1925 m. gegužės 7 d., II m.). ¦ Ieraksti datumu (piem., 1925. gada 7. maijs, an II). ¦ Kirjuta kuupäev (nt 7. mai 1925, II aasta).
+Écris la date (ex. 7 mai 1925, an II). ¦ Įrašyk datą (pvz., 7 mai 1925, an II). ¦ Ieraksti datumu (piem., 7 mai 1925, an II). ¦ Kirjuta kuupäev (nt 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Įrašyk, kas nutiko. ¦ Ieraksti, kas notika. ¦ Kirjuta, mis juhtus.
 QUESTION ¦ KLAUSIMAS ¦ JAUTĀJUMS ¦ KÜSIMUS
 CE QUE JE SAIS ¦ KĄ AŠ ŽINAU ¦ KO ES ZINU ¦ MIDA ME TEAME
@@ -2774,7 +2774,7 @@ Lettre : champs gardés ¦ Laiškas: laukai išsaugoti ¦ Vēstule: saglabātie 
 {n} séance(s) ¦ Sesijų: {n} ¦ {n} sesija(s) ¦ {n} seanss(i)
 En cours depuis {t} ¦ Vyksta nuo {t} ¦ Notiek kopš {t} ¦ Kestab {t} alates
 Démarrer ¦ Pradėti ¦ Sākt ¦ Alusta
-1 h 30 ¦ 1 val. 30 min. ¦ 1 st. 30 min. ¦ 1 h 30
+1 h 30 ¦ 1 h 30 ¦ 1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ Sesijų nepažymėta. ¦ Nav atzīmētas nevienas sesijas. ¦ Seanssi ei ole märgitud.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Nėra asmenų: pridėk du ar daugiau, jų ryšiai apskaičiuojami duomenų bazėje. ¦ Nav personu: pievieno vismaz divas, to saites tiek aprēķinātas datubāzē. ¦ Isikuid ei ole: lisa kaks või rohkem, nende seosed arvutab andmebaas.
 {n} pas ¦ Žingsnių: {n} ¦ {n} soļi ¦ {n} sammu
@@ -3702,7 +3702,7 @@ Autres frais ¦ Kitos išlaidos ¦ Citas izmaksas ¦ Muud kulud
 Par exemple 1,5 ¦ Pavyzdžiui 1,5 ¦ Piemēram, 1,5 ¦ Nt 1,5
 Par exemple 12,50 ¦ Pavyzdžiui 12,50 ¦ Piemēram, 12,50 ¦ Nt 12,50
 Séance du ¦ Seansas, data ¦ Sesija, datums ¦ Seanss kuupäeval
-Par exemple 1 h 30 ou 45 min ¦ Pavyzdžiui 1 val. 30 min. arba 45 min. ¦ Piemēram, 1 st. 30 min. vai 45 min. ¦ Nt 1 h 30 või 45 min
+Par exemple 1 h 30 ou 45 min ¦ Pavyzdžiui 1 h 30 arba 45 min ¦ Piemēram, 1 h 30 vai 45 min ¦ Nt 1 h 30 või 45 min
 Où (archives, site, registre) ¦ Kur (archyvai, svetainė, knyga) ¦ Kur (arhīvi, vietne, grāmata) ¦ Kus (arhiiv, veebileht, register)
 Ce que j’ai cherché ¦ Ko ieškojau ¦ Ko meklēju ¦ Mida otsisin
 Pour la prochaine fois ¦ Kitam kartui ¦ Nākamreiz ¦ Järgmiseks korraks
@@ -3714,7 +3714,7 @@ Une cote ¦ Vienas šifras ¦ Signatūra ¦ Üks signatuur
 Une dépense ou du temps ¦ Viena išlaida arba laikas ¦ Izdevums vai laiks ¦ Üks kulu või aeg
 Une séance ¦ Vienas seansas ¦ Sesija ¦ Üks seanss
 Une preuve contraire ¦ Vienas įrodymas prieš ¦ Pretrunīgs pierādījums ¦ Üks tõend vastu
-Une durée, par exemple 1 h 30 ou 45 min ¦ Trukmė, pavyzdžiui 1 val. 30 min. arba 45 min. ¦ Ilgums, piemēram, 1 st. 30 min. vai 45 min. ¦ Kestus, nt 1 h 30 või 45 min
+Une durée, par exemple 1 h 30 ou 45 min ¦ Trukmė, pavyzdžiui 1 h 30 arba 45 min ¦ Ilgums, piemēram, 1 h 30 vai 45 min ¦ Kestus, nt 1 h 30 või 45 min
 Écris des heures ou un montant. ¦ Įrašyk valandas arba sumą. ¦ Ieraksti stundas vai summu. ¦ Sisesta tunnid või summa.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Žingsnių nėra: užrašyk, ką jau padarei, su data ir rezultatu. ¦ Nav soļu: pieraksti, ko jau esi izdarījis, ar datumu un rezultātu. ¦ Ühtegi sammu pole: märgi üles, mida oled juba teinud, kuupäeva ja tulemusega.
 {n} étape(s) · {f} avec un résultat ¦ {n} žingsn. · {f} su rezultatu ¦ {n} solis(-i) · {f} ar rezultātu ¦ Samme: {n} · {f} tulemusega

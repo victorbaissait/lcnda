@@ -132,7 +132,7 @@
     }
     const sampleUncertain = () => ({o: {title: i18n('Ce qu’on sait vraiment des MAZAUD'), sort: 'date'}, rows: [
         ['Pierre MAZAUD, naissance', 'vers 1720', '', 'âge au décès'], ['Pierre MAZAUD, mariage', '12 février 1745', ''], ['Marie LACOMBE, naissance', 'avant 1728', '', 'mariée en 1745'],
-        ['Jean MAZAUD, naissance', 'entre 1750 et 1756', '', 'recensement'], ['Jean MAZAUD, vie', '1753', 'après 1810', 'vivant au mariage de son fils'], ['Anne DURAND, naissance', '1758?', '']].map(([label, date, end, note]) => ({label: i18n(label), date: i18n(date), end: i18n(end), note: i18n(note || '')}))});
+        ['Jean MAZAUD, naissance', 'entre 1750 et 1756', '', 'recensement'], ['Jean MAZAUD, vie', '1753', 'après 1810', 'vivant au mariage de son fils'], ['Anne DURAND, naissance', '1758?', '']].map(([label, date, end, note]) => ({label: i18n(label), date, end, note: i18n(note || '')}))}); // les dates restent en français : fuzzy() ne lit que « vers », « avant », « entre »…
 
     /* ═════════ 📏 Barres de durée de vie : une barre par personne, de la naissance au décès ═════════ */
     function lifespans(spec, W, fs) {

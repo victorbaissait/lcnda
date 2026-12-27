@@ -483,7 +483,7 @@ caption ¦ caption ¦ підпис
 quote ¦ quote ¦ цитата
 number ¦ number ¦ число
 Page retirée de l’ensemble ¦ Страница удалена из набора ¦ Сторінку вилучено з набору
-1er vendémiaire an I ¦ 1 вандемьера I года ¦ 1 вандемʼєра, рік I
+1er vendémiaire an I ¦ 1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Сделать из этого отчёт ¦ Зробити з цього звіт
 ✓ Compris : {nm} ¦ ✓ Понятно: {nm} ¦ ✓ Зрозуміло: {nm}
 Texte français ¦ Французский текст ¦ Французький текст
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Создать недостающие ¦ Ство�
 Ne rien relier ¦ Ничего не связывать ¦ Нічого не зв’язувати
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Созданная карточка получает акт (крещение, рождение, смерть); существующая карточка никогда не меняется, к ней только добавляется запись (а также её семья, если связать и её родителей). ¦ Створена картка отримує акт (хрещення, народження, смерть); існуюча картка ніколи не змінюється, її лише зв’язують із записом (і з її родиною, якщо зв’язуєш також батьків).
 Importer un tableau de personnes ¦ Импорт таблицы людей ¦ Імпорт таблиці людей
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Одна строка на человека: имя, фамилия, пол, даты (как в акте: «7 мая 1925», «около 1784»), места, профессия и связи — отец, мать, супруг — по номеру строки, по имени или по номеру Сосы. ¦ Один рядок на людину: ім’я, прізвище, стать, дати (як в акті: «7 травня 1925», «близько 1784»), місця, професія і зв’язки — батько, мати, подружжя — за номером рядка, за іменем або за номером Соси.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Одна строка на человека: имя, фамилия, пол, даты (как в акте: «7 mai 1925», «vers 1784»), места, профессия и связи — отец, мать, супруг — по номеру строки, по имени или по номеру Сосы. ¦ Один рядок на людину: ім’я, прізвище, стать, дати (як в акті: «7 mai 1925», «vers 1784»), місця, професія і зв’язки — батько, мати, подружжя — за номером рядка, за іменем або за номером Соси.
 aucune ligne sous les titres des colonnes ¦ нет ни одной строки под заголовками столбцов ¦ немає рядка під заголовками стовпців
 Liens (père, mère, conjoint) ¦ Связи (отец, мать, супруг) ¦ Зв’язки (батько, мати, подружжя)
 par le n° de la ligne, sinon par le nom ¦ по номеру строки, иначе по имени ¦ за номером рядка, інакше за іменем
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ только мои предки (ли
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Добавить другие условия (профессия, место и км, брак, число детей, продолжительность жизни, развод, путешествие…) ¦ ＋ Додати інші умови (професія, місце й км, шлюб, кількість дітей, тривалість життя, розлучення, подорож…)
 Personnes nées en Bretagne ¦ Люди, родившиеся в Бретани ¦ Особи, народжені в Бретані
 de ce que j’écris ici ¦ из того, что я пишу здесь ¦ з того, що я тут пишу
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Свободные даты («12 марта 1943», «около 1850»…); с полными датами приложение считает дни и промежутки. Место, выбранное в списке, ставится на карту. ¦ Вільні дати («12 березня 1943», «близько 1850»…); з повними датами застосунок рахує дні та тривалість. Місце, обране зі списку, позначається на мапі.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Свободные даты («12 mars 1943», «vers 1850»…); с полными датами приложение считает дни и промежутки. Место, выбранное в списке, ставится на карту. ¦ Вільні дати («12 mars 1943», «vers 1850»…); з повними датами застосунок рахує дні та тривалість. Місце, обране зі списку, позначається на мапі.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Её содержание остаётся содержанием приложения (а её настройки — через карандаш ✎ на панели); твои название, значок, цвет и текст добавляются к нему. ¦ Його зміст лишається таким, як у застосунку (та його налаштування через олівець ✎ на панелі); твоя назва, іконка, колір і текст додаються до нього.
 Retirer cette partie ¦ Убрать эту часть ¦ Прибрати цю частину
 🧱 en widget sur le tableau de bord ¦ 🧱 как виджет на панели ¦ 🧱 як віджет на панелі
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Выбери день из е�
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Напиши дату, которую карточка позволяет рассказать. ¦ Впиши дату, яку картка дозволяє розповісти.
 Fiche confidentielle : le récit ne sort pas ¦ Конфиденциальная карточка: рассказ отсюда не выйдет. ¦ Конфіденційна картка: історія не виходить за її межі.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Введи дату (примеры: 7 мая 1925, около 1784, 12 термидора II года). ¦ Впиши дату (приклади: 7 травня 1925, близько 1784, 12 термідора II року).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Введи дату (примеры: 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Впиши дату (приклади: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Карточка профессий не загружена. ¦ Картку про професії не завантажено.
 Récit copié : colle-le où tu veux. ¦ Рассказ скопирован: вставь его, куда хочешь. ¦ Історію скопійовано: встав її, куди хочеш.
 Dans la mise en page (un nouveau livre) ¦ В вёрстке (новая книга) ¦ У версткі (нова книга)

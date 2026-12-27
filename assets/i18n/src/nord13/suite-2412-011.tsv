@@ -1171,8 +1171,8 @@ Oublier ¦ Ξέχασέ το ¦ Забрави
 environ {y} ans ¦ περίπου {y} ετών ¦ около {y} години
 {y} ans, {m} mois, {d} jours ¦ {y} έτη, {m} μήνες, {d} ημέρες ¦ {y} години, {m} месеца, {d} дни
 Âge rapide ¦ Γρήγορη ηλικία ¦ Бърза възраст
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Γρήγορη ηλικία: ανάμεσα σε δύο ημερομηνίες («περίπου 1870» συμπεριλαμβάνεται) ¦ Бърза възраст: между две дати („около 1870“ включено)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Μορφές: 12/03/1872, 1872-03-12, 1872, περίπου 1870. ¦ Формати: 12/03/1872, 1872-03-12, 1872, около 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Γρήγορη ηλικία: ανάμεσα σε δύο ημερομηνίες («vers 1870» συμπεριλαμβάνεται) ¦ Бърза възраст: между две дати („vers 1870“ включено)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Μορφές: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Формати: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Μεγεθυντής οθόνης ¦ Лупа за екрана
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Μεγεθυντής: μεγεθύνει ό,τι βρίσκεται κάτω από το ποντίκι (Esc για έξοδο) ¦ Лупа: увеличава това, което е под мишката (Esc за изход)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Για να διαβάσεις μια πράξη ή μια μικρή ημερομηνία. Esc για έξοδο. ¦ За четене на акт или малка дата. Esc за изход.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Με την ημερομηνία (πού και �
 Le lieu seul ¦ Μόνο ο τόπος ¦ Само мястото
 Le lieu et la date ¦ Ο τόπος και η ημερομηνία ¦ Мястото и датата
 Sorte de date ¦ Είδος ημερομηνίας ¦ Вид дата
-Une date (12 mai 1885, vers 1850…) ¦ Μια ημερομηνία (12 Μαΐου 1885, περίπου 1850…) ¦ Дата (12 май 1885, около 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Μια ημερομηνία (12 mai 1885, vers 1850…) ¦ Дата (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Χρόνια ή αιώνας (1750–1780, 18ος) ¦ Години или век (1750–1780, XVIII в.)
 Un autre calendrier, converti (républicain, julien) ¦ Άλλο ημερολόγιο, μετατραμμένο (δημοκρατικό, ιουλιανό) ¦ Друг календар, преобразуван (републикански, юлиански)
 Comment les ajouter ? ¦ Πώς προστίθενται; ¦ Как се добавят?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Τοποθετείται α�
 Médias et fichiers ¦ Πολυμέσα και αρχεία ¦ Медии и файлове
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Φωτογραφίες, βίντεο, ήχοι, PDF, λογιστικά φύλλα: να προστεθούν, να επιλεγούν στην εφαρμογή ή να εγγραφούν με μικρόφωνο ¦ Снимки, видеа, звуци, PDF, таблици: за добавяне, избор в приложението или записани с микрофон
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Μια διήγηση, μια μεταγραφή, αναμνήσεις… απλό ή μορφοποιημένο ¦ Разказ, препис, спомени… просто или форматирано
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 Μαΐου 1885, περίπου 1850, 18ος αιώνας, 12 Brumaire έτος III… ¦ 12 май 1885, около 1850, XVIII век, 12 брюмер год. III…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Μια σελίδα αρχείων, ένα άρθρο, ένα αναγνωριστικό σε άλλον ιστότοπο… ¦ Страница от архив, статия, идентификатор на друг сайт…
 Un site de généalogie, un catalogue… ¦ Ένας ιστότοπος γενεαλογίας, ένας κατάλογος… ¦ Сайт за генеалогия, каталог…
 Adresse avec l’identifiant ¦ Διεύθυνση με το αναγνωριστικό ¦ Адрес с идентификатора
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ είναι επιλεγμένο (ή «Ναι») ¦ 
 ne vaut pas ¦ δεν ισούται με ¦ не е
 jusqu’au {b} ¦ έως {b} ¦ до {b}
 Montrer la durée ¦ Εμφάνιση της διάρκειας ¦ Покажи продължителността
-3 août 1914 ¦ 3 Αυγούστου 1914 ¦ 3 август 1914
-11 novembre 1918 ¦ 11 Νοεμβρίου 1918 ¦ 11 ноември 1918
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c} αιώνας ({a}–{b}) ¦ {c} век ({a}–{b})
 à partir de {a} ¦ από {a} ¦ от {a}
 ou un siècle ¦ ή έναν αιώνα ¦ или век
-écris une date du calendrier républicain (12 brumaire an III) ¦ γράψε μια ημερομηνία του επαναστατικού ημερολογίου (12 brumaire έτος III) ¦ напиши дата от републиканския календар (12 брюмер III година)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ γράψε την ημέρα, τον μήνα και το έτος (12/03/1582, 12 Μαρτίου 1582) ¦ напиши деня, месеца и годината (12/03/1582, 12 март 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ γράψε μια ημερομηνία του επαναστατικού ημερολογίου (12 brumaire an III) ¦ напиши дата от републиканския календар (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ γράψε την ημέρα, τον μήνα και το έτος (12/03/1582, 12 mars 1582) ¦ напиши деня, месеца и годината (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ ο μετατροπέας ημερολογίων δεν έχει φορτωθεί ¦ конвертърът на календари не е зареден
 Calendrier proposé ¦ Προτεινόμενο ημερολόγιο ¦ Предложен календар
-12 brumaire an III ¦ 12 brumaire έτος III ¦ 12 брюмер III година
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous ¦ 12 ливри 10 су
 Année de la somme ¦ Έτος του ποσού ¦ Година на сумата
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Περίοδος από… έως… ¦ Период о�
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Από 3 Αυγούστου 1914 έως 11 Νοεμβρίου 1918: η διάρκεια υπολογίζεται αυτόματα ¦ От 3 август 1914 до 11 ноември 1918: продължителността се изчислява сама
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Μια ώρα: γέννηση στις 2:30 μ.μ., ραντεβού… ¦ Час: раждане в 14:30, среща…
 Années ou siècle ¦ Έτη ή αιώνας ¦ Години или век
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Μεταξύ 1750 και 1780, ή «18ος αιώνας» ¦ Между 1750 и 1780, или „XVIII век“
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Μεταξύ 1750 και 1780, ή «XVIIIe siècle» ¦ Между 1750 и 1780, или „XVIIIe siècle“
 Date d’un autre calendrier ¦ Ημερομηνία άλλου ημερολογίου ¦ Дата от друг календар
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Επαναστατικό (12 brumaire έτος III) ή ιουλιανό, μετατρέπεται αυτόματα σε σημερινή ημερομηνία ¦ Републикански (12 брюмер III година) или юлиански, превърната сама в днешна дата
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Επαναστατικό (12 brumaire an III) ή ιουλιανό, μετατρέπεται αυτόματα σε σημερινή ημερομηνία ¦ Републикански (12 brumaire an III) или юлиански, превърната сама в днешна дата
 Montant ancien ¦ Παλιό ποσό ¦ Стара сума
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 francs… και τι θα άξιζε σήμερα ¦ 12 ливри 10 су, 300 франка… и колко би струвало днес
 Mesure ancienne ¦ Παλιό μέτρο ¦ Стара мярка
@@ -1555,7 +1555,7 @@ Texte court ¦ Σύντομο κείμενο ¦ Кратък текст
 Texte long ¦ Μακρύ κείμενο ¦ Дълъг текст
 Un nom, une cote, un titre… ¦ Ένα όνομα, μια αναφορά, έναν τίτλο… ¦ Име, сигнатура, заглавие…
 Un récit, une transcription, des souvenirs… ¦ Μια αφήγηση, μια μεταγραφή, αναμνήσεις… ¦ Разказ, препис, спомени…
-12 mai 1885, vers 1850… ¦ 12 Μαΐου 1885, περίπου 1850… ¦ 12 май 1885, около 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Ένα ποσό, μια έκταση, έναν αριθμό παιδιών… ¦ Сума, площ, брой деца…
 # champs-plus-2
 une fiche de la base ¦ μια καταχώρηση της βάσης ¦ картон от базата
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ περίπου {y} ({a} ή {b}) ¦ около {y} ({a} 
 {age} le {d} ¦ {age} στις {d} ¦ {age} на {d}
 naissance déduite : {b} ¦ γέννηση συναγόμενη: {b} ¦ изведено раждане: {b}
 À la date du (acte, recensement, décès…) ¦ Κατά την ημερομηνία (πράξης, απογραφής, θανάτου…) ¦ На дата (акт, преброяване, смърт…)
-12 mai 1885 ¦ 12 Μαΐου 1885 ¦ 12 май 1885
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ το μακρύτερο: {n} cM ¦ най-дългата: {n} cM
 avec {n} ¦ με {n} ¦ с {n}
 parenté probable : {r} ¦ πιθανή συγγένεια: {r} ¦ вероятна родствена връзка: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Τα μετρούμενα πεδί�
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Για μια ημερομηνία και έναν τόπο: ο καιρός, τι συνέβαινε στον κόσμο, το φεγγάρι, οι γιορτές, ο πληθυσμός, από τα δεδομένα της εφαρμογής ¦ За дата и място: времето, какво е ставало по света, луната, празниците, населението, според данните на приложението
 Ce qui est montré ¦ Τι εμφανίζεται ¦ Какво се показва
 Le lieu est placé sur la carte à l’enregistrement. ¦ Ο τόπος τοποθετείται στον χάρτη κατά την αποθήκευση. ¦ Мястото се поставя на картата при запазване.
-Écris une date (12 mai 1885). ¦ Γράψε μια ημερομηνία (12 Μαΐου 1885). ¦ Напиши дата (12 май 1885).
+Écris une date (12 mai 1885). ¦ Γράψε μια ημερομηνία (12 mai 1885). ¦ Напиши дата (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Καιρός του παρελθόντος: δεν είναι εγκατεστημένος στην εφαρμογή. ¦ Минало време: не е инсталирано в приложението.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Χρειάζονται η ακριβής ημέρα και ένας τόπος τοποθετημένος στον χάρτη. ¦ Нужни са точният ден и място, поставено на картата.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Καιρός του παρελθόντος: τα δεδομένα δεν είναι εγκατεστημένα (Ρυθμίσεις → 🌦 Καιρός του παρελθόντος). ¦ Минало време: данните не са инсталирани (Настройки → 🌦 Минало време).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Δέξου μια γιορτή («την επομένη του Αγίου Μαρτίνου 1750», «Πάσχα 1802»): υπολογίζεται η πραγματική ημερομηνία ¦ 🎉 Приеми празник („денят след Св. Мартин 1750“, „Великден 1802“): истинската дата се изчислява
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Ρωμαϊκοί αριθμοί («XIV Μαΐου MDCCL»): κατανοούνται κατά την πληκτρολόγηση και εμφανίζονται ¦ 🔢 Римски цифри („XIV май MDCCL“): разбират се при въвеждане и се показват
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Ρωμαϊκοί αριθμοί: το «XIV» κατανοείται κατά την πληκτρολόγηση, εμφανίζεται ως «XIV (14)» ¦ 🔢 Римски цифри: „XIV“ се разбира при въвеждане, показва се „XIV (14)“
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Κατανόηση παλαιών διατυπώσεων («3 το απόγευμα», «την ώρα του Angelus», «τα μεσάνυχτα»): γράφονται όπως είναι και η ώρα συμπληρώνεται μόνη της ¦ 🔔 Разбиране на стари изрази („3 часа след обяд“, „при Ангелус“, „в полунощ“): записани както са, часът се попълва сам
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Κατανόηση παλαιών διατυπώσεων («3 heures de relevée», «à l’Angélus», «à minuit»): γράφονται όπως είναι και η ώρα συμπληρώνεται μόνη της ¦ 🔔 Разбиране на стари изрази („3 heures de relevée“, „à l’Angélus“, „à minuit“): записани както са, часът се попълва сам
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Απόσπασμα βίντεο ή ήχου: αρχή και τέλος, γραμμένα στο «Γέμισμα» (το αρχείο μένει ολόκληρο) ¦ ✂ Откъс от видео или звук: начало и край, написани в „Запълни“ (файлът остава цял)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 γενιές: οι 8 «τομείς» (προπάπποι και προγιαγιάδες) ¦ 🌳 4 поколения: 8-те „четвъртини“ (прадядовци и прабаби)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Πληρότητα της καταγωγής του (ανά γενιά) ¦ 🧩 Пълнота на родословието (по поколения)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Διαβάζω {i} από {n}… ¦ Чета {i} от {
 du ¦ από ¦ от
 Rien trouvé pour ces critères. ¦ Δεν βρέθηκε τίποτα για αυτά τα κριτήρια. ¦ Нищо не е намерено по тези критерии.
 Dis ce qu’il te faut : ¦ Πες τι χρειάζεσαι: ¦ Кажи какво ти трябва:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ π.χ. θάνατοι στην Tulle από 1 έως 30 Ιουνίου 1980 · κάστρα σε απόσταση 4 km από το Brive ¦ напр. смъртите в Тюл от 1 до 30 юни 1980 · замъците на 4 км от Бриве
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ π.χ. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ напр. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Δεν κατάλαβα ποια λίστα: διάλεξέ την παρακάτω. ¦ Не разбрах кой списък: избери го по-долу.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Βάλε τις γραμμές που βρέθηκαν (με τα κριτήριά τους και την πηγή) στο καλάθι, ή σε μια έρευνα, στο Εργαστήριο… ¦ Постави намерените редове (с критериите и източника) в кошницата или в проучване, Работилницата…
 Tout prendre ¦ Πάρε τα όλα ¦ Вземи всичко

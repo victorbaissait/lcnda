@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Unvan, rütbe, görev
 # champs-plus-c
 vers 1910 ¦ yaklaşık 1910
 # champs-plus-i
-3 heures de relevée ¦ Öğleden sonra 3
+3 heures de relevée ¦ 3 heures de relevée
 fin ¦ son
 Complétude ¦ Tamamlanma
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Ağımdaki sunucu
 Mes clés ¦ Anahtarlarım
 🔬 Lecture approfondie ¦ 🔬 Derinlemesine okuma
 # idees36-a
-4 août 2027 ¦ 4 Ağustos 2027
-22 août 2027 ¦ 22 Ağustos 2027
+4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ içinde
 # inattendues-2a
@@ -2653,7 +2653,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ “{nm}” öğesini ⋯ menüsünde a�
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Eylem çubukları: gösterilen düğmeler, ⋯ menüsü ve sırası
 Dossiers des Trésors ¦ Hazineler klasörleri
 # blocs-communs
-7 mai 1925, an II… ¦ 7 Mayıs 1925, II. yıl…
+7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Bu tarihi anlamıyorum (örnekler: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Bir sayı, örneğin 12 ya da 12,5
 Modifier la ligne ¦ Satırı düzenle
@@ -2695,7 +2695,7 @@ Partie retirée ¦ Bölüm kaldırıldı
 Partie renommée ¦ Bölüm yeniden adlandırıldı
 Partie déplacée ¦ Bölüm taşındı
 Question : {s} ¦ Soru: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Tarihi yaz (örn. 7 Mayıs 1925, II. yıl).
+Écris la date (ex. 7 mai 1925, an II). ¦ Tarihi yaz (örn. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Ne olduğunu yaz.
 QUESTION ¦ SORU
 CE QUE JE SAIS ¦ BİLDİKLERİM
@@ -2774,7 +2774,7 @@ Lettre : champs gardés ¦ Mektup: tutulan alanlar
 {n} séance(s) ¦ {n} oturum
 En cours depuis {t} ¦ {t} süredir devam ediyor
 Démarrer ¦ Başlat
-1 h 30 ¦ 1 sa 30 dk
+1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ Kaydedilmiş oturum yok.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Kişi yok: iki ya da daha fazla ekle, bağlantıları veritabanında hesaplanır.
 {n} pas ¦ {n} adım
@@ -2846,7 +2846,7 @@ Note vocale retirée ¦ Sesli not silindi
 Branche : {s} ¦ Dal: {s}
 Écris la tâche. ¦ Görevi yaz.
 Tâche du {d} ajoutée (avec son rappel) ¦ {d} tarihli görev eklendi (hatırlatıcısıyla)
-Une durée : 45, 1 h 30 ou 1:30 ¦ Bir süre: 45, 1 sa 30 ya da 1:30
+Une durée : 45, 1 h 30 ou 1:30 ¦ Bir süre: 45, 1 h 30 ya da 1:30
 Carte mise dans « {c} » ¦ Harita “{c}” içine konuldu
 Carte de l’enquête ¦ İnceleme haritası
 Grille des sources ¦ Kaynak tablosu
@@ -3702,7 +3702,7 @@ Autres frais ¦ Diğer masraflar
 Par exemple 1,5 ¦ Örneğin 1,5
 Par exemple 12,50 ¦ Örneğin 12,50
 Séance du ¦ Oturum tarihi:
-Par exemple 1 h 30 ou 45 min ¦ Örneğin 1 sa 30 dk ya da 45 dk
+Par exemple 1 h 30 ou 45 min ¦ Örneğin 1 h 30 ya da 45 min
 Où (archives, site, registre) ¦ Nerede (arşiv, site, defter)
 Ce que j’ai cherché ¦ Ne aradım
 Pour la prochaine fois ¦ Bir dahaki sefere için
@@ -3714,7 +3714,7 @@ Une cote ¦ Bir belge no
 Une dépense ou du temps ¦ Bir masraf ya da zaman
 Une séance ¦ Bir oturum
 Une preuve contraire ¦ Bir karşıt kanıt
-Une durée, par exemple 1 h 30 ou 45 min ¦ Bir süre, örneğin 1 sa 30 dk ya da 45 dk
+Une durée, par exemple 1 h 30 ou 45 min ¦ Bir süre, örneğin 1 h 30 ya da 45 min
 Écris des heures ou un montant. ¦ Saat ya da bir tutar yaz.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Adım yok: daha önce yaptıklarını, tarih ve sonuçla not et.
 {n} étape(s) · {f} avec un résultat ¦ {n} adım · {f} sonuçlu

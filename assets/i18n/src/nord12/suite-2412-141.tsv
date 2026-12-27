@@ -1500,7 +1500,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Что сообщает файл сейчас ¦ Що зараз містить файл
 Date de prise ¦ Дата съёмки ¦ Дата зйомки
 Position GPS ¦ GPS-координаты ¦ GPS-позиція
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 июля 1954 10:30, май 1954, 1954… ¦ 14 липня 1954 10:30, травень 1954, 1954…
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Без координат записываются только название коммуны и страна. ¦ Без координат записуються лише назва громади і країна.
 vivant ou confidentiel ¦ живой или конфиденциально ¦ живий або конфіденційний
 Aucune personne reliée à ce média. ¦ К этому медиа не привязан ни один человек. ¦ Жодна людина не пов’язана з цим медіа.
@@ -1513,7 +1513,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Записать в файл ¦ Записати у файл
 date non comprise ¦ дата не распознана ¦ дату не розпізнано
 incomplète : seulement en XMP et IPTC ¦ неполная: только в XMP и IPTC ¦ неповна: лише в XMP і IPTC
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Дата не распознана: напиши, например, «14 июля 1954», «1954-07-14 10:30» или «1954». ¦ Дату не розпізнано: напиши, наприклад, «14 липня 1954», «1954-07-14 10:30» або «1954».
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Дата не распознана: напиши, например, «14 juillet 1954», «1954-07-14 10:30» или «1954». ¦ Дату не розпізнано: напиши, наприклад, «14 juillet 1954», «1954-07-14 10:30» або «1954».
 Date non comprise. ¦ Дата не распознана. ¦ Дату не розпізнано.
 Coche au moins une information à écrire. ¦ Отметь хотя бы одно сведение для записи. ¦ Познач принаймні одну дані для запису.
 Infos écrites dans le fichier ¦ Сведения записаны в файл ¦ Дані записано у файл

@@ -1171,8 +1171,8 @@ Oublier ¦ Unohda ¦ Elfelejtés
 environ {y} ans ¦ noin {y} vuotta ¦ kb. {y} év
 {y} ans, {m} mois, {d} jours ¦ {y} vuotta, {m} kuukautta, {d} päivää ¦ {y} év, {m} hónap, {d} nap
 Âge rapide ¦ Pikaikä ¦ Gyors életkor
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Pikaikä: kahden päivämäärän välillä (”noin 1870” mukaan lukien) ¦ Gyors életkor: két dátum között („1870 körül” is megadható)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Muodot: 12/03/1872, 1872-03-12, 1872, noin 1870. ¦ Formátumok: 1872. 03. 12., 1872-03-12, 1872, 1870 körül.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Pikaikä: kahden päivämäärän välillä (”vers 1870” mukaan lukien) ¦ Gyors életkor: két dátum között („vers 1870” is megadható)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Muodot: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formátumok: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Näytön suurennuslasi ¦ Képernyőnagyító
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Suurennuslasi: suurentaa hiiren alla olevan (Esc poistuaksesi) ¦ Nagyító: nagyítja az egér alatti részt (Esc a kilépéshez)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Asiakirjan tai pienen päivämäärän lukemiseen. Esc poistuaksesi. ¦ Anyakönyvi bejegyzés vagy kis dátum olvasásához. Esc a kilépéshez.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Päivämäärän kanssa (missä ja milloin) ¦ D�
 Le lieu seul ¦ Pelkkä paikka ¦ Csak a hely
 Le lieu et la date ¦ Paikka ja päivämäärä ¦ A hely és a dátum
 Sorte de date ¦ Päivämäärän laji ¦ Dátum típusa
-Une date (12 mai 1885, vers 1850…) ¦ Päivämäärä (12. toukokuuta 1885, noin 1850…) ¦ Egy dátum (1885. május 12., 1850 körül…)
+Une date (12 mai 1885, vers 1850…) ¦ Päivämäärä (12 mai 1885, vers 1850…) ¦ Egy dátum (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Vuosia tai vuosisata (1750–1780, 1700-luku) ¦ Évek vagy egy évszázad (1750–1780, XVIII. sz.)
 Un autre calendrier, converti (républicain, julien) ¦ Toinen kalenteri, muunnettu (vallankumouskalenteri, juliaaninen) ¦ Másik naptár, átváltva (republikánus, julián)
 Comment les ajouter ? ¦ Miten ne lisätään? ¦ Hogyan adhatók hozzá?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Sijoitetaan karttaan automaa
 Médias et fichiers ¦ Media ja tiedostot ¦ Média és fájlok
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Kuvat, videot, äänet, PDF:t, taulukot: lisätään, valitaan sovelluksesta tai tallennetaan mikrofonilla ¦ Fényképek, videók, hangok, PDF-ek, táblázatok: hozzáadva, az alkalmazásból kiválasztva vagy mikrofonnal rögzítve
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Kertomus, litterointi, muistot … yksinkertainen tai muotoiltu ¦ Egy történet, átirat, emlékek… egyszerű vagy formázott
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12. toukokuuta 1885, noin 1850, 1700-luku, 12. brumaire vuosi III… ¦ 1885. május 12., 1850 körül, XVIII. század, III. évi brumaire 12…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Arkistosivu, artikkeli, tunniste toisella sivustolla… ¦ Egy levéltári oldal, egy cikk, azonosító egy másik weboldalon…
 Un site de généalogie, un catalogue… ¦ Sukututkimussivusto, luettelo… ¦ Egy genealógiai weboldal, egy katalógus…
 Adresse avec l’identifiant ¦ Osoite tunnisteella ¦ Cím az azonosítóval
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ on rastitettu (tai ”Kyllä”) ¦ be van jelölve
 ne vaut pas ¦ ei ole ¦ nem egyenlő
 jusqu’au {b} ¦ asti {b} ¦ {b}-ig
 Montrer la durée ¦ Näytä kesto ¦ Időtartam megjelenítése
-3 août 1914 ¦ 3. elokuuta 1914 ¦ 1914. augusztus 3.
-11 novembre 1918 ¦ 11. marraskuuta 1918 ¦ 1918. november 11.
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c}. vuosisata ({a}–{b}) ¦ {c}. század ({a}–{b})
 à partir de {a} ¦ alkaen {a} ¦ {a}-tól
 ou un siècle ¦ tai vuosisata ¦ vagy egy évszázad
-écris une date du calendrier républicain (12 brumaire an III) ¦ kirjoita vallankumouskalenterin päivämäärä (12 brumaire vuosi III) ¦ írj egy köztársasági naptári dátumot (12 brumaire III. év)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ kirjoita päivä, kuukausi ja vuosi (12/03/1582, 12. maaliskuuta 1582) ¦ írd be a napot, a hónapot és az évet (1582. 03. 12., 1582. március 12.)
+écris une date du calendrier républicain (12 brumaire an III) ¦ kirjoita vallankumouskalenterin päivämäärä (12 brumaire an III) ¦ írj egy köztársasági naptári dátumot (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ kirjoita päivä, kuukausi ja vuosi (12/03/1582, 12 mars 1582) ¦ írd be a napot, a hónapot és az évet (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ kalenterimuunnin ei ole ladattu ¦ a naptárátalakító nincs betöltve
 Calendrier proposé ¦ Ehdotettu kalenteri ¦ Javasolt naptár
-12 brumaire an III ¦ 12 brumaire vuosi III ¦ 12 brumaire III. év
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Summan vuosi ¦ Az összeg éve
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Ajanjakso alkaen… asti… ¦ Időszak: tól… ig…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ 3. elokuuta 1914 – 11. marraskuuta 1918: kesto lasketaan itsestään ¦ 1914. augusztus 3-tól 1918. november 11-ig: az időtartam magától kiszámítódik
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Kellonaika: syntymä klo 14.30, tapaaminen… ¦ Egy időpont: születés 14 óra 30-kor, találkozó…
 Années ou siècle ¦ Vuodet tai vuosisata ¦ Évek vagy évszázad
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Vuosien 1750 ja 1780 välillä tai ”1700-luku” ¦ 1750 és 1780 között, vagy „XVIII. század”
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Vuosien 1750 ja 1780 välillä tai ”XVIIIe siècle” ¦ 1750 és 1780 között, vagy „XVIIIe siècle”
 Date d’un autre calendrier ¦ Päivämäärä toisesta kalenterista ¦ Dátum másik naptárból
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Vallankumouskalenteri (12 brumaire vuosi III) tai juliaaninen, muunnetaan itsestään nykyiseksi päivämääräksi ¦ Köztársasági (12 brumaire III. év) vagy julián, magától átalakul mai dátummá
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Vallankumouskalenteri (12 brumaire an III) tai juliaaninen, muunnetaan itsestään nykyiseksi päivämääräksi ¦ Köztársasági (12 brumaire an III) vagy julián, magától átalakul mai dátummá
 Montant ancien ¦ Vanha rahasumma ¦ Régi pénzösszeg
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 francs… ja mitä se olisi arvoltaan nyt ¦ 12 livres 10 sous, 300 francs… és mennyit érne ma
 Mesure ancienne ¦ Vanha mitta ¦ Régi mérték
@@ -1555,7 +1555,7 @@ Texte court ¦ Lyhyt teksti ¦ Rövid szöveg
 Texte long ¦ Pitkä teksti ¦ Hosszú szöveg
 Un nom, une cote, un titre… ¦ Nimi, signum, otsikko… ¦ Egy név, egy jelzet, egy cím…
 Un récit, une transcription, des souvenirs… ¦ Kertomus, litterointi, muistot… ¦ Egy elbeszélés, egy átirat, emlékek…
-12 mai 1885, vers 1850… ¦ 12. toukokuuta 1885, noin 1850… ¦ 1885. május 12., kb. 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Summa, pinta-ala, lasten määrä… ¦ Egy összeg, egy terület, egy gyermekszám…
 # champs-plus-2
 une fiche de la base ¦ kortti tietokannasta ¦ egy adatbázisbeli adatlap
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ noin {y} ({a} tai {b}) ¦ kb. {y} ({a} vagy {b})
 {age} le {d} ¦ {age} päivänä {d} ¦ {age} ekkor: {d}
 naissance déduite : {b} ¦ päätelty syntymä: {b} ¦ levezetett születés: {b}
 À la date du (acte, recensement, décès…) ¦ Päivänä (asiakirja, väestölaskenta, kuolema…) ¦ Ekkori dátum (bejegyzés, népszámlálás, halál…)
-12 mai 1885 ¦ 12. toukokuuta 1885 ¦ 1885. május 12.
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ pisin: {n} cM ¦ leghosszabb: {n} cM
 avec {n} ¦ {n} kanssa ¦ {n}-vel
 parenté probable : {r} ¦ todennäköinen sukulaisuus: {r} ¦ valószínű rokonság: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Lasketut kentät (jos mitään ei o
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Päivämäärälle ja paikalle: sää, maailmassa tapahtunut, kuu, juhlat, väkiluku sovelluksen tietojen mukaan ¦ Egy dátumhoz és helyhez: az időjárás, a világban zajló események, a hold, az ünnepek, a népesség, az alkalmazás adataiból
 Ce qui est montré ¦ Mitä näytetään ¦ Ami megjelenik
 Le lieu est placé sur la carte à l’enregistrement. ¦ Paikka merkitään karttaan tallennettaessa. ¦ A hely mentéskor kerül a térképre.
-Écris une date (12 mai 1885). ¦ Kirjoita päivämäärä (12. toukokuuta 1885). ¦ Írj be egy dátumot (1885. május 12.).
+Écris une date (12 mai 1885). ¦ Kirjoita päivämäärä (12 mai 1885). ¦ Írj be egy dátumot (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Menneen ajan sää: ei asennettu sovellukseen. ¦ Régi időjárás: nincs telepítve az alkalmazásba.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Tarvitaan tarkka päivä ja kartalle merkitty paikka. ¦ Pontos nap és a térképen elhelyezett hely szükséges.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Menneen ajan sää: tietoja ei ole asennettu (Asetukset → 🌦 Menneen ajan sää). ¦ Régi időjárás: az adatok nincsenek telepítve (Beállítások → 🌦 Régi időjárás).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Hyväksy juhlapäivä (”Martinin päivän jälkeinen päivä 1750”, ”Pääsiäinen 1802”): todellinen päivämäärä lasketaan ¦ 🎉 Ünnep elfogadása („Szent Márton napja utáni nap 1750”, „Húsvét 1802”): a valódi dátum kiszámításra kerül
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Roomalaiset numerot (”XIV toukokuuta MDCCL”): ymmärretään kirjoitettaessa ja näytetään ¦ 🔢 Római számok („XIV május MDCCL”): beíráskor értelmezve és megjelenítve
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Roomalaiset numerot: ”XIV” ymmärretään kirjoitettaessa, näytetään ”XIV (14)” ¦ 🔢 Római számok: a beírt „XIV” értelmezve, „XIV (14)” alakban megjelenítve
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Vanhojen ilmausten ymmärtäminen (”kello 15 iltapäivällä”, ”Angeluksen aikaan”, ”keskiyöllä”): kirjoitettuna sellaisenaan, aika täyttyy itsestään ¦ 🔔 Régi fordulatok értelmezése („délután 3 óra”, „Angelus-kor”, „éjfélkor”): ahogy le van írva, az idő magától kitöltődik
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Vanhojen ilmausten ymmärtäminen (”3 heures de relevée”, ”à l’Angélus”, ”à minuit”): kirjoitettuna sellaisenaan, aika täyttyy itsestään ¦ 🔔 Régi fordulatok értelmezése („3 heures de relevée”, „à l’Angélus”, „à minuit”): ahogy le van írva, az idő magától kitöltődik
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Ote videosta tai äänestä: alku ja loppu, kirjoitettuna kohtaan ”Täytä” (tiedosto säilyy kokonaisena) ¦ ✂ Videó vagy hang kivágása: kezdet és vég, a „Kitöltés” mezőbe írva (a fájl egész marad)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 sukupolvea: 8 ”kvarteria” (isoisovanhemmat) ¦ 🌳 4 nemzedék: a 8 „negyed” (dédszülők)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Hänen esivanhemmuutensa täydellisyys (sukupolvittain) ¦ 🧩 Felmenősorának teljessége (nemzedékenként)
@@ -3401,7 +3401,7 @@ Je lis {i} sur {n}… ¦ Luen {i} / {n}… ¦ {i}/{n} olvasása…
 du ¦ alkaen ¦ -tól
 Rien trouvé pour ces critères. ¦ Ei tuloksia näillä hakuehdoilla. ¦ Nincs találat ezekre a feltételekre.
 Dis ce qu’il te faut : ¦ Kerro, mitä tarvitset: ¦ Mondd meg, mire van szükséged:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ esim. kuolemat Tullessa 1.–30.6.1980 · linnat 4 km:n päässä Brivestä ¦ pl. Tulle-ben 1980. június 1–30. közötti halálozások · Brive-tól 4 km-re lévő kastélyok
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ esim. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ pl. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ En ymmärtänyt, mikä luettelo: valitse se alta. ¦ Nem értettem, melyik listáról van szó: válaszd ki lent.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Laita löydetyt rivit (hakuehtoineen ja lähteineen) koriin tai tutkimukseen, työpajaan… ¦ A talált sorok (feltételeikkel és forrásukkal) elhelyezése a kosárba, vagy nyomozásba, Műhelybe…
 Tout prendre ¦ Ota kaikki ¦ Mindent vesz

@@ -420,7 +420,7 @@ Des virgules entre les mots. ¦ Слова через запятую. ¦ Ком�
 Années montrées avant et après les actes ¦ Годы, показанные до и после записей ¦ Роки, показані до й після записів
 Jusqu’à quel âge il faut l’accord des parents ¦ До какого возраста нужно согласие родителей ¦ До якого віку потрібна згода батьків
 ＋ Une époque ¦ ＋ Период ¦ ＋ Один період
-Ex. 21 mars 1804 ¦ Напр. 21 марта 1804 ¦ Напр. 21 березня 1804
+Ex. 21 mars 1804 ¦ Напр. 21 mars 1804 ¦ Напр. 21 mars 1804
 Un fils ¦ Сын ¦ Син
 Cet âge est ¦ Этот возраст — ¦ Цей вік —
 une loi, partout la même ¦ закон, везде один и тот же ¦ закон, однаковий скрізь
@@ -439,7 +439,7 @@ Autour de {nom} ¦ Вокруг {nom} ¦ Навколо {nom}
 Aucun parent ni grand-parent dans l’arbre. ¦ В дереве нет ни родителей, ни дедушек и бабушек. ¦ Ні батьків, ні дідів чи бабок у дереві немає.
 Les morts que tes actes encadrent déjà ¦ Смерти, которые твои записи уже сужают ¦ Смерті, які твої записи вже обмежують
 Les personnes sans date de décès : le dernier acte où elles vivent, le premier où elles sont mortes. ¦ Люди без даты смерти: последняя запись, где они живы, первая, где они умерли. ¦ Особи без дати смерті: останній запис, де вони живі, перший, де вони мертві.
-Ex. 28 juin 1824 ¦ Напр. 28 июня 1824 ¦ Напр. 28 червня 1824
+Ex. 28 juin 1824 ¦ Напр. 28 juin 1824 ¦ Напр. 28 juin 1824
 Rien d’écrit ¦ Ничего не записано ¦ Нічого не записано
 Un nom, ou une fiche ¦ Имя или карточка ¦ Ім’я або картка
 D’où vient cette ligne ¦ Откуда эта строка ¦ Звідки цей рядок
@@ -1119,7 +1119,7 @@ pièces annexes naissance notoriété consentement bans greffe ¦ приложе
 Commune de naissance écrite ¦ Записанное место рождения ¦ Місце народження записано
 Ex. La Vergne ¦ Например, La Vergne ¦ Напр. La Vergne
 Jour de naissance écrit ¦ Записанный день рождения ¦ День народження записано
-Ex. 3 mai 1802 ¦ Например, 3 мая 1802 ¦ Напр. 3 травня 1802
+Ex. 3 mai 1802 ¦ Например, 3 mai 1802 ¦ Напр. 3 mai 1802
 Ou son année de naissance ¦ Или год рождения этого человека ¦ Або рік його народження
 Ex. sa mère et son grand-père paternel ¦ Например, мать и дед по отцу ¦ Напр. його мати і його дід по батьківській лінії
 Date de son décès ¦ Дата смерти этого человека ¦ Дата його смерті
@@ -2225,7 +2225,7 @@ une seule page donne toute la fratrie, avec métiers et adresses ¦ одна с�
 il faut avoir trouvé le registre, rarement en ligne ¦ надо найти книгу, редко онлайн ¦ треба знайти реєстр, рідко онлайн
 déclaration succession héritiers parts fraction usufruit revenu mutation décès série 3 Q ¦ декларация наследство наследники доли дробь пользование доход переход смерть серия 3 Q ¦ заява спадщина спадкоємці частки дріб користування дохід перехід смерть серія 3 Q
 Date de la déclaration ¦ Дата декларации ¦ Дата заяви
-Ex. 9 janvier 1824 ¦ Напр. 9 января 1824 ¦ Напр. 9 січня 1824
+Ex. 9 janvier 1824 ¦ Напр. 9 janvier 1824 ¦ Напр. 9 janvier 1824
 Qui est venu déclarer ¦ Кто пришёл заявить ¦ Хто прийшов заявити
 Les héritiers nommés ¦ Названные наследники ¦ Названі спадкоємці
 ＋ Un héritier ¦ ＋ Наследник ¦ ＋ Спадкоємець
@@ -2549,7 +2549,7 @@ Cette table est masquée dans tes réglages ¦ Эта таблица скрыт�
 Elle est lue quand même. ¦ Её всё равно читают. ¦ Її все одно читають.
 Recopie une ligne ¦ Перепиши строку ¦ Перепиши рядок
 Les noms et la date : c’est la date qui fait parler la table. ¦ Имена и дата: именно дата заставляет таблицу говорить. ¦ Імена та дата: дата робить таблицю промовистою.
-Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Пиши как «14 января 1812». Дата Революции тоже читается. ¦ Запиши як «14 січня 1812». Дату революції теж можна прочитати.
+Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Пиши как «14 janvier 1812». Дата Революции тоже читается. ¦ Запиши як «14 janvier 1812». Дату революції теж можна прочитати.
 Avant 1791, les registres ont d’autres noms ¦ До 1791 года книги носят другие названия ¦ До 1791 реєстри мають інші назви
 Contrôle des actes, insinuation, centième denier. ¦ Контроль актов, инсинуация, centième denier. ¦ Contrôle des actes, insinuation, centième denier.
 {x}, le {d} ¦ {x}, {d} ¦ {x}, {d}
@@ -2639,12 +2639,12 @@ table contrats de mariage testaments donations vendeurs acquéreurs partages bau
 Quelle table ? ¦ Какая таблица? ¦ Яка таблиця?
 Les lignes recopiées ¦ Скопированные строки ¦ Переписані рядки
 La date écrite sur la ligne ¦ Дата, записанная в строке ¦ Дата, записана в рядку
-Ex. 14 janvier 1812 ¦ Напр. 14 января 1812 ¦ Напр. 14 січня 1812
+Ex. 14 janvier 1812 ¦ Напр. 14 janvier 1812 ¦ Напр. 14 janvier 1812
 Ex. Jean, Marie et Anne Mazaud ¦ Напр. Jean, Marie и Anne Mazaud ¦ Напр. Jean, Marie і Anne Mazaud
 Ex. Mᵉ Valombre ¦ Напр. Mᵉ Valombre ¦ Напр. Mᵉ Valombre
 Enfants nommés ¦ Названные дети ¦ Названі діти
 Ou colle plusieurs lignes ¦ Или вставь несколько строк ¦ Або встав кілька рядків
-Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14 января 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14 січня 1812
+Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812
 Une ligne du registre par ligne, des points-virgules entre les noms, le notaire et la date. ¦ Одна строка реестра на строку, точки с запятой между именами, нотариусом и датой. ¦ Один рядок реєстру на рядок, крапки з комою між іменами, нотаріусом і датою.
 Lacombe Jeanne ¦ Lacombe Jeanne ¦ Lacombe Jeanne
 Mᵉ Valombre ¦ Mᵉ Valombre ¦ Mᵉ Valombre
@@ -2803,7 +2803,7 @@ souvent la seule trace d’un acte perdu ¦ часто единственный 
 contrôle des actes insinuation centième denier série C tribunal bailliage sénéchaussée ancien régime ¦ контроль актов инсинуация centième denier серия C суд бальяж сенешальство старый режим ¦ contrôle des actes insinuation centième denier серія C трибунал bailliage sénéchaussée старий режим
 Quel registre ? ¦ Какой регистр? ¦ Який реєстр?
 Jour écrit sur la ligne ¦ День, написанный в строке ¦ День, записаний у рядку
-Ex. 8 mai ¦ Напр. 8 мая ¦ Напр. 8 травня
+Ex. 8 mai ¦ Напр. 8 mai ¦ Напр. 8 mai
 Qui paie ¦ Кто платит ¦ Хто платить
 Qui a écrit ou donné ¦ Кто написал или подарил ¦ Хто написав або дав
 Ex. Durand Jean ¦ Напр. Durand Jean ¦ Напр. Durand Jean
@@ -2924,16 +2924,16 @@ Au bas d’un acte de notaire, la petite ligne donne la date, le bureau et la pa
 un résumé de l’acte existe, même si l’original a disparu ¦ существует краткое изложение акта, даже если подлинник пропал ¦ резюме акта існує, навіть якщо оригінал зник
 écriture minuscule, souvent abrégée ¦ очень мелкое письмо, часто сокращённое ¦ дрібний почерк, часто скорочений
 enregistré folio case receveur quittance notaire acte perdu série Q ¦ зарегистрировано фолио клетка получатель квитанция нотариус утраченный акт серия Q ¦ зареєстровано фоліо клітинка одержувач квитанція нотаріус загублений акт серія Q
-Ex. 3 mai 1824 ¦ Напр. 3 мая 1824 ¦ Напр. 3 травня 1824
+Ex. 3 mai 1824 ¦ Напр. 3 mai 1824 ¦ Напр. 3 mai 1824
 Mort du testateur le ¦ Смерть завещателя ¦ Смерть заповідача
-Ex. 12 mai 1824 ¦ Напр. 12 мая 1824 ¦ Напр. 12 травня 1824
+Ex. 12 mai 1824 ¦ Напр. 12 mai 1824 ¦ Напр. 12 mai 1824
 Bureau de ¦ Контора в ¦ Контора в
 Ex. cinq francs ¦ Напр. пять франков ¦ Напр. п'ять франків
 Deux droits payés, et pas un seul ¦ Две уплаченные пошлины, а не одна ¦ Сплачено два збори, а не один
 Le notaire habite ¦ Нотариус живёт в ¦ Нотаріус мешкає в
 Prix écrit dans l’acte, en francs ¦ Цена, написанная в акте, во франках ¦ Ціна, записана в акті, у франках
 Ou la petite ligne telle qu’elle est écrite ¦ Или маленькая строка как она написана ¦ Або маленький рядок, як він записаний
-Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Зарегистрировано в Villeneuve 12 мая 1824 fo 32 case 4, получено пять франков ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
+Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
 Au bas de l’acte ¦ Внизу акта ¦ Унизу акта
 {q}, devant {n}, {d}… Enregistré à {b} le {e}, folio {f}, case {c}. Reçu {r}. Signé : le receveur. ¦ {q}, перед {n}, {d}… Зарегистрировано в {b} {e}, фолио {f}, клетка {c}. Получено {r}. Подписано: получатель. ¦ {q}, перед {n}, {d}… Зареєстровано в {b} {e}, фоліо {f}, клітинка {c}. Отримано {r}. Підписав: одержувач.
 Recopie la petite ligne ¦ Перепиши маленькую строку ¦ Перепиши маленький рядок
@@ -2953,7 +2953,7 @@ Le résumé au bureau de {b} ¦ Краткое изложение в конто�
 Registre des actes de notaires, série 3 Q. ¦ Регистр нотариальных актов, серия 3 Q. ¦ Реєстр нотаріальних актів, серія 3 Q.
 Enregistrement de l’acte ¦ Регистрация акта ¦ Реєстрація акта
 Date de l’acte illisible ¦ Дата акта нечитаема ¦ Дата акта нечитабельна
-Écris-la comme « 12 mai 1824 ». ¦ Запиши как «12 мая 1824». ¦ Запиши її як «12 травня 1824».
+Écris-la comme « 12 mai 1824 ». ¦ Запиши как «12 mai 1824». ¦ Запиши її як «12 mai 1824».
 Date d’enregistrement illisible ¦ Дата регистрации нечитаема ¦ Дата реєстрації нечитабельна
 Avant 1791 : le contrôle des actes ¦ До 1791: контроль актов ¦ До 1791: контроль актів
 L’enregistrement commence en 1791. ¦ Регистрация начинается в 1791 году. ¦ Реєстрація починається в 1791.
