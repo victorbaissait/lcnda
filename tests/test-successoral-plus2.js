@@ -510,7 +510,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await pg.evaluate(() => document.querySelectorAll('#sp2-reglages details').forEach(d => { d.open = true; })); await pg.locator('#sp2-reglages').scrollIntoViewIfNeeded(); await shot(pg, 'reglages-1440');
                 await pg.check('#sp2-reglages input[name="sp2-set-calls_place"][value="heirs"]'); await pg.waitForFunction(() => /Réglage enregistré/.test(document.querySelector('.toast-region')?.textContent || ''));
                 assert.equal((await get('p2_settings')).p2.calls_place, 'heirs');
-                await pg.locator('.toast-region button:has-text("Annuler")').last().click(); await pg.waitForTimeout(700); assert.equal((await get('p2_settings')).p2.calls_place, 'tab', '↶ Annuler');
+                await pg.locator('.toast-region button:has-text("Annuler")').last().click(); let place = ''; for (let i = 0; i < 60 && place !== 'tab'; i++) { await pg.waitForTimeout(250); place = (await get('p2_settings')).p2.calls_place; } assert.equal(place, 'tab', '↶ Annuler');
                 assert.equal(await xss(pg), undefined); assert.deepEqual(errs, []); await ctx.close();
             });
         } finally { await browser.close(); }

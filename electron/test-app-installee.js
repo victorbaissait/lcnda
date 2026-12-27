@@ -7,18 +7,27 @@
  *  1re ouverture : le premier écran, la base d'exemple, une fiche et ses images, tous les onglets, le chiffrement (mot de passe
  *                  de secours), une copie de sécurité, puis la fenêtre fermée : le programme et son PHP s'arrêtent ;
  *  2e ouverture  : la même base, le même carnet, le même mot de passe.
+ * Mettre à jour une app déjà installée, en deux temps (le même DOSSIER=<dossier des données>, gardé entre les deux ; DOSSIER=habituel :
+ * celui de tout le monde, sans rien dire à l'app — seulement sur une machine d'essai, il n'est jamais effacé) :
+ *     node electron/test-app-installee.js <ancienne app> <nom> avant   → la base d'exemple, une personne de plus, le thème sombre, une copie
+ *     node electron/test-app-installee.js <nouvelle app> <nom> apres   → tout y est, les onglets s'ouvrent, l'ancienne copie se remet
+ *     node electron/test-app-installee.js <l'app d'après> <nom> rouvre → le carnet confidentiel se relit encore (sur un Mac, la clé est au trousseau)
  * IMAGES=<dossier> : où ranger les images ; JOURNAL=1 : elles sont aussi écrites dans le journal (lignes « IMG <nom> … », base64).
  * GARDER=1 : le dossier d'essai reste ; ARGUMENTS="…" : ajoutés au lancement ; SANS_PHP=1 : ne cherche pas de PHP oublié (d'autres essais tournent sur la machine).
  */
 const {spawn, execFileSync} = require('node:child_process'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const PROG = process.argv[2], NOM = process.argv[3] || process.platform, PORT = 9377, WIN = process.platform === 'win32', MAC = process.platform === 'darwin';
 if (!PROG || !fs.existsSync(PROG)) { console.log('Programme introuvable : ' + PROG); process.exit(2); }
-const U = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-essai-')), IMG = process.env.IMAGES || path.join(os.tmpdir(), 'lcnda-essai-images'); fs.mkdirSync(IMG, {recursive: true});
+const TEMPS = process.argv[4] || '', HABITUEL = process.env.DOSSIER === 'habituel';
+const U = HABITUEL ? path.join(WIN ? process.env.APPDATA : MAC ? path.join(os.homedir(), 'Library', 'Application Support') : process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'CarnetNumeriqueAncetres')
+    : process.env.DOSSIER ? path.resolve(process.env.DOSSIER) : fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-essai-'));
+if (HABITUEL && !process.env.CI) { console.log('DOSSIER=habituel : seulement sur une machine d’essai (CI=1), jamais sur l’ordinateur de quelqu’un.'); process.exit(2); }
+fs.mkdirSync(U, {recursive: true}); const IMG = process.env.IMAGES || path.join(os.tmpdir(), 'lcnda-essai-images'); fs.mkdirSync(IMG, {recursive: true});
 const MOT = 'quatre bateaux dorment sous la neige', TEXTE = 'Il a neigé sur Montval, le grenier est fermé';
 const ONGLETS = ['personnes', 'animaux', 'suivi', 'documents', 'catalogue', 'successoral', 'graphiques', 'diagrammes', 'carte', 'listes', 'donnees', 'recueils', 'villages', 'depouillements', 'agenda', 'calendrier', 'chronologie', 'recherche', 'enquetes', 'fiches', 'paniers', 'adn', 'comparaison', 'jeu', 'tresors', 'musique', 'maintenance', 'dashboard'];
 const dors = ms => new Promise(r => setTimeout(r, ms));
 /** le dossier d'essai (≈ 650 Mo : deux bases, une copie, les réserves de Chromium) ne reste pas derrière */
-const range = () => { if (!process.env.GARDER) try { fs.rmSync(U, {recursive: true, force: true, maxRetries: 5, retryDelay: 500}); } catch { /* encore tenu par le système */ } };
+const range = () => { if (!process.env.GARDER && !HABITUEL && TEMPS !== 'avant') try { fs.rmSync(U, {recursive: true, force: true, maxRetries: 5, retryDelay: 500}); } catch { /* encore tenu par le système */ } };
 let ko = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) ko++; return !!c; };
 
 /** le fil avec une page (protocole de débogage de Chromium) */
@@ -27,7 +36,12 @@ async function fil(url) {
     await new Promise((r, x) => { ws.onopen = r; ws.onerror = () => x(new Error('page injoignable')); });
     ws.onmessage = e => { const m = JSON.parse(e.data); if (!m.id) { oreilles.forEach(f => f(m)); return; } const p = attente.get(m.id); attente.delete(m.id); if (m.error) p?.x(new Error(m.error.message)); else p?.r(m.result); };
     ws.onclose = () => { attente.forEach(p => p.x(new Error('page fermée'))); attente.clear(); };
-    const envoie = (method, params = {}) => new Promise((r, x) => { if (ws.readyState !== 1) { x(new Error('page fermée')); return; } attente.set(++n, {r, x}); ws.send(JSON.stringify({id: n, method, params})); });
+    // sans limite, une réponse qui ne vient pas laisserait l'essai muet : il dit ce qu'il attendait
+    const envoie = (method, params = {}, limite = 420000) => new Promise((r, x) => {
+        if (ws.readyState !== 1) { x(new Error('page fermée')); return; }
+        const id = ++n, t = setTimeout(() => { attente.delete(id); x(new Error(`pas de réponse après ${limite / 1000} s (${method})`)); }, limite), fini = f => v => { clearTimeout(t); f(v); };
+        attente.set(id, {r: fini(r), x: fini(x)}); ws.send(JSON.stringify({id, method, params}));
+    });
     /** joue une fonction dans la page, comme après un vrai geste */
     const dans = async (f, ...a) => {
         const r = await envoie('Runtime.evaluate', {expression: `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true, userGesture: true});
@@ -38,7 +52,8 @@ async function fil(url) {
         throw new Error(`rien après ${ms / 1000} s : ${quoi}${d}`);
     };
     const image = async nom => {
-        const {data} = await envoie('Page.captureScreenshot', {format: 'jpeg', quality: 55}); fs.writeFileSync(path.join(IMG, `${NOM}-${nom}.jpg`), Buffer.from(data, 'base64'));
+        let data; try { ({data} = await envoie('Page.captureScreenshot', {format: 'jpeg', quality: 55}, 60000)); } catch (e) { console.log(`  pas d'image « ${nom} » : ${e.message}`); return; }
+        fs.writeFileSync(path.join(IMG, `${NOM}-${nom}.jpg`), Buffer.from(data, 'base64'));
         if (process.env.JOURNAL === '1') for (let i = 0; i < data.length; i += 3000) console.log(`IMG ${NOM}-${nom} ${data.slice(i, i + 3000)}`);
     };
     return {envoie, dans, attends, image, ecoute: f => oreilles.push(f)};
@@ -62,7 +77,7 @@ function carnetDeBord(n, moi) {
 async function ouvre() {
     const t0 = Date.now(), dit = {texte: '', fini: null, err: []};
     const args = ['--remote-debugging-port=' + PORT, '--lang=fr', ...(MAC ? ['-AppleLanguages', '(fr)'] : []), ...(process.env.ARGUMENTS || '').split(' ').filter(Boolean)];
-    const app = spawn(PROG, args, {env: {...process.env, CARNET_USER_DATA_DIR: U, LANG: 'fr_FR.UTF-8', ELECTRON_ENABLE_LOGGING: '1'}, stdio: ['ignore', 'pipe', 'pipe']});
+    const app = spawn(PROG, args, {env: {...process.env, CARNET_USER_DATA_DIR: HABITUEL ? '' : U, LANG: 'fr_FR.UTF-8', ELECTRON_ENABLE_LOGGING: '1'}, stdio: ['ignore', 'pipe', 'pipe']});
     app.stdout.on('data', d => { dit.texte += d; }); app.stderr.on('data', d => { dit.texte += d; }); app.on('error', e => { dit.fini = e.message; }); app.on('exit', (c, s) => { dit.fini = c ?? s; });
     let c = null; while (!c && dit.fini === null && Date.now() - t0 < 300000) { await dors(400); c = (await pages()).find(x => x.type === 'page' && /^http:/.test(x.url)); }
     if (!c) {
@@ -111,29 +126,99 @@ const sansDessin = (p, liste) => p.dans(async liste => {
     return liste.filter(([x]) => manque.has(x));
 }, liste);
 
+/** du premier écran à la base d'exemple, ouverte et prête */
+async function exemple(o) {
+    const p = o.p; ok(await p.attends('le premier écran', 60000, () => !!document.querySelector('[data-pl-example]')), `première ouverture en ${o.secondes} s : le premier écran est là`); await dors(1200); await p.image('1-premier-ecran');
+    await p.dans(() => document.querySelector('[data-pl-example]').click()); await dors(1500);
+    o.dit.err = o.dit.err.filter(x => !x.startsWith('409 ')); /* « pas encore de généalogie » : une réponse, pas un défaut */ await p.attends('la base d’exemple', 180000, pret); await dors(4000); await p.dans(() => window.LCNDA_I18N?.lang !== 'fr' ? window.LCNDA_I18N.setLang('fr') : true);
+    const n = await combien(p); ok(n === 39, `la base d’exemple : ${n} personnes`); await plusTard(p);
+}
+const plusTard = async p => { await p.dans(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); [...document.querySelectorAll('button')].find(b => b.checkVisibility() && /^Plus tard$/.test(b.textContent.trim()))?.click(); }); await dors(800); };
+async function fiche(p) {
+    const v = await p.dans(async () => { await window.LCNDA_APP.openPersonById(10); await new Promise(r => setTimeout(r, 2500)); await window.LCNDA_SHEET_LAZY?.showAll?.(); await new Promise(r => setTimeout(r, 2500)); const l = [...document.querySelectorAll('#workspace img')].filter(i => i.checkVisibility() && i.getAttribute('src')); l.forEach(i => { i.loading = 'eager'; }); await new Promise(r => setTimeout(r, 1500)); const ici = l.filter(i => !/^https?:/.test(i.src) || i.src.startsWith(location.origin)); return {nom: window.LCNDA_APP.state.currentPerson?.person?.last_name, images: ici.length, dehors: l.length - ici.length, cassees: ici.filter(i => i.complete && !i.naturalWidth).map(i => i.src.slice(-60))}; });
+    ok(v.nom && v.images > 0 && !v.cassees.length, `une fiche et ses images (${v.nom} : ${v.images} images de l’app${v.dehors ? `, ${v.dehors} morceaux de carte` : ''}${v.cassees.length ? ' ; absentes : ' + v.cassees.slice(0, 4).join(' | ') : ''})`); await p.image('3-fiche');
+}
+async function onglets(o) {
+    const p = o.p, avant = o.dit.err.length, vides = [];
+    for (const m of ONGLETS) {
+        await p.dans(m => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = '#' + m; }, m); await dors(1100);
+        const vu = await p.attends(m, 20000, () => { const w = document.querySelector('#workspace'); return w.innerText.length >= 40 && {erreur: !!w.querySelector('.fatal, .ui-fail')}; }).catch(() => null); if (!vu || vu.erreur) vides.push(m);
+    }
+    ok(!vides.length, `${ONGLETS.length} onglets ouverts${vides.length ? ' ; vides ou en erreur : ' + vides.join(', ') : ''}`);
+    ok(o.dit.err.length === avant, `aucune erreur dans les onglets${o.dit.err.length > avant ? ' : ' + o.dit.err.slice(avant, avant + 5).join(' | ') : ''}`);
+}
+async function carnet(p) {
+    const c = await api(p, 'carnets_vie_write', {op: 'save', carnet: 'journal', kind: 'ent', title: 'Jour de neige', date: '2026-12-01', data: {text: TEXTE}}), s = await api(p, 'carnets_secours_write', {op: 'choisir', mot: MOT});
+    ok(!c.ERREUR && !s.ERREUR, `un carnet confidentiel et son mot de passe de secours (chiffrement)${c.ERREUR || s.ERREUR ? ' : ' + (c.ERREUR || s.ERREUR) : ''}`);
+    const l = JSON.stringify(await api(p, 'carnets_vie', null, {op: 'all', carnet: 'journal'})); ok(l.includes(TEXTE), 'le carnet se relit'); await cle(p);
+}
+const cle = async p => { const k = await api(p, 'mes_cles'); console.log(`  sa clé est gardée par ${k.protection === 'keychain' ? 'le trousseau de l’ordinateur' : k.protection === 'file' ? 'un fichier du dossier des données' : '? ' + JSON.stringify(k).slice(0, 120)}`); };
+/** une demande à un service public (la place d'une ville) : les certificats livrés avec PHP servent-ils ici ? À lire, jamais un échec : un site peut être en panne */
+const internet = async p => { const r = await api(p, 'diagram_haut_c', null, {what: 'village', insee: '87085'}); console.log(`  Internet depuis l'app : ${r.lat ? `${r.name}, ${r.lat} ; ${r.lon}` : r.ERREUR || r.message || JSON.stringify(r).slice(0, 160)}`); };
+/** tout ce que l'app sait de chaque personne : le même texte avant et après une mise à jour */
+const empreinte = p => p.dans(async () => {
+    const lis = (a, q) => window.LCNDA_APP.api(a, q), {people} = await lis('people', {limit: 500}), r = {}, ids = l => (l || []).map(y => y.id).sort((a, b) => a - b).join(',');
+    for (const x of people) {
+        const f = await lis('person', {id: x.id});
+        r[`${x.id} ${x.first_name} ${x.last_name}`] = [x.gender, x.living_status, x.occupation, (f.events || []).map(e => [e.id, e.event_type_id, e.date_text, e.year, e.place_id, e.description].join('·')).sort().join(' | '), ids(f.parents), ids(f.partners), ids(f.children), ids(f.siblings), ids(f.media), ids(f.sources), (f.notes || []).map(n => JSON.stringify(n.content ?? n.text ?? n.note ?? '')).join(' | ')].join(' ¦ ');
+    }
+    return r;
+});
+const ecarts = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]).map(k => `${k} : ${String(a[k]).slice(0, 160)} → ${String(b[k]).slice(0, 160)}`);
+const fichiers = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(f => f.isDirectory() ? fichiers(path.join(d, f.name)) : [path.join(d, f.name)]);
+/** une copie de la base, vraiment sur le disque (la sauvegarde automatique, elle, laisse la base d'exemple de côté) */
+async function sauvegarde(p) {
+    const b = await api(p, 'backup_sqlite', {dir: ''}), nom = (JSON.stringify(b).match(/genealogie-backup-[\w.-]+\.db/) || [])[0], f = nom && fichiers(U).find(x => path.basename(x) === nom);
+    ok(!!f && fs.statSync(f).size > 1e6, `une copie de sécurité${f ? ` : ${nom}, ${Math.round(fs.statSync(f).size / 1048576)} Mo` : ' : ' + JSON.stringify(b).slice(0, 200)}`); return nom;
+}
+/** chez quelqu'un qui a déjà une ancienne version */
+async function avantMaj() {
+    const o = await ouvre(), p = o.p;
+    try {
+        await exemple(o);
+        const a = await api(p, 'save_person', {first_name: 'Élodie', last_name: 'Grandval', gender: 'female', living_status: 'deceased'}); ok(!a.ERREUR, `une personne de plus${a.ERREUR ? ' : ' + a.ERREUR : ''}`);
+        await p.dans(() => { localStorage.setItem('genealogie-design', JSON.stringify({...window.LCNDA_APP.readDesignSettings(), preset: 'dark'})); window.LCNDA_APP.applyDesign(); }); await dors(4000);
+        const copie = await sauvegarde(p);
+        const e = await empreinte(p); ok(Object.keys(e).length === 40, `${Object.keys(e).length} personnes relues`); await p.image('ancienne-version');
+        fs.writeFileSync(path.join(U, 'avant.json'), JSON.stringify({e, copie, sombre: await p.dans(() => document.documentElement.dataset.theme)}));
+    } catch (e) { ok(false, 'ancienne version : ' + e.message); await p.image('echec').catch(() => {}); console.log('  son journal :\n' + carnetDeBord(20)); }
+    await ferme(o);
+}
+/** la nouvelle, installée par-dessus */
+async function apresMaj() {
+    const v = JSON.parse(fs.readFileSync(path.join(U, 'avant.json'), 'utf8')); let o = await ouvre(), p = o.p;
+    try {
+        await p.attends('la base', 300000, pret); await dors(3000); await p.image('apres-mise-a-jour'); await plusTard(p);
+        let d = ecarts(v.e, await empreinte(p)); ok(!d.length, `mise à jour, ouverte en ${o.secondes} s : les ${Object.keys(v.e).length} personnes, leurs dates, liens, photos et notes sont les mêmes${d.length ? ' ; changé : ' + d.slice(0, 3).join(' || ') : ''}`);
+        const s = await p.dans(() => document.documentElement.dataset.theme); ok(s === v.sombre && s === 'dark', `le thème choisi est gardé (${s})`);
+        const c = fichiers(U).filter(f => /genealogie-backup-.*-migration-v\d+-v\d+\.db$/.test(f)); ok(c.length > 0, `une copie de l'ancienne base a été faite avant de la mettre à jour (${c.map(f => path.basename(f)).join(', ') || 'aucune'})`);
+        await fiche(p); await onglets(o); await carnet(p);
+        const b = await api(p, 'autobackup_restore', {name: v.copie}); ok(!b.ERREUR, `la copie faite par l'ancienne version se remet${b.ERREUR ? ' : ' + b.ERREUR : ''}`);
+        await p.envoie('Page.reload'); await dors(2500); await p.attends('la base remise', 300000, pret); await dors(2500); d = ecarts(v.e, await empreinte(p)); ok(!d.length, `et tout y est encore${d.length ? ' ; changé : ' + d.slice(0, 3).join(' || ') : ''}`);
+        ok(!o.dit.err.length, `aucune erreur en tout${o.dit.err.length ? ' : ' + o.dit.err.slice(0, 5).join(' | ') : ''}`);
+    } catch (e) { ok(false, 'après la mise à jour : ' + e.message); await p.image('echec').catch(() => {}); console.log('  son journal :\n' + carnetDeBord(20)); }
+    await ferme(o);
+}
+/** la version suivante, sur le même dossier : ce qui est chiffré s'ouvre-t-il encore ? */
+async function rouvre() {
+    const o = await ouvre(), p = o.p;
+    try {
+        await p.attends('la base', 120000, pret); await cle(p); const l = JSON.stringify(await api(p, 'carnets_vie', null, {op: 'all', carnet: 'journal'})); ok(l.includes(TEXTE), `rouverte en ${o.secondes} s : le carnet confidentiel se relit${l.includes(TEXTE) ? '' : ' (' + l.slice(0, 200) + ')'}`); await p.image('rouverte');
+    } catch (e) { ok(false, 'rouverte : ' + e.message); await p.image('echec').catch(() => {}); console.log('  son journal :\n' + carnetDeBord(20)); }
+    await ferme(o);
+}
+const fin = () => { console.log(`  journal de l'app :\n${carnetDeBord(8, true)}`); console.log(ko ? `✗ ${NOM} : ${ko} étape(s) en échec` : `✓ ${NOM} : tout est bon`); range(); process.exit(ko ? 1 : 0); };
+
 (async () => {
     console.log(`— ${NOM} · ${process.platform}-${process.arch} ${os.release()} · ${path.basename(PROG)}`);
+    if (TEMPS) { await ({avant: avantMaj, apres: apresMaj, rouvre}[TEMPS])(); return fin(); }
     /* ═════ 1re ouverture ═════ */
     let o = await ouvre(), p = o.p;
     try {
-        ok(await p.attends('le premier écran', 60000, () => !!document.querySelector('[data-pl-example]')), `première ouverture en ${o.secondes} s : le premier écran est là`); await dors(1200); await p.image('1-premier-ecran');
-        await p.dans(() => document.querySelector('[data-pl-example]').click()); await dors(1500);
-        o.dit.err = o.dit.err.filter(x => !x.startsWith('409 ')); /* « pas encore de généalogie » : une réponse, pas un défaut */ await p.attends('la base d’exemple', 180000, pret); await dors(4000); await p.dans(() => window.LCNDA_I18N?.lang !== 'fr' ? window.LCNDA_I18N.setLang('fr') : true);
-        const n = await combien(p); ok(n === 39, `la base d’exemple : ${n} personnes`);
-        await p.dans(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); [...document.querySelectorAll('button')].find(b => b.checkVisibility() && /^Plus tard$/.test(b.textContent.trim()))?.click(); }); await dors(800); await p.image('2-tableau-de-bord');
-        const v = await p.dans(async () => { await window.LCNDA_APP.openPersonById(10); await new Promise(r => setTimeout(r, 2500)); await window.LCNDA_SHEET_LAZY?.showAll?.(); await new Promise(r => setTimeout(r, 2500)); const l = [...document.querySelectorAll('#workspace img')].filter(i => i.checkVisibility() && i.getAttribute('src')); l.forEach(i => { i.loading = 'eager'; }); await new Promise(r => setTimeout(r, 1500)); const ici = l.filter(i => !/^https?:/.test(i.src) || i.src.startsWith(location.origin)); return {nom: window.LCNDA_APP.state.currentPerson?.person?.last_name, images: ici.length, dehors: l.length - ici.length, cassees: ici.filter(i => i.complete && !i.naturalWidth).map(i => i.src.slice(-60))}; });
-        ok(v.nom && v.images > 0 && !v.cassees.length, `une fiche et ses images (${v.nom} : ${v.images} images de l’app${v.dehors ? `, ${v.dehors} morceaux de carte` : ''}${v.cassees.length ? ' ; absentes : ' + v.cassees.slice(0, 4).join(' | ') : ''})`); await p.image('3-fiche');
-        const avant = o.dit.err.length, vides = [];
-        for (const m of ONGLETS) {
-            await p.dans(m => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = '#' + m; }, m); await dors(1100);
-            const vu = await p.attends(m, 20000, () => { const w = document.querySelector('#workspace'); return w.innerText.length >= 40 && {erreur: !!w.querySelector('.fatal, .ui-fail')}; }).catch(() => null); if (!vu || vu.erreur) vides.push(m);
-        }
-        ok(!vides.length, `${ONGLETS.length} onglets ouverts${vides.length ? ' ; vides ou en erreur : ' + vides.join(', ') : ''}`);
-        ok(o.dit.err.length === avant, `aucune erreur dans les onglets${o.dit.err.length > avant ? ' : ' + o.dit.err.slice(avant, avant + 5).join(' | ') : ''}`);
+        await exemple(o); await p.image('2-tableau-de-bord'); await fiche(p); await onglets(o);
         const S = signes(), s0 = await sansDessin(p, S); if (S.length) ok(!s0.length, `les ${S.length} symboles et emojis de l'app ont un dessin ici${s0.length ? ' ; il en manque ' + s0.length + ' : ' + s0.map(([x, n]) => `${x} ${x.codePointAt(0).toString(16)} ×${n}`).join(', ') : ''}`);
-        const c = await api(p, 'carnets_vie_write', {op: 'save', carnet: 'journal', kind: 'ent', title: 'Jour de neige', date: '2026-12-01', data: {text: TEXTE}}), s = await api(p, 'carnets_secours_write', {op: 'choisir', mot: MOT});
-        ok(!c.ERREUR && !s.ERREUR, `un carnet confidentiel et son mot de passe de secours (chiffrement)${c.ERREUR || s.ERREUR ? ' : ' + (c.ERREUR || s.ERREUR) : ''}`);
-        const b = await api(p, 'autobackup_now', {}); ok(!b.ERREUR && b.ok !== false, `une copie de sécurité${b.ERREUR ? ' : ' + b.ERREUR : ''}`);
+        await carnet(p); await internet(p);
+        await sauvegarde(p);
         ok(!o.dit.err.length, `aucune erreur en tout${o.dit.err.length ? ' : ' + o.dit.err.slice(0, 5).join(' | ') : ''}`);
     } catch (e) { ok(false, 'première ouverture : ' + e.message); await p.image('echec').catch(() => {}); console.log('  son journal :\n' + carnetDeBord(20)); }
     await ferme(o);
@@ -148,6 +233,5 @@ const sansDessin = (p, liste) => p.dans(async liste => {
         ok(!o.dit.err.filter(x => !/carnets_secours_write/.test(x)).length, `aucune erreur${o.dit.err.length ? ' : ' + o.dit.err.slice(0, 5).join(' | ') : ''}`);
     } catch (e) { ok(false, 'deuxième ouverture : ' + e.message); await p.image('echec-2').catch(() => {}); console.log('  son journal :\n' + carnetDeBord(20)); }
     await ferme(o);
-    console.log(`  journal de l'app :\n${carnetDeBord(8, true)}`);
-    console.log(ko ? `✗ ${NOM} : ${ko} étape(s) en échec` : `✓ ${NOM} : tout est bon`); range(); process.exit(ko ? 1 : 0);
+    fin();
 })().catch(e => { console.log('✗ ' + NOM + ' : ' + e.message); range(); process.exit(1); });

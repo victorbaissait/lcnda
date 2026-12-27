@@ -231,13 +231,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {nom: Windows 2025, os: windows-2025, fichiers: '*-windows-x64*.exe'}
-          - {nom: Windows 2022, os: windows-2022, fichiers: '*-windows-x64*.exe'}
-          - {nom: Mac Apple récent, os: macos-26, fichiers: '*-mac-arm64.dmg'}
-          - {nom: Mac Apple plus ancien, os: macos-15, fichiers: '*-mac-arm64.dmg'}
-          - {nom: Mac Intel, os: macos-15-intel, fichiers: '*-mac-x64.dmg'}
-          - {nom: Linux x64, os: ubuntu-24.04, fichiers: '*-linux-amd64.deb *-linux-x86_64.AppImage'}
-          - {nom: Linux ARM, os: ubuntu-24.04-arm, fichiers: '*-linux-arm64.deb'}
+          - {nom: Windows 2025, os: windows-2025, fichiers: '*-windows-x64*.exe', ancien: '*-windows-x64.exe'}
+          - {nom: Windows 2022, os: windows-2022, fichiers: '*-windows-x64*.exe', ancien: '*-windows-x64.exe'}
+          - {nom: Mac Apple récent, os: macos-26, fichiers: '*-mac-arm64.dmg', ancien: '*-mac-arm64.dmg'}
+          - {nom: Mac Apple plus ancien, os: macos-15, fichiers: '*-mac-arm64.dmg', ancien: '*-mac-arm64.dmg'}
+          - {nom: Mac Intel, os: macos-15-intel, fichiers: '*-mac-x64.dmg', ancien: '*-mac-x64.dmg'}
+          - {nom: Linux x64, os: ubuntu-24.04, fichiers: '*-linux-amd64.deb *-linux-x86_64.AppImage', ancien: '*-linux-amd64.deb'}
+          - {nom: Linux ARM, os: ubuntu-24.04-arm, fichiers: '*-linux-arm64.deb', ancien: '*-linux-arm64.deb'}
     env:
       T: ${{ inputs.version || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
@@ -369,6 +369,77 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'Linux' && runner.arch == 'X64' }}
         shell: bash
         run: chmod +x essai/*.AppImage && xvfb-run -a -s "-screen 0 1440x960x24" node electron/test-app-installee.js "$(ls "$PWD"/essai/*.AppImage)" linux-appimage
+
+      # Ceux qui ont déjà l'app : la version publiée d'avant est installée et remplie, puis la nouvelle par-dessus, avec le dossier de
+      # données de tout le monde. Tout doit y être encore, l'ancienne copie doit se remettre
+      - name: Prendre la version d'avant
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          A=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name); echo "version d'avant : $A"
+          [ "$A" != "$T" ] || { echo "c'est la même : rien à essayer"; exit 0; }
+          gh release download "$A" --repo "${{ github.repository }}" --pattern '${{ matrix.ancien }}' --dir ancien && ls -la ancien && echo ANCIEN=1 >> "$GITHUB_ENV"
+
+      - name: Windows, installer la version d'avant
+        if: ${{ !cancelled() && env.ANCIEN == '1' && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath (Get-ChildItem ancien -Filter '*.exe').FullName -ArgumentList '/S'
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter 'LCNDA.exe').FullName; if (-not $exe) { throw 'LCNDA.exe introuvable' }
+          Write-Host "$exe : $((Get-Item $exe).VersionInfo.ProductVersion)"; "EXE_AVANT=$exe" >> $env:GITHUB_ENV
+      - name: Windows, remplir la version d'avant
+        if: ${{ !cancelled() && env.EXE_AVANT != '' }}
+        shell: bash
+        env: {DOSSIER: habituel}
+        run: node electron/test-app-installee.js "$EXE_AVANT" windows-maj avant
+      - name: Windows, installer la nouvelle par-dessus
+        if: ${{ !cancelled() && env.EXE_AVANT != '' }}
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath (Get-ChildItem essai -Filter '*-windows-x64.exe').FullName -ArgumentList '/S'
+          $exe = @((Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter 'LCNDA.exe').FullName); Write-Host "$exe : $((Get-Item $exe[0]).VersionInfo.ProductVersion)"
+          if ($exe.Count -ne 1) { throw "$($exe.Count) programmes au lieu d'un" }
+          "EXE_APRES=$($exe[0])" >> $env:GITHUB_ENV
+      - name: Windows, tout est encore là
+        if: ${{ !cancelled() && env.EXE_APRES != '' }}
+        shell: bash
+        env: {DOSSIER: habituel}
+        run: node electron/test-app-installee.js "$EXE_APRES" windows-maj apres
+
+      - name: Mac, la nouvelle version par-dessus celle d'avant
+        if: ${{ !cancelled() && env.ANCIEN == '1' && runner.os == 'macOS' }}
+        shell: bash
+        env: {DOSSIER: habituel}
+        run: |
+          P=/Applications/LCNDA.app
+          pose() { hdiutil attach -nobrowse -quiet -mountpoint /tmp/lcnda-maj "$1"; rm -rf $P; cp -R /tmp/lcnda-maj/LCNDA.app /Applications/; hdiutil detach -quiet /tmp/lcnda-maj; plutil -extract CFBundleShortVersionString raw $P/Contents/Info.plist; }
+          pose ancien/*.dmg; node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-maj-${{ runner.arch }}" avant
+          pose essai/*.dmg; node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-maj-${{ runner.arch }}" apres
+      # La clé des carnets confidentiels est au trousseau du Mac, qui reconnaît l'app à sa signature ; la nôtre (« maison ») change à chaque
+      # version : que voit-on à la mise à jour suivante ? Une image à regarder
+      - name: Mac, la version d'après (autre signature)
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        shell: bash
+        env: {DOSSIER: suite, GARDER: '1'}
+        run: |
+          P=/Applications/LCNDA.app
+          node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-suite-${{ runner.arch }}"
+          plutil -replace CFBundleShortVersionString -string 99.0.0 $P/Contents/Info.plist && codesign --force --deep --sign - $P 2>&1 | tail -1
+          (sleep 60; perl -e 'alarm 25; exec @ARGV' screencapture -x -t jpg trousseau.jpg) &
+          perl -e 'alarm 200; exec @ARGV' node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-suite-${{ runner.arch }}" rouvre || echo "pas ouverte (code $?)"
+          [ -s trousseau.jpg ] && sips -Z 1400 trousseau.jpg > /dev/null && base64 -i trousseau.jpg | tr -d '\n' | fold -w 3000 | sed 's/^/IMG mac-trousseau /'; echo
+
+      - name: Linux, la nouvelle version par-dessus celle d'avant
+        if: ${{ !cancelled() && env.ANCIEN == '1' && runner.os == 'Linux' }}
+        shell: bash
+        env: {DOSSIER: habituel}
+        run: |
+          essaie() { xvfb-run -a -s "-screen 0 1440x960x24" node electron/test-app-installee.js "$(readlink -f "$(which lcnda)")" "linux-maj-${{ runner.arch }}" $1; }
+          sudo apt-get remove -y "$(dpkg -S "$(readlink -f "$(which lcnda)")" | cut -d: -f1)" | tail -1
+          sudo apt-get install -y ./ancien/*.deb | tail -1; essaie avant
+          sudo apt-get install -y ./essai/*.deb | tail -2; essaie apres
 
   sums:
     name: Empreintes sha256
