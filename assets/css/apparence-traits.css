@@ -156,6 +156,7 @@
 :root.lc-frame .fan-generation > span, :root .fan-generation > span:is([data-lc-lines], [data-lc-lines] *) {border-right:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .diagram-person, :root .diagram-person:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .genogram-legend, :root .genogram-legend:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+:root.lc-frame .special-diagram.genogram .diagram-person.gender-unknown, :root .special-diagram.genogram .diagram-person.gender-unknown:is([data-lc-lines], [data-lc-lines] *) {border-color:transparent}
 :root.lc-frame .place-monograph-filter, :root .place-monograph-filter:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .place-monograph-filter input, :root .place-monograph-filter input:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .place-monograph-filter select, :root .place-monograph-filter select:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .place-monograph-search-wrap .place-suggestions button, :root .place-monograph-search-wrap .place-suggestions button:is([data-lc-lines], [data-lc-lines] *) {border:0;border-bottom:1px solid #d6d6d6}

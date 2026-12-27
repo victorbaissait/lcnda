@@ -178,7 +178,7 @@
         const s = await status(true);
         if (!s) { host.innerHTML = stErr ? `<p class="error" role="alert">${esc(T('Impossible de vérifier si ces données sont installées : {e}', {e: stErr}))}</p>` : ''; return; }
         const S = s.sources || {};
-        const rowL = ([k, l]) => { const L = s.langs?.[k]; return `<tr><td>${esc(T(l))} → ${esc(T('français'))}</td><td>${esc((L?.pairs || []).join(' + '))}</td><td>${L?.installed ? `✓ ${esc(L.built || '')}` : '—'}</td>
+        const rowL = ([k, l]) => { const L = s.langs?.[k]; return `<tr><td>${esc(T(l))} → ${esc(T('français'))}</td><td>${esc((L?.pairs || []).join(' + '))}</td><td>${L?.installed ? `✓ ${esc(window.LCNDA_I18N?.fmtDate(L.built) || L.built || '')}` : '—'}</td>
             <td>${L?.installed ? `<button type="button" class="button small secondary" data-tdt-undo="${k}">${esc(T('Retirer'))}</button>` : `<button type="button" class="button small" data-tdt-inst="${k}">${esc(T('📦 Installer'))}</button>`}</td></tr>`; };
         const models = Object.entries(s.models || {});
         host.innerHTML = `<h3>${esc(T('🌐 Traduction hors ligne'))}</h3>

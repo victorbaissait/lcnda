@@ -499,14 +499,14 @@
         const s = settings();
         const tg = ([key, label, sub]) => `<label class="checkbox-line cplus-tg" data-tkx-tg="${esc(key)}"><input type="checkbox" ${s[key] ? 'checked' : ''}><span><b>${esc(T(label))}</b><br><small class="muted">${esc(T(sub))}</small></span></label>`;
         const fileRow = (label, D) => { if (!D) return `<tr><td>${esc(label)}</td><td colspan="4" class="muted">${esc(T('Fichier absent.'))}</td></tr>`;
-            const m = D.meta; return `<tr><td>${esc(label)}</td><td>${link(m.url, m.source)}</td><td>${esc(nf(D.rows.length))}</td><td>${link(m.licence_url, m.licence)}</td><td>${esc(m.built || '')}</td></tr>`; };
+            const m = D.meta; return `<tr><td>${esc(label)}</td><td>${link(m.url, m.source)}</td><td>${esc(nf(D.rows.length))}</td><td>${link(m.licence_url, m.licence)}</td><td>${esc(window.LCNDA_I18N?.fmtDate(m.built) || m.built || '')}</td></tr>`; };
         const LAB = {monde: '🏛 Patrimoine mondial', collections: '🎨 Œuvres (Met)', langues: '🗣 Langues', cerisiers: '🌸 Cerisiers de Kyoto', prenoms: '👶 Prénoms'};
         const GP = ext.grandsPacks;
         const shippedPat = new Set(P.pat.filter(n => !P.installed.includes(n)).map(n => n.split('_')[1]));
         const countries = PAT_COUNTRIES.filter(c => !shippedPat.has(c));
         const missing = countries.filter(c => !gst?.packs?.[`tk-patrimoine_${c}`]);
         const gpRow = c => { const id = `tk-patrimoine_${c}`, m = gst?.packs?.[id];
-            return `<tr data-tkx-pack="${esc(id)}"><td>${esc(GP ? GP.nameOf(id) : id)}</td><td>${m ? `✓ ${esc(T('installé'))} · ${esc(nf(m.rows || 0))} ${esc(T('lignes'))}${m.built ? ` · ${esc(m.built)}` : ''}` : GP ? GP.offerHtml(id) : ''}</td><td>${esc(m?.licence || '')}</td><td>${m && GP ? GP.removeHtml(id) : ''}</td></tr>`; };
+            return `<tr data-tkx-pack="${esc(id)}"><td>${esc(GP ? GP.nameOf(id) : id)}</td><td>${m ? `✓ ${esc(T('installé'))} · ${esc(nf(m.rows || 0))} ${esc(T('lignes'))}${m.built ? ` · ${esc(window.LCNDA_I18N?.fmtDate(m.built) || m.built)}` : ''}` : GP ? GP.offerHtml(id) : ''}</td><td>${esc(m?.licence || '')}</td><td>${m && GP ? GP.removeHtml(id) : ''}</td></tr>`; };
         ws.innerHTML = `<section class="page cplus-settings tkx-settings" data-tkx-settings-page>${UI().pageHeader ? UI().pageHeader({title: T('Le monde à côté'), icon: '🌍', where: T('Réglages · Données'), help: esc(T('Le patrimoine protégé du monde, les musées et leurs œuvres du domaine public, les langues, les cerisiers de Kyoto, les prénoms d’ailleurs. Tout est lu sur l’ordinateur.'))}) : `<h2>${esc(T(TAB[2]))}</h2>`}
             <div class="maintenance-panel"><h3>${esc(T('Ce qui s’affiche'))}</h3><p class="muted">${esc(T('Sur la fiche d’une personne décédée (bloc « 🌍 Le monde à côté »), sur la fiche d’un village et dans la monographie. Les listes sont dans Listes → 🏛 Monuments (liste réunie « Patrimoine du monde ») et 🖼 Musées ; les points dans Cartes.'))}</p>${PARTS.map(tg).join('')}
                 <div class="tkx-opts">

@@ -25,6 +25,7 @@
 .ld-saved-x { padding: 2px 8px !important; border-left: 1px solid var(--blue-bright, #055dff) !important; }
 .ld-table-wrap { overflow-x: auto; max-width: 100%; }
 .ld-table td { max-width: 320px; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+.ld-jour { white-space: nowrap; } /* « 20 sept. 2002 » : une date sur une ligne */
 .ld-table .ld-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ld-table .ld-links a { text-decoration: none; padding: 0 3px; }
 .ld-sort { border: 0; background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer; padding: 0; text-align: left; }
@@ -37,7 +38,7 @@
 .ld-card { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: var(--line); background: var(--card-bg, #fff); color: inherit; font: inherit; cursor: pointer; min-width: 0; }
 .ld-card:hover, .ld-card:focus-visible { border-color: var(--blue-bright, #055dff); }
 .ld-card-ico { font-size: 22px; flex: none; }
-.ld-card-txt { display: grid; min-width: 0; flex: 1; }
+.ld-card-txt { display: grid; min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .ld-card-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ld-card-state { flex: none; }
 .ld-results .h-map-point[data-ld-map-row] { cursor: pointer; }

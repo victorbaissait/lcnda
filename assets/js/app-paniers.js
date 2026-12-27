@@ -626,7 +626,7 @@
         try { accounts = (await post('pn_share_accounts', {})).accounts || []; } catch (_) {}
         let sent = [];
         if (accounts.length) { try { sent = (await post('pn_share_sent', {basket_id: b.id})).sent || []; } catch (_) {} }
-        const sentWord = x => (x.status === 'retire' ? T('retiré par le destinataire') : x.status === 'lu' ? T('lu le {d}', {d: x.read}) : T('envoyé, pas encore lu'));
+        const sentWord = x => (x.status === 'retire' ? T('retiré par le destinataire') : x.status === 'lu' ? T('lu le {d}', {d: window.LCNDA_I18N?.fmtDate(window.LCNDA_I18N.jourIci(x.read), {day: 'numeric', month: 'long', year: 'numeric'}) || x.read}) : T('envoyé, pas encore lu'));
         const pub = rows.filter(r => !r.personal), per = rows.filter(r => r.personal && !r.blocked), blk = rows.filter(r => r.blocked);
         const line = (r, inp, sub) => `<li class="${r.blocked ? 'is-lock' : ''}">${inp}<span class="pn-t">${esc(r.title)}<small>${esc(sub)}</small></span></li>`;
         const r = await dlg({title: T('📤 Partager « {n} »', {n: b.name}), wide: true,

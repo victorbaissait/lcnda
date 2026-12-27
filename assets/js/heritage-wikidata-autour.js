@@ -291,7 +291,7 @@
             <li>${esc(i18n('{n} événements datés et placés (batailles, catastrophes, épidémies, incendies, inondations, traités)', {n: nf(a.events)}))}</li>
             <li>${esc(i18n('{n} anciens noms de lieux', {n: nf(a.old)}))}</li><li>${esc(i18n('{n} chansons, par année', {n: nf(a.songs)}))}</li></ul>
             <p>${esc(i18n('Personnes retenues : celles qui ont au moins {a} pages Wikipédia (pays de langue française) ou {b} (autres pays).', {a: String(a.sl?.['langue française'] ?? 3), b: String(a.sl?.autres ?? 6)}))}</p>
-            <p>${esc(i18n('Source : Wikidata, la base libre de la fondation Wikimedia. Données extraites le {d}.', {d: a.built || '?'}))} ${esc(i18n('Licence'))} <a href="${esc(a.licence_url)}" target="_blank" rel="noopener noreferrer">${esc(a.licence)} ↗</a> (${esc(i18n('domaine public'))}). <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">wikidata.org ↗</a></p>
+            <p>${esc(i18n('Source : Wikidata, la base libre de la fondation Wikimedia. Données extraites le {d}.', {d: window.LCNDA_I18N?.fmtDate(a.built, {day: 'numeric', month: 'long', year: 'numeric'}) || a.built || '?'}))} ${esc(i18n('Licence'))} <a href="${esc(a.licence_url)}" target="_blank" rel="noopener noreferrer">${esc(a.licence)} ↗</a> (${esc(i18n('domaine public'))}). <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">wikidata.org ↗</a></p>
             <p class="wda-src">${esc(i18n('Wikidata peut se tromper ou être incomplet : chaque ligne a son lien ↗ pour vérifier.'))}</p>`;
     }
     async function openAbout() { const a = await about(); ext.openDialog?.({eyebrow: '🌟 WIKIDATA', title: i18n('À propos des données'), body: aboutHtml(a)}); }

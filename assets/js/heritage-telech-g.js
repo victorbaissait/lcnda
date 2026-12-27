@@ -235,7 +235,7 @@
         deputes: {icon: '🏛', win: [1789, 1795], age: [21, 95], role: r => roleTxt(r.role), src: () => LIC.wd(), note: () => T('Les États généraux s’ouvrent à Versailles le 5 mai 1789 et deviennent l’Assemblée constituante ; la Convention siège de 1792 à 1795.')},
         compagnons: {icon: '✠', win: [1940, 1946], age: [14, 80], role: () => T('Compagnon de la Libération'), src: () => `${LIC.wd()} · ${link(URLS.ordre, T('↗ Ordre de la Libération'))}`,
             note: () => T('1 038 Compagnons de la Libération (dont 6 femmes), 5 communes et 18 unités, nommés par le général de Gaulle de 1940 à 1946 ; le dernier est mort en 2021.')},
-        aviateurs: {icon: '✈️', win: [1909, 1911], age: [15, 75], role: r => T('Brevet de pilote n° {n} ({d})', {n: r.no, d: r.date || r.y}), src: () => LIC.wp('https://en.wikipedia.org/wiki/Aéro-Club_de_France', T('Wikipédia en anglais, listes de l’Aéro-Club de France')),
+        aviateurs: {icon: '✈️', win: [1909, 1911], age: [15, 75], role: r => T('Brevet de pilote n° {n} ({d})', {n: r.no, d: window.LCNDA_I18N?.fmtDate(r.date, {day: 'numeric', month: 'long', year: 'numeric'}) || r.date || r.y}), src: () => LIC.wp('https://en.wikipedia.org/wiki/Aéro-Club_de_France', T('Wikipédia en anglais, listes de l’Aéro-Club de France')),
             note: () => T('Les premiers brevets de pilote de l’Aéro-Club de France (n° 1 : Louis Blériot) ; les listes de 1912 à 1914 ne sont pas publiées sous licence ouverte.')}};
     const ROLE = {eg: 'député aux États généraux (1789)', const: 'député à l’Assemblée constituante (1789-1791)', conv: 'conventionnel (1792-1795)'};
     const roleTxt = s => String(s || '').split(',').filter(k => ROLE[k]).map(k => T(ROLE[k])).join(', ') || T('député (1789-1795)');

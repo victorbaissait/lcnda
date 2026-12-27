@@ -5,7 +5,7 @@
     'use strict';
     const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (text, vars) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(text, vars) : String(text ?? '')); // 🌐 app-i18n.js
-    const {$, $$, api, confirmBox, emptyState, plural, archiveDigestOptionLabel, bindEntityLabelsFields, bindTableLinks, budgetCategories, budgetCategoryLabel, censusStatusText, confidenceLabel, courrierCopyFormatLabel, courrierCopyFormats, courrierFilters, courrierOrganismeLabel, courrierOrganismes, courrierStatutLabel, courrierStatuts, debounce, empty, escapeHtml, externalLinks, formObject, keepSosaOutsideClick, labelChip, labelEntityTypesText, labelTextColor, lifeText, listControllerSignal, mediaChronologyKey, mediaTypeShortLabelWithIcon, normalizedMediaType, onOutsideClick, openListReorderDialog, openMediaDuplicatesDialog, openMediaFaceDetectionDialog, orderedListTypes, persistUiState, personName, displayDate, relationYears, reminderCategories, reminderCategoryLabel, reminderIsPast, renderClosedBranchesList, renderFairsList, renderFamilyMemoriesList, renderFamilyObjectsList, renderPrecisePlacesList, renderSidebar, renewListController, renewSosaSearchController, safeUrl, saveExternalLinks, sidebarSignal, sideButton, sosaRootId, sosaSearchSignal, state, summaryFromState, syncCourrierCopyOrder, toast, typeGlyph, years} = window.LCNDA_APP;
+    const {$, $$, api, confirmBox, emptyState, plural, archiveDigestOptionLabel, bindEntityLabelsFields, bindTableLinks, budgetCategories, budgetCategoryLabel, censusStatusText, confidenceLabel, courrierCopyFormatLabel, courrierCopyFormats, courrierFilters, courrierOrganismeLabel, courrierOrganismes, courrierStatutLabel, courrierStatuts, debounce, empty, escapeHtml, externalLinks, formObject, keepSosaOutsideClick, labelChip, labelEntityTypesText, labelTextColor, lifeText, listControllerSignal, mediaChronologyKey, mediaTypeShortLabelWithIcon, normalizedMediaType, onOutsideClick, openListReorderDialog, openMediaDuplicatesDialog, openMediaFaceDetectionDialog, orderedListTypes, persistUiState, personName, displayDate, relationYears, reminderCategories, reminderCategoryLabel, reminderIsPast, reminderWhen, renderClosedBranchesList, renderFairsList, renderFamilyMemoriesList, renderFamilyObjectsList, renderPrecisePlacesList, renderSidebar, renewListController, renewSosaSearchController, safeUrl, saveExternalLinks, sidebarSignal, sideButton, sosaRootId, sosaSearchSignal, state, summaryFromState, syncCourrierCopyOrder, toast, typeGlyph, years} = window.LCNDA_APP;
     /** 🔍 Menu de choix unique (app-picker.js) ; champ caché sans name : la liste lit le choix elle-même (picker-change). */
     const pk = o => (window.LCNDA_PICKER?.pickerField(o) || '').replace(` name="${o.name}"`, '');
     /* R10 : l'attente commune (C7) ; écritures des listes en plus (lib/listes_plus.php) ; R6 : mode consultation */
@@ -306,10 +306,7 @@
         target.innerHTML=items.map(([key,label])=>`<div class="reminder-summary-card"><span>${i18n('À faire dans {delay}',{delay:i18n(label)})}</span><strong>${Number(summary[key]||0).toLocaleString('fr-FR')}</strong></div>`).join('');
     }
     function reminderDueText(row){
-        const date=row.reminder_due_at||'';
-        if(!date)return '—';
-        const prefix=row.reminder_mode==='before'?'Avant le ':row.reminder_mode==='after'?'Après le ':'Le ';
-        return prefix+date;
+        return reminderWhen(row)||'—';
     }
     function reminderStateHtml(row){
         const done=Number(row.reminder_done||0)===1;
@@ -729,7 +726,7 @@
         if(type==='reminders'&&key==='reminder_mode')return `<span class="reminder-mode-pill">${escapeHtml(reminderModeText(row.reminder_mode))}</span>`;
         if(type==='reminders'&&key==='reminder_category')return row.reminder_category?`<span class="reminder-mode-pill">${escapeHtml(reminderCategoryLabel(row.reminder_category))}</span>`:'<span class="cell-muted">—</span>';
         if(type==='reminders'&&key==='investigation')return row.source_type==='standalone'?'<strong>Rappel libre</strong>':`<button type="button" class="table-link" data-open-investigation="${row.investigation_id}">${escapeHtml(row.investigation_title||'Enquête')}</button>${row.person_id?`<small class="cell-muted"><button type="button" class="table-link" data-open-person="${row.person_id}">${escapeHtml(row.person_name||'Personne')}</button></small>`:''}`;
-        if(type==='reminders'&&key==='item')return `<strong>${escapeHtml(row.item_title||'Sans titre')}</strong>${row.url?`<small class="cell-muted">${escapeHtml(row.url)}</small>`:''}${row.source_type==='standalone'?`<small class="cell-muted"><button type="button" class="table-link" data-delete-standalone-reminder="${row.id}">Supprimer</button></small>`:''}`;
+        if(type==='reminders'&&key==='item')return `<strong>${escapeHtml(row.item_title||'Sans titre')}</strong>${row.url?`<small class="cell-muted">${escapeHtml(row.url)}</small>`:''}`;
         if(type==='reminders'&&key==='reminder_state')return reminderStateHtml(row);
         if(type==='research_budget'&&key==='category')return `<span class="reminder-mode-pill">${escapeHtml(budgetCategoryLabel(row.category))}</span>`;
         if(type==='research_budget'&&key==='title')return `<strong>${escapeHtml(row.title||'Dépense')}</strong>${row.notes?`<small class="cell-muted">${escapeHtml(row.notes)}</small>`:''}`;

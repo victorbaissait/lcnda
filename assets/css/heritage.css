@@ -359,6 +359,9 @@ fieldset.h-citation legend{font-weight:700;font-size:.85em;padding:0 .3rem}
 .h-acts-table .h-badge{white-space:normal}
 .h-acts-table td:last-child{min-width:11rem}
 .h-acts-table td:last-child .button{white-space:nowrap}
+.h-acts-table td:last-child .link-button{display:block;margin-top:6px;white-space:normal;text-align:left}
+.h-acts{container:h-actes / inline-size}
+@container h-actes (max-width:44rem){.h-acts-table :is(th,td){padding-inline:6px}.h-acts-table td:last-child{min-width:0}.h-acts-table td:last-child .button{white-space:normal}}
 .h-faq h4{margin:1rem 0 .3rem}
 .h-faq-item{border-top:1px solid rgba(128,128,128,.25);padding:.45rem 0}
 .h-faq-item summary{cursor:pointer;font-weight:700}
@@ -1058,7 +1061,7 @@ mark.h-htr-unsure.is-fixed{background:transparent;box-shadow:inset 0 -2px #2e854
 .h-emoji-pop .h-emoji-panel { max-height:320px; overflow:auto; }
 .h-emoji-pop-close { position:absolute; top:2px; right:2px; }
 /* Réglages → Atelier de recherche */
-.h-cfg-list { display:grid; gap:4px; margin:8px 0; }
+.h-cfg-list { display:grid; grid-template-columns:minmax(0, 1fr); gap:4px; margin:8px 0; }
 .h-cfg-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:5px 8px; border:1px solid #ddd; background:var(--panel, #fff); }
 .h-cfg-row.is-hidden { opacity:.55; background:#f4f4f4; }
 .h-cfg-row .h-cfg-label { flex:1 1 12rem; min-width:0; }

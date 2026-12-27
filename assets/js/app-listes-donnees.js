@@ -307,7 +307,7 @@
     const urlFields = d => (d.fields || []).filter(f => f.type === 'url');
 
     /** la feuille de style (ajoutée une fois, si index.php ne l'a pas déjà) */
-    const ensureCss = () => { if (document.querySelector('link[href*="listes-donnees.css"]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/listes-donnees.css?v=1'; document.head.appendChild(l); };
+    const ensureCss = () => { if (document.querySelector('link[href*="listes-donnees.css"]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/listes-donnees.css?v=2'; document.head.appendChild(l); };
     async function renderList(d, token) {
         const app = A(), host = ws(); if (!host) return; ensureCss();
         cur.base = d; cur.st = stateOf(d.id, d); cur.d = viewDef(d, cur.st); cur.token = token; cur.parent = null;
@@ -417,12 +417,20 @@
         };
         hl(true); setTimeout(hl, 150); setTimeout(hl, 600);
     }
+    /** « 1811-08-15 » → « 15 août 1811 », dans la langue de l'écran (vide si ce n'est pas un jour). Wikidata et Wikipédia écrivent « 1689-01-01 »
+     *  quand ils ne connaissent que l'année : on n'écrit alors que l'année, jamais un 1er janvier que personne n'a dit. */
+    function jourLu(v, d, mois = 'long') {
+        const m = typeof v === 'string' && v.match(/^(\d{4})-(\d\d)-(\d\d)$/); if (!m) return '';
+        if (m[2] === '01' && m[3] === '01' && /wiki/i.test(String(d?.source?.name || d?.source || ''))) return String(Number(m[1]));
+        return globalThis.LCNDA_I18N?.fmtDate(v, {day: 'numeric', month: mois, year: 'numeric'}) || '';
+    }
     function cellHtml(f, row) {
         if (typeof f.html === 'function') { let h = ''; try { h = f.html(row); } catch (_) {} return h ? `<td class="ld-html">${h}</td>` : '<td class="muted">—</td>'; } // f.html(row) : du HTML déjà échappé par la liste (ex. Sources ↗)
         const v = Array.isArray(row[f.key]) ? row[f.key].join(' · ') : row[f.key];
         if (v == null || v === '') return '<td class="muted">—</td>';
         if (f.type === 'number' || f.dist) return `<td class="ld-num" data-sort-value="${esc(v)}">${esc(nf(v, 2))}</td>`;
         if (f.type === 'bool') return `<td>${esc(v && v !== 'non' && v !== '0' ? T('oui') : T('non'))}</td>`;
+        const jour = jourLu(v, cur?.d, 'short'); if (jour) return `<td class="ld-jour" data-sort-value="${esc(v)}">${esc(jour)}</td>`;
         const s = String(v);
         return `<td${s.length > 60 ? ` title="${esc(s)}"` : ''}>${esc(s.length > 140 ? s.slice(0, 137) + '…' : s)}</td>`;
     }
@@ -433,7 +441,7 @@
         const sortable = f => !f.gps && f.sort !== false;
         const famAt = fam ? cs.findIndex(f => f.key === d.familyBefore) : -1, famTh = `<th>${esc(T('Dans la famille'))}</th>`; // « Dans la famille » : avant d.familyBefore, sinon à la fin
         const head = cs.map((f, j) => (j === famAt ? famTh : '') + (!sortable(f) ? `<th>${esc(flab(f))}</th>` : `<th><button type="button" class="table-sort ld-sort" data-ld-sort="${esc(f.key)}">${esc(flab(f))}${st.sort === f.key ? `<span class="sort-mark">${st.dir === 'desc' ? ' ↓' : ' ↑'}</span>` : ''}</button></th>`)).join('') + (fam && famAt < 0 ? famTh : '');
-        const firstTxt = (f, r) => (Array.isArray(r[f.key]) ? r[f.key].join(' · ') : r[f.key]) ?? '—';
+        const firstTxt = (f, r) => jourLu(r[f.key], d) || ((Array.isArray(r[f.key]) ? r[f.key].join(' · ') : r[f.key]) ?? '—');
         const openable = !!(d.open || d.sub);
         const famTd = i => `<td class="ld-fam" data-ld-fam="${i}"></td>`;
         const firstHtml = (f, r) => { if (typeof f.html === 'function') { try { const h = f.html(r); if (h) return h; } catch (_) {} } return esc(firstTxt(f, r)); };
@@ -526,12 +534,12 @@
     }
     /* ── 🗺 la fiche d'un point (app-carte-fiche.js) : un titre, les colonnes montrées (au plus 6), 👪 Dans la famille, ↗ la source ── */
     const plain = h => { const t = document.createElement('template'); t.innerHTML = String(h ?? ''); return (t.content.textContent || '').replace(/\s+/g, ' ').trim(); };
-    function valText(f, r) {
+    function valText(f, r, d = cur?.d) {
         if (typeof f.html === 'function') { try { const h = f.html(r); if (h) { const s = plain(h); return s === '—' ? '' : s; } } catch (_) {} }
         const v = Array.isArray(r[f.key]) ? r[f.key].join(' · ') : r[f.key]; if (v == null || v === '') return '';
         if (f.type === 'number' || f.dist) return nf(v, 2);
         if (f.type === 'bool') return v && v !== 'non' && v !== '0' ? T('oui') : T('non');
-        return String(v);
+        return jourLu(v, d) || String(v);
     }
     function valHtml(f, r) {
         if (typeof f.html === 'function') { try { const h = f.html(r); const s = h ? plain(h) : ''; if (s && s !== '—') return h; } catch (_) {} }
@@ -542,11 +550,11 @@
     function pointTitle(d, r) {
         for (const fn of [d.cardTitle, d._base?.cardTitle]) if (typeof fn === 'function') { try { const t = String(fn(r) ?? '').trim(); if (t) return {title: t, own: true}; } catch (_) {} }
         const f = (d.fields || []).find(x => x.type !== 'url' && !x.hidden && x.key !== 'sources' && ['text', 'place', 'enum', undefined].includes(x.type) && valText(x, r));
-        return {title: f ? valText(f, r) : T(d.label), key: f?.key || ''};
+        return {title: f ? valText(f, r, d) : T(d.label), key: f?.key || ''};
     }
     /** la date de la ligne (le premier champ date, sinon année) ; notIn : rien si le titre la dit déjà */
     function pointDate(d, r, notIn) {
-        const fs = d.fields || [], f = fs.find(x => x.type === 'date') || fs.find(x => x.type === 'year'); const s = f ? valText(f, r) : '';
+        const fs = d.fields || [], f = fs.find(x => x.type === 'date') || fs.find(x => x.type === 'year'); const s = f ? valText(f, r, d) : '';
         return s && notIn && pointTitle(d, r).title.includes(s) ? '' : s;
     }
     const pointLabel = (d, r) => { const t = pointTitle(d, r).title, s = pointDate(d, r, true); return s ? `${t} · ${s}` : t; };

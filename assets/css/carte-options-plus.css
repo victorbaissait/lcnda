@@ -8,7 +8,7 @@
 .map-sec-row.is-shut .section-label.map-sec::before { content: '▸'; }
 .map-sec-row.is-shut .section-label.map-sec::after { content: attr(data-count); color: var(--muted, #666); font-weight: 600; font-size: 11px; letter-spacing: 0; text-transform: none; }
 .section-label.map-sec:hover, .section-label.map-sec:focus-visible { color: var(--blue, #0066cc); outline: 0; }
-.map-sec-tool { flex-shrink: 0; margin-top: 12px; padding: 0 6px; height: 22px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); font-weight: 900; cursor: pointer; box-shadow: 2px 2px 0 var(--blue-bright, #2b59c3); }
+.map-sec-tool { flex-shrink: 0; margin-top: 12px; padding: 0 6px; height: 22px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); font-weight: 900; font-size: min(1em, 16px); line-height: 1; cursor: pointer; box-shadow: 2px 2px 0 var(--blue-bright, #2b59c3); }
 .map-sec-tool:hover, .map-sec-tool:focus-visible { background: var(--blue, #0066cc); color: var(--on-blue, #fff); outline: 0; }
 
 /* les entrées */

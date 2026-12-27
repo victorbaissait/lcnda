@@ -33,6 +33,7 @@
     };
     const credit = v => { const s = String((typeof v === 'function' ? v() : v) ?? ''), all = T(s); return all !== s ? all : s.split(' · ').map(creditPart).join(' · '); };
     const READ = '2026-11-25';
+    const jourLu = d => root.LCNDA_I18N?.fmtDate?.(d, {day: 'numeric', month: 'long', year: 'numeric'}) || d;
     const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // tuile vide (couche à superposer hors de sa zone)
 
     /* ───── adresses ───── */
@@ -1004,7 +1005,7 @@
     const sampleTile = ([lat, lon, z]) => { const n = 2 ** z, x = Math.floor((lon + 180) / 360 * n), r = lat * Math.PI / 180; return {z, x, y: Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)}; };
     const catLabel = id => (CATS.find(c => c.id === id) || {ign_es: {label: 'Espagne (IGN España)'}, nasa: {label: 'NASA (satellite)'}, usgs: {label: 'États-Unis (USGS)'}}[id] || {label: id}).label;
     function panelHtml() {
-        const row = f => `<tr data-lfc-row="${esc(f.key)}"><td><b>${esc(T(f.label))}</b><br><small class="muted">${esc(T(f.where))} · ${esc(T('menu « {c} »', {c: T(catLabel(f.cat))}))}${f.overlay ? ' · ' + esc(T('à choisir en mode Superposition, transparence réglable')) : ''}${f.read ? '<br>' + esc(f.tested ? T('Licence lue et tuiles essayées le {d}', {d: f.read}) : T('Licence lue le {d} ; tuiles pas encore essayées (service pas joignable pendant l’ajout)', {d: f.read})) : ''}</small></td>
+        const row = f => `<tr data-lfc-row="${esc(f.key)}"><td><b>${esc(T(f.label))}</b><br><small class="muted">${esc(T(f.where))} · ${esc(T('menu « {c} »', {c: T(catLabel(f.cat))}))}${f.overlay ? ' · ' + esc(T('à choisir en mode Superposition, transparence réglable')) : ''}${f.read ? '<br>' + esc(f.tested ? T('Licence lue et tuiles essayées le {d}', {d: jourLu(f.read)}) : T('Licence lue le {d} ; tuiles pas encore essayées (service pas joignable pendant l’ajout)', {d: jourLu(f.read)})) : ''}</small></td>
             <td><small>${esc(credit(f.attr))}</small></td><td>${link(f.licenceUrl, T(f.licence))}</td><td>${link(f.source, '↗ ' + T('source'))}<br><small class="muted">${esc(credit(f.sourceLabel))}</small></td>
             <td><button type="button" class="button small secondary" data-lfc-preview="${esc(f.key)}">👁 ${esc(T('Aperçu'))}</button><span class="lfc-prev" data-lfc-prev="${esc(f.key)}"></span></td></tr>`;
         const ex = e => `<tr><td><b>${esc(T(e.label))}</b><br><small class="muted">${esc(T(e.where))} · ${esc(T('déjà dans l’app'))}</small></td><td><small>${esc(credit(e.attr))}</small></td><td>${link(e.licenceUrl, T(e.licence))}</td><td>${link(e.source, '↗ ' + T('source'))}<br><small class="muted">${esc(credit(e.sourceLabel))}</small></td><td></td></tr>`;
@@ -1017,7 +1018,7 @@
             <div class="lfc-esri"><label class="checkbox-line"><input type="checkbox" data-lfc-nls ${nlsShown() ? 'checked' : ''}><span><b>${esc(T('Montrer les cartes anciennes d’Écosse (NLS) dans les menus'))}</b><br>
                 <small class="lfc-warn">⚠️ ${esc(T('Usage à confirmer : la National Library of Scotland demande qu’on lui confirme d’abord l’usage de ses tuiles dans une application.'))} ${link(NLS_TERMS, '↗ ' + T('leurs conditions'))}</small><br>
                 <small class="muted">${esc(T('Masquées au départ, en attendant sa réponse. Une carte NLS déjà choisie reste choisie.'))}</small></span></label></div>
-            <h4>${esc(T('À propos des données'))}</h4><p class="muted">${esc(T('Licences lues le {d} sur la page officielle de chaque source (ou dans la fiche de métadonnées du service). Seules les tuiles affichées sont demandées, jamais en masse ; aucun nom ni aucune personne n’est envoyé.', {d: READ}))}</p>
+            <h4>${esc(T('À propos des données'))}</h4><p class="muted">${esc(T('Licences lues le {d} sur la page officielle de chaque source (ou dans la fiche de métadonnées du service). Seules les tuiles affichées sont demandées, jamais en masse ; aucun nom ni aucune personne n’est envoyé.', {d: jourLu(READ)}))}</p>
             <div class="cplus-scroll"><table class="data-table lfc-table"><thead><tr><th>${esc(T('Fond'))}</th><th>${esc(T('Attribution sur la carte'))}</th><th>${esc(T('Licence'))}</th><th>${esc(T('Source'))}</th><th>${esc(T('Aperçu'))}</th></tr></thead>
             <tbody>${FONDS.map(row).join('')}${EXISTING.map(ex).join('')}</tbody></table></div>
             <h4>${esc(T('Pas ajoutés comme fonds (seulement un lien)'))}</h4><ul class="hist-ul">${LINKS_ONLY.map(l => `<li>${link(l.url, T(l.label))}<br><small class="muted">${esc(T(l.why))}</small></li>`).join('')}</ul>

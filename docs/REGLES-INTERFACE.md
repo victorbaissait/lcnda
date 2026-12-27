@@ -209,6 +209,9 @@ Maquette : `docs/design/premier-lancement.html`. Code : `lib/premier.php`, `lib/
 - Après une modif d'un asset, monter son `?v=N` dans `index.php`.
 - Nouveau CSS : avant le bloc « Mode sombre automatique » de `app.css` / `heritage.css`, puis `python3 scripts/build-dark-css.py`.
 - Ajouter une entrée à la FAQ (`assets/js/heritage-more.js`) pour chaque nouveauté visible.
+- Un écran se regarde à 1 440, 1 280 et 1 000 points de large, et avec un grand texte (Réglages → Thème et couleurs → Texte et liens, 125 et 150 %) : rien ne sort de son cadre,
+  rien ne s'écrit sur autre chose. Une largeur qui dépend du texte s'écrit en `rem`, un cadre qui peut être étroit se règle par `@container`.
+- Une date montrée s'écrit en toutes lettres, dans la langue de l'écran (`LCNDA_I18N.fmtDate`), jamais « 2026-12-24 ».
 - 🛡 La fenêtre principale refuse le code venu d'ailleurs (`lib/csp.php`) : pas de `onclick=…`, `onerror=…`, `onsubmit=…` dans le HTML
   (passer par `addEventListener`, ou les attributs communs de `assets/js/app-csp.js` : `data-lc-nosubmit`, `data-lc-imgfail`,
   `data-lc-click`), pas d'`eval` / `new Function`, pas de script d'une autre adresse. Un `<script>` écrit dans `index.php` porte

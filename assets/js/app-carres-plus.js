@@ -423,7 +423,7 @@
         badge: async () => ((await dash()).reminders || []).filter(remDue).length,
         go: a => popAsync(a, {title: `⏰ ${esc(T('Mes rappels'))}`, cls: 'lc-cr-p-rappels', foot: `<button type="button" class="link-button" data-cr-rall>${esc(T('Tous les rappels ↗'))}</button>`}, async p => {
             const l = ((await dash(true)).reminders || []).slice(0, 8);
-            p.set(l.length ? `<ul class="lc-cr-list">${l.map(r => `<li><button type="button" class="lc-cr-li" data-open-p="${Number(r.person_id) || 0}"><b>${esc(r.title)}</b><small>${esc(r.date_label || '')}${remDue(r) ? ' · ' + esc(T('à faire')) : ''}</small></button></li>`).join('')}</ul>` : empty(T('Aucun rappel à faire.')));
+            p.set(l.length ? `<ul class="lc-cr-list">${l.map(r => `<li><button type="button" class="lc-cr-li" data-open-p="${Number(r.person_id) || 0}"><b>${esc(r.title)}</b><small>${esc(window.LCNDA_APP.reminderWhen?.(r) || r.date_label || '')}${remDue(r) ? ' · ' + esc(T('à faire')) : ''}</small></button></li>`).join('')}</ul>` : empty(T('Aucun rappel à faire.')));
             bindPersons(p.el); p.el.addEventListener('click', e => { if (e.target.closest('[data-cr-rall]')) { p.close(); openList('reminders'); } }); })});
     /* 🎙 la note vocale : enregistrée ici, rangée dans les médias de la fiche (comme un mémo vocal) */
     const VO = {rec: null, chunks: [], t0: 0, iv: 0, blob: null};

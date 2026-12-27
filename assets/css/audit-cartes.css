@@ -97,6 +97,8 @@ svg .gp-ns::before { content: none; }
 /* 🪶 aperçu allégé : nom seul, sans ombre */
 .gp-lite .tree-card, .gp-lite .diagram-person { width: 132px; min-height: 0; padding: 5px 7px; box-shadow: none !important; font-size: 12px; }
 .gp-lite .tree-card small, .gp-lite .diagram-person small { font-size: 10px; }
+.gp-lite .circular .diagram-person { width: 78px; } .gp-lite .circular .level-0 { width: 116px; } /* un rond reste rond */
+.gp-lite .circular .diagram-person small { font-size: 8px; }
 .gp-lite .tree-card .tree-card-extras, .gp-lite .lc-av { display: none; }
 .tree-continuation.gp-cut { background: #c92a2a; }
 .tree-continuation.gp-cut::after { background: #c92a2a; }

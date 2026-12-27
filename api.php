@@ -2685,6 +2685,7 @@ function dashboard_reminders(PDO $pdo): array
             'id' => (int)($row['id'] ?? 0),
             'title' => (string)($row['item_title'] ?? 'Rappel'),
             'date_label' => (string)($row['reminder_due_at'] ?? '') === '' ? 'Sans date' : trim(($labels[$mode] ?? 'À faire le') . ' ' . (string)($row['reminder_due_at'] ?? '')),
+            'reminder_due_at' => (string)($row['reminder_due_at'] ?? ''), 'reminder_mode' => $mode, // l'écran écrit la date en toutes lettres (reminderWhen)
             'origin' => (($row['source_type'] ?? '') === 'standalone') ? 'Rappel libre' : (string)($row['investigation_title'] ?? 'Enquête'),
             'person_id' => (int)($row['person_id'] ?? 0),
         ];

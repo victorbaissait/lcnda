@@ -19,7 +19,7 @@
 .sl-foot { border-top: 1px solid #eee; padding: 7px 12px; font-size: 12.5px; min-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 480px) {
     .h-bd-shapelib.sl-lib { position: fixed; left: 16px; right: 16px; top: 70px; width: auto; height: min(78vh, 560px); }
-    .sl-q { order: 1; flex: 1 1 calc(100% - 52px); }
+    .sl-q { order: 1; flex: 1 1 60%; min-width: 0; }
     .sl-x { order: 2; }
     .sl-head .button { order: 3; font-size: 12px; }
 }

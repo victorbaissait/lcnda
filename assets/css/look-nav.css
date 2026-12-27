@@ -103,7 +103,7 @@
 .lnv-annonce { position: relative; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 14px; padding: 10px 44px 10px 12px; border: 2px solid var(--ink, #111); border-radius: 0; background: #fff4c2; color: #111; box-shadow: 4px 4px 0 var(--blue, #0066cc); min-width: 0; max-width: 100%; box-sizing: border-box; }
 .lnv-annonce p { margin: 0; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
 .lnv-annonce .muted { color: #3a3a3a; }
-.lnv-annonce-acts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.lnv-annonce-acts { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
 .lnv-annonce-acts .button { white-space: normal; }
 .lnv-annonce-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: 2px solid #111; border-radius: 0; background: #fff; color: #111; font-size: 18px; line-height: 1; cursor: pointer; }
 .lnv-annonce-x:focus-visible { outline: 3px solid var(--blue, #0066cc); outline-offset: 2px; }

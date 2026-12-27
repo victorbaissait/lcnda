@@ -624,12 +624,12 @@ html:not(.nav-bottom)[data-toast-pos="tl"] .toast-region,html:not(.nav-bottom)[d
 :root[data-theme="dark"] .toast-corner{border-color:#777;background:#2a2a2a}:root[data-theme="dark"] .toast-corner i{background:#777}
 :root[data-theme="dark"] .toast-corner:hover{border-color:var(--ink)}
 :root[data-theme="dark"] .toast-corner.is-on{border-color:var(--ink);background:var(--ink)}:root[data-theme="dark"] .toast-corner.is-on i{background:#1a1a1a}
-.toast-color-rows{display:grid;gap:10px}
+.toast-color-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;container:toast-couleurs / inline-size}
 .toast-color-row{display:grid;grid-template-columns:minmax(150px,1fr) auto auto auto;gap:12px;align-items:center}
 /* étroit : minmax(0, 1fr) et min-width:0 (un « 1fr » seul s'élargit au contenu et poussait les couleurs et « Essayer » hors du panneau) ;
    sur un téléphone, une seule colonne */
-@media(max-width:760px){.toast-color-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.toast-color-row>*{min-width:0}.toast-color-demo{overflow-wrap:anywhere}}
-@media(max-width:480px){.toast-color-row{grid-template-columns:minmax(0,1fr)}.toast-color-row>.button{justify-self:start}}
+@container toast-couleurs (max-width:38rem){.toast-color-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.toast-color-row>*{min-width:0}.toast-color-demo{overflow-wrap:anywhere}}
+@container toast-couleurs (max-width:22rem){.toast-color-row{grid-template-columns:minmax(0,1fr)}.toast-color-row>.button{justify-self:start}}
 .toast-color-row label{display:flex;align-items:center;gap:6px;font-size:13px}
 .toast-color-demo{padding:9px 12px;font-weight:600;font-size:13.5px;box-shadow:4px 4px 0 rgba(5,93,255,.35)}
 .toast-dur select{min-width:200px}

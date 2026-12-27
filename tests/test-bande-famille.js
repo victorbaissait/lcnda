@@ -10,7 +10,7 @@ const t = async (nom, f) => { try { await f(); console.log('✓ ' + nom); } catc
 (async () => {
     const B = await R.start({base: 'famille', w: 1008, h: 760}), p = B.page;
     try {
-        for (const [w, colonnes] of [[1008, 2], [1130, 2], [1440, 4], [390, 1]]) await t(`${w} px : ${colonnes} colonne(s), aucun mot coupé`, async () => {
+        for (const [w, colonnes] of [[1008, 2], [1130, 2], [1280, 2], [1440, 4], [390, 1]]) await t(`${w} px : ${colonnes} colonne(s), aucun mot coupé`, async () => {
             await p.setViewportSize({width: w, height: 760});
             await p.evaluate(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); await LCNDA_APP.openPersonById(3); });
             await p.waitForFunction(() => LCNDA_APP.state.currentPerson?.person?.id === 3 && document.querySelector('.relations-strip .relation-chip strong'));

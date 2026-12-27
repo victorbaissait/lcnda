@@ -23,7 +23,7 @@ html[data-theme="dark"] .tm-minus { color: #f0a0a0; }
 .tm-warn { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
 .tm-depots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 6px 0; }
 .tm-depot { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--ink); padding: 8px 10px; background: var(--card-bg, #fff); min-width: 0; cursor: pointer; }
-.tm-depot span { display: grid; gap: 3px; min-width: 0; }
+.tm-depot span { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; overflow-wrap: anywhere; }
 .tm-depot small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
 .tm-depot:has(input:checked) { box-shadow: 3px 3px 0 var(--blue); border-color: var(--blue); }
 .tm-adv > summary { cursor: pointer; font-weight: 800; }

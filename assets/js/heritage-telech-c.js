@@ -435,7 +435,7 @@
                 <label class="button small">📂 ${esc(T('Ouvrir un fichier HMD ou HFD'))}<input type="file" accept=".txt,text/plain" multiple hidden data-tc-file></label>
                 ${ts.length ? `<ul class="hist-ul tc-ul" data-tc-tables>${ts.map(tRow).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucune table ouverte.'))}`}</div>
             <div class="maintenance-panel"><h3>${esc(T('À propos des données'))}</h3>
-                <p class="muted">${esc(T('Pour chaque idée : ce que l’app avait déjà, la licence lue sur le site officiel (le 2026-11-25), et ce qui en est fait. Le détail : docs/telechargements-lot-c.md.'))}</p>
+                <p class="muted">${esc(T('Pour chaque idée : ce que l’app avait déjà, la licence lue sur le site officiel (le 2026-11-25), et ce qui en est fait. Le détail : docs/telechargements-lot-c.md.').replace(/\d{4}-\d\d-\d\d/, d => window.LCNDA_I18N?.fmtDate(d, {day: 'numeric', month: 'long', year: 'numeric'}) || d))}</p>
                 <div class="cplus-scroll"><table class="data-table"><thead><tr><th>${esc(T('Sujet'))}</th><th>${esc(T('Ici'))}</th><th>${esc(T('Licence'))}</th><th>${esc(T('Où'))}</th></tr></thead><tbody>
                 ${ABOUT.map(([a, b, c, d]) => `<tr><td>${esc(T(a))}</td><td>${esc(T(b))}</td><td>${esc(T(c))}</td><td>${esc(T(d))}</td></tr>`).join('')}</tbody></table></div>
                 <p class="muted">${esc(T('Rien de personnel ne part sur Internet : les liens s’ouvrent seulement quand tu cliques ; les tables HMD / HFD restent dans ce navigateur.'))}</p></div></section>`;

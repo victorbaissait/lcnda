@@ -1177,7 +1177,7 @@
         return card(index,'Cette semaine dans l’histoire familiale',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-module="chronologie">Chronologie</button>`);
     }
     function dashboardRemindersCard(index,items,spanClass){
-        const body=items.length?`<div class="dashboard-list">${items.map(item=>`<article class="dashboard-row"><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.date_label)} · ${escapeHtml(item.origin||'Rappel')}</small></div>${item.person_id?`<button class="button small secondary" data-open-dashboard-person="${item.person_id}">Ouvrir</button>`:''}</article>`).join('')}</div>`:empty('Aucun rappel à venir.',{icon:'⏰'});
+        const body=items.length?`<div class="dashboard-list">${items.map(item=>`<article class="dashboard-row"><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(window.LCNDA_APP.reminderWhen(item)||item.date_label)} · ${escapeHtml(item.origin||'Rappel')}</small></div>${item.person_id?`<button class="button small secondary" data-open-dashboard-person="${item.person_id}">Ouvrir</button>`:''}</article>`).join('')}</div>`:empty('Aucun rappel à venir.',{icon:'⏰'});
         return card(index,'Rappels',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-list="reminders">Tous</button>`);
     }
     function dashboardChangesCard(index,items,spanClass){

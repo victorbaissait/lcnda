@@ -3,6 +3,8 @@
 
 /* ── les cases ── */
 .td-card { position: relative; box-sizing: border-box; overflow-wrap: anywhere; }
+/* une case posée à une place précise (arbres symétrique, carré, circulaire, fractal, génogramme) y reste : en « relative », les cases s'empilent et s'éloignent de leurs traits */
+.diagram-person.td-card { position: absolute; display: block; }
 .td-card .td-line { display: block; margin: 0; font-size: inherit; color: inherit; opacity: 1; font-weight: 400; line-height: 1.22; }
 .td-card .td-v { display: inline; }
 .td-card .td-ph { display: block; width: 30px; height: 30px; margin: 0 0 4px; overflow: hidden; border: 1px solid currentColor; border-radius: 50%; font: 700 11px/28px system-ui, sans-serif, 'LCNDA signes'; text-align: center; }

@@ -499,7 +499,7 @@
         const s = settings();
         const tg = ([key, label, sub]) => `<label class="checkbox-line cplus-tg" data-td-tg="${key}"><input type="checkbox" ${s[key] ? 'checked' : ''}><span><b>${esc(T(label))}</b><br><small class="muted">${esc(T(sub))}</small></span></label>`;
         const fileRow = (k, label) => { const D = metas[k]; if (!D) return `<tr><td>${esc(T(label))}</td><td colspan="4" class="muted">${esc(T('Fichier absent.'))}</td></tr>`;
-            const m = D.meta; return `<tr><td>${esc(T(label))}</td><td>${link(m.url, m.source)}${m.url2 ? ` · ${link(m.url2, 'data.gouv.fr')}` : ''}<br><small class="muted">${esc(m.what || '')}</small></td><td>${esc(nf(D.rows.length))}</td><td>${link(m.licence_url, m.licence)}</td><td>${esc(m.built || '')}</td></tr>`; };
+            const m = D.meta; return `<tr><td>${esc(T(label))}</td><td>${link(m.url, m.source)}${m.url2 ? ` · ${link(m.url2, 'data.gouv.fr')}` : ''}<br><small class="muted">${esc(m.what || '')}</small></td><td>${esc(nf(D.rows.length))}</td><td>${link(m.licence_url, m.licence)}</td><td>${esc(window.LCNDA_I18N?.fmtDate(m.built) || m.built || '')}</td></tr>`; };
         const S = about?.sources || {};
         const onl = (k, label) => `<tr><td>${esc(T(label))}</td><td>${link(S[k]?.url, S[k]?.label || k)}${S[k]?.quote ? `<br><small class="muted">« ${esc(S[k].quote)} »</small>` : ''}</td><td>${esc(T('en ligne'))}</td><td>${esc(S[k]?.licence || '')}</td><td>${esc(T('licence lue le {d}', {d: S[k]?.read || '2026-11-25'}))}</td></tr>`;
         const wl = about?.wiki || [];
