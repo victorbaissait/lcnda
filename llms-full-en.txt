@@ -770,7 +770,7 @@ In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at f
 
 ### How do I add a tab to the menu?
 
-The small grey “＋” at the end of the menu (or Settings → Menus and column → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or grandparent mode. There are 66 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“⇄ Switch to the new window” at the top of the window, “⇄ Back to the old window” to go back, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
+The small grey “＋” at the end of the menu (or Settings → Menus and column → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or grandparent mode. There are 66 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“⇄ Switch to the new window” at the top of the window, “⇄ Back to the old window” to go back, or Settings → Menus and column → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
 
 ### Can I have the collections or a village record in the top menu?
 
@@ -778,7 +778,7 @@ Yes: the “＋” at the end of the menu → “Parts of the app, hidden at fir
 
 ### How do I change the order of the menu tabs, or add any list or tool to it?
 
-The “＋” at the end of the menu → “⠿ Menu order”: drag ⠿ (or reach ⠿ with Tab then press Alt + ↑ / ↓), the menu changes right away (“↶ Undo” in the message); it is the same order as in Settings → Menus. In “2 · A shortcut to a list” and “3 · A shortcut to a tool”, “＋ Another list…” and “＋ Another tool…” open the choice menu: search, tick one or more lines, “Add to the menu”. Your tabs go to the end of the menu (“Put my tabs at the end of the menu” box, ticked at first); an order you have already set does not move, and “⤓ Group my tabs at the end” brings them together whenever you want.
+The “＋” at the end of the menu → “⠿ Menu order”: drag ⠿ (or reach ⠿ with Tab then press Alt + ↑ / ↓), the menu changes right away (“↶ Undo” in the message); it is the same order as in Settings → Menus and column. In “2 · A shortcut to a list” and “3 · A shortcut to a tool”, “＋ Another list…” and “＋ Another tool…” open the choice menu: search, tick one or more lines, “Add to the menu”. Your tabs go to the end of the menu (“Put my tabs at the end of the menu” box, ticked at first); an order you have already set does not move, and “⤓ Group my tabs at the end” brings them together whenever you want.
 
 ### How do I get the 📄 Documents tab?
 
