@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Danh hiệu, địa vị, chức vụ ¦ Gelar, pan
 # champs-plus-c
 vers 1910 ¦ khoảng năm 1910 ¦ sekitar 1910
 # champs-plus-i
-3 heures de relevée ¦ 3 giờ chiều ¦ Pukul 3 sore
+3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée
 fin ¦ cuối ¦ akhir
 Complétude ¦ Mức đầy đủ ¦ Kelengkapan
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Máy chủ trong mạng của tôi ¦ Server di jaring
 Mes clés ¦ Khóa của tôi ¦ Kunci saya
 🔬 Lecture approfondie ¦ 🔬 Đọc chuyên sâu ¦ 🔬 Bacaan mendalam
 # idees36-a
-4 août 2027 ¦ 4 tháng 8 năm 2027 ¦ 4 Agustus 2027
-22 août 2027 ¦ 22 tháng 8 năm 2027 ¦ 22 Agustus 2027
+4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ ngày ¦ tanggal
 # inattendues-2a
@@ -2653,7 +2653,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Đưa “{nm}” xuống trong menu ⋯
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Thanh hành động: các nút hiển thị, menu ⋯ và thứ tự của nó ¦ Bilah tindakan: tombol ditampilkan, menu ⋯ dan urutannya
 Dossiers des Trésors ¦ Thư mục Kho báu ¦ Folder Harta Karun
 # blocs-communs
-7 mai 1925, an II… ¦ 7 tháng 5 năm 1925, năm II… ¦ 7 Mei 1925, tahun II…
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Tôi không hiểu ngày này (ví dụ: 7 mai 1925, vers 1784, an II). ¦ Saya tidak paham tanggal ini (contoh: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Một số, ví dụ 12 hoặc 12,5 ¦ Sebuah angka, misalnya 12 atau 12,5
 Modifier la ligne ¦ Sửa dòng ¦ Ubah baris
@@ -2695,7 +2695,7 @@ Partie retirée ¦ Đã xóa phần ¦ Bagian dihapus
 Partie renommée ¦ Đã đổi tên phần ¦ Bagian diganti nama
 Partie déplacée ¦ Đã di chuyển phần ¦ Bagian dipindahkan
 Question : {s} ¦ Câu hỏi: {s} ¦ Pertanyaan: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Hãy viết ngày (ví dụ 7 tháng 5 năm 1925, năm II). ¦ Tulis tanggalnya (mis. 7 Mei 1925, tahun II).
+Écris la date (ex. 7 mai 1925, an II). ¦ Hãy viết ngày (ví dụ 7 mai 1925, an II). ¦ Tulis tanggalnya (mis. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Hãy viết những gì đã xảy ra. ¦ Tulis apa yang terjadi.
 QUESTION ¦ CÂU HỎI ¦ PERTANYAAN
 CE QUE JE SAIS ¦ NHỮNG GÌ TÔI BIẾT ¦ YANG SAYA TAHU
@@ -2774,7 +2774,7 @@ Lettre : champs gardés ¦ Thư: các trường đã giữ ¦ Surat: kolom yang 
 {n} séance(s) ¦ {n} phiên ¦ {n} sesi
 En cours depuis {t} ¦ Đang diễn ra từ {t} ¦ Berjalan sejak {t}
 Démarrer ¦ Bắt đầu ¦ Mulai
-1 h 30 ¦ 1 giờ 30 ¦ 1 h 30
+1 h 30 ¦ 1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ Chưa ghi phiên nào. ¦ Belum ada sesi tercatat.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Chưa có người nào: hãy thêm hai người trở lên, liên kết của họ được tính trong cơ sở dữ liệu. ¦ Belum ada orang: tambahkan dua atau lebih, tautan mereka dihitung dari basis data.
 {n} pas ¦ {n} bước ¦ {n} langkah
@@ -2846,7 +2846,7 @@ Note vocale retirée ¦ Đã xoá ghi chú thoại ¦ Catatan suara dihapus
 Branche : {s} ¦ Nhánh: {s} ¦ Cabang: {s}
 Écris la tâche. ¦ Viết việc cần làm. ¦ Tulis tugasnya.
 Tâche du {d} ajoutée (avec son rappel) ¦ Đã thêm việc ngày {d} (kèm nhắc nhở) ¦ Tugas tanggal {d} ditambahkan (dengan pengingatnya)
-Une durée : 45, 1 h 30 ou 1:30 ¦ Thời lượng: 45, 1 giờ 30 hoặc 1:30 ¦ Durasi: 45, 1 h 30 atau 1:30
+Une durée : 45, 1 h 30 ou 1:30 ¦ Thời lượng: 45, 1 h 30 hoặc 1:30 ¦ Durasi: 45, 1 h 30 atau 1:30
 Carte mise dans « {c} » ¦ Đã đặt thẻ vào “{c}” ¦ Kartu dimasukkan ke “{c}”
 Carte de l’enquête ¦ Bản đồ cuộc tìm hiểu ¦ Peta penelusuran
 Grille des sources ¦ Bảng nguồn ¦ Kisi sumber
@@ -3702,7 +3702,7 @@ Autres frais ¦ Chi phí khác ¦ Biaya lain
 Par exemple 1,5 ¦ Ví dụ 1,5 ¦ Misalnya 1,5
 Par exemple 12,50 ¦ Ví dụ 12,50 ¦ Misalnya 12,50
 Séance du ¦ Buổi ngày ¦ Sesi tanggal
-Par exemple 1 h 30 ou 45 min ¦ Ví dụ 1 giờ 30 hoặc 45 phút ¦ Misalnya 1 j 30 atau 45 menit
+Par exemple 1 h 30 ou 45 min ¦ Ví dụ 1 h 30 hoặc 45 min ¦ Misalnya 1 h 30 atau 45 min
 Où (archives, site, registre) ¦ Ở đâu (lưu trữ, trang web, sổ) ¦ Di mana (arsip, situs, register)
 Ce que j’ai cherché ¦ Tôi đã tìm gì ¦ Yang kucari
 Pour la prochaine fois ¦ Cho lần sau ¦ Untuk lain kali
@@ -3714,7 +3714,7 @@ Une cote ¦ Một số hiệu ¦ Sebuah kode arsip
 Une dépense ou du temps ¦ Một chi phí hoặc thời gian ¦ Sebuah biaya atau waktu
 Une séance ¦ Một buổi ¦ Sebuah sesi
 Une preuve contraire ¦ Một bằng chứng trái ngược ¦ Sebuah bukti yang berlawanan
-Une durée, par exemple 1 h 30 ou 45 min ¦ Một khoảng thời gian, ví dụ 1 giờ 30 hoặc 45 phút ¦ Durasi, misalnya 1 j 30 atau 45 menit
+Une durée, par exemple 1 h 30 ou 45 min ¦ Một khoảng thời gian, ví dụ 1 h 30 hoặc 45 min ¦ Durasi, misalnya 1 h 30 atau 45 min
 Écris des heures ou un montant. ¦ Ghi số giờ hoặc số tiền. ¦ Tulis jam atau jumlah.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Chưa có bước nào: ghi những gì bạn đã làm, kèm ngày và kết quả. ¦ Belum ada langkah: catat apa yang sudah kamu lakukan, dengan tanggal dan hasilnya.
 {n} étape(s) · {f} avec un résultat ¦ {n} bước · {f} có kết quả ¦ {n} langkah · {f} dengan hasil

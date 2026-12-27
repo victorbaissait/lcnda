@@ -635,7 +635,7 @@ Du premier au dernier ¦ Od prvého po posledný ¦ Fra første til siste
 ÂGES ET DURÉES ¦ VEKY A TRVANIA ¦ ALDRE OG VARIGHETER
 Modifier la date ¦ Upraviť dátum ¦ Rediger datoen
 Ex. mariage, départ au service, achat de la maison ¦ Napr. svadba, odchod na vojenčinu, kúpa domu ¦ F.eks. bryllup, avreise til verneplikt, kjøp av huset
-7 mai 1925, vers 1850, an II… ¦ 7. mája 1925, asi 1850, II. rok… ¦ 7. mai 1925, ca. 1850, år II…
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Jedna osoba (nepovinné) ¦ En person (valgfritt)
 Écris ce qui s’est passé, ou la date. ¦ Napíš, čo sa stalo, alebo dátum. ¦ Skriv hva som skjedde, eller datoen.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Prázdne: prevezme sa z karty osoby (narodenie), ak tam je. ¦ Tom: hentes fra personens oppføring (fødselen), hvis den står der.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Vek vedľa úmr
 on voit l’âge sans calculer ¦ vek vidíš bez počítania ¦ alderen ses uten å beregne den
 plus long ; « environ » quand une date est incomplète ¦ dlhšie; „asi“, keď je dátum neúplný ¦ lengre; «ca.» når en dato er ufullstendig
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Republikánsky kalendár: dátum zadaný takto („22 ventôse an IX“) si zachová zápis, s ekvivalentom vedľa na karte. ¦ Republikansk kalender: en dato skrevet slik («22 ventôse an IX») beholder skrivemåten sin, med ekvivalenten ved siden av på oppføringen.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Dátum zostáva uložený tak, ako bol napísaný („vers 1890“, „avant 1702“): mení sa iba zobrazenie. Neúplný dátum zostane neúplný. ¦ Datoen lagres slik du skrev den («ca. 1890», «før 1702»): bare visningen endres. En ufullstendig dato forblir ufullstendig.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Dátum zostáva uložený tak, ako bol napísaný („vers 1890“, „avant 1702“): mení sa iba zobrazenie. Neúplný dátum zostane neúplný. ¦ Datoen lagres slik du skrev den («vers 1890», «avant 1702»): bare visningen endres. En ufullstendig dato forblir ufullstendig.
 Noms : {what} ¦ Mená: {what} ¦ Navn: {what}
 Dates : {what} ¦ Dátumy: {what} ¦ Datoer: {what}
 Nom de famille comme écrit ¦ Priezvisko tak, ako je napísané ¦ Etternavn som skrevet
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Odtieň, Svetlosť, Sýtosť ¦ Fargetone, lysst
 Rouge, Vert, Bleu (l’écran) ¦ Červená, Zelená, Modrá (obrazovka) ¦ Rødt, grønt, blått (skjermen)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Azúrová, Purpurová, Žltá, Čierna (tlač) ¦ Cyan, magenta, gult, svart (trykk)
 ces réglages ¦ tieto nastavenia ¦ disse innstillingene
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ nie je to dátum: číslo je príliš dlhé (príklady: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ ikke en dato: tallet er for langt (eksempler: 7. mai 1925, 08.12.1960, ca. 1784, mellom 1880 og 1885, år II)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ nie je to dátum: číslo je príliš dlhé (príklady: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ ikke en dato: tallet er for langt (eksempler: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ neplatný dátum: rok 0 neexistuje (prechádza sa z roku 1 pred n. l. do roku 1) ¦ umulig dato: år 0 finnes ikke (man går fra år 1 f.Kr. til år 1)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7. mai 1925, ca. 1784, mellom 1880 og 1885…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Republikánsky kalendár v oboch smeroch, mesiac po mesiaci ¦ Den republikanske kalenderen i begge retninger, måned for måned
 aperçu ¦ náhľad ¦ forhåndsvisning
 Glisse ici ¦ Presuň sem ¦ Slipp her
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Nie je to chyba? ¦ Ikke en feil?
 Rien à vérifier avec ces filtres. ¦ Nič na kontrolu s týmito filtrami. ¦ Ingenting å sjekke med disse filtrene.
 Frise des dates en cause ¦ Časová os dotknutých dátumov ¦ Tidslinje for de aktuelle datoene
 ✓ Tout est passé en revue. ¦ ✓ Všetko je prejdené. ¦ ✓ Alt er gjennomgått.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Dotknuté dátumy sa tu opravujú (ako v akte: „7 mai 1925“, „vers 1784“); Enter na uloženie. ¦ De aktuelle datoene rettes her (som i et dokument: «7. mai 1925», «ca. 1784»); Enter for å lagre.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Dotknuté dátumy sa tu opravujú (ako v akte: „7 mai 1925“, „vers 1784“); Enter na uloženie. ¦ De aktuelle datoene rettes her (som i et dokument: «7 mai 1925», «vers 1784»); Enter for å lagre.
 Une à une ¦ Jeden po druhom ¦ Én om gangen
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Jedno upozornenie naraz, s rodinou vedľa. Dátumy sa opravujú tu; upozornenie sa hneď prepočíta. ¦ Ett varsel om gangen, med familien ved siden av. Datoene rettes her; varselet beregnes på nytt med en gang.
 Bandeau « ⚠️ N choses à vérifier » ¦ Banner „⚠️ N vecí na kontrolu“ ¦ Banner «⚠️ N ting å sjekke»
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ obraz videa nie je možný ¦ bildet av videoen
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Kroky sa zobrazujú jeden za druhým, potom celý život. Video sa vytvára v reálnom čase: nechaj okno otvorené. Žijúce osoby a dôverné karty sa tam nikdy nezaraďujú. ¦ Trinnene spilles av etter hverandre, deretter hele livet. Videoen lages i sanntid: la vinduet stå åpent. Levende personer og konfidensielle oppføringer tas aldri med.
 Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ krok nemôže byť záporný: na návrat použi ⏮ ¦ et steg kan ikke være negativt: for å gå tilbake, bruk ⏮
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mesiace a roky sa počítajú v celých číslach (napíš „1 mesiac 15 d“ namiesto „1,5 mesiaca“) ¦ måneder og år telles i hele tall (skriv «1 måned 15 d» heller enn «1,5 måneder»)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ číslo bez jednotky: pridaj d, h, min, s, mesiace alebo roky ¦ et tall uten enhet: legg til d, t, min, s, måneder eller år
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ krok 0 sa nepohne: napíš napríklad 1 d ¦ et steg på 0 går ikke framover: skriv for eksempel 1 d
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mesiace a roky sa počítajú v celých číslach (napíš „1 mois 15 j“ namiesto „1,5 mois“) ¦ måneder og år telles i hele tall (skriv «1 mois 15 j» heller enn «1,5 mois»)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ číslo bez jednotky: pridaj j, h, min, s, mois alebo ans ¦ et tall uten enhet: legg til j, h, min, s, mois eller ans
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ krok 0 sa nepohne: napíš napríklad 1 j ¦ et steg på 0 går ikke framover: skriv for eksempel 1 j
 pas trop grand (5 000 ans au plus) ¦ nie príliš veľký (najviac 5 000 rokov) ¦ ikke for stort (5 000 år på det meste)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (s kolekciami a podkolekciami, ktoré sa stanú priečinkami, a poznámkami): pravé tlačidlo na kolekciu → ¦ (med samlinger og undersamlinger, som blir mapper, og notater): høyreklikk på en samling →
 demande de copie intégrale d’acte ¦ žiadosť o úplnú kópiu záznamu ¦ forespørsel om fullstendig kopi av en akt
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Odstrániť tento chýbajúci dokument ¦ Fjer
 CORRESPONDANCE ¦ KORESPONDENCIA ¦ KORRESPONDANSE
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ List, o ktorom hovorí iný, alebo diera v nite: zaujme svoje miesto v nite bez súboru, kým ho nenájdeš. ¦ Et brev som et annet brev nevner, eller et hull i tråden: det får sin plass i tråden, uten fil, til du finner det.
 Date (même approximative) ¦ Dátum (aj približný) ¦ Dato (selv om den er omtrentlig)
-ex. mai 1916 ¦ napr. máj 1916 ¦ f.eks. mai 1916
+ex. mai 1916 ¦ napr. mai 1916 ¦ f.eks. mai 1916
 ex. Lettre de Marie à Jean ¦ napr. List od Marie Jeanovi ¦ f.eks. Brev fra Marie til Jean
 Placée après ¦ Umiestnené po ¦ Plassert etter
 — au début du fil — ¦ — na začiatku nite — ¦ — på begynnelsen av tråden —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Obrázok: kolieskom pr
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Zatiaľ žiadny prepis: „📜 Dielňa prepisu“ ho napíše. ¦ Ingen transkripsjon ennå: «📜 Transkripsjonsverksted» for å skrive den.
 Peut-être un doublon de : ¦ Možno duplikát z: ¦ Kanskje et duplikat av:
 👯 Voir les doublons ¦ 👯 Pozrieť duplikáty ¦ 👯 Se duplikatene
-ex. 12 mars 1903, vers 1900 ¦ napr. 12. marca 1903, okolo 1900 ¦ f.eks. 12. mars 1903, ca. 1900
+ex. 12 mars 1903, vers 1900 ¦ napr. 12 mars 1903, vers 1900 ¦ f.eks. 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ napr. 3 E 12/45 ¦ f.eks. 3 E 12/45
 Donne un titre au document. ¦ Daj dokumentu názov. ¦ Gi dokumentet en tittel.
 Document « {t} » modifié ¦ Dokument „{t}“ zmenený ¦ Dokumentet «{t}» endret

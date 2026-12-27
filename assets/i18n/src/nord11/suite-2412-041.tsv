@@ -635,7 +635,7 @@ Du premier au dernier ¦ Từ đầu đến cuối ¦ Dari yang pertama sampai y
 ÂGES ET DURÉES ¦ TUỔI VÀ KHOẢNG THỜI GIAN ¦ USIA DAN DURASI
 Modifier la date ¦ Sửa ngày ¦ Ubah tanggal
 Ex. mariage, départ au service, achat de la maison ¦ Ví dụ: đám cưới, nhập ngũ, mua nhà ¦ Mis. pernikahan, berangkat wajib militer, membeli rumah
-7 mai 1925, vers 1850, an II… ¦ 7 tháng 5 năm 1925, khoảng 1850, năm II… ¦ 7 Mei 1925, sekitar 1850, tahun II…
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Một người (tuỳ chọn) ¦ Satu orang (opsional)
 Écris ce qui s’est passé, ou la date. ¦ Viết điều đã xảy ra, hoặc ngày. ¦ Tulis apa yang terjadi, atau tanggalnya.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Để trống: lấy từ hồ sơ của người đó (ngày sinh), nếu có. ¦ Kosong: diambil dari profil orang (kelahirannya), jika ada.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Tuổi bên c�
 on voit l’âge sans calculer ¦ thấy tuổi mà không cần tính ¦ usia terlihat tanpa perlu dihitung
 plus long ; « environ » quand une date est incomplète ¦ dài hơn; “khoảng” khi ngày chưa đầy đủ ¦ lebih panjang; “sekitar” bila tanggal tidak lengkap
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Lịch cộng hoà: ngày nhập theo kiểu này (“22 ventôse an IX”) giữ cách viết, có ngày tương đương bên cạnh trên hồ sơ. ¦ Kalender Republik: tanggal yang dimasukkan begitu (“22 ventôse an IX”) mempertahankan penulisannya, dengan padanannya di samping pada profil.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Ngày được lưu đúng như bạn đã gõ (“khoảng 1890”, “trước 1702”): chỉ phần hiển thị thay đổi. Ngày chưa đầy đủ vẫn chưa đầy đủ. ¦ Tanggal tetap disimpan persis seperti yang kamu ketik (“vers 1890”, “avant 1702”): hanya tampilannya yang berubah. Tanggal yang tidak lengkap tetap tidak lengkap.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Ngày được lưu đúng như bạn đã gõ (“vers 1890”, “avant 1702”): chỉ phần hiển thị thay đổi. Ngày chưa đầy đủ vẫn chưa đầy đủ. ¦ Tanggal tetap disimpan persis seperti yang kamu ketik (“vers 1890”, “avant 1702”): hanya tampilannya yang berubah. Tanggal yang tidak lengkap tetap tidak lengkap.
 Noms : {what} ¦ Tên: {what} ¦ Nama: {what}
 Dates : {what} ¦ Ngày: {what} ¦ Tanggal: {what}
 Nom de famille comme écrit ¦ Họ viết như đã ghi ¦ Nama keluarga seperti tertulis
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Sắc độ, Độ sáng, Độ bão hòa ¦ Ron
 Rouge, Vert, Bleu (l’écran) ¦ Đỏ, Lục, Lam (màn hình) ¦ Merah, Hijau, Biru (layar)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Lục lam, Đỏ tươi, Vàng, Đen (in ấn) ¦ Sian, Magenta, Kuning, Hitam (cetak)
 ces réglages ¦ các cài đặt này ¦ pengaturan ini
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ không phải ngày: số quá dài (ví dụ: 7 tháng 5 năm 1925, 08/12/1960, khoảng 1784, giữa 1880 và 1885, năm II) ¦ Ini bukan tanggal: angka terlalu panjang (contoh: 7 Mei 1925, 08/12/1960, sekitar 1784, antara 1880 dan 1885, an II)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ không phải ngày: số quá dài (ví dụ: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ Ini bukan tanggal: angka terlalu panjang (contoh: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ ngày không thể: không có năm 0 (từ năm 1 trước Công nguyên đi thẳng sang năm 1) ¦ Tanggal tidak mungkin: tahun 0 tidak ada (dari tahun 1 SM langsung ke tahun 1)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 tháng 5 năm 1925, khoảng 1784, giữa 1880 và 1885… ¦ 7 Mei 1925, sekitar 1784, antara 1880 dan 1885…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Lịch Cộng hòa theo cả hai chiều, từng tháng ¦ Kalender Republik dua arah, bulan demi bulan
 aperçu ¦ xem trước ¦ Pratinjau
 Glisse ici ¦ Thả vào đây ¦ Letakkan di sini
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Đây không phải lỗi? ¦ Ini bukan kesalahan
 Rien à vérifier avec ces filtres. ¦ Không có gì cần kiểm tra với bộ lọc này. ¦ Tidak ada yang perlu diperiksa dengan filter ini.
 Frise des dates en cause ¦ Dòng thời gian của các ngày liên quan ¦ Garis waktu tanggal yang dipermasalahkan
 ✓ Tout est passé en revue. ¦ ✓ Đã xem xét tất cả. ¦ ✓ Semuanya sudah ditinjau.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Các ngày liên quan được sửa tại đây (như trong giấy tờ: “7 tháng 5 năm 1925”, “khoảng 1784”); Enter để lưu. ¦ Tanggal yang dipermasalahkan dikoreksi di sini (seperti di akta: “7 Mei 1925”, “sekitar 1784”); Enter untuk menyimpan.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Các ngày liên quan được sửa tại đây (như trong giấy tờ: “7 mai 1925”, “vers 1784”); Enter để lưu. ¦ Tanggal yang dipermasalahkan dikoreksi di sini (seperti di akta: “7 mai 1925”, “vers 1784”); Enter untuk menyimpan.
 Une à une ¦ Từng cái một ¦ Satu per satu
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Mỗi lần một cảnh báo, kèm gia đình. Các ngày được sửa tại đây; cảnh báo được tính lại ngay. ¦ Satu peringatan sekaligus, dengan keluarganya di samping. Tanggal dikoreksi di sini; peringatannya langsung dihitung ulang.
 Bandeau « ⚠️ N choses à vérifier » ¦ Dải “⚠️ N việc cần kiểm tra” ¦ Spanduk “⚠️ N hal perlu diperiksa”
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ không thể có hình ảnh của video ¦ gam
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Các bước lần lượt chạy, rồi đến toàn bộ cuộc đời. Video được tạo theo thời gian thực: hãy để cửa sổ mở. Người đang sống và hồ sơ riêng tư không bao giờ được đưa vào. ¦ Langkah-langkah berjalan satu demi satu, lalu seluruh hidupnya. Videonya dibuat secara real time: biarkan jendela tetap terbuka. Orang yang masih hidup dan profil rahasia tidak pernah disertakan.
 Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ một bước không thể âm: để lùi, dùng ⏮ ¦ langkah tidak boleh negatif: untuk mundur, gunakan ⏮
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ tháng và năm được đếm bằng số nguyên (ghi “1 tháng 15 ng” thay vì “1,5 tháng”) ¦ bulan dan tahun dihitung dengan bilangan bulat (tulis “1 bulan 15 h” bukan “1,5 bulan”)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ một số không có đơn vị: thêm ng, g, ph, s, tháng hoặc năm ¦ angka tanpa satuan: tambahkan h, j, mnt, dtk, bulan atau tahun
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ bước 0 không tiến: ví dụ ghi 1 ng ¦ langkah 0 tidak maju: tulis misalnya 1 h
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ tháng và năm được đếm bằng số nguyên (ghi “1 mois 15 j” thay vì “1,5 mois”) ¦ bulan dan tahun dihitung dengan bilangan bulat (tulis “1 mois 15 j” bukan “1,5 mois”)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ một số không có đơn vị: thêm j, h, min, s, mois hoặc ans ¦ angka tanpa satuan: tambahkan j, h, min, s, mois atau ans
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ bước 0 không tiến: ví dụ ghi 1 j ¦ langkah 0 tidak maju: tulis misalnya 1 j
 pas trop grand (5 000 ans au plus) ¦ không quá lớn (tối đa 5 000 năm) ¦ jangan terlalu besar (5.000 tahun paling banyak)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (với bộ sưu tập và bộ sưu tập con, sẽ thành thư mục, và các ghi chú): chuột phải lên một bộ sưu tập → ¦ (dengan koleksi dan subkoleksi, yang menjadi folder, dan catatan): klik kanan pada koleksi →
 demande de copie intégrale d’acte ¦ yêu cầu bản sao đầy đủ của giấy tờ ¦ permintaan salinan lengkap akta
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Gỡ tài liệu bị thiếu này ¦ Hapus do
 CORRESPONDANCE ¦ THƯ TỪ ¦ KORESPONDENSI
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Một bức thư mà bức khác nhắc đến, hoặc một khoảng trống trong chuỗi thư: nó chiếm vị trí trong chuỗi thư, không có tệp, cho đến khi bạn tìm thấy. ¦ Surat yang disebut surat lain, atau celah dalam rangkaian: ia menempati tempatnya dalam rangkaian, tanpa file, sampai kamu menemukannya.
 Date (même approximative) ¦ Ngày (kể cả ước chừng) ¦ Tanggal (meski perkiraan)
-ex. mai 1916 ¦ vd. tháng 5 năm 1916 ¦ contoh Mei 1916
+ex. mai 1916 ¦ vd. mai 1916 ¦ contoh mai 1916
 ex. Lettre de Marie à Jean ¦ vd. Thư của Marie gửi Jean ¦ contoh Surat dari Marie kepada Jean
 Placée après ¦ Đặt sau ¦ Diletakkan setelah
 — au début du fil — ¦ — ở đầu chuỗi thư — ¦ — di awal rangkaian —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Hình ảnh: con lăn 
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Chưa có bản chép: “📜 Xưởng chép văn bản” để viết. ¦ Belum ada transkripsi: “📜 Bengkel transkripsi” untuk menulisnya.
 Peut-être un doublon de : ¦ Có thể là bản trùng của: ¦ Mungkin duplikat dari:
 👯 Voir les doublons ¦ 👯 Xem các bản trùng ¦ 👯 Lihat duplikat
-ex. 12 mars 1903, vers 1900 ¦ vd. 12 tháng 3 năm 1903, khoảng 1900 ¦ contoh 12 Maret 1903, sekitar 1900
+ex. 12 mars 1903, vers 1900 ¦ vd. 12 mars 1903, vers 1900 ¦ contoh 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ vd. 3 E 12/45 ¦ contoh 3 E 12/45
 Donne un titre au document. ¦ Đặt tiêu đề cho tài liệu. ¦ Beri judul pada dokumen.
 Document « {t} » modifié ¦ Đã sửa tài liệu “{t}” ¦ Dokumen “{t}” diubah

@@ -483,7 +483,7 @@ caption ¦ altyazı
 quote ¦ alıntı
 number ¦ sayı
 Page retirée de l’ensemble ¦ Sayfa kümeden çıkarıldı
-1er vendémiaire an I ¦ 1 vendémiaire yıl I
+1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Rapor haline getir
 ✓ Compris : {nm} ¦ ✓ Anlaşıldı: {nm}
 Texte français ¦ Fransızca metin
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Eksik olanları oluştur
 Ne rien relier ¦ Hiçbirini bağlama
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Oluşturulan bir kart, kaydı (vaftiz, doğum, ölüm) alır; var olan bir kart asla değiştirilmez, yalnızca dökümle (ve ebeveynleri de bağlarsan ailesiyle) bağlanır.
 Importer un tableau de personnes ¦ Bir kişi tablosu içe aktar
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Kişi başına bir satır: ad, soyad, cinsiyet, tarihler (bir kayıttaki gibi: “7 Mayıs 1925”, “yaklaşık 1784”), yerler, meslek ve bağlantılar — baba, anne, eş — satır numarasıyla, adla ya da Sosa numarasıyla.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Kişi başına bir satır: ad, soyad, cinsiyet, tarihler (bir kayıttaki gibi: “7 mai 1925”, “vers 1784”), yerler, meslek ve bağlantılar — baba, anne, eş — satır numarasıyla, adla ya da Sosa numarasıyla.
 aucune ligne sous les titres des colonnes ¦ sütun başlıklarının altında satır yok
 Liens (père, mère, conjoint) ¦ Bağlantılar (baba, anne, eş)
 par le n° de la ligne, sinon par le nom ¦ satır numarasıyla, yoksa adla
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ yalnızca atalarım (Sosa soyu)
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Başka koşullar ekle (meslek, yer ve km, evlilik, çocuk sayısı, yaşam süresi, boşanma, yolculuk…)
 Personnes nées en Bretagne ¦ Bretagne'de doğan kişiler
 de ce que j’écris ici ¦ burada yazdıklarımdan
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Serbest tarihler (“12 Mart 1943”, “1850 civarı”…); tam tarihlerle uygulama günleri ve süreleri sayar. Listeden seçilen yer haritaya yerleşir.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Serbest tarihler (“12 mars 1943”, “vers 1850”…); tam tarihlerle uygulama günleri ve süreleri sayar. Listeden seçilen yer haritaya yerleşir.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ İçeriği uygulamanınki kalır (ayarları pano üzerindeki ✎ kalemiyle yapılır); senin başlığın, simgen, rengin ve metnin eklenir.
 Retirer cette partie ¦ Bu parçayı kaldır
 🧱 en widget sur le tableau de bord ¦ 🧱 panoda widget olarak
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Hayatından bir gün seç ya d
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Kartın anlatmana izin verdiği bir tarih yaz.
 Fiche confidentielle : le récit ne sort pas ¦ Gizli kart: hikâye dışarı çıkmaz.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Bir tarih yaz (örnekler: 7 Mayıs 1925, 1784 civarı, II. yıl 12 Thermidor).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Bir tarih yaz (örnekler: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Meslekler kartı yüklenmedi.
 Récit copié : colle-le où tu veux. ¦ Hikâye kopyalandı: istediğin yere yapıştır.
 Dans la mise en page (un nouveau livre) ¦ Sayfa düzeninde (yeni bir kitap)

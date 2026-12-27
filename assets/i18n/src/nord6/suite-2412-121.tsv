@@ -1724,7 +1724,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Nėra protėvio su da
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ {p} gimimų patenka į žiemą: mažiau nei laukiama ketvirtadalis. ¦ {p} dzimšanu iekrīt ziemā: mazāk nekā gaidītā ceturtdaļa. ¦ {p} sündidest langeb talvele: vähem kui oodatav veerand.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ {p} gimimų patenka į žiemą: maždaug laukiamas ketvirtadalis. ¦ {p} dzimšanu iekrīt ziemā: aptuveni gaidītā ceturtdaļa. ¦ {p} sündidest langeb talvele: umbes oodatav veerand.
 Ajoute des événements : une date et un nom. ¦ Pridėk įvykių: datą ir pavadinimą. ¦ Pievieno notikumus: datumu un nosaukumu. ¦ Lisa sündmusi: kuupäev ja nimi.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Pridėk datas iki dienos („1925-05-07“, „1925 m. gegužės 7 d.“; su laiku: „1925-05-07 14:30“). ¦ Pievieno datumus līdz dienai („1925-05-07“, „1925. gada 7. maijs“; ar laiku: „1925-05-07 14:30“). ¦ Lisa kuupäevad päeva täpsusega („1925-05-07“, „7. mai 1925“; koos kellaajaga: „1925-05-07 14:30“).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Pridėk datas iki dienos („1925-05-07“, „7 mai 1925“; su laiku: „1925-05-07 14:30“). ¦ Pievieno datumus līdz dienai („1925-05-07“, „7 mai 1925“; ar laiku: „1925-05-07 14:30“). ¦ Lisa kuupäevad päeva täpsusega („1925-05-07“, „7 mai 1925“; koos kellaajaga: „1925-05-07 14:30“).
 Les noms de ma base, branche par branche ¦ Mano duomenų bazės pavardės, šaka po šakos ¦ Manas datubāzes uzvārdi, zaru pa zaram ¦ Minu andmebaasi perekonnanimed, haru kaupa
 Les métiers de la famille, par secteur ¦ Šeimos profesijos pagal sektorių ¦ Ģimenes nodarbošanās pēc nozares ¦ Pere ametid sektorite kaupa
 Les lieux de la famille (pays › département › commune) ¦ Šeimos vietos (šalis › departamentas › komuna) ¦ Ģimenes vietas (valsts › departaments › pilsēta) ¦ Pere kohad (riik › maakond › vald)
@@ -2469,7 +2469,7 @@ Lien (page trouvée, source) ¦ Nuoroda (rasta svetainė, šaltinis) ¦ Saite (a
 Langue : {l} · probable (mots {w}) ¦ Kalba: {l} · tikėtina (žodžiai: {w}) ¦ Valoda: {l} · iespējama (vārdi {w}) ¦ Keel: {l} · tõenäoliselt (sõnu {w})
 Indice {n} ajouté ¦ Požymis {n} pridėtas ¦ Pazīme {n} pievienota ¦ Vihje {n} lisatud
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Už: {a} · Patikrinti: {b} · Prieš: {c}. ¦ Par: {a} · Pārbaudāms: {b} · Pret: {c}. ¦ Poolt: {a} · Kontrollida: {b} · Vastu: {c}.
-vers 1910, entre 1905 et 1915… ¦ apie 1910, tarp 1905 ir 1915… ¦ ap 1910, starp 1905 un 1915… ¦ umbes 1910, 1905 ja 1915 vahel …
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Norint sužinoti daugiau: ¦ Lai turpinātu: ¦ Et rohkem teada saada:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ „Pažymėti šią vietą nuotraukoje“ užpildo vaizdo vietą ir datą, su patikimumu ir nuoroda į tyrimą kaip šaltinį. ↶ Atšaukti. ¦ „Likt šo vietu uz foto“ aizpilda attēla vietu un datumu ar noteiktību un saiti uz izpēti kā avotu. ↶ Atsaukt. ¦ „Pane see koht fotole“ täidab pildi koha ja kuupäeva, koos kindlusega ja lingiga uurimusele allikana. ↶ Tühista.
 Compris : {d} ¦ Supratau: {d} ¦ Sapratu: {d} ¦ Mõistetud: {d}
@@ -2579,7 +2579,7 @@ Hauteur du soleil (degrés) ¦ Saulės aukštis (laipsniai) ¦ Saules augstums (
 Marge (±°) ¦ Paklaida (±°) ¦ Pielaide (±°) ¦ Veavahemik (±°)
 Latitude du lieu supposé ¦ Tariamos vietos platuma ¦ Paredzamās vietas platuma grāds ¦ Oletatava koha laiuskraad
 Date connue (si on l’a) ¦ Žinoma data (jei turime) ¦ Zināmais datums (ja ir) ¦ Teadaolev kuupäev (kui on)
-14 juillet 1911 ¦ 1911 m. liepos 14 d. ¦ 1911. gada 14. jūlijs ¦ 14. juuli 1911
+14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Šešėlis krypsta ¦ Ēna iet ¦ Vari läheb
 Sens de l’ombre ¦ Šešėlio kryptis ¦ Ēnas virziens ¦ Varju suund
 vers la droite ¦ į dešinę ¦ pa labi ¦ paremale

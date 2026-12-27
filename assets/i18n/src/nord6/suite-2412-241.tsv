@@ -2435,7 +2435,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Failo vardas atmestas: „{a}“. ¦ Faila nosaukums noraidīts: „{a}“. ¦ Failinimi keelatud: „{a}“.
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Per daug nuotraukų iš karto ({a}): ne daugiau kaip {b}. Importuok keliais kartais (vieną albumą ar vienus metus). ¦ Pārāk daudz fotogrāfiju uzreiz ({a}): ne vairāk kā {b}. Importē tās vairākās reizēs (vienu albumu vai vienu gadu reizē). ¦ Liiga palju fotosid korraga ({a}): kuni {b}. Impordi need mitmes etapis (üks album või üks aasta korraga).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: nuo {c} iki {d} metų. ¦ {a} {b}: no {c} līdz {d} gadiem. ¦ {a} {b}: vanuses {c} kuni {d} aastat.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nesuprantu „{a}“ (pavyzdžiui, rašyk 3 d., 2 val., 1 mėn. 12 d., 90 min.) ¦ nesaprotu „{a}“ (raksti, piemēram, 3 d, 2 h, 1 mēnesis 12 d, 90 min) ¦ ma ei mõista „{a}“ (kirjuta näiteks 3 p, 2 t, 1 kuu 12 p, 90 min)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nesuprantu „{a}“ (pavyzdžiui, rašyk 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nesaprotu „{a}“ (raksti, piemēram, 3 j, 2 h, 1 mois 12 j, 90 min) ¦ ma ei mõista „{a}“ (kirjuta näiteks 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ nesuprantu „{a}“ ¦ nesaprotu „{a}“ ¦ ma ei mõista „{a}“
 {a} et al. ¦ {a} ir kt. ¦ {a} u.c. ¦ {a} jt
 Projet importé : {a}. ¦ Projektas importuotas: {a}. ¦ Projekts importēts: {a}. ¦ Projekt imporditud: {a}.

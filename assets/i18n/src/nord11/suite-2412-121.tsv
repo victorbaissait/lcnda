@@ -1724,7 +1724,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Không có tổ tiên
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ {p} các ca sinh rơi vào mùa đông: ít hơn một phần tư mong đợi. ¦ {p} kelahiran jatuh pada musim dingin: kurang dari seperempat yang diharapkan.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ {p} các ca sinh rơi vào mùa đông: xấp xỉ một phần tư mong đợi. ¦ {p} kelahiran jatuh pada musim dingin: kira-kira seperempat yang diharapkan.
 Ajoute des événements : une date et un nom. ¦ Thêm sự kiện: một ngày và một tên. ¦ Tambahkan peristiwa: sebuah tanggal dan sebuah nama.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Thêm ngày đến từng ngày (“1925-05-07”, “7 tháng 5 năm 1925”; kèm giờ: “1925-05-07 14:30”). ¦ Tambahkan tanggal sampai ke hari (“1925-05-07”, “7 Mei 1925”; dengan jam: “1925-05-07 14:30”).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Thêm ngày đến từng ngày (“1925-05-07”, “7 mai 1925”; kèm giờ: “1925-05-07 14:30”). ¦ Tambahkan tanggal sampai ke hari (“1925-05-07”, “7 mai 1925”; dengan jam: “1925-05-07 14:30”).
 Les noms de ma base, branche par branche ¦ Các họ trong cơ sở dữ liệu của tôi, theo nhánh ¦ Nama-nama di basis data saya, cabang demi cabang
 Les métiers de la famille, par secteur ¦ Nghề nghiệp của gia đình, theo ngành ¦ Profesi keluarga, menurut sektor
 Les lieux de la famille (pays › département › commune) ¦ Địa điểm của gia đình (quốc gia › tỉnh › xã) ¦ Tempat keluarga (negara › departemen › kota)
@@ -2469,7 +2469,7 @@ Lien (page trouvée, source) ¦ Liên kết (trang tìm thấy, nguồn) ¦ Taut
 Langue : {l} · probable (mots {w}) ¦ Ngôn ngữ: {l} · có khả năng (từ {w}) ¦ Bahasa: {l} · mungkin (kata {w})
 Indice {n} ajouté ¦ Đã thêm manh mối {n} ¦ Petunjuk {n} ditambahkan
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Ủng hộ: {a} · Cần kiểm tra: {b} · Phản đối: {c}. ¦ Mendukung: {a} · Perlu diperiksa: {b} · Menentang: {c}.
-vers 1910, entre 1905 et 1915… ¦ khoảng 1910, từ 1905 đến 1915… ¦ sekitar 1910, antara 1905 dan 1915…
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Tìm hiểu thêm: ¦ Untuk melanjutkan:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ “Đặt địa điểm này lên ảnh” điền địa điểm và ngày của hình, kèm mức độ chắc chắn và liên kết đến cuộc tìm hiểu làm nguồn. ↶ Hoàn tác. ¦ “Tempatkan lokasi ini di foto” mengisi tempat dan tanggal gambar, dengan tingkat kepastian dan tautan ke penyelidikan sebagai sumber. ↶ Batalkan.
 Compris : {d} ¦ Đã hiểu: {d} ¦ Dimengerti: {d}
@@ -2579,7 +2579,7 @@ Hauteur du soleil (degrés) ¦ Độ cao mặt trời (độ) ¦ Tinggi matahari
 Marge (±°) ¦ Sai số (±°) ¦ Margin (±°)
 Latitude du lieu supposé ¦ Vĩ độ của địa điểm giả định ¦ Lintang tempat yang diduga
 Date connue (si on l’a) ¦ Ngày đã biết (nếu có) ¦ Tanggal yang diketahui (kalau ada)
-14 juillet 1911 ¦ 14 tháng 7 năm 1911 ¦ 14 Juli 1911
+14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Bóng đổ về ¦ Bayangan menuju
 Sens de l’ombre ¦ Hướng của bóng ¦ Arah bayangan
 vers la droite ¦ sang phải ¦ ke kanan

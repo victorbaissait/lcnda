@@ -531,7 +531,7 @@ change tout ce qui suit le motif ¦ mijenja sve što slijedi uzorak ¦ spremeni 
 la première question vraie gagne ¦ prvo točno pitanje pobjeđuje ¦ prvo resnično vprašanje zmaga
 la première valeur non vide ¦ prva neprazna vrijednost ¦ prva neprazna vrednost
 x est l’une des valeurs ¦ x je jedna od vrijednosti ¦ x je ena od vrednosti
-lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ čita datum (12/05/1820, 12. svibnja 1820, 1820-05-12); bez poznatog dana zadržava GGGG-MM ili GGGG ¦ prebere datum (12/05/1820, 12. maj 1820, 1820-05-12); če dan ni znan, ohrani LLLL-MM ali LLLL
+lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ čita datum (12/05/1820, 12 mai 1820, 1820-05-12); bez poznatog dana zadržava GGGG-MM ili GGGG ¦ prebere datum (12/05/1820, 12 mai 1820, 1820-05-12); če dan ni znan, ohrani LLLL-MM ali LLLL
 le jour du mois ¦ dan u mjesecu ¦ dan v mesecu
 le mois, de 1 à 12 ¦ mjesec, od 1 do 12 ¦ mesec, od 1 do 12
 l’année de la date ¦ godina datuma ¦ leto datuma

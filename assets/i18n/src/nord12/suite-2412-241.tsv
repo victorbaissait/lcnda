@@ -2435,7 +2435,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Имя файла отклонено: «{a}». ¦ Ім'я файлу відхилено: «{a}».
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Слишком много фото сразу ({a}): не больше {b}. Импортируй их в несколько приёмов (один альбом или один год за раз). ¦ Забагато фото одразу ({a}): максимум {b}. Імпортуй їх кількома разами (один альбом або один рік за раз).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: от {c} до {d} лет. ¦ {a} {b}: від {c} до {d} років.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ не понимаю «{a}» (напиши, например, 3 д, 2 ч, 1 мес. 12 д, 90 мин) ¦ я не розумію «{a}» (напиши, наприклад, 3 д, 2 г, 1 місяць 12 д, 90 хв)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ не понимаю «{a}» (напиши, например, 3 j, 2 h, 1 mois 12 j, 90 min) ¦ я не розумію «{a}» (напиши, наприклад, 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ не понимаю «{a}» ¦ я не розумію «{a}»
 {a} et al. ¦ {a} и др. ¦ {a} та ін.
 Projet importé : {a}. ¦ Проект импортирован: {a}. ¦ Проєкт імпортовано: {a}.

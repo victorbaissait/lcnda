@@ -1317,6 +1317,8 @@ function qi_century_ord(int $n): string
 
 /** l'app est-elle en français ? (les réponses françaises restent exactement celles d'avant) */
 function qi_fr(): bool { return !function_exists('i18n_lang') || i18n_lang() === 'fr'; }
+/** les questions sont-elles lues dans la langue de l'écran ? (le croate passe par le serbe) */
+function qi_ui_lue(): bool { return qi_fr() || i18n_lang() === 'hr' || in_array(i18n_lang(), qi_langs(), true); }
 
 /** « 1 an », « 78 ans » dans la langue de l'app */
 function qi_years(int $y): string { return $y === 1 ? i18n_t('1 an') : i18n_t('{n} ans', ['n' => $y], i18n_lang() === 'hu' ? '' : 'age'); } // « 78 de ani », « 22 роки », « 78 років », « 22 lata » (en hongrois, « age| » donne « 78 éves », un adjectif)

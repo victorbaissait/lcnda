@@ -483,7 +483,7 @@ caption ¦ caption ¦ bildetekst
 quote ¦ quote ¦ sitat
 number ¦ number ¦ tall
 Page retirée de l’ensemble ¦ Strana odobratá zo súboru ¦ Side fjernet fra settet
-1er vendémiaire an I ¦ 1. vendémiaire roku I ¦ 1. vendémiaire år I
+1er vendémiaire an I ¦ 1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Spraviť z toho správu ¦ Lag en rapport av det
 ✓ Compris : {nm} ¦ ✓ Rozumie: {nm} ¦ ✓ Forstått: {nm}
 Texte français ¦ Francúzsky text ¦ Fransk tekst
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Vytvoriť chýbajúce ¦ Opprett de som mangler
 Ne rien relier ¦ Nič neprepájať ¦ Koble ingenting
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Vytvorená karta dostane akt (krst, narodenie, úmrtie); existujúca karta sa nikdy nemení, len sa prepojí so záznamom (a s rodinou, ak prepojíš aj jej rodičov). ¦ En opprettet oppføring får akten (dåp, fødsel, død); en eksisterende oppføring endres aldri, den kobles bare til registreringen (og til familien hvis du også kobler foreldrene).
 Importer un tableau de personnes ¦ Import tabuľky osôb ¦ Importer en tabell over personer
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Jeden riadok na osobu: meno, priezvisko, pohlavie, dátumy (ako v akte: „7. mája 1925“, „okolo 1784“), miesta, povolanie a väzby — otec, matka, manžel — číslom riadku, menom alebo číslom Sosa. ¦ En linje per person: fornavn, etternavn, kjønn, datoer (som i en akt: «7. mai 1925», «ca. 1784»), steder, yrke og koblingene — far, mor, ektefelle — med linjenummer, med navn eller med Sosa-nummer.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Jeden riadok na osobu: meno, priezvisko, pohlavie, dátumy (ako v akte: „7 mai 1925“, „vers 1784“), miesta, povolanie a väzby — otec, matka, manžel — číslom riadku, menom alebo číslom Sosa. ¦ En linje per person: fornavn, etternavn, kjønn, datoer (som i en akt: «7 mai 1925», «vers 1784»), steder, yrke og koblingene — far, mor, ektefelle — med linjenummer, med navn eller med Sosa-nummer.
 aucune ligne sous les titres des colonnes ¦ pod nadpismi stĺpcov nie je žiadny riadok ¦ ingen linje under kolonneoverskriftene
 Liens (père, mère, conjoint) ¦ Väzby (otec, matka, manžel) ¦ Koblinger (far, mor, ektefelle)
 par le n° de la ligne, sinon par le nom ¦ číslom riadku, inak menom ¦ med linjenummer, ellers med navn
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ iba moji predkovia (rodová línia Sos
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Pridať ďalšie podmienky (povolanie, miesto a km, sobáš, počet detí, dĺžka života, rozvod, cesta…) ¦ ＋ Legg til andre betingelser (yrke, sted og km, ekteskap, antall barn, levetid, skilsmisse, reise…)
 Personnes nées en Bretagne ¦ Osoby narodené v Bretánsku ¦ Personer født i Bretagne
 de ce que j’écris ici ¦ z toho, čo tu píšem ¦ av det jeg skriver her
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Voľné dátumy („12. marca 1943“, „okolo roku 1850“…); pri úplných dátumoch aplikácia počíta dni a trvanie. Miesto vybrané v zozname sa umiestni na mapu. ¦ Frie datoer («12. mars 1943», «rundt 1850»…); med fullstendige datoer teller appen dager og varigheter. Stedet som velges fra listen plasseres på kartet.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Voľné dátumy („12 mars 1943“, „vers 1850“…); pri úplných dátumoch aplikácia počíta dni a trvanie. Miesto vybrané v zozname sa umiestni na mapu. ¦ Frie datoer («12 mars 1943», «vers 1850»…); med fullstendige datoer teller appen dager og varigheter. Stedet som velges fra listen plasseres på kartet.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Jeho obsah zostáva taký, aký je v aplikácii (a jeho nastavenia cez ceruzku ✎ na prehľade); tvoj názov, ikona, farba a text sa k nemu pridávajú. ¦ Innholdet er det samme som i appen (og innstillingene via blyanten ✎ på oversikten); din tittel, ditt ikon, din farge og din tekst legges til.
 Retirer cette partie ¦ Odobrať túto časť ¦ Fjern denne delen
 🧱 en widget sur le tableau de bord ¦ 🧱 ako widget na prehľade ¦ 🧱 som widget på oversikten
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Vyber deň z jeho života aleb
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Zapíš dátum, ktorý karta umožňuje rozprávať. ¦ Skriv en dato som oppføringen lar deg fortelle om.
 Fiche confidentielle : le récit ne sort pas ¦ Dôverná karta: príbeh nevychádza von. ¦ Konfidensiell oppføring: fortellingen forlater den ikke.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Zapíš dátum (príklady: 7. mája 1925, okolo 1784, 12. termidora roku II). ¦ Skriv en dato (eksempler: 7. mai 1925, rundt 1784, 12. thermidor år II).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Zapíš dátum (príklady: 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Skriv en dato (eksempler: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Karta povolaní nie je načítaná. ¦ Yrkesoppføringen er ikke lastet.
 Récit copié : colle-le où tu veux. ¦ Príbeh skopírovaný: vlož ho, kam chceš. ¦ Fortelling kopiert: lim den inn der du vil.
 Dans la mise en page (un nouveau livre) ¦ V úprave (nová kniha) ¦ I sideoppsettet (en ny bok)

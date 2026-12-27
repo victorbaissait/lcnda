@@ -1817,7 +1817,7 @@ Rien à afficher avec ces filtres. ¦ Τίποτα για εμφάνιση με 
 Poser sur la carte ¦ Τοποθέτηση στον χάρτη ¦ Постави на картата
 Les photos et vidéos qui ont des coordonnées GPS se placent toutes seules ; les autres vont dans « À placer ». ¦ Οι φωτογραφίες και τα βίντεο που έχουν συντεταγμένες GPS τοποθετούνται μόνα τους· τα υπόλοιπα πάνε στο «Για τοποθέτηση». ¦ Снимките и видеата с GPS координати се поставят сами; другите отиват в „За поставяне“.
 Plusieurs à la fois. Ils entrent dans les médias de l’app ; ceux qui ont des coordonnées GPS se placent tout seuls. Tu peux aussi les glisser directement à leur place sur la carte. ¦ Πολλά μαζί. Μπαίνουν στα πολυμέσα της εφαρμογής· όσα έχουν συντεταγμένες GPS τοποθετούνται μόνα τους. Μπορείς επίσης να τα σύρεις κατευθείαν στη θέση τους στον χάρτη. ¦ Няколко наведнъж. Влизат в медиите на приложението; тези с GPS координати се поставят сами. Можеш и да ги плъзнеш направо на мястото им на картата.
-14 juillet 2023 à 10 h 22, vers 1950… ¦ 14/07/2023 στις 10:22, vers 1950… ¦ 14/07/2023 в 10:22, vers 1950…
+14 juillet 2023 à 10 h 22, vers 1950… ¦ 14 juillet 2023 à 10 h 22, vers 1950… ¦ 14 juillet 2023 à 10 h 22, vers 1950…
 lue dans le fichier ¦ διαβάστηκε από το αρχείο ¦ прочетено от файла
 Sans heure, la photo est placée à midi de son jour sur la frise (au milieu de sa période si la date est vague). Ajoute l’heure si tu la connais : « 7 mai 1925 à 14 h 30 ». ¦ Χωρίς ώρα, η φωτογραφία τοποθετείται στο μεσημέρι της ημέρας της στη χρονογραμμή (στη μέση της περιόδου της αν η ημερομηνία είναι ασαφής). Πρόσθεσε την ώρα αν την ξέρεις: «7 mai 1925 à 14 h 30». ¦ Без час снимката се поставя по обяд на деня си на времевата линия (в средата на периода си, ако датата е неясна). Добави часа, ако го знаеш: „7 mai 1925 à 14 h 30“.
 Personnes sur la photo ¦ Άτομα στη φωτογραφία ¦ Хора на снимката
@@ -2544,7 +2544,7 @@ Ce que dit la base ou l’annuaire ¦ Τι λέει η βάση ή ο κατάλ
 Colle ici la ligne qui donne ses années d’activité. ¦ Επικόλλησε εδώ τη γραμμή που δίνει τα έτη δραστηριότητάς του. ¦ Постави тук реда с годините му на дейност.
 Mettre ces années dans la photo ¦ Βάλε αυτά τα έτη στη φωτογραφία ¦ Сложи тези години в снимката
 à partir de {nm} ¦ από {nm} ¦ от {nm}
-⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »). ¦ ⚠️ Δεν βρίσκω έτη (π.χ. «ενεργός από το 1862 έως το 1895»). ¦ ⚠️ Не намирам години (напр. „работил от 1862 до 1895“).
+⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »). ¦ ⚠️ Δεν βρίσκω έτη (π.χ. «actif de 1862 à 1895»). ¦ ⚠️ Не намирам години (напр. „actif de 1862 à 1895“).
 ⛔ Cette adresse ne donne pas une adresse internet valable. ¦ ⛔ Αυτή η διεύθυνση δεν δίνει έγκυρη διαδικτυακή διεύθυνση. ¦ ⛔ Този адрес не дава валиден интернет адрес.
 Réglages enregistrés (pour partager « Mes sites ») ¦ Αποθηκευμένες ρυθμίσεις (για κοινοποίηση του «Οι ιστότοποί μου») ¦ Запазени настройки (за споделяне на „Моите сайтове“)
 Réglage « {nm} » supprimé. ¦ Η ρύθμιση «{nm}» διαγράφηκε. ¦ Настройката „{nm}“ е изтрита.

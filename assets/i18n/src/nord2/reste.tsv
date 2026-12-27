@@ -1,5 +1,5 @@
 fr ¦ sk ¦ nb
-14 juillet 2027 ¦ 14. júla 2027 ¦ 14. juli 2027
+14 juillet 2027 ¦ 14 juillet 2027 ¦ 14 juillet 2027
 ↻ Remettre à jour ¦ ↻ Aktualizovať ¦ ↻ Oppdater
 Les widgets se posent sur le bureau de {os}, dans une petite fenêtre sans cadre : glisse-la par son titre, elle retient sa place. Lecture seule : rien ne s’y modifie. Clic droit sur un widget : toujours au-dessus, ouvrir LCNDA, fermer. ¦ Widgety sa umiestnia na plochu systému {os}, do malého okna bez rámčeka: potiahni ho za názov, zapamätá si svoje miesto. Len na čítanie: nič sa v ňom nemení. Pravé tlačidlo na widgete: vždy navrchu, otvoriť LCNDA, zavrieť. ¦ Widgetene legges på skrivebordet i {os}, i et lite vindu uten ramme: dra det etter tittelen, det husker plassen sin. Skrivebeskyttet: ingenting kan endres der. Høyreklikk på en widget: alltid øverst, åpne LCNDA, lukk.
 Tu utilises LCNDA dans un navigateur : les vrais widgets de bureau (petite fenêtre sans cadre, toujours au-dessus, au démarrage de l’ordinateur) demandent l’application de bureau LCNDA (PC, Mac, Linux). À la place, télécharge le widget : un fichier .html autonome, à ouvrir d’un double-clic et à garder dans un onglet ; sans personne vivante ni fiche confidentielle. ¦ Používaš LCNDA v prehliadači: skutočné widgety na plochu (malé okno bez rámčeka, vždy navrchu, pri spustení počítača) vyžadujú desktopovú aplikáciu LCNDA (PC, Mac, Linux). Namiesto toho si stiahni widget: samostatný súbor .html, ktorý otvoríš dvojklikom a necháš na karte; bez žijúcich osôb a bez dôverných kariet. ¦ Du bruker LCNDA i en nettleser: ekte skrivebordswidgeter (lite vindu uten ramme, alltid øverst, når datamaskinen starter) krever skrivebordsappen LCNDA (PC, Mac, Linux). Last i stedet ned widgeten: en frittstående .html-fil som du åpner med et dobbeltklikk og holder åpen i en fane; uten levende personer og uten konfidensielle oppføringer.
@@ -441,7 +441,7 @@ Année, ligne {n} ¦ Rok, riadok {n} ¦ År, linje {n}
 Date, ligne {n} ¦ Dátum, riadok {n} ¦ Dato, linje {n}
 Sorte d’acte, ligne {n} ¦ Druh záznamu, riadok {n} ¦ Type dokument, linje {n}
 Notes, ligne {n} ¦ Poznámky, riadok {n} ¦ Notater, linje {n}
-12 mars, 12/03/1855… ¦ 12. marca, 12/03/1855… ¦ 12. mars, 12/03/1855…
+12 mars, 12/03/1855… ¦ 12 mars, 12/03/1855… ¦ 12 mars, 12/03/1855…
 Retirer cette ligne ¦ Odobrať tento riadok ¦ Fjern denne linjen
 Retirer la ligne {n} ¦ Odobrať riadok {n} ¦ Fjern linje {n}
 Aucune ligne : « ＋ Ajouter une ligne ». ¦ Žiadny riadok: „＋ Pridať riadok“. ¦ Ingen linjer: «＋ Legg til en linje».

@@ -277,7 +277,7 @@
     let folders = null;
     const ICI = () => new RegExp(`^\\s*${T('Ici')}\\s*:\\s*`, 'i');
     const bLabel = x => `${x.icon || '🧺'} ${x.name}`;
-    const shortWhen = s => { const d = new Date(String(s || '').replace(' ', 'T') + (String(s).includes('Z') ? '' : 'Z')); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}) : ''; };
+    const shortWhen = s => { const d = new Date(String(s || '').replace(' ', 'T') + (String(s).includes('Z') ? '' : 'Z')); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'short'}) : ''; };
     const bOf = (b, id) => (b?.baskets || baskets || []).find(y => Number(y.id) === Number(id)) || null;
     const fOf = id => (folders || []).find(y => Number(y.id) === Number(id)) || null;
     const fKids = id => (folders || []).filter(x => Number(x.parent_id) === Number(id));
@@ -1197,7 +1197,7 @@
     const EV_TYPE = {BIRT: 'n', CHR: 'n', BAPM: 'n', MARR: 'm', ENGA: 'm', MARC: 'm', DIV: 'm', DEAT: 'd', BURI: 'd', CREM: 'd'};
     const ACT_KIND = {naissance: 'Acte de naissance', bapteme: 'Acte de baptême', mariage: 'Acte de mariage', deces: 'Acte de décès', sepulture: 'Acte de sépulture', notarial: 'Acte notarié', notoriete: 'Acte de notoriété', recensement: 'Recensement', militaire: 'Registre militaire', lettre: 'Lettre', autre: 'Autre acte'};
     const looksCode = s => /^[0-9a-f-]{16,}$/i.test(String(s || '').trim()) || /^(capture|screenshot|img|dsc|scan)[ _-]?\S*\.(png|jpe?g|pdf|tiff?)$/i.test(String(s || '').trim());
-    const shortDate = s => { const d = new Date(window.LCNDA_I18N.jourIci(s) + 'T12:00:00'); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : ''; };
+    const shortDate = s => { const d = new Date(window.LCNDA_I18N.jourIci(s) + 'T12:00:00'); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : ''; };
     /** une ligne du serveur (picker_search) → un élément à prendre, avec sa vue (_v : ce qu'on affiche ; jamais envoyé) */
     function pickItem(kind, x) {
         const v = {ico: x.icon || KIND[kind]?.[0], who: '', date: '', place: '', extra: [], pills: [], thumb: x.thumb || '', fields: [], todo: false, year: null, type: ''};
@@ -1555,7 +1555,7 @@
             const set = st.results.find(x => x.kind === 'set'); if (set) previewItem(st, set);
         } catch (e) { out.innerHTML = `<p class="error">${esc(e.notInstalled ? T('Ces données ne sont pas encore installées sur cet ordinateur.') : e.message)}</p>`; }
     }
-    const frDate = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return String(s || ''); const d = new Date(s + 'T12:00:00'); return d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); };
+    const frDate = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return String(s || ''); const d = new Date(s + 'T12:00:00'); return d.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); };
     /** le texte d'un résultat affiché → ses lignes (une info chacune, avec son lien ↗ s'il y en a un) */
     function linesOf(host) {
         const skip = '.muted small, script, style, button, [hidden], .ui-spinner, .skeleton';

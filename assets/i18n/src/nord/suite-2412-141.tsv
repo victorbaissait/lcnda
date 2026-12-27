@@ -888,7 +888,7 @@ Choisis d’abord la personne de départ (Sosa 1) dans l’app : les numéros So
 L’onglet Sosa de la Calculette (père, mère, génération) ¦ Karta Sosa v Kalkulačce (otec, matka, generace) ¦ Fliken Sosa i Räknaren (far, mor, generation) ¦ Fanen Sosa i lommeregneren (far, mor, generation)
 Un nombre ou des chiffres romains ¦ Číslo nebo římské číslice ¦ Ett tal eller romerska siffror ¦ Et tal eller romertal
 Une date ou un mot d’un acte ¦ Datum nebo slovo ze záznamu ¦ Ett datum eller ett ord från en handling ¦ En dato eller et ord fra et dokument
-le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ den 3 7bre 1768
+le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ le 3 7bre 1768
 7, 8, 9 et 10 : le 7e, 8e, 9e et 10e mois de l’ancien calendrier romain, qui commençait en mars. ¦ 7, 8, 9 a 10: 7., 8., 9. a 10. měsíc starého římského kalendáře, který začínal v březnu. ¦ 7, 8, 9 och 10: den 7:e, 8:e, 9:e och 10:e månaden i den gamla romerska kalendern, som började i mars. ¦ 7, 8, 9 og 10: den 7., 8., 9. og 10. måned i den gamle romerske kalender, som begyndte i marts.
 Numéros de généalogie ¦ Genealogická čísla ¦ Släktnummer ¦ Slægtsnumre
 Racine d’Aboville (n° 1) : ¦ Kořen d'Aboville (č. 1): ¦ d’Aboville-rot (nr 1): ¦ d'Aboville-rod (nr. 1):
@@ -1499,7 +1499,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Co soubor dnes obsahuje ¦ Vad filen innehåller idag ¦ Hvad filen siger i dag
 Date de prise ¦ Datum pořízení ¦ Tagningsdatum ¦ Optagelsesdato
 Position GPS ¦ GPS poloha ¦ GPS-position ¦ GPS-position
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14. července 1954 10:30, květen 1954, 1954… ¦ 14 juli 1954 10:30, maj 1954, 1954… ¦ 14. juli 1954 10:30, maj 1954, 1954…
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Bez souřadnic se zapíše jen název obce a země. ¦ Utan koordinater skrivs endast ortnamnet och landet. ¦ Uden koordinater skrives kun kommunens navn og landet.
 vivant ou confidentiel ¦ žijící nebo důvěrné ¦ levande eller konfidentiell ¦ levende eller fortrolig
 Aucune personne reliée à ce média. ¦ K tomuto médiu není připojena žádná osoba. ¦ Ingen person är kopplad till denna media. ¦ Ingen person er knyttet til dette medie.
@@ -1512,7 +1512,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Zapsat do souboru ¦ Skriv i filen ¦ Skriv i filen
 date non comprise ¦ datum nebylo rozpoznáno ¦ datum ej tolkat ¦ dato ikke forstået
 incomplète : seulement en XMP et IPTC ¦ neúplné: pouze v XMP a IPTC ¦ ofullständig: endast i XMP och IPTC ¦ ufuldstændig: kun i XMP og IPTC
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Datum nebylo rozpoznáno: napiš například „14. července 1954“, „1954-07-14 10:30“ nebo „1954“. ¦ Datumet kunde inte tolkas: skriv till exempel ”14 juli 1954”, ”1954-07-14 10:30” eller ”1954”. ¦ Dato ikke forstået: skriv for eksempel »14. juli 1954«, »1954-07-14 10:30« eller »1954«.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Datum nebylo rozpoznáno: napiš například „14 juillet 1954“, „1954-07-14 10:30“ nebo „1954“. ¦ Datumet kunde inte tolkas: skriv till exempel ”14 juillet 1954”, ”1954-07-14 10:30” eller ”1954”. ¦ Dato ikke forstået: skriv for eksempel »14 juillet 1954«, »1954-07-14 10:30« eller »1954«.
 Date non comprise. ¦ Datum nebylo rozpoznáno. ¦ Datumet kunde inte tolkas. ¦ Dato ikke forstået.
 Coche au moins une information à écrire. ¦ Zaškrtni alespoň jeden údaj k zapsání. ¦ Markera minst en uppgift att skriva. ¦ Markér mindst én oplysning, der skal skrives.
 Infos écrites dans le fichier ¦ Údaje zapsány do souboru ¦ Uppgifter skrivna i filen ¦ Oplysninger skrevet i filen

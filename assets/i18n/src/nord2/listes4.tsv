@@ -671,7 +671,7 @@ La création, puis les reprises. Chacune a sa distribution, ses représentations
 Ajouter une mise en scène ¦ Pridať inscenáciu ¦ Legg til en iscenesettelse
 Aucune représentation notée. ¦ Nie je zapísané žiadne predstavenie. ¦ Ingen forestillinger registrert.
 Les 24 premiers mois. ¦ Prvých 24 mesiacov. ¦ De første 24 månedene.
-Aucune représentation avec une date complète (« 12 mai 1951 »). ¦ Žiadne predstavenie s úplným dátumom („12. mája 1951“). ¦ Ingen forestilling med fullstendig dato («12. mai 1951»).
+Aucune représentation avec une date complète (« 12 mai 1951 »). ¦ Žiadne predstavenie s úplným dátumom („12 mai 1951“). ¦ Ingen forestilling med fullstendig dato («12 mai 1951»).
 Carte en préparation… ¦ Mapa sa pripravuje… ¦ Kartet klargjøres…
 Aucune représentation avec un lieu de ta base. ¦ Žiadne predstavenie s miestom z tvojej databázy. ¦ Ingen forestilling med et sted fra databasen din.
 Qui remplace ¦ Kto zaskakuje ¦ Stedfortreder
@@ -1817,9 +1817,9 @@ Rien à afficher avec ces filtres. ¦ S týmito filtrami nie je čo zobraziť. �
 Poser sur la carte ¦ Umiestniť na mapu ¦ Plasser på kartet
 Les photos et vidéos qui ont des coordonnées GPS se placent toutes seules ; les autres vont dans « À placer ». ¦ Fotografie a videá so súradnicami GPS sa umiestnia samy; ostatné idú do „Na umiestnenie“. ¦ Bilder og videoer med GPS-koordinater plasseres av seg selv; de andre havner i «Skal plasseres».
 Plusieurs à la fois. Ils entrent dans les médias de l’app ; ceux qui ont des coordonnées GPS se placent tout seuls. Tu peux aussi les glisser directement à leur place sur la carte. ¦ Viac naraz. Uložia sa do médií aplikácie; tie so súradnicami GPS sa umiestnia samy. Môžeš ich tiež presunúť priamo na ich miesto na mape. ¦ Flere om gangen. De legges i appens medier; de med GPS-koordinater plasseres av seg selv. Du kan også dra dem rett til plassen sin på kartet.
-14 juillet 2023 à 10 h 22, vers 1950… ¦ 14. júla 2023 o 10:22, okolo 1950… ¦ 14. juli 2023 kl. 10.22, omkring 1950…
+14 juillet 2023 à 10 h 22, vers 1950… ¦ 14 juillet 2023 à 10 h 22, vers 1950… ¦ 14 juillet 2023 à 10 h 22, vers 1950…
 lue dans le fichier ¦ načítané zo súboru ¦ lest fra filen
-Sans heure, la photo est placée à midi de son jour sur la frise (au milieu de sa période si la date est vague). Ajoute l’heure si tu la connais : « 7 mai 1925 à 14 h 30 ». ¦ Bez času sa fotografia umiestni na časovú os na poludnie svojho dňa (do stredu obdobia, ak je dátum nepresný). Pridaj čas, ak ho poznáš: „7. mája 1925 o 14:30“. ¦ Uten klokkeslett plasseres bildet kl. 12 på sin dag på tidslinjen (midt i perioden hvis datoen er vag). Legg til klokkeslettet hvis du kjenner det: «7. mai 1925 kl. 14.30».
+Sans heure, la photo est placée à midi de son jour sur la frise (au milieu de sa période si la date est vague). Ajoute l’heure si tu la connais : « 7 mai 1925 à 14 h 30 ». ¦ Bez času sa fotografia umiestni na časovú os na poludnie svojho dňa (do stredu obdobia, ak je dátum nepresný). Pridaj čas, ak ho poznáš: „7 mai 1925 à 14 h 30“. ¦ Uten klokkeslett plasseres bildet kl. 12 på sin dag på tidslinjen (midt i perioden hvis datoen er vag). Legg til klokkeslettet hvis du kjenner det: «7 mai 1925 à 14 h 30».
 Personnes sur la photo ¦ Osoby na fotografii ¦ Personer på bildet
 Lieu de la base ¦ Miesto z databázy ¦ Sted i databasen
 Poser la photo sur ce lieu ¦ Umiestniť fotografiu na toto miesto ¦ Plasser bildet på dette stedet
@@ -1828,7 +1828,7 @@ pas encore placée (dans « À placer ») ¦ zatiaľ neumiestnené (v „Na umie
 Remettre dans « À placer » ¦ Vrátiť do „Na umiestnenie“ ¦ Legg tilbake i «Skal plasseres»
 Retirer de la carte ¦ Odobrať z mapy ¦ Fjern fra kartet
 Revenue à sa position GPS ¦ Vrátené na polohu GPS ¦ Tilbake på GPS-posisjonen
-Date incomprise : écris par exemple « 14 juillet 2023 », « 7 mai 1925 à 14 h 30 », « vers 1950 ». ¦ Dátumu nerozumiem: napíš napríklad „14. júla 2023“, „7. mája 1925 o 14:30“, „okolo 1950“. ¦ Datoen ble ikke forstått: skriv for eksempel «14. juli 2023», «7. mai 1925 kl. 14.30», «omkring 1950».
+Date incomprise : écris par exemple « 14 juillet 2023 », « 7 mai 1925 à 14 h 30 », « vers 1950 ». ¦ Dátumu nerozumiem: napíš napríklad „14 juillet 2023“, „7 mai 1925 à 14 h 30“, „vers 1950“. ¦ Datoen ble ikke forstått: skriv for eksempel «14 juillet 2023», «7 mai 1925 à 14 h 30», «vers 1950».
 Ce lieu n’a pas de coordonnées : glisse la photo sur la carte. ¦ Toto miesto nemá súradnice: presuň fotografiu na mapu. ¦ Dette stedet har ingen koordinater: dra bildet til kartet.
 Remise dans « À placer » ¦ Vrátené do „Na umiestnenie“ ¦ Lagt tilbake i «Skal plasseres»
 La carte telle qu’elle est à l’écran : fond, trajet et vignettes. Si le fond vient d’Internet et refuse d’être copié, l’image est faite sans lui. ¦ Mapa tak, ako je na obrazovke: podklad, trasa a náhľady. Ak podklad pochádza z internetu a nedovolí skopírovanie, obrázok sa vytvorí bez neho. ¦ Kartet slik det er på skjermen: bakgrunn, rute og miniatyrer. Hvis bakgrunnen kommer fra Internett og ikke kan kopieres, lages bildet uten den.
@@ -1837,14 +1837,14 @@ Carte de photos ¦ Mapa fotografií ¦ Bildekart
 la carte est cachée ou trop petite pour en faire une image ¦ mapa je skrytá alebo príliš malá na vytvorenie obrázka ¦ kartet er skjult eller for lite til å lage et bilde
 ＋ Nouvelle carte de photos ¦ ＋ Nová mapa fotografií ¦ ＋ Nytt bildekart
 Vacances en Bretagne 1978, La maison de Lucie… ¦ Prázdniny v Bretónsku 1978, Luciin dom… ¦ Ferie i Bretagne 1978, Lucies hus…
-juillet 1978, entre 1950 et 1960… ¦ júl 1978, medzi 1950 a 1960… ¦ juli 1978, mellom 1950 og 1960…
+juillet 1978, entre 1950 et 1960… ¦ juillet 1978, entre 1950 et 1960… ¦ juillet 1978, entre 1950 et 1960…
 Fond de carte ¦ Podkladová mapa ¦ Bakgrunnskart
 celui de l’app ¦ ten z aplikácie ¦ appens
 carrées ¦ štvorcové ¦ kvadratiske
 Montrer le trajet (les photos reliées dans l’ordre du temps) ¦ Zobraziť trasu (fotografie prepojené v časovom poradí) ¦ Vis ruten (bildene koblet i tidsrekkefølge)
 Liée à une personne ¦ Prepojené s osobou ¦ Knyttet til en person
 Liée à une enquête ¦ Prepojené s pátraním ¦ Knyttet til en undersøkelse
-Période incomprise : écris par exemple « juillet 1978 », « 1950 », « entre 1950 et 1960 ». ¦ Obdobiu nerozumiem: napíš napríklad „júl 1978“, „1950“, „medzi 1950 a 1960“. ¦ Perioden ble ikke forstått: skriv for eksempel «juli 1978», «1950», «mellom 1950 og 1960».
+Période incomprise : écris par exemple « juillet 1978 », « 1950 », « entre 1950 et 1960 ». ¦ Obdobiu nerozumiem: napíš napríklad „juillet 1978“, „1950“, „entre 1950 et 1960“. ¦ Perioden ble ikke forstått: skriv for eksempel «juillet 1978», «1950», «entre 1950 et 1960».
 ⚙️ Les cartes en pastilles ¦ ⚙️ Mapy ako štítky ¦ ⚙️ Kartene som knapper
 Les cartes qui ont leur pastille en haut de l’outil. Les autres restent dans « 🔍 autres cartes… », et la carte affichée garde toujours la sienne. ¦ Mapy, ktoré majú svoj štítok hore v nástroji. Ostatné zostanú v „🔍 ďalšie mapy…“ a zobrazená mapa si vždy ponechá svoj. ¦ Kartene som har knappen sin øverst i verktøyet. De andre blir værende i «🔍 andre kart…», og kartet som vises, beholder alltid sin.
 (les dernières modifiées) ¦ (naposledy upravené) ¦ (sist endret)
@@ -1872,7 +1872,7 @@ Liées à une enquête ¦ Prepojené s pátraním ¦ Knyttet til en undersøkels
 (vide = toutes mes cartes) ¦ (prázdne = všetky moje mapy) ¦ (tomt = alle kartene mine)
 Toutes mes cartes (ou cherche une carte…) ¦ Všetky moje mapy (alebo hľadaj mapu…) ¦ Alle kartene mine (eller søk etter et kart…)
 📷 les photos ¦ 📷 fotografie ¦ 📷 bildene
-entre 1975 et 1980, juillet 2023… ¦ medzi 1975 a 1980, júl 2023… ¦ mellom 1975 og 1980, juli 2023…
+entre 1975 et 1980, juillet 2023… ¦ entre 1975 et 1980, juillet 2023… ¦ entre 1975 et 1980, juillet 2023…
 Montrer le trajet ¦ Zobraziť trasu ¦ Vis ruten
 Toutes mes cartes de photos ¦ Všetky moje mapy fotografií ¦ Alle bildekartene mine
 Une de tes cartes de photos (ou toutes), avec ses vignettes, la période et le filtre photos / vidéos que tu choisis. Un clic sur une photo ouvre la visionneuse. ¦ Jedna z tvojich máp fotografií (alebo všetky) s náhľadmi, obdobím a filtrom fotografie / videá, ktorý vyberieš. Kliknutie na fotografiu otvorí prehliadač. ¦ Ett av bildekartene dine (eller alle), med miniatyrer, perioden og filteret bilder / videoer som du velger. Et klikk på et bilde åpner bildeviseren.
@@ -2203,7 +2203,7 @@ Titre du bloc ¦ Názov bloku ¦ Blokkens tittel
 Mémoires de…, p. 12 ¦ Pamäti…, s. 12 ¦ Erindringer av…, s. 12
 une grande image ¦ jeden veľký obrázok ¦ ett stort bilde
 bandeau qui défile ¦ posuvný pás ¦ rullende bånd
-Une date par ligne (ex. « 1772 », « 3 mai 1791 ») et ce qui s’est passé. Elles sont rangées dans l’ordre que tu leur donnes. ¦ Jeden dátum na riadok (napr. „1772“, „3. mája 1791“) a čo sa stalo. Radia sa v poradí, ktoré im dáš. ¦ Én dato per linje (f.eks. «1772», «3. mai 1791») og hva som skjedde. De ordnes i den rekkefølgen du gir dem.
+Une date par ligne (ex. « 1772 », « 3 mai 1791 ») et ce qui s’est passé. Elles sont rangées dans l’ordre que tu leur donnes. ¦ Jeden dátum na riadok (napr. „1772“, „3 mai 1791“) a čo sa stalo. Radia sa v poradí, ktoré im dáš. ¦ Én dato per linje (f.eks. «1772», «3 mai 1791») og hva som skjedde. De ordnes i den rekkefølgen du gir dem.
 (pour « Fiche d’une personne ») ¦ (pre „Karta osoby“) ¦ (for «En persons oppføring»)
 avec sa colonne de gauche (menus de l’écran) ¦ s ľavým stĺpcom (ponuky obrazovky) ¦ med venstre kolonne (skjermens menyer)
 Mes listes, les listes de l’app, la carte, les arbres, les statistiques, la fiche d’une personne, un village… : tout écran de l’app se met dans la fiche, à jour. ¦ Moje zoznamy, zoznamy aplikácie, mapa, stromy, štatistiky, karta osoby, dedina…: každá obrazovka aplikácie sa vloží do karty, priebežne aktualizovaná. ¦ Mine lister, appens lister, kartet, trærne, statistikken, en persons oppføring, en bygd…: alle skjermer i appen kan legges i notatkortet, alltid oppdatert.
@@ -2544,7 +2544,7 @@ Ce que dit la base ou l’annuaire ¦ Čo hovorí databáza alebo adresár ¦ Hv
 Colle ici la ligne qui donne ses années d’activité. ¦ Vlož sem riadok s jeho rokmi činnosti. ¦ Lim inn linjen som gir årene fotografen var aktiv.
 Mettre ces années dans la photo ¦ Vložiť tieto roky do fotografie ¦ Sett disse årene på bildet
 à partir de {nm} ¦ od {nm} ¦ fra {nm}
-⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »). ¦ ⚠️ Nenachádzam roky (napr. „činný v rokoch 1862 až 1895“). ¦ ⚠️ Jeg finner ingen år (f.eks. «aktiv fra 1862 til 1895»).
+⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »). ¦ ⚠️ Nenachádzam roky (napr. „actif de 1862 à 1895“). ¦ ⚠️ Jeg finner ingen år (f.eks. «actif de 1862 à 1895»).
 ⛔ Cette adresse ne donne pas une adresse internet valable. ¦ ⛔ Z tejto adresy nevznikne platná internetová adresa. ¦ ⛔ Denne adressen gir ikke en gyldig nettadresse.
 Réglages enregistrés (pour partager « Mes sites ») ¦ Uložené nastavenia (na zdieľanie „Moje weby“) ¦ Lagrede innstillinger (for å dele «Mine nettsteder»)
 Réglage « {nm} » supprimé. ¦ Nastavenie „{nm}“ je vymazané. ¦ Innstillingen «{nm}» er slettet.

@@ -1171,8 +1171,8 @@ Oublier ¦ Pamiršti ¦ Aizmirst ¦ Unusta
 environ {y} ans ¦ apie {y} m. ¦ apmēram {y} gadi ¦ umbes {y} a
 {y} ans, {m} mois, {d} jours ¦ {y} m., {m} mėn., {d} d. ¦ {y} gadi, {m} mēneši, {d} dienas ¦ {y} a, {m} k, {d} p
 Âge rapide ¦ Greitas amžius ¦ Ātrs vecums ¦ Kiire vanus
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Greitas amžius: tarp dviejų datų („apie 1870“ įskaičiuota) ¦ Ātrs vecums: starp diviem datumiem („apmēram 1870“ ieskaitīts) ¦ Kiire vanus: kahe kuupäeva vahel („umbes 1870“ arvestatud)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formatai: 12/03/1872, 1872-03-12, 1872, apie 1870. ¦ Formāti: 12/03/1872, 1872-03-12, 1872, apmēram 1870. ¦ Vormingud: 12/03/1872, 1872-03-12, 1872, umbes 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Greitas amžius: tarp dviejų datų („vers 1870“ įskaičiuota) ¦ Ātrs vecums: starp diviem datumiem („vers 1870“ ieskaitīts) ¦ Kiire vanus: kahe kuupäeva vahel („vers 1870“ arvestatud)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formatai: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formāti: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Vormingud: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Ekrano lupa ¦ Ekrāna palielinātājs ¦ Ekraanilupp
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Lupa: didina tai, kas po pele (Esc, kad išeitum) ¦ Palielinātājs: palielina to, kas atrodas zem peles (Esc, lai izietu) ¦ Lupp: suurendab hiire all olevat (Esc väljumiseks)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Skirta įrašui ar mažai datai skaityti. Esc, kad išeitum. ¦ Lai lasītu dokumentu vai mazu datumu. Esc, lai izietu. ¦ Akti või väikese kuupäeva lugemiseks. Esc väljumiseks.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Su data (kur ir kada) ¦ Ar datumu (kur un kad) �
 Le lieu seul ¦ Tik vieta ¦ Tikai vieta ¦ Ainult koht
 Le lieu et la date ¦ Vieta ir data ¦ Vieta un datums ¦ Koht ja kuupäev
 Sorte de date ¦ Datos rūšis ¦ Datuma veids ¦ Kuupäeva liik
-Une date (12 mai 1885, vers 1850…) ¦ Data (1885 m. gegužės 12 d., apie 1850…) ¦ Datums (1885. gada 12. maijs, apmēram 1850…) ¦ Kuupäev (12. mai 1885, umbes 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Data (12 mai 1885, vers 1850…) ¦ Datums (12 mai 1885, vers 1850…) ¦ Kuupäev (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Metai arba amžius (1750–1780, XVIII a.) ¦ Gadi vai gadsimts (1750–1780, 18. gs.) ¦ Aastad või sajand (1750–1780, XVIII)
 Un autre calendrier, converti (républicain, julien) ¦ Kitas kalendorius, konvertuotas (respublikinis, julijoniškasis) ¦ Cits kalendārs, pārvērsts (republikāņu, juliāņu) ¦ Teine kalender, teisendatud (vabariigi, juliuse)
 Comment les ajouter ? ¦ Kaip jos pridedamos? ¦ Kā tie tiek pievienoti? ¦ Kuidas neid lisada?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Automatiškai pažymima žem
 Médias et fichiers ¦ Medijos ir failai ¦ Mediji un faili ¦ Meedia ja failid
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Nuotraukos, vaizdo įrašai, garsai, PDF, skaičiuoklės: pridedami, pasirenkami programoje arba įrašomi mikrofonu ¦ Fotoattēli, video, skaņas, PDF, izklājlapas: pievienot, izvēlēties lietotnē vai ierakstīt ar mikrofonu ¦ Fotod, videod, helid, PDF, tabelid: lisatakse, valitakse rakenduses või salvestatakse mikrofoniga
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Pasakojimas, transkripcija, prisiminimai… paprastu arba suformatuotu tekstu ¦ Stāsts, transkripcija, atmiņas… vienkārši vai formatēti ¦ Lugu, ülekirjutus, mälestused… lihtne või vormindatud
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 1885 m. gegužės 12 d., apie 1850, XVIII a., 12 brumaire III metai… ¦ 1885. gada 12. maijs, apmēram 1850, 18. gadsimts, 12. brimēra III gads… ¦ 12. mai 1885, umbes 1850, XVIII sajand, 12. brumaire III aasta…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Archyvo puslapis, straipsnis, identifikatorius kitoje svetainėje… ¦ Arhīva lapa, raksts, identifikators citā vietnē… ¦ Arhiivileht, artikkel, tunnus teisel veebisaidil…
 Un site de généalogie, un catalogue… ¦ Genealogijos svetainė, katalogas… ¦ Ģenealoģijas vietne, katalogs… ¦ Sugupuu veebisait, kataloog…
 Adresse avec l’identifiant ¦ Adresas su identifikatoriumi ¦ Adrese ar identifikatoru ¦ Aadress tunnusega
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ pažymėta (arba „Taip“) ¦ ir atzīmēts (vai 
 ne vaut pas ¦ nelygu ¦ nav vienāds ar ¦ ei ole
 jusqu’au {b} ¦ iki {b} ¦ līdz {b} ¦ kuni {b}
 Montrer la durée ¦ Rodyti trukmę ¦ Rādīt ilgumu ¦ Näita kestust
-3 août 1914 ¦ 1914 m. rugpjūčio 3 d. ¦ 1914. gada 3. augusts ¦ 3. august 1914
-11 novembre 1918 ¦ 1918 m. lapkričio 11 d. ¦ 1918. gada 11. novembris ¦ 11. november 1918
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c} a. ({a}–{b}) ¦ {c}. gadsimts ({a}–{b}) ¦ {c}. sajand ({a}–{b})
 à partir de {a} ¦ nuo {a} ¦ no {a} ¦ alates {a}
 ou un siècle ¦ arba amžius ¦ vai gadsimts ¦ või sajand
-écris une date du calendrier républicain (12 brumaire an III) ¦ įrašyk respublikinio kalendoriaus datą (12 brumaire III m.) ¦ ieraksti republikāņu kalendāra datumu (12 brumaire III gads) ¦ kirjuta vabariigi kalendri kuupäev (12 brumaire III aasta)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ įrašyk dieną, mėnesį ir metus (1582/03/12, 1582 m. kovo 12 d.) ¦ ieraksti dienu, mēnesi un gadu (12/03/1582, 1582. gada 12. marts) ¦ kirjuta päev, kuu ja aasta (12/03/1582, 12. märts 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ įrašyk respublikinio kalendoriaus datą (12 brumaire an III) ¦ ieraksti republikāņu kalendāra datumu (12 brumaire an III) ¦ kirjuta vabariigi kalendri kuupäev (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ įrašyk dieną, mėnesį ir metus (12/03/1582, 12 mars 1582) ¦ ieraksti dienu, mēnesi un gadu (12/03/1582, 12 mars 1582) ¦ kirjuta päev, kuu ja aasta (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ kalendorių keitiklis nepakrautas ¦ kalendāru pārveidotājs nav ielādēts ¦ kalendrite teisendaja pole laaditud
 Calendrier proposé ¦ Siūlomas kalendorius ¦ Ieteiktais kalendārs ¦ Soovitatud kalender
-12 brumaire an III ¦ 12 brumaire III m. ¦ 12 brumaire III gads ¦ 12 brumaire III aasta
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livrų 10 sous ¦ 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Sumos metai ¦ Summas gads ¦ Summa aasta
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Laikotarpis nuo… iki… ¦ Periods no… līdz… ¦ P
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Nuo 1914 m. rugpjūčio 3 d. iki 1918 m. lapkričio 11 d.: trukmė apskaičiuojama pati ¦ No 1914. gada 3. augusta līdz 1918. gada 11. novembrim: ilgums aprēķinās pats ¦ 3. augustist 1914 kuni 11. novembrini 1918: kestus arvutatakse ise
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Laikas: gimimas 14.30 val., susitikimas… ¦ Laiks: dzimšana plkst. 14.30, tikšanās… ¦ Kellaaeg: sünd kell 14.30, kohtumine…
 Années ou siècle ¦ Metai arba amžius ¦ Gadi vai gadsimts ¦ Aastad või sajand
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Tarp 1750 ir 1780, arba „XVIII a.“ ¦ Starp 1750. un 1780. gadu vai „18. gs.“ ¦ 1750 ja 1780 vahel või „XVIII sajand“
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Tarp 1750 ir 1780, arba „XVIIIe siècle“ ¦ Starp 1750. un 1780. gadu vai „XVIIIe siècle“ ¦ 1750 ja 1780 vahel või „XVIIIe siècle“
 Date d’un autre calendrier ¦ Data kitame kalendoriuje ¦ Datums citā kalendārā ¦ Kuupäev teisest kalendrist
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Respublikinė (12 brumaire III m.) arba julijono, pati paverčiama šiandienos data ¦ Republikāņu (12 brumaire III gads) vai juliāņu, pats pārvērsts šodienas datumā ¦ Vabariigi (12 brumaire III aasta) või juliuse kalender, teisendatakse ise tänaseks kuupäevaks
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Respublikinė (12 brumaire an III) arba julijono, pati paverčiama šiandienos data ¦ Republikāņu (12 brumaire an III) vai juliāņu, pats pārvērsts šodienas datumā ¦ Vabariigi (12 brumaire an III) või juliuse kalender, teisendatakse ise tänaseks kuupäevaks
 Montant ancien ¦ Sena suma ¦ Vecā summa ¦ Vana rahasumma
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livrų 10 sous, 300 frankų… ir kiek tai vertų šiandien ¦ 12 livres 10 sous, 300 francs… un cik tas maksātu šodien ¦ 12 livres 10 sous, 300 francs… ja mis see tänapäeval väärt oleks
 Mesure ancienne ¦ Senas matas ¦ Vecs mērs ¦ Vana mõõt
@@ -1555,7 +1555,7 @@ Texte court ¦ Trumpas tekstas ¦ Īss teksts ¦ Lühike tekst
 Texte long ¦ Ilgas tekstas ¦ Garš teksts ¦ Pikk tekst
 Un nom, une cote, un titre… ¦ Vardas, šifras, pavadinimas… ¦ Vārds, atsauce, nosaukums… ¦ Nimi, signatuur, pealkiri…
 Un récit, une transcription, des souvenirs… ¦ Pasakojimas, transkripcija, prisiminimai… ¦ Stāsts, pārraksts, atmiņas… ¦ Jutustus, ümberkirjutus, mälestused…
-12 mai 1885, vers 1850… ¦ 1885 m. gegužės 12 d., apie 1850… ¦ 1885. gada 12. maijs, ap 1850… ¦ 12. mai 1885, umbes 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Suma, plotas, vaikų skaičius… ¦ Summa, platība, bērnu skaits… ¦ Summa, pindala, laste arv…
 # champs-plus-2
 une fiche de la base ¦ duomenų bazės kortelė ¦ datubāzes ieraksts ¦ kirje andmebaasist
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ apie {y} ({a} arba {b}) ¦ ap {y} ({a} vai {b}) ¦ umbe
 {age} le {d} ¦ {age} {d} ¦ {age} {d} ¦ {age} kuupäeval {d}
 naissance déduite : {b} ¦ išvestinis gimimas: {b} ¦ secinātā dzimšana: {b} ¦ järeldatud sünd: {b}
 À la date du (acte, recensement, décès…) ¦ Datai (įrašo, surašymo, mirties…) ¦ Datumā (ieraksts, tautas skaitīšana, nāve…) ¦ Kuupäeval (akt, rahvaloendus, surm…)
-12 mai 1885 ¦ 1885 m. gegužės 12 d. ¦ 1885. gada 12. maijs ¦ 12. mai 1885
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ ilgiausias: {n} cM ¦ garākais: {n} cM ¦ pikim: {n} cM
 avec {n} ¦ su {n} ¦ ar {n} ¦ koos {n}-ga
 parenté probable : {r} ¦ tikėtinas giminystės ryšys: {r} ¦ iespējamā radniecība: {r} ¦ tõenäoline sugulus: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Skaičiuojami laukai (nieko nepažy
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Datai ir vietai: oras, kas vyko pasaulyje, mėnulis, šventės, gyventojai pagal programos duomenis ¦ Datumam un vietai: laikapstākļi, kas notika pasaulē, mēness, svētki, iedzīvotāji, pēc lietotnes datiem ¦ Kuupäeva ja koha kohta: ilm, maailmas toimunu, kuu, pühad, rahvastik, rakenduse andmete järgi
 Ce qui est montré ¦ Kas rodoma ¦ Kas tiek rādīts ¦ Mida näidatakse
 Le lieu est placé sur la carte à l’enregistrement. ¦ Vieta pažymima žemėlapyje išsaugant. ¦ Vieta tiek atzīmēta kartē saglabājot. ¦ Koht pannakse salvestamisel kaardile.
-Écris une date (12 mai 1885). ¦ Parašyk datą (1885 m. gegužės 12 d.). ¦ Uzraksti datumu (12. maijs 1885). ¦ Kirjuta kuupäev (12. mai 1885).
+Écris une date (12 mai 1885). ¦ Parašyk datą (12 mai 1885). ¦ Uzraksti datumu (12 mai 1885). ¦ Kirjuta kuupäev (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Senovės oras: programoje neįdiegtas. ¦ Pagātnes laikapstākļi: nav uzstādīti lietotnē. ¦ Minevikuilm pole rakendusse paigaldatud.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Reikia tikslios dienos ir žemėlapyje pažymėtos vietos. ¦ Vajadzīga precīza diena un vieta, kas atzīmēta kartē. ¦ Vaja on täpset päeva ja kaardil märgitud kohta.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Senovės oras: duomenys neįdiegti (Nustatymai → 🌦 Senovės oras). ¦ Pagātnes laikapstākļi: dati nav uzstādīti (Iestatījumi → 🌦 Pagātnes laikapstākļi). ¦ Minevikuilma andmed pole paigaldatud (Seaded → 🌦 Minevikuilm).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Priimti šventę („diena po Šv. Martyno 1750“, „Velykos 1802“): tikroji data apskaičiuojama ¦ 🎉 Pieņemt svētku dienu („Sv. Mārtiņa diena 1750.“, „Lieldienas 1802.“): tiek aprēķināts īstais datums ¦ 🎉 Võta pühapäev vastu („Martinipäevale järgnev päev 1750“, „Lihavõtted 1802“): tegelik kuupäev arvutatakse
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Romėniški skaitmenys („XIV gegužės MDCCL“): suprantami įvedant ir rodomi ¦ 🔢 Romiešu cipari („XIV maijs MDCCL“): tiek saprasti rakstot un parādīti ¦ 🔢 Rooma numbrid („XIV mai MDCCL“): mõistetakse sisestamisel ja näidatakse
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Romėniški skaitmenys: „XIV“ suprantama įvedant, rodoma kaip „XIV (14)“ ¦ 🔢 Romiešu cipari: „XIV“ tiek saprasts rakstot, parādīts kā „XIV (14)“ ¦ 🔢 Rooma numbrid: „XIV“ mõistetakse sisestamisel, kuvatakse „XIV (14)“
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Suprasti senus posakius („3 valandą popiet“, „per Angelus“, „vidurnaktį“): įrašomi kaip yra, laikas užsipildo pats ¦ 🔔 Saprast vecās izteiksmes („pēcpusdienā 3“, „Angelus laikā“, „pusnaktī“): rakstītas kā ir, un laiks aizpildās pats ¦ 🔔 Vanade väljendite mõistmine („3 heures de relevée“, „Angelusel“, „keskööl“): kirjutatud nii nagu on, kellaaeg täitub ise
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Suprasti senus posakius („3 heures de relevée“, „à l’Angélus“, „à minuit“): įrašomi kaip yra, laikas užsipildo pats ¦ 🔔 Saprast vecās izteiksmes („3 heures de relevée“, „à l’Angélus“, „à minuit“): rakstītas kā ir, un laiks aizpildās pats ¦ 🔔 Vanade väljendite mõistmine („3 heures de relevée“, „à l’Angélus“, „à minuit“): kirjutatud nii nagu on, kellaaeg täitub ise
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Vaizdo ar garso ištrauka: pradžia ir pabaiga, įrašyta į „Užpildyti“ (failas lieka visas) ¦ ✂ Video vai skaņas fragments: sākums un beigas, ierakstīti laukā „Aizpildīt“ (fails paliek vesels) ¦ ✂ Video või heli katkend: algus ja lõpp, kirjutatud väljale „Täida“ (fail jääb terveks)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 kartos: 8 „ketvirčiai“ (proseneliai) ¦ 🌳 4 paaudzes: 8 „ciltis“ (vecvecvecāki) ¦ 🌳 4 põlvkonda: 8 „veerandit“ (vanavanavanemad)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Jo protėvių išsamumas (pagal kartas) ¦ 🧩 Viņa izcelsmes pilnīgums (pa paaudzēm) ¦ 🧩 Isiku esivanemate täielikkus (põlvkondade kaupa)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Skaitau {i} iš {n}… ¦ Lasu {i} no {n}… ¦ Loen {i
 du ¦ iš ¦ no ¦ alates
 Rien trouvé pour ces critères. ¦ Pagal šiuos kriterijus nieko nerasta. ¦ Ar šiem kritērijiem nekas nav atrasts. ¦ Nende kriteeriumide järgi midagi ei leitud.
 Dis ce qu’il te faut : ¦ Pasakyk, ko tau reikia: ¦ Pasaki, kas tev vajadzīgs: ¦ Ütle, mida vajad:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ pvz. mirtys Tulle 1980 m. birželio 1–30 d. · pilys 4 km atstumu nuo Brive ¦ piem., nāves gadījumi Tulā no 1. līdz 30. jūnijam 1980 · pils 4 km attālumā no Brīvas ¦ nt surmad Tulle'is 1.–30. juunini 1980 · lossid 4 km kaugusel Brive'ist
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ pvz. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ piem., les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ nt les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Nesupratau, koks sąrašas: pasirink žemiau. ¦ Nesapratu, kurš saraksts: izvēlies to zemāk. ¦ Ei saanud aru, millist loendit: vali see allpool.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Įdėti rastas eilutes (su jų kriterijais ir šaltiniu) į krepšelį arba į tyrimą, Dirbtuves… ¦ Ieliec atrastās rindas (ar to kritērijiem un avotu) grozā vai izmeklēšanā, Darbnīcā… ¦ Pane leitud read (koos kriteeriumide ja allikaga) korvi või uurimisse, töökotta…
 Tout prendre ¦ Imti viską ¦ Ņemt visu ¦ Võta kõik

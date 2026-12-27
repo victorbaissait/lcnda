@@ -459,3 +459,5 @@ Données publiques, mention obligatoire ¦ Открытые данные, ука
 il faisait {temps} ¦ было {temps} ¦ було {temps}
 vivant au recensement de {years} ¦ жив по переписи {years} года ¦ живий за переписом {years} року
 vivante au recensement de {years} ¦ жива по переписи {years} года ¦ жива за переписом {years} року
+exemples : {x} ¦ примеры: {x} ¦ приклади: {x}
+(trop long : ramené à {x}, le maximum) ¦ (слишком долго: уменьшено до {x}, максимум) ¦ (занадто довго: зменшено до {x}, максимум)

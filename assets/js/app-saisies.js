@@ -23,6 +23,7 @@
     const UI = window.LCNDA_UI = window.LCNDA_UI || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const T = (s, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => v?.[k] ?? m)); // les phrases sont traduites ici : l'écran leur met une majuscule, et la case y ajoute un point
     const fire = (el, type) => el.dispatchEvent(new Event(type, {bubbles: true}));
     const isOff = el => !!el.closest?.('[data-ui-off]');
     const shown = el => el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
@@ -63,21 +64,21 @@
     UI.readTime = (raw, {seconds = false} = {}) => {
         let s = fold(raw).trim().replace(/\s+/g, ' ').replace(/^(a|vers|le)\s+/, '');
         if (!s) return null;
-        const ex = 'exemples : 14 h 30, 14:30, 9h05, midi';
+        const ex = T('exemples : {x}', {x: '14 h 30, 14:30, 9h05, midi'}), non = () => ({ok: false, text: T('je ne comprends pas cette heure ({a})', {a: ex})});
         if (/^midi( et quart| et demie?)?$/.test(s)) s = s.replace('midi', '12 h').replace(' et quart', ' 15').replace(/ et demie?/, ' 30');
         if (/^minuit( et quart| et demie?)?$/.test(s)) s = s.replace('minuit', '0 h').replace(' et quart', ' 15').replace(/ et demie?/, ' 30');
         s = s.replace(/\s*(heures?|hr)\b/g, ' h').replace(/ et quart$/, ' 15').replace(/ et demie?$/, ' 30').trim();
         let m, hh, mm = 0, ss = 0, ampm = '';
         if ((m = s.match(/^(.*?)\s*(am|pm|du matin|de l'?apres-midi|du soir)$/))) { s = m[1]; ampm = /am|matin/.test(m[2]) ? 'am' : 'pm'; }
-        if ((m = s.match(/^(\d{1,2})\s*(?:h|:|\.)\s*(?:(\d{1,2})\s*(?:min|mn|m)?\s*(?:(?::|\s)\s*(\d{1,2})\s*s?)?)?$/))) { hh = +m[1]; mm = +(m[2] || 0); ss = +(m[3] || 0); if (m[2] && m[2].length === 1 && /[:.]/.test(s)) return {ok: false, text: `écris les minutes avec deux chiffres (${m[1]}:0${m[2]} ?)`}; }
+        if ((m = s.match(/^(\d{1,2})\s*(?:h|:|\.)\s*(?:(\d{1,2})\s*(?:min|mn|m)?\s*(?:(?::|\s)\s*(\d{1,2})\s*s?)?)?$/))) { hh = +m[1]; mm = +(m[2] || 0); ss = +(m[3] || 0); if (m[2] && m[2].length === 1 && /[:.]/.test(s)) return {ok: false, text: T('écris les minutes avec deux chiffres ({a}:0{b} ?)', {a: m[1], b: m[2]})}; }
         else if ((m = s.match(/^(\d{1,2})$/))) hh = +m[1];
         else if ((m = s.match(/^(\d{1,2})(\d{2})$/))) { hh = +m[1]; mm = +m[2]; }
-        else return {ok: false, text: `je ne comprends pas cette heure (${ex})`};
-        if (ampm) { if (hh > 12) return {ok: false, text: `heure impossible : ${hh} h ${ampm}`}; if (ampm === 'pm' && hh < 12) hh += 12; if (ampm === 'am' && hh === 12) hh = 0; }
+        else return non();
+        if (ampm) { if (hh > 12) return non(); if (ampm === 'pm' && hh < 12) hh += 12; if (ampm === 'am' && hh === 12) hh = 0; }
         if (hh === 24 && !mm && !ss) hh = 0;
-        if (hh > 23) return {ok: false, text: `heure impossible : ${hh} h (de 0 h à 23 h 59)`};
-        if (mm > 59) return {ok: false, text: `minutes impossibles : ${mm} (de 0 à 59)`};
-        if (ss > 59) return {ok: false, text: `secondes impossibles : ${ss} (de 0 à 59)`};
+        if (hh > 23) return {ok: false, text: T('heure impossible : {a} h (de 0 h à 23 h 59)', {a: String(hh)})};
+        if (mm > 59) return {ok: false, text: T('minutes impossibles : {a} (de 0 à 59)', {a: String(mm)})};
+        if (ss > 59) return {ok: false, text: T('secondes impossibles : {a} (de 0 à 59)', {a: String(ss)})};
         const p2 = n => String(n).padStart(2, '0');
         return {ok: true, value: `${p2(hh)}:${p2(mm)}${seconds || ss ? ':' + p2(ss) : ''}`, label: `${hh} h ${p2(mm)}${ss ? ` ${p2(ss)} s` : ''}`, h: hh, m: mm, s: ss};
     };
@@ -120,34 +121,34 @@
     UI.readDuration = (raw, {unit = 's', colon = '', min = null, max = null, step = null} = {}) => {
         let s = fold(raw).trim().replace(/\s+/g, ' ').replace(/,/g, '.').replace(/[’`´]/g, "'").replace(/′/g, "'").replace(/″/g, '"').replace(/\bet\b/g, ' ').replace(/\s+/g, ' ').trim();
         if (!s) return null;
-        const ex = 'exemples : 90 s, 1 min 30, 2 h 15, 1:30';
+        const ex = T('exemples : {x}', {x: '90 s, 1 min 30, 2 h 15, 1:30'}), non = () => ({ok: false, text: T('je ne comprends pas cette durée ({a})', {a: ex})});
         let sec = null, m;
         if ((m = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}(?:\.\d+)?))?$|^(\d+):(\d{1,2}\.\d+)$/))) {
             if (m[4] !== undefined) sec = +m[4] * 60 + +m[5];
-            else if (m[3] !== undefined) { if (+m[2] > 59 || +m[3] >= 60) return {ok: false, text: `durée impossible : ${s} (minutes et secondes de 0 à 59)`}; sec = +m[1] * 3600 + +m[2] * 60 + +m[3]; }
-            else { if (+m[2] > 59) return {ok: false, text: `durée impossible : ${s} (de 0 à 59 après les deux-points)`}; sec = (colon || (unit === 'min' || unit === 'h' ? 'hm' : 'ms')) === 'hm' ? +m[1] * 3600 + +m[2] * 60 : +m[1] * 60 + +m[2]; }
+            else if (m[3] !== undefined) { if (+m[2] > 59 || +m[3] >= 60) return {ok: false, text: T('durée impossible : {a} (minutes et secondes de 0 à 59)', {a: s})}; sec = +m[1] * 3600 + +m[2] * 60 + +m[3]; }
+            else { if (+m[2] > 59) return {ok: false, text: T('durée impossible : {a} (de 0 à 59 après les deux-points)', {a: s})}; sec = (colon || (unit === 'min' || unit === 'h' ? 'hm' : 'ms')) === 'hm' ? +m[1] * 3600 + +m[2] * 60 : +m[1] * 60 + +m[2]; }
         } else {
             const re = /(\d+(?:\.\d+)?)\s*(millisecondes?|ms|secondes?|secs?|s|''|"|minutes?|mins?|mn|m|'|heures?|hrs?|h|jours?|j)?\.?/g;
             let pos = 0, last = null, total = 0, any = false;
             for (const t of s.matchAll(re)) {
-                if (s.slice(pos, t.index).trim()) return {ok: false, text: `je ne comprends pas cette durée (${ex})`};
+                if (s.slice(pos, t.index).trim()) return non();
                 pos = t.index + t[0].length; any = true;
                 let u = t[2] ? UNIT_OF(t[2]) : (last ? NEXT[last] : unit);
-                if (!u) return {ok: false, text: `je ne comprends pas « ${t[0].trim()} » après ${UNIT_WORD[last] || ''} (${ex})`};
+                if (!u) return {ok: false, text: T('je ne comprends pas « {a} » après {b} ({c})', {a: t[0].trim(), b: UNIT_WORD[last] || '', c: ex})};
                 total += Number(t[1]) * FACT[u]; last = u;
             }
-            if (!any || s.slice(pos).trim()) return {ok: false, text: `je ne comprends pas cette durée (${ex})`};
+            if (!any || s.slice(pos).trim()) return non();
             sec = total;
         }
-        if (!Number.isFinite(sec)) return {ok: false, text: `je ne comprends pas cette durée (${ex})`};
-        if (Math.abs(sec) > MAX_DURATION_S) return {ok: false, text: `durée trop longue : ${MAX_DURATION_S / 3600} h au plus (${ex})`}; // jamais 10²² s
+        if (!Number.isFinite(sec)) return non();
+        if (Math.abs(sec) > MAX_DURATION_S) return {ok: false, text: T('durée trop longue : {a} h au plus ({b})', {a: String(MAX_DURATION_S / 3600), b: ex})}; // jamais 10²² s
         let value = sec / (FACT[unit] || 1), note = '';
         const st = Number(step) > 0 ? Number(step) : 0;
-        if (st) { const r = Math.round(Math.round(value / st) * st * 1e6) / 1e6; if (Math.abs(r - value) > 1e-9) { note = ` (arrondi à ${UI.formatDuration(st, {unit})} près)`; value = r; } }
+        if (st) { const r = Math.round(Math.round(value / st) * st * 1e6) / 1e6; if (Math.abs(r - value) > 1e-9) { note = ` ${T('(arrondi à {x} près)', {x: UI.formatDuration(st, {unit})})}`; value = r; } }
         else value = Math.round(value * 1e6) / 1e6;
         // hors des bornes de la case : ramené à la plus courte / la plus longue durée possible (comme les curseurs), et dit dessous
-        if (min !== null && min !== '' && value < Number(min)) { value = Number(min); note = ` (trop court : ramené à ${UI.formatDuration(value, {unit})}, le minimum)`; }
-        if (max !== null && max !== '' && value > Number(max)) { value = Number(max); note = ` (trop long : ramené à ${UI.formatDuration(value, {unit})}, le maximum)`; }
+        if (min !== null && min !== '' && value < Number(min)) { value = Number(min); note = ` ${T('(trop court : ramené à {x}, le minimum)', {x: UI.formatDuration(value, {unit})})}`; }
+        if (max !== null && max !== '' && value > Number(max)) { value = Number(max); note = ` ${T('(trop long : ramené à {x}, le maximum)', {x: UI.formatDuration(value, {unit})})}`; }
         return {ok: true, seconds: note ? value * (FACT[unit] || 1) : Math.round(sec * 1000) / 1000, value, label: UI.formatDuration(value, {unit}) + note, ...(note ? {adjusted: true} : {})};
     };
 

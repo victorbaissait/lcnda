@@ -64,7 +64,7 @@
             return `${siteSelect('memorial', v)}
                 <label>${i18n('Guerre')}<select name="conflict">${['1914-1918', '1870-1871', '1939-1945', 'Autre'].map(c => `<option ${v.conflict === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
                 ${fld('last', SENS('Nom', 'surname'), v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
-                ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
+                ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date data-i18n-off placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
                 ${fld('rank', 'Grade', v.rank, 'placeholder="soldat de 2e classe"')}${fld('unit', 'Unité', v.unit, 'placeholder="152e régiment d’infanterie"')}
                 ${fld('death_date', 'Date du décès', v.death_date, 'data-ui-date placeholder="20 août 1914"')}
                 <div class="so-pk"><span class="pk-lab">Lieu du décès</span>${pickerField({name: 'place_id', kind: 'place', value: null})}${v.death_place ? `<small class="ui-hint">${i18n('Lu : « {nm} » — choisis le lieu (ou crée-le).', {nm: esc(v.death_place)})}</small>` : ''}</div>

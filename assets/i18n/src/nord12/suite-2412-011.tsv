@@ -1171,8 +1171,8 @@ Oublier ¦ Забыть ¦ Забути
 environ {y} ans ¦ примерно {y} лет ¦ близько {y} р.
 {y} ans, {m} mois, {d} jours ¦ {y} лет, {m} мес., {d} дн. ¦ {y} р., {m} міс., {d} дн.
 Âge rapide ¦ Быстрый возраст ¦ Швидкий вік
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Быстрый возраст: между двумя датами («около 1870» учитывается) ¦ Швидкий вік: між двома датами («близько 1870» враховується)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Форматы: 12/03/1872, 1872-03-12, 1872, около 1870. ¦ Формати: 12/03/1872, 1872-03-12, 1872, близько 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Быстрый возраст: между двумя датами («vers 1870» учитывается) ¦ Швидкий вік: між двома датами («vers 1870» враховується)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Форматы: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Формати: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Экранная лупа ¦ Лупа екрана
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Лупа: увеличивает то, что под мышкой (Esc, чтобы выйти) ¦ Лупа: збільшує те, що під мишею (Esc, щоб вийти)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Чтобы читать запись или мелкую дату. Esc, чтобы выйти. ¦ Щоб прочитати акт або дрібну дату. Esc, щоб вийти.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ С датой (где и когда) ¦ З дат
 Le lieu seul ¦ Только место ¦ Лише місце
 Le lieu et la date ¦ Место и дата ¦ Місце і дата
 Sorte de date ¦ Вид даты ¦ Вид дати
-Une date (12 mai 1885, vers 1850…) ¦ Дата (12 мая 1885, около 1850…) ¦ Дата (12 травня 1885, близько 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Дата (12 mai 1885, vers 1850…) ¦ Дата (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Годы или век (1750–1780, XVIII в.) ¦ Роки або століття (1750–1780, XVIII ст.)
 Un autre calendrier, converti (républicain, julien) ¦ Другой календарь, переведённый (республиканский, юлианский) ¦ Інший календар, переведений (республіканський, юліанський)
 Comment les ajouter ? ¦ Как их добавить? ¦ Як їх додати?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Ставится на кар
 Médias et fichiers ¦ Медиа и файлы ¦ Медіа і файли
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Фото, видео, звуки, PDF, таблицы: добавить, выбрать в приложении или записать с микрофона ¦ Фото, відео, звуки, PDF, таблиці: додаються, вибираються в застосунку або записуються мікрофоном
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Рассказ, расшифровка, воспоминания… простым или оформленным текстом ¦ Оповідь, транскрипція, спогади… просто або з форматуванням
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 мая 1885, около 1850, XVIII век, 12 брюмера III года… ¦ 12 травня 1885, близько 1850, XVIII ст., 12 брюмера III року…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Страница архива, статья, идентификатор на другом сайте… ¦ Сторінка архіву, стаття, ідентифікатор на іншому сайті…
 Un site de généalogie, un catalogue… ¦ Сайт генеалогии, каталог… ¦ Генеалогічний сайт, каталог…
 Adresse avec l’identifiant ¦ Адрес с идентификатором ¦ Адреса з ідентифікатором
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ отмечено (или «Да») ¦ познач�
 ne vaut pas ¦ не равно ¦ не дорівнює
 jusqu’au {b} ¦ до {b} ¦ до {b}
 Montrer la durée ¦ Показывать длительность ¦ Показати тривалість
-3 août 1914 ¦ 3 августа 1914 ¦ 3 серпня 1914
-11 novembre 1918 ¦ 11 ноября 1918 ¦ 11 листопада 1918
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c} век ({a}–{b}) ¦ {c} століття ({a}–{b})
 à partir de {a} ¦ с {a} ¦ з {a}
 ou un siècle ¦ или век ¦ або століття
-écris une date du calendrier républicain (12 brumaire an III) ¦ напиши дату республиканского календаря (12 брюмера III года) ¦ запиши дату республіканського календаря (12 brumaire, рік III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ напиши день, месяц и год (12/03/1582, 12 марта 1582) ¦ запиши день, місяць і рік (12/03/1582, 12 березня 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ напиши дату республиканского календаря (12 brumaire an III) ¦ запиши дату республіканського календаря (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ напиши день, месяц и год (12/03/1582, 12 mars 1582) ¦ запиши день, місяць і рік (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ конвертер календарей не загружен ¦ конвертер календарів не завантажено
 Calendrier proposé ¦ Предложенный календарь ¦ Пропонований календар
-12 brumaire an III ¦ 12 брюмера III года ¦ 12 brumaire, рік III
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 ливров 10 су ¦ 12 livres 10 sous
 Année de la somme ¦ Год суммы ¦ Рік суми
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Период с… по… ¦ Період від… д�
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ С 3 августа 1914 по 11 ноября 1918: длительность считается сама ¦ Від 3 серпня 1914 до 11 листопада 1918: тривалість обчислюється сама
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Время: рождение в 14:30, встреча… ¦ Час: народження о 14:30, зустріч…
 Années ou siècle ¦ Годы или век ¦ Роки або століття
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Между 1750 и 1780, или «XVIII век» ¦ Між 1750 і 1780, або «XVIII століття»
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Между 1750 и 1780, или «XVIIIe siècle» ¦ Між 1750 і 1780, або «XVIIIe siècle»
 Date d’un autre calendrier ¦ Дата в другом календаре ¦ Дата іншого календаря
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Республиканская (12 брюмера III года) или юлианская, сама переводится в сегодняшнюю дату ¦ Республіканський (12 brumaire, рік III) або юліанський, сам перетворюється на сьогоднішню дату
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Республиканская (12 brumaire an III) или юлианская, сама переводится в сегодняшнюю дату ¦ Республіканський (12 brumaire an III) або юліанський, сам перетворюється на сьогоднішню дату
 Montant ancien ¦ Старая сумма ¦ Стара грошова сума
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 ливров 10 су, 300 франков… и сколько это стоило бы сегодня ¦ 12 livres 10 sous, 300 francs… і скільки це коштувало б сьогодні
 Mesure ancienne ¦ Старая мера ¦ Стара міра
@@ -1555,7 +1555,7 @@ Texte court ¦ Короткий текст ¦ Короткий текст
 Texte long ¦ Длинный текст ¦ Довгий текст
 Un nom, une cote, un titre… ¦ Имя, шифр, название… ¦ Ім’я, шифр, назва…
 Un récit, une transcription, des souvenirs… ¦ Рассказ, расшифровка, воспоминания… ¦ Розповідь, транскрипція, спогади…
-12 mai 1885, vers 1850… ¦ 12 мая 1885, около 1850… ¦ 12 травня 1885, близько 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Сумма, площадь, число детей… ¦ Сума, площа, кількість дітей…
 # champs-plus-2
 une fiche de la base ¦ карточка из базы ¦ картка з бази
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ около {y} ({a} или {b}) ¦ близько {y} (
 {age} le {d} ¦ {age} на {d} ¦ {age} на {d}
 naissance déduite : {b} ¦ вычисленное рождение: {b} ¦ виведене народження: {b}
 À la date du (acte, recensement, décès…) ¦ На дату (записи, переписи, смерти…) ¦ На дату (запису, перепису, смерті…)
-12 mai 1885 ¦ 12 мая 1885 ¦ 12 травня 1885
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ самый длинный: {n} сМ ¦ найдовший: {n} сМ
 avec {n} ¦ с {n} ¦ з {n}
 parenté probable : {r} ¦ вероятное родство: {r} ¦ ймовірний зв’язок: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Учитываемые поля (н
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Для даты и места: погода, что происходило в мире, луна, праздники, население, по данным приложения ¦ Для дати і місця: погода, що відбувалося у світі, місяць, свята, населення, за даними застосунку
 Ce qui est montré ¦ Что показывается ¦ Що показується
 Le lieu est placé sur la carte à l’enregistrement. ¦ Место отмечается на карте при сохранении. ¦ Місце ставиться на карту під час збереження.
-Écris une date (12 mai 1885). ¦ Напиши дату (12 мая 1885). ¦ Напиши дату (12 травня 1885).
+Écris une date (12 mai 1885). ¦ Напиши дату (12 mai 1885). ¦ Напиши дату (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Погода прошлого: не установлена в приложении. ¦ Погода минулого: не встановлена в застосунку.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Нужны точный день и место, отмеченное на карте. ¦ Потрібні точний день і місце, позначене на карті.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Погода прошлого: данные не установлены (Настройки → 🌦 Погода прошлого). ¦ Погода минулого: дані не встановлено (Налаштування → 🌦 Погода минулого).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Принять праздник («день после Святого Мартина 1750», «Пасха 1802»): настоящая дата вычисляется ¦ 🎉 Прийняти свято («день після Мартинівського 1750», «Великдень 1802»): справжня дата обчислюється
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Римские цифры («XIV мая MDCCL»): понимаются при вводе и показываются ¦ 🔢 Римські цифри («XIV травня MDCCL»): розпізнаються під час введення і показуються
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Римские цифры: «XIV» понимается при вводе, показывается как «XIV (14)» ¦ 🔢 Римські цифри: «XIV» розпізнається під час введення, показується як «XIV (14)»
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Понимать старинные обороты («3 часа пополудни», «при Ангелусе», «в полночь»): записываются как есть, время проставляется само ¦ 🔔 Розуміння старих зворотів («3 години пополудні», «під час Angelus», «опівночі»): записані як є, час заповнюється сам
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Понимать старинные обороты («3 heures de relevée», «à l’Angélus», «à minuit»): записываются как есть, время проставляется само ¦ 🔔 Розуміння старих зворотів («3 heures de relevée», «à l’Angélus», «à minuit»): записані як є, час заповнюється сам
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Фрагмент видео или звука: начало и конец, записанные в «Заполнить» (файл остаётся целым) ¦ ✂ Фрагмент відео або звуку: початок і кінець, записані в «Залити» (файл залишається цілим)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 поколения: 8 «четвертей» (прадеды) ¦ 🌳 4 покоління: 8 «четвертин» (прадіди та прабабки)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Полнота его предков (по поколениям) ¦ 🧩 Повнота його предків (за поколіннями)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Читаю {i} из {n}… ¦ Читаю {i} з {n}…
 du ¦ из ¦ з
 Rien trouvé pour ces critères. ¦ Ничего не найдено по этим критериям. ¦ Нічого не знайдено за цими критеріями.
 Dis ce qu’il te faut : ¦ Скажи, что тебе нужно: ¦ Скажи, що тобі потрібно:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ напр. смерти в Тюле с 1 по 30 июня 1980 · замки в 4 км от Брив ¦ напр. смерті в Тюлі з 1 по 30 червня 1980 · замки за 4 км від Бріва
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ напр. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ напр. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Я не понял, какой список: выбери его ниже. ¦ Не зрозумів, який список: вибери його нижче.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Поместить найденные строки (с их критериями и источником) в корзину или в расследование, Мастерскую… ¦ Покласти знайдені рядки (з критеріями та джерелом) до кошика або в розслідування, Майстерню…
 Tout prendre ¦ Взять всё ¦ Взяти все

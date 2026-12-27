@@ -1500,7 +1500,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Što datoteka sadrži danas ¦ Kaj datoteka navaja zdaj
 Date de prise ¦ Datum snimanja ¦ Datum posnetka
 Position GPS ¦ GPS položaj ¦ GPS položaj
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14. srpnja 1954. 10:30, svibnja 1954., 1954… ¦ 14. julij 1954 10:30, maj 1954, 1954 …
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Bez koordinata upisuju se samo naziv općine i država. ¦ Brez koordinat se zapišeta samo ime občine in država.
 vivant ou confidentiel ¦ živ ili povjerljiv ¦ živ ali zaupno
 Aucune personne reliée à ce média. ¦ Nijedna osoba nije povezana s ovim medijem. ¦ Nobena oseba ni povezana s tem medijem.
@@ -1513,7 +1513,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Upiši u datoteku ¦ Zapiši v datoteko
 date non comprise ¦ datum nije prepoznat ¦ datum ni razumljiv
 incomplète : seulement en XMP et IPTC ¦ nepotpun: samo u XMP i IPTC ¦ nepopolno: samo v XMP in IPTC
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Datum nije prepoznat: napiši, na primjer, „14. srpnja 1954.”, „1954-07-14 10:30” ili „1954”. ¦ Datum ni razumljiv: napiši na primer »14. julij 1954«, »1954-07-14 10:30« ali »1954«.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Datum nije prepoznat: napiši, na primjer, „14 juillet 1954”, „1954-07-14 10:30” ili „1954”. ¦ Datum ni razumljiv: napiši na primer »14 juillet 1954«, »1954-07-14 10:30« ali »1954«.
 Date non comprise. ¦ Datum nije prepoznat. ¦ Datum ni razumljiv.
 Coche au moins une information à écrire. ¦ Označi barem jedan podatak za upis. ¦ Označi vsaj en podatek za zapis.
 Infos écrites dans le fichier ¦ Podaci upisani u datoteku ¦ Podatki zapisani v datoteko

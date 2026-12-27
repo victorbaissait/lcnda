@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Titulli, gradë, detyrë ¦ Titlu, kwalità, funzjo
 # champs-plus-c
 vers 1910 ¦ rreth vitit 1910 ¦ madwar 1910
 # champs-plus-i
-3 heures de relevée ¦ 3 pasdite ¦ 3 ta’ wara nofsinhar
+3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée
 fin ¦ fund ¦ tmiem
 Complétude ¦ Plotësia ¦ Kompletezza
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Serveri i rrjetit tim ¦ Server tan-netwerk tiegħi
 Mes clés ¦ Çelësat e mi ¦ Iċ-ċwievet tiegħi
 🔬 Lecture approfondie ¦ 🔬 Lexim i thelluar ¦ 🔬 Qari fond
 # idees36-a
-4 août 2027 ¦ 4 gusht 2027 ¦ 4 ta’ Awwissu 2027
-22 août 2027 ¦ 22 gusht 2027 ¦ 22 ta’ Awwissu 2027
+4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ më ¦ fl-
 # inattendues-2a
@@ -2653,7 +2653,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Zbrit «{nm}» në menunë ⋯ ¦ Ċaql
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Shiritat e veprimeve: butona të shfaqur, menuja ⋯ dhe radha e saj ¦ Bar ta' azzjonijiet: buttuni murija, menu ⋯ u l-ordni tiegħu
 Dossiers des Trésors ¦ Dosjet e Thesareve ¦ Fajls tat-Teżori
 # blocs-communs
-7 mai 1925, an II… ¦ 7 maj 1925, viti II… ¦ 7 ta' Mejju 1925, sena II…
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Nuk e kuptoj këtë datë (shembuj: 7 mai 1925, vers 1784, an II). ¦ Ma nifhimx din id-data (eżempji: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Një numër, për shembull 12 ose 12,5 ¦ Numru, per eżempju 12 jew 12,5
 Modifier la ligne ¦ Ndrysho rreshtin ¦ Editja r-ringiela
@@ -2695,7 +2695,7 @@ Partie retirée ¦ Pjesa u hoq ¦ Parti mneħħija
 Partie renommée ¦ Pjesa u riemërua ¦ Parti rrinominata
 Partie déplacée ¦ Pjesa u zhvendos ¦ Parti mmexxija
 Question : {s} ¦ Pyetja: {s} ¦ Mistoqsija: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Shkruaj datën (p.sh. 7 maj 1925, viti II). ¦ Ikteb id-data (eż. 7 ta' Mejju 1925, sena II).
+Écris la date (ex. 7 mai 1925, an II). ¦ Shkruaj datën (p.sh. 7 mai 1925, an II). ¦ Ikteb id-data (eż. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Shkruaj çfarë ndodhi. ¦ Ikteb x'ġara.
 QUESTION ¦ PYETJA ¦ MISTOQSIJA
 CE QUE JE SAIS ¦ ÇFARË DI ¦ X'NAF
@@ -2774,7 +2774,7 @@ Lettre : champs gardés ¦ Letra: fushat e ruajtura ¦ Ittra: oqsma miżmuma
 {n} séance(s) ¦ {n} seancë/a ¦ {n} sessjoni/jiet
 En cours depuis {t} ¦ Në vazhdim që nga {t} ¦ Għaddej mill-{t}
 Démarrer ¦ Fillo ¦ Ibda
-1 h 30 ¦ 1 orë 30 ¦ 1 h 30
+1 h 30 ¦ 1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ Asnjë seancë e shënuar. ¦ L-ebda sessjoni nnotata.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Asnjë person: shto dy ose më shumë, lidhjet e tyre llogariten në bazë. ¦ L-ebda persuna: żid tnejn jew aktar, ir-rabtiet tagħhom jinħadmu fid-database.
 {n} pas ¦ {n} hap(a) ¦ {n} pass
@@ -3702,7 +3702,7 @@ Autres frais ¦ Shpenzime të tjera ¦ Spejjeż oħra
 Par exemple 1,5 ¦ Për shembull 1,5 ¦ Pereżempju 1,5
 Par exemple 12,50 ¦ Për shembull 12,50 ¦ Pereżempju 12,50
 Séance du ¦ Seanca e datës ¦ Sessjoni tal-
-Par exemple 1 h 30 ou 45 min ¦ Për shembull 1 orë 30 ose 45 min ¦ Pereżempju 1 h 30 jew 45 min
+Par exemple 1 h 30 ou 45 min ¦ Për shembull 1 h 30 ose 45 min ¦ Pereżempju 1 h 30 jew 45 min
 Où (archives, site, registre) ¦ Ku (arkiva, sajt, regjistër) ¦ Fejn (arkivji, sit, reġistru)
 Ce que j’ai cherché ¦ Çfarë kërkova ¦ Dak li fittixt
 Pour la prochaine fois ¦ Për herën tjetër ¦ Għall-darba li jmiss
@@ -3714,7 +3714,7 @@ Une cote ¦ Një shenjë arkivore ¦ Referenza
 Une dépense ou du temps ¦ Një shpenzim ose kohë ¦ Spiża jew ħin
 Une séance ¦ Një seancë ¦ Sessjoni
 Une preuve contraire ¦ Një provë e kundërt ¦ Evidenza kuntrarja
-Une durée, par exemple 1 h 30 ou 45 min ¦ Një kohëzgjatje, për shembull 1 orë 30 ose 45 min ¦ Tul, pereżempju 1 h 30 jew 45 min
+Une durée, par exemple 1 h 30 ou 45 min ¦ Një kohëzgjatje, për shembull 1 h 30 ose 45 min ¦ Tul, pereżempju 1 h 30 jew 45 min
 Écris des heures ou un montant. ¦ Shkruaj orë ose një shumë. ¦ Ikteb sigħat jew ammont.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Asnjë hap: shëno atë që ke bërë tashmë, me datën dhe rezultatin. ¦ L-ebda pass: innota dak li diġà għamilt, bid-data u r-riżultat.
 {n} étape(s) · {f} avec un résultat ¦ {n} hap(a) · {f} me një rezultat ¦ {n} pass(i) · {f} b’riżultat

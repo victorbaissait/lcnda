@@ -1499,7 +1499,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Mitä tiedosto kertoo nyt ¦ Mit tartalmaz ma a fájl
 Date de prise ¦ Kuvauspäivä ¦ Felvétel dátuma
 Position GPS ¦ GPS-sijainti ¦ GPS-pozíció
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14. heinäkuuta 1954 10:30, toukokuu 1954, 1954… ¦ 1954. július 14. 10:30, 1954. május, 1954…
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Ilman koordinaatteja kirjoitetaan vain kunnan nimi ja maa. ¦ Koordináták nélkül csak a település neve és az ország íródik.
 vivant ou confidentiel ¦ elävä tai luottamuksellinen ¦ élő vagy bizalmas
 Aucune personne reliée à ce média. ¦ Tähän mediaan ei ole liitetty henkilöitä. ¦ Ehhez a médiához nincs személy kapcsolva.
@@ -1512,7 +1512,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Kirjoita tiedostoon ¦ Írás a fájlba
 date non comprise ¦ päivämäärää ei tunnisteta ¦ a dátum nem értelmezhető
 incomplète : seulement en XMP et IPTC ¦ puutteellinen: vain XMP:ssä ja IPTC:ssä ¦ hiányos: csak XMP-ben és IPTC-ben
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Päivämäärää ei tunnisteta: kirjoita esimerkiksi ”14. heinäkuuta 1954”, ”1954-07-14 10:30” tai ”1954”. ¦ A dátum nem értelmezhető: írj például „1954. július 14.”, „1954-07-14 10:30” vagy „1954” alakban.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Päivämäärää ei tunnisteta: kirjoita esimerkiksi ”14 juillet 1954”, ”1954-07-14 10:30” tai ”1954”. ¦ A dátum nem értelmezhető: írj például „14 juillet 1954”, „1954-07-14 10:30” vagy „1954” alakban.
 Date non comprise. ¦ Päivämäärää ei tunnisteta. ¦ A dátum nem értelmezhető.
 Coche au moins une information à écrire. ¦ Merkitse vähintään yksi kirjoitettava tieto. ¦ Jelölj be legalább egy írandó adatot.
 Infos écrites dans le fichier ¦ Tiedot kirjoitettu tiedostoon ¦ Az adatok a fájlba íródtak

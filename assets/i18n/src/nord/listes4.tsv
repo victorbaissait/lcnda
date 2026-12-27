@@ -672,7 +672,7 @@ La création, puis les reprises. Chacune a sa distribution, ses représentations
 Ajouter une mise en scène ¦ Přidat inscenaci ¦ Lägg till en uppsättning ¦ Tilføj en iscenesættelse
 Aucune représentation notée. ¦ Žádné představení není zapsané. ¦ Ingen föreställning noterad. ¦ Ingen forestilling noteret.
 Les 24 premiers mois. ¦ Prvních 24 měsíců. ¦ De första 24 månaderna. ¦ De første 24 måneder.
-Aucune représentation avec une date complète (« 12 mai 1951 »). ¦ Žádné představení s úplným datem („12. května 1951“). ¦ Ingen föreställning med fullständigt datum (”12 maj 1951”). ¦ Ingen forestilling med fuld dato (»12. maj 1951«).
+Aucune représentation avec une date complète (« 12 mai 1951 »). ¦ Žádné představení s úplným datem („12 mai 1951“). ¦ Ingen föreställning med fullständigt datum (”12 mai 1951”). ¦ Ingen forestilling med fuld dato (»12 mai 1951«).
 Carte en préparation… ¦ Mapa se připravuje… ¦ Kartan förbereds… ¦ Kortet forberedes…
 Aucune représentation avec un lieu de ta base. ¦ Žádné představení s místem z tvé databáze. ¦ Ingen föreställning med en plats från din databas. ¦ Ingen forestilling med et sted fra din database.
 Qui remplace ¦ Kdo zaskakuje ¦ Ersättare ¦ Stedfortræder
@@ -1818,9 +1818,9 @@ Rien à afficher avec ces filtres. ¦ S těmito filtry není co zobrazit. ¦ Ing
 Poser sur la carte ¦ Umístit na mapu ¦ Placera på kartan ¦ Placér på kortet
 Les photos et vidéos qui ont des coordonnées GPS se placent toutes seules ; les autres vont dans « À placer ». ¦ Fotografie a videa se souřadnicemi GPS se umístí samy; ostatní jdou do „K umístění“. ¦ Foton och videor med GPS-koordinater placeras automatiskt; de andra hamnar i ”Att placera”. ¦ Fotos og videoer med GPS-koordinater placeres automatisk; de andre havner i »At placere«.
 Plusieurs à la fois. Ils entrent dans les médias de l’app ; ceux qui ont des coordonnées GPS se placent tout seuls. Tu peux aussi les glisser directement à leur place sur la carte. ¦ Více najednou. Uloží se do médií aplikace; ty se souřadnicemi GPS se umístí samy. Můžeš je také přetáhnout přímo na jejich místo na mapě. ¦ Flera på en gång. De läggs in i appens media; de med GPS-koordinater placeras automatiskt. Du kan också dra dem direkt till deras plats på kartan. ¦ Flere ad gangen. De kommer ind i appens medier; dem med GPS-koordinater placeres automatisk. Du kan også trække dem direkte hen på deres plads på kortet.
-14 juillet 2023 à 10 h 22, vers 1950… ¦ 14. července 2023 v 10:22, kolem 1950… ¦ 14 juli 2023 kl. 10.22, omkring 1950… ¦ 14. juli 2023 kl. 10.22, omkring 1950…
+14 juillet 2023 à 10 h 22, vers 1950… ¦ 14 juillet 2023 à 10 h 22, vers 1950… ¦ 14 juillet 2023 à 10 h 22, vers 1950… ¦ 14 juillet 2023 à 10 h 22, vers 1950…
 lue dans le fichier ¦ načteno ze souboru ¦ läst i filen ¦ læst i filen
-Sans heure, la photo est placée à midi de son jour sur la frise (au milieu de sa période si la date est vague). Ajoute l’heure si tu la connais : « 7 mai 1925 à 14 h 30 ». ¦ Bez času se fotografie umístí na časovou osu na poledne svého dne (doprostřed období, je-li datum nepřesné). Přidej čas, pokud ho znáš: „7. května 1925 ve 14:30“. ¦ Utan klockslag placeras fotot kl. 12 på sin dag på tidslinjen (mitt i perioden om datumet är vagt). Lägg till klockslaget om du vet det: ”7 maj 1925 kl. 14.30”. ¦ Uden klokkeslæt placeres fotoet kl. 12 på sin dag på tidslinjen (midt i perioden, hvis datoen er vag). Tilføj klokkeslættet, hvis du kender det: »7. maj 1925 kl. 14.30«.
+Sans heure, la photo est placée à midi de son jour sur la frise (au milieu de sa période si la date est vague). Ajoute l’heure si tu la connais : « 7 mai 1925 à 14 h 30 ». ¦ Bez času se fotografie umístí na časovou osu na poledne svého dne (doprostřed období, je-li datum nepřesné). Přidej čas, pokud ho znáš: „7 mai 1925 à 14 h 30“. ¦ Utan klockslag placeras fotot kl. 12 på sin dag på tidslinjen (mitt i perioden om datumet är vagt). Lägg till klockslaget om du vet det: ”7 mai 1925 à 14 h 30”. ¦ Uden klokkeslæt placeres fotoet kl. 12 på sin dag på tidslinjen (midt i perioden, hvis datoen er vag). Tilføj klokkeslættet, hvis du kender det: »7 mai 1925 à 14 h 30«.
 Personnes sur la photo ¦ Osoby na fotografii ¦ Personer på fotot ¦ Personer på fotoet
 Lieu de la base ¦ Místo z databáze ¦ Plats i databasen ¦ Sted i databasen
 Poser la photo sur ce lieu ¦ Umístit fotografii na toto místo ¦ Placera fotot på denna plats ¦ Placér fotoet på dette sted
@@ -1829,7 +1829,7 @@ pas encore placée (dans « À placer ») ¦ zatím neumístěno (v „K umíst�
 Remettre dans « À placer » ¦ Vrátit do „K umístění“ ¦ Lägg tillbaka i ”Att placera” ¦ Læg tilbage i »At placere«
 Retirer de la carte ¦ Odebrat z mapy ¦ Ta bort från kartan ¦ Fjern fra kortet
 Revenue à sa position GPS ¦ Vráceno na polohu GPS ¦ Tillbaka på sin GPS-position ¦ Tilbage på sin GPS-position
-Date incomprise : écris par exemple « 14 juillet 2023 », « 7 mai 1925 à 14 h 30 », « vers 1950 ». ¦ Datum nerozpoznáno: napiš například „14. července 2023“, „7. května 1925 ve 14:30“, „kolem 1950“. ¦ Datumet förstods inte: skriv till exempel ”14 juli 2023”, ”7 maj 1925 kl. 14.30”, ”omkring 1950”. ¦ Datoen blev ikke forstået: skriv for eksempel »14. juli 2023«, »7. maj 1925 kl. 14.30«, »omkring 1950«.
+Date incomprise : écris par exemple « 14 juillet 2023 », « 7 mai 1925 à 14 h 30 », « vers 1950 ». ¦ Datum nerozpoznáno: napiš například „14 juillet 2023“, „7 mai 1925 à 14 h 30“, „vers 1950“. ¦ Datumet förstods inte: skriv till exempel ”14 juillet 2023”, ”7 mai 1925 à 14 h 30”, ”vers 1950”. ¦ Datoen blev ikke forstået: skriv for eksempel »14 juillet 2023«, »7 mai 1925 à 14 h 30«, »vers 1950«.
 Ce lieu n’a pas de coordonnées : glisse la photo sur la carte. ¦ Toto místo nemá souřadnice: přetáhni fotografii na mapu. ¦ Platsen har inga koordinater: dra fotot till kartan. ¦ Stedet har ingen koordinater: træk fotoet hen på kortet.
 Remise dans « À placer » ¦ Vráceno do „K umístění“ ¦ Tillbakalagd i ”Att placera” ¦ Lagt tilbage i »At placere«
 La carte telle qu’elle est à l’écran : fond, trajet et vignettes. Si le fond vient d’Internet et refuse d’être copié, l’image est faite sans lui. ¦ Mapa tak, jak je na obrazovce: podklad, trasa a náhledy. Pokud podklad pochází z internetu a nedovolí zkopírování, obrázek se vytvoří bez něj. ¦ Kartan som den ser ut på skärmen: bakgrund, rutt och miniatyrer. Om bakgrunden kommer från internet och inte går att kopiera görs bilden utan den. ¦ Kortet, som det ser ud på skærmen: baggrund, rute og miniaturer. Hvis baggrunden kommer fra internettet og ikke kan kopieres, laves billedet uden den.
@@ -1838,14 +1838,14 @@ Carte de photos ¦ Mapa fotografií ¦ Fotokarta ¦ Fotokort
 la carte est cachée ou trop petite pour en faire une image ¦ mapa je skrytá nebo příliš malá na vytvoření obrázku ¦ kartan är dold eller för liten för att göra en bild ¦ kortet er skjult eller for lille til at lave et billede
 ＋ Nouvelle carte de photos ¦ ＋ Nová mapa fotografií ¦ ＋ Ny fotokarta ¦ ＋ Nyt fotokort
 Vacances en Bretagne 1978, La maison de Lucie… ¦ Prázdniny v Bretani 1978, Luciin dům… ¦ Semester i Bretagne 1978, Lucies hus… ¦ Ferie i Bretagne 1978, Lucies hus…
-juillet 1978, entre 1950 et 1960… ¦ červenec 1978, mezi 1950 a 1960… ¦ juli 1978, mellan 1950 och 1960… ¦ juli 1978, mellem 1950 og 1960…
+juillet 1978, entre 1950 et 1960… ¦ juillet 1978, entre 1950 et 1960… ¦ juillet 1978, entre 1950 et 1960… ¦ juillet 1978, entre 1950 et 1960…
 Fond de carte ¦ Podkladová mapa ¦ Bakgrundskarta ¦ Baggrundskort
 celui de l’app ¦ ten z aplikace ¦ appens ¦ appens
 carrées ¦ čtvercové ¦ kvadratiska ¦ kvadratiske
 Montrer le trajet (les photos reliées dans l’ordre du temps) ¦ Zobrazit trasu (fotografie propojené v časovém pořadí) ¦ Visa rutten (fotona kopplade i tidsordning) ¦ Vis ruten (fotoene forbundet i tidsrækkefølge)
 Liée à une personne ¦ Propojeno s osobou ¦ Kopplad till en person ¦ Knyttet til en person
 Liée à une enquête ¦ Propojeno s pátráním ¦ Kopplad till en undersökning ¦ Knyttet til en undersøgelse
-Période incomprise : écris par exemple « juillet 1978 », « 1950 », « entre 1950 et 1960 ». ¦ Období nerozpoznáno: napiš například „červenec 1978“, „1950“, „mezi 1950 a 1960“. ¦ Perioden förstods inte: skriv till exempel ”juli 1978”, ”1950”, ”mellan 1950 och 1960”. ¦ Perioden blev ikke forstået: skriv for eksempel »juli 1978«, »1950«, »mellem 1950 og 1960«.
+Période incomprise : écris par exemple « juillet 1978 », « 1950 », « entre 1950 et 1960 ». ¦ Období nerozpoznáno: napiš například „juillet 1978“, „1950“, „entre 1950 et 1960“. ¦ Perioden förstods inte: skriv till exempel ”juillet 1978”, ”1950”, ”entre 1950 et 1960”. ¦ Perioden blev ikke forstået: skriv for eksempel »juillet 1978«, »1950«, »entre 1950 et 1960«.
 ⚙️ Les cartes en pastilles ¦ ⚙️ Mapy jako štítky ¦ ⚙️ Kartorna som knappar ¦ ⚙️ Kortene som knapper
 Les cartes qui ont leur pastille en haut de l’outil. Les autres restent dans « 🔍 autres cartes… », et la carte affichée garde toujours la sienne. ¦ Mapy, které mají svůj štítek nahoře v nástroji. Ostatní zůstanou v „🔍 další mapy…“ a zobrazená mapa si vždy ponechá svůj. ¦ Kartorna som har sin knapp högst upp i verktyget. De andra finns kvar i ”🔍 andra kartor…”, och den visade kartan behåller alltid sin. ¦ Kortene, der har deres knap øverst i værktøjet. De andre bliver i »🔍 andre kort…«, og det viste kort beholder altid sin.
 (les dernières modifiées) ¦ (naposledy upravené) ¦ (senast ändrade) ¦ (senest ændrede)
@@ -1873,7 +1873,7 @@ Liées à une enquête ¦ Propojené s pátráním ¦ Kopplade till en undersök
 (vide = toutes mes cartes) ¦ (prázdné = všechny moje mapy) ¦ (tomt = alla mina kartor) ¦ (tomt = alle mine kort)
 Toutes mes cartes (ou cherche une carte…) ¦ Všechny moje mapy (nebo hledej mapu…) ¦ Alla mina kartor (eller sök en karta…) ¦ Alle mine kort (eller søg et kort…)
 📷 les photos ¦ 📷 fotografie ¦ 📷 fotona ¦ 📷 fotoene
-entre 1975 et 1980, juillet 2023… ¦ mezi 1975 a 1980, červenec 2023… ¦ mellan 1975 och 1980, juli 2023… ¦ mellem 1975 og 1980, juli 2023…
+entre 1975 et 1980, juillet 2023… ¦ entre 1975 et 1980, juillet 2023… ¦ entre 1975 et 1980, juillet 2023… ¦ entre 1975 et 1980, juillet 2023…
 Montrer le trajet ¦ Zobrazit trasu ¦ Visa rutten ¦ Vis ruten
 Toutes mes cartes de photos ¦ Všechny moje mapy fotografií ¦ Alla mina fotokartor ¦ Alle mine fotokort
 Une de tes cartes de photos (ou toutes), avec ses vignettes, la période et le filtre photos / vidéos que tu choisis. Un clic sur une photo ouvre la visionneuse. ¦ Jedna z tvých map fotografií (nebo všechny) s náhledy, obdobím a filtrem fotografie / videa, který vybereš. Kliknutí na fotografii otevře prohlížeč. ¦ En av dina fotokartor (eller alla), med miniatyrer, perioden och filtret foton / videor som du väljer. Ett klick på ett foto öppnar visaren. ¦ Et af dine fotokort (eller alle) med miniaturer, perioden og filteret fotos / videoer, som du vælger. Et klik på et foto åbner fremviseren.
@@ -2204,7 +2204,7 @@ Titre du bloc ¦ Název bloku ¦ Blockets titel ¦ Blokkens titel
 Mémoires de…, p. 12 ¦ Paměti…, s. 12 ¦ Memoarer av…, s. 12 ¦ Erindringer af…, s. 12
 une grande image ¦ jeden velký obrázek ¦ en stor bild ¦ ét stort billede
 bandeau qui défile ¦ posuvný pás ¦ rullande band ¦ rullende bånd
-Une date par ligne (ex. « 1772 », « 3 mai 1791 ») et ce qui s’est passé. Elles sont rangées dans l’ordre que tu leur donnes. ¦ Jedno datum na řádek (např. „1772“, „3. května 1791“) a co se stalo. Řadí se v pořadí, které jim dáš. ¦ Ett datum per rad (t.ex. ”1772”, ”3 maj 1791”) och vad som hände. De ordnas i den ordning du ger dem. ¦ Én dato pr. linje (f.eks. »1772«, »3. maj 1791«) og hvad der skete. De ordnes i den rækkefølge, du giver dem.
+Une date par ligne (ex. « 1772 », « 3 mai 1791 ») et ce qui s’est passé. Elles sont rangées dans l’ordre que tu leur donnes. ¦ Jedno datum na řádek (např. „1772“, „3 mai 1791“) a co se stalo. Řadí se v pořadí, které jim dáš. ¦ Ett datum per rad (t.ex. ”1772”, ”3 mai 1791”) och vad som hände. De ordnas i den ordning du ger dem. ¦ Én dato pr. linje (f.eks. »1772«, »3 mai 1791«) og hvad der skete. De ordnes i den rækkefølge, du giver dem.
 (pour « Fiche d’une personne ») ¦ (pro „Karta osoby“) ¦ (för ”En persons post”) ¦ (for »En persons post«)
 avec sa colonne de gauche (menus de l’écran) ¦ s levým sloupcem (nabídky obrazovky) ¦ med vänsterkolumnen (skärmens menyer) ¦ med venstre kolonne (skærmens menuer)
 Mes listes, les listes de l’app, la carte, les arbres, les statistiques, la fiche d’une personne, un village… : tout écran de l’app se met dans la fiche, à jour. ¦ Moje seznamy, seznamy aplikace, mapa, stromy, statistiky, karta osoby, vesnice…: každá obrazovka aplikace se vloží do karty, průběžně aktualizovaná. ¦ Mina listor, appens listor, kartan, träden, statistiken, en persons post, en by…: varje skärm i appen kan läggas i kortet, uppdaterad. ¦ Mine lister, appens lister, kortet, træerne, statistikken, en persons post, en landsby…: enhver skærm i appen kan lægges i kortet, opdateret.
@@ -2545,7 +2545,7 @@ Ce que dit la base ou l’annuaire ¦ Co říká databáze nebo adresář ¦ Vad
 Colle ici la ligne qui donne ses années d’activité. ¦ Vlož sem řádek s jeho roky činnosti. ¦ Klistra in raden som anger verksamhetsåren här. ¦ Indsæt her linjen, der angiver de aktive år.
 Mettre ces années dans la photo ¦ Vložit tyto roky do fotografie ¦ Lägg in dessa år i fotot ¦ Sæt disse år ind i fotoet
 à partir de {nm} ¦ od {nm} ¦ från {nm} ¦ fra {nm}
-⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »). ¦ ⚠️ Nenacházím roky (např. „činný 1862 až 1895“). ¦ ⚠️ Jag hittar inga år (t.ex. ”verksam 1862–1895”). ¦ ⚠️ Jeg kan ikke finde nogen år (f.eks. »aktiv 1862–1895«).
+⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »). ¦ ⚠️ Nenacházím roky (např. „actif de 1862 à 1895“). ¦ ⚠️ Jag hittar inga år (t.ex. ”verksam 1862–1895”). ¦ ⚠️ Jeg kan ikke finde nogen år (f.eks. »aktiv 1862–1895«).
 ⛔ Cette adresse ne donne pas une adresse internet valable. ¦ ⛔ Z této adresy nevznikne platná internetová adresa. ¦ ⛔ Adressen ger ingen giltig webbadress. ¦ ⛔ Adressen giver ikke en gyldig webadresse.
 Réglages enregistrés (pour partager « Mes sites ») ¦ Uložená nastavení (pro sdílení „Moje weby“) ¦ Sparade inställningar (för att dela ”Mina webbplatser”) ¦ Gemte indstillinger (for at dele »Mine websteder«)
 Réglage « {nm} » supprimé. ¦ Nastavení „{nm}“ smazáno. ¦ Inställningen ”{nm}” raderad. ¦ Indstillingen »{nm}« slettet.

@@ -483,7 +483,7 @@ caption ¦ caption
 quote ¦ quote
 number ¦ number
 Page retirée de l’ensemble ¦ Säit aus dem Ensemble geholl
-1er vendémiaire an I ¦ 1. Vendémiaire Joer I
+1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Als Rapport maachen
 ✓ Compris : {nm} ¦ ✓ Verstanen: {nm}
 Texte français ¦ Franséische Text
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Déi fehlend erstellen
 Ne rien relier ¦ Näischt verbannen
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Eng erstallte Fiche kritt den Akt (Taufe, Gebuert, Doud); eng scho bestoend Fiche gëtt ni geännert, si gëtt nëmmen mam Relevé verbonnen (an mat hirer Famill, wann s de och hir Elteren verbënns).
 Importer un tableau de personnes ¦ E Tableau vu Persounen importéieren
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Eng Zeil pro Persoun: Virnumm, Numm, Geschlecht, Datumen (wéi an engem Akt: „7. Mee 1925“, „ëm 1784“), Plazen, Beruff, an d’Verbindungen — Papp, Mamm, Partner — mat der Zeilennummer, mam Numm oder mat der Sosa-Nummer.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Eng Zeil pro Persoun: Virnumm, Numm, Geschlecht, Datumen (wéi an engem Akt: „7 mai 1925“, „vers 1784“), Plazen, Beruff, an d’Verbindungen — Papp, Mamm, Partner — mat der Zeilennummer, mam Numm oder mat der Sosa-Nummer.
 aucune ligne sous les titres des colonnes ¦ keng Zeil ënner den Kolonnentitelen
 Liens (père, mère, conjoint) ¦ Verbindungen (Papp, Mamm, Partner)
 par le n° de la ligne, sinon par le nom ¦ mat der Zeilennummer, soss mam Numm
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ nëmmen meng Virfahren (Sosa-Linn)
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Weider Bedéngungen derbäisetzen (Beruff, Plaz a km, Bestietnes, Zuel vun de Kanner, Liewensdauer, Scheedung, Rees…)
 Personnes nées en Bretagne ¦ Leit, gebuer an der Bretagne
 de ce que j’écris ici ¦ vun deem wat ech hei schreiwen
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Fräi Datumen („12. Mäerz 1943“, „ëm 1850“…); mat komplette Datumen rechent d'App d'Deeg an d'Dauer. D'Plaz, déi an der Lëscht gewielt ass, gëtt op der Kaart gesat.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Fräi Datumen („12 mars 1943“, „vers 1850“…); mat komplette Datumen rechent d'App d'Deeg an d'Dauer. D'Plaz, déi an der Lëscht gewielt ass, gëtt op der Kaart gesat.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Den Inhalt bleift deen vun der App (an hir Astellungen iwwer de Bläistëft ✎ um Dashboard); däin Titel, Ikon, Faarf an Text kommen derbäi.
 Retirer cette partie ¦ Dësen Deel ewechhuelen
 🧱 en widget sur le tableau de bord ¦ 🧱 als Widget op dem Dashboard
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Wiel e Dag aus sengem Liewen o
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Schreif en Datum, deen d'Fiche erlaabt ze erzielen.
 Fiche confidentielle : le récit ne sort pas ¦ Vertraulech Fiche: d'Geschicht verléisst se net.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Schreif en Datum (Beispiller: 7. Mee 1925, ëm 1784, 12. Thermidor un II).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Schreif en Datum (Beispiller: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ D'Fiche vun de Beruffer ass net gelueden.
 Récit copié : colle-le où tu veux. ¦ Geschicht kopéiert: kleif se, wou s de wëlls.
 Dans la mise en page (un nouveau livre) ¦ Am Layout (en neit Buch)

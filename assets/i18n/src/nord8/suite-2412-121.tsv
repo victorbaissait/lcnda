@@ -1724,7 +1724,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Tarihli bir doğumu v
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ Kışa düşen doğumların oranı {p}: beklenen çeyrekten az.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ Kışa düşen doğumların oranı {p}: beklenen çeyreğe yakın.
 Ajoute des événements : une date et un nom. ¦ Olay ekle: bir tarih ve bir ad.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Tarihleri güne kadar ekle (“1925-05-07”, “7 Mayıs 1925”; saatle: “1925-05-07 14:30”).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Tarihleri güne kadar ekle (“1925-05-07”, “7 mai 1925”; saatle: “1925-05-07 14:30”).
 Les noms de ma base, branche par branche ¦ Veritabanımdaki soyadlar, dal dal
 Les métiers de la famille, par secteur ¦ Ailenin meslekleri, sektöre göre
 Les lieux de la famille (pays › département › commune) ¦ Ailenin yerleri (ülke › il › yerleşim yeri)
@@ -2469,7 +2469,7 @@ Lien (page trouvée, source) ¦ Bağlantı (bulunan sayfa, kaynak)
 Langue : {l} · probable (mots {w}) ¦ Dil: {l} · olası (kelimeler {w})
 Indice {n} ajouté ¦ İpucu {n} eklendi
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Lehte: {a} · Doğrulanacak: {b} · Aleyhte: {c}.
-vers 1910, entre 1905 et 1915… ¦ yaklaşık 1910, 1905 ile 1915 arasında…
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Daha fazlası için:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ “Bu yeri fotoğrafa işaretle” resmin yerini ve tarihini doldurur; güvenilirlik derecesi ve kaynak olarak incelemeye bir bağlantı ekler. ↶ Geri al.
 Compris : {d} ¦ Anlaşıldı: {d}
@@ -2579,7 +2579,7 @@ Hauteur du soleil (degrés) ¦ Güneş yüksekliği (derece)
 Marge (±°) ¦ Pay (±°)
 Latitude du lieu supposé ¦ Varsayılan yerin enlemi
 Date connue (si on l’a) ¦ Bilinen tarih (varsa)
-14 juillet 1911 ¦ 14 Temmuz 1911
+14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Gölge gidiyor
 Sens de l’ombre ¦ Gölgenin yönü
 vers la droite ¦ sağa doğru

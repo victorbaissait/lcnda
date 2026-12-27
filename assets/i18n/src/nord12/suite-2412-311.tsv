@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ �
 Évènement ¦ Событие ¦ Подія
 naissance, mariage, décès ¦ рождение, брак, смерть ¦ народження, шлюб, смерть
 Heure de l’acte ¦ Время в акте ¦ Час в акті
-4 h du matin, 16:30, midi ¦ 4 часа утра, 16:30, полдень ¦ 4 год ранку, 16:30, полудень
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Тюль или «Québec 46.81, -71.21» ¦ Tulle або «Québec 46.81, -71.21»
 Les autres, à cet instant : où sont-ils ? ¦ Остальные в этот момент: где они? ¦ Інші в цей момент: де вони?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ В таблице не �
 la première ligne ¦ первая строка ¦ перший рядок
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Остальные: их известное место, ближайшее к этой дате, не дальше чем в десяти годах. ¦ Інші: їхнє відоме місце, найближче до цієї дати, не далі ніж за десять років.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Нужно место, чтобы узнать, где было Солнце: напиши его в таблице или координаты «Tulle 45.27, 1.77». ¦ Потрібне місце, щоб знати, де було Сонце: запиши його в таблицю або його положення «Tulle 45.27, 1.77».
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Нужна дата: напиши её в таблице, например «14 июля 1802». ¦ Потрібна дата: запиши її в таблицю, наприклад «14 липня 1802».
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Нужна дата: напиши её в таблице, например «14 juillet 1802». ¦ Потрібна дата: запиши її в таблицю, наприклад «14 juillet 1802».
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ событие ¦ подія
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, у {name}, сейчас {hour}: {sky}. ¦ {atPlace}, у {name}, зараз {hour}: {sky}.

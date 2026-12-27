@@ -506,6 +506,7 @@ function ask_question(PDO $pdo, string $question, int $personId = 0, string $pla
     // rien de compris, l'app dans une autre langue : des exemples dans cette langue (on peut poser la question en 18 langues)
     $notUnderstood = static function (RuntimeException $e): RuntimeException {
         if (!function_exists('qi_fr') || qi_fr() || !str_starts_with($e->getMessage(), 'Je n’ai pas compris la question.')) { return $e; }
+        if (!qi_ui_lue()) { return new RuntimeException(i18n_t($e->getMessage())); } // une langue que l'app ne lit pas : la phrase traduite, les exemples en français
         return new RuntimeException(i18n_t('Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ».', ['a' => i18n_t('Quels ancêtres étaient boulangers à Lille avant 1850 ?'), 'b' => i18n_t('Qui est né le même jour que moi ?'), 'c' => i18n_t('Les Dupont mariés dans le Nord au XVIIIe siècle')]));
     };
     if ($tr['lang'] === 'fr') { try { return ask_question_fr($pdo, $question, $personId, $placeKey); } catch (RuntimeException $e) { throw $notUnderstood($e); } }

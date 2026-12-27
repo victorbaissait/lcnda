@@ -1724,7 +1724,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Enginn forfaðir með
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ {p} fæðinga eiga sér stað að vetri: minna en væntanlegur fjórðungur.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ {p} fæðinga eiga sér stað að vetri: nokkurn veginn væntanlegur fjórðungur.
 Ajoute des événements : une date et un nom. ¦ Bættu við atburðum: dagsetning og heiti.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Bættu við dagsetningum nákvæmlega eftir degi („1925-05-07“, „7. maí 1925“; með tíma: „1925-05-07 14:30“).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Bættu við dagsetningum nákvæmlega eftir degi („1925-05-07“, „7 mai 1925“; með tíma: „1925-05-07 14:30“).
 Les noms de ma base, branche par branche ¦ Eftirnöfnin í gagnagrunninum mínum, grein fyrir grein
 Les métiers de la famille, par secteur ¦ Störf fjölskyldunnar, eftir geirum
 Les lieux de la famille (pays › département › commune) ¦ Staðir fjölskyldunnar (land › hérað › sveitarfélag)
@@ -2469,7 +2469,7 @@ Lien (page trouvée, source) ¦ Hlekkur (fundin síða, heimild)
 Langue : {l} · probable (mots {w}) ¦ Tungumál: {l} · líklegt (orð {w})
 Indice {n} ajouté ¦ Vísbending {n} bætt við
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Með: {a} · Til sannprófunar: {b} · Á móti: {c}.
-vers 1910, entre 1905 et 1915… ¦ um 1910, milli 1905 og 1915…
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Til að fara lengra:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ „Setja þennan stað á myndina“ fyllir inn stað og dagsetningu myndarinnar, með vissustiginu og hlekk á rannsóknina sem heimild. ↶ Hætta við.
 Compris : {d} ¦ Skilið: {d}
@@ -2579,7 +2579,7 @@ Hauteur du soleil (degrés) ¦ Hæð sólar (gráður)
 Marge (±°) ¦ Skekkjumörk (±°)
 Latitude du lieu supposé ¦ Breiddargráða hins talda staðar
 Date connue (si on l’a) ¦ Þekkt dagsetning (ef hún er til)
-14 juillet 1911 ¦ 14. júlí 1911
+14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Skugginn fellur
 Sens de l’ombre ¦ Stefna skuggans
 vers la droite ¦ til hægri

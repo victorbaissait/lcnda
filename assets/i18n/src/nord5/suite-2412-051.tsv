@@ -483,7 +483,7 @@ caption ¦ natpis ¦ caption
 quote ¦ citat ¦ quote
 number ¦ broj ¦ number
 Page retirée de l’ensemble ¦ Stranica uklonjena iz skupa ¦ Stran odstranjena iz nabora
-1er vendémiaire an I ¦ 1. vendémiaire, godina I ¦ 1. vendimiaire leta I
+1er vendémiaire an I ¦ 1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Napravi od toga izvještaj ¦ Naredi iz tega poročilo
 ✓ Compris : {nm} ¦ ✓ Razumijem: {nm} ¦ ✓ Razumljeno: {nm}
 Texte français ¦ Francuski tekst ¦ Francosko besedilo
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Stvori one koji nedostaju ¦ Ustvari manjkajoče
 Ne rien relier ¦ Ne povezuj ništa ¦ Ničesar ne poveži
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Stvoreni zapis dobiva zapis (krštenje, rođenje, smrt); postojeći zapis se nikad ne mijenja, samo se povezuje s indeksom (i s njegovom obitelji ako povežeš i roditelje). ¦ Ustvarjeni zapis prejme matični vpis (krst, rojstvo, smrt); obstoječi zapis se nikoli ne spremeni, samo poveže se z indeksom (in z družino, če povežeš tudi njegove starše).
 Importer un tableau de personnes ¦ Uvezi tablicu osoba ¦ Uvozi tabelo oseb
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Jedan redak po osobi: ime, prezime, spol, datumi (kao u zapisu: „7. svibnja 1925.”, „oko 1784.”), mjesta, zanimanje i veze — otac, majka, supružnik — brojem retka, imenom ili Sosa brojem. ¦ Ena vrstica za vsako osebo: ime, priimek, spol, datumi (kot v matičnem vpisu: »7. maj 1925«, »okoli 1784«), kraji, poklic in povezave — oče, mati, zakonec — s številko vrstice, z imenom ali s številko Sosa.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Jedan redak po osobi: ime, prezime, spol, datumi (kao u zapisu: „7 mai 1925”, „vers 1784”), mjesta, zanimanje i veze — otac, majka, supružnik — brojem retka, imenom ili Sosa brojem. ¦ Ena vrstica za vsako osebo: ime, priimek, spol, datumi (kot v matičnem vpisu: »7 mai 1925«, »vers 1784«), kraji, poklic in povezave — oče, mati, zakonec — s številko vrstice, z imenom ali s številko Sosa.
 aucune ligne sous les titres des colonnes ¦ nema retka ispod naslova stupaca ¦ pod naslovi stolpcev ni nobene vrstice
 Liens (père, mère, conjoint) ¦ Veze (otac, majka, supružnik) ¦ Povezave (oče, mati, zakonec)
 par le n° de la ligne, sinon par le nom ¦ brojem retka, inače imenom ¦ s številko vrstice, sicer z imenom
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ samo moji preci (Sosa loza) ¦ samo mo
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Dodaj druge uvjete (zanimanje, mjesto i km, brak, broj djece, trajanje života, razvod, putovanje…) ¦ ＋ Dodaj druge pogoje (poklic, kraj in km, poroka, število otrok, življenjska doba, ločitev, potovanje…)
 Personnes nées en Bretagne ¦ Osobe rođene u Bretanji ¦ Osebe, rojene v Bretanji
 de ce que j’écris ici ¦ onoga što ovdje pišem ¦ iz tega, kar tukaj pišem
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Slobodni datumi („12. ožujka 1943.”, „oko 1850.”…); s punim datumima aplikacija računa dane i trajanja. Mjesto odabrano s popisa smješta se na karti. ¦ Proste datume (»12. marec 1943«, »okoli 1850«…); s popolnimi datumi aplikacija šteje dneve in trajanja. Izbran kraj s seznama se postavi na zemljevid.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Slobodni datumi („12 mars 1943”, „vers 1850”…); s punim datumima aplikacija računa dane i trajanja. Mjesto odabrano s popisa smješta se na karti. ¦ Proste datume (»12 mars 1943«, »vers 1850«…); s popolnimi datumi aplikacija šteje dneve in trajanja. Izbran kraj s seznama se postavi na zemljevid.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Njezin sadržaj ostaje onaj iz aplikacije (i njezine postavke preko olovke ✎ na ploči); tvoj naslov, ikona, boja i tekst dodaju se uz to. ¦ Njena vsebina ostane tista iz aplikacije (in njene nastavitve prek svinčnika ✎ na nadzorni plošči); tvoj naslov, ikona, barva in besedilo se dodajo.
 Retirer cette partie ¦ Ukloni ovaj dio ¦ Odstrani ta del
 🧱 en widget sur le tableau de bord ¦ 🧱 kao widget na ploči ¦ 🧱 kot gradnik na nadzorni plošči
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Odaberi jedan dan iz života i
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Upiši datum koji zapis omogućuje da ispričaš. ¦ Vpiši datum, ki ga zapis omogoča opisati.
 Fiche confidentielle : le récit ne sort pas ¦ Povjerljiv zapis: priča ne izlazi van. ¦ Zaupen zapis: zgodba ne gre ven.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Upiši datum (primjeri: 7. svibnja 1925., oko 1784., 12. thermidor II. godine). ¦ Vpiši datum (primeri: 7. maj 1925, okoli 1784, 12. termidor leta II).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Upiši datum (primjeri: 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Vpiši datum (primeri: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Zapis o zanimanjima nije učitan. ¦ Zapis poklicev ni naložen.
 Récit copié : colle-le où tu veux. ¦ Priča kopirana: zalijepi je gdje god želiš. ¦ Zgodba je kopirana: prilepi jo, kamor želiš.
 Dans la mise en page (un nouveau livre) ¦ U prijelomu (nova knjiga) ¦ V postavitvi (nova knjiga)

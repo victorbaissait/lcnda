@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Asnjë person me këto të dhëna. �
 Aucune date avec un mois. ¦ Asnjë datë me muaj. ¦ L-ebda data b’xahar.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Një rresht për çdo grup personash: boshti i 1-rë, boshti i 2-të (dhe i 3-ti nëse do), sa. ¦ Linja għal kull grupp ta’ persuni: l-ewwel assi, it-tieni assi (u t-tielet jekk trid), kemm.
 Porteur d’eau ¦ Ujëbartës ¦ Ġarrier tal-ilma
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Një rresht për çdo fakt: emri dhe data e tij siç është shkruar («rreth 1750», «para 1802», «midis 1750 dhe 1760»). ¦ Linja għal kull fatt: ismu u d-data tiegħu kif miktuba (“madwar l-1750”, “qabel l-1802”, “bejn l-1750 u l-1760”).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Një rresht për çdo fakt: emri dhe data e tij siç është shkruar («vers 1750», «avant 1802», «entre 1750 et 1760»). ¦ Linja għal kull fatt: ismu u d-data tiegħu kif miktuba (“vers 1750”, “avant 1802”, “entre 1750 et 1760”).
 12 février 1745 ¦ 12 shkurt 1745 ¦ 12 ta’ Frar 1745
 mariée en 1745 ¦ e martuar në 1745 ¦ miżżewġa fl-1745
 entre 1750 et 1756 ¦ midis 1750 dhe 1756 ¦ bejn l-1750 u l-1756
@@ -483,7 +483,7 @@ Le 3e axe ¦ Boshti i 3-të ¦ It-tielet assi
 Opacité des bandes ¦ Opaciteti i shiritave ¦ Opaċità tal-istrixxi
 Écart entre catégories ¦ Hapësira midis kategorive ¦ Distanza bejn il-kategoriji
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Data të pasigurta (me diferencën e tyre: rreth, para, midis…) ¦ Dati inċerti (bil-marġni tagħhom: madwar, qabel, bejn…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datat siç janë shkruar: «rreth 1750» bëhet një diferencë, «para 1802» një shigjetë drejt së kaluarës. ¦ Id-dati kif miktuba: “madwar l-1750” isir marġni, “qabel l-1802” vleġġa lejn il-passat.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datat siç janë shkruar: «vers 1750» bëhet një diferencë, «avant 1802» një shigjetë drejt së kaluarës. ¦ Id-dati kif miktuba: “vers 1750” isir marġni, “avant 1802” vleġġa lejn il-passat.
 Les faits ¦ Faktet ¦ Il-fatti
 Date (comme écrite) ¦ Data (siç është shkruar) ¦ Data (kif miktuba)
 Dessin de la marge ¦ Vizatimi i diferencës ¦ Disinn tal-marġni

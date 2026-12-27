@@ -44,7 +44,7 @@
     const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const dateFr = value => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return String(value || '');
-        return new Date(value + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+        return new Date(value + 'T12:00:00').toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
     };
     const yearOf = text => Number(String(text || '').match(/(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)/)?.[1] || 0) || null;
 
@@ -1351,7 +1351,7 @@
             days[d].forEach(s => { n++; if (finite(s.lat)) { points.push({lat: +s.lat, lon: +s.lon, label: `Jour ${d} · ${s.title}`, color, n}); coords.push([+s.lat, +s.lon]); } });
             if (coords.length > 1) paths.push({coords, color, width: 2});
         });
-        const dayDate = d => { if (!t.date_start) return ''; const x = new Date(t.date_start + 'T12:00:00'); x.setDate(x.getDate() + d - 1); return x.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}); };
+        const dayDate = d => { if (!t.date_start) return ''; const x = new Date(t.date_start + 'T12:00:00'); x.setDate(x.getDate() + d - 1); return x.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}); };
         let k = 0;
         const maxDay = Math.max(0, ...dayNums);
         const stopExtraHtml = s => {

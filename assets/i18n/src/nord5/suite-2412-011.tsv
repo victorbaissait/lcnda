@@ -1171,8 +1171,8 @@ Oublier ¦ Zaboravi ¦ Pozabi
 environ {y} ans ¦ otprilike {y} god. ¦ približno {y} let
 {y} ans, {m} mois, {d} jours ¦ {y} god., {m} mj., {d} dana ¦ {y} let, {m} mesecev, {d} dni
 Âge rapide ¦ Brzi izračun dobi ¦ Hitra starost
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Brzi izračun dobi: između dvaju datuma (uključujući „oko 1870”) ¦ Hitra starost: med dvema datumoma (vključno z »okoli 1870«)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Oblici: 12/03/1872, 1872-03-12, 1872, oko 1870. ¦ Oblike: 12/03/1872, 1872-03-12, 1872, okoli 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Brzi izračun dobi: između dvaju datuma (uključujući „vers 1870”) ¦ Hitra starost: med dvema datumoma (vključno z »vers 1870«)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Oblici: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Oblike: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Povećalo zaslona ¦ Lupa zaslona
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Povećalo: uvećava ono što je ispod miša (Esc za izlaz) ¦ Lupa: povečaj, kar je pod miško (Esc za izhod)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Za čitanje akta ili male datume. Esc za izlaz. ¦ Za branje listine ali majhnega datuma. Esc za izhod.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ S datumom (gdje i kada) ¦ Z datumom (kje in kdaj
 Le lieu seul ¦ Samo mjesto ¦ Samo kraj
 Le lieu et la date ¦ Mjesto i datum ¦ Kraj in datum
 Sorte de date ¦ Vrsta datuma ¦ Vrsta datuma
-Une date (12 mai 1885, vers 1850…) ¦ Datum (12. svibnja 1885, oko 1850…) ¦ Datum (12. maj 1885, okoli 1850 …)
+Une date (12 mai 1885, vers 1850…) ¦ Datum (12 mai 1885, vers 1850…) ¦ Datum (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Godine ili stoljeće (1750–1780, XVIII.) ¦ Leta ali stoletje (1750–1780, XVIII.)
 Un autre calendrier, converti (républicain, julien) ¦ Drugi kalendar, pretvoren (republikanski, julijanski) ¦ Drug koledar, pretvorjen (republikanski, julijanski)
 Comment les ajouter ? ¦ Kako ih dodati? ¦ Kako jih dodati?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Automatski postavljeno na ka
 Médias et fichiers ¦ Mediji i datoteke ¦ Mediji in datoteke
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Fotografije, videozapisi, zvukovi, PDF, tablice: dodaju se, biraju u aplikaciji ili snimaju mikrofonom ¦ Fotografije, videoposnetki, zvoki, PDF, preglednice: za dodajanje, izbiro v aplikaciji ali posnete z mikrofonom
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Priča, transkripcija, sjećanja… obično ili oblikovano ¦ Pripoved, prepis, spomini … navadno ali oblikovano
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12. svibnja 1885, oko 1850, XVIII. stoljeće, 12. brumaire III. godine… ¦ 12. maj 1885, okoli 1850, XVIII. stoletje, 12. brumaire leta III …
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Stranica arhiva, članak, identifikator na nekoj drugoj web-stranici… ¦ Stran arhiva, članek, identifikator na drugem spletnem mestu …
 Un site de généalogie, un catalogue… ¦ Web-stranica o genealogiji, katalog… ¦ Spletno mesto za genealogijo, katalog …
 Adresse avec l’identifiant ¦ Adresa s identifikatorom ¦ Naslov z identifikatorjem
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ je označeno (ili „Da”) ¦ je označeno (ali »
 ne vaut pas ¦ nije ¦ ni enako
 jusqu’au {b} ¦ do {b} ¦ do {b}
 Montrer la durée ¦ Prikaži trajanje ¦ Prikaži trajanje
-3 août 1914 ¦ 3. kolovoza 1914. ¦ 3. avgust 1914
-11 novembre 1918 ¦ 11. studenoga 1918. ¦ 11. november 1918
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c}. stoljeće ({a}–{b}) ¦ {c}. stoletje ({a}–{b})
 à partir de {a} ¦ od {a} ¦ od {a}
 ou un siècle ¦ ili stoljeće ¦ ali stoletje
-écris une date du calendrier républicain (12 brumaire an III) ¦ upiši datum republikanskog kalendara (12 brumaire an III) ¦ vpiši datum republikanskega koledarja (12 brumaire leto III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ upiši dan, mjesec i godinu (12/03/1582, 12. ožujka 1582) ¦ vpiši dan, mesec in leto (12/03/1582, 12. marec 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ upiši datum republikanskog kalendara (12 brumaire an III) ¦ vpiši datum republikanskega koledarja (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ upiši dan, mjesec i godinu (12/03/1582, 12 mars 1582) ¦ vpiši dan, mesec in leto (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ pretvarač kalendara nije učitan ¦ pretvornik koledarjev ni naložen
 Calendrier proposé ¦ Predloženi kalendar ¦ Predlagani koledar
-12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire leto III
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous ¦ 12 livrov 10 sousov
 Année de la somme ¦ Godina iznosa ¦ Leto vsote
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Razdoblje od… do… ¦ Obdobje od… do…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Od 3. kolovoza 1914. do 11. studenoga 1918.: trajanje se računa samo ¦ Od 3. avgusta 1914 do 11. novembra 1918: trajanje se izračuna samo od sebe
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Vrijeme: rođenje u 14 h 30, sastanak… ¦ Ura: rojstvo ob 14.30, zmenek…
 Années ou siècle ¦ Godine ili stoljeće ¦ Leta ali stoletje
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Između 1750. i 1780. ili „XVIII. stoljeće” ¦ Med 1750 in 1780 ali »18. stoletje«
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Između 1750. i 1780. ili „XVIIIe siècle” ¦ Med 1750 in 1780 ali »XVIIIe siècle«
 Date d’un autre calendrier ¦ Datum drugog kalendara ¦ Datum drugega koledarja
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikanski (12 brumaire an III) ili julijanski, sam se pretvara u današnji datum ¦ Republikanski (12 brumaire leto III) ali julijanski, samodejno pretvorjen v današnji datum
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikanski (12 brumaire an III) ili julijanski, sam se pretvara u današnji datum ¦ Republikanski (12 brumaire an III) ali julijanski, samodejno pretvorjen v današnji datum
 Montant ancien ¦ Stari iznos novca ¦ Stari znesek
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 francs… i koliko bi to danas vrijedilo ¦ 12 livrov 10 sousov, 300 frankov … in koliko bi to danes veljalo
 Mesure ancienne ¦ Stara mjera ¦ Stara mera
@@ -1555,7 +1555,7 @@ Texte court ¦ Kratki tekst ¦ Kratko besedilo
 Texte long ¦ Dugi tekst ¦ Dolgo besedilo
 Un nom, une cote, un titre… ¦ Ime, signatura, naslov… ¦ Ime, signatura, naslov…
 Un récit, une transcription, des souvenirs… ¦ Priča, prijepis, sjećanja… ¦ Pripoved, prepis, spomini…
-12 mai 1885, vers 1850… ¦ 12. svibnja 1885., oko 1850… ¦ 12. maj 1885, okoli 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Zbroj, površina, broj djece… ¦ Vsota, površina, število otrok…
 # champs-plus-2
 une fiche de la base ¦ zapis iz baze ¦ zapis iz baze
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ oko {y} ({a} ili {b}) ¦ okoli {y} ({a} ali {b})
 {age} le {d} ¦ {age} na {d} ¦ {age} dne {d}
 naissance déduite : {b} ¦ zaključeno rođenje: {b} ¦ sklepano rojstvo: {b}
 À la date du (acte, recensement, décès…) ¦ Na datum (zapisa, popisa, smrti…) ¦ Na datum (zapis, popis, smrt…)
-12 mai 1885 ¦ 12. svibnja 1885. ¦ 12. maj 1885
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ najduže: {n} cM ¦ najdaljši: {n} cM
 avec {n} ¦ s {n} ¦ z {n}
 parenté probable : {r} ¦ vjerojatna srodnost: {r} ¦ verjetno sorodstvo: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Brojena polja (ništa označeno: sv
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Za datum i mjesto: vrijeme, što se događalo u svijetu, mjesec, blagdani, stanovništvo, prema podacima aplikacije ¦ Za datum in kraj: vreme, dogajanja po svetu, luna, praznike, prebivalstvo, po podatkih aplikacije
 Ce qui est montré ¦ Što se prikazuje ¦ Kaj je prikazano
 Le lieu est placé sur la carte à l’enregistrement. ¦ Mjesto se pri spremanju stavlja na kartu. ¦ Kraj se ob shranjevanju vriše na zemljevid.
-Écris une date (12 mai 1885). ¦ Upiši datum (12. svibnja 1885.). ¦ Zapiši datum (12. maj 1885).
+Écris une date (12 mai 1885). ¦ Upiši datum (12 mai 1885). ¦ Zapiši datum (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Vrijeme nekad: nije instalirano u aplikaciji. ¦ Vreme nekoč: ni nameščeno v aplikaciji.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Potreban je točan dan i mjesto označeno na karti. ¦ Potreben je natančen dan in kraj, vrisan na zemljevid.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Vrijeme nekad: podaci nisu instalirani (Postavke → 🌦 Vrijeme nekad). ¦ Vreme nekoč: podatki niso nameščeni (Nastavitve → 🌦 Vreme nekoč).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Prihvatiti blagdan („dan nakon Martinja 1750”, „Uskrs 1802”): stvarni datum se izračunava ¦ 🎉 Sprejmi praznik (»dan po Martinovem 1750«, »velika noč 1802«): pravi datum se izračuna
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Rimske brojke („XIV svibnja MDCCL”): razumiju se pri upisu i prikazuju ¦ 🔢 Rimske številke (»XIV. maj MDCCL«): razumejo se pri vnosu in prikažejo
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Rimske brojke: „XIV” se razumije pri upisu, prikazuje se kao „XIV (14)” ¦ 🔢 Rimske številke: »XIV« se razume pri vnosu, prikaže se »XIV (14)«
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Razumijevanje starih izraza („3 sata poslijepodne”, „kod Angelusa”, „u ponoć”): upisani kako jesu, vrijeme se samo popunjava ¦ 🔔 Razumevanje starih izrazov (»ob 15. uri popoldne«, »ob Angelusu«, »opolnoči«): zapisani tako, kot so, se čas vpiše sam
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Razumijevanje starih izraza („3 heures de relevée”, „à l’Angélus”, „à minuit”): upisani kako jesu, vrijeme se samo popunjava ¦ 🔔 Razumevanje starih izrazov (»3 heures de relevée«, »à l’Angélus«, »à minuit«): zapisani tako, kot so, se čas vpiše sam
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Isječak videa ili zvuka: početak i kraj, upisani u „Ispuni” (datoteka ostaje cijela) ¦ ✂ Odlomek videa ali zvoka: začetek in konec, zapisana v »Zapolni« (datoteka ostane cela)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 generacije: 8 „četvrti” (pradjedovi i prabake) ¦ 🌳 4 rodovi: 8 »četrti« (pradedje in prababice)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Potpunost predaka osobe (po generacijama) ¦ 🧩 Popolnost njegovega rodovnika (po rodovih)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Čitam {i} od {n}… ¦ Berem {i} od {n}…
 du ¦ od ¦ od
 Rien trouvé pour ces critères. ¦ Ništa nije pronađeno za ove kriterije. ¦ Za ta merila ni ničesar najdenega.
 Dis ce qu’il te faut : ¦ Reci što ti treba: ¦ Povej, kaj potrebuješ:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ npr. smrti u Tulleu od 1. do 30. lipnja 1980. · dvorci 4 km od Brivea ¦ npr. smrti v Tullu od 1. do 30. junija 1980 · gradovi 4 km od Brive
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ npr. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ npr. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Nisam razumio koji popis: odaberi ga ispod. ¦ Nisem razumel, kateri seznam: izberi ga spodaj.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Stavi pronađene retke (s kriterijima i izvorom) u košaricu ili u istragu, Radionicu… ¦ Daj najdene vrstice (z merili in virom) v košarico ali v preiskavo, delavnico …
 Tout prendre ¦ Uzmi sve ¦ Vzemi vse

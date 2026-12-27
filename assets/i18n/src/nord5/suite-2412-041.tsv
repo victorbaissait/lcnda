@@ -635,7 +635,7 @@ Du premier au dernier ¦ Od prvog do zadnjeg ¦ Od prvega do zadnjega
 ÂGES ET DURÉES ¦ DOBI I TRAJANJA ¦ STAROSTI IN TRAJANJA
 Modifier la date ¦ Uredi datum ¦ Uredi datum
 Ex. mariage, départ au service, achat de la maison ¦ Npr. vjenčanje, odlazak na službu, kupnja kuće ¦ Npr. poroka, odhod v vojsko, nakup hiše
-7 mai 1925, vers 1850, an II… ¦ 7. svibnja 1925., oko 1850., II. godina… ¦ 7. maj 1925, okoli 1850, leto II …
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Jedna osoba (neobavezno) ¦ Ena oseba (izbirno)
 Écris ce qui s’est passé, ou la date. ¦ Napiši što se dogodilo, ili datum. ¦ Napiši, kaj se je zgodilo, ali datum.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Prazno: preuzima se iz zapisa osobe (rođenje), ako je tamo. ¦ Prazno: vzeto iz zapisa osebe (rojstvo), če je tam.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Dob uz smrt i v
 on voit l’âge sans calculer ¦ dob se vidi bez računanja ¦ starost vidiš brez računanja
 plus long ; « environ » quand une date est incomplète ¦ duže; „oko” kad je datum nepotpun ¦ daljše; »okoli«, kadar je datum nepopoln
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Republikanski kalendar: datum unesen ovako („22 ventôse an IX”) zadržava svoj zapis, uz ekvivalent pored na zapisu. ¦ Republikanski koledar: datum, vnesen tako (»22 ventôse an IX«), ohrani svoj zapis, na zapisu pa je ob njem ustreznik.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Datum se sprema onako kako je unesen („oko 1890.”, „prije 1702.”): mijenja se samo prikaz. Nepotpun datum ostaje nepotpun. ¦ Datum se shrani točno tako, kot je bil vpisan (»okoli 1890«, »pred 1702«): spremeni se samo prikaz. Nepopoln datum ostane nepopoln.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Datum se sprema onako kako je unesen („vers 1890”, „avant 1702”): mijenja se samo prikaz. Nepotpun datum ostaje nepotpun. ¦ Datum se shrani točno tako, kot je bil vpisan (»vers 1890«, »avant 1702«): spremeni se samo prikaz. Nepopoln datum ostane nepopoln.
 Noms : {what} ¦ Imena: {what} ¦ Imena: {what}
 Dates : {what} ¦ Datumi: {what} ¦ Datumi: {what}
 Nom de famille comme écrit ¦ Prezime kako je napisano ¦ Priimek, kot je zapisan
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Nijansa, svjetlina, zasićenost ¦ Odtenek, svet
 Rouge, Vert, Bleu (l’écran) ¦ Crvena, zelena, plava (zaslon) ¦ Rdeča, zelena, modra (zaslon)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Cijan, magenta, žuta, crna (tisak) ¦ Cian, magenta, rumena, črna (tisk)
 ces réglages ¦ ove postavke ¦ te nastavitve
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ nije datum: broj je predugačak (primjeri: 7. svibnja 1925., 08.12.1960., oko 1784., između 1880. i 1885., god. II) ¦ to ni datum: predolgo število (primeri: 7. maj 1925, 08/12/1960, okrog 1784, med 1880 in 1885, an II)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ nije datum: broj je predugačak (primjeri: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ to ni datum: predolgo število (primeri: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ nemoguć datum: godina 0 ne postoji (prelazi se s 1. god. prije Krista na 1. god.) ¦ nemogoč datum: leto 0 ne obstaja (gremo od leta 1 pr. n. št. do leta 1)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7. svibnja 1925., oko 1784., između 1880. i 1885… ¦ 7. maj 1925, okrog 1784, med 1880 in 1885…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Republikanski kalendar u oba smjera, mjesec po mjesec ¦ Republikanski koledar v obe smeri, mesec za mesecem
 aperçu ¦ pregled ¦ predogled
 Glisse ici ¦ Ispusti ovdje ¦ Spusti tukaj
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Nije greška? ¦ Ni napaka?
 Rien à vérifier avec ces filtres. ¦ Ništa za provjeru s ovim filtrima. ¦ Nič za preverjanje s temi filtri.
 Frise des dates en cause ¦ Vremenska crta spornih datuma ¦ Časovnica zadevnih datumov
 ✓ Tout est passé en revue. ¦ ✓ Sve je pregledano. ¦ ✓ Vse je pregledano.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Sporni datumi se ispravljaju ovdje (kao u aktu: „7. svibnja 1925.”, „oko 1784.”); Enter za spremanje. ¦ Zadevni datumi se tukaj popravljajo (kot v aktu: »7. maj 1925«, »okrog 1784«); Enter za shranjevanje.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Sporni datumi se ispravljaju ovdje (kao u aktu: „7 mai 1925”, „vers 1784”); Enter za spremanje. ¦ Zadevni datumi se tukaj popravljajo (kot v aktu: »7 mai 1925«, »vers 1784«); Enter za shranjevanje.
 Une à une ¦ Jedan po jedan ¦ Eno za drugim
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Jedno upozorenje po jedno, uz obitelj sa strane. Datumi se ispravljaju ovdje; upozorenje se odmah ponovno izračunava. ¦ Eno opozorilo naenkrat, s družino ob strani. Datumi se popravljajo tukaj; opozorilo se takoj preračuna.
 Bandeau « ⚠️ N choses à vérifier » ¦ Traka „⚠️ N stvari za provjeriti” ¦ Pasica »⚠️ N stvari za preverjanje«
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ slika videozapisa nije moguća ¦ slika videa n
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Koraci se redaju jedan za drugim, zatim cijeli život. Videozapis se radi u stvarnom vremenu: ostavi prozor otvoren. Živi ljudi i povjerljivi zapisi se nikad ne uključuju. ¦ Koraki si sledijo drug za drugim, nato celotno življenje. Video nastaja v realnem času: pusti okno odprto. Živih oseb in zaupnih zapisov nikoli ni vanj.
 Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ korak ne može biti negativan: za vraćanje unatrag koristi ⏮ ¦ korak ne more biti negativen: za nazaj uporabi ⏮
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mjeseci i godine broje se cijelim brojevima (piši „1 mjesec 15 d” umjesto „1,5 mjeseci”) ¦ meseci in leta se štejejo v celih številih (napiši »1 mesec 15 d« namesto »1,5 meseca«)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ broj bez jedinice: dodaj d, h, min, s, mjeseci ili god. ¦ število brez enote: dodaj d, h, min, s, mesece ali leta
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ korak 0 ne pomiče: napiši npr. 1 d ¦ korak 0 ne napreduje: napiši na primer 1 d
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mjeseci i godine broje se cijelim brojevima (piši „1 mois 15 j” umjesto „1,5 mois”) ¦ meseci in leta se štejejo v celih številih (napiši »1 mois 15 j« namesto »1,5 mois«)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ broj bez jedinice: dodaj j, h, min, s, mois ili ans ¦ število brez enote: dodaj j, h, min, s, mois ali ans
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ korak 0 ne pomiče: napiši npr. 1 j ¦ korak 0 ne napreduje: napiši na primer 1 j
 pas trop grand (5 000 ans au plus) ¦ ne previše velik (najviše 5 000 godina) ¦ ne preveč velik (največ 5.000 let)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (sa zbirkama i podzbirkama, koje postaju mape, i bilješkama): desni klik na zbirku → ¦ (z zbirkami in podzbirkami, ki postanejo mape, in opombami): desni klik na zbirko →
 demande de copie intégrale d’acte ¦ zahtjev za cijelom kopijom akta ¦ zahteva za celotno kopijo akta
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Ukloni ovaj nedostajući dokument ¦ Odstrani 
 CORRESPONDANCE ¦ KORESPONDENCIJA ¦ DOPISOVANJE
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Pismo o kojem govori drugo pismo ili rupa u nizu: zauzima svoje mjesto u nizu, bez datoteke, dok ga ne pronađeš. ¦ Pismo, o katerem govori drugo, ali vrzel v niti: zavzame svoje mesto v niti, brez datoteke, dokler ga ne najdeš.
 Date (même approximative) ¦ Datum (i približan) ¦ Datum (tudi približen)
-ex. mai 1916 ¦ npr. svibanj 1916 ¦ npr. maj 1916
+ex. mai 1916 ¦ npr. mai 1916 ¦ npr. mai 1916
 ex. Lettre de Marie à Jean ¦ npr. Pismo od Marie za Jeana ¦ npr. Pismo od Marije Janezu
 Placée après ¦ Smješteno nakon ¦ Postavljeno za
 — au début du fil — ¦ — na početku niza — ¦ — na začetek niti —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Slika: kotačić za zu
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Još nema prijepisa: „📜 Radionica prijepisa” za pisanje. ¦ Še ni prepisa: »📜 Delavnica prepisa« za njegovo pisanje.
 Peut-être un doublon de : ¦ Možda duplikat od: ¦ Morda podvojen:
 👯 Voir les doublons ¦ 👯 Pogledaj duplikate ¦ 👯 Poglej podvojitve
-ex. 12 mars 1903, vers 1900 ¦ npr. 12. ožujka 1903., oko 1900. ¦ npr. 12. marec 1903, okoli 1900
+ex. 12 mars 1903, vers 1900 ¦ npr. 12 mars 1903, vers 1900 ¦ npr. 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ npr. 3 E 12/45 ¦ npr. 3 E 12/45
 Donne un titre au document. ¦ Daj naslov dokumentu. ¦ Dokumentu dodaj naslov.
 Document « {t} » modifié ¦ Dokument „{t}” izmijenjen ¦ Dokument »{t}« spremenjen

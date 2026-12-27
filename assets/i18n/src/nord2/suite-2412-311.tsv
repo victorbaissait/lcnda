@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ N
 Évènement ¦ Udalosť ¦ Hendelse
 naissance, mariage, décès ¦ narodenie, sobáš, úmrtie ¦ fødsel, vielse, død
 Heure de l’acte ¦ Čas v zázname ¦ Klokkeslett i dokumentet
-4 h du matin, 16:30, midi ¦ 4 h ráno, 16:30, poludnie ¦ kl. 04, 16:30, middag
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle alebo „Québec 46.81, -71.21“ ¦ Tulle eller «Québec 46.81, -71.21»
 Les autres, à cet instant : où sont-ils ? ¦ Ostatní, v tej chvíli: kde sú? ¦ De andre, på dette tidspunktet: hvor er de?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Nenašlo sa v tabuľke: 
 la première ligne ¦ prvý riadok ¦ den første linjen
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Ostatní: ich známe miesto najbližšie k tomuto dátumu, do desiatich rokov. ¦ De andre: deres kjente sted nærmest denne datoen, innen ti år.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Na zistenie, kde bolo Slnko, treba miesto: napíš ho do tabuľky, alebo jeho polohu „Tulle 45.27, 1.77“. ¦ Det trengs et sted for å vite hvor solen var: skriv det i tabellen, eller posisjonen «Tulle 45.27, 1.77».
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Treba dátum: napíš ho do tabuľky, napríklad „14. júl 1802“. ¦ Det trengs en dato: skriv den i tabellen, for eksempel «14. juli 1802».
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Treba dátum: napíš ho do tabuľky, napríklad „14 juillet 1802“. ¦ Det trengs en dato: skriv den i tabellen, for eksempel «14 juillet 1802».
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ udalosť ¦ en hendelse
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, u {name}, je {hour}: {sky}. ¦ {atPlace}, hos {name}, klokka er {hour}: {sky}.

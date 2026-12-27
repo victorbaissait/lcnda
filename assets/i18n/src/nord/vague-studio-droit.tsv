@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Žádná osoba s těmito údaji. ¦ 
 Aucune date avec un mois. ¦ Žádné datum s měsícem. ¦ Inget datum med månad. ¦ Ingen dato med måned.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Řádek pro každou skupinu osob: 1. osa, 2. osa (a 3., chceš-li), počet. ¦ En rad per grupp av personer: 1:a axeln, 2:a axeln (och 3:e om du vill), antal. ¦ En linje pr. gruppe af personer: 1. akse, 2. akse (og 3. hvis du vil), antal.
 Porteur d’eau ¦ Nosič vody ¦ Vattenbärare ¦ Vanddrager
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Řádek pro každou skutečnost: její název a datum tak, jak je zapsané („kolem 1750“, „před 1802“, „mezi 1750 a 1760“). ¦ En rad per faktum: dess namn och dess datum som det är skrivet (”omkring 1750”, ”före 1802”, ”mellan 1750 och 1760”). ¦ En linje pr. faktum: dets navn og dets dato, som den er skrevet (»omkring 1750«, »før 1802«, »mellem 1750 og 1760«).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Řádek pro každou skutečnost: její název a datum tak, jak je zapsané („vers 1750“, „avant 1802“, „entre 1750 et 1760“). ¦ En rad per faktum: dess namn och dess datum som det är skrivet (”vers 1750”, ”avant 1802”, ”entre 1750 et 1760”). ¦ En linje pr. faktum: dets navn og dets dato, som den er skrevet (»vers 1750«, »avant 1802«, »entre 1750 et 1760«).
 12 février 1745 ¦ 12. února 1745 ¦ 12 februari 1745 ¦ 12. februar 1745
 mariée en 1745 ¦ vdaná v roce 1745 ¦ gift 1745 ¦ gift i 1745
 entre 1750 et 1756 ¦ mezi 1750 a 1756 ¦ mellan 1750 och 1756 ¦ mellem 1750 og 1756
@@ -483,7 +483,7 @@ Le 3e axe ¦ 3. osa ¦ 3:e axeln ¦ 3. akse
 Opacité des bandes ¦ Neprůhlednost pruhů ¦ Bandens opacitet ¦ Båndenes opacitet
 Écart entre catégories ¦ Mezera mezi kategoriemi ¦ Avstånd mellan kategorierna ¦ Afstand mellem kategorierne
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Nejistá data (s rozpětím: kolem, před, mezi…) ¦ Osäkra datum (med marginal: omkring, före, mellan…) ¦ Usikre datoer (med margen: omkring, før, mellem…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Data tak, jak jsou zapsaná: „kolem 1750“ se stane rozpětím, „před 1802“ šipkou do minulosti. ¦ Datumen som de är skrivna: ”omkring 1750” blir en marginal, ”före 1802” en pil bakåt i tiden. ¦ Datoerne, som de er skrevet: »omkring 1750« bliver en margen, »før 1802« en pil bagud i tiden.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Data tak, jak jsou zapsaná: „vers 1750“ se stane rozpětím, „avant 1802“ šipkou do minulosti. ¦ Datumen som de är skrivna: ”vers 1750” blir en marginal, ”avant 1802” en pil bakåt i tiden. ¦ Datoerne, som de er skrevet: »vers 1750« bliver en margen, »avant 1802« en pil bagud i tiden.
 Les faits ¦ Skutečnosti ¦ Fakta ¦ Fakta
 Date (comme écrite) ¦ Datum (jak je zapsané) ¦ Datum (som skrivet) ¦ Dato (som skrevet)
 Dessin de la marge ¦ Kresba rozpětí ¦ Marginalens utseende ¦ Margenens udseende

@@ -531,7 +531,7 @@ change tout ce qui suit le motif ¦ pakeičia viską, kas seka po rašto ¦ main
 la première question vraie gagne ¦ laimi pirmas teisingas klausimas ¦ uzvar pirmais patiesais jautājums ¦ esimene tõene küsimus võidab
 la première valeur non vide ¦ pirma nepusta reikšmė ¦ pirmā neaizpildītā vērtība ¦ esimene mitte-tühi väärtus
 x est l’une des valeurs ¦ x yra viena iš reikšmių ¦ x ir viena no vērtībām ¦ x on üks väärtustest
-lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ skaito datą (12/05/1820, 1820 m. gegužės 12, 1820-05-12); be žinomos dienos palieka MMMM-MM arba MMMM ¦ nolasa datumu (12/05/1820, 1820. gada 12. maijs, 1820-05-12); bez zināmas dienas saglabā GGGG-MM vai GGGG ¦ loeb kuupäeva (12/05/1820, 12. mai 1820, 1820-05-12); teadmata päeva korral jätab AAAA-KK või AAAA
+lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ skaito datą (12/05/1820, 12 mai 1820, 1820-05-12); be žinomos dienos palieka MMMM-MM arba MMMM ¦ nolasa datumu (12/05/1820, 12 mai 1820, 1820-05-12); bez zināmas dienas saglabā GGGG-MM vai GGGG ¦ loeb kuupäeva (12/05/1820, 12 mai 1820, 1820-05-12); teadmata päeva korral jätab AAAA-KK või AAAA
 le jour du mois ¦ mėnesio diena ¦ mēneša diena ¦ kuu päev
 le mois, de 1 à 12 ¦ mėnuo, nuo 1 iki 12 ¦ mēnesis, no 1 līdz 12 ¦ kuu, 1 kuni 12
 l’année de la date ¦ datos metai ¦ datuma gads ¦ kuupäeva aasta

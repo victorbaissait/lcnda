@@ -2435,7 +2435,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Názov súboru zamietnutý: „{a}“. ¦ Filnavn avvist: «{a}».
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Príliš veľa fotiek naraz ({a}): najviac {b}. Importuj ich po častiach (jeden album alebo jeden rok naraz). ¦ For mange bilder på en gang ({a}): {b} på det meste. Importer dem flere ganger (ett album eller ett år om gangen).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: od {c} do {d} rokov. ¦ {a} {b}: fra {c} til {d} år.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nerozumiem „{a}“ (napíš napríklad 3 d, 2 h, 1 mesiac 12 d, 90 min) ¦ jeg forstår ikke «{a}» (skriv for eksempel 3 d, 2 t, 1 måned 12 d, 90 min)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nerozumiem „{a}“ (napíš napríklad 3 j, 2 h, 1 mois 12 j, 90 min) ¦ jeg forstår ikke «{a}» (skriv for eksempel 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ nerozumiem „{a}“ ¦ jeg forstår ikke «{a}»
 {a} et al. ¦ {a} a spol. ¦ {a} et al.
 Projet importé : {a}. ¦ Projekt importovaný: {a}. ¦ Prosjekt importert: {a}.

@@ -497,7 +497,7 @@ Pas d’anniversaire aujourd’hui. Voici ce qui arrive bientôt. ¦ Сегод�
 La famille de {name} ¦ Семья: {name} ¦ Родина: {name}
 Aujourd’hui ! ¦ Сегодня! ¦ Сьогодні!
 Demain ¦ Завтра ¦ Завтра
-Dans {n} jours ¦ Через {n} ¦ Через {n}
+Dans {n} jours ¦ Через {n} дн. ¦ Через {n} дн.
 {n} depuis le début ¦ {n} с самого начала ¦ {n} від самого початку
 Ce n’est pas {name}. Essaie encore ! ¦ Это не {name}. Попробуй ещё! ¦ Це не {name}. Спробуй ще!
 Ce n’est pas ça. Essaie encore ! ¦ Не то. Попробуй ещё! ¦ Не те. Спробуй ще!

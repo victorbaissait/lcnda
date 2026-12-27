@@ -2435,7 +2435,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Tên tệp bị từ chối: “{a}”. ¦ Nama file ditolak: “{a}”.
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Quá nhiều ảnh cùng lúc ({a}): tối đa {b}. Hãy nhập nhiều lần (mỗi lần một album hoặc một năm). ¦ Terlalu banyak foto sekaligus ({a}): {b} paling banyak. Impor dalam beberapa kali (satu album atau satu tahun sekali).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: từ {c} đến {d} tuổi. ¦ {a} {b}: dari {c} sampai {d} tahun.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ Tôi không hiểu “{a}” (ví dụ viết 3 ng, 2 g, 1 tháng 12 ng, 90 ph) ¦ saya tidak paham “{a}” (tulis misalnya 3 h, 2 j, 1 bulan 12 h, 90 mnt)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ Tôi không hiểu “{a}” (ví dụ viết 3 j, 2 h, 1 mois 12 j, 90 min) ¦ saya tidak paham “{a}” (tulis misalnya 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ Tôi không hiểu “{a}” ¦ saya tidak paham “{a}”
 {a} et al. ¦ {a} et al. ¦ {a} dkk.
 Projet importé : {a}. ¦ Đã nhập dự án: {a}. ¦ Proyek diimpor: {a}.

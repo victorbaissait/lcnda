@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ L
 Évènement ¦ Ngjarje ¦ Avveniment
 naissance, mariage, décès ¦ lindja, martesa, vdekja ¦ twelid, żwieġ, mewt
 Heure de l’acte ¦ Ora e aktit ¦ Il-ħin tal-att
-4 h du matin, 16:30, midi ¦ 4 e mëngjesit, 16:30, mesditë ¦ 4 ta’ filgħodu, 16:30, nofsinhar
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle ose «Québec 46.81, -71.21» ¦ Tulle jew “Québec 46.81, -71.21”
 Les autres, à cet instant : où sont-ils ? ¦ Të tjerët, në atë moment: ku janë? ¦ L-oħrajn, f’dak il-mument: fejn huma?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Nuk u gjet në tabelë: 
 la première ligne ¦ rreshti i parë ¦ l-ewwel linja
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Të tjerët: vendi i tyre i njohur më i afërt me këtë datë, brenda dhjetë vjetësh. ¦ L-oħrajn: il-post magħruf tagħhom l-eqreb ta’ din id-data, fi żmien għaxar snin.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Duhet një vend për të ditur ku ishte Dielli: shkruaje në tabelë, ose pozicionin e tij «Tulle 45.27, 1.77». ¦ Teħtieġ post biex tkun taf fejn kienet ix-xemx: ikteb wieħed fit-tabella, jew il-pożizzjoni tiegħu “Tulle 45.27, 1.77”.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Duhet një datë: shkruaje në tabelë, për shembull «14 korrik 1802». ¦ Teħtieġ data: ikteb waħda fit-tabella, pereżempju “14 ta’ Lulju 1802”.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Duhet një datë: shkruaje në tabelë, për shembull «14 juillet 1802». ¦ Teħtieġ data: ikteb waħda fit-tabella, pereżempju “14 juillet 1802”.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ një ngjarje ¦ avveniment wieħed
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, te {name}, është {hour}: {sky}. ¦ {atPlace}, ma’ {name}, huwa {hour}: {sky}.

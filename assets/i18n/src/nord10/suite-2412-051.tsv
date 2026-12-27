@@ -483,7 +483,7 @@ caption ¦ caption ¦ caption
 quote ¦ quote ¦ quote
 number ¦ number ¦ number
 Page retirée de l’ensemble ¦ Faqe e hequr nga grupi ¦ Paġna mneħħija mis-sett
-1er vendémiaire an I ¦ 1 vendemiaire viti I ¦ 1 ta’ Vendémiaire, sena I
+1er vendémiaire an I ¦ 1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Bëje një raport ¦ Agħmilha rapport
 ✓ Compris : {nm} ¦ ✓ E kuptova: {nm} ¦ ✓ Fhimt: {nm}
 Texte français ¦ Tekst francez ¦ Test bil-Franċiż
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Krijo ato që mungojnë ¦ Oħloq dawk li jonqsu
 Ne rien relier ¦ Mos lidh asgjë ¦ Tgħaqqad xejn
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Një kartelë e krijuar merr aktin (pagëzimi, lindja, vdekja); një kartelë ekzistuese nuk ndryshohet kurrë, vetëm lidhet me regjistrimin (dhe me familjen e saj, nëse lidh edhe prindërit e saj). ¦ Skeda maħluqa tirċievi l-att (magħmudija, twelid, mewt); skeda eżistenti qatt ma tinbidel, hija biss marbuta mar-rekord (u mal-familja tagħha jekk tgħaqqad ukoll il-ġenituri tagħha).
 Importer un tableau de personnes ¦ Importo një tabelë personash ¦ Importa tabella ta’ persuni
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Një rresht për person: emri, mbiemri, gjinia, datat (si në një akt: «7 maj 1925», «rreth 1784»), vendet, profesioni, dhe lidhjet — babai, nëna, bashkëshorti — me numrin e rreshtit, me emrin ose me numrin Sosa. ¦ Linja waħda għal kull persuna: isem, kunjom, sess, dati (kif fl-att: “7 ta’ Mejju 1925”, “madwar 1784”), postijiet, xogħol, u l-links — missier, omm, konjuġi — bin-numru tal-linja, bl-isem jew bin-numru Sosa.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Një rresht për person: emri, mbiemri, gjinia, datat (si në një akt: «7 mai 1925», «vers 1784»), vendet, profesioni, dhe lidhjet — babai, nëna, bashkëshorti — me numrin e rreshtit, me emrin ose me numrin Sosa. ¦ Linja waħda għal kull persuna: isem, kunjom, sess, dati (kif fl-att: “7 mai 1925”, “vers 1784”), postijiet, xogħol, u l-links — missier, omm, konjuġi — bin-numru tal-linja, bl-isem jew bin-numru Sosa.
 aucune ligne sous les titres des colonnes ¦ asnjë rresht nën titujt e kolonave ¦ l-ebda linja taħt it-titoli tal-kolonni
 Liens (père, mère, conjoint) ¦ Lidhjet (babai, nëna, bashkëshorti) ¦ Links (missier, omm, konjuġi)
 par le n° de la ligne, sinon par le nom ¦ me numrin e rreshtit, përndryshe me emër ¦ bin-numru tal-linja, jekk le bl-isem
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ vetëm paraardhësit e mi (linja Sosa)
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Shto kushte të tjera (profesion, vend dhe km, martesë, numri i fëmijëve, jetëgjatësia, divorc, udhëtim…) ¦ ＋ Żid kundizzjonijiet oħra (xogħol, post u km, żwieġ, għadd ta' tfal, ħajja twila, divorzju, vjaġġ…)
 Personnes nées en Bretagne ¦ Persona të lindur në Bretanjë ¦ Persuni mitluda fil-Bretanja
 de ce que j’écris ici ¦ të asaj që shkruaj këtu ¦ ta' dak li nikteb hawn
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Data të lira («12 mars 1943», «rreth 1850»…); me data të plota, aplikacioni numëron ditët dhe kohëzgjatjet. Vendi i zgjedhur nga lista vendoset në hartë. ¦ Dati ħielsa (“12 ta' Marzu 1943”, “madwar 1850”…); b'dati sħaħ, l-app tgħodd il-jiem u t-tul. Il-post magħżul mil-lista jitqiegħed fuq il-mappa.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Data të lira («12 mars 1943», «vers 1850»…); me data të plota, aplikacioni numëron ditët dhe kohëzgjatjet. Vendi i zgjedhur nga lista vendoset në hartë. ¦ Dati ħielsa (“12 mars 1943”, “vers 1850”…); b'dati sħaħ, l-app tgħodd il-jiem u t-tul. Il-post magħżul mil-lista jitqiegħed fuq il-mappa.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Përmbajtja e saj mbetet ajo e aplikacionit (dhe cilësimet e saj me lapsin ✎ në panel); titulli yt, ikona, ngjyra dhe teksti shtohen. ¦ Il-kontenut tiegħu jibqa' dak tal-app (u l-issettjar tiegħu bil-matita ✎ fuq il-pannell); it-titlu, l-ikona, il-kulur u t-test tiegħek jiżdiedu miegħu.
 Retirer cette partie ¦ Hiq këtë pjesë ¦ Neħħi din il-parti
 🧱 en widget sur le tableau de bord ¦ 🧱 si widget në panel ¦ 🧱 bħala widget fuq il-pannell
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Zgjidh një ditë nga jeta e t
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Shkruaj një datë që kartela të lejon ta tregosh. ¦ Ikteb data li tippermetti l-iskeda tirrakkonta.
 Fiche confidentielle : le récit ne sort pas ¦ Kartelë konfidenciale: historia nuk del jashtë. ¦ Skeda kunfidenzjali: l-istorja ma toħroġx.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Shkruaj një datë (shembuj: 7 maj 1925, rreth 1784, 12 Thermidor viti II). ¦ Ikteb data (eżempji: 7 ta’ Mejju 1925, madwar 1784, 12 Thermidor sena II).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Shkruaj një datë (shembuj: 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Ikteb data (eżempji: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Kartela e profesioneve nuk është ngarkuar. ¦ L-iskeda tal-kompetenzi mhix mgħobbija.
 Récit copié : colle-le où tu veux. ¦ Historia u kopjua: ngjite ku të duash. ¦ Storja ikkopjata: waħħalha fejn trid.
 Dans la mise en page (un nouveau livre) ¦ Në faqosjen (një libër të ri) ¦ Fit-tqassim tal-paġni (ktieb ġdid)

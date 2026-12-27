@@ -889,7 +889,7 @@ Choisis d’abord la personne de départ (Sosa 1) dans l’app : les numéros So
 L’onglet Sosa de la Calculette (père, mère, génération) ¦ Sosa skirtukas Skaičiuotuve (tėvas, motina, karta) ¦ Sosa cilne kalkulatorā (tēvs, māte, paaudze) ¦ Kalkulaatori Sosa-kaart (isa, ema, põlvkond)
 Un nombre ou des chiffres romains ¦ Skaičius arba romėniški skaitmenys ¦ Skaitlis vai romiešu cipari ¦ Number või rooma numbrid
 Une date ou un mot d’un acte ¦ Data arba žodis iš dokumento ¦ Datums vai vārds no dokumenta ¦ Kuupäev või sõna aktist
-le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ 3. 7bre 1768 ¦ le 3 7bre 1768
+le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ le 3 7bre 1768
 7, 8, 9 et 10 : le 7e, 8e, 9e et 10e mois de l’ancien calendrier romain, qui commençait en mars. ¦ 7, 8, 9 ir 10: 7-asis, 8-asis, 9-asis ir 10-asis senojo romėnų kalendoriaus mėnesiai, prasidėję kovą. ¦ 7., 8., 9. un 10. mēnesis vecajā romiešu kalendārā, kas sākās martā. ¦ 7, 8, 9 ja 10: vana rooma kalendri 7., 8., 9. ja 10. kuu, mis algas märtsis.
 Numéros de généalogie ¦ Genealoginiai numeriai ¦ Ģenealoģijas numuri ¦ Sugupuu numbrid
 Racine d’Aboville (n° 1) : ¦ d’Aboville šaknis (Nr. 1): ¦ d'Aboville sakne (nr. 1): ¦ d’Aboville’i juur (nr 1):
@@ -1500,7 +1500,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Ką failas šiandien nurodo ¦ Ko fails saka šodien ¦ Mida fail praegu sisaldab
 Date de prise ¦ Fotografavimo data ¦ Uzņemšanas datums ¦ Pildistamise kuupäev
 Position GPS ¦ GPS padėtis ¦ GPS pozīcija ¦ GPS-asukoht
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 1954 m. liepos 14 d. 10:30, 1954 m. gegužė, 1954 m.… ¦ 1954. gada 14. jūlijs 10:30, 1954. gada maijs, 1954… ¦ 14. juuli 1954 10:30, mai 1954, 1954 …
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Be koordinačių įrašomas tik savivaldybės pavadinimas ir šalis. ¦ Bez koordinātēm ierakstīti tiek tikai pašvaldības nosaukums un valsts. ¦ Ilma koordinaatideta kirjutatakse ainult valla nimi ja riik.
 vivant ou confidentiel ¦ gyvas arba konfidencialus ¦ dzīvs vai konfidenciāls ¦ elav või konfidentsiaalne
 Aucune personne reliée à ce média. ¦ Su šia medija nesusietas joks asmuo. ¦ Ar šo plašsaziņas līdzekli nav saistīta neviena persona. ¦ Selle meediumiga ei ole seotud ühtegi isikut.
@@ -1513,7 +1513,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Įrašyti į failą ¦ Ierakstīt failā ¦ Kirjuta faili
 date non comprise ¦ data nesuprasta ¦ datums nav saprotams ¦ kuupäeva ei mõistetud
 incomplète : seulement en XMP et IPTC ¦ neišsami: tik XMP ir IPTC ¦ nepilnīgs: tikai XMP un IPTC ¦ puudulik: ainult XMP-s ja IPTC-s
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Data nesuprasta: parašyk, pavyzdžiui, „1954 m. liepos 14 d.“, „1954-07-14 10:30“ arba „1954“. ¦ Datums nav saprotams: uzraksti, piemēram, „1954. gada 14. jūlijs“, „1954-07-14 10:30“ vai „1954“. ¦ Kuupäeva ei mõistetud: kirjuta näiteks „14. juuli 1954“, „1954-07-14 10:30“ või „1954“.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Data nesuprasta: parašyk, pavyzdžiui, „14 juillet 1954“, „1954-07-14 10:30“ arba „1954“. ¦ Datums nav saprotams: uzraksti, piemēram, „14 juillet 1954“, „1954-07-14 10:30“ vai „1954“. ¦ Kuupäeva ei mõistetud: kirjuta näiteks „14 juillet 1954“, „1954-07-14 10:30“ või „1954“.
 Date non comprise. ¦ Data nesuprasta. ¦ Datums nav saprotams. ¦ Kuupäeva ei mõistetud.
 Coche au moins une information à écrire. ¦ Pažymėk bent vieną informaciją įrašymui. ¦ Atzīmē vismaz vienu informāciju, ko ierakstīt. ¦ Märgi vähemalt üks kirjutatav andmeväli.
 Infos écrites dans le fichier ¦ Informacija įrašyta į failą ¦ Informācija ierakstīta failā ¦ Andmed kirjutatud faili

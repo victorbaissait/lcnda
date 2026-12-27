@@ -200,7 +200,7 @@
         const fees = (D?.fees || []).filter(f => inM(f.day));
         const minutes = fees.filter(f => f.kind === 'time').reduce((a, f) => a + (f.minutes || 0), 0), costs = fees.filter(f => f.kind === 'cost').reduce((a, f) => a + (f.amount_cents || 0), 0);
         const [y, m] = month.split('-').map(Number);
-        let mlabel = month; try { mlabel = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('fr-FR', {month: 'long', year: 'numeric', timeZone: 'UTC'}); } catch (_) {}
+        let mlabel = month; try { mlabel = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {month: 'long', year: 'numeric', timeZone: 'UTC'}); } catch (_) {}
         const L = [];
         L.push(t('POINT D’ÉTAPE — {m}', {m: mlabel.toLocaleUpperCase('fr')}));
         L.push(t('Dossier {n} · {title}', {n: D.number || '', title: D.title || ''}));

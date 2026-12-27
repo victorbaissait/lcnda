@@ -420,7 +420,7 @@ Des virgules entre les mots. ¦ Phẩy giữa các từ. ¦ Pisahkan dengan koma
 Années montrées avant et après les actes ¦ Các năm hiển thị trước và sau giấy tờ ¦ Tahun yang ditampilkan sebelum dan sesudah akta
 Jusqu’à quel âge il faut l’accord des parents ¦ Đến tuổi nào thì cần sự đồng ý của cha mẹ ¦ Sampai usia berapa persetujuan orang tua diperlukan
 ＋ Une époque ¦ ＋ Một giai đoạn ¦ ＋ Satu periode
-Ex. 21 mars 1804 ¦ Vd. 21 tháng 3 năm 1804 ¦ Contoh: 21 Maret 1804
+Ex. 21 mars 1804 ¦ Vd. 21 mars 1804 ¦ Contoh: 21 mars 1804
 Un fils ¦ Một người con trai ¦ Seorang anak laki-laki
 Cet âge est ¦ Tuổi này là ¦ Usia ini adalah
 une loi, partout la même ¦ một luật, ở đâu cũng như nhau ¦ sebuah undang-undang, sama di mana-mana
@@ -439,7 +439,7 @@ Autour de {nom} ¦ Quanh {nom} ¦ Sekitar {nom}
 Aucun parent ni grand-parent dans l’arbre. ¦ Không có cha mẹ hay ông bà nào trong cây gia phả. ¦ Tidak ada orang tua atau kakek-nenek di pohon.
 Les morts que tes actes encadrent déjà ¦ Những cái chết mà giấy tờ của bạn đã khoanh vùng ¦ Kematian yang sudah dipersempit oleh aktamu
 Les personnes sans date de décès : le dernier acte où elles vivent, le premier où elles sont mortes. ¦ Người không có ngày mất: giấy tờ cuối cùng họ còn sống, giấy tờ đầu tiên họ đã mất. ¦ Orang tanpa tanggal kematian: akta terakhir saat mereka masih hidup, akta pertama saat mereka sudah meninggal.
-Ex. 28 juin 1824 ¦ Vd. 28 tháng 6 năm 1824 ¦ Contoh: 28 Juni 1824
+Ex. 28 juin 1824 ¦ Vd. 28 juin 1824 ¦ Contoh: 28 juin 1824
 Rien d’écrit ¦ Không có gì được ghi ¦ Tidak ada yang tertulis
 Un nom, ou une fiche ¦ Một cái tên, hoặc một hồ sơ ¦ Sebuah nama, atau sebuah profil
 D’où vient cette ligne ¦ Dòng này đến từ đâu ¦ Dari mana baris ini berasal
@@ -1119,7 +1119,7 @@ pièces annexes naissance notoriété consentement bans greffe ¦ tài liệu k�
 Commune de naissance écrite ¦ Xã sinh đã ghi ¦ Kota kelahiran yang tertulis
 Ex. La Vergne ¦ Vd. La Vergne ¦ Contoh: La Vergne
 Jour de naissance écrit ¦ Ngày sinh đã ghi ¦ Hari kelahiran yang tertulis
-Ex. 3 mai 1802 ¦ Vd. 3 tháng 5 năm 1802 ¦ Contoh: 3 Mei 1802
+Ex. 3 mai 1802 ¦ Vd. 3 mai 1802 ¦ Contoh: 3 mai 1802
 Ou son année de naissance ¦ Hoặc năm sinh của họ ¦ Atau tahun kelahirannya
 Ex. sa mère et son grand-père paternel ¦ Vd. mẹ họ và ông nội bên cha ¦ Contoh: ibunya dan kakek dari pihak ayahnya
 Date de son décès ¦ Ngày mất ¦ Tanggal kematiannya
@@ -2225,7 +2225,7 @@ une seule page donne toute la fratrie, avec métiers et adresses ¦ một trang 
 il faut avoir trouvé le registre, rarement en ligne ¦ phải tìm được sổ, hiếm khi có trực tuyến ¦ kamu harus sudah menemukan registernya, jarang daring
 déclaration succession héritiers parts fraction usufruit revenu mutation décès série 3 Q ¦ tờ khai thừa kế người thừa kế phần phân số quyền hưởng dụng thu nhập chuyển nhượng tử vong dòng 3 Q ¦ deklarasi warisan ahli waris bagian pecahan hak pakai pendapatan mutasi kematian seri 3 Q
 Date de la déclaration ¦ Ngày làm tờ khai ¦ Tanggal deklarasi
-Ex. 9 janvier 1824 ¦ Ví dụ 9 tháng 1 năm 1824 ¦ Contoh: 9 Januari 1824
+Ex. 9 janvier 1824 ¦ Ví dụ 9 janvier 1824 ¦ Contoh: 9 janvier 1824
 Qui est venu déclarer ¦ Ai đã đến khai ¦ Siapa yang datang mendeklarasikan
 Les héritiers nommés ¦ Những người thừa kế được nêu tên ¦ Ahli waris yang disebutkan
 ＋ Un héritier ¦ ＋ Một người thừa kế ¦ ＋ Satu ahli waris
@@ -2549,7 +2549,7 @@ Cette table est masquée dans tes réglages ¦ Bảng này bị ẩn trong cài 
 Elle est lue quand même. ¦ Vẫn được đọc. ¦ Tetap dibaca.
 Recopie une ligne ¦ Chép một dòng ¦ Salin satu baris
 Les noms et la date : c’est la date qui fait parler la table. ¦ Tên và ngày: chính ngày làm bảng có tiếng nói. ¦ Nama dan tanggal: tanggallah yang membuat tabel berbicara.
-Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Hãy viết như “14 tháng 1 năm 1812”. Một ngày thời Cách mạng cũng đọc được. ¦ Tulis seperti “14 Januari 1812”. Tanggal Revolusi juga bisa dibaca.
+Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Hãy viết như “14 janvier 1812”. Một ngày thời Cách mạng cũng đọc được. ¦ Tulis seperti “14 janvier 1812”. Tanggal Revolusi juga bisa dibaca.
 Avant 1791, les registres ont d’autres noms ¦ Trước năm 1791, các sổ có tên khác ¦ Sebelum 1791, register punya nama lain
 Contrôle des actes, insinuation, centième denier. ¦ Contrôle des actes, insinuation, centième denier. ¦ Contrôle des actes, insinuation, centième denier.
 {x}, le {d} ¦ {x}, ngày {d} ¦ {x}, pada {d}
@@ -2639,12 +2639,12 @@ table contrats de mariage testaments donations vendeurs acquéreurs partages bau
 Quelle table ? ¦ Bảng nào? ¦ Tabel yang mana?
 Les lignes recopiées ¦ Các dòng đã chép ¦ Baris yang disalin
 La date écrite sur la ligne ¦ Ngày ghi trên dòng ¦ Tanggal yang tertulis pada baris
-Ex. 14 janvier 1812 ¦ Ví dụ 14 tháng 1 năm 1812 ¦ Mis. 14 Januari 1812
+Ex. 14 janvier 1812 ¦ Ví dụ 14 janvier 1812 ¦ Mis. 14 janvier 1812
 Ex. Jean, Marie et Anne Mazaud ¦ Ví dụ Jean, Marie và Anne Mazaud ¦ Mis. Jean, Marie dan Anne Mazaud
 Ex. Mᵉ Valombre ¦ Ví dụ Mᵉ Valombre ¦ Mis. Mᵉ Valombre
 Enfants nommés ¦ Con cái được nêu tên ¦ Anak-anak yang disebutkan
 Ou colle plusieurs lignes ¦ Hoặc dán nhiều dòng ¦ Atau tempel beberapa baris
-Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14 tháng 1 năm 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14 Januari 1812
+Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812
 Une ligne du registre par ligne, des points-virgules entre les noms, le notaire et la date. ¦ Một dòng của sổ đăng ký mỗi dòng, dấu chấm phẩy giữa các tên, công chứng viên và ngày. ¦ Satu baris register per baris, titik koma di antara nama, notaris, dan tanggal.
 Lacombe Jeanne ¦ Lacombe Jeanne ¦ Lacombe Jeanne
 Mᵉ Valombre ¦ Mᵉ Valombre ¦ Mᵉ Valombre
@@ -2803,7 +2803,7 @@ souvent la seule trace d’un acte perdu ¦ thường là dấu vết duy nhất
 contrôle des actes insinuation centième denier série C tribunal bailliage sénéchaussée ancien régime ¦ kiểm soát văn bản insinuation centième denier chuỗi C tòa án bailliage sénéchaussée chế độ cũ ¦ pemeriksaan akta insinuasi centième denier seri C pengadilan bailliage sénéchaussée rezim lama
 Quel registre ? ¦ Sổ nào? ¦ Register yang mana?
 Jour écrit sur la ligne ¦ Ngày ghi trên dòng ¦ Hari yang tertulis pada baris
-Ex. 8 mai ¦ Ví dụ 8 tháng 5 ¦ Mis. 8 Mei
+Ex. 8 mai ¦ Ví dụ 8 mai ¦ Mis. 8 mai
 Qui paie ¦ Ai trả ¦ Siapa yang membayar
 Qui a écrit ou donné ¦ Ai viết hoặc tặng ¦ Siapa yang menulis atau memberi
 Ex. Durand Jean ¦ Ví dụ Durand Jean ¦ Mis. Durand Jean
@@ -2924,16 +2924,16 @@ Au bas d’un acte de notaire, la petite ligne donne la date, le bureau et la pa
 un résumé de l’acte existe, même si l’original a disparu ¦ có một bản tóm tắt văn bản, dù bản gốc đã biến mất ¦ ringkasan akta ada, meskipun aslinya telah hilang
 écriture minuscule, souvent abrégée ¦ chữ viết nhỏ, thường viết tắt ¦ tulisan sangat kecil, sering disingkat
 enregistré folio case receveur quittance notaire acte perdu série Q ¦ đăng ký folio ô người nhận biên lai công chứng viên văn bản mất chuỗi Q ¦ terdaftar folio kotak penerima kuitansi notaris akta hilang seri Q
-Ex. 3 mai 1824 ¦ Ví dụ 3 tháng 5 năm 1824 ¦ Mis. 3 Mei 1824
+Ex. 3 mai 1824 ¦ Ví dụ 3 mai 1824 ¦ Mis. 3 mai 1824
 Mort du testateur le ¦ Ngày chết của người lập di chúc ¦ Kematian pewasiat pada
-Ex. 12 mai 1824 ¦ Ví dụ 12 tháng 5 năm 1824 ¦ Mis. 12 Mei 1824
+Ex. 12 mai 1824 ¦ Ví dụ 12 mai 1824 ¦ Mis. 12 mai 1824
 Bureau de ¦ Văn phòng tại ¦ Kantor
 Ex. cinq francs ¦ Ví dụ năm franc ¦ Mis. lima franc
 Deux droits payés, et pas un seul ¦ Hai khoản thuế đã trả, không chỉ một ¦ Dua bea dibayar, bukan hanya satu
 Le notaire habite ¦ Công chứng viên sống ở ¦ Notaris tinggal di
 Prix écrit dans l’acte, en francs ¦ Giá ghi trong văn bản, bằng franc ¦ Harga yang tertulis di akta, dalam franc
 Ou la petite ligne telle qu’elle est écrite ¦ Hoặc dòng nhỏ đúng như đã viết ¦ Atau baris kecil seperti yang tertulis
-Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Đăng ký tại Villeneuve ngày 12 tháng 5 năm 1824 fo 32 ô 4, nhận năm franc ¦ Terdaftar di Villeneuve pada 12 Mei 1824 fo 32 case 4, diterima lima franc
+Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
 Au bas de l’acte ¦ Ở cuối văn bản ¦ Di bagian bawah akta
 {q}, devant {n}, {d}… Enregistré à {b} le {e}, folio {f}, case {c}. Reçu {r}. Signé : le receveur. ¦ {q}, trước {n}, {d}… Đăng ký tại {b} ngày {e}, folio {f}, ô {c}. Đã nhận {r}. Ký: nhân viên thu. ¦ {q}, di hadapan {n}, {d}… Terdaftar di {b} pada {e}, folio {f}, kotak {c}. Diterima {r}. Ditandatangani: petugas penerima.
 Recopie la petite ligne ¦ Chép dòng nhỏ ¦ Salin baris kecil
@@ -2953,7 +2953,7 @@ Le résumé au bureau de {b} ¦ Bản tóm tắt tại văn phòng {b} ¦ Ringka
 Registre des actes de notaires, série 3 Q. ¦ Sổ văn bản công chứng, chuỗi 3 Q. ¦ Register akta notaris, seri 3 Q.
 Enregistrement de l’acte ¦ Đăng ký văn bản ¦ Registrasi akta
 Date de l’acte illisible ¦ Ngày văn bản không đọc được ¦ Tanggal akta tidak terbaca
-Écris-la comme « 12 mai 1824 ». ¦ Viết như “12 tháng 5 năm 1824”. ¦ Tulis seperti “12 Mei 1824”.
+Écris-la comme « 12 mai 1824 ». ¦ Viết như “12 mai 1824”. ¦ Tulis seperti “12 mai 1824”.
 Date d’enregistrement illisible ¦ Ngày đăng ký không đọc được ¦ Tanggal registrasi tidak terbaca
 Avant 1791 : le contrôle des actes ¦ Trước 1791: kiểm soát văn bản ¦ Sebelum 1791: pemeriksaan akta
 L’enregistrement commence en 1791. ¦ Đăng ký bắt đầu năm 1791. ¦ Registrasi dimulai pada 1791.

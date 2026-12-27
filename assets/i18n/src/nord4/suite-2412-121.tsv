@@ -1723,7 +1723,7 @@ Aucun ancêtre avec une naissance et un décès datés. ¦ Ei esivanhempaa, joll
 {p} des naissances tombent en hiver : moins que le quart attendu. ¦ {p} syntymistä osuu talveen: vähemmän kuin odotettu neljännes. ¦ A születések {p}-a télen esik: kevesebb a vártnál, a negyednél.
 {p} des naissances tombent en hiver : à peu près le quart attendu. ¦ {p} syntymistä osuu talveen: suunnilleen odotettu neljännes. ¦ A születések {p}-a télen esik: nagyjából a várt negyed.
 Ajoute des événements : une date et un nom. ¦ Lisää tapahtumia: päivämäärä ja nimi. ¦ Adj hozzá eseményeket: dátumot és nevet.
-Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Lisää päivämääriä päivälleen (”1925-05-07”, ”7. toukokuuta 1925”; kellonajan kanssa: ”1925-05-07 14:30”). ¦ Adj meg dátumokat napra pontosan („1925-05-07”, „1925. május 7.”; idővel: „1925-05-07 14:30”).
+Ajoute des dates au jour près (« 1925-05-07 », « 7 mai 1925 » ; avec l’heure : « 1925-05-07 14:30 »). ¦ Lisää päivämääriä päivälleen (”1925-05-07”, ”7 mai 1925”; kellonajan kanssa: ”1925-05-07 14:30”). ¦ Adj meg dátumokat napra pontosan („1925-05-07”, „7 mai 1925”; idővel: „1925-05-07 14:30”).
 Les noms de ma base, branche par branche ¦ Tietokantasi sukunimet, haara haaralta ¦ Az adatbázisom vezetéknevei, ágak szerint
 Les métiers de la famille, par secteur ¦ Suvun ammatit, alueittain ¦ A család foglalkozásai, ágazatonként
 Les lieux de la famille (pays › département › commune) ¦ Suvun paikat (maa › departementti › kunta) ¦ A család helyei (ország › megye › település)
@@ -2468,7 +2468,7 @@ Lien (page trouvée, source) ¦ Linkki (löydetty sivu, lähde) ¦ Hivatkozás (
 Langue : {l} · probable (mots {w}) ¦ Kieli: {l} · todennäköinen (sanat {w}) ¦ Nyelv: {l} · valószínű (szavak: {w})
 Indice {n} ajouté ¦ Vihje {n} lisätty ¦ {n}. nyom hozzáadva
 Pour : {a} · À vérifier : {b} · Contre : {c}. ¦ Puolesta: {a} · Tarkistettavaa: {b} · Vastaan: {c}. ¦ Mellette: {a} · Ellenőrzendő: {b} · Ellene: {c}.
-vers 1910, entre 1905 et 1915… ¦ noin 1910, 1905–1915… ¦ 1910 körül, 1905 és 1915 között…
+vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915… ¦ vers 1910, entre 1905 et 1915…
 Pour aller plus loin : ¦ Jatkoa varten: ¦ További információ:
 « Mettre ce lieu sur la photo » remplit le lieu et la date de l’image, avec la certitude et un lien vers l’enquête comme source. ↶ Annuler. ¦ ”Laita tämä paikka valokuvaan” täyttää kuvan paikan ja päivämäärän, varmuusasteen ja linkin selvitykseen lähteenä. ↶ Peruuta. ¦ A „Tedd erre a helyre a fotón” kitölti a kép helyét és dátumát, a bizonyosság fokával és a nyomozásra mutató linkkel mint forrással. ↶ Visszavonás.
 Compris : {d} ¦ Ymmärretty: {d} ¦ Értettem: {d}
@@ -2578,7 +2578,7 @@ Hauteur du soleil (degrés) ¦ Auringon korkeus (astetta) ¦ Napmagasság (fok)
 Marge (±°) ¦ Marginaali (±°) ¦ Tűrés (±°)
 Latitude du lieu supposé ¦ Oletetun paikan leveyspiiri ¦ A feltételezett hely szélessége
 Date connue (si on l’a) ¦ Tunnettu päivämäärä (jos tiedät) ¦ Ismert dátum (ha van)
-14 juillet 1911 ¦ 14. heinäkuuta 1911 ¦ 1911. július 14.
+14 juillet 1911 ¦ 14 juillet 1911 ¦ 14 juillet 1911
 L’ombre part ¦ Varjo osoittaa ¦ Az árnyék iránya:
 Sens de l’ombre ¦ Varjon suunta ¦ Az árnyék iránya
 vers la droite ¦ oikealle ¦ jobbra

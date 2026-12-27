@@ -94,7 +94,7 @@
         const g = def.group || {}, ag = g.agg && g.agg.col ? g.agg : null;
         const numeric = c => ['sosa', 'age', 'sources', 'children', 'marriages', 'generation', 'birth_year', 'death_year', 'year', 'id'].includes(c);
         const now = o.now || new Date();
-        const dateTxt = now.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+        const dateTxt = now.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
         const sub = L.subtitle || [T('{n} {u}', {n: r.total, u: unitOf(def, r.total)}), g.col ? T('regroupés par {c}', {c: name(g.col).toLowerCase()}) : '', L.date !== false ? dateTxt : ''].filter(Boolean).join(' · ');
         const noSrc = row => L.color_nosource && String(row.cells?.sources ?? '') === '0' && !row.cells?.source_titles;
         const cf = row => (R4 && L.cformat?.length ? R4.cfStyles(L.cformat, row) : {}); // 🎨 mise en forme conditionnelle

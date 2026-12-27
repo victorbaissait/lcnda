@@ -1171,8 +1171,8 @@ Oublier ¦ Gleyma
 environ {y} ans ¦ u.þ.b. {y} ár
 {y} ans, {m} mois, {d} jours ¦ {y} ár, {m} mánuðir, {d} dagar
 Âge rapide ¦ Aldur í fljótu bragði
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Aldur í fljótu bragði: milli tveggja dagsetninga („um 1870“ meðtalið)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Snið: 12/03/1872, 1872-03-12, 1872, um 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Aldur í fljótu bragði: milli tveggja dagsetninga („vers 1870“ meðtalið)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Snið: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Skjástækkun
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Stækkun: stækkar það sem er undir músinni (Esc til að hætta)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Til að lesa skjal eða litla dagsetningu. Esc til að hætta.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Með dagsetningu (hvar og hvenær)
 Le lieu seul ¦ Aðeins staðurinn
 Le lieu et la date ¦ Staðurinn og dagsetningin
 Sorte de date ¦ Tegund dagsetningar
-Une date (12 mai 1885, vers 1850…) ¦ Dagsetning (12. maí 1885, um 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Dagsetning (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Ár eða öld (1750–1780, 18. öld)
 Un autre calendrier, converti (républicain, julien) ¦ Annað tímatal, umreiknað (lýðveldis, júlíanskt)
 Comment les ajouter ? ¦ Hvernig eru þau bætt við?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Sett sjálfkrafa á kortið,
 Médias et fichiers ¦ Miðlar og skrár
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Myndir, myndbönd, hljóð, PDF, töflureiknar: bætt við, valið í forritinu eða tekið upp með hljóðnema
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Saga, uppskrift, minningar … einfalt eða sniðið
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12. maí 1885, um 1850, 18. öld, 12. brumaire ár III …
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Síða úr skjalasafni, grein, auðkenni á annarri vefsíðu …
 Un site de généalogie, un catalogue… ¦ Ættfræðivefur, vörulisti …
 Adresse avec l’identifiant ¦ Vistfang með auðkenninu
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ er hakað við (eða „Já“)
 ne vaut pas ¦ er ekki
 jusqu’au {b} ¦ til {b}
 Montrer la durée ¦ Sýna lengdina
-3 août 1914 ¦ 3. ágúst 1914
-11 novembre 1918 ¦ 11. nóvember 1918
+3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c}. öld ({a}–{b})
 à partir de {a} ¦ frá {a}
 ou un siècle ¦ eða öld
-écris une date du calendrier républicain (12 brumaire an III) ¦ skrifaðu dagsetningu í byltingardagatalinu (12 brumaire ár III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ skrifaðu daginn, mánuðinn og árið (12/03/1582, 12. mars 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ skrifaðu dagsetningu í byltingardagatalinu (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ skrifaðu daginn, mánuðinn og árið (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ umbreytir dagatala er ekki hlaðinn
 Calendrier proposé ¦ Stungið upp á dagatali
-12 brumaire an III ¦ 12 brumaire ár III
+12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Ár upphæðarinnar
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Tímabil frá… til…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Frá 3. ágúst 1914 til 11. nóvember 1918: lengdin reiknast sjálfkrafa
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Klukkustund: fæðing kl. 14:30, stefnumót…
 Années ou siècle ¦ Ár eða öld
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Milli 1750 og 1780, eða „18. öld“
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Milli 1750 og 1780, eða „XVIIIe siècle“
 Date d’un autre calendrier ¦ Dagsetning í öðru dagatali
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Byltingardagatal (12 brumaire ár III) eða júlíanskt, breytt sjálfkrafa í dagsetningu nútímans
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Byltingardagatal (12 brumaire an III) eða júlíanskt, breytt sjálfkrafa í dagsetningu nútímans
 Montant ancien ¦ Gömul upphæð
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 francs… og hvað það væri virði í dag
 Mesure ancienne ¦ Gömul mælieining
@@ -1555,7 +1555,7 @@ Texte court ¦ Stuttur texti
 Texte long ¦ Langur texti
 Un nom, une cote, un titre… ¦ Nafn, safnmark, titill…
 Un récit, une transcription, des souvenirs… ¦ Frásögn, uppskrift, minningar…
-12 mai 1885, vers 1850… ¦ 12. maí 1885, um 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Summa, flatarmál, fjöldi barna…
 # champs-plus-2
 une fiche de la base ¦ skrá úr gagnagrunninum
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ um {y} ({a} eða {b})
 {age} le {d} ¦ {age} á {d}
 naissance déduite : {b} ¦ fæðing ráðin: {b}
 À la date du (acte, recensement, décès…) ¦ Á dagsetningu (skjals, manntals, andláts…)
-12 mai 1885 ¦ 12. maí 1885
+12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ lengst: {n} cM
 avec {n} ¦ með {n}
 parenté probable : {r} ¦ líkleg skyldleikatengsl: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Reitirnir sem teljast (enginn merkt
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Fyrir dagsetningu og stað: veður, það sem var að gerast í heiminum, tunglið, hátíðir, íbúafjöldi, samkvæmt gögnum forritsins
 Ce qui est montré ¦ Það sem er sýnt
 Le lieu est placé sur la carte à l’enregistrement. ¦ Staðurinn er settur á kortið við vistun.
-Écris une date (12 mai 1885). ¦ Skrifaðu dagsetningu (12. maí 1885).
+Écris une date (12 mai 1885). ¦ Skrifaðu dagsetningu (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Veður fyrr á tímum: ekki uppsett í forritinu.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Nauðsynlegt er nákvæmur dagur og staður sem er settur á kortið.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Veður fyrr á tímum: gögn ekki uppsett (Stillingar → 🌦 Veður fyrr á tímum).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Taka við hátíðisdegi („daginn eftir Mörtumessu 1750“, „páskar 1802“): rétt dagsetning er reiknuð út
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Rómverskar tölur („XIV maí MDCCL“): skildar þegar þær eru slegnar inn og birtar
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Rómverskar tölur: „XIV“ skilst við innslátt, birt sem „XIV (14)“
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Skilningur á gömlum orðalagi („kl. 15 eftir hádegi“, „við Angelus“, „á miðnætti“): skrifað eins og það er, tíminn fyllist sjálfkrafa
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Skilningur á gömlum orðalagi („3 heures de relevée“, „à l’Angélus“, „à minuit“): skrifað eins og það er, tíminn fyllist sjálfkrafa
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Brot úr myndskeiði eða hljóði: upphaf og endir, skrifað í „Fylla“ (skráin helst heil)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 kynslóðir: 8 „fjórðungar“ (langafar og langömmur)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Heilleiki ættar hans (eftir kynslóðum)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Les {i} af {n}…
 du ¦ af
 Rien trouvé pour ces critères. ¦ Ekkert fannst fyrir þessi skilyrði.
 Dis ce qu’il te faut : ¦ Segðu hvað þú þarft:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ t.d. andlát í Tulle 1. til 30. júní 1980 · kastalar í 4 km fjarlægð frá Brive
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ t.d. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Ég skildi ekki hvaða listi: veldu hann hér fyrir neðan.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Setja fundnu línurnar (með skilyrðum og heimild) í körfuna, eða í athugun, Vinnustofuna…
 Tout prendre ¦ Taka allt

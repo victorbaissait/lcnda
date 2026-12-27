@@ -420,7 +420,7 @@ Des virgules entre les mots. ¦ Slová oddeľ čiarkami. ¦ Komma mellom ordene.
 Années montrées avant et après les actes ¦ Roky zobrazené pred záznamami a po nich ¦ År vist før og etter dokumentene
 Jusqu’à quel âge il faut l’accord des parents ¦ Do akého veku treba súhlas rodičov ¦ Til hvilken alder trengs foreldrenes samtykke
 ＋ Une époque ¦ ＋ Obdobie ¦ ＋ En periode
-Ex. 21 mars 1804 ¦ Napr. 21. marca 1804 ¦ F.eks. 21. mars 1804
+Ex. 21 mars 1804 ¦ Napr. 21 mars 1804 ¦ F.eks. 21 mars 1804
 Un fils ¦ Syn ¦ En sønn
 Cet âge est ¦ Tento vek je ¦ Denne alderen er
 une loi, partout la même ¦ zákon, všade rovnaký ¦ en lov, overalt den samme
@@ -439,7 +439,7 @@ Autour de {nom} ¦ Okolo {nom} ¦ Rundt {nom}
 Aucun parent ni grand-parent dans l’arbre. ¦ Žiadny rodič ani starý rodič v strome. ¦ Ingen forelder eller besteforelder i treet.
 Les morts que tes actes encadrent déjà ¦ Úmrtia, ktoré tvoje záznamy už ohraničujú ¦ Dødsfallene dokumentene dine allerede avgrenser
 Les personnes sans date de décès : le dernier acte où elles vivent, le premier où elles sont mortes. ¦ Osoby bez dátumu úmrtia: posledný záznam, kde žijú, prvý, kde sú mŕtve. ¦ Personer uten dødsdato: siste dokument der de er i live, første der de er døde.
-Ex. 28 juin 1824 ¦ Napr. 28. júna 1824 ¦ F.eks. 28. juni 1824
+Ex. 28 juin 1824 ¦ Napr. 28 juin 1824 ¦ F.eks. 28 juin 1824
 Rien d’écrit ¦ Nič nie je zapísané ¦ Ingenting skrevet
 Un nom, ou une fiche ¦ Meno alebo karta ¦ Et navn, eller en oppføring
 D’où vient cette ligne ¦ Odkiaľ tento riadok pochádza ¦ Hvor denne linjen kommer fra
@@ -1119,7 +1119,7 @@ pièces annexes naissance notoriété consentement bans greffe ¦ Prílohy: naro
 Commune de naissance écrite ¦ Obec narodenia napísaná ¦ Fødselskommune skrevet inn
 Ex. La Vergne ¦ Napr. La Vergne ¦ F.eks. La Vergne
 Jour de naissance écrit ¦ Deň narodenia napísaný ¦ Fødselsdag skrevet inn
-Ex. 3 mai 1802 ¦ Napr. 3. mája 1802 ¦ F.eks. 3. mai 1802
+Ex. 3 mai 1802 ¦ Napr. 3 mai 1802 ¦ F.eks. 3 mai 1802
 Ou son année de naissance ¦ Alebo rok ich narodenia ¦ Eller fødselsåret hans
 Ex. sa mère et son grand-père paternel ¦ Napr. jeho matka a starý otec z otcovej strany ¦ F.eks. moren hans og farfaren hans
 Date de son décès ¦ Dátum ich úmrtia ¦ Dato for hans død
@@ -2225,7 +2225,7 @@ une seule page donne toute la fratrie, avec métiers et adresses ¦ jediná str�
 il faut avoir trouvé le registre, rarement en ligne ¦ treba nájsť register, zriedka online ¦ man må ha funnet registeret, sjelden på nett
 déclaration succession héritiers parts fraction usufruit revenu mutation décès série 3 Q ¦ vyhlásenie dedičstvo dedičia podiely zlomok užívacie právo príjem prevod úmrtie séria 3 Q ¦ dødsbo erklæring arvinger andeler fraksjon bruksrett inntekt overdragelse dødsfall serie 3 Q
 Date de la déclaration ¦ Dátum vyhlásenia ¦ Dato for erklæringen
-Ex. 9 janvier 1824 ¦ Napr. 9. januára 1824 ¦ F.eks. 9. januar 1824
+Ex. 9 janvier 1824 ¦ Napr. 9 janvier 1824 ¦ F.eks. 9 janvier 1824
 Qui est venu déclarer ¦ Kto prišiel vyhlásiť ¦ Hvem som kom for å erklære
 Les héritiers nommés ¦ Uvedení dedičia ¦ De nevnte arvingene
 ＋ Un héritier ¦ ＋ Ďalší dedič ¦ ＋ En arving
@@ -2549,7 +2549,7 @@ Cette table est masquée dans tes réglages ¦ Táto tabuľka je skrytá v nasta
 Elle est lue quand même. ¦ Aj tak sa číta. ¦ Den leses likevel.
 Recopie une ligne ¦ Prepíš riadok ¦ Kopier en rad
 Les noms et la date : c’est la date qui fait parler la table. ¦ Mená a dátum: dátum je to, čo tabuľku prehovorí. ¦ Navnene og datoen: det er datoen som får tabellen til å tale.
-Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Napíš ju ako „14. januára 1812“. Aj dátum z revolúcie sa dá prečítať. ¦ Skriv den som «14. januar 1812». En dato fra revolusjonen kan også leses.
+Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Napíš ju ako „14 janvier 1812“. Aj dátum z revolúcie sa dá prečítať. ¦ Skriv den som «14 janvier 1812». En dato fra revolusjonen kan også leses.
 Avant 1791, les registres ont d’autres noms ¦ Pred rokom 1791 majú registre iné názvy ¦ Før 1791 har registrene andre navn
 Contrôle des actes, insinuation, centième denier. ¦ Kontrola aktov, insinuácia, centième denier. ¦ Contrôle des actes, insinuation, centième denier.
 {x}, le {d} ¦ {x}, {d} ¦ {x}, {d}
@@ -2639,12 +2639,12 @@ table contrats de mariage testaments donations vendeurs acquéreurs partages bau
 Quelle table ? ¦ Ktorá tabuľka? ¦ Hvilken tabell?
 Les lignes recopiées ¦ Prepísané riadky ¦ De kopierte linjene
 La date écrite sur la ligne ¦ Dátum napísaný na riadku ¦ Datoen skrevet på linjen
-Ex. 14 janvier 1812 ¦ Napr. 14. januára 1812 ¦ F.eks. 14. januar 1812
+Ex. 14 janvier 1812 ¦ Napr. 14 janvier 1812 ¦ F.eks. 14 janvier 1812
 Ex. Jean, Marie et Anne Mazaud ¦ Napr. Jean, Marie a Anne Mazaud ¦ F.eks. Jean, Marie og Anne Mazaud
 Ex. Mᵉ Valombre ¦ Napr. Mᵉ Valombre ¦ F.eks. Mᵉ Valombre
 Enfants nommés ¦ Pomenované deti ¦ Navngitte barn
 Ou colle plusieurs lignes ¦ Alebo vlož viac riadkov ¦ Eller lim inn flere linjer
-Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14. januára 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14. januar 1812
+Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812
 Une ligne du registre par ligne, des points-virgules entre les noms, le notaire et la date. ¦ Jeden riadok registra na riadok, bodkočiarky medzi menami, notárom a dátumom. ¦ Én linje fra registeret per linje, semikolon mellom navnene, notaren og datoen.
 Lacombe Jeanne ¦ Lacombe Jeanne ¦ Lacombe Jeanne
 Mᵉ Valombre ¦ Mᵉ Valombre ¦ Mᵉ Valombre
@@ -2803,7 +2803,7 @@ souvent la seule trace d’un acte perdu ¦ často jediná stopa po stratenom ak
 contrôle des actes insinuation centième denier série C tribunal bailliage sénéchaussée ancien régime ¦ kontrola aktov insinuácia centième denier séria C súd bailliage sénéchaussée starý režim ¦ contrôle des actes insinuation centième denier serie C tribunal bailliage sénéchaussée ancien régime
 Quel registre ? ¦ Ktorý register? ¦ Hvilket register?
 Jour écrit sur la ligne ¦ Deň napísaný na riadku ¦ Dagen skrevet på linjen
-Ex. 8 mai ¦ Napr. 8. mája ¦ F.eks. 8. mai
+Ex. 8 mai ¦ Napr. 8 mai ¦ F.eks. 8 mai
 Qui paie ¦ Kto platí ¦ Hvem betaler
 Qui a écrit ou donné ¦ Kto spísal alebo daroval ¦ Hvem som skrev eller ga
 Ex. Durand Jean ¦ Napr. Durand Jean ¦ F.eks. Durand Jean
@@ -2924,16 +2924,16 @@ Au bas d’un acte de notaire, la petite ligne donne la date, le bureau et la pa
 un résumé de l’acte existe, même si l’original a disparu ¦ súhrn aktu existuje, aj keď originál zmizol ¦ et sammendrag av dokumentet finnes, selv om originalen har forsvunnet
 écriture minuscule, souvent abrégée ¦ veľmi drobné písmo, často skracované ¦ svært liten skrift, ofte forkortet
 enregistré folio case receveur quittance notaire acte perdu série Q ¦ zaregistrované folio položka pokladník kvitancia notár stratený akt séria Q ¦ registrert folio rute mottaker kvittering notar tapt dokument serie Q
-Ex. 3 mai 1824 ¦ Napr. 3. mája 1824 ¦ F.eks. 3. mai 1824
+Ex. 3 mai 1824 ¦ Napr. 3 mai 1824 ¦ F.eks. 3 mai 1824
 Mort du testateur le ¦ Úmrtie zostavovateľa závetu dňa ¦ Testatorens død den
-Ex. 12 mai 1824 ¦ Napr. 12. mája 1824 ¦ F.eks. 12. mai 1824
+Ex. 12 mai 1824 ¦ Napr. 12 mai 1824 ¦ F.eks. 12 mai 1824
 Bureau de ¦ Úrad v ¦ Kontor i
 Ex. cinq francs ¦ Napr. päť frankov ¦ F.eks. fem franc
 Deux droits payés, et pas un seul ¦ Dva poplatky zaplatené, nie jeden ¦ To avgifter betalt, og ikke bare én
 Le notaire habite ¦ Notár býva v ¦ Notaren bor i
 Prix écrit dans l’acte, en francs ¦ Cena napísaná v akte, vo frankoch ¦ Pris skrevet i dokumentet, i franc
 Ou la petite ligne telle qu’elle est écrite ¦ Alebo malý riadok tak, ako je napísaný ¦ Eller den lille linjen slik den er skrevet
-Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Zaregistrované vo Villeneuve 12. mája 1824 fo 32 položka 4, prijaté päť frankov ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
+Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
 Au bas de l’acte ¦ Pod aktom ¦ Nederst i dokumentet
 {q}, devant {n}, {d}… Enregistré à {b} le {e}, folio {f}, case {c}. Reçu {r}. Signé : le receveur. ¦ {q}, pred {n}, {d}… Zaregistrované v {b} dňa {e}, folio {f}, položka {c}. Prijaté {r}. Podpísané: pokladník. ¦ {q}, for {n}, {d}… Registrert i {b} den {e}, folio {f}, rute {c}. Mottatt {r}. Signert: mottakeren.
 Recopie la petite ligne ¦ Prepíš malý riadok ¦ Kopier den lille linjen
@@ -2953,7 +2953,7 @@ Le résumé au bureau de {b} ¦ Súhrn na úrade {b} ¦ Sammendraget ved kontore
 Registre des actes de notaires, série 3 Q. ¦ Register notárskych aktov, rad 3 Q. ¦ Register over notarakter, serie 3 Q.
 Enregistrement de l’acte ¦ Registrácia aktu ¦ Registrering av dokumentet
 Date de l’acte illisible ¦ Dátum aktu nečitateľný ¦ Dokumentets dato uleselig
-Écris-la comme « 12 mai 1824 ». ¦ Napíš ho ako „12. mája 1824“. ¦ Skriv den som «12. mai 1824».
+Écris-la comme « 12 mai 1824 ». ¦ Napíš ho ako „12 mai 1824“. ¦ Skriv den som «12 mai 1824».
 Date d’enregistrement illisible ¦ Dátum registrácie nečitateľný ¦ Registreringsdato uleselig
 Avant 1791 : le contrôle des actes ¦ Pred 1791: kontrola aktov ¦ Før 1791: contrôle des actes
 L’enregistrement commence en 1791. ¦ Registrácia sa začína v roku 1791. ¦ Registreringen begynner i 1791.

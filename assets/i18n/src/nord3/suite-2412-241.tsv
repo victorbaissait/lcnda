@@ -2432,7 +2432,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Nume de fișier refuzat: „{a}”.
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Prea multe fotografii deodată ({a}): cel mult {b}. Importă-le în mai multe rânduri (un album sau un an pe rând).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: de la {c} la {d} ani.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nu înțeleg „{a}” (scrie, de exemplu, 3 z, 2 h, 1 lună 12 z, 90 min)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ nu înțeleg „{a}” (scrie, de exemplu, 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ nu înțeleg „{a}”
 {a} et al. ¦ {a} et al.
 Projet importé : {a}. ¦ Proiect importat: {a}.

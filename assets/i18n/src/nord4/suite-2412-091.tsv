@@ -531,7 +531,7 @@ change tout ce qui suit le motif ¦ vaihtaa kaiken mallin jälkeen ¦ a mintát 
 la première question vraie gagne ¦ ensimmäinen tosi kysymys voittaa ¦ az első igaz kérdés nyer
 la première valeur non vide ¦ ensimmäinen ei-tyhjä arvo ¦ az első nem üres érték
 x est l’une des valeurs ¦ x on yksi arvoista ¦ x az értékek egyike
-lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ lukee päivämäärän (12/05/1820, 12. toukokuuta 1820, 1820-05-12); ilman tunnettua päivää säilyttää VVVV-KK tai VVVV ¦ dátumot olvas (12/05/1820, 1820. május 12., 1820-05-12); ismert nap nélkül ÉÉÉÉ-HH vagy ÉÉÉÉ marad
+lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ lukee päivämäärän (12/05/1820, 12 mai 1820, 1820-05-12); ilman tunnettua päivää säilyttää VVVV-KK tai VVVV ¦ dátumot olvas (12/05/1820, 12 mai 1820, 1820-05-12); ismert nap nélkül ÉÉÉÉ-HH vagy ÉÉÉÉ marad
 le jour du mois ¦ kuukauden päivä ¦ a hónap napja
 le mois, de 1 à 12 ¦ kuukausi, 1–12 ¦ a hónap, 1-től 12-ig
 l’année de la date ¦ päivämäärän vuosi ¦ a dátum éve

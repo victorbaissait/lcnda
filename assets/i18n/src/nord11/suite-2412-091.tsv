@@ -531,7 +531,7 @@ change tout ce qui suit le motif ¦ thay mọi thứ theo sau họa tiết ¦ me
 la première question vraie gagne ¦ câu hỏi đúng đầu tiên thắng ¦ pertanyaan benar pertama yang menang
 la première valeur non vide ¦ giá trị không rỗng đầu tiên ¦ nilai pertama yang tidak kosong
 x est l’une des valeurs ¦ x là một trong các giá trị ¦ x adalah salah satu nilai
-lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ đọc một ngày (12/05/1820, 12 tháng 5 năm 1820, 1820-05-12); không biết ngày thì giữ NNNN-TT hoặc NNNN ¦ membaca tanggal (12/05/1820, 12 Mei 1820, 1820-05-12); tanpa hari yang diketahui, disimpan sebagai TTTT-BB atau TTTT
+lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ đọc một ngày (12/05/1820, 12 mai 1820, 1820-05-12); không biết ngày thì giữ NNNN-TT hoặc NNNN ¦ membaca tanggal (12/05/1820, 12 mai 1820, 1820-05-12); tanpa hari yang diketahui, disimpan sebagai TTTT-BB atau TTTT
 le jour du mois ¦ ngày trong tháng ¦ hari dalam bulan
 le mois, de 1 à 12 ¦ tháng, từ 1 đến 12 ¦ bulan, dari 1 sampai 12
 l’année de la date ¦ năm của ngày ¦ tahun dari tanggal

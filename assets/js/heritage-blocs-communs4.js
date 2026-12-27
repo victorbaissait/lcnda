@@ -167,7 +167,7 @@
         H.saveC(ref, x => { x.pid = p.id; x.pn = r.name || p.n; x.steps = steps; }, T('Parcours de {n} : {k} étape(s)', {n: r.name || p.n, k: steps.length}));
     }
     function routeStepDialog(H, ref) {
-        const dlg = H.dialog('enq-k-rt-dlg', T('PARCOURS D’UNE VIE'), `🛤 ${T('Une étape')}`, `<div class="form-grid enq-k-form"><label>${esc(T('Date'))}<input name="d" maxlength="80" required placeholder="vers 1850"></label><label>${esc(T('Ce qui s’est passé'))}<input name="t" maxlength="200" required></label><div class="span-2">${esc(T('Lieu'))} : <b data-k-pn>—</b> ${btn('data-k-pl', `📍 ${esc(T('Choisir…'))}`)}</div></div>`);
+        const dlg = H.dialog('enq-k-rt-dlg', T('PARCOURS D’UNE VIE'), `🛤 ${T('Une étape')}`, `<div class="form-grid enq-k-form"><label>${esc(T('Date'))}<input name="d" maxlength="80" required placeholder="vers 1850" data-i18n-off></label><label>${esc(T('Ce qui s’est passé'))}<input name="t" maxlength="200" required></label><div class="span-2">${esc(T('Lieu'))} : <b data-k-pn>—</b> ${btn('data-k-pl', `📍 ${esc(T('Choisir…'))}`)}</div></div>`);
         let pl = null;
         dlg.querySelector('[data-k-pl]').addEventListener('click', async () => { const it = await pickOne('place', T('Un lieu de la base')); if (!it) return; pl = it; dlg.querySelector('[data-k-pn]').textContent = it.n; });
         dlg.querySelector('form').addEventListener('submit', ev => {

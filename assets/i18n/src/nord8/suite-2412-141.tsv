@@ -1500,7 +1500,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Dosya bugün ne diyor
 Date de prise ¦ Çekim tarihi
 Position GPS ¦ GPS konumu
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 Temmuz 1954 10:30, Mayıs 1954, 1954…
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Koordinat olmadan yalnızca yerleşim yerinin adı ve ülke yazılır.
 vivant ou confidentiel ¦ yaşayan ya da gizli
 Aucune personne reliée à ce média. ¦ Bu ortama bağlı kişi yok.
@@ -1513,7 +1513,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Dosyaya yaz
 date non comprise ¦ tarih anlaşılamadı
 incomplète : seulement en XMP et IPTC ¦ eksik: yalnızca XMP ve IPTC'de
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Tarih anlaşılamadı: örneğin “14 Temmuz 1954”, “1954-07-14 10:30” ya da “1954” yaz.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Tarih anlaşılamadı: örneğin “14 juillet 1954”, “1954-07-14 10:30” ya da “1954” yaz.
 Date non comprise. ¦ Tarih anlaşılamadı.
 Coche au moins une information à écrire. ¦ Yazılacak en az bir bilgiyi işaretle.
 Infos écrites dans le fichier ¦ Bilgiler dosyaya yazıldı

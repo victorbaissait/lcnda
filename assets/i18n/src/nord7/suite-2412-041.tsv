@@ -635,7 +635,7 @@ Du premier au dernier ¦ Frá fyrstu til síðustu
 ÂGES ET DURÉES ¦ ALDUR OG TÍMALENGDIR
 Modifier la date ¦ Breyta dagsetningu
 Ex. mariage, départ au service, achat de la maison ¦ T.d. brúðkaup, brottför í herinn, kaup á húsinu
-7 mai 1925, vers 1850, an II… ¦ 7. maí 1925, um 1850, ár II…
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Einn einstaklingur (valfrjálst)
 Écris ce qui s’est passé, ou la date. ¦ Skrifaðu hvað gerðist, eða dagsetninguna.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Autt: tekið úr spjaldi einstaklingsins (fæðing), ef hún er þar.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Aldur við hli�
 on voit l’âge sans calculer ¦ aldurinn sést án útreiknings
 plus long ; « environ » quand une date est incomplète ¦ lengra; „um“ þegar dagsetning er ófullkomin
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Byltingardagatal: dagsetning slegin inn þannig („22 ventôse an IX“) heldur ritun sinni, með jafngildi sínu við hliðina á spjaldinu.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Dagsetningin er vistuð nákvæmlega eins og þú slóst hana inn („um 1890“, „fyrir 1702“): aðeins birtingin breytist. Ófullkomin dagsetning helst ófullkomin.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Dagsetningin er vistuð nákvæmlega eins og þú slóst hana inn („vers 1890“, „avant 1702“): aðeins birtingin breytist. Ófullkomin dagsetning helst ófullkomin.
 Noms : {what} ¦ Nöfn: {what}
 Dates : {what} ¦ Dagsetningar: {what}
 Nom de famille comme écrit ¦ Ættarnafn eins og skrifað
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Litblær, birta, mettun
 Rouge, Vert, Bleu (l’écran) ¦ Rautt, grænt, blátt (skjárinn)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Blágrænt, magenta, gult, svart (prentun)
 ces réglages ¦ þessar stillingar
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ ekki dagsetning: of löng tala (dæmi: 7. maí 1925, 08/12/1960, um 1784, á milli 1880 og 1885, an II)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ ekki dagsetning: of löng tala (dæmi: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ ómöguleg dagsetning: ár 0 er ekki til (við förum frá ári 1 f.Kr. til árs 1)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7. maí 1925, um 1784, á milli 1880 og 1885…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Frönsk byltingardagatalið í báðar áttir, mánuð fyrir mánuð
 aperçu ¦ forskoðun
 Glisse ici ¦ Slepptu hér
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Þetta er ekki villa?
 Rien à vérifier avec ces filtres. ¦ Ekkert að athuga með þessum síum.
 Frise des dates en cause ¦ Tímalína dagsetninganna sem um ræðir
 ✓ Tout est passé en revue. ¦ ✓ Allt hefur verið yfirfarið.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Dagsetningarnar sem um ræðir eru leiðréttar hér (eins og í skjali: „7. maí 1925“, „um 1784“); Enter til að vista.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Dagsetningarnar sem um ræðir eru leiðréttar hér (eins og í skjali: „7 mai 1925“, „vers 1784“); Enter til að vista.
 Une à une ¦ Eitt í einu
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Ein viðvörun í einu, með fjölskyldunni við hliðina. Dagsetningar eru leiðréttar hér; viðvörunin er reiknuð aftur strax.
 Bandeau « ⚠️ N choses à vérifier » ¦ Borði „⚠️ N atriði til að athuga“
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ mynd úr myndbandinu ekki möguleg
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Stigin birtast hvert á eftir öðru, og síðan allt lífið. Myndbandið er búið til í rauntíma: hafðu gluggann opinn. Lifandi fólk og trúnaðarskrár eru aldrei með.
 Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ skref getur ekki verið neikvætt: til að fara aftur á bak, notaðu ⏮
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mánuðir og ár eru talin í heilum tölum (skrifaðu „1 mánuður 15 d“ frekar en „1,5 mánuðir“)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ tala án einingar: bættu við d, klst, mín, s, mán. eða ár
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ skref 0 færir ekki áfram: skrifaðu til dæmis 1 d
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ mánuðir og ár eru talin í heilum tölum (skrifaðu „1 mois 15 j“ frekar en „1,5 mois“)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ tala án einingar: bættu við j, h, min, s, mois eða ans
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ skref 0 færir ekki áfram: skrifaðu til dæmis 1 j
 pas trop grand (5 000 ans au plus) ¦ ekki of stórt (5.000 ár í mesta lagi)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (með söfnum og undirsöfnum, sem verða möppur, og minnispunktum): hægri smellur á safn →
 demande de copie intégrale d’acte ¦ beiðni um fullt afrit af skjali
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Fjarlægja þetta vantandi skjal
 CORRESPONDANCE ¦ BRÉFASKIPTI
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Bréf sem annað bréf nefnir, eða gat í þráðinn: það tekur sér sæti í þræðinum, án skráar, þar til þú finnur það.
 Date (même approximative) ¦ Dagsetning (jafnvel áætluð)
-ex. mai 1916 ¦ t.d. maí 1916
+ex. mai 1916 ¦ t.d. mai 1916
 ex. Lettre de Marie à Jean ¦ t.d. Bréf frá Marie til Jean
 Placée après ¦ Sett á eftir
 — au début du fil — ¦ — í upphafi þráðarins —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Mynd: hjól til aðdr�
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Engin uppskrift enn: „📜 Uppskriftarsmiðja“ til að skrifa hana.
 Peut-être un doublon de : ¦ Hugsanlegt tvítak af:
 👯 Voir les doublons ¦ 👯 Sjá tvíverknaði
-ex. 12 mars 1903, vers 1900 ¦ t.d. 12. mars 1903, um 1900
+ex. 12 mars 1903, vers 1900 ¦ t.d. 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ t.d. 3 E 12/45
 Donne un titre au document. ¦ Gefðu skjalinu heiti.
 Document « {t} » modifié ¦ Skjalinu „{t}“ breytt

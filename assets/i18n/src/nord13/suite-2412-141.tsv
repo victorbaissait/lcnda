@@ -889,7 +889,7 @@ Choisis d’abord la personne de départ (Sosa 1) dans l’app : les numéros So
 L’onglet Sosa de la Calculette (père, mère, génération) ¦ Η καρτέλα Sosa της Αριθμομηχανής (πατέρας, μητέρα, γενιά) ¦ Разделът Sosa на Калкулатора (баща, майка, поколение)
 Un nombre ou des chiffres romains ¦ Ένας αριθμός ή ρωμαϊκοί αριθμοί ¦ Число или римски цифри
 Une date ou un mot d’un acte ¦ Μια ημερομηνία ή μια λέξη από μια πράξη ¦ Дата или дума от акт
-le 3 7bre 1768 ¦ τις 3 7bre 1768 ¦ le 3 7bre 1768
+le 3 7bre 1768 ¦ le 3 7bre 1768 ¦ le 3 7bre 1768
 7, 8, 9 et 10 : le 7e, 8e, 9e et 10e mois de l’ancien calendrier romain, qui commençait en mars. ¦ 7, 8, 9 και 10: ο 7ος, 8ος, 9ος και 10ος μήνας του παλιού ρωμαϊκού ημερολογίου, που ξεκινούσε τον Μάρτιο. ¦ 7, 8, 9 и 10: 7-ият, 8-ият, 9-ият и 10-ият месец от стария римски календар, който започвал през март.
 Numéros de généalogie ¦ Αριθμοί γενεαλογίας ¦ Родословни номера
 Racine d’Aboville (n° 1) : ¦ Ρίζα d'Aboville (αρ. 1): ¦ Корен d’Aboville (№ 1):
@@ -1500,7 +1500,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Τι λέει σήμερα το αρχείο ¦ Какво казва файлът в момента
 Date de prise ¦ Ημερομηνία λήψης ¦ Дата на снимането
 Position GPS ¦ Θέση GPS ¦ GPS позиция
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 Ιουλίου 1954 10:30, Μάιος 1954, 1954… ¦ 14 юли 1954 10:30, май 1954, 1954…
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Χωρίς συντεταγμένες γράφονται μόνο το όνομα του δήμου και η χώρα. ¦ Без координати се записват само името на общината и държавата.
 vivant ou confidentiel ¦ ζωντανός ή εμπιστευτικός ¦ жив или поверително
 Aucune personne reliée à ce média. ¦ Δεν είναι συνδεδεμένο κανένα άτομο με αυτό το πολυμέσο. ¦ Няма свързана с този медиен файл личност.
@@ -1513,7 +1513,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Εγγραφή στο αρχείο ¦ Запиши във файла
 date non comprise ¦ η ημερομηνία δεν κατανοείται ¦ датата не е разпозната
 incomplète : seulement en XMP et IPTC ¦ ελλιπής: μόνο σε XMP και IPTC ¦ непълна: само в XMP и IPTC
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Η ημερομηνία δεν κατανοείται: γράψε για παράδειγμα «14 Ιουλίου 1954», «1954-07-14 10:30» ή «1954». ¦ Датата не е разпозната: напиши например „14 юли 1954“, „1954-07-14 10:30“ или „1954“.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Η ημερομηνία δεν κατανοείται: γράψε για παράδειγμα «14 juillet 1954», «1954-07-14 10:30» ή «1954». ¦ Датата не е разпозната: напиши например „14 juillet 1954“, „1954-07-14 10:30“ или „1954“.
 Date non comprise. ¦ Η ημερομηνία δεν κατανοείται. ¦ Датата не е разпозната.
 Coche au moins une information à écrire. ¦ Τσέκαρε τουλάχιστον μία πληροφορία για εγγραφή. ¦ Отбележи поне една информация за запис.
 Infos écrites dans le fichier ¦ Πληροφορίες γραμμένες στο αρχείο ¦ Информацията е записана във файла

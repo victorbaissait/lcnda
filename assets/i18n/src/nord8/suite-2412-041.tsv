@@ -635,7 +635,7 @@ Du premier au dernier ¦ İlkinden sonuncusuna
 ÂGES ET DURÉES ¦ YAŞLAR VE SÜRELER
 Modifier la date ¦ Tarihi düzenle
 Ex. mariage, départ au service, achat de la maison ¦ Örn. evlilik, askere gidiş, evin satın alınması
-7 mai 1925, vers 1850, an II… ¦ 7 Mayıs 1925, yaklaşık 1850, II. yıl…
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Bir kişi (isteğe bağlı)
 Écris ce qui s’est passé, ou la date. ¦ Ne olduğunu ya da tarihi yaz.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Boşsa: kişinin kaydından alınır (doğum), varsa.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Ölüm ve evlil
 on voit l’âge sans calculer ¦ yaşı hesaplamadan görürsün
 plus long ; « environ » quand une date est incomplète ¦ daha uzun; tarih eksikse “yaklaşık”
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Cumhuriyet takvimi: böyle girilen bir tarih (“22 ventôse an IX”) yazımını korur, kartta karşılığı yanında durur.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Tarih, yazdığın gibi kaydedilmiş kalır (“1890 civarı”, “1702'den önce”): yalnızca görünüm değişir. Eksik tarih eksik kalır.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Tarih, yazdığın gibi kaydedilmiş kalır (“vers 1890”, “avant 1702”): yalnızca görünüm değişir. Eksik tarih eksik kalır.
 Noms : {what} ¦ İsimler: {what}
 Dates : {what} ¦ Tarihler: {what}
 Nom de famille comme écrit ¦ Soyadı yazıldığı gibi
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Ton, Parlaklık, Doygunluk
 Rouge, Vert, Bleu (l’écran) ¦ Kırmızı, Yeşil, Mavi (ekran)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Camgöbeği, Macenta, Sarı, Siyah (baskı)
 ces réglages ¦ bu ayarlar
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ tarih değil: çok uzun bir sayı (örnekler: 7 Mayıs 1925, 08/12/1960, 1784 civarı, 1880 ile 1885 arası, II. yıl)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ tarih değil: çok uzun bir sayı (örnekler: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ imkânsız tarih: 0. yıl yoktur (M.Ö. 1. yıldan 1. yıla geçilir)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 Mayıs 1925, 1784 civarı, 1880 ile 1885 arası…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Cumhuriyet takvimi, iki yönde, ay ay
 aperçu ¦ önizleme
 Glisse ici ¦ Buraya bırak
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Bu bir hata değil mi?
 Rien à vérifier avec ces filtres. ¦ Bu filtrelerle kontrol edilecek bir şey yok.
 Frise des dates en cause ¦ İlgili tarihlerin zaman çizelgesi
 ✓ Tout est passé en revue. ¦ ✓ Her şey gözden geçirildi.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ İlgili tarihler burada düzeltilir (kayıtta olduğu gibi: “7 Mayıs 1925”, “1784 civarı”); kaydetmek için Enter.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ İlgili tarihler burada düzeltilir (kayıtta olduğu gibi: “7 mai 1925”, “vers 1784”); kaydetmek için Enter.
 Une à une ¦ Tek tek
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Her seferinde bir uyarı, yanında aile. Tarihler burada düzeltilir; uyarı hemen yeniden hesaplanır.
 Bandeau « ⚠️ N choses à vérifier » ¦ “⚠️ N şey kontrol edilecek” şeridi
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ videonun görüntüsü mümkün değil
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Adımlar birbiri ardına, sonra tüm hayat boyunca ilerler. Video gerçek zamanlı yapılır: pencereyi açık tut. Hayatta olan kişiler ve gizli kayıtlar asla dahil edilmez.
 Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ bir adım negatif olamaz: geri gitmek için ⏮ kullan
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ aylar ve yıllar tam sayılarla sayılır (“1,5 ay” yerine “1 ay 15 gün” yaz)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ birimsiz sayı: g, sa, dk, sn, ay ya da yıl ekle
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ 0 adım ilerletmez: örneğin 1 g yaz
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ aylar ve yıllar tam sayılarla sayılır (“1,5 mois” yerine “1 mois 15 j” yaz)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ birimsiz sayı: j, h, min, s, mois ya da ans ekle
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ 0 adım ilerletmez: örneğin 1 j yaz
 pas trop grand (5 000 ans au plus) ¦ çok büyük değil (en fazla 5 000 yıl)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (koleksiyon ve alt koleksiyonlarla, klasör olurlar, ve notlarla): bir koleksiyona sağ tık →
 demande de copie intégrale d’acte ¦ tam nüsha belge talebi
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Bu eksik belgeyi kaldır
 CORRESPONDANCE ¦ YAZIŞMA
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Başka bir mektubun bahsettiği bir mektup ya da yazışmada bir boşluk: yazışmada yerini alır, dosyasız, sen bulana kadar.
 Date (même approximative) ¦ Tarih (yaklaşık da olsa)
-ex. mai 1916 ¦ ör. Mayıs 1916
+ex. mai 1916 ¦ ör. mai 1916
 ex. Lettre de Marie à Jean ¦ ör. Marie'den Jean'a mektup
 Placée après ¦ Sonra yerleştirildi
 — au début du fil — ¦ — yazışmanın başında —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Resim: yakınlaştırm
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Henüz transkripsiyon yok: yazmak için “📜 Transkripsiyon atölyesi”.
 Peut-être un doublon de : ¦ Belki şunun kopyası:
 👯 Voir les doublons ¦ 👯 Kopyaları gör
-ex. 12 mars 1903, vers 1900 ¦ ör. 12 Mart 1903, 1900 civarı
+ex. 12 mars 1903, vers 1900 ¦ ör. 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ ör. 3 E 12/45
 Donne un titre au document. ¦ Belgeye bir başlık ver.
 Document « {t} » modifié ¦ “{t}” belgesi değiştirildi

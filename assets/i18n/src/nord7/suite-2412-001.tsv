@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Titill, staða, embætti
 # champs-plus-c
 vers 1910 ¦ um 1910
 # champs-plus-i
-3 heures de relevée ¦ kl. 15 eftir hádegi
+3 heures de relevée ¦ 3 heures de relevée
 fin ¦ endir
 Complétude ¦ Heilleiki
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Þjónn á netinu mínu
 Mes clés ¦ Lyklarnir mínir
 🔬 Lecture approfondie ¦ 🔬 Ítarlegur lestur
 # idees36-a
-4 août 2027 ¦ 4. ágúst 2027
-22 août 2027 ¦ 22. ágúst 2027
+4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ þann
 # inattendues-2a
@@ -2653,7 +2653,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Færa „{nm}“ neðar í ⋯-valmyndi
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Aðgerðastikur: sýndir hnappar, ⋯-valmynd og röð hennar
 Dossiers des Trésors ¦ Fjársjóðamöppur
 # blocs-communs
-7 mai 1925, an II… ¦ 7. maí 1925, ár II…
+7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Ég skil ekki þessa dagsetningu (dæmi: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Tala, til dæmis 12 eða 12,5
 Modifier la ligne ¦ Breyta línunni
@@ -2695,7 +2695,7 @@ Partie retirée ¦ Hluta fjarlægt
 Partie renommée ¦ Hluti endurnefndur
 Partie déplacée ¦ Hluti færður
 Question : {s} ¦ Spurning: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Skrifaðu dagsetninguna (t.d. 7. maí 1925, ár II).
+Écris la date (ex. 7 mai 1925, an II). ¦ Skrifaðu dagsetninguna (t.d. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Skrifaðu hvað gerðist.
 QUESTION ¦ SPURNING
 CE QUE JE SAIS ¦ Það SEM ÉG VEIT
@@ -2774,7 +2774,7 @@ Lettre : champs gardés ¦ Bréf: reitir geymdir
 {n} séance(s) ¦ {n} fundur/fundir
 En cours depuis {t} ¦ Í gangi frá {t}
 Démarrer ¦ Byrja
-1 h 30 ¦ 1 klst. 30 mín.
+1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ Enginn fundur skráður.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Enginn einstaklingur: bættu við tveimur eða fleiri, tengsl þeirra eru reiknuð út í gagnagrunninum.
 {n} pas ¦ {n} skref
@@ -2846,7 +2846,7 @@ Note vocale retirée ¦ Raddskilaboð fjarlægð
 Branche : {s} ¦ Grein: {s}
 Écris la tâche. ¦ Skrifaðu verkefnið.
 Tâche du {d} ajoutée (avec son rappel) ¦ Verkefni frá {d} bætt við (með áminningu)
-Une durée : 45, 1 h 30 ou 1:30 ¦ Lengd: 45, 1 klst. 30 eða 1:30
+Une durée : 45, 1 h 30 ou 1:30 ¦ Lengd: 45, 1 h 30 eða 1:30
 Carte mise dans « {c} » ¦ Kort sett í „{c}“
 Carte de l’enquête ¦ Kort af athuguninni
 Grille des sources ¦ Heimildanet
@@ -3702,7 +3702,7 @@ Autres frais ¦ Annar kostnaður
 Par exemple 1,5 ¦ Til dæmis 1,5
 Par exemple 12,50 ¦ Til dæmis 12,50
 Séance du ¦ Seta frá
-Par exemple 1 h 30 ou 45 min ¦ Til dæmis 1 klst. 30 mín. eða 45 mín.
+Par exemple 1 h 30 ou 45 min ¦ Til dæmis 1 h 30 eða 45 min
 Où (archives, site, registre) ¦ Hvar (skjalasafn, vefsíða, bók)
 Ce que j’ai cherché ¦ Það sem ég leitaði að
 Pour la prochaine fois ¦ Fyrir næst
@@ -3714,7 +3714,7 @@ Une cote ¦ Eitt safnmark
 Une dépense ou du temps ¦ Einn kostnaður eða tími
 Une séance ¦ Ein seta
 Une preuve contraire ¦ Ein sönnun gegn
-Une durée, par exemple 1 h 30 ou 45 min ¦ Lengd, til dæmis 1 klst. 30 mín. eða 45 mín.
+Une durée, par exemple 1 h 30 ou 45 min ¦ Lengd, til dæmis 1 h 30 eða 45 min
 Écris des heures ou un montant. ¦ Skráðu klukkustundir eða upphæð.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Engin skref: skráðu það sem þú hefur þegar gert, með dagsetningu og niðurstöðu.
 {n} étape(s) · {f} avec un résultat ¦ {n} skref · {f} með niðurstöðu

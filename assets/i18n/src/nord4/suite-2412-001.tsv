@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Arvonimi, ammatti, tehtävä ¦ Cím, rang, tiszts�
 # champs-plus-c
 vers 1910 ¦ noin 1910 ¦ 1910 körül
 # champs-plus-i
-3 heures de relevée ¦ kello 15 iltapäivällä ¦ délután 3 óra
+3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée
 fin ¦ loppu ¦ vége
 Complétude ¦ Täydellisyys ¦ Teljesség
 # champs-toutfaits
@@ -441,8 +441,8 @@ Serveur de mon réseau ¦ Oman verkkoni palvelin ¦ Szerver a hálózatomon
 Mes clés ¦ Omat avaimet ¦ Kulcsaim
 🔬 Lecture approfondie ¦ 🔬 Syvällinen lukeminen ¦ 🔬 Mélyolvasás
 # idees36-a
-4 août 2027 ¦ 4. elokuuta 2027 ¦ 2027. augusztus 4.
-22 août 2027 ¦ 22. elokuuta 2027 ¦ 2027. augusztus 22.
+4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ päivänä ¦ -án
 # inattendues-2a
@@ -2647,7 +2647,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Siirrä ”{nm}” alemmas ⋯-valikoss
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Toimintopalkit: näytetyt painikkeet, ⋯-valikko ja sen järjestys ¦ Műveleti sávok: megjelenített gombok, ⋯ menü és sorrendje
 Dossiers des Trésors ¦ Aarteiden kansiot ¦ Kincsek mappái
 # blocs-communs
-7 mai 1925, an II… ¦ 7. toukokuuta 1925, vuosi II… ¦ 1925. május 7., II. év…
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ En ymmärrä tätä päivämäärää (esimerkkejä: 7 mai 1925, vers 1784, an II). ¦ Nem értem ezt a dátumot (példák: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Luku, esimerkiksi 12 tai 12,5 ¦ Egy szám, például 12 vagy 12,5
 Modifier la ligne ¦ Muokkaa riviä ¦ Sor szerkesztése
@@ -2689,7 +2689,7 @@ Partie retirée ¦ Osa poistettu ¦ Rész eltávolítva
 Partie renommée ¦ Osa nimetty uudelleen ¦ Rész átnevezve
 Partie déplacée ¦ Osa siirretty ¦ Rész áthelyezve
 Question : {s} ¦ Kysymys: {s} ¦ Kérdés: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Kirjoita päivämäärä (esim. 7. toukokuuta 1925, vuosi II). ¦ Írd be a dátumot (pl. 1925. május 7., II. év).
+Écris la date (ex. 7 mai 1925, an II). ¦ Kirjoita päivämäärä (esim. 7 mai 1925, an II). ¦ Írd be a dátumot (pl. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Kirjoita, mitä tapahtui. ¦ Írd le, mi történt.
 QUESTION ¦ KYSYMYS ¦ KÉRDÉS
 CE QUE JE SAIS ¦ MITÄ TIEDÄN ¦ AMIT TUDOK
@@ -2768,7 +2768,7 @@ Lettre : champs gardés ¦ Kirje: kentät säilytetty ¦ Levél: megtartott mez�
 {n} séance(s) ¦ {n} istunto(a) ¦ {n} alkalom
 En cours depuis {t} ¦ Käynnissä {t} alkaen ¦ {t} óta folyamatban
 Démarrer ¦ Aloita ¦ Indítás
-1 h 30 ¦ 1 h 30 min ¦ 1 óra 30 perc
+1 h 30 ¦ 1 h 30 min ¦ 1 h 30
 Aucune séance notée. ¦ Ei kirjattuja istuntoja. ¦ Nincs jegyzett alkalom.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Ei henkilöitä: lisää kaksi tai useampi, niiden yhteydet lasketaan tietokannassa. ¦ Nincs személy: adj hozzá kettőt vagy többet, kapcsolataikat az adatbázis számolja ki.
 {n} pas ¦ {n} askel(ta) ¦ {n} lépés
@@ -3696,7 +3696,7 @@ Autres frais ¦ Muut kulut ¦ Egyéb költségek
 Par exemple 1,5 ¦ Esimerkiksi 1,5 ¦ Például 1,5
 Par exemple 12,50 ¦ Esimerkiksi 12,50 ¦ Például 12,50
 Séance du ¦ Istunto, päivä ¦ Ülés ekkor:
-Par exemple 1 h 30 ou 45 min ¦ Esimerkiksi 1 h 30 tai 45 min ¦ Például 1 óra 30 vagy 45 perc
+Par exemple 1 h 30 ou 45 min ¦ Esimerkiksi 1 h 30 tai 45 min ¦ Például 1 h 30 vagy 45 min
 Où (archives, site, registre) ¦ Missä (arkisto, verkkosivu, rekisteri) ¦ Hol (levéltár, weboldal, anyakönyv)
 Ce que j’ai cherché ¦ Mitä etsin ¦ Amit kerestem
 Pour la prochaine fois ¦ Seuraavaa kertaa varten ¦ Legközelebbre
@@ -3708,7 +3708,7 @@ Une cote ¦ Yksi signum ¦ Egy jelzet
 Une dépense ou du temps ¦ Yksi kulu tai aikaa ¦ Egy költség vagy idő
 Une séance ¦ Yksi istunto ¦ Egy ülés
 Une preuve contraire ¦ Yksi todiste vastaan ¦ Egy ellenbizonyíték
-Une durée, par exemple 1 h 30 ou 45 min ¦ Kesto, esimerkiksi 1 h 30 tai 45 min ¦ Egy időtartam, például 1 óra 30 vagy 45 perc
+Une durée, par exemple 1 h 30 ou 45 min ¦ Kesto, esimerkiksi 1 h 30 tai 45 min ¦ Egy időtartam, például 1 h 30 vagy 45 min
 Écris des heures ou un montant. ¦ Kirjoita tunnit tai summa. ¦ Írj be órákat vagy összeget.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Ei vaiheita: kirjaa jo tekemäsi, päivämäärä ja tulos mukaan. ¦ Nincs lépés: jegyezd fel, amit már megtettél, dátummal és eredménnyel.
 {n} étape(s) · {f} avec un résultat ¦ {n} vaihe(ta) · {f} tuloksella ¦ {n} lépés · {f} eredménnyel

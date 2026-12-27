@@ -459,3 +459,5 @@ Données publiques, mention obligatoire ¦ Julkista dataa, lähde mainittava ¦ 
 il faisait {temps} ¦ sää oli {temps} ¦ {temps} volt
 vivant au recensement de {years} ¦ elossa vuoden {years} väestönlaskennassa ¦ élt a népszámláláskor: {years}
 vivante au recensement de {years} ¦ elossa vuoden {years} väestönlaskennassa ¦ élt a népszámláláskor: {years}
+exemples : {x} ¦ esimerkkejä: {x} ¦ példák: {x}
+(trop long : ramené à {x}, le maximum) ¦ (liian pitkä: laskettu {x}:een, enimmäismäärä) ¦ (túl hosszú: a maximum {x})

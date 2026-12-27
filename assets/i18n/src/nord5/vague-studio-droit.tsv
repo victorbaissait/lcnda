@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Nijedna osoba s tim podacima. ¦ Nob
 Aucune date avec un mois. ¦ Nijedan datum s mjesecom. ¦ Noben datum z mesecem.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Jedan redak po skupini osoba: 1. os, 2. os (i 3. ako želiš), koliko. ¦ Ena vrstica na skupino oseb: 1. os, 2. os (in 3., če želiš), koliko.
 Porteur d’eau ¦ Nosač vode ¦ Nosač vode
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Jedan redak po činjenici: njezin naziv i datum kako je napisan („oko 1750.”, „prije 1802.”, „između 1750. i 1760.”). ¦ Ena vrstica na dejstvo: njegovo ime in datum, kot je zapisan (»okoli 1750«, »pred 1802«, »med 1750 in 1760«).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Jedan redak po činjenici: njezin naziv i datum kako je napisan („vers 1750”, „avant 1802”, „entre 1750 et 1760”). ¦ Ena vrstica na dejstvo: njegovo ime in datum, kot je zapisan (»vers 1750«, »avant 1802«, »entre 1750 et 1760«).
 12 février 1745 ¦ 12. veljače 1745. ¦ 12. februar 1745
 mariée en 1745 ¦ udana 1745. ¦ poročena leta 1745
 entre 1750 et 1756 ¦ između 1750. i 1756. ¦ med 1750 in 1756
@@ -483,7 +483,7 @@ Le 3e axe ¦ 3. os ¦ 3. os
 Opacité des bandes ¦ Neprozirnost traka ¦ Neprosojnost trakov
 Écart entre catégories ¦ Razmak između kategorija ¦ Razmik med kategorijami
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Nesigurni datumi (s odstupanjem: oko, prije, između…) ¦ Negotovi datumi (z odstopanjem: okoli, pred, med …)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datumi kako su zapisani: „oko 1750.” postaje odstupanje, „prije 1802.” strelica prema prošlosti. ¦ Datumi, kot so zapisani: »okoli 1750« postane odstopanje, »pred 1802« puščica v preteklost.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Datumi kako su zapisani: „vers 1750” postaje odstupanje, „avant 1802” strelica prema prošlosti. ¦ Datumi, kot so zapisani: »vers 1750« postane odstopanje, »avant 1802« puščica v preteklost.
 Les faits ¦ Činjenice ¦ Dejstva
 Date (comme écrite) ¦ Datum (kako je zapisan) ¦ Datum (kot je zapisan)
 Dessin de la marge ¦ Prikaz odstupanja ¦ Prikaz odstopanja

@@ -483,7 +483,7 @@ caption ¦ chú thích ¦ caption
 quote ¦ trích dẫn ¦ quote
 number ¦ số ¦ number
 Page retirée de l’ensemble ¦ Trang đã bỏ khỏi bộ ¦ Halaman dikeluarkan dari kumpulan
-1er vendémiaire an I ¦ 1 vendémiaire năm I ¦ 1 vendémiaire tahun I
+1er vendémiaire an I ¦ 1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Biến thành báo cáo ¦ Jadikan laporan
 ✓ Compris : {nm} ¦ ✓ Đã hiểu: {nm} ¦ ✓ Mengerti: {nm}
 Texte français ¦ Văn bản tiếng Pháp ¦ Teks Prancis
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Tạo những hồ sơ còn thiếu ¦ Buat yang b
 Ne rien relier ¦ Không liên kết gì ¦ Jangan tautkan apa pun
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Hồ sơ được tạo sẽ nhận giấy tờ (rửa tội, sinh, mất); hồ sơ đã có thì không bao giờ bị sửa đổi, chỉ được liên kết với bảng trích lục (và với gia đình của nó nếu bạn cũng liên kết cha mẹ của nó). ¦ Profil yang dibuat menerima akta (baptis, kelahiran, kematian); profil yang sudah ada tidak pernah diubah, hanya ditautkan ke indeks (dan ke keluarganya jika kamu juga menautkan orang tuanya).
 Importer un tableau de personnes ¦ Nhập một bảng người ¦ Impor tabel orang
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Mỗi dòng một người: tên, họ, giới tính, ngày (như trong giấy tờ: “7 tháng 5 năm 1925”, “khoảng 1784”), địa điểm, nghề nghiệp, và các liên kết — cha, mẹ, vợ/chồng — theo số dòng, theo tên hoặc theo số Sosa. ¦ Satu baris per orang: nama depan, nama keluarga, jenis kelamin, tanggal (seperti di akta: “7 Mei 1925”, “sekitar 1784”), tempat, pekerjaan, dan tautan — ayah, ibu, pasangan — dengan nomor baris, dengan nama, atau dengan nomor Sosa.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Mỗi dòng một người: tên, họ, giới tính, ngày (như trong giấy tờ: “7 mai 1925”, “vers 1784”), địa điểm, nghề nghiệp, và các liên kết — cha, mẹ, vợ/chồng — theo số dòng, theo tên hoặc theo số Sosa. ¦ Satu baris per orang: nama depan, nama keluarga, jenis kelamin, tanggal (seperti di akta: “7 mai 1925”, “vers 1784”), tempat, pekerjaan, dan tautan — ayah, ibu, pasangan — dengan nomor baris, dengan nama, atau dengan nomor Sosa.
 aucune ligne sous les titres des colonnes ¦ không có dòng nào dưới tiêu đề cột ¦ tidak ada baris di bawah judul kolom
 Liens (père, mère, conjoint) ¦ Liên kết (cha, mẹ, vợ/chồng) ¦ Tautan (ayah, ibu, pasangan)
 par le n° de la ligne, sinon par le nom ¦ theo số dòng, nếu không thì theo tên ¦ dengan nomor baris, jika tidak dengan nama
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ chỉ tổ tiên của tôi (dòng Sos
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Thêm điều kiện khác (nghề nghiệp, địa điểm và km, kết hôn, số con, tuổi thọ, ly hôn, hành trình…) ¦ ＋ Tambah kondisi lain (pekerjaan, tempat dan km, pernikahan, jumlah anak, umur, perceraian, perjalanan…)
 Personnes nées en Bretagne ¦ Những người sinh ở Bretagne ¦ Orang yang lahir di Bretagne
 de ce que j’écris ici ¦ từ những gì tôi viết ở đây ¦ dari yang kutulis di sini
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Ngày tự do (“12 tháng 3 năm 1943”, “khoảng 1850”…); với ngày đầy đủ, ứng dụng tính số ngày và khoảng thời gian. Địa điểm chọn trong danh sách sẽ được đặt trên bản đồ. ¦ Tanggal bebas (“12 Maret 1943”, “sekitar 1850”…); dengan tanggal lengkap, aplikasi menghitung hari dan durasi. Tempat yang dipilih dari daftar akan ditempatkan di peta.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Ngày tự do (“12 mars 1943”, “vers 1850”…); với ngày đầy đủ, ứng dụng tính số ngày và khoảng thời gian. Địa điểm chọn trong danh sách sẽ được đặt trên bản đồ. ¦ Tanggal bebas (“12 mars 1943”, “vers 1850”…); dengan tanggal lengkap, aplikasi menghitung hari dan durasi. Tempat yang dipilih dari daftar akan ditempatkan di peta.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Nội dung vẫn là của ứng dụng (và các cài đặt của nó qua bút chì ✎ trên bảng điều khiển); tiêu đề, biểu tượng, màu và văn bản của bạn được thêm vào. ¦ Isinya tetap isi aplikasi (dan pengaturannya lewat pensil ✎ di papan); judul, ikon, warna, dan teksmu ditambahkan.
 Retirer cette partie ¦ Gỡ phần này ¦ Hapus bagian ini
 🧱 en widget sur le tableau de bord ¦ 🧱 như widget trên bảng điều khiển ¦ 🧱 sebagai widget di papan
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Chọn một ngày trong đờ
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Hãy ghi một ngày mà hồ sơ cho phép bạn kể lại. ¦ Tulis tanggal yang bisa diceritakan oleh profil ini.
 Fiche confidentielle : le récit ne sort pas ¦ Hồ sơ bảo mật: câu chuyện không được rời khỏi đây. ¦ Profil rahasia: cerita tidak keluar.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Hãy ghi một ngày (ví dụ: 7 tháng 5 năm 1925, khoảng năm 1784, 12 tháng Nhiệt Nguyệt năm II). ¦ Tulis tanggal (contoh: 7 Mei 1925, sekitar 1784, 12 Thermidor tahun II).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Hãy ghi một ngày (ví dụ: 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Tulis tanggal (contoh: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Hồ sơ nghề nghiệp chưa được tải. ¦ Profil profesi belum dimuat.
 Récit copié : colle-le où tu veux. ¦ Đã sao chép câu chuyện: hãy dán vào nơi bạn muốn. ¦ Cerita disalin: tempelkan di mana saja kamu mau.
 Dans la mise en page (un nouveau livre) ¦ Trong bố cục trang (một cuốn sách mới) ¦ Dalam tata letak (buku baru)

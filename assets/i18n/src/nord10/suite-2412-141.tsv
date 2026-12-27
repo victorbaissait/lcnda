@@ -1500,7 +1500,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Çfarë thotë skedari sot ¦ Dak li jgħid il-fajl illum
 Date de prise ¦ Data e marrjes ¦ Data tat-teħid
 Position GPS ¦ Pozicioni GPS ¦ Pożizzjoni GPS
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 korrik 1954 10:30, maj 1954, 1954… ¦ 14 ta’ Lulju 1954 10:30, Mejju 1954, 1954…
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Pa koordinata, shkruhen vetëm emri i komunës dhe vendi. ¦ Mingħajr koordinati, jinkitbu biss l-isem tal-komun u l-pajjiż.
 vivant ou confidentiel ¦ i gjallë ose konfidencial ¦ ħaj jew kunfidenzjali
 Aucune personne reliée à ce média. ¦ Asnjë person i lidhur me këtë media. ¦ Ebda persuna marbuta ma’ dan il-midja.
@@ -1513,7 +1513,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Shkruaj në skedar ¦ Ikteb fil-fajl
 date non comprise ¦ data nuk u kuptua ¦ data mhux mifhuma
 incomplète : seulement en XMP et IPTC ¦ e paplotë: vetëm në XMP dhe IPTC ¦ mhux kompluta: biss f’XMP u IPTC
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Data nuk u kuptua: shkruaj p.sh. «14 korrik 1954», «1954-07-14 10:30» ose «1954». ¦ Data mhux mifhuma: ikteb pereżempju “14 ta’ Lulju 1954”, “1954-07-14 10:30” jew “1954”.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Data nuk u kuptua: shkruaj p.sh. «14 juillet 1954», «1954-07-14 10:30» ose «1954». ¦ Data mhux mifhuma: ikteb pereżempju “14 juillet 1954”, “1954-07-14 10:30” jew “1954”.
 Date non comprise. ¦ Data nuk u kuptua. ¦ Data mhux mifhuma.
 Coche au moins une information à écrire. ¦ Shëno të paktën një informacion për t’u shkruar. ¦ Immarka mill-inqas informazzjoni waħda biex tinkiteb.
 Infos écrites dans le fichier ¦ Informacioni u shkrua në skedar ¦ Informazzjoni miktuba fil-fajl

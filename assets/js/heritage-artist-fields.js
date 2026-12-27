@@ -25,7 +25,8 @@
     T.longtext = {label: 'Texte long', badge: '¶', tile: '¶ Texte long', wide: true, edit: (f, v) => `<textarea class="ar-in" data-v rows="${Number(f.rows) || 4}">${esc(v ?? '')}</textarea>`, get: val, read: (f, v) => `<div class="ar-long">${nl2br(v)}</div>`, text: (f, v) => String(v)};
     T.number = {label: 'Nombre', badge: '123', tile: '123 Nombre', edit: (f, v) => inp(v, `inputmode="decimal" autocomplete="off"${f.unit ? ` data-unit="${esc(f.unit)}"` : ''}`), get: el => val(el).trim(), // K17 : l'unité dans la case ; texte : la virgule française reste (« 46,5 »)
         read: (f, v) => `${esc(String(v).replace('.', ','))}${f.unit ? ` ${esc(f.unit)}` : ''}`, text: (f, v) => `${String(v).replace('.', ',')}${f.unit ? ` ${f.unit}` : ''}`};
-    T.date = {label: 'Date', badge: '📅', tile: '📅 Date', edit: (f, v) => inp(v, `data-ui-date placeholder="${esc(f.ph || '7 mai 1925, vers 1784, mars 1958…')}"`), get: val, read: (f, v) => esc(v), text: (f, v) => String(v)};
+    const dateOff = ph => (/\d/.test(ph || '') ? ' data-i18n-off' : ''); // un exemple de date à taper reste en français (l’app ne lit que le français) ; « vide = en cours » se traduit
+    T.date = {label: 'Date', badge: '📅', tile: '📅 Date', edit: (f, v) => { const ph = f.ph || '7 mai 1925, vers 1784, mars 1958…'; return inp(v, `data-ui-date${dateOff(ph)} placeholder="${esc(ph)}"`); }, get: val, read: (f, v) => esc(v), text: (f, v) => String(v)};
     const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
     // le lien « ↗ » de l'app ; sans le kit (calcul seul, Node) : le même lien sûr, à part (u vient de safeUrl)
     const extLink = (u, name, o = {}) => window.LCNDA_UI?.extLink ? window.LCNDA_UI.extLink(u, name, o)
@@ -120,7 +121,7 @@
         if (t === 'person' || t === 'place' || t === 'item') return `<span class="ar-pk" data-c="${esc(c.key)}" data-ct="${t}" ${t === 'item' ? `data-art-create="${esc((c.kinds || [])[0] || '')}"` : ''}>${pk({kind: t === 'item' ? 'artwork' : t, allowFree: c.free !== false, allowCreate: t !== 'item' || !!(c.kinds || []).length, value: pkVal(v, t === 'item' ? 'artwork' : t), filter: t === 'item' ? {art_kind: (c.kinds || []).join(',')} : undefined})}</span>`;
         if (t === 'longtext') return `<textarea class="ar-in" data-c="${esc(c.key)}" rows="2" placeholder="${esc(c.label)}">${esc(v ?? '')}</textarea>`;
         if (t === 'bool') return `<label class="checkbox-line"><input type="checkbox" data-c="${esc(c.key)}" ${v ? 'checked' : ''}> ${esc(c.label)}</label>`;
-        return `<input class="ar-in" data-c="${esc(c.key)}" value="${esc(v ?? '')}" placeholder="${esc(c.ph || c.label)}" ${['number', 'money'].includes(t) ? 'inputmode="decimal"' : ''} ${t === 'date' ? 'data-ui-date="nocal"' : ''}>`; };
+        return `<input class="ar-in" data-c="${esc(c.key)}" value="${esc(v ?? '')}" placeholder="${esc(c.ph || c.label)}" ${['number', 'money'].includes(t) ? 'inputmode="decimal"' : ''} ${t === 'date' ? `data-ui-date="nocal"${dateOff(c.ph)}` : ''}>`; };
     const cellGet = (cell, c) => { const t = c.type || 'text'; if (ART.cellTypes?.[t]) return ART.cellTypes[t].get(cell, c); if (t === 'person' || t === 'place' || t === 'item') return fromItem(pkItems(cell)[0], t === 'item' ? 'artwork' : t); if (t === 'bool') return !!cell.checked; return (cell.value ?? '').trim(); };
     const cellRead = (c, v, ctx) => { const t = c.type || 'text'; if (v == null || v === '') return ''; if (ART.cellTypes?.[t]) return ART.cellTypes[t].read(c, v, ctx);
         if (t === 'person') return U.personChip(v, '', ctx); if (t === 'place') return U.placeChip(v); if (t === 'item') return U.refChip(v, (c.kinds || []).length === 1 ? ART.defs[c.kinds[0]]?.icon : '');

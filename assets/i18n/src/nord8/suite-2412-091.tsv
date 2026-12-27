@@ -531,7 +531,7 @@ change tout ce qui suit le motif ¦ desenden sonra gelen her şeyi değiştirir
 la première question vraie gagne ¦ ilk doğru soru kazanır
 la première valeur non vide ¦ boş olmayan ilk değer
 x est l’une des valeurs ¦ x, değerlerden biridir
-lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ bir tarih okur (12/05/1820, 12 Mayıs 1820, 1820-05-12); gün bilinmiyorsa YYYY-AA ya da YYYY tutulur
+lit une date (12/05/1820, 12 mai 1820, 1820-05-12) ; sans jour connu, garde AAAA-MM ou AAAA ¦ bir tarih okur (12/05/1820, 12 mai 1820, 1820-05-12); gün bilinmiyorsa YYYY-AA ya da YYYY tutulur
 le jour du mois ¦ ayın günü
 le mois, de 1 à 12 ¦ ay, 1 ile 12 arası
 l’année de la date ¦ tarihin yılı

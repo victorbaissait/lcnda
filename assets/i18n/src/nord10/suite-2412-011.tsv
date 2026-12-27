@@ -1171,8 +1171,8 @@ Oublier ¦ Harro ¦ Ħassar
 environ {y} ans ¦ rreth {y} vjet ¦ madwar {y} snin
 {y} ans, {m} mois, {d} jours ¦ {y} vjet, {m} muaj, {d} ditë ¦ {y} snin, {m} xhur, {d} ijiem
 Âge rapide ¦ Mosha e shpejtë ¦ Età malajr
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Mosha e shpejtë: midis dy datave («rreth 1870» përfshirë) ¦ Età malajr: bejn żewġ dati (“madwar 1870” inkluż)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formatet: 12/03/1872, 1872-03-12, 1872, rreth 1870. ¦ Formati: 12/03/1872, 1872-03-12, 1872, madwar 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Mosha e shpejtë: midis dy datave («vers 1870» përfshirë) ¦ Età malajr: bejn żewġ dati (“vers 1870” inkluż)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formatet: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formati: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Zmadhuesi i ekranit ¦ Lenti tal-iskrin
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Zmadhues: zmadho atë që është nën miun (Esc për të dalë) ¦ Lenti: kabbar dak li hu taħt il-mouse (Esc biex toħroġ)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Për të lexuar një akt ose një datë të vogël. Esc për të dalë. ¦ Biex taqra att jew data żgħira. Esc biex toħroġ.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ Me datën (ku dhe kur) ¦ Bid-data (fejn u meta)
 Le lieu seul ¦ Vetëm vendi ¦ Il-post biss
 Le lieu et la date ¦ Vendi dhe data ¦ Il-post u d-data
 Sorte de date ¦ Lloji i datës ¦ Tip ta’ data
-Une date (12 mai 1885, vers 1850…) ¦ Një datë (12 maj 1885, rreth 1850…) ¦ Data (12 ta’ Mejju 1885, madwar 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Një datë (12 mai 1885, vers 1850…) ¦ Data (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Vite ose një shekull (1750–1780, XVIII) ¦ Snin jew seklu (1750–1780, XVIII)
 Un autre calendrier, converti (républicain, julien) ¦ Një kalendar tjetër, i konvertuar (republikan, julian) ¦ Kalendarju ieħor, konvertit (repubblikan, ġuljan)
 Comment les ajouter ? ¦ Si shtohen? ¦ Kif jiżdiedu?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Vendosur vetë në hartë, m
 Médias et fichiers ¦ Media dhe skedarë ¦ Midja u fajls
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Foto, video, zëra, PDF, fletëllogaritëse: për t’u shtuar, për t’u zgjedhur në aplikacion ose të regjistruara me mikrofon ¦ Ritratti, vidjows, ħsejjes, PDF, folji tal-kalkolu: iddaħħal, tagħżel fl-app jew tirrekordja bil-mikrofonu
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Një tregim, një transkriptim, kujtime… të thjeshta ose të formatuara ¦ Storja, traskrizzjoni, memorji… sempliċi jew iffurmattjat
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 maj 1885, rreth 1850, shekulli XVIII, 12 Brumaire vit III… ¦ 12 ta’ Mejju 1885, madwar 1850, is-seklu XVIII, 12 Brumaire Sena III…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Një faqe arkivi, një artikull, një identifikues në një faqe tjetër… ¦ Paġna ta’ arkivju, artikolu, identifikatur f’sit ieħor…
 Un site de généalogie, un catalogue… ¦ Një faqe gjenealogjie, një katalog… ¦ Sit tal-ġenealoġija, katalgu…
 Adresse avec l’identifiant ¦ Adresë me identifikuesin ¦ Indirizz bl-identifikatur
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ është e shënuar (ose «Po») ¦ hija mmarkata (j
 ne vaut pas ¦ nuk është ¦ mhijiex
 jusqu’au {b} ¦ deri më {b} ¦ sal-{b}
 Montrer la durée ¦ Shfaq kohëzgjatjen ¦ Uri t-tul taż-żmien
-3 août 1914 ¦ 3 gusht 1914 ¦ 3 ta’ Awwissu 1914
-11 novembre 1918 ¦ 11 nëntor 1918 ¦ 11 ta’ Novembru 1918
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ shekulli {c} ({a}–{b}) ¦ {c} seklu ({a}–{b})
 à partir de {a} ¦ nga {a} ¦ minn {a} ’l quddiem
 ou un siècle ¦ ose një shekull ¦ jew seklu
-écris une date du calendrier républicain (12 brumaire an III) ¦ shkruaj një datë të kalendarit republikan (12 Brumaire Viti III) ¦ ikteb data tal-kalendarju Repubblikan (12 Brumaire Sena III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ shkruaj ditën, muajin dhe vitin (12/03/1582, 12 mars 1582) ¦ ikteb il-jum, ix-xahar u s-sena (12/03/1582, 12 ta’ Marzu 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ shkruaj një datë të kalendarit republikan (12 brumaire an III) ¦ ikteb data tal-kalendarju Repubblikan (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ shkruaj ditën, muajin dhe vitin (12/03/1582, 12 mars 1582) ¦ ikteb il-jum, ix-xahar u s-sena (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ konvertuesi i kalendarëve nuk është ngarkuar ¦ il-konvertitur tal-kalendarji mhux mgħobbi
 Calendrier proposé ¦ Kalendari i propozuar ¦ Kalendarju propost
-12 brumaire an III ¦ 12 Brumaire Viti III ¦ 12 Brumaire Sena III
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Viti i shumës ¦ Sena tal-ammont
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Periudha nga… deri më… ¦ Perjodu mill-… sal-…
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Nga 3 gusht 1914 deri më 11 nëntor 1918: kohëzgjatja llogaritet vetvetiu ¦ Mill-3 ta’ Awwissu 1914 sal-11 ta’ Novembru 1918: it-tul ż-żmien jinħodem waħdu
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Një orë: lindja në 14:30, takimi… ¦ Ħin: twelid fl-14:30, appuntament…
 Années ou siècle ¦ Vite ose shekull ¦ Snin jew seklu
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Midis 1750 dhe 1780, ose «Shekulli XVIII» ¦ Bejn 1750 u 1780, jew “Is-seklu 18”
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Midis 1750 dhe 1780, ose «XVIIIe siècle» ¦ Bejn 1750 u 1780, jew “XVIIIe siècle”
 Date d’un autre calendrier ¦ Datë e një kalendari tjetër ¦ Data ta’ kalendarju ieħor
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikan (12 Brumaire Viti III) ose Julian, konvertohet vetvetiu në datën e sotme ¦ Repubblikan (12 Brumaire Sena III) jew Ġuljan, jinbidel waħdu f’data tal-lum
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikan (12 brumaire an III) ose Julian, konvertohet vetvetiu në datën e sotme ¦ Repubblikan (12 brumaire an III) jew Ġuljan, jinbidel waħdu f’data tal-lum
 Montant ancien ¦ Shumë e vjetër parash ¦ Ammont ta’ flus qadim
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livres 10 sous, 300 franga… dhe sa do të vlejë sot ¦ 12 livres 10 sous, 300 franki… u x’kien jiswa llum
 Mesure ancienne ¦ Masë e vjetër ¦ Kejl qadim
@@ -1555,7 +1555,7 @@ Texte court ¦ Tekst i shkurtër ¦ Test qasir
 Texte long ¦ Tekst i gjatë ¦ Test twil
 Un nom, une cote, un titre… ¦ Një emër, një shenjë arkivore, një titull… ¦ Isem, referenza, titlu…
 Un récit, une transcription, des souvenirs… ¦ Një rrëfim, një transkriptim, kujtime… ¦ Rakkont, traskrizzjoni, tifkiriet…
-12 mai 1885, vers 1850… ¦ 12 maj 1885, rreth vitit 1850… ¦ 12 ta’ Mejju 1885, madwar 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Një shumë, një sipërfaqe, një numër fëmijësh… ¦ Ammont, erja, għadd ta’ tfal…
 # champs-plus-2
 une fiche de la base ¦ një kartelë e bazës së të dhënave ¦ skeda mid-database
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ rreth {y} ({a} ose {b}) ¦ madwar {y} ({a} jew {b})
 {age} le {d} ¦ {age} më {d} ¦ {age} fi {d}
 naissance déduite : {b} ¦ lindja e nxjerrë: {b} ¦ twelid deduċit: {b}
 À la date du (acte, recensement, décès…) ¦ Në datën e (aktit, regjistrimit, vdekjes…) ¦ Fid-data ta’ (att, ċensiment, mewt…)
-12 mai 1885 ¦ 12 maj 1885 ¦ 12 ta’ Mejju 1885
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ më i gjati: {n} cM ¦ l-itwal: {n} cM
 avec {n} ¦ me {n} ¦ b’{n}
 parenté probable : {r} ¦ lidhja e mundshme: {r} ¦ relazzjoni probabbli: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Fushat e numëruara (asnjë e shën
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Për një datë dhe një vend: moti, ç’po ndodhte në botë, hëna, festat, popullsia, sipas të dhënave të app ¦ Għal data u post: it-temp, dak li kien qed jiġri fid-dinja, il-qamar, il-festi, il-popolazzjoni, skont id-dejta tal-app
 Ce qui est montré ¦ Ç’shfaqet ¦ Dak li jintwera
 Le lieu est placé sur la carte à l’enregistrement. ¦ Vendi vendoset në hartë kur ruhet. ¦ Il-post jitqiegħed fuq il-mappa meta jiġi salvat.
-Écris une date (12 mai 1885). ¦ Shkruaj një datë (12 maj 1885). ¦ Ikteb data (12 ta’ Mejju 1885).
+Écris une date (12 mai 1885). ¦ Shkruaj një datë (12 mai 1885). ¦ Ikteb data (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Moti i dikurshëm: nuk është instaluar në app. ¦ It-temp ta’ dak iż-żmien: mhux installat fl-app.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Duhen dita e saktë dhe një vend i vendosur në hartë. ¦ Hemm bżonn il-jum eżatt u post imqiegħed fuq il-mappa.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Moti i dikurshëm: të dhënat nuk janë instaluar (Cilësimet → 🌦 Moti i dikurshëm). ¦ Temp ta’ dak iż-żmien: id-dejta mhux installata (Issettjar → 🌦 Temp ta’ dak iż-żmien).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Prano një festë («dita pas Shën Martinit 1750», «Pashkët 1802»): data e vërtetë llogaritet ¦ 🎉 Aċċetta festa (“l-għada ta’ San Martin 1750”, “Għid 1802”): id-data reali tiġi kkalkulata
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Numrat romakë («XIV maj MDCCL»): kuptohen kur shkruhen dhe shfaqen ¦ 🔢 Numri Rumani (“XIV Mejju MDCCL”): jinftiehmu meta jinkitbu u jintwerew
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Numrat romakë: «XIV» kuptohet kur shkruhet, shfaqet si «XIV (14)» ¦ 🔢 Numri Rumani: “XIV” jinftiehem meta jinkiteb, jintwera bħala “XIV (14)”
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Kuptimi i shprehjeve të vjetra («3 orë pas dreke», «në Angelus», «në mesnatë»): shkruhen siç janë, ora plotësohet vetvetiu ¦ 🔔 Nifhmu espressjonijiet antiki (“3 ta’ wara nofsinhar”, “fl-Angelus”, “f’nofsillejl”): miktuba kif inhuma, il-ħin jimtela waħdu
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Kuptimi i shprehjeve të vjetra («3 heures de relevée», «à l’Angélus», «à minuit»): shkruhen siç janë, ora plotësohet vetvetiu ¦ 🔔 Nifhmu espressjonijiet antiki (“3 heures de relevée”, “à l’Angélus”, “à minuit”): miktuba kif inhuma, il-ħin jimtela waħdu
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Një ekstrakt nga një video ose tingull: fillimi dhe fundi, shkruar në «Plotëso» (skedari mbetet i plotë) ¦ ✂ Estratt minn vidjo jew leħen: bidu u tmiem, miktuba f’“Imla” (il-fajl jibqa’ sħiħ)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 breza: 8 «kuadrantë» (stërgjyshërit) ¦ 🌳 4 ġenerazzjonijiet: it-8 “kwartieri” (il-bużnanniet)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Plotësia e paraardhjes së tij (sipas brezit) ¦ 🧩 Kompletezza tad-dixxendenza tiegħu (skont il-ġenerazzjoni)
@@ -3402,7 +3402,7 @@ Je lis {i} sur {n}… ¦ Lexoj {i} nga {n}… ¦ Naqra {i} minn {n}…
 du ¦ nga ¦ mill-
 Rien trouvé pour ces critères. ¦ Asgjë nuk u gjet për këto kritere. ¦ Ebda ħaġa ma nstabet għal dawn il-kriterji.
 Dis ce qu’il te faut : ¦ Thuaj çfarë të duhet: ¦ Għid x'tixtieq:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ p.sh. vdekjet në Tulle nga 1 deri më 30 qershor 1980 · kalatë 4 km larg Brive-s ¦ eż. il-mwiet f'Tulle mill-1 sat-30 ta' Ġunju 1980 · il-kastelli f'4 km minn Brive
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ p.sh. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ eż. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Nuk e kuptova cilën listë: zgjidhe më poshtë. ¦ Ma fhimtx liema lista: agħżilha hawn taħt.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Vendos rreshtat e gjetur (me kriteret dhe burimin e tyre) në shportë, ose në një hetim, Punishten… ¦ Poġġi r-ringieli misjuba (bil-kriterji u s-sors tagħhom) fil-basket, jew f'investigazzjoni, l-Atelier…
 Tout prendre ¦ Merr gjithçka ¦ Ħu kollox

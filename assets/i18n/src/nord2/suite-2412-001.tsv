@@ -155,7 +155,7 @@ Titre, qualité, fonction ¦ Titul, postavenie, úrad ¦ Tittel, rang, embete
 # champs-plus-c
 vers 1910 ¦ okolo roku 1910 ¦ rundt 1910
 # champs-plus-i
-3 heures de relevée ¦ 3 hodiny popoludní ¦ 3 om ettermiddagen
+3 heures de relevée ¦ 3 heures de relevée ¦ 3 heures de relevée
 fin ¦ koniec ¦ slutt
 Complétude ¦ Úplnosť ¦ Fullstendighet
 # champs-toutfaits
@@ -442,8 +442,8 @@ Serveur de mon réseau ¦ Server v mojej sieti ¦ Server på mitt nettverk
 Mes clés ¦ Moje kľúče ¦ Mine nøkler
 🔬 Lecture approfondie ¦ 🔬 Podrobné čítanie ¦ 🔬 Dybdelesning
 # idees36-a
-4 août 2027 ¦ 4. augusta 2027 ¦ 4. august 2027
-22 août 2027 ¦ 22. augusta 2027 ¦ 22. august 2027
+4 août 2027 ¦ 4 août 2027 ¦ 4 août 2027
+22 août 2027 ¦ 22 août 2027 ¦ 22 août 2027
 # idees36-b
 le ¦ dňa ¦ på
 # inattendues-2a
@@ -2653,7 +2653,7 @@ Descendre « {nm} » dans le menu ⋯ ¦ Posunúť „{nm}“ nižšie v ponuke 
 Barres d’actions : boutons affichés, menu ⋯ et son ordre ¦ Lišty akcií: zobrazené tlačidlá, ponuka ⋯ a jej poradie ¦ Handlingslinjer: viste knapper, ⋯-menyen og rekkefølgen
 Dossiers des Trésors ¦ Dossiers des Trésors ¦ Skattkammerets mapper
 # blocs-communs
-7 mai 1925, an II… ¦ 7. mája 1925, an II… ¦ 7. mai 1925, år II…
+7 mai 1925, an II… ¦ 7 mai 1925, an II… ¦ 7 mai 1925, an II…
 Je ne comprends pas cette date (exemples : 7 mai 1925, vers 1784, an II). ¦ Tomuto dátumu nerozumiem (príklady: 7 mai 1925, vers 1784, an II). ¦ Jeg forstår ikke denne datoen (eksempler: 7 mai 1925, vers 1784, an II).
 Un nombre, par exemple 12 ou 12,5 ¦ Číslo, napríklad 12 alebo 12,5 ¦ Et tall, for eksempel 12 eller 12,5
 Modifier la ligne ¦ Upraviť riadok ¦ Rediger linjen
@@ -2695,7 +2695,7 @@ Partie retirée ¦ Časť odstránená ¦ Del fjernet
 Partie renommée ¦ Časť premenovaná ¦ Del gitt nytt navn
 Partie déplacée ¦ Časť presunutá ¦ Del flyttet
 Question : {s} ¦ Otázka: {s} ¦ Spørsmål: {s}
-Écris la date (ex. 7 mai 1925, an II). ¦ Napíš dátum (napr. 7. mája 1925, an II). ¦ Skriv datoen (f.eks. 7. mai 1925, år II).
+Écris la date (ex. 7 mai 1925, an II). ¦ Napíš dátum (napr. 7 mai 1925, an II). ¦ Skriv datoen (f.eks. 7 mai 1925, an II).
 Écris ce qui s’est passé. ¦ Napíš, čo sa stalo. ¦ Skriv hva som skjedde.
 QUESTION ¦ OTÁZKA ¦ SPØRSMÅL
 CE QUE JE SAIS ¦ ČO VIEM ¦ HVA JEG VET
@@ -2774,7 +2774,7 @@ Lettre : champs gardés ¦ List: ponechané polia ¦ Brev: felt beholdt
 {n} séance(s) ¦ Sedení: {n} ¦ {n} økt(er)
 En cours depuis {t} ¦ Beží od {t} ¦ Pågår siden {t}
 Démarrer ¦ Spustiť ¦ Start
-1 h 30 ¦ 1 h 30 ¦ 1 t 30
+1 h 30 ¦ 1 h 30 ¦ 1 h 30
 Aucune séance notée. ¦ Žiadne zaznamenané sedenie. ¦ Ingen økt notert.
 Aucune personne : ajoute-en deux ou plus, leurs liens sont calculés dans la base. ¦ Žiadna osoba: pridaj aspoň dve, ich prepojenia sa vypočítajú v databáze. ¦ Ingen person: legg til to eller flere, koblingene beregnes av databasen.
 {n} pas ¦ {n} krokov ¦ {n} steg
@@ -3702,7 +3702,7 @@ Autres frais ¦ Ostatné výdavky ¦ Andre utgifter
 Par exemple 1,5 ¦ Napríklad 1,5 ¦ F.eks. 1,5
 Par exemple 12,50 ¦ Napríklad 12,50 ¦ F.eks. 12,50
 Séance du ¦ Sedenie z ¦ Økt av
-Par exemple 1 h 30 ou 45 min ¦ Napríklad 1 h 30 alebo 45 min ¦ F.eks. 1 t 30 eller 45 min
+Par exemple 1 h 30 ou 45 min ¦ Napríklad 1 h 30 alebo 45 min ¦ F.eks. 1 h 30 eller 45 min
 Où (archives, site, registre) ¦ Kde (archív, web, matrika) ¦ Hvor (arkiv, nettsted, bok)
 Ce que j’ai cherché ¦ Čo sa hľadalo ¦ Det jeg søkte etter
 Pour la prochaine fois ¦ Na budúci raz ¦ Til neste gang
@@ -3714,7 +3714,7 @@ Une cote ¦ Signatúra ¦ En arkivreferanse
 Une dépense ou du temps ¦ Výdavok alebo čas ¦ En utgift eller litt tid
 Une séance ¦ Sedenie ¦ En økt
 Une preuve contraire ¦ Protichodný dôkaz ¦ Et bevis mot
-Une durée, par exemple 1 h 30 ou 45 min ¦ Dĺžka, napríklad 1 h 30 alebo 45 min ¦ En varighet, f.eks. 1 t 30 eller 45 min
+Une durée, par exemple 1 h 30 ou 45 min ¦ Dĺžka, napríklad 1 h 30 alebo 45 min ¦ En varighet, f.eks. 1 h 30 eller 45 min
 Écris des heures ou un montant. ¦ Napíš hodiny alebo sumu. ¦ Skriv inn timer eller et beløp.
 Aucune étape : note ce que tu as déjà fait, avec la date et le résultat. ¦ Žiadny krok: zapíš, čo už bolo urobené, s dátumom a výsledkom. ¦ Ingen trinn: noter det du allerede har gjort, med dato og resultat.
 {n} étape(s) · {f} avec un résultat ¦ {n} krok(ov) · {f} s výsledkom ¦ Trinn: {n} · {f} med et resultat

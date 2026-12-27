@@ -459,3 +459,5 @@ Données publiques, mention obligatoire ¦ Dữ liệu công khai, bắt buộc 
 il faisait {temps} ¦ trời {temps} ¦ cuacanya {temps}
 vivant au recensement de {years} ¦ còn sống trong cuộc điều tra dân số năm {years} ¦ masih hidup dalam sensus {years}
 vivante au recensement de {years} ¦ còn sống trong cuộc điều tra dân số năm {years} ¦ masih hidup dalam sensus {years}
+exemples : {x} ¦ ví dụ: {x} ¦ contoh: {x}
+(trop long : ramené à {x}, le maximum) ¦ (quá dài: giảm xuống {x}, mức tối đa) ¦ (terlalu panjang: diturunkan ke {x}, maksimum)

@@ -3431,7 +3431,7 @@ Ta visite du {d} tombe pendant la fermeture du {a} au {b}. ¦ {d} tarihindeki zi
 Fermeture notée : elle apparaîtra sur le tableau de bord 3 semaines avant. ¦ Kapanış not edildi: 3 hafta önceden Kontrol Paneli’nde görünecek.
 Fermeture retirée. ¦ Kapanış kaldırıldı.
 Indique d’abord le centre d’archives. ¦ Önce arşiv merkezini gir.
-Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Kapalı olduğu günleri yaz, ör. “4 Ağustos 2027” ve “22 Ağustos 2027”.
+Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Kapalı olduğu günleri yaz, ör. “4 août 2027” ve “22 août 2027”.
 🕳 Années blanches ¦ 🕳 Boş yıllar
 Recensements {x} ¦ {x} nüfus sayımı
 Tirage au sort, classe {y} ¦ Kura, {y} tertibi
@@ -3455,7 +3455,7 @@ Les chapitres de la vie de {x} ¦ {x} hayatının bölümleri
 Chapitre de vie ¦ Hayat bölümü
 Nom du chapitre ¦ Bölüm adı
 Les années à Lyon, Le service militaire, Le veuvage… ¦ Lyon yılları, Askerlik, Dul kalma…
-1858, vers 1860… ¦ 1858, yaklaşık 1860…
+1858, vers 1860… ¦ 1858, vers 1860…
 Le chapitre est repris dans la 📖 Biographie de la fiche, et donc dans les livres. ¦ Bölüm, kartın 📖 Biyografisinde yeniden kullanılır ve böylece kitaplara da girer.
 ＋ Ajouter le chapitre ¦ ＋ Bölüm ekle
 Chapitre enregistré. ¦ Bölüm kaydedildi.

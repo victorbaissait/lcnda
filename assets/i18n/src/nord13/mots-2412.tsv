@@ -459,3 +459,5 @@ Données publiques, mention obligatoire ¦ Δημόσια δεδομένα, υπ
 il faisait {temps} ¦ ήταν {temps} ¦ беше {temps}
 vivant au recensement de {years} ¦ ζωντανός στην απογραφή του {years} ¦ жив при преброяването от {years}
 vivante au recensement de {years} ¦ ζωντανή στην απογραφή του {years} ¦ жива при преброяването от {years}
+exemples : {x} ¦ παραδείγματα: {x} ¦ примери: {x}
+(trop long : ramené à {x}, le maximum) ¦ (πολύ μεγάλο: μειώθηκε σε {x}, το μέγιστο) ¦ (твърде дълго: намалено до {x}, максимумът)

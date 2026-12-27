@@ -635,7 +635,7 @@ Du premier au dernier ¦ Από την πρώτη έως την τελευταί
 ÂGES ET DURÉES ¦ ΗΛΙΚΙΕΣ ΚΑΙ ΔΙΑΡΚΕΙΕΣ ¦ ВЪЗРАСТИ И ПРОДЪЛЖИТЕЛНОСТИ
 Modifier la date ¦ Επεξεργασία ημερομηνίας ¦ Редактирай датата
 Ex. mariage, départ au service, achat de la maison ¦ Π.χ. γάμος, αναχώρηση για στρατό, αγορά του σπιτιού ¦ Напр. сватба, заминаване за казарма, покупка на къщата
-7 mai 1925, vers 1850, an II… ¦ 7 Μαΐου 1925, περίπου 1850, έτος II… ¦ 7 май 1925, около 1850, II г. …
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Ένα άτομο (προαιρετικό) ¦ Един човек (по избор)
 Écris ce qui s’est passé, ou la date. ¦ Γράψε τι συνέβη, ή την ημερομηνία. ¦ Напиши какво се е случило или датата.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Κενό: λαμβάνεται από την καρτέλα του ατόμου (γέννηση), αν υπάρχει εκεί. ¦ Празно: взето от картона на човека (раждане), ако е там.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Η ηλικία
 on voit l’âge sans calculer ¦ βλέπεις την ηλικία χωρίς υπολογισμό ¦ виждаш възрастта без изчисление
 plus long ; « environ » quand une date est incomplète ¦ μακρύτερο· «περίπου» όταν μια ημερομηνία είναι ελλιπής ¦ по-дълго; „около“, когато датата е непълна
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Επαναστατικό ημερολόγιο: μια ημερομηνία που καταχωρίζεται έτσι («22 ventôse an IX») κρατά τη γραφή της, με το ισοδύναμό της δίπλα στην καρτέλα. ¦ Републиканският календар: дата, въведена така („22 ventôse an IX“), запазва картона си, с еквивалента до нея на картона.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Η ημερομηνία αποθηκεύεται όπως την πληκτρολόγησες («vers 1890», «avant 1702»): αλλάζει μόνο η εμφάνιση. Μια ελλιπής ημερομηνία μένει ελλιπής. ¦ Датата се запазва точно както е въведена („около 1890“, „преди 1702“): променя се само показването. Непълната дата остава непълна.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Η ημερομηνία αποθηκεύεται όπως την πληκτρολόγησες («vers 1890», «avant 1702»): αλλάζει μόνο η εμφάνιση. Μια ελλιπής ημερομηνία μένει ελλιπής. ¦ Датата се запазва точно както е въведена („vers 1890“, „avant 1702“): променя се само показването. Непълната дата остава непълна.
 Noms : {what} ¦ Ονόματα: {what} ¦ Имена: {what}
 Dates : {what} ¦ Ημερομηνίες: {what} ¦ Дати: {what}
 Nom de famille comme écrit ¦ Επώνυμο όπως γράφεται ¦ Фамилно име, както е написано
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Απόχρωση, Φωτεινότητα, Κορ
 Rouge, Vert, Bleu (l’écran) ¦ Κόκκινο, Πράσινο, Μπλε (η οθόνη) ¦ Червено, зелено, синьо (екранът)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Κυανό, Ματζέντα, Κίτρινο, Μαύρο (το τυπογραφείο) ¦ Циан, магента, жълто, черно (печат)
 ces réglages ¦ αυτές τις ρυθμίσεις ¦ тези настройки
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ δεν είναι ημερομηνία: αριθμός πολύ μακρύς (παραδείγματα: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ това не е дата: твърде дълго число (примери: 7 май 1925, 08/12/1960, около 1784, между 1880 и 1885, an II)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ δεν είναι ημερομηνία: αριθμός πολύ μακρύς (παραδείγματα: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ това не е дата: твърде дълго число (примери: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ αδύνατη ημερομηνία: το έτος 0 δεν υπάρχει (περνάμε από το 1 π.Χ. στο 1) ¦ невъзможна дата: година 0 не съществува (минаваме от 1 г. пр.н.е. към 1 г.)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 май 1925, около 1784, между 1880 и 1885…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Το επαναστατικό ημερολόγιο και στις δύο κατευθύνσεις, μήνα προς μήνα ¦ Републиканският календар в двете посоки, месец по месец
 aperçu ¦ προεπισκόπηση ¦ преглед
 Glisse ici ¦ Άφησε εδώ ¦ Пусни тук
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Δεν είναι λάθος; ¦ Това не е
 Rien à vérifier avec ces filtres. ¦ Τίποτα να ελεγχθεί με αυτά τα φίλτρα. ¦ Нищо за проверка с тези филтри.
 Frise des dates en cause ¦ Χρονολόγιο των σχετικών ημερομηνιών ¦ Времева линия на засегнатите дати
 ✓ Tout est passé en revue. ¦ ✓ Όλα έχουν ελεγχθεί. ¦ ✓ Всичко е прегледано.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Οι σχετικές ημερομηνίες διορθώνονται εδώ (όπως σε πράξη: «7 mai 1925», «vers 1784»)· Enter για αποθήκευση. ¦ Засегнатите дати се поправят тук (както в акт: „7 май 1925“, „около 1784“); Enter за запис.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Οι σχετικές ημερομηνίες διορθώνονται εδώ (όπως σε πράξη: «7 mai 1925», «vers 1784»)· Enter για αποθήκευση. ¦ Засегнатите дати се поправят тук (както в акт: „7 mai 1925“, „vers 1784“); Enter за запис.
 Une à une ¦ Μία μία ¦ Една по една
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Μία προειδοποίηση τη φορά, με την οικογένεια δίπλα. Οι ημερομηνίες διορθώνονται εδώ· η προειδοποίηση υπολογίζεται ξανά αμέσως. ¦ Едно предупреждение наведнъж, със семейството до него. Датите се поправят тук; предупреждението се преизчислява веднага.
 Bandeau « ⚠️ N choses à vérifier » ¦ Πανό «⚠️ N πράγματα για έλεγχο» ¦ Лента „⚠️ N неща за проверка“
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ η εικόνα του βίντεο δεν εί
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Τα βήματα προβάλλονται το ένα μετά το άλλο, και μετά ολόκληρη η ζωή. Το βίντεο γίνεται σε πραγματικό χρόνο: άφησε το παράθυρο ανοιχτό. Τα ζωντανά άτομα και οι εμπιστευτικές καρτέλες δεν περιλαμβάνονται ποτέ. ¦ Стъпките се редуват една след друга, после целият живот. Видеото се прави в реално време: остави прозореца отворен. Живите хора и поверителните картони никога не се включват.
 Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ ένα βήμα δεν μπορεί να είναι αρνητικό: για να γυρίσεις πίσω, χρησιμοποίησε το ⏮ ¦ стъпката не може да е отрицателна: за връщане назад използвай ⏮
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ οι μήνες και τα έτη μετρώνται με ακέραιους αριθμούς (γράψε «1 μήνας 15 η» αντί για «1,5 μήνες») ¦ месеците и годините се броят в цели числа (напиши „1 месец 15 д“, а не „1,5 месеца“)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ ένας αριθμός χωρίς μονάδα: πρόσθεσε η, ω, λ, δ, μήνες ή έτη ¦ число без мерна единица: добави д, ч, мин, с, месеца или години
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ ένα βήμα 0 δεν προχωρά: γράψε για παράδειγμα 1 η ¦ стъпка 0 не напредва: напиши например 1 д
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ οι μήνες και τα έτη μετρώνται με ακέραιους αριθμούς (γράψε «1 mois 15 j» αντί για «1,5 mois») ¦ месеците и годините се броят в цели числа (напиши „1 mois 15 j“, а не „1,5 mois“)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ ένας αριθμός χωρίς μονάδα: πρόσθεσε j, h, min, s, mois ή ans ¦ число без мерна единица: добави j, h, min, s, mois или ans
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ ένα βήμα 0 δεν προχωρά: γράψε για παράδειγμα 1 j ¦ стъпка 0 не напредва: напиши например 1 j
 pas trop grand (5 000 ans au plus) ¦ όχι πολύ μεγάλο (το πολύ 5.000 έτη) ¦ не прекалено голямо (най-много 5000 години)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (με τις συλλογές και τις υποσυλλογές, που γίνονται φάκελοι, και τις σημειώσεις): δεξί κλικ σε μια συλλογή → ¦ (с колекциите и подколекциите, които стават папки, и бележките): десен бутон върху колекция →
 demande de copie intégrale d’acte ¦ αίτηση για πλήρες αντίγραφο πράξης ¦ искане за пълно копие на акт
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Αφαίρεσε αυτό το λείπον έ
 CORRESPONDANCE ¦ ΑΛΛΗΛΟΓΡΑΦΙΑ ¦ КОРЕСПОНДЕНЦИЯ
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Ένα γράμμα για το οποίο μιλά άλλο, ή ένα κενό στο νήμα: παίρνει τη θέση του στο νήμα, χωρίς αρχείο, μέχρι να το βρεις. ¦ Писмо, за което говори друго, или празнина в нишката: заема мястото си в нишката, без файл, докато го намериш.
 Date (même approximative) ¦ Ημερομηνία (ακόμα και κατά προσέγγιση) ¦ Дата (дори приблизителна)
-ex. mai 1916 ¦ π.χ. Μάιος 1916 ¦ напр. май 1916
+ex. mai 1916 ¦ π.χ. mai 1916 ¦ напр. mai 1916
 ex. Lettre de Marie à Jean ¦ π.χ. Επιστολή της Marie προς τον Jean ¦ напр. Писмо от Мари до Жан
 Placée après ¦ Τοποθετημένο μετά ¦ Поставено след
 — au début du fil — ¦ — στην αρχή του νήματος — ¦ — в началото на нишката —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Εικόνα: τροχ
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Δεν υπάρχει ακόμα μεταγραφή: «📜 Εργαστήριο μεταγραφής» για να τη γράψεις. ¦ Все още няма препис: „📜 Работилница за препис“, за да го напишеш.
 Peut-être un doublon de : ¦ Πιθανό διπλότυπο του: ¦ Възможен дубликат на:
 👯 Voir les doublons ¦ 👯 Δες τα διπλότυπα ¦ 👯 Виж дубликатите
-ex. 12 mars 1903, vers 1900 ¦ π.χ. 12 Μαρτίου 1903, περίπου 1900 ¦ напр. 12 март 1903, около 1900
+ex. 12 mars 1903, vers 1900 ¦ π.χ. 12 mars 1903, vers 1900 ¦ напр. 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ π.χ. 3 E 12/45 ¦ напр. 3 E 12/45
 Donne un titre au document. ¦ Δώσε τίτλο στο έγγραφο. ¦ Дай заглавие на документа.
 Document « {t} » modifié ¦ Το έγγραφο «{t}» άλλαξε ¦ Документ „{t}“ променен

@@ -635,7 +635,7 @@ Du premier au dernier ¦ Ensimmäisestä viimeiseen ¦ Az elsőtől az utolsóig
 ÂGES ET DURÉES ¦ IÄT JA KESTOT ¦ KOROK ÉS IDŐTARTAMOK
 Modifier la date ¦ Muokkaa päivämäärää ¦ Dátum szerkesztése
 Ex. mariage, départ au service, achat de la maison ¦ Esim. häät, lähtö asepalvelukseen, talon osto ¦ Pl. házasság, katonai szolgálatba vonulás, házvásárlás
-7 mai 1925, vers 1850, an II… ¦ 7. toukokuuta 1925, noin 1850, vuosi II… ¦ 1925. május 7., 1850 körül, II. év…
+7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II… ¦ 7 mai 1925, vers 1850, an II…
 Une personne (facultatif) ¦ Yksi henkilö (vapaaehtoinen) ¦ Egy személy (nem kötelező)
 Écris ce qui s’est passé, ou la date. ¦ Kirjoita, mitä tapahtui, tai päivämäärä. ¦ Írd le, mi történt, vagy a dátumot.
 Vide : reprise de sa fiche (sa naissance), si elle y est. ¦ Tyhjä: otetaan henkilökortilta (syntymä), jos se siellä on. ¦ Üresen hagyva: az adatlapjáról veszi át (születés), ha ott van.
@@ -718,7 +718,7 @@ L’âge à côté du décès et du mariage (« à 71 ans ») ¦ Ikä kuoleman j
 on voit l’âge sans calculer ¦ näet iän laskematta ¦ az életkort kiszámolás nélkül látod
 plus long ; « environ » quand une date est incomplète ¦ pidempi; ”noin”, kun päivämäärä on puutteellinen ¦ hosszabb; „körülbelül”, ha a dátum hiányos
 Calendrier républicain : une date saisie ainsi (« 22 ventôse an IX ») garde son écriture, avec son équivalent à côté sur la fiche. ¦ Vallankumouskalenteri: näin kirjoitettu päivämäärä (”22 ventôse an IX”) säilyttää kirjoitustapansa, ja vastine on kortilla vieressä. ¦ Köztársasági naptár: így megadott dátum („22 ventôse an IX”) megtartja írásmódját, az egyenértékűje mellette szerepel az adatlapon.
-La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Päivämäärä tallentuu täsmälleen sellaisena kuin kirjoitit sen (”noin 1890”, ”ennen 1702”): vain näyttö muuttuu. Puutteellinen päivämäärä pysyy puutteellisena. ¦ A dátum úgy marad mentve, ahogy beírtad („1890 körül”, „1702 előtt”): csak a megjelenítés változik. A hiányos dátum hiányos marad.
+La date reste enregistrée telle que tu l’as tapée (« vers 1890 », « avant 1702 ») : seul l’affichage change. Une date incomplète reste incomplète. ¦ Päivämäärä tallentuu täsmälleen sellaisena kuin kirjoitit sen (”vers 1890”, ”avant 1702”): vain näyttö muuttuu. Puutteellinen päivämäärä pysyy puutteellisena. ¦ A dátum úgy marad mentve, ahogy beírtad („vers 1890”, „avant 1702”): csak a megjelenítés változik. A hiányos dátum hiányos marad.
 Noms : {what} ¦ Nimet: {what} ¦ Nevek: {what}
 Dates : {what} ¦ Päivämäärät: {what} ¦ Dátumok: {what}
 Nom de famille comme écrit ¦ Sukunimi kirjoitettuna ¦ Vezetéknév ahogy le van írva
@@ -1756,9 +1756,9 @@ Teinte, Lumière, Saturation ¦ Sävy, vaaleus, kylläisyys ¦ Árnyalat, Világ
 Rouge, Vert, Bleu (l’écran) ¦ Punainen, vihreä, sininen (näyttö) ¦ Vörös, Zöld, Kék (a képernyő)
 Cyan, Magenta, Jaune, Noir (l’imprimerie) ¦ Syaani, magenta, keltainen, musta (painotuote) ¦ Cián, Bíbor, Sárga, Fekete (a nyomtatás)
 ces réglages ¦ nämä asetukset ¦ ezek a beállítások
-ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ ei ole päivämäärä: liian pitkä luku (esimerkkejä: 7. toukokuuta 1925, 08/12/1960, noin 1784, vuosina 1880–1885, an II) ¦ nem dátum: túl hosszú szám (példák: 1925. május 7., 1960. 12. 08., 1784 körül, 1880 és 1885 között, II. év)
+ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ ei ole päivämäärä: liian pitkä luku (esimerkkejä: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II) ¦ nem dátum: túl hosszú szám (példák: 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)
 date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1) ¦ mahdoton päivämäärä: vuotta 0 ei ole olemassa (siirrytään vuodesta 1 eKr. vuoteen 1) ¦ lehetetlen dátum: nincs 0. év (az i. e. 1. évből az 1. évbe lépünk)
-7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7. toukokuuta 1925, noin 1784, vuosina 1880–1885… ¦ 1925. május 7., 1784 körül, 1880 és 1885 között…
+7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885… ¦ 7 mai 1925, vers 1784, entre 1880 et 1885…
 Le calendrier républicain dans les deux sens, mois par mois ¦ Vallankumouskalenteri molempiin suuntiin, kuukausi kerrallaan ¦ A köztársasági naptár mindkét irányban, hónapról hónapra
 aperçu ¦ esikatselu ¦ előnézet
 Glisse ici ¦ Pudota tähän ¦ Ide húzd
@@ -1783,7 +1783,7 @@ Ce n’est pas une erreur ? ¦ Tämä ei ole virhe? ¦ Nem hiba?
 Rien à vérifier avec ces filtres. ¦ Ei tarkistettavaa näillä suodattimilla. ¦ Ezekkel a szűrőkkel nincs mit ellenőrizni.
 Frise des dates en cause ¦ Kyseessä olevien päivämäärien aikajana ¦ Az érintett dátumok idővonala
 ✓ Tout est passé en revue. ¦ ✓ Kaikki on käyty läpi. ¦ ✓ Mindent átnéztél.
-Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Kyseessä olevia päivämääriä korjataan tässä (kuten asiakirjassa: ”7. toukokuuta 1925”, ”noin 1784”); Enter tallentaa. ¦ Az érintett dátumokat itt javítsd (mint az anyakönyvben: „1925. május 7.”, „1784 körül”); Enter a mentéshez.
+Les dates en cause se corrigent ici (comme dans un acte : « 7 mai 1925 », « vers 1784 ») ; Entrée pour enregistrer. ¦ Kyseessä olevia päivämääriä korjataan tässä (kuten asiakirjassa: ”7 mai 1925”, ”vers 1784”); Enter tallentaa. ¦ Az érintett dátumokat itt javítsd (mint az anyakönyvben: „7 mai 1925”, „vers 1784”); Enter a mentéshez.
 Une à une ¦ Yksi kerrallaan ¦ Egyenként
 Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite. ¦ Yksi hälytys kerrallaan, perhe vieressä. Päivämääriä korjataan tässä; hälytys lasketaan heti uudelleen. ¦ Egyszerre egy riasztás, mellette a családdal. A dátumokat itt javítod; a riasztás azonnal újraszámolódik.
 Bandeau « ⚠️ N choses à vérifier » ¦ Banneri ”⚠️ N asiaa tarkistettavana” ¦ „⚠️ N ellenőrizendő dolog” sáv
@@ -2204,9 +2204,9 @@ image de la vidéo impossible ¦ videon kuvaa ei voi tehdä ¦ a videó képe ne
 Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais. ¦ Vaiheet etenevät yksi kerrallaan, sitten koko elämä. Video tehdään reaaliajassa: pidä ikkuna auki. Elossa olevat henkilöt ja luottamukselliset kortit eivät ole siinä koskaan mukana. ¦ A lépések egymás után futnak, majd az egész élet. A videó valós időben készül: hagyd nyitva az ablakot. Az élő személyek és a bizalmas adatlapok soha nincsenek benne.
 Hélène MARTIN ¦ Hélène MARTIN ¦ Hélène MARTIN
 un pas ne peut pas être négatif : pour reculer, utilise ⏮ ¦ askel ei voi olla negatiivinen: taaksepäin pääsee painikkeella ⏮ ¦ egy lépés nem lehet negatív: visszalépéshez használd a ⏮ gombot
-les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ kuukaudet ja vuodet lasketaan kokonaisina lukuina (kirjoita ”1 kk 15 pv” eikä ”1,5 kk”) ¦ a hónapok és az évek egész számokkal számítanak („1 hónap 15 nap” legyen, ne „1,5 hónap”)
-un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ luku ilman yksikköä: lisää pv, h, min, s, kk tai v ¦ szám mértékegység nélkül: adj hozzá nap, óra, perc, mp, hónap vagy év egységet
-un pas de 0 n’avance pas : écris par exemple 1 j ¦ askel 0 ei etene: kirjoita esimerkiksi 1 pv ¦ a 0 lépés nem lép előre: írj például 1 napot
+les mois et les années se comptent en nombres entiers (écris « 1 mois 15 j » plutôt que « 1,5 mois ») ¦ kuukaudet ja vuodet lasketaan kokonaisina lukuina (kirjoita ”1 mois 15 j” eikä ”1,5 mois”) ¦ a hónapok és az évek egész számokkal számítanak („1 mois 15 j” legyen, ne „1,5 mois”)
+un nombre sans unité : ajoute j, h, min, s, mois ou ans ¦ luku ilman yksikköä: lisää j, h, min, s, mois tai ans ¦ szám mértékegység nélkül: adj hozzá j, h, min, s, mois vagy ans egységet
+un pas de 0 n’avance pas : écris par exemple 1 j ¦ askel 0 ei etene: kirjoita esimerkiksi 1 j ¦ a 0 lépés nem lép előre: írj például „1 j”-t
 pas trop grand (5 000 ans au plus) ¦ ei liian suuri (enintään 5 000 vuotta) ¦ nem túl nagy (legfeljebb 5000 év)
 (avec les collections et sous-collections, qui deviennent des dossiers, et les notes) : clic droit sur une collection → ¦ (kokoelmien ja alakokoelmien kanssa, jotka muuttuvat kansioiksi, sekä muistiinpanot): hiiren oikea painike kokoelmassa → ¦ (a gyűjteményekkel és algyűjteményekkel, amelyek mappákká válnak, és a jegyzetekkel): jobb klikk egy gyűjteményen →
 demande de copie intégrale d’acte ¦ pyyntö asiakirjan täydestä kopiosta ¦ teljes anyakönyvi kivonat kérése
@@ -3314,7 +3314,7 @@ Retirer cette pièce manquante ¦ Poista tämä puuttuva asiakirja ¦ Hiányzó 
 CORRESPONDANCE ¦ KIRJEENVAIHTO ¦ LEVELEZÉS
 Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves. ¦ Kirje, josta toinen puhuu, tai aukko langassa: se saa paikkansa langassa ilman tiedostoa, kunnes löydät sen. ¦ Egy levél, amelyről egy másik szól, vagy egy lyuk a szálban: a szál helyén áll, fájl nélkül, amíg meg nem találod.
 Date (même approximative) ¦ Päivämäärä (vaikka likimääräinen) ¦ Dátum (akár hozzávetőleges)
-ex. mai 1916 ¦ esim. toukokuu 1916 ¦ pl. 1916. május
+ex. mai 1916 ¦ esim. mai 1916 ¦ pl. mai 1916
 ex. Lettre de Marie à Jean ¦ esim. Kirje Mariesta Jeanille ¦ pl. Levél Mariétól Jeannak
 Placée après ¦ Sijoitettu jälkeen ¦ Utána helyezve
 — au début du fil — ¦ — langan alkuun — ¦ — a szál elején —
@@ -3329,7 +3329,7 @@ Image : molette pour zoomer, glisser pour se déplacer ¦ Kuva: rullalla zoomaus
 Pas encore de transcription : « 📜 Atelier de transcription » pour l’écrire. ¦ Litteraatiota ei ole vielä: ”📜 Litterointipaja” kirjoittaa sen. ¦ Még nincs átirat: a „📜 Átíróműhely” a megírásához.
 Peut-être un doublon de : ¦ Mahdollisesti kaksoiskappale kohteesta: ¦ Talán ennek a duplikátuma:
 👯 Voir les doublons ¦ 👯 Näytä kaksoiskappaleet ¦ 👯 Duplikátumok megtekintése
-ex. 12 mars 1903, vers 1900 ¦ esim. 12. maaliskuuta 1903, noin 1900 ¦ pl. 1903. március 12., 1900 körül
+ex. 12 mars 1903, vers 1900 ¦ esim. 12 mars 1903, vers 1900 ¦ pl. 12 mars 1903, vers 1900
 ex. 3 E 12/45 ¦ esim. 3 E 12/45 ¦ pl. 3 E 12/45
 Donne un titre au document. ¦ Anna asiakirjalle otsikko. ¦ Adj címet a dokumentumnak.
 Document « {t} » modifié ¦ Asiakirja ”{t}” muutettu ¦ „{t}” dokumentum módosítva

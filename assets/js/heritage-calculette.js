@@ -392,7 +392,7 @@
         if (g.units) html += unitsHelper();
         if (g.dates) html += datesHelper();
         if (g.help) html += `<p class="cm-ghelp">${esc(g.help)}</p>`;
-        if (g.ex) html += `<div class="cm-ex"><span class="cm-ex-t">Exemples :</span>${g.ex.map(e => `<button type="button" class="cm-exb" data-cm-ex="${esc(e)}" title="Calculer cet exemple">${esc(e)}</button>`).join('')}</div>`;
+        if (g.ex) html += `<div class="cm-ex"><span class="cm-ex-t">Exemples :</span>${g.ex.map(e => `<button type="button" class="cm-exb" data-cm-ex="${esc(e)}" title="Calculer cet exemple"><span data-i18n-off>${esc(e)}</span></button>`).join('')}</div>`;
         body.innerHTML = html;
         body.dataset.group = g.id;
         if (g.units) fillUnits();
@@ -625,7 +625,7 @@
             e.preventDefault(); const f = e.target;
             if (f.matches('[data-cm-conv]')) { const v = f.querySelector('[data-cm-cv]').value.trim() || '1', a = f.querySelector('[data-cm-cfrom]').selectedOptions[0], b = f.querySelector('[data-cm-cto]').selectedOptions[0]; if (!a || !b) return; input.value = `${v} ${a.dataset.name} en ${b.dataset.name}`; compute(); return; }
             if (f.matches('[data-cm-age]')) { const a = f.a.value.trim(), b = f.b.value.trim(); if (!a) return UI()?.fail ? UI().fail(f.a, i18n('Écris la première date.')) : null; if (!b) return UI()?.fail ? UI().fail(f.b, i18n('Écris la deuxième date.')) : null; input.value = `${a} → ${b}`; compute(); return; }
-            if (f.matches('[data-cm-rep]')) { const d = f.d.value.trim(); if (!d) return UI()?.fail ? UI().fail(f.d, i18n('Écris une date.')) : null; input.value = /\ban\s+[ivx\d]+/i.test(d) ? i18n('{d} en grégorien', {d}) : i18n('{d} en républicain', {d}); compute(); return; }
+            if (f.matches('[data-cm-rep]')) { const d = f.d.value.trim(); if (!d) return UI()?.fail ? UI().fail(f.d, i18n('Écris une date.')) : null; input.value = /\ban\s+[ivx\d]+/i.test(d) ? `${d} en grégorien` : `${d} en républicain`; compute(); return; } // en français dans toutes les langues : le moteur ne lit que lui
         });
         win.addEventListener('pointerdown', () => win.classList.add('is-front'));
         bindMove(); bindPlot();

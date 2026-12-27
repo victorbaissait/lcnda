@@ -483,7 +483,7 @@ caption ¦ caption ¦ надпис
 quote ¦ quote ¦ цитат
 number ¦ number ¦ число
 Page retirée de l’ensemble ¦ Σελίδα αφαιρέθηκε από το σύνολο ¦ Страница премахната от набора
-1er vendémiaire an I ¦ 1ο vendémiaire έτος I ¦ 1 вандемиер, година I
+1er vendémiaire an I ¦ 1er vendémiaire an I ¦ 1er vendémiaire an I
 En faire un rapport ¦ Κάν' το αναφορά ¦ Направи от това доклад
 ✓ Compris : {nm} ¦ ✓ Κατανοητό: {nm} ¦ ✓ Разбрано: {nm}
 Texte français ¦ Γαλλικό κείμενο ¦ Френски текст
@@ -1531,7 +1531,7 @@ Créer celles qui manquent ¦ Δημιουργία όσων λείπουν ¦ С
 Ne rien relier ¦ Να μη συνδεθεί τίποτα ¦ Не свързвай нищо
 Une fiche créée reçoit l’acte (baptême, naissance, décès) ; une fiche existante n’est jamais modifiée, elle est seulement reliée au relevé (et à sa famille si tu relies aussi ses parents). ¦ Μια δημιουργημένη καρτέλα παίρνει την πράξη (βάπτισης, γέννησης, θανάτου)· μια υπάρχουσα καρτέλα δεν αλλάζει ποτέ, απλώς συνδέεται με την καταγραφή (και με την οικογένειά της, αν συνδέσεις και τους γονείς της). ¦ Създаденият картон получава акта (кръщение, раждане, смърт); съществуващ картон никога не се променя, само се свързва с индекса (и със семейството си, ако свържеш и родителите му).
 Importer un tableau de personnes ¦ Εισαγωγή πίνακα προσώπων ¦ Импортирай таблица с хора
-Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Μία γραμμή ανά πρόσωπο: όνομα, επώνυμο, φύλο, ημερομηνίες (όπως σε πράξη: «7 Μαΐου 1925», «περίπου 1784»), τόποι, επάγγελμα και οι δεσμοί — πατέρας, μητέρα, σύζυγος — με τον αριθμό γραμμής, με το όνομα ή με τον αριθμό Sosa. ¦ По един ред за човек: собствено име, фамилия, пол, дати (както в акт: „7 май 1925“, „около 1784“), места, професия и връзките — баща, майка, съпруг/а — по номер на реда, по име или по номер Соса.
+Une ligne par personne : prénom, nom, sexe, dates (comme dans un acte : « 7 mai 1925 », « vers 1784 »), lieux, profession, et les liens — père, mère, conjoint — par le n° de la ligne, par le nom ou par le n° Sosa. ¦ Μία γραμμή ανά πρόσωπο: όνομα, επώνυμο, φύλο, ημερομηνίες (όπως σε πράξη: «7 mai 1925», «vers 1784»), τόποι, επάγγελμα και οι δεσμοί — πατέρας, μητέρα, σύζυγος — με τον αριθμό γραμμής, με το όνομα ή με τον αριθμό Sosa. ¦ По един ред за човек: собствено име, фамилия, пол, дати (както в акт: „7 mai 1925“, „vers 1784“), места, професия и връзките — баща, майка, съпруг/а — по номер на реда, по име или по номер Соса.
 aucune ligne sous les titres des colonnes ¦ καμία γραμμή κάτω από τις επικεφαλίδες των στηλών ¦ няма ред под заглавията на колоните
 Liens (père, mère, conjoint) ¦ Δεσμοί (πατέρας, μητέρα, σύζυγος) ¦ Връзки (баща, майка, съпруг/а)
 par le n° de la ligne, sinon par le nom ¦ με τον αριθμό γραμμής, διαφορετικά με το όνομα ¦ по номер на реда, иначе по име
@@ -1833,7 +1833,7 @@ seulement mes ancêtres (lignée Sosa) ¦ μόνο οι πρόγονοί μου 
 ＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…) ¦ ＋ Πρόσθεση άλλων συνθηκών (επάγγελμα, τόπος και χλμ, γάμος, αριθμός παιδιών, διάρκεια ζωής, διαζύγιο, ταξίδι…) ¦ ＋ Добави други условия (професия, място и км, брак, брой деца, продължителност на живота, развод, пътуване…)
 Personnes nées en Bretagne ¦ Άτομα γεννημένα στη Βρετάνη ¦ Хора, родени в Бретан...
 de ce que j’écris ici ¦ από αυτά που γράφω εδώ ¦ от това, което пиша тук
-Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Ελεύθερες ημερομηνίες («12 Μαρτίου 1943», «περίπου το 1850»…)· με πλήρεις ημερομηνίες, η εφαρμογή μετρά ημέρες και διάρκειες. Ο τόπος που διαλέγεις στη λίστα τοποθετείται στον χάρτη. ¦ Свободни дати („12 март 1943“, „около 1850“…); с пълни дати приложението брои дните и продължителността. Мястото, избрано от списъка, се поставя на картата.
+Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte. ¦ Ελεύθερες ημερομηνίες («12 mars 1943», «vers 1850»…)· με πλήρεις ημερομηνίες, η εφαρμογή μετρά ημέρες και διάρκειες. Ο τόπος που διαλέγεις στη λίστα τοποθετείται στον χάρτη. ¦ Свободни дати („12 mars 1943“, „vers 1850“…); с пълни дати приложението брои дните и продължителността. Мястото, избрано от списъка, се поставя на картата.
 Son contenu reste celui de l’app (et ses réglages par le crayon ✎ du tableau de bord) ; ton titre, ton icône, ta couleur et ton texte s’y ajoutent. ¦ Το περιεχόμενό του μένει αυτό της εφαρμογής (και οι ρυθμίσεις του με το μολύβι ✎ του πίνακα ελέγχου)· ο τίτλος, το εικονίδιο, το χρώμα και το κείμενό σου προστίθενται σε αυτό. ¦ Съдържанието му остава това на приложението (и настройките му чрез молива ✎ на таблото); твоето заглавие, икона, цвят и текст се добавят към него.
 Retirer cette partie ¦ Αφαίρεση αυτού του μέρους ¦ Премахни тази част
 🧱 en widget sur le tableau de bord ¦ 🧱 ως widget στον πίνακα ελέγχου ¦ 🧱 като уиджет на таблото
@@ -2152,7 +2152,7 @@ Choisis un jour de sa vie, ou écris une date. ¦ Διάλεξε μια μέρα
 # oublis-9
 Écris une date que la fiche permet de raconter. ¦ Γράψε μια ημερομηνία που επιτρέπει η καρτέλα να διηγηθείς. ¦ Напиши дата, която картонът позволява да разкажеш.
 Fiche confidentielle : le récit ne sort pas ¦ Εμπιστευτική καρτέλα: η ιστορία δεν βγαίνει έξω. ¦ Поверителен картон: разказът не излиза навън.
-Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Γράψε μια ημερομηνία (παραδείγματα: 7 Μαΐου 1925, περίπου 1784, 12 Θερμιδώρ έτους II). ¦ Напиши дата (примери: 7 май 1925, около 1784, 12 термидор II година).
+Écris une date (exemples : 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Γράψε μια ημερομηνία (παραδείγματα: 7 mai 1925, vers 1784, 12 thermidor an II). ¦ Напиши дата (примери: 7 mai 1925, vers 1784, 12 thermidor an II).
 La fiche des métiers n’est pas chargée. ¦ Η καρτέλα των επαγγελμάτων δεν έχει φορτωθεί. ¦ Картонът на професиите не е зареден.
 Récit copié : colle-le où tu veux. ¦ Η ιστορία αντιγράφηκε: επικόλλησέ την όπου θέλεις. ¦ Разказът е копиран: постави го където искаш.
 Dans la mise en page (un nouveau livre) ¦ Στη διάταξη (ένα νέο βιβλίο) ¦ В оформлението (нова книга)

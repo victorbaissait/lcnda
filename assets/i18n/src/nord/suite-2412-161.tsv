@@ -3431,7 +3431,7 @@ Ta visite du {d} tombe pendant la fermeture du {a} au {b}. ¦ Tvá návštěva {
 Fermeture notée : elle apparaîtra sur le tableau de bord 3 semaines avant. ¦ Uzavírka zapsána: objeví se na Přehledu 3 týdny předem. ¦ Stängning antecknad: den visas på Översikten 3 veckor i förväg. ¦ Lukning noteret: den vises på Oversigt 3 uger før.
 Fermeture retirée. ¦ Uzavírka odstraněna. ¦ Stängning borttagen. ¦ Lukning fjernet.
 Indique d’abord le centre d’archives. ¦ Nejdřív zadej archivní středisko. ¦ Ange först arkivcentret. ¦ Angiv først arkivcenteret.
-Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Napiš dny uzavření, například „4. srpna 2027“ a „22. srpna 2027“. ¦ Skriv stängningsdagarna, till exempel ”4 augusti 2027” och ”22 augusti 2027”. ¦ Skriv lukningsdagene, for eksempel »4. august 2027« og »22. august 2027«.
+Écris les jours de fermeture, par exemple « 4 août 2027 » et « 22 août 2027 ». ¦ Napiš dny uzavření, například „4 août 2027“ a „22 août 2027“. ¦ Skriv stängningsdagarna, till exempel ”4 août 2027” och ”22 août 2027”. ¦ Skriv lukningsdagene, for eksempel »4 août 2027« og »22 août 2027«.
 🕳 Années blanches ¦ 🕳 Prázdné roky ¦ 🕳 Tomma år ¦ 🕳 Tomme år
 Recensements {x} ¦ Sčítání lidu {x} ¦ Folkräkningar {x} ¦ Folketællinger {x}
 Tirage au sort, classe {y} ¦ Losování vojáků, ročník {y} ¦ Värnpliktslottning, årsklass {y} ¦ Lodtrækning, årgang {y}
@@ -3455,7 +3455,7 @@ Les chapitres de la vie de {x} ¦ Kapitoly života: {x} ¦ Kapitlen i {x}s liv �
 Chapitre de vie ¦ Kapitola života ¦ Livskapitel ¦ Livskapitel
 Nom du chapitre ¦ Název kapitoly ¦ Kapitelnamn ¦ Kapitlets navn
 Les années à Lyon, Le service militaire, Le veuvage… ¦ Léta v Lyonu, Vojenská služba, Vdovství… ¦ Åren i Lyon, Militärtjänsten, Änkestånd… ¦ Årene i Lyon, Værnepligten, Enkestanden…
-1858, vers 1860… ¦ 1858, kolem 1860… ¦ 1858, omkring 1860… ¦ 1858, omkring 1860…
+1858, vers 1860… ¦ 1858, vers 1860… ¦ 1858, vers 1860… ¦ 1858, vers 1860…
 Le chapitre est repris dans la 📖 Biographie de la fiche, et donc dans les livres. ¦ Kapitola je převzata do 📖 Životopisu na kartě, a tedy i do knih. ¦ Kapitlet återanvänds i postens 📖 Biografi, och därmed i böckerna. ¦ Kapitlet genbruges i postens 📖 Biografi, og dermed i bøgerne.
 ＋ Ajouter le chapitre ¦ ＋ Přidat kapitolu ¦ ＋ Lägg till kapitlet ¦ ＋ Tilføj kapitlet
 Chapitre enregistré. ¦ Kapitola uložena. ¦ Kapitlet sparat. ¦ Kapitel gemt.

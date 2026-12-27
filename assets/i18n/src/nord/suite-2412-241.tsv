@@ -2432,7 +2432,7 @@ Ce fichier .zip contient un chemin dangereux (« {a} ») : il n’est pas ouvert
 Nom de fichier refusé : « {a} ». ¦ Název souboru odmítnut: „{a}“. ¦ Filnamnet nekades: ”{a}”. ¦ Filnavn afvist: »{a}«.
 Trop de photos d’un coup ({a}) : {b} au plus. Importe-les en plusieurs fois (un album ou une année à la fois). ¦ Příliš mnoho fotek najednou ({a}): nejvíce {b}. Importuj je po částech (jedno album nebo jeden rok najednou). ¦ För många foton på en gång ({a}): högst {b}. Importera dem i flera omgångar (ett album eller ett år i taget). ¦ For mange billeder på én gang ({a}): højst {b}. Importér dem i flere omgange (et album eller et år ad gangen).
 {a} {b} : de {c} à {d} ans. ¦ {a} {b}: od {c} do {d} let. ¦ {a} {b}: från {c} till {d} år gammal. ¦ {a} {b}: fra {c} til {d} år.
-je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ neznám „{a}“ (napiš například 3 d, 2 h, 1 měsíc 12 d, 90 min) ¦ jag förstår inte ”{a}” (skriv till exempel 3 d, 2 h, 1 månad 12 d, 90 min) ¦ jeg forstår ikke »{a}« (skriv f.eks. 3 d, 2 t, 1 måned 12 d, 90 min)
+je ne comprends pas « {a} » (écris par exemple 3 j, 2 h, 1 mois 12 j, 90 min) ¦ neznám „{a}“ (napiš například 3 j, 2 h, 1 mois 12 j, 90 min) ¦ jag förstår inte ”{a}” (skriv till exempel 3 j, 2 h, 1 mois 12 j, 90 min) ¦ jeg forstår ikke »{a}« (skriv f.eks. 3 j, 2 h, 1 mois 12 j, 90 min)
 je ne comprends pas « {a} » ¦ neznám „{a}“ ¦ jag förstår inte ”{a}” ¦ jeg forstår ikke »{a}«
 {a} et al. ¦ {a} a kol. ¦ {a} m.fl. ¦ {a} et al.
 Projet importé : {a}. ¦ Projekt importován: {a}. ¦ Projekt importerat: {a}. ¦ Projekt importeret: {a}.

@@ -420,7 +420,7 @@ Des virgules entre les mots. ¦ Κόμματα ανάμεσα στις λέξε�
 Années montrées avant et après les actes ¦ Χρονιές που εμφανίζονται πριν και μετά τις πράξεις ¦ Години, показани преди и след актовете
 Jusqu’à quel âge il faut l’accord des parents ¦ Μέχρι ποια ηλικία χρειάζεται η συγκατάθεση των γονέων ¦ До каква възраст е нужно съгласието на родителите
 ＋ Une époque ¦ ＋ Μια περίοδος ¦ ＋ Период
-Ex. 21 mars 1804 ¦ Π.χ. 21 Μαρτίου 1804 ¦ Напр. 21 март 1804
+Ex. 21 mars 1804 ¦ Π.χ. 21 mars 1804 ¦ Напр. 21 mars 1804
 Un fils ¦ Ένας γιος ¦ Син
 Cet âge est ¦ Αυτή η ηλικία είναι ¦ Тази възраст е
 une loi, partout la même ¦ ένας νόμος, ο ίδιος παντού ¦ закон, навсякъде един и същ
@@ -439,7 +439,7 @@ Autour de {nom} ¦ Γύρω από τον {nom} ¦ Около {nom}
 Aucun parent ni grand-parent dans l’arbre. ¦ Κανένας γονέας ή παππούς στο δέντρο. ¦ Няма родител или баба и дядо в дървото.
 Les morts que tes actes encadrent déjà ¦ Οι θάνατοι που οι πράξεις σου ήδη οριοθετούν ¦ Смъртите, които актовете ти вече ограничават
 Les personnes sans date de décès : le dernier acte où elles vivent, le premier où elles sont mortes. ¦ Άτομα χωρίς ημερομηνία θανάτου: η τελευταία πράξη όπου ζουν, η πρώτη όπου είναι νεκρά. ¦ Хора без дата на смърт: последният акт, където са живи, първият, където са мъртви.
-Ex. 28 juin 1824 ¦ Π.χ. 28 Ιουνίου 1824 ¦ Напр. 28 юни 1824
+Ex. 28 juin 1824 ¦ Π.χ. 28 juin 1824 ¦ Напр. 28 juin 1824
 Rien d’écrit ¦ Τίποτα γραμμένο ¦ Нищо записано
 Un nom, ou une fiche ¦ Ένα όνομα ή μια καρτέλα ¦ Име или картон
 D’où vient cette ligne ¦ Από πού προέρχεται αυτή η γραμμή ¦ Откъде идва този ред
@@ -1119,7 +1119,7 @@ pièces annexes naissance notoriété consentement bans greffe ¦ Παραρτή
 Commune de naissance écrite ¦ Γραμμένη κοινότητα γέννησης ¦ Записано място на раждане
 Ex. La Vergne ¦ Π.χ. La Vergne ¦ Напр. La Vergne
 Jour de naissance écrit ¦ Γραμμένη ημέρα γέννησης ¦ Записан ден на раждане
-Ex. 3 mai 1802 ¦ Π.χ. 3 Μαΐου 1802 ¦ Напр. 3 май 1802
+Ex. 3 mai 1802 ¦ Π.χ. 3 mai 1802 ¦ Напр. 3 mai 1802
 Ou son année de naissance ¦ Ή το έτος γέννησής του ¦ Или година на раждане
 Ex. sa mère et son grand-père paternel ¦ Π.χ. η μητέρα του και ο πατρικός του παππούς ¦ Напр. майка и дядо по бащина линия
 Date de son décès ¦ Ημερομηνία θανάτου του ¦ Дата на смъртта
@@ -2225,7 +2225,7 @@ une seule page donne toute la fratrie, avec métiers et adresses ¦ μία μό�
 il faut avoir trouvé le registre, rarement en ligne ¦ πρέπει να έχεις βρει το βιβλίο, σπάνια διαθέσιμο online ¦ трябва да си намерил регистъра, рядко онлайн
 déclaration succession héritiers parts fraction usufruit revenu mutation décès série 3 Q ¦ δήλωση κληρονομιάς κληρονόμοι μερίδια ποσοστό επικαρπία εισόδημα μεταβίβαση θάνατος σειρά 3 Q ¦ декларация наследство наследници дялове част преходен режим доход прехвърляне смърт серия 3 Q
 Date de la déclaration ¦ Ημερομηνία δήλωσης ¦ Дата на декларацията
-Ex. 9 janvier 1824 ¦ Π.χ. 9 Ιανουαρίου 1824 ¦ Напр. 9 януари 1824
+Ex. 9 janvier 1824 ¦ Π.χ. 9 janvier 1824 ¦ Напр. 9 janvier 1824
 Qui est venu déclarer ¦ Ποιος ήρθε να δηλώσει ¦ Кой дойде да декларира
 Les héritiers nommés ¦ Οι κληρονόμοι που αναφέρονται ¦ Посочените наследници
 ＋ Un héritier ¦ ＋ Ένας κληρονόμος ¦ ＋ Добави наследник
@@ -2549,7 +2549,7 @@ Cette table est masquée dans tes réglages ¦ Αυτός ο πίνακας εί
 Elle est lue quand même. ¦ Διαβάζεται παρ' όλα αυτά. ¦ Прочита се все пак.
 Recopie une ligne ¦ Αντίγραψε μια γραμμή ¦ Препиши ред
 Les noms et la date : c’est la date qui fait parler la table. ¦ Τα ονόματα και η ημερομηνία: η ημερομηνία είναι που κάνει τον πίνακα να μιλά. ¦ Имената и датата: датата е това, което кара таблицата да говори.
-Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Γράψε την ως «14 Ιανουαρίου 1812». Μπορεί να διαβαστεί και μια ημερομηνία της Επανάστασης. ¦ Напиши я като „14 януари 1812“. Дата от Революцията също се чете.
+Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Γράψε την ως «14 janvier 1812». Μπορεί να διαβαστεί και μια ημερομηνία της Επανάστασης. ¦ Напиши я като „14 janvier 1812“. Дата от Революцията също се чете.
 Avant 1791, les registres ont d’autres noms ¦ Πριν από το 1791, τα βιβλία έχουν άλλα ονόματα ¦ Преди 1791 регистрите имат други имена
 Contrôle des actes, insinuation, centième denier. ¦ Έλεγχος πράξεων, insinuation, centième denier. ¦ Contrôle des actes, insinuation, centième denier.
 {x}, le {d} ¦ {x}, στις {d} ¦ {x}, на {d}
@@ -2639,12 +2639,12 @@ table contrats de mariage testaments donations vendeurs acquéreurs partages bau
 Quelle table ? ¦ Ποιος πίνακας; ¦ Коя таблица?
 Les lignes recopiées ¦ Οι αντιγραμμένες γραμμές ¦ Преписаните редове
 La date écrite sur la ligne ¦ Η ημερομηνία γραμμένη στη γραμμή ¦ Датата, написана на реда
-Ex. 14 janvier 1812 ¦ Π.χ. 14 Ιανουαρίου 1812 ¦ Напр. 14 януари 1812
+Ex. 14 janvier 1812 ¦ Π.χ. 14 janvier 1812 ¦ Напр. 14 janvier 1812
 Ex. Jean, Marie et Anne Mazaud ¦ Π.χ. Jean, Marie και Anne Mazaud ¦ Напр. Jean, Marie и Anne Mazaud
 Ex. Mᵉ Valombre ¦ Π.χ. Mᵉ Valombre ¦ Напр. Mᵉ Valombre
 Enfants nommés ¦ Ονομαστικά παιδιά ¦ Записани деца
 Ou colle plusieurs lignes ¦ Ή επικόλλησε πολλές γραμμές ¦ Или постави няколко реда
-Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14 Ιανουαρίου 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14 януари 1812
+Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812
 Une ligne du registre par ligne, des points-virgules entre les noms, le notaire et la date. ¦ Μία γραμμή του βιβλίου ανά γραμμή, ερωτηματικά ανάμεσα στα ονόματα, τον συμβολαιογράφο και την ημερομηνία. ¦ По един ред от регистъра на ред, точка и запетая между имената, нотариуса и датата.
 Lacombe Jeanne ¦ Lacombe Jeanne ¦ Lacombe Jeanne
 Mᵉ Valombre ¦ Mᵉ Valombre ¦ Mᵉ Valombre
@@ -2803,7 +2803,7 @@ souvent la seule trace d’un acte perdu ¦ συχνά το μόνο ίχνος 
 contrôle des actes insinuation centième denier série C tribunal bailliage sénéchaussée ancien régime ¦ έλεγχος πράξεων insinuation centième denier σειρά C δικαστήριο bailliage sénéchaussée ancien régime ¦ contrôle des actes insinuation centième denier серия C съд bailliage sénéchaussée стар режим
 Quel registre ? ¦ Ποιο βιβλίο; ¦ Кой регистър?
 Jour écrit sur la ligne ¦ Ημέρα γραμμένη στη γραμμή ¦ Денят, написан на реда
-Ex. 8 mai ¦ Π.χ. 8 Μαΐου ¦ Напр. 8 май
+Ex. 8 mai ¦ Π.χ. 8 mai ¦ Напр. 8 mai
 Qui paie ¦ Ποιος πληρώνει ¦ Кой плаща
 Qui a écrit ou donné ¦ Ποιος έγραψε ή έδωσε ¦ Кой е написал или дал
 Ex. Durand Jean ¦ Π.χ. Durand Jean ¦ Напр. Durand Jean
@@ -2924,16 +2924,16 @@ Au bas d’un acte de notaire, la petite ligne donne la date, le bureau et la pa
 un résumé de l’acte existe, même si l’original a disparu ¦ υπάρχει περίληψη της πράξης, ακόμα κι αν το πρωτότυπο εξαφανίστηκε ¦ резюме на акта съществува, дори оригиналът да е изчезнал
 écriture minuscule, souvent abrégée ¦ πολύ μικρή γραφή, συχνά συντομογραφία ¦ дребен почерк, често съкратен
 enregistré folio case receveur quittance notaire acte perdu série Q ¦ καταχωρίστηκε φύλλο θέση εισπράκτορας απόδειξη συμβολαιογράφος χαμένη πράξη σειρά Q ¦ регистриран фолио клетка получател разписка нотариус загубен акт серия Q
-Ex. 3 mai 1824 ¦ Π.χ. 3 Μαΐου 1824 ¦ Напр. 3 май 1824
+Ex. 3 mai 1824 ¦ Π.χ. 3 mai 1824 ¦ Напр. 3 mai 1824
 Mort du testateur le ¦ Θάνατος του διαθέτη στις ¦ Смърт на завещателя на
-Ex. 12 mai 1824 ¦ Π.χ. 12 Μαΐου 1824 ¦ Напр. 12 май 1824
+Ex. 12 mai 1824 ¦ Π.χ. 12 mai 1824 ¦ Напр. 12 mai 1824
 Bureau de ¦ Γραφείο του ¦ Учреждение на
 Ex. cinq francs ¦ Π.χ. πέντε φράγκα ¦ Напр. пет франка
 Deux droits payés, et pas un seul ¦ Δύο δικαιώματα πληρώθηκαν, και όχι μόνο ένα ¦ Две платени такси, а не само една
 Le notaire habite ¦ Ο συμβολαιογράφος κατοικεί στο ¦ Нотариусът живее в
 Prix écrit dans l’acte, en francs ¦ Τιμή γραμμένη στο συμβόλαιο, σε φράγκα ¦ Цена, записана в акта, във франкове
 Ou la petite ligne telle qu’elle est écrite ¦ Ή η μικρή γραμμή όπως είναι γραμμένη ¦ Или малкият ред, както е написан
-Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Καταχωρίστηκε στο Villeneuve στις 12 Μαΐου 1824 fo 32 θέση 4, εισπράχθηκε πέντε φράγκα ¦ Регистрирано в Villeneuve на 12 май 1824 fo 32 case 4, получени пет франка
+Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
 Au bas de l’acte ¦ Στο κάτω μέρος της πράξης ¦ В долната част на акта
 {q}, devant {n}, {d}… Enregistré à {b} le {e}, folio {f}, case {c}. Reçu {r}. Signé : le receveur. ¦ {q}, ενώπιον {n}, {d}… Καταχωρίστηκε στο {b} στις {e}, φύλλο {f}, θέση {c}. Εισπράχθηκε {r}. Υπογραφή: ο εισπράκτορας. ¦ {q}, пред {n}, {d}… Регистрирано в {b} на {e}, фолио {f}, клетка {c}. Получено {r}. Подписал: получателят.
 Recopie la petite ligne ¦ Αντέγραψε τη μικρή γραμμή ¦ Препиши малкия ред
@@ -2953,7 +2953,7 @@ Le résumé au bureau de {b} ¦ Η περίληψη στο γραφείο του
 Registre des actes de notaires, série 3 Q. ¦ Βιβλίο συμβολαιογραφικών πράξεων, σειρά 3 Q. ¦ Регистър на нотариалните актове, серия 3 Q.
 Enregistrement de l’acte ¦ Καταχώριση της πράξης ¦ Регистрация на акта
 Date de l’acte illisible ¦ Η ημερομηνία της πράξης δυσανάγνωστη ¦ Датата на акта е нечетлива
-Écris-la comme « 12 mai 1824 ». ¦ Γράψ' την ως «12 Μαΐου 1824». ¦ Запиши я като „12 май 1824“.
+Écris-la comme « 12 mai 1824 ». ¦ Γράψ' την ως «12 mai 1824». ¦ Запиши я като „12 mai 1824“.
 Date d’enregistrement illisible ¦ Η ημερομηνία καταχώρισης δυσανάγνωστη ¦ Датата на регистрация е нечетлива
 Avant 1791 : le contrôle des actes ¦ Πριν το 1791: ο έλεγχος πράξεων ¦ Преди 1791: контрол на актовете
 L’enregistrement commence en 1791. ¦ Η καταχώριση αρχίζει το 1791. ¦ Регистрацията започва през 1791.

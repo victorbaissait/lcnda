@@ -1500,7 +1500,7 @@ Ces informations seront écrites dans le fichier lui-même : elles le suivront p
 Ce que dit le fichier aujourd’hui ¦ Tệp hiện đang ghi gì ¦ Isi berkas saat ini
 Date de prise ¦ Ngày chụp ¦ Tanggal pengambilan
 Position GPS ¦ Vị trí GPS ¦ Posisi GPS
-14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 tháng 7 năm 1954 10:30, tháng 5 năm 1954, 1954… ¦ 14 Juli 1954 10:30, Mei 1954, 1954…
+14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954… ¦ 14 juillet 1954 10:30, mai 1954, 1954…
 Sans coordonnées, seuls le nom de la commune et le pays sont écrits. ¦ Không có tọa độ thì chỉ ghi tên xã và quốc gia. ¦ Tanpa koordinat, hanya nama kota dan negara yang ditulis.
 vivant ou confidentiel ¦ còn sống hoặc riêng tư ¦ hidup atau rahasia
 Aucune personne reliée à ce média. ¦ Không có người nào liên kết với tư liệu này. ¦ Tidak ada orang yang terhubung dengan media ini.
@@ -1513,7 +1513,7 @@ JPEG : EXIF, XMP et IPTC. L’image elle-même ne change pas (aucune perte). ¦ 
 Écrire dans le fichier ¦ Ghi vào tệp ¦ Tulis ke dalam berkas
 date non comprise ¦ không hiểu ngày ¦ tanggal tidak dipahami
 incomplète : seulement en XMP et IPTC ¦ chưa đầy đủ: chỉ có trong XMP và IPTC ¦ tidak lengkap: hanya di XMP dan IPTC
-Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Không hiểu ngày: hãy viết chẳng hạn “14 tháng 7 năm 1954”, “1954-07-14 10:30” hoặc “1954”. ¦ Tanggal tidak dipahami: tulis misalnya “14 Juli 1954”, “1954-07-14 10:30”, atau “1954”.
+Date non comprise : écris par exemple « 14 juillet 1954 », « 1954-07-14 10:30 » ou « 1954 ». ¦ Không hiểu ngày: hãy viết chẳng hạn “14 juillet 1954”, “1954-07-14 10:30” hoặc “1954”. ¦ Tanggal tidak dipahami: tulis misalnya “14 juillet 1954”, “1954-07-14 10:30”, atau “1954”.
 Date non comprise. ¦ Không hiểu ngày. ¦ Tanggal tidak dipahami.
 Coche au moins une information à écrire. ¦ Hãy đánh dấu ít nhất một thông tin cần ghi. ¦ Centang setidaknya satu informasi untuk ditulis.
 Infos écrites dans le fichier ¦ Thông tin đã ghi vào tệp ¦ Informasi ditulis ke dalam berkas

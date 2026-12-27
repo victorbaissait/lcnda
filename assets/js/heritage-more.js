@@ -45,7 +45,7 @@
     const ls = (key, fallback = '') => { try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; } };
     const lsSet = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
     const sizeText = bytes => bytes > 1048576 ? fmt(bytes / 1048576, 1) + ' Mo' : fmt(bytes / 1024) + ' ko';
-    const dateTimeFr = v => { if (!v) return ''; const d = new Date(String(v).replace(' ', 'T') + (String(v).length === 19 ? 'Z' : '')); return isNaN(d) ? String(v) : d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); };
+    const dateTimeFr = v => { if (!v) return ''; const d = new Date(String(v).replace(' ', 'T') + (String(v).length === 19 ? 'Z' : '')); return isNaN(d) ? String(v) : d.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); };
 
     /* ═══════════════════════ 🏷️ ÉTIQUETTES SUR TOUS LES BLOCS ═══════════════════════ */
 
@@ -3832,7 +3832,7 @@
      * on ouvre la FAQ ou une bulle « En savoir plus (FAQ) → ». Chaque question y a un repère tiré de sa question française
      * (faqId) : les liens data-help-faq et UI.openFaq('…') qui citent la question française la retrouvent dans toutes les langues.
      * Une question ou une réponse pas encore traduite reste en français. */
-    const FAQ_I18N_V = 232; // monter avec VERSION de scripts/build-faq-i18n.js
+    const FAQ_I18N_V = 233; // monter avec VERSION de scripts/build-faq-i18n.js
     const faqI18n = () => window.LCNDA_I18N;
     const tt = (s, v) => (faqI18n() ? faqI18n().t(s, v) : s);
     const faqLang = () => faqI18n()?.lang || 'fr';

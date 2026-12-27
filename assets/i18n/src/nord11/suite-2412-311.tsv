@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ C
 Évènement ¦ Sự kiện ¦ Peristiwa
 naissance, mariage, décès ¦ sinh, kết hôn, mất ¦ kelahiran, pernikahan, kematian
 Heure de l’acte ¦ Giờ trên giấy tờ ¦ Jam di akta
-4 h du matin, 16:30, midi ¦ 4 giờ sáng, 16:30, 12 giờ trưa ¦ Pukul 4 pagi, 16:30, siang
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle hoặc “Québec 46.81, -71.21” ¦ Tulle atau “Québec 46.81, -71.21”
 Les autres, à cet instant : où sont-ils ? ¦ Những người khác, vào lúc đó: họ ở đâu? ¦ Yang lain, pada saat itu: di mana mereka?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Không có trong bảng:
 la première ligne ¦ dòng đầu tiên ¦ baris pertama
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Những người khác: địa điểm đã biết gần nhất với ngày này, trong vòng mười năm. ¦ Yang lain: tempat mereka yang diketahui paling dekat dengan tanggal ini, dalam sepuluh tahun.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Cần một địa điểm để biết Mặt Trời đang ở đâu: viết vào bảng, hoặc vị trí của nó “Tulle 45.27, 1.77”. ¦ Perlu tempat untuk tahu di mana Matahari saat itu: tulis di tabel, atau posisinya “Tulle 45.27, 1.77”.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Cần một ngày: viết vào bảng, ví dụ “14 tháng 7 năm 1802”. ¦ Perlu tanggal: tulis di tabel, misalnya “14 Juli 1802”.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Cần một ngày: viết vào bảng, ví dụ “14 juillet 1802”. ¦ Perlu tanggal: tulis di tabel, misalnya “14 juillet 1802”.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ một sự kiện ¦ sebuah peristiwa
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, tại nhà {name}, bây giờ là {hour}: {sky}. ¦ {atPlace}, di rumah {name}, pukul {hour}: {sky}.

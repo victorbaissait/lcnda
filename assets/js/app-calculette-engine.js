@@ -388,8 +388,9 @@
                 if (exp > 0n) n *= 10n ** exp; else if (exp < 0n) d *= 10n ** -exp;
                 push('num', fr(n, d), i, s.slice(i, j)); i = j; continue;
             }
+            if (c === 'π' || c === 'φ') { push('id', c, i, c); i++; continue; } // un signe à lui seul : « e^(iπ) », « 2πr »
             if (IS_LETTER.test(c)) {
-                let j = i; while (j < s.length && /[A-Za-zÀ-ɏπφθ_0-9.]/.test(s[j]) && !(s[j] === '.' && !/[A-Za-z_]/.test(s[j + 1] || ''))) j++;
+                let j = i; while (j < s.length && /[A-Za-zÀ-ɏθ_0-9.]/.test(s[j]) && !(s[j] === '.' && !/[A-Za-z_]/.test(s[j + 1] || ''))) j++;
                 push('id', s.slice(i, j), i, s.slice(i, j)); i = j; continue;
             }
             if (c === '√' || c === '∛' || c === '∜') { push('id', c === '√' ? 'sqrt' : c === '∛' ? 'cbrt' : 'root4', i, c); toks[toks.length - 1].prefix = true; i++; continue; }

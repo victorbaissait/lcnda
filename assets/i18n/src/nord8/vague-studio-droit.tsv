@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Bu bilgilere sahip kimse yok.
 Aucune date avec un mois. ¦ Ay içeren tarih yok.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Her kişi grubu için bir satır: 1. eksen, 2. eksen (istersen 3.), kaç kişi.
 Porteur d’eau ¦ Sucu
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Her olgu için bir satır: adı ve yazıldığı gibi tarihi (“1750 civarı”, “1802 öncesi”, “1750 ile 1760 arası”).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Her olgu için bir satır: adı ve yazıldığı gibi tarihi (“vers 1750”, “avant 1802”, “entre 1750 et 1760”).
 12 février 1745 ¦ 12 Şubat 1745
 mariée en 1745 ¦ 1745’te evlendi
 entre 1750 et 1756 ¦ 1750 ile 1756 arası
@@ -483,7 +483,7 @@ Le 3e axe ¦ 3. eksen
 Opacité des bandes ¦ Şeritlerin opaklığı
 Écart entre catégories ¦ Kategoriler arası boşluk
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Belirsiz tarihler (payıyla: civarı, önce, arasında…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Yazıldıkları gibi tarihler: “1750 civarı” bir pay, “1802 öncesi” geçmişe doğru bir ok olur.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Yazıldıkları gibi tarihler: “vers 1750” bir pay, “avant 1802” geçmişe doğru bir ok olur.
 Les faits ¦ Olgular
 Date (comme écrite) ¦ Tarih (yazıldığı gibi)
 Dessin de la marge ¦ Payın çizimi

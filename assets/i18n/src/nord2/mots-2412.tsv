@@ -459,3 +459,5 @@ Données publiques, mention obligatoire ¦ Verejné údaje, uvedenie zdroja povi
 il faisait {temps} ¦ bolo {temps} ¦ det var {temps}
 vivant au recensement de {years} ¦ žil pri sčítaní v roku {years} ¦ levende ved folketellingen i {years}
 vivante au recensement de {years} ¦ žila pri sčítaní v roku {years} ¦ levende ved folketellingen i {years}
+exemples : {x} ¦ príklady: {x} ¦ eksempler: {x}
+(trop long : ramené à {x}, le maximum) ¦ (príliš dlhé: znížené na {x}, maximum) ¦ (for langt: satt til {x}, maksimum)

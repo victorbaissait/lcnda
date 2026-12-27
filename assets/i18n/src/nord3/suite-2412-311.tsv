@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ N
 Évènement ¦ Eveniment
 naissance, mariage, décès ¦ naștere, căsătorie, deces
 Heure de l’acte ¦ Ora din act
-4 h du matin, 16:30, midi ¦ 4 dimineața, 16:30, amiază
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle sau „Québec 46.81, -71.21”
 Les autres, à cet instant : où sont-ils ? ¦ Ceilalți, în acel moment: unde sunt?
 Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Negăsit în tabel: apli
 la première ligne ¦ prima linie
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Ceilalți: locul lor cunoscut cel mai apropiat de această dată, la mai puțin de zece ani.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Este nevoie de un loc ca să știi unde era Soarele: scrie-l în tabel, sau poziția lui „Tulle 45.27, 1.77”.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Este nevoie de o dată: scrie-o în tabel, de exemplu „14 iulie 1802”.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Este nevoie de o dată: scrie-o în tabel, de exemplu „14 juillet 1802”.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ un eveniment
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, la {name}, este ora {hour}: {sky}.

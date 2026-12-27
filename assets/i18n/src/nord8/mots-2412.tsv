@@ -459,3 +459,5 @@ Données publiques, mention obligatoire ¦ Kamu verisi, kaynak belirtmek zorunlu
 il faisait {temps} ¦ hava {temps} idi
 vivant au recensement de {years} ¦ {years} nüfus sayımında hayatta
 vivante au recensement de {years} ¦ {years} nüfus sayımında hayatta
+exemples : {x} ¦ örnekler: {x}
+(trop long : ramené à {x}, le maximum) ¦ (çok uzun: en fazla {x} olacak şekilde azaltıldı)

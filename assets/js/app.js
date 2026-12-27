@@ -1465,7 +1465,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const order=['BIRT','CHR','BAPM','MARR','DEAT','BURI'];
         const events=(ctx.dated||[]).filter(e=>{const y=e.date.getUTCFullYear();return y>=1854&&y<=1944;}).sort((a,b)=>((order.indexOf(a.tag)+1)||9)-((order.indexOf(b.tag)+1)||9)||a.date-b.date);
         if(!events.length)return '';
-        const fmt=d=>d.toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+        const fmt=d=>d.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
         return `<div class="web-search-group web-search-news"><span>La une du jour (Gallica)</span><label class="web-search-news-pick">Le jour de <select data-ws-news>${events.map((e,i)=>`<option value="${i}" data-date="${e.date.toISOString().slice(0,10)}">${escapeHtml(e.label)} · ${escapeHtml(fmt(e.date))}</option>`).join('')}</select></label><div class="web-search-links" data-ws-news-links></div><small class="muted">Journaux numérisés de 1854 à 1944. Si le journal n’est pas paru ce jour-là, Gallica montre le calendrier du mois.</small></div>`;
     }
     function updateWebSearchNews(panel){
@@ -6514,7 +6514,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     /** Listes → Salons et événements de généalogie */
     function fairDateText(f){
         if(!f.date_start)return 'Date à préciser';
-        const d=v=>new Date(v+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        const d=v=>new Date(v+'T12:00:00').toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
         const today=new Date();today.setHours(0,0,0,0);const start=new Date(f.date_start+'T00:00:00'),end=new Date((f.date_end||f.date_start)+'T00:00:00');
         const days=Math.round((start-today)/86400000);
         const when=end<today?'passé':(start<=today?'en ce moment':(days===1?'demain':`dans ${days} jours`));

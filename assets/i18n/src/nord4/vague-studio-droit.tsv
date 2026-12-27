@@ -403,7 +403,7 @@ Aucune personne avec ces renseignements. ¦ Ei henkilöitä näillä tiedoilla. 
 Aucune date avec un mois. ¦ Ei päivämääriä, joissa on kuukausi. ¦ Nincs dátum hónappal.
 Une ligne par groupe de personnes : 1er axe, 2e axe (et 3e si tu veux), combien. ¦ Yksi rivi henkilöryhmää kohden: 1. akseli, 2. akseli (ja 3., jos haluat), määrä. ¦ Személycsoportonként egy sor: 1. tengely, 2. tengely (és 3., ha szeretnéd), darabszám.
 Porteur d’eau ¦ Vedenkantaja ¦ Vízhordó
-Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Yksi rivi tosiasiaa kohden: sen nimi ja päivämäärä kirjoitettuna sellaisenaan („noin 1750”, „ennen 1802”, „1750–1760 välillä”). ¦ Tényenként egy sor: a neve és a dátuma úgy, ahogy le van írva („kb. 1750”, „1802 előtt”, „1750 és 1760 között”).
+Une ligne par fait : son nom et sa date comme elle est écrite (« vers 1750 », « avant 1802 », « entre 1750 et 1760 »). ¦ Yksi rivi tosiasiaa kohden: sen nimi ja päivämäärä kirjoitettuna sellaisenaan („vers 1750”, „avant 1802”, „entre 1750 et 1760”). ¦ Tényenként egy sor: a neve és a dátuma úgy, ahogy le van írva („vers 1750”, „avant 1802”, „entre 1750 et 1760”).
 12 février 1745 ¦ 12. helmikuuta 1745 ¦ 1745. február 12.
 mariée en 1745 ¦ avioitui 1745 ¦ férjhez ment 1745-ben
 entre 1750 et 1756 ¦ vuosien 1750 ja 1756 välillä ¦ 1750 és 1756 között
@@ -483,7 +483,7 @@ Le 3e axe ¦ 3. akseli ¦ A 3. tengely
 Opacité des bandes ¦ Nauhojen peittävyys ¦ A sávok átlátszatlansága
 Écart entre catégories ¦ Väli luokkien välillä ¦ Távolság a kategóriák között
 Dates incertaines (avec leur marge : vers, avant, entre…) ¦ Epävarmat päivämäärät (marginaaleineen: noin, ennen, välillä…) ¦ Bizonytalan dátumok (hibahatárral: kb., előtt, között…)
-Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Päivämäärät sellaisina kuin ne on kirjoitettu: „noin 1750” muuttuu marginaaliksi, „ennen 1802” nuoleksi menneisyyteen. ¦ A dátumok úgy, ahogy le vannak írva: a „kb. 1750” hibahatárrá válik, az „1802 előtt” a múltba mutató nyíllá.
+Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé. ¦ Päivämäärät sellaisina kuin ne on kirjoitettu: „vers 1750” muuttuu marginaaliksi, „avant 1802” nuoleksi menneisyyteen. ¦ A dátumok úgy, ahogy le vannak írva: a „vers 1750” hibahatárrá válik, az „avant 1802” a múltba mutató nyíllá.
 Les faits ¦ Tosiasiat ¦ A tények
 Date (comme écrite) ¦ Päivämäärä (kuten kirjoitettu) ¦ Dátum (ahogy le van írva)
 Dessin de la marge ¦ Marginaalin piirros ¦ A hibahatár rajza

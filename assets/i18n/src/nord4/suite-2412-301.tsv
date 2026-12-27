@@ -420,7 +420,7 @@ Des virgules entre les mots. ¦ Pilkut sanojen väliin. ¦ Vesszők a szavak kö
 Années montrées avant et après les actes ¦ Asiakirjojen edellä ja jälkeen näytettävät vuodet ¦ A bejegyzések előtt és után mutatott évek
 Jusqu’à quel âge il faut l’accord des parents ¦ Mihin ikään asti vanhempien suostumusta tarvitaan ¦ Meddig kell a szülők hozzájárulása
 ＋ Une époque ¦ ＋ Aikakausi ¦ ＋ Egy korszak
-Ex. 21 mars 1804 ¦ Esim. 21. maaliskuuta 1804 ¦ Pl. 1804. március 21.
+Ex. 21 mars 1804 ¦ Esim. 21 mars 1804 ¦ Pl. 21 mars 1804
 Un fils ¦ Poika ¦ Egy fiú
 Cet âge est ¦ Tämä ikä on ¦ Ez a kor
 une loi, partout la même ¦ laki, joka on kaikkialla sama ¦ egy törvény, mindenhol ugyanaz
@@ -439,7 +439,7 @@ Autour de {nom} ¦ {nom} ympärillä ¦ {nom} környékén
 Aucun parent ni grand-parent dans l’arbre. ¦ Puussa ei ole vanhempaa tai isovanhempaa. ¦ Nincs szülő vagy nagyszülő a fában.
 Les morts que tes actes encadrent déjà ¦ Kuolemat, joita asiakirjasi jo rajaavat ¦ A halálok, amelyeket a bejegyzéseid már szűkítenek
 Les personnes sans date de décès : le dernier acte où elles vivent, le premier où elles sont mortes. ¦ Henkilöt ilman kuolinpäivää: viimeinen asiakirja, jossa he ovat elossa, ensimmäinen, jossa he ovat kuolleita. ¦ Halálozás dátuma nélküli személyek: az utolsó bejegyzés, ahol életben vannak, az első, ahol meghaltak.
-Ex. 28 juin 1824 ¦ Esim. 28. kesäkuuta 1824 ¦ Pl. 1824. június 28.
+Ex. 28 juin 1824 ¦ Esim. 28 juin 1824 ¦ Pl. 28 juin 1824
 Rien d’écrit ¦ Ei mitään kirjattua ¦ Semmi nincs leírva
 Un nom, ou une fiche ¦ Nimi tai kortti ¦ Egy név vagy egy adatlap
 D’où vient cette ligne ¦ Mistä tämä rivi tulee ¦ Honnan származik ez a sor
@@ -1119,7 +1119,7 @@ pièces annexes naissance notoriété consentement bans greffe ¦ liitteet: synt
 Commune de naissance écrite ¦ Kirjoitettu syntymäpaikka ¦ Beírt születési település
 Ex. La Vergne ¦ Esim. La Vergne ¦ Pl. La Vergne
 Jour de naissance écrit ¦ Kirjoitettu syntymäpäivä ¦ Beírt születési nap
-Ex. 3 mai 1802 ¦ Esim. 3. toukokuuta 1802 ¦ Pl. 1802. május 3.
+Ex. 3 mai 1802 ¦ Esim. 3 mai 1802 ¦ Pl. 3 mai 1802
 Ou son année de naissance ¦ Tai syntymävuosi ¦ Vagy születési éve
 Ex. sa mère et son grand-père paternel ¦ Esim. hänen äitinsä ja isänsä isä ¦ Pl. az anyja és apai nagyapja
 Date de son décès ¦ Kuolinpäivä ¦ Halála dátuma
@@ -2225,7 +2225,7 @@ une seule page donne toute la fratrie, avec métiers et adresses ¦ yksi ainoa s
 il faut avoir trouvé le registre, rarement en ligne ¦ sinun on löydettävä rekisteri, harvoin verkossa ¦ meg kell találni a nyilvántartást, ritkán online
 déclaration succession héritiers parts fraction usufruit revenu mutation décès série 3 Q ¦ ilmoitus kuolinpesä perilliset osuudet osa käyttöoikeus tulo siirto kuolema sarja 3 Q ¦ nyilatkozat öröklés örökösök részek hányad haszonélvezet jövedelem átruházás halál 3 Q sorozat
 Date de la déclaration ¦ Ilmoituksen päivämäärä ¦ A nyilatkozat dátuma
-Ex. 9 janvier 1824 ¦ Esim. 9. tammikuuta 1824 ¦ Pl. 1824. január 9.
+Ex. 9 janvier 1824 ¦ Esim. 9 janvier 1824 ¦ Pl. 9 janvier 1824
 Qui est venu déclarer ¦ Kuka tuli ilmoittamaan ¦ Ki jött nyilatkozni
 Les héritiers nommés ¦ Nimetyt perilliset ¦ A megnevezett örökösök
 ＋ Un héritier ¦ ＋ Lisää perillinen ¦ ＋ Egy örökös
@@ -2549,7 +2549,7 @@ Cette table est masquée dans tes réglages ¦ Tämä taulukko on piilotettu ase
 Elle est lue quand même. ¦ Se luetaan silti. ¦ Így is el van olvasva.
 Recopie une ligne ¦ Kopioi rivi ¦ Másolj le egy sort
 Les noms et la date : c’est la date qui fait parler la table. ¦ Nimet ja päivämäärä: päivämäärä on se, joka saa taulukon puhumaan. ¦ A nevek és a dátum: a dátum az, ami megszólaltatja a táblázatot.
-Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Kirjoita se muodossa ”14. tammikuuta 1812”. Vallankumouksen päivämäärä luetaan myös. ¦ Írd így: „1812. január 14.”. Egy forradalmi dátum is olvasható.
+Écris-la comme « 14 janvier 1812 ». Une date de la Révolution se lit aussi. ¦ Kirjoita se muodossa ”14 janvier 1812”. Vallankumouksen päivämäärä luetaan myös. ¦ Írd így: „14 janvier 1812”. Egy forradalmi dátum is olvasható.
 Avant 1791, les registres ont d’autres noms ¦ Ennen vuotta 1791 rekistereillä on muut nimet ¦ 1791 előtt a nyilvántartásoknak más nevük van
 Contrôle des actes, insinuation, centième denier. ¦ Contrôle des actes, insinuation, centième denier. ¦ Contrôle des actes, insinuation, centième denier.
 {x}, le {d} ¦ {x}, {d} ¦ {x}, {d}-n
@@ -2639,12 +2639,12 @@ table contrats de mariage testaments donations vendeurs acquéreurs partages bau
 Quelle table ? ¦ Mikä taulukko? ¦ Melyik jegyzék?
 Les lignes recopiées ¦ Kopioidut rivit ¦ A lemásolt sorok
 La date écrite sur la ligne ¦ Rivillä kirjoitettu päivämäärä ¦ A soron írt dátum
-Ex. 14 janvier 1812 ¦ Esim. 14. tammikuuta 1812 ¦ Pl. 1812. január 14.
+Ex. 14 janvier 1812 ¦ Esim. 14 janvier 1812 ¦ Pl. 14 janvier 1812
 Ex. Jean, Marie et Anne Mazaud ¦ Esim. Jean, Marie ja Anne Mazaud ¦ Pl. Jean, Marie és Anne Mazaud
 Ex. Mᵉ Valombre ¦ Esim. Mᵉ Valombre ¦ Pl. Mᵉ Valombre
 Enfants nommés ¦ Nimetyt lapset ¦ Megnevezett gyermekek
 Ou colle plusieurs lignes ¦ Tai liitä useita rivejä ¦ Vagy illessz be több sort
-Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 14. tammikuuta 1812 ¦ Mazaud Pierre; Lacombe Jeanne; Mᵉ Valombre; 1812. január 14.
+Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812 ¦ Mazaud Pierre ; Lacombe Jeanne ; Mᵉ Valombre ; 14 janvier 1812
 Une ligne du registre par ligne, des points-virgules entre les noms, le notaire et la date. ¦ Yksi rekisterin rivi kerrallaan, nimien, notaarin ja päivämäärän välissä puolipisteet. ¦ A nyilvántartás egy-egy sora soronként, pontosvesszővel a nevek, a közjegyző és a dátum között.
 Lacombe Jeanne ¦ Lacombe Jeanne ¦ Lacombe Jeanne
 Mᵉ Valombre ¦ Mᵉ Valombre ¦ Mᵉ Valombre
@@ -2803,7 +2803,7 @@ souvent la seule trace d’un acte perdu ¦ usein ainoa jälki kadonneesta asiak
 contrôle des actes insinuation centième denier série C tribunal bailliage sénéchaussée ancien régime ¦ contrôle des actes insinuation centième denier sarja C tuomioistuin bailliage sénéchaussée vanha hallinto ¦ okirat-ellenőrzés insinuáció centième denier C sorozat tribunal bailliage sénéchaussée ancien régime
 Quel registre ? ¦ Mikä rekisteri? ¦ Melyik nyilvántartás?
 Jour écrit sur la ligne ¦ Rivillä kirjoitettu päivä ¦ A soron írt nap
-Ex. 8 mai ¦ Esim. 8. toukokuuta ¦ Pl. május 8.
+Ex. 8 mai ¦ Esim. 8 mai ¦ Pl. 8 mai
 Qui paie ¦ Kuka maksaa ¦ Ki fizet
 Qui a écrit ou donné ¦ Kuka kirjoitti tai antoi ¦ Ki írta vagy adta
 Ex. Durand Jean ¦ Esim. Durand Jean ¦ Pl. Durand Jean
@@ -2924,16 +2924,16 @@ Au bas d’un acte de notaire, la petite ligne donne la date, le bureau et la pa
 un résumé de l’acte existe, même si l’original a disparu ¦ asiakirjasta on yhteenveto, vaikka alkuperäinen on kadonnut ¦ létezik az okirat kivonata, még ha az eredeti eltűnt is
 écriture minuscule, souvent abrégée ¦ pieni kirjoitus, usein lyhennetty ¦ apró írás, gyakran rövidítve
 enregistré folio case receveur quittance notaire acte perdu série Q ¦ rekisteröity folio ruutu vastaanottaja kuitti notaari kadonnut asiakirja sarja Q ¦ bejegyezve folio rekesz átvevő nyugta közjegyző elveszett okirat Q sorozat
-Ex. 3 mai 1824 ¦ Esim. 3. toukokuuta 1824 ¦ Pl. 1824. május 3.
+Ex. 3 mai 1824 ¦ Esim. 3 mai 1824 ¦ Pl. 3 mai 1824
 Mort du testateur le ¦ Testamentin tekijän kuolinpäivä ¦ A végrendelkező halála ekkor:
-Ex. 12 mai 1824 ¦ Esim. 12. toukokuuta 1824 ¦ Pl. 1824. május 12.
+Ex. 12 mai 1824 ¦ Esim. 12 mai 1824 ¦ Pl. 12 mai 1824
 Bureau de ¦ Toimisto ¦ Hivatal:
 Ex. cinq francs ¦ Esim. viisi frangia ¦ Pl. öt frank
 Deux droits payés, et pas un seul ¦ Kaksi veroa maksettu, ei vain yksi ¦ Két illeték fizetve, nem csak egy
 Le notaire habite ¦ Notaari asuu ¦ A közjegyző lakik
 Prix écrit dans l’acte, en francs ¦ Asiakirjaan kirjattu hinta frangeina ¦ Az okiratban írt ár, frankban
 Ou la petite ligne telle qu’elle est écrite ¦ Tai pieni rivi sellaisenaan kirjoitettuna ¦ Vagy a kis sor úgy, ahogy le van írva
-Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Rekisteröity Villeneuve 12. toukokuuta 1824 fo 32 case 4, saatu viisi frangia ¦ Villeneuve-ben bejegyezve 1824. május 12., fo 32, rekesz 4, öt frank átvéve
+Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs ¦ Enregistré à Villeneuve le 12 mai 1824 fo 32 case 4, reçu cinq francs
 Au bas de l’acte ¦ Asiakirjan alareunassa ¦ Az okirat alján
 {q}, devant {n}, {d}… Enregistré à {b} le {e}, folio {f}, case {c}. Reçu {r}. Signé : le receveur. ¦ {q}, notaarin {n} edessä, {d}… Rekisteröity {b}, {e}, folio {f}, ruutu {c}. Saatu {r}. Allekirjoitus: vastaanottaja. ¦ {q}, {n} előtt, {d}… {b}-n bejegyezve {e}-n, folio {f}, rekesz {c}. Átvéve {r}. Aláírta: az átvevő.
 Recopie la petite ligne ¦ Kopioi pieni rivi ¦ Másold le a kis sort
@@ -2953,7 +2953,7 @@ Le résumé au bureau de {b} ¦ Yhteenveto toimistossa {b} ¦ A kivonat a(z) {b}
 Registre des actes de notaires, série 3 Q. ¦ Notaarien asiakirjojen rekisteri, sarja 3 Q. ¦ Közjegyzői okiratok nyilvántartása, 3 Q sorozat.
 Enregistrement de l’acte ¦ Asiakirjan rekisteröinti ¦ Az okirat bejegyzése
 Date de l’acte illisible ¦ Asiakirjan päivämäärä on lukukelvoton ¦ Az okirat dátuma olvashatatlan
-Écris-la comme « 12 mai 1824 ». ¦ Kirjoita se muodossa ”12. toukokuuta 1824”. ¦ Írd úgy, mint „1824. május 12.”.
+Écris-la comme « 12 mai 1824 ». ¦ Kirjoita se muodossa ”12 mai 1824”. ¦ Írd úgy, mint „12 mai 1824”.
 Date d’enregistrement illisible ¦ Rekisteröintipäivä on lukukelvoton ¦ A bejegyzés dátuma olvashatatlan
 Avant 1791 : le contrôle des actes ¦ Ennen 1791: contrôle des actes ¦ 1791 előtt: az okirat-ellenőrzés
 L’enregistrement commence en 1791. ¦ Rekisteröinti alkaa vuonna 1791. ¦ A regisztráció 1791-ben kezdődik.

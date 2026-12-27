@@ -1171,8 +1171,8 @@ Oublier ¦ Zapomenout ¦ Glöm ¦ Glem
 environ {y} ans ¦ asi {y} let ¦ ungefär {y} år ¦ ca. {y} år
 {y} ans, {m} mois, {d} jours ¦ {y} let, {m} měsíců, {d} dní ¦ {y} år, {m} månader, {d} dagar ¦ {y} år, {m} måneder, {d} dage
 Âge rapide ¦ Rychlý věk ¦ Snabb åldersberäkning ¦ Hurtig alder
-Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Rychlý věk: mezi dvěma daty (i „kolem 1870“) ¦ Snabb åldersberäkning: mellan två datum (”omkring 1870” inräknat) ¦ Hurtig alder: mellem to datoer (»ca. 1870« medregnet)
-Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formáty: 12/03/1872, 1872-03-12, 1872, kolem 1870. ¦ Format: 12/03/1872, 1872-03-12, 1872, omkring 1870. ¦ Formater: 12/03/1872, 1872-03-12, 1872, ca. 1870.
+Âge rapide : entre deux dates (« vers 1870 » compris) ¦ Rychlý věk: mezi dvěma daty (i „vers 1870“) ¦ Snabb åldersberäkning: mellan två datum (”vers 1870” inräknat) ¦ Hurtig alder: mellem to datoer (»vers 1870« medregnet)
+Formats : 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formáty: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Format: 12/03/1872, 1872-03-12, 1872, vers 1870. ¦ Formater: 12/03/1872, 1872-03-12, 1872, vers 1870.
 Loupe d’écran ¦ Lupa obrazovky ¦ Skärmlupp ¦ Skærmlup
 Loupe : grossir ce qui est sous la souris (Échap pour sortir) ¦ Lupa: zvětší, co je pod myší (Esc pro ukončení) ¦ Lupp: förstora det som finns under musen (Esc för att avsluta) ¦ Lup: forstør det under musen (Esc for at afslutte)
 Pour lire un acte ou une petite date. Échap pour sortir. ¦ Na čtení záznamu nebo malého data. Esc pro ukončení. ¦ För att läsa en handling eller ett litet datum. Esc för att avsluta. ¦ Til at læse et dokument eller en lille dato. Esc for at afslutte.
@@ -1409,7 +1409,7 @@ Avec la date (où et quand) ¦ S datem (kde a kdy) ¦ Med datum (var och när) �
 Le lieu seul ¦ Jen místo ¦ Bara platsen ¦ Kun stedet
 Le lieu et la date ¦ Místo a datum ¦ Platsen och datumet ¦ Stedet og datoen
 Sorte de date ¦ Druh data ¦ Sorts datum ¦ Slags dato
-Une date (12 mai 1885, vers 1850…) ¦ Datum (12. května 1885, kolem 1850…) ¦ Ett datum (12 maj 1885, omkring 1850…) ¦ En dato (12. maj 1885, ca. 1850…)
+Une date (12 mai 1885, vers 1850…) ¦ Datum (12 mai 1885, vers 1850…) ¦ Ett datum (12 mai 1885, vers 1850…) ¦ En dato (12 mai 1885, vers 1850…)
 Des années ou un siècle (1750–1780, XVIIIe) ¦ Roky nebo století (1750–1780, 18. stol.) ¦ År eller ett sekel (1750–1780, 1700-tal) ¦ Årstal eller et århundrede (1750–1780, 1700-tallet)
 Un autre calendrier, converti (républicain, julien) ¦ Jiný kalendář, převedený (republikánský, juliánský) ¦ Annan kalender, omvandlad (republikansk, julianska) ¦ En anden kalender, omregnet (republikansk, juliansk)
 Comment les ajouter ? ¦ Jak se přidávají? ¦ Hur läggs de till? ¦ Hvordan tilføjes de?
@@ -1425,7 +1425,7 @@ Placé tout seul sur la carte, avec ou sans date ¦ Umístěno automaticky na ma
 Médias et fichiers ¦ Média a soubory ¦ Media och filer ¦ Medier og filer
 Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro ¦ Fotky, videa, zvuky, PDF, tabulky: přidat, vybrat v aplikaci nebo nahrát mikrofonem ¦ Foton, videor, ljud, PDF, kalkylblad: läggs till, väljs i appen eller spelas in med mikrofonen ¦ Fotos, videoer, lyde, PDF, regneark: tilføjet, valgt i appen eller optaget med mikrofonen
 Un récit, une transcription, des souvenirs… simple ou mis en forme ¦ Vyprávění, přepis, vzpomínky… prostě nebo formátovaně ¦ En berättelse, en transkription, minnen… enkelt eller formaterat ¦ En fortælling, en transskription, minder… almindelig eller formateret
-12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12. května 1885, kolem 1850, 18. století, 12 brumaire roku III… ¦ 12 maj 1885, omkring 1850, 1700-talet, 12 brumaire år III… ¦ 12. maj 1885, ca. 1850, 1700-tallet, 12. brumaire år III…
+12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III… ¦ 12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…
 Une page d’archives, un article, un identifiant sur un autre site… ¦ Stránka archivu, článek, identifikátor na jiném webu… ¦ En arkivsida, en artikel, ett id på en annan webbplats… ¦ En arkivside, en artikel, et ID på et andet websted…
 Un site de généalogie, un catalogue… ¦ Genealogický web, katalog… ¦ En släktforskningssajt, en katalog… ¦ Et slægtsforskningswebsted, et katalog…
 Adresse avec l’identifiant ¦ Adresa s identifikátorem ¦ Adress med id ¦ Adresse med ID'et
@@ -1467,16 +1467,16 @@ est coché (ou « Oui ») ¦ je zaškrtnuto (nebo „Ano“) ¦ är kryssad (ell
 ne vaut pas ¦ nerovná se ¦ är inte ¦ er ikke
 jusqu’au {b} ¦ do {b} ¦ till {b} ¦ indtil {b}
 Montrer la durée ¦ Zobrazit trvání ¦ Visa varaktigheten ¦ Vis varigheden
-3 août 1914 ¦ 3. srpna 1914 ¦ 3 augusti 1914 ¦ 3. august 1914
-11 novembre 1918 ¦ 11. listopadu 1918 ¦ 11 november 1918 ¦ 11. november 1918
+3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914 ¦ 3 août 1914
+11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918 ¦ 11 novembre 1918
 {c} siècle ({a}–{b}) ¦ {c}. století ({a}–{b}) ¦ {c}-talet ({a}–{b}) ¦ {c}. århundrede ({a}–{b})
 à partir de {a} ¦ od {a} ¦ från {a} ¦ fra {a}
 ou un siècle ¦ nebo století ¦ eller ett århundrade ¦ eller et århundrede
-écris une date du calendrier républicain (12 brumaire an III) ¦ napiš datum republikánského kalendáře (12. brumairu III) ¦ skriv ett datum i den republikanska kalendern (12 brumaire år III) ¦ skriv en dato i den republikanske kalender (12 brumaire år III)
-écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ napiš den, měsíc a rok (12/03/1582, 12. března 1582) ¦ skriv dag, månad och år (12/03/1582, 12 mars 1582) ¦ skriv dag, måned og år (12/03/1582, 12. marts 1582)
+écris une date du calendrier républicain (12 brumaire an III) ¦ napiš datum republikánského kalendáře (12 brumaire an III) ¦ skriv ett datum i den republikanska kalendern (12 brumaire an III) ¦ skriv en dato i den republikanske kalender (12 brumaire an III)
+écris le jour, le mois et l’année (12/03/1582, 12 mars 1582) ¦ napiš den, měsíc a rok (12/03/1582, 12 mars 1582) ¦ skriv dag, månad och år (12/03/1582, 12 mars 1582) ¦ skriv dag, måned og år (12/03/1582, 12 mars 1582)
 le convertisseur de calendriers n’est pas chargé ¦ převodník kalendářů není načten ¦ kalenderomvandlaren är inte laddad ¦ omregneren af kalendere er ikke indlæst
 Calendrier proposé ¦ Navrhovaný kalendář ¦ Föreslagen kalender ¦ Foreslået kalender
-12 brumaire an III ¦ 12. brumairu III ¦ 12 brumaire år III ¦ 12 brumaire år III
+12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III ¦ 12 brumaire an III
 {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g} ¦ {d} ({cal}) = {g}
 12 livres 10 sous ¦ 12 livrů 10 sousů ¦ 12 livres 10 sous ¦ 12 livres 10 sous
 Année de la somme ¦ Rok částky ¦ Summans år ¦ Sumens år
@@ -1507,9 +1507,9 @@ Période du… au… ¦ Období od… do… ¦ Period från… till… ¦ Period
 Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule ¦ Od 3. srpna 1914 do 11. listopadu 1918: trvání se spočítá samo ¦ Från 3 augusti 1914 till 11 november 1918: varaktigheten räknas ut av sig själv ¦ Fra 3. august 1914 til 11. november 1918: varigheden beregnes af sig selv
 Une heure : naissance à 14 h 30, rendez-vous… ¦ Čas: narození ve 14:30, schůzka… ¦ En tid: födelse kl. 14.30, möte… ¦ Et klokkeslæt: fødsel kl. 14.30, aftale…
 Années ou siècle ¦ Roky nebo století ¦ År eller århundrade ¦ År eller århundrede
-Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Mezi 1750 a 1780, nebo „18. století“ ¦ Mellan 1750 och 1780, eller ”1700-talet” ¦ Mellem 1750 og 1780, eller »18. århundrede«
+Entre 1750 et 1780, ou « XVIIIe siècle » ¦ Mezi 1750 a 1780, nebo „XVIIIe siècle“ ¦ Mellan 1750 och 1780, eller ”XVIIIe siècle” ¦ Mellem 1750 og 1780, eller »XVIIIe siècle«
 Date d’un autre calendrier ¦ Datum z jiného kalendáře ¦ Datum i en annan kalender ¦ Dato i en anden kalender
-Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikánský (12. brumairu III) nebo juliánský, sám se převede na dnešní datum ¦ Republikansk (12 brumaire år III) eller julianska, omvandlas själv till dagens datum ¦ Republikansk (12 brumaire år III) eller juliansk, omregnet af sig selv til dagens dato
+Républicain (12 brumaire an III) ou julien, convertie toute seule en date d’aujourd’hui ¦ Republikánský (12 brumaire an III) nebo juliánský, sám se převede na dnešní datum ¦ Republikansk (12 brumaire an III) eller julianska, omvandlas själv till dagens datum ¦ Republikansk (12 brumaire an III) eller juliansk, omregnet af sig selv til dagens dato
 Montant ancien ¦ Stará částka ¦ Gammal summa ¦ Gammel sum
 12 livres 10 sous, 300 francs… et ce que ça vaudrait aujourd’hui ¦ 12 livrů 10 sousů, 300 franků… a kolik by to stálo dnes ¦ 12 livres 10 sous, 300 francs… och vad det skulle vara värt idag ¦ 12 livres 10 sous, 300 francs… og hvad det ville være værd i dag
 Mesure ancienne ¦ Stará míra ¦ Gammalt mått ¦ Gammelt mål
@@ -1555,7 +1555,7 @@ Texte court ¦ Krátký text ¦ Kort text ¦ Kort tekst
 Texte long ¦ Dlouhý text ¦ Lång text ¦ Lang tekst
 Un nom, une cote, un titre… ¦ Jméno, signatura, titul… ¦ Ett namn, en beteckning, en titel… ¦ Et navn, en signatur, en titel…
 Un récit, une transcription, des souvenirs… ¦ Vyprávění, přepis, vzpomínky… ¦ En berättelse, en avskrift, minnen… ¦ En fortælling, en transskription, erindringer…
-12 mai 1885, vers 1850… ¦ 12. května 1885, kolem 1850… ¦ 12 maj 1885, omkring 1850… ¦ 12. maj 1885, ca. 1850…
+12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850… ¦ 12 mai 1885, vers 1850…
 Une somme, une surface, un nombre d’enfants… ¦ Částka, plocha, počet dětí… ¦ En summa, en yta, ett antal barn… ¦ En sum, et areal, et antal børn…
 # champs-plus-2
 une fiche de la base ¦ karta z databáze ¦ en post i databasen ¦ en post i databasen
@@ -1703,7 +1703,7 @@ vers {y} ({a} ou {b}) ¦ kolem {y} ({a} nebo {b}) ¦ omkring {y} ({a} eller {b})
 {age} le {d} ¦ {age} k {d} ¦ {age} den {d} ¦ {age} den {d}
 naissance déduite : {b} ¦ odvozené narození: {b} ¦ härledd födelse: {b} ¦ fødsel udledt: {b}
 À la date du (acte, recensement, décès…) ¦ K datu (záznamu, sčítání, úmrtí…) ¦ Den dagen (handling, folkräkning, död…) ¦ På datoen for (dokument, folketælling, død…)
-12 mai 1885 ¦ 12. května 1885 ¦ 12 maj 1885 ¦ 12. maj 1885
+12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885 ¦ 12 mai 1885
 le plus long : {n} cM ¦ nejdelší: {n} cM ¦ längst: {n} cM ¦ længst: {n} cM
 avec {n} ¦ s {n} ¦ med {n} ¦ med {n}
 parenté probable : {r} ¦ pravděpodobný příbuzenský vztah: {r} ¦ trolig släktskap: {r} ¦ sandsynligt slægtskab: {r}
@@ -2196,7 +2196,7 @@ Les champs comptés (aucun coché : tous) ¦ Počítaná pole (žádné zaškrtn
 Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app ¦ Pro datum a místo: počasí, co se dělo ve světě, měsíc, svátky, počet obyvatel, podle dat aplikace ¦ För ett datum och en plats: vädret, vad som hände i världen, månen, helgdagarna, befolkningen, utifrån appens data ¦ For en dato og et sted: vejret, hvad der skete i verden, månen, helligdage, befolkningen, ud fra appens data
 Ce qui est montré ¦ Co se zobrazí ¦ Vad som visas ¦ Hvad der vises
 Le lieu est placé sur la carte à l’enregistrement. ¦ Místo se zakreslí na mapu při uložení. ¦ Platsen läggs ut på kartan vid sparning. ¦ Stedet placeres på kortet ved gemning.
-Écris une date (12 mai 1885). ¦ Napiš datum (12. května 1885). ¦ Skriv ett datum (12 maj 1885). ¦ Skriv en dato (12. maj 1885).
+Écris une date (12 mai 1885). ¦ Napiš datum (12 mai 1885). ¦ Skriv ett datum (12 mai 1885). ¦ Skriv en dato (12 mai 1885).
 Météo d’autrefois : pas installée dans l’app. ¦ Počasí minulosti: není v aplikaci nainstalováno. ¦ Väder förr: inte installerat i appen. ¦ Vejret i fortiden: ikke installeret i appen.
 Il faut le jour exact et un lieu placé sur la carte. ¦ Je třeba přesný den a místo zakreslené na mapě. ¦ Den exakta dagen och en plats utlagd på kartan behövs. ¦ Den præcise dag og et sted placeret på kortet er nødvendige.
 Météo d’autrefois : données pas installées (Réglages → 🌦 Météo d’autrefois). ¦ Počasí minulosti: data nejsou nainstalována (Nastavení → 🌦 Počasí minulosti). ¦ Väder förr: data inte installerad (Inställningar → 🌦 Väder förr). ¦ Vejret i fortiden: data ikke installeret (Indstillinger → 🌦 Vejret i fortiden).
@@ -2440,7 +2440,7 @@ Choisis l’année dans l’Éditeur de blocs (réglage du champ), ou remplis un
 🎉 Accepter une fête (« lendemain de la Saint-Martin 1750 », « Pâques 1802 ») : la vraie date est calculée ¦ 🎉 Přijmout svátek („den po svatém Martinovi 1750“, „Velikonoce 1802“): skutečné datum se spočítá ¦ 🎉 Godta en helgdag (”dagen efter Sankt Martin 1750”, ”påsk 1802”): det verkliga datumet räknas ut ¦ 🎉 Acceptér en helligdag (»dagen efter Sankt Martins 1750«, »Påske 1802«): den rigtige dato beregnes
 🔢 Chiffres romains (« XIV mai MDCCL ») : compris à la saisie et montrés ¦ 🔢 Římské číslice („XIV května MDCCL“): rozpoznány při psaní a zobrazeny ¦ 🔢 Romerska siffror (”XIV maj MDCCL”): förstås vid inmatning och visas ¦ 🔢 Romertal (»XIV maj MDCCL«): forstås ved indtastning og vises
 🔢 Chiffres romains : « XIV » compris à la saisie, montré « XIV (14) » ¦ 🔢 Římské číslice: „XIV“ rozpoznáno při psaní, zobrazeno jako „XIV (14)“ ¦ 🔢 Romerska siffror: ”XIV” förstås vid inmatning, visas som ”XIV (14)” ¦ 🔢 Romertal: »XIV« forstås ved indtastning, vises som »XIV (14)«
-🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Rozumět starým výrazům („3 hodiny odpoledne“, „u Angelu“, „o půlnoci“): zapsány tak, jak jsou, čas se doplní sám ¦ 🔔 Förstå gamla uttryck (”Klockan tre på eftermiddagen”, ”vid Angelus”, ”vid midnatt”): skrivna som de är, tiden fylls i av sig självt ¦ 🔔 Forstå gamle vendinger (»3 om eftermiddagen«, »ved Angelus«, »ved midnat«): skrevet som de er, og klokkeslættet udfyldes af sig selv
+🔔 Comprendre les tournures anciennes (« 3 heures de relevée », « à l’Angélus », « à minuit ») : écrites telles quelles, l’heure se met toute seule ¦ 🔔 Rozumět starým výrazům („3 heures de relevée“, „à l’Angélus“, „à minuit“): zapsány tak, jak jsou, čas se doplní sám ¦ 🔔 Förstå gamla uttryck (”3 heures de relevée”, ”à l’Angélus”, ”à minuit”): skrivna som de är, tiden fylls i av sig självt ¦ 🔔 Forstå gamle vendinger (»3 heures de relevée«, »à l’Angélus«, »à minuit«): skrevet som de er, og klokkeslættet udfyldes af sig selv
 ✂ Un extrait d’une vidéo ou d’un son : début et fin, écrits dans « Remplir » (le fichier reste entier) ¦ ✂ Úryvek videa nebo zvuku: začátek a konec, zapsané v „Vyplnit“ (soubor zůstává celý) ¦ ✂ Ett utdrag ur en video eller ett ljud: början och slut, skrivna i ”Fyll i” (filen förblir hel) ¦ ✂ Et uddrag af en video eller lyd: start og slut, skrevet i »Udfyld« (filen forbliver hel)
 🌳 4 générations : les 8 « quartiers » (arrière-grands-parents) ¦ 🌳 4 generace: 8 „čtvrtin“ (praprarodiče) ¦ 🌳 4 generationer: de 8 ”kvarteren” (gammelföräldrarna) ¦ 🌳 4 generationer: de 8 »anelinjer« (oldeforældre)
 🧩 Complétude de son ascendance (par génération) ¦ 🧩 Úplnost jeho předků (podle generace) ¦ 🧩 Fullständighet i hans anor (per generation) ¦ 🧩 Fuldstændighed af hans afstamning (pr. generation)
@@ -3401,7 +3401,7 @@ Je lis {i} sur {n}… ¦ Čtu {i} z {n}… ¦ Läser {i} av {n}… ¦ Jeg læser
 du ¦ z ¦ från ¦ fra
 Rien trouvé pour ces critères. ¦ Pro tato kritéria nic nenalezeno. ¦ Inget hittades för de här kriterierna. ¦ Intet fundet for disse kriterier.
 Dis ce qu’il te faut : ¦ Řekni, co potřebuješ: ¦ Säg vad du behöver: ¦ Sig hvad du har brug for:
-ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ např. úmrtí v Tulle od 1. do 30. června 1980 · zámky do 4 km od Brive ¦ t.ex. dödsfall i Tulle 1–30 juni 1980 · slott inom 4 km från Brive ¦ f.eks. dødsfald i Tulle fra 1. til 30. juni 1980 · slotte inden for 4 km fra Brive
+ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ např. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ t.ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive ¦ f.eks. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive
 Je n’ai pas compris quelle liste : choisis-la ci-dessous. ¦ Nerozuměl jsem, který seznam: vyber ho níže. ¦ Jag förstod inte vilken lista: välj den nedan. ¦ Jeg forstod ikke hvilken liste: vælg den nedenfor.
 Mettre les lignes trouvées (avec leurs critères et leur source) au panier, ou dans une enquête, l’Atelier… ¦ Vložit nalezené řádky (s jejich kritérii a zdrojem) do košíku nebo do pátrání, Dílny… ¦ Lägg de hittade raderna (med deras kriterier och källa) i korgen, eller i en undersökning, Verkstaden… ¦ Læg de fundne rækker (med deres kriterier og kilde) i kurven, eller i en undersøgelse, Værkstedet…
 Tout prendre ¦ Vzít vše ¦ Ta allt ¦ Tag alt

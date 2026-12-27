@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ R
 Évènement ¦ Događaj ¦ Dogodek
 naissance, mariage, décès ¦ rođenje, vjenčanje, smrt ¦ rojstvo, poroka, smrt
 Heure de l’acte ¦ Vrijeme na zapisu ¦ Ura v vpisu
-4 h du matin, 16:30, midi ¦ 4 h ujutro, 16:30, podne ¦ 4 zjutraj, 16:30, poldne
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle ili „Québec 46.81, -71.21” ¦ Tulle ali »Québec 46.81, -71.21«
 Les autres, à cet instant : où sont-ils ? ¦ Ostali, u tom trenutku: gdje su? ¦ Drugi ob tem trenutku: kje so?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Nije pronađeno u tablic
 la première ligne ¦ prvi redak ¦ prva vrstica
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Ostali: njihovo poznato mjesto najbliže tom datumu, unutar deset godina. ¦ Drugi: njihov znani kraj, najbližji temu datumu, če je v razponu desetih let.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Potrebno je mjesto da se zna gdje je bilo Sunce: upiši ga u tablicu ili njegov položaj „Tulle 45.27, 1.77”. ¦ Potreben je kraj, da se ve, kje je bilo Sonce: vpiši ga v tabelo ali njegov položaj »Tulle 45.27, 1.77«.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Potreban je datum: upiši ga u tablicu, na primjer „14. srpnja 1802.”. ¦ Potreben je datum: vpiši ga v tabelo, na primer »14. julij 1802«.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Potreban je datum: upiši ga u tablicu, na primjer „14 juillet 1802”. ¦ Potreben je datum: vpiši ga v tabelo, na primer »14 juillet 1802«.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ događaj ¦ dogodek
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, kod {name}, sad je {hour}: {sky}. ¦ {atPlace}, pri {name}, je {hour}: {sky}.

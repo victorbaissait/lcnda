@@ -94,7 +94,7 @@ In the mountains, a nearby station in the plain does not tell the weather higher
 
 ### How do I give the time of the record for the weather?
 
-In the event window, “Time of the event” box: write it as in the record (“at 3 o’clock in the morning”, “14:30”). Below, the app says how it understood it and converts it to world time: local solar time before 1891, Paris time until 1911, German time in the occupied zone (1940–1944), then summer time (and the rules of Belgium, Switzerland and Luxembourg). It takes the nearest value (since 1940); before 1940, only the day. The time as written does not change.
+In the event window, “Time of the event” box: write it as in the record (“à 3 heures du matin”, “14:30”). Below, the app says how it understood it and converts it to world time: local solar time before 1891, Paris time until 1911, German time in the occupied zone (1940–1944), then summer time (and the rules of Belgium, Switzerland and Luxembourg). It takes the nearest value (since 1940); before 1940, only the day. The time as written does not change.
 
 ### How do I install the full pack or the Europe pack of the weather?
 
@@ -546,7 +546,7 @@ Settings → Import → “📜 A society’s transcriptions (Nimègue…)”, o
 
 ### How do I import my family from an Excel or LibreOffice spreadsheet?
 
-Settings → Import → “👥 Table of people”. One row per person: first name, surname, sex, dates (written as in a record: “7 May 1925”, “about 1784”, “08/12/1960”), places, occupation, note, and the father, mother and spouse links by row number, by name (“Pierre MARTIN”) or by Sosa number (2 and 3 are the parents of 1…). The preview shows the records, couples and children that will come in, and the links that could not be made (a name used by two rows, unknown number). If a person may already be in your database, you choose: the same record, or create one. “↶ Undo” removes everything right after. Cells that contain a spreadsheet formula are never taken over.
+Settings → Import → “👥 Table of people”. One row per person: first name, surname, sex, dates (written as in a record: “7 mai 1925”, “vers 1784”, “08/12/1960”), places, occupation, note, and the father, mother and spouse links by row number, by name (“Pierre MARTIN”) or by Sosa number (2 and 3 are the parents of 1…). The preview shows the records, couples and children that will come in, and the links that could not be made (a name used by two rows, unknown number). If a person may already be in your database, you choose: the same record, or create one. “↶ Undo” removes everything right after. Cells that contain a spreadsheet formula are never taken over.
 
 ### How do I exchange my sources with Zotero, EndNote or JabRef (RIS, BibTeX)?
 
@@ -1008,7 +1008,7 @@ In “＋ New diagram”, the “Genealogy” group offers: 🪭 the ancestry fa
 
 ### How do I see the seasons and the long timespan of my family (calendar, month rose, spiral)?
 
-In “＋ New diagram”, “Timelines” group: 🗓 the coloured calendar (each day is a box that is darker or lighter depending on the number of events; all years together to see the season, or one row per year), 🌸 the month rose (12 slices, one per month, with several series: births, marriages, deaths…) and 🌀 the time spiral (one turn per century or per decade; a date = a point, a start and an end = a line, like a life). Dates are written as in a record: “7 May 1925”, “08/12/1960”, “12 Thermidor Year II”. The “From the app” tab takes the births, baptisms, marriages, deaths and burials of your whole database or of a person’s ancestors.
+In “＋ New diagram”, “Timelines” group: 🗓 the coloured calendar (each day is a box that is darker or lighter depending on the number of events; all years together to see the season, or one row per year), 🌸 the month rose (12 slices, one per month, with several series: births, marriages, deaths…) and 🌀 the time spiral (one turn per century or per decade; a date = a point, a start and an end = a line, like a life). Dates are written as in a record: “7 mai 1925”, “08/12/1960”, “12 thermidor an II”. The “From the app” tab takes the births, baptisms, marriages, deaths and burials of your whole database or of a person’s ancestors.
 
 ### Which diagrams can tell my family’s story (who knew whom, survival, occupations, marriages, pedigree collapse, births, places lived)?
 
@@ -2020,7 +2020,7 @@ Lists → Media → “👯 Duplicate images” (it replaces the old “Duplicat
 
 ### How does the 👤 Faces tool work?
 
-Lists → Media → “👤 Faces”. Two tabs: ① Find the faces (the app spots the faces in the chosen photos and calculates their “fingerprint”) and ② Who is it? (it suggests a name based on faces already identified). Start small: the app picks the lightest batch automatically, often “Photos marked with faces” (the person’s photo, a record’s portrait, faces already identified, “portrait” or “face” label). You can also take the photos shown in the Media list (with your search), those of a person, a label, an album or a folder, a period (“between 1900 and 1950”), the N most recent, or all. “Skip photos already analysed” avoids redoing the work.
+Lists → Media → “👤 Faces”. Two tabs: ① Find the faces (the app spots the faces in the chosen photos and calculates their “fingerprint”) and ② Who is it? (it suggests a name based on faces already identified). Start small: the app picks the lightest batch automatically, often “Photos marked with faces” (the person’s photo, a record’s portrait, faces already identified, “portrait” or “face” label). You can also take the photos shown in the Media list (with your search), those of a person, a label, an album or a folder, a period (“entre 1900 et 1950”), the N most recent, or all. “Skip photos already analysed” avoids redoing the work.
 
 ### Face analysis takes a long time: can I pause or stop it?
 
@@ -2284,7 +2284,7 @@ At the bottom of the page layout, an indicator: 🟢 “No errors”, or 🔴 wi
 
 ### Page layout: is the text of a book checked against the records?
 
-Yes. When a text names a person in the database (“Jean MARTIN, born on 28 August 1923 in Tulle”), the date and place of birth, baptism, death, burial or marriage are compared with their record. A different date counts as an error (🔴), a different place (even without a date: “born in Tulle” while the record says Naves) or a name carried by several records as “to check” (🟠), and a fact missing from the record is pointed out so you can add it. “He” or “she” refer to the person named just before; the “date Birth — place” lines of a record page refer to the name in the title. Nothing is changed automatically: you correct the text or the record. The details are in File → “✅ Check before printing” (or a click on the indicator).
+Yes. When a text names a person in the database (“Jean MARTIN, né le 28 août 1923 à Tulle”), the date and place of birth, baptism, death, burial or marriage are compared with their record. A different date counts as an error (🔴), a different place (even without a date: “born in Tulle” while the record says Naves) or a name carried by several records as “to check” (🟠), and a fact missing from the record is pointed out so you can add it. “He” or “she” refer to the person named just before; the “date Birth — place” lines of a record page refer to the name in the title. Nothing is changed automatically: you correct the text or the record. The details are in File → “✅ Check before printing” (or a click on the indicator).
 
 ### How do I write text that follows a circle or a curve?
 
@@ -2380,7 +2380,7 @@ Settings → Accessibility → “🔤 Spell checker”: On or Off. When it is o
 
 ### How do I tell “a day in the life” of an ancestor (⏳)?
 
-On their record, ⋯ → “⏳ A day in their life…” (or, in the “📖 Biography” block, the “⏳ A day…” button). Choose a day of their life (an event, or the shortcuts Birth, Marriage, Death…) or “✎ Another date” (“7 May 1925”, “12 Thermidor Year II”). The app writes a short story in French using only its own rules, without the Internet: their age, their family that day, their village (village page, recorded population, church, your notes), their occupation (dictionary of old occupations), the day of the week, the saint of the day, the Republican date, the weather of the past if the data is installed, the big events of the year and, only when a reliable figure exists, a price or a wage from the table supplied with the app. Each sentence has its mark: ✓ from the record (with “↗ See the event”), 📚 reference (source cited in the Landmarks), 💭 imagined (in italics); the “Without imagined sentences” switch removes them. Then: 📋 Copy, 📝 In the word processor, 🔊 Read aloud, “Place in ▾” (page layout, media, end of their biography, with ↶ Undo). A confidential record does not leave the app; for a living person, the window says so.
+On their record, ⋯ → “⏳ A day in their life…” (or, in the “📖 Biography” block, the “⏳ A day…” button). Choose a day of their life (an event, or the shortcuts Birth, Marriage, Death…) or “✎ Another date” (“7 mai 1925”, “12 thermidor an II”). The app writes a short story in French using only its own rules, without the Internet: their age, their family that day, their village (village page, recorded population, church, your notes), their occupation (dictionary of old occupations), the day of the week, the saint of the day, the Republican date, the weather of the past if the data is installed, the big events of the year and, only when a reliable figure exists, a price or a wage from the table supplied with the app. Each sentence has its mark: ✓ from the record (with “↗ See the event”), 📚 reference (source cited in the Landmarks), 💭 imagined (in italics); the “Without imagined sentences” switch removes them. Then: 📋 Copy, 📝 In the word processor, 🔊 Read aloud, “Place in ▾” (page layout, media, end of their biography, with ↶ Undo). A confidential record does not leave the app; for a living person, the window says so.
 
 ### What was happening in the world during my ancestor’s life?
 
@@ -2560,7 +2560,7 @@ A switch (the little button that slides) changes what you see straight away: it 
 
 ### How do I write a time or a duration?
 
-As you would say it: “14 h 30”, “14:30”, “9h05” or “noon” for a time; “2 h 15”, “1 min 30”, “90 s” or “1:30” for a duration. Just below, the app writes what it understood (“✓ Understood: 1 min 30 s”) or warns you (“⚠️ Impossible time”). For numbers, the unit (px, mm, cm, %, s…) is written inside the box, on the right.
+As you would say it: “14 h 30”, “14:30”, “9h05” or “midi” for a time; “2 h 15”, “1 min 30”, “90 s” or “1:30” for a duration. Just below, the app writes what it understood (“✓ Understood: 1 min 30 s”) or warns you (“⚠️ Impossible time”). For numbers, the unit (px, mm, cm, %, s…) is written inside the box, on the right.
 
 ### Do the designs to choose from change my Accessibility or Appearance settings?
 
@@ -2764,7 +2764,7 @@ Settings → Theme and colours → “Text and links” tab → Font (Accessibil
 
 ### Can I ask a question with a precise date?
 
-Yes: “Who was born on 7 May 1950?”, “born in May 1950”, “born on 15 Brumaire Year II”, “born in Year II”, “died aged 70”, “died before age 5”. If the date does not exist, the app tells you instead of listing everything.
+Yes: “Who was born on 7 May 1950?”, “born in May 1950”, “nés le 15 brumaire an II”, “nés en l’an II” (in French), “died aged 70”, “died before age 5”. If the date does not exist, the app tells you instead of listing everything.
 
 ### How does the question in plain language know who I am talking about?
 
@@ -2820,7 +2820,7 @@ Labels, animals, note titles and dates in the Republican or Julian calendar are 
 
 ### How are Republican and very old dates sorted?
 
-A Republican date (“15 Brumaire Year II”) gets its Gregorian equivalent and its year, for sorting and ages. Years before 1000 are understood (“about 845”).
+A Republican date (“15 brumaire an II”) gets its Gregorian equivalent and its year, for sorting and ages. Years before 1000 are understood (“vers 845”).
 
 ### Why does the button show “Saving…”?
 
@@ -3156,7 +3156,7 @@ The same “📜 Help reading old records”: choose the language badge (“＋ 
 
 ### How much is an arpent, a toise, a boisseau? And the Republican calendar?
 
-“🪙 Old-times converter” → 📏 Old measures: choose the region (Paris, Lyon, Brittany, Normandy, Burgundy, Provence, Lorraine, Alsace, Flanders), write “3 arpents”, “12 toises 3 pieds”, “2 setiers” (or “1.5 ha” for the reverse): the value in metres, ares or litres, the other measures of the region and the same measure elsewhere. → 📅 Republican calendar: “12 thermidor an II” or “14 July 1794”, both ways, with the day of the week and the 13 months of the year. In a record, a date in Year II is already understood (“✓ Understood: … (30 July 1794)”); “🪙 Convert” next to it opens the converter.
+“🪙 Old-times converter” → 📏 Old measures: choose the region (Paris, Lyon, Brittany, Normandy, Burgundy, Provence, Lorraine, Alsace, Flanders), write “3 arpents”, “12 toises 3 pieds”, “2 setiers” (or “1.5 ha” for the reverse): the value in metres, ares or litres, the other measures of the region and the same measure elsewhere. → 📅 Republican calendar: “12 thermidor an II” or “14 juillet 1794”, both ways, with the day of the week and the 13 months of the year. In a record, a date in Year II is already understood (“✓ Understood: … (30 July 1794)”); “🪙 Convert” next to it opens the converter.
 
 ### Where do I find all my record transcriptions?
 
@@ -3638,7 +3638,7 @@ Lists → “🏞 Postcards” → “＋ New postcard”: the front (the view) 
 
 ### How do I say where an old photo or a postcard was taken, when I am not sure?
 
-Open the image (viewer) → “📍 Where was it taken?”, or Lists → “📍 Images of places” → “＋ Add an image”. Add one or more hypotheses: a place in your database (picker), a precise point on the map, or an area (◯ circle or ⬠ polygon) if you only know the neighbourhood; the street and the address; the direction of the view (🧭, a cone on the map); the certainty (certain, probable, possible, to check) and why (shop sign, bell tower, caption, publisher…). The ★ hypothesis chosen becomes the image’s place everywhere in the app. Also note the date the picture was taken (“about 1905”) and the publisher or photographer.
+Open the image (viewer) → “📍 Where was it taken?”, or Lists → “📍 Images of places” → “＋ Add an image”. Add one or more hypotheses: a place in your database (picker), a precise point on the map, or an area (◯ circle or ⬠ polygon) if you only know the neighbourhood; the street and the address; the direction of the view (🧭, a cone on the map); the certainty (certain, probable, possible, to check) and why (shop sign, bell tower, caption, publisher…). The ★ hypothesis chosen becomes the image’s place everywhere in the app. Also note the date the picture was taken (“vers 1905”) and the publisher or photographer.
 
 ### How do I compare an old postcard with the same place today?
 
@@ -4000,7 +4000,7 @@ Drag its thumbnail to the right place: “↶ Undo” appears at the bottom left
 
 ### How do I see my photos over time on the map?
 
-Under the map, the timeline shows how many photos there are per period (wheel to zoom: from centuries down to minutes; double-click to see everything). Drag on the timeline to choose a period. “▶ Play” fills the map over time; ⏮ ⏭ step forward. The step is typed freely: “3 d”, “1 month 12 d 3 h”, “2 years 6 months”, “90 min” (or the quick choices 1 h, 1 d, 1 wk, 1 month, 1 year, 10 years); the window is cumulative (everything before stays) or sliding. The exact time of a photo (read from the file, or written “7 May 1925 at 14:30”) is the local time it was taken; a date without a time is placed at noon.
+Under the map, the timeline shows how many photos there are per period (wheel to zoom: from centuries down to minutes; double-click to see everything). Drag on the timeline to choose a period. “▶ Play” fills the map over time; ⏮ ⏭ step forward. The step is typed freely: “3 j”, “1 mois 12 j 3 h”, “2 ans 6 mois”, “90 min” (or the quick choices 1 h, 1 d, 1 wk, 1 month, 1 year, 10 years); the window is cumulative (everything before stays) or sliding. The exact time of a photo (read from the file, or written “7 mai 1925 à 14 h 30”) is the local time it was taken; a date without a time is placed at noon.
 
 ### Can I combine all my photo maps?
 
@@ -4208,7 +4208,7 @@ On a commune’s monograph (Charts) and on a village record: the “📖 Geneawi
 
 ### How do I date a photo using the photographer’s name?
 
-Treasures → “📷 Date an old photo” → “📷 The photographer…”: write the name and town printed on the back of the card, open the Daguerre database, Portrait Sépia or Gallica’s old directories, then paste the line that gives their years of activity (“active from 1862 to 1895”): “Put these years on the photo” adds them to the clues.
+Treasures → “📷 Date an old photo” → “📷 The photographer…”: write the name and town printed on the back of the card, open the Daguerre database, Portrait Sépia or Gallica’s old directories, then paste the line that gives their years of activity (“actif de 1862 à 1895”): “Put these years on the photo” adds them to the clues.
 
 ### Where do I search for the biography of an activist, a trade unionist or an elected official (Maitron)?
 
@@ -7334,7 +7334,7 @@ Before the GEDCOM “For sharing” and “🌐 For Geneanet”, the app counts 
 
 ### How do I use the spreadsheet?
 
-Lists → 🛠️ Editing tools → “🧾 Spreadsheet”, then “＋ New workbook” (or “🧩 Start from a template”). Click a cell and type: a number, a text, a record date (“about 1784”, “an II”), or a formula starting with “=” (=SUM(D2:D9)). While typing a formula, click or drag over cells to put them in; the list of functions opens from the first letters (Tab to complete). Sheets are at the bottom (＋, double-click to rename, right-click to duplicate or delete). In the bottom bar: on the left the sheet and the cell (with the sum, average and count of the selection — click to choose what is shown), in the middle some help, on the right the zoom. ↶ ↷ undo and redo everything; “💾 Save” puts the workbook in the list.
+Lists → 🛠️ Editing tools → “🧾 Spreadsheet”, then “＋ New workbook” (or “🧩 Start from a template”). Click a cell and type: a number, a text, a record date (“vers 1784”, “an II”), or a formula starting with “=” (=SUM(D2:D9)). While typing a formula, click or drag over cells to put them in; the list of functions opens from the first letters (Tab to complete). Sheets are at the bottom (＋, double-click to rename, right-click to duplicate or delete). In the bottom bar: on the left the sheet and the cell (with the sum, average and count of the selection — click to choose what is shown), in the middle some help, on the right the zoom. ↶ ↷ undo and redo everything; “💾 Save” puts the workbook in the list.
 
 ### How do I enlarge the grid, change the font or set up the spreadsheet?
 

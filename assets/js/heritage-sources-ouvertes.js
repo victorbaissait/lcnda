@@ -56,7 +56,7 @@
             const bases = SO().SITES.filter(s => s.group === 'mdh' && s.key !== 'mdh_jmo');
             return `<label>${i18n('Base')}<select name="base">${bases.map(s => `<option ${v.base === s.label ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>
                 ${fld('last', SENS('Nom', 'surname'), v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
-                ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
+                ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date data-i18n-off placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
                 ${fld('rank', 'Grade', v.rank, 'placeholder="soldat de 2e classe"')}${fld('unit', 'Unité', v.unit, 'placeholder="152e régiment d’infanterie"')}
                 ${fld('matricule', 'Matricule au corps · classe · recrutement', v.matricule)}
                 ${fld('death_date', 'Date du décès', v.death_date, 'data-ui-date placeholder="20 août 1914"')}

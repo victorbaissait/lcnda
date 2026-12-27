@@ -36,7 +36,7 @@ Les naissances (ou un autre évènement) ; la première est celle du dessin ¦ N
 Évènement ¦ Událost ¦ Händelse ¦ Begivenhed
 naissance, mariage, décès ¦ narození, sňatek, úmrtí ¦ födelse, vigsel, död ¦ fødsel, vielse, død
 Heure de l’acte ¦ Hodina v záznamu ¦ Tid i handlingen ¦ Tidspunkt på dokumentet
-4 h du matin, 16:30, midi ¦ 4 h ráno, 16:30, poledne ¦ 4 på morgonen, 16:30, middag ¦ 4 om morgenen, 16:30, middag
+4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi ¦ 4 h du matin, 16:30, midi
 Tulle ou « Québec 46.81, -71.21 » ¦ Tulle nebo „Québec 46.81, -71.21“ ¦ Tulle eller ”Québec 46.81, -71.21” ¦ Tulle eller »Québec 46.81, -71.21«
 Les autres, à cet instant : où sont-ils ? ¦ Ostatní v tento okamžik: kde jsou? ¦ De andra, vid det här tillfället: var är de? ¦ De andre, på dette tidspunkt: hvor er de?
 Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD ¦ Jeanne MAZAUD
@@ -215,7 +215,7 @@ Pas trouvé dans le tableau : l’app montre {name}. ¦ Nenalezeno v tabulce: ap
 la première ligne ¦ první řádek ¦ den första raden ¦ den første linje
 Les autres : leur lieu connu le plus proche de cette date, à moins de dix ans. ¦ Ostatní: jejich známé místo nejblíže tomuto datu, nejvýš deset let od něj. ¦ De andra: deras kända plats närmast detta datum, högst tio år från det. ¦ De andre: deres kendte sted tættest på denne dato, inden for ti år.
 Il faut un lieu pour savoir où en était le Soleil : écris-le dans le tableau, ou sa position « Tulle 45.27, 1.77 ». ¦ Je třeba místo, aby se zjistilo, kde bylo Slunce: napiš ho do tabulky, nebo jeho polohu „Tulle 45.27, 1.77“. ¦ En plats behövs för att veta var solen var: skriv den i tabellen, eller dess position ”Tulle 45.27, 1.77”. ¦ Der skal et sted til for at vide, hvor solen var: skriv det i tabellen, eller dets position »Tulle 45.27, 1.77«.
-Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Je třeba datum: napiš ho do tabulky, například „14. července 1802“. ¦ Ett datum behövs: skriv det i tabellen, till exempel ”14 juli 1802”. ¦ Der skal en dato til: skriv den i tabellen, for eksempel »14. juli 1802«.
+Il faut une date : écris-la dans le tableau, par exemple « 14 juillet 1802 ». ¦ Je třeba datum: napiš ho do tabulky, například „14 juillet 1802“. ¦ Ett datum behövs: skriv det i tabellen, till exempel ”14 juillet 1802”. ¦ Der skal en dato til: skriv den i tabellen, for eksempel »14 juillet 1802«.
 {name}, {atPlace} : {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}. ¦ {name}, {atPlace}: {what}.
 un évènement ¦ událost ¦ en händelse ¦ en begivenhed
 {atPlace}, chez {name}, il est {hour} : {sky}. ¦ {atPlace}, u {name}, je {hour}: {sky}. ¦ {atPlace}, hos {name}, är klockan {hour}: {sky}. ¦ {atPlace}, hos {name}, er klokken {hour}: {sky}.
