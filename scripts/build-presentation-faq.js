@@ -121,6 +121,7 @@ for (const lang of ['fr', 'en']) {
 // ── Fichiers pour les IA et les moteurs ──
 const app = JSON.parse(outputs[PAGE_FR].match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"SoftwareApplication".*?)<\/script>/)[1]);
 const [y, mo, d] = app.datePublished.split('-');
+const sortie = `${d ? 'du' : 'de'} ${[d, mo, y].filter(Boolean).join('/')}`; // « du 27/12/2026 », ou « de 12/2026 » quand le jour n'est pas connu
 const faqText = (lang) => {
     const head = lang === 'fr'
         ? `# LCNDA — Le Carnet numérique des ancêtres : la FAQ complète\n\n> ${count} questions et réponses, par thème (version ${app.softwareVersion}). Page : ${PAGE_FR}#faq\n`
@@ -137,7 +138,7 @@ outputs['llms.txt'] = `# LCNDA — Le Carnet numérique des ancêtres
 
 ## L'essentiel
 
-- [Présentation et téléchargement](${PAGE_FR}) : version ${app.softwareVersion} du ${d}/${mo}/${y}, macOS, Windows, Linux
+- [Présentation et téléchargement](${PAGE_FR}) : version ${app.softwareVersion} ${sortie}, macOS, Windows, Linux
 - [Nouveautés de chaque version](${PAGE_FR}#v${app.softwareVersion.replace(/\./g, '-')}) : une fiche par version (date, en bref, le détail)
 - [FAQ complète, en texte](llms-full.txt) : ${count} questions et réponses, par thème
 
