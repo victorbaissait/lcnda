@@ -386,7 +386,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/document-lu.css?v=4"><!-- 📄 Un document -->
     <link rel="stylesheet" href="assets/css/registre-entier.css?v=5"><!-- 📚 Tout un registre -->
     <link rel="stylesheet" href="assets/css/trouvailles.css?v=5"><!-- 🧩 Des trouvailles -->
-    <link rel="stylesheet" href="assets/css/regarde-la.css?v=10"><!-- 📚 Regarde là, lire une cote -->
+    <link rel="stylesheet" href="assets/css/regarde-la.css?v=11"><!-- 📚 Regarde là, lire une cote -->
     <link rel="stylesheet" href="assets/css/archives-parlent.css?v=1">
     <link rel="stylesheet" href="assets/css/carnets-secours.css?v=2"><!-- 🔒 Carnets confidentiels : mot de passe de secours, feuille à imprimer -->
     <link rel="stylesheet" href="assets/css/carnets-vie.css?v=3"><!-- 📒 Carnets de la vie (les 25 carnets du quotidien : maison, véhicules, cave… mon journal) -->

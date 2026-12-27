@@ -340,8 +340,9 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|\b1993\b/;
             await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].pop().querySelector('[data-me-mapdraw]').click());
             await p.waitForFunction(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); return !d.querySelector('[data-me-mapimg]').hidden; }, null, {timeout: 15000});
             await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].pop().querySelector('[data-me-maplayout]').click()); await sleep(300); assert.equal((await lays()).length, 1);
-            await submitLast(); await sleep(800);
-            const m = (await items()).filter(i => i.kind === 'map' && i.room === 'Le moulin').pop();
+            await submitLast();
+            const carte = async () => (await items()).filter(i => i.kind === 'map' && i.room === 'Le moulin').pop(); let m = await carte();
+            for (let i = 0; i < 50 && !m?.image; i++) { await sleep(300); m = await carte(); } // (son image part après elle)
             assert.ok(m.image && m.settings.points.length >= 2, JSON.stringify(m.settings)); assert.ok(!LEAK.test(JSON.stringify(m.settings.points)));
             p.off('request', on); assert.ok(net.some(u => /assets\/data\/geo\/monde-110m\.json/.test(u)), 'fond de carte local'); assert.ok(net.some(u => /assets\/data\/geo\/fr-departements\.json/.test(u)), 'départements (France)');
         });

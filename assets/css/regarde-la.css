@@ -145,7 +145,9 @@
 .rla-two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .rla-apercu { position: sticky; top: 12px; }
 .rla-sub { display: grid; gap: 2px; margin: 4px 0 0 16px; }
-.rla-settings .ui-toggle { display: flex; margin: 7px 0; }
+.rla-settings label.ui-toggle.ui-toggle:not([hidden]) { display: flex !important; width: fit-content; max-width: 100%; margin: 7px 0; } /* un interrupteur par ligne */
+.rla-settings details > label:not(.ui-toggle):has(> select) { display: grid; gap: 4px; min-width: 0; margin: 12px 0 0; font-weight: 700; }
+.rla-settings details > label:not(.ui-toggle) > select { width: 100%; min-width: 0; margin: 0; }
 .rla-ra { display: flex; gap: 10px; align-items: flex-start; border: var(--line); padding: 9px 12px; margin: 0 0 7px; cursor: pointer; font-weight: 700; }
 .rla-ra:has(:checked) { background: var(--blue-soft); box-shadow: var(--shadow-small); }
 .rla-ra input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--blue-bright); }

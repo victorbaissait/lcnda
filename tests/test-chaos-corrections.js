@@ -83,7 +83,10 @@ const finish = () => { console.log(`\n${count} réussi(s), ${failed} échec(s)`)
                 await page.evaluate(() => document.querySelectorAll('dialog.mpk-dialog[open]').forEach(d => d.close())); // la transcription sans image ouvre d'abord la fenêtre des images
                 delete posts[act];
                 await page.route(new RegExp(`action=${act}\\b`), async q => { await new Promise(res => setTimeout(res, 700)); q.continue(); }); // le serveur lent : le second ⌘S arrive pendant le premier
-                await page.keyboard.press('Control+s'); await page.keyboard.press('Control+s');
+                for (let k = 0; k < 4 && !posts[act]; k++) { // (ordinateur chargé : l'outil n'écoute pas encore le clavier ; on refait les deux ⌘S)
+                    await page.keyboard.press('Control+s'); await page.keyboard.press('Control+s');
+                    for (let i = 0; i < 20 && !posts[act]; i++) await page.waitForTimeout(150);
+                }
                 await page.waitForTimeout(2200);
                 await page.unroute(new RegExp(`action=${act}\\b`));
                 assert.equal(posts[act], 1, `${act} : ${posts[act]} envois`);
