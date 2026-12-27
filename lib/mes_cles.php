@@ -9,8 +9,8 @@ declare(strict_types=1);
  *
  * Où la clé est gardée :
  *  - dans la table mes_cles de la base, CHIFFRÉE (XChaCha20-Poly1305, libsodium) avec une clé locale qui n'est PAS dans la base :
- *      · application de bureau : la clé locale est elle-même gardée par le trousseau du système (Electron safeStorage :
- *        electron/main.js la déchiffre au lancement et la donne à PHP par LCNDA_KEYRING_KEY, jamais écrite en clair) ;
+ *      · application de bureau : la clé locale est elle-même gardée par le trousseau du système (electron/trousseau.js la lit
+ *        au lancement et la donne à PHP par LCNDA_KEYRING_KEY, jamais écrite en clair) ;
  *      · navigateur (serveur PHP seul) : le fichier SHARED_DATA_DIR/.mes-cles.key (droits 600), à côté des bases, jamais dans
  *        une sauvegarde de la base ni dans un export ;
  *    une base copiée ailleurs (sauvegarde, colis, autre ordinateur) n'emporte donc qu'un texte chiffré illisible ;

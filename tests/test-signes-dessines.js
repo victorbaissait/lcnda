@@ -6,6 +6,7 @@
  *  3. Toute liste de polices d'une feuille de style finit par 'LCNDA signes'.
  *  4. Dans l'app : sous Linux les signes rares s'ajoutent, sous Windows et sur Mac rien de plus n'est chargé.
  *  5. En maigre comme en gras, c'est bien cette police qui les dessine.
+ *  6. À la première ouverture aussi, quand la page se dessine avant l'arrivée de la police.
  *   node tests/test-signes-dessines.js   (NO_BROWSER=1 : sans les parties 4 et 5) */
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path'), zlib = require('zlib');
@@ -59,12 +60,14 @@ function dessine(fichier) {
         }
         assert.ok(n > 500, `${n} listes lues`); assert.equal(manque.slice(0, 8).join(' ; '), '');
     });
-    if (!process.env.NO_BROWSER) await t('4. Linux : les signes rares s’ajoutent ; Windows et Mac : rien de plus', async () => {
+    if (!process.env.NO_BROWSER) await t('4. Linux : tous les signes rares s’ajoutent ; Windows et Mac : seulement les sept qui leur manquent', async () => {
         const nav = await require('playwright').chromium.launch(), code = lis('assets/js/app-signes.js');
         try {
-            for (const [ua, attendu] of [['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36', 1], ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 0], ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 0], ['Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36', 0]]) {
+            for (const [ua, attendu] of [['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36', true], ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', false], ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', false], ['Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36', false]]) {
                 const c = await nav.newContext({userAgent: ua}), p = await c.newPage(); await p.addScriptTag({content: code});
-                const r = await p.evaluate(() => ({n: [...document.fonts].length, police: window.LCNDA_SIGNES.police})); assert.deepEqual(r, {n: attendu, police: "'LCNDA signes'"}, ua); await c.close();
+                await p.waitForFunction(() => document.fonts.size > 0);
+                const r = await p.evaluate(() => { const l = [...document.fonts], n = s => s.replace(/\s/g, '').toLowerCase(); return {n: l.length, tout: n(l[0].unicodeRange) === n(window.LCNDA_SIGNES.PLAGE), plages: l[0].unicodeRange.split(',').length, police: window.LCNDA_SIGNES.police}; });
+                assert.deepEqual([r.n, r.tout, r.police], [1, attendu, "'LCNDA signes'"], ua); if (!attendu) assert.equal(r.plages, 6, ua); await c.close();
             }
         } finally { await nav.close(); }
     });
@@ -81,6 +84,23 @@ function dessine(fichier) {
                 assert.equal(fonts.filter(f => !f.isCustomFont).map(f => `${f.familyName} ×${f.glyphCount}`).join(', '), '', `graisse ${g} : ces dessins viennent d’ailleurs`); assert.ok(fonts.reduce((n, f) => n + f.glyphCount, 0) >= rares.length - 2, `graisse ${g}`);
             }
         } finally { await nav.close(); s.close(); }
+    });
+    // première ouverture, réserve vide : la page se dessine avant l'arrivée de la police ; un signe seul dans son bouton restait en carré
+    // (seulement ce qu'aucune police de l'ordinateur ne sait dessiner : le navigateur n'a donc ici qu'une police ordinaire, comme un Linux neuf)
+    const ordinaire = process.platform === 'linux' && !process.env.NO_BROWSER ? (() => { try { return require('child_process').execFileSync('fc-match', ['-f', '%{file}', 'DejaVu Sans'], {encoding: 'utf8'}); } catch { return ''; } })() : '';
+    if (ordinaire) await t('6. un signe seul, dessiné avant l’arrivée de la police, est repris quand elle arrive', async () => {
+        const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lcnda-signes-')); fs.mkdirSync(T + '/p'); for (const f of fs.readdirSync(path.dirname(ordinaire)).filter(f => /^DejaVu.*\.ttf$/.test(f))) fs.copyFileSync(path.join(path.dirname(ordinaire), f), T + '/p/' + f); fs.writeFileSync(T + '/fonts.conf', `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>${T}/p</dir><cachedir>${T}/c</cachedir><alias><family>sans-serif</family><prefer><family>DejaVu Sans</family></prefer></alias></fontconfig>`);
+        const types = {css: 'text/css', js: 'text/javascript', woff2: 'font/woff2'}, seuls = rares.map(c => String.fromCodePoint(c)).filter(c => c.trim());
+        const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/css/app.css"><script src="/assets/js/app-signes.js"></script>${seuls.map((c, i) => `<button id="b${i}">${c}</button>`).join('')}`;
+        const s = require('http').createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (q.url === '/') { r.setHeader('content-type', 'text/html'); return r.end(page); } if (!f.startsWith(path.join(R, 'assets')) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } const x = f.split('.').pop(); r.setHeader('content-type', types[x] || 'application/octet-stream'); setTimeout(() => r.end(fs.readFileSync(f)), x === 'woff2' ? 900 : 0); });
+        await new Promise(r => s.listen(0, '127.0.0.1', r)); const nav = await require('playwright').chromium.launch({env: {...process.env, FONTCONFIG_FILE: T + '/fonts.conf'}});
+        try {
+            const p = await nav.newPage(); await p.goto(`http://127.0.0.1:${s.address().port}/`); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); // déjà dessinée une fois
+            await p.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].some(f => f.status === 'loaded'), null, {timeout: 20000}); await p.waitForTimeout(400);
+            const d = await p.context().newCDPSession(p); await d.send('DOM.enable'); await d.send('CSS.enable'); const {root} = await d.send('DOM.getDocument'); assert.ok(seuls.length > 100); const mal = [];
+            for (let i = 0; i < seuls.length; i++) { const {nodeId} = await d.send('DOM.querySelector', {nodeId: root.nodeId, selector: '#b' + i}), {fonts} = await d.send('CSS.getPlatformFontsForNode', {nodeId}); if (!fonts.length || fonts.some(f => !f.isCustomFont)) mal.push(`${seuls[i]} (${fonts.map(f => f.familyName)})`); }
+            assert.equal(mal.length, 0, `${mal.length} restés en carré : ${mal.slice(0, 12).join(', ')}`);
+        } finally { await nav.close(); s.close(); fs.rmSync(T, {recursive: true, force: true}); }
     });
     console.log(rates ? `✗ ${rates} en échec` : 'Tout est bon.'); process.exit(rates ? 1 : 0);
 })();

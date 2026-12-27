@@ -415,11 +415,10 @@ jobs:
           pose() { hdiutil attach -nobrowse -quiet -mountpoint /tmp/lcnda-maj "$1"; rm -rf $P; cp -R /tmp/lcnda-maj/LCNDA.app /Applications/; hdiutil detach -quiet /tmp/lcnda-maj; plutil -extract CFBundleShortVersionString raw $P/Contents/Info.plist; }
           pose ancien/*.dmg; node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-maj-${{ runner.arch }}" avant
           pose essai/*.dmg; node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-maj-${{ runner.arch }}" apres
-      # La clé des carnets confidentiels est au trousseau du Mac, qui reconnaît l'app à sa signature ; la nôtre (« maison ») change à chaque
-      # version : que voit-on à la mise à jour suivante ? Une image à regarder
+      # La clé des carnets confidentiels est au trousseau du Mac, qui reconnaît une app à sa signature ; la nôtre (« maison ») change à chaque
+      # version : la suivante doit s'ouvrir et relire le carnet sans que le Mac redemande un mot de passe (electron/trousseau.js)
       - name: Mac, la version d'après (autre signature)
         if: ${{ !cancelled() && runner.os == 'macOS' }}
-        continue-on-error: true
         timeout-minutes: 10
         shell: bash
         env: {DOSSIER: suite, GARDER: '1'}
@@ -428,8 +427,8 @@ jobs:
           node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-suite-${{ runner.arch }}"
           plutil -replace CFBundleShortVersionString -string 99.0.0 $P/Contents/Info.plist && codesign --force --deep --sign - $P 2>&1 | tail -1
           (sleep 60; perl -e 'alarm 25; exec @ARGV' screencapture -x -t jpg trousseau.jpg) &
-          perl -e 'alarm 200; exec @ARGV' node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-suite-${{ runner.arch }}" rouvre || echo "pas ouverte (code $?)"
-          [ -s trousseau.jpg ] && sips -Z 1400 trousseau.jpg > /dev/null && base64 -i trousseau.jpg | tr -d '\n' | fold -w 3000 | sed 's/^/IMG mac-trousseau /'; echo
+          if perl -e 'alarm 200; exec @ARGV' node electron/test-app-installee.js $P/Contents/MacOS/LCNDA "mac-suite-${{ runner.arch }}" rouvre | cat; then exit 0; fi
+          echo '✗ la version suivante ne s’ouvre pas'; [ -s trousseau.jpg ] && sips -Z 1400 trousseau.jpg > /dev/null && base64 -i trousseau.jpg | tr -d '\n' | fold -w 3000 | sed 's/^/IMG mac-trousseau /'; exit 1
 
       - name: Linux, la nouvelle version par-dessus celle d'avant
         if: ${{ !cancelled() && env.ANCIEN == '1' && runner.os == 'Linux' }}

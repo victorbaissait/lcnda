@@ -7,7 +7,7 @@
     unicode-range: U+1F6D6-1F6D9, U+1F6DC-1F6DF, U+1F6FB-1F6FC, U+1F7F0, U+1F90C, U+1F972, U+1F977-1F979, U+1F9A3-1F9A4, U+1F9AB-1F9AD, U+1F9CB-1F9CC, U+1FA74-1FA77, U+1FA7B-1FA7C, U+1FA83-1FA8F, U+1FA96-1FAC6, U+1FAC8, U+1FACC-1FADD, U+1FADF-1FAEB, U+1FAEF-1FAFA; }
 @font-face { font-family: 'LCNDA signes'; font-weight: 100 900; src: local('Apple Color Emoji'), local('AppleColorEmoji'), local('Segoe UI Emoji'), local('Noto Color Emoji');
     unicode-range: U+1F6D6-1F6D9, U+1F6DC-1F6DF, U+1F6FB-1F6FC, U+1F7F0, U+1F90C, U+1F972, U+1F977-1F979, U+1F9A3-1F9A4, U+1F9AB-1F9AD, U+1F9CB-1F9CC, U+1FA74-1FA77, U+1FA7B-1FA7C, U+1FA83-1FA8F, U+1FA96-1FAC6, U+1FAC8, U+1FACC-1FADD, U+1FADF-1FAEB, U+1FAEF-1FAFA; }
-@font-face { font-family: 'LCNDA signes'; font-weight: 100 900; font-display: swap; src: url('../fonts/signes-lcnda/signes-rares.woff2') format('woff2');
+@font-face { font-family: 'LCNDA signes'; font-weight: 100 900; font-display: swap; ascent-override: 90%; descent-override: 21%; line-gap-override: 3%; src: url('../fonts/signes-lcnda/signes-rares.woff2') format('woff2');
     unicode-range: U+23FB, U+1D13D, U+1F589, U+1F5A7, U+1F5D0, U+2BC7-2BC8; }
 :root {
     --ink: #080808;

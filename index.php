@@ -30,7 +30,7 @@ header('X-Content-Type-Options: nosniff');
     <script src="assets/js/app-csp.js?v=1"<?= csp_nonce_attr() ?>></script><!-- 🛡 le jeton de la page pour ce que l’app dessine dans un cadre, et les petits gestes sans « onclick=… » (lib/csp.php) -->
     <script src="assets/js/app-observateurs.js?v=6"></script>
     <script src="assets/js/heritage-desk-view.js?v=2"></script><!-- 🪟 la vue « un seul widget, lecture seule » d’un widget posé sur le bureau (avant app.js ; sans ?view={…"desk"…} elle ne fait rien) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=340">
+    <link rel="stylesheet" href="assets/css/app.css?v=341">
     <link rel="stylesheet" href="assets/css/picker.css?v=10">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=4">
     <link rel="stylesheet" href="assets/css/heritage.css?v=313">
@@ -397,7 +397,7 @@ header('X-Content-Type-Options: nosniff');
     for(k in c.a)if(/^data-lc-[a-z]+$/.test(k)&&/^[a-z0-9-]{1,20}$/.test(String(c.a[k])))r.setAttribute(k,c.a[k]);
     for(k in c.v||{})if(/^--lc-[a-z0-9-]+$/.test(k)&&/^[#a-z0-9.%() ,-]{1,40}$/i.test(String(c.v[k])))r.style.setProperty(k,c.v[k]);
     var g=document.getElementById('lc-designs-gen');if(g)g.media='all';if(c.a['data-lc-lines']){var s=document.getElementById('lc-frame-css');if(s)s.media='all';}}catch(e){}})();</script>
-    <script src="assets/js/app-signes.js?v=2"></script><!-- 🔣 les signes rares sous Linux (sans defer : avant le premier dessin) -->
+    <script src="assets/js/app-signes.js?v=3"></script><!-- 🔣 les signes rares sous Linux (sans defer : avant le premier dessin) -->
     <script src="assets/js/app-liens-style-core.js?v=3"></script><!-- 🔗 Style des liens : la feuille posée avant le premier dessin (sans defer) -->
 </head>
 <body<?= function_exists('kiosk_state') && !empty(kiosk_state()['on']) ? ' class="is-kiosk"' : '' ?>>

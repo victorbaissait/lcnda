@@ -12,22 +12,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PhpServer, findPhp, checkPhpAsync, devBundledPhp, SECRET_HEADER } = require('./php-server');
-/**
- * 🔑 Mes clés : la clé locale (32 octets) qui chiffre les clés personnelles dans la base, gardée chiffrée par le trousseau du
- * système (safeStorage : Trousseau macOS, DPAPI Windows, libsecret Linux) dans userData/mes-cles.bin ; donnée à PHP seulement
- * (LCNDA_KEYRING_KEY), jamais à la page. Trousseau absent : '' → PHP garde sa clé dans le fichier local (droits 600).
- */
-function keyringKey(userData) {
-  try {
-    const { safeStorage } = require('electron');
-    if (!safeStorage || !safeStorage.isEncryptionAvailable()) return '';
-    const f = path.join(userData, 'mes-cles.bin');
-    if (fs.existsSync(f)) { const k = safeStorage.decryptString(fs.readFileSync(f)); return /^[A-Za-z0-9+/]{43}=$/.test(k) ? k : ''; }
-    const k = crypto.randomBytes(32).toString('base64');
-    fs.writeFileSync(f, safeStorage.encryptString(k), { mode: 0o600 });
-    return k;
-  } catch (_) { return ''; }
-}
+const { keyringKey } = require('./trousseau'); // 🔑 la clé des carnets confidentiels et de « Mes clés », gardée par le trousseau du système
 const desk = require('./desk-widgets'); // 🪟 widgets sur le bureau
 const { MOTS, mot, regle, langueDepart, depart, panne } = require('./mots'); // 🗣 menus et petites fenêtres du système, dans la langue de l'app
 const browsers = require('./browsers'); // 🌐 ouvrir l'aperçu d'un site dans un navigateur précis
@@ -1118,7 +1103,7 @@ async function boot() {
   const testReady = !app.isPackaged ? Number(process.env.LCNDA_TEST_READY_MS) || 0 : 0;
   server = new PhpServer({
     phpPath, appRoot: APP_ROOT, dataDir: p.dataDir, mediaDir: p.mediaDir, sessionDir: p.sessionDir,
-    keyringKey: keyringKey(p.userData), // 🔑 Mes clés : la clé locale qui chiffre les clés personnelles, gardée par le trousseau du système (lib/mes_cles.php)
+    keyringKey: keyringKey({ userData: p.userData, safeStorage: require('electron').safeStorage }), // 🔑 Mes clés : la clé locale qui chiffre les clés personnelles, gardée par le trousseau du système (lib/mes_cles.php)
     logFile: p.logFile, preferredPort: cleanPort(config.port), packaged: app.isPackaged,
     pidFile: path.join(p.userData, 'php-en-cours.json'), // PHP restés d'un lancement interrompu (plantage, coupure) : arrêtés au suivant
     cacheAssets: app.isPackaged || process.env.CARNET_CACHE_ASSETS === '1', // fichiers versionnés (?v=) gardés par la fenêtre
