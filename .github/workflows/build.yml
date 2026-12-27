@@ -268,6 +268,9 @@ jobs:
           Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Visual C\+\+ .*X64 (Minimum|Additional) Runtime' } | ForEach-Object {
             Write-Host "enlevé : $($_.DisplayName)"; Start-Process -Wait msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart', 'IGNOREDEPENDENCIES=ALL' }
           Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64' -Name Installed -ErrorAction SilentlyContinue
+          # d'autres logiciels de cette machine retiennent ces fichiers : mis de côté, l'installateur de l'app devra les remettre
+          foreach ($f in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') { $c = "C:\Windows\System32\$f"
+            if (Test-Path $c) { takeown /f $c > $null; icacls $c /grant "$($env:USERNAME):F" > $null; Move-Item $c "$c.ote" -Force -ErrorAction Continue } }
           Write-Host "Composant Microsoft : $(Test-Path C:\Windows\System32\vcruntime140.dll)"
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           function Ecran($nom) {
@@ -328,11 +331,14 @@ jobs:
       # ce que voit quelqu'un qui l'a téléchargée avec son navigateur : macOS doit proposer de l'ouvrir quand même, jamais « endommagée »
       - name: Mac, première ouverture après un téléchargement
         if: ${{ !cancelled() && runner.os == 'macOS' }}
+        continue-on-error: true   # une image à regarder, rien de plus : « open » et la photo de l'écran peuvent rester en attente
+        timeout-minutes: 3
         shell: bash
         run: |
           xattr -w com.apple.quarantine "0083;$(printf '%x' "$(date +%s)");Safari;" /Applications/LCNDA.app
-          open /Applications/LCNDA.app; sleep 15; screencapture -x -t jpg ecran.jpg && sips -Z 1400 ecran.jpg > /dev/null
-          base64 -i ecran.jpg | tr -d '\n' | fold -w 3000 | sed 's/^/IMG mac-telechargee /'; echo
+          perl -e 'alarm 60; exec @ARGV' open /Applications/LCNDA.app > /dev/null 2>&1 & sleep 15
+          perl -e 'alarm 25; exec @ARGV' screencapture -x -t jpg ecran.jpg || echo "pas de photo de l'écran ici"
+          [ -s ecran.jpg ] && sips -Z 1400 ecran.jpg > /dev/null && base64 -i ecran.jpg | tr -d '\n' | fold -w 3000 | sed 's/^/IMG mac-telechargee /'; echo
 
       # Ubuntu 24.04 chez les gens refuse les « espaces de noms » aux programmes inconnus (chez GitHub, non) : remis comme chez eux
       - name: Linux, installer

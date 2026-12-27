@@ -89,15 +89,21 @@ const api = (p, a, corps, q) => p.dans(async (a, corps, q) => { try { return awa
 const pret = () => !!window.LCNDA_APP?.state?.csrf && (document.querySelector('#workspace')?.innerText.length || 0) > 80;
 const combien = p => p.dans(async () => { const r = await window.LCNDA_APP.api('people', {limit: 500}).catch(e => ({ERREUR: e.message})); const l = r.items || r.people || r.persons || r.rows || []; return r.total ?? r.count ?? l.length; });
 
-/** les symboles et les emojis écrits dans l'app qui n'ont pas de dessin sur cet ordinateur (« □ ») : [[signe, combien de fois]] */
-const sansDessin = p => p.dans(async () => {
-    const vus = new Map(), urls = [...new Set(performance.getEntriesByType('resource').map(r => r.name).concat(location.href).filter(u => u.startsWith(location.origin) && /\.js(\?|$)|#|\/$/.test(u)))];
-    await Promise.all(urls.map(async u => { const s = await fetch(u.split('#')[0]).then(r => r.text()).catch(() => ''); for (const [c] of s.matchAll(/[\p{S}\p{Po}\p{Pd}\u2800-\u28FF\uFF00-\uFF5E]/gu)) if (c.codePointAt(0) > 0x2010 && !/\p{Emoji_Modifier}|\p{Regional_Indicator}/u.test(c)) vus.set(c, (vus.get(c) || 0) + 1); }));
+/** les symboles et les emojis de l'app (lus dans ses fichiers, à côté de cet essai) qui n'ont pas de dessin sur cet ordinateur (« □ ») : [[signe, combien de fois]] */
+const signes = () => {
+    const vus = new Map(), R = path.join(__dirname, '..');
+    const lis = d => { for (const f of fs.readdirSync(d, {withFileTypes: true})) { const q = path.join(d, f.name); if (f.isDirectory()) { if (!/^(vendor|data|i18n|fonts|img)$/.test(f.name)) lis(q); } else if (/\.(js|css|php)$/.test(f.name))
+        for (const [c] of fs.readFileSync(q, 'utf8').matchAll(/[\p{S}\p{P}\p{No}\p{Nl}\p{Lo}\p{Script=Latin}]/gu)) if (c.codePointAt(0) > 0x2010 && !/\p{Emoji_Modifier}|\p{Regional_Indicator}|\p{Co}|\p{Cn}/u.test(c)) vus.set(c, (vus.get(c) || 0) + 1); } };
+    for (const d of ['assets/js', 'assets/css', 'lib']) lis(path.join(R, d));
+    for (const [c] of fs.readFileSync(path.join(R, 'index.php'), 'utf8').matchAll(/[\p{S}\p{P}]/gu)) if (c.codePointAt(0) > 0x2010 && !vus.has(c)) vus.set(c, 1);
+    return [...vus].sort((a, b) => b[1] - a[1]);
+};
+const sansDessin = (p, liste) => p.dans(async liste => {
     const T = 22, c = Object.assign(document.createElement('canvas'), {width: T * 2, height: T * 2}), g = c.getContext('2d', {willReadFrequently: true}), police = getComputedStyle(document.body).fontFamily; g.textBaseline = 'middle';
-    await document.fonts.load(`${T}px ${police}`, [...vus.keys()].join('')).catch(() => {});
+    await document.fonts.load(`${T}px ${police}`, liste.map(x => x[0]).join('')).catch(() => {});
     const image = x => { g.clearRect(0, 0, T * 2, T * 2); g.font = `${T}px ${police}`; g.fillText(x, 4, T); return g.getImageData(0, 0, T * 2, T * 2).data.join(); };
-    const vide = new Set(['\u0378', '\u{1FBFF}', '\u{2FE0F}'].map(image)); return [...vus].filter(([x]) => vide.has(image(x))).sort((a, b) => b[1] - a[1]);
-});
+    const vide = new Set(['\u0378', '\u{1FBFF}', '\u{2FE0F}'].map(image)); return liste.filter(([x]) => vide.has(image(x)));
+}, liste);
 
 (async () => {
     console.log(`— ${NOM} · ${process.platform}-${process.arch} ${os.release()} · ${path.basename(PROG)}`);
@@ -118,7 +124,7 @@ const sansDessin = p => p.dans(async () => {
         }
         ok(!vides.length, `${ONGLETS.length} onglets ouverts${vides.length ? ' ; vides ou en erreur : ' + vides.join(', ') : ''}`);
         ok(o.dit.err.length === avant, `aucune erreur dans les onglets${o.dit.err.length > avant ? ' : ' + o.dit.err.slice(avant, avant + 5).join(' | ') : ''}`);
-        const s0 = await sansDessin(p); ok(!s0.length, `tous les symboles et emojis de l'app ont un dessin ici${s0.length ? ' ; il en manque ' + s0.length + ' : ' + s0.map(([x, n]) => `${x} ${x.codePointAt(0).toString(16)} ×${n}`).join(', ') : ''}`);
+        const S = signes(), s0 = await sansDessin(p, S); ok(!s0.length, `les ${S.length} symboles et emojis de l'app ont un dessin ici${s0.length ? ' ; il en manque ' + s0.length + ' : ' + s0.map(([x, n]) => `${x} ${x.codePointAt(0).toString(16)} ×${n}`).join(', ') : ''}`);
         const c = await api(p, 'carnets_vie_write', {op: 'save', carnet: 'journal', kind: 'ent', title: 'Jour de neige', date: '2026-12-01', data: {text: TEXTE}}), s = await api(p, 'carnets_secours_write', {op: 'choisir', mot: MOT});
         ok(!c.ERREUR && !s.ERREUR, `un carnet confidentiel et son mot de passe de secours (chiffrement)${c.ERREUR || s.ERREUR ? ' : ' + (c.ERREUR || s.ERREUR) : ''}`);
         const b = await api(p, 'autobackup_now', {}); ok(!b.ERREUR && b.ok !== false, `une copie de sécurité${b.ERREUR ? ' : ' + b.ERREUR : ''}`);
