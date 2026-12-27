@@ -23,6 +23,8 @@ module.exports = async (t, {page}, assert) => {
             await page.evaluate(k => window.LCNDA_EXT.tresors.open(k), k); await page.waitForSelector(`[data-tr-page="${k}"] [data-tr-rel]`);
             await page.click(`[data-tr-page="${k}"] [data-tr-rel]`); await page.waitForFunction(type => window.LCNDA_APP.state.module === 'listes' && window.LCNDA_APP.state.listType === type, type);
         }
+        // la colonne se dessine juste après la page : on l'attend au lieu de la lire trop tôt
+        await page.waitForFunction(() => /Trésors de famille/.test(document.querySelector('#sidebar-content')?.innerText || ''), null, {timeout: 20000}).catch(() => {});
         const side = await page.evaluate(() => document.querySelector('#sidebar-content')?.innerText || ''); assert.match(side, /Trésors de famille/);
     });
 };
