@@ -57,7 +57,7 @@ span.enq-k7-dy { cursor: default; }
 .enq-k7-map-bg { fill: var(--panel, #fff); stroke: none; }
 .enq-k7-map line { stroke: #055dff; stroke-width: 2; stroke-dasharray: 5 4; }
 .enq-k7-map circle { fill: var(--ink, #111); }
-.enq-k7-map text { font: 700 14px sans-serif; fill: var(--ink, #111); }
+.enq-k7-map text { font: 700 14px sans-serif, 'LCNDA signes'; fill: var(--ink, #111); }
 .enq-k7-places { margin: 0; padding-left: 22px; flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
 /* 📑 💬 🤲 */
 .enq-k7-proof, .enq-k7-note { padding: 6px 8px; border: 2px solid var(--ink, #111); overflow-wrap: anywhere; }

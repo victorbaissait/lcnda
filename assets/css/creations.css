@@ -9,7 +9,7 @@
 /* — « Tout » : les autres listes, avec leur nombre — */
 .cr-fams, .cr-choose { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .cr-fam { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 4px 10px; border: 1.5px solid var(--ink); background: var(--card-bg, #fff); color: var(--ink);
-    font: 600 13px/1.3 var(--font-family, system-ui, sans-serif); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+    font: 600 13px/1.3 var(--font-family, system-ui, sans-serif), 'LCNDA signes'; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .cr-fam b { font-weight: 800; color: var(--blue-bright); font-variant-numeric: tabular-nums; }
 .cr-fam small { color: var(--muted); font-weight: 400; }
 .cr-fam:hover, .cr-fam:focus-visible { background: var(--blue-soft, #eaf2ff); }
@@ -49,7 +49,7 @@
 
 /* — la personne : rond d'initiales (bleu homme, rose femme, gris inconnu) — */
 .cr-who { display: inline-flex; align-items: center; gap: 6px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
-.cr-av { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 10px/1 system-ui, sans-serif; color: #000; background: #8a8f99; }
+.cr-av { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 10px/1 system-ui, sans-serif, 'LCNDA signes'; color: #000; background: #8a8f99; }
 .cr-av.m { background: #3a7bd5; } .cr-av.f { background: #d6538e; }
 .cr-with { display: block; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 .cr-with i { font-style: normal; }

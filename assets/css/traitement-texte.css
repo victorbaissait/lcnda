@@ -18,7 +18,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-menu-list button:hover, .wp-menu-list button:focus-visible { background: var(--wp-soft); outline: 0; }
 .wp-menu-list button.is-on::before { content: '✓'; position: absolute; margin-left: -10px; }
 .wp-menu-list button.is-on { position: relative; font-weight: 700; }
-.wp-menu-list kbd { font: 11px/1 ui-monospace, Menlo, monospace; color: var(--wp-muted); background: none; border: 0; }
+.wp-menu-list kbd { font: 11px/1 ui-monospace, Menlo, monospace, 'LCNDA signes'; color: var(--wp-muted); background: none; border: 0; }
 .wp-menu-list hr { border: 0; border-top: 1px solid var(--wp-line); margin: 4px 0; }
 .wp-menu-list .wp-mh { display: block; font: 700 10.5px/1.2 inherit; letter-spacing: .08em; text-transform: uppercase; color: var(--wp-muted); padding: 6px 12px 2px; }
 /* la barre d'outils (réglable : ⚙️ Personnaliser ; ruban = les noms sous les icônes) */
@@ -77,7 +77,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-sheet-notes { position: absolute; font-size: 9.5pt; line-height: 1.3; color: #222; }
 .wp-sheet-notes::before { content: ''; display: block; width: 33%; border-top: 1px solid #888; margin-bottom: 4px; }
 .wp-sheet-notes p { margin: 0 0 2px; padding-left: 1.4em; text-indent: -1.4em; }
-.wp-sheet-wm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 64pt/1 Georgia, serif; color: #000; transform: rotate(-35deg); white-space: nowrap; pointer-events: none; }
+.wp-sheet-wm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 64pt/1 Georgia, serif, 'LCNDA signes'; color: #000; transform: rotate(-35deg); white-space: nowrap; pointer-events: none; }
 .wp-sheet-num { position: absolute; right: -44px; top: 6px; font-size: 11px; color: var(--wp-muted); }
 .wp-body { position: absolute; outline: 0; display: flow-root; white-space: pre-wrap; overflow-wrap: break-word; caret-color: #055dff; color: #1a1a1a; tab-size: 4; -moz-tab-size: 4; }
 .wp-body > * { position: relative; }
@@ -113,7 +113,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-h[data-h="sw"] { left: -5px; bottom: -5px; cursor: nesw-resize; }
 .wp-h[data-h="e"] { right: -5px; top: calc(50% - 5px); cursor: ew-resize; }
 .wp-body hr.wp-pb { border: 0; height: 14px; margin: 0; position: relative; cursor: default; }
-.wp-body hr.wp-pb::after { content: 'Saut de page'; position: absolute; left: 0; right: 0; top: 5px; border-top: 1px dashed #9aa3b2; font: 10px/1 system-ui, sans-serif; color: #7a8394; text-align: center; padding-top: 2px; }
+.wp-body hr.wp-pb::after { content: 'Saut de page'; position: absolute; left: 0; right: 0; top: 5px; border-top: 1px dashed #9aa3b2; font: 10px/1 system-ui, sans-serif, 'LCNDA signes'; color: #7a8394; text-align: center; padding-top: 2px; }
 .wp-doc.no-marks .wp-body hr.wp-pb::after { content: none; border: 0; }
 .wp-body hr.wp-hr { border: 0; border-top: 1px solid #888; margin: 8pt 0; }
 .wp-body .wp-cols { column-gap: 8mm; margin: 0 0 6pt; }
@@ -189,7 +189,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-diff { max-height: 60vh; overflow: auto; border: 1px solid var(--line-soft, #ccc); padding: 10px 14px; background: #fff; color: #111; line-height: 1.6; white-space: pre-wrap; }
 .wp-diff ins { background: #d8f3dc; color: #0c5a26; text-decoration: none; }
 .wp-diff del { background: #ffd6d6; color: #8a1020; }
-.wp-mini { display: block; width: 70px; height: 96px; background: #fff; border: 1px solid #c9ced8; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); padding: 6px 5px; box-sizing: border-box; overflow: hidden; font: 4.6px/1.35 Georgia, serif; color: #333; text-align: left; margin: 0 auto; }
+.wp-mini { display: block; width: 70px; height: 96px; background: #fff; border: 1px solid #c9ced8; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); padding: 6px 5px; box-sizing: border-box; overflow: hidden; font: 4.6px/1.35 Georgia, serif, 'LCNDA signes'; color: #333; text-align: left; margin: 0 auto; }
 .wp-mini b { display: block; font-size: 6px; color: #1f3a5f; margin-bottom: 2px; }
 .wp-mini.is-land { width: 96px; height: 70px; }
 .ui-card-thumb .wp-mini { width: 112px; height: 154px; font-size: 7px; padding: 10px 8px; }
@@ -247,7 +247,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-mm-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
 .wp-mm-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow: auto; }
 .wp-mm-prev { margin-top: 10px; }
-.wp-mm-sheet { border: 1px solid var(--line, #d9dce2); padding: 14px 18px; max-height: 240px; overflow: auto; background: #fff; color: #111; font-family: Georgia, serif; font-size: 13px; }
+.wp-mm-sheet { border: 1px solid var(--line, #d9dce2); padding: 14px 18px; max-height: 240px; overflow: auto; background: #fff; color: #111; font-family: Georgia, serif, 'LCNDA signes'; font-size: 13px; }
 
 /* 🔁 synonymes, 🔎 relecture, ♿ accessibilité (heritage-traitement-texte-relecture.js) */
 .wp-syn { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -255,7 +255,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-proof li { margin: 4px 0; line-height: 1.5; }
 .wp-proof li.is-done { opacity: .55; }
 .wp-proof li.is-done .wp-pf-ctx { text-decoration: line-through; }
-.wp-pf-ctx { font-family: Georgia, serif; }
+.wp-pf-ctx { font-family: Georgia, serif, 'LCNDA signes'; }
 .wp-pf-ctx mark { background: #ffe08a; color: #3a2a00; border-radius: 3px; padding: 0 2px; }
 .wp-body .wp-ax-flash { outline: 3px solid #e0a100; outline-offset: 2px; transition: outline-color .3s; }
 /* les onglets de documents (heritage-traitement-texte-onglets.js), comme les feuilles du tableur */

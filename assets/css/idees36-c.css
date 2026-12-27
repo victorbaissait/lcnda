@@ -25,7 +25,7 @@ dialog.i36-pal-dlg, dialog.i36-quel-dlg { width: var(--modal-m); max-width: calc
 .i36-tour-canvas img { display: block; width: 100%; height: 100%; user-select: none; pointer-events: none; }
 .i36-tour-zones { position: absolute; inset: 0; }
 .i36-zone { position: absolute; border: 3px solid #ffd400; box-shadow: 0 0 0 2px #000; box-sizing: border-box; }
-.i36-zone b { position: absolute; left: -2px; top: -2px; transform: translateY(-100%); background: #ffd400; color: #000; font: 700 14px/1.2 system-ui, sans-serif; padding: 1px 5px; }
+.i36-zone b { position: absolute; left: -2px; top: -2px; transform: translateY(-100%); background: #ffd400; color: #000; font: 700 14px/1.2 system-ui, sans-serif, 'LCNDA signes'; padding: 1px 5px; }
 .i36-zone.is-on { border-color: #ff3d00; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45); }
 .i36-tour-cap { min-height: 2.6em; margin: 0; font-size: 1.05rem; border-left: 4px solid var(--i36-shadow); padding: 4px 10px; background: var(--i36-soft); }
 .i36-tour-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

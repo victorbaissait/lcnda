@@ -8,10 +8,10 @@
 .td-card.td-has-shape > :not(svg),
 .td-card:has(> svg.td-shape) > :not(svg):not(.tds-ns-badge):not(.tds-ns-tampon):not(.tds-ns-fili) { position: relative; z-index: 1; } /* le nom et les lignes au-dessus de la forme dessinée (timbre, ticket…) */
 .tds-ns-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
-.tds-ns-badge { position: absolute; z-index: 3; font: 700 12px/1 system-ui, sans-serif; background: #fff; border: 1.5px solid; padding: 1px 3px; }
-.tds-ns-tampon { position: absolute; right: 2px; top: 50%; z-index: 3; transform: translateY(-50%) rotate(-14deg); border: 2px solid; font: 900 8px/1.1 system-ui, sans-serif; letter-spacing: .08em; padding: 1px 3px; opacity: .8; background: rgba(255,255,255,.6); }
-.tds-ns-fili { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; font-family: Georgia, serif; font-weight: 900; line-height: 1; opacity: .16; pointer-events: none; }
-.tds-ns-under { position: absolute; left: 0; right: 0; bottom: -15px; text-align: center; font: 700 9px/1.2 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tds-ns-badge { position: absolute; z-index: 3; font: 700 12px/1 system-ui, sans-serif, 'LCNDA signes'; background: #fff; border: 1.5px solid; padding: 1px 3px; }
+.tds-ns-tampon { position: absolute; right: 2px; top: 50%; z-index: 3; transform: translateY(-50%) rotate(-14deg); border: 2px solid; font: 900 8px/1.1 system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .08em; padding: 1px 3px; opacity: .8; background: rgba(255,255,255,.6); }
+.tds-ns-fili { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; font-family: Georgia, serif, 'LCNDA signes'; font-weight: 900; line-height: 1; opacity: .16; pointer-events: none; }
+.tds-ns-under { position: absolute; left: 0; right: 0; bottom: -15px; text-align: center; font: 700 9px/1.2 system-ui, sans-serif, 'LCNDA signes'; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tds-band-lab { display: inline-block; max-width: 100%; font-size: 11px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .tds-band-yr { font-weight: 400; font-size: 90%; opacity: .8; }
 .tds-links { overflow: visible; }
@@ -20,13 +20,13 @@
 .tds-pv { position: relative; display: block; width: 64px; height: 40px; max-width: 100%; box-sizing: border-box; overflow: hidden; border: 1px solid var(--ink, #080808); background: #fff; color: #080808; }
 svg.tds-pv { background: #fff; }
 .tds-pv .tds-pv-box { fill: #fff; stroke: #080808; }
-.tds-pv-names { display: grid; align-content: center; padding: 2px; font: 700 7.5px/1.3 system-ui, sans-serif; color: #0066cc; white-space: nowrap; text-overflow: ellipsis; }
+.tds-pv-names { display: grid; align-content: center; padding: 2px; font: 700 7.5px/1.3 system-ui, sans-serif, 'LCNDA signes'; color: #0066cc; white-space: nowrap; text-overflow: ellipsis; }
 .tds-pv-row { position: absolute; left: 0; right: 0; height: 13px; display: flex; align-items: center; box-sizing: border-box; overflow: hidden; }
 .tds-pv-row .tds-band-lab { font-size: 6px; padding-top: 0 !important; padding-bottom: 0 !important; white-space: nowrap; }
 .tds-pv-boxw, .tds-pv-nsw { background: transparent; border: 0; overflow: visible; }
 .tds-pv-boxw > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tds-pv-big { width: 120px; height: 72px; margin: 4px 0 8px; }
-.tds-pv-ns { position: absolute; left: 5px; top: 4px; width: 52px; height: 24px; box-sizing: border-box; border: 1.5px solid #080808; background: #fff; display: grid; place-items: center; font: 700 9px/1 system-ui, sans-serif; color: #080808; }
+.tds-pv-ns { position: absolute; left: 5px; top: 4px; width: 52px; height: 24px; box-sizing: border-box; border: 1.5px solid #080808; background: #fff; display: grid; place-items: center; font: 700 9px/1 system-ui, sans-serif, 'LCNDA signes'; color: #080808; }
 .tds-pv-ns .td-ns-badge, .tds-pv-ns .tds-ns-badge { transform: scale(.7); }
 .tds-pv-ns .tds-ns-under { bottom: -11px; font-size: 6px; }
 .tds-pv-ns .tds-ns-tampon { font-size: 5px; }
@@ -48,7 +48,7 @@ svg.tds-pv { background: #fff; }
 .tds-dash { flex: 1 1 140px; }
 .tds-text { flex: 1 1 160px; }
 .tds-chips, .tds-btns { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.tds-chip { border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); padding: 3px 8px; font: 700 12px/1.2 system-ui, sans-serif; cursor: pointer; }
+.tds-chip { border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); padding: 3px 8px; font: 700 12px/1.2 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; }
 .tds-chip.is-active { background: var(--blue, #055dff); color: var(--on-blue, #fff); }
 .tds-btns .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .tds-corner { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid rgba(0,0,0,.12); }
@@ -68,11 +68,11 @@ svg.tds-pv { background: #fff; }
 .tds-big > svg { display: block; width: 100%; max-width: 360px; height: auto; }
 .tds-big figure { margin: 0; flex: 1 1 110px; max-width: 240px; min-width: 0; display: grid; gap: 2px; }
 .tds-big figure svg { display: block; width: 100%; height: auto; }
-.tds-big figcaption { font: 600 11px/1.2 system-ui, sans-serif; text-align: center; color: #333; }
+.tds-big figcaption { font: 600 11px/1.2 system-ui, sans-serif, 'LCNDA signes'; text-align: center; color: #333; }
 .tds-sec { display: grid; gap: 6px; min-width: 0; }
 .tds-sec > .tds-lab small { font-weight: 400; color: var(--muted, #555); }
 .tds-dashes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; min-width: 0; }
-.tds-dashbtn { display: grid; gap: 3px; justify-items: stretch; padding: 5px 6px 4px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); font: 700 11.5px/1.15 system-ui, sans-serif; cursor: pointer; min-width: 0; text-align: center; }
+.tds-dashbtn { display: grid; gap: 3px; justify-items: stretch; padding: 5px 6px 4px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); font: 700 11.5px/1.15 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; min-width: 0; text-align: center; }
 .tds-dashbtn svg { display: block; width: 100%; height: 14px; }
 .tds-dashbtn span { overflow-wrap: anywhere; }
 .tds-dashbtn:hover { background: var(--soft, #eef4ff); }

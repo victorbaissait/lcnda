@@ -62,7 +62,7 @@ button.i2a-chip:hover, button.i2a-chip:focus-visible { background: var(--i2a-pal
 .i2a-rbar select { max-width: 100%; }
 .i2a-rbody { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-top: 10px; }
 .i2a-rtext { border: 2px solid var(--i2a-line); background: var(--i2a-card); padding: 18px clamp(12px, 4vw, 48px); height: 70vh; overflow: auto; font-size: var(--i2a-fs, 18px); line-height: 1.6; }
-.i2a-chapter { max-width: 42em; margin: 0 auto; font-family: Georgia, "Times New Roman", serif; }
+.i2a-chapter { max-width: 42em; margin: 0 auto; font-family: Georgia, "Times New Roman", serif, 'LCNDA signes'; }
 .i2a-chapter img { max-width: 100%; height: auto; }
 .i2a-chapter a { color: var(--i2a-a); }
 .i2a-ext { text-decoration: underline dotted; }
@@ -84,7 +84,7 @@ button.i2a-chip:hover, button.i2a-chip:focus-visible { background: var(--i2a-pal
 .i2a-wnav .is-active { font-weight: 800; text-decoration: underline; }
 .i2a-wpage { border: 2px solid var(--i2a-line); background: var(--i2a-card); padding: 12px 16px; min-height: 200px; }
 .i2a-wpage h2 { margin-top: 0; }
-.i2a-wtext { width: 100%; font-family: ui-monospace, monospace; }
+.i2a-wtext { width: 100%; font-family: ui-monospace, monospace, 'LCNDA signes'; }
 
 /* ✍️ roman */
 .i2a-rname { flex: 1 1 200px; font-weight: 800; font-size: 1.1rem; }

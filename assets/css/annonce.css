@@ -25,7 +25,7 @@
 .ann-look { justify-content: space-between; }
 .ann-color { display: inline-flex; align-items: center; gap: 6px; font-size: .9em; }
 .ann-fmt { margin: 0 0 6px; }
-.ann-out { width: 100%; min-width: 0; border: var(--line); border-radius: 0; background: var(--card-bg, transparent); color: var(--ink); font: 13px/1.45 ui-monospace, monospace; padding: 8px; resize: vertical; }
+.ann-out { width: 100%; min-width: 0; border: var(--line); border-radius: 0; background: var(--card-bg, transparent); color: var(--ink); font: 13px/1.45 ui-monospace, monospace, 'LCNDA signes'; padding: 8px; resize: vertical; }
 .ann-card-wrap { max-width: 420px; }
 .ann-card { width: 100%; height: auto; display: block; border: var(--line); box-shadow: var(--shadow-small); }
 .ann-flyer { width: 100%; max-width: 520px; aspect-ratio: 210 / 297; display: block; border: var(--line); box-shadow: var(--shadow-small); background: #fff; }

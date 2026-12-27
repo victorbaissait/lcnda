@@ -62,13 +62,13 @@ dialog.cpo-poster-dlg .cpo-poster-body { display: grid; grid-template-columns: 3
 .cpo-relief-view:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
 .cpo-relief-view canvas { display: block; width: 100% !important; height: 100% !important; }
 .cpo-relief-labels { position: absolute; inset: 0; pointer-events: none; }
-.cpo-pin-label { position: absolute; left: 0; top: 0; margin: -26px 0 0 8px; padding: 1px 6px; background: rgba(255, 255, 255, .92); color: #111; border: 1px solid #333; font: 700 12px/1.4 system-ui, sans-serif; white-space: nowrap; }
+.cpo-pin-label { position: absolute; left: 0; top: 0; margin: -26px 0 0 8px; padding: 1px 6px; background: rgba(255, 255, 255, .92); color: #111; border: 1px solid #333; font: 700 12px/1.4 system-ui, sans-serif, 'LCNDA signes'; white-space: nowrap; }
 
 /* ── 4. mes couches ── */
 .cpo-layers { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
 .cpo-layers .cpo-f { pointer-events: visiblePainted; cursor: pointer; }
 .cpo-layers.is-drawing .cpo-f { pointer-events: none; }
-.cpo-layers .cpo-f-label { font: 700 12px system-ui, sans-serif; fill: #111; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.cpo-layers .cpo-f-label { font: 700 12px system-ui, sans-serif, 'LCNDA signes'; fill: #111; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
 .cpo-layers .cpo-draft { pointer-events: none; }
 #map-stage.is-cpo-drawing { cursor: crosshair; }
 .cpo-panel { position: absolute; top: 52px; right: 10px; z-index: 20; width: 300px; max-width: calc(100% - 20px); max-height: calc(100% - 20px); overflow: auto; background: var(--card-bg); color: var(--ink); border: 2px solid var(--ink); box-shadow: var(--shadow-small); padding: 10px; display: grid; gap: 8px; font-size: 13.5px; }

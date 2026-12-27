@@ -47,7 +47,7 @@
     };
     SC.dayLabel = (d, how = 'long') => { if (!d) return ''; if (how === 'num') return d.d ? `${String(d.d).padStart(2, '0')}/${String(d.m).padStart(2, '0')}/${d.y}` : d.m ? `${MSHORT[d.m - 1]} ${d.y}` : String(d.y);
         return d.d ? `${d.d === 1 ? '1er' : d.d} ${(how === 'short' ? MSHORT : MONTHS)[d.m - 1]} ${d.y}` : d.m ? `${MONTHS[d.m - 1]} ${d.y}` : String(d.y); };
-    SC.weekday = d => { if (!d?.d) return ''; try { return new Date(d.y, d.m - 1, d.d).toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {weekday: 'long'}); } catch (_) { return ''; } };
+    SC.weekday = d => { if (!d?.d) return ''; try { return new Date(d.y, d.m - 1, d.d).toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {weekday: 'long'}); } catch (_) { return ''; } };
     SC.dateKey = it => SC.dayOf(it?.data?.date)?.k || (Number(it?.year) || 0) * 10000;
     SC.cityOf = it => U.placeTitle(it?.data?.place).split(/\s*[,(]/)[0].trim();
 

@@ -4,7 +4,7 @@
 /* « Aller au contenu » : premier élément du clavier, invisible tant qu'il n'a pas le focus (Tab) */
 .lc-skip-link { position: fixed; left: 12px; top: 10px; z-index: 2147483000; transform: translateY(-200%); padding: 10px 16px;
     background: #fff; color: #080808; border: 2px solid #080808; border-radius: 0; box-shadow: 4px 4px 0 var(--blue, #0066cc);
-    font: 800 15px/1.2 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; text-decoration: none; }
+    font: 800 15px/1.2 system-ui, -apple-system, "Segoe UI", Arial, sans-serif, 'LCNDA signes'; text-decoration: none; }
 .lc-skip-link:focus, .lc-skip-link:focus-visible { transform: none; outline: 3px solid var(--blue, #0066cc); outline-offset: 2px; }
 :root[data-theme="dark"] .lc-skip-link { background: #111; color: #f2f2f2; border-color: #f2f2f2; }
 
@@ -84,6 +84,6 @@
 .a11y-lb-tr > summary small { font-weight: 400; color: var(--muted, #6d6d6d); }
 .a11y-lb-tr-l { margin: 0; padding: 4px 10px 10px; list-style: none; max-height: 40vh; overflow: auto; font-size: 13px; line-height: 1.45; }
 .a11y-lb-tr-l li { margin: 0 0 6px; overflow-wrap: anywhere; }
-.a11y-lb-tr-t { border: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: 700 11px/1.6 ui-monospace, Menlo, monospace; padding: 0 4px; margin-right: 4px; cursor: pointer; }
+.a11y-lb-tr-t { border: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: 700 11px/1.6 ui-monospace, Menlo, monospace, 'LCNDA signes'; padding: 0 4px; margin-right: 4px; cursor: pointer; }
 :root[data-theme="dark"] .a11y-lb-tr { background: #1e1e1e; border-color: #e6e6e6; }
 :root[data-theme="dark"] .a11y-lb-tr > summary small { color: #b4bac3; }

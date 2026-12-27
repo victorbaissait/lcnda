@@ -42,7 +42,7 @@
 .sn-counter { display: grid; grid-template-columns: minmax(0, 1fr) 48px 44px 48px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--sn-line) 25%, transparent); }
 .sn-counter b { text-align: center; font-size: 20px; }
 .sn-big { min-height: 44px; border: 2px solid var(--sn-line); background: var(--card-bg, #fff); color: inherit; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: 2px 2px 0 var(--sn-accent); }
-.sn-timer { font: 800 34px/1 ui-monospace, monospace; text-align: center; margin: 4px 0; }
+.sn-timer { font: 800 34px/1 ui-monospace, monospace, 'LCNDA signes'; text-align: center; margin: 4px 0; }
 .sn-timer.is-done { color: #b42318; }
 .sn-count { font-weight: 700; }
 .sn-souvenir { text-align: center; display: grid; gap: 8px; }

@@ -15,7 +15,7 @@
 .cx7[data-cx7-form="larges"] .cx7-fig { place-items: end; padding-right: 6%; }
 .cx7[data-cx7-form="larges"] .cx7-fig .cx-por { justify-items: end; }
 .cx7[data-cx7-form="larges"] .cx7-fig .cx-por .lc-av { width: calc(var(--cw) * .54); height: calc(var(--cw) * .54); min-width: calc(var(--cw) * .54); }
-.cx7-role { position: absolute; top: 4%; right: 3%; max-width: 72%; overflow: hidden; font: 800 max(6.5px, calc(var(--cw) * .135))/1.1 system-ui, sans-serif; font-style: normal; text-overflow: ellipsis; white-space: nowrap; color: #111; }
+.cx7-role { position: absolute; top: 4%; right: 3%; max-width: 72%; overflow: hidden; font: 800 max(6.5px, calc(var(--cw) * .135))/1.1 system-ui, sans-serif, 'LCNDA signes'; font-style: normal; text-overflow: ellipsis; white-space: nowrap; color: #111; }
 /* une main serrée (skat, sur un téléphone) : le nom de la figure se cache sous la carte d'après, sa marque reste. Une carte qu'on ne peut pas jouer pâlit, sans laisser voir sa voisine */
 .cx7 .is-serre .pc-card:not(:last-child) .cx7-role { display: none; }
 .cx7 .cx-hand .pc-card.is-off { opacity: 1; filter: grayscale(.4); }
@@ -30,7 +30,7 @@
 .cx7[data-cx7-big="1"] .cx7-fig .cx-por .lc-av { width: calc(var(--cw) * .46); height: calc(var(--cw) * .46); min-width: calc(var(--cw) * .46); }
 .cx7[data-cx7-big="1"] .cx7-role { max-width: 60%; font-size: max(6.5px, calc(var(--cw) * .125)); } .cx7[data-cx7-big="1"] .is-mini .cx7-role { display: none; }
 /* l'atout : son signe sur une petite carte blanche, à côté de son nom */
-.cx7-ico { flex: none; display: grid; place-items: center; width: 26px; height: 30px; border: 1.5px solid #222; background: #fff; color: #111; font: normal 19px/1 system-ui, sans-serif; }
+.cx7-ico { flex: none; display: grid; place-items: center; width: 26px; height: 30px; border: 1.5px solid #222; background: #fff; color: #111; font: normal 19px/1 system-ui, sans-serif, 'LCNDA signes'; }
 .cx7-ico.is-red { color: #c8102e; } .cx7-ico.cx6-s0 { color: #8a6100; --cx7-vif: #f2c230; } .cx7-ico.cx6-s1 { color: #b42318; --cx7-vif: #d93636; } .cx7-ico.cx6-s2 { color: #1f4fa0; --cx7-vif: #2878c8; } .cx7-ico.cx6-s3 { color: #1d6b43; --cx7-vif: #198754; }
 
 /* dans un choix, .cx6-radio span est une grille : les signes et les deux avis restent quand même en ligne */
@@ -64,7 +64,7 @@
 .cx7-planche svg { display: block; max-width: 100%; height: auto; }
 .cx7-tn { stroke: var(--ink); stroke-linecap: round; fill: none; } .cx7-tb { stroke: var(--white); stroke-linecap: round; fill: none; }
 .cx7-tv { fill: var(--white); stroke: var(--ink); stroke-width: 1.5; } .cx7-tp { fill: var(--ink); }
-.cx7-n { fill: var(--ink); font: 800 10.5px system-ui, sans-serif; text-anchor: middle; } .cx7-n.is-fin { text-anchor: end; } .cx7-n.is-debut { text-anchor: start; }
+.cx7-n { fill: var(--ink); font: 800 10.5px system-ui, sans-serif, 'LCNDA signes'; text-anchor: middle; } .cx7-n.is-fin { text-anchor: end; } .cx7-n.is-debut { text-anchor: start; }
 .cx7-pion { stroke: #080808; stroke-width: 1.8; } .cx7-om { fill: var(--blue); }
 
 /* la préparation : ta main, pour voir ; un petit dessin devant chaque choix */

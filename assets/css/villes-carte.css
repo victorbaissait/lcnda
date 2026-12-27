@@ -29,7 +29,7 @@ dialog.vc-dialog { width: var(--modal-l, min(1040px, calc(100vw - 32px))); }
 .vc-adv summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
 .vc-f { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 8px; align-items: center; margin: 6px 0; }
 .vc-f select, .vc-f input { min-width: 0; max-width: 100%; }
-.vc-dialog textarea { width: 100%; font: 14px/1.4 ui-monospace, monospace; }
+.vc-dialog textarea { width: 100%; font: 14px/1.4 ui-monospace, monospace, 'LCNDA signes'; }
 svg.vc-svg { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; overflow: visible; }
 .vc-picking, .vc-picking * { cursor: crosshair !important; }
 :root[data-theme=dark] .vc-ok { color: #4ade80; } :root[data-theme=dark] .vc-ko { color: #f87171; }

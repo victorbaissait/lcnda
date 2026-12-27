@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/* 🔣 Aucun signe de l'app ne s'affiche en carré vide. Vu sur de vraies machines : les emojis d'après 2019 (🪟 🪪 🪦…) manquent à Windows 10,
+ * 🖧 aux Mac, ＋ ⧉ ⛶… aux Linux sans grande police. L'app prête une petite police libre (assets/fonts/signes-lcnda), famille 'LCNDA signes'.
+ *  1. Tout emoji récent écrit dans l'app est dans la plage déclarée par app.css (les deux premières règles ont la même).
+ *  2. Les deux fichiers dessinent vraiment chaque signe de leur plage (table des caractères lue dans le .woff2).
+ *  3. Toute liste de polices d'une feuille de style finit par 'LCNDA signes'.
+ *  4. Dans l'app : sous Linux les signes rares s'ajoutent, sous Windows et sur Mac rien de plus n'est chargé.
+ *   node tests/test-signes-dessines.js   (NO_BROWSER=1 : sans la partie 4) */
+'use strict';
+const assert = require('assert'), fs = require('fs'), path = require('path'), zlib = require('zlib');
+const R = path.join(__dirname, '..'), lis = f => fs.readFileSync(path.join(R, f), 'utf8');
+let rates = 0;
+const t = async (nom, f) => { try { await f(); console.log('✓ ' + nom); } catch (e) { rates++; console.log(`✗ ${nom}\n  ${String(e?.message || e).slice(0, 600)}`); } };
+const plage = s => { const l = []; for (const m of s.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi)) for (let c = parseInt(m[1], 16); c <= parseInt(m[2] || m[1], 16); c++) l.push(c); return l; };
+const dit = l => l.map(c => `${String.fromCodePoint(c)} U+${c.toString(16).toUpperCase()}`).join(', ');
+/** Les caractères qu'un .woff2 dessine : sa table « cmap » (sous-table 12), dans le flux décompressé */
+function dessine(fichier) {
+    const b = fs.readFileSync(path.join(R, fichier)); assert.equal(b.toString('latin1', 0, 4), 'wOF2', fichier);
+    let i = 48; const n = b.readUInt16BE(12), nombre = () => { let v = 0; for (let k = 0; k < 5; k++) { const o = b[i++]; v = v * 128 + (o & 127); if (!(o & 128)) return v; } throw new Error('nombre'); };
+    const tables = []; let place = 0;
+    for (let k = 0; k < n; k++) {
+        const o = b[i++], id = o & 63, v = o >> 6; if (id === 63) i += 4;
+        const long = nombre(), change = id === 10 || id === 11 ? v !== 3 : v !== 0, l = change ? nombre() : long; tables.push({id, place, l}); place += l;
+    }
+    const d = zlib.brotliDecompressSync(b.subarray(i, i + b.readUInt32BE(20))), c = tables.find(x => x.id === 0), m = d.subarray(c.place, c.place + c.l), codes = new Set();
+    for (let k = 0; k < m.readUInt16BE(2); k++) {
+        const o = m.readUInt32BE(8 + k * 8); if (m.readUInt16BE(o) !== 12) continue;
+        for (let g = 0; g < m.readUInt32BE(o + 12); g++) for (let x = m.readUInt32BE(o + 16 + g * 12); x <= m.readUInt32BE(o + 20 + g * 12); x++) codes.add(x);
+    }
+    return codes;
+}
+(async () => {
+    const css = lis('assets/css/app.css'), regles = [...css.matchAll(/@font-face\s*\{[^}]*'LCNDA signes'[^}]*\}/g)].map(m => m[0]), emojis = plage(/unicode-range:([^;]+);/.exec(regles[0])[1]);
+    const rares = plage(/PLAGE = '([^']+)'/.exec(lis('assets/js/app-signes.js'))[1]), F = 'assets/fonts/signes-lcnda/';
+    await t('1. les emojis récents écrits dans l’app sont dans la plage d’app.css', () => {
+        assert.equal(regles.length, 3); assert.deepEqual(plage(/unicode-range:([^;]+);/.exec(regles[1])[1]), emojis, 'les deux premières règles ont la même plage'); assert.match(regles[1], /local\('Apple Color Emoji'\).*local\('Segoe UI Emoji'\)/);
+        // 1FA70–1FAFF : le bloc où arrivent les nouveaux emojis ; ceux-ci étaient déjà dans Windows 10 (Unicode 12)
+        const vieux = new Set(plage('U+1FA70-1FA73, U+1FA78-1FA7A, U+1FA80-1FA82, U+1FA90-1FA95')), sus = new Set([...vieux, ...emojis]), vus = new Map();
+        const tour = d => { for (const e of fs.readdirSync(path.join(R, d), {withFileTypes: true})) { const f = `${d}/${e.name}`; if (e.isDirectory()) { if (d === 'lib') tour(f); } else if (/\.(js|css|php)$/.test(e.name)) for (const s of lis(f)) { const c = s.codePointAt(0); if (c >= 0x1FA70 && c <= 0x1FAFF && !vus.has(c)) vus.set(c, f); } } };
+        for (const d of ['assets/js', 'assets/css', 'lib', 'electron']) tour(d);
+        assert.ok(vus.size > 60, `${vus.size} emojis lus`); assert.equal([...vus].filter(([c]) => !sus.has(c)).map(([c, f]) => `${dit([c])} (${f})`).join(' ; '), '', 'à ajouter : scripts/police-signes/fabriquer.py');
+    });
+    await t('2. chaque signe des plages est vraiment dans la police', () => {
+        const e = dessine(F + 'emojis-recents.woff2'), r = dessine(F + 'signes-rares.woff2'), mac = plage(/unicode-range:([^;]+);/.exec(regles[2])[1]);
+        assert.equal(dit(emojis.filter(c => !e.has(c))), ''); assert.ok(emojis.length >= 130, `${emojis.length} emojis`);
+        assert.equal(dit(rares.filter(c => !r.has(c))), ''); assert.ok(rares.length > 150); assert.match(regles[2], /signes-rares\.woff2/); assert.equal(dit(mac.filter(c => !r.has(c))), ''); assert.ok(mac.includes(0x1F5A7), '🖧');
+        for (const f of ['emojis-recents.woff2', 'signes-rares.woff2']) assert.ok(fs.statSync(path.join(R, F + f)).size < 200000, f + ' : petite');
+        assert.match(lis(F + 'OFL.txt'), /SIL OPEN FONT LICENSE/i);
+    });
+    await t('3. toute liste de polices d’une feuille de style finit par \'LCNDA signes\'', () => {
+        const manque = [], SANS = new Set(['designs-gen.css', 'apparence-traits.css', 'family-share.css']); let n = 0; // fabriquées ; page à part, sans app.css
+        for (const f of fs.readdirSync(path.join(R, 'assets/css')).filter(x => x.endsWith('.css') && !SANS.has(x))) {
+            const s = lis('assets/css/' + f).replace(/\/\*[\s\S]*?\*\//g, x => x.replace(/[^\n]/g, ' ')).replace(/@font-face\s*\{[^}]*\}/g, x => x.replace(/[^\n]/g, ' '));
+            for (const m of s.matchAll(/(?<![-\w])(font-family|font)\s*:\s*([^;{}]+)/g)) {
+                if (/\b(inherit|initial|unset|revert)\b/.test(m[2]) || (m[1] === 'font' && !/\b(sans-serif|serif|monospace|system-ui|cursive|fantasy)\b|var\(--[\w-]*(font|police)[\w-]*/.test(m[2]))) continue;
+                n++; if (!/'LCNDA signes'\s*(!important\s*)?$/.test(m[2])) manque.push(`${f}:${s.slice(0, m.index).split('\n').length} ${m[0].slice(0, 60)}`);
+            }
+        }
+        assert.ok(n > 500, `${n} listes lues`); assert.equal(manque.slice(0, 8).join(' ; '), '');
+    });
+    if (!process.env.NO_BROWSER) await t('4. Linux : les signes rares s’ajoutent ; Windows et Mac : rien de plus', async () => {
+        const nav = await require('playwright').chromium.launch(), code = lis('assets/js/app-signes.js');
+        try {
+            for (const [ua, attendu] of [['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36', 1], ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 0], ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 0], ['Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36', 0]]) {
+                const c = await nav.newContext({userAgent: ua}), p = await c.newPage(); await p.addScriptTag({content: code});
+                const r = await p.evaluate(() => ({n: [...document.fonts].length, police: window.LCNDA_SIGNES.police})); assert.deepEqual(r, {n: attendu, police: "'LCNDA signes'"}, ua); await c.close();
+            }
+        } finally { await nav.close(); }
+    });
+    console.log(rates ? `✗ ${rates} en échec` : 'Tout est bon.'); process.exit(rates ? 1 : 0);
+})();

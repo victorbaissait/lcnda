@@ -87,7 +87,7 @@ button.ap3-chip{cursor:pointer}
 @media (max-width:640px){.ap3-d-row{grid-template-columns:auto minmax(0,1fr)}.ap3-d-in{grid-column:1 / -1}}
 
 /* ─── 🆚 le relevé ─── */
-.ap3-r-in{width:100%;min-width:0;font-family:ui-monospace,monospace;font-size:12.5px}
+.ap3-r-in{width:100%;min-width:0;font-family:ui-monospace,monospace, 'LCNDA signes';font-size:12.5px}
 .ap3-r-map{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .ap3-r-cell{display:grid;gap:2px;font-size:12px;max-width:100%}
 .ap3-r-cell span{overflow-wrap:anywhere}
@@ -104,7 +104,7 @@ button.ap3-chip{cursor:pointer}
 .ap3-side-g section{min-width:0;border:var(--line);padding:6px}
 .ap3-side-g h4{margin:0 0 4px;font-size:13px}
 .ap3-side-g img{display:block;max-width:100%;max-height:220px;margin:0 auto 6px;border-radius:6px}
-.ap3-side-g pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 Georgia,serif;margin:0;max-height:40vh;overflow:auto}
+.ap3-side-g pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 Georgia,serif, 'LCNDA signes';margin:0;max-height:40vh;overflow:auto}
 .ap3-side-g mark{background:#ffe27a}
 :root[data-theme="dark"] .ap3-side-g mark{background:#6b5400;color:#fff}
 @media (max-width:640px){.ap3-side-g{grid-template-columns:1fr}}

@@ -317,6 +317,16 @@ if (font) apply(font);
 
 Une seule liste : recherche, récentes en haut (`localStorage['genealogie-recent-fonts']`), polices de l’app, puis celles de l’ordinateur (`queryLocalFonts` si déjà permis, ou bouton « 🔓 Voir toutes les polices de l’ordinateur » ; sinon les polices courantes trouvées sur l’ordinateur). Chaque nom est écrit dans sa police avec le texte choisi. ↑ ↓ Entrée, double-clic.
 
+### 🔣 Un signe sans dessin (carré vide) : la famille `'LCNDA signes'`
+
+Windows 10 ne connaît pas les emojis d’après 2019 (🪟 🪪 🪦…), les Mac n’ont pas 🖧, un Linux sans grande police n’a ni ＋ ni ⧉ ni ⛶.
+L’app prête donc une petite police libre (`assets/fonts/signes-lcnda/`, SIL OFL, tirée de Noto), **prise seulement pour ce que
+l’ordinateur ne sait pas dessiner** (`assets/css/app.css` : trois `@font-face` ; `assets/js/app-signes.js` : les signes rares, sous Linux).
+
+- **Toute liste de polices écrite dans une feuille de style finit par `, 'LCNDA signes'`** (sauf `inherit`).
+- Un canevas ou un dessin qui écrit un emoji récent ou un signe rare finit sa police par `LCNDA_SIGNES.police`.
+- Un nouvel emoji ou signe : le refaire avec `scripts/police-signes/fabriquer.py`, puis recopier les plages. Essai : `tests/test-signes-dessines.js`.
+
 ### 📥 Importer un fichier de police (`assets/js/app-fonts.js`, `lib/polices_fichier.php`)
 
 Dans la fenêtre commune (`LCNDA_FONTS.open`, donc partout : Apparence, Trésors, Keynote, Mise en page, Livrets, Traitement de texte,

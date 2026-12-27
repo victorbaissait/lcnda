@@ -31,7 +31,7 @@
     const kiosk = () => !!(document.body?.classList.contains('is-kiosk') || window.LCNDA_GUEST);
     const ro = () => kiosk() || document.documentElement.classList.contains('base-readonly');
     const wapi = (w, q = {}) => A().api('widgets_nouveaux', {w, ...q});
-    const loc = () => { try { return window.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; } catch (_) { return 'fr-FR'; } };
+    const loc = () => { try { return globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; } catch (_) { return 'fr-FR'; } };
     const nf = n => Number(n || 0).toLocaleString(loc());
     const money = (n, cur = 'EUR') => { try { return Number(n || 0).toLocaleString(loc(), {style: 'currency', currency: cur || 'EUR', maximumFractionDigits: 2}); } catch (_) { return `${nf(n)} €`; } };
     const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };

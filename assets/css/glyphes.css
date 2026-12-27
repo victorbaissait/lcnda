@@ -44,6 +44,6 @@
 .lc-gl-mlist li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; border: 1px solid var(--ink); padding: 4px 6px; }
 .lc-gl-mlist small { color: var(--muted, #5a5f69); overflow-wrap: anywhere; }
 .lc-gl-mact { display: flex; flex-wrap: wrap; gap: 4px; }
-.lc-gl-code { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 12px; border-radius: 0; }
+.lc-gl-code { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace, 'LCNDA signes'; font-size: 12px; border-radius: 0; }
 .lc-cr-glcfg { border: 1px solid var(--ink); background: transparent; color: inherit; font: inherit; font-size: 11px; padding: 1px 6px; cursor: pointer; margin-left: 4px; }
 .lc-cr-glcfg:hover, .lc-cr-glcfg:focus-visible { background: var(--blue-soft, #eaf2ff); }

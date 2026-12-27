@@ -44,7 +44,7 @@
 .gt-fx { pointer-events: none; }
 .gt-box { position: absolute; z-index: 4; background: color-mix(in srgb, var(--card-bg, #fff) 94%, transparent); color: var(--ink, #111); border: 2px solid var(--ink, #111); padding: 7px 10px; font-size: 12px; }
 .gt-yearbox { left: 10px; top: 10px; max-width: min(340px, calc(100% - 150px)); pointer-events: none; }
-.gt-yr { font: 800 30px/1 system-ui, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.gt-yr { font: 800 30px/1 system-ui, sans-serif, 'LCNDA signes'; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .gt-sub { font-size: 12px; color: var(--muted, #555); margin-top: 3px; }
 .gt-legend { left: 10px; bottom: 34px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; max-width: 300px; }
 .gt-legend b { font-size: 12px; }
@@ -59,7 +59,7 @@
 .gt-ctl button:hover { background: var(--blue-soft, #eaf1ff); }
 .gt-ctl button[aria-pressed="true"] { background: var(--ink, #111); color: var(--card-bg, #fff); }
 .gt-ctl .gt-lab { font-size: 12.5px; font-weight: 600; }
-.gt-attr { position: absolute; z-index: 3; right: 4px; bottom: 4px; max-width: calc(100% - 8px); font: 11px/1.3 system-ui, sans-serif; color: var(--muted, #333); background: color-mix(in srgb, var(--card-bg, #fff) 85%, transparent); padding: 4px 6px; }
+.gt-attr { position: absolute; z-index: 3; right: 4px; bottom: 4px; max-width: calc(100% - 8px); font: 11px/1.3 system-ui, sans-serif, 'LCNDA signes'; color: var(--muted, #333); background: color-mix(in srgb, var(--card-bg, #fff) 85%, transparent); padding: 4px 6px; }
 .gt-attr a { color: inherit; }
 .gt-tip { position: absolute; z-index: 5; max-width: min(260px, 80%); padding: 4px 8px; background: #111; color: #fff; font-size: 12.5px; line-height: 1.3; pointer-events: none; transform: translate(-50%, calc(-100% - 12px)); opacity: 0; transition: opacity .12s; }
 .gt-tip.is-on { opacity: 1; }
@@ -88,7 +88,7 @@
 .gt-facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 13.5px; }
 .gt-facts dt { color: var(--muted, #6d6d6d); font-weight: 700; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; padding-top: 3px; }
 .gt-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.gt-tag { display: inline-block; font: 700 11px/1.4 system-ui, sans-serif; padding: 0 6px; border: 1.5px dashed var(--line-color, #d6d6d6); color: var(--muted, #6d6d6d); margin-left: 6px; white-space: nowrap; }
+.gt-tag { display: inline-block; font: 700 11px/1.4 system-ui, sans-serif, 'LCNDA signes'; padding: 0 6px; border: 1.5px dashed var(--line-color, #d6d6d6); color: var(--muted, #6d6d6d); margin-left: 6px; white-space: nowrap; }
 .gt-near { margin: 10px 0 0; padding: 8px 11px; border-left: 4px solid var(--gt-near); background: color-mix(in srgb, var(--gt-near) 10%, var(--card-bg, #fff)); font-size: 13.5px; }
 .gt-src { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
 .gt-src a { color: var(--blue, #0066cc); font-weight: 700; }

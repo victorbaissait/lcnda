@@ -54,7 +54,7 @@
 .cv4-many { border: 2px solid var(--v4b-ink); border-radius: 0; padding: 12px; margin: 0; min-width: 0; }
 .cv4-checks { display: grid; gap: 4px; max-height: 220px; overflow: auto; }
 .cv4-bookparts { max-height: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin: 12px 0; }
-.cv4-bookprev { display: grid; gap: 12px; padding: 12px; border: 2px solid var(--v4b-ink); background: var(--v4b-soft); border-radius: 0; box-shadow: 4px 4px 0 var(--v4b-shadow); font-family: Georgia, serif; overflow-wrap: anywhere; }
+.cv4-bookprev { display: grid; gap: 12px; padding: 12px; border: 2px solid var(--v4b-ink); background: var(--v4b-soft); border-radius: 0; box-shadow: 4px 4px 0 var(--v4b-shadow); font-family: Georgia, serif, 'LCNDA signes'; overflow-wrap: anywhere; }
 .cv4-bookprev h4 { margin: 0 0 4px; }
 .cv4-bookprev p { margin: 0 0 4px; }
 .cv4-ph { font-weight: 700; }
@@ -62,7 +62,7 @@
 .cv4-map { position: relative; height: 380px; max-width: 100%; overflow: hidden; border: 2px solid var(--v4b-ink); border-radius: 0; box-shadow: 4px 4px 0 var(--v4b-shadow); background: #dfe6ee; touch-action: none; cursor: grab; margin: 12px 0; }
 .cv4-tiles { position: absolute; inset: 0; }
 .cv4-tile { position: absolute; width: 256px; height: 256px; user-select: none; pointer-events: none; max-width: none; }
-.cv4-pin { position: absolute; width: var(--cv4-r, 12px); height: var(--cv4-r, 12px); margin: calc(var(--cv4-r, 12px) / -2) 0 0 calc(var(--cv4-r, 12px) / -2); border-radius: 50%; background: var(--cv4-c, #2a5db0); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #111; color: #fff; font: 700 10px/1 system-ui, sans-serif; display: grid; place-items: center; }
+.cv4-pin { position: absolute; width: var(--cv4-r, 12px); height: var(--cv4-r, 12px); margin: calc(var(--cv4-r, 12px) / -2) 0 0 calc(var(--cv4-r, 12px) / -2); border-radius: 50%; background: var(--cv4-c, #2a5db0); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #111; color: #fff; font: 700 10px/1 system-ui, sans-serif, 'LCNDA signes'; display: grid; place-items: center; }
 .cv4-venue { position: absolute; transform: translate(-50%, -100%); font-size: 24px; line-height: 1; }
 .cv4-pin-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--cv4-c, #2a5db0); margin-right: 6px; vertical-align: middle; }
 .cv4-zoom { position: absolute; top: 8px; right: 8px; display: grid; gap: 4px; }
@@ -87,7 +87,7 @@
 .tx4b-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .tx4b-c { display: grid; gap: 4px; padding: 8px; border: 2px solid var(--v4b-ink); border-radius: 0; background: var(--v4b-soft); overflow-wrap: anywhere; }
 .tx4b-c.is-resolved { opacity: .6; }
-.tx4b-quote { text-align: left; border: 0; background: transparent; color: inherit; font: italic 13px Georgia, serif; padding: 0; cursor: pointer; }
+.tx4b-quote { text-align: left; border: 0; background: transparent; color: inherit; font: italic 13px Georgia, serif, 'LCNDA signes'; padding: 0; cursor: pointer; }
 .tx4b-quote:hover, .tx4b-quote:focus-visible { text-decoration: underline; }
 .tx4b-body { margin: 0; white-space: pre-wrap; }
 .tx4b-cbtns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

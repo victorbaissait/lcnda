@@ -8,7 +8,7 @@
 .pq-tab:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }
 .pq-safe { margin: 0; padding: 6px 10px; border: 2px solid var(--ink, #111); background: var(--paper, #fbfbfb); font-size: 13px; }
 .pq-q { display: flex; flex-direction: column; gap: 4px; font-weight: 700; min-width: 0; }
-.pq-q input { font: 700 20px/1.2 "DejaVu Sans Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; padding: 8px 10px; border: 2px solid var(--ink, #111); border-radius: 0; min-width: 0; width: 100%; box-sizing: border-box; background: var(--card-bg, #fff); color: inherit; }
+.pq-q input { font: 700 20px/1.2 "DejaVu Sans Mono", Consolas, monospace, 'LCNDA signes'; letter-spacing: .06em; text-transform: uppercase; padding: 8px 10px; border: 2px solid var(--ink, #111); border-radius: 0; min-width: 0; width: 100%; box-sizing: border-box; background: var(--card-bg, #fff); color: inherit; }
 .pq-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 10px; min-width: 0; }
 .pq-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
 .pq-filters select, .pq-filters input { min-width: 0; max-width: 100%; border-radius: 0; }
@@ -21,8 +21,8 @@
 .pq-svg { display: block; width: 100%; height: auto; max-width: 260px; }
 .pq-svg.is-two { max-width: 120px; }
 .pq-svg.is-us { max-width: 180px; }
-.pq-oval { display: inline-grid; place-items: center; width: 84px; height: 52px; border: 3px solid #111; border-radius: 50%; background: #f4f4ef; color: #111; font: 700 22px/1 "DejaVu Sans Mono", Consolas, monospace; }
-.pq-hull { display: inline-block; padding: 6px 10px; border: 2px solid #111; background: #1f2d3d; color: #f4f4ef; font: 700 20px/1.1 "DejaVu Sans Mono", Consolas, monospace; letter-spacing: .08em; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.pq-oval { display: inline-grid; place-items: center; width: 84px; height: 52px; border: 3px solid #111; border-radius: 50%; background: #f4f4ef; color: #111; font: 700 22px/1 "DejaVu Sans Mono", Consolas, monospace, 'LCNDA signes'; }
+.pq-hull { display: inline-block; padding: 6px 10px; border: 2px solid #111; background: #1f2d3d; color: #f4f4ef; font: 700 20px/1.1 "DejaVu Sans Mono", Consolas, monospace, 'LCNDA signes'; letter-spacing: .08em; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .pq-coll { margin-top: 6px; padding: 8px; border: 2px solid #b26a00; background: #fff6e0; color: #3d2a00; }
 .pq-clues summary { cursor: pointer; font-weight: 700; margin-top: 4px; }
 .pq-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }

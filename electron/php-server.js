@@ -153,7 +153,8 @@ function isLienIaRequest(req) {
 function explainPhpFailure(r) {
   // Windows : 0xC0000135 = une DLL manque (le plus souvent vcruntime140.dll, fourni par Microsoft).
   if (isVcRuntimeMissing(r)) {
-    return 'PHP ne démarre pas : un composant Microsoft manque (Visual C++ Redistributable 2015-2022, x64). '
+    return (isVcRuntimeOld(r) ? 'PHP ne démarre pas : un composant Microsoft de cet ordinateur est trop ancien (Visual C++ Redistributable 2015-2022, x64). '
+      : 'PHP ne démarre pas : un composant Microsoft manque (Visual C++ Redistributable 2015-2022, x64). ')
       + 'Installe-le depuis https://aka.ms/vs/17/release/vc_redist.x64.exe puis relance.';
   }
   // Délai dépassé (ETIMEDOUT, signal SIGTERM) : PHP n'a pas répondu à temps, le plus souvent au premier lancement, pendant que
@@ -188,9 +189,14 @@ function explainPhpFailure(r) {
   return 'PHP ne répond pas (' + (details || 'aucune réponse') + ')';
 }
 
-/** Windows : PHP ne démarre pas parce que le composant Microsoft Visual C++ manque (code 0xC0000135). */
+/** Windows : PHP ne démarre pas parce que le composant Microsoft Visual C++ manque (code 0xC0000135), ou qu'il est trop ancien. */
 function isVcRuntimeMissing(r) {
-  return (r.platform || process.platform) === 'win32' && (r.status === 3221225781 || r.status === -1073741515);
+  return (r.platform || process.platform) === 'win32' && (r.status === 3221225781 || r.status === -1073741515 || isVcRuntimeOld(r));
+}
+
+/** Il est là, mais plus ancien que celui de ce PHP : « 'C:\\Windows\\SYSTEM32\\VCRUNTIME140.dll' 14.29 is not compatible with this PHP build linked with 14.44 ». */
+function isVcRuntimeOld(r) {
+  return (r.platform || process.platform) === 'win32' && /\.dll'? \d+\.\d+ is not compatible with this PHP build/i.test(`${r.stderr || ''}\n${r.stdout || ''}`);
 }
 
 /** Ce qu'on demande au PHP trouvé : ses extensions, la recherche plein texte, et une petite recherche qui doit retrouver la fiche 1.

@@ -14,7 +14,7 @@
 .br-needle{flex:0 0 auto;vertical-align:middle}
 .br-n-ring{fill:none;stroke:currentColor;stroke-opacity:.35;stroke-width:1.2}
 .br-n-true{stroke:currentColor;stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 2}
-.br-n-n{font:700 7px system-ui,sans-serif;fill:currentColor;fill-opacity:.6;text-anchor:middle}
+.br-n-n{font:700 7px system-ui,sans-serif, 'LCNDA signes';fill:currentColor;fill-opacity:.6;text-anchor:middle}
 .br-n-north{fill:#b5462b}
 .br-n-south{fill:currentColor;fill-opacity:.45}
 .br-n-pin{fill:currentColor}

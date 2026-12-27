@@ -31,7 +31,7 @@
 .jsg-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1px; width: 100%; padding: 1px; background: #080808; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
 .jsg-c { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: var(--plat); display: grid; place-items: center; cursor: pointer; font: inherit; }
 .jsg-c.is-zone { background: var(--plat-pale); }
-.jsg-pc { position: relative; isolation: isolate; width: 82%; height: 90%; display: grid; place-items: center; padding-top: 10%; box-sizing: border-box; font-size: clamp(12px, 3.8vw, 25px); font-weight: 800; line-height: 1; color: #111; pointer-events: none; font-family: "Noto Serif CJK JP", "Noto Sans CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.jsg-pc { position: relative; isolation: isolate; width: 82%; height: 90%; display: grid; place-items: center; padding-top: 10%; box-sizing: border-box; font-size: clamp(12px, 3.8vw, 25px); font-weight: 800; line-height: 1; color: #111; pointer-events: none; font-family: "Noto Serif CJK JP", "Noto Sans CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif, 'LCNDA signes'; }
 .jsg-pc::before, .jsg-pc::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(50% 0, 86% 16%, 100% 100%, 0 100%, 14% 16%); }
 .jsg-pc::before { inset: 0; background: #000; }
 .jsg-pc::after { inset: 2px; background: #fff; }

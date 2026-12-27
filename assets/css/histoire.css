@@ -11,7 +11,7 @@
 .hist-ul li + li { margin-top: 2px; }
 .hist-curve { display: block; width: 100%; max-width: 320px; height: auto; margin-top: 4px; color: var(--blue-bright, #055dff); }
 .hist-curve .hist-dot { fill: var(--card-bg, #fff); stroke: currentColor; stroke-width: 2; }
-.hist-curve .hist-ax { font: 10px system-ui, sans-serif; fill: var(--muted, #667); }
+.hist-curve .hist-ax { font: 10px system-ui, sans-serif, 'LCNDA signes'; fill: var(--muted, #667); }
 .hist-act { margin: 4px 0 0; }
 .hist-card { margin-top: 12px; }
 .hist-data-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, .08); }

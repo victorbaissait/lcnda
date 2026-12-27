@@ -196,7 +196,7 @@
         R.querySelector('[data-pn-foot]').innerHTML = '';
     }
     const crumbsHtml = b => { const p = (b.path || []).slice(0, -1); return `<div class="pn-crumbs">${p.length ? p.map(x => '📂 ' + esc(x)).join(' › ') + ' ›' : esc(T('À la racine'))}</div>`; };
-    const dueTxt = d => { const x = new Date(d + 'T12:00:00'); return Number.isFinite(x.getTime()) ? x.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : d; };
+    const dueTxt = d => { const x = new Date(d + 'T12:00:00'); return Number.isFinite(x.getTime()) ? x.toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : d; };
     const coverCss = c => (COVERS[c] ? COVERS[c] : /^data:image\//.test(c) ? `center/cover no-repeat url("${c.replace(/"/g, '')}")` : '');
     const srcHtml = it => { const o = it.origin || {}, lab = o.label || it.data?.source || ''; if (!lab && !o.url) return '';
         return `<span class="pn-src">${esc(T('Source'))} : ${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(lab || o.url)} ↗</a>` : esc(lab)}${it.data?.licence ? ` · <span class="pn-lic">${esc(it.data.licence)}</span>` : ''}</span>`; };

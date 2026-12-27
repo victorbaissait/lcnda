@@ -259,19 +259,29 @@ jobs:
           for f in ${{ matrix.fichiers }}; do gh release download "$T" --repo "${{ github.repository }}" --pattern "$f" --dir essai; done
           ls -la essai
 
-      # Un Windows neuf n'a pas le composant Visual C++ de Microsoft : on l'enlève d'abord. La version portable doit alors le dire et
-      # proposer de l'installer (image de l'écran dans le journal), et l'installateur doit le remettre tout seul
-      - name: Windows, sans le composant Microsoft
+      # Un Windows neuf n'a pas le composant Visual C++ de Microsoft (machine 2025 : on l'enlève), un Windows plus vieux en a souvent un trop
+      # ancien pour notre PHP (machine 2022 : celui de 2019). La version portable doit alors le dire et proposer de l'installer (image de
+      # l'écran dans le journal), et l'installateur doit mettre le bon tout seul
+      - name: Windows, sans le composant Microsoft ou avec un ancien
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Visual C\+\+ .*X64 (Minimum|Additional) Runtime' } | ForEach-Object {
+          $ou = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          # l'ensemble d'abord (Redistributable), puis les morceaux qui restent
+          Get-ItemProperty $ou -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'Visual C\+\+.*\(x64\) - 14\.' -and $_.QuietUninstallString -match '^"([^"]+)"\s*(.*)$' } | ForEach-Object {
+            $_.QuietUninstallString -match '^"([^"]+)"\s*(.*)$' > $null; Write-Host "enlevé : $($_.DisplayName)"; Start-Process -Wait -FilePath $Matches[1] -ArgumentList $Matches[2] }
+          Get-ItemProperty $ou -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'Visual C\+\+ .*X64 (Minimum|Additional) Runtime - 14\.' } | ForEach-Object {
             Write-Host "enlevé : $($_.DisplayName)"; Start-Process -Wait msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart', 'IGNOREDEPENDENCIES=ALL' }
           Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64' -Name Installed -ErrorAction SilentlyContinue
           # d'autres logiciels de cette machine retiennent ces fichiers : mis de côté, l'installateur de l'app devra les remettre
           foreach ($f in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') { $c = "C:\Windows\System32\$f"
             if (Test-Path $c) { takeown /f $c > $null; icacls $c /grant "$($env:USERNAME):F" > $null; Move-Item $c "$c.ote" -Force -ErrorAction Continue } }
-          Write-Host "Composant Microsoft : $(Test-Path C:\Windows\System32\vcruntime140.dll)"
+          if ('${{ matrix.os }}' -eq 'windows-2022') {
+            Invoke-WebRequest -Uri https://aka.ms/vs/16/release/vc_redist.x64.exe -OutFile ancien.exe
+            Start-Process -Wait .\ancien.exe -ArgumentList '/install', '/quiet', '/norestart' }
+          function Composant { $c = 'C:\Windows\System32\vcruntime140.dll'; if (Test-Path $c) { (Get-Item $c).VersionInfo.FileVersion } else { 'aucun' } }
+          Write-Host "Composant Microsoft avant : $(Composant)"
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"  # comme chez quelqu'un : sans les outils de cette machine, qui ont le leur
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           function Ecran($nom) {
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
@@ -294,8 +304,11 @@ jobs:
           $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter 'LCNDA.exe').FullName
           if (-not $exe) { throw 'LCNDA.exe introuvable après installation' }
           Write-Host "Installée en $([int]$t.TotalSeconds) s : $exe"
-          Write-Host "Composant Microsoft après : $(Test-Path C:\Windows\System32\vcruntime140.dll)"
-          if (-not (Test-Path C:\Windows\System32\vcruntime140.dll)) { throw "L'installateur n'a pas remis le composant Microsoft" }
+          $c = 'C:\Windows\System32\vcruntime140.dll'; $v = if (Test-Path $c) { (Get-Item $c).VersionInfo.FileVersion } else { '0.0' }
+          Write-Host "Composant Microsoft après : $v"
+          if ([version]($v -replace '[^\d.].*') -lt [version]'14.44') {
+            Get-ChildItem $env:TEMP -Filter 'dd_vcredist*.log' | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content | Select-Object -Last 40
+            throw "L'installateur n'a pas mis le composant Microsoft" }
           Write-Host "Raccourcis : bureau $(Test-Path ([Environment]::GetFolderPath('Desktop') + '\LCNDA.lnk')), menu $((Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'LCNDA.lnk').Count)"
           "EXE=$exe" >> $env:GITHUB_ENV
       - name: Windows, ouvrir l'app installée
@@ -336,7 +349,7 @@ jobs:
         shell: bash
         run: |
           xattr -w com.apple.quarantine "0083;$(printf '%x' "$(date +%s)");Safari;" /Applications/LCNDA.app
-          perl -e 'alarm 60; exec @ARGV' open /Applications/LCNDA.app > /dev/null 2>&1 & sleep 15
+          perl -e 'alarm 100; exec @ARGV' open /Applications/LCNDA.app > /dev/null 2>&1 & sleep 75   # « Vérification de LCNDA… » prend jusqu'à une minute
           perl -e 'alarm 25; exec @ARGV' screencapture -x -t jpg ecran.jpg || echo "pas de photo de l'écran ici"
           [ -s ecran.jpg ] && sips -Z 1400 ecran.jpg > /dev/null && base64 -i ecran.jpg | tr -d '\n' | fold -w 3000 | sed 's/^/IMG mac-telechargee /'; echo
 

@@ -1,5 +1,5 @@
 /* 🏛️ Musée de famille : visite 3D (app et site web exporté), même esprit que la pièce d'archives : blanc, noir, épuré. */
-.lcnda-museum { position:relative; width:100%; height:100%; overflow:hidden; background:#fff; color:#111; font-family:Georgia, 'Times New Roman', serif; outline:none; }
+.lcnda-museum { position:relative; width:100%; height:100%; overflow:hidden; background:#fff; color:#111; font-family:Georgia, 'Times New Roman', serif, 'LCNDA signes'; outline:none; }
 .lcnda-museum .lm-canvas, .lcnda-museum .lm-canvas canvas { position:absolute; inset:0; width:100%; height:100%; display:block; outline:none; }
 .lcnda-museum button, .lcnda-museum select { font:inherit; font-size:14px; }
 .lm-top { position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:12px 14px; pointer-events:none; flex-wrap:wrap; }

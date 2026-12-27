@@ -44,7 +44,7 @@ label.csec-car:hover { background: var(--blue-soft); }
 .csec-form > .link-button { justify-self: start; }
 .csec-champ { display: grid; gap: 6px; font-weight: 700; margin: 0; }
 .csec-champ input { width: 100%; box-sizing: border-box; }
-.csec-champ .csec-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .03em; }
+.csec-champ .csec-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, 'LCNDA signes'; letter-spacing: .03em; }
 .csec-coche { display: flex; gap: 10px; align-items: flex-start; margin: 0; cursor: pointer; }
 .csec-coche input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--blue); }
 .csec-choix { display: grid; gap: 8px; }
@@ -61,7 +61,7 @@ label.csec-car:hover { background: var(--blue-soft); }
 .csec-feuille header { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; border-bottom: 2px solid #111; padding: 0 0 8px; margin: 0 0 10px; }
 .csec-feuille p, .csec-feuille ol { margin: 0 0 9px; font-size: 14px; color: #111; }
 .csec-feuille ol { padding-left: 22px; }
-.csec-feuille .code { font: 800 20px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 2px solid #111; padding: 9px 6px; text-align: center; margin: 0 0 10px; color: #111; }
+.csec-feuille .code { font: 800 20px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, 'LCNDA signes'; border: 2px solid #111; padding: 9px 6px; text-align: center; margin: 0 0 10px; color: #111; }
 .csec-feuille .code span { white-space: nowrap; }
 @media (max-width: 480px) {
     .csec-bloc { padding: 10px 12px 12px; }

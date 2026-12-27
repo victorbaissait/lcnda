@@ -16,7 +16,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const post = async body => { const r = await A().api('successoral_write', {}, {method: 'POST', body}); return r.result || r; };
     const hidden = () => document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('ms-open');
-    const loc = () => window.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; // les nombres dans la langue de l'écran
+    const loc = () => globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; // les nombres dans la langue de l'écran
     const eur = n => (Number.isFinite(Number(n)) ? new Intl.NumberFormat(loc(), {style: 'currency', currency: 'EUR', maximumFractionDigits: 0}).format(Number(n)) : '—');
     const pct = f => { const D = DR(); const x = typeof f === 'string' ? D.parse(f) : f; return `${(Math.round(D.num(x) * 10000) / 100).toLocaleString(loc())} %`; };
     const nameOf = (D, id) => (S()?.name ? S().name(D.graph?.persons?.[id]) : String(id));

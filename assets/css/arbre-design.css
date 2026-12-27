@@ -5,7 +5,7 @@
 .td-card { position: relative; box-sizing: border-box; overflow-wrap: anywhere; }
 .td-card .td-line { display: block; margin: 0; font-size: inherit; color: inherit; opacity: 1; font-weight: 400; line-height: 1.22; }
 .td-card .td-v { display: inline; }
-.td-card .td-ph { display: block; width: 30px; height: 30px; margin: 0 0 4px; overflow: hidden; border: 1px solid currentColor; border-radius: 50%; font: 700 11px/28px system-ui, sans-serif; text-align: center; }
+.td-card .td-ph { display: block; width: 30px; height: 30px; margin: 0 0 4px; overflow: hidden; border: 1px solid currentColor; border-radius: 50%; font: 700 11px/28px system-ui, sans-serif, 'LCNDA signes'; text-align: center; }
 .td-card.td-shape-oval .td-ph { margin-left: auto; margin-right: auto; }
 .td-card .td-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .td-card .td-ns-badge { position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; border: 1.5px solid #000; border-radius: 50%; }
@@ -32,7 +32,7 @@ button.td-card:hover .td-v { color: inherit !important; }
 button.td-card:has(> svg.td-shape):hover { background: transparent !important; --td-fill: var(--blue) !important; }
 
 /* ── liens et fond des arbres en listes (applyTo) ── */
-.td-on { background: var(--td-bg); font-family: var(--td-font); }
+.td-on { background: var(--td-bg); font-family: var(--td-font), 'LCNDA signes'; }
 .td-on .tree li::before, .td-on .tree li::after, .td-on.tree li::before, .td-on.tree li::after { border-top-color: var(--td-link-color); border-top-width: var(--td-link-w); border-top-style: var(--td-link-style); }
 .td-on .tree li::after, .td-on.tree li::after { border-left-color: var(--td-link-color); border-left-width: var(--td-link-w); border-left-style: var(--td-link-style); }
 .td-on .tree li:last-child::before, .td-on.tree li:last-child::before { border-right-color: var(--td-link-color); border-right-width: var(--td-link-w); border-right-style: var(--td-link-style); }
@@ -79,8 +79,8 @@ button.td-card:has(> svg.td-shape):hover { background: transparent !important; -
 .td-pvbg { width: 100%; height: 100%; display: block; }
 .td-pvbands { display: grid; width: 100%; height: 100%; grid-template-rows: repeat(3, 1fr); }
 .td-pvbands i { display: flex; align-items: center; padding-left: 3px; color: #0b4f99; }
-.td-pvbands b { font: 700 7px/1 system-ui, sans-serif; }
-.td-pvnames { font: 700 7.5px/1.3 system-ui, sans-serif; color: #0b4f99; text-align: left; width: 100%; padding: 2px; overflow: hidden; }
+.td-pvbands b { font: 700 7px/1 system-ui, sans-serif, 'LCNDA signes'; }
+.td-pvnames { font: 700 7.5px/1.3 system-ui, sans-serif, 'LCNDA signes'; color: #0b4f99; text-align: left; width: 100%; padding: 2px; overflow: hidden; }
 .td-pv-q { color: var(--muted); font-size: 14px; }
 .td-group-t { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 6px 0 0; }
 .td-more summary { cursor: pointer; font-size: 12.5px; font-weight: 600; margin: 4px 0; }
@@ -115,7 +115,7 @@ dialog.modal.td-editor { width: var(--modal-xl, min(1180px, calc(100vw - 32px)))
 .td-sw i { width: 16px; height: 12px; border: 1px solid var(--ink); display: block; }
 /* les 7 onglets : une grille régulière de cases égales (4 puis 3, chaque rangée remplie), traits noirs nets, bleu = actif */
 dialog.td-editor .td-tabs.ui-tabs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 0; border: 2px solid var(--ui-ink, var(--ink)); background: var(--ui-ink, var(--ink)); box-shadow: var(--shadow-small); }
-dialog.td-editor .td-tabs.ui-tabs > button { grid-column: span 3; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-radius: 0; box-shadow: none; background: var(--ui-bg, var(--white)); color: var(--ui-ink, var(--ink)); font: 700 12.5px/1.2 system-ui, sans-serif; text-align: center; white-space: normal; overflow-wrap: anywhere; hyphens: auto; display: flex; align-items: center; justify-content: center; }
+dialog.td-editor .td-tabs.ui-tabs > button { grid-column: span 3; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-radius: 0; box-shadow: none; background: var(--ui-bg, var(--white)); color: var(--ui-ink, var(--ink)); font: 700 12.5px/1.2 system-ui, sans-serif, 'LCNDA signes'; text-align: center; white-space: normal; overflow-wrap: anywhere; hyphens: auto; display: flex; align-items: center; justify-content: center; }
 dialog.td-editor .td-tabs.ui-tabs > button:nth-child(n+5) { grid-column: span 4; }
 dialog.td-editor .td-tabs.ui-tabs > button:hover:not(.is-active) { background: var(--ui-soft, var(--soft, #eef4ff)); }
 dialog.td-editor .td-tabs.ui-tabs > button.is-active { background: var(--ui-blue, var(--blue)); color: var(--on-blue-bright, #fff); }
@@ -162,7 +162,7 @@ dialog.modal.td-editor { scroll-padding: calc(var(--td-stick-h, 0px) + 8px) 0 ca
 .td-pv-fit { margin: 0 auto; overflow: hidden; }
 .td-pv-canvas { position: relative; transform-origin: 0 0; color: #111; }
 .td-pv-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
-.td-pv-band { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding-left: 8px; font: 700 11px/1.2 system-ui, sans-serif; opacity: .8; }
+.td-pv-band { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding-left: 8px; font: 700 11px/1.2 system-ui, sans-serif, 'LCNDA signes'; opacity: .8; }
 .td-pv-band span { max-width: 84px; }
 .td-pv-band-h { height: 14px; padding: 0; justify-content: center; right: auto; }
 .td-pv-yr { font-weight: 400; }

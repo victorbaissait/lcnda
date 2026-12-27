@@ -92,7 +92,7 @@ tr.sp8-old > td:first-child { box-shadow: inset 4px 0 0 var(--sp8-r); }
 .sp8-anon-what { margin: 8px 0; padding-left: 0; list-style: none; font-size: .9rem; }
 .sp8-q { display: grid; gap: 4px; }
 .sp8-q textarea { width: 100%; box-sizing: border-box; border-radius: 0; }
-.sp8-paper { padding: 14px; border: 2px solid var(--sp8-ink); background: #fff; color: #111; box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); max-height: 520px; overflow: auto; font: 10.5pt/1.45 Georgia, serif; min-width: 0; overflow-wrap: anywhere; }
+.sp8-paper { padding: 14px; border: 2px solid var(--sp8-ink); background: #fff; color: #111; box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); max-height: 520px; overflow: auto; font: 10.5pt/1.45 Georgia, serif, 'LCNDA signes'; min-width: 0; overflow-wrap: anywhere; }
 .sp8-paper svg { max-width: 100%; height: auto; }
 .sp8-leak { margin: 10px 0; padding: 8px 12px; border: 2px solid var(--sp8-ink); overflow-wrap: anywhere; }
 .sp8-leak.is-ok { background: var(--sp8-ok); } .sp8-leak.is-bad { background: var(--sp8-bad); }

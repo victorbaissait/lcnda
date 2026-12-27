@@ -85,7 +85,7 @@
 .lc-shp-canvas .pt.last { fill: var(--blue); }
 .lc-shp-drawside { display: grid; gap: 10px; min-width: 0; }
 .lc-shp-models { display: flex; flex-wrap: wrap; gap: 5px; }
-.lc-shp-drawside textarea, [data-pane="svg"] textarea { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.lc-shp-drawside textarea, [data-pane="svg"] textarea { width: 100%; font-family: ui-monospace, Menlo, monospace, 'LCNDA signes'; font-size: 12px; }
 .lc-shp-aside { display: grid; gap: 8px; align-content: start; }
 .lc-shp-preview { border: 2px solid var(--ink); background: var(--paper, #fbfbfb); padding: 14px; min-height: 150px; }
 .lc-shp-demo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

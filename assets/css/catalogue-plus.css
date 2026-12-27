@@ -20,7 +20,7 @@
 
 /* 🔢 numéros */
 .crp-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; }
-.crp-num { min-width: 30px; padding: 2px 4px; border: 1.5px solid var(--ink, #111); background: var(--white, #fff); font: 600 11.5px/1.4 system-ui, sans-serif; text-align: center; }
+.crp-num { min-width: 30px; padding: 2px 4px; border: 1.5px solid var(--ink, #111); background: var(--white, #fff); font: 600 11.5px/1.4 system-ui, sans-serif, 'LCNDA signes'; text-align: center; }
 .crp-num.is-gap { background: #ffe1e1; border-style: dashed; }
 .crp-num.is-dup { background: #fff0b3; }
 .crp-num.is-skip { background: #e8e8e8; color: #666; text-decoration: line-through; }
@@ -36,7 +36,7 @@
 .crp-needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 
 /* 🕸 arbre, 👥 réseau */
-.crp-tree text, .crp-net text { font: 11px system-ui, sans-serif; fill: var(--ink, #111); }
+.crp-tree text, .crp-net text { font: 11px system-ui, sans-serif, 'LCNDA signes'; fill: var(--ink, #111); }
 .crp-tnode, .crp-nnode { cursor: pointer; }
 .crp-tnode:focus, .crp-nnode:focus { outline: 2px solid var(--blue, #055dff); }
 .crp-netbox { min-width: 0; }

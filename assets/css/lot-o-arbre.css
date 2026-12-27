@@ -103,7 +103,7 @@
 .lo-ages-cols.is-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
 .lo-ages-cols h4 { margin: 4px 0; font-size: 14px; }
 .lo-bul { border: 2px solid var(--card-line, #080808); background: var(--card-bg, #fff); padding: 12px 14px; }
-.lo-bul.is-journal { font-family: Georgia, 'Times New Roman', serif; }
+.lo-bul.is-journal { font-family: Georgia, 'Times New Roman', serif, 'LCNDA signes'; }
 .lo-bul.is-carte { border-radius: 10px; box-shadow: var(--shadow-small); }
 .lo-bul.is-sobre { border-width: 1px; }
 .lo-bul-head { text-align: center; border-bottom: 2px solid var(--card-line, #080808); margin-bottom: 8px; padding-bottom: 6px; }

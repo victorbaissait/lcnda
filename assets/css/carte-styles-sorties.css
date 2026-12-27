@@ -9,7 +9,7 @@
 .cst-hist { position: relative; display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--ink, #080808); background: var(--white, #fff); touch-action: none; }
 .cst-hist .cst-bar { stroke: none; }
 .cst-hist .cst-ax { stroke: var(--ink, #080808); fill: none; }
-.cst-hist text { fill: var(--ink, #080808); font: 9px Arial, sans-serif; }
+.cst-hist text { fill: var(--ink, #080808); font: 9px Arial, sans-serif, 'LCNDA signes'; }
 .cst-hist .cst-mean { stroke: var(--ink, #080808); stroke-dasharray: 3 2; }
 .cst-hist .cst-lim { cursor: ew-resize; outline: none; }
 .cst-hist .cst-lim:focus-visible { outline: 2px solid var(--blue-bright, #055dff); outline-offset: 1px; }

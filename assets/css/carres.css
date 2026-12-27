@@ -11,7 +11,7 @@
 .screen-tool.lc-cr-sq.is-wide { width: auto; min-width: 32px; gap: 4px; padding: 0 6px; }
 .lc-cr-tiny { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .lc-cr-badge { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
-    font: 800 10px/1 system-ui, sans-serif; background: #c92a2a; color: #fff; border: 1px solid var(--ink); pointer-events: none; }
+    font: 800 10px/1 system-ui, sans-serif, 'LCNDA signes'; background: #c92a2a; color: #fff; border: 1px solid var(--ink); pointer-events: none; }
 .lc-cr-badge.is-blue { background: var(--lc-cr-shadow); }
 .lc-cr-badge.is-dot { min-width: 10px; width: 10px; height: 10px; padding: 0; top: -4px; right: -4px; background: var(--lc-cr-dot); }
 .lc-cr-badge.is-inline { position: static; margin-left: auto; }
@@ -118,7 +118,7 @@
 .lc-cr-qr svg { display: block; width: 100%; height: auto; }
 .lc-cr-url { font-size: 12px; word-break: break-all; color: var(--muted); }
 .lc-cr-tipday { font-size: 1rem; }
-.lc-cr-tipday kbd { border: 1px solid var(--ink); padding: 1px 5px; font: 700 12px/1.4 ui-monospace, monospace; }
+.lc-cr-tipday kbd { border: 1px solid var(--ink); padding: 1px 5px; font: 700 12px/1.4 ui-monospace, monospace, 'LCNDA signes'; }
 .lc-cr-paneltxt { white-space: normal; overflow-wrap: anywhere; }
 
 /* le menu « ⋯ » */
@@ -147,7 +147,7 @@
 .lc-cr-form fieldset { border: 1px solid var(--ink); margin: 0 0 8px; padding: 6px 10px 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
 .lc-cr-form legend { font-weight: 800; padding: 0 4px; }
 .lc-cr-form label { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; min-width: 0; }
-.lc-cr-form textarea, .lc-cr-share textarea, [data-cr-ic] { width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, monospace; }
+.lc-cr-form textarea, .lc-cr-share textarea, [data-cr-ic] { width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, monospace, 'LCNDA signes'; }
 .lc-cr-form details { width: 100%; }
 .lc-cr-form [data-k] { width: 100%; }
 .lc-cr-form [data-k][hidden] { display: none; }

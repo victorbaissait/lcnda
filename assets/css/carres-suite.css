@@ -32,11 +32,11 @@
 .lc-cs-abl { max-height: 40vh; overflow: auto; }
 .lc-cs-old { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
 .lc-cs-old li { border: 1px solid var(--ink); padding: 4px 6px; }
-.lc-cs-old b { font-size: 20px; font-family: Georgia, 'Times New Roman', serif; }
+.lc-cs-old b { font-size: 20px; font-family: Georgia, 'Times New Roman', serif, 'LCNDA signes'; }
 .lc-cs-keys { list-style: none; padding: 0; margin: 6px 0; }
 .lc-cs-keys li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line, #ccc); min-width: 0; }
 .lc-cs-keys li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.lc-cs-keys kbd { flex: none; border: 1px solid var(--ink); padding: 0 5px; font: 700 12px/1.6 ui-monospace, monospace; background: var(--paper, #fff); }
+.lc-cs-keys kbd { flex: none; border: 1px solid var(--ink); padding: 0 5px; font: 700 12px/1.6 ui-monospace, monospace, 'LCNDA signes'; background: var(--paper, #fff); }
 
 /* 📊 */
 .lc-cs-bars { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 5px; }
@@ -56,7 +56,7 @@
 .lc-cs-moon > span { font-size: 34px; line-height: 1; }
 .lc-cs-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .lc-cs-field input { max-width: 100%; }
-.lc-cs-quote { margin: 6px 0; padding: 10px 12px; border-left: 4px solid var(--ink); background: var(--blue-soft, #e7f0ff); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.lc-cs-quote { margin: 6px 0; padding: 10px 12px; border-left: 4px solid var(--ink); background: var(--blue-soft, #e7f0ff); font-family: Georgia, 'Times New Roman', serif, 'LCNDA signes'; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
 .lc-cs-path { font-size: 13px; overflow-wrap: anywhere; }
 .lc-cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .lc-cs-pair > * { min-width: 0; }

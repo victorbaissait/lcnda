@@ -2,7 +2,7 @@
    sur la page du trésor (section[data-tr-page]). Rien n'est posé tant que rien n'est réglé. */
 
 /* ── le texte ── */
-.trd-font :is(.page-header h2, [data-tr-body]) { font-family: var(--trd-font); }
+.trd-font :is(.page-header h2, [data-tr-body]) { font-family: var(--trd-font), 'LCNDA signes'; }
 .trd-font [data-tr-body] *:not(svg, svg *, code, pre, kbd, .h-tr-ic, [class*="-ic"]) { font-family: inherit !important; }
 .trd-title .page-header h2 { font-size: var(--trd-title) !important; line-height: 1.12; }
 .trd-text [data-tr-body] { font-size: var(--trd-text); }

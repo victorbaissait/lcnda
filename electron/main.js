@@ -29,6 +29,7 @@ function keyringKey(userData) {
   } catch (_) { return ''; }
 }
 const desk = require('./desk-widgets'); // 🪟 widgets sur le bureau
+const { MOTS, mot, regle, langueDepart, depart, panne } = require('./mots'); // 🗣 menus et petites fenêtres du système, dans la langue de l'app
 const browsers = require('./browsers'); // 🌐 ouvrir l'aperçu d'un site dans un navigateur précis
 const spell = require('./spellcheck'); // 🔤 correcteur d'orthographe avec les dictionnaires rangés dans l'app (rien de téléchargé)
 const updates = require('./updates'); // 🔄 mises à jour (dernière version publiée sur GitHub)
@@ -150,16 +151,17 @@ async function fatal(title, message, opts = {}) {
   const userQuit = quitting;
   quitting = true;
   const logFile = paths().logFile;
-  const text = String(message || '') + (String(message || '').includes(logFile) ? '' : '\n\nJournal technique : ' + logFile);
+  const { titre, detail } = panne(title, String(message || ''), opts.cle);
+  const text = detail + (detail.includes(logFile) ? '' : '\n\n' + depart('Journal technique : ') + logFile);
   appLog(`ERREUR au lancement « ${title} » : ${String(message || '').replace(/\s*\n+\s*/g, ' ')}`);
   console.error(`[lancement] ERREUR « ${title} » : ${message}`);
   try {
-    if (TEST_FATAL_FILE) fs.writeFileSync(TEST_FATAL_FILE, JSON.stringify({ title, message: text, action: opts.action ? opts.action.label : '' }));
+    if (TEST_FATAL_FILE) fs.writeFileSync(TEST_FATAL_FILE, JSON.stringify({ title: titre, message: text, action: opts.action ? opts.action.label : '' }));
     else if (!userQuit) {
-      if (!app.isReady()) dialog.showErrorBox(title, text);
+      if (!app.isReady()) dialog.showErrorBox(titre, text);
       else {
-        const buttons = ['Quitter', 'Afficher le journal', ...(opts.action ? [opts.action.label] : [])];
-        const { response } = await dialog.showMessageBox({ type: 'error', title, message: title, detail: text, buttons, defaultId: opts.action ? 2 : 0, cancelId: 0, noLink: true });
+        const buttons = [depart('Quitter'), depart('Afficher le journal'), ...(opts.action ? [depart(opts.action.label)] : [])];
+        const { response } = await dialog.showMessageBox({ type: 'error', title: titre, message: titre, detail: text, buttons, defaultId: opts.action ? 2 : 0, cancelId: 0, noLink: true });
         if (response === 1) shell.showItemInFolder(logFile);
         if (response === 2 && opts.action) await opts.action.run();
       }
@@ -186,7 +188,7 @@ process.on('uncaughtException', (err) => onStrayError('erreur non attrapée', er
 /** Texte de l'écran « Démarrage en cours… » (electron/loading.html) tant qu'il est affiché. */
 function setLoadingStatus(text) {
   if (!win || win.isDestroyed() || !/^file:/.test(win.webContents.getURL() || 'file:')) return;
-  win.webContents.executeJavaScript(`(() => { const p = document.querySelector('p'); if (p) p.textContent = ${JSON.stringify(text)}; })()`).catch(() => {});
+  win.webContents.executeJavaScript(`(() => { const p = document.querySelector('p'); if (p) p.textContent = ${JSON.stringify(depart(text))}; })()`).catch(() => {});
 }
 
 /**
@@ -213,7 +215,7 @@ function sendShortcut(id) {
   target.webContents.send('lcnda:command', 'shortcut:' + id);
 }
 function buildMenu(p) {
-  if (p) menuPaths = p; else p = menuPaths;
+  if (p) { menuPaths = p; regle(readConfig(p.configFile).mots); } else p = menuPaths; // les textes de la langue choisie la dernière fois (electron/mots.js)
   const isMac = process.platform === 'darwin';
   const open = (dir) => () => { fs.mkdirSync(dir, { recursive: true }); shell.openPath(dir); };
   /** Élément de menu d'un raccourci de l'application. */
@@ -231,96 +233,96 @@ function buildMenu(p) {
     ...(isMac ? [{
       label: 'LCNDA',
       submenu: [
-        { role: 'about', label: 'À propos de LCNDA' },
-        { label: 'Rechercher une mise à jour…', click: () => sendToPage('check-updates') }, { type: 'separator' },
-        sk('settings', 'Réglages…'), { type: 'separator' },
-        { role: 'hide', label: 'Masquer LCNDA' }, { role: 'hideOthers', label: 'Masquer les autres' },
-        { role: 'unhide', label: 'Tout afficher' }, { type: 'separator' },
-        { role: 'quit', label: 'Quitter LCNDA' },
+        { role: 'about', label: mot('À propos de LCNDA') },
+        { label: mot('Rechercher une mise à jour…'), click: () => sendToPage('check-updates') }, { type: 'separator' },
+        sk('settings', mot('Réglages…')), { type: 'separator' },
+        { role: 'hide', label: mot('Masquer LCNDA') }, { role: 'hideOthers', label: mot('Masquer les autres') },
+        { role: 'unhide', label: mot('Tout afficher') }, { type: 'separator' },
+        { role: 'quit', label: mot('Quitter LCNDA') },
       ],
     }] : []),
     {
-      label: 'Fichier',
+      label: mot('Fichier'),
       submenu: [
-        sk('new_window', 'Nouvelle fenêtre'), sk('new_person', 'Nouvelle personne…'), { type: 'separator' },
-        sk('quick_search', 'Recherche rapide…'), sk('find', 'Chercher dans l’écran…'), sk('calculator', 'Calculette…'), { type: 'separator' },
-        sk('backup_now', 'Sauvegarder maintenant'), sk('print', 'Imprimer…'), { type: 'separator' },
-        ...(isMac ? [] : [sk('settings', 'Réglages (Apparence)'), { type: 'separator' }]),
-        { label: 'Ouvrir le dossier des données', click: open(p.dataDir) },
-        { label: 'Ouvrir le dossier des médias', click: open(p.mediaDir) },
-        { label: 'Afficher le journal technique (PHP)', click: () => shell.showItemInFolder(p.logFile) },
+        sk('new_window', mot('Nouvelle fenêtre')), sk('new_person', mot('Nouvelle personne…')), { type: 'separator' },
+        sk('quick_search', mot('Recherche rapide…')), sk('find', mot('Chercher dans l’écran…')), sk('calculator', mot('Calculette…')), { type: 'separator' },
+        sk('backup_now', mot('Sauvegarder maintenant')), sk('print', mot('Imprimer…')), { type: 'separator' },
+        ...(isMac ? [] : [sk('settings', mot('Réglages (Apparence)')), { type: 'separator' }]),
+        { label: mot('Ouvrir le dossier des données'), click: open(p.dataDir) },
+        { label: mot('Ouvrir le dossier des médias'), click: open(p.mediaDir) },
+        { label: mot('Afficher le journal technique (PHP)'), click: () => shell.showItemInFolder(p.logFile) },
         {
-          label: 'Notifications des rappels', type: 'checkbox', checked: readConfig(p.configFile).reminderNotifications !== false,
+          label: mot('Notifications des rappels'), type: 'checkbox', checked: readConfig(p.configFile).reminderNotifications !== false,
           click: (item) => { writeConfig(p.configFile, { ...readConfig(p.configFile), reminderNotifications: item.checked }); checkReminders(); },
         },
         { type: 'separator' },
-        isMac ? { role: 'close', label: 'Fermer la fenêtre' } : { role: 'quit', label: 'Quitter' },
+        isMac ? { role: 'close', label: mot('Fermer la fenêtre') } : { role: 'quit', label: mot('Quitter') },
       ],
     },
     {
-      label: 'Édition',
+      label: mot('Édition'),
       submenu: [
         // Mac : Annuler / Rétablir passent par la page (dans une case de texte : annuler la frappe ; ailleurs : annuler la
         // dernière modification d'une fiche grâce au journal, avec confirmation). Windows / Linux : comportement standard.
         ...(isMac
-          ? [{ label: 'Annuler', accelerator: 'Cmd+Z', click: () => sendShortcut('edit_undo') }, { label: 'Rétablir', accelerator: 'Shift+Cmd+Z', click: () => sendShortcut('edit_redo') }]
-          : [{ role: 'undo', label: 'Annuler' }, { role: 'redo', label: 'Rétablir' }]),
+          ? [{ label: mot('menu|Annuler'), accelerator: 'Cmd+Z', click: () => sendShortcut('edit_undo') }, { label: mot('Rétablir'), accelerator: 'Shift+Cmd+Z', click: () => sendShortcut('edit_redo') }]
+          : [{ role: 'undo', label: mot('menu|Annuler') }, { role: 'redo', label: mot('Rétablir') }]),
         { type: 'separator' },
-        { role: 'cut', label: 'Couper' }, { role: 'copy', label: 'Copier' }, { role: 'paste', label: 'Coller' },
-        { role: 'selectAll', label: 'Tout sélectionner' },
-        ...(isMac ? [] : [{ type: 'separator' }, { label: 'Annuler la dernière modification d’une fiche…', click: () => sendShortcut('undo') }]),
+        { role: 'cut', label: mot('Couper') }, { role: 'copy', label: mot('Copier') }, { role: 'paste', label: mot('Coller') },
+        { role: 'selectAll', label: mot('Tout sélectionner') },
+        ...(isMac ? [] : [{ type: 'separator' }, { label: mot('Annuler la dernière modification d’une fiche…'), click: () => sendShortcut('undo') }]),
       ],
     },
     {
-      label: 'Affichage',
+      label: mot('menu|Affichage'),
       submenu: [
-        sk('split', 'Diviser l’écran en deux'), sk('split_orientation', 'Écran divisé : côte à côte / haut et bas'), sk('switch_half', 'Passer à l’autre moitié de l’écran'), { type: 'separator' },
-        { role: 'reload', label: 'Recharger' }, { role: 'forceReload', label: 'Forcer le rechargement' }, { type: 'separator' },
+        sk('split', mot('Diviser l’écran en deux')), sk('split_orientation', mot('Écran divisé : côte à côte / haut et bas')), sk('switch_half', mot('Passer à l’autre moitié de l’écran')), { type: 'separator' },
+        { role: 'reload', label: mot('Recharger') }, { role: 'forceReload', label: mot('Forcer le rechargement') }, { type: 'separator' },
         // ⌘ + / ⌘ − / ⌘ 0 (Ctrl sur PC et Linux) : la frise du montage, l'onde du son ou la photo retouchée si l'une est ouverte, sinon toute la page
-        ...[['Taille réelle', 'CommandOrControl+0', 0, true], ['Zoom avant', 'CommandOrControl+=', 1, true], ['Zoom avant', 'CommandOrControl+Plus', 1, false], ['Zoom avant', 'CommandOrControl+numadd', 1, false],
-          ['Zoom arrière', 'CommandOrControl+-', -1, true], ['Zoom arrière', 'CommandOrControl+numsub', -1, false]].map(([label, accelerator, dir, visible]) => ({label, accelerator, visible, acceleratorWorksWhenHidden: true,
+        ...[[mot('Taille réelle'), 'CommandOrControl+0', 0, true], [mot('Zoom avant'), 'CommandOrControl+=', 1, true], [mot('Zoom avant'), 'CommandOrControl+Plus', 1, false], [mot('Zoom avant'), 'CommandOrControl+numadd', 1, false],
+          [mot('Zoom arrière'), 'CommandOrControl+-', -1, true], [mot('Zoom arrière'), 'CommandOrControl+numsub', -1, false]].map(([label, accelerator, dir, visible]) => ({label, accelerator, visible, acceleratorWorksWhenHidden: true,
           click: async (_item, w) => {
             const wc = (w || win)?.webContents; if (!wc) return;
             let done = false; try { done = await wc.executeJavaScript(`!!(window.LCNDA_EXT && window.LCNDA_EXT.editorZoom && window.LCNDA_EXT.editorZoom(${dir}))`); } catch (_) {}
             if (!done) wc.setZoomLevel(dir === 0 ? 0 : Math.max(-3, Math.min(4, wc.getZoomLevel() + dir * 0.5)));
           }})), { type: 'separator' },
-        { role: 'togglefullscreen', label: 'Plein écran' },
+        { role: 'togglefullscreen', label: mot('Plein écran') },
         ...(app.isPackaged ? [] : [{ type: 'separator' }, { role: 'toggleDevTools', label: 'Outils de développement' }]),
       ],
     },
     {
-      label: 'Aller',
+      label: mot('menu|Aller'),
       submenu: [
-        sk('back', 'Écran précédent'), sk('forward', 'Écran suivant'), { type: 'separator' },
+        sk('back', mot('Écran précédent')), sk('forward', mot('Écran suivant')), { type: 'separator' },
         ...go, ...(go.length ? [{ type: 'separator' }] : []),
-        sk('go_root', 'De cujus (personne de départ)'),
+        sk('go_root', mot('De cujus (personne de départ)')),
       ],
     },
     {
-      label: 'Fiche',
+      label: mot('Fiche'),
       submenu: [
-        sk('edit_person', 'Modifier la fiche'), sk('bookmark', 'Ajouter aux signets / retirer'), sk('copy_ref', 'Copier la référence'), { type: 'separator' },
-        sk('add_event', 'Ajouter un événement…'), sk('add_media', 'Ajouter un média…'), sk('add_source', 'Ajouter une source…'), sk('add_reminder', 'Créer un rappel…'),
+        sk('edit_person', mot('Modifier la fiche')), sk('bookmark', mot('Ajouter aux signets / retirer')), sk('copy_ref', mot('Copier la référence')), { type: 'separator' },
+        sk('add_event', mot('Ajouter un événement…')), sk('add_media', mot('Ajouter un média…')), sk('add_source', mot('Ajouter une source…')), sk('add_reminder', mot('Créer un rappel…')),
       ],
     },
     {
-      label: 'Fenêtre',
+      label: mot('Fenêtre'),
       submenu: [
-        { role: 'minimize', label: 'Réduire' },
-        ...(isMac ? [{ role: 'zoom', label: 'Agrandir' }, { type: 'separator' }, { role: 'front', label: 'Tout ramener au premier plan' }] : []),
-        { role: 'close', label: 'Fermer la fenêtre' },
+        { role: 'minimize', label: mot('menu|Réduire') },
+        ...(isMac ? [{ role: 'zoom', label: mot('menu|Agrandir') }, { type: 'separator' }, { role: 'front', label: mot('Tout ramener au premier plan') }] : []),
+        { role: 'close', label: mot('Fermer la fenêtre') },
       ],
     },
     {
       role: 'help',
-      label: 'Aide',
+      label: mot('Aide'),
       submenu: [
-        sk('help', 'Raccourcis clavier'),
-        { label: 'Personnaliser les raccourcis…', click: () => sendShortcut('customize_shortcuts') },
+        sk('help', mot('Raccourcis clavier')),
+        { label: mot('Personnaliser les raccourcis…'), click: () => sendShortcut('customize_shortcuts') },
         { type: 'separator' },
-        { label: '📜 Crédits et licences', click: () => sendToPage('credits') },
-        { label: '🐞 Signaler un problème…', click: () => sendToPage('report-problem') },
-        ...(isMac ? [] : [{ label: 'Rechercher une mise à jour…', click: () => sendToPage('check-updates') }]),
+        { label: mot('📜 Crédits et licences'), click: () => sendToPage('credits') },
+        { label: mot('🐞 Signaler un problème…'), click: () => sendToPage('report-problem') },
+        ...(isMac ? [] : [{ label: mot('Rechercher une mise à jour…'), click: () => sendToPage('check-updates') }]),
       ],
     },
   ];
@@ -347,7 +349,7 @@ function createWindow() {
   });
   // Si PHP est prêt avant que cette page ait fini de s'afficher, l'application la remplace aussitôt : ce
   // chargement interrompu (code -3, ERR_ABORTED) est normal, on ne le signale pas comme une erreur.
-  win.loadFile(path.join(__dirname, 'loading.html')).catch(() => {});
+  win.loadFile(path.join(__dirname, 'loading.html')).then(() => setLoadingStatus('Démarrage en cours…')).catch(() => {});
   return win;
 }
 
@@ -383,7 +385,7 @@ async function checkReminders() {
   if (!fresh.length) return;
   const first = fresh[0];
   const n = new Notification({
-    title: fresh.length > 1 ? `${fresh.length} rappels à faire` : 'Rappel',
+    title: fresh.length > 1 ? mot('{n} rappels à faire', { n: fresh.length }) : mot('Rappel'),
     body: fresh.length > 1 ? fresh.slice(0, 3).map((d) => '• ' + d.title).join('\n') + (fresh.length > 3 ? '\n…' : '') : `${first.title}\n${first.date_label} · ${first.origin}`,
   });
   n.on('click', () => sendToPage('open-reminders'));
@@ -539,13 +541,13 @@ function openDeskWidget(kind, opts = {}) {
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.webContents.on('context-menu', () => {
     Menu.buildFromTemplate([
-      { label: 'Toujours au-dessus', type: 'checkbox', checked: w.isAlwaysOnTop(), click: (item) => { w.setAlwaysOnTop(item.checked); saveDesk(kind, { onTop: item.checked }); } },
-      { label: 'Remettre à jour', click: () => w.webContents.reload() },
+      { label: mot('Toujours au-dessus'), type: 'checkbox', checked: w.isAlwaysOnTop(), click: (item) => { w.setAlwaysOnTop(item.checked); saveDesk(kind, { onTop: item.checked }); } },
+      { label: mot('Remettre à jour'), click: () => w.webContents.reload() },
       { type: 'separator' },
-      { label: 'Ouvrir LCNDA', click: () => showMain() },
-      { label: 'Retirer ce widget du bureau', click: () => w.close() },
+      { label: mot('Ouvrir LCNDA'), click: () => showMain() },
+      { label: mot('Retirer ce widget du bureau'), click: () => w.close() },
       { type: 'separator' },
-      { label: 'Quitter LCNDA', click: () => app.quit() },
+      { label: mot('Quitter LCNDA'), click: () => app.quit() },
     ]).popup({ window: w });
   });
   const every = applyDeskLook(w, kind); // ⚙️ transparence, et « Actualiser toutes les… » (pas la calculette)
@@ -612,14 +614,14 @@ function openDeskDash(spec, opts = {}) {
   const menu = () => {
     const size = (deskConfig()[key] || {}).size || o.size || 'medium';
     Menu.buildFromTemplate([
-      { label: '↻ Actualiser', click: refresh },
-      { label: '📌 Toujours au-dessus', type: 'checkbox', checked: w.isAlwaysOnTop(), click: (item) => { w.setAlwaysOnTop(item.checked); saveDesk(key, { onTop: item.checked }); } },
-      { label: 'Taille', submenu: [['small', 'Petite'], ['medium', 'Moyenne'], ['large', 'Grande']].map(([k, label]) => ({ label, type: 'radio', checked: size === k, click: () => setSize(k) })) },
-      { label: '↗ Ouvrir dans l’app', click: () => openInMainApp('#dashboard') },
+      { label: mot('↻ Actualiser'), click: refresh },
+      { label: mot('📌 Toujours au-dessus'), type: 'checkbox', checked: w.isAlwaysOnTop(), click: (item) => { w.setAlwaysOnTop(item.checked); saveDesk(key, { onTop: item.checked }); } },
+      { label: mot('Taille'), submenu: [['small', mot('Petite')], ['medium', mot('medium|Moyenne')], ['large', mot('Grande')]].map(([k, label]) => ({ label, type: 'radio', checked: size === k, click: () => setSize(k) })) },
+      { label: mot('↗ Ouvrir dans l’app'), click: () => openInMainApp('#dashboard') },
       { type: 'separator' },
-      { label: '✕ Retirer du bureau', click: () => w.close() },
+      { label: mot('✕ Retirer du bureau'), click: () => w.close() },
       { type: 'separator' },
-      { label: 'Quitter LCNDA', click: () => app.quit() },
+      { label: mot('Quitter LCNDA'), click: () => app.quit() },
     ]).popup({ window: w });
   };
   // la page n'a pas de pont : ses seules demandes passent par window.open, refusé ici (le ⋯ de la page, « ↗ Ouvrir dans l'app »)
@@ -662,7 +664,7 @@ function setAutostart(on) {
 /** 📁 Enquêtes, recherche sans résultat : un dossier de l'ordinateur relié (le chemin seulement, rien n'est copié). */
 ipcMain.handle('lcnda:choose-folder', async (event) => {
   if (!fromApp(event)) return { canceled: true };
-  const result = await dialog.showOpenDialog(win, { title: 'Choisir un dossier', buttonLabel: 'Choisir', properties: ['openDirectory'] });
+  const result = await dialog.showOpenDialog(win, { title: mot('Choisir un dossier'), buttonLabel: mot('Choisir'), properties: ['openDirectory'] });
   if (result.canceled || !result.filePaths[0]) return { canceled: true };
   return { dir: result.filePaths[0], name: path.basename(result.filePaths[0]) };
 });
@@ -673,7 +675,7 @@ ipcMain.handle('lcnda:import-folder', async (event, cmd, token, index) => {
   if (!fromApp(event)) return { ok: false, error: 'Refusé' };
   cmd = String(cmd || '');
   if (cmd === 'choose') {
-    const result = await dialog.showOpenDialog(win, { title: 'Importer un dossier (avec ses sous-dossiers)', buttonLabel: 'Importer ce dossier', properties: ['openDirectory'] });
+    const result = await dialog.showOpenDialog(win, { title: mot('Importer un dossier (avec ses sous-dossiers)'), buttonLabel: mot('Importer ce dossier'), properties: ['openDirectory'] });
     if (result.canceled || !result.filePaths[0]) return { canceled: true };
     try {
       const scan = importFolder.scanFolder(result.filePaths[0]);
@@ -742,7 +744,7 @@ ipcMain.handle('lcnda:save-pdf', async (event, html, opts) => {
   if (!fromApp(event)) return { ok: false, error: 'Refusé' };
   const req = pdfBalise.cleanRequest(html, opts);
   if (req.error) return { ok: false, error: req.error };
-  const result = await dialog.showSaveDialog(win, { title: req.pdfa ? 'Enregistrer en PDF/A (archivage)' : 'Enregistrer en PDF accessible', buttonLabel: 'Enregistrer',
+  const result = await dialog.showSaveDialog(win, { title: req.pdfa ? mot('Enregistrer en PDF/A (archivage)') : mot('Enregistrer en PDF accessible'), buttonLabel: mot('Enregistrer'),
     defaultPath: path.join(app.getPath('documents'), pdfBalise.safeFileName(req.title)), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
   if (result.canceled || !result.filePath) return { canceled: true };
   const file = pdfBalise.pdfTarget(result.filePath);
@@ -820,16 +822,26 @@ ipcMain.on('lcnda:set-shortcuts', (event, items) => {
   shortcutItems = clean;
   buildMenu();
 });
+/** 🗣 Les textes des menus et des petites fenêtres du système, traduits par la page (assets/js/app-mots-systeme.js) et gardés pour le prochain lancement. */
+ipcMain.handle('lcnda:words', (event) => (fromApp(event) ? MOTS : []));
+ipcMain.on('lcnda:set-words', (event, recus, langue) => {
+  if (!fromApp(event) || !menuPaths) return;
+  const mots = regle(recus);
+  const config = readConfig(menuPaths.configFile);
+  const code = /^[a-z]{2}$/.test(String(langue || '')) ? langue : config.langue; // pour l'écran de démarrage du prochain lancement
+  if (code !== config.langue || JSON.stringify(config.mots || {}) !== JSON.stringify(mots)) writeConfig(menuPaths.configFile, { ...config, mots, langue: code });
+  buildMenu();
+});
 ipcMain.handle('lcnda:choose-import-file', async (event) => {
   if (!fromApp(event)) return { canceled: true };
   const result = await dialog.showOpenDialog(win, {
-    title: 'Importer une généalogie',
-    buttonLabel: 'Importer',
+    title: mot('Importer une généalogie'),
+    buttonLabel: mot('Importer'),
     // Sur Mac, un fichier Hérédis (.hmw) est un dossier : on autorise aussi le choix d'un dossier.
     properties: process.platform === 'darwin' ? ['openFile', 'openDirectory'] : ['openFile'],
     filters: [
       { name: 'Généalogies (GEDCOM, Gramps, Hérédis, MacFamilyTree, sauvegarde LCNDA)', extensions: ['ged', 'gedcom', 'gramps', 'gpkg', 'hmw', 'heredis', 'mftpkg', 'zip', 'gdz', 'db', 'sqlite'] },
-      { name: 'Tous les fichiers', extensions: ['*'] },
+      { name: mot('Tous les fichiers'), extensions: ['*'] },
     ],
   });
   if (result.canceled || !result.filePaths[0]) return { canceled: true };
@@ -982,7 +994,7 @@ let sideWindow = null;
 /** Ouvre (ou réutilise) la fenêtre « à côté ». Créée par l'application : sans lien vers elle (pas d'opener), session à part. */
 function openSideWindow(url) {
   if (sideWindow && !sideWindow.isDestroyed()) { sideWindow.webContents.loadURL(url); sideWindow.show(); sideWindow.focus(); return; }
-  sideWindow = new BrowserWindow({ width: 1100, height: 900, autoHideMenuBar: true, title: 'Recherche',
+  sideWindow = new BrowserWindow({ width: 1100, height: 900, autoHideMenuBar: true, title: mot('Recherche'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, partition: 'persist:lcnda-web' } });
   sideWindows.add(sideWindow.webContents);
   sideWindow.on('closed', () => { sideWindow = null; });
@@ -1024,8 +1036,8 @@ function lockNavigation(webContents, origin) {
   // Une saisie pas encore enregistrée retient la page (assets/js/app.js, « beforeunload ») : un navigateur demande alors s'il faut
   // partir ; Electron ne dit rien et ne fait rien. La question est posée ici (fermer, quitter, recharger).
   webContents.on('will-prevent-unload', (event) => {
-    const choice = dialog.showMessageBoxSync(BrowserWindow.fromWebContents(webContents), { type: 'question', title: APP_TITLE, message: 'Partir sans enregistrer ?',
-      detail: 'Ce que tu as tapé dans cette page n’est pas encore enregistré.', buttons: ['Rester', 'Partir sans enregistrer'], defaultId: 0, cancelId: 0, noLink: true });
+    const choice = dialog.showMessageBoxSync(BrowserWindow.fromWebContents(webContents), { type: 'question', title: APP_TITLE, message: mot('Partir sans enregistrer ?'),
+      detail: mot('Ce que tu as tapé dans cette page n’est pas encore enregistré.'), buttons: [mot('Rester'), mot('Partir sans enregistrer')], defaultId: 0, cancelId: 0, noLink: true });
     if (choice === 1) event.preventDefault(); // partir quand même
   });
   webContents.on('will-navigate', (event, url) => {
@@ -1063,6 +1075,7 @@ async function boot() {
   const p = paths();
   const t0 = Date.now();
   const lap = {}; // chronomètre du lancement, écrit dans le journal
+  langueDepart(readConfig(p.configFile).langue || app.getLocale()); // l'écran de démarrage et la boîte d'erreur, avant que la page n'existe
   buildMenu(p);
   // 🔤 avant la première fenêtre : l'adresse des dictionnaires est locale (jamais les serveurs de Google) ; la langue suit plus bas
   try { spell.setupSession(app, session.defaultSession, '', appLog); } catch (err) { appLog('correcteur : ' + err.message); }
@@ -1096,7 +1109,7 @@ async function boot() {
       check.error ? check.error
         : `Le PHP trouvé (${phpPath}) ne convient pas : extensions manquantes : ${check.missing.join(', ')}.`
           + (app.isPackaged ? '\n\nRéinstalle l’application.' : '\n\nEn développement : npm run fetch:php'),
-      vc ? { action: { label: 'Installer le composant Microsoft', run: () => shell.openPath(vc) } } : {});
+      vc ? { cle: 'composant Microsoft', action: { label: 'Installer le composant Microsoft', run: () => shell.openPath(vc) } } : {});
   }
   if (check.forgets) appLog(`SQLite ${check.sqlite} (${phpPath}) oublie des lignes dans certaines recherches`);
   setLoadingStatus('Démarrage en cours…');

@@ -3,7 +3,7 @@
 @media (prefers-color-scheme: dark) { :root { --tw-bg: #15191d; --tw-on: #111; --tw-card: #1f252b; --tw-ink: #e8ecef; --tw-muted: #a8b3bd; --tw-blue: #7fb0e0; --tw-line: #36404a; --tw-ok: #1d3323; --tw-okb: #8fd19e; --tw-warn: #3a3015; --tw-warnb: #f0c75e; --tw-err: #3d1f1d; --tw-errb: #f2a49c; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-.tw-body { background: var(--tw-bg); color: var(--tw-ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+.tw-body { background: var(--tw-bg); color: var(--tw-ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, 'LCNDA signes'; -webkit-text-size-adjust: 100%; }
 .tw { max-width: 560px; margin: 0 auto; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 .tw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 0 10px; position: sticky; top: 0; background: var(--tw-bg); z-index: 2; }
 .tw-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

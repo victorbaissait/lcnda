@@ -31,7 +31,7 @@
 .if-row > div { padding: 4px 10px; border-top: 1px solid rgba(127, 127, 127, .35); overflow-wrap: anywhere; white-space: pre-wrap; }
 .if-row > .if-dots { border-top: 1px solid rgba(127, 127, 127, .35); align-self: stretch; }
 .if-row .if-k { color: var(--if-muted); white-space: normal; }
-.if-row .if-bin, .if-row .if-raw { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.if-row .if-bin, .if-row .if-raw { font-family: ui-monospace, Menlo, Consolas, monospace, 'LCNDA signes'; font-size: 12px; }
 .if-row .if-raw { max-height: 240px; overflow: auto; }
 .if-thumb { margin: 0; display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
 .if-thumb img { max-width: 160px; max-height: 120px; border: 2px solid var(--if-ink); }

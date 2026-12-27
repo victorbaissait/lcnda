@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="280" viewBox="0 0 560 280" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+  <!-- L'écran d'attente de la version portable de Windows (electron/build/attente.bmp) : elle se décompresse à chaque lancement, sans rien
+       montrer sinon. Pour le refaire : node scripts/attente-windows.js -->
+  <rect x="0" y="0" width="560" height="280" fill="#ffffff"/>
+  <rect x="2" y="2" width="556" height="276" fill="none" stroke="#080808" stroke-width="4"/>
+  <rect x="46" y="46" width="112" height="112" fill="#aac8ff"/>
+  <rect x="41.5" y="41.5" width="109" height="109" fill="#ffffff" stroke="#080808" stroke-width="3"/>
+  <!-- le signe de l'app : deux parents, le trait de filiation, l'enfant -->
+  <g transform="translate(40 40) scale(0.109375)" fill="#080808">
+    <rect x="217" y="300" width="250" height="78"/><rect x="557" y="300" width="250" height="78"/>
+    <rect x="332" y="401" width="20" height="109"/><rect x="672" y="401" width="20" height="109"/><rect x="332" y="490" width="360" height="20"/><rect x="502" y="510" width="20" height="77"/>
+    <rect x="262" y="610" width="500" height="122"/>
+  </g>
+  <text x="190" y="94" font-size="46" font-weight="700" fill="#080808">LCNDA</text>
+  <text x="191" y="128" font-size="20" fill="#080808">Carnet numérique des ancêtres</text>
+  <rect x="40" y="184" width="480" height="2" fill="#080808"/>
+  <text x="40" y="218" font-size="18" font-weight="700" fill="#080808">L’app se prépare… jusqu’à une minute</text>
+  <text x="40" y="244" font-size="16" fill="#5a5a5a">Getting ready… up to a minute</text>
+</svg>

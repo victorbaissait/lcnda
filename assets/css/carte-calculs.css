@@ -7,7 +7,7 @@
 .cc-say:empty { display: none; }
 .cc-say.is-bad, .cl-mini.is-bad { color: #b3261e; }
 .cc-graph { display: block; width: 100%; max-width: 440px; height: auto; margin: 8px 0; border: 2px solid var(--ink, #080808); background: var(--white, #fff); }
-.cc-graph text { font: 10px system-ui, sans-serif; fill: var(--ink, #080808); }
+.cc-graph text { font: 10px system-ui, sans-serif, 'LCNDA signes'; fill: var(--ink, #080808); }
 .cc-band { fill: #9aa3ad; opacity: .45; }
 .cc-axis { stroke: var(--ink, #080808); stroke-width: 1; }
 .cc-line { fill: none; stroke: #d7301f; stroke-width: 2.2; }
@@ -16,7 +16,7 @@
 .cc-tab { border-collapse: collapse; font-size: 13px; margin: 6px 0; }
 .cc-tab th, .cc-tab td { border: 1px solid var(--ink, #080808); padding: 3px 7px; text-align: left; overflow-wrap: anywhere; vertical-align: top; }
 .cc-tab .is-bad td { color: #b3261e; }
-.clo-dlg .cc-expr, .cp-text { width: 100%; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 14px; box-sizing: border-box; }
+.clo-dlg .cc-expr, .cp-text { width: 100%; min-width: 0; font-family: ui-monospace, Consolas, monospace, 'LCNDA signes'; font-size: 14px; box-sizing: border-box; }
 .cp-text { padding: 8px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); resize: vertical; }
 .cc-list { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
 .cc-list > li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--ink, #080808); padding: 5px 8px; min-width: 0; }

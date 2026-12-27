@@ -215,7 +215,7 @@
     }
 
     /* ─────────── Affichage d'une valeur ─────────── */
-    const dateFr = v => { if (!v) return ''; const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return String(v); return new Date(`${v}T12:00:00`).toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); };
+    const dateFr = v => { if (!v) return ''; const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return String(v); return new Date(`${v}T12:00:00`).toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); };
     function valueHtml(x, v, people) {
         switch (x.type) {
             case 'checkbox': return v ? '✅ oui' : '';

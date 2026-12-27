@@ -21,7 +21,7 @@
 .h-tr-canvas { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #d9dce2); background: #fff; }
 .h-tr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .h-tr-sealed { display: grid; place-items: center; gap: 6px; padding: 18px; border: 2px dashed #b9852f; border-radius: 12px; background: #fff8ea; color: #6a4a00; text-align: center; }
-.h-tr-letter { white-space: pre-wrap; font-family: Georgia, serif; line-height: 1.6; padding: 16px 20px; background: #fffdf6; color: #2b2116; border: 1px solid #eadfc8; }
+.h-tr-letter { white-space: pre-wrap; font-family: Georgia, serif, 'LCNDA signes'; line-height: 1.6; padding: 16px 20px; background: #fffdf6; color: #2b2116; border: 1px solid #eadfc8; }
 .h-tr-big { font-size: 22px; font-weight: 800; }
 @media print { .h-tr-top, .h-tr-back, .h-tr .page-header, .h-tr-noprint { display: none !important; } .h-tr-print { break-inside: avoid; } }
 :root[data-theme="dark"] .h-tr-sealed { background: #2c2416; color: #f3dca6; border-color: #8b6a2a; }
@@ -29,16 +29,16 @@
 :root[data-theme="dark"] .h-tr-canvas { background: #111; }
 /* lot 2 — mémoire, découvrir, jouer, créer, lieux, outils */
 .h-tr-chap { margin: 4px 0 8px; padding-left: 22px; } .h-tr-chap li { margin: 3px 0; }
-.h-tr-iv { border-color: var(--blue, #2a7de1); } .h-tr-ivq { font-size: clamp(22px, 3vw, 34px); font-family: Georgia, serif; line-height: 1.3; margin: 18px 0; }
-.h-tr-veillee { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-rows: 1fr auto; background: radial-gradient(circle at 50% 30%, #3b2a18, #0d0904 75%); color: #f6ead2; font-family: Georgia, serif; }
+.h-tr-iv { border-color: var(--blue, #2a7de1); } .h-tr-ivq { font-size: clamp(22px, 3vw, 34px); font-family: Georgia, serif, 'LCNDA signes'; line-height: 1.3; margin: 18px 0; }
+.h-tr-veillee { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-rows: 1fr auto; background: radial-gradient(circle at 50% 30%, #3b2a18, #0d0904 75%); color: #f6ead2; font-family: Georgia, serif, 'LCNDA signes'; }
 .h-tr-vl-slide { display: grid; place-items: center; align-content: center; gap: 14px; padding: 4vh 8vw; text-align: center; animation: h-tr-fade 1.2s ease; }
 .h-tr-vl-slide img { max-height: 46vh; max-width: 70vw; border-radius: 14px; box-shadow: 0 0 60px rgba(255, 190, 90, .35); filter: sepia(.25); }
 .h-tr-vl-ini { width: 26vh; height: 26vh; border-radius: 50%; display: grid; place-items: center; font-size: 10vh; background: rgba(255, 220, 160, .12); box-shadow: 0 0 60px rgba(255, 190, 90, .25); }
 .h-tr-vl-slide h2 { font-size: clamp(28px, 5vw, 58px); margin: 0; } .h-tr-vl-sub { opacity: .8; font-size: clamp(16px, 2vw, 22px); margin: 0; } .h-tr-vl-text { max-width: 60em; font-size: clamp(17px, 2.2vw, 26px); line-height: 1.5; margin: 0; }
-.h-tr-vl-bar { display: flex; gap: 10px; justify-content: center; align-items: center; padding: 12px; background: rgba(0, 0, 0, .35); font-family: system-ui, sans-serif; }
+.h-tr-vl-bar { display: flex; gap: 10px; justify-content: center; align-items: center; padding: 12px; background: rgba(0, 0, 0, .35); font-family: system-ui, sans-serif, 'LCNDA signes'; }
 .h-tr-vl-bar button, .h-tr-qz-score button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: inherit; cursor: pointer; }
 @keyframes h-tr-fade { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
-.h-tr-quiz { background: radial-gradient(circle at 50% 0, #1e3a6b, #070d1c 80%); font-family: system-ui, sans-serif; color: #fff; }
+.h-tr-quiz { background: radial-gradient(circle at 50% 0, #1e3a6b, #070d1c 80%); font-family: system-ui, sans-serif, 'LCNDA signes'; color: #fff; }
 .h-tr-qz { display: grid; gap: 2.4vh; align-content: center; padding: 4vh 6vw; min-height: 100%; box-sizing: border-box; }
 .h-tr-qz-top { display: flex; justify-content: space-between; font-size: 20px; opacity: .85; } .h-tr-qz-time { font-size: 42px; color: #ffd54a; }
 .h-tr-qz h2 { font-size: clamp(26px, 4.4vw, 56px); margin: 0; text-align: center; }
@@ -66,20 +66,20 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 /* 🎩 le thème d'époque des fiches (Trésors → Thème d'époque) */
 .h-tr-era-badge { position: absolute; right: 14px; bottom: 10px; padding: 2px 10px; border-radius: 999px; font-size: 12px; background: rgba(0, 0, 0, .55); color: #fff; pointer-events: none; }
 .person-page[data-tr-era] .person-hero { position: relative; }
-[data-tr-era="ancien"] .person-hero { background: linear-gradient(135deg, #f4e4bc, #e2c98f) !important; color: #3b2a12 !important; font-family: Georgia, "Times New Roman", serif; border: 1px solid #b8955a; }
-[data-tr-era="empire"] .person-hero { background: linear-gradient(135deg, #1f2f5a, #2f4a86) !important; color: #f5e7b8 !important; font-family: Georgia, serif; border-bottom: 3px solid #c9a646; }
-[data-tr-era="sepia"] .person-hero { background: linear-gradient(135deg, #efe2c8, #c9ad7f) !important; color: #3d2b17 !important; font-family: Georgia, serif; }
-[data-tr-era="belle"] .person-hero { background: linear-gradient(135deg, #e9efd9, #b9c98f) !important; color: #2f3a1b !important; font-family: Georgia, serif; border-radius: 22px 4px 22px 4px; }
-[data-tr-era="deco"] .person-hero { background: linear-gradient(135deg, #111, #2b2b2b) !important; color: #e8cf7a !important; font-family: "Futura", "Century Gothic", system-ui, sans-serif; border: 2px solid #c9a646; letter-spacing: .02em; }
-[data-tr-era="trente"] .person-hero { background: linear-gradient(135deg, #d8f1ee, #ffd9b8) !important; color: #20403c !important; font-family: system-ui, sans-serif; border-radius: 18px; }
-[data-tr-era="pop"] .person-hero { background: linear-gradient(135deg, #f7b24a, #c4572a) !important; color: #2a1406 !important; font-family: system-ui, sans-serif; border-radius: 26px; }
+[data-tr-era="ancien"] .person-hero { background: linear-gradient(135deg, #f4e4bc, #e2c98f) !important; color: #3b2a12 !important; font-family: Georgia, "Times New Roman", serif, 'LCNDA signes'; border: 1px solid #b8955a; }
+[data-tr-era="empire"] .person-hero { background: linear-gradient(135deg, #1f2f5a, #2f4a86) !important; color: #f5e7b8 !important; font-family: Georgia, serif, 'LCNDA signes'; border-bottom: 3px solid #c9a646; }
+[data-tr-era="sepia"] .person-hero { background: linear-gradient(135deg, #efe2c8, #c9ad7f) !important; color: #3d2b17 !important; font-family: Georgia, serif, 'LCNDA signes'; }
+[data-tr-era="belle"] .person-hero { background: linear-gradient(135deg, #e9efd9, #b9c98f) !important; color: #2f3a1b !important; font-family: Georgia, serif, 'LCNDA signes'; border-radius: 22px 4px 22px 4px; }
+[data-tr-era="deco"] .person-hero { background: linear-gradient(135deg, #111, #2b2b2b) !important; color: #e8cf7a !important; font-family: "Futura", "Century Gothic", system-ui, sans-serif, 'LCNDA signes'; border: 2px solid #c9a646; letter-spacing: .02em; }
+[data-tr-era="trente"] .person-hero { background: linear-gradient(135deg, #d8f1ee, #ffd9b8) !important; color: #20403c !important; font-family: system-ui, sans-serif, 'LCNDA signes'; border-radius: 18px; }
+[data-tr-era="pop"] .person-hero { background: linear-gradient(135deg, #f7b24a, #c4572a) !important; color: #2a1406 !important; font-family: system-ui, sans-serif, 'LCNDA signes'; border-radius: 26px; }
 [data-tr-era] .person-hero :is(h1, h2, .muted, small, .eyebrow) { color: inherit !important; }
 .h-tr-era-demo { display: grid; gap: 6px; } .h-tr-era-demo .person-hero { display: grid; gap: 2px; padding: 16px; border-radius: 10px; min-height: 64px; }
 @media print { .h-tr-veillee { display: none; } }
 /* lot 3 — bougie, ambiance, arbre qui pousse, musique, ciel */
 .h-tr-candles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 .h-tr-cd { margin: 0; display: grid; justify-items: center; gap: 8px; padding: 18px 12px; background: radial-gradient(circle at 50% 30%, #3a2a14, #120c05); color: #f5e6c8; text-align: center; }
-.h-tr-cd figcaption { display: grid; gap: 3px; } .h-tr-cd q { font-family: Georgia, serif; font-style: italic; } .h-tr-cd small { opacity: .75; }
+.h-tr-cd figcaption { display: grid; gap: 3px; } .h-tr-cd q { font-family: Georgia, serif, 'LCNDA signes'; font-style: italic; } .h-tr-cd small { opacity: .75; }
 .h-tr-candle { position: relative; display: inline-block; width: 18px; height: 46px; flex: none; } .h-tr-candle.is-big { width: 30px; height: 90px; }
 .h-tr-candle .wax { position: absolute; bottom: 0; left: 0; right: 0; height: 70%; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #e8dcc2, #fffaf0 45%, #d8caa8); }
 .h-tr-candle .fl { position: absolute; left: 50%; bottom: 70%; width: 40%; height: 28%; margin-left: -20%; border-radius: 50% 50% 35% 35%; background: radial-gradient(circle at 50% 75%, #fff7c2, #ffb52e 55%, rgba(255, 120, 0, 0) 75%); opacity: 0; }
@@ -91,7 +91,7 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 .h-tr-skyblock canvas { width: 100%; max-width: 320px; height: auto; display: block; margin: auto; border-radius: 8px; }
 /* lot 4 — mystère, héros, Et si */
 .h-tr-clues { font-size: 17px; line-height: 1.5; } .h-tr-clues li { animation: h-tr-fade .6s ease; }
-.h-tr-book { max-width: 46em; padding: 24px 28px; background: #fffaf0; color: #2b2116; font-family: Georgia, serif; font-size: 17px; line-height: 1.6; box-shadow: var(--shadow-small); border-left: 8px solid #8a6b3a; }
+.h-tr-book { max-width: 46em; padding: 24px 28px; background: #fffaf0; color: #2b2116; font-family: Georgia, serif, 'LCNDA signes'; font-size: 17px; line-height: 1.6; box-shadow: var(--shadow-small); border-left: 8px solid #8a6b3a; }
 .h-tr-book h2 { margin: 4px 0 10px; } .h-tr-he-ch { display: grid; gap: 8px; margin: 14px 0; } .h-tr-he-ch .button { text-align: left; justify-content: flex-start; } .h-tr-he-ch .is-real { outline: 3px solid #2e9d5b; }
 .h-tr-he-res { padding: 10px 14px; background: #f1e6d0; } .h-tr-he-res.ok { background: #dff3e5; }
 .h-tr-fade .h-tr-pill { display: inline-block; margin: 3px; animation: h-tr-vanish 2.4s ease forwards; }
@@ -114,11 +114,11 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 .h-tr-world li { margin: 4px 0; } .h-tr-bars { display: grid; gap: 6px; } .h-tr-bars div { display: grid; grid-template-columns: 60px 1fr auto auto; gap: 8px; align-items: center; } .h-tr-bars i { display: block; height: 14px; background: linear-gradient(90deg, #6cb6ff, #2a7de1); }
 .h-tr-houses { max-width: 100%; color: inherit; }
 /* widgets du tableau de bord (heritage-tresors-widgets.js) */
-.h-trw-gz { background: #f6f1e3; color: #1d1a14; font-family: Georgia, "Times New Roman", serif; padding: 10px 14px; border: 1px solid #c9bfa4; }
+.h-trw-gz { background: #f6f1e3; color: #1d1a14; font-family: Georgia, "Times New Roman", serif, 'LCNDA signes'; padding: 10px 14px; border: 1px solid #c9bfa4; }
 .h-trw-gz header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 3px double #1d1a14; padding-bottom: 6px; }
 .h-trw-gz header b { font-size: 18px; } .h-trw-gz h4 { margin: 8px 0 6px; font-size: 16px; } .h-trw-gz ul { margin: 0; padding-left: 18px; } .h-trw-gz .muted { color: #6a614c; }
 .h-trw-cfg { display: grid; gap: 8px; border: 0; padding: 0; margin: 8px 0; }
-.h-trw-big { font-size: 20px; font-weight: 800; margin: 2px 0 6px; } .h-trw-serif { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.h-trw-big { font-size: 20px; font-weight: 800; margin: 2px 0 6px; } .h-trw-serif { font-family: Georgia, "Times New Roman", serif, 'LCNDA signes'; font-style: italic; }
 .h-trw-list { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
 .h-trw-clues { margin: 0 0 6px; padding-left: 20px; display: grid; gap: 4px; }
 .h-trw-day { display: flex; gap: 12px; align-items: flex-start; } .h-trw-day img, .h-trw-noimg { width: 64px; height: 64px; object-fit: cover; border: 2px solid var(--ink, #111); flex: none; display: grid; place-items: center; font-size: 28px; } .h-trw-day p { margin: 6px 0 0; }

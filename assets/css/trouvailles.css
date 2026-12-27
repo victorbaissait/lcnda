@@ -45,7 +45,7 @@ html[data-theme="dark"] .trv, html[data-theme="dark"] .trv-dlg { --trv-ok: #5fd6
 .trv-in1 { display: grid; gap: 3px; font-weight: 700; font-size: 13px; flex: 1 1 150px; min-width: 0; }
 .trv :is(input[type=text], input[type=date], input[type=password], input[type=number], select, textarea), .trv-dlg :is(input[type=text], input[type=password], select, textarea) { width: 100%; max-width: 100%; border: 2px solid var(--ink); border-radius: 0; background: var(--trv-bg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 400; padding: 7px 8px; min-height: 40px; }
 .trv-ctx select { flex: 1 1 220px; width: auto; }
-.trv textarea.trv-code, .trv-dlg textarea.trv-code { font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; background: var(--trv-dim); white-space: pre-wrap; overflow: auto; resize: vertical; }
+.trv textarea.trv-code, .trv-dlg textarea.trv-code { font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace, 'LCNDA signes'; background: var(--trv-dim); white-space: pre-wrap; overflow: auto; resize: vertical; }
 .trv textarea.trv-code.is-over { outline: 4px solid var(--trv-bl); outline-offset: 2px; }
 .trv-file { cursor: pointer; }
 .trv-file:focus-within { outline: 3px solid var(--trv-bl); outline-offset: 2px; }
@@ -146,8 +146,8 @@ button.trv-mk:focus-visible { outline: 3px solid var(--blue-bright, #055dff); ou
 .trv-cks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 2px 12px; }
 .trv-adv { margin: 10px 0; }
 .trv-mask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.trv-code1 { flex: 1 1 260px; min-width: 0; border: 2px solid var(--ink); background: var(--trv-dim); padding: 8px 10px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
-pre.trv-pre { margin: 6px 0; border: 2px solid var(--ink); background: var(--trv-dim); padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; overflow: auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trv-code1 { flex: 1 1 260px; min-width: 0; border: 2px solid var(--ink); background: var(--trv-dim); padding: 8px 10px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace, 'LCNDA signes'; overflow-wrap: anywhere; user-select: all; }
+pre.trv-pre { margin: 6px 0; border: 2px solid var(--ink); background: var(--trv-dim); padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace, 'LCNDA signes'; overflow: auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .trv-on { display: inline-block; font-size: 12.5px; font-weight: 800; border: 1.5px solid currentColor; padding: 1px 8px; color: var(--muted); }
 .trv-on.is-on { color: var(--trv-ok); }
 .trv-dlg p { max-width: 74ch; }

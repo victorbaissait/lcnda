@@ -10,7 +10,7 @@
 .l10r-maps .tr-photo img, .l10r-ecr .tr-photo img { max-height: 220px; object-fit: contain; }
 .l10r-ecr { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem; }
 .l10r-capp { width: 100%; }
-.l10r-capp td:first-child { font-family: Georgia, 'Times New Roman', serif; }
+.l10r-capp td:first-child { font-family: Georgia, 'Times New Roman', serif, 'LCNDA signes'; }
 .l10r-capp-page img { max-width: 100%; height: auto; }
 .l10r-year { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .5rem; }
 .l10r-year input { width: 6.5rem; }

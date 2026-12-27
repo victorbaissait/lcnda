@@ -30,10 +30,10 @@
 /* invitations */
 .cous-invit { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; margin-bottom: 18px; }
 .cous-invit-form { display: grid; gap: 10px; }
-.cous-invit-form textarea { width: 100%; font-family: Georgia, serif; }
+.cous-invit-form textarea { width: 100%; font-family: Georgia, serif, 'LCNDA signes'; }
 .cous-invit-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.cous-field { font-family: ui-monospace, monospace; font-size: 12px; cursor: pointer; }
-.cous-letter { border: 1px solid var(--cous-line); padding: 16px 18px; background: var(--cous-soft); font-family: Georgia, serif; line-height: 1.5; min-height: 120px; overflow-wrap: anywhere; }
+.cous-field { font-family: ui-monospace, monospace, 'LCNDA signes'; font-size: 12px; cursor: pointer; }
+.cous-letter { border: 1px solid var(--cous-line); padding: 16px 18px; background: var(--cous-soft); font-family: Georgia, serif, 'LCNDA signes'; line-height: 1.5; min-height: 120px; overflow-wrap: anywhere; }
 .cous-foyer-ico { display: inline-flex; align-items: center; font-size: 20px; }
 /* badges */
 .cous-badges { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; }

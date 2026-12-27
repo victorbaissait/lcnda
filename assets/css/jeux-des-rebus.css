@@ -3,7 +3,7 @@
  * de réponse ceux des charades (.jm3 de jeux-mots2.css). Ici, seulement ce qui change. */
 
 /* ♦️ les dés à faces de cartes */
-.jdr .jpy-die svg.jdr-card text, .jdr .jpq-mini svg.jdr-card text { fill: #111; font-family: Georgia, "Times New Roman", serif; }
+.jdr .jpy-die svg.jdr-card text, .jdr .jpq-mini svg.jdr-card text { fill: #111; font-family: Georgia, "Times New Roman", serif, 'LCNDA signes'; }
 .jdr .jpy-die svg.jdr-card.is-fig text, .jdr .jpq-mini svg.jdr-card.is-fig text { fill: #b42318; }
 .jdr .jpq-mini svg.jdr-card rect { fill: #fff; stroke: #111; stroke-width: 4; }
 .jdr .jpq-who li.is-on { outline: 2px solid #1d4ed8; outline-offset: 2px; }

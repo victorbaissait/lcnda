@@ -7,7 +7,7 @@
 .sig-dock .cd-f input, .sig-dock .cd-f select, .sig-dock .cd-f textarea, .sig-dock-b input[type="text"], .sig-dock-b input[type="search"], .sig-dock-b input[type="number"], .sig-dock-b select, .sig-dock-b textarea {
     max-width: 100%; min-width: 0; padding: 5px 7px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); font: inherit; font-size: 13px; }
 .sig-dock .cd-f input, .sig-dock .cd-f select, .sig-dock .cd-f textarea, .sig-dock-b > input[type="search"], .cd-adv-b > input[type="search"] { width: 100%; box-sizing: border-box; }
-.sig-dock .cd-code { font-family: ui-monospace, Menlo, monospace; resize: vertical; }
+.sig-dock .cd-code { font-family: ui-monospace, Menlo, monospace, 'LCNDA signes'; resize: vertical; }
 .cd-opt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 2px solid var(--ink, #080808); margin: 4px 0; min-width: 0; }
 .cd-opt > span { min-width: 0; overflow-wrap: anywhere; }
 .cd-opt:has(input:checked) { background: var(--blue-soft, #eaf2ff); }

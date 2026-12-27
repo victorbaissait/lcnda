@@ -9,7 +9,7 @@
 .lb-main { display: grid; gap: 16px; min-width: 0; }
 .lb-setup .lb-top { grid-template-columns: minmax(150px, 1fr) minmax(180px, 1.4fr) minmax(200px, 1.2fr); }
 .lb-seedrow { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
-.lb-seedrow input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; letter-spacing: .08em; }
+.lb-seedrow input { flex: 1; min-width: 0; font-family: ui-monospace, monospace, 'LCNDA signes'; letter-spacing: .08em; }
 .lb-fs { display: grid; gap: 12px; min-width: 0; border: 2px solid #000; padding: 12px 16px 16px; margin: 0; }
 .lb-fs legend { font-weight: 900; padding: 0 6px; }
 .lb-fs legend small { font-weight: 600; color: #555; }

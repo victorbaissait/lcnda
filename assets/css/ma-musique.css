@@ -152,7 +152,7 @@
 .mm-eq { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; align-items: end; }
 .mm-eq label { display: grid; justify-items: center; gap: 2px; }
 .mm-eq input { writing-mode: vertical-lr; direction: rtl; height: 120px; width: 24px; accent-color: var(--mm-a); }
-.mm-ta { min-height: 240px; font-family: ui-monospace, monospace; }
+.mm-ta { min-height: 240px; font-family: ui-monospace, monospace, 'LCNDA signes'; }
 
 /* mini-lecteur (hors de Ma musique) et widgets */
 .mm-mini { position: fixed; right: 12px; bottom: 12px; z-index: 900; display: flex; align-items: center; gap: 4px; max-width: min(440px, calc(100vw - 24px)); border: 2px solid var(--mm-ink); background: var(--mm-card); box-shadow: 4px 4px 0 var(--mm-a); padding: 4px; }

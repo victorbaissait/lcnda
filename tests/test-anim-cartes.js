@@ -170,7 +170,11 @@ echo json_encode(['ok' => 1]);`);
                 await p.waitForSelector('.an-dlg [data-an-xt] [data-acm-redo]', {timeout: 20000});
                 const sc = await p.evaluate(() => window.LCNDA_EXT.__anim.P.data.scenes[0]); assert.equal(sc.type, k); assert.equal(sc.src, 'family');
                 for (const f of [0, .5, 1]) await p.evaluate(f => { const A = window.LCNDA_EXT.__anim; A.t = f * A.P.data.scenes[0].dur; return A.draw(); }, f);
-                const ink = await p.evaluate(() => { const c = document.querySelector('.an-dlg canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i] + d[i + 1] + d[i + 2] > 60) n++; return n; });
+                let ink = 0;
+                for (let i = 0; i < 40 && ink <= 50; i++) { // les personnes arrivent un peu après l'ouverture
+                    if (i) { await p.waitForTimeout(300); await p.evaluate(() => window.LCNDA_EXT.__anim.draw()); }
+                    ink = await p.evaluate(() => { const c = document.querySelector('.an-dlg canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i] + d[i + 1] + d[i + 2] > 60) n++; return n; });
+                }
                 assert.ok(ink > 50, k + ' : l’aperçu dessine (' + ink + ')');
                 assert.ok(await p.$('.an-dlg [data-an-xt] .acm-adv'), '« ⚙️ Réglages avancés ▸ »');
                 assert.ok((await p.$$('.an-dlg [data-an-xt] [data-acm-look]')).length === 3, 'trois allures');
@@ -229,6 +233,7 @@ echo json_encode(['ok' => 1]);`);
             await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, {timeout: 20000});
             assert.match(await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent || '✓ onglet Données'), /^✓/);
             await p.waitForFunction(() => document.querySelector('[data-dg-preview] svg [data-acm-kind]') && document.querySelector('[data-dg-preview] svg [data-geo-map]'), null, {timeout: 20000});
+            await p.waitForFunction(() => /ta généalogie/.test(document.querySelector('[data-dg-preview] svg desc')?.textContent || ''), null, {timeout: 20000}); // l'aperçu montre d'abord l'exemple : on attend le dessin rempli depuis l'app
             assert.doesNotMatch(await p.$eval('[data-dg-preview]', e => e.innerHTML), SECRET);
             await p.waitForSelector('.acm-bar-x [data-acm-play]');
             await p.click('.acm-bar-x [data-acm-play]'); await sleep(900);

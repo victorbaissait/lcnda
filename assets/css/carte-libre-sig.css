@@ -79,11 +79,11 @@ polyline.sig-hl { fill: none; }
 .sig-tmp.is-zone { fill: rgba(5, 93, 255, .15); }
 .sig-vx { fill: #fff; stroke: #055dff; stroke-width: 2; }
 .sig-gcp circle { fill: #d7301f; stroke: #fff; stroke-width: 2; }
-.sig-gcp text { font: 700 13px Arial, sans-serif; fill: #d7301f; paint-order: stroke; stroke: #fff; stroke-width: 3; }
+.sig-gcp text { font: 700 13px Arial, sans-serif, 'LCNDA signes'; fill: #d7301f; paint-order: stroke; stroke: #fff; stroke-width: 3; }
 .sig-curtain { pointer-events: all; cursor: ew-resize; }
 .sig-curtain line { stroke: #080808; stroke-width: 3; }
 .sig-curtain rect { fill: #fff; stroke: #080808; stroke-width: 2; }
-.sig-curtain text { font: 700 16px Arial, sans-serif; fill: #080808; }
+.sig-curtain text { font: 700 16px Arial, sans-serif, 'LCNDA signes'; fill: #080808; }
 
 /* caler une vieille carte */
 .sig-gimg { position: relative; border: 2px solid var(--ink, #080808); width: fit-content; max-width: 100%; margin: 6px 0; line-height: 0; }

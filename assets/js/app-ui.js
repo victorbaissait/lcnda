@@ -1193,7 +1193,7 @@
             if (f.type === 'check') return [{t: f.chipLabel || f.label, rm: () => { st.filters[f.id] = false; }}];
             if (f.type === 'radio' || f.type === 'select') { const o = optList(f).find(o2 => o2.value === String(v)); return [{t: o?.chip || `${f.label} : ${o?.label || v}`, rm: () => { st.filters[f.id] = f.dflt ?? ''; }}]; }
             if (f.type === 'place' || f.type === 'person' || f.kind) return [{t: `${f.chipPrefix ?? `${f.label} :`} ${placeTitle(v)}`.trim(), rm: () => { st.filters[f.id] = ''; }}];
-            const dt = f.type !== 'date' ? v : /^\d{4}-\d\d-\d\d$/.test(String(v)) ? new Date(`${v}T12:00:00`).toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}) : (UI.readDate?.(String(v))?.label || v);
+            const dt = f.type !== 'date' ? v : /^\d{4}-\d\d-\d\d$/.test(String(v)) ? new Date(`${v}T12:00:00`).toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}) : (UI.readDate?.(String(v))?.label || v);
             return [{t: `${f.chipPrefix ?? `${f.label} :`} ${dt}`.trim(), rm: () => { st.filters[f.id] = ''; }}];
         };
         let fbtn = null;

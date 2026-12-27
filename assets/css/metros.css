@@ -95,7 +95,7 @@ dialog.h-modal.h-modal-wide.mtr-plan-dlg { width: var(--modal-win-w, min(1500px,
 .mtr-pl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .mtr-pl-all { display: flex; gap: 6px; flex-wrap: wrap; }
 /* une ligne : une pastille ronde de sa couleur, son numéro dedans */
-.mtr-rchip { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; border: 2px solid #111; background: var(--mtr-c, #5a7fb8); color: var(--mtr-ink, #fff); font: 800 12px/1 system-ui, sans-serif; cursor: pointer; }
+.mtr-rchip { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; border: 2px solid #111; background: var(--mtr-c, #5a7fb8); color: var(--mtr-ink, #fff); font: 800 12px/1 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; }
 .mtr-rchip > span { white-space: nowrap; }
 .mtr-rchip[aria-pressed="false"] { background: transparent; color: inherit; border-style: dashed; opacity: .55; }
 .mtr-rchip:focus-visible { outline: 3px solid #055dff; outline-offset: 2px; }

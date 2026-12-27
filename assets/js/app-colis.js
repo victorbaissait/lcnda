@@ -764,7 +764,7 @@
 
     /* ═════════ 📂 le dossier qui reçoit : une annonce au lancement (jamais rangé tout seul) ═════════ */
     setTimeout(async () => {
-        if (ro() || !/Electron/i.test(navigator.userAgent)) return;
+        if (!window.GENEALOGY_READY || ro() || !/Electron/i.test(navigator.userAgent)) return;
         try { const r = await get('colis_inbox'); if (r.new) toast(T('📦 {n} part(s) de colis arrivée(s) dans ton dossier : Réglages → 📤 Partager → 📦 Colis.', {n: r.new}), 'info'); } catch (_) {}
     }, 8000);
 

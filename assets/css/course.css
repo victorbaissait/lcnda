@@ -34,7 +34,7 @@
 .h-crs>h4{margin:8px 0 0}
 .h-crs label:not(.h-crs-choice):not(.ui-toggle):not(.button):not(.mini){display:grid;gap:4px;min-width:0}
 .h-crs select,.h-crs input[type=text],.h-crs input[type=search],.h-crs input[type=number],.h-crs textarea{width:100%;min-width:0;box-sizing:border-box}
-.h-crs textarea{font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto}
+.h-crs textarea{font:12px/1.5 ui-monospace,Menlo,monospace, 'LCNDA signes';white-space:pre;overflow:auto}
 .h-crs-list{display:grid;gap:8px}
 .h-crs-src{display:grid;gap:6px;min-width:0;padding:8px 10px;border:1px solid var(--ink,currentColor);background:var(--panel,transparent)}
 .h-crs-src>header{display:flex;align-items:center;gap:6px;min-width:0}

@@ -3,13 +3,13 @@
 /* « ⚙️ Réglages avancés ▸ » : le titre se clique, rien de collé */
 .jv-adv > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 .jv-adv > p { margin: 6px 0; }
-.jv-k { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--line-color, #d6d6d6); padding: 3px 10px; font: 600 12px/1.35 var(--font-family, system-ui, sans-serif); background: var(--card-bg, #fff); border-radius: 999px; color: var(--ink, #111); cursor: pointer; white-space: normal; text-align: left; max-width: 100%; min-height: 28px; }
+.jv-k { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--line-color, #d6d6d6); padding: 3px 10px; font: 600 12px/1.35 var(--font-family, system-ui, sans-serif), 'LCNDA signes'; background: var(--card-bg, #fff); border-radius: 999px; color: var(--ink, #111); cursor: pointer; white-space: normal; text-align: left; max-width: 100%; min-height: 28px; }
 .jv-k:hover { border-color: var(--blue-bright, #055dff); }
 .jv-k[aria-pressed="true"] { background: var(--blue-soft, #eaf1ff); border-color: var(--blue-bright, #055dff); color: var(--blue, #0066cc); }
 .jv-k small { color: var(--muted, #666); font-weight: 500; }
 .jv-k.is-static { cursor: default; font-size: 11.5px; padding: 2px 8px; min-height: 24px; }
 .jv-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 10px 0 0; }
-.jv-chips .lbl, .jv-pre .lbl { color: var(--muted, #666); text-transform: uppercase; letter-spacing: .08em; font: 700 10.5px var(--font-family, system-ui, sans-serif); }
+.jv-chips .lbl, .jv-pre .lbl { color: var(--muted, #666); text-transform: uppercase; letter-spacing: .08em; font: 700 10.5px var(--font-family, system-ui, sans-serif), 'LCNDA signes'; }
 .jv-chips .lbl + .jv-k { margin-left: 0; }
 .jv-ask { display: flex; gap: 8px; align-items: center; border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); box-shadow: var(--shadow-small); padding: 5px 5px 5px 12px; min-width: 0; max-width: 900px; }
 .jv-ask input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 15px; outline: 0; padding: 7px 0 !important; color: var(--ink, #111); }
@@ -42,7 +42,7 @@
 .jv-ma-ic { font-size: 28px; line-height: 1; text-align: center; padding-top: 2px; }
 .jv-ma h3 { margin: 0; font-size: 16px; line-height: 1.25; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .jv-what { margin: 3px 0 6px; font-size: 13px; color: var(--muted, #666); }
-.jv-path { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin: 0 0 6px; font: 600 12px var(--font-family, system-ui, sans-serif); min-width: 0; }
+.jv-path { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin: 0 0 6px; font: 600 12px var(--font-family, system-ui, sans-serif), 'LCNDA signes'; min-width: 0; }
 .jv-path span { border: 1.5px solid var(--line-color, #d6d6d6); background: var(--card-bg, #fff); padding: 1px 7px; overflow-wrap: anywhere; }
 .jv-path span.on { border-color: var(--blue-bright, #055dff); background: var(--blue-soft, #eaf1ff); }
 .jv-path i { font-style: normal; color: var(--muted, #666); }
@@ -57,14 +57,14 @@
 .jv-star.on { color: #d28e05; border-color: #d28e05; }
 .jv-others { max-width: 900px; }
 .jv-nomatch { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; border-top: 1px solid var(--line-color, #e3e5ea); padding: 12px 0 0; margin: 14px 0 0; font-size: 13px; max-width: 900px; }
-.jv-nomatch .lbl { color: var(--muted, #666); text-transform: uppercase; letter-spacing: .08em; font: 700 10.5px var(--font-family, system-ui, sans-serif); }
+.jv-nomatch .lbl { color: var(--muted, #666); text-transform: uppercase; letter-spacing: .08em; font: 700 10.5px var(--font-family, system-ui, sans-serif), 'LCNDA signes'; }
 .jv-empty { border: 2px dashed var(--line-color, #d6d6d6); padding: 18px; text-align: center; color: var(--muted, #666); font-size: 13.5px; }
 .jv-empty b { display: block; color: var(--ink, #111); font-size: 15px; margin-bottom: 4px; }
 /* 🗂 Tout parcourir */
 .jv-cat-top { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .jv-cat-top .jv-fams { margin: 0; flex: 1 1 420px; }
 .jv-catq { flex: 0 1 300px; min-width: 0; max-width: 100%; }
-.jv-fh { margin: 18px 0 8px; font: 800 11px var(--font-family, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--blue, #0066cc); }
+.jv-fh { margin: 18px 0 8px; font: 800 11px var(--font-family, system-ui, sans-serif), 'LCNDA signes'; letter-spacing: .1em; text-transform: uppercase; color: var(--blue, #0066cc); }
 .jv-fh small { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--muted, #666); }
 .jv-cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
 .jv-cc { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 6px 10px; border: 1.5px solid var(--line-color, #d6d6d6); background: var(--card-bg, #fff); padding: 10px 12px; min-width: 0; }
@@ -80,7 +80,7 @@
 .jv-qk-und .jv-und { padding: 8px 10px 9px; margin: 0; }
 .jv-qk-und .jv-say { font-size: 13.5px; margin: 0 0 6px; }
 .jv-qk-und .dr-pill { font-size: 12px; padding: 3px 9px 3px 8px; }
-.jv-qk-sep { margin: 2px 0 4px; font: 800 10.5px var(--font-family, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--blue, #0066cc); }
+.jv-qk-sep { margin: 2px 0 4px; font: 800 10.5px var(--font-family, system-ui, sans-serif), 'LCNDA signes'; letter-spacing: .1em; text-transform: uppercase; color: var(--blue, #0066cc); }
 .quick-search li.jv-qk-row { display: flex; align-items: center; gap: 10px; }
 .quick-search li.jv-qk-row > span:first-child { flex: 1; min-width: 0; }
 .jv-qk-go { display: inline-flex; gap: 4px; flex: none; }
@@ -94,7 +94,7 @@
 .jv-dash-top .card-head h3 { margin: 0; font-size: 15px; }
 .jv-dash-top .card-body { padding: 12px 14px; }
 .jv-wform .jv-ask { box-shadow: none; }
-.jv-bub h6 { margin: 12px 0 6px; padding: 8px 0 0; border-top: 1px solid var(--line-color, #e3e5ea); font: 800 10.5px var(--font-family, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--blue, #0066cc); }
+.jv-bub h6 { margin: 12px 0 6px; padding: 8px 0 0; border-top: 1px solid var(--line-color, #e3e5ea); font: 800 10.5px var(--font-family, system-ui, sans-serif), 'LCNDA signes'; letter-spacing: .1em; text-transform: uppercase; color: var(--blue, #0066cc); }
 .jv-bl { display: flex; flex-direction: column; gap: 4px; }
 .jv-bl button { display: flex; gap: 8px; align-items: center; text-align: left; border: 1.5px solid var(--line-color, #d6d6d6); background: var(--card-bg, #fff); padding: 5px 8px; font-size: 12.5px; cursor: pointer; color: var(--ink, #111); }
 .jv-bl button:hover { border-color: var(--blue-bright, #055dff); background: var(--blue-soft, #eaf1ff); }

@@ -65,7 +65,7 @@
     const agendaCache = {at: 0, data: null};
     const agenda = async () => { if (!agendaCache.data || Date.now() - agendaCache.at > 30000) { agendaCache.data = await A().api('my_agenda'); agendaCache.at = Date.now(); } return agendaCache.data; };
     const SRC = {fair: '🎪 Salons', archive_visit: '🏛️ Visites d’archives', reminder: '🔔 Rappels', courrier: '✉️ Courriers envoyés', courrier_relance: '📮 Relances', field_trip: '🚗 Circuits', budget: '💶 Renouvellements', investigation: '🔍 Rappels d’enquête'};
-    const dateFr = iso => { const [y, m, d] = String(iso).split('-').map(Number); return d ? new Date(y, m - 1, d).toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {weekday: 'short', day: 'numeric', month: 'short'}) : ''; };
+    const dateFr = iso => { const [y, m, d] = String(iso).split('-').map(Number); return d ? new Date(y, m - 1, d).toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {weekday: 'short', day: 'numeric', month: 'short'}) : ''; };
 
     async function widgetBody(w, ctx) {
         const c = {...DEFAULT_CFG[w.type], ...(w.cfg || {})};
@@ -90,7 +90,7 @@
                     <p class="muted">${pct >= 100 ? '🎉 Objectif du jour atteint !' : `encore ${(c.goal - done).toLocaleString('fr-FR')} mots aujourd’hui`}${target ? ` · projet : ${now.toLocaleString('fr-FR')} / ${target.toLocaleString('fr-FR')}` : ''}</p>`; }
             case 'todo': { const lim = new Date(Date.now() + c.days * 864e5), limIso = `${lim.getFullYear()}-${pad(lim.getMonth() + 1)}-${pad(lim.getDate())}`;
                 const tasks = ctx.items.filter(i => i.type === 'task' && !Number(i.data?.done)), due = tasks.filter(i => i.data?.due && i.data.due <= limIso).sort((a, b) => a.data.due.localeCompare(b.data.due)), late = due.filter(i => i.data.due < todayIso()).length;
-                return `<div class="h-atw-big">${due.length} <small>${T(due.length > 1 ? 'tâches avant le {date}' : 'tâche avant le {date}', {date: lim.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long'})})}</small></div>${late ? `<p class="h-at-late">⏰ ${late} en retard</p>` : ''}
+                return `<div class="h-atw-big">${due.length} <small>${T(due.length > 1 ? 'tâches avant le {date}' : 'tâche avant le {date}', {date: lim.toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long'})})}</small></div>${late ? `<p class="h-at-late">⏰ ${late} en retard</p>` : ''}
                     <ul class="h-atw-list">${due.slice(0, 8).map(i => `<li><button type="button" class="link-button" data-atw-item="${i.id}">${esc(i.title)}</button> <small class="muted">${dateFr(i.data.due)}</small></li>`).join('')}</ul>${tasks.length > due.length ? `<p class="muted">+ ${tasks.length - due.length} sans échéance ou plus tard</p>` : ''}`; }
             case 'reminders': case 'agenda': { const a = await agenda(), end = new Date(Date.now() + c.days * 864e5), endIso = `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`, t0 = todayIso();
                 let rows = a.items.filter(it => w.type === 'reminders' ? it.src === 'reminder' : (c.pins.includes(it.src + ':' + it.id) || (c.srcs.includes(it.src) && (!c.word || (it.title + ' ' + it.sub).toLowerCase().includes(c.word.toLowerCase())))));

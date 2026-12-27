@@ -36,7 +36,7 @@
 .cx .pc-card.cx6-l .pc-mid { display: grid; place-items: center; }
 .cx .pc-card.cx6-s0 { color: #8a6100; } .cx .pc-card.cx6-s1 { color: #b42318; } .cx .pc-card.cx6-s2 { color: #1f4fa0; } .cx .pc-card.cx6-s3 { color: #1d6b43; }
 .cx6-ls { display: inline-block; vertical-align: middle; }
-.cx6-joker { display: grid; place-items: center; } .cx6-joker b { font-size: calc(var(--cw) * .42); } .cx6-joker small { font: 700 max(7px, calc(var(--cw) * .14)) system-ui, sans-serif; color: #6b3fa0; }
+.cx6-joker { display: grid; place-items: center; } .cx6-joker b { font-size: calc(var(--cw) * .42); } .cx6-joker small { font: 700 max(7px, calc(var(--cw) * .14)) system-ui, sans-serif, 'LCNDA signes'; color: #6b3fa0; }
 /* 🗺 les jeux de la région des ancêtres (préparation) */
 .cx6-regions { display: grid; gap: 6px; margin: 8px 0; padding: 8px; border: 2px solid #000; background: #fff; box-shadow: 3px 3px 0 var(--blue, #2563eb); }
 .cx6-reg { display: grid; gap: 2px; text-align: left; padding: 6px 8px; border: 2px solid #000; background: #fff; color: inherit; font: inherit; cursor: pointer; }

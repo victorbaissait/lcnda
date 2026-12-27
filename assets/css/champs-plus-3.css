@@ -49,7 +49,7 @@
 .h-fx-actview.is-textonly { grid-template-columns: minmax(0, 1fr); }
 .h-fx-crop { position: relative; display: block; width: 100%; overflow: hidden; padding: 0; border: 2px solid var(--ink); background: var(--paper); cursor: zoom-in; }
 .h-fx-crop img { position: absolute; max-width: none; display: block; }
-.h-fx-acttx { white-space: normal; overflow-wrap: anywhere; font-family: Georgia, serif; line-height: 1.5; }
+.h-fx-acttx { white-space: normal; overflow-wrap: anywhere; font-family: Georgia, serif, 'LCNDA signes'; line-height: 1.5; }
 @media (max-width: 640px) { .h-fx-actview { grid-template-columns: minmax(0, 1fr); } }
 .h-fx-zlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .h-fx-zrow { display: flex; align-items: center; gap: 6px; min-width: 0; }

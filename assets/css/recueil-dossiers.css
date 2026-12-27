@@ -19,7 +19,7 @@
 .rcd-pick { flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: none; padding: 3px 2px; cursor: pointer; color: inherit; font: inherit; font-size: 13.5px; display: flex; gap: 4px; align-items: center; }
 .rcd-lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rcd-node.is-active .rcd-lab { font-weight: 700; }
-.rcd-n { flex: 0 0 auto; font: 700 11px/1.4 system-ui, sans-serif; border: 1.5px solid var(--ink); padding: 0 5px; background: var(--white); min-width: 20px; text-align: center; }
+.rcd-n { flex: 0 0 auto; font: 700 11px/1.4 system-ui, sans-serif, 'LCNDA signes'; border: 1.5px solid var(--ink); padding: 0 5px; background: var(--white); min-width: 20px; text-align: center; }
 details.ui-more.rcd-more { position: relative; flex: 0 0 auto; display: inline-block; width: auto; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none; box-shadow: none; } /* pas le bouton « Voir les suivants » (.ui-more, ui.css) */
 .rcd-more > summary { width: 26px; height: 24px; font-size: 14px; box-shadow: none; list-style: none; display: grid; place-items: center; }
 .rcd-more > summary::-webkit-details-marker { display: none; }

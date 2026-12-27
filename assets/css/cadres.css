@@ -202,7 +202,7 @@ dialog.modal.cadre-tr-dlg { padding: 0; }
 .cadre-shbox { display: grid; gap: 4px; padding: 8px; border: 2px solid var(--ink); background: var(--paper); min-width: 0; }
 /* 🌗 le sens de l'ombre : 9 cases, une flèche chacune */
 .cadre-sens { display: grid; grid-template-columns: repeat(3, 38px); gap: 4px; }
-.cadre-sens button { width: 38px; height: 34px; padding: 0; border: 2px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); font: 700 16px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+.cadre-sens button { width: 38px; height: 34px; padding: 0; border: 2px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); font: 700 16px/1 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; box-shadow: none; }
 .cadre-sens button:hover { background: var(--blue-soft); }
 .cadre-sens button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
 .cadre-sens button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }

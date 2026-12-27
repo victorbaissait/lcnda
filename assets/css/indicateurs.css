@@ -9,7 +9,7 @@
 .investigation-status, .entity-date-badge, .h-badge, .h-new-badge, .tag-conf-badge,
 .grave-status-badge, .grave-condition-badge, .branch-closed-badge, .ar-badge, .investigation-item-status-badge {
     display: inline-flex; align-items: center; gap: 4px; width: max-content; max-width: 100%;
-    font: 800 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .04em; text-transform: uppercase;
+    font: 800 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif, 'LCNDA signes'; letter-spacing: .04em; text-transform: uppercase;
     border: 1.5px solid; border-radius: 0; padding: 4px 7px; white-space: nowrap; vertical-align: middle; box-shadow: none;
     color: #444; background: #f0f1f3; border-color: #8a8f99;
 }

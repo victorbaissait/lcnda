@@ -32,6 +32,9 @@ contextBridge.exposeInMainWorld('lcnda', {
   refreshReminders: () => ipcRenderer.send('lcnda:refresh-reminders'),
   /** Raccourcis clavier choisis dans l'application, pour les afficher dans le menu ({id: {combo, label, register}}). */
   setShortcuts: (items) => ipcRenderer.send('lcnda:set-shortcuts', items && typeof items === 'object' ? JSON.parse(JSON.stringify(items)) : {}),
+  /** 🗣 Textes des menus et des petites fenêtres du système : la liste en français, puis leur traduction ({texte: traduction} ; {} = français). */
+  words: () => ipcRenderer.invoke('lcnda:words'),
+  setWords: (words, lang) => ipcRenderer.send('lcnda:set-words', words && typeof words === 'object' ? JSON.parse(JSON.stringify(words)) : {}, String(lang || '')),
   onCommand: (callback) => ipcRenderer.on('lcnda:command', (_event, command) => callback(String(command || ''))),
   /** 🪟 Widgets sur le bureau : seulement une sorte connue et trois réglages (au-dessus, texte et date du compte à rebours). */
   desktopWidgets: {

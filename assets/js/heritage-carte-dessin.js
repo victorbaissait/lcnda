@@ -305,7 +305,7 @@
     C().addHook('draw', tool => { const st = state(tool); if (st && !st.drag) { st.idx = null; paint(tool); } marks.get(tool.el)?.(); });
 
     /* ═════════ 18 🩺 vérifier et réparer ═════════ */
-    const KINDS = [['self', '⨯', 'Formes qui se croisent'], ['overlap', '⧉', 'Recouvrements'], ['gap', '▯', 'Vides entre voisines'], ['dup', '⿻', 'Formes en double'], ['dupnode', '•', 'Points répétés'], ['few', '…', 'Trop peu de points'], ['bad', '⚠', 'Coordonnées fausses'], ['hole', '◎', 'Trous dans une zone (peut-être voulus)']];
+    const KINDS = [['self', '⨯', 'Formes qui se croisent'], ['overlap', '⧉', 'Recouvrements'], ['gap', '▯', 'Vides entre voisines'], ['dup', '⧉', 'Formes en double'], ['dupnode', '•', 'Points répétés'], ['few', '…', 'Trop peu de points'], ['bad', '⚠', 'Coordonnées fausses'], ['hole', '◎', 'Trous dans une zone (peut-être voulus)']];
     function openCheck(tool) {
         let lid = H.pickLid(tool, L => L.type === 'source'), res = null, F0 = null, stop = false; if (!lid) { toast(T('Aucun calque de données sur la carte.')); return null; }
         const d = U().dock(tool, T('🩺 Vérifier les formes'), `<label class="sig-inl">${esc(T('Calque'))} <select name="lay">${H.lopts(tool, lid, L => L.type === 'source')}</select></label><div data-cd-own></div>

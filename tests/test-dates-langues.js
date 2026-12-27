@@ -331,7 +331,7 @@ const JOURS = {fr: 'jours', en: 'days', es: 'días', de: 'Tagen', it: 'giorni', 
             for (const m of s.matchAll(/toLocaleDateString\('fr-FR', ?\{[^}]*(?:month: ?'(?:long|short)'|weekday)/g)) if (!/fmtDate/.test(s.slice(Math.max(0, m.index - 260), m.index))) n++;
             if (n > (permis[f] || 0)) trop.push(`${f} : ${n}`);
         }
-        assert.deepEqual(trop, [], 'écris toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || \'fr-FR\', …) ou LCNDA_I18N.fmtDate(…)');
+        assert.deepEqual(trop, [], 'écris toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || \'fr-FR\', …) ou LCNDA_I18N.fmtDate(…)');
     });
     await t('⏱ cases d’heure et de durée : leur exemple par défaut (« 14 h 30 », « 1 h 30 », « 1 min 30 ») reste tel quel à l’écran', async () => {
         const ligne = fs.readFileSync(path.join(JS, 'app-saisies.js'), 'utf8').split('\n').find(x => x.includes('txt.placeholder = ')), ex = [...ligne.matchAll(/'([^']*\d[^']*)'/g)].map(m => m[1]);

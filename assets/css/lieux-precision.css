@@ -21,7 +21,7 @@
 .lpr-hmap { width: 100%; height: auto; display: block; border: 2px solid var(--ink, #080808); background: #efe9dc; }
 .lpr-hfam { fill: #555; fill-opacity: .7; }
 .lpr-hc rect { fill: #fff; stroke: #080808; stroke-width: 1.5; }
-.lpr-hc text { font: 700 11px system-ui, sans-serif; fill: #080808; }
+.lpr-hc text { font: 700 11px system-ui, sans-serif, 'LCNDA signes'; fill: #080808; }
 .lpr-hc.is-on rect { fill: var(--blue-bright, #055dff); } .lpr-hc.is-on text { fill: #fff; }
 .lpr-hc { cursor: pointer; }
 .lpr-hleg { font-size: 12px; margin: 4px 0 0; }

@@ -63,7 +63,7 @@
 .cl-part{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
 .cl-part code{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
 .cl-code{margin:0;font-size:14px;overflow-wrap:anywhere}
-.cl-code b{font:800 20px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;border:2px solid currentColor;padding:1px 8px;display:inline-block}
+.cl-code b{font:800 20px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace, 'LCNDA signes';letter-spacing:.1em;border:2px solid currentColor;padding:1px 8px;display:inline-block}
 .cl-code small{display:block;font-size:12.5px;opacity:.85;margin-top:3px}
 .cl-btns,.cl-pbtns{display:flex;flex-wrap:wrap;gap:8px}
 .cl-from{margin:0;font-weight:700}

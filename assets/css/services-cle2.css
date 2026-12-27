@@ -11,7 +11,7 @@
 .sc2-head h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .sc2-head p { margin: 2px 0 0; font-size: 13px; }
 .sc2-ico { font-size: 24px; line-height: 1; flex: none; }
-.sc2-badge { flex: none; border: 1.5px solid var(--ink); padding: 1px 6px; font: 700 11px/1.5 system-ui, sans-serif; max-width: 45%; text-align: center; }
+.sc2-badge { flex: none; border: 1.5px solid var(--ink); padding: 1px 6px; font: 700 11px/1.5 system-ui, sans-serif, 'LCNDA signes'; max-width: 45%; text-align: center; }
 .sc2-badge.is-on { background: var(--blue-soft); color: var(--blue-bright); border-color: var(--blue-bright); }
 .sc2-sends, .sc2-key p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .sc2-lic summary, .sc2-adv summary { cursor: pointer; font-size: 13px; font-weight: 700; }

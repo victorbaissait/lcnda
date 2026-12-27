@@ -5,4 +5,4 @@
  * recalculer, à chaque changement d'attribut style d'un élément (le curseur, la hauteur de l'éditeur de code…), tout ce qu'il
  * contient, même sans la classe a11y-font. */
 html.a11y-font :is(.app-shell, dialog.modal, .toast-region, .ui-pop, .a11y-dock) *:not(svg *):not([style*="font-family"]):not([style*="font-family"] *):not([contenteditable]):not([contenteditable] *):not(.vx-svg *):not(code):not(kbd):not(pre)
-    { font-family: var(--a11y-font) !important; }
+    { font-family: var(--a11y-font), 'LCNDA signes' !important; }

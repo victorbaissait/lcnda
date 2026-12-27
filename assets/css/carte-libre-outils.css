@@ -6,7 +6,7 @@
 
 /* les fenêtres */
 dialog.clo-dlg { padding: 0; border: var(--line, 2px solid #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); box-shadow: 8px 8px 0 rgba(5, 93, 255, .28);
-    width: var(--modal-s); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); font: 14px/1.35 var(--font-family, Arial, Helvetica, sans-serif); z-index: 9000; }
+    width: var(--modal-s); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); font: 14px/1.35 var(--font-family, Arial, Helvetica, sans-serif), 'LCNDA signes'; z-index: 9000; }
 dialog.clo-dlg.is-wide { width: var(--modal-l); }
 dialog.clo-dlg::backdrop { background: rgba(0, 0, 0, .35); }
 .clo-dlg *, .clo-dlg *::before, .clo-dlg *::after { box-sizing: border-box; }
@@ -19,7 +19,7 @@ dialog.clo-dlg::backdrop { background: rgba(0, 0, 0, .35); }
 .clo-msg.is-bad { color: #b42318; }
 .clo-dlg input[type="text"], .clo-dlg input[type="search"], .clo-dlg input[type="number"], .clo-dlg select, .clo-dlg textarea {
     width: 100%; min-width: 0; padding: 5px 7px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); font: inherit; font-size: 13px; }
-.clo-dlg textarea { resize: vertical; font-family: ui-monospace, monospace; }
+.clo-dlg textarea { resize: vertical; font-family: ui-monospace, monospace, 'LCNDA signes'; }
 .clo-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .clo-tabs [aria-selected="true"] { background: var(--ink, #080808); color: var(--white, #fff); }
 .clo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px 12px; margin: 8px 0; }

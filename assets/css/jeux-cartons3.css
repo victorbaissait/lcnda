@@ -7,19 +7,19 @@
 .c2-c.c3-shelf { box-shadow: inset 0 -4px 0 #080808; }
 .c2-c.c3-shelf.is-me { box-shadow: inset 0 0 0 3px #1d4ed8, inset 0 -4px 0 #080808; }
 /* l'année sur le carton daté, le verre du carton fragile, le miroir du reflet */
-.c3-year, .c3-ftag, .c3-rtag { position: absolute; z-index: 2; font: 900 calc(var(--cell) * .27)/1 system-ui, sans-serif; color: #111; background: #fff; border: 1px solid #000; padding: 1px; left: 50%; bottom: 1px; transform: translateX(-50%); white-space: nowrap; }
+.c3-year, .c3-ftag, .c3-rtag { position: absolute; z-index: 2; font: 900 calc(var(--cell) * .27)/1 system-ui, sans-serif, 'LCNDA signes'; color: #111; background: #fff; border: 1px solid #000; padding: 1px; left: 50%; bottom: 1px; transform: translateX(-50%); white-space: nowrap; }
 .c3-ftag, .c3-rtag { left: auto; right: 1px; transform: none; background: transparent; border: 0; font-size: calc(var(--cell) * .3); }
 /* petit dossier */
 .c3-folder { font-size: .85em; filter: drop-shadow(1px 1px 0 #000); }
 /* tapis roulant : bandes grises et flèche dans le sens du tapis */
 .c2-c.c3-belt { background: repeating-linear-gradient(var(--ba, 90deg), #9ca3af 0 3px, #d1d5db 3px 9px); }
 .c3-belt-H { --ba: 0deg; } .c3-belt-B { --ba: 180deg; } .c3-belt-G, .c3-belt-D { --ba: 90deg; }
-.c3-barr { font: 900 calc(var(--cell) * .62)/1 system-ui, sans-serif; color: #1f2937; }
+.c3-barr { font: 900 calc(var(--cell) * .62)/1 system-ui, sans-serif, 'LCNDA signes'; color: #1f2937; }
 .c2-c.c3-belt.is-box .c3-barr, .c2-c.c3-belt.is-me .c3-barr, .c2-c.c3-belt.c3-mirror .c3-barr { opacity: .3; }
 /* tourniquet : pivot rond, bras en barre épaisse vers le pivot */
 .c2-c.c3-pivot { background: #fff; cursor: default; }
 .c2-c.c3-pivot::before { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: #33415c; border: 2px solid #000; }
-.c3-pin { position: relative; z-index: 1; color: #fff; font: 900 calc(var(--cell) * .42)/1 system-ui, sans-serif; }
+.c3-pin { position: relative; z-index: 1; color: #fff; font: 900 calc(var(--cell) * .42)/1 system-ui, sans-serif, 'LCNDA signes'; }
 .c2-c.c3-arm::after { content: ""; position: absolute; background: #080808; border: 2px solid #000; }
 .c3-arm-u::after { left: 34%; right: 34%; top: 8%; bottom: -2px; }
 .c3-arm-d::after { left: 34%; right: 34%; top: -2px; bottom: 8%; }
@@ -53,7 +53,7 @@
 .c3-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 8px 0 0; font-size: 12.5px; }
 .c3-leg-i { display: inline-flex; align-items: center; gap: 4px; }
 .c3-leg-s { display: inline-flex; align-items: center; }
-.c3-leg-s sup { font: 900 9px/1 system-ui, sans-serif; border: 1px solid #000; background: #fff; color: #111; padding: 0 1px; }
+.c3-leg-s sup { font: 900 9px/1 system-ui, sans-serif, 'LCNDA signes'; border: 1px solid #000; background: #fff; color: #111; padding: 0 1px; }
 .c3-lg { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid #000; font-size: 14px; position: relative; overflow: hidden; }
 .c3-lg.is-ice { background: repeating-linear-gradient(45deg, #cfe3ff 0 4px, #e9f2ff 4px 8px); }
 .c3-lg.c3-belt { background: repeating-linear-gradient(90deg, #9ca3af 0 3px, #d1d5db 3px 9px); color: #1f2937; font-weight: 900; }

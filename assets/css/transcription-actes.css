@@ -16,11 +16,11 @@
 .h-txa-prog[hidden]{display:none}
 .h-txa-bar{height:8px;background:#e3e5ea;border-radius:4px;overflow:hidden;margin-bottom:4px}
 .h-txa-bar i{display:block;height:100%;width:0;background:#1473e6;transition:width .4s}
-.h-txa-live{white-space:pre-wrap;font:14px/1.5 Georgia,serif;max-height:200px;overflow:auto;padding:8px 10px;border:1px solid #e1e3e8;background:#fbfaf6}
+.h-txa-live{white-space:pre-wrap;font:14px/1.5 Georgia,serif, 'LCNDA signes';max-height:200px;overflow:auto;padding:8px 10px;border:1px solid #e1e3e8;background:#fbfaf6}
 .h-txa-cmp2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .h-txa-cmp2.is-one{grid-template-columns:1fr}
 .h-txa-cmp2 > div{display:grid;gap:6px;align-content:start}
-.h-txa-cmp2 textarea{min-height:240px;font:15px/1.55 Georgia,serif;padding:8px 10px;border:1px solid #d6d6db;resize:vertical}
+.h-txa-cmp2 textarea{min-height:240px;font:15px/1.55 Georgia,serif, 'LCNDA signes';padding:8px 10px;border:1px solid #d6d6db;resize:vertical}
 .h-txa-cmp2 .button{justify-self:start}
 /* ce que l'app a trouvé */
 .h-txa-box{border:1px solid #d6d6db;background:#fff;overflow:hidden}
@@ -29,23 +29,23 @@
 .h-txa-kind{display:inline-flex;gap:6px;align-items:center;font-size:13px}
 .h-txa-sec{padding:4px 12px 10px;border-bottom:1px solid #e3e5ea}
 .h-txa-sec.is-last{border-bottom:0}
-.h-txa-sec h4{font:700 11px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#666;margin:12px 0 8px}
+.h-txa-sec h4{font:700 11px/1 system-ui,sans-serif, 'LCNDA signes';letter-spacing:.1em;text-transform:uppercase;color:#666;margin:12px 0 8px}
 .h-txa-in{border:var(--line);padding:5px 8px;font:inherit;font-size:13.5px;background:#fff;width:100%;box-sizing:border-box}
 .h-txa-okline{font-size:12px;color:#1a7f37;margin-top:2px}
 .h-txa-pers{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f0f1f4}
-.h-txa-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px system-ui,sans-serif;color:#000;background:#8a8f99;flex:none}
+.h-txa-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px system-ui,sans-serif, 'LCNDA signes';color:#000;background:#8a8f99;flex:none}
 .h-txa-av.is-m{background:#3c78d8}.h-txa-av.is-f{background:#d9488f}
 .h-txa-pers b{font-size:14.5px}
 .h-txa-meta{font-size:12.5px;color:#555;margin-top:2px}
-.h-txa-role{font:700 11px system-ui,sans-serif;color:#1473e6;background:#eaf1ff;padding:2px 6px;margin-right:6px;border-radius:4px}
+.h-txa-role{font:700 11px system-ui,sans-serif, 'LCNDA signes';color:#1473e6;background:#eaf1ff;padding:2px 6px;margin-right:6px;border-radius:4px}
 .h-txa-match{font-size:12.5px;margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .h-txa-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9ced8;border-radius:999px;background:#fff;padding:2px 8px 2px 3px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
 .h-txa-chip.is-on{border-color:#1473e6;box-shadow:inset 0 0 0 1px #1473e6;background:#f3f7ff}
 .h-txa-chip .h-txa-av{width:22px;height:22px;font-size:9px}
-.h-txa-badge{font:700 11px/1 system-ui,sans-serif;border:1px solid currentColor;border-radius:4px;padding:3px 6px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+.h-txa-badge{font:700 11px/1 system-ui,sans-serif, 'LCNDA signes';border:1px solid currentColor;border-radius:4px;padding:3px 6px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
 .h-txa-badge.is-ok{color:#1a7f37}.h-txa-badge.is-warn{color:#7a5d00;background:#fff8d6;border-color:#b08800}
 .h-txa-seg{display:inline-flex;border:1px solid #c9ced8;border-radius:8px;overflow:hidden;flex-wrap:wrap}
-.h-txa-seg button{padding:5px 9px;font:600 12px system-ui,sans-serif;cursor:pointer;border:0;border-right:1px solid #c9ced8;background:#fff;color:inherit}
+.h-txa-seg button{padding:5px 9px;font:600 12px system-ui,sans-serif, 'LCNDA signes';cursor:pointer;border:0;border-right:1px solid #c9ced8;background:#fff;color:inherit}
 .h-txa-seg button:last-child{border-right:0}
 .h-txa-seg button.is-on{background:#1473e6;color:#fff}
 .h-txa-opts{display:grid;gap:4px;font-size:13.5px}
@@ -55,7 +55,7 @@
 .h-txa-keeponly{margin-right:auto}
 /* comparer */
 .h-txa-cmp{width:100%;border-collapse:collapse;font-size:13.5px}
-.h-txa-cmp th{font:700 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#666;text-align:left;padding:6px 8px;border-bottom:1px solid #d6d6db}
+.h-txa-cmp th{font:700 11px system-ui,sans-serif, 'LCNDA signes';letter-spacing:.08em;text-transform:uppercase;color:#666;text-align:left;padding:6px 8px;border-bottom:1px solid #d6d6db}
 .h-txa-cmp td{padding:7px 8px;border-bottom:1px solid #eceef2;vertical-align:top}
 .h-txa-cmp td.is-new{background:#eaf6ee}.h-txa-cmp td.is-diff{background:#fff8d6}
 .h-txa-add{display:inline-flex;gap:4px;align-items:center;margin-left:6px;font-size:12px;color:#1a7f37}
@@ -130,15 +130,15 @@
 /* ═════ 🕘 la bande « Versions », 🔦 les mots sur l'image, 🧠 Aider l'IA, ❓ pourquoi l'acte (heritage-transcribe-contexte.js ; maquette transcription-versions-contexte.html) ═════ */
 .h-tx-vers{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 8px 0;padding:6px 8px;border:1.5px dashed var(--line,#c9ced8);background:var(--soft-bg,#f1f2f4)}
 .h-tx-vers[hidden],.h-tx-vprev[hidden]{display:none}
-.h-tx-vlab{font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6170);margin-right:2px}
-.h-tx-chip2{display:inline-flex;gap:4px;align-items:center;max-width:100%;min-width:0;border:1.5px solid var(--line,#c9ced8);background:var(--paper,#fff);color:var(--ink,#111);border-radius:14px;padding:2px 9px;font:600 12px system-ui;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-tx-vlab{font:800 11px system-ui, 'LCNDA signes';letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6170);margin-right:2px}
+.h-tx-chip2{display:inline-flex;gap:4px;align-items:center;max-width:100%;min-width:0;border:1.5px solid var(--line,#c9ced8);background:var(--paper,#fff);color:var(--ink,#111);border-radius:14px;padding:2px 9px;font:600 12px system-ui, 'LCNDA signes';cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .h-tx-chip2 small{color:var(--muted,#5b6170);font-weight:500}
 .h-tx-chip2.is-ai{border-color:#6929c4}
 .h-tx-chip2.is-on{background:var(--ink,#111);border-color:var(--ink,#111);color:var(--paper,#fff)}.h-tx-chip2.is-on small{color:inherit;opacity:.8}
 .h-tx-chip2.is-ai.is-on{background:#6929c4;border-color:#6929c4}
 .h-tx-vers .spacer{flex:1}
 /* ⧉ Dupliquer : à la suite des pastilles (passe à la ligne avec elles), petit bouton discret comme les autres de l'éditeur, sans ombre décalée */
-:root .h-tx-vers .button.small.h-tx-vdup{min-height:0;padding:2px 10px;font:600 12px system-ui;letter-spacing:0;text-transform:none;border-width:1.5px;border-radius:14px;box-shadow:none;white-space:nowrap}
+:root .h-tx-vers .button.small.h-tx-vdup{min-height:0;padding:2px 10px;font:600 12px system-ui, 'LCNDA signes';letter-spacing:0;text-transform:none;border-width:1.5px;border-radius:14px;box-shadow:none;white-space:nowrap}
 :root .h-tx-vers .button.small.h-tx-vdup:hover{background:var(--soft-bg,#f1f2f4)}
 /* ✎ la version sur laquelle on travaille dans l'éditeur : sa pastille, et la ligne « Tu travailles sur : … — ↩ Revenir à ma version » */
 .h-tx-chip2.is-work{border-style:solid;border-width:2px;box-shadow:inset 0 0 0 1px var(--paper,#fff)}
@@ -150,14 +150,14 @@
 .h-tx-vprev>*{flex:0 0 auto}.h-tx-vprev>.h-tx-vro{flex:0 1 auto;min-height:64px}
 .h-tx-vprev{display:flex;flex-direction:column;flex:0 1 auto;min-height:204px;overflow:auto;margin:6px 8px 0;padding:8px 10px;border:2px solid #6929c4;background:color-mix(in srgb,#6929c4 8%,var(--paper,#fff));font-size:13px}
 .h-tx-vmeta{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
-.h-tx-vro{max-height:180px;overflow:auto;background:var(--paper,#fff);border:1.5px solid var(--line,#c9ced8);padding:6px 8px;font:13px/1.6 Georgia,serif;color:var(--muted,#3d4250);overflow-wrap:anywhere}
+.h-tx-vro{max-height:180px;overflow:auto;background:var(--paper,#fff);border:1.5px solid var(--line,#c9ced8);padding:6px 8px;font:13px/1.6 Georgia,serif, 'LCNDA signes';color:var(--muted,#3d4250);overflow-wrap:anywhere}
 .h-tx-vbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .h-tx-doubt{text-decoration:underline wavy #d4a800;text-underline-offset:3px}
 .h-tx-editor.is-dim{opacity:.45;transition:opacity .15s}
 .h-tx-wcol{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;font-size:13px}
 .h-tx-wcol button{width:16px;height:16px;border-radius:50%;border:2px solid var(--paper,#fff);background:var(--c);box-shadow:0 0 0 1px var(--line,#c9ced8);padding:0;cursor:pointer}
 .h-tx-wcol button.is-on{box-shadow:0 0 0 2px var(--c)}
-.h-tx-wbox{pointer-events:none}.h-tx-wlab{font-family:system-ui,sans-serif;font-weight:700;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:.25em}
+.h-tx-wbox{pointer-events:none}.h-tx-wlab{font-family:system-ui,sans-serif, 'LCNDA signes';font-weight:700;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:.25em}
 .h-tx-why{margin:4px 8px;font-size:13px}.h-tx-why[hidden]{display:none}
 .h-why-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .h-why-k select{max-width:100%;min-width:0}.h-why-k input{flex:1;min-width:160px}
@@ -167,14 +167,14 @@
 .h-why-tag{display:inline-flex;flex-direction:column;gap:2px;align-items:flex-start;max-width:100%}
 .h-pacts-why,.lb-read-why,.ong-trwhy{margin:3px 0}
 .h-tx-iabtn [data-tx-iacount]{font-weight:800}
-.h-ia h4{margin:12px 0 5px;font:700 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6170)}
+.h-ia h4{margin:12px 0 5px;font:700 11px system-ui, 'LCNDA signes';letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6170)}
 .h-ia h4:first-of-type{margin-top:4px}
 .h-ia input[type=text],.h-ia textarea{width:100%;box-sizing:border-box}
 .h-ia-use{margin:0;font-size:12.5px}
 .h-ia-pers{display:flex;flex-wrap:wrap;gap:6px}.h-ia-pers>span{border:1.5px solid var(--line,#c9ced8);padding:3px 8px;font-size:12.5px}.h-ia-pers>span.is-none{border:0;padding:0}
 .h-ia-hint{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line,#eceef2);font-size:13px}
 .h-ia-hint:last-child{border-bottom:0}.h-ia-hint input{margin-top:3px}
-.h-ia-sent pre{white-space:pre-wrap;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft-bg,#f1f2f4);border:1.5px solid var(--line,#c9ced8);padding:8px 10px;max-height:260px;overflow:auto}
+.h-ia-sent pre{white-space:pre-wrap;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace, 'LCNDA signes';background:var(--soft-bg,#f1f2f4);border:1.5px solid var(--line,#c9ced8);padding:8px 10px;max-height:260px;overflow:auto}
 .h-ia-adv{margin-top:8px}
 .h-ia-adv>summary{cursor:pointer;font-weight:700}
 .h-ia-adv.is-own>summary{color:var(--blue,#1473e6)}
@@ -184,7 +184,7 @@
 .h-ia-advbody p{margin:0}
 .h-ia-advrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .h-ia-advrow select{min-width:0;max-width:100%;flex:1 1 220px}
-.h-ia-advbody textarea{width:100%;box-sizing:border-box;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical;min-height:120px}
+.h-ia-advbody textarea{width:100%;box-sizing:border-box;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace, 'LCNDA signes';resize:vertical;min-height:120px}
 .h-ia-advbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .h-ia-advname{display:inline-flex;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%}
 .h-ia-advname input{min-width:0;flex:1 1 160px;max-width:260px}
@@ -205,8 +205,8 @@
 .h-txa-settings[open]>summary{margin-bottom:6px}
 :root[data-theme="dark"] .h-txa-settings{border-color:#45454d}
 /* 20 (audit) : les mots qui diffèrent entre les deux lectures, un clic prend l'un ou l'autre */
-.h-txa-wdiff{border:1px solid #e3e5ea;padding:6px 10px;margin:0 0 10px;max-height:220px;overflow:auto;font:14px/1.7 Georgia,"Times New Roman",serif}
-.h-txa-wdiff h5{margin:0 0 4px;font:600 12.5px/1.4 system-ui,sans-serif;color:#6e6e73}
+.h-txa-wdiff{border:1px solid #e3e5ea;padding:6px 10px;margin:0 0 10px;max-height:220px;overflow:auto;font:14px/1.7 Georgia,"Times New Roman",serif, 'LCNDA signes'}
+.h-txa-wdiff h5{margin:0 0 4px;font:600 12.5px/1.4 system-ui,sans-serif, 'LCNDA signes';color:#6e6e73}
 .h-txa-wdiff p{margin:0}
 .h-txa-wd{display:inline-flex;gap:2px;vertical-align:baseline}
 .h-txa-wd button{font:inherit;line-height:1.3;padding:0 4px;border:1px solid #d0d0d6;border-radius:4px;background:#fff;color:inherit;cursor:pointer}

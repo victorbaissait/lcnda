@@ -13,7 +13,7 @@
 .bkc-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .bkc-pager select{min-width:0;max-width:160px}
 .bkc-pnum{color:var(--muted);font-size:13px}
-.bkc-page{border:var(--line);background:var(--white);color:var(--ink);padding:12px;box-shadow:var(--shadow-small);font-family:Georgia,'Times New Roman',serif}
+.bkc-page{border:var(--line);background:var(--white);color:var(--ink);padding:12px;box-shadow:var(--shadow-small);font-family:Georgia,'Times New Roman',serif, 'LCNDA signes'}
 .bkc-page header{border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:6px;font-size:18px}
 .bkc-page h4{margin:10px 0 4px;font-family:inherit}
 .bkc-page ul{margin:0 0 0 18px;padding:0;display:grid;gap:3px}

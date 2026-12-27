@@ -22,10 +22,10 @@
 .c2-small { font-size: .7em; opacity: .85; }
 /* emplacements : rond pointillé bleu ; cotés : la lettre */
 .c2-c.is-goal::before { content: ""; position: absolute; inset: 24%; border: 3px dashed #1d4ed8; border-radius: 50%; }
-.c2-gtag { font: 900 calc(var(--cell) * .38)/1 system-ui, sans-serif; color: #1d4ed8; }
+.c2-gtag { font: 900 calc(var(--cell) * .38)/1 system-ui, sans-serif, 'LCNDA signes'; color: #1d4ed8; }
 .c2-c.is-box.is-on, .c2-c.is-big.is-on { background: #cfe9d4; }
 .c2-c.is-box.is-on::before, .c2-c.is-big.is-on::before { border-style: solid; border-color: #198754; inset: 8%; border-radius: 0; }
-.c2-tag, .c2-num, .c2-pnum { position: absolute; z-index: 2; right: 2px; bottom: 1px; font: 900 calc(var(--cell) * .3)/1 system-ui, sans-serif; color: #111; background: #fff; border: 1px solid #000; padding: 0 2px; }
+.c2-tag, .c2-num, .c2-pnum { position: absolute; z-index: 2; right: 2px; bottom: 1px; font: 900 calc(var(--cell) * .3)/1 system-ui, sans-serif, 'LCNDA signes'; color: #111; background: #fff; border: 1px solid #000; padding: 0 2px; }
 .c2-pnum { left: 2px; right: auto; top: 1px; bottom: auto; }
 /* trappe ouverte, bouchée */
 .c2-c.is-hole { background: #080808; }
@@ -34,7 +34,7 @@
 .c2-c.is-ice { background: repeating-linear-gradient(45deg, #cfe3ff 0 4px, #e9f2ff 4px 8px); }
 /* sens unique */
 .c2-c.is-arrow { background: #eaf2ff; }
-.c2-arr { font: 900 calc(var(--cell) * .55)/1 system-ui, sans-serif; color: #b45309; }
+.c2-arr { font: 900 calc(var(--cell) * .55)/1 system-ui, sans-serif, 'LCNDA signes'; color: #b45309; }
 .c2-c.is-arrow.is-box .c2-arr, .c2-c.is-arrow.is-me .c2-arr, .c2-c.is-arrow.is-me2 .c2-arr { opacity: .35; }
 /* portes et clés (couleur par numéro) */
 .c2-c.is-door { background: #33415c; }

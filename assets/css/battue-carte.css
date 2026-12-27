@@ -26,22 +26,22 @@
 .battue-map .bc-replay[hidden], .battue-map .bc-under:empty { display: none; }
 .battue-map .bc-rp { stroke: #111; stroke-width: 1.4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .battue-map .bc-ring { fill: none; stroke: #0b3d91; stroke-width: 2; stroke-dasharray: 8 5; vector-effect: non-scaling-stroke; }
-.battue-map .bc-ring-t { font: 800 13px sans-serif; fill: #0b3d91; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.battue-map .bc-ring-t { font: 800 13px sans-serif, 'LCNDA signes'; fill: #0b3d91; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
 .battue-map .bc-ring-c { fill: #0b3d91; stroke: #fff; stroke-width: 1.5; }
 .battue-map .bc-wband { stroke: none; fill-opacity: .55; }
 .bc-wb0 { fill: #1a9850; background: #1a9850; } .bc-wb1 { fill: #91cf60; background: #91cf60; } .bc-wb2 { fill: #d9ef8b; background: #d9ef8b; }
 .bc-wb3 { fill: #fee08b; background: #fee08b; } .bc-wb4 { fill: #fc8d59; background: #fc8d59; } .bc-wb5 { fill: #d73027; background: #d73027; }
 .battue-map .bc-heat-z { fill: #e8590c; stroke: none; }
 .battue-map .bc-best { fill: none; stroke: #c92a2a; stroke-width: 4; stroke-dasharray: 10 4; vector-effect: non-scaling-stroke; }
-.battue-map .bc-fam-t { font: 800 12px sans-serif; fill: #7a2e00; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.battue-map .bc-fam-t { font: 800 12px sans-serif, 'LCNDA signes'; fill: #7a2e00; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
 .battue-map .bc-par-z { fill: none; stroke: #6a3d9a; stroke-width: 1.6; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 .battue-map .bc-par-c { stroke: #6a3d9a; stroke-width: 2.4; fill: none; }
-.battue-map .bc-par-t { font: italic 700 11px sans-serif; fill: #4a1f75; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.battue-map .bc-par-t { font: italic 700 11px sans-serif, 'LCNDA signes'; fill: #4a1f75; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
 .battue-map .bc-hatch-l { fill: #1d3a8a; fill-opacity: .55; }
 .battue-map .bc-oth-z { stroke: #1d3a8a; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .battue-map .bc-oth-z.is-out { stroke-dasharray: 4 3; }
 .battue-map .bc-labels { pointer-events: none; }
-.battue-map .bc-lab { font-family: system-ui, sans-serif; fill: #111; stroke: rgba(255, 255, 255, .85); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+.battue-map .bc-lab { font-family: system-ui, sans-serif, 'LCNDA signes'; fill: #111; stroke: rgba(255, 255, 255, .85); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
 .battue-map .bc-lab-name { font-weight: 800; }
 .battue-map .bc-lab-n { font-weight: 600; font-size: .85em; }
 .bc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; border-top: 2px solid var(--ink, #111); font-size: 12px; font-weight: 800; }

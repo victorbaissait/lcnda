@@ -27,7 +27,7 @@
 /* la courbe */
 .ppx-chart { width: 100%; height: auto; max-height: 300px; display: block; margin: 6px 0; color: var(--ink); }
 .ppx-chart .ppx-grid { stroke: currentColor; stroke-opacity: .12; }
-.ppx-chart .ppx-ax { fill: var(--muted, #666); font: 11px system-ui, sans-serif; }
+.ppx-chart .ppx-ax { fill: var(--muted, #666); font: 11px system-ui, sans-serif, 'LCNDA signes'; }
 .ppx-chart .ppx-year { stroke: currentColor; stroke-opacity: .45; stroke-dasharray: 2 3; }
 .ppx-legend { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; }
 .ppx-legend li { margin: 3px 0; }

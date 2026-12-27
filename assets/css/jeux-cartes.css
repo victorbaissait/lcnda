@@ -1,5 +1,5 @@
 /* LCNDA — 🂡 Jeux de cartes à plusieurs (assets/js/app-jeu-cartes.js) : la table. Les cartes elles-mêmes viennent des patiences (jeux-patience.css, .pc-card). */
-.cx .pc-card { position: relative; display: inline-block; vertical-align: top; flex: none; font-family: system-ui, sans-serif; padding: 0; }
+.cx .pc-card { position: relative; display: inline-block; vertical-align: top; flex: none; font-family: system-ui, sans-serif, 'LCNDA signes'; padding: 0; }
 .cx button.pc-card { appearance: none; text-align: left; }
 .cx .pc-card.is-back { cursor: default; }
 .cx .pc-card.is-off { filter: grayscale(.4) brightness(.92); opacity: .62; }
@@ -48,9 +48,9 @@
 .cx-hand .pc-card.is-new { box-shadow: 0 0 0 3px #2563eb inset, 1px 1px 0 rgba(8,8,8,.45); }
 .cx-por { display: grid; justify-items: center; gap: 1px; }
 .cx-por .lc-av { width: calc(var(--cw) * .54); height: calc(var(--cw) * .54); min-width: calc(var(--cw) * .54); font-size: calc(var(--cw) * .2); }
-.cx-por small { font: 700 max(7px, calc(var(--cw) * .13)) system-ui, sans-serif; max-width: calc(var(--cw) * .8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #111; }
-.cx-atout b { font: 900 calc(var(--cw) * .44) Georgia, serif; color: #6b3fa0; }
-.cx-excuse { display: grid; place-items: center; gap: 0; } .cx-excuse b { font-size: calc(var(--cw) * .5); color: #6b3fa0; } .cx-excuse small { font: 700 max(7px, calc(var(--cw) * .14)) system-ui, sans-serif; }
+.cx-por small { font: 700 max(7px, calc(var(--cw) * .13)) system-ui, sans-serif, 'LCNDA signes'; max-width: calc(var(--cw) * .8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #111; }
+.cx-atout b { font: 900 calc(var(--cw) * .44) Georgia, serif, 'LCNDA signes'; color: #6b3fa0; }
+.cx-excuse { display: grid; place-items: center; gap: 0; } .cx-excuse b { font-size: calc(var(--cw) * .5); color: #6b3fa0; } .cx-excuse small { font: 700 max(7px, calc(var(--cw) * .14)) system-ui, sans-serif, 'LCNDA signes'; }
 .cxj-acts { min-height: 34px; }
 .cx-score { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .cx-score th { text-align: left; font-weight: 700; padding: 3px 0; }

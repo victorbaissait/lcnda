@@ -151,7 +151,7 @@
     function critText(d, c) {
         if (c.kind === 'xf') { const x = xfOf(c.fid); return `${x?.icon || '🧩'} ${T(x?.label || c.fid)} : ${c.valueLabel || c.value}`; }
         const f = fieldOf(d, c.key), l = flab(f);
-        if (c.kind === 'daterange') { const dt = v => (v ? new Date(v + 'T12:00:00').toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}) : ''); return c.from && c.to ? T('{l} : du {a} au {b}', {l, a: dt(c.from), b: dt(c.to)}) : c.from ? T('{l} : depuis le {a}', {l, a: dt(c.from)}) : T('{l} : jusqu’au {b}', {l, b: dt(c.to)}); }
+        if (c.kind === 'daterange') { const dt = v => (v ? new Date(v + 'T12:00:00').toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}) : ''); return c.from && c.to ? T('{l} : du {a} au {b}', {l, a: dt(c.from), b: dt(c.to)}) : c.from ? T('{l} : depuis le {a}', {l, a: dt(c.from)}) : T('{l} : jusqu’au {b}', {l, b: dt(c.to)}); }
         if (c.kind === 'range') return c.from !== '' && c.from != null && c.to !== '' && c.to != null ? `${l} : ${c.from} → ${c.to}` : c.from !== '' && c.from != null ? `${l} ≥ ${c.from}` : `${l} ≤ ${c.to}`;
         if (c.kind === 'enum') return `${l} : ${c.values.slice(0, 3).join(', ')}${c.values.length > 3 ? ` +${c.values.length - 3}` : ''}`;
         if (c.kind === 'bool') return `${l} : ${c.value ? T('oui') : T('non')}`;

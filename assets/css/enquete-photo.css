@@ -31,7 +31,7 @@
 .ep-stage.is-panning { cursor: grabbing; }
 .ep-view { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 200px; outline: 2px solid transparent; }
 .ep-view.is-cur { outline-color: var(--blue-bright, #055dff); }
-.ep-vlabel { position: absolute; top: 6px; left: 6px; z-index: 3; background: rgba(0, 0, 0, .7); color: #fff; font: 700 12px system-ui, sans-serif; padding: 2px 7px; }
+.ep-vlabel { position: absolute; top: 6px; left: 6px; z-index: 3; background: rgba(0, 0, 0, .7); color: #fff; font: 700 12px system-ui, sans-serif, 'LCNDA signes'; padding: 2px 7px; }
 .ep-canvas { position: relative; transform-origin: 50% 50%; max-width: 100%; max-height: 100%; }
 .ep-canvas img.ep-photo { display: block; max-width: 100%; max-height: calc(var(--modal-win-h, 80vh) - 210px); }
 .ep-dlg.is-full .ep-canvas img.ep-photo { max-height: calc(100vh - 210px); }
@@ -50,7 +50,7 @@
 .ep-layerlist li.is-hidden .ep-ln { opacity: .5; }
 .ep-ln { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ep-exportline { font-size: 12.5px; margin: 4px 0 0; }
-.ep-pill { position: absolute; top: 4px; right: 4px; z-index: 2; font: 700 11px system-ui, sans-serif; background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); padding: 1px 6px; border-radius: 9px; pointer-events: none; }
+.ep-pill { position: absolute; top: 4px; right: 4px; z-index: 2; font: 700 11px system-ui, sans-serif, 'LCNDA signes'; background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); padding: 1px 6px; border-radius: 9px; pointer-events: none; }
 .ep-pill-host { position: relative; }
 .ep-tabs { position: sticky; top: -10px; z-index: 2; background: var(--card-bg, #fff); margin-bottom: 8px; }
 .ep-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -78,7 +78,7 @@
 .ep-clue { display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; border: var(--line); cursor: pointer; }
 .ep-clue.is-flash { box-shadow: 0 0 0 3px var(--blue-soft, #eaf2ff); }
 .ep-clues.is-mini .ep-clue { padding: 4px 6px; }
-.ep-cnum { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); font: 700 12px system-ui, sans-serif; }
+.ep-cnum { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bright, #055dff); color: var(--on-blue-bright, #fff); font: 700 12px system-ui, sans-serif, 'LCNDA signes'; }
 .ep-cbody { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ep-cbody small { font-size: 12px; }
 .ep-clue.is-refuted .ep-cbody b { text-decoration: line-through; opacity: .7; }
@@ -120,7 +120,7 @@
 .ep-fw { fill: rgba(5, 93, 255, .18); }
 .ep-fw.is-bad { fill: rgba(209, 36, 47, .2); }
 .ep-fl { stroke: var(--muted, #6d6d6d); }
-.ep-ft { font: 10px system-ui, sans-serif; fill: currentColor; }
+.ep-ft { font: 10px system-ui, sans-serif, 'LCNDA signes'; fill: currentColor; }
 [class^="ep-fs-"] { stroke-width: 4; stroke-linecap: round; }
 .ep-fs-proven { stroke: #1a7f37; } .ep-fs-probable { stroke: #055dff; } .ep-fs-supposed { stroke: #bf8700; }
 .ep-fwin { margin: 2px 0 0; font-size: 13px; }
@@ -154,7 +154,7 @@
 .ep-sl { display: grid; grid-template-columns: 1fr 1.4fr 48px; gap: 6px; align-items: center; font-size: 13px; }
 .ep-sl output { font-size: 12px; text-align: right; color: var(--muted, #6d6d6d); }
 .ep-letters { display: flex; flex-wrap: wrap; gap: 3px; }
-.ep-letter { min-width: 24px; height: 28px; border: 1px solid var(--line-color, #d6d6d6); background: var(--card-bg, #fff); color: inherit; border-radius: 4px; font: 700 14px Georgia, serif; cursor: pointer; }
+.ep-letter { min-width: 24px; height: 28px; border: 1px solid var(--line-color, #d6d6d6); background: var(--card-bg, #fff); color: inherit; border-radius: 4px; font: 700 14px Georgia, serif, 'LCNDA signes'; cursor: pointer; }
 .ep-letter.is-good { background: #d9f2df; border-color: #1a7f37; } .ep-letter.is-half { background: #fff1c2; border-color: #bf8700; } .ep-letter.is-bad { background: #fde0e2; border-color: #d1242f; }
 .ep-lsp { width: 10px; }
 .ep-fguesses { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
@@ -215,9 +215,9 @@
 .ep-tabbar { position: sticky; top: -10px; z-index: 2; display: flex; align-items: stretch; min-width: 0; margin-bottom: 8px; background: var(--card-bg, #fff); }
 :root .ep-tabbar > .ep-tabs.ui-tabs { position: static; flex: 1 1 auto; width: auto; min-width: 0; margin-bottom: 0; }
 .ep-tabs > button.is-temp { font-style: italic; }
-.ep-tabs-more { flex: 0 0 auto; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 10px; border: 2px solid var(--ui-ink); border-left: 0; border-radius: 0; box-shadow: none; background: var(--ui-bg); color: var(--ui-ink); font: 700 16px/1 system-ui, sans-serif; cursor: pointer; }
+.ep-tabs-more { flex: 0 0 auto; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 10px; border: 2px solid var(--ui-ink); border-left: 0; border-radius: 0; box-shadow: none; background: var(--ui-bg); color: var(--ui-ink); font: 700 16px/1 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; }
 .ep-tabs-more:hover, .ep-tabs-more:focus-visible { background: var(--ui-soft); }
-.ep-tabs-more small { font: 700 11px/1.3 system-ui, sans-serif; padding: 0 4px; background: var(--ui-blue); color: var(--on-blue-bright, #fff); }
+.ep-tabs-more small { font: 700 11px/1.3 system-ui, sans-serif, 'LCNDA signes'; padding: 0 4px; background: var(--ui-blue); color: var(--on-blue-bright, #fff); }
 @media (max-width: 760px) { .ep-tabbar { position: static; } }
 
 /* ─── 🎚️ Mieux voir (le panneau de l'atelier, ext.txView) dans la barre de l'image ─── */
@@ -282,11 +282,11 @@
 /* ═════ la suite (heritage-enquete-photo-suite.js) : ▦ grille, 🔢 personnes numérotées, 🔍 double loupe, 👻 silhouette, 📅 ce jour-là… ═════ */
 .ep2-ov { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .ep2-grid { position: absolute; inset: 0; display: grid; }
-.ep2-cell { border: 1px solid rgba(255, 216, 77, .85); background: transparent; color: #fff; font: 700 18px system-ui, sans-serif; text-shadow: 0 0 3px #000; padding: 0; margin: 0; pointer-events: auto; cursor: pointer; }
+.ep2-cell { border: 1px solid rgba(255, 216, 77, .85); background: transparent; color: #fff; font: 700 18px system-ui, sans-serif, 'LCNDA signes'; text-shadow: 0 0 3px #000; padding: 0; margin: 0; pointer-events: auto; cursor: pointer; }
 .ep2-cell.is-done { background: rgba(26, 127, 55, .28); }
 .ep2-cell:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: -3px; }
 .ep-stage:not([data-tool="hand"]) .ep2-cell { pointer-events: none; }
-.ep2-pin { position: absolute; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; border: 2px solid #fff; background: #1b1b1b; color: #fff; font: 700 13px Georgia, serif; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); pointer-events: none; }
+.ep2-pin { position: absolute; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; border: 2px solid #fff; background: #1b1b1b; color: #fff; font: 700 13px Georgia, serif, 'LCNDA signes'; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); pointer-events: none; }
 .ep-stage.ep2-people-on .ep2-ov { pointer-events: auto; cursor: crosshair; }
 .ep-stage.ep2-people-on .ep2-pin { pointer-events: auto; cursor: move; }
 .ep2-bar { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; max-width: calc(100% - 12px); padding: 4px 8px; border-radius: 8px; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-size: 12.5px; }
@@ -296,13 +296,13 @@
 .ep2-ll { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .ep2-ll li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .ep2-ll input { flex: 1 1 160px; min-width: 0; }
-.ep2-num { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--ink, #080808); color: var(--card-bg, #fff); font: 700 12px Georgia, serif; }
+.ep2-num { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--ink, #080808); color: var(--card-bg, #fff); font: 700 12px Georgia, serif, 'LCNDA signes'; }
 .ep2-loupes, .ep2-ghost { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 8px 0; }
 .ep2-lp, .ep2-ghost figure { margin: 0; display: grid; gap: 6px; justify-items: center; min-width: 0; }
 .ep2-lp canvas, .ep2-ghost canvas { max-width: 100%; height: auto; border: 1px solid var(--line-color, #d6d6d6); border-radius: 4px; background: #2b2b2b; touch-action: none; }
 .ep2-over { cursor: crosshair; }
 .ep2-lens { border-radius: 50% !important; }
-.ep2-lp figcaption, .ep2-ghost figcaption { font: 700 12px system-ui, sans-serif; color: var(--muted, #6d6d6d); }
+.ep2-lp figcaption, .ep2-ghost figcaption { font: 700 12px system-ui, sans-serif, 'LCNDA signes'; color: var(--muted, #6d6d6d); }
 .ep2-card { border: var(--line); padding: 8px 12px; background: var(--paper, #fbfbfb); }
 .ep2-card h4 { margin: 0 0 6px; }
 .ep2-card p { margin: 4px 0; }
@@ -353,7 +353,7 @@
 .ep3-cell { position: relative; width: 9px; height: 18px; background: var(--line-color, #ddd); }
 .ep3-cell.is-on { background: var(--blue, #2457ff); }
 .ep3-cell.is-dec { box-shadow: -1px 0 0 var(--ink, #111); }
-.ep3-cell i { position: absolute; top: -14px; left: 0; font: 700 10px/1 var(--font-family, sans-serif); font-style: normal; color: var(--muted, #666); }
+.ep3-cell i { position: absolute; top: -14px; left: 0; font: 700 10px/1 var(--font-family, sans-serif), 'LCNDA signes'; font-style: normal; color: var(--muted, #666); }
 @media (max-width: 600px) {
     .ep3-oi { grid-template-columns: auto 44px minmax(0, 1fr) auto; } .ep3-grip { display: none; } .ep3-oi img { width: 44px; height: 33px; }
     .ep3-ty { grid-template-columns: 1fr; } .ep3-fig { width: calc(50% - 5px); }

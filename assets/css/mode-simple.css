@@ -9,7 +9,7 @@
   --focus: #ffb000; --rel-bg: #fff0c2; --rel-ink: #0b0b0b; --line: var(--ink);
   --t-tree: #dff2e4; --t-photo: #e2ebff; --t-people: #fff0c2; --t-day: #fde3ec; --photo-bg: #161616; --ok: #0d6b2f;
   position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
-  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs); line-height: 1.35;
+  background: var(--bg); color: var(--ink); font-family: var(--font), 'LCNDA signes'; font-size: var(--fs); line-height: 1.35;
   -webkit-user-select: none; user-select: none; touch-action: manipulation; container-type: size; container-name: ms; text-align: left; }
 .ms[data-theme="sepia"] { --soft: #ead9bb; --shadow: 6px 6px 0 rgba(107, 58, 18, .30); --shadow-big: 10px 10px 0 rgba(107, 58, 18, .36); --rel-bg: #f2dcae; --rel-ink: #2a1d0e; --photo-bg: #20170e; }
 .ms[data-theme="dark"] { --soft: #1d2b45; --shadow: 6px 6px 0 rgba(143, 184, 255, .35); --shadow-big: 10px 10px 0 rgba(143, 184, 255, .42); --rel-bg: #3b3112; --rel-ink: #fff3c4; --focus: #ffcc33; --photo-bg: #000; --ok: #7fe0a0; }
@@ -51,7 +51,7 @@ html.ms-open.ms-own-cb { filter: none !important; } /* un daltonisme « propre a
 @keyframes ms-turn { to { transform: rotate(360deg); } }
 .ms-ph { display: block; overflow: hidden; border: var(--bw) solid var(--bd); background: var(--soft); flex: none; width: var(--px, 80px); height: var(--px, 80px); line-height: 0; }
 .ms-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ms-ph .lc-av { width: 100% !important; height: 100% !important; min-width: 0 !important; border: 0 !important; border-radius: 0 !important; line-height: 1; font-family: var(--font); }
+.ms-ph .lc-av { width: 100% !important; height: 100% !important; min-width: 0 !important; border: 0 !important; border-radius: 0 !important; line-height: 1; font-family: var(--font), 'LCNDA signes'; }
 .ms-row { display: flex; gap: var(--gap); flex-wrap: wrap; }
 .ms-fade { animation: ms-in .25s ease-out; }
 @keyframes ms-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
@@ -306,7 +306,7 @@ html.ms-open.ms-own-cb { filter: none !important; } /* un daltonisme « propre a
 /* ═══════════ L'onglet de réglages (Réglages → Accessibilité → 🧓 Mode simple), style de l'app ═══════════ */
 .ms-pagetabs { margin: 0 0 18px; width: fit-content; max-width: 100%; }
 .ms-pagetabs button { font-weight: 800; }
-.ms-new { display: inline-block; font: 800 10px/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; border: 1.5px solid currentColor; padding: 2px 4px; margin-left: 4px; vertical-align: 2px; }
+.ms-new { display: inline-block; font: 800 10px/1 system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .06em; text-transform: uppercase; border: 1.5px solid currentColor; padding: 2px 4px; margin-left: 4px; vertical-align: 2px; }
 .ms-box { container-type: inline-size; container-name: msset; }
 .ms-set { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 26px; align-items: start; }
 .ms-set-main { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
@@ -388,7 +388,7 @@ html.ms-open.ms-own-cb { filter: none !important; } /* un daltonisme « propre a
 .ms-hph small { color: var(--muted); }
 .ms-hph-x { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--muted); padding: 0 6px; min-height: 26px; }
 .ms-codein { display: flex; gap: 8px; }
-.ms-codein input { width: 46px; height: 48px; text-align: center; font: 800 20px/1 system-ui, sans-serif; border: var(--line); background: var(--card-bg); color: var(--ink); }
+.ms-codein input { width: 46px; height: 48px; text-align: center; font: 800 20px/1 system-ui, sans-serif, 'LCNDA signes'; border: var(--line); background: var(--card-bg); color: var(--ink); }
 .ms-addr { display: inline-flex; align-items: center; border: var(--line); background: var(--card-bg); }
 .ms-addr code { padding: 6px 10px; }
 .ms-forall { margin: 18px 0 0; padding-top: 14px; border-top: 2px solid var(--line-color); color: var(--blue-bright); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }

@@ -40,9 +40,9 @@
 .pm-mk:hover, .pm-mk:focus-visible { z-index: 5; box-shadow: 0 0 0 3px #fff, 0 3px 12px rgba(0,0,0,.45); outline: none; }
 .pm-mk.is-movable { cursor: grab; }
 .pm-mk.is-dragging { z-index: 10; cursor: grabbing; opacity: .9; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
-.pm-count { position: absolute; right: -9px; top: -9px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--c); color: #fff; font: 800 12px/22px var(--font-family); text-align: center; box-shadow: 0 0 0 2px #fff; }
+.pm-count { position: absolute; right: -9px; top: -9px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--c); color: #fff; font: 800 12px/22px var(--font-family), 'LCNDA signes'; text-align: center; box-shadow: 0 0 0 2px #fff; }
 .pm-play { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 10px; line-height: 20px; text-align: center; pointer-events: none; }
-.pm-dur { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: #111; color: #fff; font: 700 10px/15px var(--font-family); white-space: nowrap; pointer-events: none; }
+.pm-dur { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: #111; color: #fff; font: 700 10px/15px var(--font-family), 'LCNDA signes'; white-space: nowrap; pointer-events: none; }
 .pm-zoom { position: absolute; z-index: 4; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .pm-zoom .icon-button { width: 32px; height: 32px; background: var(--card-bg); border: var(--line); font-size: 16px; }
 .pm-now { position: absolute; z-index: 4; left: 12px; bottom: 12px; padding: 8px 14px; background: rgba(0,0,0,.78); color: #fff; font-size: clamp(16px, 2.4vw, 26px); font-weight: 800; pointer-events: none; }

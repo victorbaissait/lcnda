@@ -39,7 +39,7 @@
     var GROUPS = {
         carteDonnees: [
             'app-carte-geometrie-core.js?v=1', 'app-carte-expressions-core.js?v=2', 'app-carte-formats-core.js?v=2', 'app-carte-raster-core.js?v=2',
-            'heritage-carte-donnees-core.js?v=2', 'heritage-carte-donnees-ui.js?v=3', 'heritage-carte-dessin.js?v=2', 'heritage-carte-dessin-calage.js?v=1'
+            'heritage-carte-donnees-core.js?v=2', 'heritage-carte-donnees-ui.js?v=3', 'heritage-carte-dessin.js?v=3', 'heritage-carte-dessin-calage.js?v=1'
         ],
         jeux: [
             'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=7',

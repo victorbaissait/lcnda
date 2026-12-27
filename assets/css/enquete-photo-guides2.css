@@ -23,7 +23,7 @@
 .g2-sup { color: #8a5a00; font-size: 12px; }
 .g2-note { margin: 0; padding: 6px 10px; border-left: 4px solid var(--blue-bright, #055dff); background: var(--paper, #fbfbfb); font-size: 13px; }
 .g2-links { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
-.g2-ll { font-family: "DejaVu Sans Mono", Consolas, monospace; user-select: all; overflow-wrap: anywhere; }
+.g2-ll { font-family: "DejaVu Sans Mono", Consolas, monospace, 'LCNDA signes'; user-select: all; overflow-wrap: anywhere; }
 .g2-steprow .button { max-width: 100%; white-space: normal; }
 :root[data-theme="dark"] .g2-sup { color: #f0c060; }
 :root[data-theme="dark"] .g2-it, :root[data-theme="dark"] .g2-crit { box-shadow: 4px 4px 0 rgba(120, 170, 255, .35); border-color: var(--line-color, #888); }

@@ -29,7 +29,7 @@ html.a11y-filter :fullscreen:not(html) { filter: var(--a11y-filter) !important; 
 
 /* bandeau « Simulation » */
 .a11y-banner { position: fixed; inset: 0 0 auto 0; margin: 0; width: auto; max-width: none; border: 0; border-bottom: 3px solid #111; padding: 8px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    background: #fff4c2; color: #111; font: 600 13px/1.4 Arial, Helvetica, sans-serif; z-index: 2147483000; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+    background: #fff4c2; color: #111; font: 600 13px/1.4 Arial, Helvetica, sans-serif, 'LCNDA signes'; z-index: 2147483000; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 .a11y-banner > span:nth-child(2) { flex: 1 1 260px; }
 .a11y-banner select { font: inherit; padding: 2px 4px; border: 2px solid #111; background: #fff; color: #111; }
 .a11y-banner .button { flex: none; }
@@ -100,7 +100,7 @@ html.a11y-spacing :is(.app-shell, dialog.modal:not(.is-full), .toast-region),
 html.a11y-spacing :is(.app-shell, dialog.modal:not(.is-full), .toast-region) *:not(svg *)
     { letter-spacing: var(--a11y-ls, normal) !important; word-spacing: var(--a11y-ws, normal) !important; }
 html.a11y-font { --font-family: var(--a11y-font) !important; }
-html.a11y-font body { font-family: var(--a11y-font) !important; }
+html.a11y-font body { font-family: var(--a11y-font), 'LCNDA signes' !important; }
 /* la même police sur tous les éléments : dans access-police.css, qui ne compte que si la police est choisie (app-access.js : media) —
    son « [style*="font-family"] * » ferait recalculer, à chaque changement de style d'un élément, tout ce qu'il contient (≈ 1 600
    éléments par touche dans l'éditeur de code d'un gros fichier), même quand la règle ne s'applique pas */
@@ -236,7 +236,7 @@ html.side-right .a11y-dock, .app-shell.sidebar-collapsed ~ .a11y-dock { left: 16
 :root[data-theme="dark"] .a11y-page .ui-toggle > input:not(:checked) + i { background: #555; }
 
 /* aide « ? » (si app-ui.js n'est pas là) */
-.a11y-help { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card-bg, #fff); color: var(--ink); font: 800 12px/1 Arial, sans-serif; padding: 0; cursor: pointer; display: inline-grid; place-items: center; }
+.a11y-help { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card-bg, #fff); color: var(--ink); font: 800 12px/1 Arial, sans-serif, 'LCNDA signes'; padding: 0; cursor: pointer; display: inline-grid; place-items: center; }
 .a11y-bubble { flex-basis: 100%; display: block; font: 400 13px/1.45 inherit; color: var(--ink); background: var(--blue-soft, #eaf2ff); border: 2px solid var(--blue); padding: 8px 10px; }
 .a11y-bubble[hidden] { display: none; }
 .a11y-bubble a { color: var(--blue); font-weight: 700; }
@@ -247,7 +247,7 @@ html.side-right .a11y-dock, .app-shell.sidebar-collapsed ~ .a11y-dock { left: 16
 .a11y-demo-msgs { display: flex; flex-wrap: wrap; gap: 8px; }
 .a11y-demo-msgs .ui-notice { margin: 0; }
 .a11y-demo-people { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: 13px; }
-.a11y-demo-people .pk-av { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; color: #000; font: 700 12px/1 system-ui, sans-serif; }
+.a11y-demo-people .pk-av { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; color: #000; font: 700 12px/1 system-ui, sans-serif, 'LCNDA signes'; }
 .a11y-demo-chart { max-width: 520px; }
 .a11y-demo-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; }
 .a11y-demo-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -312,7 +312,7 @@ html.side-right .a11y-dock, .app-shell.sidebar-collapsed ~ .a11y-dock { left: 16
 .a11y-mic.is-on { background: #d0182f; border-color: #8a0f1f; box-shadow: 0 0 0 4px rgba(208,24,47,.25); animation: a11y-mic-pulse 1.2s ease-in-out infinite; }
 @keyframes a11y-mic-pulse { 50% { box-shadow: 0 0 0 8px rgba(208,24,47,.12); } }
 .a11y-dict-bubble { position: fixed; z-index: 2147482000; width: min(300px, calc(100vw - 16px)); box-sizing: border-box; display: grid; gap: 4px; padding: 8px 10px;
-    background: #fff; color: #111; border: 2px solid #111; box-shadow: 4px 4px 0 rgba(5,93,255,.3); font: 400 12.5px/1.4 Arial, Helvetica, sans-serif; }
+    background: #fff; color: #111; border: 2px solid #111; box-shadow: 4px 4px 0 rgba(5,93,255,.3); font: 400 12.5px/1.4 Arial, Helvetica, sans-serif, 'LCNDA signes'; }
 .a11y-dict-bubble b { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .a11y-dict-dot { width: 9px; height: 9px; border-radius: 50%; background: #d0182f; flex: none; }
 :root[data-theme="dark"] .a11y-mic, :root[data-theme="dark"] .a11y-dict-bubble { background: #242424; color: #e8e8e8; border-color: #888; }
@@ -321,7 +321,7 @@ html.side-right .a11y-dock, .app-shell.sidebar-collapsed ~ .a11y-dock { left: 16
 /* ═════ Mode « une chose à la fois » (html.a11y-simple ; écran ouvert : html[data-a11y-module]) ═════ */
 /* le bandeau, toujours là pour tout réafficher */
 .a11y-simplebar { position: fixed; right: 16px; bottom: 16px; z-index: 185; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px;
-    background: #fff; color: #111; border: 2px solid #111; box-shadow: 4px 4px 0 rgba(5,93,255,.3); font: 700 13px/1.2 Arial, Helvetica, sans-serif; }
+    background: #fff; color: #111; border: 2px solid #111; box-shadow: 4px 4px 0 rgba(5,93,255,.3); font: 700 13px/1.2 Arial, Helvetica, sans-serif, 'LCNDA signes'; }
 .a11y-simplebar button { border: 2px solid #111; background: #0a4fd6; color: #fff; font: inherit; padding: 7px 12px; cursor: pointer; min-height: 34px; }
 .a11y-simplebar button:hover { background: #111; }
 :root[data-theme="dark"] .a11y-simplebar { background: #242424; color: #e8e8e8; border-color: #888; }

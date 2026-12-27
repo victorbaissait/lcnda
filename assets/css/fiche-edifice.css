@@ -9,7 +9,7 @@
 .fe-ph img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 1; }
 .fe-ph span { position: absolute; font-size: 42px; }
 .fe-ph:not(.is-ico) span { display: none; }
-.fe-eyebrow { font: 700 11px system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--fe-accent); }
+.fe-eyebrow { font: 700 11px system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .12em; text-transform: uppercase; color: var(--fe-accent); }
 .fe-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .fe-chip { background: var(--fe-chip); border: 1.5px solid var(--ink); padding: 3px 9px; font-size: 12.5px; }
 .fe-chip .fe-src { font-size: 11px; }

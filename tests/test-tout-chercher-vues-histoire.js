@@ -69,6 +69,7 @@ async function run(viewport, scheme) {
         await sleep(800);
         // 👁 ouvrir la fiche de Pierre
         await openPerson(9601);
+        for (let i = 0; i < 40 && !(await info())?.since; i++) await sleep(250); // la fiche est montrée d'abord, notée juste après
         out.info1 = await info();
         out.since = await ev(() => window.LCNDA_EXT.fichesOuvertes.sinceText());
         if (!narrow) {

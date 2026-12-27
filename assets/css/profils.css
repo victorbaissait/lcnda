@@ -14,7 +14,7 @@
 .pf-cbody input[type=search] { width: 100%; margin: 4px 0 10px; }
 .pf-voc { columns: 3 220px; column-gap: 16px; font-size: 13px; }
 .pf-vg { break-inside: avoid; margin-bottom: 10px; }
-.pf-grp { font: 800 10.5px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #666; margin: 2px 0 4px; border-bottom: 1px solid #e3e5ea; padding-bottom: 2px; }
+.pf-grp { font: 800 10.5px system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .1em; text-transform: uppercase; color: #666; margin: 2px 0 4px; border-bottom: 1px solid #e3e5ea; padding-bottom: 2px; }
 .pf-vg.is-mine .pf-grp { color: #7b2ff7; }
 .pf-ck { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) auto; gap: 4px; align-items: start; padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
 .pf-ck:hover { background: var(--blue-soft, #eef4ff); }
@@ -32,7 +32,7 @@
 /* — AA : créer un profil — */
 .pf-wiz { width: var(--modal-m); }
 .pf-steps { display: flex; gap: 0; margin: 0 16px 8px; border: 2px solid var(--ink, #111); width: fit-content; }
-.pf-steps span { padding: 4px 10px; font: 700 12px system-ui, sans-serif; border-right: 2px solid var(--ink, #111); background: var(--white, #fff); }
+.pf-steps span { padding: 4px 10px; font: 700 12px system-ui, sans-serif, 'LCNDA signes'; border-right: 2px solid var(--ink, #111); background: var(--white, #fff); }
 .pf-steps span:last-child { border-right: 0; }
 .pf-steps span.on { background: #055dff; color: #fff; }
 .pf-steps span.dn { background: #e8f7ee; color: var(--green-ink, #157a3a); }
@@ -50,7 +50,7 @@
 /* — sur la fiche — */
 .pf-block .ar-row { margin-top: 8px; }
 .pf-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.pf-b { display: inline-flex; align-items: center; gap: 5px; font: 800 10.5px/1.6 system-ui, sans-serif; letter-spacing: .06em; padding: 2px 8px; color: var(--pf-ink, #fff); background: var(--pf, #8a8f99); text-transform: uppercase; border: 0; white-space: nowrap; }
+.pf-b { display: inline-flex; align-items: center; gap: 5px; font: 800 10.5px/1.6 system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .06em; padding: 2px 8px; color: var(--pf-ink, #fff); background: var(--pf, #8a8f99); text-transform: uppercase; border: 0; white-space: nowrap; }
 .pf-b.is-btn { cursor: pointer; }
 .pf-b.is-btn:hover { filter: brightness(1.1); box-shadow: 2px 2px 0 rgba(0, 0, 0, .25); }
 .pf-b.is-on { outline: 2px solid var(--ink, #111); outline-offset: 1px; }
@@ -64,7 +64,7 @@
 .pf-segrow { margin-top: 8px; }
 .pf-seg { flex-wrap: wrap; }
 .pf-hero.is-one { background: linear-gradient(90deg, var(--white, #fff), color-mix(in srgb, var(--pf) 12%, var(--white, #fff))); }
-.pf-ey { font: 700 10.5px system-ui, sans-serif; letter-spacing: .1em; color: var(--pf) !important; }
+.pf-ey { font: 700 10.5px system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .1em; color: var(--pf) !important; }
 .pf-hero .ar-hero-links { margin-top: 6px; }
 .pf-switch { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .pf-blk.has-pf { border-top: 5px solid var(--pf); }
@@ -76,7 +76,7 @@
 /* la frise */
 .pf-gantt { font-size: 12px; overflow: hidden; }
 .pf-gax, .pf-grow { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px; align-items: center; }
-.pf-gax { font: 600 10.5px system-ui, sans-serif; color: var(--muted, #6d6d6d); margin-bottom: 2px; }
+.pf-gax { font: 600 10.5px system-ui, sans-serif, 'LCNDA signes'; color: var(--muted, #6d6d6d); margin-bottom: 2px; }
 .pf-gax > div { position: relative; height: 14px; }
 .pf-gax > div span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .pf-gax > div span:first-child { transform: none; }
@@ -84,16 +84,16 @@
 .pf-grow { margin: 3px 0; }
 .pf-glab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .pf-tr { position: relative; height: 20px; background: repeating-linear-gradient(90deg, #f3f4f6 0 calc(100% / var(--steps, 5) - 1px), #e3e5ea calc(100% / var(--steps, 5) - 1px) calc(100% / var(--steps, 5))); }
-.pf-bar { position: absolute; top: 2px; height: 16px; font: 700 10px/16px system-ui, sans-serif; color: var(--pf-ink, #fff); padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: var(--pf, #8a8f99); border: 0; text-align: left; min-width: 6px; }
+.pf-bar { position: absolute; top: 2px; height: 16px; font: 700 10px/16px system-ui, sans-serif, 'LCNDA signes'; color: var(--pf-ink, #fff); padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: var(--pf, #8a8f99); border: 0; text-align: left; min-width: 6px; }
 button.pf-bar { cursor: pointer; }
 button.pf-bar:hover { filter: brightness(1.12); z-index: 1; }
 
 /* tableaux, résultats, médailles */
 .pf-t td { vertical-align: top; }
-.pf-res { font: 700 11px system-ui, sans-serif; padding: 0 5px; border: 1.5px solid var(--ink, #111); white-space: nowrap; }
+.pf-res { font: 700 11px system-ui, sans-serif, 'LCNDA signes'; padding: 0 5px; border: 1.5px solid var(--ink, #111); white-space: nowrap; }
 .pf-res.w { background: #e8f7ee; border-color: #1aa34a; color: var(--green-ink, #157a3a); }
 .pf-res.l { background: #fdecee; border-color: #d0182f; color: #d0182f; }
-.pf-medal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 11px system-ui, sans-serif; color: #111; border: 2px solid #111; margin-right: 5px; flex: none; }
+.pf-medal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 11px system-ui, sans-serif, 'LCNDA signes'; color: #111; border: 2px solid #111; margin-right: 5px; flex: none; }
 .pf-medal.o { background: #f4c542; } .pf-medal.a { background: #d5d8de; } .pf-medal.b { background: #d99a5b; }
 .pf-mline { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; margin: 3px 0; }
 .pf-filt button { font-size: 11.5px; }
@@ -133,7 +133,7 @@ button.pf-bar:hover { filter: brightness(1.12); z-index: 1; }
 }
 
 /* — la liste « 🧩 Cette personne était… » (onglet Listes) — */
-.pf-lav { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 14px system-ui, sans-serif; color: #fff; background: #8a8f99; }
+.pf-lav { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 14px system-ui, sans-serif, 'LCNDA signes'; color: #fff; background: #8a8f99; }
 .pf-lav.m { background: #3a7bd5; } .pf-lav.f { background: #d6538e; } .pf-lav.is-big { width: 84px; height: 84px; font-size: 26px; }
 .pf-listpage .ui-row .pf-badges, .pf-listpage .ui-card .pf-badges { display: inline-flex; margin: 3px 0; }
 /* — Réglages : « Cette personne était… (profils) » (même présentation que « Ordre et visibilité des blocs ») — */

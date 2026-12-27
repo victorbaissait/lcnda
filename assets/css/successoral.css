@@ -68,7 +68,7 @@ body.is-kiosk .nav-item[data-module="successoral"], html.ms-open .nav-item[data-
 .succ-p-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .succ-letter { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
 .succ-letter-side, .succ-letter-main { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.succ-letter-main textarea { width: 100%; font-family: Georgia, serif; }
+.succ-letter-main textarea { width: 100%; font-family: Georgia, serif, 'LCNDA signes'; }
 .succ-letter-who { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
 .succ-abroad, .succ-absence { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .succ-npreview { border: var(--line); padding: 14px; background: #fff; color: #111; max-height: 70vh; overflow: auto; margin: 10px 0; }
@@ -247,7 +247,7 @@ body.is-kiosk .succ-cst, html.ms-open .succ-cst { display: none !important; }
 body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk #succ-bell-open, html.ms-open #succ-bell-open, body.is-kiosk .succ-bell-panel, html.ms-open .succ-bell-panel { display: none !important; }
 /* B2 🔔 échéances du jour */
 .succ-bell-btn { position: relative; }
-.succ-bell-n { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; background: #d32f2f; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; }
+.succ-bell-n { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; background: #d32f2f; color: #fff; font: 700 11px/18px system-ui, sans-serif, 'LCNDA signes'; text-align: center; }
 .succ-bell-panel { position: fixed; z-index: 70; max-height: min(78vh, 640px); overflow: auto; background: var(--card-bg, #fff); color: var(--ink, #111); border: var(--line); box-shadow: var(--shadow); padding: 10px 12px; }
 .succ-bell-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .succ-bell-scope { margin-bottom: 8px; }
@@ -290,13 +290,13 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 /* B6 ✉️ courriers en série */
 .succ-serial .succ-letter-who li.is-off .ui-check-sub, .succ-serial .succ-letter-who li.is-off small { color: var(--succ-text2); }
 .succ-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
-.succ-chip { border: 1px dashed var(--succ-line); background: var(--succ-soft); color: inherit; border-radius: 6px; padding: 2px 7px; font: .82rem ui-monospace, monospace; cursor: pointer; }
+.succ-chip { border: 1px dashed var(--succ-line); background: var(--succ-soft); color: inherit; border-radius: 6px; padding: 2px 7px; font: .82rem ui-monospace, monospace, 'LCNDA signes'; cursor: pointer; }
 .succ-chip:hover { border-color: var(--succ-blue); }
 .succ-serial-view { margin-bottom: 8px; }
 .succ-serial-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.succ-serial-page { border: var(--line); padding: 14px 16px; background: var(--card-bg, #fff); white-space: pre-wrap; font: 11pt/1.5 Georgia, serif; max-height: 52vh; overflow: auto; overflow-wrap: anywhere; }
+.succ-serial-page { border: var(--line); padding: 14px 16px; background: var(--card-bg, #fff); white-space: pre-wrap; font: 11pt/1.5 Georgia, serif, 'LCNDA signes'; max-height: 52vh; overflow: auto; overflow-wrap: anywhere; }
 .succ-serial-addr { text-align: right; margin: 0 0 12px; white-space: normal; }
-.succ-serial-own { color: var(--succ-text2); font: italic .85rem system-ui, sans-serif; margin: 0 0 6px; }
+.succ-serial-own { color: var(--succ-text2); font: italic .85rem system-ui, sans-serif, 'LCNDA signes'; margin: 0 0 6px; }
 .succ-serial-page mark.succ-empty { background: var(--succ-yellow-bg); color: inherit; border-radius: 3px; padding: 0 2px; }
 .succ-serial-count { font-weight: 600; margin: 0 0 6px; }
 .succ-serial-prog progress { width: 100%; }
@@ -323,17 +323,17 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 .succ-tabrow > .succ-tab-out { display: none !important; }
 .succ-tabs > .succ-tab, .succ-fams > button { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; }
 .succ-ti { font-style: normal; }
-.succ-k { display: inline-block; min-width: 16px; padding: 0 5px; font: 800 10.5px/15px system-ui, sans-serif; text-align: center; border: 1.5px solid var(--succ-line); background: var(--succ-soft); color: inherit; }
+.succ-k { display: inline-block; min-width: 16px; padding: 0 5px; font: 800 10.5px/15px system-ui, sans-serif, 'LCNDA signes'; text-align: center; border: 1.5px solid var(--succ-line); background: var(--succ-soft); color: inherit; }
 .succ-k.is-yel { background: var(--succ-warn); border-color: var(--succ-warn-line); color: #7a5d00; }
 .is-active > .succ-k { background: #fff; border-color: #fff; color: var(--ui-blue-txt, var(--ui-blue, #055dff)); }
-.succ-tabmore { flex: none; margin-left: -2px; border: 2px solid var(--ui-ink, #111); border-radius: 0; background: var(--ui-bg, #fff); color: var(--ui-ink, #111); font: 700 13px/1.25 system-ui, sans-serif; padding: 7px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; box-shadow: none; min-height: 0; }
+.succ-tabmore { flex: none; margin-left: -2px; border: 2px solid var(--ui-ink, #111); border-radius: 0; background: var(--ui-bg, #fff); color: var(--ui-ink, #111); font: 700 13px/1.25 system-ui, sans-serif, 'LCNDA signes'; padding: 7px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; box-shadow: none; min-height: 0; }
 .succ-tabmore:hover, .succ-tabmore.is-open { background: var(--ui-soft, #eaf1ff); }
 .succ-tabmore[hidden] { display: none; }
 .succ-tabmore .succ-k:empty { display: none; }
 /* A2 : les familles, puis les onglets de la famille */
 .succ-tabbar[data-succ-layout="families"] { flex-direction: column; gap: 0; }
 .succ-fams { display: grid; grid-template-columns: repeat(var(--succ-n, 5), minmax(0, 1fr)); border: 2px solid var(--ui-ink, #111); background: var(--ui-bg, #fff); }
-.succ-fams > button { justify-content: center; border: 0; border-right: 1.5px solid var(--succ-line); border-radius: 0; background: transparent; color: inherit; font: 700 13px/1.25 system-ui, sans-serif; padding: 8px 6px; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; box-shadow: none; min-height: 0; }
+.succ-fams > button { justify-content: center; border: 0; border-right: 1.5px solid var(--succ-line); border-radius: 0; background: transparent; color: inherit; font: 700 13px/1.25 system-ui, sans-serif, 'LCNDA signes'; padding: 8px 6px; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; box-shadow: none; min-height: 0; }
 .succ-fams > button:last-child { border-right: 0; }
 .succ-fams > button.is-active { background: var(--ui-blue, #055dff); color: var(--on-blue-bright, #fff); }
 .succ-fams .succ-tn { overflow: hidden; text-overflow: ellipsis; }
@@ -342,9 +342,9 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 /* A3 : une colonne à gauche (un menu de choix unique quand la place manque) */
 .succ-side { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 4px; }
 .succ-sidenav { border: 2px solid var(--ui-ink, #111); background: var(--ui-bg, #fff); }
-.succ-sg { font: 800 10.5px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--succ-text2); padding: 8px 10px 3px; }
+.succ-sg { font: 800 10.5px system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .1em; text-transform: uppercase; color: var(--succ-text2); padding: 8px 10px 3px; }
 .succ-sidetabs { display: grid; }
-.succ-sidetabs > .succ-tab { display: flex; justify-content: flex-start; width: 100%; border: 0; border-bottom: 1px solid var(--succ-line); border-radius: 0; background: transparent; color: inherit; padding: 6px 10px; font: 600 13px/1.3 system-ui, sans-serif; cursor: pointer; text-align: left; white-space: normal; box-shadow: none; min-height: 0; }
+.succ-sidetabs > .succ-tab { display: flex; justify-content: flex-start; width: 100%; border: 0; border-bottom: 1px solid var(--succ-line); border-radius: 0; background: transparent; color: inherit; padding: 6px 10px; font: 600 13px/1.3 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; text-align: left; white-space: normal; box-shadow: none; min-height: 0; }
 .succ-sidetabs > .succ-tab .succ-k { margin-left: auto; }
 .succ-sidetabs > .succ-tab.is-active { background: var(--ui-blue, #055dff); color: var(--on-blue-bright, #fff); font-weight: 700; }
 .succ-sidesel { display: none; width: 100%; font-weight: 700; }
@@ -358,7 +358,7 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 .succ-narrow .succ-tabrow > .succ-tab { padding-left: 8px; padding-right: 8px; }
 /* 📁 Dossier, en bas : le résumé cliquable (au lieu des boutons des onglets une deuxième fois) */
 .succ-recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.succ-recap-i { display: grid; gap: 2px; text-align: left; border: 2px solid var(--ui-ink, #111); border-radius: 0; background: var(--ui-bg, #fff); color: inherit; padding: 7px 10px; font: 400 12.5px/1.35 system-ui, sans-serif; cursor: pointer; box-shadow: none; min-height: 0; }
+.succ-recap-i { display: grid; gap: 2px; text-align: left; border: 2px solid var(--ui-ink, #111); border-radius: 0; background: var(--ui-bg, #fff); color: inherit; padding: 7px 10px; font: 400 12.5px/1.35 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; box-shadow: none; min-height: 0; }
 .succ-recap-i b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .succ-recap-go { color: var(--ui-blue-txt, var(--ui-blue, #055dff)); font-size: 12px; }
 .succ-recap-i:hover { background: var(--ui-soft, #eaf1ff); }

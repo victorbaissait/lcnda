@@ -69,9 +69,13 @@
       "buildResources": "electron/build"
     },
     "asar": true,
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "files": [
       "package.json",
       "electron/main.js",
+      "electron/mots.js",
       "electron/php-server.js",
       "electron/preload.js",
       "electron/desk-widgets.js",
@@ -160,6 +164,7 @@
     },
     "portable": {
       "artifactName": "LCNDA-${version}-windows-${arch}-portable.${ext}",
+      "splashImage": "electron/build/attente.bmp",
       "unpackDirName": true
     },
     "nsis": {

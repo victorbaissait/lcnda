@@ -12,7 +12,7 @@
 @media (prefers-reduced-motion:reduce){.bk-top [data-bkb="open"].is-hot{animation:none}}
 .bkb-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border:var(--line,2px solid #111);background:#fff7c4;color:#111;font-size:13px;box-shadow:3px 3px 0 var(--blue,#055dff);min-width:0}
 .bkb-banner>span{min-width:0;overflow-wrap:anywhere}
-.bkb-banner code,.bkb-code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;font-weight:700;overflow-wrap:anywhere}
+.bkb-banner code,.bkb-code{font-family:ui-monospace,Menlo,Consolas,monospace, 'LCNDA signes';letter-spacing:.12em;font-weight:700;overflow-wrap:anywhere}
 .bkb-code{display:block;padding:8px 10px;margin:4px 0 8px;border:var(--line,2px solid #111);background:var(--white,#fff);font-size:20px}
 .bkb-panel{display:grid;gap:4px;align-content:start}
 .bkb-sec{padding-top:4px;border-top:var(--line,2px solid #111)}
@@ -27,7 +27,7 @@
 .bkb-det summary{cursor:pointer;font-weight:700}
 .bkb-table{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;margin-top:8px}
 .bkb-table span{display:flex;gap:6px;align-items:baseline;padding:3px 6px;border:1px solid var(--line-color,#bbb)}
-.bkb-table code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.08em}
+.bkb-table code{font-family:ui-monospace,Menlo,Consolas,monospace, 'LCNDA signes';font-weight:700;letter-spacing:.08em}
 .bkb-prices{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
 .bkb-price{padding:2px 7px;border:2px solid var(--ink,#111);font-weight:700}
 .bkb-price small{font-weight:400}

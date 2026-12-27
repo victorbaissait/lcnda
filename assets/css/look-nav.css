@@ -74,7 +74,7 @@
 :root[data-lnv-sw-size="grande"]:not([data-toggles="check"]) .ui-toggle > i { transform: scale(1.25); margin: 0 4px; }
 :root[data-lnv-sw-color] .ui-toggle > input:checked + i { background: var(--lnv-swc) !important; border-color: var(--lnv-swc); }
 :root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > i { width: 46px; }
-:root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > i::before { content: var(--lnv-sw-no, "Non"); position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 800 8.5px/1 system-ui, sans-serif; font-style: normal; color: #222; }
+:root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > i::before { content: var(--lnv-sw-no, "Non"); position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 800 8.5px/1 system-ui, sans-serif, 'LCNDA signes'; font-style: normal; color: #222; }
 :root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > input:checked + i::before { content: var(--lnv-sw-yes, "Oui"); right: auto; left: 5px; color: #fff; }
 :root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > input:checked + i::after { left: 29px; }
 /* ✏️ les icônes : épaisseur, un style par endroit */

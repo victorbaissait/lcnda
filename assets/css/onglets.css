@@ -20,7 +20,7 @@
 /* les lettres repères : une grille régulière (13 par ligne), noires comme le texte de la colonne */
 .ong-letters { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; }
 .ong-letters[hidden] { display: none; }
-.ong-letters button { min-width: 0; padding: 3px 0; border: 1.5px solid transparent; background: transparent; color: var(--ink); font: 800 11px/1.2 var(--font-family); cursor: pointer; border-radius: 0; text-align: center; }
+.ong-letters button { min-width: 0; padding: 3px 0; border: 1.5px solid transparent; background: transparent; color: var(--ink); font: 800 11px/1.2 var(--font-family), 'LCNDA signes'; cursor: pointer; border-radius: 0; text-align: center; }
 .ong-letters button:hover:not(:disabled), .ong-letters button:focus-visible { border-color: var(--ink); background: var(--blue); color: var(--on-blue, #fff); }
 .ong-letters button:disabled { opacity: .35; cursor: default; color: var(--muted); }
 .ong-list { display: grid; gap: 8px; min-width: 0; }
@@ -81,7 +81,7 @@ span.ong-cov.is-empty, .ong-ico { font-size: 20px; }
 .ong-track.is-active .ong-dur { color: inherit; }
 .ong-song { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center; }
 .ong-song .ong-row { grid-template-columns: 26px minmax(0, 1fr); }
-.ong-apps { border: 1px solid var(--line-color); background: var(--card-bg); color: var(--blue); font: 700 11px var(--font-family); padding: 4px 6px; cursor: pointer; border-radius: 3px; white-space: nowrap; }
+.ong-apps { border: 1px solid var(--line-color); background: var(--card-bg); color: var(--blue); font: 700 11px var(--font-family), 'LCNDA signes'; padding: 4px 6px; cursor: pointer; border-radius: 3px; white-space: nowrap; }
 .ong-applist { grid-column: 1 / -1; margin-left: 14px; padding-left: 8px; border-left: 3px solid var(--blue-soft); display: grid; }
 
 /* ─── la page de droite ─── */
@@ -110,14 +110,14 @@ span.ong-cov.is-empty, .ong-ico { font-size: 20px; }
 .ong-unlinked { margin: 10px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ong-uname { border: 1px dashed var(--line-color); padding: 2px 8px; border-radius: 999px; }
 .ong-uname small { color: var(--muted); }
-.ong-tr, .ong-pre { white-space: pre-wrap; font-family: Georgia, 'Times New Roman', serif; font-size: 14px; line-height: 1.55; margin: 0; max-height: 420px; overflow: auto; }
+.ong-tr, .ong-pre { white-space: pre-wrap; font-family: Georgia, 'Times New Roman', serif, 'LCNDA signes'; font-size: 14px; line-height: 1.55; margin: 0; max-height: 420px; overflow: auto; }
 .ong-people { display: flex; flex-wrap: wrap; gap: 8px; }
 .ong-person, .ong-app2 { display: inline-flex; gap: 8px; align-items: center; padding: 5px 10px 5px 5px; border: 1.5px solid var(--ink); background: var(--card-bg); color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
 .ong-person:hover, .ong-app2:hover { border-color: var(--blue); }
 .ong-person span { display: grid; }
 .ong-person small, .ong-app2 small { color: var(--muted); font-size: 11px; }
 .ong-go { color: var(--blue); font-weight: 700; }
-.ong-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-family); background: var(--muted); color: var(--white); flex: none; }
+.ong-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-family), 'LCNDA signes'; background: var(--muted); color: var(--white); flex: none; }
 .ong-av.is-m { background: var(--blue); color: var(--on-blue, #fff); }
 .ong-av.is-f { background: #c2185b; color: #fff; }
 .ong-links { margin: 0; padding-left: 18px; display: grid; gap: 3px; }

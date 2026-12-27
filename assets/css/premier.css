@@ -2,7 +2,7 @@
  * Les couleurs suivent l'Apparence (variables) ; le reste du mode sombre est écrit par scripts/build-dark-css.py. */
 
 /* P1 · le lien discret sous « Créer et ouvrir la base » */
-.pl-other { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; padding: 4px 0; border: 0; background: none; font: 600 13px var(--font-family); color: #555; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+.pl-other { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; padding: 4px 0; border: 0; background: none; font: 600 13px var(--font-family), 'LCNDA signes'; color: #555; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
 .pl-other.is-on { color: var(--blue); text-decoration-style: solid; }
 .pl-alt h3 { margin: 0 0 10px; font-size: 1.05rem; }
 .pl-alt-what { font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line-color); padding-top: 8px; margin: 8px 0 14px; line-height: 1.45; }
@@ -24,14 +24,14 @@
 .pl-uz b { font-size: 14px; line-height: 1.25; padding-right: 18px; }
 .pl-uz .pl-pp { font-size: 12.5px; color: #444; line-height: 1.4; }
 .pl-uz small { display: block; font-size: 11.5px; color: var(--muted, #6d6d6d); line-height: 1.4; margin-top: 5px; border-top: 1px dashed #d5d8de; padding-top: 5px; }
-.pl-uz small em { display: block; font: 800 10px var(--font-family); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #6d6d6d); }
+.pl-uz small em { display: block; font: 800 10px var(--font-family), 'LCNDA signes'; font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #6d6d6d); }
 .pl-uz.is-on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 3px rgba(5, 93, 255, .18); }
 .pl-uz.is-on .pl-ui { background: var(--blue); border-color: var(--blue); }
 .pl-uz .pl-rk { position: absolute; right: 8px; top: 8px; width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); }
 .pl-uz.is-on .pl-rk { background: var(--blue); border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--white); }
 .pl-uz.is-def b::after { content: " · comme d’habitude"; font-weight: 500; color: var(--muted, #6d6d6d); font-size: 12px; }
 .pl-ofoot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; font-size: 12.5px; color: #555; }
-.pl-lnk { margin-left: auto; border: 0; background: none; padding: 4px 0; color: var(--blue); font: 700 13px var(--font-family); cursor: pointer; min-height: 32px; }
+.pl-lnk { margin-left: auto; border: 0; background: none; padding: 4px 0; color: var(--blue); font: 700 13px var(--font-family), 'LCNDA signes'; cursor: pointer; min-height: 32px; }
 
 /* « Ou bien : Commencer avec une base vide · 🧪 Essayer avec une base d'exemple » */
 .pl-start { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; padding-top: 18px; border-top: 1px dashed var(--line-color); text-align: left; }

@@ -93,7 +93,7 @@ async function launch({ name, userData, env = {}, expectFatal = false, timeout =
     const fatalFile = path.join(userData, 'fatal-essai.json');
     fs.rmSync(fatalFile, { force: true });
     fs.rmSync(path.join(userData, 'DevToolsActivePort'), { force: true });
-    const args = ['--no-sandbox', '--remote-debugging-port=0', appRoot];
+    const args = ['--no-sandbox', '--remote-debugging-port=0', '--lang=fr', appRoot];
     const cmd = isLinux && !process.env.DISPLAY ? 'xvfb-run' : electronBin;
     const cmdArgs = cmd === 'xvfb-run' ? ['-a', electronBin, ...args] : args;
     const t0 = Date.now();
@@ -379,7 +379,7 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process
         const r1 = finish(await launch({ name: '1re instance', userData: u }));
         assert.equal(r1.kind, 'install');
         // la seconde : même dossier utilisateur (même verrou) ; elle doit quitter vite, sans boîte d'erreur
-        const second = spawn(isLinux && !process.env.DISPLAY ? 'xvfb-run' : electronBin, [...(isLinux && !process.env.DISPLAY ? ['-a', electronBin] : []), '--no-sandbox', appRoot], {
+        const second = spawn(isLinux && !process.env.DISPLAY ? 'xvfb-run' : electronBin, [...(isLinux && !process.env.DISPLAY ? ['-a', electronBin] : []), '--no-sandbox', '--lang=fr', appRoot], {
             cwd: appRoot, detached: true, stdio: 'ignore', env: { ...process.env, CARNET_USER_DATA_DIR: u, LCNDA_NO_WORLD_FETCH: '1', LCNDA_TEST_FATAL_FILE: path.join(u, 'fatal-2e.json') },
         });
         const code = await new Promise((res) => { const k = setTimeout(() => { try { process.kill(-second.pid, 'SIGKILL'); } catch (_) { /* rien */ } res('bloquée'); }, 30000); second.on('exit', (c) => { clearTimeout(k); res(c); }); });

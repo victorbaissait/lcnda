@@ -32,7 +32,21 @@ function copyPhpRuntime(context) {
   const to = path.join(resourcesDir(context), 'php');
   fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(from, to, { recursive: true, verbatimSymlinks: true });
+  if (context.electronPlatformName === 'win32') checkVcMinor(path.join(to, 'php.exe'));
   console.log(`  • PHP embarqué : ${key} → resources/php`);
+}
+
+/** Windows : la version de l'outil Microsoft qui a fabriqué un programme (14.xx → xx), lue dans son en-tête. */
+function linkerMinor(exe) {
+  const b = fs.readFileSync(exe), pe = b.length > 0x40 ? b.readUInt32LE(0x3c) : 0;
+  if (!pe || b.length < pe + 28 || b.toString('latin1', pe, pe + 4) !== 'PE\0\0' || b[pe + 26] !== 14) throw new Error(`${path.basename(exe)} : version de l'outil Microsoft illisible`);
+  return b[pe + 27];
+}
+
+/** PHP refuse de démarrer avec un composant Microsoft plus ancien que lui : l'installateur doit connaître la bonne version (VC_MINOR). */
+function checkVcMinor(exe) {
+  const besoin = linkerMinor(exe), prevu = Number(/^!define VC_MINOR (\d+)$/m.exec(fs.readFileSync(path.join(__dirname, 'installer.nsh'), 'utf8'))?.[1]);
+  if (!(prevu >= besoin)) throw new Error(`electron/build/installer.nsh : VC_MINOR vaut ${prevu}, ce PHP demande le composant Microsoft 14.${besoin}`);
 }
 
 // ─── Garde-fou ────────────────────────────────────────────────────────────────────────────────
@@ -179,5 +193,7 @@ exports.afterPack = async (context) => {
   verifyPackage(context);
 };
 exports.verifyPackage = verifyPackage;
+exports.linkerMinor = linkerMinor;
+exports.checkVcMinor = checkVcMinor;
 exports.refus = refus;
 exports.FORBIDDEN_ANYWHERE = FORBIDDEN_ANYWHERE;

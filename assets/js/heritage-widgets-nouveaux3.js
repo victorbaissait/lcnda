@@ -30,7 +30,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const kiosk = () => !!(document.body?.classList.contains('is-kiosk') || window.LCNDA_GUEST || document.documentElement.classList.contains('base-readonly'));
     const wapi = (w, q = {}) => A().api('widgets_nouveaux3', {w, ...q});
-    const loc = () => { try { return window.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; } catch (_) { return 'fr-FR'; } };
+    const loc = () => { try { return globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; } catch (_) { return 'fr-FR'; } };
     const nf = n => Number(n || 0).toLocaleString(loc());
     const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
     const plural = (n, one, many) => i18n(n > 1 ? many : one, {n: nf(n)});

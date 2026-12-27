@@ -516,7 +516,7 @@
 
     function addCss() {
         if (!root.document || document.querySelector('link[data-avb-css]') || document.querySelector('link[href*="site-web-avb.css"]')) return;
-        const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/site-web-avb.css?v=1'; l.dataset.avbCss = '1'; document.head.appendChild(l);
+        const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/site-web-avb.css?v=2'; l.dataset.avbCss = '1'; document.head.appendChild(l);
     }
 
     const API = {open, audit: auditDialog, clean, DEF, hash, trStatus, auditHtml: audit, fixOne, fixColor, draftOf, readDraft, guideHtml, httpsUrl, domainOf,

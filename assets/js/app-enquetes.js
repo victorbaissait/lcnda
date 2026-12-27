@@ -187,7 +187,7 @@
     /* ── 🖨 rapport d'enquête : question, chronologie des pistes, recherches négatives, pièces (vignettes), conclusion ── */
     const ITEM_KIND={lead:'Piste',link:'Lien',source:'Source',document:'Document',note:'Note',event:'Événement'};
     const ITEM_STATUS={promising:'Prometteuse',closed:'Fermée / écartée',to_explore_priority:'À explorer (prioritaire)',to_explore:'À explorer (pas prioritaire)',explored:'Explorée'};
-    const frDate=s=>{const d=new Date(window.LCNDA_I18N.jourIci(s)+'T12:00:00');return isNaN(d)?String(s||''):d.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR',{day:'numeric',month:'long',year:'numeric'});};
+    const frDate=s=>{const d=new Date(window.LCNDA_I18N.jourIci(s)+'T12:00:00');return isNaN(d)?String(s||''):d.toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR',{day:'numeric',month:'long',year:'numeric'});};
     const RPT_KEYS=['question','known','documents','journal','negatives','pieces','conclusion']; // 🖨 les blocs du rapport, dans l'ordre de départ
     const FX=()=>window.LCNDA_EXT?.fiscDeces; // 🧾 les pièces et leur numéro (heritage-blocs-fisc.js)
     const pieceTxt=(t,plain=false)=>EP()?.pieceText?.(t,plain)??escapeHtml(t); // « P9 » : un lien vers la pièce

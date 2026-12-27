@@ -90,7 +90,7 @@
 .tm-filterrow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .tm-lockline { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; padding: 6px 8px; border: 1px solid var(--ink); background: var(--blue-soft); font-size: 12px; }
 .tm-vars { display: flex; flex-wrap: wrap; gap: 4px; }
-.tm-vars button { font: 12px ui-monospace, monospace; padding: 2px 6px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+.tm-vars button { font: 12px ui-monospace, monospace, 'LCNDA signes'; padding: 2px 6px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
 .tm-badvar { margin: 4px 0; font-size: 12px; color: #b3261e; }
 .tm-pk { display: grid; gap: 4px; }
 .tm-emo { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -126,11 +126,11 @@
 .tm-h { margin: 0 0 8px; font-size: 15px; }
 .tm-in { min-width: 0; }
 .tm-text { margin: 0; line-height: 1.55; }
-.tm-var { font: 12px ui-monospace, monospace; padding: 0 3px; background: var(--blue-soft); border: 1px dashed var(--blue); }
+.tm-var { font: 12px ui-monospace, monospace, 'LCNDA signes'; padding: 0 3px; background: var(--blue-soft); border: 1px dashed var(--blue); }
 .tm-var-v { border-bottom: 1px dotted var(--blue); }
 .tm-var-bad { text-decoration: wavy underline #d93025; }
 .tm-heading { margin: 0; font-size: 24px; text-align: center; }
-.tm-quote { margin: 0; padding-left: 14px; border-left: 4px solid var(--tm-c, var(--blue)); font-family: Georgia, serif; font-size: 17px; font-style: italic; }
+.tm-quote { margin: 0; padding-left: 14px; border-left: 4px solid var(--tm-c, var(--blue)); font-family: Georgia, serif, 'LCNDA signes'; font-size: 17px; font-style: italic; }
 .tm-quote-by { margin: 6px 0 0; text-align: right; color: var(--muted); }
 .tm-empty { margin: 0; color: var(--muted); font-style: italic; font-size: 13px; }
 .tm-more { margin: 8px 0 0; font-size: 13px; }
@@ -267,7 +267,7 @@
 .tm-sc.is-focus { box-shadow: var(--shadow-small); border-color: var(--blue); }
 .tm-sc h4, .tm-sc p { margin: 0; }
 .tm-sc p { font-size: 13px; }
-.tm-linkbox { width: 100%; box-sizing: border-box; font: 12px ui-monospace, monospace; }
+.tm-linkbox { width: 100%; box-sizing: border-box; font: 12px ui-monospace, monospace, 'LCNDA signes'; }
 .tm-answers { margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--ink); }
 
 /* hors écran : la page qu'on imprime ou qu'on exporte */

@@ -9,9 +9,9 @@
 .rl-addr .muted, .rl-inv .muted { flex: 1 0 100%; font-size: 13px; }
 .rl-qr { grid-column: 2; grid-row: 1 / span 2; }
 .rl-qr svg { display: block; width: 132px; height: 132px; background: #fff; }
-.rl-url, .rl-code { font: 700 20px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.rl-url, .rl-code { font: 700 20px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace, 'LCNDA signes'; overflow-wrap: anywhere; }
 .rl-code { letter-spacing: .08em; }
-.rl-six { font: 700 22px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
+.rl-six { font: 700 22px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace, 'LCNDA signes'; letter-spacing: .12em; }
 .rl-six-big { font-size: 34px; }
 .rl-req { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line, #ddd); }
 .rl-req:first-of-type { border-top: 0; }
@@ -27,7 +27,7 @@
 @media (max-width: 520px) { .rl-open { grid-template-columns: minmax(0, 1fr); } .rl-qr { grid-column: 1; grid-row: auto; } }
 
 /* ── « Demander l'accès » (un appareil inconnu : la page seule, sans l'app) ── */
-.lan-pair-body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: #f4f4f2; color: #222; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.lan-pair-body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: #f4f4f2; color: #222; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif, 'LCNDA signes'; }
 @media (prefers-color-scheme: dark) { .lan-pair-body { background: #1b1c1e; color: #eee; } .lan-card { background: #26272a !important; } .lan-form input { background: #1b1c1e; color: #eee; border-color: #555; } }
 .lan-pair { width: 100%; max-width: 440px; }
 .lan-card { background: #fff; padding: 24px 22px; box-shadow: var(--shadow); }
@@ -38,9 +38,9 @@
 .lan-form label { display: grid; gap: 4px; font-weight: 600; }
 .lan-form label small { font-weight: 400; opacity: .75; }
 .lan-form input { font: inherit; padding: 10px 12px; border: 1.5px solid #bbb; min-width: 0; }
-.lan-button { font: 600 16px/1 system-ui, sans-serif; padding: 12px 16px; border: 0; background: #0066cc; color: #fff; cursor: pointer; }
+.lan-button { font: 600 16px/1 system-ui, sans-serif, 'LCNDA signes'; padding: 12px 16px; border: 0; background: #0066cc; color: #fff; cursor: pointer; }
 .lan-button:disabled { opacity: .6; }
-.lan-six { font: 700 40px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-align: center; margin: 10px 0; }
+.lan-six { font: 700 40px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace, 'LCNDA signes'; letter-spacing: .12em; text-align: center; margin: 10px 0; }
 .lan-hint { font-size: 14px; opacity: .8; }
 .lan-msg { min-height: 1.4em; margin: 0; }
 .lan-msg.is-error { color: #b3261e; }

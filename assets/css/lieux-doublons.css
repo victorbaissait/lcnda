@@ -15,7 +15,7 @@
 .ld-side.is-keep { border-color: #198038; box-shadow: inset 4px 0 0 #198038; }
 .ld-side.is-dup { border-style: dashed; }
 .ld-side h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
-.ld-side .ld-tag { font: 700 11px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+.ld-side .ld-tag { font: 700 11px/1 system-ui, sans-serif, 'LCNDA signes'; text-transform: uppercase; letter-spacing: .04em; color: #555; }
 .ld-side dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 13px; }
 .ld-side dt { color: #666; }
 .ld-side dd { margin: 0; overflow-wrap: anywhere; }
@@ -36,7 +36,7 @@
 .ld-dup-name { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
 .ld-dup-name small { display: block; color: #666; }
 .ld-dup-acts { display: flex; flex-wrap: wrap; gap: 6px; }
-.ld-conf { font: 700 11px/1 system-ui, sans-serif; border: 1.5px solid currentColor; padding: 3px 6px; white-space: nowrap; }
+.ld-conf { font: 700 11px/1 system-ui, sans-serif, 'LCNDA signes'; border: 1.5px solid currentColor; padding: 3px 6px; white-space: nowrap; }
 .ld-conf.is-sure { color: #198038; }
 .ld-conf.is-medium { color: #8a6d00; }
 .ld-conf.is-low { color: #a2191f; }

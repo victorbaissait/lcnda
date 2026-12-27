@@ -65,7 +65,7 @@
 .pf-tr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pf-tr-head h3 { margin: 0; font-size: 16px; }
 .pf-tr h4 { margin: 0 0 6px; font-size: 13.5px; }
-.pf-tr-src p[lang] { margin: 0; line-height: 1.9; font-family: Georgia, serif; overflow-wrap: anywhere; }
+.pf-tr-src p[lang] { margin: 0; line-height: 1.9; font-family: Georgia, serif, 'LCNDA signes'; overflow-wrap: anywhere; }
 .pf-tr-w { border-radius: 3px; padding: 0 1px; cursor: pointer; }
 .pf-tr-w.is-formule { background: var(--pf-formule); }
 .pf-tr-w.is-dico, .pf-tr-w.is-nombre { background: var(--pf-dico); }
@@ -80,7 +80,7 @@
 .pf-tr-row span:first-child { font-style: italic; overflow-wrap: anywhere; }
 .pf-tr-row.is-formule span:first-child { color: var(--pf-high); }
 .pf-tr-row.is-unsure span:last-child { border-bottom: 1px dotted var(--pf-medium); }
-.pf-tr-out { margin: 0 0 6px; font-family: Georgia, serif; line-height: 1.6; white-space: pre-wrap; }
+.pf-tr-out { margin: 0 0 6px; font-family: Georgia, serif, 'LCNDA signes'; line-height: 1.6; white-space: pre-wrap; }
 .pf-tr-out.is-running { color: var(--muted); }
 .pf-tr-found { font-size: 13px; margin: 8px 0 0; }
 .pf-tr-acts { display: flex; flex-wrap: wrap; gap: 6px; }

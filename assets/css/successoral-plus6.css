@@ -14,7 +14,7 @@
 .sp6-form label, .sp6-age, .sp6-val, .sp6-letter { display: grid; gap: 4px; min-width: 0; flex: 1 1 200px; }
 .sp6-form select, .sp6-age input, .sp6-val input { max-width: 100%; }
 .sp6-age, .sp6-val { max-width: 320px; margin: 0 0 10px; }
-.sp6-letter textarea { width: 100%; box-sizing: border-box; font: 11pt/1.45 Georgia, serif; white-space: pre-wrap; border-radius: 0; }
+.sp6-letter textarea { width: 100%; box-sizing: border-box; font: 11pt/1.45 Georgia, serif, 'LCNDA signes'; white-space: pre-wrap; border-radius: 0; }
 .sp6-big { font-size: 1.15rem; font-weight: 700; margin: 6px 0 10px; padding: 8px 12px; border: var(--line); background: var(--sp6-soft); box-shadow: 3px 3px 0 rgba(5, 93, 255, .25); }
 .sp6-table tr.is-on td { background: var(--sp6-soft); font-weight: 700; }
 .sp6-indic { margin: 8px 0; padding: 6px 10px; border: var(--line); border-left-width: 4px; background: var(--sp6-soft); font-size: .9rem; }

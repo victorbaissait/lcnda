@@ -25,10 +25,10 @@
 .pp-guesses { display: flex; flex-direction: column; gap: 8px; }
 .pp-guess { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: start; border: 1px solid #d9dce3; padding: 8px 10px; background: var(--card-bg, #fff); }
 .pp-guess.is-retained { border-color: var(--blue-bright, #1f6feb); box-shadow: inset 4px 0 0 var(--blue-bright, #1f6feb); }
-.pp-num { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--c, #1f6feb); color: #fff; font: 700 12px system-ui, sans-serif; }
+.pp-num { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--c, #1f6feb); color: #fff; font: 700 12px system-ui, sans-serif, 'LCNDA signes'; }
 .pp-guess-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pp-guess-top { display: flex; gap: 8px; align-items: center; }
-.pp-star { font: 700 11px system-ui, sans-serif; color: var(--blue-bright, #1f6feb); text-transform: uppercase; letter-spacing: .04em; }
+.pp-star { font: 700 11px system-ui, sans-serif, 'LCNDA signes'; color: var(--blue-bright, #1f6feb); text-transform: uppercase; letter-spacing: .04em; }
 .pp-why { margin: 3px 0 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
 .pp-guess-act { display: flex; gap: 2px; }
 .pp-gform { border: 2px solid var(--blue-bright, #1f6feb); padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; background: var(--card-bg, #fff); }
@@ -40,7 +40,7 @@
 .pp-cert { display: flex; flex-wrap: wrap; gap: 6px; }
 .pp-cert-opt { flex-direction: row !important; align-items: center; cursor: pointer; }
 .pp-cert-opt input { position: absolute; opacity: 0; pointer-events: none; }
-.pp-cert-opt span { display: inline-block; border: 1.5px solid #c9ccd3; padding: 4px 10px; font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--ink, #111); background: var(--card-bg, #fff); }
+.pp-cert-opt span { display: inline-block; border: 1.5px solid #c9ccd3; padding: 4px 10px; font: 700 11px system-ui, sans-serif, 'LCNDA signes'; text-transform: uppercase; letter-spacing: .04em; color: var(--ink, #111); background: var(--card-bg, #fff); }
 .pp-cert-opt input:focus-visible + span { outline: 2px solid var(--blue-bright, #1f6feb); outline-offset: 2px; }
 .pp-cert-opt.is-green input:checked + span { background: #1a7f37; border-color: #1a7f37; color: #fff; }
 .pp-cert-opt.is-blue input:checked + span { background: #1f6feb; border-color: #1f6feb; color: #fff; }
@@ -62,7 +62,7 @@
 .pp-g.is-retained .pp-pt { stroke-width: 3.5; }
 .pp-g.is-faded { opacity: .4; }
 .pp-g.is-draft .pp-zone { stroke-dasharray: 6 4; }
-.pp-lab { font: 700 12px system-ui, sans-serif; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.pp-lab { font: 700 12px system-ui, sans-serif, 'LCNDA signes'; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
 .pp-poly-draft { fill: none; stroke: #d1242f; stroke-width: 2; stroke-dasharray: 5 4; }
 .pp-vtx { fill: #fff; stroke: #d1242f; stroke-width: 2; }
 
@@ -79,7 +79,7 @@
 .pp-block-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .pp-street h4 { margin: 8px 0 4px; font-size: 14px; }
 .pp-epoch { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: start; margin-bottom: 6px; }
-.pp-epoch-lab { font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #666); padding-top: 6px; }
+.pp-epoch-lab { font: 700 11px system-ui, sans-serif, 'LCNDA signes'; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #666); padding-top: 6px; }
 .pp-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
 .pp-tile { display: flex; gap: 8px; align-items: center; width: 220px; max-width: 100%; text-align: left; border: 1px solid #d9dce3; background: var(--card-bg, #fff); color: var(--ink, #111); padding: 4px; cursor: pointer; }
 .pp-tile:hover, .pp-tile:focus-visible { border-color: var(--blue-bright, #1f6feb); }

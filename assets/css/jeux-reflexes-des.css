@@ -39,7 +39,7 @@
 .jrx-dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; margin-top: 12px; }
 .jrx-dpad .jrx-b { min-width: 0; min-height: 0; width: 100%; height: 100%; border-color: var(--pc, #000); }
 .jrx-dpad .is-up { grid-area: 1 / 2; } .jrx-dpad .is-left { grid-area: 2 / 1; } .jrx-dpad .is-right { grid-area: 2 / 3; } .jrx-dpad .is-down { grid-area: 3 / 2; }
-.jrx-word { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin: 0 0 8px; font: 800 20px/1.2 system-ui, sans-serif; letter-spacing: .04em; max-width: 100%; }
+.jrx-word { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin: 0 0 8px; font: 800 20px/1.2 system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .04em; max-width: 100%; }
 .jrx-word span { min-width: 18px; text-align: center; border-bottom: 3px solid transparent; color: #888; }
 .jrx-word span.is-got { color: #198754; }
 .jrx-word span.is-next { color: #b42318; border-bottom-color: #b42318; }
@@ -82,7 +82,7 @@
 .jrx-box-wood { background: #eaf2ff; border: 3px solid #000; padding: 10px 8px; box-shadow: 6px 6px 0 #2a7de1; margin-bottom: 12px; }
 .jrx-tiles { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 @media (max-width: 480px) { .jrx-tiles:not(:has(> :nth-child(11))) { flex-wrap: nowrap; } .jrx-tiles:not(:has(> :nth-child(11))) > .jrx-tile { flex: 0 1 42px; width: auto; min-width: 0; font-size: 18px; } }
-.jrx-tile { width: 42px; height: 58px; border: 2px solid #000; background: #fff; color: #111; font: 800 22px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.jrx-tile { width: 42px; height: 58px; border: 2px solid #000; background: #fff; color: #111; font: 800 22px/1 system-ui, sans-serif, 'LCNDA signes'; cursor: pointer; display: grid; place-items: center; }
 .jrx-tile:disabled { cursor: default; }
 .jrx-tile.is-sel { background: #8fb4ff; transform: translateY(-3px); box-shadow: 0 3px 0 #000; }
 .jrx-tile.is-hint { outline: 3px solid #198754; outline-offset: 1px; }

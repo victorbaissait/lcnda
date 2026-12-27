@@ -36,7 +36,7 @@ dialog.ael-settings { width: var(--modal-l); max-width: calc(100vw - 24px); }
 .ael-set-row { display: grid; gap: 4px; padding: 6px 0; border-bottom: 1px solid #e6e8ec; }
 .ael-set-row:last-child { border-bottom: 0; }
 .ael-set-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ael-set-url input { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+.ael-set-url input { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, Consolas, monospace, 'LCNDA signes'; font-size: 12.5px; }
 .ael-mine li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 @media (max-width: 760px) {
     .ael-search .so-link { grid-template-columns: 22px minmax(0, 1fr); }
@@ -72,7 +72,7 @@ dialog .segmented.so-kinds { display: grid; grid-template-columns: repeat(4, min
 /* « ⚙️ Adresses des sites » (moyenne, K6) */
 .so-set { display: grid; gap: 8px; }
 .so-set-row label { display: grid; gap: 3px; font-size: 13px; }
-.so-set-row input { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.so-set-row input { font-family: ui-monospace, Menlo, Consolas, monospace, 'LCNDA signes'; font-size: 12px; }
 
 /* fenêtre d'import : le document à côté des cases */
 .so-imp { display: grid; gap: 10px; }
@@ -156,7 +156,7 @@ dialog .segmented.so-kinds { display: grid; grid-template-columns: repeat(4, min
 .so4-pop-bar small { position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%) rotate(-45deg); font-size: 9px; color: var(--muted, #666); white-space: nowrap; }
 .so4-pop-bar:hover i { opacity: 1; }
 .so4-pop-type { display: grid; gap: 6px; padding: 8px 10px; border: 1.5px solid #d6d9df; }
-.so4-pop-type textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.so4-pop-type textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, Consolas, monospace, 'LCNDA signes'; }
 .so4-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; }
 .so4-place { margin-top: 6px; }
 .so4-place-sum { margin: 4px 0; font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

@@ -6,10 +6,10 @@
 .lc-pp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lc-pp-eye { font-weight: 800; }
 .lc-pp-top { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
-.lc-pp-sw { width: 96px; min-height: 96px; flex: none; border: 2px solid var(--ink); background: var(--c); display: grid; place-items: center; font: 800 26px/1 system-ui, sans-serif; }
+.lc-pp-sw { width: 96px; min-height: 96px; flex: none; border: 2px solid var(--ink); background: var(--c); display: grid; place-items: center; font: 800 26px/1 system-ui, sans-serif, 'LCNDA signes'; }
 .lc-pp-codes { flex: 1 1 200px; display: grid; gap: 6px; min-width: 0; }
 .lc-pp-code { display: flex; gap: 8px; align-items: center; border: 2px solid var(--ink); padding: 3px 6px; min-width: 0; }
-.lc-pp-code code { font: 600 13px/1.3 ui-monospace, monospace; overflow-wrap: anywhere; min-width: 0; }
+.lc-pp-code code { font: 600 13px/1.3 ui-monospace, monospace, 'LCNDA signes'; overflow-wrap: anywhere; min-width: 0; }
 .lc-pp-code.is-def { box-shadow: 3px 3px 0 var(--lc-cr-shadow, #055dff); }
 .lc-pp-code .button { margin-left: auto; flex: none; }
 .lc-pp-name, .lc-pp-wcag { margin: 0; font-size: 13px; }
@@ -35,7 +35,7 @@
 .lc-pp-list li { display: flex; gap: 6px; align-items: stretch; }
 .lc-pp-li { flex: 1; display: flex; gap: 8px; align-items: center; min-width: 0; border: 2px solid var(--ink); background: var(--paper, #fff); color: inherit; padding: 5px 8px; text-align: left; cursor: pointer; }
 .lc-pp-li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lc-pp-li code { font: 12px ui-monospace, monospace; flex: none; }
+.lc-pp-li code { font: 12px ui-monospace, monospace, 'LCNDA signes'; flex: none; }
 .lc-pp-dot { width: 22px; height: 22px; flex: none; border: 2px solid var(--ink); background: var(--c); }
 /* la fenêtre commune des couleurs (et le carré) : le menu du clic droit, posé dans la fenêtre, et le champ du nom */
 .ui-actmenu.ui-cmenu { position: absolute; z-index: 5; min-width: 220px; max-width: calc(100% - 8px); }
@@ -46,4 +46,4 @@
 :root[data-theme="dark"] .ui-actmenu.ui-cmenu { background: #1d2230; color: #eef1f6; border-color: #d8dde6; }
 :root[data-theme="dark"] .ui-actmenu.ui-cmenu .ui-actmenu-i { background: #1d2230; color: inherit; border-color: #3a4150; }
 :root[data-theme="dark"] .ui-actmenu.ui-cmenu .ui-actmenu-i:hover, :root[data-theme="dark"] .ui-actmenu.ui-cmenu .ui-actmenu-i:focus-visible { background: #26304a; }
-.ui-colorbox [data-ui-hist] > small { display: block; font: 700 10.5px/1.2 system-ui, sans-serif; letter-spacing: .08em; color: #777; text-transform: uppercase; margin: 6px 0 5px; }
+.ui-colorbox [data-ui-hist] > small { display: block; font: 700 10.5px/1.2 system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .08em; color: #777; text-transform: uppercase; margin: 6px 0 5px; }

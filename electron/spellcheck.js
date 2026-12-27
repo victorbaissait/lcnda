@@ -14,6 +14,7 @@
  * Langues : celle de l'app (cookie lcnda_lang) et toujours le français. Le réglage « 🔤 Correcteur : actif / coupé » est dans la
  * page (assets/js/app-manques-saisie.js : attribut spellcheck), le menu du clic droit (suggestions, « Ajouter au dictionnaire ») ici.
  */
+const { mot } = require('./mots'); // 🗣 dans la langue de l'app
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -75,9 +76,9 @@ function setup(app, sessions, appLang, log) {
 function contextMenu(Menu, webContents, params) {
   if (!params || !params.misspelledWord || !params.isEditable) return;
   const items = (params.dictionarySuggestions || []).slice(0, 6).map((s) => ({ label: s, click: () => webContents.replaceMisspelling(s) }));
-  if (!items.length) items.push({ label: 'Aucune suggestion', enabled: false });
-  items.push({ type: 'separator' }, { label: `Ajouter « ${params.misspelledWord} » au dictionnaire`, click: () => webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord) });
-  items.push({ type: 'separator' }, { role: 'cut', label: 'Couper' }, { role: 'copy', label: 'Copier' }, { role: 'paste', label: 'Coller' });
+  if (!items.length) items.push({ label: mot('Aucune suggestion'), enabled: false });
+  items.push({ type: 'separator' }, { label: mot('Ajouter « {word} » au dictionnaire', { word: params.misspelledWord }), click: () => webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord) });
+  items.push({ type: 'separator' }, { role: 'cut', label: mot('Couper') }, { role: 'copy', label: mot('Copier') }, { role: 'paste', label: mot('Coller') });
   try { Menu.buildFromTemplate(items).popup(); } catch { /* fenêtre fermée entre-temps */ }
 }
 

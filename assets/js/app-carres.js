@@ -30,7 +30,7 @@
     const KEYS = {villes: 'genealogie-carres-villes', horloge: 'genealogie-carres-horloge', perso: 'genealogie-carres-perso', donnees: 'genealogie-carres-donnees'};
     const readOnly = () => !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || window.LCNDA_GUEST);
     const RO_MSG = () => T('Mode consultation : on regarde, on ne change rien.');
-    const locale = () => { try { return window.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; } catch (_) { return 'fr-FR'; } };
+    const locale = () => { try { return globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR'; } catch (_) { return 'fr-FR'; } };
     const pad = n => String(n).padStart(2, '0');
     const meta = () => document.querySelector('.topbar .topbar-meta');
     const data = () => { const v = ls.get(KEYS.donnees, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };

@@ -20,7 +20,7 @@
 .cht-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cht-layer .cht-snap { stroke: #6b4a1f; stroke-width: 1; stroke-linejoin: round; fill-opacity: .2; }
 .cht-layer .cht-wd { fill: none; stroke: #7a1f5c; stroke-width: 2; stroke-dasharray: 6 4; }
-.cht-layer text { font: 600 12px system-ui, sans-serif; fill: #3a2810; paint-order: stroke; stroke: #fff; stroke-width: 3px; text-anchor: middle; }
+.cht-layer text { font: 600 12px system-ui, sans-serif, 'LCNDA signes'; fill: #3a2810; paint-order: stroke; stroke: #fff; stroke-width: 3px; text-anchor: middle; }
 .cht-layer .cht-wdl { fill: #7a1f5c; font-style: italic; }
 .cht-layer .cht-pt circle { fill: #7a1f5c; stroke: #fff; stroke-width: 1.5; }
 .cht-layer .cht-pt text { text-anchor: start; font-size: 11px; font-weight: 500; }

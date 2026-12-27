@@ -6,7 +6,7 @@
 
 /* ═════ K18 Barre du bas ═════ */
 .ed-status { display: flex; align-items: center; gap: 12px; min-height: 30px; padding: 2px 8px 2px 10px; box-sizing: border-box; flex: none; grid-column: 1 / -1;
-    border-top: 1px solid var(--ui-line); background: var(--ui-bg); color: var(--ui-muted); font: 12px/1.3 system-ui, -apple-system, sans-serif; position: relative; z-index: 3; min-width: 0; }
+    border-top: 1px solid var(--ui-line); background: var(--ui-bg); color: var(--ui-muted); font: 12px/1.3 system-ui, -apple-system, sans-serif, 'LCNDA signes'; position: relative; z-index: 3; min-width: 0; }
 .ed-status-where { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ui-ink); font-weight: 600; }
 .ed-status-where:empty { display: none; }
 .ed-status-help { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }

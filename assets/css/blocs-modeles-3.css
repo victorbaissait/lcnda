@@ -33,7 +33,7 @@
 .m3-photo.is-edit { cursor: crosshair; }
 .m3-photo.is-moving { outline: 3px dashed #055dff; outline-offset: 2px; }
 .m3-dot { position: absolute; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center;
-    font: 800 13px/1 system-ui, sans-serif; color: #111; background: #ffd400; border: 2px solid #111; box-shadow: 2px 2px 0 #055dff; cursor: pointer; }
+    font: 800 13px/1 system-ui, sans-serif, 'LCNDA signes'; color: #111; background: #ffd400; border: 2px solid #111; box-shadow: 2px 2px 0 #055dff; cursor: pointer; }
 .m3-count { margin: 0 0 4px; }
 .m3-legend { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 8px; }
 .m3-legend li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; padding: 8px; border: 1px solid var(--ink, #111); min-width: 0; }

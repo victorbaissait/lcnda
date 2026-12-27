@@ -90,7 +90,8 @@ function fo_seen(PDO $pdo, array $d): array
     if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { return ['ok' => false, 'kiosk' => true]; } // consultation, appareil invité : rien n'est noté
     $id = (int) ($d['id'] ?? 0);
     $s = $pdo->prepare('SELECT 1 FROM persons WHERE id=?'); $s->execute([$id]);
-    if ($id <= 0 || !$s->fetchColumn()) { return ['ok' => false]; }
+    $la = (bool) $s->fetchColumn(); $s->closeCursor(); // une lecture restée ouverte ferait échouer l'écriture qui suit si une autre demande vient d'enregistrer
+    if ($id <= 0 || !$la) { return ['ok' => false]; }
     person_views_ensure($pdo);
     $pdo->beginTransaction();
     try {

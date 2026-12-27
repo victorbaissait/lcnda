@@ -60,8 +60,8 @@
 .sp2-map-bg { fill: var(--sp2-map-bg); }
 .sp2-map-grid { stroke: var(--sp2-line); stroke-width: .5; }
 .sp2-map-pt circle { fill: var(--sp2-blue); opacity: .85; }
-.sp2-map-n { fill: #fff; font: 700 12px system-ui, sans-serif; }
-.sp2-map-label { font: 12px system-ui, sans-serif; fill: currentColor; }
+.sp2-map-n { fill: #fff; font: 700 12px system-ui, sans-serif, 'LCNDA signes'; }
+.sp2-map-label { font: 12px system-ui, sans-serif, 'LCNDA signes'; fill: currentColor; }
 .sp2-map-not rect { fill: var(--sp2-not); }
 .sp2-map-list { columns: 2 260px; }
 

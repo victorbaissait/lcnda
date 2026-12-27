@@ -18,7 +18,7 @@
     const fmt = n => Number(n || 0).toLocaleString('fr-FR');
     const KEY = 'genealogie-branches-isolees';
     const on = () => { try { return (JSON.parse(localStorage.getItem(KEY) || '{}') || {}).panel !== false; } catch (_) { return true; } };
-    const frDate = d => (/^\d{4}-\d\d-\d\d/.test(d || '') ? new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}) : d || '');
+    const frDate = d => (/^\d{4}-\d\d-\d\d/.test(d || '') ? new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}) : d || '');
     const nm = p => ndName(p, `${p.first_name || ''} ${String(p.last_name || '').toUpperCase()}`.trim(), {caps: true}) || T('Personne sans nom');
     const yrs = p => (p.birth_year || p.death_year ? `${p.birth_year || ''}–${p.death_year || ''}` : '');
 

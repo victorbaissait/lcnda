@@ -28,13 +28,13 @@
 .bpb-preview line{stroke:#c92a2a;stroke-width:2.5;stroke-dasharray:6 6;stroke-linecap:round;opacity:.85}
 
 /* ⚖️ poids des indices, totaux */
-.h-bi > .bpb-w{position:absolute;right:4px;bottom:4px;z-index:3;font:700 13px/1 system-ui;letter-spacing:1px;padding:2px 5px;background:var(--ui-bg,#fff);color:#111;border:2px solid #111;cursor:pointer}
+.h-bi > .bpb-w{position:absolute;right:4px;bottom:4px;z-index:3;font:700 13px/1 system-ui, 'LCNDA signes';letter-spacing:1px;padding:2px 5px;background:var(--ui-bg,#fff);color:#111;border:2px solid #111;cursor:pointer}
 .h-bi > .bpb-w:disabled{cursor:default;opacity:.85}
-.h-bi > .bpb-total{position:absolute;top:6px;right:8px;z-index:3;font:700 13px/1 system-ui;padding:4px 6px;background:#fff;color:#111;border:2px solid #111;box-shadow:2px 2px 0 var(--ui-blue,#055dff);pointer-events:none}
+.h-bi > .bpb-total{position:absolute;top:6px;right:8px;z-index:3;font:700 13px/1 system-ui, 'LCNDA signes';padding:4px 6px;background:#fff;color:#111;border:2px solid #111;box-shadow:2px 2px 0 var(--ui-blue,#055dff);pointer-events:none}
 .h-bi > .bpb-total.is-pour{border-color:#1a7f37}.h-bi > .bpb-total.is-contre{border-color:#c62828}
 
 /* 🔔 a changé */
-.h-bi > .bpb-chgbadge{position:absolute;top:-12px;left:-6px;z-index:4;font:700 12px/1 system-ui;padding:3px 6px;background:#fff1e0;color:#7a3d00;border:2px solid #b85c00;box-shadow:2px 2px 0 var(--ui-blue,#055dff);cursor:pointer;white-space:nowrap}
+.h-bi > .bpb-chgbadge{position:absolute;top:-12px;left:-6px;z-index:4;font:700 12px/1 system-ui, 'LCNDA signes';padding:3px 6px;background:#fff1e0;color:#7a3d00;border:2px solid #b85c00;box-shadow:2px 2px 0 var(--ui-blue,#055dff);cursor:pointer;white-space:nowrap}
 .bpb-chghead{border-color:#b85c00 !important}
 .bpb-scroll{overflow-x:auto;max-width:100%}
 .bpb-diff{border-collapse:collapse;width:100%;font-size:14px}
@@ -54,7 +54,7 @@
 .bpb-nn{font-weight:700;border:2px solid var(--ui-ink,#111);padding:0 6px}
 .bpb-min input,.bpb-plan input{width:64px}
 .bpb-plan{display:flex;flex-wrap:wrap;gap:10px}
-.h-bd-presentbar .bpb-ptimer{font:600 13px/1 system-ui;padding:4px 6px;white-space:nowrap}
+.h-bd-presentbar .bpb-ptimer{font:600 13px/1 system-ui, 'LCNDA signes';padding:4px 6px;white-space:nowrap}
 .bpb-ptimer.is-warn,.bpb-ptime.is-warn{color:#b85c00}.bpb-ptimer.is-over,.bpb-ptime.is-over{color:#c62828}
 .bpb-presenter{position:absolute;left:12px;bottom:64px;z-index:60;width:min(560px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);border:2px solid var(--ui-ink,#111);box-shadow:5px 5px 0 var(--ui-blue,#055dff);box-sizing:border-box}
 .bpb-presenter .bpb-pv{display:grid;gap:8px;padding:10px;grid-template-columns:2fr 1fr}

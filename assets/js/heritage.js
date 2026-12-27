@@ -44,7 +44,7 @@
     const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const dateFr = value => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return String(value || '');
-        return new Date(value + 'T12:00:00').toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+        return new Date(value + 'T12:00:00').toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
     };
     const yearOf = text => Number(String(text || '').match(/(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)/)?.[1] || 0) || null;
 
@@ -1351,7 +1351,7 @@
             days[d].forEach(s => { n++; if (finite(s.lat)) { points.push({lat: +s.lat, lon: +s.lon, label: `Jour ${d} · ${s.title}`, color, n}); coords.push([+s.lat, +s.lon]); } });
             if (coords.length > 1) paths.push({coords, color, width: 2});
         });
-        const dayDate = d => { if (!t.date_start) return ''; const x = new Date(t.date_start + 'T12:00:00'); x.setDate(x.getDate() + d - 1); return x.toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}); };
+        const dayDate = d => { if (!t.date_start) return ''; const x = new Date(t.date_start + 'T12:00:00'); x.setDate(x.getDate() + d - 1); return x.toLocaleDateString(globalThis.LCNDA_I18N?.intlLocale?.() || 'fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}); };
         let k = 0;
         const maxDay = Math.max(0, ...dayNums);
         const stopExtraHtml = s => {
@@ -1966,7 +1966,11 @@
         try { last = localStorage.getItem(key) || ''; } catch (_) {}
         if (last === day) return;
         if (s.warn === 'old') toast(s.days === null ? '🛟 Aucune copie hors de cet ordinateur pour l’instant (Réglages → Export propre).' : `🛟 ${i18n('Ta dernière copie hors de cet ordinateur date de {what}.', {what: plural(s.days, 'jour', 'jours')})}`);
-        else if (s.warn === 'none' && (!last || Date.now() - new Date(last).getTime() > 7 * 86400000)) toast('🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Export propre.');
+        else if (window.LCNDA_EXT?.premierLancement?.isExample()) return; // la famille d'exemple n'a rien à sauver
+        else if (s.warn === 'none' && !last) { // toute première ouverture : on laisse découvrir l'app ; le rappel viendra à partir du lendemain
+            try { localStorage.setItem(key, new Date(Date.parse(day) - 6 * 86400000).toISOString().slice(0, 10)); } catch (_) {}
+            return;
+        } else if (s.warn === 'none' && Date.now() - new Date(last).getTime() > 7 * 86400000) toast('🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Export propre.');
         else return;
         try { localStorage.setItem(key, day); } catch (_) {}
         checkSavedSearches();

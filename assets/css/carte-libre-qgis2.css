@@ -45,7 +45,7 @@
 .q2-over .q2-mark.is-start circle, .q2-over .q2-mark.is-obs circle { fill: #055dff; }
 .q2-over .q2-mark.is-end circle { fill: #d7301f; }
 .q2-over .q2-mark.is-hover circle { fill: #ffd400; }
-.q2-over text { font: 700 13px system-ui, sans-serif; fill: #080808; stroke: #fff; stroke-width: 3; paint-order: stroke; }
+.q2-over text { font: 700 13px system-ui, sans-serif, 'LCNDA signes'; fill: #080808; stroke: #fff; stroke-width: 3; paint-order: stroke; }
 .q2-spider line { stroke: #080808; stroke-width: 1.2; stroke-dasharray: 3 2; }
 .q2-sp-it { pointer-events: all; cursor: pointer; }
 .q2-sp-it circle { stroke: #080808; stroke-width: 1.8; }

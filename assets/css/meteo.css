@@ -5,7 +5,7 @@
 /* ── M1 : la pastille sous le lieu ── */
 .wx-line { margin-top: 5px; }
 .wx-line.wx-inline { display: inline-block; margin: 0 0 0 8px; vertical-align: middle; }
-.wx-pill { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #c9ccd3; background: var(--card-bg, #fff); padding: 2px 7px; font: 700 11.5px/1.5 system-ui, sans-serif; color: var(--ink); cursor: pointer; white-space: nowrap; min-height: 24px; }
+.wx-pill { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #c9ccd3; background: var(--card-bg, #fff); padding: 2px 7px; font: 700 11.5px/1.5 system-ui, sans-serif, 'LCNDA signes'; color: var(--ink); cursor: pointer; white-space: nowrap; min-height: 24px; }
 .wx-pill:hover, .wx-pill:focus-visible, .wx-pill.is-open { border-color: var(--blue-bright); background: var(--blue-soft); color: var(--blue-bright); }
 .wx-hover-only .wx-pill { opacity: 0; transition: opacity .15s; }
 .wx-hover-only .event-row:hover .wx-pill, .wx-hover-only .wx-pill:focus-visible, .wx-hover-only .wx-pill.is-open { opacity: 1; }
@@ -26,16 +26,16 @@
 .wx-cols > div { padding: 8px 4px; text-align: center; border-right: 1px solid #e3e5ea; }
 .wx-cols > div:last-child { border-right: 0; }
 .wx-cols > div.is-on { background: var(--blue-soft); box-shadow: inset 0 -4px 0 var(--blue-bright); }
-.wx-cols small { display: block; font: 700 10.5px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.wx-cols small { display: block; font: 700 10.5px system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .wx-cols .wx-i { font-size: 24px; display: block; margin: 4px 0; }
-.wx-cols .wx-d { font: 800 16px system-ui, sans-serif; display: block; }
+.wx-cols .wx-d { font: 800 16px system-ui, sans-serif, 'LCNDA signes'; display: block; }
 .wx-cols .wx-e { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.35; }
 .wx-ok { font-size: 12.5px; color: var(--blue-bright); margin-top: 6px; font-weight: 600; }
 .wx-norm { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 10px; padding: 7px 10px; background: var(--blue-soft); border-left: 4px solid var(--blue-bright); }
 .wx-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font-size: 13px; margin: 12px 0 0; }
 .wx-kv dt { color: var(--muted); }
 .wx-kv dd { margin: 0; font-weight: 600; }
-.wx-lab { display: block; font: 700 10.5px system-ui, sans-serif; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin: 14px 0 6px; }
+.wx-lab { display: block; font: 700 10.5px system-ui, sans-serif, 'LCNDA signes'; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin: 14px 0 6px; }
 .wx-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .wx-strip > div { border: 1.5px solid #d6d9df; text-align: center; padding: 5px 2px; font-size: 11px; line-height: 1.3; }
 .wx-strip > div.is-on { border: 2px solid var(--blue-bright); background: var(--blue-soft); font-weight: 800; }

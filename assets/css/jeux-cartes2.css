@@ -34,7 +34,7 @@
 .cx2-pair { display: flex; gap: 4px; --cw: 40px; --ch: 56px; }
 .cx2-hand-view .pc-card { cursor: default; }
 .cx2-ispou { box-shadow: inset 0 0 0 3px #b42318, 1px 1px 0 rgba(8,8,8,.45); }
-.cx2-por .cx-por small, .cx2-pou small { font: 700 max(7px, calc(var(--cw) * .13)) system-ui, sans-serif; color: #111; max-width: calc(var(--cw) * .86); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx2-por .cx-por small, .cx2-pou small { font: 700 max(7px, calc(var(--cw) * .13)) system-ui, sans-serif, 'LCNDA signes'; color: #111; max-width: calc(var(--cw) * .86); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cx2-pou { display: grid; place-items: center; gap: 2px; } .cx2-pou b { font-size: calc(var(--cw) * .5); }
 /* ✋ la Bataille corse : le tas, les deux personnes et leurs touches */
 .cx2-pile { position: relative; width: calc(var(--cw) * 2.1); height: calc(var(--ch) * 1.25); }
@@ -50,7 +50,7 @@
 .cx2-padb { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .cx2-slap { font-size: 16px; padding: 10px 18px; }
 .cx2-slap.is-hint { outline: 3px solid #f2c230; outline-offset: 2px; }
-.cx2 kbd, .ppap kbd { font: 700 11px system-ui, sans-serif; border: 1.5px solid currentColor; padding: 0 4px; margin-left: 4px; }
+.cx2 kbd, .ppap kbd { font: 700 11px system-ui, sans-serif, 'LCNDA signes'; border: 1.5px solid currentColor; padding: 0 4px; margin-left: 4px; }
 @media (max-width: 600px) {
   .cx2-plateau { gap: 4px; } .cx2-case { --cw: 30px; --ch: 42px; padding: 6px 2px; box-shadow: 2px 2px 0 var(--blue, #2563eb); } .cx2-case b { font-size: 11.5px; }
   .cx2-seat { min-width: 74px; padding: 4px 5px; } .cx2-opps { gap: 5px; }
@@ -68,10 +68,10 @@
 .ppap-ready { border-color: var(--pc, #000); }
 .ppap-go { justify-self: start; font-size: 17px; padding: 12px 20px; }
 .ppap-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ppap-chrono { font: 900 34px system-ui, sans-serif; font-variant-numeric: tabular-nums; border: 3px solid #000; padding: 2px 12px; }
+.ppap-chrono { font: 900 34px system-ui, sans-serif, 'LCNDA signes'; font-variant-numeric: tabular-nums; border: 3px solid #000; padding: 2px 12px; }
 .ppap-chrono.is-low { color: #fff; background: #b42318; border-color: #b42318; }
 .ppap-paper { display: grid; justify-items: center; gap: 6px; padding: 26px 12px; border: 3px dashed #000; text-align: center; min-width: 0; }
-.ppap-paper b { font: 900 clamp(24px, 6vw, 44px) Arial, Helvetica, sans-serif; overflow-wrap: anywhere; line-height: 1.15; }
+.ppap-paper b { font: 900 clamp(24px, 6vw, 44px) Arial, Helvetica, sans-serif, 'LCNDA signes'; overflow-wrap: anywhere; line-height: 1.15; }
 .ppap-paper small { font-size: 20px; } .ppap-paper .ppap-hint { font-size: 14px; opacity: .75; }
 .ppap-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .ppap-found { font-size: 18px; padding: 14px 24px; flex: 1 1 180px; }
