@@ -234,7 +234,7 @@ jobs:
           - {nom: Windows 2025, os: windows-2025, fichiers: '*-windows-x64*.exe'}
           - {nom: Windows 2022, os: windows-2022, fichiers: '*-windows-x64*.exe'}
           - {nom: Mac Apple récent, os: macos-26, fichiers: '*-mac-arm64.dmg'}
-          - {nom: Mac Apple plus ancien, os: macos-14, fichiers: '*-mac-arm64.dmg'}
+          - {nom: Mac Apple plus ancien, os: macos-15, fichiers: '*-mac-arm64.dmg'}
           - {nom: Mac Intel, os: macos-15-intel, fichiers: '*-mac-x64.dmg'}
           - {nom: Linux x64, os: ubuntu-24.04, fichiers: '*-linux-amd64.deb *-linux-x86_64.AppImage'}
           - {nom: Linux ARM, os: ubuntu-24.04-arm, fichiers: '*-linux-arm64.deb'}
@@ -259,14 +259,33 @@ jobs:
           for f in ${{ matrix.fichiers }}; do gh release download "$T" --repo "${{ github.repository }}" --pattern "$f" --dir essai; done
           ls -la essai
 
-      # Un Windows neuf n'a pas le composant Visual C++ de Microsoft : on l'enlève d'abord, l'installateur doit le remettre
+      # Un Windows neuf n'a pas le composant Visual C++ de Microsoft : on l'enlève d'abord. La version portable doit alors le dire et
+      # proposer de l'installer (image de l'écran dans le journal), et l'installateur doit le remettre tout seul
+      - name: Windows, sans le composant Microsoft
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Visual C\+\+ .*X64 (Minimum|Additional) Runtime' } | ForEach-Object {
+            Write-Host "enlevé : $($_.DisplayName)"; Start-Process -Wait msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart', 'IGNOREDEPENDENCIES=ALL' }
+          Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64' -Name Installed -ErrorAction SilentlyContinue
+          Write-Host "Composant Microsoft : $(Test-Path C:\Windows\System32\vcruntime140.dll)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Ecran($nom) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $m = New-Object System.IO.MemoryStream; $i.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); $s = [Convert]::ToBase64String($m.ToArray())
+            for ($k = 0; $k -lt $s.Length; $k += 3000) { Write-Host "IMG $nom $($s.Substring($k, [Math]::Min(3000, $s.Length - $k)))" }
+          }
+          $env:CARNET_USER_DATA_DIR = "$PWD\sans-composant"
+          Start-Process (Get-ChildItem essai -Filter '*-portable.exe').FullName
+          Start-Sleep 14; Ecran 'windows-portable-se-deballe'; Start-Sleep 70; Ecran 'windows-sans-composant'
+          Get-ChildItem sans-composant -Recurse -Filter '*.log' | Where-Object { $_.FullName -match 'logs' } | Get-Content | Select-Object -Last 6
+          Get-Process | Where-Object { $_.ProcessName -match '^LCNDA' } | Stop-Process -Force; Start-Sleep 4
+
       - name: Windows, installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile vc.exe
-          Start-Process -Wait -FilePath ./vc.exe -ArgumentList '/uninstall','/quiet','/norestart'
-          Write-Host "Composant Microsoft avant : $(Test-Path C:\Windows\System32\vcruntime140.dll)"
           $f = (Get-ChildItem essai -Filter '*-windows-x64.exe').FullName
           $t = Measure-Command { Start-Process -Wait -FilePath $f -ArgumentList '/S' }
           $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter 'LCNDA.exe').FullName
@@ -306,6 +325,14 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: node electron/test-app-installee.js /Applications/LCNDA.app/Contents/MacOS/LCNDA "mac-${{ runner.arch }}"
+      # ce que voit quelqu'un qui l'a téléchargée avec son navigateur : macOS doit proposer de l'ouvrir quand même, jamais « endommagée »
+      - name: Mac, première ouverture après un téléchargement
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        shell: bash
+        run: |
+          xattr -w com.apple.quarantine "0083;$(printf '%x' "$(date +%s)");Safari;" /Applications/LCNDA.app
+          open /Applications/LCNDA.app; sleep 15; screencapture -x -t jpg ecran.jpg && sips -Z 1400 ecran.jpg > /dev/null
+          base64 -i ecran.jpg | tr -d '\n' | fold -w 3000 | sed 's/^/IMG mac-telechargee /'; echo
 
       # Ubuntu 24.04 chez les gens refuse les « espaces de noms » aux programmes inconnus (chez GitHub, non) : remis comme chez eux
       - name: Linux, installer
