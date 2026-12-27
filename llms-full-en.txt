@@ -762,7 +762,7 @@ Its blocks do not: for a deceased person, nothing is requested by itself. A butt
 
 ### How do I create my own tab in the top bar?
 
-Settings → Tab editor → “＋ New tab”. Start from an empty composed page, an app screen, a copy of the dashboard, one of your tabs or a template (My research desk, My village, Tree and map…). In the page, place whatever you want: any app screen (a list, a diagram, a statistic, a person’s record, the map, one of your lists, a Settings tool), with its height and its menus if you like, widgets, your charts, free texts. “↗ Full size” opens the screen. A tab can also be a simple shortcut to a screen. Choose its name and icon; arrange or hide it in Settings → Menus and column → “Order of the main menu”, with the other tabs; “Share” turns it into a file.
+Settings → Tab editor → “＋ New tab”. Start from an empty composed page, an app screen, a copy of the dashboard, one of your tabs or a template (My research desk, My village, Tree and map…). In the page, place whatever you want: any app screen (a list, a diagram, a statistic, a person’s record, the map, one of your lists, a Settings tool), with its height and its menus if you like, widgets, your charts, free texts. “↗ Full size” opens the screen. A tab can also be a simple shortcut to a screen. Choose its name and icon; arrange or hide it in Settings → Menus and column → “Order and names of the main menu”, with the other tabs; “Share” turns it into a file.
 
 ### How do I jump quickly from a list to another tool with the ⋯ menu?
 
@@ -770,7 +770,7 @@ In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at f
 
 ### How do I add a tab to the menu?
 
-The small grey “＋” at the end of the menu (or Settings → Menus and column → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or grandparent mode. There are 71 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“⇄ Switch to the new window” at the top of the window, “⇄ Back to the old window” to go back, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
+The small grey “＋” at the end of the menu (or Settings → Menus and column → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or grandparent mode. There are 66 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“⇄ Switch to the new window” at the top of the window, “⇄ Back to the old window” to go back, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
 
 ### Can I have the collections or a village record in the top menu?
 
@@ -844,7 +844,7 @@ When the tree has a background from the shared grid (🎨 tree design → “The
 
 ### How do I send a map or a retouched image to Video editing or the Animation studio?
 
-In the vector drawing tool or in photo retouching: File → “📤 Send to Video editing or the Animation studio…”. Choose a new edit, an existing edit, a new Studio film or an existing film: the image is stored in the media and placed on the timeline (or as a new scene of the film).
+In the vector drawing tool or in photo retouching: File → “📤 Send to…”. Choose a new edit, an existing edit, a new Studio film or an existing film: the image is stored in the media and placed on the timeline (or as a new scene of the film).
 
 ### How do I animate a map or a chart through time (Animation studio)?
 
@@ -972,7 +972,7 @@ In Charts, left column: “＋ 📁 Folder” to the right of “My diagrams” 
 
 ### Where are my diagrams now that Charts and Diagrams are together?
 
-In two places that open the same screen: the “📈 Diagrams” entry of the top menu, and Charts → the three tabs at the top of the left column. “Charts”: the 19 charts, the 39 statistics, My charts and My diagrams, as before. “Diagrams”: the whole Diagrams screen (＋ New diagram, All my diagrams, ⭐ Favourites, 🕘 Recent, 📁 Folders, Up to date and frozen, 🧩 Templates, 🗑 Bin). “Saved”: a single list with your saved charts and diagrams, filtered by “All · Charts · Diagrams”. With the keyboard, ← and → move from one tab to the next. “＋ Create a diagram”, at the bottom of the column, opens the Diagrams tab. A chart that also exists as a diagram (fan, witnesses network, trades from father to son, hourglass, kinship, pedigree collapse, genogram, and several statistics) shows “📊 Also as a diagram”: a new diagram of the same kind opens in the Diagrams tab. Opposite, “🌳 Also as a chart” takes you back to the chart.
+In two places that open the same screen: the “📈 Diagrams” entry of the top menu, and Charts → the three tabs at the top of the left column. “Charts”: the 19 charts, the 40 statistics, My charts and My diagrams, as before. “Diagrams”: the whole Diagrams screen (＋ New diagram, All my diagrams, ⭐ Favourites, 🕘 Recent, 📁 Folders, Up to date and frozen, 🧩 Templates, 🗑 Bin). “Saved”: a single list with your saved charts and diagrams, filtered by “All · Charts · Diagrams”. With the keyboard, ← and → move from one tab to the next. “＋ Create a diagram”, at the bottom of the column, opens the Diagrams tab. A chart that also exists as a diagram (fan, witnesses network, trades from father to son, hourglass, kinship, pedigree collapse, genogram, and several statistics) shows “📊 Also as a diagram”: a new diagram of the same kind opens in the Diagrams tab. Opposite, “🌳 Also as a chart” takes you back to the chart.
 
 ### When I come back to Charts, which tab do I land on?
 
@@ -1456,7 +1456,7 @@ Charts → My diagrams → ＋ New → Maps → “🌍 Where humanity lives”:
 
 ### How can I show only a country, a region or my own area on any map?
 
-The “🌍 Area…” button is on every map: diagram maps (“🗺 Framing” bar), Free map, the app’s 🗺 Map, small maps in records and lists (🌍 next to the zoom), the 🗺 A map widget of boards, Animation studio (borders scene). The “Choose the area” window offers the 50 ready-made areas (The whole world, Europe, France and neighbours, Quebec and Acadia…), a search for a country, region, département, province or canton, “⭐ My areas”, “🌳 Around my family” (all places, the father’s or mother’s side, a surname, a person and their ancestors), “▭ Draw a frame” and “💾 Keep this area…” (you give it a name, then it can be used on any map). “⚙️ Advanced settings ▸”: the margin around the area, turning the world to centre the area (diagram maps), hiding or reordering the ready-made areas. The framing is kept with the map (diagrams, Free map, the app’s Map, widget); ↶ Undo right after. In viewing mode you can frame to look, and nothing is saved.
+The “🌍 Area…” button is on every map: diagram maps (“🗺 Framing” bar), Free map, the app’s 🗺 Map, small maps in records and lists (🌍 next to the zoom), the 🗺 A map widget of boards, Animation studio (borders scene). The “Choose the area” window offers the 59 ready-made areas (The whole world, Europe, France and neighbours, Quebec and Acadia…), a search for a country, region, département, province or canton, “⭐ My areas”, “🌳 Around my family” (all places, the father’s or mother’s side, a surname, a person and their ancestors), “▭ Draw a frame” and “💾 Keep this area…” (you give it a name, then it can be used on any map). “⚙️ Advanced settings ▸”: the margin around the area, turning the world to centre the area (diagram maps), hiding or reordering the ready-made areas. The framing is kept with the map (diagrams, Free map, the app’s Map, widget); ↶ Undo right after. In viewing mode you can frame to look, and nothing is saved.
 
 ### How do I make a circle of cells, a striped ranking, a shape that falls apart, or a spiral by day or by hour?
 
@@ -1556,7 +1556,7 @@ On their record, tick “Artist” (Edit → Blocks to show) and choose their di
 
 ### How do I make an inventory of an artist’s works?
 
-Artist’s catalogue → 🖼️ Works and inventory: inventory number (suggested after the last one), catalogue raisonné number, technique, support, dimensions, signature, where the work is (in the family, museum, private collection, sold, lent, lost…), exact place, owner, condition, estimated value, provenance, exhibitions, photos. The “Inventory” view gives the table with the total of the values; “🖨 Print the illustrated inventory” puts it on paper with the photos. ⤒ Import: a table from your spreadsheet pasted as it is (columns No., Title, Date, Technique, Dimensions, Place, Owner, Condition, Value… recognised automatically), or the known works from Wikidata (those in museums, with their image).
+Artist’s catalogue → 🖼️ Works and inventory: inventory number (suggested after the last one), catalogue raisonné number, technique, support, dimensions, signature, where the work is (in the family, museum, private collection, sold, lent, lost…), exact place, owner, condition, estimated value, provenance, exhibitions, photos. The “List” view gives the table with the total of the values; “⤓ Export ▾” → “Print” puts it on paper with the photos. ⤒ Import: a table from your spreadsheet pasted as it is (columns No., Title, Date, Technique, Dimensions, Place, Owner, Condition, Value… recognised automatically), or the known works from Wikidata (those in museums, with their image).
 
 ### How do I make a complete discography, track by track, as on Discogs?
 
@@ -1736,7 +1736,7 @@ Tick “🧭 Explorer” on their record, then page → 🧭 Expeditions → “
 
 ### How do I note that a person appeared in the newspaper, on the radio or on TV?
 
-On their record, the “📰 In the media” block → “＋ Add”: the kind of media (press, radio, TV, podcast, web, newsreels, book, poster), the type of appearance (interview, portrait, report, obituary, birth or marriage notice, review, published photo, small ad…), the date, the outlet (chosen in “Lists → Magazines and periodicals”, or written as it is), the title or programme, the page or duration, the journalist, the other people with their role (★ main, ☆ secondary), the subject, the tone, an extract, and the scan, sound or video (the images, sounds and videos window). The block shows a timeline by year and “📰 Press · 📻 Radio · 📺 TV” badges to sort what you see.
+On their record, the “📰 In the media” block → “＋ Add”: the kind of media (press, radio, TV, podcast, web, newsreels, book, poster), the type of appearance (interview, portrait, report, obituary, birth or marriage notice, review, published photo, small ad…), the date, the outlet (chosen in “Lists → Magazines, books and documentaries”, or written as it is), the title or programme, the page or duration, the journalist, the other people with their role (★ main, ☆ secondary), the subject, the tone, an extract, and the scan, sound or video (the images, sounds and videos window). The block shows a timeline by year and “📰 Press · 📻 Radio · 📺 TV” badges to sort what you see.
 
 ### Where can I see all the family’s articles and programmes?
 
@@ -1928,7 +1928,7 @@ Furniture → tick “🕰 Antique only”: only furniture and things from the p
 
 ### How do I change the material, the legs or the second colour of a piece of furniture already placed?
 
-Click on the furniture → Properties → “🎨 Material, legs, details”: the material (oak, walnut, cherry, cast iron, copper, stone, marble, wicker, straw, earthenware, fabric…), a second colour (legs, handles, trims), legs (straight, turned, ball, glides, castors), rounded corners, the number of doors and drawers (wardrobes, sideboards, chests of drawers) and its period. The 3D view follows straight away.
+Click on the furniture → Properties → “Colour”, “Effects: feet and details” and “Text”: the material (oak, walnut, cherry, cast iron, copper, stone, marble, wicker, straw, earthenware, fabric…), a second colour (legs, handles, trims), legs (straight, turned, ball, glides, castors), rounded corners, the number of doors and drawers (wardrobes, sideboards, chests of drawers) and its period. The 3D view follows straight away.
 
 ### How do I link a house to people or censuses?
 
@@ -2096,11 +2096,11 @@ Lists → Archives and sources → “🏛 Archive services” → “＋ New se
 
 ### How do I get a ready-made citation of a source, in Evidence Explained or Chicago style or for a forum?
 
-On the record, next to each source (and each source of an event), “❝”: the same source written in four styles — classic French, Evidence Explained, Chicago, Geneanet / forum —, as a note and as a bibliography entry, each with “📋 Copy”. “⭐ My style” puts it first everywhere. “❝” at the top of the “Sources & citations” block gives all the record’s citations in one style: “📋 Copy all”, “⤓ Export as text”, “🖨 Print”. In a page layout, Text → “📚 Cite a source” has a “Style” menu (the note and the bibliography are written in that style); the research report (Settings → Exports) ends with the bibliography in your style.
+On the record, next to each source (and each source of an event), “❝”: the same source written in four styles — classic French, Evidence Explained, Chicago, Geneanet / forum —, as a note and as a bibliography entry, each with “📋 Copy”. “⭐ My style” puts it first everywhere. “❝” at the top of the “Sources & citations” block gives all the record’s citations in one style: “📋 Copy all”, “⤓ Export as text”, “🖨 Print”. In a page layout, Text → “📚 Cite a source” has a “Style” menu (the note and the bibliography are written in that style); the research report (Settings → Clean export) ends with the bibliography in your style.
 
 ### How do I compare two hypotheses (“born in Naves or in Tulle?”) and update the record?
 
-On the record, the “🤔 Hypotheses” block → “＋ New hypothesis”: the question, the event concerned and the kind (Place, Date…). Then “↔ Compare”: one column per answer (the record’s value is already there; “＋ Another answer” adds a place, a date or a text). In each column, “👍 For” and “👎 Against”: add a source, a media item or a record index with the picker (or write the evidence), and give it a weight (weak, medium, strong). The column with the highest total (for − against) is “In the lead”. “✓ Keep …” changes the place or the date of the event on the record and confirms the hypothesis; “↶ Undo” puts everything back as before. All hypotheses: Settings → Hypotheses.
+On the record, the “🤔 Hypotheses” block → “＋ New hypothesis”: the question, the event concerned and the kind (Place, Date…). Then “↔ Compare”: one column per answer (the record’s value is already there; “＋ Another answer” adds a place, a date or a text). In each column, “👍 For” and “👎 Against”: add a source, a media item or a record index with the picker (or write the evidence), and give it a weight (weak, medium, strong). The column with the highest total (for − against) is “In the lead”. “✓ Keep …” changes the place or the date of the event on the record and confirms the hypothesis; “↶ Undo” puts everything back as before. All hypotheses still open: Lists → “❓ All doubts”.
 
 ### On a person’s record, where can I see what has already been searched for them?
 
@@ -2524,7 +2524,7 @@ Settings → Look → Notifications: the corner of the screen, how long they sta
 
 ### How do I change the shape of the app’s elements (rounded corners, thin lines, plain, compact…)?
 
-There is no longer a “Designs to choose from” page: each shape is stored where it is used. The style of records (lines, shadows, corners: As before, Soft, Old paper, Plain) in Settings → “Person and animal records”, with the shape of the header: it only changes the records of people and animals; the lines, corners and shadows of the left column in “Menus and column” → Column; the page background in “Theme and colours” (🧩 Page background); Movements in Settings → “♿ Accessibility” → “🎞 Movement” tab; Buttons, Switches, Lists, Icons and Density in Settings → “Shapes and sizes” (one tab each); the header of records in “Person and animal records” → “Header shape”; the boxes of trees in Charts → “🎨 Colours of statistics and trees”. For each: click the large card you prefer (👍 / 👎 to help you), then fine-tune in “More settings”; the preview shows real screens of the app with your data. It is saved straight away (“✓ Saved”), with “↶ Undo”. The font, the text size and the colours are set in “Theme and colours”.
+There is no longer a “Designs to choose from” page: each shape is stored where it is used. The style of records (lines, shadows, corners: As before, Soft, Old paper, Plain) in Settings → “Person and animal records”, with the shape of the header: it only changes the records of people and animals; the lines, corners and shadows of the left column in “Menus and column” → Column; the page background in “Theme and colours” (🧩 Page background); Movements in Settings → “♿ Accessibility” → “🎞 Movement” tab; Buttons, Switches, Lists, Icons and Density in Settings → “Shapes and sizes” (one tab each); the header of records in “Person and animal records” → “Header shape”; the boxes of trees in Charts → “🎨 Design”. For each: click the large card you prefer (👍 / 👎 to help you), then fine-tune in “More settings”; the preview shows real screens of the app with your data. It is saved straight away (“✓ Saved”), with “↶ Undo”. The font, the text size and the colours are set in “Theme and colours”.
 
 ### Where have some settings gone (order of lists, of charts, widget library, language, DNA)?
 
@@ -2952,7 +2952,7 @@ Lists → Editing tools → “📰 Announcements and posters” (or Charts). Ch
 
 ### How do I make a slideshow or the story in pictures of an ancestor?
 
-Lists → Editing tools → “🎞️ Presentation and slideshow”. “✨ A person’s story” builds the slideshow of a life by itself: a title, their photos, a map where the route of the places of their life is drawn, their biography. You then add photos (with a slow camera movement), titles, route maps (a migration: places to add, or those of a person’s life), your voice on each slide (🎙), music that lowers when the voice speaks; you play it full screen and export it as a video (Media or download).
+Lists → Editing tools → “🎞️ Presentation and slideshow”. “✨ Life story” builds the slideshow of a life by itself: a title, their photos, a map where the route of the places of their life is drawn, their biography. You then add photos (with a slow camera movement), titles, route maps (a migration: places to add, or those of a person’s life), your voice on each slide (🎙), music that lowers when the voice speaks; you play it full screen and export it as a video (Media or download).
 
 ### How do I make a presentation as with Keynote or PowerPoint?
 
@@ -3012,7 +3012,7 @@ At the top of the right-hand panel of the 📜 Transcription workshop, four step
 
 ### How do I check a transcription line by line, with the image above?
 
-“👁 Check line by line” (Fix step, Display menu, or the R key) opens the workshop in full screen: the piece of image for the line (its area) right above the line of text. You fix it on the spot: the text of the record follows. Enter: the line is checked, on to the next one; ⇧ Enter: previous line; ↑ ↓: change line without marking it; “↶ Undo” puts the line back as it was; Esc closes. Checked lines are kept with the record. It needs one area per line (placed by the reading, or drawn with ▭). This mode can be turned off in Settings → “📜 Transcription workshop” (recommended: on).
+“👁 Check line by line” (Fix step, Display menu, or the R key) opens the workshop in full screen: the piece of image for the line (its area) right above the line of text. You fix it on the spot: the text of the record follows. Enter: the line is checked, on to the next one; ⇧ Enter: previous line; ↑ ↓: change line without marking it; “↶ Undo” puts the line back as it was; Esc closes. Checked lines are kept with the record. It needs one area per line (placed by the reading, or drawn with ▭). This mode can be turned off in Settings → Editing, retouching, layout and sound → “📜 Transcription workshop: toolbar” → “Line-by-line check in full screen (recommended)”.
 
 ### How do I go back to yesterday’s text of a record, or fix a name everywhere?
 
@@ -3020,7 +3020,7 @@ File → “🕘 Versions…”: a version is kept at each save where the text c
 
 ### How do I know how far I am in a transcription?
 
-Under the strip of the 📜 Transcription workshop, a progress line: the status of the record (To do, In progress, Checked, Finished: one click to change it), the doubtful words, the checked lines (“5 / 7 lines checked”), the lines linked to their area and the people to link. Clicking a counter goes to the first place concerned: the next [?], the line without an area, the first line not checked. When everything is checked with no doubtful word, the workshop offers “✓ Mark as checked”, and when everything is at zero “✓ Mark as finished”, never on its own. The “Record transcriptions” list shows and filters these statuses.
+Under the strip of the 📜 Transcription workshop, a progress line: the status of the record (To do, In progress, Checked, Finished: one click to change it), the doubtful words, the checked lines (“5 / 7 lines checked”), the lines linked to their area and the people to link. Clicking a counter goes to the first place concerned: the next [?], the line without an area, the first line not checked. When the “Fix” step is done (every line checked, or “I have checked it”), the record becomes “Checked” by itself; you choose “Finished” yourself. The “Record transcriptions” list shows and filters these statuses.
 
 ### What do the words underlined with dots in the workshop mean?
 
@@ -3060,7 +3060,7 @@ Yes, but it is not the default advice: the AI on your computer (Ollama, free sof
 
 ### How do I link two different documents (same regiment, same family…)?
 
-On a document’s page (📄 Documents tab) or in the viewer: “🔗 Linked documents” → “＋ Link a document…”, choose the document, then the reason (same regiment, same family, same matter, same place, same notary, or another reason you write). The link works both ways; “⋯” changes the reason or removes the link (↶ Undo). Under each link: “In common” (names, places, years, regiments spotted in both transcriptions) and “💡 What this document tells you” (what the other one adds, with its line). In an investigation, “🔗 Links between its documents” shows the pairs, offers “＋ Add to the case file” for a linked document that is missing, and “🔎 Make it a lead”. This is neither the pages of a single document (📑) nor a collection (📚).
+On a document’s page (📄 Documents tab) or in the viewer: “🔗 Linked documents” → “＋ Link a document…”, choose the document, then the reason (same regiment, same family, same matter, same place, same notary, or another reason you write). The link works both ways; “⋯” changes the reason or removes the link (↶ Undo). Under each link: “In common” (names, places, years, regiments spotted in both transcriptions) and “💡 What this document tells you” (what the other one adds, with its line). In an investigation, “🔗 Linked documents” shows the pairs, offers “＋ Add to the case file” for a linked document that is missing, and “🔎 Make it a lead”. This is neither the pages of a single document (📑) nor a collection (📚).
 
 ### How do I make a collection from documents, and search by collection?
 
@@ -3076,7 +3076,7 @@ Lists → 📚 Collections → a collection → “📑 Contents” tab. “＋ 
 
 ### How do I note where a collection is (archive service, fonds, reference) and who can see it?
 
-In a collection: “Edit” → “🏛 Where it is, who can see it”. Choose the archive service from the list in Settings → Archive services (or create it), write the fonds, the series, the reference, the collection’s online link, and the link to an image with {n} in place of the number (“…/vue/{n}”) plus the offset “Image = page + …”: each page then has “↗ Image 23 online” and “⧉ Cite this page” (“AD Corrèze, 3 E 1234, f° 11 r° (image 23)”). “Other copy” links the municipal copy and the court registry copy. Public access is calculated from the years and record types (75 years for births, marriages and notaries, immediately for deaths) or chosen (open, restricted until…, by permission): the app suggests, the archive service has the final say. In view-only mode, a collection not open to the public is hidden (switch in the “🔐 Who can see it” block). Also note the reuse (licence), the medium, the physical condition, the language, the handwriting and the provenance. On an archive service’s page: “📚 Collections held there”, their progress and their gaps.
+In a collection: “Edit” → “🏛 Where it is, who can see it”. Choose the archive service from the list in Lists → Archive services (or create it), write the fonds, the series, the reference, the collection’s online link, and the link to an image with {n} in place of the number (“…/vue/{n}”) plus the offset “Image = page + …”: each page then has “↗ Image 23 online” and “⧉ Cite this page” (“AD Corrèze, 3 E 1234, f° 11 r° (image 23)”). “Other copy” links the municipal copy and the court registry copy. Public access is calculated from the years and record types (75 years for births, marriages and notaries, immediately for deaths) or chosen (open, restricted until…, by permission): the app suggests, the archive service has the final say. In view-only mode, a collection not open to the public is hidden (switch in the “🔐 Who can see it” block). Also note the reuse (licence), the medium, the physical condition, the language, the handwriting and the provenance. On an archive service’s page: “📚 Collections held there”, their progress and their gaps.
 
 ### How do I see all my collections at a glance, by archive service and by fonds?
 
@@ -3302,7 +3302,7 @@ Yes, by default: for the calculation, a confidential record (🔒) is a person l
 
 ### How do I arrange the tabs of an estate case?
 
-At first, a single row of tabs: what does not fit in the width goes into “More ▾” (with its counters), and the open tab always stays visible; on a phone the row also scrolls. Settings → Case tools → “🗂 Tabs of a case” also offers “By families” (📁 File, 🔎 Research, 📑 Documents, ✉️ Contacts, 🕓 Follow-up, then their tabs) or “A column on the left” (a single-choice menu on a small screen). The counters stay visible (Documents 1 / 2, Contacted 2 / 6). At the bottom of 📁 File, a clickable summary shows where the case stands: heirs, documents, contacted, next deadline.
+At first, a single row of tabs: what does not fit in the width goes into “More ▾” (with its counters), and the open tab always stays visible; on a phone the row also scrolls. Settings → Menus and column → Screens shown → “⚖️ File tools: settings” → “🗂 Tabs of a case” also offers “By families” (📁 File, 🔎 Research, 📑 Documents, ✉️ Contacts, 🕓 Follow-up, then their tabs) or “A column on the left” (a single-choice menu on a small screen). The counters stay visible (Documents 1 / 2, Contacted 2 / 6). At the bottom of 📁 File, a clickable summary shows where the case stands: heirs, documents, contacted, next deadline.
 
 ### How do I arrange the blocks of an estate case tab (order, width, hide, frame)?
 
@@ -3586,7 +3586,7 @@ Lists → Research and organisation → ❓ All doubts (or “See all →” in 
 
 ### How do I take an archive visit on my phone?
 
-Research → What is missing? → “🗄 Prepare a visit”, then in Lists → Archive visits “📱 Take on the phone”: a single .html file that works without a network. On site, tick what you find, take photos and “⤓ Save my results”; back home, “⤒ Bring back the results” checks the .zip and lets you review it shelfmark by shelfmark.
+Research → What is missing? → “🗄 Prepare a visit”, then in Lists → Archive visit planner “📱 Take on the phone”: a single .html file that works without a network. On site, tick what you find, take photos and “⤓ Save my results”; back home, “⤒ Bring back the results” checks the .zip and lets you review it shelfmark by shelfmark.
 
 ### How do I quickly find a person or a place?
 
@@ -3874,7 +3874,7 @@ At the top of the search sweep, “📣 Prepare a notice”: a text already writ
 
 ### How do I prepare an archive visit from a search sweep?
 
-At the top of the search sweep, “🏛 Prepare the archive visit”: the registers still to be seen (“To look for”, “Not online”, “Doubtful”, “Incomplete”), sorted by repository and reference; those already online are set aside. “🖨 Print the list”, or “🗄 Prepare the visit to this repository”: the usual visit preparation window opens, filled in, and the visit keeps the search sweep as its source (Lists → Archive visits).
+At the top of the search sweep, “🏛 Prepare the archive visit”: the registers still to be seen (“To look for”, “Not online”, “Doubtful”, “Incomplete”), sorted by repository and reference; those already online are set aside. “🖨 Print the list”, or “🗄 Prepare the visit to this repository”: the usual visit preparation window opens, filled in, and the visit keeps the search sweep as its source (Lists → Archive visit planner).
 
 ## Places and maps
 
@@ -4132,7 +4132,7 @@ Charts → Municipality monograph → “🏘 Population since 1793 and old name
 
 ### Where did my surname live between 1891 and 1990 (Géopatronyme)?
 
-In “Search the Internet” (record): “Géopatronyme”; or in Charts → Surname map: choose a name, then “🔤 This name on Géopatronyme (1891-1990) ↗”. The map of births by department opens in your browser; the app does not connect to it.
+In “Search the Internet” (record): “Géopatronyme”; or in Charts → Diagrams → “＋ New diagram” → “Surname map (century by century)”: choose a name, then “🔤 This name on Géopatronyme (1891-1990) ↗”. The map of births by department opens in your browser; the app does not connect to it.
 
 ### How do I search the registers of Europe (Matricula, Norway, Sweden, Denmark, Ireland, Bohemia, Hungary, JewishGen) and among Huguenots or seafarers?
 
@@ -4460,7 +4460,7 @@ Map → “🧩 My territories” box → “manage” (or, in the vector drawin
 
 ### How do I put open data on a map?
 
-On a diagram map (Charts → Maps): “＋ Data”; in the vector drawing: Plan menu → “＋ Open data on the plan (earthquakes, castles, places…)…”. Choose a source (a dataset from the Lists, your territories, the country borders of a given year, the places in your database, earthquakes, weather stations…), filters (text, years, category, around a place, in a territory) and a style. The layer has its legend line and the credit of its source, is kept with the diagram and goes with the export.
+On a diagram map (Charts → Diagrams → ＋ New diagram → Maps): “＋ Data”; in the vector drawing: Plan menu → “＋ Open data on the plan (earthquakes, castles, places…)…”. Choose a source (a dataset from the Lists, your territories, the country borders of a given year, the places in your database, earthquakes, weather stations…), filters (text, years, category, around a place, in a territory) and a style. The layer has its legend line and the credit of its source, is kept with the diagram and goes with the export.
 
 ### How do I arrange or hide the parts of the municipality monograph?
 
@@ -5774,7 +5774,7 @@ In the transcription workshop, “🌐 Translate” (next to “📖 Reading hel
 
 ### How do I change the look of a family record book?
 
-On the record book: “🎨 Appearance”. Templates (blue record book of 1877, green of 1975, burgundy, old paper, plain), colours, fonts for the titles and the text (“See all the fonts on my computer” adds yours), sizes, layout, frame, and the order of the parts. A box makes it the look of all your record books.
+On the record book: “🎨 Appearance”. Templates (blue record book of 1877, green of 1975, burgundy, old paper, plain), colours, fonts for the titles and the text (“💻 Show the fonts on my computer” adds yours), sizes, layout, frame, and the order of the parts. A box makes it the look of all your record books.
 
 ### How do I put a cover image, labels, or save the look of a family record book?
 
@@ -5882,7 +5882,7 @@ Lists → Pets → “Base type”: 👪 Family, 🐾 Breeding or 👪🐾 Both.
 
 ### How do I get a separate “Animals” tab?
 
-Settings → Menus and column → Order of the main menu: tick “Animals” (hidden at first). Then “People” only lists people and “🐾 Animals” only animals, each with its last record opened. Without this tab, in the left list, an “🐾 Animals” frame appears between “People” and “Bookmarks” as soon as there are animals (and “People” disappears if there are only animals).
+Settings → Menus and column → Order and names of the main menu: tick “Animals” (hidden at first). Then “People” only lists people and “🐾 Animals” only animals, each with its last record opened. Without this tab, in the left list, an “🐾 Animals” frame appears between “People” and “Bookmarks” as soon as there are animals (and “People” disappears if there are only animals).
 
 ### How do I see the animals in the family tree?
 
@@ -5970,7 +5970,7 @@ Shapes tool (S) → “All shapes ▾”: nearly 800 shapes arranged in 23 categ
 
 ### How do I export, print, import a board?
 
-At the top of the board: “⤓ Export” → PNG or JPG image, PDF, Print…, the selection as PNG, or “Board file” (.lcnda-tableau.json). For the file, two choices: “Light, without the photos” (small, easy to send, perfect in the same database; elsewhere the missing photos become notes) or “Complete, with the photos” (heavier, but complete everywhere: on import, the missing photos, sounds and PDFs are added to the database). “＋ Add → Import a board” reopens this file as a new board; the links are kept when it is the same database. The zoom (the percentage) has a menu: fit to selection, fit content to the window, 50 / 100 / 200 %.
+At the top of the board: “⤓ Export” → PNG or JPG image, PDF, Print…, the selection as PNG, or “Board file” (.lcnda-tableau.json). For the file, two choices: “💾 Light file” (without the photos, small, easy to send, perfect in the same database; elsewhere the missing photos become notes) or “💾 Full file” (with the photos, heavier, but complete everywhere: on import, the missing photos, sounds and PDFs are added to the database). “＋ Add → Import a board” reopens this file as a new board; the links are kept when it is the same database. The zoom (the percentage) has a menu: fit to selection, fit content to the window, 50 / 100 / 200 %.
 
 ### How do I merge spreadsheet cells?
 
@@ -6110,7 +6110,7 @@ To work on an image, the computer unfolds it entirely in its memory: 120 million
 
 ### How do I brighten or retouch an old photo?
 
-Open the photo, then “🎚️ Retouch”: brightness, contrast, shadows, colours, black and white, sepia, negative and a curve as in Photoshop. “Replace the photo” always keeps the original (“Back to the original”); “Save a copy” adds the retouched version alongside.
+Open the photo, then “🎚️ Retouch”: brightness, contrast, shadows, colours, black and white, sepia, negative and a curve as in Photoshop. “Save and show this version” always keeps the original (“🕘 Versions…”); “Separate copy” adds the retouched version alongside.
 
 ### How do I request a recent record from the town hall?
 
@@ -6848,7 +6848,7 @@ Settings → “Editing, retouching, layout and sound”: the settings panel on 
 
 ### What is the “Notes” tab for and how do I show it?
 
-A note is a page on a subject: “Poland before the Napoleonic wars”, a place, a trade, a custom… The tab is hidden at first: Settings → Menus and column → “Main menu order”, tick “Notes”. “＋ New record”: a title, an icon, and a starting point (History topic, A place, A trade or an empty note).
+A note is a page on a subject: “Poland before the Napoleonic wars”, a place, a trade, a custom… The tab is hidden at first: Settings → Menus and column → “Order and names of the main menu”, tick “Notes”. “＋ New record”: a title, an icon, and a starting point (History topic, A place, A trade or an empty note).
 
 ### What can I put in a note?
 
@@ -7634,7 +7634,7 @@ Right panel → Page (or File → “📄 Size, margins and orientation…”): 
 
 ### How do several people review a text: tracked changes and comments?
 
-Tools → “✍ Track changes” (⌥⌘T): what is added is written in green underlined, what is deleted stays struck through in red, with the person’s name (Settings → “My name”). The ✍ panel lists the changes: ✓ Accept, ✗ Reject, or all at once. “Show changes”: all, simple or none. To comment: choose a passage then 💬 (⌥⌘M); you can reply, mark “Resolved”, delete (↶ Undo right after). Word and LibreOffice pick up the changes and the comments.
+Tools → “✍ Track changes” (⌥⌘T): what is added is written in green underlined, what is deleted stays struck through in red, with the person’s name (File → “⚙️ Word processor settings…” → “My name”). The ✍ panel lists the changes: ✓ Accept, ✗ Reject, or all at once. “Show changes”: all, simple or none. To comment: choose a passage then 💬 (⌥⌘M); you can reply, mark “Resolved”, delete (↶ Undo right after). Word and LibreOffice pick up the changes and the comments.
 
 ### How do I find and replace a word in a document?
 

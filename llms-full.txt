@@ -762,7 +762,7 @@ Les blocs, non : pour une personne décédée, rien n’est demandé tout seul. 
 
 ### Comment créer mon propre onglet dans la barre du haut ?
 
-Réglages → Éditeur d’onglets → « ＋ Nouvel onglet ». Pars d’une page composée vide, d’un écran de l’app, d’une copie du tableau de bord, d’un de tes onglets ou d’un modèle (Mon bureau de recherche, Mon village, Arbre et carte…). Dans la page, pose ce que tu veux : n’importe quel écran de l’app (une liste, un diagramme, une statistique, la fiche d’une personne, la carte, une de tes listes, un outil des Réglages), avec sa hauteur et ses menus si tu veux, des widgets, tes graphiques, des textes libres. « ↗ En grand » ouvre l’écran. Un onglet peut aussi être un simple raccourci vers un écran. Choisis son nom et son icône ; range-le ou masque-le dans Réglages → Menus et colonne → « Ordre du menu principal », avec les autres onglets ; « Partager » en fait un fichier.
+Réglages → Éditeur d’onglets → « ＋ Nouvel onglet ». Pars d’une page composée vide, d’un écran de l’app, d’une copie du tableau de bord, d’un de tes onglets ou d’un modèle (Mon bureau de recherche, Mon village, Arbre et carte…). Dans la page, pose ce que tu veux : n’importe quel écran de l’app (une liste, un diagramme, une statistique, la fiche d’une personne, la carte, une de tes listes, un outil des Réglages), avec sa hauteur et ses menus si tu veux, des widgets, tes graphiques, des textes libres. « ↗ En grand » ouvre l’écran. Un onglet peut aussi être un simple raccourci vers un écran. Choisis son nom et son icône ; range-le ou masque-le dans Réglages → Menus et colonne → « Ordre et noms du menu principal », avec les autres onglets ; « Partager » en fait un fichier.
 
 ### Comment aller vite d’une liste à un autre outil avec le menu ⋯ ?
 
@@ -770,7 +770,7 @@ Dans le ⋯ de la barre d’une liste, « 🔗 Aller vers… » ouvre tes raccou
 
 ### Comment ajouter un onglet au menu ?
 
-Le petit « ＋ » gris au bout du menu (ou Réglages → Menus et colonne → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode grand-parent. Il y a 71 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« ⇄ Passer à la nouvelle fenêtre » en haut de la fenêtre, « ⇄ Revenir à l’ancienne fenêtre » pour revenir, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
+Le petit « ＋ » gris au bout du menu (ou Réglages → Menus et colonne → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode grand-parent. Il y a 66 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« ⇄ Passer à la nouvelle fenêtre » en haut de la fenêtre, « ⇄ Revenir à l’ancienne fenêtre » pour revenir, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
 
 ### Peut-on avoir les recueils ou la fiche d’un village dans le menu du haut ?
 
@@ -844,7 +844,7 @@ Quand l’arbre a un fond de la grille commune (🎨 design de l’arbre → « 
 
 ### Comment envoyer une carte ou une image retouchée dans le Montage vidéo ou le Studio d’animation ?
 
-Dans l’outil de dessin vectoriel ou dans la retouche photo : Fichier → « 📤 Envoyer vers le Montage vidéo ou le Studio d’animation… ». Choisis un nouveau montage, un montage existant, un nouveau film du Studio ou un film existant : l’image est rangée dans les médias et posée sur la ligne de temps (ou comme nouvelle scène du film).
+Dans l’outil de dessin vectoriel ou dans la retouche photo : Fichier → « 📤 Envoyer vers… ». Choisis un nouveau montage, un montage existant, un nouveau film du Studio ou un film existant : l’image est rangée dans les médias et posée sur la ligne de temps (ou comme nouvelle scène du film).
 
 ### Comment animer une carte ou un graphique à travers le temps (Studio d’animation) ?
 
@@ -972,7 +972,7 @@ Dans Graphiques, colonne de gauche : « ＋ 📁 Dossier » à droite de « Mes 
 
 ### Où sont mes diagrammes, maintenant que Graphiques et Diagrammes sont réunis ?
 
-À deux endroits qui ouvrent le même écran : l’entrée « 📈 Diagrammes » du menu du haut, et Graphiques → les trois onglets en haut de la colonne de gauche. « Graphiques » : les 19 graphiques, les 39 statistiques, Mes graphiques et Mes diagrammes, comme avant. « Diagrammes » : tout l’écran Diagrammes (＋ Nouveau diagramme, Tous mes diagrammes, ⭐ Favoris, 🕘 Récents, 📁 Dossiers, À jour et figés, 🧩 Modèles, 🗑 Corbeille). « Enregistrées » : une seule liste avec tes graphiques et tes diagrammes enregistrés, filtrée par « Tout · Graphiques · Diagrammes ». Au clavier, ← et → passent d’un onglet à l’autre. « ＋ Créer un diagramme », en bas de la colonne, ouvre l’onglet Diagrammes. Un graphique qui existe aussi en diagramme (éventail, réseau des témoins, métiers de père en fils, sablier, liens de parenté, implexe, génogramme, et plusieurs statistiques) montre « 📊 Aussi en diagramme » : un nouveau diagramme de la même sorte s’ouvre dans l’onglet Diagrammes. En face, « 🌳 Aussi en graphique » ramène au graphique.
+À deux endroits qui ouvrent le même écran : l’entrée « 📈 Diagrammes » du menu du haut, et Graphiques → les trois onglets en haut de la colonne de gauche. « Graphiques » : les 19 graphiques, les 40 statistiques, Mes graphiques et Mes diagrammes, comme avant. « Diagrammes » : tout l’écran Diagrammes (＋ Nouveau diagramme, Tous mes diagrammes, ⭐ Favoris, 🕘 Récents, 📁 Dossiers, À jour et figés, 🧩 Modèles, 🗑 Corbeille). « Enregistrées » : une seule liste avec tes graphiques et tes diagrammes enregistrés, filtrée par « Tout · Graphiques · Diagrammes ». Au clavier, ← et → passent d’un onglet à l’autre. « ＋ Créer un diagramme », en bas de la colonne, ouvre l’onglet Diagrammes. Un graphique qui existe aussi en diagramme (éventail, réseau des témoins, métiers de père en fils, sablier, liens de parenté, implexe, génogramme, et plusieurs statistiques) montre « 📊 Aussi en diagramme » : un nouveau diagramme de la même sorte s’ouvre dans l’onglet Diagrammes. En face, « 🌳 Aussi en graphique » ramène au graphique.
 
 ### Quand je reviens dans Graphiques, sur quel onglet j’arrive ?
 
@@ -1456,7 +1456,7 @@ Graphiques → Mes diagrammes → ＋ Nouveau → Cartes → « 🌍 Où vit l�
 
 ### Comment montrer seulement un pays, une région ou une zone à moi sur n’importe quelle carte ?
 
-Le bouton « 🌍 Zone… » est sur toutes les cartes : cartes des diagrammes (barre « 🗺 Cadrage »), Carte libre, 🗺 Carte de l’app, petites cartes des fiches et des listes (🌍 près du zoom), widget 🗺 Une carte des tableaux, Studio d’animation (scène des frontières). La fenêtre « Choisir la zone » propose les 50 zones toutes faites (Le monde entier, Europe, France et voisins, Québec et Acadie…), la recherche d’un pays, d’une région, d’un département, d’une province ou d’un canton, « ⭐ Mes zones », « 🌳 Autour de ma famille » (tous les lieux, le côté du père ou de la mère, un nom, une personne et ses ancêtres), « ▭ Tracer un cadre » et « 💾 Garder cette zone… » (tu lui donnes un nom, puis elle se reprend sur n’importe quelle carte). « ⚙️ Réglages avancés ▸ » : la marge autour de la zone, tourner le monde pour centrer la zone (cartes des diagrammes), cacher ou ranger les zones toutes faites. Le cadrage est gardé avec la carte (diagrammes, Carte libre, Carte de l’app, widget) ; ↶ Annuler juste après. En consultation, on cadre pour regarder et rien n’est enregistré.
+Le bouton « 🌍 Zone… » est sur toutes les cartes : cartes des diagrammes (barre « 🗺 Cadrage »), Carte libre, 🗺 Carte de l’app, petites cartes des fiches et des listes (🌍 près du zoom), widget 🗺 Une carte des tableaux, Studio d’animation (scène des frontières). La fenêtre « Choisir la zone » propose les 59 zones toutes faites (Le monde entier, Europe, France et voisins, Québec et Acadie…), la recherche d’un pays, d’une région, d’un département, d’une province ou d’un canton, « ⭐ Mes zones », « 🌳 Autour de ma famille » (tous les lieux, le côté du père ou de la mère, un nom, une personne et ses ancêtres), « ▭ Tracer un cadre » et « 💾 Garder cette zone… » (tu lui donnes un nom, puis elle se reprend sur n’importe quelle carte). « ⚙️ Réglages avancés ▸ » : la marge autour de la zone, tourner le monde pour centrer la zone (cartes des diagrammes), cacher ou ranger les zones toutes faites. Le cadrage est gardé avec la carte (diagrammes, Carte libre, Carte de l’app, widget) ; ↶ Annuler juste après. En consultation, on cadre pour regarder et rien n’est enregistré.
 
 ### Comment faire un cercle en alvéoles, un classement strié, une forme qui se vide en tombant, ou une spirale au jour ou à l’heure ?
 
@@ -1556,7 +1556,7 @@ Sur sa fiche, coche « Artiste » (Modifier → Blocs à afficher) et choisis sa
 
 ### Comment faire l’inventaire des œuvres d’un artiste ?
 
-Catalogue de l’artiste → 🖼️ Œuvres et inventaire : n° d’inventaire (proposé à la suite du dernier), n° du catalogue raisonné, technique, support, dimensions, signature, où est l’œuvre (dans la famille, musée, collection privée, vendue, prêtée, perdue…), lieu précis, propriétaire, état, valeur estimée, provenance, expositions, photos. La vue « Inventaire » donne le tableau avec le total des valeurs ; « 🖨 Imprimer l’inventaire illustré » le met sur papier avec les photos. ⤒ Importer : un tableau de ton tableur collé tel quel (colonnes N°, Titre, Date, Technique, Dimensions, Lieu, Propriétaire, État, Valeur… reconnues toutes seules), ou les œuvres connues de Wikidata (celles des musées, avec leur image).
+Catalogue de l’artiste → 🖼️ Œuvres et inventaire : n° d’inventaire (proposé à la suite du dernier), n° du catalogue raisonné, technique, support, dimensions, signature, où est l’œuvre (dans la famille, musée, collection privée, vendue, prêtée, perdue…), lieu précis, propriétaire, état, valeur estimée, provenance, expositions, photos. La vue « Liste » donne le tableau avec le total des valeurs ; « ⤓ Exporter ▾ » → « Imprimer » le met sur papier avec les photos. ⤒ Importer : un tableau de ton tableur collé tel quel (colonnes N°, Titre, Date, Technique, Dimensions, Lieu, Propriétaire, État, Valeur… reconnues toutes seules), ou les œuvres connues de Wikidata (celles des musées, avec leur image).
 
 ### Comment faire une discographie complète, morceau par morceau, comme sur Discogs ?
 
@@ -1736,7 +1736,7 @@ Coche « 🧭 Explorateur » sur sa fiche, puis page → 🧭 Expéditions → �
 
 ### Comment noter qu’une personne est passée dans le journal, à la radio ou à la télé ?
 
-Sur sa fiche, bloc « 📰 Dans les médias » → « ＋ Ajouter » : la sorte de média (presse, radio, TV, podcast, web, actualités filmées, livre, affiche), le type de passage (interview, portrait, reportage, nécrologie, avis de naissance ou de mariage, critique, photo publiée, petite annonce…), la date, le média (choisi dans « Listes → Revues et magazines », ou écrit tel quel), le titre ou l’émission, la page ou la durée, le journaliste, les autres personnes avec leur rôle (★ principales, ☆ secondaires), le sujet, le ton, un extrait, et le scan, le son ou la vidéo (la fenêtre des images, sons et vidéos). Le bloc montre une frise par années et des pastilles « 📰 Presse · 📻 Radio · 📺 TV » pour trier ce qu’on voit.
+Sur sa fiche, bloc « 📰 Dans les médias » → « ＋ Ajouter » : la sorte de média (presse, radio, TV, podcast, web, actualités filmées, livre, affiche), le type de passage (interview, portrait, reportage, nécrologie, avis de naissance ou de mariage, critique, photo publiée, petite annonce…), la date, le média (choisi dans « Listes → Revues, livres et documentaires », ou écrit tel quel), le titre ou l’émission, la page ou la durée, le journaliste, les autres personnes avec leur rôle (★ principales, ☆ secondaires), le sujet, le ton, un extrait, et le scan, le son ou la vidéo (la fenêtre des images, sons et vidéos). Le bloc montre une frise par années et des pastilles « 📰 Presse · 📻 Radio · 📺 TV » pour trier ce qu’on voit.
 
 ### Où voir tous les articles et émissions de la famille ?
 
@@ -1928,7 +1928,7 @@ Mobilier → coche « 🕰 Ancien seulement » : il ne reste que le mobilier et 
 
 ### Comment changer la matière, les pieds ou la deuxième couleur d’un meuble posé ?
 
-Clic sur le meuble → Propriétés → « 🎨 Matière, pieds, détails » : la matière (chêne, noyer, merisier, fonte, cuivre, pierre, marbre, osier, paille, faïence, tissu…), une deuxième couleur (pieds, poignées, filets), des pieds (droits, tournés, boules, patins, roulettes), des coins arrondis, le nombre de portes et de tiroirs (armoires, buffets, commodes) et son époque. La vue 3D suit tout de suite.
+Clic sur le meuble → Propriétés → « Couleur », « Effets : pieds et détails » et « Texte » : la matière (chêne, noyer, merisier, fonte, cuivre, pierre, marbre, osier, paille, faïence, tissu…), une deuxième couleur (pieds, poignées, filets), des pieds (droits, tournés, boules, patins, roulettes), des coins arrondis, le nombre de portes et de tiroirs (armoires, buffets, commodes) et son époque. La vue 3D suit tout de suite.
 
 ### Comment relier une maison à des personnes ou à des recensements ?
 
@@ -2096,11 +2096,11 @@ Listes → Archives et sources → « 🏛 Services d’archives » → « ＋ N
 
 ### Comment avoir la citation d’une source toute prête, en style Evidence Explained, Chicago ou pour un forum ?
 
-Sur la fiche, à côté de chaque source (et de chaque source d’un événement), « ❝ » : la même source écrite en quatre styles — classique à la française, Evidence Explained, Chicago, Généanet / forum —, en note et en bibliographie, chacune avec « 📋 Copier ». « ⭐ Mon style » le met en premier partout. « ❝ » en tête du bloc « Sources & citations » donne toutes les citations de la fiche dans un style : « 📋 Copier tout », « ⤓ Exporter en texte », « 🖨 Imprimer ». Dans une mise en page, Texte → « 📚 Citer une source » a un menu « Style » (la note et la bibliographie s’écrivent dans ce style) ; le rapport de recherche (Réglages → Exports) finit par la bibliographie dans ton style.
+Sur la fiche, à côté de chaque source (et de chaque source d’un événement), « ❝ » : la même source écrite en quatre styles — classique à la française, Evidence Explained, Chicago, Généanet / forum —, en note et en bibliographie, chacune avec « 📋 Copier ». « ⭐ Mon style » le met en premier partout. « ❝ » en tête du bloc « Sources & citations » donne toutes les citations de la fiche dans un style : « 📋 Copier tout », « ⤓ Exporter en texte », « 🖨 Imprimer ». Dans une mise en page, Texte → « 📚 Citer une source » a un menu « Style » (la note et la bibliographie s’écrivent dans ce style) ; le rapport de recherche (Réglages → Export propre) finit par la bibliographie dans ton style.
 
 ### Comment comparer deux hypothèses (« né à Naves ou à Tulle ? ») et mettre la fiche à jour ?
 
-Sur la fiche, bloc « 🤔 Hypothèses » → « ＋ Nouvelle hypothèse » : la question, l’événement concerné et la sorte (Lieu, Date…). Puis « ↔ Comparer » : une colonne par réponse (la valeur de la fiche est déjà là ; « ＋ Une autre réponse » ajoute un lieu, une date ou un texte). Dans chaque colonne, « 👍 Pour » et « 👎 Contre » : ajoute une source, un média ou un dépouillement avec le menu de choix (ou écris la preuve), et donne-lui un poids (faible, moyen, fort). La colonne au plus grand total (pour − contre) est « En tête ». « ✓ Retenir … » change le lieu ou la date de l’événement sur la fiche et confirme l’hypothèse ; « ↶ Annuler » remet tout comme avant. Toutes les hypothèses : Réglages → Hypothèses.
+Sur la fiche, bloc « 🤔 Hypothèses » → « ＋ Nouvelle hypothèse » : la question, l’événement concerné et la sorte (Lieu, Date…). Puis « ↔ Comparer » : une colonne par réponse (la valeur de la fiche est déjà là ; « ＋ Une autre réponse » ajoute un lieu, une date ou un texte). Dans chaque colonne, « 👍 Pour » et « 👎 Contre » : ajoute une source, un média ou un dépouillement avec le menu de choix (ou écris la preuve), et donne-lui un poids (faible, moyen, fort). La colonne au plus grand total (pour − contre) est « En tête ». « ✓ Retenir … » change le lieu ou la date de l’événement sur la fiche et confirme l’hypothèse ; « ↶ Annuler » remet tout comme avant. Toutes les hypothèses encore ouvertes : Listes → « ❓ Tous les doutes ».
 
 ### Sur la fiche d’une personne, où voir ce qui a déjà été cherché pour elle ?
 
@@ -2524,7 +2524,7 @@ Réglages → Look → Notifications : le coin de l’écran, la durée, les cou
 
 ### Comment changer la forme des éléments de l’app (coins ronds, traits fins, sobre, compact…) ?
 
-Il n’y a plus de page « Designs au choix » : chaque forme est rangée là où on s’en sert. Le style des fiches (traits, ombres, coins : Comme avant, Doux, Papier ancien, Sobre) dans Réglages → « Fiches personnes et animaux », avec la forme de l’en-tête : il ne change que les fiches des personnes et des animaux ; les traits, les coins et les ombres de la colonne de gauche dans « Menus et colonne » → Colonne ; le fond des pages dans « Thème et couleurs » (🧩 Fond des pages) ; les Mouvements dans Réglages → « ♿ Accessibilité » → onglet « 🎞 Mouvement » ; Boutons, Interrupteurs, Listes, Icônes et Densité dans Réglages → « Formes et tailles » (un onglet chacun) ; l’en-tête des fiches dans « Fiches personnes et animaux » → « Forme de l’en-tête » ; les cases des arbres dans Graphiques → « 🎨 Couleurs des stats et des arbres ». Pour chacun : clique la grande carte que tu préfères (👍 / 👎 pour t’aider), puis affine dans « Réglages en plus » ; l’aperçu montre de vrais écrans de l’app avec tes données. C’est gardé tout de suite (« ✓ Enregistré »), avec « ↶ Annuler ». La police, la taille du texte et les couleurs se règlent dans « Thème et couleurs ».
+Il n’y a plus de page « Designs au choix » : chaque forme est rangée là où on s’en sert. Le style des fiches (traits, ombres, coins : Comme avant, Doux, Papier ancien, Sobre) dans Réglages → « Fiches personnes et animaux », avec la forme de l’en-tête : il ne change que les fiches des personnes et des animaux ; les traits, les coins et les ombres de la colonne de gauche dans « Menus et colonne » → Colonne ; le fond des pages dans « Thème et couleurs » (🧩 Fond des pages) ; les Mouvements dans Réglages → « ♿ Accessibilité » → onglet « 🎞 Mouvement » ; Boutons, Interrupteurs, Listes, Icônes et Densité dans Réglages → « Formes et tailles » (un onglet chacun) ; l’en-tête des fiches dans « Fiches personnes et animaux » → « Forme de l’en-tête » ; les cases des arbres dans Graphiques → « 🎨 Design ». Pour chacun : clique la grande carte que tu préfères (👍 / 👎 pour t’aider), puis affine dans « Réglages en plus » ; l’aperçu montre de vrais écrans de l’app avec tes données. C’est gardé tout de suite (« ✓ Enregistré »), avec « ↶ Annuler ». La police, la taille du texte et les couleurs se règlent dans « Thème et couleurs ».
 
 ### Où sont passés certains réglages (ordre des listes, des graphiques, bibliothèque des widgets, langue, ADN) ?
 
@@ -2952,7 +2952,7 @@ Listes → Outils de modification → « 📰 Faire-part et affiches » (ou Grap
 
 ### Comment faire un diaporama ou le récit en images d’un ancêtre ?
 
-Listes → Outils de modification → « 🎞️ Présentation et diaporama ». « ✨ Récit d’une personne » fabrique tout seul le diaporama d’une vie : un titre, ses photos, une carte où se dessine le trajet des lieux de sa vie, sa biographie. On ajoute ensuite des photos (avec un lent mouvement de caméra), des titres, des cartes de trajet (une migration : des lieux à ajouter, ou ceux de la vie d’une personne), sa voix sur chaque diapositive (🎙), une musique qui baisse quand la voix parle ; on lit en plein écran et on exporte en vidéo (Médias ou téléchargement).
+Listes → Outils de modification → « 🎞️ Présentation et diaporama ». « ✨ Récit d’une vie » fabrique tout seul le diaporama d’une vie : un titre, ses photos, une carte où se dessine le trajet des lieux de sa vie, sa biographie. On ajoute ensuite des photos (avec un lent mouvement de caméra), des titres, des cartes de trajet (une migration : des lieux à ajouter, ou ceux de la vie d’une personne), sa voix sur chaque diapositive (🎙), une musique qui baisse quand la voix parle ; on lit en plein écran et on exporte en vidéo (Médias ou téléchargement).
 
 ### Comment faire une présentation comme avec Keynote ou PowerPoint ?
 
@@ -3012,7 +3012,7 @@ En haut du panneau de droite de l’📜 Atelier de transcription, quatre étape
 
 ### Comment relire une transcription ligne à ligne, avec l’image au-dessus ?
 
-« 👁 Relire ligne à ligne » (étape Corriger, menu Affichage, ou la touche R) ouvre l’Atelier en plein écran : le morceau d’image de la ligne (sa zone) juste au-dessus de la ligne de texte. On corrige sur place : le texte de l’acte suit. Entrée : la ligne est relue, on passe à la suivante ; ⇧ Entrée : ligne d’avant ; ↑ ↓ : changer de ligne sans la marquer ; « ↶ Annuler » remet la ligne d’avant ; Échap ferme. Les lignes relues sont gardées avec l’acte. Il faut des zones par ligne (posées par la lecture, ou dessinées avec ▭). Ce mode se coupe dans Réglages → « 📜 Atelier de transcription » (conseillé : oui).
+« 👁 Relire ligne à ligne » (étape Corriger, menu Affichage, ou la touche R) ouvre l’Atelier en plein écran : le morceau d’image de la ligne (sa zone) juste au-dessus de la ligne de texte. On corrige sur place : le texte de l’acte suit. Entrée : la ligne est relue, on passe à la suivante ; ⇧ Entrée : ligne d’avant ; ↑ ↓ : changer de ligne sans la marquer ; « ↶ Annuler » remet la ligne d’avant ; Échap ferme. Les lignes relues sont gardées avec l’acte. Il faut des zones par ligne (posées par la lecture, ou dessinées avec ▭). Ce mode se coupe dans Réglages → Montage, retouche, mise en page et son → « 📜 Atelier de transcription : barre d’outils » → « Relecture ligne à ligne en plein écran (conseillé) ».
 
 ### Comment revenir au texte d’hier d’un acte, ou corriger un nom partout ?
 
@@ -3020,7 +3020,7 @@ Fichier → « 🕘 Versions… » : une version est gardée à chaque enregistr
 
 ### Comment savoir où j’en suis dans une transcription ?
 
-Sous la frise de l’📜 Atelier de transcription, une ligne d’avancement : l’état de l’acte (À faire, En cours, Relue, Finie : un clic pour le changer), les mots douteux, les lignes relues (« 5 / 7 lignes relues »), les lignes reliées à leur zone et les personnes à relier. Un clic sur un compteur va au premier endroit concerné : le [?] suivant, la ligne sans zone, la première ligne pas relue. Quand tout est relu sans mot douteux, l’Atelier propose « ✓ Marquer comme relue », et quand tout est à zéro « ✓ Marquer comme finie », jamais tout seul. La liste « Transcriptions d’actes » montre et filtre ces états.
+Sous la frise de l’📜 Atelier de transcription, une ligne d’avancement : l’état de l’acte (À faire, En cours, Relue, Finie : un clic pour le changer), les mots douteux, les lignes relues (« 5 / 7 lignes relues »), les lignes reliées à leur zone et les personnes à relier. Un clic sur un compteur va au premier endroit concerné : le [?] suivant, la ligne sans zone, la première ligne pas relue. Quand l’étape « Corriger » est faite (toutes les lignes relues, ou « J’ai relu »), l’acte passe tout seul à « Relue » ; « Finie » se choisit à la main. La liste « Transcriptions d’actes » montre et filtre ces états.
 
 ### Que veulent dire les mots soulignés en pointillé dans l’Atelier ?
 
@@ -3060,7 +3060,7 @@ Oui, mais ce n’est pas le conseil par défaut : l’IA de ton ordinateur (Olla
 
 ### Comment relier deux documents différents (même régiment, même famille…) ?
 
-Sur la page d’un document (onglet 📄 Documents) ou dans la visionneuse : « 🔗 Documents liés » → « ＋ Lier un document… », choisis le document puis la raison (même régiment, même famille, même affaire, même lieu, même notaire, ou une autre raison écrite). Le lien va dans les deux sens ; « ⋯ » change la raison ou retire le lien (↶ Annuler). Sous chaque lien : « En commun » (noms, lieux, années, régiments repérés dans les deux transcriptions) et « 💡 Ce que ce document t’apprend » (ce que l’autre dit en plus, avec sa ligne). Dans une enquête, « 🔗 Liens entre ses documents » montre les paires, propose « ＋ Ajouter au dossier » pour un document lié qui manque, et « 🔎 En faire une piste ». Ce n’est ni les pages d’un même document (📑), ni un recueil (📚).
+Sur la page d’un document (onglet 📄 Documents) ou dans la visionneuse : « 🔗 Documents liés » → « ＋ Lier un document… », choisis le document puis la raison (même régiment, même famille, même affaire, même lieu, même notaire, ou une autre raison écrite). Le lien va dans les deux sens ; « ⋯ » change la raison ou retire le lien (↶ Annuler). Sous chaque lien : « En commun » (noms, lieux, années, régiments repérés dans les deux transcriptions) et « 💡 Ce que ce document t’apprend » (ce que l’autre dit en plus, avec sa ligne). Dans une enquête, « 🔗 Documents liés » montre les paires, propose « ＋ Ajouter au dossier » pour un document lié qui manque, et « 🔎 En faire une piste ». Ce n’est ni les pages d’un même document (📑), ni un recueil (📚).
 
 ### Comment faire un recueil avec des documents, et chercher par recueil ?
 
@@ -3076,7 +3076,7 @@ Listes → 📚 Recueils → un recueil → onglet « 📑 Sommaire ». « ＋ C
 
 ### Comment noter où est un recueil (service d’archives, fonds, cote) et qui peut le voir ?
 
-Dans un recueil : « Modifier » → « 🏛 Où il est, qui peut le voir ». Choisis le service d’archives dans la liste de Réglages → Services d’archives (ou crée-le), écris le fonds, la série, la cote, le lien en ligne du recueil, et le lien d’une vue avec {n} à la place du numéro (« …/vue/{n} ») et le décalage « vue = page + … » : chaque page a alors « ↗ Vue 23 en ligne » et « ⧉ Citer cette page » (« AD Corrèze, 3 E 1234, f° 11 r° (vue 23) »). « Autre exemplaire » relie la collection communale et celle du greffe. La communicabilité est calculée d’après les années et les sortes d’actes (75 ans pour les naissances, mariages et notaires, tout de suite pour les décès) ou choisie (libre, réservée jusqu’en…, sur autorisation) : l’app propose, le service d’archives a le dernier mot. En mode consultation, un recueil non communicable est caché (interrupteur dans le bloc « 🔐 Qui peut le voir »). Note aussi la réutilisation (licence), le support, l’état matériel, la langue, l’écriture, la provenance. Sur la page d’un service d’archives : « 📚 Recueils chez eux », leur avancement et leurs lacunes.
+Dans un recueil : « Modifier » → « 🏛 Où il est, qui peut le voir ». Choisis le service d’archives dans la liste (celle de Listes → Services d’archives), ou crée-le, écris le fonds, la série, la cote, le lien en ligne du recueil, et le lien d’une vue avec {n} à la place du numéro (« …/vue/{n} ») et le décalage « vue = page + … » : chaque page a alors « ↗ Vue 23 en ligne » et « ⧉ Citer cette page » (« AD Corrèze, 3 E 1234, f° 11 r° (vue 23) »). « Autre exemplaire » relie la collection communale et celle du greffe. La communicabilité est calculée d’après les années et les sortes d’actes (75 ans pour les naissances, mariages et notaires, tout de suite pour les décès) ou choisie (libre, réservée jusqu’en…, sur autorisation) : l’app propose, le service d’archives a le dernier mot. En mode consultation, un recueil non communicable est caché (interrupteur dans le bloc « 🔐 Qui peut le voir »). Note aussi la réutilisation (licence), le support, l’état matériel, la langue, l’écriture, la provenance. Sur la page d’un service d’archives : « 📚 Recueils chez eux », leur avancement et leurs lacunes.
 
 ### Comment voir d’un coup d’œil tous mes recueils, par service d’archives et par fonds ?
 
@@ -3302,7 +3302,7 @@ Oui, par défaut : pour le calcul, une fiche confidentielle (🔒) est une perso
 
 ### Comment ranger les onglets d’un dossier de succession ?
 
-Au départ, une seule ligne d’onglets : ce qui ne tient pas dans la largeur passe dans « Plus ▾ » (avec ses compteurs), et l’onglet ouvert reste toujours visible ; sur un téléphone, la ligne défile aussi. Réglages → Outils du dossier → « 🗂 Onglets d’un dossier » propose aussi « Par familles » (📁 Dossier, 🔎 Recherche, 📑 Pièces, ✉️ Contacts, 🕓 Suivi, puis leurs onglets) ou « Une colonne à gauche » (un menu de choix sur un petit écran). Les compteurs restent visibles (Pièces 1 / 2, Contactés 2 / 6). En bas de 📁 Dossier, un résumé cliquable montre où en est le dossier : héritiers, pièces, contactés, prochaine échéance.
+Au départ, une seule ligne d’onglets : ce qui ne tient pas dans la largeur passe dans « Plus ▾ » (avec ses compteurs), et l’onglet ouvert reste toujours visible ; sur un téléphone, la ligne défile aussi. Réglages → Menus et colonne → Écrans montrés → « ⚖️ Outils du dossier : réglages » → « 🗂 Onglets d’un dossier » propose aussi « Par familles » (📁 Dossier, 🔎 Recherche, 📑 Pièces, ✉️ Contacts, 🕓 Suivi, puis leurs onglets) ou « Une colonne à gauche » (un menu de choix sur un petit écran). Les compteurs restent visibles (Pièces 1 / 2, Contactés 2 / 6). En bas de 📁 Dossier, un résumé cliquable montre où en est le dossier : héritiers, pièces, contactés, prochaine échéance.
 
 ### Comment ranger les blocs d’un onglet d’un dossier de succession (ordre, largeur, masquer, cadre) ?
 
@@ -3586,7 +3586,7 @@ Listes → Recherche et organisation → ❓ Tous les doutes (ou « Tout voir �
 
 ### Comment emporter une visite aux archives sur mon téléphone ?
 
-Recherche → Que manque-t-il ? → « 🗄 Préparer une visite », puis dans Listes → Visites d’archives « 📱 Emporter sur le téléphone » : un seul fichier .html qui marche sans réseau. Sur place, coche ce que tu trouves, prends des photos et « ⤓ Enregistrer mes résultats » ; de retour, « ⤒ Rapporter les résultats » vérifie le .zip et te le fait revoir cote par cote.
+Recherche → Que manque-t-il ? → « 🗄 Préparer une visite », puis dans Listes → Planificateur de visite d’archives « 📱 Emporter sur le téléphone » : un seul fichier .html qui marche sans réseau. Sur place, coche ce que tu trouves, prends des photos et « ⤓ Enregistrer mes résultats » ; de retour, « ⤒ Rapporter les résultats » vérifie le .zip et te le fait revoir cote par cote.
 
 ### Comment retrouver vite une personne ou un lieu ?
 
@@ -3874,7 +3874,7 @@ En haut de la battue, « 📣 Préparer une annonce » : un texte déjà écrit 
 
 ### Comment préparer une visite aux archives depuis une battue ?
 
-En haut de la battue, « 🏛 Préparer la visite aux archives » : les registres qui restent à voir (« À chercher », « Pas en ligne », « Doute », « Incomplet »), rangés par dépôt et par cote ; ceux qui sont déjà en ligne sont mis à part. « 🖨 Imprimer la liste », ou « 🗄 Préparer la visite à ce dépôt » : la fenêtre habituelle de préparation de visite s’ouvre, remplie, et la visite garde la battue comme source (Listes → Visites d’archives).
+En haut de la battue, « 🏛 Préparer la visite aux archives » : les registres qui restent à voir (« À chercher », « Pas en ligne », « Doute », « Incomplet »), rangés par dépôt et par cote ; ceux qui sont déjà en ligne sont mis à part. « 🖨 Imprimer la liste », ou « 🗄 Préparer la visite à ce dépôt » : la fenêtre habituelle de préparation de visite s’ouvre, remplie, et la visite garde la battue comme source (Listes → Planificateur de visite d’archives).
 
 ## Lieux et cartes
 
@@ -4132,7 +4132,7 @@ Graphiques → Monographie de commune → « 🏘 Population depuis 1793 et anci
 
 ### Où vivait mon nom de famille entre 1891 et 1990 (Géopatronyme) ?
 
-Dans « Chercher sur internet » (fiche) : « Géopatronyme » ; ou dans Graphiques → Carte des patronymes : choisis un nom, puis « 🔤 Ce nom sur Géopatronyme (1891-1990) ↗ ». La carte des naissances par département s’ouvre dans ton navigateur ; l’app ne s’y connecte pas.
+Dans « Chercher sur internet » (fiche) : « Géopatronyme » ; ou dans Graphiques → Diagrammes → « ＋ Nouveau diagramme » → « Carte des patronymes (siècle par siècle) » : choisis un nom, puis « 🔤 Ce nom sur Géopatronyme (1891-1990) ↗ ». La carte des naissances par département s’ouvre dans ton navigateur ; l’app ne s’y connecte pas.
 
 ### Comment chercher dans les registres d’Europe (Matricula, Norvège, Suède, Danemark, Irlande, Bohême, Hongrie, JewishGen) et chez les huguenots ou les marins ?
 
@@ -4460,7 +4460,7 @@ Carte → case « 🧩 Mes territoires » → « gérer » (ou, dans le dessin v
 
 ### Comment poser des données ouvertes sur une carte ?
 
-Sur une carte des diagrammes (Graphiques → Cartes) : « ＋ Données » ; dans le dessin vectoriel : menu Plan → « ＋ Données ouvertes sur le plan (séismes, châteaux, lieux…)… ». Choisis une source (un jeu de données des Listes, tes territoires, les frontières des pays d’une année, les lieux de ta base, les séismes, les stations météo…), des filtres (texte, années, catégorie, autour d’un lieu, dans un territoire) et un style. La couche a sa ligne de légende et la mention de sa source, se garde avec le diagramme et part avec l’export.
+Sur une carte des diagrammes (Graphiques → Diagrammes → ＋ Nouveau diagramme → Cartes) : « ＋ Données » ; dans le dessin vectoriel : menu Plan → « ＋ Données ouvertes sur le plan (séismes, châteaux, lieux…)… ». Choisis une source (un jeu de données des Listes, tes territoires, les frontières des pays d’une année, les lieux de ta base, les séismes, les stations météo…), des filtres (texte, années, catégorie, autour d’un lieu, dans un territoire) et un style. La couche a sa ligne de légende et la mention de sa source, se garde avec le diagramme et part avec l’export.
 
 ### Comment ranger ou masquer les parties de la monographie de commune ?
 
@@ -5774,7 +5774,7 @@ Dans l’Atelier de transcription, « 🌐 Traduire » (à côté de « 📖 Aid
 
 ### Comment changer l’apparence d’un livret de famille ?
 
-Sur le livret : « 🎨 Apparence ». Modèles (livret bleu de 1877, vert de 1975, bordeaux, papier ancien, sobre), couleurs, polices des titres et du texte (« Voir toutes les polices de mon ordinateur » ajoute les tiennes), tailles, disposition, cadre, et l’ordre des parties. Une case en fait l’apparence de tous tes livrets.
+Sur le livret : « 🎨 Apparence ». Modèles (livret bleu de 1877, vert de 1975, bordeaux, papier ancien, sobre), couleurs, polices des titres et du texte (« 💻 Voir les polices de mon ordinateur » ajoute les tiennes), tailles, disposition, cadre, et l’ordre des parties. Une case en fait l’apparence de tous tes livrets.
 
 ### Comment mettre une image de couverture, des étiquettes, ou enregistrer l’apparence d’un livret de famille ?
 
@@ -5882,7 +5882,7 @@ Listes → Animaux de compagnie → « Type de base » : 👪 Famille, 🐾 Éle
 
 ### Comment avoir un onglet « Animaux » à part ?
 
-Réglages → Menus et colonne → Ordre du menu principal : coche « Animaux » (caché au départ). Alors « Personnes » ne liste que les personnes et « 🐾 Animaux » que les animaux, chacun avec sa dernière fiche ouverte. Sans cet onglet, dans la liste de gauche, un cadre « 🐾 Animaux » apparaît entre « Personnes » et « Signets » dès qu’il y a des animaux (et « Personnes » disparaît s’il n’y a que des animaux).
+Réglages → Menus et colonne → Ordre et noms du menu principal : coche « Animaux » (caché au départ). Alors « Personnes » ne liste que les personnes et « 🐾 Animaux » que les animaux, chacun avec sa dernière fiche ouverte. Sans cet onglet, dans la liste de gauche, un cadre « 🐾 Animaux » apparaît entre « Personnes » et « Signets » dès qu’il y a des animaux (et « Personnes » disparaît s’il n’y a que des animaux).
 
 ### Comment voir les animaux dans l’arbre de la famille ?
 
@@ -5970,7 +5970,7 @@ Outil Formes (S) → « Toutes les formes ▾ » : près de 800 formes rangées 
 
 ### Comment exporter, imprimer, importer un tableau ?
 
-En haut du tableau : « ⤓ Exporter » → image PNG ou JPG, PDF, Imprimer…, la sélection en PNG, ou « Fichier du tableau » (.lcnda-tableau.json). Pour le fichier, deux choix : « Léger, sans les photos » (petit, facile à envoyer, parfait dans la même base ; ailleurs les photos absentes deviennent des notes) ou « Complet, avec les photos » (plus lourd, mais complet partout : à l’import, les photos, sons et PDF absents sont ajoutés à la base). « ＋ Ajouter → Importer un tableau » rouvre ce fichier en nouveau tableau ; les associations sont gardées quand c’est la même base. Le zoom (le pourcentage) a un menu : ajuster à la sélection, adapter le contenu à la fenêtre, 50 / 100 / 200 %.
+En haut du tableau : « ⤓ Exporter » → image PNG ou JPG, PDF, Imprimer…, la sélection en PNG, ou « Fichier du tableau » (.lcnda-tableau.json). Pour le fichier, deux choix : « 💾 Fichier léger » (sans les photos, petit, facile à envoyer, parfait dans la même base ; ailleurs les photos absentes deviennent des notes) ou « 💾 Fichier complet » (avec les photos, plus lourd, mais complet partout : à l’import, les photos, sons et PDF absents sont ajoutés à la base). « ＋ Ajouter → Importer un tableau » rouvre ce fichier en nouveau tableau ; les associations sont gardées quand c’est la même base. Le zoom (le pourcentage) a un menu : ajuster à la sélection, adapter le contenu à la fenêtre, 50 / 100 / 200 %.
 
 ### Comment fusionner des cellules d’un tableur ?
 
@@ -6110,7 +6110,7 @@ Pour travailler sur une image, l’ordinateur la déplie en entier dans sa mémo
 
 ### Comment éclaircir ou retoucher une vieille photo ?
 
-Ouvre la photo, puis « 🎚️ Retoucher » : luminosité, contraste, ombres, couleurs, noir et blanc, sépia, négatif et une courbe comme dans Photoshop. « Remplacer la photo » garde toujours l’original (« Revenir à l’original ») ; « Enregistrer une copie » ajoute la version retouchée à côté.
+Ouvre la photo, puis « 🎚️ Retoucher » : luminosité, contraste, ombres, couleurs, noir et blanc, sépia, négatif et une courbe comme dans Photoshop. « Enregistrer et afficher cette version » garde toujours l’original (« 🕘 Versions… ») ; « Copie séparée » ajoute la version retouchée à côté.
 
 ### Comment demander un acte récent à la mairie ?
 
@@ -6848,7 +6848,7 @@ Réglages → « Montage, retouche, mise en page et son » : le panneau des rég
 
 ### À quoi sert l’onglet « Fiches » et comment l’afficher ?
 
-Une fiche est une page sur un sujet : « La Pologne avant les guerres napoléoniennes », un lieu, un métier, une coutume… L’onglet est caché au départ : Réglages → Menus et colonne → « Ordre du menu principal », coche « Fiches ». « ＋ Nouvelle fiche » : un titre, une icône, et un point de départ (Sujet d’histoire, Un lieu, Un métier ou une fiche vide).
+Une fiche est une page sur un sujet : « La Pologne avant les guerres napoléoniennes », un lieu, un métier, une coutume… L’onglet est caché au départ : Réglages → Menus et colonne → « Ordre et noms du menu principal », coche « Fiches ». « ＋ Nouvelle fiche » : un titre, une icône, et un point de départ (Sujet d’histoire, Un lieu, Un métier ou une fiche vide).
 
 ### Que peut-on mettre dans une fiche ?
 
@@ -7634,7 +7634,7 @@ Panneau de droite → Page (ou Fichier → « 📄 Format, marges et orientation
 
 ### Comment relire un texte à plusieurs : suivi des modifications et commentaires ?
 
-Outils → « ✍ Suivre les modifications » (⌥⌘T) : ce qui est ajouté s’écrit en vert souligné, ce qui est effacé reste barré en rouge, avec le nom de la personne (Réglages → « Mon nom »). Le panneau ✍ liste les changements : ✓ Accepter, ✗ Refuser, ou tout d’un coup. « Montrer les modifications » : tout, simple ou rien. Pour commenter : choisis un passage puis 💬 (⌥⌘M) ; on peut répondre, marquer « Résolu », supprimer (↶ Annuler juste après). Word et LibreOffice reprennent les modifications et les commentaires.
+Outils → « ✍ Suivre les modifications » (⌥⌘T) : ce qui est ajouté s’écrit en vert souligné, ce qui est effacé reste barré en rouge, avec le nom de la personne (Fichier → « ⚙️ Réglages du traitement de texte… » → « Mon nom »). Le panneau ✍ liste les changements : ✓ Accepter, ✗ Refuser, ou tout d’un coup. « Montrer les modifications » : tout, simple ou rien. Pour commenter : choisis un passage puis 💬 (⌥⌘M) ; on peut répondre, marquer « Résolu », supprimer (↶ Annuler juste après). Word et LibreOffice reprennent les modifications et les commentaires.
 
 ### Comment chercher et remplacer un mot dans un document ?
 
