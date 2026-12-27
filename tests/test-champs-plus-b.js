@@ -368,7 +368,9 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'v' => $stored, 
                 assert.match(txt, /Henri DURAND/); assert.match(txt, /Marie DURAND/); assert.match(txt, /Fiche confidentielle/); assert.ok(!/Rose/.test(txt), 'la fiche confidentielle pas nommée');
                 assert.match(txt, /la nièce/); assert.match(txt, /Province en 1789/);
                 const page = await q.content(), st = JSON.stringify(await q.evaluate(() => window.LCNDA_APP.state.currentPerson));
-                assert.ok(!/4417|claire\.valombre|Claire VALOMBRE|06 12 34|05 55 26/.test(page + st), '🔒 le contact jamais dans la page');
+                // « 4417 » tout seul (pas quatre chiffres au milieu d'une clé, d'un port ou d'une heure tirés au hasard) ; un rouge dit ce qu'il a trouvé, et où
+                const fuite = (page + st).match(/.{0,80}(?:(?<![0-9a-z])4417(?![0-9a-z])|Appeler VALOMBRE|claire\.valombre|Claire VALOMBRE|06 12 34|05 55 26).{0,60}/i);
+                assert.ok(!fuite, '🔒 le contact jamais dans la page : ' + (fuite && fuite[0]));
                 assert.ok(!await q.$(`${card()} [data-fx-private]`), 'pas même sa case');
                 assert.ok(!await q.$(`${card()} [data-h-cb-edit], ${card()} input, ${card()} textarea, ${card()} select`), 'rien à remplir');
                 await c2.close();

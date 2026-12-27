@@ -138,7 +138,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|\b1993\b/;
             await open('puzzle-departements'); const b0 = await body(); assert.match(b0, /Corrèze/); assert.match(b0, /Gers/);
             await p.evaluate(() => document.querySelector('[data-dp-hint]').click()); await sleep(150); assert.match(await p.$eval('[data-dp-score]', e => e.textContent), /^1 /);
             const csv = String(await download('CSV', /departements-famille\.csv/)); assert.match(csv, /Corrèze/);
-            await open('quiz-gentiles'); const g = await body(); assert.match(g, /habitants de .+ \?/); assert.ok(await p.$('a[href*="wikidata.org"]'), 'la source ↗');
+            await open('quiz-gentiles'); const g = await body(); assert.match(g, /habitants (?:de |d’).+ \?/); /* « d’Ussel » quand la commune tirée au sort commence par une voyelle */ assert.ok(await p.$('a[href*="wikidata.org"]'), 'la source ↗');
             if (await p.$('[data-gt-c]')) { await p.click('[data-gt-c]'); assert.ok(await p.$('[data-gt-why]')); }
             const api = await p.evaluate(() => window.LCNDA_APP.api('tresor25', {what: 'places'})); assert.ok(api.rows.some(r => r.dep === '19' && r.dep_name), 'le département de Treignac'); assert.ok(api.near.length >= 1, 'des gentilés des mêmes départements');
         });
