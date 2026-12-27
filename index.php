@@ -1438,7 +1438,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=23" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=865" defer></script>
+<script src="assets/js/app.js?v=866" defer></script>
 <script src="assets/js/app-media-limits.js?v=4" defer></script>
 <script src="assets/js/app-heic.js?v=1" defer></script>
 <script src="assets/js/app-originaux.js?v=1" defer></script>
@@ -1556,7 +1556,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-portraits.js?v=6" defer></script>
 <script src="assets/js/app-colonne.js?v=16" defer></script>
 <script src="assets/js/app-tips.js?v=5" defer></script>
-<script src="assets/js/app-actions.js?v=23" defer></script>
+<script src="assets/js/app-actions.js?v=24" defer></script>
 <script src="assets/js/app-editeurs.js?v=7" defer></script>
 <script src="assets/js/app-versions.js?v=7" defer></script>
 <script src="assets/js/app-formats.js?v=2" defer></script>
@@ -1697,7 +1697,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-menu-cache.js?v=1" defer></script><!-- 👁 Affichage de la barre de menu : toujours visible, se cache toute seule (comme le dock d’un Mac), se cache quand on fait défiler -->
 <script src="assets/js/app-onglets-listes.js?v=1" defer></script><!-- 📚 🏘️ 📑 🗓 📜 onglets du haut, cachés au départ : le même écran que Listes (Recueils, Fiche d’un village, Dépouillements, Mon agenda, Calendrier de la famille) -->
 <script src="assets/js/heritage-suggestions.js?v=7" defer></script>
-<script src="assets/js/heritage-employers.js?v=14" defer></script>
+<script src="assets/js/heritage-employers.js?v=15" defer></script>
 <script src="assets/js/heritage-book.js?v=15" defer></script>
 <script src="assets/js/heritage-layout-facts.js?v=5" defer></script>
 <script src="assets/js/heritage-qr.js?v=2" defer></script>

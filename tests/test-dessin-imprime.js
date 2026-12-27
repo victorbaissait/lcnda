@@ -3,6 +3,8 @@
  * Avant, la couleur et l'épaisseur des traits droits, la police et le fond restaient à l'écran : la feuille sortait en traits noirs sur du blanc, et la case « Sans le fond » n'était jamais proposée.
  *  - les traits, la police et le fond de la copie sont ceux de l'écran ; un fond garde une marge autour des cases ;
  *  - « Sans le fond (moins d'encre) » : du blanc, les traits restent ; le dessin de départ, sans fond : pas de case, pas de marge.
+ *  - la couleur d'accent, celles des hommes et des femmes et la police choisies partent aussi, sur un graphique comme sur une fiche (un éventail en couleurs sortait en blanc) ;
+ *    en thème sombre, la feuille reste claire.
  *   node tests/test-dessin-imprime.js */
 'use strict';
 const assert = require('assert'), R = require('./robot-maladroit.js');
@@ -59,6 +61,17 @@ const lire = () => {
         });
         await t('un fond du catalogue part aussi', async () => { await fermer(); await dessin({...choisi, bg: {kind: 'fond:kraft'}}); await montrer('ancestors'); assert.equal((await p.evaluate(lire)).motif, 'url("dat'); await apercu(imprimer); assert.equal((await feuille()).motif, 'url("dat'); await sansFond(); assert.equal((await feuille()).motif, 'none'); });
         await t('le dessin de départ : pas de case, pas de marge en plus', async () => { await fermer(); await dessin(null); await montrer('ancestors'); await apercu(imprimer); assert.ok(!(await cases()).some(x => /Sans le fond/.test(x))); assert.equal((await feuille()).bord, '0px'); });
+        const couleurs = async sombre => { await fermer(); await p.evaluate(s => { localStorage.setItem('genealogie-gender-colors', JSON.stringify({male: {bg: '#cfe8ff', text: '#102040'}, female: {bg: '#ffd9ec', text: '#401028'}})); localStorage.setItem('genealogie-design', JSON.stringify({...LCNDA_APP.readDesignSettings(), preset: s ? 'dark' : 'default', ...(s ? {} : {blue: '#8a2be2'}), fontFamily: 'times'})); }, sombre); await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf); await B.quiet(400, 4000); };
+        const vues = () => { const t = {}; document.querySelectorAll('.fan-chart-radial *').forEach(e => { const c = getComputedStyle(e).fill; t[c] = (t[c] || 0) + 1; }); const h = getComputedStyle(document.documentElement); return {hommes: t['rgb(207, 232, 255)'] || 0, femmes: t['rgb(255, 217, 236)'] || 0, accent: h.getPropertyValue('--blue').trim(), police: h.getPropertyValue('--font-family').trim().slice(0, 17), papier: getComputedStyle(document.body).backgroundColor}; };
+        await t('un éventail garde les couleurs des hommes et des femmes, l\'accent et la police', async () => {
+            await couleurs(false); await p.evaluate(q => { Object.assign(LCNDA_APP.state, {currentPersonId: q, graphMode: 'fan', graphTab: 'types', graphDepth: 4, graphZoom: 1}); LCNDA_APP.setModule('graphiques'); }, jean); await p.waitForSelector('.fan-chart-radial svg'); await B.quiet(700, 5000);
+            const e = await p.evaluate(vues); assert.ok(e.hommes > 4 && e.femmes > 4, JSON.stringify(e)); await apercu(imprimer); const f = await feuille(vues); for (const k of ['hommes', 'femmes', 'accent', 'police']) assert.equal(f[k], e[k], k); assert.equal(f.accent, '#8a2be2');
+        });
+        await t('une fiche imprimée garde l\'accent et la police', async () => { await fermer(); await p.evaluate(q => LCNDA_APP.openPersonById(q), jean); await p.waitForSelector('#workspace [data-pblock="identity"]'); await B.quiet(700, 6000); await apercu(() => p.evaluate(() => { LCNDA_UI.printPage('Fiche'); })); const f = await feuille(vues); assert.equal(f.accent, '#8a2be2'); assert.match(f.police, /Times New Roman/); });
+        await t('en thème sombre : la feuille reste claire, les couleurs choisies restent', async () => {
+            await couleurs(true); await p.evaluate(q => { Object.assign(LCNDA_APP.state, {currentPersonId: q, graphMode: 'fan', graphTab: 'types', graphDepth: 4, graphZoom: 1}); LCNDA_APP.setModule('graphiques'); }, jean); await p.waitForSelector('.fan-chart-radial svg'); await B.quiet(700, 5000); await apercu(imprimer);
+            const f = await feuille(vues); assert.ok(f.hommes > 4 && f.femmes > 4, JSON.stringify(f)); assert.equal(f.papier, 'rgb(255, 255, 255)'); assert.equal(f.accent, '#0066cc');
+        });
         await t('aucune erreur', () => assert.deepEqual(B.take().filter(x => !/Blocked script execution in 'about:srcdoc'/.test(x)), []));
     } finally { await B.stop(); }
     console.log(rates ? `✗ ${rates} en échec` : 'Tout est bon.'); process.exit(rates ? 1 : 0);

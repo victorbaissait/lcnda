@@ -190,6 +190,13 @@
         [...document.styleSheets].forEach(sh => { try { if (sh.media?.mediaText && !/all|screen|print/.test(sh.media.mediaText)) return; walk(sh.cssRules); } catch (_) {} });
         return out.join('\n');
     }
+    /** 🎨 ce qui a été choisi (couleur d'accent, police, hommes et femmes, badges…) est posé sur <html>, pas dans les feuilles de style : une copie de l'écran le reçoit par ces lignes.
+     *  Le papier et le fond des cadres restent clairs ; en thème sombre, le bleu du thème reste à l'écran. */
+    UI.choixCss = () => {
+        const r = document.documentElement, sombre = r.dataset.theme === 'dark';
+        const v = [...r.style].filter(n => n.startsWith('--') && !/^--(bg|paper|card-bg|card-head-bg)$/.test(n) && !(sombre && /^--(on-)?blue$/.test(n))).map(n => `${n}:${r.style.getPropertyValue(n)}`);
+        return v.length ? `:root:root{${v.join(';')}}` : '';
+    };
     /** l'écran affiché, copié pour l'aperçu (sans fenêtres, scripts ni bulles ; les dessins <canvas> deviennent des images) */
     function pageSnapshot(bodyClass = '', element = null, title = '') {
         const root = (typeof element === 'string' ? document.querySelector(element) : element) || document.querySelector('#workspace') || document.body;
@@ -200,7 +207,7 @@
         body.querySelectorAll('[onerror], [onload], [onclick]').forEach(el => ['onerror', 'onload', 'onclick'].forEach(n => el.removeAttribute(n))); // « onerror=… » d'une image : bloqué (et signalé en rouge dans la console) dans l'aperçu sans script
         const links = [...document.querySelectorAll('link[rel="stylesheet"], style')].filter(l => !l.media || l.media !== 'not all').map(l => l.outerHTML).join('');
         const html = document.documentElement, cls = [...html.classList].join(' ');
-        return `<!doctype html><html lang="fr" class="${esc(cls)}" data-theme="light"><head><meta charset="utf-8"><title>${esc(title || document.title)}</title><base href="${esc(location.href)}">${links}<style>${printRules()}</style></head><body class="${esc(document.body.className)} ${esc(bodyClass)} k-print-doc">${root === document.body ? body.innerHTML : body.outerHTML}</body></html>`;
+        return `<!doctype html><html lang="fr" class="${esc(cls)}" data-theme="light"><head><meta charset="utf-8"><title>${esc(title || document.title)}</title><base href="${esc(location.href)}">${links}<style>${UI.choixCss()}\n${printRules()}</style></head><body class="${esc(document.body.className)} ${esc(bodyClass)} k-print-doc">${root === document.body ? body.innerHTML : body.outerHTML}</body></html>`;
     }
     /** 📐 un format libre (« ✎ Autre format… », liste commune app-formats.js) : [largeur, hauteur] en mm, en portrait */
     const paperMm = o => (o.paper === 'custom' && Array.isArray(o.size) ? [Math.min(...o.size), Math.max(...o.size)] : PAPER[o.paper] || PAPER.A4);

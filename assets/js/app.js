@@ -2275,6 +2275,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         Array.from(document.styleSheets).forEach(sheet=>{
             try{css.push(Array.from(sheet.cssRules).map(rule=>rule.cssText).join('\n'));}catch(_){}
         });
+        // la couleur d'accent, celles des hommes et des femmes… : choisies, posées sur la page ; sans ces lignes un éventail en couleurs sortait en blanc
+        const choix=window.LCNDA_UI?.choixCss?.()||'';if(document.documentElement.hasAttribute('data-genre-perso'))css.forEach((x,i)=>{css[i]=x.replaceAll(':root[data-genre-perso]',':root');});css.push(choix);
         // la police choisie est posée par l'app sur la page : le fichier la reçoit ici (et un dessin SVG n'a pas de <body> : sans son cadre, tout partirait en « Times »)
         const corps=getComputedStyle(document.body);css.push(`:root{font-size:${getComputedStyle(document.documentElement).fontSize}}`);/* la taille du texte choisie : les cases gardent la place qu'elles ont à l'écran */css.push(`body,.graph-export-snapshot{font-family:${corps.fontFamily};font-size:${corps.fontSize};line-height:${corps.lineHeight};color:#000}`);
         css.push('body{margin:0;background:#fff;color:#000}.no-export,.graph-export-toolbar,.stats-year-filter{display:none!important}.stats-stage,.tree-stage{height:auto!important;overflow:visible!important}.tree-scale-content{position:relative!important;left:0!important;top:0!important;transform:none!important}.tree,.special-diagram,.distribution-diagram{margin:0 auto}');
