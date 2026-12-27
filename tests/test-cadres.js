@@ -259,6 +259,8 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
     const closeAll = () => p.evaluate(() => { window.LCNDA_EXT.cadres?.close(); document.querySelectorAll('.ui-actmenu').forEach(x => x.remove()); document.querySelectorAll('dialog[open]').forEach(d => { d.dataset.ownClose = '1'; delete d.dataset.dirty; d.close(); }); });
     const reload = async () => { await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.cadres && window.LCNDA_SECTIONS, null, {timeout: 60000}); await sleep(400); };
     const style = sel => p.evaluate(s => { const el = document.querySelector(s); if (!el) return null; const c = getComputedStyle(el); return {w: c.borderTopWidth, c: c.borderTopColor, r: c.borderTopLeftRadius, s: c.borderTopStyle, sh: c.boxShadow}; }, sel);
+    // lu d'un seul coup : une page redessinée entre « trouver les cadres » et « les mesurer » donnerait des mesures vides
+    const bords = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(el => getComputedStyle(el).borderTopWidth), sel);
     const RED = 'rgb(208, 24, 47)';
     /** le panneau ouvert : 5 px, rouge, coins 12 px */
     const setRed = async () => {
@@ -444,7 +446,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
         await t('🏠 Tableau de bord : tous les widgets de la page ; valeur malveillante ; consultation sans outils', async () => {
             const W = `#workspace [data-dashboard-widget="${wid}"]`;
             await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre de tous les widgets")'); await setRed(); await closePop();
-            const all = await p.$$eval('#workspace .dashboard-widget', els => els.map(el => getComputedStyle(el).borderTopWidth));
+            const all = await bords('#workspace .dashboard-widget');
             assert.ok(all.length > 1 && all.every(w => w === '5px'), all.join(','));
             await clickUndo(); await settle(W, dbase); notRed(await style(W), dbase, '↶ tous');
             await p.evaluate(([i, e]) => { const A = window.LCNDA_APP, s = A.dashboardBlockSettings(); s.widgets.find(w => w.id === i).config.cadre = {bc: e, bw: 6}; window.LCNDA_APP.saveDashboardBlockSettings ? window.LCNDA_APP.saveDashboardBlockSettings(s) : null; }, [wid, EVIL]);
@@ -474,7 +476,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             await p.click(`${W} [data-atw-cadre]`); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
             notRed(await style(W), abase, '« Comme avant »'); assert.strictEqual(await saved(), undefined);
             await p.click('.h-atw-box [data-atw-cadreall]'); await setRed(); await closePop();
-            const all = await p.$$eval('.h-atw-box [data-atw]', els => els.map(el => getComputedStyle(el).borderTopWidth));
+            const all = await bords('.h-atw-box [data-atw]');
             assert.ok(all.every(w => w === '5px'), all.join(','));
             await clickUndo();
             await p.evaluate(([x, e]) => { const all = JSON.parse(localStorage.getItem('genealogie-atelier-widgets')); all[x][0].cadre = {bc: e, bw: 3}; localStorage.setItem('genealogie-atelier-widgets', JSON.stringify(all)); }, [String(pid), EVIL]);
@@ -524,7 +526,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             assert.ok(!/"rouge"/.test(await p.evaluate(() => localStorage.getItem('genealogie-dashboard-blocks') || '')), 'pas dans le tableau de bord');
             await clickUndo(); await settle(W, sbase); notRed(await style(W), sbase, '↶'); assert.strictEqual(await cfg(), undefined);
             await menu('Cadre de tous les widgets de la page'); await setRed(); await closePop();
-            const all = await p.$$eval('#workspace .sv-page .dashboard-widget', els => els.map(el => getComputedStyle(el).borderTopWidth));
+            const all = await bords('#workspace .sv-page .dashboard-widget');
             assert.ok(all.length > 1 && all.every(w => w === '5px'), all.join(','));
             await clickUndo(); await settle(W, sbase); notRed(await style(W), sbase, '↶ tous');
             assert.ok(await p.$('#workspace [data-dash-cadreall]'), '« 🖌 Cadre de tous les widgets… » dans le ⋯ de la page');
@@ -556,7 +558,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             assert.deepStrictEqual((await vs())?.church, {bw: 5, bc: 'rouge', br: 12}, '« Organiser la fiche » garde les cadres');
             await reload(); await openV(); isRed(await style(V), 'après rechargement');
             await p.evaluate(() => document.querySelector('#workspace [data-h-village-cadreall]').click()); await setRed(); await closePop(); // (dans le ⋯ de l'en-tête)
-            const ws = await p.$$eval('#workspace .h-village-flow > [data-vsec]:not([hidden])', els => els.map(e => getComputedStyle(e).borderTopWidth));
+            const ws = await bords('#workspace .h-village-flow > [data-vsec]:not([hidden])');
             assert.ok(ws.length > 3 && ws.every(w => w === '5px'), ws.join(',')); assert.deepStrictEqual((await vs())?.__all, {bw: 5, bc: 'rouge', br: 12});
             await clickUndo(); notRed(await style(J2), jbase, '↶ toutes les parties');
             await p.evaluate(([k, e]) => { const v = JSON.parse(localStorage.getItem(k) || '{}'); v.cadres = {church: {bc: e, bw: 4}, 'x;y': {bw: 2}}; localStorage.setItem(k, JSON.stringify(v)); }, [VK, EVIL]);
@@ -586,7 +588,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             await clickUndo(); await sleep(500); notRed(await style(S), abase, '↶'); assert.strictEqual((await boot(2)).settings.global.page.cadres, undefined);
             await p.click('dialog[open] [data-ar-cmd="organize"]'); await p.waitForSelector('dialog[open] [data-ar-panel] [data-o-cadreall]');
             await p.click('dialog[open] [data-ar-panel] [data-o-cadreall]'); await setRed(); await closePop(); await sleep(800);
-            const ws = await p.$$eval('dialog[open] .ar-blocks > .ar-blk[data-sec]', els => els.map(e => getComputedStyle(e).borderTopWidth));
+            const ws = await bords('dialog[open] .ar-blocks > .ar-blk[data-sec]');
             assert.ok(ws.length > 1 && ws.every(w => w === '5px'), ws.join(',')); assert.deepStrictEqual((await boot(2)).settings.global.page.cadres, {__all: {bw: 5, bc: 'rouge', br: 12}});
             await clickUndo(); await sleep(500);
             await post('art_write', {op: 'save_settings', key: 'global', data: {page: {cadres: {[k]: {bc: EVIL, bw: 3}, 'bad key;': {bw: 2}}}}});
@@ -689,7 +691,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             await clickUndo(); await sleep(500); notRed(await style(H), hb, '↶');
             await p.click(`${G} > [data-cadre-block]`); await p.waitForSelector('.cadre-pop');
             await p.fill('.cadre-pop [data-cadre-num="bw"]', '3'); await p.$eval('.cadre-pop [data-cadre-num="bw"]', el => el.dispatchEvent(new Event('change', {bubbles: true}))); await closePop(); await sleep(500);
-            const gs = await p.$$eval(G, els => els.map(e => getComputedStyle(e).borderTopWidth)); assert.ok(gs.length > 1 && gs.every(w => w === '3px'), 'tous les groupes : ' + gs.join(','));
+            const gs = await bords(G); assert.ok(gs.length > 1 && gs.every(w => w === '3px'), 'tous les groupes : ' + gs.join(','));
             await p.click('[data-rt-cadreall]'); await setRed(); await closePop(); await sleep(500);
             isRed(await style(H), 'tous les blocs'); assert.strictEqual((await style(G)).w, '3px', 'un bloc garde le sien');
             let printed = '';

@@ -32,6 +32,8 @@ function page(app = {}, more = {}) {
     ctx.globalThis = ctx;
     /** dessine un widget du tableau de bord et rend ce qu'il montre */
     const widget = async (w, config = {}) => { const id = /id="([^"]+)"/.exec(w.render(0, {config}, 1))[1]; for (let i = 0; i < 50 && !boxes[id].innerHTML; i++) await new Promise(r => setTimeout(r, 1)); return boxes[id].innerHTML; };
+    // dans un navigateur, « window » et « globalThis » sont la même chose : l'app lit la langue par l'un ou par l'autre
+    if (win.LCNDA_I18N) ctx.LCNDA_I18N = win.LCNDA_I18N;
     return {win, document, widget, load: (...files) => { files.forEach(f => vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), ctx, {filename: f})); return win; }};
 }
 
