@@ -141,15 +141,15 @@
         const w = h('span', 'ui-search');
         if (sizing) {
             const cs = getComputedStyle(inp), par = inp.parentElement, pcs = par ? getComputedStyle(par) : null;
-            const flexPar = pcs && /flex/.test(pcs.display), gridPar = pcs && /grid/.test(pcs.display);
+            const flexPar = pcs && /flex/.test(pcs.display), gridPar = pcs && /grid/.test(pcs.display), colonne = flexPar && /column/.test(pcs.flexDirection); // dans une colonne, « flex » règle la hauteur
             const pw = par ? par.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) : 0;
             const ws = w.style;
             if (par?.matches('.search-row')) ws.flex = '1 1 auto';
             else if (inp.style.width) { ws.width = inp.style.width; inp.style.removeProperty('width'); }
-            else if (flexPar && parseFloat(cs.flexGrow) > 0) ws.flex = cs.flex;
+            else if (flexPar && !colonne && parseFloat(cs.flexGrow) > 0) ws.flex = cs.flex;
             else if (gridPar || inp.offsetWidth >= pw - 4) ws.width = '100%';
             else ws.width = `${inp.offsetWidth}px`;
-            if (flexPar && !ws.flex) ws.flex = `0 1 ${ws.width || 'auto'}`;
+            if (flexPar && !ws.flex) ws.flex = colonne ? 'none' : `0 1 ${ws.width || 'auto'}`;
             if (cs.maxWidth !== 'none') ws.maxWidth = cs.maxWidth;
             if (parseFloat(cs.minWidth) > 0) ws.minWidth = cs.minWidth;
             ['marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'alignSelf', 'gridColumnStart', 'gridColumnEnd', 'gridRowStart', 'gridRowEnd'].forEach(k => { const v = cs[k]; if (v && v !== 'auto' && v !== '0px' && v !== 'normal') ws[k] = v; });

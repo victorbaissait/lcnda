@@ -84,6 +84,8 @@
     const TEXT_RX = new RegExp(`(${GLYPH})(?:\\s?(?:/|ou)\\s?(${PCK}))?|(${PCK})\\s?(?:/|ou)\\s?(${GLYPH})|(${PCFULL})`, 'gu');
     /** un texte → HTML avec les raccourcis en petites touches (le reste échappé) */
     function textHtml(s) {
+        // « ⇧ Maj », « ⌥ Alt » : la touche et son nom, une seule fois
+        s = String(s ?? '').replace(/([⇧⌥⌃⌘])[ \u00a0](\p{L}+)/gu, (m, g, mot) => (MOD_WORD[mot.toLowerCase()] === MOD_WORD[g] || mot === SHOW[MOD_WORD[g]] ? g : m));
         s = String(s ?? ''); let out = '', last = 0;
         s.replace(TEXT_RX, (m, g1, p1, p2, g2, p3, at) => {
             const mac = g1 || g2 || p3, pc = p1 || p2 || p3, pick = IS_MAC ? mac : (pc || mac);

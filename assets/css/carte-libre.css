@@ -111,7 +111,7 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 @media (max-width: 1100px) {
     .cl-body { grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto; overflow: auto; }
     .cl-style { grid-column: 1 / -1; border-left: 0; border-top: var(--line, 2px solid #080808); overflow: visible; }
-    .cl-canvas, .cl-layers { overflow: visible; }
+    .cl-canvas, .cl-layers { overflow: visible; min-height: auto; } /* auto : la rangée grandit avec la carte, qui ne passe pas sur le style */
 }
 /* téléphone : une seule colonne (carte, calques, style), ▲▼ à la place du glisser */
 @media (max-width: 720px) {

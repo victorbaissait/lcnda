@@ -133,7 +133,7 @@ dialog.modal.sw-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .sw-mini i:nth-of-type(2) { display: block; height: 5px; margin: 3px 8px; width: 70%; background: var(--c); opacity: .6; border-radius: 3px; }
 .sw-mini i:nth-of-type(3) { display: block; height: 5px; margin: 3px 8px; width: 50%; background: #9aa0a6; opacity: .4; border-radius: 3px; }
 /* 🪟 widgets sur le bureau (heritage-desk-widgets.js) */
-.dw-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.dw-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.75rem), 1fr)); gap: 10px; }
 .dw-kind { border: 2px solid var(--line, #d9dce2); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: var(--card-bg, #fff); }
 .dw-kind.is-open { border-color: var(--blue-bright, #055dff); }
 .dw-kind h4 { margin: 0; font-size: 15px; }

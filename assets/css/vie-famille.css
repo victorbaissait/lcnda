@@ -23,6 +23,7 @@
 .vf-form { display: grid; gap: 8px; }
 .vf-form label, .vf-q { display: grid; gap: 3px; font-weight: 600; }
 .vf-form textarea, .vf-q textarea, .vf-sec textarea { width: 100%; font: inherit; box-sizing: border-box; }
+.vf-form label:has(> input:not([type=checkbox], [type=radio]), > select) { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .vf-sec input:not([type=checkbox]):not([type=radio]), .vf-sec select { max-width: 100%; box-sizing: border-box; }
 .vf-2 { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
 .vf-3 { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr)); margin: 4px 0; }

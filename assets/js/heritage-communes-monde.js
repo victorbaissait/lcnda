@@ -69,7 +69,7 @@
     const QUAL = {complet: ['✅', 'complet', 'le niveau local (communes ou équivalent), sur tout le pays'], partiel: ['◐', 'partiel', 'le niveau local, mais pas sur tout le pays'],
         approximatif: ['≈', 'approximatif', 'seulement un niveau plus large (districts, cantons…) : un lieu tombe dans la bonne zone, pas dans sa commune']};
     const qualHtml = e => { const q = QUAL[e?.q] || null; if (!q) return ''; return `<span class="cmw-q cmw-q-${esc(e.q)}" title="${esc(T(q[2]))}${e.qn ? ' — ' + esc(e.qn) : ''}">${q[0]} ${esc(T(q[1]))}</span>`; };
-    const srcLink = e => { const u = /^https:\/\//.test(e?.url || '') ? e.url : ''; const t = [e?.source, e?.licence].filter(Boolean).join(' · '); return t ? (u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>` : esc(t)) : ''; };
+    const srcLink = e => { const u = /^https:\/\//.test(e?.url || '') ? e.url : ''; const t = [e?.source?.replace(/\b\d{4}-\d\d-\d\d\b/g, d => window.LCNDA_I18N?.fmtDate(d) || d), e?.licence].filter(Boolean).join(' · '); return t ? (u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>` : esc(t)) : ''; };
 
     /* ─────────── ce qui est installé (lu sur l'ordinateur : gp_status) ─────────── */
     let installed = new Set(), parts = new Map(); // parts : pays découpé → les régions installées

@@ -138,13 +138,28 @@ const t = async (name, fn) => { if (process.env.SEUL && !new RegExp(process.env.
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
             await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(3000);
             await p.evaluate(() => { const L = [...document.querySelectorAll('#workspace [data-pblock]')].filter(e => !e.hidden && e.getBoundingClientRect().height > 40); L[Math.floor(L.length * .5)].scrollIntoView({block: 'center'}); }); await sleep(1500);
-            await p.evaluate(() => { document.querySelector('#workspace .person-page').dataset.avant = '1'; window.LCNDA_EXT.refreshView(); });
-            await p.waitForFunction(() => document.querySelector('#workspace .person-page:not([data-avant]) [data-pblock]')); await sleep(1600);
+            const lus = await p.evaluate(() => { const W = document.querySelector('#workspace .person-page'), k = [...W.querySelectorAll('[data-pblock]')].filter(x => { const r = x.getBoundingClientRect(); return r.height > 40 && r.bottom > 130 && r.top < innerHeight; }).map(x => x.dataset.pblock); W.dataset.avant = '1'; window.LCNDA_EXT.refreshView(); return k; });
+            // (un bloc qui attend sa réponse est caché : on attend le retour de ceux qu'on avait sous les yeux, sinon on suivrait un bloc de passage)
+            await p.waitForFunction(k => { const W = document.querySelector('#workspace .person-page:not([data-avant])'); return W && k.every(x => W.querySelector(`[data-pblock="${CSS.escape(x)}"]`)?.offsetHeight > 40); }, lus, {timeout: 20000}); await sleep(1600);
             const [a, b] = await p.evaluate(async () => { // deux images après l'arrivée du bandeau, pas une de plus : l'œil ne doit rien voir bouger
                 const image = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))), W = document.querySelector('#workspace .person-page');
                 const e = [...W.querySelectorAll('[data-pblock]:not(.is-lazy)')].find(x => { const r = x.getBoundingClientRect(); return r.height > 40 && r.top > 130 && r.top < innerHeight - 40; }) || [...W.querySelectorAll('[data-pblock]')].find(x => { const r = x.getBoundingClientRect(); return r.height > 40 && r.bottom > 200 && r.top < innerHeight; });
                 [...W.querySelectorAll('[data-pblock]')].filter(x => x.getBoundingClientRect().height > 90).at(-1).style.display = 'none'; // (la fiche est alors plus courte que la hauteur gardée, comme pendant qu'elle se remplit)
                 await image(); const y0 = e.getBoundingClientRect().top, d = document.createElement('div'); d.style.cssText = 'height:64px'; W.prepend(d); await image(); await image(); return [y0, e.getBoundingClientRect().top].map(Math.round); });
+            assert.ok(Math.abs(a - b) <= 4, `le bloc lu a bougé : ${a} → ${b} px`);
+        });
+        await t('après un enregistrement, si le bloc du haut de l’écran n’est plus là, celui qu’on lit dessous ne bouge pas', async () => {
+            await p.setViewportSize({width: 1440, height: 900}); await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(3000);
+            const [haut, lu] = await p.evaluate(async () => { // le début d'une rangée de blocs un peu sous le haut de l'écran : la rangée d'avant ne montre plus que son bas
+                const W = document.querySelector('#workspace .person-page'), tous = () => [...W.querySelectorAll('[data-pblock]')].filter(x => x.offsetHeight > 40), r = x => x.getBoundingClientRect(), h = r(document.querySelector('.topbar')).bottom, sc = document.querySelector('#workspace');
+                const x = tous().find((x, k, l) => k > 6 && !l.slice(0, k).some(y => r(y).bottom > r(x).top + 1));
+                for (let i = 0; i < 8; i++) { sc.scrollTop += r(x).top - h - 150; await new Promise(ok => setTimeout(ok, 500)); } // (il se remplit : on y revient)
+                const k = tous().filter(y => r(y).bottom > h + 4 && r(y).top < r(x).top - 4).map(y => y.dataset.pblock); W.dataset.avant = '1'; window.LCNDA_EXT.refreshView(); return [k, x.dataset.pblock]; });
+            assert.ok(haut.length, 'un bloc commencé plus haut que l’écran');
+            await p.waitForFunction(k => { const W = document.querySelector('#workspace .person-page:not([data-avant])'); return W && k.every(x => W.querySelector(`[data-pblock="${CSS.escape(x)}"]`)?.offsetHeight > 40); }, [...haut, lu], {timeout: 20000}); await sleep(700);
+            const [a, b] = await p.evaluate(async ([haut, lu]) => { const bloc = k => document.querySelector(`#workspace .person-page [data-pblock="${CSS.escape(k)}"]`), y = bloc(lu).getBoundingClientRect().top; haut.forEach(k => { bloc(k).style.display = 'none'; }); for (let i = 0; i < 4; i++) await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); return [y, bloc(lu).getBoundingClientRect().top].map(Math.round); }, [haut, lu]);
             assert.ok(Math.abs(a - b) <= 4, `le bloc lu a bougé : ${a} → ${b} px`);
         });
         for (const [w, h, nom] of [[1440, 900, 'ordinateur'], [390, 800, 'téléphone']]) await t(`une fiche devenue plus courte après un enregistrement ne laisse pas de vide sous les yeux (${nom})`, async () => {
@@ -168,6 +183,7 @@ const t = async (name, fn) => { if (process.env.SEUL && !new RegExp(process.env.
             await p.waitForFunction(() => document.querySelector('#workspace .person-page:not([data-avant]) [data-pblock]')); await sleep(300);
             await p.mouse.move(w / 2, h / 2); await p.mouse.wheel(0, 90); await sleep(3500); // (défiler relâche « on reste devant le bloc » ; les autres blocs ont fini d'arriver)
             const lu = () => p.evaluate(() => { const e = document.querySelector('[data-lu]') || [...document.querySelectorAll('#workspace [data-pblock]:not(.is-lazy)')].find(x => { const r = x.getBoundingClientRect(); return r.height > 40 && r.top > 130 && r.top < innerHeight - 40; }); if (!e) return null; e.dataset.lu = '1'; return Math.round(e.getBoundingClientRect().top); });
+            for (let i = 0; i < 10 && await lu() === null; i++) { await p.mouse.wheel(0, 200); await sleep(900); } // (un bloc plus haut que le téléphone le remplit : on descend jusqu'au début du suivant)
             const avant = await lu(); assert.ok(avant !== null, 'un bloc commence à l’écran');
             await p.evaluate(() => { const d = document.createElement('div'); d.style.height = '700px'; document.querySelector('#workspace [data-pblock="identity"]').append(d); }); await sleep(500);
             const apres = await lu(); assert.ok(Math.abs(apres - avant) <= 4, `le bloc lu a bougé : ${avant} → ${apres} px`);

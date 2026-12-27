@@ -249,14 +249,15 @@
         return id && id !== 'Lettre' ? {paper: id, orientation} : {paper: 'custom', orientation, size: [lo, hi]};
     };
     /** L1 — des feuilles prêtes à imprimer : pages [{html, w, h, fit: {html, w, h}, pad, cls}] (w, h en mm ; sans : la feuille
-     *  choisie, choix.pageMm). fit : un contenu de taille connue (en px) réduit pour tenir dans la feuille, centré. */
+     *  choisie, choix.pageMm). fit : un contenu de taille connue (en px) réduit pour tenir dans la feuille, centré ;
+     *  un petit contenu est agrandi, {max} fois au plus. */
     UI.printSheets = ({title = '', css = '', head = '', pages = [], choix = {}, pad = 0, lang = 'fr'} = {}) => {
         const [W0, H0] = choix.pageMm || [210, 297], sizes = [], r1 = v => Math.round(v * 100) / 100;
         const sheet = p => {
             const w = r1(p.w || W0), h = r1(p.h || H0), pd = p.pad ?? pad; let cls = '';
             if (p.w || p.h) { let k = sizes.findIndex(z => z[0] === w && z[1] === h); if (k < 0) { sizes.push([w, h]); k = sizes.length - 1; } cls = ` k-sz${k}`; }
             let inner = p.html || '';
-            if (p.fit) { const aw = (w - 2 * pd) * MM, ah = (h - 2 * pd) * MM - (p.fitLess || 0), k = Math.max(0.01, Math.min(aw / p.fit.w, ah / p.fit.h));
+            if (p.fit) { const aw = (w - 2 * pd) * MM, ah = (h - 2 * pd) * MM - (p.fitLess || 0), k = Math.max(0.01, Math.min(aw / p.fit.w, ah / p.fit.h, p.fit.max || Infinity));
                 inner = `<div class="k-fit" style="width:${r1(p.fit.w * k)}px;height:${r1(p.fit.h * k)}px"><div style="width:${p.fit.w}px;height:${p.fit.h}px;transform:scale(${r1(k * 1e4) / 1e4});transform-origin:0 0">${p.fit.html}</div></div>${inner}`; }
             return `<section class="k-sheet${cls}${p.cls ? ' ' + esc(p.cls) : ''}" data-k-page style="width:${w}mm;height:${r1(h - 0.3)}mm;padding:${pd}mm">${inner}</section>`;
         };
@@ -405,7 +406,7 @@
         };
         const checkPick = () => { const inp = $('[data-k-pick]'), m = pickProblem(); if (m && pg.pick.trim()) UI.fieldError?.(inp, m); else UI.clearFieldError?.(inp); return m; };
         const copiesProblem = v => (v > MAXCOPIES ? `${MAXCOPIES} exemplaires au plus.` : v < 1 ? 'Un exemplaire au moins.' : '');
-        const build = async () => { const doc = await embedFonts(withTitle(withPageCss(await docFor(), {...st, margin: o.margin, locked: !!o.sizeLocked}), o.title)); try { pg.marked = topPages(new DOMParser().parseFromString(doc, 'text/html')).length; } catch (_) { pg.marked = 0; } return doc; };
+        const build = async () => { const doc = await embedFonts(withTitle(withPageCss(await docFor(), {...st, margin: o.margin, locked: !!o.sizeLocked}), o.title)); try { const m = topPages(new DOMParser().parseFromString(doc, 'text/html')); pg.marked = m.length; pg.feuille = m.length === 1 && m[0].classList.contains('k-sheet'); } catch (_) { pg.marked = 0; pg.feuille = false; } return doc; }; // feuille : une seule feuille de UI.printSheets, à sa taille exacte → une page, sans mesurer
         const paintPages = () => {
             const n = nPages(), multi = n >= 2; $('[data-k-pages]').hidden = !multi; $('[data-k-copiesrow]').hidden = !multi;
             const all = dlg.querySelector('[data-k-pg="all"]'); if (all) all.textContent = multi ? `Toutes (${n})` : 'Toutes';
@@ -427,7 +428,7 @@
             const my = ++gen, [wm, hm] = sheetMm(), pw = wm * MM, ph = hm * MM;
             let doc; try { doc = await build(); } catch (e) { if (my === gen) prev.textContent = 'Pas d’aperçu'; return; }
             if (my !== gen) return;
-            if (pg.marked < 2) { const br = await measureFlow(doc); if (my !== gen) return; pg.flow = Math.max(1, br.length - 1); } else pg.flow = 0;
+            if (pg.feuille) pg.flow = 1; else if (pg.marked < 2) { const br = await measureFlow(doc); if (my !== gen) return; pg.flow = Math.max(1, br.length - 1); } else pg.flow = 0;
             paintPages();
             const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-same-origin'); fr.setAttribute('title', 'Aperçu de l’impression'); fr.tabIndex = -1;
             fr.style.cssText = `position:absolute;left:0;top:0;width:${pw}px;height:${ph}px;transform-origin:0 0;border:0;background:#fff;pointer-events:none`;
@@ -490,7 +491,7 @@
                 result = {...choix(), pages: nPages() >= 2 ? wanted(nPages()) : null, copies: pg.copies};
                 if (st.paper === 'custom' && cbox) F().use('impression', cbox.get());
                 remember();
-                const built = await build(); if (pg.marked < 2 && (pg.mode !== 'all' || pg.copies > 1)) { const br = await measureFlow(built); pg.flow = Math.max(1, br.length - 1); }
+                const built = await build(); if (pg.feuille) pg.flow = 1; else if (pg.marked < 2 && (pg.mode !== 'all' || pg.copies > 1)) { const br = await measureFlow(built); pg.flow = Math.max(1, br.length - 1); }
                 if (desk) { // ♿📄 un PDF balisé fait par l'application elle-même (une seule fois, même si plusieurs exemplaires sont demandés)
                     const c0 = pg.copies; pg.copies = 1; const doc = pick(built); pg.copies = c0;
                     const pb = $('[data-k-pdf]'); if (pb) pb.disabled = true;

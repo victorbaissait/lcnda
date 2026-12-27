@@ -88,7 +88,8 @@ html body .ed-old-hidden.ed-old-hidden.ed-old-hidden.ed-old-hidden { display: no
 .ly-status-where .ly-pos { min-width: 0; color: var(--ui-muted); }
 /* 🏠 Maison : colonne de 36 px, la barre du haut sur une ligne, réglages de l’aimant ▾ ouverts vers le haut */
 .h-hs-main { grid-template-columns: var(--ed-tool) minmax(0, 1fr) 310px !important; }
-@media (max-width: 1000px) { .h-hs-main { grid-template-columns: var(--ed-tool) minmax(0, 1fr) !important; } }
+@media (max-width: 1000px) { .h-hs-main { grid-template-columns: var(--ed-tool) minmax(0, 1fr) 260px !important; } }
+@media (max-width: 900px) { .h-hs-main { grid-template-columns: var(--ed-tool) minmax(0, 1fr) !important; } } /* 900 : la largeur où le panneau devient un tiroir (app.css) */
 .h-hs-dlg .h-hs-top { flex-wrap: nowrap !important; min-width: 0; }
 .h-hs-dlg .h-hs-top > * { flex-shrink: 0; }
 .h-hs-dlg .h-hs-top > .h-hs-floors { flex: 0 1 auto; min-width: 60px; overflow-x: auto; scrollbar-width: thin; }

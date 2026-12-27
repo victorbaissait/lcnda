@@ -168,22 +168,26 @@
         leave();
         const page = document.querySelector('#workspace > .person-page'); if (!page || Number(page.dataset.sheetId) !== Number(id)) return null;
         const sc = scroller(page); if (!sc || sc.scrollTop < 2) return null;
-        const top = topOf(sc), bottom = isPage(sc) ? innerHeight : top + sc.clientHeight, was = new Map(); let first = null, mine = null;
+        const top = topOf(sc), bottom = isPage(sc) ? innerHeight : top + sc.clientHeight, was = new Map(), vus = []; let first = null, mine = null;
         page.querySelectorAll('[data-pblock]').forEach(sec => {
             const r = sec.getBoundingClientRect(), key = sec.dataset.pblock; if (!r.height) return;
             was.set(key, r.height);
             if (r.bottom <= top + 1 || r.top >= bottom) return;
-            if (!first) first = {key, at: r.top - top};
-            if (key === lastKey) mine = {key, at: r.top - top};
+            const ici = {key, at: r.top - top}; vus.push(ici);
+            if (!first) first = ici;
+            if (key === lastKey) mine = ici;
         });
-        return {was, ref: mine || first, y: sc.scrollTop, h: page.getBoundingClientRect().height};
+        const ref = mine || first;
+        return {was, ref, vus: vus.sort((a, b) => (b === ref) - (a === ref)), y: sc.scrollTop, h: page.getBoundingClientRect().height};
     }
     function stay(page, where) {
         const sc = scroller(page) || document.getElementById('workspace'); if (!sc) return;
         // sa hauteur d'avant, le temps de se remplir (lire tout, puis écrire tout : une seule mise en page)
         const secs = [...page.querySelectorAll('[data-pblock]')].map(sec => [sec, sec.getBoundingClientRect().height, where.was.get(sec.dataset.pblock) || 0]);
         secs.forEach(([sec, h, old]) => { if (h && old > h + 1 && !(sec.dataset.pblock === where.ref?.key && where.ref.at >= 0)) keepTall(sec, old); });
-        const t0 = performance.now(), end = t0 + 9000, ref = where.ref && page.querySelector(`[data-pblock="${CSS.escape(where.ref.key)}"]`);
+        const t0 = performance.now(), end = t0 + 9000;
+        // le repère, puis les autres blocs qu'on voyait : celui du haut peut rester caché le temps que sa réponse arrive
+        const reperes = where.vus.map(v => ({at: v.at, el: page.querySelector(`[data-pblock="${CSS.escape(v.key)}"]`)}));
         let set = null;
         sc.style.overflowAnchor = 'none'; // (l'ancrage du navigateur bougerait la page en même temps que nous)
         // jamais plus courte qu'avant pendant ce temps : une page qui raccourcit un instant (un bloc vidé, puis rempli) ramène l'écran vers le haut
@@ -196,7 +200,7 @@
                 if (spot !== me) return;
                 const now = performance.now(); if (!page.isConnected || now > end || (now - t0 > 650 && vide())) { leave(); return; }
                 const cur = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
-                const off = ref && ref.isConnected && ref.offsetHeight ? ref.getBoundingClientRect().top - topOf(sc) - where.ref.at : where.y - cur;
+                const r = reperes.find(x => x.el?.isConnected && x.el.offsetHeight), off = r ? r.el.getBoundingClientRect().top - topOf(sc) - r.at : where.y - cur;
                 if (Math.abs(off) < 1) { set = cur; return; }
                 if (set !== null && Math.abs(cur - set) > 2 && !(cur < set && cur >= max - 2)) { leave(); return; } // l'app (ou un « aller à ») a défilé ailleurs : on ne la contrarie pas
                 sc.scrollTop = cur + off; set = sc.scrollTop;

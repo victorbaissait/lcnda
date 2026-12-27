@@ -211,6 +211,13 @@ Maquette : `docs/design/premier-lancement.html`. Code : `lib/premier.php`, `lib/
 - Ajouter une entrée à la FAQ (`assets/js/heritage-more.js`) pour chaque nouveauté visible.
 - Un écran se regarde à 1 440, 1 280 et 1 000 points de large, et avec un grand texte (Réglages → Thème et couleurs → Texte et liens, 125 et 150 %) : rien ne sort de son cadre,
   rien ne s'écrit sur autre chose. Une largeur qui dépend du texte s'écrit en `rem`, un cadre qui peut être étroit se règle par `@container`.
+  Une grille de cases où l'on lit s'écrit `minmax(min(100%, 9.375rem), 1fr)` (jamais `150px`) ; dans un formulaire, un libellé en grille porte `grid-template-columns: minmax(0, 1fr)` : le champ prend
+  la largeur de sa colonne, jamais plus (`tests/test-fenetres-grand-texte.js`).
+- Une case à cocher et son texte restent sur la même ligne, la case à gauche : `UI.checkHtml` / `UI.toggleHtml` (classe `.checkbox-line`). Une règle d'outil qui met les libellés en colonne
+  (`.outil label { flex-direction: column }`, `display: grid`) laisse de côté ceux qui portent une case : `label:not(:has(> input[type="checkbox"]))`.
+- Une carte posée dans une fenêtre (`.sv-map`, `.h-slippy`…) porte `isolation: isolate` : ses boutons et son crédit ne passent pas par-dessus le bouton « Fermer » quand la fenêtre défile.
+- Un dessin s'imprime entier sur la feuille : `UI.printSheets` avec `fit` (`max` : au plus tant de fois plus grand). Le navigateur, seul, coupe à droite ce qui est bien plus large que la page
+  (`tests/test-impression-graphiques.js`).
 - Une date montrée s'écrit en toutes lettres, dans la langue de l'écran (`LCNDA_I18N.fmtDate`), jamais « 2026-12-24 ».
 - 🛡 La fenêtre principale refuse le code venu d'ailleurs (`lib/csp.php`) : pas de `onclick=…`, `onerror=…`, `onsubmit=…` dans le HTML
   (passer par `addEventListener`, ou les attributs communs de `assets/js/app-csp.js` : `data-lc-nosubmit`, `data-lc-imgfail`,

@@ -230,7 +230,7 @@ const SHOTS = process.env.TC_SHOTS || ''; // un dossier : des captures pour rega
                 const U = window.LCNDA_UI, A = window.LCNDA_APP, out = {};
                 const keep = { print: U.openPrintDialog, exp: U.openExportDialog, sheets: U.printSheets, url: URL.createObjectURL };
                 try {
-                    U.openPrintDialog = o => { if (typeof o.html === 'function') o.html({ pageMm: [210, 297], cols: 2, overlap: 10, map: true, marks: true }); else out.print = o.html; };
+                    U.openPrintDialog = o => { const h = typeof o.html === 'function' ? o.html({ pageMm: [210, 297], cols: 2, overlap: 10, map: true, marks: true }) : o.html; out.print ||= h; }; // le premier : 🖨 ; le second : le grand format
                     document.querySelector('[data-gp-print]').click();
                     // 🧩 grand format : printSheets reçoit les feuilles
                     U.printSheets = o => { out.sheets = o.pages.map(x => x.html); return ''; };

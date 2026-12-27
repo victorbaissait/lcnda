@@ -806,7 +806,7 @@
 .h-mh-arrow svg{width:100%;height:auto;max-height:230px;display:block;border:var(--line);background:var(--card-bg)}.h-mh-cap{font-size:13px;color:var(--muted);text-align:center;margin:3px 0 0}
 .h-mh-hroom{fill:#fbf6ea;stroke:var(--ink)}.h-mh-mroom{fill:#e9f1ff;stroke:var(--ink)}.h-mh-dialog svg text{fill:var(--ink);font-family:system-ui,sans-serif;font-weight:600}
 :root[data-theme="dark"] .h-mh-hroom{fill:#2b2a24}:root[data-theme="dark"] .h-mh-mroom{fill:#22304d}
-.h-mh-chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.h-mh-chk input{margin-top:4px;flex:none}
+.h-mh-chk.h-mh-chk.h-mh-chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.h-mh-chk.h-mh-chk.h-mh-chk input{width:auto;min-height:0;margin:4px 0 0;flex:none}
 .h-mh-opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line-color);padding:10px 12px;cursor:pointer;font-weight:400}.h-mh-opt input{margin-top:4px;flex:none}
 .h-mh-opt:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}.h-mh-opt small{display:block;color:var(--muted)}.h-mh-opt select{margin-top:6px;width:100%;min-height:40px;border-radius:0}
 .h-mh-pro{display:block;font-size:14px;color:var(--muted);margin-top:2px}
@@ -819,6 +819,7 @@
     const pro = (yes, no) => `<span class="h-mh-pro">✓ ${esc(i18n(yes))} · ✗ ${esc(i18n(no))}</span>`;
     /** 🪜 Réglages du musée : combien d'étages, et une cave */
     function levelsField(st) {
+        mhCss();
         const n = Math.max(1, Math.min(6, Number(st.levels) || 1));
         const label = k => (k === 1 ? i18n('Rez-de-chaussée seul') : i18n('Jusqu’au {level}', {level: levelLabel({settings: {level: k - 1}})}));
         return `<fieldset class="h-me-fs h-mh-levels span-2"><legend>🪜 ${esc(i18n('Étages'))}</legend>

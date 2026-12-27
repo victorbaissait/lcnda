@@ -880,12 +880,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     function gpTitle(){return ($('.stats-title h2')?.textContent||$('.place-monograph-title')?.textContent||[gpViewLabel(),$('.tool-strip .gp-who')?.textContent].filter(Boolean).join(' · ')||i18n('Graphique')).trim();}
     function gpPrint(){
         const t=gpTarget();if(!t){gpToast(i18n('Rien à imprimer.'),'error');return;}
-        const css=window.LCNDA_APP.graphExportCss?.()||'',title=escapeHtml(gpTitle());
-        const doc=(nobg=false)=>{const clone=t.cloneNode(true);clone.querySelectorAll('.no-export,.graph-export-toolbar,script,.gp-minimap').forEach(n=>n.remove());
-            if(nobg)gpNoFond(clone);
-            clone.querySelectorAll('img[src]').forEach(img=>{try{img.src=new URL(img.getAttribute('src'),location.href).href;}catch(_){}});
-            return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${title}</title><style>${css}@page{margin:10mm}</style></head><body><main class="graph-print-page">${clone.outerHTML}</main></body></html>`;};
-        const U=window.LCNDA_UI;if(U?.openPrintDialog)U.openPrintDialog({title:gpTitle(),orientation:'landscape',...(gpHasFond(t)?{options:[gpNoFondOption()],html:c=>doc(!!c.nobg)}:{html:doc()})});else if(U?.printDocument)U.printDocument(doc());else window.print();
+        if(!window.LCNDA_APP.openGraphPrint?.({title:gpTitle(),options:gpHasFond(t)?[gpNoFondOption()]:[]}))window.print(); // secours
     }
     /* 🧩 « Sans le fond (moins d’encre) » : l'arbre a un fond du catalogue commun (design des arbres, app-fond-partout.js) → du blanc à la place */
     function gpHasFond(el){return !!el&&(!!el.matches?.('.td-on[data-td-fond]')||!!el.querySelector?.('.td-on[data-td-fond]'));}

@@ -63,7 +63,7 @@
 .an-exp-body{padding:4px 0 10px;display:grid;gap:10px}
 .an-exp .h-progress{height:8px;background:var(--line,#e4e6ea)}.an-exp .h-progress span{display:block;height:100%;width:0;background:var(--accent,#055dff)}
 @media (max-width:1000px){
-  .an-main{grid-template-columns:1fr;overflow:auto}
+  .an-main{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;overflow:auto}
   .an-scenes{border-right:0;border-bottom:2px solid var(--ink,#111);flex-direction:row;overflow-x:auto;overflow-y:hidden}
   .an-sc{min-width:180px}
   .an-side{border-left:0;border-top:2px solid var(--ink,#111)}

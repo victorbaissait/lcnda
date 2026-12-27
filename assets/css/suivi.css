@@ -11,7 +11,7 @@
 .sv-warn { color: #b36b00; font-weight: 700; }
 
 /* ── la carte ── */
-.sv-map { position: relative; overflow: hidden; border: var(--line); background: #e9ecef; cursor: grab; touch-action: none; user-select: none; }
+.sv-map { position: relative; isolation: isolate; overflow: hidden; border: var(--line); background: #e9ecef; cursor: grab; touch-action: none; user-select: none; }
 .sv-map:active { cursor: grabbing; }
 .sv-map-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; }
 .sv-map-svg { position: absolute; inset: 0; overflow: visible; }
