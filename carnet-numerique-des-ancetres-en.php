@@ -1063,8 +1063,8 @@
                     <figcaption><span>01</span>A person’s record: identity, family and events</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-2" aria-roledescription="slide" aria-label="2 of 23">
-                    <img src="/prod/Genealogie/captures/lcnda-02.jpg" alt="Bottom of a record: media, censuses, notes, sources and external references" width="1600" height="1034" loading="lazy">
-                    <figcaption><span>02</span>Media, censuses, sources and references on a record</figcaption>
+                    <img src="/prod/Genealogie/captures/lcnda-02.jpg" alt="Bottom of a record: media, correspondence and memories" width="1600" height="1034" loading="lazy">
+                    <figcaption><span>02</span>Media, correspondence and memories on a record</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-3" aria-roledescription="slide" aria-label="3 of 23">
                     <img src="/prod/Genealogie/captures/lcnda-03.jpg" alt="Tree of a couple’s descendants over several generations" width="1600" height="1034" loading="lazy">

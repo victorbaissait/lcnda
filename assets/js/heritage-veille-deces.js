@@ -265,7 +265,7 @@
         const app = A(), tabs = app.defaultMaintenanceTabs;
         if (Array.isArray(tabs) && !tabs.some(t => t[0] === TAB[0])) { const i = tabs.findIndex(t => t[0] === 'import'); tabs.splice(i < 0 ? tabs.length : i + 1, 0, TAB); }
         const B = app.defaultPersonBlocks;
-        if (Array.isArray(B) && !B.some(b => b[0] === 'veille_deces')) { B.splice(Math.min(2, B.length), 0, ['veille_deces', '⚰️ Décès possible']); if (app.defaultPersonBlockSpans) app.defaultPersonBlockSpans.veille_deces ||= '12'; }
+        if (Array.isArray(B) && !B.some(b => b[0] === 'veille_deces')) { const i = B.findIndex(b => b[0] === 'events'); B.splice(i < 0 ? Math.min(2, B.length) : i + 1, 0, ['veille_deces', '⚰️ Décès possible']); if (app.defaultPersonBlockSpans) app.defaultPersonBlockSpans.veille_deces ||= '12'; }
         if (Array.isArray(app.defaultDashboardBlocks) && !app.defaultDashboardBlocks.some(x => x[0] === 'veille_deces')) {
             app.defaultDashboardBlocks.push(['veille_deces', '⚰️ Veille des décès']);
             if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans.veille_deces = '6';

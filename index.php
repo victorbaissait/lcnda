@@ -1438,7 +1438,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=22" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=861" defer></script>
+<script src="assets/js/app.js?v=862" defer></script>
 <script src="assets/js/app-media-limits.js?v=4" defer></script>
 <script src="assets/js/app-heic.js?v=1" defer></script>
 <script src="assets/js/app-originaux.js?v=1" defer></script>
@@ -1682,7 +1682,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-audio-studio.js?v=15" defer></script>
 <script src="assets/js/heritage-audio-multi.js?v=7" defer></script>
 <script src="assets/js/heritage-calendars.js?v=30" defer></script>
-<script src="assets/js/heritage-horloges.js?v=15" defer></script>
+<script src="assets/js/heritage-horloges.js?v=16" defer></script>
 <script src="assets/js/heritage-assemble.js?v=12" defer></script>
 <script src="assets/js/heritage-columns.js?v=13" defer></script>
 <script src="assets/js/heritage-atelier-widgets.js?v=19" defer></script>
@@ -2256,7 +2256,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lot9-sons-enfance.js?v=9" defer></script>
 <script src="assets/js/heritage-terroir.js?v=7" defer></script>
 <script src="assets/js/heritage-terre-mots.js?v=7" defer></script>
-<script src="assets/js/heritage-veille-deces.js?v=7" defer></script>
+<script src="assets/js/heritage-veille-deces.js?v=8" defer></script>
 <script src="assets/js/heritage-arbres-en-ligne.js?v=4" defer></script>
 <script src="assets/js/heritage-pistes-auto.js?v=7" defer></script>
 <script src="assets/js/heritage-branches-isolees.js?v=4" defer></script>
@@ -2357,7 +2357,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-look-nav.js?v=6" defer></script><!-- ✨ Réglages › Look et Navigation : les morceaux ajoutés, ✓ Les 25 changements, 🧾 Où est passé… (maquette docs/design/look-navigation-bilan.html) -->
 <script src="assets/js/app-liens-style.js?v=6" defer></script><!-- 🔗 Style des liens (Réglages → Apparence) -->
 <script src="assets/js/app-designs.js?v=39" defer></script>
-<script src="assets/js/app-sections.js?v=35" defer></script>
+<script src="assets/js/app-sections.js?v=36" defer></script>
 <script src="assets/js/app-fiche-blocs-direct.js?v=7" defer></script><!-- 👁 « Ne plus afficher ce bloc… » dans le ⋯ d’un bloc, « ＋ Ajouter un bloc » en bas de la fiche -->
 <script src="assets/js/village-blocs-menu.js?v=1" defer></script><!-- ⋯ 🖌 sur chaque bloc de la fiche d’un village : taille, ne plus afficher, panier (toutes les fiches ou celle-ci) -->
 
@@ -2367,7 +2367,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-aide-haut.js?v=4" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
 <script src="assets/js/app-notes-rapides.js?v=3" defer></script><!-- 📝 Notes rapides : bouton en haut à droite, ⌥⌘N, panneau au-dessus de l’écran -->
 <script src="assets/js/app-liens-outils.js?v=5" defer></script><!-- 🔗 Liens entre outils : note → Journal / rappel / piste, piste auto, budget, héritiers ↔ actes, Atelier ↔ enquête, hypothèse → preuve, modèles de listes, « C’est peut-être … ? » -->
-<script src="assets/js/app-liens-outils2.js?v=6" defer></script><!-- 🔗 Liens entre outils, 2e lot : courrier ↔ demande d’archives, lacune → demande, preuve ↔ enquête, circuit ↔ visite / tombe, service d’archives, budget, notaire, cousin ADN, papiers ↔ recueil, carte ancienne ↔ lieu, fiche thématique ↔ fiche / lieu / enquête -->
+<script src="assets/js/app-liens-outils2.js?v=7" defer></script><!-- 🔗 Liens entre outils, 2e lot : courrier ↔ demande d’archives, lacune → demande, preuve ↔ enquête, circuit ↔ visite / tombe, service d’archives, budget, notaire, cousin ADN, papiers ↔ recueil, carte ancienne ↔ lieu, fiche thématique ↔ fiche / lieu / enquête -->
 <script src="assets/js/app-liens-outils4.js?v=2" defer></script><!-- 🔗 Liens entre outils, 4e lot : une étiquette en tuile du tableau de bord, un clic sur une personne d’un diagramme ouvre sa fiche -->
 <script src="assets/js/app-relecture-fiche.js?v=5" defer></script><!-- 🔎 Relecture d’une fiche : prouvé, supposé, manque -->
 <script src="assets/js/app-a-trier.js?v=5" defer></script>

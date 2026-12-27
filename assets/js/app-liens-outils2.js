@@ -405,7 +405,7 @@
     (function registerDoubts() {
         const app = A(), B = app.defaultPersonBlocks;
         if (!Array.isArray(B)) { document.addEventListener('DOMContentLoaded', registerDoubts, {once: true}); return; }
-        if (!B.some(b => b[0] === DBLOCK)) { const i = B.findIndex(b => b[0] === 'identity'); B.splice(i < 0 ? 0 : i + 1, 0, [DBLOCK, '❓ Doutes ouverts']); }
+        if (!B.some(b => b[0] === DBLOCK)) { const i = B.findIndex(b => b[0] === 'events'); B.splice(i < 0 ? 0 : i + 1, 0, [DBLOCK, '❓ Doutes ouverts']); }
         if (app.defaultPersonBlockSpans) app.defaultPersonBlockSpans[DBLOCK] ||= '12';
         window.LCNDA_SHEET_LAZY?.eager?.(DBLOCK); // une ligne : jamais mise en attente
     })();

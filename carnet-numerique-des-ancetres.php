@@ -1065,8 +1065,8 @@
                     <figcaption><span>01</span>La fiche d’une personne : identité, famille et événements</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-2" aria-roledescription="diapositive" aria-label="2 sur 23">
-                    <img src="/prod/Genealogie/captures/lcnda-02.jpg" alt="Bas d’une fiche : médias, recensements, notes, sources et références externes" width="1600" height="1034" loading="lazy">
-                    <figcaption><span>02</span>Médias, recensements, sources et références d’une fiche</figcaption>
+                    <img src="/prod/Genealogie/captures/lcnda-02.jpg" alt="Bas d’une fiche : médias, correspondance et témoignages" width="1600" height="1034" loading="lazy">
+                    <figcaption><span>02</span>Médias, correspondance et témoignages d’une fiche</figcaption>
                 </figure>
                 <figure class="presentation-slide" id="apercu-3" aria-roledescription="diapositive" aria-label="3 sur 23">
                     <img src="/prod/Genealogie/captures/lcnda-03.jpg" alt="Arbre des descendants d’un couple sur plusieurs générations" width="1600" height="1034" loading="lazy">

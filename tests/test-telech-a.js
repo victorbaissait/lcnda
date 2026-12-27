@@ -228,7 +228,7 @@ echo json_encode(['ok' => 1]);`, env);
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'telech_a'; A.setModule('maintenance'); });
             await p.waitForSelector('[data-ta-settings] table tbody tr', {timeout: 20000});
             const txt = await p.textContent('[data-ta-settings]');
-            assert.match(txt, /lues le 2026-11-25/); assert.match(txt, /ODbL/); assert.match(txt, /Licence Ouverte 2\.0/); assert.match(txt, /Copernicus/); assert.match(txt, /lien ↗ seulement/);
+            assert.match(txt, /lues le 25 novembre 2026/); assert.match(txt, /ODbL/); assert.match(txt, /Licence Ouverte 2\.0/); assert.match(txt, /Copernicus/); assert.match(txt, /lien ↗ seulement/);
             await p.click('[data-ta-tg="paysage"] input');
             assert.strictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-telech-a')).paysage), false);
             await sleep(300); await p.locator('button:has-text("↶ Annuler")').last().click({timeout: 5000}); await sleep(300);

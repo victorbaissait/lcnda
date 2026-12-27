@@ -72,8 +72,8 @@ c.commit()`, db], {encoding: 'utf8'});
         await t('au survol : le titre et la date (plus seulement la date) ; les points se prennent au clavier', async () => {
             assert.ok(nice >= 0, 'le point de Nice');
             await p.hover(pt(nice)); await sleep(200);
-            assert.strictEqual((await p.textContent('.ld-results .mm-tip')).trim(), 'Séisme de Nice · 1887-02-23');
-            assert.deepStrictEqual(await p.$eval(pt(nice), g => [g.getAttribute('tabindex'), g.getAttribute('role'), g.getAttribute('aria-label')]), ['0', 'button', 'Voir la fiche : Séisme de Nice · 1887-02-23']);
+            assert.strictEqual((await p.textContent('.ld-results .mm-tip')).trim(), 'Séisme de Nice · 23 février 1887');
+            assert.deepStrictEqual(await p.$eval(pt(nice), g => [g.getAttribute('tabindex'), g.getAttribute('role'), g.getAttribute('aria-label')]), ['0', 'button', 'Voir la fiche : Séisme de Nice · 23 février 1887']);
         });
         await t('un clic sur un point : la fiche accrochée au point (titre, lignes, ↗ source) ; la carte reste ; rien demandé à Internet', async () => {
             extReq.length = 0;
@@ -82,7 +82,7 @@ c.commit()`, db], {encoding: 'utf8'});
             assert.ok(await p.$('.ld-results .h-map-point'), 'toujours la carte');
             assert.strictEqual((await p.textContent(`${card} .cf-title`)).trim(), 'Séisme de Nice');
             const lines = await p.$$eval(`${card} .cf-lines > div`, a => a.map(x => [x.querySelector('dt').textContent, x.querySelector('dd').textContent]));
-            assert.deepStrictEqual(lines, [['Date', '1887-02-23'], ['Lieu', 'Nice'], ['Magnitude', '6,5']]);
+            assert.deepStrictEqual(lines, [['Date', '23 février 1887'], ['Lieu', 'Nice'], ['Magnitude', '6,5']]);
             assert.strictEqual(await p.getAttribute(`${card} .cf-src a`, 'href'), 'https://example.org/seisme/nice');
             assert.match(await p.textContent(`${card} .cf-src`), /Source : Jeu d’essai ↗/);
             assert.deepStrictEqual(await p.$$eval(`${card} .cf-acts button`, a => a.map(b => b.textContent.trim())), ['📎 Insérer', '🧺 Au panier', '☰ Voir la ligne', '🔍 Zoomer ici']);

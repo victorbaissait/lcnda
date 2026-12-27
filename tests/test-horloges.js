@@ -209,6 +209,19 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /Style des horloges/.test(x.textContent)).querySelector('button').click());
             await p.waitForSelector('.hz-page .hz-dial', {timeout: 5000});
         });
+        await t('🌗 thème sombre : les horloges suivent tant qu’aucune couleur n’est choisie ; une couleur choisie reste', async () => {
+            const theme = s => p.evaluate(s => { localStorage.setItem('genealogie-design', JSON.stringify({...window.LCNDA_APP.readDesignSettings(), preset: s})); window.LCNDA_APP.applyDesign(); }, s);
+            const fond = f => p.waitForFunction(f => { const x = document.querySelector('.hz-page .hz-set'); return x && x.style.getPropertyValue('--hz-bg') === f && x.querySelector('.hz-dial svg [fill]')?.getAttribute('fill') === (f === '#ffffff' ? '#ffffff' : '#2e2e2e'); }, f, {timeout: 8000});
+            const choisir = async nom => { await p.click('.hz-page [data-hz-style-open]'); await p.waitForSelector('.hz-style [data-hz-preset]'); await p.evaluate(n => [...document.querySelectorAll('.hz-style button')].find(b => b.textContent.includes(n)).click(), nom); await p.click('.hz-style [data-hz-ok]'); await p.waitForFunction(() => !document.querySelector('.hz-style')); };
+            await p.evaluate(() => localStorage.removeItem('genealogie-horloges-style')); await theme('dark'); await fond('#242424'); await theme('default'); await fond('#ffffff'); await theme('dark'); await fond('#242424');
+            await choisir('Classique'); await fond('#ffffff'); await p.waitForTimeout(1300); await fond('#ffffff'); // le blanc choisi en sombre reste blanc (l'horloge s'est remise à l'heure entre-temps)
+            await choisir('Remettre comme au départ'); await fond('#242424'); await theme('default'); await fond('#ffffff');
+            // un style gardé par une version d'avant, avec les couleurs de départ écrites en entier, suit aussi
+            await p.evaluate(() => localStorage.setItem('genealogie-horloges-style', JSON.stringify({size: 140, bg: '#ffffff', face: '#ffffff', ring: '#111111', hands: '#111111', second: '#c0392b', text: '#111111'}))); await theme('dark');
+            assert.deepStrictEqual(await p.evaluate(() => { const s = window.LCNDA_EXT.horloges.styleOf(); return [s.size, s.bg, s.text]; }), [140, '#242424', '#e8e8e8']);
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_EXT.horloges.styleOf({config: {style: {size: 90, bg: '#fff7f9', choisies: true}}}).bg), '#fff7f9', 'le style d’un widget');
+            await p.evaluate(() => localStorage.removeItem('genealogie-horloges-style')); await theme('default'); await fond('#ffffff');
+        });
         await t('🧱 le widget « 🕰 Horloges du monde » du tableau de bord, avec son propre style', async () => {
             assert.ok(await p.evaluate(() => window.LCNDA_APP.defaultDashboardBlocks.some(x => x[0] === 'clocks_widget')));
             const html = await p.evaluate(() => { const box = document.createElement('div'); box.innerHTML = window.LCNDA_EXT.dashboard.clocks_widget.render(0, {type: 'clocks_widget', config: {cities: null, style: {kind: 'analog', shape: 'square', numbers: 'roman'}}}); document.body.appendChild(box); const h = box.innerHTML; box.remove(); return h; });

@@ -157,7 +157,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
         const page = await open(1440);
         await t('K17 dans une fenêtre : heure, durée, unité dans la case ; les valeurs enregistrées ne changent pas de format', async () => {
             await page.evaluate(F => { window.__sub = null; window.LCNDA_EXT.openDialog({eyebrow: 'TEST', title: 'Essai K17', body: F, onSubmit: f => { window.__sub = Object.fromEntries(new FormData(f.closest ? (f.closest('form') || f) : f)); return true; }}); }, FORM);
-            await page.waitForTimeout(400);
+            await page.waitForFunction(() => { const d = document.querySelector('dialog[open]'); return d?.querySelector('.ui-hm.is-time .ui-hm-input') && d.querySelector('.ui-hm.is-duration .ui-hm-input') && d.querySelectorAll('.ui-unit-u').length >= 2; }); // les cases sont habillées juste après l'ouverture
             const st = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return {
                 time: d.querySelector('.ui-hm.is-time .ui-hm-input')?.value, help: [...d.querySelectorAll('.ui-hm-help')].map(x => x.textContent),
                 dur: d.querySelector('.ui-hm.is-duration .ui-hm-input')?.value, units: [...d.querySelectorAll('.ui-unit-u')].map(x => x.textContent),

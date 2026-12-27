@@ -171,7 +171,13 @@
     const saveMine = v => ls.set(KEY, v.slice(0, 60));
     const STYLE_DEF = {kind: 'both', shape: 'round', numbers: 'arabic', seconds: true, h24: true, date: true, offset: true, daynight: true, size: 120, layout: 'row',
         bg: '#ffffff', face: '#ffffff', ring: '#111111', hands: '#111111', second: '#c0392b', text: '#111111', font: 'system'};
-    const styleOf = (w = null) => ({...STYLE_DEF, ...ls.get(STYLE_KEY, {}), ...(w?.config?.style || {})});
+    // 🌗 les couleurs de départ suivent le thème de l'app tant qu'on n'en a pas choisi (« choisies ») ; un style gardé avant, resté aux couleurs de départ, suit aussi
+    const COULEURS = ['bg', 'face', 'ring', 'hands', 'second', 'text'], SOMBRE = {bg: '#242424', face: '#2e2e2e', ring: '#e8e8e8', hands: '#e8e8e8', second: '#ff8a7a', text: '#e8e8e8'};
+    const couleursDe = (st, d) => COULEURS.every(k => st[k] === undefined || String(st[k]).toLowerCase() === d[k]), sansCouleurs = st => Object.fromEntries(Object.entries(st).filter(([k]) => k !== 'choisies' && !COULEURS.includes(k)));
+    const styleDepart = () => ({...STYLE_DEF, ...(document.documentElement.dataset.theme === 'dark' ? SOMBRE : {})});
+    const styleLu = v => (!v || typeof v !== 'object' ? {} : !v.choisies && couleursDe(v, STYLE_DEF) ? sansCouleurs(v) : v);
+    const styleGarde = st => { const {choisies, ...o} = st; return couleursDe(o, styleDepart()) ? sansCouleurs(o) : {...o, choisies: true}; };
+    const styleOf = (w = null) => { const commun = styleLu(ls.get(STYLE_KEY, {})), propre = w?.config?.style; return {...styleDepart(), ...(propre ? {...sansCouleurs(commun), ...styleLu(propre)} : commun)}; }; // un widget qui a son style ne prend pas les couleurs communes
     const offTxt = min => { if (!min) return T('même heure'); const s = min > 0 ? '+' : '−', a = Math.abs(min), h = Math.floor(a / 60), m = a % 60; return `${s}${h} h${m ? ' ' + pad(m) : ''}`; };
     const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     const DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -194,6 +200,10 @@
         tick = setInterval(() => {
             const els = document.querySelectorAll('.hz-clock[data-hz-tz]'); if (!els.length) { clearInterval(tick); tick = 0; return; }
             const t = Date.now();
+            document.querySelectorAll('.hz-set[data-hz-style]').forEach(box => { // le thème vient de changer : les horloges sans couleur choisie suivent
+                const st = JSON.parse(box.dataset.hzStyle), d = styleDepart(); if (st.choisies || couleursDe(st, d) || !(couleursDe(st, STYLE_DEF) || couleursDe(st, SOMBRE))) return;
+                COULEURS.forEach(k => { st[k] = d[k]; }); box.dataset.hzStyle = JSON.stringify(st); box.style.setProperty('--hz-bg', d.bg); box.querySelectorAll('.hz-clock').forEach(c => c.style.setProperty('--hz-text', d.text));
+            });
             els.forEach(el => { const box = el.closest('[data-hz-style]'); const st = box ? JSON.parse(box.dataset.hzStyle) : styleOf(); const p = partsAt(el.dataset.hzTz, t);
                 const svg = el.querySelector('.hz-dial'); if (svg) svg.innerHTML = clockSvg(p, st);
                 const dg = el.querySelector('[data-hz-digi]'); if (dg) dg.textContent = timeTxt(p, st); });
@@ -486,7 +496,7 @@
         let st = widget ? {...styleOf(widget)} : styleOf();
         const sample = mine().slice(0, 3);
         const dg = document.createElement('dialog'); dg.className = 'modal hz-style'; document.body.appendChild(dg);
-        const prev = () => { dg.querySelector('[data-hz-prev]').innerHTML = clocksHtml(sample.length ? sample : [{name: 'Paris', tz: 'Europe/Paris'}], st); };
+        const prev = () => { dg.querySelector('[data-hz-prev]').innerHTML = clocksHtml(sample.length ? sample : [{name: 'Paris', tz: 'Europe/Paris'}], {...st, choisies: true}); };
         dg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">🕰 ${esc(T('Heures du monde'))}</span><h2>🎨 ${esc(T('Style des horloges'))}</h2></div><button type="button" class="icon-button" data-hz-x aria-label="${esc(T('Fermer'))}">×</button></div>
             <div class="hz-presets">${PRESETS.map(([n], i) => `<button type="button" class="button small secondary" data-hz-preset="${i}">${esc(T(n))}</button>`).join('')}</div>
             <div class="hz-sgrid"><div data-hz-form>${styleFormHtml(st)}</div><div class="hz-prev" data-hz-prev></div></div>
@@ -497,10 +507,10 @@
         dg.addEventListener('click', e => {
             if (e.target.closest('[data-hz-x]')) return close();
             const pr = e.target.closest('[data-hz-preset]'); if (pr) { st = {...st, ...PRESETS[Number(pr.dataset.hzPreset)][1]}; dg.querySelector('[data-hz-form]').innerHTML = styleFormHtml(st); return prev(); }
-            if (e.target.closest('[data-hz-reset]')) { st = {...STYLE_DEF}; dg.querySelector('[data-hz-form]').innerHTML = styleFormHtml(st); return prev(); }
+            if (e.target.closest('[data-hz-reset]')) { st = styleDepart(); dg.querySelector('[data-hz-form]').innerHTML = styleFormHtml(st); return prev(); }
             if (e.target.closest('[data-hz-ok]')) {
-                if (widget) { onDone?.(st); return close(); }
-                const before = ls.get(STYLE_KEY, {}); ls.set(STYLE_KEY, st); close(); onDone?.(st);
+                if (widget) { onDone?.(styleGarde(st)); return close(); }
+                const before = ls.get(STYLE_KEY, {}); ls.set(STYLE_KEY, styleGarde(st)); close(); onDone?.(st);
                 A().undoToast?.(T('Style des horloges enregistré.'), {undo: () => { ls.set(STYLE_KEY, before); onDone?.(); }});
             }
         });
@@ -516,7 +526,7 @@
                 <label class="ui-toggle"><input type="checkbox" data-hzw-own ${c.style ? 'checked' : ''}><i></i>${esc(T('Un style à lui (sinon celui de la liste)'))}</label>
                 <div data-hzw-style ${c.style ? '' : 'hidden'}><div class="hz-presets">${PRESETS.map(([n], i) => `<button type="button" class="button small secondary" data-hzw-preset="${i}">${esc(T(n))}</button>`).join('')}</div>${styleFormHtml(st)}</div></fieldset>`; },
         read: ed => { const all = mine(), on = [...ed.querySelectorAll('[data-hzw-city]:checked')].map(x => x.value);
-            return {cities: on.length === all.length ? null : on, style: ed.querySelector('[data-hzw-own]')?.checked ? readStyle(ed.querySelector('[data-hzw-style]')) : null}; },
+            return {cities: on.length === all.length ? null : on, style: ed.querySelector('[data-hzw-own]')?.checked ? styleGarde(readStyle(ed.querySelector('[data-hzw-style]'))) : null}; },
     };
     // les réglages du widget (au dos de la carte) : écoutés sur la page, la fenêtre est fabriquée par le tableau de bord
     document.addEventListener('change', e => { const t = e.target.closest?.('[data-hzw-own]'); if (t) { const box = t.closest('.hz-wcfg')?.querySelector('[data-hzw-style]'); if (box) box.hidden = !t.checked; } });

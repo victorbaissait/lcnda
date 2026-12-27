@@ -395,7 +395,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'design_maps'; A.setModule('maintenance'); });
             await p.waitForSelector('[data-lfc-panel]', {timeout: 20000});
             const txt = await p.textContent('[data-lfc-panel]');
-            for (const s of ['TopPlusOpen', 'basemap.at', 'Blue Marble', 'Minutes cartographiques', 'Carte géologique (BRGM)', 'OpenRailwayMap', 'Swisstopo', 'National Library of Scotland', 'Natural Earth', 'Topotijdreis', 'Licences lues le 2026-11-25', 'pas une carte libre'])
+            for (const s of ['TopPlusOpen', 'basemap.at', 'Blue Marble', 'Minutes cartographiques', 'Carte géologique (BRGM)', 'OpenRailwayMap', 'Swisstopo', 'National Library of Scotland', 'Natural Earth', 'Topotijdreis', 'Licences lues le 25 novembre 2026', 'pas une carte libre'])
                 assert.ok(txt.includes(s), s);
             const links = await p.$$eval('[data-lfc-panel] a', l => l.map(a => [a.href, a.target, a.rel]));
             assert.ok(links.length >= 30 && links.every(([h, tg, rel]) => /^https:\/\//.test(h) && tg === '_blank' && /noopener/.test(rel)));

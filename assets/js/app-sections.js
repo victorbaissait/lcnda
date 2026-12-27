@@ -123,12 +123,12 @@
         const fullOrder = (kind, order) => { if (kind !== 'human') return order; const prev = (A().personBlockSettings?.(m.personId, 'human')?.order || []); const animals = prev.filter(k => ANIMALS().includes(k)); return [...order, ...animals.filter(k => !order.includes(k))]; };
         if (m.personId) {
             const cur = lsGet(exceptionKey(m.personId), {}) || {};
-            lsSet(exceptionKey(m.personId), {...(isObj(cur) ? cur : {}), order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity, sections, assign, ...(ext.cadres?.attrs && m.cadres ? {cadres: cleanCadres(m.cadres)} : {})});
+            lsSet(exceptionKey(m.personId), {...(isObj(cur) ? cur : {}), rang: 2, order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity, sections, assign, ...(ext.cadres?.attrs && m.cadres ? {cadres: cleanCadres(m.cadres)} : {})});
             return;
         }
         const key = A().blockBaseKey ? A().blockBaseKey(m.kind) : (m.kind === 'animal' ? 'genealogie-animal-blocks' : 'genealogie-person-blocks');
         const cur = lsGet(key, {}) || {};
-        const next = {...(isObj(cur) ? cur : {}), order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity, ...(ext.cadres?.attrs && m.cadres ? {cadres: cleanCadres(m.cadres)} : {})};
+        const next = {...(isObj(cur) ? cur : {}), rang: 2, order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity, ...(ext.cadres?.attrs && m.cadres ? {cadres: cleanCadres(m.cadres)} : {})};
         if (m.secKind === m.kind) { next.sections = sections; next.assign = assign; }
         lsSet(key, next);
         if (m.secKind !== m.kind) { // les animaux prennent les sections des personnes : on les range là
