@@ -6,6 +6,9 @@
 #   sont envoyés directement dans un BROUILLON de version (onglet « Releases »), publié à la main.
 # - Ou sans étiquette : « Run workflow » avec « version » (ex. v0.6.0) → même brouillon, l'étiquette est créée sur ce
 #   commit ; avec « publier » coché, la version est publiée toute seule quand les trois systèmes ont réussi.
+# - Une version finit par un ESSAI : ses vrais fichiers sont repris sur des machines neuves (Windows, Mac Apple et Intel,
+#   Linux), installés, ouverts deux fois et fermés (electron/test-app-installee.js). « systeme : essai » refait seulement
+#   cet essai avec les fichiers du brouillon, sans rien fabriquer ni rien changer.
 #
 # Versions des systèmes fixées exprès (pas de « -latest ») : un changement chez GitHub ne doit pas modifier les
 # installateurs sans prévenir. Linux est fabriqué sur Ubuntu 22.04 pour rester compatible avec plus de distributions.
@@ -27,9 +30,9 @@ on:
         type: boolean
         default: false
       systeme:
-        description: 'Fabriquer pour (sans effet sur une version : toujours les trois)'
+        description: 'Fabriquer pour (une version : toujours les trois) ; essai = réessayer les fichiers du brouillon, sans fabriquer'
         type: choice
-        options: [tous, windows, mac, linux]
+        options: [tous, windows, mac, linux, essai]
         default: tous
   push:
     tags: ['v*']
@@ -42,7 +45,7 @@ jobs:
   # (une Release n'occupe pas l'espace de stockage des « Artifacts », limité et déjà saturé une fois).
   prepare:
     name: Brouillon de version
-    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v')
+    if: inputs.systeme != 'essai' && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 60  # jamais plus d'une heure (un blocage a duré 6 h le 2026-10-08)
     permissions:
@@ -73,6 +76,7 @@ jobs:
   # Les machines à démarrer : les trois, ou celle du système demandé
   systemes:
     name: Systèmes demandés
+    if: inputs.systeme != 'essai'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -108,7 +112,7 @@ jobs:
 
   # Le PHP de macOS et de Linux, avec le chiffrement (gardé en réserve tant que sa recette ne change pas)
   php:
-    if: ${{ startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v') || inputs.systeme != 'windows' }}
+    if: ${{ inputs.systeme != 'essai' && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v') || inputs.systeme != 'windows') }}
     uses: ./.github/workflows/php-embarque.yml
 
   build:
@@ -214,10 +218,116 @@ jobs:
             dist/*.AppImage
             dist/*.deb
 
+  # 🧪 Les fichiers du brouillon, repris tels quels sur des machines neuves : installés, ouverts deux fois, fermés
+  essai:
+    name: Essai ${{ matrix.nom }}
+    needs: build
+    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v')) && (needs.build.result == 'success' || inputs.systeme == 'essai') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    permissions:
+      contents: write  # GitHub demande ce droit pour lire un brouillon ; rien n'est écrit ici
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nom: Windows 2025, os: windows-2025, fichiers: '*-windows-x64*.exe'}
+          - {nom: Windows 2022, os: windows-2022, fichiers: '*-windows-x64*.exe'}
+          - {nom: Mac Apple récent, os: macos-26, fichiers: '*-mac-arm64.dmg'}
+          - {nom: Mac Apple plus ancien, os: macos-14, fichiers: '*-mac-arm64.dmg'}
+          - {nom: Mac Intel, os: macos-15-intel, fichiers: '*-mac-x64.dmg'}
+          - {nom: Linux x64, os: ubuntu-24.04, fichiers: '*-linux-amd64.deb *-linux-x86_64.AppImage'}
+          - {nom: Linux ARM, os: ubuntu-24.04-arm, fichiers: '*-linux-arm64.deb'}
+    env:
+      T: ${{ inputs.version || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      JOURNAL: '1'  # les images de l'app ouverte sont aussi écrites dans le journal
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: electron/test-app-installee.js
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Prendre les fichiers du brouillon
+        shell: bash
+        run: |
+          mkdir essai && set -f
+          for f in ${{ matrix.fichiers }}; do gh release download "$T" --repo "${{ github.repository }}" --pattern "$f" --dir essai; done
+          ls -la essai
+
+      # Un Windows neuf n'a pas le composant Visual C++ de Microsoft : on l'enlève d'abord, l'installateur doit le remettre
+      - name: Windows, installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile vc.exe
+          Start-Process -Wait -FilePath ./vc.exe -ArgumentList '/uninstall','/quiet','/norestart'
+          Write-Host "Composant Microsoft avant : $(Test-Path C:\Windows\System32\vcruntime140.dll)"
+          $f = (Get-ChildItem essai -Filter '*-windows-x64.exe').FullName
+          $t = Measure-Command { Start-Process -Wait -FilePath $f -ArgumentList '/S' }
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter 'LCNDA.exe').FullName
+          if (-not $exe) { throw 'LCNDA.exe introuvable après installation' }
+          Write-Host "Installée en $([int]$t.TotalSeconds) s : $exe"
+          Write-Host "Composant Microsoft après : $(Test-Path C:\Windows\System32\vcruntime140.dll)"
+          if (-not (Test-Path C:\Windows\System32\vcruntime140.dll)) { throw "L'installateur n'a pas remis le composant Microsoft" }
+          Write-Host "Raccourcis : bureau $(Test-Path ([Environment]::GetFolderPath('Desktop') + '\LCNDA.lnk')), menu $((Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'LCNDA.lnk').Count)"
+          "EXE=$exe" >> $env:GITHUB_ENV
+      - name: Windows, ouvrir l'app installée
+        if: runner.os == 'Windows'
+        shell: bash
+        run: node electron/test-app-installee.js "$EXE" windows-installee
+      - name: Windows, ouvrir la version portable
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: bash
+        run: node electron/test-app-installee.js "$(ls essai/*-portable.exe)" windows-portable
+      - name: Windows, désinstaller
+        if: ${{ !cancelled() && runner.os == 'Windows' && env.EXE != '' }}
+        shell: pwsh
+        run: |
+          $d = Split-Path $env:EXE; Start-Process -Wait -FilePath (Get-ChildItem $d -Filter 'Uninstall*.exe').FullName -ArgumentList '/S'; Start-Sleep 12
+          if (Test-Path $env:EXE) { throw 'Le programme est toujours là' } else { Write-Host '✓ désinstallée' }
+
+      - name: Mac, installer
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          sw_vers | tr '\n' ' '; uname -m
+          hdiutil attach -nobrowse -quiet -mountpoint /tmp/lcnda-dmg essai/*.dmg && ls /tmp/lcnda-dmg
+          cp -R /tmp/lcnda-dmg/LCNDA.app /Applications/ && hdiutil detach -quiet /tmp/lcnda-dmg
+          # signature « maison » valable : sinon macOS dirait « endommagée » au lieu de proposer « Ouvrir quand même »
+          codesign --verify --deep --strict --verbose=2 /Applications/LCNDA.app 2>&1 | tail -3
+          codesign --verify --deep --strict /Applications/LCNDA.app && echo '✓ signature valable'
+          spctl --assess --type execute -vv /Applications/LCNDA.app 2>&1 | head -4 || true
+      - name: Mac, ouvrir l'app installée
+        if: runner.os == 'macOS'
+        shell: bash
+        run: node electron/test-app-installee.js /Applications/LCNDA.app/Contents/MacOS/LCNDA "mac-${{ runner.arch }}"
+
+      # Ubuntu 24.04 chez les gens refuse les « espaces de noms » aux programmes inconnus (chez GitHub, non) : remis comme chez eux
+      - name: Linux, installer
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+          sudo apt-get install -y ./essai/*.deb | tail -3 && which lcnda
+      - name: Linux, ouvrir l'app installée
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a -s "-screen 0 1440x960x24" node electron/test-app-installee.js "$(readlink -f "$(which lcnda)")" "linux-${{ runner.arch }}"
+      - name: Linux, ouvrir l'AppImage
+        if: ${{ !cancelled() && runner.os == 'Linux' && runner.arch == 'X64' }}
+        shell: bash
+        run: chmod +x essai/*.AppImage && xvfb-run -a -s "-screen 0 1440x960x24" node electron/test-app-installee.js "$(ls "$PWD"/essai/*.AppImage)" linux-appimage
+
   sums:
     name: Empreintes sha256
-    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v')
-    needs: build
+    if: inputs.systeme != 'essai' && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v'))
+    needs: [build, essai]
     runs-on: ubuntu-24.04
     timeout-minutes: 60  # jamais plus d'une heure (un blocage a duré 6 h le 2026-10-08)
     permissions:
