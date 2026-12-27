@@ -80,7 +80,7 @@ const step = async (name, fn) => { try { await fn(); passed++; console.log('  �
         await step('langue d’une fiche : supprimée sans question, ↶ Annuler la remet, ↷ Rétablir la retire', async () => {
             await page.evaluate(() => window.LCNDA_APP.api('save_person_language', {}, {method: 'POST', body: {person_id: 1, language: 'occitan', certainty: 'probable', to_descendants: 1, note: 'à Treignac'}}));
             await page.evaluate(() => window.LCNDA_APP.openPersonById(1)); await page.waitForSelector('[data-h-lang-delete]', {timeout: 20000});
-            await page.locator('[data-h-lang-delete]').first().click({force: true});
+            await page.locator('[data-h-lang-delete]').first().click(); // sans forcer : attend que la fiche ne bouge plus, sinon le clic tombe à côté
             await page.waitForFunction(() => [...document.querySelectorAll('.toast .ui-toast-text')].some(t => /occitan/.test(t.textContent)), null, {timeout: 10000});
             assert.equal(await page.evaluate(() => !!document.querySelector('dialog[open].confirm-box-dialog')), false, 'pas de « Es-tu sûr ? »');
             assert.match(await lastToast(), /Langue « occitan » supprimée/);
