@@ -200,7 +200,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=15">
     <link rel="stylesheet" href="assets/css/annonce.css?v=3"><!-- 📣 Préparer une annonce -->
     <link rel="stylesheet" href="assets/css/enquete-photo-video.css?v=3">
-    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=13">
+    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=14">
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=5">
     <link rel="stylesheet" href="assets/css/enquete-photo-plaques.css?v=4">
     <link rel="stylesheet" href="assets/css/enquete-photo-guides2.css?v=3">

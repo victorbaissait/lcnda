@@ -33,6 +33,10 @@ const colles = sel => [...document.querySelectorAll(sel)].flatMap(l => {
             const s = S.find(x => (x.id || x.hash) === 'graphiques/stats:family_gravity_migration'); assert.ok(s, 'écran introuvable'); await R.show(B, s); await p.waitForSelector('.stats-metric-row');
             assert.deepEqual(await p.evaluate(coupes, '.stats-metric-row'), []); const x = await p.$$eval('.stats-metric-row', l => l.map(e => e.textContent)); assert.ok(x.every(y => /\d événements?$/.test(y)), x.slice(0, 3).join(' · '));
         });
+        await t('liste des drapeaux, tableau de dix colonnes : le nom du pays est écrit en entier, pas lettre par lettre', async () => {
+            const s = S.find(x => (x.id || x.hash) === 'donnees/data_epg_flags'); assert.ok(s, 'écran introuvable'); await R.show(B, s); await p.waitForSelector('table .ldg-nm');
+            assert.deepEqual(await p.evaluate(coupes, 'table .ldg-nm'), []); const l = await p.evaluate(() => document.querySelector('table .ldg-nm').getBoundingClientRect().width); assert.ok(l >= 60, `${Math.round(l)} px`);
+        });
         await t('ADN : aucun champ collé à son libellé', async () => {
             for (const h of ['place', 'calc', 'phasing', 'settings', 'auto']) { const s = S.find(x => (x.id || x.hash) === 'adn/' + h); assert.ok(s, h); await R.show(B, s); await B.quiet(250, 2500);
                 assert.deepEqual(await p.evaluate(colles, ':is(.h-dna-filters, .h-dna-phase-tools, .h-dna-calc, .h-dna-settings) label'), [], h); }
@@ -42,7 +46,7 @@ const colles = sel => [...document.querySelectorAll(sel)].flatMap(l => {
                 const x = await p.evaluate(() => { const l = [...document.querySelectorAll('#workspace label.ui-toggle')].filter(e => e.checkVisibility()).map(e => ({n: e.textContent.trim().slice(0, 40), r: e.getBoundingClientRect()})); return {n: l.length, colles: l.filter((a, i) => i && a.r.top < l[i - 1].r.bottom - 2 && a.r.left - l[i - 1].r.right < 8 && a.r.left > l[i - 1].r.left).map(a => a.n)}; });
                 assert.ok(x.n >= 2, `${m} : ${x.n} interrupteur(s)`); assert.deepEqual(x.colles, [], m); }
         });
-        await t('aucune erreur dans la page', () => assert.deepEqual(B.take(), []));
+        await t('aucune erreur dans la page', () => assert.deepEqual(B.take().filter(x => !/HTTP 404 GET assets\/data\//.test(x)), [])); // un gros paquet facultatif, pas installé ici
     } finally { await B.stop(); }
     console.log(fails ? `${fails} échec(s)` : 'Tout est bon.'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(String(e.stack || e).slice(0, 600)); process.exit(1); });
