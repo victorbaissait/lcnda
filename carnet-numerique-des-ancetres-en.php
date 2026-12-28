@@ -64,7 +64,7 @@
         .presentation-os .button { width:100%; justify-content:space-between; text-align:left; }
         .presentation-os .button small { display:block; font-size:12px; font-weight:600; opacity:.85; }
         .presentation-os-help { margin:0; color:var(--presentation-muted); font-size:13px; line-height:1.45; font-weight:600; }
-        .presentation-os-help code, .presentation-callout code { padding:1px 4px; border:1px solid #b8d5f5; background:#eaf2ff; color:#111; font-size:.92em; word-break:break-all; }
+        .presentation-os-help code, .presentation-callout code { padding:1px 4px; border:1px solid #b8d5f5; background:#eaf2ff; color:#111; font-size:.92em; overflow-wrap:anywhere; }
         .presentation-os-source { grid-template-columns:minmax(0,1fr) minmax(260px,420px); align-items:center; gap:24px; margin-top:18px; }
         .presentation-os-source .presentation-os-group { padding-top:0; border-top:0; }
         .presentation-os-source .presentation-os-help { margin-top:10px; }
@@ -197,6 +197,13 @@
         .presentation-faq-toc a { border:1.5px solid var(--presentation-ink); padding:5px 10px; font-weight:800; font-size:14px; background:#fff; }
         .presentation-faq-toc small { color:var(--presentation-blue); }
         @media (max-width:640px) { .presentation-versions-table thead { display:none; } .presentation-versions-table tr { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; padding:9px 0; border-bottom:1px solid #e3e3e3; } .presentation-versions-table td { padding:0; border:0; } .presentation-versions-table td:nth-child(2) { color:var(--presentation-muted); } .presentation-versions-table td:nth-child(3) { grid-column:1 / -1; } }
+        /* ─── rien de collé, listes alignées ─── */
+        .presentation-os-source .presentation-os-req { margin-top:10px; }
+        .presentation-feature li { position:relative; padding-left:20px; }
+        .presentation-feature li::before { position:absolute; left:0; margin:0; }
+        .presentation-feature.feature-dark li { border-top-color:#3d3d3d; }
+        .presentation-feature.feature-dark li::before { color:#7fb6ff; }
+        @media (min-width:700px) { .presentation-facts:has(> :nth-child(5)) { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     </style>
 </head>
 <body class="presentation-body">
@@ -1018,18 +1025,19 @@
                     <span class="feature-index">A</span>
                     <h3>Build and connect</h3>
                     <p>Individual records, parents, siblings, couples, children, name variants, events and family trees.</p>
-                    <ul><li>Trees, fans and hourglasses</li><li>Censuses, places and maps</li><li>Sosa, d’Aboville and DNA</li><li>Godparents, witnesses and neighbours</li><li>Chronologies and life timelines</li><li>Duplicates to merge and inconsistencies spotted</li></ul>
+                    <ul><li>Trees, fans and hourglasses</li><li>Censuses, places and maps</li><li>Sosa, d’Aboville and DNA</li><li>Godparents, witnesses and neighbours</li><li>Chronologies and life timelines</li><li>Duplicates to merge and inconsistencies spotted</li><li>Folders to organise people, as many levels deep as you like</li></ul>
                 </article>
                 <article class="presentation-feature">
                     <span class="feature-index">B</span>
                     <h3>Shape your workspace</h3>
                     <p>Menus, record blocks, dashboard and widgets, themes, page backgrounds, text and button sizes: everything can be adjusted, saved under a name and shared. A simple big-button mode for older relatives.</p>
+                    <ul><li>Short or full dashboard, your choice</li><li>Light theme, dark theme or your own colours</li><li>32 languages, switched without restarting</li><li>Dyslexia-friendly font, high contrast, read aloud</li></ul>
                 </article>
                 <article class="presentation-feature feature-blue">
                     <span class="feature-index">C</span>
                     <h3>Document</h3>
                     <p>Photos, records, PDFs, sounds and videos, sources and confidence level; transcription of records, handwriting recognition, collections indexed page by page.</p>
-                    <ul><li>Transcription workshop and comparison of readings</li><li>Letters, postcards and correspondence</li><li>Sources sorted by archive and by kind</li><li>Old amounts, measures and currencies explained</li></ul>
+                    <ul><li>A PDF, a register or finds, filed once you have checked them</li><li>Transcription workshop and comparison of readings</li><li>Letters, postcards and correspondence</li><li>Sources sorted by archive and by kind</li><li>Old amounts, measures and currencies explained</li></ul>
                 </article>
                 <article class="presentation-feature feature-blue">
                     <span class="feature-index">D</span>
@@ -1041,11 +1049,13 @@
                     <span class="feature-index">E</span>
                     <h3>Create and pass on</h3>
                     <p>The family book, the word processor, the spreadsheet, presentations, video editing, sound and a website; and the Family treasures: letters to descendants, gazette, birth sky, games.</p>
+                    <ul><li>Family book ready for the printer</li><li>Family website, built from your records</li><li>Family museum in 3D</li><li>More than 130 games and 233 solitaire games</li></ul>
                 </article>
                 <article class="presentation-feature feature-dark">
                     <span class="feature-index">F</span>
                     <h3>Local database</h3>
                     <p>People, events and research are stored in a local SQLite database on your computer: no internet needed. Automatic backups in a single file.</p>
+                    <ul><li>Hérédis, MacFamilyTree, Gramps, RootsMagic and GEDCOM import</li><li>Living people hidden in exports with one setting</li><li>Recovery password for confidential notebooks</li><li>Deleted database: kept for 30 days</li></ul>
                 </article>
             </div>
         </section>
