@@ -54,6 +54,9 @@ const SEVEN = [['imprimer un arbre pour mamie', 'print_tree'], ['trouver qui ét
         assert.equal(r[0].it.id, 'print_tree');
         assert.equal(top('FUSIONNER DEUX LIEUX').r[0].it.id, 'merge_places');
     });
+    await t('« gedcom », « importer un gedcom », « fusion de branches » : la bonne page, sans demander « C’est bien ça ? »', () => {
+        for (const [q, id] of [['gedcom', 'gedcom'], ['exporter en gedcom', 'gedcom'], ['importer un gedcom', 'import'], ['fusion de branches', 'merge_tree']]) { const {u, r} = top(q); assert.equal(r[0]?.it.id, id, q); assert.equal(E.confidence(u, r), 'ok', q); }
+    });
     await t('une pastille corrigée reclasse les réponses', () => {
         const {u} = top('imprimer un arbre');
         E.set(u, 'act', 'exporter'); E.set(u, 'obj', 'base');

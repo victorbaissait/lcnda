@@ -498,3 +498,22 @@ menu|Annuler ¦ Poništi ¦ Razveljavi
 menu|Réduire ¦ Minimiziraj ¦ Pomanjšaj
 menu|Agrandir ¦ Zumiraj ¦ Povečaj
 Ouvrir LCNDA ¦ Otvori LCNDA ¦ Odpri LCNDA
+1 texte remis en texte simple ¦ 1 tekst pretvoren u običan tekst ¦ 1 besedilo pretvorjeno v navadno besedilo
+{n} textes remis en texte simple ¦ Tekstovi pretvoreni u običan tekst: {n} ¦ Besedila, pretvorjena v navadno besedilo: {n}
+Remettre en texte simple ¦ Pretvori u običan tekst ¦ Pretvori v navadno besedilo
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 tekst iz drugog programa pokazuje svoje oznake (<p>, <b>, &eacute;…). ¦ 1 besedilo iz drugega programa kaže svoje oznake (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ Tekstovi iz drugog programa koji pokazuju svoje oznake (<p>, <b>, &eacute;…): {n} (bilješke, događaji, izvori). ¦ Besedila iz drugega programa, ki kažejo svoje oznake (<p>, <b>, &eacute;…): {n} (opombe, dogodki, viri).
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Ako želiš spojiti svoje stablo sa stablom neke druge osobe (rođak, drugi program), otvori stranicu „Spoji stablo”: odlučuješ zapis po zapis. ¦ Če želiš svoje drevo združiti z drevesom koga drugega (sorodnik, drug program), uporabi stran „Združi drevo“: odločaš zapis za zapisom.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 redak bio je prekinut između dviju riječi bez razmaka (greška drugog programa): razmak je vraćen. ¦ 1 vrstica je bila prelomljena med dvema besedama brez presledka (napaka drugega programa): presledek je vrnjen.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ Retci prekinuti između dviju riječi bez razmaka (greška drugog programa): {n}; razmak je vraćen. ¦ Vrstice, prelomljene med dvema besedama brez presledka (napaka drugega programa): {n}; presledek je vrnjen.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 tekst koji je drugi program zapisao u HTML-u pretvoren je u običan tekst. ¦ 1 besedilo, ki ga je drugi program zapisal v HTML, je pretvorjeno v navadno besedilo.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ Tekstovi koje je drugi program zapisao u HTML-u, pretvoreni u običan tekst: {n}. ¦ Besedila, ki jih je drugi program zapisal v HTML, pretvorjena v navadno besedilo: {n}.
+Photos et documents à retrouver ¦ Fotografije i dokumenti koje treba pronaći ¦ Fotografije in dokumenti, ki jih je treba najti
+Dépôt d’archives ¦ Arhiv ¦ Arhiv
+Note de tout le fichier ¦ Bilješka za cijelu datoteku ¦ Opomba za celotno datoteko
+Note reliée à personne dans le fichier ¦ Bilješka koja u datoteci nije povezana ni s kim ¦ Opomba, ki v datoteki ni povezana z nikomer
+À propos de sa filiation ¦ O podrijetlu ¦ O poreklu
+À propos de son couple ¦ O paru ¦ O paru
+À propos de son nom ¦ O imenu ¦ O imenu
+À propos de son numéro ¦ O broju ¦ O številki
+Personne racine ¦ Korijenska osoba ¦ Korenska oseba

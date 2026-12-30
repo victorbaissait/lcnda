@@ -498,3 +498,22 @@ menu|Annuler ¦ Anulează
 menu|Réduire ¦ Minimizează
 menu|Agrandir ¦ Zoom
 Ouvrir LCNDA ¦ Deschide LCNDA
+1 texte remis en texte simple ¦ 1 text transformat în text simplu
+{n} textes remis en texte simple ¦ Texte transformate în text simplu: {n}
+Remettre en texte simple ¦ Transformă în text simplu
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 text venit din alt program își arată etichetele (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ Texte venite din alt program care își arată etichetele (<p>, <b>, &eacute;…): {n} (notițe, evenimente, surse).
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Ca să-ți unești arborele cu al altcuiva (un văr, alt program), folosește pagina „Unește un arbore”: tu decizi fișă cu fișă.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 rând era tăiat între două cuvinte fără spațiul lui (un defect al celuilalt program): spațiul a fost pus la loc.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ Rânduri tăiate între două cuvinte fără spațiul lor (un defect al celuilalt program): {n}; spațiul a fost pus la loc.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 text scris în HTML de celălalt program a fost transformat în text simplu.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ Texte scrise în HTML de celălalt program și transformate în text simplu: {n}.
+Photos et documents à retrouver ¦ Fotografii și documente de găsit
+Dépôt d’archives ¦ Depozit de arhive
+Note de tout le fichier ¦ Notiță a întregului fișier
+Note reliée à personne dans le fichier ¦ Notiță nelegată de nimeni în fișier
+À propos de sa filiation ¦ Despre filiație
+À propos de son couple ¦ Despre cuplu
+À propos de son nom ¦ Despre nume
+À propos de son numéro ¦ Despre număr
+Personne racine ¦ Persoana rădăcină

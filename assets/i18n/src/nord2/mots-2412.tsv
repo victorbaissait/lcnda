@@ -498,3 +498,22 @@ menu|Annuler ¦ Späť ¦ Angre
 menu|Réduire ¦ Minimalizovať ¦ Minimer
 menu|Agrandir ¦ Zväčšiť ¦ Zoom
 Ouvrir LCNDA ¦ Otvoriť LCNDA ¦ Åpne LCNDA
+1 texte remis en texte simple ¦ 1 text prevedený na obyčajný text ¦ 1 tekst gjort om til ren tekst
+{n} textes remis en texte simple ¦ Texty prevedené na obyčajný text: {n} ¦ {n} tekster gjort om til ren tekst
+Remettre en texte simple ¦ Previesť na obyčajný text ¦ Gjør om til ren tekst
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 text z iného programu ukazuje svoje značky (<p>, <b>, &eacute;…). ¦ 1 tekst fra et annet program viser kodene sine (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ Texty z iného programu, ktoré ukazujú svoje značky (<p>, <b>, &eacute;…): {n} (poznámky, udalosti, pramene). ¦ {n} tekster fra et annet program viser kodene sine (<p>, <b>, &eacute;…): notater, hendelser, kilder.
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Ak chceš spojiť svoj strom so stromom niekoho iného (bratranec, iný program), použi stránku „Zlúčiť strom“: rozhoduješ kartu po karte. ¦ Vil du slå sammen treet ditt med treet til noen andre (et søskenbarn, et annet program), bruker du siden «Slå sammen et tre»: du bestemmer oppføring for oppføring.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 riadok bol rozdelený medzi dvoma slovami bez medzery (chyba iného programu): medzera bola doplnená. ¦ 1 linje var delt mellom to ord uten mellomrom (en feil i det andre programmet): mellomrommet er satt inn igjen.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ Riadky rozdelené medzi dvoma slovami bez medzery (chyba iného programu): {n}; medzera bola doplnená. ¦ {n} linjer var delt mellom to ord uten mellomrom (en feil i det andre programmet): mellomrommet er satt inn igjen.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 text zapísaný v HTML iným programom bol prevedený na obyčajný text. ¦ 1 tekst som det andre programmet hadde skrevet i HTML, er gjort om til ren tekst.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ Texty zapísané v HTML iným programom a prevedené na obyčajný text: {n}. ¦ {n} tekster som det andre programmet hadde skrevet i HTML, er gjort om til ren tekst.
+Photos et documents à retrouver ¦ Fotografie a dokumenty, ktoré treba nájsť ¦ Bilder og dokumenter som må finnes
+Dépôt d’archives ¦ Archív ¦ Arkiv
+Note de tout le fichier ¦ Poznámka k celému súboru ¦ Notat til hele filen
+Note reliée à personne dans le fichier ¦ Poznámka nepripojená k nikomu v súbore ¦ Notat som ikke er knyttet til noen i filen
+À propos de sa filiation ¦ O pôvode ¦ Om avstamningen
+À propos de son couple ¦ O páre ¦ Om paret
+À propos de son nom ¦ O mene ¦ Om navnet
+À propos de son numéro ¦ O čísle ¦ Om nummeret
+Personne racine ¦ Koreňová osoba ¦ Rotperson

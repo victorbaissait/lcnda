@@ -1506,6 +1506,9 @@ img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(
     border-left-color: var(--blue);
 }
 :root[data-theme="dark"] .create-type-panel h3 { color: var(--blue); }
+.export-choix { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 14px 1rem; margin: 6px 0; }
+.ui-notice.branch-merge { margin: 0 0 22px; }
+.branch-merge p { margin: 0 0 .7rem; }
 .branch-grid { display: grid; gap: 14px; margin-top: 22px; max-width: 900px; }
 .branch-card { display: grid; grid-template-columns: 14px minmax(0,1fr) auto; align-items: center; gap: 15px; background: white; border: var(--line); box-shadow: var(--shadow-small); padding: 16px; }
 .branch-card > span { width: 14px; height: 100%; min-height: 52px; background: var(--branch-color, var(--blue)); border: 2px solid var(--ink); }

@@ -230,6 +230,8 @@ function buildMenu(p) {
       label: mot('Fichier'),
       submenu: [
         sk('new_window', mot('Nouvelle fenêtre')), sk('new_person', mot('Nouvelle personne…')), { type: 'separator' },
+        { label: mot('Importer un arbre'), click: () => sendToPage('reglages:import') }, { label: mot('Fusionner un arbre'), click: () => sendToPage('reglages:fusion') },
+        { label: mot('Exporter en GEDCOM'), click: () => sendToPage('reglages:export') }, { type: 'separator' },
         sk('quick_search', mot('Recherche rapide…')), sk('find', mot('Chercher dans l’écran…')), sk('calculator', mot('Calculette…')), { type: 'separator' },
         sk('backup_now', mot('Sauvegarder maintenant')), sk('print', mot('Imprimer…')), { type: 'separator' },
         ...(isMac ? [] : [sk('settings', mot('Réglages (Apparence)')), { type: 'separator' }]),

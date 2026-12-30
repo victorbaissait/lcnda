@@ -498,3 +498,22 @@ menu|Annuler ¦ Kumoa ¦ Visszavonás
 menu|Réduire ¦ Pienennä ¦ Kis méret
 menu|Agrandir ¦ Zoomaa ¦ Nagyítás
 Ouvrir LCNDA ¦ Avaa LCNDA ¦ Az LCNDA megnyitása
+1 texte remis en texte simple ¦ 1 teksti muutettu pelkäksi tekstiksi ¦ 1 szöveg egyszerű szöveggé alakítva
+{n} textes remis en texte simple ¦ {n} tekstiä muutettu pelkäksi tekstiksi ¦ {n} szöveg egyszerű szöveggé alakítva
+Remettre en texte simple ¦ Muuta pelkäksi tekstiksi ¦ Átalakítás egyszerű szöveggé
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 toisesta ohjelmasta tullut teksti näyttää muotoilukoodinsa (<p>, <b>, &eacute;…). ¦ 1 másik programból jött szövegben látszanak a címkék (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ {n} toisesta ohjelmasta tullutta tekstiä näyttää muotoilukoodinsa (<p>, <b>, &eacute;…): muistiinpanot, tapahtumat, lähteet. ¦ {n} másik programból jött szövegben látszanak a címkék (<p>, <b>, &eacute;…): jegyzetek, események, források.
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Kun haluat yhdistää puusi toisen henkilön puuhun (serkku, toinen ohjelma), käytä sivua ”Yhdistä puu”: päätät kortti kortilta. ¦ Ha a saját fádat valaki máséval (unokatestvér, másik program) szeretnéd egyesíteni, használd a „Fa összevonása” oldalt: adatlapról adatlapra döntesz.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 rivi oli katkaistu kahden sanan välistä ilman välilyöntiä (toisen ohjelman virhe): välilyönti on palautettu. ¦ 1 sor két szó között, szóköz nélkül volt elvágva (a másik program hibája): a szóköz visszakerült.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ {n} riviä oli katkaistu kahden sanan välistä ilman välilyöntiä (toisen ohjelman virhe): välilyönti on palautettu. ¦ {n} sor két szó között, szóköz nélkül volt elvágva (a másik program hibája): a szóköz visszakerült.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 toisen ohjelman HTML-muodossa kirjoittama teksti on muutettu pelkäksi tekstiksi. ¦ A másik program által HTML-ben írt 1 szöveg egyszerű szöveggé alakult.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ {n} toisen ohjelman HTML-muodossa kirjoittamaa tekstiä on muutettu pelkäksi tekstiksi. ¦ A másik program által HTML-ben írt {n} szöveg egyszerű szöveggé alakult.
+Photos et documents à retrouver ¦ Etsittävät kuvat ja asiakirjat ¦ Megkeresendő fényképek és dokumentumok
+Dépôt d’archives ¦ Arkisto ¦ Levéltár
+Note de tout le fichier ¦ Koko tiedoston muistiinpano ¦ A teljes fájl jegyzete
+Note reliée à personne dans le fichier ¦ Muistiinpano, jota ei ole liitetty tiedostossa kehenkään ¦ A fájlban senkihez sem kapcsolt jegyzet
+À propos de sa filiation ¦ Syntyperästä ¦ A származásáról
+À propos de son couple ¦ Parisuhteesta ¦ A párkapcsolatáról
+À propos de son nom ¦ Nimestä ¦ A nevéről
+À propos de son numéro ¦ Numerosta ¦ A számáról
+Personne racine ¦ Juurihenkilö ¦ Gyökérszemély

@@ -9,7 +9,7 @@ const MOTS = [
   // barre de menus
   'Fichier', 'Édition', 'menu|Affichage', 'menu|Aller', 'Fiche', 'Fenêtre', 'Aide',
   'À propos de LCNDA', 'Rechercher une mise à jour…', 'Réglages…', 'Masquer LCNDA', 'Masquer les autres', 'Tout afficher', 'Quitter LCNDA',
-  'Nouvelle fenêtre', 'Nouvelle personne…', 'Recherche rapide…', 'Chercher dans l’écran…', 'Calculette…', 'Sauvegarder maintenant', 'Imprimer…', 'Réglages (Apparence)',
+  'Nouvelle fenêtre', 'Nouvelle personne…', 'Importer un arbre', 'Fusionner un arbre', 'Exporter en GEDCOM', 'Recherche rapide…', 'Chercher dans l’écran…', 'Calculette…', 'Sauvegarder maintenant', 'Imprimer…', 'Réglages (Apparence)',
   'Ouvrir le dossier des données', 'Ouvrir le dossier des médias', 'Afficher le journal technique (PHP)', 'Notifications des rappels', 'Fermer la fenêtre', 'Quitter',
   'menu|Annuler', 'Rétablir', 'Couper', 'Copier', 'Coller', 'Tout sélectionner', 'Annuler la dernière modification d’une fiche…',
   'Diviser l’écran en deux', 'Écran divisé : côte à côte / haut et bas', 'Passer à l’autre moitié de l’écran', 'Recharger', 'Forcer le rechargement', 'Taille réelle', 'Zoom avant', 'Zoom arrière', 'Plein écran',

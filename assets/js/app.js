@@ -5466,7 +5466,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     // Boutons « Gérer les objets », « Tout voir »… : ouvrent la liste correspondante
     document.addEventListener('click',event=>{const b=event.target.closest?.('[data-open-list]');if(!b)return;state.listType=b.dataset.openList;state.precisePlaceKey='';setModule('listes');});
     // Commandes du menu de l'application de bureau (Fichier → Recherche rapide ; clic sur une notification de rappel)
-    try{window.lcnda?.onCommand?.(command=>{if(command==='quick-search')openQuickSearch();if(command==='open-reminders'){state.listType='reminders';setModule('listes');}if(command.startsWith('shortcut:'))runShortcutCommand(command.slice(9));});}catch(_){}
+    try{window.lcnda?.onCommand?.(command=>{if(command==='quick-search')openQuickSearch();if(command==='open-reminders'){state.listType='reminders';setModule('listes');}if(command.startsWith('shortcut:'))runShortcutCommand(command.slice(9));if(/^reglages:(import|fusion|export)$/.test(command))openReglage(command.slice(9),command==='reglages:export'?'gedcom-export-form':'');});}catch(_){}
     /* ── Plusieurs fenêtres (ou écran divisé) : un réglage changé dans l'une est repris par les autres ──
      * Les fenêtres de l'application partagent le même stockage local : le navigateur prévient les AUTRES fenêtres
      * (événement « storage »). On réapplique l'apparence et on réaffiche l'écran, sauf pendant une saisie (on attend). */
@@ -7217,11 +7217,15 @@ ${exportPrivacySectionHtml(privacy)}
   <p>Choisis le contenu transmis avant de télécharger le fichier d'échange.</p>
   <form id="gedcom-export-form" class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem">
     <label>Version GEDCOM<select name="gedcom_version"><option value="7">GEDCOM 7.0 (recommandé)</option><option value="5.5.1">GEDCOM 5.5.1 (compatibilité ancienne)</option></select></label>
-    <div class="checkbox-group" style="align-self:end"><label class="checkbox-line"><input type="checkbox" name="include_living" checked> Inclure les personnes vivantes</label></div>
+    <div class="export-choix">
+    <div class="checkbox-group"><label class="checkbox-line"><input type="checkbox" name="include_living" checked> Inclure les personnes vivantes</label></div>
     <div class="checkbox-group"><label class="checkbox-line"><input type="checkbox" name="include_media" checked> Inclure les médias</label></div>
-    <div class="checkbox-group"><label class="checkbox-line"><input type="checkbox" name="include_notes" checked> Inclure les notes</label><label class="checkbox-line"><input type="checkbox" name="include_transcriptions" checked> ${i18n('Transcriptions des documents')}</label><label class="checkbox-line" title="${escapeHtml(i18n('✓ ce qu’un autre logiciel avait mis dans le fichier repart tel quel · ✗ des balises que LCNDA ne lit pas'))}"><input type="checkbox" name="vendor_raw" checked> ${i18n('Rendre les données propres aux autres logiciels')}</label></div>
+    <div class="checkbox-group"><label class="checkbox-line"><input type="checkbox" name="include_notes" checked> Inclure les notes</label></div>
+    <div class="checkbox-group"><label class="checkbox-line"><input type="checkbox" name="include_transcriptions" checked> ${i18n('Transcriptions des documents')}</label></div>
+    <div class="checkbox-group"><label class="checkbox-line" title="${escapeHtml(i18n('✓ ce qu’un autre logiciel avait mis dans le fichier repart tel quel · ✗ des balises que LCNDA ne lit pas'))}"><input type="checkbox" name="vendor_raw" checked> ${i18n('Rendre les données propres aux autres logiciels')}</label></div>
     <div class="checkbox-group"><label class="checkbox-line"><input type="checkbox" name="include_sources" checked> Inclure les sources</label></div>
     <div class="checkbox-group" data-sante-export hidden><label class="checkbox-line"><input type="checkbox" name="include_health"> 🩺 Inclure la santé de la famille (privée)</label></div>
+    </div>
     <div class="checkbox-group" style="grid-column:1/-1"><label class="checkbox-line"><input type="checkbox" name="share"> Pour partager : masquer les vivants et les fiches confidentielles</label><p class="muted" style="margin:.3rem 0 0">Les personnes vivantes (ou probablement vivantes : sans décès et nées il y a moins de 100 ans) et les fiches confidentielles restent dans l'arbre sous le nom « Personne vivante » ou « Fiche confidentielle », avec seulement leur sexe et leurs liens familiaux. Rien d'autre d'elles n'est exporté : ni dates, ni lieux, ni notes, ni médias, ni sources.</p></div>
     <div class="page-actions" style="grid-column:1/-1"><button class="button" type="submit">Télécharger le GEDCOM</button></div>
   </form>
@@ -7628,7 +7632,8 @@ ${backupSectionHtml()}
     /** un raccourci vers un cadre précis des Réglages : sa page, l'onglet qui le contient, puis on défile jusqu'à lui (la page se dessine en plusieurs fois : on l'attend) */
     function openReglage(tab,id){const t0=Date.now();let vu=0;state.maintenanceTab=tab;setModule('maintenance');
         const voir=()=>{if(state.module!=='maintenance'||Date.now()-t0>8000)return;const el=document.getElementById(id);if(el&&!el.getClientRects().length)regAReveal(el);
-            if(el?.getClientRects().length){el.scrollIntoView({block:'start'});if(vu++)return;}setTimeout(voir,vu?600:120);};setTimeout(voir,80);}
+            if(el?.getClientRects().length){const cadre=el.closest('.maintenance-panel'),c=cadre&&el.getBoundingClientRect().top-cadre.getBoundingClientRect().top<260?cadre:el; // le titre du cadre se voit aussi, sous « Chercher dans cette page… » qui reste collée en haut
+                c.style.scrollMarginTop=(($('#workspace .ui-l6')?.offsetHeight||0)+14)+'px';c.scrollIntoView({block:'start'});if(vu++)return;}setTimeout(voir,vu?600:120);};setTimeout(voir,80);}
     /** l'apparence vient d'être changée autrement que par le formulaire (↺, design enregistré, thème supprimé) : la page se redessine une fois la réponse du
      *  serveur arrivée ; d'ici là, l'ancien formulaire, encore à l'écran, ne doit pas réécrire ses valeurs par-dessus (enregistrement tout seul, 0,35 s après le clic) */
     function staleDesignForm(){const f=$('#design-form');if(f)f.dataset.k2Stale='1';}

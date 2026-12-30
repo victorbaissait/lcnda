@@ -3823,6 +3823,9 @@
             ['Comment faire que le texte contourne une photo (habillage) ?', 'Dans l’atelier de mise en page : choisis la photo, panneau 🔧 Objet → « Habillage du texte » : autour du cadre, autour de la forme (ellipse) ou saut d’objet, et la distance. Les blocs de texte voisins passent à côté.'],
             ['Comment importer mon arbre d’un autre logiciel ?', 'Réglages → Import → « ⤒ Importer un arbre… » : fichier GEDCOM (aussi d’Ancestry, MyHeritage, Geneanet, FamilySearch), Gramps (.gramps ou .gpkg), Hérédis (.hmw), GedZip ou MacFamilyTree.'],
             ['Comment ajouter l’arbre d’un cousin à ma base ?', 'Réglages → Fusionner un arbre : son GEDCOM est comparé au tien, puis tu décides fiche par fiche.'],
+            ['Où est l’export GEDCOM ?', 'Réglages → « Export propre » → « Télécharger le GEDCOM ». Avant, tu choisis la version (7.0, ou 5.5.1 pour un logiciel plus ancien) et ce qui part : notes, médias, sources, personnes vivantes. Plus court : ⌘K (Ctrl K), puis tape « gedcom ». Dans l’app installée, il est aussi dans le menu « Fichier ».'],
+            ['Comment réunir deux arbres, ou deux branches ?', 'Deux fichiers : Réglages → « Fusionner un arbre ». Le GEDCOM est comparé à ta base avant d’ajouter quoi que ce soit, et pour chaque fiche tu dis : la même personne, une nouvelle, ou à ignorer. Deux fiches de la même personne dans ta base : Réglages → « Fusion de doublons », avec « ↶ Annuler ». La page « Branches » donne seulement un nom et une couleur à une lignée.'],
+            ['Mes notes importées montrent des codes bizarres, ou des mots collés : que faire ?', 'Ces codes viennent de l’autre logiciel, qui écrit ses notes comme une page web. À l’import, ils deviennent du texte simple, et les mots collés par un vieux logiciel retrouvent leur espace. Pour les notes déjà importées : Listes → Notes → « Remettre en texte simple », avec « ↶ Annuler ». Des mots déjà collés ne se réparent qu’en important de nouveau le fichier dans une base vide. Rien n’est perdu : la note de tout le fichier ou d’un dépôt d’archives se retrouve avec le filtre « Fichiers importés ».'],
             ['Comment faire un livre de famille en PDF ?', 'Réglages → Export propre → Livre de famille : toute la base, ou les ancêtres et/ou les descendants d’une personne sur le nombre de générations voulu, avec l’arbre génération par génération, les biographies, les photos et la chronologie. « Ouvrir pour imprimer » puis « Imprimer / enregistrer en PDF ».'],
             ['Comment exporter seulement une branche ?', 'Réglages → Export propre : choisis la personne de départ et les ascendants ou descendants à exporter.'],
         ]],
@@ -3832,7 +3835,7 @@
      * on ouvre la FAQ ou une bulle « En savoir plus (FAQ) → ». Chaque question y a un repère tiré de sa question française
      * (faqId) : les liens data-help-faq et UI.openFaq('…') qui citent la question française la retrouvent dans toutes les langues.
      * Une question ou une réponse pas encore traduite reste en français. */
-    const FAQ_I18N_V = 235; // monter avec VERSION de scripts/build-faq-i18n.js
+    const FAQ_I18N_V = 236; // monter avec VERSION de scripts/build-faq-i18n.js
     const faqI18n = () => window.LCNDA_I18N;
     const tt = (s, v) => (faqI18n() ? faqI18n().t(s, v) : s);
     const faqLang = () => faqI18n()?.lang || 'fr';

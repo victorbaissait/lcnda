@@ -498,3 +498,22 @@ menu|Annuler ¦ Hoàn tác ¦ Urungkan
 menu|Réduire ¦ Thu nhỏ ¦ Minimalkan
 menu|Agrandir ¦ Thu phóng ¦ Zoom
 Ouvrir LCNDA ¦ Mở LCNDA ¦ Buka LCNDA
+1 texte remis en texte simple ¦ 1 văn bản đã chuyển về văn bản thuần ¦ 1 teks diubah menjadi teks biasa
+{n} textes remis en texte simple ¦ {n} văn bản đã chuyển về văn bản thuần ¦ {n} teks diubah menjadi teks biasa
+Remettre en texte simple ¦ Chuyển về văn bản thuần ¦ Ubah menjadi teks biasa
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 văn bản từ phần mềm khác đang hiện các thẻ (<p>, <b>, &eacute;…). ¦ 1 teks dari program lain menampilkan tag-nya (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ {n} văn bản từ phần mềm khác đang hiện các thẻ (<p>, <b>, &eacute;…): ghi chú, sự kiện, nguồn. ¦ {n} teks dari program lain menampilkan tag-nya (<p>, <b>, &eacute;…): catatan, peristiwa, sumber.
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Để ghép cây của bạn với cây của người khác (anh chị em họ, phần mềm khác), hãy dùng trang “Gộp một cây gia phả”: bạn quyết định từng hồ sơ một. ¦ Untuk menyatukan pohonmu dengan pohon orang lain (sepupu, program lain), gunakan halaman “Gabungkan pohon”: kamu memutuskan profil demi profil.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 dòng bị cắt giữa hai từ mà thiếu dấu cách (lỗi của phần mềm kia): dấu cách đã được thêm lại. ¦ 1 baris terpotong di antara dua kata tanpa spasinya (cacat program lain itu): spasinya sudah dikembalikan.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ {n} dòng bị cắt giữa hai từ mà thiếu dấu cách (lỗi của phần mềm kia): dấu cách đã được thêm lại. ¦ {n} baris terpotong di antara dua kata tanpa spasinya (cacat program lain itu): spasinya sudah dikembalikan.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 văn bản do phần mềm kia viết bằng HTML đã được chuyển về văn bản thuần. ¦ 1 teks yang ditulis dalam HTML oleh program lain itu telah diubah menjadi teks biasa.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ {n} văn bản do phần mềm kia viết bằng HTML đã được chuyển về văn bản thuần. ¦ {n} teks yang ditulis dalam HTML oleh program lain itu telah diubah menjadi teks biasa.
+Photos et documents à retrouver ¦ Ảnh và tài liệu cần tìm lại ¦ Foto dan dokumen yang perlu ditemukan
+Dépôt d’archives ¦ Kho lưu trữ ¦ Tempat penyimpanan arsip
+Note de tout le fichier ¦ Ghi chú của cả tệp ¦ Catatan untuk seluruh berkas
+Note reliée à personne dans le fichier ¦ Ghi chú không gắn với ai trong tệp ¦ Catatan yang tidak terhubung dengan siapa pun di berkas
+À propos de sa filiation ¦ Về dòng dõi ¦ Tentang garis keturunannya
+À propos de son couple ¦ Về cặp đôi ¦ Tentang pasangannya
+À propos de son nom ¦ Về tên ¦ Tentang namanya
+À propos de son numéro ¦ Về số hiệu ¦ Tentang nomornya
+Personne racine ¦ Người gốc ¦ Orang akar

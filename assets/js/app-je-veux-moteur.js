@@ -77,7 +77,7 @@
         voir: ['👀', 'voir', /\bvoir\b|afficher|regarder|montr|\bouvr|consult|visualis|\bliste des\b/],
     };
     const OBJS = {
-        arbre: ['🌳', 'un arbre', /\barbres?\b|ascendan|genealogique|eventail|\bsosa\b/],
+        arbre: ['🌳', 'un arbre', /\barbres?\b|ascendan|genealogique|eventail|\bsosa\b|\bgedcoms?\b|\bged\b|\bbranches?\b/],
         fiche: ['📒', 'une fiche', /\bfiches?\b(?! de)/],
         liste: ['📋', 'une liste', /\blistes?\b|\btableau\b|\blignes\b/],
         lieu: ['📍', 'des lieux', /\blieux?\b|\bcommunes?\b|\bvillages?\b|\bvilles?\b|\bparoisses?\b/],

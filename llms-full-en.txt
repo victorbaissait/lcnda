@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1936 questions and answers, by topic (version 0.12.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1939 questions and answers, by topic (version 0.12.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -7751,6 +7751,18 @@ Settings → Import → “⤒ Import a tree…”: GEDCOM file (also from Ances
 ### How do I add a cousin’s tree to my database?
 
 Settings → Merge a tree: their GEDCOM is compared with yours, then you decide record by record.
+
+### Where is the GEDCOM export?
+
+Settings → “Clean export” → “Download the GEDCOM”. Before that you choose the version (7.0, or 5.5.1 for an older program) and what goes out: notes, media, sources, living people. Quicker: ⌘K (Ctrl K), then type “gedcom”. In the installed app it is also in the “File” menu.
+
+### How do I join two trees, or two branches?
+
+Two files: Settings → “Merge a tree”. The GEDCOM is compared with your database before anything is added, and for each record you say: the same person, a new one, or ignore. Two records of the same person in your database: Settings → “Merge duplicates”, with “↶ Undo”. The “Branches” page only gives a name and a colour to a line.
+
+### My imported notes show strange codes, or words stuck together: what can I do?
+
+These codes come from the other program, which writes its notes like a web page. On import they become plain text, and words stuck together by an old program get their space back. For notes already imported: Lists → Notes → “Turn back into plain text”, with “↶ Undo”. Words already stuck together can only be repaired by importing the file again into an empty database. Nothing is lost: a note about the whole file or an archive repository is found with the “Imported files” filter.
 
 ### How do I make a family book as a PDF?
 

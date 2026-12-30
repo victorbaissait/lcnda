@@ -498,3 +498,22 @@ menu|Annuler ¦ Zpět ¦ Ångra ¦ Fortryd
 menu|Réduire ¦ Minimalizovat ¦ Minimera ¦ Minimer
 menu|Agrandir ¦ Zvětšit ¦ Zooma ¦ Zoom
 Ouvrir LCNDA ¦ Otevřít LCNDA ¦ Öppna LCNDA ¦ Åbn LCNDA
+1 texte remis en texte simple ¦ 1 text převeden na prostý text ¦ 1 text omvandlad till vanlig text ¦ 1 tekst omdannet til almindelig tekst
+{n} textes remis en texte simple ¦ Texty převedené na prostý text: {n} ¦ {n} texter omvandlade till vanlig text ¦ {n} tekster omdannet til almindelig tekst
+Remettre en texte simple ¦ Převést na prostý text ¦ Omvandla till vanlig text ¦ Omdan til almindelig tekst
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 text z jiného programu ukazuje své značky (<p>, <b>, &eacute;…). ¦ 1 text från ett annat program visar sina taggar (<p>, <b>, &eacute;…). ¦ 1 tekst fra et andet program viser sine koder (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ Texty z jiného programu, které ukazují své značky (<p>, <b>, &eacute;…): {n} (poznámky, události, prameny). ¦ {n} texter från ett annat program visar sina taggar (<p>, <b>, &eacute;…): anteckningar, händelser, källor. ¦ {n} tekster fra et andet program viser deres koder (<p>, <b>, &eacute;…): noter, begivenheder, kilder.
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Když chceš spojit svůj strom se stromem někoho jiného (bratranec, jiný program), použij stránku „Sloučit strom“: rozhoduješ kartu po kartě. ¦ För att föra ihop ditt träd med någon annans (en kusin, ett annat program) finns sidan ”Sammanfoga ett träd”: du bestämmer post för post. ¦ Vil du samle dit træ med en andens (en fætter, et andet program), så brug siden »Flet et træ«: du beslutter post for post.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 řádek byl rozdělen mezi dvěma slovy bez mezery (chyba jiného programu): mezera byla doplněna. ¦ 1 rad var bruten mellan två ord utan mellanslag (ett fel i det andra programmet): mellanslaget har lagts tillbaka. ¦ 1 linje var delt mellem to ord uden mellemrum (en fejl i det andet program): mellemrummet er sat ind igen.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ Řádky rozdělené mezi dvěma slovy bez mezery (chyba jiného programu): {n}; mezera byla doplněna. ¦ {n} rader var brutna mellan två ord utan mellanslag (ett fel i det andra programmet): mellanslaget har lagts tillbaka. ¦ {n} linjer var delt mellem to ord uden mellemrum (en fejl i det andet program): mellemrummet er sat ind igen.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 text zapsaný v HTML jiným programem byl převeden na prostý text. ¦ 1 text som det andra programmet skrivit i HTML har omvandlats till vanlig text. ¦ 1 tekst, som det andet program havde skrevet i HTML, er omdannet til almindelig tekst.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ Texty zapsané v HTML jiným programem a převedené na prostý text: {n}. ¦ {n} texter som det andra programmet skrivit i HTML har omvandlats till vanlig text. ¦ {n} tekster, som det andet program havde skrevet i HTML, er omdannet til almindelig tekst.
+Photos et documents à retrouver ¦ Fotografie a dokumenty k dohledání ¦ Foton och dokument att hitta ¦ Fotos og dokumenter, der skal findes
+Dépôt d’archives ¦ Archiv ¦ Arkiv ¦ Arkiv
+Note de tout le fichier ¦ Poznámka k celému souboru ¦ Anteckning för hela filen ¦ Note til hele filen
+Note reliée à personne dans le fichier ¦ Poznámka nepřipojená k nikomu v souboru ¦ Anteckning som inte är kopplad till någon i filen ¦ Note, der ikke er knyttet til nogen i filen
+À propos de sa filiation ¦ O původu ¦ Om härstamningen ¦ Om afstamningen
+À propos de son couple ¦ O páru ¦ Om paret ¦ Om parret
+À propos de son nom ¦ O jméně ¦ Om namnet ¦ Om navnet
+À propos de son numéro ¦ O čísle ¦ Om numret ¦ Om nummeret
+Personne racine ¦ Kořenová osoba ¦ Rotperson ¦ Rodperson

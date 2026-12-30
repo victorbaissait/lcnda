@@ -498,3 +498,22 @@ menu|Annuler ¦ Отменить ¦ Відмінити
 menu|Réduire ¦ Свернуть ¦ Згорнути
 menu|Agrandir ¦ Изменить масштаб ¦ Змінити масштаб
 Ouvrir LCNDA ¦ Открыть LCNDA ¦ Відкрити LCNDA
+1 texte remis en texte simple ¦ 1 текст превращён в обычный текст ¦ 1 текст перетворено на звичайний текст
+{n} textes remis en texte simple ¦ Текстов превращено в обычный текст: {n} ¦ Текстів перетворено на звичайний текст: {n}
+Remettre en texte simple ¦ Превратить в обычный текст ¦ Перетворити на звичайний текст
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 текст из другой программы показывает свои теги (<p>, <b>, &eacute;…). ¦ 1 текст з іншої програми показує свої теги (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ Тексты из другой программы, в которых видны теги (<p>, <b>, &eacute;…): {n} (заметки, события, источники). ¦ Тексти з іншої програми, у яких видно теги (<p>, <b>, &eacute;…): {n} (нотатки, події, джерела).
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Чтобы объединить своё древо с древом другого человека (кузен, другая программа), открой страницу «Объединить древо»: ты решаешь по каждой карточке. ¦ Щоб об’єднати своє дерево з деревом іншої людини (кузен, інша програма), відкрий сторінку «Об’єднати дерево»: ти вирішуєш щодо кожної картки.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 строка была разрезана между двумя словами без пробела (ошибка другой программы): пробел возвращён. ¦ 1 рядок був розрізаний між двома словами без пробілу (помилка іншої програми): пробіл повернено.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ Строки, разрезанные между двумя словами без пробела (ошибка другой программы): {n}; пробел возвращён. ¦ Рядки, розрізані між двома словами без пробілу (помилка іншої програми): {n}; пробіл повернено.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 текст, записанный другой программой в HTML, превращён в обычный текст. ¦ 1 текст, записаний іншою програмою в HTML, перетворено на звичайний текст.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ Тексты, записанные другой программой в HTML и превращённые в обычный текст: {n}. ¦ Тексти, записані іншою програмою в HTML і перетворені на звичайний текст: {n}.
+Photos et documents à retrouver ¦ Фотографии и документы, которые надо найти ¦ Фотографії й документи, які треба знайти
+Dépôt d’archives ¦ Архив ¦ Архів
+Note de tout le fichier ¦ Заметка ко всему файлу ¦ Нотатка до всього файлу
+Note reliée à personne dans le fichier ¦ Заметка, ни с кем не связанная в файле ¦ Нотатка, ні з ким не пов’язана у файлі
+À propos de sa filiation ¦ О происхождении ¦ Про походження
+À propos de son couple ¦ О паре ¦ Про пару
+À propos de son nom ¦ Об имени ¦ Про ім’я
+À propos de son numéro ¦ О номере ¦ Про номер
+Personne racine ¦ Корневая персона ¦ Коренева особа

@@ -49,3 +49,7 @@ td[data-cell-edit]:hover { outline: 1px dashed var(--line, #c8ced8); outline-off
     #workspace .ui-listbar-row [data-saved-filters] { white-space: nowrap; }
     .lp-page .form-grid { grid-template-columns: 1fr; }
 }
+/* 🧹 textes venus avec leurs balises : l’avis et son bouton sur une ligne, l’un sous l’autre quand c’est étroit */
+.lp-tags { align-items: center; flex-wrap: wrap; margin: 0 0 14px; }
+.lp-tags > span:nth-child(2) { flex: 1 1 260px; }
+.lp-tags .button { flex: none; }

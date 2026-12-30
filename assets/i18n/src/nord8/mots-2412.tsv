@@ -498,3 +498,22 @@ menu|Annuler ¦ Geri al
 menu|Réduire ¦ Küçült
 menu|Agrandir ¦ Yakınlaştır
 Ouvrir LCNDA ¦ LCNDA’yı aç
+1 texte remis en texte simple ¦ 1 metin düz metne çevrildi
+{n} textes remis en texte simple ¦ {n} metin düz metne çevrildi
+Remettre en texte simple ¦ Düz metne çevir
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ Başka bir programdan gelen 1 metin etiketlerini gösteriyor (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ Başka bir programdan gelen {n} metin etiketlerini gösteriyor (<p>, <b>, &eacute;…): notlar, olaylar, kaynaklar.
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Ağacını başka birininkiyle (bir kuzen, başka bir program) birleştirmek için “Bir ağacı birleştir” sayfasını kullan: kart kart sen karar verirsin.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 satır iki kelime arasında boşluğu olmadan kesilmişti (öteki programın hatası): boşluk yerine kondu.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ {n} satır iki kelime arasında boşluğu olmadan kesilmişti (öteki programın hatası): boşluk yerine kondu.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ Öteki programın HTML olarak yazdığı 1 metin düz metne çevrildi.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ Öteki programın HTML olarak yazdığı {n} metin düz metne çevrildi.
+Photos et documents à retrouver ¦ Bulunacak fotoğraflar ve belgeler
+Dépôt d’archives ¦ Arşiv
+Note de tout le fichier ¦ Tüm dosyanın notu
+Note reliée à personne dans le fichier ¦ Dosyada kimseye bağlı olmayan not
+À propos de sa filiation ¦ Soy bağı hakkında
+À propos de son couple ¦ Birlikteliği hakkında
+À propos de son nom ¦ Adı hakkında
+À propos de son numéro ¦ Numarası hakkında
+Personne racine ¦ Kök kişi

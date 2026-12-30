@@ -498,3 +498,22 @@ menu|Annuler ¦ Anuliuoti ¦ Atsaukt ¦ Võta tagasi
 menu|Réduire ¦ Sutraukti ¦ Minimizēt ¦ Minimeeri
 menu|Agrandir ¦ Padidinti ¦ Tālummaiņa ¦ Suurenda
 Ouvrir LCNDA ¦ Atverti LCNDA ¦ Atvērt LCNDA ¦ Ava LCNDA
+1 texte remis en texte simple ¦ 1 tekstas paverstas paprastu tekstu ¦ 1 teksts pārvērsts vienkāršā tekstā ¦ 1 tekst muudetud lihttekstiks
+{n} textes remis en texte simple ¦ Tekstai, paversti paprastu tekstu: {n} ¦ Vienkāršā tekstā pārvērsti teksti: {n} ¦ {n} teksti muudetud lihttekstiks
+Remettre en texte simple ¦ Paversti paprastu tekstu ¦ Pārvērst vienkāršā tekstā ¦ Muuda lihttekstiks
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 tekstas iš kitos programos rodo savo žymas (<p>, <b>, &eacute;…). ¦ 1 teksts no citas programmas rāda savus tagus (<p>, <b>, &eacute;…). ¦ 1 teisest programmist tulnud tekst näitab oma märgendeid (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ Tekstai iš kitos programos, rodantys savo žymas (<p>, <b>, &eacute;…): {n} (pastabos, įvykiai, šaltiniai). ¦ Teksti no citas programmas, kas rāda savus tagus (<p>, <b>, &eacute;…): {n} (piezīmes, notikumi, avoti). ¦ {n} teisest programmist tulnud teksti näitab oma märgendeid (<p>, <b>, &eacute;…): märkmed, sündmused, allikad.
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Kad sujungtum savo medį su kito žmogaus medžiu (pusbrolio, kitos programos), atverk puslapį „Sujungti medį“: sprendi kortelę po kortelės. ¦ Lai apvienotu savu koku ar cita cilvēka koku (brālēns, cita programma), izmanto lapu “Apvienot koku”: tu izlem kartīti pa kartītei. ¦ Kui tahad oma puu kellegi teise omaga (nõbu, teine programm) ühendada, kasuta lehte „Ühenda puu“: otsustad kaart kaardi haaval.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 eilutė buvo perskelta tarp dviejų žodžių be tarpo (kitos programos klaida): tarpas grąžintas. ¦ 1 rinda bija pārdalīta starp diviem vārdiem bez atstarpes (otras programmas kļūda): atstarpe ir atjaunota. ¦ 1 rida oli kahe sõna vahelt ilma tühikuta poolitatud (teise programmi viga): tühik on tagasi pandud.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ Eilutės, perskeltos tarp dviejų žodžių be tarpo (kitos programos klaida): {n}; tarpas grąžintas. ¦ Rindas, kas pārdalītas starp diviem vārdiem bez atstarpes (otras programmas kļūda): {n}; atstarpe ir atjaunota. ¦ {n} rida oli kahe sõna vahelt ilma tühikuta poolitatud (teise programmi viga): tühik on tagasi pandud.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 tekstas, kitos programos parašytas HTML, paverstas paprastu tekstu. ¦ 1 teksts, ko otra programma rakstījusi HTML, ir pārvērsts vienkāršā tekstā. ¦ 1 tekst, mille teine programm oli HTML-is kirjutanud, on muudetud lihttekstiks.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ Kitos programos HTML parašyti tekstai, paversti paprastu tekstu: {n}. ¦ Teksti, ko otra programma rakstījusi HTML un kas pārvērsti vienkāršā tekstā: {n}. ¦ {n} teksti, mille teine programm oli HTML-is kirjutanud, on muudetud lihttekstiks.
+Photos et documents à retrouver ¦ Ieškotinos nuotraukos ir dokumentai ¦ Fotoattēli un dokumenti, kas jāatrod ¦ Otsitavad fotod ja dokumendid
+Dépôt d’archives ¦ Archyvas ¦ Arhīvs ¦ Arhiiv
+Note de tout le fichier ¦ Viso failo pastaba ¦ Visa faila piezīme ¦ Kogu faili märge
+Note reliée à personne dans le fichier ¦ Pastaba, faile su niekuo nesusieta ¦ Piezīme, kas failā nav saistīta ne ar vienu ¦ Märge, mis pole failis kellegagi seotud
+À propos de sa filiation ¦ Apie kilmę ¦ Par izcelsmi ¦ Põlvnemise kohta
+À propos de son couple ¦ Apie porą ¦ Par pāri ¦ Paari kohta
+À propos de son nom ¦ Apie vardą ir pavardę ¦ Par vārdu ¦ Nime kohta
+À propos de son numéro ¦ Apie numerį ¦ Par numuru ¦ Numbri kohta
+Personne racine ¦ Šakninis asmuo ¦ Saknes persona ¦ Juurisik

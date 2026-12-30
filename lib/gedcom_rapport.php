@@ -242,8 +242,8 @@ function gedcom_report_classify(array $path, stdClass $node, string $producer): 
         if ($rel === ['DATA']) { return in_array($tag, ['TEXT', 'DATE', '_LINK', 'WWW', '_URL'], true) ? 'all' : 'lost'; }
         return 'lost';
     }
-    if ($rec === 'NOTE' || $rec === 'SNOTE') { return in_array($tag, ['_TITL', 'MIME', 'LANG'], true) ? 'all' : (in_array($tag, $meta, true) ? 'info' : 'lost'); }
-    if ($rec === 'REPO') { return $depth === 1 && $tag === 'NAME' ? 'all' : (in_array($tag, $meta, true) || $tag === 'REFN' ? 'info' : 'lost'); }
+    if ($rec === 'NOTE' || $rec === 'SNOTE') { return in_array($tag, ['_TITL', 'MIME', 'LANG', 'TRAN'], true) ? 'all' : (in_array($tag, $meta, true) ? 'info' : 'lost'); }
+    if ($rec === 'REPO') { return $depth === 1 && in_array($tag, ['NAME', 'NOTE', 'SNOTE'], true) ? 'all' : (in_array($tag, $meta, true) || $tag === 'REFN' ? 'info' : 'lost'); }
     if ($rec === 'OBJE') {
         if ($depth === 1) { return $tag === 'FILE' ? 'ok' : (in_array($tag, ['TITL', 'NOTE', 'SNOTE', 'DATE', '_DATE', '_PRIM', '_LCNDA', 'FORM'], true) ? 'all' : (in_array($tag, $meta, true) || $tag === 'REFN' ? 'info' : 'lost')); }
         if ($parent === 'FILE') { return in_array($tag, ['FORM', 'TITL'], true) ? 'all' : 'lost'; }
@@ -255,7 +255,7 @@ function gedcom_report_classify(array $path, stdClass $node, string $producer): 
             if (in_array($tag, ['TITL', 'ABBR', 'AUTH', 'PUBL', 'TEXT', 'NOTE', 'SNOTE', 'WWW', '_WWW', '_URL', 'URL', '_TYPE', '_LCNDA', 'OBJE'], true)) { return 'all'; }
             return in_array($tag, $meta, true) || $tag === 'REFN' ? 'info' : 'lost';
         }
-        if ($parent === 'REPO') { return $tag === 'CALN' ? 'all' : 'lost'; }
+        if ($parent === 'REPO') { return in_array($tag, ['CALN', 'NOTE', 'SNOTE'], true) ? 'all' : 'lost'; }
         return 'lost';
     }
     // fiche, famille, et ce qu'elles contiennent (noms, filiations, relations, événements)
@@ -265,7 +265,7 @@ function gedcom_report_classify(array $path, stdClass $node, string $producer): 
             if ($rec === 'INDI') {
                 if (in_array($tag, ['NAME', 'FAMC', 'ASSO'], true)) { return 'ok'; }
                 if (in_array($tag, ['SEX', 'RESN', '_FSFTID', '_KIND', '_MTTAG', '_PHOTO', '_FIL', 'EMAIL', '_EMAIL', 'PHON', 'WWW', '_URL', '_PRIV', '_PRIVATE', '_FLGS', '_TODO',
-                    '_SOSA', 'SOSA', '_SOSAN', '_SOSADABOVILLE', 'REFN', '_WIKIDATA', 'EXID', 'FAMS'], true) || preg_match('/^_TAG\d?$/', $tag)) { return 'all'; }
+                    '_NOTE', '_NOTES', '_SOSA', 'SOSA', '_SOSAN', '_SOSADABOVILLE', 'REFN', '_WIKIDATA', 'EXID', 'FAMS'], true) || preg_match('/^_TAG\d?$/', $tag)) { return 'all'; }
                 if (in_array($tag, ['DSCR', 'NATI'], true) && !gedimport_child($node, 'DATE') && !gedimport_child($node, 'PLAC')) { return 'all'; }
                 if (in_array($tag, $meta, true)) { return 'info'; }
                 if (gedcom_report_is_event($node, 'person')) { return 'ok'; }
@@ -280,9 +280,9 @@ function gedcom_report_classify(array $path, stdClass $node, string $producer): 
         }
         $l1 = $path[1];
         // sous un NAME, un FAMC, un CHIL, un ASSO de la fiche
-        if ($depth === 2 && $l1 === 'NAME') { return in_array($tag, ['GIVN', 'SURN', 'NSFX', 'NPFX', 'SPFX', 'NICK', '_MARNM', '_AKA', 'TYPE', '_TYPE', '_DATE', 'DATE', 'NOTE', '_MIDN', '_LCNDA'], true) ? 'all' : 'lost'; }
-        if ($depth === 2 && $l1 === 'FAMC') { return in_array($tag, ['PEDI', '_FREL', '_MREL'], true) ? 'all' : 'lost'; }
-        if ($depth === 2 && $l1 === 'CHIL') { return in_array($tag, ['_FREL', '_MREL', 'PEDI', '_PEDI'], true) ? 'all' : 'lost'; }
+        if ($depth === 2 && $l1 === 'NAME') { return in_array($tag, ['GIVN', 'SURN', 'NSFX', 'NPFX', 'SPFX', 'NICK', '_MARNM', '_AKA', 'TYPE', '_TYPE', '_DATE', 'DATE', 'NOTE', 'SNOTE', '_MIDN', '_LCNDA'], true) ? 'all' : 'lost'; }
+        if ($depth === 2 && $l1 === 'FAMC') { return in_array($tag, ['PEDI', '_FREL', '_MREL', 'NOTE', 'SNOTE'], true) ? 'all' : 'lost'; }
+        if ($depth === 2 && $l1 === 'CHIL') { return in_array($tag, ['_FREL', '_MREL', 'PEDI', '_PEDI', 'NOTE', 'SNOTE'], true) ? 'all' : 'lost'; }
         if ($depth === 2 && $l1 === 'ASSO' && $rec === 'INDI') { return in_array($tag, ['RELA', 'ROLE', 'PHRASE', 'NOTE', 'SNOTE', '_SIGN'], true) ? 'all' : ($tag === 'SOUR' ? 'ok' : 'lost'); }
         if (in_array($l1, ['NAME', 'FAMC', 'CHIL', 'ASSO'], true)) { return 'lost'; }
         // dans un événement

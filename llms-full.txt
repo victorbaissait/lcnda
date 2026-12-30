@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1936 questions et réponses, par thème (version 0.12.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1939 questions et réponses, par thème (version 0.12.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -7751,6 +7751,18 @@ Réglages → Import → « ⤒ Importer un arbre… » : fichier GEDCOM (aussi 
 ### Comment ajouter l’arbre d’un cousin à ma base ?
 
 Réglages → Fusionner un arbre : son GEDCOM est comparé au tien, puis tu décides fiche par fiche.
+
+### Où est l’export GEDCOM ?
+
+Réglages → « Export propre » → « Télécharger le GEDCOM ». Avant, tu choisis la version (7.0, ou 5.5.1 pour un logiciel plus ancien) et ce qui part : notes, médias, sources, personnes vivantes. Plus court : ⌘K (Ctrl K), puis tape « gedcom ». Dans l’app installée, il est aussi dans le menu « Fichier ».
+
+### Comment réunir deux arbres, ou deux branches ?
+
+Deux fichiers : Réglages → « Fusionner un arbre ». Le GEDCOM est comparé à ta base avant d’ajouter quoi que ce soit, et pour chaque fiche tu dis : la même personne, une nouvelle, ou à ignorer. Deux fiches de la même personne dans ta base : Réglages → « Fusion de doublons », avec « ↶ Annuler ». La page « Branches » donne seulement un nom et une couleur à une lignée.
+
+### Mes notes importées montrent des codes bizarres, ou des mots collés : que faire ?
+
+Ces codes viennent de l’autre logiciel, qui écrit ses notes comme une page web. À l’import, ils deviennent du texte simple, et les mots collés par un vieux logiciel retrouvent leur espace. Pour les notes déjà importées : Listes → Notes → « Remettre en texte simple », avec « ↶ Annuler ». Des mots déjà collés ne se réparent qu’en important de nouveau le fichier dans une base vide. Rien n’est perdu : la note de tout le fichier ou d’un dépôt d’archives se retrouve avec le filtre « Fichiers importés ».
 
 ### Comment faire un livre de famille en PDF ?
 

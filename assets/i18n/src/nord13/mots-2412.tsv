@@ -498,3 +498,22 @@ menu|Annuler ¦ Αναίρεση ¦ Отмени
 menu|Réduire ¦ Ελαχιστοποίηση ¦ Минимизирай
 menu|Agrandir ¦ Ζουμ ¦ Мащабирай
 Ouvrir LCNDA ¦ Άνοιγμα του LCNDA ¦ Отвори LCNDA
+1 texte remis en texte simple ¦ 1 κείμενο μετατράπηκε σε απλό κείμενο ¦ 1 текст е превърнат в обикновен текст
+{n} textes remis en texte simple ¦ {n} κείμενα μετατράπηκαν σε απλό κείμενο ¦ {n} текста са превърнати в обикновен текст
+Remettre en texte simple ¦ Μετατροπή σε απλό κείμενο ¦ Превърни в обикновен текст
+1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…). ¦ 1 κείμενο από άλλο πρόγραμμα δείχνει τις ετικέτες του (<p>, <b>, &eacute;…). ¦ 1 текст от друга програма показва таговете си (<p>, <b>, &eacute;…).
+{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources. ¦ {n} κείμενα από άλλο πρόγραμμα δείχνουν τις ετικέτες τους (<p>, <b>, &eacute;…): σημειώσεις, γεγονότα, πηγές. ¦ {n} текста от друга програма показват таговете си (<p>, <b>, &eacute;…): бележки, събития, източници.
+Pour réunir ton arbre et celui d’une autre personne (un cousin, un autre logiciel), c’est la page « Fusionner un arbre » : tu décides fiche par fiche. ¦ Για να ενώσεις το δέντρο σου με το δέντρο κάποιου άλλου (ένας ξάδερφος, άλλο πρόγραμμα), πήγαινε στη σελίδα «Συγχώνευση δέντρου»: αποφασίζεις καρτέλα προς καρτέλα. ¦ За да обединиш дървото си с дървото на друг човек (братовчед, друга програма), използвай страницата „Сливане на дърво“: решаваш картон по картон.
+1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ 1 γραμμή ήταν κομμένη ανάμεσα σε δύο λέξεις χωρίς το κενό της (σφάλμα του άλλου προγράμματος): το κενό επανήλθε. ¦ 1 ред беше прекъснат между две думи без интервала си (грешка на другата програма): интервалът е върнат.
+{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise. ¦ {n} γραμμές ήταν κομμένες ανάμεσα σε δύο λέξεις χωρίς το κενό τους (σφάλμα του άλλου προγράμματος): το κενό επανήλθε. ¦ {n} реда бяха прекъснати между две думи без интервала си (грешка на другата програма): интервалът е върнат.
+1 texte écrit en HTML par l’autre logiciel a été remis en texte simple. ¦ 1 κείμενο γραμμένο σε HTML από το άλλο πρόγραμμα μετατράπηκε σε απλό κείμενο. ¦ 1 текст, написан в HTML от другата програма, е превърнат в обикновен текст.
+{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple. ¦ {n} κείμενα γραμμένα σε HTML από το άλλο πρόγραμμα μετατράπηκαν σε απλό κείμενο. ¦ {n} текста, написани в HTML от другата програма, са превърнати в обикновен текст.
+Photos et documents à retrouver ¦ Φωτογραφίες και έγγραφα προς εύρεση ¦ Снимки и документи за намиране
+Dépôt d’archives ¦ Αρχειακή υπηρεσία ¦ Архив
+Note de tout le fichier ¦ Σημείωση για όλο το αρχείο ¦ Бележка за целия файл
+Note reliée à personne dans le fichier ¦ Σημείωση που δεν συνδέεται με κανέναν στο αρχείο ¦ Бележка, която не е свързана с никого във файла
+À propos de sa filiation ¦ Για την καταγωγή ¦ За произхода
+À propos de son couple ¦ Για το ζευγάρι ¦ За двойката
+À propos de son nom ¦ Για το όνομα ¦ За името
+À propos de son numéro ¦ Για τον αριθμό ¦ За номера
+Personne racine ¦ Πρόσωπο-ρίζα ¦ Коренно лице

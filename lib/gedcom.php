@@ -67,6 +67,7 @@ const GEDCOM_STRUCTURAL_TAGS = ['NAME', 'SEX', 'FAMC', 'FAMS', 'NOTE', 'SOUR', '
 const GEDCOM_VENDOR_EVENT_TAGS = ['_MILT', '_MDCL', '_DCAUSE', '_DEG', '_ELEC', '_EMPLOY', '_HEIG', '_WEIG', '_FUN', '_EXCM',
     '_DNA', '_CIRC', '_MISN', '_ORDI', '_DEST', '_SEPR', '_NAMS', '_INTE', '_MILTID'];
 
+require_once __DIR__ . '/gedcom_notes.php'; // 📝 notes des autres logiciels : HTML, lignes coupées, notes accrochées à rien
 require_once __DIR__ . '/gedcom_rapport.php'; // 🔎 rapports : ce qui est perdu, ce qui s'est bien passé (export et import)
 
 /** Un texte sans caractère de contrôle (copié d'un PDF, d'un vieux logiciel…) : la norme GEDCOM les interdit, l'import les retire aussi */
@@ -672,12 +673,14 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     if (!function_exists('rs_export_rows')) { require_once __DIR__ . '/relations_reseau.php'; }
     [$relationsByPerson, $hiddenRelation] = function_exists('rs_export_rows') ? rs_export_rows($pdo, $visible, $hidden, $share) : [[], []];
     $secret = static fn(string $type, int $id): bool => ($type === 'person' && isset($hidden[$id])) || ($type === 'event' && isset($hiddenEvent[$id])) || ($type === 'family' && isset($hiddenFamily[$id])) || ($type === 'relation' && isset($hiddenRelation[$id]));
-    $notesByTarget = [];
+    $notesByTarget = []; $fileNotes = [];
     if ($includeNotes) {
         foreach ($pdo->query('SELECT entity_type,entity_id,title,body FROM notes ORDER BY id') as $n) {
             $body = trim((string) $n['body']); $title = trim((string) $n['title']);
             if (($body === '' && $title === '') || $secret((string) $n['entity_type'], (int) $n['entity_id'])) { continue; }
             if ($raw && str_starts_with($title, 'Données propres à ') && isset($raw[(string) $n['entity_type']][(int) $n['entity_id']])) { continue; } // 🔁 rendues telles quelles plus bas
+            // 📄 une note du fichier entier (dépôt d'archives, note reliée à personne : lib/gedcom_notes.php) : un enregistrement à part, à la fin ; jamais dans un fichier à partager
+            if ((string) $n['entity_type'] === 'gedcom' && !$share && !$geneanet) { $fileNotes[] = ['title' => $title, 'body' => $title !== '' ? ($body !== '' ? $title . "\n" . $body : $title) : $body]; continue; }
             // une note posée ailleurs que sur une fiche, une famille, un événement, une source ou un média : pas de place dans un GEDCOM
             if (!in_array((string) $n['entity_type'], ['person', 'family', 'event', 'source', 'media'], true)) { $lose('notes_other', 1, (string) $n['entity_type'] . ($title !== '' ? ' — ' . $title : '')); continue; }
             // le titre reste lisible par les autres logiciels (1re ligne) et LCNDA le relit à part (_TITL)
@@ -1193,6 +1196,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         }
     }
     foreach ($raw['record'] ?? [] as $rid => $rl) { gedraw_write($out, 0, $rl, $rawOk, $version, '@X' . $rid . '@'); $tally['vendor_raw'] = ($tally['vendor_raw'] ?? 0) + 1; } // 🔁 enregistrements inconnus (« 0 @X1@ _PLAC »)
+    foreach ($fileNotes as $i => $n) { $text(0, '@N' . ($i + 1) . '@ ' . ($version === '7' ? 'SNOTE' : 'NOTE'), $n['body']); if ($n['title'] !== '') { $line(1, '_TITL', $n['title']); } } // 📄 notes du fichier entier
     if ($version !== '7') { $line(0, '@U1@', 'SUBM'); $line(1, 'NAME', 'LCNDA'); }
     $line(0, 'TRLR');
     if ($sink !== null) {
@@ -1448,6 +1452,8 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         throw new RuntimeException('Ce fichier n’est pas un GEDCOM : aucune personne ni en-tête « HEAD » trouvé.');
     }
     $records = gedimport_parse($content, $parseInfo);
+    $made = function_exists('gedcom_producer') ? gedcom_producer($content) : ['producer' => '', 'sour' => ''];
+    $mended = gedcom_mend_cut_lines($records, $made['producer'] !== '' ? $made['producer'] : (string) $made['sour']);
     // GEDCOM 7 : une note partagée citée sous une fiche (« 1 SNOTE @N1@ ») se lit comme une note qui renvoie à un enregistrement
     $snote = static function (stdClass $n) use (&$snote): void { foreach ($n->children as $c) { if ($c->tag === 'SNOTE') { $c->tag = 'NOTE'; } if ($c->children) { $snote($c); } } };
     foreach ($records as $rec) { $snote($rec); }
@@ -1459,14 +1465,16 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             $placeForm = array_map('trim', explode(',', $form->value));
         }
     }
-    if (!$placeForm && function_exists('gedcom_producer') && in_array(gedcom_producer($content)['producer'], ['gramps', 'ancestry', 'myheritage', 'familysearch', 'ftm'], true)) { $placeForm = ['__right__']; }
+    if (!$placeForm && in_array($made['producer'], ['gramps', 'ancestry', 'myheritage', 'familysearch', 'ftm'], true)) { $placeForm = ['__right__']; }
     $unescape = static fn(string $v): string => str_replace('@@', '@', $v);
-    // GEDCOM 7 : une note en HTML (« 2 MIME text/html ») est remise en texte simple
-    $textOf = static function (stdClass $n) use ($unescape): string {
+    // une note en HTML est remise en texte simple : annoncée (GEDCOM 7, « 2 MIME text/html ») ou non (la plupart des logiciels) ;
+    // un fichier écrit par LCNDA revient tel quel
+    $html = []; $own = $made['producer'] === 'lcnda';
+    $textOf = static function (stdClass $n) use ($unescape, $own, &$html, &$textOf): string {
         $t = gedcom_rtf_to_text($unescape(gedimport_text($n)));
-        if (($mime = gedimport_child($n, 'MIME')) && stripos($mime->value, 'html') !== false) {
-            $t = html_entity_decode(strip_tags(preg_replace('#<br\s*/?>|</p>#i', "\n", $t) ?? $t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        }
+        if (($mime = gedimport_child($n, 'MIME')) ? stripos($mime->value, 'html') !== false : !$own && gedcom_has_html($t)) { $t = gedcom_html_to_text($t); $html[spl_object_id($n)] = true; }
+        // GEDCOM 7 : la même note dans une autre langue (« 2 TRAN … / 3 LANG en »)
+        if ($n->tag === 'NOTE' || $n->tag === 'SNOTE') { foreach (gedimport_children($n, 'TRAN') as $tr) { if (($x = $textOf($tr)) !== '') { $t .= "\n\n" . (($lg = gedimport_child($tr, 'LANG')) && trim($lg->value) !== '' ? '[' . trim($lg->value) . '] ' : '') . $x; } } }
         return trim($t);
     };
     $noteText = static function (stdClass $n) use ($byXref, $textOf): string {
@@ -1486,7 +1494,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
     if ($parseInfo['relevelled'] ?? 0) { $stats['warnings'][] = ($parseInfo['relevelled'] > 1 ? $parseInfo['relevelled'] . ' lignes avaient' : '1 ligne avait') . ' un niveau qui saute (par exemple de 1 à 3) : rattachée' . ($parseInfo['relevelled'] > 1 ? 's' : '') . ' à la ligne du dessus.'; }
     if ($parseInfo['skipped'] ?? 0) { $stats['warnings'][] = ($parseInfo['skipped'] > 1 ? $parseInfo['skipped'] . ' lignes illisibles ont été laissées' : '1 ligne illisible a été laissée') . ' de côté (pas au format GEDCOM « niveau balise valeur »).'; }
     // logiciel d'origine (Ancestry, MyHeritage, Gramps…) : dit dans le résumé ; ses particularités sont lues plus bas
-    if (function_exists('gedcom_producer')) { $stats += gedcom_producer($content); }
+    $stats += $made;
     // Titre d'une note (balise _TITL écrite par LCNDA) et son texte sans ce titre répété en 1re ligne
     $noteParts = static function (stdClass $n) use ($byXref, $noteText, $textOf): array {
         $body = $noteText($n);
@@ -1542,7 +1550,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             if (preg_match('/^@([^@]+)@$/', $rv, $rm) && isset($byXref[$rm[1]])) { $repoSeen[$rm[1]] = true; }
             $cote = ($cn = gedimport_child($repo, 'CALN')) ? trim($unescape($cn->value)) : ''; // cote du document dans ce dépôt
         }
-        $text = trim(implode("\n\n", array_filter([$get('TEXT'), ...array_map($noteText, gedimport_children($rec, 'NOTE'))])));
+        $text = trim(implode("\n\n", array_filter([$get('TEXT'), ...array_map($noteText, gedimport_children($rec, 'NOTE')), ...($repo ? array_map($noteText, gedimport_children($repo, 'NOTE')) : [])])));
         $url = $get('WWW') ?: ($get('_WWW') ?: ($get('_URL') ?: $get('URL')));
         $insertSource->execute([null, $get('TITL') ?: ($get('ABBR') ?: 'Source sans titre'), $get('AUTH'), $agency, $get('PUBL'), $url, $text, $get('_TYPE')]);
         $sourceMap[$rec->xref] = (int) $pdo->lastInsertId();
@@ -1657,7 +1665,16 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         return $id;
     };
     $remoteLinks = []; // « type:id » → [[titre, adresse]] : médias en ligne gardés comme liens (note de la fiche)
-    $linkMedia = static function (stdClass $node, string $entityType, int $entityId) use ($pdo, $resolveMedia, $insertMediaLink, $remoteOf, $isPortrait, $byXref, &$remoteLinks, &$remoteSeen, &$stats): void {
+    $mediaNotes = []; // « sorte:id » → ce qui était écrit sur les photos absentes
+    $aboutMedia = static function (stdClass $o) use ($byXref, $textOf, $noteText): string {
+        if (preg_match('/^\s*@([^@]+)@\s*$/', $o->value, $m)) { $o = $byXref[$m[1]] ?? null; if (!$o) { return ''; } }
+        $t = trim(implode("\n\n", array_filter(array_map($noteText, gedimport_children($o, 'NOTE')))));
+        if ($t === '') { return ''; }
+        $f = gedimport_child($o, 'FILE'); $ti = gedimport_child($o, 'TITL') ?: ($f ? gedimport_child($f, 'TITL') : null);
+        $name = $ti ? $textOf($ti) : ($f ? basename(str_replace('\\', '/', trim($f->value))) : '');
+        return ($name !== '' ? $name . ' : ' : '') . $t;
+    };
+    $linkMedia = static function (stdClass $node, string $entityType, int $entityId) use ($aboutMedia, &$mediaNotes, $pdo, $resolveMedia, $insertMediaLink, $remoteOf, $isPortrait, $byXref, &$remoteLinks, &$remoteSeen, &$stats): void {
         $position = 0;
         // photo principale : « 1 _PHOTO @O1@ » (MyHeritage, Ancestry, Gramps via LCNDA) ou « _PRIM Y » sous l'OBJE
         $main = null;
@@ -1676,6 +1693,8 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
                 $remoteLinks[$entityType . ':' . $entityId][$r['url']] = $r['title'];
                 $remoteSeen[$r['url']] = true;
             }
+            // la photo n'est pas dans le fichier reçu : ce qui était écrit dessus reste
+            if ($id === null && ($t = $aboutMedia($o)) !== '') { $mediaNotes[$entityType . ':' . $entityId][] = $t; }
         }
     };
 
@@ -2055,6 +2074,12 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         }
     }
     gedimport_rebuild_search($pdo);
+    // 📝 notes accrochées ailleurs que sur une fiche ou un événement, et ce qui a été réparé (lib/gedcom_notes.php)
+    $extraNote = static function (string $type, int $id, string $title, string $body) use ($insertNote, &$stats): void { $insertNote->execute([$type, $id, $title, $body]); $stats['notes']++; $stats['notes_extra']++; };
+    gedcom_loose_notes($records, $personMap, $noteText, $textOf, $noteParts, $extraNote);
+    foreach ($mediaNotes as $at => $list) { [$type, $id] = explode(':', $at); $extraNote($type, (int) $id, i18n_t('Photos et documents à retrouver'), implode("\n", $list)); }
+    if ($html) { $stats['warnings'][] = count($html) > 1 ? i18n_t('{n} textes écrits en HTML par l’autre logiciel ont été remis en texte simple.', ['n' => count($html)]) : i18n_t('1 texte écrit en HTML par l’autre logiciel a été remis en texte simple.'); }
+    if ($mended) { $stats['warnings'][] = $mended > 1 ? i18n_t('{n} lignes étaient coupées entre deux mots sans leur espace (un défaut de l’autre logiciel) : l’espace a été remise.', ['n' => $mended]) : i18n_t('1 ligne était coupée entre deux mots sans son espace (un défaut de l’autre logiciel) : l’espace a été remise.'); }
     // 🔎 « Ce qui s'est bien passé » / « Ce qui n'a pas été repris » (lib/gedcom_rapport.php)
     // 🔁 ce que l'import ne lit pas, gardé entier pour être rendu à l'export (lib/gedcom_brut.php)
     try { gedraw_collect($pdo, $records, ['I' => $personMap, 'F' => $familyMap, 'S' => $sourceMap, 'M' => $mediaMap], (string) ($stats['producer'] ?? ''), $stats); } catch (Throwable) {}
@@ -2156,7 +2181,7 @@ function gedimport_vendor_extras(PDO $pdo, stdClass $rec, int $pid, array &$stat
         }
         if (preg_match('/^_TAG(\d?)$/', $t, $m)) { if ($v === '' || preg_match('/^(y|yes|1|true)$/i', $v)) { $labels[] = 'Legacy : marque ' . ($m[1] !== '' ? $m[1] : '1'); } continue; }
         if ($t === '_TODO') { $todo[] = $v !== '' ? $v : 'À faire'; continue; }
-        if ($catchAll && $t !== '' && $t[0] === '_' && $v !== '' && !in_array($t, GEDCOM_STRUCTURAL_TAGS, true) && !in_array($t, GEDCOM_VENDOR_EVENT_TAGS, true) && !$isEventNode($c, $personTags)) {
+        if ($catchAll && $t !== '' && $t[0] === '_' && $v !== '' && !preg_match('/^_NOTES?$/', $t) && !in_array($t, GEDCOM_STRUCTURAL_TAGS, true) && !in_array($t, GEDCOM_VENDOR_EVENT_TAGS, true) && !$isEventNode($c, $personTags)) {
             $extra[] = $t . ' : ' . mb_substr($v, 0, 500);
         }
     }

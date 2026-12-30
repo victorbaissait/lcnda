@@ -20,6 +20,7 @@
     const S = () => A().state || {};
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.lists = ext.lists || {};
+    const num = n => window.LCNDA_I18N?.fmtNumber?.(n) ?? String(n); // le nombre écrit dans la langue de l’écran
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const kiosk = () => document.body.classList.contains('is-kiosk');
@@ -60,7 +61,7 @@
                 && (!(f.state || []).includes('dupes') || r.dupe) && (!(f.state || []).includes('unused') || !r.citations) && (!(f.state || []).includes('nomodel') || !r.model) && (!f.depot || r.depot === f.depot));
             const cmp = (a, b) => String(a.title).localeCompare(String(b.title), 'fr', {sensitivity: 'base', numeric: true});
             shown = [...shown].sort(sort === 'za' ? (a, b) => cmp(b, a) : sort === 'most' ? (a, b) => b.citations - a.citations || cmp(a, b) : sort === 'least' ? (a, b) => a.citations - b.citations || cmp(a, b) : cmp);
-            bar.setCount(shown.length === rows.length ? plural(rows.length, T('source')) : T('{n} sur {t}', {n: plural(shown.length, T('source')), t: rows.length.toLocaleString('fr-FR')}));
+            bar.setCount(shown.length === rows.length ? plural(rows.length, T('source')) : T('{n} sur {t}', {n: plural(shown.length, T('source')), t: num(rows.length)}));
             body.innerHTML = !rows.length ? A().emptyState({icon: '📚', text: T('Aucune source pour l’instant'), hint: T('Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ».')})
                 : !shown.length ? A().emptyState({icon: '🔍', text: T('Aucune source ne correspond'), hint: T('Change les mots cherchés ou retire un filtre.')})
                 : `<div class="data-table-wrap"><table class="data-table sortable-table lp-table"><thead><tr><th>${esc(T('Source'))}</th><th>${esc(T('Auteur'))}</th><th>${esc(T('Dépôt'))}</th><th>${esc(T('Citations'))}</th><th>${esc(T('Fiches', {ctx: 'records'}))}</th><th>${esc(T('Modèle'))}</th><th></th></tr></thead><tbody>${shown.map(r => `<tr data-sel-id="${r.id}" data-lp-src-row="${r.id}">
@@ -181,7 +182,7 @@
             let shown = rows.filter(r => (LM ? LM.text(q, r.partner1, r.partner2, r.marriage_place, r.marriage_date) : true) && (!st.includes('nomarr') || !r.marriage_date) && (!st.includes('kids') || r.children > 0) && (!st.includes('nokids') || !r.children) && (!st.includes('split') || r.separation) && (!st.includes('nosrc') || !r.sources));
             const y = r => r.marriage_year ?? 9999;
             shown = sort === 'old' ? [...shown].sort((a, b) => y(a) - y(b)) : sort === 'new' ? [...shown].sort((a, b) => (b.marriage_year ?? -1) - (a.marriage_year ?? -1)) : sort === 'kids' ? [...shown].sort((a, b) => b.children - a.children) : shown;
-            bar.setCount(shown.length === rows.length ? plural(rows.length, T('couple')) : T('{n} sur {t}', {n: plural(shown.length, T('couple')), t: rows.length.toLocaleString('fr-FR')}));
+            bar.setCount(shown.length === rows.length ? plural(rows.length, T('couple')) : T('{n} sur {t}', {n: plural(shown.length, T('couple')), t: num(rows.length)}));
             const who = (id, name) => (id ? `<button type="button" class="table-link" data-lp-person="${id}">${esc(name || '?')}</button>` : '<span class="muted">?</span>');
             body.innerHTML = !shown.length ? A().emptyState({icon: '💍', text: rows.length ? T('Aucun couple ne correspond') : T('Aucun couple pour l’instant'), hint: rows.length ? T('Change les mots cherchés ou retire un filtre.') : T('Un couple se crée sur une fiche, en ajoutant un conjoint.')})
                 : `<div class="data-table-wrap"><table class="data-table sortable-table lp-table"><thead><tr><th>${esc(T('Couple'))}</th><th>${esc(T('Mariage'))}</th><th>${esc(T('Lieu du mariage'))}</th><th>${esc(T('Enfants'))}</th><th>${esc(T('Séparation'))}</th><th>${esc(T('Sources'))}</th><th></th></tr></thead><tbody>${shown.map(r => `<tr data-lp-fam="${r.id}"><td data-sort-value="${esc(nm(r))}">${who(r.partner1_id, r.partner1)} <span class="muted">&amp;</span> ${who(r.partner2_id, r.partner2)}</td><td data-sort-value="${r.marriage_year ?? ''}">${esc(r.marriage_date || '')}</td><td>${esc(r.marriage_place || '')}</td><td data-sort-value="${r.children}">${r.children}</td><td>${esc(r.separation || '')}</td><td data-sort-value="${r.sources}">${r.sources}</td><td>${more(`data-lp-fam-more="${r.id}"`, nm(r))}</td></tr>`).join('')}</tbody></table></div>`;
@@ -210,7 +211,7 @@
             const {q, filters: f, sort} = bar.state, st = f.state || [], LM = UI().listMatch;
             let shown = rows.filter(r => (LM ? LM.text(q, r.name, r.spellings, r.variants, r.places, r.group) : true) && (!st.includes('many') || r.count > 1) && (!st.includes('variants') || r.variants.length || r.spellings.length) && (!st.includes('nogroup') || !r.group));
             shown = sort === 'most' ? [...shown].sort((a, b) => b.count - a.count) : sort === 'old' ? [...shown].sort((a, b) => (a.from ?? 9999) - (b.from ?? 9999)) : shown;
-            bar.setCount(shown.length === rows.length ? plural(rows.length, T('nom')) : T('{n} sur {t}', {n: plural(shown.length, T('nom')), t: rows.length.toLocaleString('fr-FR')}));
+            bar.setCount(shown.length === rows.length ? plural(rows.length, T('nom')) : T('{n} sur {t}', {n: plural(shown.length, T('nom')), t: num(rows.length)}));
             body.innerHTML = !shown.length ? A().emptyState({icon: '🔤', text: rows.length ? T('Aucun nom ne correspond') : T('Aucun nom de famille pour l’instant')})
                 : `<div class="data-table-wrap"><table class="data-table sortable-table lp-table"><thead><tr><th>${esc(T('Nom', {ctx: 'surname'}))}</th><th>${esc(T('Porteurs'))}</th><th>${esc(T('Période'))}</th><th>${esc(T('Lieux'))}</th><th>${esc(T('Variantes'))}</th><th>${esc(T('Groupe'))}</th></tr></thead><tbody>${shown.map(r => `<tr data-lp-sn="${esc(r.name)}"><td data-sort-value="${esc(r.key)}"><button type="button" class="table-link" data-lp-sn-open="${esc(r.name)}">${esc(r.name)}</button></td><td data-sort-value="${r.count}">${r.count}</td><td data-sort-value="${r.from ?? ''}">${r.from ? esc(r.from === r.to || !r.to ? String(r.from) : `${r.from}–${r.to}`) : ''}</td><td>${esc(r.places.join(', '))}</td><td>${esc([...r.spellings, ...r.variants].join(', '))}</td><td>${esc(r.group)}</td></tr>`).join('')}</tbody></table></div>`;
         }
@@ -250,7 +251,7 @@
         const body = w.querySelector('[data-lp-body]');
         let d = {rows: [], total: 0}, gen = 0;
         const bar = UI().listBar({key: 'listes:notes_list', search: {placeholder: T('Chercher dans les notes… (ex. moulin, Tulle, 1870)')},
-            filters: [{id: 'kind', label: T('Rattachées à'), type: 'radio', options: [['', T('Tout')], ['person', T('Fiches', {ctx: 'records'})], ['event', T('Événements')], ['family', T('Couples')], ['source', T('Sources')], ['mail', T('Mails reçus')]], dflt: ''}],
+            filters: [{id: 'kind', label: T('Rattachées à'), type: 'radio', options: [['', T('Tout')], ['person', T('Fiches', {ctx: 'records'})], ['event', T('Événements')], ['family', T('Couples')], ['source', T('Sources')], ['mail', T('Mails reçus')], ['gedcom', T('Fichiers importés')]], dflt: ''}],
             sort: {options: [['recent', T('Les plus récentes')], ['az', T('A → Z')]], value: 'recent'}, count: true, onChange: (st, {what}) => (what === 'q' ? load() : paint())});
         w.querySelector('[data-lp-bar]').replaceWith(bar); ext.listSavedFilters?.(bar, S().listType); // 💾
         async function load(append = false) {
@@ -258,9 +259,10 @@
             if (!append) body.innerHTML = wait();
             let r; try { r = await get('notes', {q: bar.state.q, offset: append ? d.rows.length : 0}); } catch (e) { body.innerHTML = A().emptyState({icon: '⛔', text: e.message}); return; }
             if (g !== gen || !live(token, 'notes_list')) return;
-            d = append ? {...r, rows: d.rows.concat(r.rows)} : r; paint();
+            d = append ? {...r, rows: d.rows.concat(r.rows)} : r; if (r.tags != null) tags = r.tags; paint();
         }
-        const kinds = {person: T('Fiche'), event: T('Événement'), family: T('Couple'), source: T('Source'), media: T('Média'), mail: T('Mail reçu')};
+        const kinds = {person: T('Fiche'), event: T('Événement'), family: T('Couple'), source: T('Source'), media: T('Média'), mail: T('Mail reçu'), gedcom: T('Fichier importé')};
+        let tags = 0; // 🧹 textes venus d'un autre logiciel qui montrent encore leurs balises (lib/gedcom_notes.php)
         const mark = (text, q) => { let h = esc(text); (q || '').split(/\s+/).filter(x => x.length > 1).forEach(x => { h = h.replace(new RegExp(`(${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;')})`, 'gi'), '<mark>$1</mark>'); }); return h; };
         let sel = null;
         // 🗂 « Ranger par personne » (case de cet écran, non au départ) : un tbody par personne, sa ligne d'en-tête comme un cadre
@@ -271,11 +273,11 @@
             const {q, filters: f, sort} = bar.state;
             let shown = d.rows.filter(r => !f.kind || r.entity_type === f.kind);
             if (sort === 'az') shown = [...shown].sort((a, b) => String(a.title || a.excerpt).localeCompare(String(b.title || b.excerpt), 'fr', {sensitivity: 'base'}));
-            bar.setCount(T('{n} sur {t}', {n: plural(shown.length, T('note')), t: d.total.toLocaleString('fr-FR')}));
-            body.innerHTML = !shown.length ? A().emptyState({icon: '📝', text: q ? T('Aucune note ne contient ces mots') : T('Aucune note pour l’instant'), hint: q ? T('Essaie un autre mot, ou une partie du mot.') : T('Les notes s’écrivent sur les fiches, les événements et les sources.')})
+            bar.setCount(T('{n} sur {t}', {n: plural(shown.length, T('note')), t: num(d.total)}));
+            body.innerHTML = (tags && !kiosk() ? `<div class="ui-notice ui-notice-info lp-tags" role="status"><span class="ui-notice-ico" aria-hidden="true">🧹</span><span>${esc(tags > 1 ? T('{n} textes venus d’un autre logiciel montrent leurs balises (<p>, <b>, &eacute;…) : notes, événements, sources.', {n: num(tags)}) : T('1 texte venu d’un autre logiciel montre ses balises (<p>, <b>, &eacute;…).'))}</span><button type="button" class="button small" data-lp-tags>${esc(T('Remettre en texte simple'))}</button></div>` : '') + (!shown.length ? A().emptyState({icon: '📝', text: q ? T('Aucune note ne contient ces mots') : T('Aucune note pour l’instant'), hint: q ? T('Essaie un autre mot, ou une partie du mot.') : T('Les notes s’écrivent sur les fiches, les événements et les sources.')})
                 : `<div class="data-table-wrap"><table class="data-table lp-table lp-notes"><thead><tr><th>${esc(T('Note'))}</th><th>${esc(T('Rattachée à'))}</th><th>${esc(T('Modifiée'))}</th><th></th></tr></thead>${noteBodies(shown, r => `<tr data-sel-id="${r.id}"><td>${r.title ? `<b>${mark(r.title, q)}</b><br>` : ''}<span class="lp-excerpt">${mark(r.excerpt, q)}</span></td>
                     <td><small class="muted">${esc(kinds[r.entity_type] || r.kind || r.entity_type)}</small><br>${r.person_id ? `<button type="button" class="table-link" data-lp-person="${r.person_id}">${esc(r.label)}</button>` : r.source_id ? `<button type="button" class="table-link" data-lp-src-open="${r.source_id}">${esc(r.label)}</button>` : esc(r.label)}</td>
-                    <td data-sort-value="${esc(r.updated_at || '')}">${UI().when?.(r.updated_at) || ''}</td><td>${more(`data-lp-note-more="${r.id}"`, r.title || r.excerpt.slice(0, 30))}</td></tr>`)}</table></div>`;
+                    <td data-sort-value="${esc(r.updated_at || '')}">${UI().when?.(r.updated_at) || ''}</td><td>${more(`data-lp-note-more="${r.id}"`, r.title || r.excerpt.slice(0, 30))}</td></tr>`)}</table></div>`);
             const mw = w.querySelector('[data-lp-more-wrap]'); mw.innerHTML = '';
             if (d.rows.length < d.total) { const b = UI().moreButton ? UI().moreButton({remaining: d.total - d.rows.length, step: 200, feminine: true}) : Object.assign(document.createElement('button'), {className: 'button secondary', textContent: T('Voir plus')}); b.addEventListener('click', () => load(true)); mw.appendChild(b); }
             if (sel) sel.refresh(); else if (shown.length && ext.selectionBar) sel = ext.selectionBar({host: body, key: 'listes:notes', what: [T('note cochée'), T('notes cochées')], actions: [ext.selectionBar.labelAction('note', {after: () => load()}), ext.selectionBar.exportAction({name: T('notes')}),
@@ -293,7 +295,14 @@
                     await A().api('save_note', {}, {method: 'POST', body: {id: r.id, title: v.title, body: v.body, _base: JSON.stringify(before)}}); await load(); // changée ailleurs depuis : refus, le texte reste ici
                     A().undoToast?.(T('Note modifiée'), {undo: async () => { await A().api('save_note', {}, {method: 'POST', body: {id: r.id, ...before}}); await load(); }}); }});
         }
+        async function cleanTags(b) {
+            b.disabled = true;
+            let r; try { r = await post({op: 'tags_clean'}); } catch (e) { b.disabled = false; toast(e.message, 'error'); return; }
+            await load();
+            A().undoToast?.(r.count > 1 ? T('{n} textes remis en texte simple', {n: num(r.count)}) : T('1 texte remis en texte simple'), {undo: async () => { const u = await post({op: 'tags_undo', done: r.done}); await load(); return {left: u.left}; }});
+        }
         body.addEventListener('click', e => {
+            const tg = e.target.closest('[data-lp-tags]'); if (tg) { cleanTags(tg); return; }
             const b = e.target.closest('[data-lp-note-more]'); if (!b) return; const r = d.rows.find(x => x.id === Number(b.dataset.lpNoteMore)); if (!r) return;
             UI().menuAt(b, [{icon: '↗', label: T('Ouvrir'), help: r.label, run: () => (r.person_id ? openPerson(r.person_id) : r.source_id ? (view.source = r.source_id, S().listType = 'sources_list', A().renderSidebar?.(), reload()) : null)},
                 !kiosk() && r.body != null && {icon: '✎', label: T('Modifier'), run: () => editNote(r)},

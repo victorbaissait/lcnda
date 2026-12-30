@@ -317,7 +317,9 @@
         const u = await Promise.race([understand(text), sleep(1500).then(() => pre)]);
         if (!document.body.contains(dlg) || dlg.querySelector('input')?.value.trim() !== text) return [];
         if (!u.act) { if (und) und.hidden = true; return []; } // pas de verbe : c'est une recherche de noms, comme avant
-        const r = E().rank(u, reg()), conf = E().confidence(u, r), confirmed = QK.confirmed === E().fold(text);
+        const r = E().rank(u, reg()), conf = E().confidence(u, r);
+        // un verbe tout seul (« exporter », « fusionner ») : les réponses tout de suite, la pastille « quoi » reste pour préciser
+        const confirmed = QK.confirmed === E().fold(text) || (u.act && !u.objs.length && !u.nameWords.length && u.whoCands.length < 2 && E().fold(text).trim().split(/\s+/).length === 1);
         QK.u = u; QK.q = text;
         if (conf === 'none') { if (und) und.hidden = true; return []; }
         if (und) { und.innerHTML = `<p class="jv-qk-sep">🧭 ${esc(T('Ce que tu veux faire'))}</p>${undHtml(u, r, '', confirmed, true)}`; und.hidden = false; }
