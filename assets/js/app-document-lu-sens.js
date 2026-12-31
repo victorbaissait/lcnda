@@ -80,7 +80,7 @@
     const dansTitre = t => { const V = new Map(); for (const n of names(t)) { const k = n.nom ? cleNom(n) : fold(n.prenom); if (!V.has(k)) V.set(k, n); } return [...V.values()]; };
 
     /* ═════════ 4. les homonymes ═════════ */
-    const HOMO = /(?:^| )(?:homonymes?|a ne pas confondre|ne pas confondre|ne pas les confondre|(?:les|ces) deux \p{L}+|memes? noms?|du meme nom)(?: |$)/u, ECART = /(?<!\p{L})(?:homonyme|(?:n[’']est|n[’']était) pas (?:lui|elle|le (?:nôtre|même))|un autre homme|une autre (?:femme|personne)|autre homme|à ne pas confondre|ne pas (?:le |la |les )?confondre|rien à voir avec)(?!\p{L})/iu;
+    const HOMO = /(?:^| )(?:homonymes?|a ne pas confondre|ne pas confondre|ne pas les confondre|(?:les|ces) deux \p{L}+|memes? noms?|du meme nom)(?: |$)/u, ECART = /(?<!\p{L})(?:homonyme|(?:n[’']est|n[’']était) pas (?:lui|elle|le (?:nôtre|même))|un autre homme|une autre (?:femme|personne)|autre homme|à ne pas confondre|ne pas (?:le |la |les )?confondre|rien à voir avec)(?!\p{L})/iu, NIE = /n[’'](?:est|était) (?:donc |sans doute |peut-être )?pas (?:notre )?(?=\p{Lu})/u;
     const QUIC = /^(?:qui c est|c est qui|de qui (?:il s agit|ca parle)|lequel|laquelle|qui est ce|identification|c est)(?: |$)/;
     /** ceux que le document dit de ne pas confondre avec la personne : [{nom, cle, ou: [{b, c, i, j}], sec : le titre de la partie}] */
     function homonymes(model, L) {
@@ -97,6 +97,7 @@
                 if (H.length && kn >= 0) { const N = names(b.cells[kn].text).filter(n => n.nom); if (N.length) pose(N[0].raw, b, kn, N[0].i, N[0].j); }
                 continue;
             }
+            if (NIE.test(b.text)) for (const s of phrases(b.text)) { const z = NIE.exec(s.t); if (!z) continue; const e = z.index + z[0].length, N = names(s.t).filter(n => n.nom), ap = N.find(n => n.i >= e && n.i <= e + 3), av = N.filter(n => n.j <= z.index).pop(); if (!ap || !av) continue; const q = memeNom(ap.raw, L.qui) ? av : memeNom(av.raw, L.qui) ? ap : null; if (q && meme(q)) pose(q.raw, b, -1, s.i + q.i, s.i + q.j); } // « Rose Grandvaux n’est pas Rose Grandval »
             if (ECART.test(b.text)) { let a = 0; for (const s of phrases(b.text)) { const z = ECART.exec(s.t); if (z) { const N = names(s.t).filter(n => n.nom), av = N.filter(n => n.i < z.index).pop() || N[0]; if (av && meme(av)) pose(av.raw, b, -1, s.i + av.i, s.i + av.j); } a = s.j; } }
         }
         return [...P.values()];
@@ -119,6 +120,16 @@
      * tous les actes numérotés : [{id, ids, titre: {b, c, i, j}, sec: [début, fin], F: {type, date, cote, image, source, texte}, cites: [{b, c, i, j}], qui: [noms]}]
      * chaque champ : {b, c, i, j, loin} ; loin = il vient d'ailleurs que de l'acte lui-même (une chronologie, une phrase voisine)
      */
+    /** le texte d'un acte, recopié : entre guillemets, avec ses coupures entre crochets, ou écrit comme un acte ; et non ce que le document en pense */
+    const copie = t => {
+        const s = String(t).trim(); if (/^\[/.test(s)) return true; let n = 0; const nu = s.replace(/[«“][^»”]{1,2000}[»”]?/gu, m => { if (m.length > 9) n += m.length; return ' '; }); if (n > s.length * .6 || /\[(?:…|\.{2,})\]/u.test(nu)) return true;
+        return /^(?:l[’'] ?an (?:mil|de gr|\d)|aujourd|ce ?jourd|par[- ]?devant|(?:\S+ ){0,3}(?:est|sont|ont|sont volontairement) compar|(?:du|les?|led\.?|ledit|dudit|cedit) [^.]{2,70}(?:mil|an|jour|mois|heures?|courant) )/iu.test(s) && /compar|devant nous|déclar|baptis|inhum|enterr|ondoy|épous|signé|témoin|requis/iu.test(s);
+    };
+    const TEXTE = /^(?:transcription|texte|copie|extrait|l acte (?:en entier|lui meme|dit)|ce que dit (?:l acte|le texte))/;
+    /** les morceaux recopiés d'un acte : juste sous son titre, ou sous « Transcription » ; pas une citation au milieu de « Ce que cet acte prouve » */
+    const copies = (Bk, b, sec) => { const la = b.t === 'h' ? b.i : b.sect.at(-1); return sec.filter(z => { if (z.t !== 'q' && z.t !== 'p' || z.text.length < 41) return false; const h = z.sect.at(-1); return h === la ? z.t === 'q' || copie(z.text) : h !== undefined && TEXTE.test(fold(Bk[h].text)); }); };
+    /** rien de recopié, mais une légende qui le cite : « Table des décès : « Rose Grandval, 3 mai 1871 ». » → les mots entre guillemets */
+    const legende = (b, sec) => { for (const z of sec.slice(0, 5)) if (z.t === 'cap' && z.sect.at(-1) === b.i) { const m = /«\s?([^«»]{18,600}?)\s?»/u.exec(z.text); if (m) { const i = m.index + m[0].indexOf(m[1]); return {b: z.i, c: -1, i, j: i + m[1].length}; } } return null; };
     function actes(model) {
         /** un numéro que le document cite sans le décrire : sa ligne de chronologie, ou la phrase qui en dit le plus */
         const cite = id => { const Z = dits.get(id).filter(z => z.n === 1), note = z => { const t = z.c >= 0 ? z.b.cells[z.c].text : z.b.text, ap = t.slice(z.j, z.j + 60); return (/^\s*:/.test(ap) ? 4 : 0) + (z.b.t === 'tr' && z.b.head.some(h => /evenement|fait|ce qui se passe/.test(fold(h))) ? 3 : 0) + (dateDe(t.slice(Math.max(0, z.i - 60), z.j + 60)) ? 2 : 0) + (placeCote(ap) ? 1 : 0); }, z = Z.sort((a, b) => note(b) - note(a) || a.b.i - b.b.i)[0], b = z.b;
@@ -129,7 +140,7 @@
         for (const b of Bk) {
             if (b.t === 'som' || b.lst) continue;
             if (b.t === 'tr') { const k = b.head.findIndex(h => PIECE.test(fold(h))), kk = k >= 0 ? k : b.cells.findIndex((c, q) => /^[A-Z]{1,2}\s?\d{1,3}$/.test(c.text.trim()) && !/source|preuve|reference|version/.test(fold(b.head[q]))); if (kk < 0) continue; const m = /^([A-Z]{1,2})\s?(\d{1,3})((?:\s*(?:à|et|,|-|–)\s*(?:[A-Z]{1,2}\s?)?\d{1,3}(?!\d))*)$/.exec(b.cells[kk].text.trim()); if (m && b.head.some(h => h)) defs.push({b, c: kk, ids: suite(m[1], m[2], m[3]), l: m[1], rang: 2}); continue; }
-            const m = DEBUT.exec(b.text); if (!m) continue; const ap = m[0].length, titre = b.text.slice(ap); if (!titre || !/^[\p{Lu}«“"[(\d]/u.test(titre) && !(b.t === 'cap' && /:\s*$/.test(m[0]))) continue; const fin = finPhrase(b.text, ap), par = b.text.indexOf(' (', ap), autre = b.text.slice(ap).search(/[.;,]?\s+[A-Z]{1,2}\d{1,3}\s?:\s/), j = Math.min(...[fin, par > ap ? par : -1, autre > 0 ? ap + autre : -1, b.text.length].filter(z => z > 0));
+            const m = DEBUT.exec(b.text); if (!m) continue; const ap = m[0].length, titre = b.text.slice(ap); if (titre && m[1] === 'V' && b.t !== 'h' && /(?<!\p{L})(?:versions?|étiquettes?|nouveautés?)(?!\p{L})/iu.test(titre.slice(0, 160)) && !dateDe(titre)) continue; /* « V2. Si tu as lu la version 1… » : une version, pas une pièce */ if (!titre || !/^[\p{Lu}«“"[(\d]/u.test(titre) && !(b.t === 'cap' && /:\s*$/.test(m[0]))) continue; const fin = finPhrase(b.text, ap), par = b.text.indexOf(' (', ap), autre = b.text.slice(ap).search(/[.;,]?\s+[A-Z]{1,2}\d{1,3}\s?:\s/), j = Math.min(...[fin, par > ap ? par : -1, autre > 0 ? ap + autre : -1, b.text.length].filter(z => z > 0));
             defs.push({b, c: -1, ids: suite(m[1], m[2], m[3]), l: m[1], i: ap, j, rang: b.t === 'h' ? 0 : SOURCE.test(titre) ? 3 : 1, seul: j >= b.text.length - 1 || b.t === 'h'});
         }
         for (const d of defs) { const s = S.get(d.l) || new Set(); d.ids.forEach(x => s.add(x)); S.set(d.l, s); }
@@ -139,7 +150,7 @@
         for (const b of Bk) { if (b.t === 'som' || b.lst) continue; for (const [c, t] of cell(b)) { if (c >= 0 && VERSION.test(fold(b.head[c] || ''))) continue; for (const r of refs(t)) if (!DEVERSION.test(t.slice(0, r.i))) for (const id of r.ids) if (bon.has(id.replace(/\d+$/, ''))) (dits.get(id) || dits.set(id, []).get(id)).push({b, c, i: r.i, j: r.j, n: r.ids.length}); } }
         const out = [];
         const debuts = defs.filter(d => d.rang !== 2).map(d => d.b.i).sort((a, b) => a - b), apres = i => { const k = debuts.find(z => z > i); return k ?? Infinity; };
-        const decrits = new Set(defs.filter(d => bon.has(d.l)).flatMap(d => d.ids)), ids = [...decrits, ...[...dits].filter(([id, z]) => !decrits.has(id) && z.some(q => q.n === 1)).map(z => z[0])].sort((a, b) => a.replace(/\d+/, '').localeCompare(b.replace(/\d+/, '')) || a.match(/\d+/)[0] - b.match(/\d+/)[0]);
+        const etiq = new Set(Bk.flatMap(b => (b.tags || []).map(t => 'V' + parseInt(t.v, 10)))), decrits = new Set(defs.filter(d => bon.has(d.l)).flatMap(d => d.ids)), ids = [...decrits, ...[...dits].filter(([id, z]) => !decrits.has(id) && z.some(q => q.n === 1)).map(z => z[0])].sort((a, b) => a.replace(/\d+/, '').localeCompare(b.replace(/\d+/, '')) || a.match(/\d+/)[0] - b.match(/\d+/)[0]);
         for (const id of ids) {
             const D = defs.filter(d => d.ids.includes(id)).sort((a, b) => a.ids.length - b.ids.length || a.rang - b.rang || a.b.i - b.b.i); if (!D.length) D.push(cite(id)); const d0 = D.find(d => d.rang < 2) || D.find(d => d.rang === 2) || D[0], F = {}, V = [], met = (k, b, c, i, j, loin) => { if (!F[k] && j > i) F[k] = {b: b.i, c, i, j, ...(loin ? {loin: 1} : {})}; };
             for (const d of D) {
@@ -150,12 +161,12 @@
                     const par = d.rang === 3 ? null : /^\s*\(([^)]*)\)/.exec(b.text.slice(d.j)), dit = par && /\p{L}{2}.*\d/u.test(par[1]) && (M.cote(par[1]) || IMAGE.test(par[1])), src = d.rang === 3 ? [b, -1, d.i, Math.min(b.text.length, (z => z < 0 ? b.text.length : d.i + z)(b.text.slice(d.i).search(/[.;]?\s+[A-Z]{1,2}\d{1,3}\s?[:.]/)))] : dit ? [b, -1, d.j + par[0].indexOf('(') + 1, d.j + par[0].length - 1] : (z => z && [z, -1, 0, z.text.length])(sec.slice(0, 3).find(z => (z.t === 'cap' || z.t === 'p' && z.text.length < 260) && (M.cote(z.text) || IMAGE.test(z.text) || /(?<!\p{L})(?:Archives|Mairie|Juge de paix|registre|acte n)/iu.test(z.text))));
                     if (src && !groupe) { const s = src[0].text.slice(src[2], src[3]), c = placeCote(s), im = IMAGE.exec(s); met('source', src[0], -1, src[2], src[3]); if (c) met('cote', src[0], -1, src[2] + c[0], src[2] + c[1]); if (im) met('image', src[0], -1, src[2] + im.index, src[2] + im.index + im[0].length); }
                     else if (src) met('source', src[0], -1, src[2], src[3]);
-                    if (!F.texte && !groupe) { const q = sec.filter(z => z.t === 'q' && z.text.length > 40); if (q.length) F.texte = {b: q[0].i, c: -1, i: 0, j: q[0].text.length, plus: q.slice(1).map(z => z.i)}; else if (dit || b.t !== 'h' && !d.seul && d.rang < 2) { let i = dit ? d.j + par[0].length : d.j; while (i < b.text.length && /[\s.:]/.test(b.text[i])) i++; if (b.text.length - i > 60) F.texte = {b: b.i, c: -1, i, j: b.text.length, plus: []}; } else if (b.t !== 'h' && d.rang < 2) { const z = sec.find(z => (z.t === 'p' || z.t === 'q') && z.text.length > 60); if (z) F.texte = {b: z.i, c: -1, i: 0, j: z.text.length, plus: []}; } }
+                    if (!F.texte && !groupe) { const q = copies(Bk, b, sec), dc = q.length || b.t !== 'h' ? null : legende(b, sec); if (q.length) F.texte = {b: q[0].i, c: -1, i: 0, j: q[0].text.length, plus: q.slice(1).map(z => z.i), copie: 1}; else if (dc) F.texte = {...dc, plus: [], copie: 1}; else if (dit || b.t !== 'h' && !d.seul && d.rang < 2) { let i = dit ? d.j + par[0].length : d.j; while (i < b.text.length && /[\s.:]/.test(b.text[i])) i++; if (b.text.length - i > 60) F.texte = {b: b.i, c: -1, i, j: b.text.length, plus: [], copie: copie(b.text.slice(i))}; } else if (b.t !== 'h' && d.rang < 2) { const z = sec.find(z => (z.t === 'p' || z.t === 'q') && z.text.length > 60); if (z) F.texte = {b: z.i, c: -1, i: 0, j: z.text.length, plus: [], copie: copie(z.text)}; } }
                     if (!d.sec) d.sec = [b.i, sec.length ? sec[sec.length - 1].i + 1 : b.i + 1];
                 } else { // une ligne de tableau : ce que dit chaque colonne
                     b.head.forEach((h, k) => { if (k === d.c) return; const v = b.cells[k]?.text || '', z = fold(h); if (!v) return; const x = dateDe(v), c = placeCote(v), im = IMAGE.exec(v), T = typeActe(h), Tv = /acte|evenement|quoi/.test(z) ? typeActe(v) : null; if (Tv) { const m = Tv[3].exec(v); met('type', b, k, m.index, m.index + m[0].length); }
                         if (x && (/^(?:date|le|mort|ne|nee|marie|deces|naissance|mariage|jour|acte)/.test(z))) { met('date', b, k, x.i, x.j); if (T && /^(?:mort|mariage|naissance)$/.test(T[0]) && !F.type) F.type = {b: b.i, c: k, i: x.i, j: x.j, T: T[0]}; }
-                        if (c) met('cote', b, k, c[0], c[1]); if (im) met('image', b, k, im.index, im.index + im[0].length); if (/texte|transcription|ce que dit|extrait/.test(z) && v.length > 40 && !F.texte) F.texte = {b: b.i, c: k, i: 0, j: v.length, plus: []}; if (/nom|homme|personne|qui/.test(z)) V.push(...names(v).map(n => n.raw)); });
+                        if (c) met('cote', b, k, c[0], c[1]); if (im) met('image', b, k, im.index, im.index + im[0].length); if (/texte|transcription|ce que dit|extrait/.test(z) && v.length > 40 && !F.texte) F.texte = {b: b.i, c: k, i: 0, j: v.length, plus: [], copie: /texte|transcription|extrait/.test(z) || copie(v)}; if (/nom|homme|personne|qui/.test(z)) V.push(...names(v).map(n => n.raw)); });
                 }
             }
             // ce qui manque encore : ailleurs dans le document (« 8 févr. 1821 · Vente de … · P3 », « P8 : 2 E 55, vue 41 »)
@@ -166,11 +177,12 @@
                 if (b.t === 'tr' && z.n === 1) { const kd = b.head.findIndex(h => /^(?:dates?|quand|jour|annee)/.test(fold(h))), ke = b.head.findIndex(h => /evenement|fait|acte|ce qui se passe/.test(fold(h))), dt = kd >= 0 && dateDe(b.cells[kd].text); if (dt) met('date', b, kd, dt.i, dt.j, 1); if (ke >= 0 && ke !== z.c) { const e = b.cells[ke].text, T = typeActe(e); if (T) { const m = T[3].exec(e); met('type', b, ke, m.index, m.index + m[0].length, 1); } if (!titre && e) titre = at(b, ke, 0, e.length); if (!V.length) V.push(...names(e).map(n => n.raw)); } }
                 else if (b.t !== 'tr' && !F.date) { const o = av.lastIndexOf('('), dt = o >= 0 && !av.slice(o).includes(')') ? dates(av.slice(o))[0] : null; if (dt) met('date', b, -1, o + dt.i, o + dt.j, 1); }
             }
+            if (d0.rang === 4 && etiq.has(id) && !F.date && !F.source && !F.cote && !F.image) continue; // « nouveau V2 » : la version du document, pas une pièce
             if (!titre && d0.rang > 2) titre = at(d0.b, d0.c, d0.i, d0.j); if (!titre) { const d = d0, dit = re => d.b.head.findIndex((h, q) => q !== d.c && re.test(fold(h)) && d.b.cells[q]?.text), k = [dit(/nom|homme|personne|quoi|objet/), (z => (z >= 0 && (typeActe(d.b.cells[z].text) || names(d.b.cells[z].text).length) ? z : -1))(dit(/acte/)), dit(/texte|transcription|extrait/), dit(/acte/)].find(z => z >= 0) ?? -1, q = k >= 0 ? k : d.b.cells.findIndex((c, q) => q !== d.c && c.text); titre = q >= 0 ? at(d.b, q, 0, d.b.cells[q].text.length) : at(d.b, d.c, 0, d.b.cells[d.c].text.length); }
             out.push({id, ids: d0.ids.length > 1 && D.length === 1 ? d0.ids : [id], groupe: d0.ids.length > 1, def: d0, sec: d0.rang < 2 && d0.sec || [d0.b.i, d0.b.i + 1], titre, F, defs: D, cites: C.map(z => ({b: z.b.i, c: z.c, i: z.i, j: z.j})), qui: [...new Map(V.map(v => [fold(v), v])).values()].slice(0, 12)});
         }
         return out;
     }
 
-    return {valeur, listeDe, reponse, finPhrase, phrases, lui, nomme, tenu, role, dansTitre, homonymes, actes, METIER, LU, RES, LIEUX, QUIC, HOMO, ILS, LIENS, NON, mots};
+    return {valeur, listeDe, reponse, finPhrase, phrases, lui, nomme, tenu, role, dansTitre, homonymes, actes, METIER, LU, RES, LIEUX, QUIC, HOMO, ILS, LIENS, NON, mots, copies, legende};
 });

@@ -29,7 +29,7 @@ const DLU_MAX_BATCH = 600;
 const DLU_READABLE = "(media_type='pdf' OR lower(filename) LIKE '%.docx' OR lower(filename) LIKE '%.odt' OR lower(filename) LIKE '%.rtf' OR lower(filename) LIKE '%.md' OR lower(filename) LIKE '%.txt' OR lower(filename) LIKE '%.html' OR lower(filename) LIKE '%.htm')";
 
 /** ce que tu as dit de ce document, sans rien d'autre que des textes, des nombres et des oui/non */
-const DLU_CHOIX = ['cols', 'separes', 'chap', 'qui', 'mis', 'tab'];
+const DLU_CHOIX = ['cols', 'separes', 'chap', 'qui', 'mis', 'tab', 'neuf'];
 function dlu_choix(mixed $v): string
 {
     $n = 0; $net = static function (mixed $x, int $prof) use (&$net, &$n): mixed {
@@ -212,21 +212,20 @@ function dlu_same(PDO $pdo, array $q): array
 function dlu_fiche(PDO $pdo, array $q): array
 {
     $id = safe_int($q['id'] ?? 0); $s = $pdo->prepare('SELECT id, first_name, last_name, gender, living_status, occupation, is_locked FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
-    if (!$p || isset(dlu_hidden($pdo)[$id])) { return ['person' => null, 'events' => [], 'names' => [], 'spouses' => [], 'kids' => [], 'parents' => []]; }
+    if (!$p || isset(dlu_hidden($pdo)[$id])) { return ['person' => null, 'events' => [], 'names' => [], 'spouses' => [], 'kids' => [], 'parents' => [], 'siblings' => []]; }
     $e = $pdo->prepare("SELECT e.id, t.gedcom_tag AS tag, t.slug, t.label, e.scope, e.date_text AS date, e.year, pl.name AS place, e.title, e.description AS text FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
         WHERE e.person_id=? OR e.family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?) ORDER BY COALESCE(e.sort_date, e.year), e.id LIMIT 1000"); $e->execute([$id, $id, $id]);
     $n = $pdo->prepare('SELECT first_name, last_name FROM name_variants WHERE person_id=? ORDER BY position, id LIMIT 200'); $n->execute([$id]);
-    $f = $pdo->prepare('SELECT f.id, p.id AS pid, p.first_name, p.last_name FROM families f JOIN persons p ON p.id=CASE WHEN f.partner1_id=? THEN f.partner2_id ELSE f.partner1_id END WHERE f.partner1_id=? OR f.partner2_id=?'); $f->execute([$id, $id, $id]);
     $ne = "(SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='BIRT') AS y"; // son année de naissance : pour ne pas confondre deux enfants du même prénom
+    $f = $pdo->prepare("SELECT p.id, p.first_name, p.last_name, p.gender, $ne FROM families f JOIN persons p ON p.id=CASE WHEN f.partner1_id=? THEN f.partner2_id ELSE f.partner1_id END WHERE f.partner1_id=? OR f.partner2_id=?"); $f->execute([$id, $id, $id]);
     $k = $pdo->prepare("SELECT DISTINCT p.id, p.first_name, p.last_name, p.gender, $ne FROM family_children c JOIN families f ON f.id=c.family_id JOIN persons p ON p.id=c.child_id WHERE f.partner1_id=? OR f.partner2_id=? LIMIT 100"); $k->execute([$id, $id]);
     $o = $pdo->prepare("SELECT DISTINCT p.id, p.first_name, p.last_name, p.gender, $ne FROM family_children c JOIN families f ON f.id=c.family_id JOIN persons p ON p.id IN (f.partner1_id, f.partner2_id) WHERE c.child_id=? LIMIT 20"); $o->execute([$id]);
-    $un = static fn(array $r): array => ['id' => (int) $r['id'], 'name' => dlu_name($r), 'first' => (string) $r['first_name'], 'gender' => (string) $r['gender'], 'year' => (int) $r['y']];
-    $hid = dlu_hidden($pdo);
+    $b = $pdo->prepare("SELECT DISTINCT p.id, p.first_name, p.last_name, p.gender, $ne FROM family_children c JOIN family_children o ON o.family_id=c.family_id AND o.child_id<>c.child_id JOIN persons p ON p.id=o.child_id WHERE c.child_id=? LIMIT 100"); $b->execute([$id]);
+    $un = static fn(array $r): array => ['id' => (int) $r['id'], 'name' => dlu_name($r), 'first' => (string) $r['first_name'], 'last' => (string) $r['last_name'], 'gender' => (string) $r['gender'], 'year' => (int) $r['y']];
+    $hid = dlu_hidden($pdo); $vus = static fn(PDOStatement $q): array => array_values(array_filter(array_map($un, $q->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']])));
     return ['person' => ['id' => $id, 'name' => dlu_name($p), 'first' => (string) $p['first_name'], 'last' => (string) $p['last_name'], 'gender' => (string) $p['gender'], 'locked' => (int) $p['is_locked'], 'occupation' => (string) $p['occupation']],
         'events' => $e->fetchAll(PDO::FETCH_ASSOC), 'names' => array_map('dlu_name', $n->fetchAll(PDO::FETCH_ASSOC)),
-        'spouses' => array_values(array_filter(array_map(static fn($r) => ['id' => (int) $r['pid'], 'name' => dlu_name($r)], $f->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']]))),
-        'kids' => array_values(array_filter(array_map($un, $k->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']]))),
-        'parents' => array_values(array_filter(array_map($un, $o->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']])))];
+        'spouses' => $vus($f), 'kids' => $vus($k), 'parents' => $vus($o), 'siblings' => $vus($b)];
 }
 
 /** des noms du document → les fiches qui portent déjà ce nom (jamais « c'est la même personne » : à toi de dire) */
@@ -370,6 +369,15 @@ function dlu_unfile(PDO $pdo, array $row, array &$out): bool
 {
     $rc = json_decode((string) ($row['receipt_json'] ?? ''), true); if (!is_array($rc)) { return true; }
     if (rgd_undo($pdo, $rc)) { $out['kept'][] = dlu_item_out($row); return false; }
+    $E = []; foreach (rgd_done($rc) as $d) { // un mariage qu’une autre info a rangé, ou cite encore : le couple s’en ira avec elle
+        if (($d['table'] ?? '') === 'events' && !isset($d['was'])) { $E[] = safe_int($d['id'] ?? 0); }
+        if (($d['table'] ?? '') === 'relation' && ($d['type'] ?? '') === 'spouse' && ($f = (int) couple_family_id($pdo, safe_int($d['id'] ?? 0), safe_int($d['related'] ?? 0)))) { $q = $pdo->prepare('SELECT id FROM events WHERE family_id=? ORDER BY id LIMIT 20'); $q->execute([$f]); array_push($E, ...array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN))); }
+    }
+    foreach (array_unique($E) as $e) {
+        if (!$e || !record_exists($pdo, 'events', $e)) { continue; }
+        $q = $pdo->prepare("SELECT id, receipt_json FROM document_lu_items WHERE doc_id=? AND state='pris' AND id<>? AND receipt_json LIKE ? ORDER BY id"); $q->execute([(int) $row['doc_id'], (int) $row['id'], '%"table":"events","id":' . $e . '%']);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { $x = json_decode((string) $r['receipt_json'], true); if (!is_array($x) || !array_filter(rgd_done($x), static fn($z) => ($z['table'] ?? '') === 'events' && safe_int($z['id'] ?? 0) === $e)) { continue; } if (rgd_hand($pdo, $rc, $x)) { $pdo->prepare('UPDATE document_lu_items SET receipt_json=? WHERE id=?')->execute([dlu_json($x, 400000), (int) $r['id']]); } break; }
+    }
     dlu_gone($pdo, $rc, $out['gone']); foreach (rgd_done($rc) as $d) { if (($d['table'] ?? '') === 'persons' && !empty($d['new']) && person_exists($pdo, safe_int($d['id'] ?? 0))) { $out['left'][] = safe_int($d['id']); } }
     if (empty($rc['already'])) {
         $q = $pdo->prepare("SELECT item_key, receipt_json FROM document_lu_items WHERE doc_id=? AND state='pris' AND id<>? AND receipt_json LIKE '%\"already\":true%'"); $q->execute([(int) $row['doc_id'], (int) $row['id']]);
@@ -415,7 +423,7 @@ function dlu_take(PDO $pdo, array $doc, array $items): array
             if ($old && rgd_undo($pdo, $old, false)) { throw new LcndaBadInput(dlu_changed($old)); } // tu l’as changée toi-même depuis : jamais une deuxième à côté
             if ($old) { $it = rgd_again($pdo, $old, (array) ($was['it'] ?? []), $it); } // 💾 corrigée : l’ancienne est retirée, la fiche qu’elle avait créée reste la même
             $R = rgd_apply($pdo, $it, dlu_src($doc));
-            if ($old) { rgd_free_made($pdo, $old); dlu_gone($pdo, $old, $gone); } // ce que l’ancienne avait créé et qui ne sert plus
+            if ($old) { rgd_hand($pdo, $old, $R); rgd_free_made($pdo, $old); dlu_gone($pdo, $old, $gone); } // ce que l’ancienne avait créé et qui ne sert plus
             if (!empty($R['source_id']) && (int) $R['source_id'] !== (int) $doc['source_id']) { $doc['source_id'] = (int) $R['source_id']; $pdo->prepare('UPDATE document_lu SET source_id=? WHERE id=?')->execute([$doc['source_id'], $id]); }
             $onFiche = in_array($R['dest'], DLU_ON_FICHE, true);
             dlu_item_set($pdo, $id, $key, $f + ['state' => 'pris', 'dest' => $R['dest'], 'person_id' => $onFiche && $R['person_id'] ? $R['person_id'] : null, 'receipt_json' => dlu_json($R, 400000), 'it_json' => $itJson, 'taken_at' => $was['taken_at'] ?? date('Y-m-d H:i:s'), 'orphan' => 0]);
@@ -477,8 +485,10 @@ function dlu_write(PDO $pdo, array $d): array
         case 'take': { $doc = dlu_row($pdo, $id); $r = dlu_take($pdo, $doc, is_array($d['items'] ?? null) ? $d['items'] : []); $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]); return ['id' => $id] + $r; }
         case 'untake': { // ✕ Reprendre : ce que ces infos avaient écrit est retiré, exactement ; les propositions restent dans la liste
             dlu_row($pdo, $id); $out = []; $u = ['gone' => [], 'kept' => [], 'left' => [], 'also' => []];
-            foreach (array_slice(is_array($d['keys'] ?? null) ? $d['keys'] : [], 0, DLU_MAX_BATCH) as $k) {
-                $key = dlu_key($k); $row = dlu_item_row($pdo, $id, $key); if (!$row || $row['state'] !== 'pris') { continue; }
+            $K = []; foreach (array_slice(is_array($d['keys'] ?? null) ? $d['keys'] : [], 0, DLU_MAX_BATCH) as $i => $k) { $key = dlu_key($k); $row = dlu_item_row($pdo, $id, $key); if ($row && $row['state'] === 'pris') { $K[$key] = [(string) $row['taken_at'], $i]; } }
+            uasort($K, static fn($a, $b) => strcmp($b[0], $a[0]) ?: $b[1] <=> $a[1]); // la dernière rangée est reprise la première : une info qui se sert d’une autre part avant elle
+            foreach (array_keys($K) as $key) {
+                $key = (string) $key; $row = dlu_item_row($pdo, $id, $key); if (!$row || $row['state'] !== 'pris') { continue; }
                 if (!dlu_unfile($pdo, $row, $u)) { continue; } $out[] = dlu_item_out($row); dlu_item_set($pdo, $id, $key, ['state' => '', 'receipt_json' => '', 'person_id' => null, 'taken_at' => '']);
             }
             $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
@@ -496,6 +506,27 @@ function dlu_write(PDO $pdo, array $d): array
 }
 
 /** suivre une nouvelle version : le nouveau fichier, tes décisions reportées sur les mêmes propositions, ce qui a changé signalé */
+/** « N’est plus dans la version 3 du document. », écrit (ou enlevé) sous les sources qu’une info avait laissées ; jamais là où tu as changé la note toi-même. $list = [[source_links.id, le texte ajouté]…] */
+function dlu_mention(PDO $pdo, mixed $list, bool $on): void
+{
+    $get = $pdo->prepare('SELECT note FROM source_links WHERE id=?'); $set = $pdo->prepare('UPDATE source_links SET note=? WHERE id=?');
+    foreach (is_array($list) ? array_slice($list, 0, 500) : [] as $g) {
+        $id = safe_int($g[0] ?? 0); $t = is_string($g[1] ?? null) ? $g[1] : ''; if (!$id || $t === '') { continue; }
+        $get->execute([$id]); $n = $get->fetchColumn(); $get->closeCursor(); if ($n === false) { continue; } $n = (string) $n; $mine = rgd_mine($pdo, 'source_links', $id);
+        if ($on ? $mine !== true : !str_ends_with($n, $t)) { continue; }
+        $set->execute([$on ? $n . $t : substr($n, 0, -strlen($t)), $id]); if ($mine) { rgd_sign($pdo, 'source_links', $id); }
+    }
+}
+/** les sources laissées par une info, et ce qu’il faut ajouter à leur note */
+function dlu_mentions(PDO $pdo, string $receipt, string $say): array
+{
+    $q = $pdo->prepare('SELECT note FROM source_links WHERE id=?'); $out = [];
+    foreach (rgd_done(json_decode($receipt, true) ?: []) as $r) {
+        if (($r['table'] ?? '') !== 'source_links' || rgd_mine($pdo, 'source_links', (int) ($r['id'] ?? 0)) !== true) { continue; }
+        $q->execute([(int) $r['id']]); $n = $q->fetchColumn(); $q->closeCursor(); if ($n !== false) { $out[] = [(int) $r['id'], ((string) $n === '' ? '' : ' ') . $say]; }
+    }
+    return $out;
+}
 function dlu_version(PDO $pdo, array $doc, array $d): array
 {
     $id = (int) $doc['id']; $f = dlu_fields($pdo, $d); $s = $pdo->prepare('SELECT * FROM document_lu_items WHERE doc_id=?'); $s->execute([$id]); $rows = []; foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[(string) $r['item_key']] = $r; }
@@ -503,17 +534,18 @@ function dlu_version(PDO $pdo, array $doc, array $d): array
     $pdo->prepare('DELETE FROM document_lu_versions WHERE doc_id=? AND id NOT IN (SELECT id FROM document_lu_versions WHERE doc_id=? ORDER BY id DESC LIMIT 10)')->execute([$id, $id]);
     $moves = []; foreach (array_slice(is_array($d['moves'] ?? null) ? $d['moves'] : [], 0, DLU_MAX_ITEMS) as $m) { if (is_array($m)) { $from = rgd_str($m['from'] ?? '', 600); $to = rgd_str($m['to'] ?? '', 600); if ($from !== '' && $to !== '' && isset($rows[$from])) { $moves[$from] = [$to, !empty($m['maj'])]; } } }
     $pdo->prepare("UPDATE document_lu_items SET item_key='~' || id WHERE doc_id=?")->execute([$id]); $used = []; $kept = 0; $orph = 0;
+    $v7 = trim((string) ($f['version'] ?? '')); $say = $v7 !== '' ? rgd_t('N’est plus dans la version {v} du document.', ['v' => $v7]) : rgd_t('N’est plus dans la nouvelle version du document.');
     $set = $pdo->prepare('UPDATE document_lu_items SET item_key=?, state=?, orphan=?, data_json=? WHERE id=?'); $del = $pdo->prepare('DELETE FROM document_lu_items WHERE id=?');
     foreach ($rows as $key => $r) {
         $taken = $r['state'] === 'pris'; [$to, $maj] = $moves[$key] ?? ['', false];
         if ($to !== '' && !isset($used[$to])) {
-            $used[$to] = 1; $dj = json_decode((string) $r['data_json'], true) ?: []; unset($dj['maj']); if ($maj && $taken) { $dj['maj'] = 1; }
+            $used[$to] = 1; $dj = json_decode((string) $r['data_json'], true) ?: []; unset($dj['maj']); if ($maj && $taken) { $dj['maj'] = 1; } if (isset($dj['gone'])) { dlu_mention($pdo, $dj['gone'], false); unset($dj['gone']); }
             $set->execute([$to, $maj && !$taken ? '' : (string) $r['state'], 0, $dj ? dlu_json($dj, 400000) : '', (int) $r['id']]); $kept++; continue;
         }
-        if ($taken || $r['follow'] !== '') { $k = isset($used[$key]) || isset($moves[$key]) ? $key . '|ancien' . $r['id'] : $key; $used[$k] = 1; $set->execute([mb_substr($k, 0, 620), (string) $r['state'], 1, (string) $r['data_json'], (int) $r['id']]); $orph++; }
+        if ($taken || $r['follow'] !== '') { $k = isset($used[$key]) || isset($moves[$key]) ? $key . '|ancien' . $r['id'] : $key; $used[$k] = 1; $dj = json_decode((string) $r['data_json'], true) ?: []; if ($taken && empty($dj['gone']) && ($g = dlu_mentions($pdo, (string) $r['receipt_json'], $say))) { dlu_mention($pdo, $g, true); $dj['gone'] = $g; } $set->execute([mb_substr($k, 0, 620), (string) $r['state'], 1, $dj ? dlu_json($dj, 400000) : '', (int) $r['id']]); $orph++; }
         else { $del->execute([(int) $r['id']]); }
     }
-    dlu_update($pdo, $id, ['media_id' => $f['media_id'] ?? null, 'textdoc_id' => $f['textdoc_id'] ?? null, 'seen_json' => '[]', 'pos_json' => '', 'choix_json' => dlu_choix(array_diff_key(json_decode((string) ($doc['choix_json'] ?? ''), true) ?: [], ['cols' => 1]))] + array_intersect_key($f, array_flip(['finger', 'file_name', 'title', 'version', 'doc_date', 'unit', 'pages', 'words', 'total'])));
+    dlu_update($pdo, $id, ['media_id' => $f['media_id'] ?? null, 'textdoc_id' => $f['textdoc_id'] ?? null, 'seen_json' => '[]', 'pos_json' => '', 'choix_json' => dlu_choix(array_diff_key(json_decode((string) ($doc['choix_json'] ?? ''), true) ?: [], ['cols' => 1, 'neuf' => 1]) + (is_array($d['neuf'] ?? null) ? ['neuf' => $d['neuf']] : []))] + array_intersect_key($f, array_flip(['finger', 'file_name', 'title', 'version', 'doc_date', 'unit', 'pages', 'words', 'total'])));
     $new = dlu_row($pdo, $id); if ((int) $new['source_id'] && (int) $new['media_id']) { $R = ['done' => []]; rgd_media_link($pdo, (int) $new['media_id'], 'source', (int) $new['source_id'], $R); }
     return ['id' => $id, 'kept' => $kept, 'orphans' => $orph] + dlu_get($pdo, ['id' => $id]);
 }
@@ -523,11 +555,13 @@ function dlu_version_back(PDO $pdo, array $doc): array
 {
     $id = (int) $doc['id']; $q = $pdo->prepare('SELECT * FROM document_lu_versions WHERE doc_id=? ORDER BY id DESC LIMIT 1'); $q->execute([$id]); $v = $q->fetch(PDO::FETCH_ASSOC); $q->closeCursor(); if (!$v) { throw new LcndaBadInput(rgd_t('Il n’y a pas de version d’avant.')); }
     $rows = json_decode((string) $v['items_json'], true) ?: []; $was = json_decode((string) $v['doc_json'], true) ?: [];
-    $sig = static fn(array $l): array => (static function (array $a): array { sort($a); return $a; })(array_values(array_filter(array_map(static fn($r) => $r['state'] === 'pris' ? md5((string) $r['receipt_json']) : '', $l))));
-    $s = $pdo->prepare('SELECT state, receipt_json FROM document_lu_items WHERE doc_id=?'); $s->execute([$id]);
-    if ($sig($s->fetchAll(PDO::FETCH_ASSOC)) !== $sig($rows)) { throw new LcndaBadInput(rgd_t('Tu as rangé ou repris des infos depuis : reste sur cette version, ou reprends-les d’abord.')); }
+    // les mêmes infos sont rangées, telles quelles ? Une info mise à jour puis reprise (« ↶ ») a un nouveau reçu pour le même contenu : c'est lui qui reste
+    $pris = static fn(array $l): array => array_column(array_filter($l, static fn($r) => $r['state'] === 'pris'), null, 'id'); $s = $pdo->prepare('SELECT id, state, person_id, it_json, receipt_json FROM document_lu_items WHERE doc_id=?'); $s->execute([$id]); $now = $pris($s->fetchAll(PDO::FETCH_ASSOC)); $then = $pris($rows);
+    $same = count($now) === count($then); foreach ($then as $k => $r) { $z = $now[$k] ?? null; $same = $same && $z && ((string) $z['receipt_json'] === (string) $r['receipt_json'] || (string) $z['it_json'] !== '' && (string) $z['it_json'] === (string) $r['it_json']); }
+    if (!$same) { throw new LcndaBadInput(rgd_t('Tu as rangé ou repris des infos depuis : reste sur cette version, ou reprends-les d’abord.')); }
+    $q = $pdo->prepare("SELECT data_json FROM document_lu_items WHERE doc_id=? AND data_json LIKE '%\"gone\"%'"); $q->execute([$id]); foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $j) { dlu_mention($pdo, json_decode((string) $j, true)['gone'] ?? null, false); }
     $pdo->prepare('DELETE FROM document_lu_items WHERE doc_id=?')->execute([$id]);
-    foreach ($rows as $r) { $r = array_intersect_key($r, array_flip(['id', 'doc_id', 'item_key', 'kind', 'state', 'dest', 'title', 'phrase', 'page', 'file_page', 'degree', 'person_id', 'data_json', 'it_json', 'receipt_json', 'follow', 'follow_at', 'taken_at', 'orphan', 'created_at', 'updated_at'])); if (!empty($r['person_id']) && !person_exists($pdo, (int) $r['person_id'])) { continue; } $pdo->prepare('INSERT INTO document_lu_items(' . implode(',', array_keys($r)) . ') VALUES(' . implode(',', array_fill(0, count($r), '?')) . ')')->execute(array_values($r)); }
+    foreach ($rows as $r) { if ($r['state'] === 'pris') { $r['receipt_json'] = $now[$r['id']]['receipt_json']; $r['person_id'] = $now[$r['id']]['person_id']; } $g = json_decode((string) ($r['data_json'] ?? ''), true); if (is_array($g) && isset($g['gone'])) { dlu_mention($pdo, $g['gone'], true); } $r = array_intersect_key($r, array_flip(['id', 'doc_id', 'item_key', 'kind', 'state', 'dest', 'title', 'phrase', 'page', 'file_page', 'degree', 'person_id', 'data_json', 'it_json', 'receipt_json', 'follow', 'follow_at', 'taken_at', 'orphan', 'created_at', 'updated_at'])); if (!empty($r['person_id']) && !person_exists($pdo, (int) $r['person_id'])) { continue; } $pdo->prepare('INSERT INTO document_lu_items(' . implode(',', array_keys($r)) . ') VALUES(' . implode(',', array_fill(0, count($r), '?')) . ')')->execute(array_values($r)); }
     $f = array_intersect_key($was, array_flip(['media_id', 'textdoc_id', 'finger', 'file_name', 'title', 'version', 'doc_date', 'unit', 'pages', 'words', 'total', 'seen_json', 'pos_json', 'choix_json']));
     if (!empty($f['media_id']) && !record_exists($pdo, 'media', (int) $f['media_id'])) { $f['media_id'] = null; }
     dlu_update($pdo, $id, $f); $pdo->prepare('DELETE FROM document_lu_versions WHERE id=?')->execute([(int) $v['id']]);

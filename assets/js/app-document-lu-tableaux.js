@@ -103,8 +103,8 @@
         const D = dates(t.slice(0, lui))[0] || (lui < t.length ? null : dates(t)[0]); if (nom) o.nom = nom; if (D) o.date = D.raw; if (!nom && !D) return o; const ote = [];
         const vb = /^\s*(?:[×†°]|[xX](?=\s))?\s*(?:\d+\s?[)°.]\s*)?(?:(?:il|elle)\s+)?(?:est\s+)?(?:(?:(?:re)?mari[ée]e?|épouse|épousa|se\s+(?:re)?marie|mar\.|unie?|mariage)(?!\p{L}))?/iu.exec(t); if (vb[0]) ote.push([0, vb[0].length]); if (nom) ote.push([i - (/(?:^|[\s,])(?:avec|à|et)\s+$/i.exec(t.slice(0, i))?.[0].length || 0), i + nom.length]); if (D) ote.push([D.i - (/(?:^|[\s,])(?:le|en)\s+$/i.exec(t.slice(0, D.i))?.[0].length || 0), D.j]);
         const L = /(?:^|[\s,])(?:à|au|aux)\s+(\p{Lu}[\p{L}’'-]*(?:[ -](?:(?:sur|sous|en|lès|les|le|la|de|du|des)[ -]|d[’']|l[’'])*\p{Lu}[\p{L}’'-]*)*)/gu; for (const z of t.slice(0, lui).matchAll(L)) { const p = z.index + z[0].length - z[1].length; if (i < 0 || p >= i + nom.length || p + z[1].length <= i) { o.place = z[1]; ote.push([z.index, z.index + z[0].length]); break; } }
-        if (!o.place && D && i > D.j) { const m = t.slice(D.j, i), w = m.replace(/^[\s,]+/, '').replace(/(?<![\s,])[\s,]*(?:(?<!\p{L})avec\s*)?$/iu, ''); if (/^\p{Lu}[\p{L}’'-]+(?: [\p{L}’'-]+){0,4}(?:\s*\([^()]{2,30}\))?$/u.test(w) && !names(w).some(z => z.nom)) { o.place = w; const k = D.j + m.indexOf(w); ote.push([k, k + w.length]); } }
-        let reste = ''; ote.sort((a, b) => a[0] - b[0]); let a = 0; for (const [x, y] of [...ote, [t.length, t.length]]) { if (x > a) reste += t.slice(a, x) + ' '; a = Math.max(a, y); } reste = reste.replace(/\s+/g, ' ').replace(/ (?=[,;.)])/g, '').replace(/,(?:\s*,)+/g, ',').replace(/\(\s*\)/g, '').replace(VIDE, '').trim(); if (/\p{L}{2}|\d/u.test(reste)) o.reste = reste;
+        if (!o.place && D && i > D.j) { const m = t.slice(D.j, i), w = m.replace(/^[\s,]+/, '').replace(/(?<![\s,])[\s,]*(?:(?<!\p{L})avec\s*)?$/iu, '').replace(/^\(([^()]+)\)$/, '$1'); if (/^\p{Lu}[\p{L}’'-]+(?: [\p{L}’'-]+){0,4}(?:\s*\([^()]{2,30}\))?$/u.test(w) && !names(w).some(z => z.nom) && !M.pasLieu(w)) { o.place = w; const k = D.j + m.indexOf(w); ote.push([k, k + w.length]); } }
+        let reste = ''; ote.sort((a, b) => a[0] - b[0]); let a = 0; for (const [x, y] of [...ote, [t.length, t.length]]) { if (x > a) reste += t.slice(a, x) + ' '; a = Math.max(a, y); } reste = reste.replace(/\s+/g, ' ').replace(/ (?=[,;.)])/g, '').replace(/,(?:\s*,)+/g, ',').replace(/\(\s*\)/g, '').replace(VIDE, '').trim(); if (!reste.includes('(')) reste = reste.replace(/\)$/, ''); if (o.place && RIEN.test(fold(o.place))) delete o.place; if (/\p{L}{2}|\d/u.test(reste) && !RIEN.test(fold(reste))) o.reste = reste; // « lieu inconnu » n'est ni un lieu, ni un détail
         if (lui < t.length) { const s = t.slice(lui), K = []; MARQ.lastIndex = 0; for (let k; (k = MARQ.exec(s));) K.push([SORTE(k), k.index]); K.forEach(([ty, d], k) => { const v = s.slice(d, K[k + 1]?.[1] ?? s.length).split(/[;)]/)[0].replace(VIDE, '').replace(/\s+et$/, ''); if (/^(?:naissance|mort)$/.test(ty) && !o[ty] && dates(v).length) o[ty] = v; }); } return o;
     }
 
@@ -129,7 +129,7 @@
     function personne(b, g, h, sauf = []) {
         const t = k => (k >= 0 ? b.cells[k]?.text || '' : ''), kq = g.nom >= 0 ? g.nom : g.prenom, tq = t(kq); if (!tq.trim() || RIEN.test(fold(tq)) || RIEN.test(net(tq)) || !(g.vrai >= 0) && plusieurs(tq)) return null; const o = {faits: [], aussi: []}, z = (c, L) => ({c, i: L[0], j: L[1]}), note = (c, i, j, plus) => o.faits.push({ty: 'note', nom: /^\D{0,14}\d{1,3} (?:ans|mois|jours)\b/.test(t(c).slice(i, j)) ? 'Âge' : h[c] || '', c, i, j, ...(plus?.length ? {plus} : {})});
         if (g.nom >= 0 && g.prenom >= 0) { const c = tq.search(/[,;(]/), n = (c < 0 ? tq : tq.slice(0, c)).trimEnd().length, p = t(g.prenom), a = tq.slice(n).search(/[^\s,;(–—-]/); o.nom = z(g.nom, [0, n]); if (p.trim()) o.prenom = z(g.prenom, [0, p.trimEnd().length]); if (a >= 0) note(g.nom, n + a, tq.replace(/[\s).;,]+$/, '').length); }
-        else { const e = ecrit(tq, !!g.lien || g.nom < 0); if (!e) o.qui = z(kq, [0, tq.trimEnd().length]); else { if (e.prenom) o.prenom = z(kq, e.prenom); if (e.nom) o.nom = z(kq, e.nom); if (e.reste) { const s = tq.slice(...e.reste); if (typeOf(s)?.[0] === 'metier' && !dates(s).length) o.faits.push({ty: 'metier', nom: '', c: kq, i: e.reste[0], j: e.reste[1]}); else note(kq, ...e.reste); } } }
+        else { const e = ecrit(tq, !!g.lien || g.nom < 0); if (!e) o.qui = z(kq, [0, tq.trimEnd().length]); else { if (e.prenom) o.prenom = z(kq, e.prenom); if (e.nom) o.nom = z(kq, e.nom); if (e.reste) { const s = tq.slice(...e.reste); if (typeOf(s)?.[0] === 'metier' && !dates(s).length) o.faits.push({ty: 'metier', nom: '', c: kq, i: e.reste[0], j: e.reste[1]}); else if (!(g.vrai >= 0 && ecritures(tq, s))) note(kq, ...e.reste); } } }
         o.dit = [o.prenom, o.nom].filter(Boolean).map(z => t(z.c).slice(z.i, z.j)).join(' ') || t(o.qui?.c ?? kq).trim();
         b.cells.forEach((q, k) => {
             if (k === g.nom || k === g.prenom || sauf.includes(k) || /^\s*[A-Z]{1,2}\s?\d{1,3}(?:\s*(?:à|et|,|;|-|–)\s*[A-Z]{0,2}\s?\d{1,3})*\s*$/.test(q.text)) return; const s = q.text, fin = s.trimEnd().length; if (!fin || RIEN.test(fold(s)) || RIEN.test(net(s))) return; const S = g.S?.[k];
@@ -172,15 +172,15 @@
     const SORTE = m => (m[1] || m[2] || m[7] ? 'naissance' : m[3] || m[4] || m[8] ? 'mort' : 'mariage'), GENRE = w => (/^(?:née|décédée|morte|baptisée|inhumée|enterrée|ondoyée|mariée|remariée|unie)$/i.test(w) ? 'F' : /^(?:né|décédé|mort|baptisé|inhumé|enterré|ondoyé|marié|remarié|uni)$/i.test(w) ? 'M' : '');
     const FINP = '(?<!(?<!\\p{L})(?:\\p{L}|St|Ste|janv|févr|fév|avr|juil|sept|oct|nov|déc|mar|bapt|inh|sép|env|dép|dépt|ca|v))\\.\\s+(?=[\\p{Lu}«°†‡×(+*•]|[xX]\\s)|\\n', FINS = new RegExp(FINP, 'gu'), COUPE = new RegExp(`;|${FINP}`, 'u'), NOMPROPRE = /^\p{Lu}[\p{L}’'-]+(?: (?:(?:de|du|des|la|le|von|van) |d[’'])*\p{Lu}[\p{L}’'-]+){1,4}$/u, PASQUELQU = /^(?:les?|la|une?|des|ce|cette|son|sa|ses|notre|leur|famille|branche|acte|registre|commune|paroisse|eglise|moulin|maison|chateau|domaine|ferme|hameau|village|rue|place|saint|sainte|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: |$)/;
     const VIEAN = /^[\s,]*\(?\s*(?:((?:ca |vers |v\. ?|avant |après )?1[0-9]\d\d|20[0-2]\d)|\?|\.{2,3}|…)?\s*[-–—/]\s*(?:((?:ca |vers |v\. ?|avant |après )?1[0-9]\d\d|20[0-2]\d)|\?|\.{2,3}|…)?\s*(?:\)|(?=[\s,;.]|$))/u, FILS = /(?<![\p{L}-]|(?:petits?|petites?|beaux?|belles?|arrière)\s)(fils|fille|enfant)\s+(?:(?:légitime|naturelle?|unique|aînée?|cadette?|posthume|jumeau|jumelle)\s+)*(?=de\s|du\s|d[’'])/iu;
-    const EMPLOI = /^(?:(?:maître|ancien|ancienne|ouvrier|ouvrière|marchand|marchande|garçon|chef|aide|petit|petite)[ -])?(?!(?:célibataire|premi|derni|centenaire|volontaire|hériti|majeur|mineur|enfant|vivant|mourant|cadet|unique|sœur|soeur|entier|entière|légitime|posthume)(?:\p{L}|$))\p{Ll}[\p{Ll}-]*(?:eur|euse|teur|trice|ier|ière|iste|ron|ronne|and|ande|aire|ien|ienne|ger|gère|cher|chère|nier|man|tre|tier|gnon|ot|oir|esse|on|graphe|eux)s?(?: (?:de |du |des |en |à |au |aux |d[’']|sur )?[\p{Ll} ’'-]{2,24})?$/u;
+    const EMPLOI = /^(?:(?:maître|ancien|ancienne|ouvrier|ouvrière|marchand|marchande|garçon|chef|aide|petit|petite)[ -])?(?!(?:célibataire|premi|derni|centenaire|volontaire|hériti|majeur|mineur|enfant|vivant|mourant|cadet|unique|sœur|soeur|entier|entière|légitime|posthume)(?:\p{L}|$))\p{Ll}[\p{Ll}-]*(?:eur|euse|teur|trice|ier|ière|iste|ron|ronne|and|ande|aire|ien|ienne|ger|gère|cher|chère|yer|yère|nier|man|tre|tier|gnon|ot|oir|esse|on|graphe|eux)s?(?: (?:de |du |des |en |à |au |aux |d[’']|sur )?[\p{Ll} ’'-]{2,24})?$|^(?:sage-femme|nourrice|concierge|garde|curé|vicaire|avocate?|médecin|marin|commis|clerc|employée?|apprentie?|valet|servante?|manœuvre|maréchal|étudiante?|gendarme|adjointe?|comptable|sacristain|bedeau)(?:[ -][\p{Ll} ’'-]{2,28})?$/u;
     /* « Rose Mazaud arrive à Montval vers 1843. Elle y épouse… » : une phrase, pas un nom */
     const PHRASE = /\d|\p{L}{3}[.!?]\s|(?<!\p{L})(?:il|elle|on|ils|elles|qui|que|y|à|au|aux|vers|en|dans|sur|sous|chez|avec|pour|par|est|était|fut|a|ont|se|puis|mais|donc|alors|aussi|où|quand|depuis)(?!\p{L})/iu;
     const LIEUAPRES = /^(?:aux?|à|en|près|paroisse|commune|hameau|canton|dépt|départ\p{L}*|province|pays|chez|rue|place|le|l[’']|la|vers|dans|et|lieu|sur|de|du|des|d[’']|son|sa|ses|leur|par)(?!\p{L})/iu;
     /**
      * « 2 – Pierre MAZAUD, meunier, né le 12 mars 1802 à Montval, † 3 mai 1871 Valombre, x 9 juin 1829 Anne LACOMBE » → {prenom, nom, dit, faits, sexe, fin (jusqu'où la phrase parle de cette personne)}, ou null
-     * Il faut son nom au début, et au moins deux faits (un seul s'il est écrit avec un signe, ou « 1802-1871 ») ; les faits du conjoint restent dans le mariage. seul : un prénom suffit (une liste d'enfants).
+     * Il faut son nom au début, et au moins deux faits (un seul s'il est écrit avec un signe, ou « 1802-1871 ») ; les faits du conjoint restent dans le mariage. seul : un prénom suffit (une liste d'enfants) ; court : même sans aucune date (« Anne Durand, couturière »).
      */
-    function vieDe(t, seul) {
+    function vieDe(t, seul, court) {
         t = String(t || ''); const p0 = NUMERO.exec(t)?.[0].length || 0; if (!/^[«"“]?\p{Lu}/u.test(t.slice(p0))) return null; MARQ.lastIndex = p0; const m0 = MARQ.exec(t), v0 = /[,;(:]|(?<=\p{L}\.?)\s(?=1[0-9]\d\d\s*[-–—])|(?<=\p{L}{3})\.\s/u.exec(t.slice(p0)), finNom = Math.min(m0 ? m0.index : 1e9, v0 ? p0 + v0.index : 1e9, t.length), tete = t.slice(p0, finNom).trimEnd().replace(/(?:\s+(?:est|fut|a été|était))+$/iu, ''); if (tete.length > 60 || tete.length < 3 || PHRASE.test(tete)) return null;
         const N = names(tete), haut = /^\p{Lu}[\p{Lu}’'-]+(?:\s|$)/u.test(tete); if (!(N.some(n => n.nom && n.i < 2) || haut && N.length && N.length < 3 || m0 && finNom === m0.index - (t.slice(p0 + tete.length, m0.index).length ? 0 : 0) && NOMPROPRE.test(tete) && !PASQUELQU.test(fold(tete)) || v0 && m0 && /^[\s,(]*$/.test(t.slice(p0 + tete.length, m0.index)) && NOMPROPRE.test(tete) && !PASQUELQU.test(fold(tete)) || seul && N[0]?.i < 1 && !N[0].nom && N[0].j === tete.length)) return null; const e = ecrit(tete, seul); if (!e?.prenom && !e?.nom) return null;
         const pl = L => [p0 + L[0], p0 + L[1]], o = {faits: [], sexe: ''}; if (e.prenom) o.prenom = pl(e.prenom); if (e.nom) o.nom = pl(e.nom); o.dit = [o.prenom, o.nom].filter(Boolean).map(z => t.slice(...z)).join(' '); let a = p0 + tete.length, signe = 0;
@@ -200,10 +200,17 @@
             const bout = j; j = rogne(k.i, j); const v = t.slice(k.i, j), D = dates(v), nm = k.ty === 'mariage' && names(v.slice(k.w.length)).some(n => n.nom || seul); if (!D.length && !nm && !(k.ty === 'mort' && k.signe && v.trim().length === 1)) { sep(k.i, j0); return; }
             const F = {ty: k.ty, i: k.i, j}; o.faits.push(F); if (k.deux) o.faits.push({ty: 'mort', i: k.i, j}); if (k.signe) signe = 1; if (k.ty === 'mariage') { ici = F; F.nom = nm; chaine = 0; } if (bout < j0) parents(bout, j0);
         });
-        const n = o.faits.filter(z => /^(?:naissance|mort|mariage)$/.test(z.ty)).length; if (n + (o.faits.some(z => z.ty === 'pere') ? 1 : 0) < (signe || seul ? 1 : 2) || !n) return null;
+        const n = o.faits.filter(z => /^(?:naissance|mort|mariage)$/.test(z.ty)).length; if (!court && (n + (o.faits.some(z => z.ty === 'pere') ? 1 : 0) < (signe || seul ? 1 : 2) || !n)) return null;
         /* ce qui reste : le métier juste après le nom, et le reste en note */
-        const R = []; for (let [i, j] of libre) { while (i < j && /[\s,;:.)–—-]/.test(t[i])) i++; while (j > i && /[\s,;:.(–—-]/.test(t[j - 1])) j--; const w = /^(?:(?:et|puis|qui|il|elle|dont|est|était|fut|a été)(?:\s+|$))+/i.exec(t.slice(i, j)); if (w) i += w[0].length; const s = t.slice(i, j); if (!/\p{L}{2}|\d{2}/u.test(s)) continue; if (EMPLOI.test(s) || typeOf(s)?.[0] === 'metier' && s.length < 40 && !dates(s).length) { const M = o.faits.find(z => z.ty === 'metier'); if (M) (M.plus ||= []).push([i, j]); else o.faits.push({ty: 'metier', i, j}); } else R.push([i, j]); }
+        const R = []; for (let [i, j] of libre) { while (i < j && /[\s,;:.)–—-]/.test(t[i])) i++; while (j > i && /[\s,;:.(–—-]/.test(t[j - 1])) j--; const w = /^(?:(?:et|puis|qui|il|elle|dont|est|était|fut|a été)(?:\s+|$))+/i.exec(t.slice(i, j)); if (w) i += w[0].length; const s = t.slice(i, j); if (!/\p{L}{2}|\d{2}/u.test(s)) continue; const ans = court && /^(1[0-9]\d\d|20[0-2]\d)\s*[-–—]\s*(1[0-9]\d\d|20[0-2]\d)$/.exec(s); if (ans && !o.faits.some(z => /^(?:naissance|mort)$/.test(z.ty))) { o.faits.push({ty: 'naissance', i, j: i + 4}, {ty: 'mort', i: j - 4, j}); continue; } if (EMPLOI.test(s) || typeOf(s)?.[0] === 'metier' && s.length < 40 && !dates(s).length) { const M = o.faits.find(z => z.ty === 'metier'); if (M) (M.plus ||= []).push([i, j]); else o.faits.push({ty: 'metier', i, j}); } else R.push([i, j]); }
         if (R.length) o.faits.push({ty: 'note', i: R[0][0], j: R[0][1], ...(R.length > 1 ? {plus: R.slice(1)} : {})}); for (const z of o.faits) delete z.nom; o.fin = fin; return o;
+    }
+
+    /** « Mère : Anne Durand, couturière », « Parents : Jean Mazaud, meunier, et Anne Durand » : les proches qu'une ligne nomme, chacun avec ce qu'elle en dit → ce que rend vieDe(), et de (où son nom commence) ; max : combien de personnes au plus ; [] : la ligne ne commence pas par un nom */
+    const SUITE = /(?:[,;&•]|(?<!\p{L})(?:et|puis))\s*(?:de\s+|d[’'])?(?:feue?\s+)?$/u;
+    function proches(t, max) {
+        const N = names(t).filter(n => n.nom), out = []; if (!N.length || !/^[\s«"“]*(?:feue?\s+)?$/iu.test(t.slice(0, N[0].i))) return out; const G = N.filter((n, k) => !k || SUITE.test(t.slice(N[k - 1].j, n.i))).slice(0, max);
+        G.forEach((n, k) => { let s = t.slice(n.i, G[k + 1]?.i ?? t.length); if (G[k + 1]) for (let m; (m = SUITE.exec(s)) && m[0].trim();) s = s.slice(0, m.index).trimEnd(); const v = vieDe(s, false, true), p = n.prenom.length, r = v && /[\p{L}\d][^]*[\p{L}\d»)]/u.exec(s.slice(v.fin)); if (r) { const z = [v.fin + r.index, v.fin + r.index + r[0].length], N1 = v.faits.find(f => f.ty === 'note'); if (N1) (N1.plus ||= []).push(z); else v.faits.push({ty: 'note', i: z[0], j: z[1]}); } /* la phrase d'après */ out.push(v?.prenom && v.nom ? {...v, de: n.i} : {prenom: [0, p], nom: [n.raw.length - n.nom.length, n.raw.length], dit: n.raw, faits: [], sexe: '', de: n.i}); }); return out;
     }
 
     /* ═════════ 5. les noms que le document met sur la même ligne ═════════ */
@@ -226,6 +233,21 @@
         }
         return out.sort((a, b) => a.k - b.k).filter((z, n, L) => L.findIndex(y => fold(y.nom) === fold(z.nom)) === n);
     }
+    /** ce reste ne contient-il que d'autres façons d'écrire le nom de la case ? (« Granvale (deux fois), Grandvalle ») */
+    const ecritures = (t, reste) => { const L = ecrits(t).map(z => fold(z.nom)), P = reste.replace(/\([^()]*\)/g, '').split(/[,;/]|(?<!\p{L})(?:et|ou|puis)(?!\p{L})/u).map(fold).filter(Boolean); return P.length > 0 && P.every(w => L.some(n => n === w || n.endsWith(' ' + w))); };
+    /** « Rose Granval (Rosa Granwal, Grandvale) », « Paul Delvaux (dit Paul Delveau) » : un autre nom écrit juste après, entre parenthèses, et qui ressemble au premier ; « Paul Delvaux (frère de Jean Delvaux) » n'en est pas un */
+    const AUSSI = /^(?:(?:dite?|alias|ou|aussi|parfois|écrite?|signe|signée?|devenue?|appelée?|nommée?|en fait|=|«)\s*)+/iu;
+    function parentheses(t) {
+        const out = []; for (const m of t.matchAll(/(?<=\p{L}) \(((?:«\s*)?(?:\p{Lu}|dit|alias|ou|aussi|parfois|écrit|sign|deven|appel|nomm|en fait|=)[^()]{2,90})\)/gu)) {
+            const d = Math.max(0, m.index - 60), n = names(t.slice(d, m.index)).filter(z => z.nom).at(-1); if (!n || d + n.j !== m.index) continue; const o = m.index + 2, L = [{nom: n.raw, i: d + n.i, j: d + n.j}], F = [fold(n.nom)];
+            for (const g of m[1].matchAll(/[^,;/]+/g)) {
+                const v = g[0].replace(/^\s+/, ''), k = o + g.index + g[0].length - v.length, u = AUSSI.exec(v)?.[0].length || 0, w = v.slice(u), z = names(w)[0], p = f => F.some(y => ecart(y, f) <= .5 || y.length > 4 && f.slice(0, 4) === y.slice(0, 4));
+                if (z?.nom && z.i === 0) { if (!M.prenoms(z.prenom, n.prenom) || !p(fold(z.nom))) break; F.push(fold(z.nom)); L.push({nom: z.raw, i: k + u, j: k + u + z.j}); } else { const s = /^\p{Lu}[\p{L}’'-]{2,}(?=[\s»]*$)/u.exec(w)?.[0]; if (!s || !p(fold(s))) break; F.push(fold(s)); L.push({nom: n.prenom + ' ' + s, i: k + u, j: k + u + s.length}); }
+            }
+            if (L.length > 1 && new Set(L.map(z => fold(z.nom))).size > 1) out.push(L);
+        }
+        return out;
+    }
     /** « Nom dans les actes · Son vrai nom » : [{noms: [{nom, b, c, i, j}], b, page}] ; c'est ce que dit le document, jamais une fusion toute seule */
     function memes(B) {
         const out = []; let t = null; const T = []; for (const b of B) { if (b.t !== 'tr' || b.lst) { t = null; continue; } const k = b.head.join('|') + '#' + b.cells.length; if (!t || t.k !== k) T.push(t = {k, R: []}); t.R.push(b); }
@@ -234,11 +256,12 @@
             const N = H.map((z, k) => R.map(b => ecrits(b.cells[k]?.text || '').filter(m => m.i < 90))), G = H.map((z, k) => k).filter(k => !COUPLE.test(H[k]) && N[k].filter(l => l.length).length >= Math.max(2, R.length * .6)), dit = H.some(z => AUTRENOM.test(z)); if (G.length < 2 || G.length !== 2 && !dit) continue;
             R.forEach((b, r) => { const L = G.flatMap(k => N[k][r].map(m => ({nom: m.nom, b: b.i, c: k, i: m.i, j: m.j}))); if (new Set(L.map(z => fold(z.nom))).size > 1) out.push({noms: L, b: b.i, page: b.page}); });
         }
+        for (const b of B) if (b.t !== 'som' && !b.lst && b.text.includes(' (')) (b.t === 'tr' ? b.cells.map((x, k) => [k, x.text]) : [[-1, b.text]]).forEach(([c, t]) => { if (t.includes(' (')) for (const L of parentheses(t)) out.push({noms: L.map(z => ({...z, b: b.i, c})), b: b.i, page: b.page}); });
         return out;
     }
 
     /** un homme ou une femme : seulement quand le document l'écrit (« morte le… », « marié avec… », « couturière ») ; sinon '' */
     const AUFEM = /^(?:(?:ancienne|petite|maîtresse)\s+)?\p{L}*(?:ière|euse|trice|[^m]ande|ante|onne|ouse)$/iu;
     const sexe = L => { for (const f of L) { const t = String(f.v || '').trim(), g = /^(?:naissance|mort|mariage)$/.test(f.ty) ? GENRE(/^\p{L}+/u.exec(t)?.[0] || '') : f.ty === 'metier' && AUFEM.test(t.split(/[\s,;(]/)[0]) ? 'F' : ''; if (g) return g; } return ''; };
-    return {ecart, ecrits, sexe, emploi: t => EMPLOI.test(String(t || '').trim()), genre, sorte, lienDe, personne, morceaux, noces, enfant, etiquette, ligne, fiches, memes, nommee, vieDe};
+    return {ecart, ecrits, sexe, emploi: t => EMPLOI.test(String(t || '').trim()), genre, sorte, lienDe, personne, morceaux, noces, enfant, etiquette, ligne, fiches, memes, nommee, vieDe, proches};
 });

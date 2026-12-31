@@ -5,7 +5,7 @@
 (function () {
     'use strict';
     const X = window.LCNDA_EXT.documentLu, {UI, M, T, esc, RO, nb, pl, court, D, sx, B, wh, $, toast, api, F2} = X;
-    const fold = s => M().fold(s || ''), neuve = x => !sx(x).s, ETATS = /^(pris|doute|non|panier)$/;
+    const fold = s => M().fold(s || ''), neuve = x => !sx(x).s, ETATS = /^(pris|doute|non|panier|maj)$/;
 
     /* ═════════ ce que tu as dit de CE document ═════════ */
     const choix = X.choix = k => (D.doc?.choix || {})[k];
@@ -14,13 +14,15 @@
 
     /* ═════════ les chapitres ═════════ */
     const NUM = /^(?:chapitre\b|\d{1,3}\s?[.):–—-]?\s)/i, LET = /^[A-Z]\s?[.):–—-]\s/, ANN = /^(?:annexes?|appendices?|pi[eè]ces? jointes?)\b/i;
+    /** les annexes : à partir de la première (« Annexe A », ou « A. » après des chapitres numérotés) → les numéros de ces chapitres */
+    X.annexes = N => { const i0 = N.findIndex((c, k) => k > 0 && ANN.test(c.nom) || LET.test(c.nom) && N.slice(0, k).filter(z => NUM.test(z.nom)).length > 1), S = new Set(); if (i0 > 0) N.forEach((c, k) => { if (k >= i0 && !NUM.test(c.nom)) S.add(k); }); return S; };
     /** à refaire quand la liste change (relier) : le chapitre de chaque proposition, les annexes, l'essentiel */
     X.chapitrer = () => {
         const C = D.raw?.chap || [], de = i => { let a = 0, z = C.length - 1, r = -1; while (a <= z) { const m = (a + z) >> 1; if (C[m].i <= i) { r = m; a = m + 1; } else z = m - 1; } return r; };
         const L = [{k: -1, nom: T('Le début'), u: 1, tags: []}, ...C.map((c, k) => ({k, nom: c.nom, u: B(c.i)?.u || 1, tags: c.tags || []}))], par = new Map(L.map(c => [c.k, c])), vus = new Map();
         for (const c of L) { const f = c.k < 0 ? '^' : fold(c.nom).slice(0, 90), n = (vus.get(f) || 0) + 1; vus.set(f, n); c.cle = n > 1 ? `${f}#${n}` : f; c.n = 0; c.par = {}; } // son nom sert de repère : il tient quand le document est relu
         for (const x of D.all) { x.c = C.length ? x.ch ?? (x.ou[0] ? de(x.ou[0].b) : null) : null; const c = x.fant ? null : par.get(x.c); if (c) { c.n++; c.par[x.s] = (c.par[x.s] || 0) + 1; } }
-        const N = L.slice(1), i0 = N.findIndex((c, k) => k > 0 && ANN.test(c.nom) || LET.test(c.nom) && N.slice(0, k).filter(z => NUM.test(z.nom)).length > 1); if (i0 > 0) for (const c of N.slice(i0)) if (!NUM.test(c.nom)) c.ann = 1;
+        const N = L.slice(1); for (const k of X.annexes(N)) N[k].ann = 1;
         // l'essentiel d'un long document : le chapitre des faits, celui des dates, celui des actes (seulement si c'est bien ce qu'il contient surtout)
         const P = N.filter(c => !c.ann && c.n); if (P.length > 5 && P.reduce((a, c) => a + c.n, 0) > 79) for (const [s, min] of [['fait', 5], ['date', 8], ['acte', 5]]) { const c = P.filter(c => (c.par[s] || 0) >= min && Object.values(c.par).every(n => n <= c.par[s])).sort((a, b) => b.par[s] - a.par[s])[0]; if (c) (c.ess ||= []).push(s); }
         D.CH = L.filter(c => c.n); D.CHpar = par; D.vers = [...new Set((D.raw || []).filter(x => x.et).map(x => String(x.et.v)))].sort((a, b) => parseFloat(a) - parseFloat(b)); trier();
@@ -52,7 +54,7 @@
         dep.hidden = !c.depuis || ro; if (c.depuis) dep.innerHTML = `${esc(T('Seulement ce qui est nouveau ou complété depuis la version {v}.', {v: c.depuis}))} <button type="button" class="dlu-p" data-f="deptout">${esc(T('Tout montrer'))}</button>`;
         if (!multi) { el.innerHTML = sel.innerHTML = ''; return; } const L = ordre().filter(z => z.k === D.ch || !z.cote && (N.get(z.k) || !ro)), cote = CH().filter(z => z.cote).length, reste = D.q === 'reste' && !ro, nom = z => (z ? z.nom : T('Tout le document')), n = z => (z ? N.get(z.k) || 0 : tot), dit = z => (n(z) ? nb(n(z)) : reste ? '✓' : '');
         const rg = z => (!z ? -1 : z.ess ? 0 : z.ann ? 2 : 1); let av = -1; const li = z => { const saut = rg(z) !== av && z && L[0] !== z ? ' class="s"' : ''; av = rg(z); return `<button type="button"${saut} data-ch="${z ? z.k : '*'}"${D.ch === (z ? z.k : null) ? ' aria-current="true"' : ''} title="${esc(nom(z))}"><span>${esc(nom(z))}</span><b>${dit(z)}</b></button>`; }, opt = z => `<option value="${z ? z.k : '*'}"${D.ch === (z ? z.k : null) ? ' selected' : ''}>${esc(court(nom(z), 70))}${dit(z) ? ` (${dit(z)})` : ''}</option>`;
-        X.sansPerdre(el, () => { el.innerHTML = `<h4>${esc(T('Chapitres'))}</h4>${[null, ...L].map(li).join('')}${cote && !ro ? `<p><button type="button" class="dlu-p" data-f="lecture">${esc(pl(cote, 'laissé de côté', 'laissés de côté'))}</button></p>` : ''}`; }); sel.innerHTML = [null, ...L].map(opt).join('');
+        X.sansPerdre(el, () => { el.innerHTML = `${X.toutBtn?.() || ''}<h4>${esc(T('Chapitres'))}</h4>${[null, ...L].map(li).join('')}${cote && !ro ? `<p><button type="button" class="dlu-p" data-f="lecture">${esc(pl(cote, 'laissé de côté', 'laissés de côté'))}</button></p>` : ''}`; }); sel.innerHTML = [null, ...L].map(opt).join('');
         const ici = el.querySelector('[aria-current]'); if (ici && el.dataset.ici !== String(D.ch) && el.clientHeight && (ici.offsetTop < el.scrollTop + 34 || ici.offsetTop + ici.offsetHeight > el.scrollTop + el.clientHeight)) el.scrollTop = ici.offsetTop - 60; el.dataset.ici = String(D.ch);
     };
     /** ce qu'un titre annonce : « nouveau, version 7 » */
@@ -60,21 +62,21 @@
     const suivant = () => { const C = ordre().filter(c => !c.cote || c.k === D.ch), i = C.findIndex(c => c.k === D.ch); return i < 0 ? null : [...C.slice(i + 1), ...C.slice(0, i)].find(aVoir) || null; };
     /** plus rien à vérifier ici : la suite, en un clic → [ce qui est dit, les boutons] */
     X.finHtml = () => {
-        const dit = (t, k = 'info') => UI().notice(k, t), L = D.list, bt = (cl, at, t) => `<button type="button" class="button${cl}" ${at}>${esc(t)}</button>`, vide = T(L.length ? 'Choisis une ligne dans la liste.' : 'Rien ici.');
-        if (RO()) return [dit(vide), bt('', 'data-pas="3"', T('Revenir au suivi'))]; if (ETATS.test(D.q)) return [dit(vide), bt('', 'data-f="restes"', T('Revenir à ce qui reste à voir'))]; if (L.some(neuve)) return [dit(vide), bt('', 'data-f="restes"', T('Commencer'))];
+        const dit = (t, k = 'info') => UI().notice(k, t), L = D.list, bt = (cl, at, t) => `<button type="button" class="button${cl}" ${at}>${esc(t)}</button>`, vide = T(L.length ? 'Choisis une ligne dans la liste.' : 'Rien ici.'), suite = RO() ? null : X.versSuite?.();
+        if (RO()) return [dit(vide), bt('', 'data-pas="3"', T('Revenir au suivi'))]; if (ETATS.test(D.q)) return [dit(D.q === 'maj' && !L.length ? T('Tout est vu.') : vide, D.q === 'maj' && !L.length ? 'ok' : 'info'), suite ? bt('', `data-vq="${suite.k}"`, T('Ensuite : {t}', {t: `${suite.t} (${nb(suite.n)})`}) + ' →') : bt('', 'data-f="restes"', T('Revenir à ce qui reste à voir'))]; if (L.some(neuve)) return [dit(vide), bt('', 'data-f="restes"', T('Commencer'))];
         const c = D.ch == null ? null : D.CHpar.get(D.ch), s = suivant(), pas = L.filter(x => sx(x).s === 'passe').length, t = c ? T('« {t} » : tout est vu.', {t: court(c.nom, 70)}) : D.q === 'reste' ? T('Tout est vu.') : T('Cette liste est vue.');
-        return [dit(t + (pas ? ' ' + T('Passées, encore à voir : {n}.', {n: nb(pas)}) : ''), 'ok'), (s ? bt('', `data-ch="${s.k}"`, T('Chapitre suivant : {t}', {t: court(s.nom, 60)}) + ' →') : D.q !== 'reste' ? bt('', 'data-f="restes"', T('Revenir à ce qui reste à voir')) : bt('', 'data-pas="3"', T('Voir le suivi →'))) + (pas ? bt(' secondary', 'data-f="repasser"', T('Revoir celles que tu as passées')) : '')];
+        return [dit(t + (pas ? ' ' + T('Passées, encore à voir : {n}.', {n: nb(pas)}) : ''), 'ok'), (s ? bt('', `data-ch="${s.k}"`, T('Chapitre suivant : {t}', {t: court(s.nom, 60)}) + ' →') : suite ? bt('', `data-vq="${suite.k}"`, T('Ensuite : {t}', {t: `${suite.t} (${nb(suite.n)})`}) + ' →') : D.q !== 'reste' ? bt('', 'data-f="restes"', T('Revenir à ce qui reste à voir')) : bt('', 'data-pas="3"', T('Voir le suivi →'))) + (pas ? bt(' secondary', 'data-f="repasser"', T('Revoir celles que tu as passées')) : '')];
     };
 
     /* ═════════ 1 · par où commencer ═════════ */
     X.chapHtml = () => {
-        if (!plusieurs()) return ''; const C = CH().filter(c => !c.cote), R = new Map(), v = vueCh(), n = c => R.get(c.k) || 0, som = l => l.reduce((a, c) => a + n(c), 0), O = CH(); for (const x of D.all) if (!x.fant && !x.hors && X.reste(x)) R.set(x.c, (R.get(x.c) || 0) + 1);
+        const nv = RO() ? '' : X.versLigne?.() || ''; if (!plusieurs()) return nv; const C = CH().filter(c => !c.cote), R = new Map(), v = vueCh(), n = c => R.get(c.k) || 0, som = l => l.reduce((a, c) => a + n(c), 0), O = CH(); for (const x of D.all) if (!x.fant && !x.hors && X.reste(x)) R.set(x.c, (R.get(x.c) || 0) + 1);
         const ess = C.filter(c => c.ess), ann = C.filter(c => c.ann), autres = C.filter(c => !c.ess && !c.ann).sort((a, b) => n(b) - n(a) || a.k - b.k), trois = new Set(ess.flatMap(c => c.ess)).size === 3;
         const G = v === 'ess' ? [[T('L’essentiel : {n} à vérifier', {n: nb(som(ess))}), trois ? T('les faits, la chronologie et les actes') : '', ess], [T('Ensuite'), T('les chapitres les plus riches'), autres.slice(0, 5)]] : v === 'ann' ? [[T('Les annexes : {n} à vérifier', {n: nb(som(ann))}), ann.some(c => c.par.releve) ? T('surtout des listes, à ouvrir d’un bloc dans « Tout un registre »') : '', ann]] : [[T('Tout le document : {n} à vérifier', {n: nb(som(C))}), T('dans son ordre'), C]];
         const max = Math.max(1, ...G.flatMap(g => g[2]).map(c => c.n)), li = c => `<button type="button" data-ch="${c.k}"><span class="t">${esc(c.nom)}</span><small>${esc(wh(c.u))}</small><i class="b" aria-hidden="true"><i class="v" style="width:${(c.n - n(c)) / max * 100}%"></i><i style="width:${n(c) / max * 100}%"></i></i><b>${n(c) ? nb(n(c)) : '✓'}</b></button>`, vb = (k, t) => `<button type="button" class="button${v === k ? '' : ' secondary'} small" data-vue="${k}" aria-pressed="${v === k}">${esc(t)}</button>`;
-        return `<div class="dlu-cap"><div class="dlu-row">${O.some(c => c.ess) ? vb('ess', T('L’essentiel d’abord')) : ''}${O.some(c => c.ess || c.ann) ? vb('tout', T('Tout le document')) : `<h4>${esc(T('Chapitres'))}</h4>`}${O.some(c => c.ann) ? vb('ann', T('Les annexes')) : ''}</div>
+        return `${nv}<div class="dlu-cap"><div class="dlu-row">${O.some(c => c.ess) ? vb('ess', T('L’essentiel d’abord')) : ''}${O.some(c => c.ess || c.ann) ? vb('tout', T('Tout le document')) : `<h4>${esc(T('Chapitres'))}</h4>`}${O.some(c => c.ann) ? vb('ann', T('Les annexes')) : ''}</div>
 <div class="dlu-cl">${G.filter(g => g[2].length).map(([t, s, l]) => `<h5>${esc(t)}${s ? ` <small>${esc(s)}</small>` : ''}</h5>${l.map(li).join('')}`).join('')}${v === 'ess' && autres.length > 5 ? `<p><button type="button" class="dlu-p" data-vue="tout">${esc(T('et {n} autres', {n: nb(autres.length - 5)}))}</button></p>` : ''}</div>
-<p class="muted">${esc(T('Le nombre à droite est ce qui reste à voir dans chaque chapitre.'))}</p><div class="dlu-row"><button type="button" class="button" data-pas="2">${esc(T('Vérifier →'))}</button><span class="muted">${esc(T('Tu peux aussi ouvrir un chapitre directement.'))}</span></div></div>`;
+<p class="muted">${esc(T('Le nombre à droite est ce qui reste à voir dans chaque chapitre.'))}</p><div class="dlu-row">${X.quiSuite() === 5 ? `<button type="button" class="button" data-pas="5">${esc(T('Suite : qui est qui'))} →</button>` : `<button type="button" class="button" data-pas="2">${esc(T('Vérifier →'))}</button>`}<span class="muted">${esc(T('Tu peux aussi ouvrir un chapitre directement.'))}</span></div></div>`;
     };
     /** comment l'app lit ce document : les titres, les colonnes, l'ordre, ce que tu laisses de côté */
     X.lectHtml = () => {

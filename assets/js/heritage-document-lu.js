@@ -21,7 +21,7 @@
 
     /* ═════════ réglages (ils suivent l'app : genealogie-document-lu) ═════════ */
     const ORD = ['fait', 'acte', 'date', 'gens', 'fam', 'menage', 'nom', 'pas', 'piste', 'question', 'vide', 'lu', 'corr', 'essai', 'lettre', 'livre', 'releve', 'tableau', 'libre'];
-    const KEY = 'genealogie-document-lu', DEF = {montre: 'surligne', couleur: '#ffd400', tout: true, auto: true, prob: 'enq', hypo: 'enq', anonyme: 'repere', vues: false, grand: 80, phrases: true, sans: [], titres: 'sommaire', colonnes: 'auto', ordre: 'auto', chapitres: true};
+    const KEY = 'genealogie-document-lu', DEF = {montre: 'surligne', couleur: '#ffd400', tout: true, auto: true, prob: 'enq', hypo: 'enq', anonyme: 'repere', apart: 'oui', coche: 'etabli', pareils: 'oui', rangs: 'sujet', vues: false, grand: 80, phrases: true, sans: [], titres: 'sommaire', colonnes: 'auto', ordre: 'auto', chapitres: true};
     const readO = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { o = {}; } o = {...DEF, ...o}; if (!/^#[0-9a-f]{6}$/i.test(o.couleur)) o.couleur = DEF.couleur; if (!Array.isArray(o.sans)) o.sans = []; if (!/^(repere|demander|cote)$/.test(o.anonyme)) o.anonyme = DEF.anonyme; if (o.titres !== 'lettres') o.titres = 'sommaire'; if (!/^(toujours|jamais)$/.test(o.colonnes)) o.colonnes = 'auto'; if (!/^(doc|sorte)$/.test(o.ordre)) o.ordre = 'auto'; o.chapitres = o.chapitres !== false; o.grand = [40, 80, 200].includes(+o.grand) ? +o.grand : 80; return o; };
     let O = readO();
     const setO = patch => { O = X.O = {...O, ...patch}; try { if (JSON.stringify(O) === JSON.stringify(DEF)) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) { /* navigation privée */ } };
@@ -95,19 +95,21 @@
     const pageTxt = u => (D.unit === 'page' ? (u >= p1() ? String(u - p1() + 1) : T('garde {n}', {n: u})) : T('partie {n}', {n: u}));
     const source = () => { const d = D.doc || {}, q = d.kind; return `« ${court(d.title, 60)} »${[q === 'ia' ? (d.author ? T('fait par une IA ({n})', {n: d.author}) : T('fait par une IA')) : q === 'moi' ? T('écrit par toi') : d.author, d.year, d.version && T('version {v}', {v: d.version})].filter(Boolean).map(s => ', ' + s).join('')}`; };
     const lead = (d = D.doc) => String(d?.lead_name || '').trim(), noms = (d = D.doc) => String(d?.names || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 60);
-    const demande = d => ({qui: lead(d) || ' ', grand: O.grand, phrases: O.phrases, noms: noms(d), lieu: d?.kind === 'livre', separes: d?.choix?.separes || []});
+    const demande = d => ({qui: lead(d) || ' ', grand: O.grand, phrases: O.phrases, noms: noms(d), lieu: d?.kind === 'livre', separes: d?.choix?.separes || [], moi: Object.values(d?.choix?.qui?.pas || {}).filter(z => typeof z === 'string')});
     const extraire = m => { const o = demande(D.doc), t = m.tri; m.tri = null; return t?.o === JSON.stringify(o) ? t.x : M().extract(m, o); };
     /** le tri, fait par petits bouts pendant l'écran d'attente : l'écran ne se fige pas ; batir() le prend, s'il répond aux mêmes questions */
     async function preparer(R, doc) { const o = demande({...doc, lead_name: doc.lead_name ?? (doc.kind === 'livre' ? '' : M().about(R.model).qui || '')}); R.model.tri = {o: JSON.stringify(o), x: await M().extractDoux(R.model, o, souffle)}; return R; }
     Object.assign(X, {unites, p1, num, wh, pageTxt, source, lead, noms, extraire, preparer, lecture, souffle});
-    const KEPT = ['v', 'dos', 'fiche', 'person', 'choix', 'acte', 'pan', 'maj', 'lieu', 'type', 'avec', 'avecP', 'lead', 'nomme', 'lno', 'lv', 'memo', 'first', 'last', 'viv', 'fam', 'com', 'libre', 'fa', 'rel', 'par', 'nf', 'mb', 'es'];
+    const KEPT = ['v', 'dos', 'fiche', 'person', 'choix', 'acte', 'pan', 'maj', 'lieu', 'type', 'avec', 'avecP', 'lead', 'nomme', 'lno', 'lv', 'memo', 'first', 'last', 'viv', 'fam', 'com', 'libre', 'fa', 'rel', 'par', 'nf', 'mb', 'es', 'ec', 'qui', 'gone'];
     const dataOf = s => { const o = {}; for (const k of KEPT) if (s[k] !== undefined && s[k] !== null && s[k] !== '' && s[k] !== false) o[k] = s[k]; return Object.keys(o).length ? o : {}; };
     const ofRow = r => ({...(r.data || {}), s: r.state || '', dest: r.dest || undefined, et: r.follow || undefined, label: r.label || '', open: r.open || null, it: r.it || null, pid: r.person_id || 0, quand: r.taken_at ? Date.parse(r.taken_at.replace(' ', 'T')) || 0 : 0});
     Object.assign(X, {dataOf, ofRow});
 
     /** une recherche déjà proposée sous la même cote n'a pas sa propre carte (sauf si tu avais déjà décidé quelque chose pour elle) */
     const groupee = x => x.dans !== undefined && !(D.st[x.key]?.s || D.st[x.key]?.et); X.groupee = groupee;
-    function batir() { D.raw = extraire(D.model); D.items = D.raw.filter(x => !groupee(x) && !O.sans.includes(x.s) && !(O.anonyme === 'cote' && x.s === 'date' && X.quide(x).repere)); relier(); }
+    function batir() { D.raw = extraire(D.model); retrier(); }
+    /** la liste, sans relire le document : « Qui est qui » (-g.js) réunit les noms, puis tes réglages laissent des sortes de côté */
+    function retrier() { X.quiPoser?.(); D.items = D.raw.filter(x => !groupee(x) && !(x.lie && !(D.st[x.key]?.s || D.st[x.key]?.et)) && !X.quiCache?.(x) && !O.sans.includes(x.s) && !(O.anonyme === 'cote' && x.s === 'date' && X.quide(x).repere)); relier(); }
     /** une proposition que tu as prise à la main (ou écrite par l'IA et retrouvée dans le texte) : relue depuis l'app */
     function libreDe(r) {
         const l = r.data?.libre; if (!l) return null; const ok = (l.ou || []).every(a => { const b = B(a.b), t = b && (a.c >= 0 ? b.cells?.[a.c]?.text : b.text); return typeof t === 'string' && a.j <= t.length; });
@@ -118,8 +120,8 @@
     /** l'app lit mieux qu'avant (un titre plus juste, un autre champ) : ce que tu avais décidé suit la même phrase de la même page, sous sa clé d'avant */
     function apparier() {
         const la = new Set(D.items.map(x => x.key)), rows = D.rows || [], perdus = rows.filter(r => !la.has(r.key) && !r.data?.libre && D.st[r.key]); if (!perdus.length) return;
-        const pris = new Set(rows.map(r => r.key)), par = new Map(), f = s => M().fold(s || ''), sorte = k => (k === 'lu' ? 'vide' : k), ici = x => (x.ou[0] ? B(x.ou[0].b)?.u : 0) || 0; for (const x of D.items) if (!pris.has(x.key)) (par.get(ici(x)) || par.set(ici(x), []).get(ici(x))).push(x);
-        for (const r of perdus) { const L = par.get(Number(r.file_page) || 0) || [], p = f(r.phrase), t = f(r.title), S = L.map(x => (sorte(x.s) === sorte(r.kind) ? f(X.phraseDe(x)) : null)); let i = p ? S.indexOf(p) : L.findIndex((x, k) => S[k] !== null && f(x.titre) === t); if (i < 0 && p.length > 24) i = S.findIndex(s => s && s.length > 24 && (p.includes(s) || s.includes(p))); /* la phrase a perdu, ou gagné, un morceau voisin */ if (i >= 0) L.splice(i, 1)[0].key = r.key; }
+        const pris = new Set(rows.map(r => r.key)), la0 = new Set(), par = new Map(), f = s => M().fold(s || ''), sorte = k => (k === 'lu' ? 'vide' : k), ici = x => (x.ou[0] ? B(x.ou[0].b)?.u : 0) || 0; for (const x of D.items) if (!pris.has(x.key)) (par.get(ici(x)) || par.set(ici(x), []).get(ici(x))).push(x);
+        for (const r of perdus) { const L = par.get(Number(r.file_page) || 0) || [], p = f(r.phrase), t = f(r.title), S = L.map(x => (sorte(x.s) === sorte(r.kind) ? f(X.phraseDe(x)) : null)); let i = p ? S.indexOf(p) : L.findIndex((x, k) => S[k] !== null && f(x.titre) === t); if (i < 0 && p.length > 24) i = S.findIndex(s => s && s.length > 24 && (p.includes(s) || s.includes(p))); /* la phrase a perdu, ou gagné, un morceau voisin */ if (i >= 0) { L.splice(i, 1)[0].key = r.key; continue; } if (r.kind !== 'gens' || !t) continue; const x = D.items.find(x => x.s === 'gens' && !pris.has(x.key) && !la0.has(x) && f(x.titre) === t); if (x) { x.key = r.key; la0.add(x); } /* quelqu'un que l'app rencontre maintenant plus tôt, ou plus loin, dans le document : c'est toujours sa carte */ }
     }
     function relier() {
         apparier(); D.all = [...D.items, ...D.libres]; D.by = new Map(D.all.map(x => [x.key, x])); D.ix = new Map();
@@ -129,13 +131,13 @@
         D.all.forEach((x, no) => { x.no = no; x.u = x.ou.length ? B(x.ou[0].b)?.u || 1 : Math.min(D.n, Math.max(1, x.fp || 1)); for (const a of [...x.ou, ...x.F.flatMap(F => F.plus || [])]) (D.ix.get(a.b) || D.ix.set(a.b, []).get(a.b)).push([x, a]); });
         D.actPar = new Map(); D.all.forEach(x => (x.ids || []).forEach(i => D.actPar.set(i, x))); X.chapitrer?.(); // -e.js
     }
-    Object.assign(X, {batir, relier, txt});
+    Object.assign(X, {batir, retrier, relier, txt});
 
     /** installer un document lu : son texte (R), sa ligne (row), ce que tu y as fait (items) */
     function installer(R, row, items = [], o = {}) {
         X.flush?.(); // ce qui n’est pas encore gardé du document d’avant part avec lui
         if (D.lecteur && D.lecteur !== R.lecteur) D.lecteur.fermer(); // le document d'avant libère sa mémoire
-        Object.assign(D, {demo: o.demo || 0, doc: row, model: R.model, pdf: R.pdf || null, dims: R.dims || null, lecteur: R.lecteur || null, pages: R.pages || null, signets: R.signets || [], joints: R.joints || [], xfa: !!R.xfa, sansDessin: new Set(), st: {}, rows: items, libres: [], fant: [], vues: new Set(row.seen || []), coches: new Set(), sel: null, pass: null, pris: '', place: 0, page: 1, step: 1, q: 'reste', max: 150, nv: null, home: false, fiches: new Map(), gens: new Map(), checks: new Map(), arbre: null,
+        Object.assign(D, {demo: o.demo || 0, doc: row, model: R.model, pdf: R.pdf || null, dims: R.dims || null, lecteur: R.lecteur || null, pages: R.pages || null, signets: R.signets || [], joints: R.joints || [], xfa: !!R.xfa, sansDessin: new Set(), st: {}, rows: items, libres: [], fant: [], vues: new Set(row.seen || []), coches: new Set(), sel: null, pass: null, pris: '', place: 0, page: 1, step: 1, q: 'reste', max: 150, nv: null, home: false, fiches: new Map(), quis: new Map(), moi: new Set(), gens: new Map(), checks: new Map(), arbre: null,
             mesNoms: null, com: '', comNom: '', comId: 0, sansEnq: false, leadNeuf: null, newd: null, iav: null, iaTxt: '', iaHtml: '', tui: 'app', maxS: 300, ch: undefined, lis: false, mbr: null}, unites(R.model, R.pdf)); X.iaOpen = false; // rien ne passe d’un document à l’autre
         D.about = M().about(R.model); for (const r of items) D.st[r.key] = ofRow(r);
         if (D.doc.lead_name == null) D.doc.lead_name = D.doc.kind === 'livre' ? '' : D.about.qui || '';
@@ -323,7 +325,7 @@
     /* ═════════ 1 · le document ═════════ */
     const comptes = () => { const c = {}; D.all.forEach(x => { if (!x.fant) c[x.s] = (c[x.s] || 0) + 1; }); return c; };
     /** ce qui a résisté pendant la lecture, page par page : le reste est lu normalement */
-    const SOUCI = {simple: '{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées.', illisible: '{p} : abîmé dans le fichier, son texte n’a pas pu être lu.', long: '{p} : trop long à lire, l’app est passée à la suite.', lettres: '{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription.', tri: '{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé.'};
+    const SOUCI = {simple: '{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées.', illisible: '{p} : abîmé dans le fichier, son texte n’a pas pu être lu.', long: '{p} : trop long à lire, l’app est passée à la suite.', lettres: '{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription.', tri: '{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé.', arret: '{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même.'};
     function soucis() {
         const Z = [...(D.model.soucis || []), ...(D.raw?.soucis || [])], G = new Map(); for (const z of Z) (G.get(z.k) || G.set(z.k, []).get(z.k)).push(z.p); if (!G.size && !D.xfa) return ''; const n = new Set(Z.map(z => z.p)).size;
         return `<div class="dlu-souci" role="status"><b>⚠️ ${esc(D.xfa && !G.size ? T('Ce PDF est un ancien formulaire') : T(n > 1 ? 'Des pages ont résisté : les autres sont lues normalement' : 'Une page a résisté : les autres sont lues normalement'))}</b>${D.xfa ? `<p>${esc(T('Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie.'))}</p>` : ''}${[...G].filter(([k]) => SOUCI[k]).map(([k, l]) => `<div><p>${esc(T(SOUCI[k], {p: l.length > 1 ? pl(l.length, 'page') : D.unit === 'page' ? T('Page {n}', {n: num(l[0])}) : wh(l[0])}))}</p><span class="dlu-row">${l.slice(0, 12).map(p => `<button type="button" class="button secondary small" data-page="${p}">${esc(l.length > 1 ? wh(p) : T('Voir la page'))}</button>`).join('')}${l.length > 12 ? `<small class="muted">${esc(T('et {n} autres', {n: nb(l.length - 12)}))}</small>` : ''}</span></div>`).join('')}</div>`;
