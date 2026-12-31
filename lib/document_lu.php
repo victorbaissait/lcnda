@@ -20,13 +20,30 @@ declare(strict_types=1);
 require_once __DIR__ . '/ranger_dest.php';
 
 const DLU_STATES = ['', 'pris', 'doute', 'non', 'passe'];
-const DLU_FOLLOW = ['', 'dem', 'oui', 'non'];
+const DLU_FOLLOW = ['', 'dem', 'oui', 'non', 'fait', 'afaire'];
 /** rangé sur une fiche (le reste va dans une enquête, un courrier, l’histoire d’une commune…) */
-const DLU_ON_FICHE = ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'image', 'dossier'];
+const DLU_ON_FICHE = ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'image', 'dossier', 'menage'];
 const DLU_MAX_ITEMS = 30000;
 const DLU_MAX_BATCH = 600;
 /** les fichiers de « Documents » que l’écran sait lire : un PDF, ou un texte rangé comme document (Word, LibreOffice, page web…) */
 const DLU_READABLE = "(media_type='pdf' OR lower(filename) LIKE '%.docx' OR lower(filename) LIKE '%.odt' OR lower(filename) LIKE '%.rtf' OR lower(filename) LIKE '%.md' OR lower(filename) LIKE '%.txt' OR lower(filename) LIKE '%.html' OR lower(filename) LIKE '%.htm')";
+
+/** ce que tu as dit de ce document, sans rien d'autre que des textes, des nombres et des oui/non */
+const DLU_CHOIX = ['cols', 'separes', 'chap', 'qui', 'mis', 'tab'];
+function dlu_choix(mixed $v): string
+{
+    $n = 0; $net = static function (mixed $x, int $prof) use (&$net, &$n): mixed {
+        if (++$n > 60000 || $prof > 7) { return null; }
+        if (is_array($x)) { $o = []; foreach ($x as $k => $y) { $o[is_int($k) ? $k : rgd_str($k, 600)] = $net($y, $prof + 1); } return $o; }
+        return is_bool($x) || is_int($x) || is_float($x) && is_finite($x) ? $x : (is_string($x) ? rgd_str($x, 2000) : null);
+    };
+    return dlu_json($net(array_intersect_key(is_array($v) ? $v : [], array_flip(DLU_CHOIX)), 0), 1500000);
+}
+function dlu_choix_out(array $d): ?array
+{
+    $c = json_decode((string) ($d['choix_json'] ?? ''), true); if (!is_array($c) || !$c) { return null; }
+    return dlu_guest() ? array_intersect_key($c, ['cols' => 1, 'separes' => 1, 'chap' => 1]) : $c; // (un invité : la même lecture, jamais les noms)
+}
 
 function dlu_ready(PDO $pdo): bool { return db_table_exists($pdo, 'document_lu') && db_table_exists($pdo, 'document_lu_items'); }
 
@@ -38,6 +55,8 @@ function dlu_ensure(PDO $pdo): void
         page_one INTEGER NOT NULL DEFAULT 1, names TEXT NOT NULL DEFAULT '', lead_name TEXT, person_id INTEGER REFERENCES persons(id) ON DELETE SET NULL, investigation_id INTEGER REFERENCES investigations(id) ON DELETE SET NULL,
         folder_id INTEGER NOT NULL DEFAULT 0, source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL, unit TEXT NOT NULL DEFAULT 'page', pages INTEGER NOT NULL DEFAULT 0, words INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0,
         seen_json TEXT NOT NULL DEFAULT '[]', pos_json TEXT NOT NULL DEFAULT '', deleted_at TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+    // choix_json : ce que tu as dit de CE document (les colonnes d'une page, les cotes séparées, les chapitres mis de côté, qui est qui)
+    if (!in_array('choix_json', $pdo->query('PRAGMA table_info(document_lu)')->fetchAll(PDO::FETCH_COLUMN, 1), true)) { $pdo->exec("ALTER TABLE document_lu ADD COLUMN choix_json TEXT NOT NULL DEFAULT ''"); }
     // person_id : la fiche où l'info est rangée (la fiche supprimée ou fusionnée : la ligne suit toute seule)
     $pdo->exec("CREATE TABLE IF NOT EXISTS document_lu_items (id INTEGER PRIMARY KEY AUTOINCREMENT, doc_id INTEGER NOT NULL REFERENCES document_lu(id) ON DELETE CASCADE, item_key TEXT NOT NULL, kind TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT '',
         dest TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', phrase TEXT NOT NULL DEFAULT '', page TEXT NOT NULL DEFAULT '', file_page INTEGER NOT NULL DEFAULT 0, degree TEXT NOT NULL DEFAULT '', person_id INTEGER REFERENCES persons(id) ON DELETE CASCADE,
@@ -165,7 +184,7 @@ function dlu_doc_out(PDO $pdo, array $d): array
     return ['id' => (int) $d['id'], 'title' => (string) $d['title'], 'version' => (string) $d['version'], 'doc_date' => (string) $d['doc_date'], 'kind' => (string) $d['kind'], 'author' => (string) $d['author'], 'year' => (string) $d['year'], 'page_one' => (int) $d['page_one'], 'names' => (string) $d['names'],
         'lead_name' => $d['lead_name'], 'person_id' => (int) $d['person_id'], 'person' => $p ? ['id' => (int) $p['id'], 'name' => dlu_name($p)] : null, 'investigation_id' => (int) $d['investigation_id'], 'investigation' => $i ? ['id' => (int) $i['id'], 'title' => (string) $i['title']] : null,
         'folder_id' => (int) $d['folder_id'], 'source_id' => (int) $d['source_id'], 'finger' => (string) $d['finger'], 'file_name' => (string) $d['file_name'], 'unit' => (string) $d['unit'], 'pages' => (int) $d['pages'], 'words' => (int) $d['words'], 'total' => (int) $d['total'],
-        'seen' => array_map('intval', json_decode((string) $d['seen_json'], true) ?: []), 'pos' => json_decode((string) $d['pos_json'], true) ?: null, 'media' => $m ? ['id' => (int) $m['id'], 'file' => (string) $m['filename'], 'title' => (string) $m['title'], 'type' => (string) $m['media_type']] : null,
+        'seen' => array_map('intval', json_decode((string) $d['seen_json'], true) ?: []), 'pos' => json_decode((string) $d['pos_json'], true) ?: null, 'choix' => dlu_choix_out($d), 'media' => $m ? ['id' => (int) $m['id'], 'file' => (string) $m['filename'], 'title' => (string) $m['title'], 'type' => (string) $m['media_type']] : null,
         'textdoc' => $t ? ['id' => (int) $t['id'], 'name' => (string) $t['name']] : null, 'versions' => $old, 'updated_at' => (string) $d['updated_at']];
 }
 
@@ -193,17 +212,21 @@ function dlu_same(PDO $pdo, array $q): array
 function dlu_fiche(PDO $pdo, array $q): array
 {
     $id = safe_int($q['id'] ?? 0); $s = $pdo->prepare('SELECT id, first_name, last_name, gender, living_status, occupation, is_locked FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
-    if (!$p || isset(dlu_hidden($pdo)[$id])) { return ['person' => null, 'events' => [], 'names' => [], 'spouses' => [], 'kids' => []]; }
+    if (!$p || isset(dlu_hidden($pdo)[$id])) { return ['person' => null, 'events' => [], 'names' => [], 'spouses' => [], 'kids' => [], 'parents' => []]; }
     $e = $pdo->prepare("SELECT e.id, t.gedcom_tag AS tag, t.slug, t.label, e.scope, e.date_text AS date, e.year, pl.name AS place, e.title, e.description AS text FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
         WHERE e.person_id=? OR e.family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?) ORDER BY COALESCE(e.sort_date, e.year), e.id LIMIT 1000"); $e->execute([$id, $id, $id]);
     $n = $pdo->prepare('SELECT first_name, last_name FROM name_variants WHERE person_id=? ORDER BY position, id LIMIT 200'); $n->execute([$id]);
     $f = $pdo->prepare('SELECT f.id, p.id AS pid, p.first_name, p.last_name FROM families f JOIN persons p ON p.id=CASE WHEN f.partner1_id=? THEN f.partner2_id ELSE f.partner1_id END WHERE f.partner1_id=? OR f.partner2_id=?'); $f->execute([$id, $id, $id]);
-    $k = $pdo->prepare('SELECT DISTINCT p.id, p.first_name, p.last_name FROM family_children c JOIN families f ON f.id=c.family_id JOIN persons p ON p.id=c.child_id WHERE f.partner1_id=? OR f.partner2_id=? LIMIT 100'); $k->execute([$id, $id]);
+    $ne = "(SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='BIRT') AS y"; // son année de naissance : pour ne pas confondre deux enfants du même prénom
+    $k = $pdo->prepare("SELECT DISTINCT p.id, p.first_name, p.last_name, p.gender, $ne FROM family_children c JOIN families f ON f.id=c.family_id JOIN persons p ON p.id=c.child_id WHERE f.partner1_id=? OR f.partner2_id=? LIMIT 100"); $k->execute([$id, $id]);
+    $o = $pdo->prepare("SELECT DISTINCT p.id, p.first_name, p.last_name, p.gender, $ne FROM family_children c JOIN families f ON f.id=c.family_id JOIN persons p ON p.id IN (f.partner1_id, f.partner2_id) WHERE c.child_id=? LIMIT 20"); $o->execute([$id]);
+    $un = static fn(array $r): array => ['id' => (int) $r['id'], 'name' => dlu_name($r), 'first' => (string) $r['first_name'], 'gender' => (string) $r['gender'], 'year' => (int) $r['y']];
     $hid = dlu_hidden($pdo);
     return ['person' => ['id' => $id, 'name' => dlu_name($p), 'first' => (string) $p['first_name'], 'last' => (string) $p['last_name'], 'gender' => (string) $p['gender'], 'locked' => (int) $p['is_locked'], 'occupation' => (string) $p['occupation']],
         'events' => $e->fetchAll(PDO::FETCH_ASSOC), 'names' => array_map('dlu_name', $n->fetchAll(PDO::FETCH_ASSOC)),
         'spouses' => array_values(array_filter(array_map(static fn($r) => ['id' => (int) $r['pid'], 'name' => dlu_name($r)], $f->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']]))),
-        'kids' => array_values(array_filter(array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => dlu_name($r), 'first' => (string) $r['first_name']], $k->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']])))];
+        'kids' => array_values(array_filter(array_map($un, $k->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']]))),
+        'parents' => array_values(array_filter(array_map($un, $o->fetchAll(PDO::FETCH_ASSOC)), static fn($r) => !isset($hid[$r['id']])))];
 }
 
 /** des noms du document → les fiches qui portent déjà ce nom (jamais « c'est la même personne » : à toi de dire) */
@@ -275,7 +298,8 @@ function dlu_fields(PDO $pdo, array $d): array
     if (array_key_exists('textdoc_id', $d)) { $v = safe_int($d['textdoc_id']); if ($v) { $q = $pdo->prepare('SELECT 1 FROM text_documents WHERE id=?'); $q->execute([$v]); if (!$q->fetchColumn()) { throw new LcndaBadInput(rgd_t('Ce fichier n’est plus dans l’app.')); } } $o['textdoc_id'] = $v ?: null; }
     if (array_key_exists('finger', $d)) { $o['finger'] = preg_match('/^\d{1,15}-[0-9a-f]{8}$/', (string) (is_scalar($d['finger']) ? $d['finger'] : '')) ? (string) $d['finger'] : ''; }
     if (array_key_exists('seen', $d)) { $o['seen_json'] = json_encode(array_slice(array_values(array_unique(array_filter(array_map('intval', is_array($d['seen']) ? $d['seen'] : []), static fn($n) => $n > 0 && $n <= 100000))), 0, 100000)); }
-    if (array_key_exists('pos', $d)) { $p = is_array($d['pos']) ? $d['pos'] : []; $o['pos_json'] = json_encode(['step' => min(4, max(1, safe_int($p['step'] ?? 1))), 'page' => min(100000, max(1, safe_int($p['page'] ?? 1))), 'list' => rgd_str($p['list'] ?? '', 20), 'key' => rgd_str($p['key'] ?? '', 600)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); }
+    if (array_key_exists('pos', $d)) { $p = is_array($d['pos']) ? $d['pos'] : []; $o['pos_json'] = json_encode(['step' => min(6, max(1, safe_int($p['step'] ?? 1))), 'page' => min(100000, max(1, safe_int($p['page'] ?? 1))), 'list' => rgd_str($p['list'] ?? '', 20), 'key' => rgd_str($p['key'] ?? '', 600), 'ch' => rgd_str($p['ch'] ?? '', 120)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); }
+    if (array_key_exists('choix', $d)) { $o['choix_json'] = dlu_choix($d['choix']); }
     return $o;
 }
 
@@ -288,7 +312,7 @@ function dlu_update(PDO $pdo, int $id, array $f): void
 /** la source du document, telle que lib/ranger_dest.php la veut */
 function dlu_src(array $d): array
 {
-    return ['source_id' => (int) $d['source_id'], 'title' => (string) $d['title'], 'author' => (string) $d['author'], 'year' => (string) $d['year'] !== '' ? (string) $d['year'] : (string) $d['doc_date'], 'kind' => (string) $d['kind'], 'media_id' => (int) $d['media_id']];
+    return ['source_id' => (int) $d['source_id'], 'title' => (string) $d['title'], 'version' => (string) $d['version'], 'author' => (string) $d['author'], 'year' => (string) $d['year'] !== '' ? (string) $d['year'] : (string) $d['doc_date'], 'kind' => (string) $d['kind'], 'media_id' => (int) $d['media_id']];
 }
 
 /** créer (ou retrouver) la source du document, et la garder à jour quand tu corriges qui l'a fait, le titre ou l'année */
@@ -396,7 +420,7 @@ function dlu_take(PDO $pdo, array $doc, array $items): array
             $onFiche = in_array($R['dest'], DLU_ON_FICHE, true);
             dlu_item_set($pdo, $id, $key, $f + ['state' => 'pris', 'dest' => $R['dest'], 'person_id' => $onFiche && $R['person_id'] ? $R['person_id'] : null, 'receipt_json' => dlu_json($R, 400000), 'it_json' => $itJson, 'taken_at' => $was['taken_at'] ?? date('Y-m-d H:i:s'), 'orphan' => 0]);
             $pdo->exec("RELEASE {$sp}");
-            $ok[] = ['key' => $key, 'label' => $R['label'], 'open' => $R['open'], 'person_id' => $R['person_id'], 'dest' => $R['dest'], 'already' => !empty($R['already']), 'was' => $was];
+            $ok[] = ['key' => $key, 'label' => $R['label'], 'open' => $R['open'], 'person_id' => $R['person_id'], 'related_id' => (int) ($R['related_id'] ?? 0), 'dest' => $R['dest'], 'already' => !empty($R['already']), 'was' => $was];
         } catch (LcndaBadInput | RuntimeException $e) {
             if ($e instanceof PDOException) { throw $e; }
             $pdo->exec("ROLLBACK TO {$sp}"); $pdo->exec("RELEASE {$sp}");
@@ -489,7 +513,7 @@ function dlu_version(PDO $pdo, array $doc, array $d): array
         if ($taken || $r['follow'] !== '') { $k = isset($used[$key]) || isset($moves[$key]) ? $key . '|ancien' . $r['id'] : $key; $used[$k] = 1; $set->execute([mb_substr($k, 0, 620), (string) $r['state'], 1, (string) $r['data_json'], (int) $r['id']]); $orph++; }
         else { $del->execute([(int) $r['id']]); }
     }
-    dlu_update($pdo, $id, ['media_id' => $f['media_id'] ?? null, 'textdoc_id' => $f['textdoc_id'] ?? null, 'seen_json' => '[]', 'pos_json' => ''] + array_intersect_key($f, array_flip(['finger', 'file_name', 'title', 'version', 'doc_date', 'unit', 'pages', 'words', 'total'])));
+    dlu_update($pdo, $id, ['media_id' => $f['media_id'] ?? null, 'textdoc_id' => $f['textdoc_id'] ?? null, 'seen_json' => '[]', 'pos_json' => '', 'choix_json' => dlu_choix(array_diff_key(json_decode((string) ($doc['choix_json'] ?? ''), true) ?: [], ['cols' => 1]))] + array_intersect_key($f, array_flip(['finger', 'file_name', 'title', 'version', 'doc_date', 'unit', 'pages', 'words', 'total'])));
     $new = dlu_row($pdo, $id); if ((int) $new['source_id'] && (int) $new['media_id']) { $R = ['done' => []]; rgd_media_link($pdo, (int) $new['media_id'], 'source', (int) $new['source_id'], $R); }
     return ['id' => $id, 'kept' => $kept, 'orphans' => $orph] + dlu_get($pdo, ['id' => $id]);
 }
@@ -504,7 +528,7 @@ function dlu_version_back(PDO $pdo, array $doc): array
     if ($sig($s->fetchAll(PDO::FETCH_ASSOC)) !== $sig($rows)) { throw new LcndaBadInput(rgd_t('Tu as rangé ou repris des infos depuis : reste sur cette version, ou reprends-les d’abord.')); }
     $pdo->prepare('DELETE FROM document_lu_items WHERE doc_id=?')->execute([$id]);
     foreach ($rows as $r) { $r = array_intersect_key($r, array_flip(['id', 'doc_id', 'item_key', 'kind', 'state', 'dest', 'title', 'phrase', 'page', 'file_page', 'degree', 'person_id', 'data_json', 'it_json', 'receipt_json', 'follow', 'follow_at', 'taken_at', 'orphan', 'created_at', 'updated_at'])); if (!empty($r['person_id']) && !person_exists($pdo, (int) $r['person_id'])) { continue; } $pdo->prepare('INSERT INTO document_lu_items(' . implode(',', array_keys($r)) . ') VALUES(' . implode(',', array_fill(0, count($r), '?')) . ')')->execute(array_values($r)); }
-    $f = array_intersect_key($was, array_flip(['media_id', 'textdoc_id', 'finger', 'file_name', 'title', 'version', 'doc_date', 'unit', 'pages', 'words', 'total', 'seen_json', 'pos_json']));
+    $f = array_intersect_key($was, array_flip(['media_id', 'textdoc_id', 'finger', 'file_name', 'title', 'version', 'doc_date', 'unit', 'pages', 'words', 'total', 'seen_json', 'pos_json', 'choix_json']));
     if (!empty($f['media_id']) && !record_exists($pdo, 'media', (int) $f['media_id'])) { $f['media_id'] = null; }
     dlu_update($pdo, $id, $f); $pdo->prepare('DELETE FROM document_lu_versions WHERE id=?')->execute([(int) $v['id']]);
     return dlu_get($pdo, ['id' => $id]);

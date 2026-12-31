@@ -17472,6 +17472,11 @@
 :root[data-lc-density] .dlu-bas{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dlu-bas{margin-top:calc(20px * var(--lc-sp))}
 :root[data-lc-density] .dlu-bas{padding-top:calc(14px * var(--lc-sp))}
+:root .dlu-cl:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .dlu-cl > h5{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-cl > p{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-cl > button{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-cl > button{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dlu-3{gap:calc(14px * var(--lc-sp))}
 :root .dlu-b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dlu-b{padding:calc(12px * var(--lc-sp))}
@@ -17489,28 +17494,50 @@
 :root .dlu-l:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dlu-l > div{gap:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dlu-l > div{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-plan{gap:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu-pl > h4{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-pl > h4{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-pl .c{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dlu-l .a{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dlu-l select{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dlu-l > h4{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dlu-l > p{padding:calc(12px * var(--lc-sp))}
-:root[data-lc-density] .dlu-2h{gap:calc(14px * var(--lc-sp))}
-:root[data-lc-density] .dlu-2h{margin-bottom:calc(12px * var(--lc-sp))}
+:root .dlu-ver:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .dlu-bar{gap:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu-bar{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-bar .t{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu .dlu-cher > input{padding:calc(4px * var(--lc-sp)) calc(9px * var(--lc-sp))}
+:root[data-lc-density] .dlu-cha h4{padding:calc(9px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu-cha > button{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-cha > button{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu-2h{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-2h{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu .dlu-2h select{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-dep{padding:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-in{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .dlu-tr p{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
-:root[data-lc-density] .dlu-tr button{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
-:root[data-lc-density] .dlu-g{gap:calc(18px * var(--lc-sp))}
+:root[data-lc-density] .dlu-tr button:not(.button){padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dlu-nav{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
-:root[data-lc-density] .dlu-nav{margin-bottom:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-nav{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dlu-nav label{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dlu .dlu-nav input[type="text"]{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dlu-nav .z{gap:calc(6px * var(--lc-sp))}
-:root .dlu-vue:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
-:root[data-lc-density] .dlu-vue{padding:calc(10px * var(--lc-sp))}
+@container dlupage (max-width: 27rem){
+  :root[data-lc-density] .dlu-nav{gap:calc(6px * var(--lc-sp))}
+  :root[data-lc-density] .dlu-nav{padding:calc(7px * var(--lc-sp)) calc(4px * var(--lc-sp))}
+  :root[data-lc-density] .dlu .dlu-nav .button.small{padding-inline:calc(9px * var(--lc-sp))}
+}
+:root[data-lc-density] .dlu-vue{padding:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root .dlu-pap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .dlu-in .dlu-tb:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .dlu-in .dlu-tb :is(th, td){padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dlu-pap :is(td, th){padding:calc(5px * var(--lc-sp)) calc(7px * var(--lc-sp))}
 :root .dlu-pg:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
-:root[data-lc-density] .dlu-sous{gap:calc(8px * var(--lc-sp))}
-:root[data-lc-density] .dlu-sous{margin-top:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-sous{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-sous{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dlu-tete{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-pan{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .dlu-pan:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .dlu-tag:is([data-lc-r], [data-lc-r] *), :root .dlu-deg:is([data-lc-r], [data-lc-r] *), :root .dlu-st:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dlu-tag,:root[data-lc-density] .dlu-deg,:root[data-lc-density] .dlu-st{padding:1px calc(8px * var(--lc-sp))}
 :root .dlu-cit:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -17539,14 +17566,23 @@
 :root[data-lc-density] .dlu-met{gap:calc(9px * var(--lc-sp))}
 :root[data-lc-density] .dlu-met{padding:calc(3px * var(--lc-sp)) 0}
 :root[data-lc-density] .dlu-met > input{margin-top:calc(11px * var(--lc-sp))}
+:root[data-lc-density] .dlu-fa .dlu-met{padding:calc(8px * var(--lc-sp)) 0}
+:root[data-lc-density] .dlu-fa .dlu-met > span{gap:calc(5px * var(--lc-sp))}
+:root[data-lc-density] .dlu-es{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .dlu-es{padding:calc(8px * var(--lc-sp)) 0}
 :root[data-lc-density] .dlu-ou{padding-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dlu-ou > .dlu-lb{margin-bottom:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu-lb.l{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu-pt li{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-pt li{padding:calc(4px * var(--lc-sp)) 0}
 :root[data-lc-density] .dlu-cible{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dlu .dlu-ck,:root[data-lc-density] .h-dialog-body .dlu-ck{gap:calc(9px * var(--lc-sp))}
 :root[data-lc-density] .dlu-cks{gap:0 calc(14px * var(--lc-sp))}
-:root[data-lc-density] .dlu-go{gap:calc(10px * var(--lc-sp))}
-:root[data-lc-density] .dlu-liste{margin-top:calc(18px * var(--lc-sp))}
-:root .dlu-li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .dlu-go{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-go{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu .dlu-go > .button{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-liste > .dlu-h{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-liste > .dlu-row{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dlu-li > div{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dlu-li > div{padding:0 calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dlu-li > div > button{gap:calc(8px * var(--lc-sp))}
@@ -17572,12 +17608,15 @@
 :root[data-lc-density] .dlu-gens > span{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dlu-new{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dlu-copie{margin-top:calc(16px * var(--lc-sp))}
-@media (min-width: 861px) and (min-height: 640px){
-  :root[data-lc-density] .dlu-go{padding:calc(10px * var(--lc-sp)) 0 calc(12px * var(--lc-sp))}
+:root[data-lc-density] .dlu-un{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-un{padding:calc(2px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+@container dlupage (max-width: 30rem){
+  :root[data-lc-density] .dlu-pap .dlu-tb :is(td, th){padding:calc(4px * var(--lc-sp)) calc(5px * var(--lc-sp))}
 }
-@media (max-width: 860px){
-  :root[data-lc-density] .dlu-vue{padding:calc(8px * var(--lc-sp))}
+@container dlu (max-width: 36rem){
+  :root[data-lc-density] .dlu-in{padding:calc(12px * var(--lc-sp))}
 }
+:root[data-lc-density].is-ecran-seul .rgx-page{padding:calc(10px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(40px * var(--lc-sp))}
 @media (max-width: 640px){
   :root[data-lc-density] .dlu-pap{padding:calc(16px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(22px * var(--lc-sp))}
   :root[data-lc-density] .dlu-et button{gap:calc(3px * var(--lc-sp))}

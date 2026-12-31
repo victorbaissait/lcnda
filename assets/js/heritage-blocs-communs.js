@@ -210,7 +210,7 @@
         const body = rows.map(({r, i}) => `<tr data-enq-k-row="${esc(r.id)}">${cols.map(x => `<td class="${x.t === 'number' ? 'num' : ''}">${cellHtml(x, r.v?.[x.id], o, H, ref, r.id)}</td>`).join('')}${o.ro || o.plain ? '' : `<td class="enq-k-acts">${mini(`data-enq-k-row-edit="${esc(r.id)}"`, '✎', T('Modifier la ligne'))}${mini(`data-enq-k-row-up="${esc(r.id)}"`, '↑', T('Plus haut'))}${mini(`data-enq-k-row-down="${esc(r.id)}"`, '↓', T('Plus bas'))}${mini(`data-enq-k-row-del="${esc(r.id)}"`, '×', T('Retirer'))}</td>`}</tr>`).join('')
             || `<tr><td colspan="${cols.length + (o.ro || o.plain ? 0 : 1)}" class="muted">${esc(T('Aucune ligne pour l’instant.'))}</td></tr>`;
         const foot = totals.some(x => x !== null) && rows0.length ? `<tfoot><tr data-enq-k-total>${cols.map((x, i) => `<td class="${x.t === 'number' ? 'num' : ''}">${totals[i] !== null ? `<b>${esc(fmtNum(totals[i]))}</b>` : i === 0 ? `<b>${esc(T('Total'))}</b>` : ''}</td>`).join('')}${o.ro || o.plain ? '' : '<td></td>'}</tr></tfoot>` : '';
-        return `<div class="data-table-wrap enq-k-tablewrap"><table class="data-table enq-k-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${foot}</table></div>${tools}`;
+        return `<div class="data-table-wrap enq-k-tablewrap"><table class="data-table enq-k-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${foot}</table></div>${c.note ? `<p class="muted">📄 ${esc(c.note)}</p>` : ''}${tools}`;
     }
     function fieldsHtml(c, o, H, ref) {
         const f = arr(c.fields);

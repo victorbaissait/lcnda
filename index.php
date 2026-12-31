@@ -357,8 +357,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=7">
     <link rel="stylesheet" href="assets/css/versions.css?v=4">
     <link rel="stylesheet" href="assets/css/premier.css?v=4">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=99" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=154" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=100" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=155" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=17">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=3">
@@ -383,7 +383,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/vie-famille.css?v=2"><!-- 🏡 Vie de famille (grandes idées 8-15) : fêtes, deuil, grossesse, toise, semences, classe, chiffres, audio-guide -->
     <link rel="stylesheet" href="assets/css/dossiers-personnes.css?v=2"><!-- 📁 Dossiers de personnes (onglet Personnes) -->
     <link rel="stylesheet" href="assets/css/ranger-trouve.css?v=2"><!-- 📚 Ranger ce qu’on a trouvé : la barre des trois parties -->
-    <link rel="stylesheet" href="assets/css/document-lu.css?v=5"><!-- 📄 Un document -->
+    <link rel="stylesheet" href="assets/css/document-lu.css?v=6"><!-- 📄 Un document -->
     <link rel="stylesheet" href="assets/css/registre-entier.css?v=5"><!-- 📚 Tout un registre -->
     <link rel="stylesheet" href="assets/css/trouvailles.css?v=5"><!-- 🧩 Des trouvailles -->
     <link rel="stylesheet" href="assets/css/regarde-la.css?v=11"><!-- 📚 Regarde là, lire une cote -->
@@ -1457,7 +1457,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=3" defer></script>
 <script src="assets/js/app-media-picker.js?v=9" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=87" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=88" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=56" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=19" defer></script>
@@ -1472,7 +1472,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-services-cle-b.js?v=4" defer></script><!-- 🔌 Services avec ma clé : GeoNames, Mapillary, eScriptorium, LibreTranslate, Zotero, SMTP dans l’app -->
 <script src="assets/js/heritage-enquete-blocs2.js?v=3" defer></script><!-- 🧱 15 blocs de plus pour une enquête : chargé avant la page à la carte -->
 <script src="assets/js/heritage-fiche-widgets.js?v=2" defer></script><!-- 🧩 le bloc « Widgets » des fiches et des enquêtes : chargé avant la page à la carte des enquêtes -->
-<script src="assets/js/heritage-blocs-communs.js?v=11" defer></script><!-- 🧱 bibliothèque commune des blocs riches (enquête et fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé (chargé avant la page à la carte) -->
+<script src="assets/js/heritage-blocs-communs.js?v=12" defer></script><!-- 🧱 bibliothèque commune des blocs riches (enquête et fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé (chargé avant la page à la carte) -->
 <script src="assets/js/heritage-blocs-communs2.js?v=5" defer></script><!-- 🧱 suite : carte, recherche enregistrée, extrait d’acte, grille des sources, kanban, échéancier, courriers, temps passé, petit arbre, arbre des hypothèses, lien vers une enquête, note vocale, croquis -->
 <script src="assets/js/heritage-blocs-communs3.js?v=6" defer></script><!-- 🧱 lot 3 : candidats côte à côte, paroisses voisines, dépouillement d’un registre, correspondances ADN, contexte époque et lieu, revue de presse, calcul de dates, grille de la preuve, prochaine étape, version à partager, fichiers joints, fil de discussion, bloc privé, mots-clés -->
 <script src="assets/js/heritage-blocs-communs4.js?v=8" defer></script><!-- 🧱 lot 4 : parcours d’une vie, histoire d’une adresse, plan cadastral, témoignage oral, photo à dater, mots illisibles, bibliographie, où chercher, carte mentale, sommaire, confiance par fait, ce qui a changé, calendrier -->

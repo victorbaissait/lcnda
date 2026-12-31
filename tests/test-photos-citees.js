@@ -155,7 +155,7 @@ async function ecran(w, dark) {
             assert.strictEqual(n(`SELECT count(*) FROM media_links l JOIN media m ON m.id=l.media_id WHERE m.title='IMG_3213' AND l.entity_type='person' AND l.entity_id=${I.antoine}`), 1);
         });
         await T('sur la photo : ce qu’en dit le document, et « Voir la page » ; puis ↶', async () => {
-            await net(); await p.locator('.dlu mark.ph, .pct-c .pct-img').first().click(); await p.waitForSelector('#lightbox[open] .pct-dit .pct-un');
+            await net(); await p.locator('.dlu mark.ph', {hasText: '3213'}).first().click(); await p.waitForSelector('#lightbox[open] .pct-dit .pct-un');
             const s = await p.textContent('#lightbox .pct-dit'); assert.ok(/Antoine Mazaud/.test(s) && /achète une maison|maison de la rue du Four/.test(s), s); await p.waitForSelector('#lightbox [data-pct-page]'); await large('sur la photo'); await J(() => document.querySelector('#lightbox .pct-dit').scrollIntoView({block: 'nearest'})); await photo('photo');
             await J(() => document.querySelector('#lightbox').close()); await J(() => { const X = window.LCNDA_EXT.documentLu; X.allerA(X.D.all.find(x => X.D.st[x.key]?.s === 'pris')); }); await p.click('.dlu [data-f="retirer"]'); await calme();
             assert.strictEqual(n("SELECT count(*) FROM media_links l JOIN media m ON m.id=l.media_id WHERE m.title='IMG_3213'"), 0);

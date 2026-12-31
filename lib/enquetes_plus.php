@@ -215,7 +215,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
                 $v = []; foreach ($by as $cid => $col) { if (array_key_exists($cid, is_array($r['v'] ?? null) ? $r['v'] : [])) { $v[$cid] = enqp_cell_clean($col, $r['v'][$cid]); } }
                 $rows[] = ['id' => enqp_sid($r['id'] ?? '', 'r'), 'v' => (object) $v];
             }
-            $out['cols'] = $cols; $out['rows'] = $rows;
+            $out['cols'] = $cols; $out['rows'] = $rows; if (isset($c['note'])) { $out['note'] = enqp_str($c['note'], 600); } // d'où il vient (lib/ranger_tableaux.php)
             $sort = is_array($c['sort'] ?? null) && isset($by[(string) ($c['sort']['c'] ?? '')]) ? ['c' => (string) $c['sort']['c'], 'd' => (int) ($c['sort']['d'] ?? 1) < 0 ? -1 : 1] : null;
             if ($sort) { $out['sort'] = $sort; } else { unset($out['sort']); }
             break;

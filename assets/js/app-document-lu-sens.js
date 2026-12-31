@@ -37,10 +37,10 @@
     const METIER = /^(?:s[eo]n? |ses )?(?:metiers?|professions?|occupations?|travail|emplois?|activites?|gagne pain)(?: |$)/;
     /** plusieurs métiers écrits à la suite → [{i, j, date?}], un par morceau ; null : un seul, ou une vraie phrase */
     function listeDe(t, i = 0, j = String(t ?? '').length) {
-        t = String(t ?? ''); const out = [], re = /\s*(?:,\s*(?:puis\s+|et\s+|enfin\s+|ensuite\s+)?|;\s*(?:puis\s+|ensuite\s+)?|\s+puis\s+|\s+et\s+(?=\p{Ll})|\s+ou\s+|\s*→\s*|\s+\/\s+)/gu; re.lastIndex = i; let a = i, m; const pose = (x, y) => { while (x < y && /[\s«"]/.test(t[x])) x++; while (y > x && /[\s.»"]/.test(t[y - 1])) y--; if (y > x) out.push({i: x, j: y}); };
-        while ((m = re.exec(t)) && m.index < j) { if (DEDANS(t, m.index)) continue; pose(a, m.index); a = m.index + m[0].length; } pose(a, j);
+        t = String(t ?? ''); while (i < j && /\s/.test(t[i])) i++; const out = [], u = t.slice(i), re = /(?<!\s)\s*(?:,\s*(?:puis\s+|et\s+|enfin\s+|ensuite\s+)?|;\s*(?:puis\s+|ensuite\s+)?|(?<=\s)puis\s+|(?<=\s)et\s+(?=\p{Ll})|(?<=\s)ou\s+|→\s*|(?<=\s)\/\s+)/gu; let a = i, m; const pose = (x, y) => { while (x < y && /[\s«"]/.test(t[x])) x++; while (y > x && /[\s.»"]/.test(t[y - 1])) y--; if (y > x) out.push({i: x, j: y}); };
+        while ((m = re.exec(u)) && i + m.index < j) { const k = i + m.index; if (DEDANS(t, k)) continue; pose(a, k); a = k + m[0].length; } pose(a, j);
         if (out.length < 2 || out.some(z => { const s = t.slice(z.i, z.j); return s.length > 60 || s.split(/\s+/).length > 7 || !/^\p{L}/u.test(s) || /(?<!\p{L})(?:est|sont|était|dit|il|elle|que|qui)(?!\p{L})/u.test(s); })) return null;
-        for (const z of out) { const D = dates(t.slice(z.i, z.j))[0]; if (D) { z.date = [z.i + D.i, z.i + D.j]; const av = t.slice(z.i, z.i + D.i).replace(/[\s,(]*(?:en|le|vers|dès|depuis|jusqu.en|de)?\s*$/iu, ''); if (av.length > 2) z.j = z.i + av.length; } } return out;
+        for (const z of out) { const D = dates(t.slice(z.i, z.j))[0]; if (D) { z.date = [z.i + D.i, z.i + D.j]; const av = t.slice(z.i, z.i + D.i).trimEnd().replace(/(?<!\p{L})(?:en|le|vers|dès|depuis|jusqu.en|de)$/iu, '').replace(/(?<![\s,(])[\s,(]+$/u, ''); if (av.length > 2) z.j = z.i + av.length; } } return out;
     }
 
     /* ═════════ 2. les réponses d'un carnet de recherche ═════════ */
@@ -127,7 +127,7 @@
         const Bk = model.blocks, S = new Map(), dits = new Map(), cell = b => (b.t === 'tr' ? b.cells.map((c, k) => [k, c.text]) : [[-1, b.text]]), at = (b, c, i, j) => ({b: b.i, c, i, j});
         const defs = []; // où un acte est décrit : un titre, une ligne qui commence par son numéro, une ligne de tableau dont la colonne « Pièce » le donne
         for (const b of Bk) {
-            if (b.t === 'som') continue;
+            if (b.t === 'som' || b.lst) continue;
             if (b.t === 'tr') { const k = b.head.findIndex(h => PIECE.test(fold(h))), kk = k >= 0 ? k : b.cells.findIndex((c, q) => /^[A-Z]{1,2}\s?\d{1,3}$/.test(c.text.trim()) && !/source|preuve|reference|version/.test(fold(b.head[q]))); if (kk < 0) continue; const m = /^([A-Z]{1,2})\s?(\d{1,3})((?:\s*(?:à|et|,|-|–)\s*(?:[A-Z]{1,2}\s?)?\d{1,3}(?!\d))*)$/.exec(b.cells[kk].text.trim()); if (m && b.head.some(h => h)) defs.push({b, c: kk, ids: suite(m[1], m[2], m[3]), l: m[1], rang: 2}); continue; }
             const m = DEBUT.exec(b.text); if (!m) continue; const ap = m[0].length, titre = b.text.slice(ap); if (!titre || !/^[\p{Lu}«“"[(\d]/u.test(titre) && !(b.t === 'cap' && /:\s*$/.test(m[0]))) continue; const fin = finPhrase(b.text, ap), par = b.text.indexOf(' (', ap), autre = b.text.slice(ap).search(/[.;,]?\s+[A-Z]{1,2}\d{1,3}\s?:\s/), j = Math.min(...[fin, par > ap ? par : -1, autre > 0 ? ap + autre : -1, b.text.length].filter(z => z > 0));
             defs.push({b, c: -1, ids: suite(m[1], m[2], m[3]), l: m[1], i: ap, j, rang: b.t === 'h' ? 0 : SOURCE.test(titre) ? 3 : 1, seul: j >= b.text.length - 1 || b.t === 'h'});
@@ -136,7 +136,7 @@
         // une vraie série : des titres d'actes, ou des numéros que les tableaux citent en preuve (« B5 » sur un plan n'est pas une pièce)
         const preuves = new Map(); for (const b of Bk) if (b.t === 'tr') b.head.forEach((h, k) => { if (/source|preuve|reference|^pieces?( |$)|^actes?( |$)/.test(fold(h))) for (const r of refs(b.cells[k]?.text || '')) { const l = r.ids[0]?.replace(/\d+$/, ''); if (l) preuves.set(l, (preuves.get(l) || 0) + 1); } });
         const bon = new Set([...S].filter(([l, s]) => { const D = defs.filter(d => d.l === l && d.rang < 2); return s.size > 2 && (D.some(d => d.rang === 0) || (preuves.get(l) || 0) > 1 || D.filter(d => { const t = d.b.text.slice(d.i, d.j); return typeActe(t) || dateDe(t); }).length * 2 > D.length); }).map(x => x[0])); if (!bon.size) return [];
-        for (const b of Bk) { if (b.t === 'som') continue; for (const [c, t] of cell(b)) { if (c >= 0 && VERSION.test(fold(b.head[c] || ''))) continue; for (const r of refs(t)) if (!DEVERSION.test(t.slice(0, r.i))) for (const id of r.ids) if (bon.has(id.replace(/\d+$/, ''))) (dits.get(id) || dits.set(id, []).get(id)).push({b, c, i: r.i, j: r.j, n: r.ids.length}); } }
+        for (const b of Bk) { if (b.t === 'som' || b.lst) continue; for (const [c, t] of cell(b)) { if (c >= 0 && VERSION.test(fold(b.head[c] || ''))) continue; for (const r of refs(t)) if (!DEVERSION.test(t.slice(0, r.i))) for (const id of r.ids) if (bon.has(id.replace(/\d+$/, ''))) (dits.get(id) || dits.set(id, []).get(id)).push({b, c, i: r.i, j: r.j, n: r.ids.length}); } }
         const out = [];
         const debuts = defs.filter(d => d.rang !== 2).map(d => d.b.i).sort((a, b) => a - b), apres = i => { const k = debuts.find(z => z > i); return k ?? Infinity; };
         const decrits = new Set(defs.filter(d => bon.has(d.l)).flatMap(d => d.ids)), ids = [...decrits, ...[...dits].filter(([id, z]) => !decrits.has(id) && z.some(q => q.n === 1)).map(z => z[0])].sort((a, b) => a.replace(/\d+/, '').localeCompare(b.replace(/\d+/, '')) || a.match(/\d+/)[0] - b.match(/\d+/)[0]);

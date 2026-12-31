@@ -8999,6 +8999,11 @@ html[data-theme="dark"].lc-frame .avb-tablewrap, html[data-theme="dark"] .avb-ta
 :root.lc-frame .dlu-et button, :root .dlu-et button:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .dlu-et b, :root .dlu-et b:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
 :root.lc-frame .dlu-bas, :root .dlu-bas:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
+:root.lc-frame .dlu-cl, :root .dlu-cl:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+:root.lc-frame .dlu-cl > h5, :root .dlu-cl > h5:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .dlu-cl > h5:not(:first-child), :root .dlu-cl > h5:not(:first-child):is([data-lc-lines], [data-lc-lines] *) {border-top:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .dlu-cl > button, :root .dlu-cl > button:is([data-lc-lines], [data-lc-lines] *) {border:0;border-bottom:1px solid var(--line-color)}
+:root.lc-frame .dlu-cl > button:last-child, :root .dlu-cl > button:last-child:is([data-lc-lines], [data-lc-lines] *) {border-bottom:0}
 :root.lc-frame .dlu-b, :root .dlu-b:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-b.no, :root .dlu-b.no:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
 :root.lc-frame .dlu-pris, :root .dlu-pris:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
@@ -9006,12 +9011,22 @@ html[data-theme="dark"].lc-frame .avb-tablewrap, html[data-theme="dark"] .avb-ta
 :root.lc-frame .dlu-l, :root .dlu-l:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-l > div, :root .dlu-l > div:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .dlu-l > div:last-child, :root .dlu-l > div:last-child:is([data-lc-lines], [data-lc-lines] *) {border-bottom:0}
+:root.lc-frame .dlu-pl > h4, :root .dlu-pl > h4:is([data-lc-lines], [data-lc-lines] *) {border-bottom:var(--line)}
 :root.lc-frame .dlu-l > h4, :root .dlu-l > h4:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .dlu-av, :root .dlu-av:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+:root.lc-frame .dlu-ver, :root .dlu-ver:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+:root.lc-frame .dlu-ver > .dlu-av, :root .dlu-ver > .dlu-av:is([data-lc-lines], [data-lc-lines] *) {border-width:1px 0}
+:root.lc-frame .dlu-g, :root .dlu-g:is([data-lc-lines], [data-lc-lines] *) {border-top:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .dlu-cha h4, :root .dlu-cha h4:is([data-lc-lines], [data-lc-lines] *) {border-bottom:var(--line)}
+:root.lc-frame .dlu-cha > button, :root .dlu-cha > button:is([data-lc-lines], [data-lc-lines] *) {border:0;border-bottom:1px solid var(--line-color)}
+:root.lc-frame .dlu-cha > button.s, :root .dlu-cha > button.s:is([data-lc-lines], [data-lc-lines] *) {border-top:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .dlu-2h, :root .dlu-2h:is([data-lc-lines], [data-lc-lines] *) {border-bottom:var(--line)}
+:root.lc-frame .dlu-dep, :root .dlu-dep:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--line-color)}
 :root.lc-frame .dlu-tr, :root .dlu-tr:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
-:root.lc-frame .dlu-tr button, :root .dlu-tr button:is([data-lc-lines], [data-lc-lines] *) {border:0;border-top:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
-:root.lc-frame .dlu-vue, :root .dlu-vue:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+:root.lc-frame .dlu-tr button:not(.button), :root .dlu-tr button:not(.button):is([data-lc-lines], [data-lc-lines] *) {border:0;border-top:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .dlu-pap, :root .dlu-pap:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid #080808}
+:root.lc-frame .dlu-in .dlu-tb, :root .dlu-in .dlu-tb:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .dlu-in .dlu-tb :is(th, td), :root .dlu-in .dlu-tb :is(th, td):is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color)}
 :root.lc-frame .dlu-pap :is(td, th), :root .dlu-pap :is(td, th):is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid #080808}
 :root.lc-frame .dlu-pg, :root .dlu-pg:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid #080808}
 :root.lc-frame .dlu-r.m, :root .dlu-r.m:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px dotted #055dff}
@@ -9020,6 +9035,9 @@ html[data-theme="dark"].lc-frame .avb-tablewrap, html[data-theme="dark"] .avb-ta
 :root.lc-frame .dlu-pap mark.m, :root .dlu-pap mark.m:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px dotted #055dff}
 :root.lc-frame .dlu-pap mark.m.pris, :root .dlu-pap mark.m.pris:is([data-lc-lines], [data-lc-lines] *) {border-bottom:3px solid #0b6b34}
 :root.lc-frame .dlu-pap mark.m.non, :root .dlu-pap mark.m.non:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid #a8afba}
+:root.lc-frame .dlu-sous, :root .dlu-sous:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
+:root.lc-frame .dlu-tag.v, :root .dlu-tag.v:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
+:root.lc-frame .dlu-pan, :root .dlu-pan:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-tag, :root .dlu-tag:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .dlu-deg, :root .dlu-deg:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .dlu-st, :root .dlu-st:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .dlu-deg.hypothese, :root .dlu-deg.hypothese:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
 :root.lc-frame .dlu-deg.inconnu, :root .dlu-deg.inconnu:is([data-lc-lines], [data-lc-lines] *) {border-style:dotted}
@@ -9031,8 +9049,14 @@ html[data-theme="dark"].lc-frame .avb-tablewrap, html[data-theme="dark"] .avb-ta
 :root.lc-frame .dlu-up, :root .dlu-up:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-up fieldset, :root .dlu-up fieldset:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .dlu-qui, :root .dlu-qui:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--blue)}
+:root.lc-frame .dlu-fa .dlu-met, :root .dlu-fa .dlu-met:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid var(--line-color)}
+:root.lc-frame .dlu-fa legend + .dlu-met, :root .dlu-fa legend + .dlu-met:is([data-lc-lines], [data-lc-lines] *) {border-top:0}
+:root.lc-frame .dlu-es, :root .dlu-es:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid var(--line-color)}
+:root.lc-frame legend + .dlu-es, :root legend + .dlu-es:is([data-lc-lines], [data-lc-lines] *) {border-top:0}
 :root.lc-frame .dlu-ou, :root .dlu-ou:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
-:root.lc-frame .dlu-li, :root .dlu-li:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+:root.lc-frame .dlu-pt li, :root .dlu-pt li:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid var(--line-color)}
+:root.lc-frame .dlu-go, :root .dlu-go:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
+:root.lc-frame .dlu-liste > .dlu-row, :root .dlu-liste > .dlu-row:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
 :root.lc-frame .dlu-li > div, :root .dlu-li > div:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .dlu-li > div > button, :root .dlu-li > div > button:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .dlu-p, :root .dlu-p:is([data-lc-lines], [data-lc-lines] *) {border:0}
@@ -9044,8 +9068,8 @@ html[data-theme="dark"].lc-frame .avb-tablewrap, html[data-theme="dark"] .avb-ta
 :root.lc-frame .dlu-enq, :root .dlu-enq:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-enq li, :root .dlu-enq li:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .dlu-gens > span, :root .dlu-gens > span:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
-:root.lc-frame .dlu-go, :root .dlu-go:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
-:root.lc-frame .dlu-ou, :root .dlu-ou:is([data-lc-lines], [data-lc-lines] *) {border-bottom:0}
+:root.lc-frame .dlu-g2, :root .dlu-g2:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .dlu-g1, :root .dlu-g1:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
 :root.lc-frame .pct-cadre, :root .pct-cadre:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .pct-t, :root .pct-t:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color)}
 :root.lc-frame .pct-img, :root .pct-img:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}

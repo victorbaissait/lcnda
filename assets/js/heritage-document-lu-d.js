@@ -63,5 +63,5 @@
         }),
     });
     /** « Ajouter » sans avoir répondu : la question s'allume, rien ne part */
-    X.demande = x => { const f = $('carte')?.querySelector('.dlu-qui[data-z="qui"]'); if (!f || !aDire(x, X.lireCarte(x))) return false; f.classList.add('att'); f.scrollIntoView({block: 'nearest'}); f.querySelector('input')?.focus({preventScroll: true}); toast(T('Dis d’abord de qui parle cette phrase.')); return true; };
+    X.demande = x => { const m = $('carte')?.querySelector('[data-z="meme"]'); if (m) { m.classList.add('att'); m.scrollIntoView({block: 'nearest'}); m.querySelector('button')?.focus({preventScroll: true}); toast(T('« {n} » : dis si c’est une fiche que tu as déjà.', {n: X.titre(x, X.lireCarte(x))})); return true; } const f = $('carte')?.querySelector('.dlu-qui[data-z="qui"]'); if (!f || !aDire(x, X.lireCarte(x))) return false; f.classList.add('att'); f.scrollIntoView({block: 'nearest'}); f.querySelector('input')?.focus({preventScroll: true}); toast(T('Dis d’abord de qui parle cette phrase.')); return true; };
 })();

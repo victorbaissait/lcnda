@@ -1,0 +1,23 @@
+/* Des pages inventées, écrites comme le font les logiciels : colonnes, tableaux, index, lettre, formulaire. Un nom qui commence par TABLEAU ou PLEINE PAGE n'est pas en colonnes ; les autres le sont.
+ * Chaque page est la liste de ses morceaux {s, x, y, w, h, f, r}, comme le lecteur de PDF les donne (y compté du haut). */
+'use strict';
+const MOTS = 'la veuve du meunier vend le moulin avec ses deux roues et la maison du pont au neveu de son mari qui promet de payer en quatre termes devant le notaire de Valombre avant la foire de septembre et de garder la servante jusqu’à la Saint-Martin'.split(' ');
+let gr = 7; const alea = () => (gr = (gr * 16807) % 2147483647) / 2147483647, larg = (s, h) => s.length * h * .47;
+/** un texte coulé dans une colonne : [items], et la hauteur atteinte */
+function coule(x, y, w, h, n, o = {}) { const I = []; let L = '', k = Math.floor(alea() * 30), par = 0; const plus = fin => { if (!L) return; I.push({s: L, x, y, w: larg(L, h), h, f: o.f || 'a', r: 0}); y += h * 1.32 + (fin ? h * .6 : 0); L = ''; par++; }; while (I.length < n) { const m = MOTS[k++ % MOTS.length]; if (larg(L + ' ' + m, h) > w) plus(); L += (L ? ' ' : '') + (par === 0 && !L ? m[0].toUpperCase() + m.slice(1) : m); if (par > 3 && alea() < .06) { L += '.'; plus(1); par = 0; } } return {I, y}; }
+const melange = I => [...I].sort((a, b) => Math.round(a.y) - Math.round(b.y) || a.x - b.x); // un fichier rangé ligne par ligne
+const P = {
+    'article, deux colonnes, titre et résumé larges': () => { const t = [{s: 'Les moulins de la vallée de Montval', x: 60, y: 70, w: 330, h: 20, f: 'b', r: 0}], a = coule(60, 100, 470, 10, 6), g = coule(60, a.y + 14, 225, 10, 40), d = coule(305, a.y + 14, 225, 10, 40); return [...t, ...a.I, ...g.I, ...d.I]; },
+    'le même, rangé ligne par ligne': () => melange(P['article, deux colonnes, titre et résumé larges']()),
+    'journal, trois colonnes, un titre au milieu': () => { const c = [50, 225, 400].map(x => coule(x, 60, 155, 9, 22).I), t = [{s: 'Une crue emporte le pont de Villeneuve', x: 50, y: 345, w: 380, h: 18, f: 'b', r: 0}], b = [50, 225, 400].map(x => coule(x, 372, 155, 9, 24).I); return [...c.flat(), ...t, ...b.flat()]; },
+    'deux colonnes inégales (marge large)': () => [...coule(60, 60, 300, 10, 45).I, ...coule(385, 60, 140, 8.5, 34, {f: 'c'}).I],
+    'index sur deux colonnes, une ligne par nom': () => { const N = 'Aubert Aubry Auger Bardet Barrault Bertin Besnard Blondel Boisredon Bonnet Boucher Bouvier Brunet Caillaud Carlier Chabrol Chauvin Clément Collet Cordier Coste Daniel Delvaux Deschamps Dubreuil Dufour Dupuis Durand Fabre Faucher Fleury Fontaine Gaillard Garnier Gauthier Gérard Girard Grandval Guérin Guillot Hamon Hébert'.split(' '), I = []; N.forEach((n, i) => I.push({s: `${n}, ${12 + i * 3}`, x: i < 21 ? 60 : 300, y: 60 + (i % 21) * 13, w: larg(n, 10) + 20, h: 10, f: 'a', r: 0})); return I; },
+    'le même, rangé ligne par ligne (index)': () => melange(P['index sur deux colonnes, une ligne par nom']()),
+    'TABLEAU deux colonnes de texte': () => { const I = [{s: 'Date', x: 60, y: 60, w: 25, h: 10, f: 'b', r: 0}, {s: 'Ce que dit l’acte', x: 300, y: 60, w: 80, h: 10, f: 'b', r: 0}]; let y = 78; for (let k = 0; k < 9; k++) { const a = coule(60, y, 210, 10, 3), b = coule(300, y, 230, 10, 4); I.push(...a.I, ...b.I); y = Math.max(a.y, b.y) + 8; } return I; },
+    'TABLEAU quatre colonnes, trois lignes par case': () => { const I = []; let y = 60; for (let k = 0; k < 12; k++) { let m = y; for (const x of [60, 180, 300, 420]) { const a = coule(x, y, 105, 9, 1 + Math.floor(alea() * 3)); I.push(...a.I); m = Math.max(m, a.y); } y = m + 6; } return I; },
+    'TABLEAU une date, puis plusieurs paragraphes': () => { const I = []; let y = 60; for (let k = 0; k < 6; k++) { I.push({s: `${3 + k} mars 18${40 + k}`, x: 60, y, w: 60, h: 10, f: 'a', r: 0}); const a = coule(160, y, 370, 10, 6); I.push(...a.I); y = a.y + 8; } return I; },
+    'PLEINE PAGE un livre': () => coule(70, 60, 400, 11, 42).I,
+    'PLEINE PAGE une lettre, adresse à droite': () => [{s: 'Montval, le 3 mars 1911', x: 340, y: 70, w: 130, h: 11, f: 'a', r: 0}, {s: 'Mon cher cousin,', x: 70, y: 110, w: 90, h: 11, f: 'a', r: 0}, ...coule(70, 135, 400, 11, 30).I],
+    'PLEINE PAGE un formulaire': () => { const I = []; ['Nom', 'Prénom', 'Né le', 'À', 'Père', 'Mère', 'Métier', 'Domicile', 'Marié le', 'Avec', 'Décédé le', 'Enfants', 'Témoin', 'Parrain', 'Marraine', 'Source'].forEach((s, i) => { I.push({s: s + ' :', x: 60, y: 70 + i * 18, w: 45, h: 10, f: 'b', r: 0}, {s: MOTS[i] + ' ' + MOTS[i + 3], x: 180, y: 70 + i * 18, w: 80, h: 10, f: 'a', r: 0}); }); return I; },
+};
+module.exports = {PAGES: P, coule, melange, neuf: () => { gr = 7; }};

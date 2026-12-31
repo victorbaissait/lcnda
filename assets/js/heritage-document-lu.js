@@ -20,9 +20,9 @@
     const toast = (m, k) => A().toast?.(m, k), pause = (ms = 0) => new Promise(r => setTimeout(r, ms));
 
     /* ═════════ réglages (ils suivent l'app : genealogie-document-lu) ═════════ */
-    const ORD = ['fait', 'acte', 'date', 'gens', 'fam', 'nom', 'pas', 'piste', 'question', 'vide', 'lu', 'corr', 'lettre', 'livre', 'releve', 'libre'];
-    const KEY = 'genealogie-document-lu', DEF = {montre: 'surligne', couleur: '#ffd400', tout: true, auto: true, prob: 'enq', hypo: 'enq', anonyme: 'repere', vues: false, grand: 80, phrases: true, sans: []};
-    const readO = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { o = {}; } o = {...DEF, ...o}; if (!/^#[0-9a-f]{6}$/i.test(o.couleur)) o.couleur = DEF.couleur; if (!Array.isArray(o.sans)) o.sans = []; if (!/^(repere|demander|cote)$/.test(o.anonyme)) o.anonyme = DEF.anonyme; o.grand = [40, 80, 200].includes(+o.grand) ? +o.grand : 80; return o; };
+    const ORD = ['fait', 'acte', 'date', 'gens', 'fam', 'menage', 'nom', 'pas', 'piste', 'question', 'vide', 'lu', 'corr', 'essai', 'lettre', 'livre', 'releve', 'tableau', 'libre'];
+    const KEY = 'genealogie-document-lu', DEF = {montre: 'surligne', couleur: '#ffd400', tout: true, auto: true, prob: 'enq', hypo: 'enq', anonyme: 'repere', vues: false, grand: 80, phrases: true, sans: [], titres: 'sommaire', colonnes: 'auto', ordre: 'auto', chapitres: true};
+    const readO = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { o = {}; } o = {...DEF, ...o}; if (!/^#[0-9a-f]{6}$/i.test(o.couleur)) o.couleur = DEF.couleur; if (!Array.isArray(o.sans)) o.sans = []; if (!/^(repere|demander|cote)$/.test(o.anonyme)) o.anonyme = DEF.anonyme; if (o.titres !== 'lettres') o.titres = 'sommaire'; if (!/^(toujours|jamais)$/.test(o.colonnes)) o.colonnes = 'auto'; if (!/^(doc|sorte)$/.test(o.ordre)) o.ordre = 'auto'; o.chapitres = o.chapitres !== false; o.grand = [40, 80, 200].includes(+o.grand) ? +o.grand : 80; return o; };
     let O = readO();
     const setO = patch => { O = X.O = {...O, ...patch}; try { if (JSON.stringify(O) === JSON.stringify(DEF)) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) { /* navigation privée */ } };
 
@@ -51,9 +51,10 @@
     async function empreinte(u8) { crc(new Uint8Array(0)); let c = 0xFFFFFFFF, t0 = performance.now(); for (let i = 0; i < u8.length; i += 4e6) { for (let k = i, z = Math.min(u8.length, i + 4e6); k < z; k++) c = crcT[(c ^ u8[k]) & 255] ^ (c >>> 8); if (performance.now() - t0 > 60) { await pause(); t0 = performance.now(); } } return `${u8.length}-${((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0')}`; }
     const dit = (m, part = null) => { const e = $('lu'); if (e) e.innerHTML = m ? (UI().spinner ? UI().spinner(m) : esc(m)) + (part == null ? '' : `<div class="dlu-av"><i style="width:${Math.round(part * 100)}%"></i></div>`) : ''; };
     /** un PDF : le texte de chaque page, avec sa place ; la page se dessine plus tard, seulement quand on la regarde. Une page qui résiste ne bloque pas les autres (app-lire-pdf.js). */
-    async function readPdf(src, alive = () => true) {
+    const souffle = () => (window.scheduler?.yield ? window.scheduler.yield() : pause()), lecture = (signets, doc) => ({signets, titres: O.titres, colonnes: O.colonnes, pages: doc?.choix?.cols || {}});
+    async function readPdf(src, alive = () => true, doc = null) {
         const R = await LIRE().lire(src, {alive, dire: dit, motDePasse: LIRE().demander()}); if (!R.pages.length) { R.lecteur.fermer(); throw new Error(T('Ce PDF ne contient aucune page.')); }
-        dit(T('Je trie ce qu’il dit…'), 1); await pause(20); return {...R, model: M().fromPdf(R.pages)};
+        dit(T('Je trie ce qu’il dit…'), 1); await pause(20); return {...R, model: await M().fromPdfDoux(R.pages, lecture(R.signets, doc), souffle)};
     }
     /** une page de texte (Word, LibreOffice, page web, texte) : les titres, les paragraphes, les listes, les tableaux */
     function nodesOfHtml(html) {
@@ -93,15 +94,20 @@
     /** la page telle qu'elle part dans la source (en français simple, sans chiffre groupé) */
     const pageTxt = u => (D.unit === 'page' ? (u >= p1() ? String(u - p1() + 1) : T('garde {n}', {n: u})) : T('partie {n}', {n: u}));
     const source = () => { const d = D.doc || {}, q = d.kind; return `« ${court(d.title, 60)} »${[q === 'ia' ? (d.author ? T('fait par une IA ({n})', {n: d.author}) : T('fait par une IA')) : q === 'moi' ? T('écrit par toi') : d.author, d.year, d.version && T('version {v}', {v: d.version})].filter(Boolean).map(s => ', ' + s).join('')}`; };
-    const lead = () => String(D.doc?.lead_name || '').trim(), noms = () => String(D.doc?.names || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 60);
-    const extraire = m => M().extract(m, {qui: lead() || ' ', grand: O.grand, phrases: O.phrases, noms: noms(), lieu: D.doc?.kind === 'livre'});
-    Object.assign(X, {unites, p1, num, wh, pageTxt, source, lead, noms, extraire});
-    const KEPT = ['v', 'dos', 'fiche', 'person', 'choix', 'acte', 'pan', 'maj', 'lieu', 'type', 'avec', 'avecP', 'lead', 'nomme', 'lno', 'lv', 'memo', 'first', 'last', 'viv', 'fam', 'com', 'libre'];
+    const lead = (d = D.doc) => String(d?.lead_name || '').trim(), noms = (d = D.doc) => String(d?.names || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 60);
+    const demande = d => ({qui: lead(d) || ' ', grand: O.grand, phrases: O.phrases, noms: noms(d), lieu: d?.kind === 'livre', separes: d?.choix?.separes || []});
+    const extraire = m => { const o = demande(D.doc), t = m.tri; m.tri = null; return t?.o === JSON.stringify(o) ? t.x : M().extract(m, o); };
+    /** le tri, fait par petits bouts pendant l'écran d'attente : l'écran ne se fige pas ; batir() le prend, s'il répond aux mêmes questions */
+    async function preparer(R, doc) { const o = demande({...doc, lead_name: doc.lead_name ?? (doc.kind === 'livre' ? '' : M().about(R.model).qui || '')}); R.model.tri = {o: JSON.stringify(o), x: await M().extractDoux(R.model, o, souffle)}; return R; }
+    Object.assign(X, {unites, p1, num, wh, pageTxt, source, lead, noms, extraire, preparer, lecture, souffle});
+    const KEPT = ['v', 'dos', 'fiche', 'person', 'choix', 'acte', 'pan', 'maj', 'lieu', 'type', 'avec', 'avecP', 'lead', 'nomme', 'lno', 'lv', 'memo', 'first', 'last', 'viv', 'fam', 'com', 'libre', 'fa', 'rel', 'par', 'nf', 'mb', 'es'];
     const dataOf = s => { const o = {}; for (const k of KEPT) if (s[k] !== undefined && s[k] !== null && s[k] !== '' && s[k] !== false) o[k] = s[k]; return Object.keys(o).length ? o : {}; };
     const ofRow = r => ({...(r.data || {}), s: r.state || '', dest: r.dest || undefined, et: r.follow || undefined, label: r.label || '', open: r.open || null, it: r.it || null, pid: r.person_id || 0, quand: r.taken_at ? Date.parse(r.taken_at.replace(' ', 'T')) || 0 : 0});
     Object.assign(X, {dataOf, ofRow});
 
-    function batir() { D.raw = extraire(D.model); D.items = D.raw.filter(x => !O.sans.includes(x.s) && !(O.anonyme === 'cote' && x.s === 'date' && X.quide(x).repere)); relier(); }
+    /** une recherche déjà proposée sous la même cote n'a pas sa propre carte (sauf si tu avais déjà décidé quelque chose pour elle) */
+    const groupee = x => x.dans !== undefined && !(D.st[x.key]?.s || D.st[x.key]?.et); X.groupee = groupee;
+    function batir() { D.raw = extraire(D.model); D.items = D.raw.filter(x => !groupee(x) && !O.sans.includes(x.s) && !(O.anonyme === 'cote' && x.s === 'date' && X.quide(x).repere)); relier(); }
     /** une proposition que tu as prise à la main (ou écrite par l'IA et retrouvée dans le texte) : relue depuis l'app */
     function libreDe(r) {
         const l = r.data?.libre; if (!l) return null; const ok = (l.ou || []).every(a => { const b = B(a.b), t = b && (a.c >= 0 ? b.cells?.[a.c]?.text : b.text); return typeof t === 'string' && a.j <= t.length; });
@@ -113,7 +119,7 @@
     function apparier() {
         const la = new Set(D.items.map(x => x.key)), rows = D.rows || [], perdus = rows.filter(r => !la.has(r.key) && !r.data?.libre && D.st[r.key]); if (!perdus.length) return;
         const pris = new Set(rows.map(r => r.key)), par = new Map(), f = s => M().fold(s || ''), sorte = k => (k === 'lu' ? 'vide' : k), ici = x => (x.ou[0] ? B(x.ou[0].b)?.u : 0) || 0; for (const x of D.items) if (!pris.has(x.key)) (par.get(ici(x)) || par.set(ici(x), []).get(ici(x))).push(x);
-        for (const r of perdus) { const L = par.get(Number(r.file_page) || 0) || [], p = f(r.phrase), t = f(r.title), i = L.findIndex(x => sorte(x.s) === sorte(r.kind) && (p && f(X.phraseDe(x)) === p || !p && f(x.titre) === t)); if (i >= 0) L.splice(i, 1)[0].key = r.key; }
+        for (const r of perdus) { const L = par.get(Number(r.file_page) || 0) || [], p = f(r.phrase), t = f(r.title), S = L.map(x => (sorte(x.s) === sorte(r.kind) ? f(X.phraseDe(x)) : null)); let i = p ? S.indexOf(p) : L.findIndex((x, k) => S[k] !== null && f(x.titre) === t); if (i < 0 && p.length > 24) i = S.findIndex(s => s && s.length > 24 && (p.includes(s) || s.includes(p))); /* la phrase a perdu, ou gagné, un morceau voisin */ if (i >= 0) L.splice(i, 1)[0].key = r.key; }
     }
     function relier() {
         apparier(); D.all = [...D.items, ...D.libres]; D.by = new Map(D.all.map(x => [x.key, x])); D.ix = new Map();
@@ -121,7 +127,7 @@
         D.fant = (D.rows || []).filter(r => (D.st[r.key]?.s || D.st[r.key]?.et) && !D.by.has(r.key)).map(r => { const f = r.phrase ? M().find(D.model, r.phrase, 1) : []; return {s: ORD.includes(r.kind) ? r.kind : 'libre', ico: (X.LAB()[r.kind] || ['📌'])[0], titre: r.title, F: [{k: 'texte', nom: 'Ce que tu as rangé', raw: r.phrase || r.title, v: r.title, a: f[0] || null}], ou: f, refs: [], key: r.key, fant: r.orphan ? 2 : 1, deg: r.degree || '', fp: r.file_page}; }).filter(x => sx(x).s === 'pris' || x.ou.length);
         D.all.push(...D.fant); for (const x of D.fant) D.by.set(x.key, x);
         D.all.forEach((x, no) => { x.no = no; x.u = x.ou.length ? B(x.ou[0].b)?.u || 1 : Math.min(D.n, Math.max(1, x.fp || 1)); for (const a of [...x.ou, ...x.F.flatMap(F => F.plus || [])]) (D.ix.get(a.b) || D.ix.set(a.b, []).get(a.b)).push([x, a]); });
-        D.actPar = new Map(); D.all.forEach(x => (x.ids || []).forEach(i => D.actPar.set(i, x)));
+        D.actPar = new Map(); D.all.forEach(x => (x.ids || []).forEach(i => D.actPar.set(i, x))); X.chapitrer?.(); // -e.js
     }
     Object.assign(X, {batir, relier, txt});
 
@@ -130,19 +136,19 @@
         X.flush?.(); // ce qui n’est pas encore gardé du document d’avant part avec lui
         if (D.lecteur && D.lecteur !== R.lecteur) D.lecteur.fermer(); // le document d'avant libère sa mémoire
         Object.assign(D, {demo: o.demo || 0, doc: row, model: R.model, pdf: R.pdf || null, dims: R.dims || null, lecteur: R.lecteur || null, pages: R.pages || null, signets: R.signets || [], joints: R.joints || [], xfa: !!R.xfa, sansDessin: new Set(), st: {}, rows: items, libres: [], fant: [], vues: new Set(row.seen || []), coches: new Set(), sel: null, pass: null, pris: '', place: 0, page: 1, step: 1, q: 'reste', max: 150, nv: null, home: false, fiches: new Map(), gens: new Map(), checks: new Map(), arbre: null,
-            mesNoms: null, com: '', comNom: '', comId: 0, sansEnq: false, leadNeuf: null, newd: null, iav: null, iaTxt: '', iaHtml: '', tui: 'app', maxS: 300}, unites(R.model, R.pdf)); X.iaOpen = false; // rien ne passe d’un document à l’autre
+            mesNoms: null, com: '', comNom: '', comId: 0, sansEnq: false, leadNeuf: null, newd: null, iav: null, iaTxt: '', iaHtml: '', tui: 'app', maxS: 300, ch: undefined, lis: false, mbr: null}, unites(R.model, R.pdf)); X.iaOpen = false; // rien ne passe d’un document à l’autre
         D.about = M().about(R.model); for (const r of items) D.st[r.key] = ofRow(r);
         if (D.doc.lead_name == null) D.doc.lead_name = D.doc.kind === 'livre' ? '' : D.about.qui || '';
         D.libres = items.map(libreDe).filter(Boolean); batir();
     }
     /** ouvrir au bon endroit : là où tu en étais, ou la page demandée (« voir la page ») */
     function placer(o = {}) {
-        const pos = D.doc.pos || {};
-        X.liste(pos.list || 'reste'); D.sel = D.by.has(pos.key) ? pos.key : D.list[0]?.key || null; D.page = D.sel ? D.by.get(D.sel).u : 1; D.step = o.step || (RO() ? 3 : pos.step || 1);
+        const pos = D.doc.pos || {}, la = D.by.get(pos.key); D.ch = X.chPos(pos.ch || ''); if (D.ch === undefined && la && pos.step === 2) D.ch = X.chDe(la); // gardé avant les chapitres : celui de la ligne où tu étais
+        X.liste(pos.list || 'reste'); D.sel = la ? pos.key : D.list[0]?.key || null; D.page = D.sel ? D.by.get(D.sel).u : 1; D.step = o.step || (RO() ? 3 : pos.step || 1);
         if (o.phrase || o.page) {
             // d'abord ce que tu y as pris (la même phrase), sinon la phrase dans le texte (une ligne de tableau : son plus long morceau), sinon la page
             const F = M().fold, q = F(o.phrase || ''), pg = Number(o.page) || 0, ici = z => !pg || z.u === pg || z.ou.some(w => B(w.b)?.u === pg); D.step = 2;
-            const x = q ? D.all.find(z => { if (sx(z).s !== 'pris' || !ici(z)) return false; const t = F(X.phraseDe(z)); return t && (t.startsWith(q.slice(0, 300)) || q.startsWith(t.slice(0, 300))); }) : null; let a = null;
+            const x = q ? D.all.find(z => { if (sx(z).s !== 'pris' || !ici(z)) return false; const t = F(X.phraseDe(z)); return t && (t.startsWith(q.slice(0, 300)) || q.startsWith(t.slice(0, 300))); }) : null; let a = null; D.ch = null; X.liste('reste');
             if (!x && q) for (const m of [o.phrase, ...String(o.phrase).split(/ · |\n/).filter(w => w.length > 3).sort((v, w) => w.length - v.length)]) { const f = M().find(D.model, m, 40); a = f.find(z => B(z.b).u === pg) || f[0]; if (a) break; }
             if (x) { X.liste('pris'); D.sel = x.key; D.page = pg && x.ou.some(w => B(w.b)?.u === pg) ? pg : x.u; } else if (a) { D.pass = {...a, u: B(a.b).u}; D.page = D.pass.u; } else { D.sel = null; D.page = Math.min(D.n, Math.max(1, pg || 1)); }
         }
@@ -156,11 +162,11 @@
         try {
             const g = await api('dlu_get', {id}); if (!alive()) return; let R = null;
             if (D.model && !D.demo && D.doc?.id === g.doc.id && D.doc.finger === g.doc.finger && !o.fresh) R = {model: D.model, pdf: D.pdf, dims: D.dims, lecteur: D.lecteur, pages: D.pages, signets: D.signets, joints: D.joints, xfa: D.xfa}; // déjà lu : pas une deuxième fois
-            else if (g.doc.media && (/\.pdf$/i.test(g.doc.media.file) || !g.doc.textdoc)) { const u8 = await fetchMedia(g.doc.media); if (!isPdf(u8)) return demander(g, o); R = await readPdf(u8, alive); }
+            else if (g.doc.media && (/\.pdf$/i.test(g.doc.media.file) || !g.doc.textdoc)) { const u8 = await fetchMedia(g.doc.media); if (!isPdf(u8)) return demander(g, o); R = await readPdf(u8, alive, g.doc); }
             else if (g.doc.textdoc) { const t = await api('textdoc', {id: g.doc.textdoc.id}); R = readText(t.data); }
             else return demander(g, o);
             if (!alive()) return R.lecteur !== D.lecteur && R.lecteur?.fermer();
-            installer(R, g.doc, g.items); placer(o); X.draw(); X.accueilFiche?.();
+            if (R.model !== D.model) { await preparer(R, g.doc); if (!alive()) return R.lecteur?.fermer(); } installer(R, g.doc, g.items); placer(o); X.draw(); X.accueilFiche?.();
         } catch (e) { if (alive()) erreur(e); }
     }
     const erreur = e => { const m = LIRE().dire(e); if (!m) return; D.home = true; home({erreur: m}); };
@@ -200,7 +206,7 @@
     async function creer(R, ids, o, name, neuf = null) {
         if (M().about(R.model).vide) return sansTexte(R, ids, neuf);
         dit(T('Je garde le document…')); const r = await post(depart(R, ids, o, name)), row = r.doc; if (neuf?.err) toast(T('Le document est lu, mais son fichier n’a pas pu être gardé : {e}', {e: neuf.err.message}), 'error');
-        const g = r.new ? {doc: row, items: []} : await api('dlu_get', {id: r.id}); installer(R, g.doc, g.items); placer(r.new ? {step: 1} : o); X.save({total: D.all.length}); X.draw(); X.accueilFiche?.(); ext.rangerEnsemble?.fait?.('document', r.id); // 🗂 Tout d'un coup : cette étape est faite
+        const g = r.new ? {doc: row, items: []} : await api('dlu_get', {id: r.id}); await preparer(R, g.doc); installer(R, g.doc, g.items); placer(r.new ? {step: 1} : o); X.save({total: D.all.length}); X.draw(); X.accueilFiche?.(); ext.rangerEnsemble?.fait?.('document', r.id); // 🗂 Tout d'un coup : cette étape est faite
         if (r.new && neuf) A().undoToast?.(T('« {n} » est gardé dans l’app.', {n: court(row.title, 60)}), {undo: async () => { await X.flush(); await post({op: 'delete', id: r.id}); await enlever(neuf); D.model = null; home(); }});
     }
     /** ce que ce document avait fait entrer dans l'app s'en va : son fichier, ou son texte */
@@ -258,7 +264,7 @@
     /** noter une proposition (corrections, panier, suite d'une recherche) ; state : seulement quand il change */
     function mark(x, what = {}) { if (D.demo || RO()) return; Q.set(x.key, {...(Q.get(x.key) || {}), ...fiche(x), ...what}); clearTimeout(qt); qt = setTimeout(flush, 500); }
     function save(f = {}) { if (D.demo || RO() || !D.doc?.id) return; docQ = {...(docQ || {}), ...f}; clearTimeout(qt); qt = setTimeout(flush, 500); }
-    const posNow = () => ({step: D.step, page: D.page, list: D.q, key: D.sel || ''});
+    const posNow = () => ({step: D.step, page: D.page, list: D.q, key: D.sel || '', ch: X.chNom()});
     function flush() {
         clearTimeout(qt); if (!Q.size && !docQ) return qp; const id = D.doc?.id, items = [...Q.values()], f = docQ; Q.clear(); docQ = null; if (!id) return qp;
         qp = qp.then(async () => { try { if (items.length) for (let i = 0; i < items.length; i += 400) { const r = await post({op: 'mark', id, items: items.slice(i, i + 400)}); if (D.doc?.id !== id) continue; X.partis(r.gone, r.also); if (r.kept?.length) X.garder(r.kept); } if (f) await post({op: 'save', id, ...f}); } catch (e) { toast(e.message, 'error'); } }); return qp;
@@ -326,15 +332,14 @@
     const dessineD1 = () => {
         const a = D.about, d = D.doc, c = comptes(), L = X.LAB(), pris = D.all.filter(x => sx(x).s === 'pris').length, mal = new Set((D.model.soucis || []).map(z => z.p)), sans = [], ro = RO() || false; if (D.pdf) for (let n = 1; n <= D.n; n++) if (!D.U.has(n) && !mal.has(n)) sans.push(n);
         const total = D.all.length - D.fant.length, kind = X.KINDS.find(k => k[0] === d.kind) || X.KINDS[5], dis = ro ? ' disabled' : '';
-        $('d1').innerHTML = `${soucis()}<div class="dlu-3"><div class="dlu-b"><h4>📄 ${esc(T('Le document'))}</h4><b class="t">${esc(d.title)}</b><span>${[d.version && T('version {v}', {v: d.version}), d.doc_date, D.unit === 'page' ? pl(D.n, 'page') : pl(D.n, 'partie'), T('{n} mots', {n: nb(a.mots)})].filter(Boolean).map(esc).join(' · ')}</span>${sans.length ? `<span>${esc(T(sans.length > 1 ? '{n} sans texte, blanches ou faites d’images : {l}' : '{n} sans texte, blanche ou faite d’une image : {l}', {n: pl(sans.length, 'page'), l: sans.slice(0, 12).map(wh).join(', ') + (sans.length > 12 ? '…' : '')}))}</span>` : ''}${D.joints?.length ? `<span>📎 ${esc(T('Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l}', {l: D.joints.slice(0, 6).join(', ') + (D.joints.length > 6 ? '…' : '')}))}</span>` : ''}</div>
+        $('d1').innerHTML = `${soucis()}<div class="dlu-dequi"><h4>${esc(T('De qui parle surtout ce document ?'))}</h4><div class="dlu-f"><label class="d"><span class="sr-only">${esc(T('Il parle surtout de'))}</span><input type="text" data-doc-f="lead_name" value="${esc(lead())}" placeholder="${esc(T('Personne en particulier'))}" autocomplete="off" maxlength="200"${dis}></label><div class="d dlu-lien"><div class="dlu-row" data-z="safiche"></div></div></div></div>${X.chapHtml()}<div class="dlu-3"><div class="dlu-b"><h4>📄 ${esc(T('Le document'))}</h4><b class="t">${esc(d.title)}</b><span>${[d.version && T('version {v}', {v: d.version}), d.doc_date, D.unit === 'page' ? pl(D.n, 'page') : pl(D.n, 'partie'), T('{n} mots', {n: nb(a.mots)})].filter(Boolean).map(esc).join(' · ')}</span>${sans.length ? `<span>${esc(T(sans.length > 1 ? '{n} sans texte, blanches ou faites d’images : {l}' : '{n} sans texte, blanche ou faite d’une image : {l}', {n: pl(sans.length, 'page'), l: sans.slice(0, 12).map(wh).join(', ') + (sans.length > 12 ? '…' : '')}))}</span>` : ''}${D.joints?.length ? `<span>📎 ${esc(T('Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l}', {l: D.joints.slice(0, 6).join(', ') + (D.joints.length > 6 ? '…' : '')}))}</span>` : ''}</div>
 <div class="dlu-b"><h4>${esc(T('Ce qu’il dit'))}</h4><b>${esc(pl(total, 'proposition'))}</b><div class="dlu-b2">${ORD.filter(k => c[k]).map(k => `<span>${L[k][0]} ${esc(T(L[k][1]))} : <b>${nb(c[k])}</b></span>`).join('')}</div></div>
 <div class="dlu-b"><h4>${esc(T('Dans l’app'))}</h4><b>${esc(pris ? pl(pris, 'info prise', 'infos prises') : T('Rien encore'))}</b><span>${esc(pris ? T('{n} à voir. Tu reprends où tu en étais.', {n: pl(D.all.filter(X.reste).length, 'proposition')}) : T('Rien n’est ajouté tant que tu n’as pas vérifié.'))}</span></div></div>
 <div class="dlu-f"><label>${esc(T('Qui l’a fait ?'))}<select data-doc-f="kind"${dis}>${X.KINDS.map(([k, t]) => `<option value="${k}"${k === kind[0] ? ' selected' : ''}>${esc(T(t))}</option>`).join('')}</select></label>${PQ[d.kind] ? `<label>${esc(T(PQ[d.kind]))}<input type="text" data-doc-f="author" value="${esc(d.author)}" autocomplete="off" maxlength="300"${dis}></label>` : '<span class="v"></span>'}<label>${esc(T('Année'))}<input type="text" data-doc-f="year" value="${esc(d.year)}" autocomplete="off" maxlength="40"${dis}></label>${d.kind === 'livre' && D.unit === 'page' ? `<label>${esc(T('La page 1 du livre est'))}<select data-doc-f="page_one"${dis}>${Array.from({length: Math.min(D.n, 80)}, (_, i) => `<option value="${i + 1}"${i + 1 === p1() ? ' selected' : ''}>${esc(T('page {n} du fichier', {n: i + 1}))}</option>`).join('')}</select></label>` : ''}</div>
 <div class="dlu-f"><label class="d">${esc(T('Son titre'))}<input type="text" data-doc-f="title" value="${esc(d.title)}" autocomplete="off" maxlength="400"${dis}></label><label class="d">${esc(T('Tes noms de famille à y chercher'))}<input type="text" data-doc-f="names" value="${esc(d.names)}" placeholder="Mazaud, Lacombe" autocomplete="off" spellcheck="false" maxlength="4000"${dis}><small data-z="mesnoms"></small></label>
-<label class="d">${esc(T('Il parle surtout de'))}<input type="text" data-doc-f="lead_name" value="${esc(lead())}" placeholder="${esc(T('Personne en particulier'))}" autocomplete="off" maxlength="200"${dis}></label><div class="d dlu-lien"><b>${esc(T('Sa fiche'))}</b><div class="dlu-row" data-z="safiche"></div></div>
 <div class="d dlu-lien"><b>${esc(T('Tout va dans l’enquête'))}</b><div class="dlu-row">${d.investigation || D.demo ? `<span class="dlu-pris">🕵️ ${esc(d.investigation?.title || D.enq)}</span>` : `<span class="muted">${esc(T('Aucune pour l’instant'))}</span>`}${ro || D.demo ? '' : `<button type="button" class="button secondary small" data-f="enq">${esc(d.investigation ? T('Changer') : T('Choisir une enquête'))}</button>${d.investigation ? `<button type="button" class="button secondary small" data-f="enqsans">✕ ${esc(T('Retirer'))}</button>` : ''}`}</div></div>
 <div class="d dlu-lien"><b>${esc(T('Dossier pour les gens cités'))}</b><div class="dlu-row"><span class="dlu-pris">📁 ${esc(X.dosNom())}</span>${ro ? '' : `<button type="button" class="button secondary small" data-f="dosdoc">${esc(T('Changer'))}</button>`}</div></div></div>
-${ro ? '' : `<details class="dlu-adv"${X.iaOpen ? ' open' : ''} data-z="iad"><summary>${esc(T('Tu veux aussi faire lire le document par une IA ?'))}</summary><p>${esc(T('Colle sa réponse : l’app cherche chaque phrase citée dans le document.'))} <b>${esc(T('Une phrase qui n’y est pas est refusée.'))}</b></p><textarea data-z="ia" rows="5" aria-label="${esc(T('La réponse de l’IA'))}">${esc(D.iaTxt || '')}</textarea><div class="dlu-row"><button type="button" class="button secondary" data-f="cons">📋 ${esc(T('Copier la consigne'))}</button>${D.demo ? `<button type="button" class="button secondary" data-f="iaex">${esc(T('Essayer avec une réponse d’exemple'))}</button>` : ''}<button type="button" class="button" data-f="iago">${esc(T('Vérifier sa réponse'))}</button></div><div data-z="iar">${D.iaHtml || ''}</div></details>`}`;
+${ro ? '' : `${X.lectHtml()}<details class="dlu-adv"${X.iaOpen ? ' open' : ''} data-z="iad"><summary>${esc(T('Tu veux aussi faire lire le document par une IA ?'))}</summary><p>${esc(T('Colle sa réponse : l’app cherche chaque phrase citée dans le document.'))} <b>${esc(T('Une phrase qui n’y est pas est refusée.'))}</b></p><textarea data-z="ia" rows="5" aria-label="${esc(T('La réponse de l’IA'))}">${esc(D.iaTxt || '')}</textarea><div class="dlu-row"><button type="button" class="button secondary" data-f="cons">📋 ${esc(T('Copier la consigne'))}</button>${D.demo ? `<button type="button" class="button secondary" data-f="iaex">${esc(T('Essayer avec une réponse d’exemple'))}</button>` : ''}<button type="button" class="button" data-f="iago">${esc(T('Vérifier sa réponse'))}</button></div><div data-z="iar">${D.iaHtml || ''}</div></details>`}`;
         X.safiche(); mesNoms(); X.photos?.cadre($('d1')); // 🖼 les photos dont il parle
     };
     /** « Tes noms de famille à y chercher » : ceux de ta base qui sont écrits dans ce document (rien n'est rempli sans ton clic quand il parle de quelqu'un) */

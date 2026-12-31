@@ -30,8 +30,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/transcription_actes.php';
 
-const RGD_DESTS = ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'piste', 'question', 'hypothese', 'repere', 'document', 'livre', 'lieu', 'courrier', 'image', 'dossier', 'cite', 'rien'];
+const RGD_DESTS = ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'piste', 'question', 'hypothese', 'repere', 'menage', 'essai', 'tableau', 'document', 'livre', 'lieu', 'courrier', 'image', 'dossier', 'cite', 'rien'];
 const RGD_DEGREES = ['etabli', 'probable', 'hypothese', 'inconnu'];
+require_once __DIR__ . '/ranger_tableaux.php';
 const RGD_KINDS = ['livre', 'gens', 'asso', 'ia', 'moi'];
 /** une fiche n’en a qu’un : s’il y en a déjà un qui dit autre chose, c’est à l’utilisateur de choisir */
 const RGD_UNIQUE = ['BIRT', 'CHR', 'BAPM', 'DEAT', 'BURI', 'CREM', 'MARR'];
@@ -141,7 +142,7 @@ function rgd_print(PDO $pdo, string $t, int $id): string
         if (is_array($v)) { $o = []; foreach ($v as $k => $x) { $x = $clean($x); if ($x !== null) { $o[$k] = $x; } } if (!array_is_list($v)) { ksort($o); } return $o ?: null; }
         $s = trim((string) preg_replace('/\s+/u', ' ', is_scalar($v) ? (string) $v : '')); return $s === '' || $s === '0' ? null : $s;
     };
-    $skip = $t === 'cited_names' ? array_diff(RGD_AUTO, ['person_id']) : ($t === 'events' ? [...RGD_AUTO, 'year'] : RGD_AUTO); // (un nom cité que tu relies à une fiche ; l’année d’un événement se calcule)
+    $skip = $t === 'cited_names' || $t === 'census_members' ? array_diff(RGD_AUTO, ['person_id']) : ($t === 'events' ? [...RGD_AUTO, 'year'] : RGD_AUTO); // (un nom cité que tu relies à une fiche ; l’année d’un événement se calcule)
     return substr(sha1((string) json_encode($clean(array_diff_key($r, array_flip($skip))) ?? [], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)), 0, 16);
 }
 
@@ -165,8 +166,8 @@ function rgd_mine(PDO $pdo, string $t, int $id): ?bool
 /** ce qui est accroché à une chose (une photo, une source, une note, un témoin, une preuve, un dossier, une famille…) : [[table, n° de ligne]] */
 function rgd_held(PDO $pdo, string $t, int $id): array
 {
-    $one = ['events' => 'event', 'notes' => 'note', 'persons' => 'person', 'families' => 'family', 'hypotheses' => 'hypothesis', 'atelier_items' => 'atelier_item', 'courriers' => 'courrier'][$t] ?? '';
-    $col = ['events' => 'event_id', 'persons' => 'person_id', 'families' => 'family_id', 'hypotheses' => 'hypothesis_id', 'investigation_items' => 'investigation_item_id', 'investigation_negatives' => 'negative_id', 'courriers' => 'courrier_id'][$t] ?? ''; $W = [];
+    $one = ['events' => 'event', 'notes' => 'note', 'persons' => 'person', 'families' => 'family', 'hypotheses' => 'hypothesis', 'atelier_items' => 'atelier_item', 'courriers' => 'courrier', 'census_records' => 'census'][$t] ?? '';
+    $col = ['events' => 'event_id', 'persons' => 'person_id', 'families' => 'family_id', 'hypotheses' => 'hypothesis_id', 'investigation_items' => 'investigation_item_id', 'investigation_negatives' => 'negative_id', 'courriers' => 'courrier_id', 'census_records' => 'census_id'][$t] ?? ''; $W = [];
     if ($col !== '') { foreach (rgd_tables_with($pdo, $col) as $x) { $W[] = [$x, '"' . $col . '"=?']; } }
     if ($one !== '') { foreach (array_intersect(rgd_tables_with($pdo, 'entity_type'), rgd_tables_with($pdo, 'entity_id')) as $x) { $W[] = [$x, "entity_type='" . $one . "' AND entity_id=?"]; } }
     if ($t === 'persons') { array_push($W, ['families', 'partner1_id=?'], ['families', 'partner2_id=?'], ['family_children', 'child_id=?']); if (db_table_exists($pdo, 'person_relations')) { $W[] = ['person_relations', 'other_id=?']; } }
@@ -218,6 +219,8 @@ function rgd_touched(PDO $pdo, array $receipt): array
             $hit = $add !== '' && !str_contains($memo, $add) && str_contains($memo, mb_substr($add, 0, 60));
         } elseif ($t === 'inv_repere') { // un repère d'histoire : encore dans la frise, mais écrit autrement
             $e = rgd_landmark_of($pdo, $id, (string) ($d['ev'] ?? '')); $hit = $e !== null && rgd_landmark_sig($e) !== (string) ($d['sig'] ?? '');
+        } elseif ($t === 'inv_ligne' || $t === 'inv_bloc') { // un tableau de l'enquête : une ligne que tu as remplie, cochée
+            $hit = rgd_board_mine($pdo, $d) === false;
         } elseif ($t === 'relation') { // le lien, ou le couple (sa date de mariage, une note, un enfant mis à la main)
             foreach (['families', 'family_children'] as $x) {
                 foreach ($d['links']['after'][$x] ?? [] as $i => $row) {
@@ -251,15 +254,15 @@ function rgd_done(array $receipt): array { return array_values(array_filter(arra
 function rgd_src(array $src): array
 {
     $url = rgd_str($src['url'] ?? '', 2000);
-    return ['source_id' => max(0, safe_int($src['source_id'] ?? 0)), 'title' => rgd_str($src['title'] ?? '', 500), 'author' => rgd_str($src['author'] ?? '', 300), 'year' => rgd_str($src['year'] ?? '', 40),
+    return ['source_id' => max(0, safe_int($src['source_id'] ?? 0)), 'title' => rgd_str($src['title'] ?? '', 500), 'version' => rgd_str($src['version'] ?? '', 40), 'author' => rgd_str($src['author'] ?? '', 300), 'year' => rgd_str($src['year'] ?? '', 40),
         'kind' => in_array($src['kind'] ?? '', RGD_KINDS, true) ? (string) $src['kind'] : '', 'agency' => rgd_str($src['agency'] ?? '', 300), 'media_id' => max(0, safe_int($src['media_id'] ?? 0)),
         'url' => preg_match('#^https?://#i', $url) ? $url : ''];
 }
 
-/** « Histoire de Montval, Antoine Rochebrune, 1912, p. 7 » */
+/** « Histoire de Montval, Antoine Rochebrune, 1912, p. 7 » ; un document qui a plusieurs versions dit laquelle : ses pages changent de l'une à l'autre */
 function rgd_ref(array $s, string $page = ''): string
 {
-    return implode(', ', array_filter([$s['title'], $s['author'], $s['year'], $page], static fn($x) => $x !== ''));
+    return implode(', ', array_filter([$s['title'], ($s['version'] ?? '') !== '' ? rgd_t('version {v}', ['v' => $s['version']]) : '', $s['author'], $s['year'], $page], static fn($x) => $x !== ''));
 }
 
 /** la source de l’info : celle qu’on donne, la même déjà dans l’app (même titre, même auteur), ou une nouvelle ; 0 = pas de source donnée */
@@ -673,7 +676,11 @@ function rgd_landmark_off(PDO $pdo, int $inv, string $ev): void
     $L = array_values(array_filter($p['custom'][$at]['events'], static fn($e) => !is_array($e) || (string) ($e['id'] ?? '') !== $ev)); $p['custom'][$at]['events'] = $L;
     if (!$L) { array_splice($p['custom'], $at, 1); if (is_array($p['pieces']['nums'] ?? null)) { unset($p['pieces']['nums']['c:' . RGD_FRISE]); } }
     enqp_post($pdo, ['op' => 'perso_save', 'investigation_id' => $inv, 'perso' => $p]);
-    // une ligne qui ne dit plus rien (créée pour ce repère) : comme avant, elle n'y est pas
+    rgd_extras_free($pdo, $inv);
+}
+/** une ligne qui ne dit plus rien (créée pour un repère, un tableau) : comme avant, elle n'y est pas */
+function rgd_extras_free(PDO $pdo, int $inv): void
+{
     $pdo->prepare("DELETE FROM investigation_extras WHERE investigation_id = ? AND conclusion = '' AND proof = '' AND kept_item_ids = '' AND concluded_at = '' AND seconds = 0 AND chrono_started = '' AND perso = ''")->execute([$inv]);
 }
 
@@ -745,7 +752,7 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
     $sid = 0; $from = rgd_ref($s, $page);
     $body = static fn(string $t): string => trim($t . ($quote !== '' && rgd_fold($quote) !== rgd_fold($t) ? "\n\n" . rgd_quote($quote) : '') . ($from !== '' ? "\n— " . $from : ''));
     $s['doc'] = safe_int($it['doc'] ?? 0); $s['doc_page'] = safe_int($it['file_page'] ?? 0); $s['doc_page_txt'] = $page; $s['doc_quote'] = $quote; // le document lu dans l’app d’où ça vient (lib/document_lu.php)
-    $needSrc = in_array($dest, ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'dossier', 'image'], true) || ($dest !== 'cite' && is_array($it['person'] ?? null));
+    $needSrc = in_array($dest, ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'dossier', 'image', 'menage'], true) || ($dest !== 'cite' && is_array($it['person'] ?? null));
     if ($needSrc) { $sid = rgd_source($pdo, $s, $R); $from = rgd_ref($s, $page); }
     $R['source_id'] = $sid;
     $made0 = count($R['done']);
@@ -753,7 +760,7 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
     $R['person_id'] = $pid; $who = $pid ? person_label_by_id($pdo, $pid) : '';
     $needP = static function () use ($pid): void { if (!$pid) { throw new LcndaBadInput(rgd_t('Choisis d’abord la personne.')); } };
     if ($pid) { $R['open'] = ['kind' => 'person', 'id' => $pid]; }
-    $what = $title !== '' ? $title : rgd_short($text !== '' ? $text : $quote, 90); $where = $who;
+    $what = $title !== '' ? $title : rgd_short($text !== '' ? $text : $quote, 90); $where = $who; $lui = $pid; // $lui : à qui appartiennent les faits donnés avec (« plus »)
 
     switch ($dest) {
         case 'info': case 'evt': case 'acte':
@@ -783,7 +790,7 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
             $needP(); $type = (string) ($it['relation'] ?? ''); if (!in_array($type, ['parent', 'child', 'spouse'], true)) { throw new LcndaBadInput(rgd_t('Dis quel est le lien : parent, enfant ou conjoint.')); }
             $rel = rgd_person($pdo, $it['related_id'] ?? 0, $it['related'] ?? null, $s, $sid, $it, $R);
             if (!$rel) { throw new LcndaBadInput(rgd_t('Choisis l’autre personne.')); } if ($rel === $pid) { throw new LcndaBadInput(rgd_t('Une personne ne peut pas être liée à elle-même.')); }
-            $new = rgd_relation($pdo, $pid, $rel, $type, $R); $cite = rgd_cite($pdo, 'person', $pid, $sid, $s, $it, $R); if (!$new && !$cite) { $R['already'] = true; }
+            $lui = $rel; $R['related_id'] = $rel; $R['open'] = ['kind' => 'person', 'id' => $rel]; $new = rgd_relation($pdo, $pid, $rel, $type, $R); $cite = rgd_cite($pdo, 'person', $pid, $sid, $s, $it, $R); if (!$new && !$cite) { $R['already'] = true; }
             $what = person_label_by_id($pdo, $rel) . ' (' . rgd_t(['parent' => 'parent', 'child' => 'enfant', 'spouse' => 'conjoint'][$type]) . ')'; break;
         }
         case 'note':
@@ -831,6 +838,7 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
         case 'lieu': if ($what === '') { throw new LcndaBadInput(rgd_t('Écris ce que le document dit de la commune.')); } $where = rgd_village($pdo, $it, rgd_short($what, 180), $body($title !== '' ? $text : ''), $from, $s, $R); break;
         case 'courrier': {
             $letter = $text !== '' ? $text : $quote; if ($letter === '') { throw new LcndaBadInput(rgd_t('Écris la lettre.')); }
+            $quand = rgd_str($it['when'] ?? '', 400); if ($quand !== '') { $letter = rgd_t('Quand l’envoyer : {x}', ['x' => $quand]) . "\n\n" . $letter; } // l’ordre d’envoi que donne le document, en tête du brouillon
             $to = rgd_str($it['to'] ?? '', 200) ?: rgd_t('À compléter'); $obj = $title !== '' ? $title : rgd_t('Courrier à envoyer');
             $q = $pdo->prepare('SELECT id FROM courriers WHERE objet=? AND notes=? LIMIT 1'); $q->execute([$obj, $letter]); $same = (int) $q->fetchColumn(); $q->closeCursor(); $where = rgd_t('Registre de courriers'); $what = $obj;
             if ($same) { $R['already'] = true; $R['open'] = ['kind' => 'courrier', 'id' => $same]; break; }
@@ -852,6 +860,10 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
             $q = $pdo->prepare('SELECT id FROM cited_names WHERE name=? AND COALESCE(media_id,0)=CAST(? AS INTEGER) AND note=? LIMIT 1'); $q->execute([$n, $mid, mb_substr($note, 0, 4000)]); $same = (int) $q->fetchColumn(); $q->closeCursor(); if ($same) { $R['already'] = true; break; }
             $row = save_cited_name($pdo, ['name' => $n, 'media_id' => $mid, 'snippet' => $quote, 'note' => $note]); $R['done'][] = ['table' => 'cited_names', 'id' => (int) $row['id']]; break;
         }
+        case 'menage': if (!$pid) { throw new LcndaBadInput(rgd_t('Dis d’abord qui, dans ce ménage, a déjà sa fiche.')); } $what = rgd_household($pdo, $pid, $it, $s, $sid, $R); break;
+        case 'essai': case 'tableau':
+            if (!$inv) { throw new LcndaBadInput(rgd_t($dest === 'essai' ? 'Les noms à essayer vont dans une enquête : choisis-la d’abord.' : 'Un tableau gardé tel quel va dans une enquête : choisis-la d’abord.')); }
+            $what = $dest === 'essai' ? rgd_try_names($pdo, $inv, is_array($it['essais'] ?? null) ? $it['essais'] : [], $from, $R) : rgd_table($pdo, $inv, $what, is_array($it['tableau'] ?? null) ? $it['tableau'] : [], $from, $R); break;
         case 'dossier': $needP(); $what = $who; $where = ''; if (!$folders) { throw new LcndaBadInput(rgd_t('Choisis au moins un dossier de personnes.')); } break;
     }
     if ($pid && $folders) { // 📁 et dans les dossiers de personnes choisis
@@ -861,9 +873,10 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
         if ($dest === 'dossier' || $dest === 'personne') { $where = $n > 1 ? rgd_t('{n} dossiers', ['n' => $n]) : rgd_folder_name($pdo, $folders[0]); }
         if ($dest === 'dossier') { $R['open'] = ['kind' => 'folder', 'id' => $folders[0]]; }
     }
-    if ($inv && in_array($dest, ['piste', 'question', 'document', 'hypothese', 'repere', 'rien'], true) || ($inv && !$pid && in_array($dest, ['note', 'image', 'acte'], true))) {
+    if ($inv && in_array($dest, ['piste', 'question', 'document', 'hypothese', 'repere', 'rien', 'essai', 'tableau'], true) || ($inv && !$pid && in_array($dest, ['note', 'image', 'acte'], true))) {
         $q = $pdo->prepare('SELECT title FROM investigations WHERE id=?'); $q->execute([$inv]); $where = (string) $q->fetchColumn(); $q->closeCursor(); $R['open'] = ['kind' => 'investigation', 'id' => $inv];
     }
+    if ($lui && !empty($it['plus'])) { $neuf = false; $noms = rgd_plus($pdo, $it, $lui, $sid, $src, $R, $neuf); if ($neuf) { unset($R['already']); } if ($noms) { $what .= (str_ends_with($what, ')') ? ' : ' : ', ') . rgd_ensemble($noms); } } // tout ce que le document dit d’elle, dans le même reçu
     if ($pid && !empty($it['photos']) && is_array($it['photos'])) { rgd_photos($pdo, $it['photos'], $pid, $sid, $R); } // 🖼 les photos dont parle la phrase
     if (!empty($R['already'])) { // rien de neuf : pas de trace (la source, la fiche déjà là restent comme elles sont)
         $extra = array_filter(array_slice($R['done'], $made0), static fn($d) => empty($d['use']) && (!in_array($d['table'], ['sources', 'persons', 'places', 'event_types', 'atelier_projects'], true) || isset($d['was'])));
@@ -910,7 +923,7 @@ function rgd_inv_media(PDO $pdo, int $inv, int $media, array &$R): bool
 /* ═════════════ reprendre ═════════════ */
 
 const RGD_LINKS = ['media_links', 'investigation_media', 'source_links']; // notés dès qu’ils sont posés
-const RGD_TABLES = ['events', 'notes', 'name_variants', 'hypotheses', 'investigation_items', 'investigation_negatives', 'research_journal', 'courriers', 'atelier_items', 'history_events', 'media_links', 'investigation_media', 'source_links', 'cited_names'];
+const RGD_TABLES = ['events', 'notes', 'name_variants', 'hypotheses', 'investigation_items', 'investigation_negatives', 'research_journal', 'courriers', 'atelier_items', 'history_events', 'media_links', 'investigation_media', 'source_links', 'cited_names', 'census_records', 'census_members'];
 
 /** un reçu dont quelque chose existe encore (sinon : tout a été enlevé à la main, on peut ranger à nouveau) */
 function rgd_alive(PDO $pdo, array $receipt): bool
@@ -920,6 +933,7 @@ function rgd_alive(PDO $pdo, array $receipt): bool
         if ($t === 'person_folder_items') { if (db_table_exists($pdo, $t)) { $q = $pdo->prepare('SELECT 1 FROM person_folder_items WHERE folder_id=? AND person_id=?'); $q->execute([$id, safe_int($d['person'] ?? 0)]); if ($q->fetchColumn()) { return true; } } continue; }
         if ($t === 'village_memo') { $q = $pdo->prepare('SELECT memo FROM village_profiles WHERE place_key=?'); $q->execute([(string) ($d['key'] ?? '')]); if (str_contains((string) $q->fetchColumn(), (string) ($d['add'] ?? "\0"))) { return true; } continue; }
         if ($t === 'inv_repere') { if (rgd_landmark_of($pdo, $id, (string) ($d['ev'] ?? '')) !== null) { return true; } continue; }
+        if ($t === 'inv_ligne' || $t === 'inv_bloc') { if (rgd_board_mine($pdo, $d) !== null) { return true; } continue; }
         if (!in_array($t, RGD_TABLES, true) || !db_table_exists($pdo, $t)) { continue; }
         $q = $pdo->prepare("SELECT 1 FROM {$t} WHERE id=?"); $q->execute([$id]); if ($q->fetchColumn()) { return true; }
     }
@@ -998,6 +1012,7 @@ function rgd_undo_in(PDO $pdo, array $receipt): void
     }
     foreach ($of('investigation_negatives') as $d) { if ($there('investigation_negatives', safe_int($d['id'] ?? 0))) { require_once __DIR__ . '/enquetes_plus.php'; enqp_post($pdo, ['op' => 'delete_negative', 'id' => safe_int($d['id']), 'investigation_id' => safe_int($d['investigation'] ?? 0)]); } }
     foreach ($of('inv_repere') as $d) { rgd_landmark_off($pdo, safe_int($d['id'] ?? 0), (string) ($d['ev'] ?? '')); }
+    rgd_board_off($pdo, $done); rgd_household_off($pdo, $done);
     foreach ($of('atelier_items') as $d) { $id = safe_int($d['id'] ?? 0); if ($there('atelier_items', $id)) { heritage_delete_media_links($pdo, 'atelier_item', $id); $pdo->prepare('DELETE FROM atelier_item_folders WHERE item_id=?')->execute([$id]); $pdo->prepare('DELETE FROM atelier_items WHERE id=?')->execute([$id]); } }
     foreach ($of('history_events') as $d) { if ($there('history_events', safe_int($d['id'] ?? 0)) && function_exists('world_delete_event')) { world_delete_event($pdo, ['id' => safe_int($d['id'])]); } }
     foreach ($of('village_memo') as $d) {
