@@ -277,7 +277,7 @@ function tresor22_dispatch(PDO $pdo, string $action, bool $isWrite, array $paylo
             $op = (string) ($payload['op'] ?? '');
             if ($op === 'nick_add') { json_response(t22_nick_add($pdo, $payload)); }
             if ($op === 'nick_delete') {
-                $id = (int) ($payload['id'] ?? 0); $k = $pdo->prepare("SELECT person_id FROM name_variants WHERE id=? AND type='nickname'"); $k->execute([$id]); $pid = $k->fetchColumn();
+                $id = (int) ($payload['id'] ?? 0); $k = $pdo->prepare("SELECT person_id FROM name_variants WHERE id=? AND type='nickname'"); $k->execute([$id]); $pid = $k->fetchColumn(); $k->closeCursor();
                 if ($pid === false) { throw new LcndaBadInput('Surnom introuvable.'); }
                 $undo = tresor_trash_keep($pdo, 'nickname', [['name_variants', 'id', $id]]);
                 $pdo->prepare('DELETE FROM name_variants WHERE id=?')->execute([$id]);

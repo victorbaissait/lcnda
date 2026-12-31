@@ -367,7 +367,7 @@ function pub_netlify(array $c, array &$mine, array $files, string $name): array
     $zip = new ZipArchive();
     if ($zip->open($zipFile, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de préparer le site.'); }
     foreach ($files as $path => $bytes) { $zip->addFromString($path, $bytes); }
-    $zip->close();
+    if (!@$zip->close()) { @unlink($zipFile); throw new RuntimeException('Impossible de préparer le site.'); } // disque plein : jamais un site vide en ligne
     $bytes = (string) file_get_contents($zipFile); @unlink($zipFile);
     for ($try = 0; $try < 2; $try++) {
         if (empty($mine['netlify_site_id'])) {

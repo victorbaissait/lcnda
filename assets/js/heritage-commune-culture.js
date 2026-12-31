@@ -47,7 +47,7 @@
     const memo = new Map();
     window.addEventListener('lcnda:data-changed', () => memo.clear()); // une fiche modifiée (date, lieu, lien…) : ses blocs sont redemandés, pas repris de la mémoire
     let aboutCache = null; // cc_about : savoir si l'armorial de Rietstap est livré
-    function ask(action, q) { const k = action + JSON.stringify(q); if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
+    function ask(action, q, bloc) { const k = action + JSON.stringify(q); if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
     const qs = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(typeof v === 'number' && Number.isNaN(v))));
     const placeQuery = p => qs({place_id: Number(p?.id || p?.place_id) || '', name: p?.name || p?.place_name || '', lat: p?.lat ?? p?.latitude, lon: p?.lon ?? p?.longitude, insee: p?.insee || p?.admin4_code || '', country: p?.country || '', county: p?.county || ''});
     const srcLine = (label, licence, url, extra = '') => `<p class="cplus-src cc-src">${esc(T('Source :'))} ${url ? link(url, label) : esc(label)}${licence ? ` — ${esc(licence)}` : ''}${extra}</p>`;
@@ -83,7 +83,7 @@
         spans.forEach(s => { s.dataset.done = '1'; });
         const files = [...new Set(spans.map(s => s.dataset.ccCredit))];
         for (let i = 0; i < files.length; i += 20) {
-            const r = await ask('cc_credit', {files: files.slice(i, i + 20).join('|')});
+            const r = await ask('cc_credit', {files: files.slice(i, i + 20).join('|')}, root);
             spans.filter(s => files.slice(i, i + 20).includes(s.dataset.ccCredit)).forEach(s => {
                 const c = r?.credits?.[s.dataset.ccCredit];
                 if (c) s.innerHTML = `${c.author ? `${esc(c.author)} · ` : ''}${c.licence_url ? link(c.licence_url, c.licence) : esc(c.licence)} ·`;
@@ -212,7 +212,7 @@
         if (card && host.querySelector('.cc-line:not([hidden])')) card.hidden = false;
         const rb = host.querySelector('[data-cc-line="rues"]');
         if (rb) {
-            const rr = await ask('cc_rues', {id});
+            const rr = await ask('cc_rues', {id}, host);
             if (rb.isConnected && rr?.ok && rr.items?.length) { rb.innerHTML = ruesHtml(rr, r); rb.hidden = false; if (card) card.hidden = false; }
             else if (rb.isConnected) rb.remove();
         }
@@ -310,7 +310,7 @@
         {id: 'cc_oeuvres', icon: '🎬', label: T('Le village dans les œuvres (films, livres…)'), group: 'Le lieu', needs: ['place'], installed: () => true, run: (ctx, host) => runPlace('works', ctx, host, T('Aucun film ni aucune œuvre de cette commune sur Wikidata.'))},
         {id: 'cc_plat', icon: '🍲', label: T('Le plat de la région'), group: 'Le lieu', needs: ['place'], installed: () => true, run: (ctx, host) => runPlace('dish', ctx, host, T('Aucun plat de cette région sur Wikidata.'))},
         {id: 'cc_rues', icon: '🏷️', label: T('Des rues à son nom'), group: 'La personne', needs: ['person'], online: true,
-            run: async (ctx, host) => { const id = personId(ctx); if (!id) { host.innerHTML = emptyLine(T('Choisis une personne.')); return null; } const r = await ask('cc_rues', {id}); host.innerHTML = ruesHtml(r, {last: r.name}) || emptyLine(r?.message || T('Aucune rue ni aucun lieu-dit de France ne porte ce nom.'), '🏷️'); return r; }},
+            run: async (ctx, host) => { const id = personId(ctx); if (!id) { host.innerHTML = emptyLine(T('Choisis une personne.')); return null; } const r = await ask('cc_rues', {id}, host); host.innerHTML = ruesHtml(r, {last: r.name}) || emptyLine(r?.message || T('Aucune rue ni aucun lieu-dit de France ne porte ce nom.'), '🏷️'); return r; }},
         {id: 'cc_nom_villages', icon: '🏷️', label: T('Son nom et ses villages (armoiries, œuvres, plat)'), group: 'La personne', needs: ['person'], installed: () => true,
             run: async (ctx, host) => { const r = await runPerson(ctx, host, ['arms', 'works', 'dish', 'rietstap']); if (!host.textContent.trim()) host.innerHTML = emptyLine(T('Rien de connu pour ses communes.'), '🏷️'); return r; }});
 

@@ -172,7 +172,7 @@ function tresor_mes_dispatch(PDO $pdo, string $action, bool $isWrite, array $pay
             if ($op === 'revert') { json_response(tresor_mes_revert($pdo, (int) ($payload['id'] ?? 0), (int) ($payload['version'] ?? 0))); }
             if ($op === 'delete') {
                 tresor_mes_ensure($pdo); $id = (int) ($payload['id'] ?? 0);
-                $ok = $pdo->prepare('SELECT 1 FROM tresor_mes WHERE id=?'); $ok->execute([$id]); if (!$ok->fetchColumn()) { throw new LcndaBadInput('Trésor introuvable.'); }
+                $ok = $pdo->prepare('SELECT 1 FROM tresor_mes WHERE id=?'); $ok->execute([$id]); if (!$ok->fetchColumn()) { throw new LcndaBadInput('Trésor introuvable.'); } $ok->closeCursor();
                 $undo = tresor_trash_keep($pdo, 'tresor_mes', [['tresor_mes', 'id', $id], ['tresor_mes_versions', 'tresor_id', $id]]);
                 $pdo->prepare('DELETE FROM tresor_mes_versions WHERE tresor_id=?')->execute([$id]);
                 $pdo->prepare('DELETE FROM tresor_mes WHERE id=?')->execute([$id]);

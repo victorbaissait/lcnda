@@ -314,7 +314,7 @@ function so4_place_import(PDO $pdo, array $data): array
 {
     so4_schema($pdo);
     $placeId = safe_int($data['place_id'] ?? 0);
-    $chk = $pdo->prepare('SELECT name FROM places WHERE id=?'); $chk->execute([$placeId]); $name = $chk->fetchColumn();
+    $chk = $pdo->prepare('SELECT name FROM places WHERE id=?'); $chk->execute([$placeId]); $name = $chk->fetchColumn(); $chk->closeCursor();
     if ($name === false) { throw new RuntimeException('Choisis d’abord la commune.'); }
     $site = in_array($data['site'] ?? '', ['cassini', 'saisie'], true) ? (string) $data['site'] : 'saisie';
     $url = so4_url($data['url'] ?? '');
@@ -356,7 +356,7 @@ function so4_undo(PDO $pdo, array $data): array
 {
     so4_schema($pdo);
     $batch = so4_text($data['batch'] ?? '', 40);
-    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at='' AND kind LIKE 'so4_%'"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at='' AND kind LIKE 'so4_%'"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException('Cet import est déjà annulé, ou introuvable.'); }
     $ids = json_decode((string) $row['ids'], true) ?: [];
     if ($row['kind'] === 'so4_population') {
@@ -378,10 +378,10 @@ function so4_undo(PDO $pdo, array $data): array
             foreach (array_map('intval', $ids['grave_persons'] ?? []) as $id) { $pdo->prepare('DELETE FROM grave_persons WHERE id=? AND person_id=?')->execute([$id, $pid]); }
             foreach (array_map('intval', $ids['graves'] ?? []) as $id) {
                 $n = $pdo->prepare('SELECT count(*) FROM grave_persons WHERE grave_id=?'); $n->execute([$id]);
-                if ((int) $n->fetchColumn()) { continue; } // une autre personne y a été ajoutée entre-temps : la sépulture reste
+                if ((int) $n->fetchColumn()) { continue; } $n->closeCursor(); // une autre personne y a été ajoutée entre-temps : la sépulture reste
                 $mine = implode(',', array_map('intval', $ids['media_links'] ?? [])) ?: '0';
                 $m = $pdo->prepare("SELECT count(*) FROM media_links WHERE entity_type='grave' AND entity_id=? AND id NOT IN ($mine)"); $m->execute([$id]);
-                if ((int) $m->fetchColumn()) { continue; } // d'autres photos y ont été rangées : gardée
+                if ((int) $m->fetchColumn()) { continue; } $m->closeCursor(); // d'autres photos y ont été rangées : gardée
                 $pdo->prepare('DELETE FROM graves WHERE id=?')->execute([$id]);
                 log_change($pdo, 'grave', $id, 'delete', 'Import d’archives en ligne annulé');
             }

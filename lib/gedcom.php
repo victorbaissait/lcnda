@@ -479,6 +479,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     $ancestry = function_exists('echanges_ancestry') && echanges_ancestry();
     if ($ancestry) { $geneanet = true; }
     if ($geneanet) { $version = '5.5.1'; }
+    $nu = $geneanet || !export_option_enabled('ext_tags', true); // aucune balise « _XXX » : Geneanet, Ancestry, ou &ext_tags=0 (un logiciel qui s'arrête dessus)
     $filename = 'genealogie-' . ($ancestry ? 'ancestry-' : ($geneanet ? 'geneanet-' : '')) . (($_GET['branch_mode'] ?? '') !== '' ? 'branche-' : '') . date_ici('Ymd-His') . '.ged';
     if ($sink === null) {
         header('Content-Type: text/plain; charset=utf-8');
@@ -504,8 +505,8 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     $noms = []; $named = 0;
     $sansNoms = static function (string $v) use (&$noms, &$named): string { return $noms && strlen($v) > 4 ? noms_retirer($v, $noms, '[nom retiré]', $named) : $v; };
     // une ligne ; en 5.5.1, une valeur de plus de 200 caractères est coupée en CONC (lignes de 255 caractères au plus)
-    $line = static function (int $level, string $tag, string $value = '', bool $raw = false) use ($out, $escape, $geneanet, $version, $lose, $sansNoms): void {
-        if ($geneanet && $tag[0] === '_') { $lose('ext_dropped', 1, $tag); return; } // Geneanet : pas de balise « _XXX » propre à LCNDA
+    $line = static function (int $level, string $tag, string $value = '', bool $raw = false) use ($out, $escape, $geneanet, $nu, $version, $lose, $sansNoms): void {
+        if ($nu && $tag[0] === '_') { $lose($geneanet ? 'ext_dropped' : 'ext_off', 1, $tag); return; } // pas de balise « _XXX » propre à LCNDA
         if (!in_array($tag, GEDCOM_NO_TEXT, true)) { $value = $sansNoms($value); }
         $value = $raw ? str_replace(["\r", "\n"], ' ', $value) : gedcom_value($value);
         if ($version !== '7' && mb_strlen($value) > 200 && !preg_match('/^@[^@]+@$/', $value)) {
@@ -522,7 +523,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     foreach (['persons', 'events', 'sources', 'media', 'places', 'name_variants', 'source_links'] as $tbl) {
         try { foreach ($pdo->query("PRAGMA main.table_info($tbl)")->fetchAll(PDO::FETCH_ASSOC) as $col) { if ($col['dflt_value'] !== null) { $colDefault[$col['name']][] = trim((string) $col['dflt_value'], "'\""); } } } catch (Throwable) {}
     }
-    $lcnda = static function (int $level, array $row, array $fields) use ($line, &$tally, $colDefault, $geneanet): void {
+    $lcnda = static function (int $level, array $row, array $fields) use ($line, &$tally, $colDefault, $nu): void {
         $keep = [];
         foreach ($fields as $f) {
             $v = $row[$f] ?? null;
@@ -531,11 +532,11 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         }
         if (!$keep) { return; }
         $line($level, '_LCNDA', (string) json_encode($keep, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), true);
-        if (!$geneanet) { $tally['lcnda_ext']++; } // Geneanet, Ancestry : la ligne n'est pas écrite (comptée dans « ext_dropped »)
+        if (!$nu) { $tally['lcnda_ext']++; } // Geneanet, Ancestry, ext_tags=0 : la ligne n'est pas écrite (comptée dans « ext_dropped », « ext_off »)
     };
     // Texte sur plusieurs lignes (CONT) ; en 5.5.1, lignes coupées à 200 caractères (CONC), sans perdre d'espace.
-    $text = static function (int $level, string $tag, string $value) use ($out, $version, $geneanet, $sansNoms): void {
-        if ($geneanet && $tag[0] === '_') { return; }
+    $text = static function (int $level, string $tag, string $value) use ($out, $version, $nu, $sansNoms): void {
+        if ($nu && $tag[0] === '_') { return; }
         $value = $sansNoms($value);
         $rows = explode("\n", str_replace(["\r\n", "\r"], "\n", trim(gedcom_printable($value))));
         foreach ($rows as $i => $row) {
@@ -574,7 +575,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     $includeMedia = export_option_enabled('include_media', true);
     // 🔁 « Rendre les données propres aux autres logiciels » (cochée) : les structures gardées à l'import (lib/gedcom_brut.php)
     $rawAll = function_exists('gedraw_load') ? gedraw_load($pdo) : null;
-    $raw = $rawAll && !$geneanet && export_option_enabled('vendor_raw', true) ? $rawAll : null;
+    $raw = $rawAll && !$nu && export_option_enabled('vendor_raw', true) ? $rawAll : null;
     if ($rawAll && !$raw) { $lose($geneanet ? 'vendor_raw_geneanet' : 'vendor_raw_off', count($rawAll['record']) + array_sum(array_map(static fn($k) => array_sum(array_map('count', $rawAll[$k])), ['person', 'family', 'source']))); }
 
     // une très grosse base (100 000 fiches, 300 000 événements) dépasse le réglage habituel de 1 Go : un peu de marge pour l'export
@@ -821,11 +822,11 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             default => 'OTHER',
         };
     };
-    $placeSeen = [];
+    $placeSeen = []; $placeCens = []; // $placeCens : un lieu écrit seulement par un recensement (compté une fois, sans sa fiche)
     // 🪆 lieux emboîtés (lib/lieux_emboites.php) : un lieu-dit écrit seul, dans une commune à la date de l'événement → PLAC complet
     if (!function_exists('lemb_export_index') && is_file(__DIR__ . '/lieux_emboites.php')) { require_once __DIR__ . '/lieux_emboites.php'; }
     $embIx = function_exists('lemb_export_index') ? lemb_export_index($pdo) : null;
-    $writeEvent = static function (array $e, string $scope) use ($line, $text, $writeDate, $writeNotes, $writeCitations, $writeMedia, $writeLabels, $includeNotes, $version, $geneanet, $ancestry, $share, $witnesses, $role7, $lcnda, $lose, &$tally, &$placeSeen, $pdo, &$embIx): void {
+    $writeEvent = static function (array $e, string $scope) use ($line, $text, $writeDate, $writeNotes, $writeCitations, $writeMedia, $writeLabels, $includeNotes, $version, $geneanet, $ancestry, $share, $witnesses, $role7, $lcnda, $lose, &$tally, &$placeSeen, &$placeCens, $pdo, &$embIx): void {
         $tag = strtoupper(trim((string) ($e['gedcom_tag'] ?? '')));
         $standard = $scope === 'person' ? array_merge(GEDCOM_PERSON_EVENT_TAGS, GEDCOM_PERSON_ATTRIBUTE_TAGS) : GEDCOM_FAMILY_EVENT_TAGS;
         $isAttribute = in_array($tag, GEDCOM_PERSON_ATTRIBUTE_TAGS, true);
@@ -864,7 +865,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             $pkey = gedcom_fold($plac);
             if (!isset($placeSeen[$pkey])) {
                 $placeSeen[$pkey] = true;
-                $tally['places']++;
+                if (!isset($placeCens[$pkey])) { $tally['places']++; }
                 if (trim((string) ($e['place_alternate_names'] ?? '')) !== '') { $line(3, '_ALTN', (string) $e['place_alternate_names']); }
                 if ($includeNotes && trim((string) ($e['place_description'] ?? '')) !== '') { $text(3, 'NOTE', (string) $e['place_description']); }
                 $lcnda(3, $e, GEDCOM_LCNDA_PLACE_FIELDS);
@@ -1032,7 +1033,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
                 [$srole, $slabel] = $roleOf[(int) $se['id']];
                 $label = $slabel !== '' ? $slabel : evp_role_label($srole, (string) ($p['gender'] ?? ''));
                 $writeEvent($se, 'person');
-                if ($label !== '') { $text(2, 'NOTE', 'Rôle : ' . $label); }
+                if ($label !== '') { $text(2, 'NOTE', 'Rôle : ' . $label); $tally['notes']++; }
                 $line(2, '_SHARED', 'E' . (int) $se['id']);
                 $line(3, '_LCNDA', (string) json_encode(['role' => $srole, 'role_label' => $slabel], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), true);
             }
@@ -1045,7 +1046,10 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             if ($cdate !== '') { $writeDate(2, 'DATE', $cdate); }
             $cparts = gedcom_place_parts($cm);
             $cplac = $ancestry ? echanges_ancestry_place($cparts) : ($geneanet ? echanges_geneanet_place($cparts, $cm) : gedcom_place_value($cparts));
-            if ($cplac !== '') { $line(2, 'PLAC', $cplac); }
+            if ($cplac !== '') {
+                $line(2, 'PLAC', $cplac); $ckey = gedcom_fold($cplac);
+                if (!isset($placeSeen[$ckey]) && !isset($placeCens[$ckey])) { $placeCens[$ckey] = true; $tally['places']++; }
+            }
             if (trim((string) ($cm['address'] ?? '')) !== '') { $line(2, 'ADDR', (string) $cm['address']); }
             if (preg_match('/^\s*(\d{1,3})\s*(ans?|years?|y)?\s*$/iu', (string) ($cm['age_text'] ?? ''), $am)) { $line(2, 'AGE', (int) $am[1] . 'y'); }
             $cnote = [];
@@ -1054,7 +1058,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             if ($crl !== '') { $cnote[] = 'Rôle : ' . $crl; }
             if (($cm['head_name'] ?? '') !== '') { $cnote[] = 'Chef de ménage : ' . $cm['head_name']; }
             if (trim((string) ($cm['occupation'] ?? '')) !== '') { $cnote[] = 'Profession : ' . trim((string) $cm['occupation']); }
-            if ($cnote) { $text(2, 'NOTE', implode("\n", $cnote)); }
+            if ($cnote) { $text(2, 'NOTE', implode("\n", $cnote)); $tally['notes']++; }
             $writeCitations(2, 'census:' . (int) $cm['census_id']);
             $line(2, '_SHARED', 'C' . (int) $cm['census_id']);
             $cj = array_filter(array_intersect_key($cm, array_flip(['year', 'date_text', 'status', 'is_special', 'age_text', 'birth_place', 'occupation', 'employer', 'nationality', 'household_position', 'personal_status', 'role', 'is_primary'])), static fn($v) => $v !== null && $v !== '' && $v !== 0 && $v !== '0');
@@ -1068,7 +1072,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             $tally['events']++;
             $line(2, 'TYPE', match ($h['kind']) { 'handicap' => 'Handicap', 'deces' => 'Cause de décès', 'epidemie' => 'Épidémie traversée', 'autre' => 'Santé', default => 'Maladie' });
             if (trim((string) $h['date_text']) !== '') { $writeDate(2, 'DATE', gedcom_date_out((string) $h['date_text'], 'gregorian', $version)); }
-            if (trim((string) $h['note']) !== '' || $h['to_check']) { $text(2, 'NOTE', trim(($h['to_check'] ? '(à vérifier) ' : '') . (string) $h['note'])); }
+            if (trim((string) $h['note']) !== '' || $h['to_check']) { $text(2, 'NOTE', trim(($h['to_check'] ? '(à vérifier) ' : '') . (string) $h['note'])); $tally['notes']++; }
         }
         foreach ($famcByChild[$pid] ?? [] as $famId => $c) {
             $line(1, 'FAMC', '@F' . $famId . '@');
@@ -2214,8 +2218,12 @@ function gedcom_branch_ids(PDO $pdo): ?array
 {
     $base = gedcom_branch_ids_base($pdo);
     $crit = gedcom_criteria_ids($pdo);
-    if ($crit === null) { return $base; }
-    return $base === null ? $crit : array_intersect_key($base, $crit);
+    $ids = $crit === null ? $base : ($base === null ? $crit : array_intersect_key($base, $crit));
+    require_once __DIR__ . '/vivants.php';
+    if (export_sauf() === null) { return $ids; }
+    // &sauf= / &seul= : sans la fiche qui bloque l'export (lib/export_diag.php)
+    $ids ??= array_fill_keys(array_map('intval', $pdo->query('SELECT id FROM persons')->fetchAll(PDO::FETCH_COLUMN)), true);
+    return array_filter($ids, static fn($id) => !export_sauf((int) $id), ARRAY_FILTER_USE_KEY);
 }
 
 /**

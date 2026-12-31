@@ -1,0 +1,50 @@
+/* 🔎 Le diagnostic d'un export (assets/js/app-export-fenetre.js) : une seule fenêtre pour « raté », « il manque des photos », « tout y est », « refusé ailleurs » */
+.exd { display: grid; gap: 14px; min-width: 0; padding: 14px 0 12px; font-size: 15px; line-height: 1.5; }
+.exd > * { margin: 0; min-width: 0; }
+.exd h4 { margin: 4px 0 -4px; font-size: 16px; }
+.exd p { margin: 0; overflow-wrap: anywhere; }
+.exd .ui-notice { margin: 0; padding: 11px 14px; font-size: 15px; }
+.exd-avis b { display: block; font-size: 17px; line-height: 1.35; }
+.exd-note { color: var(--muted, #6d6d6d); font-size: 14px; }
+/* ce que l'app a vérifié : ✓ | ✗ | – , la chose, le résultat */
+.exd-v, .exd-ph { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-color, #d6d6d6); }
+.exd-v li { display: grid; grid-template-columns: 1.7em minmax(0, 13em) minmax(0, 1fr); gap: 2px 6px; padding: 8px 0; border-bottom: 1px solid var(--line-color, #d6d6d6); }
+.exd-v li > * { overflow-wrap: anywhere; }
+.exd-v li.ok > b { color: var(--green-ink, #157a3a); }
+.exd-v li.ko > * { color: var(--exd-rouge, #b3101f); font-weight: 700; }
+.exd-v li.so > :last-child { color: var(--muted, #6d6d6d); }
+:root[data-theme="dark"] .exd { --exd-rouge: #ff8f98; }
+/* les photos qui manquent */
+.exd-ph li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line-color, #d6d6d6); }
+.exd-ph i { width: 52px; height: 44px; border: 2px dashed var(--muted, #6d6d6d); display: grid; place-items: center; font-style: normal; color: var(--muted, #6d6d6d); }
+.exd-ph b { overflow-wrap: anywhere; }
+.exd-ph small { display: block; font-size: 14px; color: var(--muted, #6d6d6d); }
+/* les boutons proposés */
+.exd-act { display: flex; flex-wrap: wrap; gap: 12px; }
+.exd-act .button { white-space: normal; text-align: center; }
+/* le compte : LCNDA, le fichier */
+.exd-tab { overflow-x: auto; }
+.exd-tab table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.exd-tab th, .exd-tab td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line-color, #d6d6d6); text-align: right; }
+.exd-tab th:first-child { text-align: left; overflow-wrap: break-word; } /* (« anywhere » coupait « Événements » en deux sur un téléphone) */
+.exd-tab tbody th { font-weight: 500; }
+.exd-tab thead th { border-bottom: var(--line); font-size: 14px; font-weight: 700; }
+.exd-tab td:last-child { color: var(--green-ink, #157a3a); font-weight: 700; width: 2em; }
+.exd-tab tr.ko > * { color: var(--exd-rouge, #b3101f); font-weight: 700; }
+/* « Quel fichier ? », « Refusé par qui ? » */
+.exd-lig { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 14px; }
+.exd-lig label { display: grid; gap: 6px; font-weight: 700; min-width: 0; }
+.exd-lig select { width: 100%; min-width: 0; min-height: 44px; }
+.exd [data-exd-r] { display: grid; gap: 14px; }
+.exd-copie { width: 100%; min-height: 8em; }
+.exd-dialog .modal-actions { flex-wrap: wrap; justify-content: flex-start; }
+.exd-dialog .modal-actions > [type="submit"] { margin-left: auto; }
+dialog.exd-dialog.modal .modal-actions > .button:not([type="submit"]) { order: -2; } /* copier et signaler à gauche, « Fermer » tout à droite */
+@media (max-width: 620px) {
+    .exd-dialog .h-dialog-body { max-height: none; overflow: visible; } /* une seule zone qui défile : le titre et les boutons restent visibles */
+    .exd-v li { grid-template-columns: 1.7em minmax(0, 1fr); }
+    .exd-v li > :last-child { grid-column: 2; }
+    .exd-ph li { grid-template-columns: 52px minmax(0, 1fr); }
+    .exd-ph .button { grid-column: 2; justify-self: start; }
+    .exd-tab th, .exd-tab td { padding-right: 6px; }
+}

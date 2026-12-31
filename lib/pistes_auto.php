@@ -610,7 +610,7 @@ function pst_insee_add(PDO $pdo, array $r, string $mode): array
     $pid = (int) $r['person_id'];
     if (!person_exists($pdo, $pid)) { throw new RuntimeException(i18n_t('Fiche introuvable.')); }
     assert_person_unlocked($pdo, $pid);
-    $s = $pdo->prepare('SELECT * FROM insee_deces WHERE id=?'); $s->execute([(int) ($r['data']['insee_id'] ?? 0)]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT * FROM insee_deces WHERE id=?'); $s->execute([(int) ($r['data']['insee_id'] ?? 0)]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException(i18n_t('Cette ligne du fichier INSEE n’est plus là (fichier retiré ?).')); }
     $f = pst_facts($pdo, $pid);
     $who = trim(($f['first'] ?? '') . ' ' . mb_strtoupper((string) ($f['last'] ?? '')));

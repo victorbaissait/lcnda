@@ -326,18 +326,19 @@
     /* ─────────── 🏘 un lieu : fiche d'un village, monographie, à la demande ─────────── */
     const placeLL = pl => { const lat = num(pl?.lat ?? pl?.latitude), lon = num(pl?.lon ?? pl?.longitude); return lat !== null && lon !== null && !(lat === 0 && lon === 0) ? {lat, lon} : null; };
     const gbifMemo = new Map();
-    async function gbifNear(kind, ll) {
+    async function gbifNear(kind, ll, bloc) {
         const N = await load('nature').catch(() => null); if (!N) return null;
         const list = kind === 'birds' ? N.meta.birds : N.meta.flowers;
         const k = `${kind}|${ll.lat.toFixed(2)}|${ll.lon.toFixed(2)}`;
-        if (!gbifMemo.has(k)) gbifMemo.set(k, api('l9a_gbif', {kind, lat: ll.lat, lon: ll.lon, keys: list.map(s => s.key).join(',')}).catch(e => { gbifMemo.delete(k); return {ok: false, message: e.message}; }));
+        const q = {kind, lat: ll.lat, lon: ll.lon, keys: list.map(s => s.key).join(',')};
+        if (window.LCNDA_FICHE_NET?.encore('l9a_gbif', q, bloc) || !gbifMemo.has(k)) gbifMemo.set(k, api('l9a_gbif', q, {bloc}).catch(e => { gbifMemo.delete(k); return {ok: false, message: e.message}; }));
         const res = await gbifMemo.get(k);
         return res?.ok ? {res, near: speciesNear(list, res.counts)} : null;
     }
     const speciesFig = (x, extra = '') => (x.s.img ? fig({...x.s.img, t: x.s.fr, alt: x.s.fr}, extra) : `<figure class="l9a-fig l9a-noimg"><figcaption><b>${esc(x.s.fr)}</b>${extra}</figcaption></figure>`);
     const speciesCap = x => `<br><i>${esc(x.s.sci)}</i> · ${esc(x.s.mil)}${x.s.mois ? ` · ${esc(x.s.mois)}` : ''}<br><small class="muted">${esc(T('{n} observations', {n: nf(x.n)}))}</small>${x.s.wp ? ` ${link(x.s.wp, '↗ Wikipédia')}` : ''}`;
-    async function birdsHtml(ll, placeName) {
-        const g = await gbifNear('birds', ll); if (!g || !g.near.length) return '';
+    async function birdsHtml(ll, placeName, bloc) {
+        const g = await gbifNear('birds', ll, bloc); if (!g || !g.near.length) return '';
         const top = g.near.slice(0, 12);
         const xcKey = keys().xc;
         const songBtn = x => (xcKey ? `<br><button type="button" class="button small secondary" data-l9a-xc="${esc(x.s.sci)}">${esc(T('🔊 Écouter son chant'))}</button><span data-l9a-xc-host="${esc(x.s.sci)}"></span>` : '');
@@ -346,8 +347,8 @@
             + more(`<div class="l9a-figs">${top.slice(4).map(x => speciesFig(x, speciesCap(x) + songBtn(x))).join('')}</div>${!xcKey ? `<p class="muted">${esc(T('Pour écouter leur chant : ta clé xeno-canto gratuite dans Réglages → « 🔊 Sons et enfance ».'))}</p>` : ''}<small class="muted hist-hyp">${esc(T('Ce sont les observations d’aujourd’hui (à ~10 km) : les mêmes oiseaux chantaient déjà à son époque, souvent plus nombreux.'))}</small>`, top.length > 4 ? top.length - 4 : null),
         ` data-l9a-place="${esc(placeName || '')}"`);
     }
-    async function flowersHtml(ll) {
-        const g = await gbifNear('flowers', ll); if (!g || !g.near.length) return '';
+    async function flowersHtml(ll, bloc) {
+        const g = await gbifNear('flowers', ll, bloc); if (!g || !g.near.length) return '';
         const top = g.near.slice(0, 16);
         const lead = T('Les fleurs sauvages de son pays : {list}…', {list: top.slice(0, 4).map(x => `<b>${esc(x.s.fr)}</b>`).join(', ')});
         return row('🌼', lead, SRC.gbif(g.res.url), `<div class="l9a-figs">${top.slice(0, 4).map(x => speciesFig(x, speciesCap(x))).join('')}</div>`
@@ -374,8 +375,8 @@
             const res = await euSearch('photos', {name, dept: place.county || '', from: years?.from ? Math.max(1840, years.from - 10) : 1850, to: years?.to ? Math.min(1980, years.to + 10) : 1960});
             return photosHtml(dedupeCommons(res), name);
         }
-        if (kind === 'oiseaux') return ll ? birdsHtml(ll, name) : '';
-        if (kind === 'fleurs') return ll ? flowersHtml(ll) : '';
+        if (kind === 'oiseaux') return ll ? birdsHtml(ll, name, opts.bloc) : '';
+        if (kind === 'fleurs') return ll ? flowersHtml(ll, opts.bloc) : '';
         return '';
     }
     /** pas de doublon avec les images de Commons de « commune-plus » : une image Europeana qui vient de Wikimedia est écartée */
@@ -518,7 +519,7 @@
     async function runPlace(kind, ctx, host) {
         const pl = placeOfCtx(ctx.place); if (!pl) { host.innerHTML = emptyLine(T('Choisis un lieu.'), '📍'); return null; }
         if ((kind === 'ww1' || kind === 'photos') && !keys().eu) { host.innerHTML = emptyLine(T('Il faut ta clé Europeana (gratuite) : 🔑 Mes clés.'), '🔑'); return null; }
-        const html = await placePart(kind, pl, {});
+        const html = await placePart(kind, pl, {bloc: host});
         host.innerHTML = html ? `<div class="hist-life l9a-life">${html}</div>` : '';
         return !!html;
     }

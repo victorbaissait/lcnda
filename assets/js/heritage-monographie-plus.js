@@ -168,7 +168,7 @@
             count: n => { if (n == null || n === '') { count.hidden = true; return; } count.textContent = String(n); count.hidden = false; }};
         if (s.source) ctx.source(T(s.source));
         let ok;
-        try { ok = await s.render(cur.place, body, ctx); } catch (e) { report(e); ok = false; }
+        try { ok = await (window.LCNDA_FICHE_NET?.voulu || (f => f()))(() => s.render(cur.place, body, ctx), body); } catch (e) { report(e); ok = false; }
         if (!sec.isConnected) return;
         sec.dataset.mpState = ok === false || !body.innerHTML.trim() ? 'empty' : 'done';
         if (sec.dataset.mpState === 'empty') { sec.dataset.mpEmpty = '1'; sec.hidden = true; }

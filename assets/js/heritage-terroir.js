@@ -43,7 +43,7 @@
     const more = (inner, n) => `<details class="cplus-more tr-more"><summary>${esc(n ? T('▸ plus ({n})', {n}) : T('▸ plus'))}</summary>${inner}</details>`;
     const memo = new Map();
     window.addEventListener('lcnda:data-changed', () => memo.clear()); // une fiche modifiée (date, lieu, lien…) : ses blocs sont redemandés, pas repris de la mémoire
-    function ask(action, q) { const k = action + JSON.stringify(q); if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
+    function ask(action, q, bloc) { const k = action + JSON.stringify(q); if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
     const qs = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(typeof v === 'number' && Number.isNaN(v))));
     const placeQuery = p => qs({place_id: Number(p?.id || p?.place_id) || '', name: p?.name || p?.place_name || '', lat: p?.lat ?? p?.latitude, lon: p?.lon ?? p?.longitude, insee: p?.insee || p?.admin4_code || '', country: p?.country || '', county: p?.county || ''});
     const srcLine = (label, licence, url, extra = '') => `<p class="cplus-src tr-src">${esc(T('Source :'))} ${url ? link(url, label) : esc(label)}${licence ? ` — ${esc(licence)}` : ''}${extra}</p>`;
@@ -59,7 +59,7 @@
         const files = [...new Set(spans.map(s => s.dataset.trrCredit))];
         for (let i = 0; i < files.length; i += 20) {
             const part = files.slice(i, i + 20);
-            const r = await ask('tr_credit', {files: part.join('|')});
+            const r = await ask('tr_credit', {files: part.join('|')}, root);
             spans.filter(s => part.includes(s.dataset.trrCredit)).forEach(s => {
                 const c = r?.credits?.[s.dataset.trrCredit];
                 if (c) s.innerHTML = `${c.author ? `${esc(c.author)} · ` : ''}${c.licence_url ? link(c.licence_url, c.licence) : esc(c.licence)} ·`;
@@ -192,7 +192,7 @@
         if (card && host.querySelector('.tr-line')) card.hidden = false;
         // 🔤 en ligne (Wiktionnaire) : prénom pas livré, nom de famille — jamais pour une fiche confidentielle ou une personne vivante
         if (want('prenom') && !r.private && (!r.prenom?.text || (r.last && !r.nom))) {
-            const rr = await ask('tr_nom', {id});
+            const rr = await ask('tr_nom', {id}, host);
             if (!host.isConnected || !rr?.ok) return r;
             const html = `${meaningHtml(rr.prenom, rr.prenom?.title || firstWord(r.first))}${meaningHtml(rr.nom, (r.last || '').toUpperCase())}`;
             if (html) {

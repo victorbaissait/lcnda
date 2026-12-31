@@ -50,7 +50,7 @@
     const srcTxt = list => (list || []).map(s => link(s.url, s.mention || s.label) + (s.licence ? ` (${esc(s.licence)})` : '')).join(' · ');
     const memo = new Map();
     window.addEventListener('lcnda:data-changed', () => memo.clear()); // une fiche modifiée (date, lieu, lien…) : ses blocs sont redemandés, pas repris de la mémoire
-    function ask(action, q) { const k = action + JSON.stringify(q); if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
+    function ask(action, q, bloc) { const k = action + JSON.stringify(q); if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
     const offLine = what => `<p class="cplus-off mr-off">📴 ${esc(T('Pas de connexion à Internet : {what} s’afficheront quand tu seras connecté.', {what}))}</p>`;
     const he = P => (P.gender === 'female' ? T('Elle') : P.gender === 'male' ? T('Il') : esc(P.first || T('Cette personne')));
 
@@ -124,7 +124,7 @@
         // la rivière vient en partie d'Internet (Sandre) : seulement quand le bloc arrive à l'écran, jamais pendant l'ouverture de la fiche
         const W = window.LCNDA_PERF?.whenSeen; if (W) await new Promise(ok => W(host, ok));
         if (!host.isConnected) return;
-        const r = await ask('mr_rivers', {id: pid});
+        const r = await ask('mr_rivers', {id: pid}, host);
         if (!host.isConnected || !r?.ok) return;
         const html = riversHtml(r, {person: r.person});
         if (!html) return;
@@ -166,7 +166,7 @@
     }
     async function fillRiverPlace(body, place, d) {
         body.innerHTML = wait(T('On cherche la rivière…'));
-        const r = await ask('mr_rivers', placeQuery(place));
+        const r = await ask('mr_rivers', placeQuery(place), body);
         if (!body.isConnected) return r;
         // les repères de la commune (données livrées) plutôt que ceux des 5 km
         const mixed = {...(r?.ok ? r : {places: [], gauges: []}), reperes: (d?.reperes || []).map(x => ({...x, in_life: false})), reperes_count: d?.reperes_count || 0, offline: !r?.ok || r.offline};
@@ -333,7 +333,7 @@
                 if (!host.firstElementChild?.innerHTML.trim()) host.innerHTML = emptyLine(T('Aucun ancien site ne va avec son métier près de ses lieux (il faut un métier et des lieux placés en France).'), '⛏️'); return r; }},
         {id: 'mr_riviere_personne', icon: '🌊', label: T('Sa rivière et ses crues'), group: 'La personne', needs: ['person'], online: true,
             run: async (ctx, host) => { const id = Number(ctx.person?.id || ctx.person?.person?.id || ctx.person) || 0; if (!id) { host.innerHTML = emptyLine(T('Choisis une personne.')); return null; }
-                const r = await ask('mr_rivers', {id}); host.innerHTML = (r?.ok ? riversHtml(r, {person: r.person}) : '') || emptyLine(T('Pas de rivière ni de repère de crue connus près de ses lieux.'), '🌊'); return r; }},
+                const r = await ask('mr_rivers', {id}, host); host.innerHTML = (r?.ok ? riversHtml(r, {person: r.person}) : '') || emptyLine(T('Pas de rivière ni de repère de crue connus près de ses lieux.'), '🌊'); return r; }},
         {id: 'mr_sites', icon: '🏭', label: T('Activités anciennes de la commune'), group: 'Le lieu', needs: ['place'], installed: () => true, run: (ctx, host) => runPlace('place_sites', ctx, host, T('Aucun ancien site industriel connu dans cette commune.'))},
         {id: 'mr_moulins', icon: '⚙️', label: T('Moulins et usines à eau de la commune'), group: 'Le lieu', needs: ['place'], installed: () => true, run: (ctx, host) => runPlace('place_mills', ctx, host, T('Aucun moulin connu du ROE ici.'))},
         {id: 'mr_riviere', icon: '🌊', label: T('La rivière du village et ses crues'), group: 'Le lieu', needs: ['place'], online: true, run: (ctx, host) => runPlace('place_river', ctx, host, T('Pas de rivière ni de repère de crue connus ici.'))},

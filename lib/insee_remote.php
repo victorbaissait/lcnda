@@ -161,7 +161,7 @@ function insee_remote_import(PDO $pdo, array $data): never
         @unlink($path); if ($csv !== '') { @unlink($csv); }
         if ($period['month'] || $period['quarter']) { return; }
         $done = $pdo->prepare('SELECT 1 FROM insee_deces_imports WHERE id > ? AND inserted_count > 0'); $done->execute([$before]);
-        if (!$done->fetchColumn()) { return; }
+        if (!$done->fetchColumn()) { return; } $done->closeCursor();
         // le fichier de l'année remplace ceux des mois et des trimestres de la même année
         foreach ($pdo->query('SELECT id, filename FROM insee_deces_imports WHERE id <= ' . $before)->fetchAll() as $old) {
             $p = insee_file_period(strtolower(explode(' / ', (string) $old['filename'])[0]));

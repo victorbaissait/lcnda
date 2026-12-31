@@ -491,7 +491,7 @@ function evp_gedcom_export_data(PDO $pdo, array $visible, array $hidden, array $
     }
     $hasRole = in_array('role', array_column($pdo->query('PRAGMA table_info(census_members)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
     $rows = $pdo->query('SELECT cr.id AS census_id,cr.year,cr.date_text,cr.status,cr.is_special,cr.address,cr.notes,cr.place_id,
-            pl.name AS place_name,pl.subdivision,pl.county,pl.state,pl.country,pl.latitude,pl.longitude,
+            pl.name AS place_name,pl.subdivision,pl.county,pl.state,pl.country,pl.admin4_code,pl.latitude,pl.longitude,
             cm.id AS member_id,cm.person_id,cm.first_name,cm.display_name,cm.age_text,cm.birth_place,cm.occupation,cm.employer,cm.nationality,cm.household_position,cm.personal_status,cm.is_primary' . ($hasRole ? ',cm.role' : ",'' AS role") . '
         FROM census_records cr JOIN census_members cm ON cm.census_id=cr.id LEFT JOIN places pl ON pl.id=cr.place_id
         WHERE cr.status=\'found\' ORDER BY cr.year,cr.id,cm.is_primary DESC,cm.id')->fetchAll(PDO::FETCH_ASSOC);

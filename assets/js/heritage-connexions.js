@@ -1541,7 +1541,7 @@
             } else {
                 const host = document.createElement('div'); host.className = 'cx-run-host';
                 out.innerHTML = ''; out.appendChild(host);
-                await Promise.race([d.run(ctx, host), new Promise(r => setTimeout(r, 20000))]);
+                await Promise.race([(window.LCNDA_FICHE_NET?.voulu || (f => f()))(() => d.run(ctx, host), host), new Promise(r => setTimeout(r, 20000))]);
                 const lines = linesOf(host), firstUrl = host.querySelector('a[href^="http"]')?.href || d.sourceUrl || '';
                 const label = `${T(d.label)}${placeLabel ? ` — ${placeLabel}` : ''}${ctx.year ? `, ${ctx.year}` : ''}`;
                 items = lines.map(l => ({kind: 'data', title: l.text.slice(0, 120), value: l.text.length > 120 ? l.text : '', data: l.links?.length ? {links: l.links} : null, origin: {label, url: l.url || firstUrl}}));

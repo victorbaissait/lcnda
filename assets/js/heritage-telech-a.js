@@ -115,9 +115,9 @@
 
     /* ─────────── le serveur (réponses gardées) ─────────── */
     const memo = new Map();
-    function ask(action, params) {
+    function ask(action, params, bloc) {
         const k = action + JSON.stringify(params);
-        if (!memo.has(k)) memo.set(k, A().api(action, params).catch(e => { memo.delete(k); return {ok: false, message: e.message}; }));
+        if (window.LCNDA_FICHE_NET?.encore(action, params, bloc) || !memo.has(k)) memo.set(k, A().api(action, params, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; }));
         return memo.get(k);
     }
 
@@ -186,7 +186,7 @@
         const out = [];
         if (opts.swipe !== false && on('avantapres')) out.push(swipeRow(ll, place.name, opts.pair || 'avion'));
         if (opts.land !== false && on('paysage')) {
-            const R = await ask('telech_a_clc', {lat: ll.lat, lon: ll.lon, name: place.name || '', ...(opts.pid ? {pid: opts.pid} : {}), ...(opts.cachedOnly ? {cached_only: 1} : {})});
+            const R = await ask('telech_a_clc', {lat: ll.lat, lon: ll.lon, name: place.name || '', ...(opts.pid ? {pid: opts.pid} : {}), ...(opts.cachedOnly ? {cached_only: 1} : {})}, opts.bloc);
             if (R?.private) return '';
             out.push(paysageHtml(R, place.name, opts));
         }
@@ -232,7 +232,7 @@
         const from = num(life.person?.birth) ?? (ys.length ? Math.min(...ys) : null), to = num(life.person?.death) ?? (ys.length ? Math.max(...ys) : null);
         const carrier = RE_CARRIER.test([...(life.jobs || []).map(j => j.name || j.title || j), life.person?.occupation || ''].join(' '));
         // la réponse du serveur dit si la fiche est confidentielle (ou la personne vivante) : rien ne part alors, pas même une tuile
-        const R = on('paysage') ? await ask('telech_a_clc', {lat: ll.lat, lon: ll.lon, name: home.name || '', pid: id}) : await ask('telech_a_clc', {lat: ll.lat, lon: ll.lon, pid: id, cached_only: 1});
+        const R = on('paysage') ? await ask('telech_a_clc', {lat: ll.lat, lon: ll.lon, name: home.name || '', pid: id}, host) : await ask('telech_a_clc', {lat: ll.lat, lon: ll.lon, pid: id, cached_only: 1});
         if (R?.private || !host.isConnected) { host.innerHTML = ''; return 0; }
         const pair = pairFor(from, to);
         const lead = pair === 'etatmajor' ? (life.person?.gender === 'female' ? T('{c} comme elle l’a connu : la carte d’État-major (vers 1850) sous le plan d’aujourd’hui, avec un rideau à faire glisser.', {c: esc(home.name)}) : T('{c} comme il l’a connu : la carte d’État-major (vers 1850) sous le plan d’aujourd’hui, avec un rideau à faire glisser.', {c: esc(home.name)}))
@@ -286,7 +286,7 @@
         {id: 'ta_avantapres', icon: '↔', label: T('Le village avant / après (1850, 1950, 1990, aujourd’hui)'), group: 'Le lieu', needs: ['place'], source: SRC_TXT.avantapres,
             run: async (ctx, host) => { const pl = ctxPlace(ctx), ll = llOf(pl); host.innerHTML = ll && inFrance(ll) ? swipeHtml(ll, pairFor(num(ctx?.year), num(ctx?.year))) : `<p class="muted">${esc(T('Seulement pour un lieu de France avec sa position.'))}</p>`; }},
         {id: 'ta_paysage', icon: '🌾', label: T('Ce qu’est devenue la terre autour (CORINE 1990 → 2018)'), group: 'Le lieu', needs: ['place'], source: SRC_TXT.paysage,
-            run: async (ctx, host) => { const pl = ctxPlace(ctx); const html = pl ? await placeHtml(pl, {swipe: false, pid: ctx?.person?.id}) : ''; host.innerHTML = html ? `<div class="hist-life ta-life">${html}</div>` : `<p class="muted">${esc(T('Rien à dire pour ce lieu (hors de France, sans position, ou pas de connexion).'))}</p>`; }});
+            run: async (ctx, host) => { const pl = ctxPlace(ctx); const html = pl ? await placeHtml(pl, {swipe: false, pid: ctx?.person?.id, bloc: host}) : ''; host.innerHTML = html ? `<div class="hist-life ta-life">${html}</div>` : `<p class="muted">${esc(T('Rien à dire pour ce lieu (hors de France, sans position, ou pas de connexion).'))}</p>`; }});
 
     /* ─────────── 📋 Listes : les lieux déjà regardés ─────────── */
     (ext.dataLists = ext.dataLists || []).push({id: 'ta_paysage', icon: '🌾', label: T('Le paysage autour des lieux déjà regardés (CORINE 1990 → 2018)'), group: 'Le lieu',

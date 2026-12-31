@@ -1222,13 +1222,10 @@
             lsSet('lcnda-vault-owner', f.owner.value);
             status.textContent = 'Chiffrement… (quelques secondes)';
             try {
-                const r = await fetch('api.php?action=vault_export', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': S().csrf}, body: JSON.stringify({owner: f.owner.value, cousin: f.cousin.value, password: f.password.value, csrf: S().csrf})});
-                if (!r.ok || (r.headers.get('Content-Type') || '').includes('json')) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Copie impossible'); }
-                const blob = await r.blob();
-                const name = (r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'copie-chiffree.lcnda-coffre';
-                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-                toast('Copie chiffrée créée : envoie-la à ton cousin.'); rerender();
-            } catch (error) { status.textContent = ''; toast(error.message, 'error'); }
+                const envoi = {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': S().csrf}, body: JSON.stringify({owner: f.owner.value, cousin: f.cousin.value, password: f.password.value, csrf: S().csrf})};
+                const d = await ext.exporte('api.php?action=vault_export', {envoi, nom: 'copie-chiffree.lcnda-coffre', dit: () => 'Copie chiffrée créée : envoie-la à ton cousin.'}); // 🔎 le diagnostic si elle rate (app-export-diagnostic.js)
+                if (d) rerender();
+            } catch (error) { status.textContent = ''; if (!error.vu) toast(error.message, 'error'); }
         });
         ws.querySelector('#h-vault-store').addEventListener('submit', async e => {
             e.preventDefault();
@@ -3828,6 +3825,9 @@
             ['Comment importer mon arbre d’un autre logiciel ?', 'Réglages → Import → « ⤒ Importer un arbre… » : fichier GEDCOM (aussi d’Ancestry, MyHeritage, Geneanet, FamilySearch), Gramps (.gramps ou .gpkg), Hérédis (.hmw), GedZip ou MacFamilyTree.'],
             ['Comment ajouter l’arbre d’un cousin à ma base ?', 'Réglages → Fusionner un arbre : son GEDCOM est comparé au tien, puis tu décides fiche par fiche.'],
             ['Où est l’export GEDCOM ?', 'Réglages → « Exporter (GEDCOM, PDF…) » → « Télécharger le GEDCOM ». Avant, tu choisis la version (7.0, ou 5.5.1 pour un logiciel plus ancien) et ce qui part : notes, médias, sources, personnes vivantes. Plus court : ⌘K (Ctrl K), puis tape « gedcom ». Dans l’app installée, il est aussi dans le menu « Fichier ».'],
+            ['Un export n’a pas marché : que faire ?', 'Une fenêtre s’ouvre et dit la raison : plus de place sur le disque, base occupée ou abîmée, une fiche qui bloque (et laquelle), enregistrement coupé… Elle montre ce que l’app a vérifié et ce que tu peux faire : réessayer, exporter les autres fiches, exporter sans les photos, ou prendre la copie de la base (.db). Ton carnet n’a pas bougé, et aucun fichier à moitié fait n’est gardé. « 📋 Copier le diagnostic » prépare un texte sans nom, sans date et sans lieu ; « 🐞 Signaler » le met dans ton message. Rien ne part tout seul.'],
+            ['Comment savoir si le fichier exporté est complet ?', 'Quand l’export est fini, un petit message dit que le fichier est prêt, avec le nombre de fiches et la taille. Clique sur « 🔎 Vérifier ce fichier » : l’app le rouvre, compte ce qu’il y a dedans et le compare avec ta base. Pour une image ou un PDF, elle regarde s’il s’ouvre et s’il n’est pas vide. S’il manque des photos, le message le dit : « Voir lesquelles » en donne la liste, avec la fiche à ouvrir.'],
+            ['Geneanet, Ancestry ou un autre logiciel refuse mon fichier : pourquoi ?', 'Réglages → « Exporter (GEDCOM, PDF…) » → « Un autre logiciel refuse mon fichier… ». Choisis ton dernier export ou un fichier de ton ordinateur, et dis qui le refuse. L’app lit le fichier ici, sans l’envoyer, et donne la raison la plus probable : GEDCOM 7.0 au lieu de 5.5.1, accents mal écrits, lignes trop longues, photos dans le paquet, fichier incomplet… Un bouton refait le fichier comme il faut.'],
             ['Comment réunir deux arbres, ou deux branches ?', 'Deux fichiers : Réglages → « Fusionner un arbre ». Le GEDCOM est comparé à ta base avant d’ajouter quoi que ce soit, et pour chaque fiche tu dis : la même personne, une nouvelle, ou à ignorer. Deux fiches de la même personne dans ta base : Réglages → « Fusion de doublons », avec « ↶ Annuler ». La page « Branches » donne seulement un nom et une couleur à une lignée.'],
             ['Mes notes importées montrent des codes bizarres, ou des mots collés : que faire ?', 'Ces codes viennent de l’autre logiciel, qui écrit ses notes comme une page web. À l’import, ils deviennent du texte simple, et les mots collés par un vieux logiciel retrouvent leur espace. Pour les notes déjà importées : Listes → Notes → « Remettre en texte simple », avec « ↶ Annuler ». Des mots déjà collés ne se réparent qu’en important de nouveau le fichier dans une base vide. Rien n’est perdu : la note de tout le fichier ou d’un dépôt d’archives se retrouve avec le filtre « Fichiers importés ».'],
             ['Comment faire un livre de famille en PDF ?', 'Réglages → Exporter (GEDCOM, PDF…) → Livre de famille : toute la base, ou les ancêtres et/ou les descendants d’une personne sur le nombre de générations voulu, avec l’arbre génération par génération, les biographies, les photos et la chronologie. « Ouvrir pour imprimer » puis « Imprimer / enregistrer en PDF ».'],
@@ -3839,7 +3839,7 @@
      * on ouvre la FAQ ou une bulle « En savoir plus (FAQ) → ». Chaque question y a un repère tiré de sa question française
      * (faqId) : les liens data-help-faq et UI.openFaq('…') qui citent la question française la retrouvent dans toutes les langues.
      * Une question ou une réponse pas encore traduite reste en français. */
-    const FAQ_I18N_V = 237; // monter avec VERSION de scripts/build-faq-i18n.js
+    const FAQ_I18N_V = 238; // monter avec VERSION de scripts/build-faq-i18n.js
     const faqI18n = () => window.LCNDA_I18N;
     const tt = (s, v) => (faqI18n() ? faqI18n().t(s, v) : s);
     const faqLang = () => faqI18n()?.lang || 'fr';

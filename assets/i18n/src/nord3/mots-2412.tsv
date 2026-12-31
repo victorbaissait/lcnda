@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ atelierul de machetare (Liste → 📐 Cărți de familie, sau „Exportă (GEDCOM, PDF…)” → Carte de familie)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Gândește-te la o copie în afara acestui calculator (disc extern, stick, iCloud, Dropbox): Setări → Exportă (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Prenumele tău (ex. Camille)
+Copier le diagnostic ¦ Copiază diagnosticul
+Ce que l’app a vérifié ¦ Ce a verificat aplicația
+Ce que tu peux faire ¦ Ce poți face
+Il n’y a plus assez de place sur ton disque. ¦ Nu mai este destul loc pe disc.
+Ta base est occupée. ¦ Baza ta este ocupată.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Un alt program o folosește: o sincronizare (OneDrive, Dropbox, iCloud) sau o altă fereastră a aplicației.
+Ta base est abîmée. ¦ Baza ta este deteriorată.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ O parte nu mai poate fi citită: ea trebuie reparată mai întâi.
+Ton carnet est protégé par un mot de passe. ¦ Genealogia ta este protejată cu o parolă.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ O copie fără parolă este refuzată intenționat: oricine ar putea să o deschidă.
+L’enregistrement a été coupé. ¦ Salvarea a fost întreruptă.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Fișierul nu este complet: nu-l folosi. Adesea e un stick sau un disc scos prea devreme, sau un disc plin.
+Le fichier n’est pas complet. ¦ Fișierul nu este complet.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Se oprește înainte de sfârșit: nu-l folosi.
+Le fichier est vide. ¦ Fișierul este gol.
+Rien n’a été écrit dedans. ¦ Nu s-a scris nimic în el.
+Ce n’est pas un vrai fichier. ¦ Nu este un fișier adevărat.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Conține un mesaj de eroare în locul datelor tale. Aplicația 0.12.0 și cele dinainte puteau face așa ceva.
+Le fichier ne s’ouvre pas. ¦ Fișierul nu se deschide.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Aplicația l-a creat, dar apoi nu a reușit să-l recitească.
+L’ordinateur n’a plus assez de mémoire. ¦ Calculatorul nu mai are destulă memorie.
+Ferme les autres programmes, puis réessaie. ¦ Închide celelalte programe, apoi încearcă din nou.
+L’export a pris trop de temps. ¦ Exportul a durat prea mult.
+L’app ne répond plus. ¦ Aplicația nu mai răspunde.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Închide-o și deschide-o din nou, apoi refă exportul.
+L’image est trop grande. ¦ Imaginea este prea mare.
+Une fiche ne peut pas être écrite dans le fichier. ¦ O fișă nu poate fi scrisă în fișier.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Aplicația a refăcut exportul de probă, fișă cu fișă, ca să afle care.
+L’app n’a pas trouvé la raison. ¦ Aplicația nu a găsit motivul.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Nu e vina ta: probabil este un defect al aplicației.
+L’export n’a pas pu se faire ¦ Exportul nu s-a putut face
+pas encore regardé ¦ încă neverificat
+{w} × {h} points ¦ {w} × {h} pixeli
+pas complet ¦ incomplet
+occupée ¦ ocupată
+{free} libres, il en faut {need} ¦ {free} liberi, este nevoie de {need}
+{free} libres ¦ {free} liberi
+{nom} bloque ¦ {nom} blochează exportul
+peut-être d’autres aussi ¦ poate și altele
+les autres passent ¦ celelalte trec
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Ia copia bazei (.db)
+↻ Réessayer maintenant ¦ ↻ Reîncearcă acum
+Faire la sauvegarde protégée ¦ Fă copia protejată
+Reprendre la dernière bonne copie ¦ Revino la ultima copie bună
+⤓ Exporter sans les photos ¦ ⤓ Exportă fără fotografii
+Choisir un autre disque… ¦ Alege alt disc…
+⤓ Exporter les autres fiches ¦ ⤓ Exportă celelalte fișe
+Signaler ce problème ¦ Semnalează această problemă
+Il en faut {need}, il en reste {free}. ¦ Este nevoie de {need}, mai rămân {free}.
+La dernière bonne copie date du {date}. ¦ Ultima copie bună este din {date}.
+Au plus : {w} × {h} points. ¦ Cel mult: {w} × {h} pixeli.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Alege o dimensiune mai mică sau un PDF pe mai multe pagini.
+En attendant, la copie de la base contient tout. ¦ Între timp, copia bazei conține totul.
+L’app cherche la raison… ¦ Aplicația caută motivul…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Reface exportul de probă cu o parte din fișe.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Genealogia ta nu s-a schimbat: nimic nu s-a pierdut.
+Aucun fichier à moitié fait n’a été gardé. ¦ Nu s-a păstrat niciun fișier făcut pe jumătate.
+Nouvel essai… ¦ O nouă încercare…
+L’app réessaie toute seule dans {n} s. ¦ Aplicația reîncearcă singură în {n} s.
+Fiche sans nom ¦ Fișă fără nume
+Il manque {quoi} dans ton fichier ¦ Din fișierul tău lipsesc: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Fișierul este bun și se deschide.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Dar aceste fotografii nu au putut fi puse în el: nu mai sunt în dosarul cu fotografii sau sunt goale.
+Lesquelles ¦ Care
+Photo sans titre ¦ Fotografie fără titlu
+L’image est vide (0 octet). ¦ Imaginea este goală (0 octeți).
+L’image n’est plus dans le dossier des photos. ¦ Imaginea nu mai este în dosarul cu fotografii.
+Aucune photo introuvable maintenant. ¦ Acum nu lipsește nicio fotografie.
+↻ Refaire l’export ¦ ↻ Refă exportul
+✓ Garder ce fichier ¦ ✓ Păstrează acest fișier
+Vérifier ce fichier ¦ Verifică acest fișier
+Le fichier est bon ¦ Fișierul este bun
+Le fichier n’est pas bon ¦ Fișierul nu este bun
+Il manque quelque chose dans le fichier. ¦ Lipsește ceva din fișier.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Numerele nu sunt la fel: uită-te la rândurile marcate cu ✗.
+Tout y est. ¦ Totul este acolo.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Aplicația a redeschis fișierul și a numărat ce este în el.
+Le fichier est complet. ¦ Fișierul este complet.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Aplicația l-a redeschis și l-a citit până la capăt.
+Il n’est pas vide. ¦ Nu este gol.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Aplicația nu știe să numere ce este în acest fel de fișier.
+Ce fichier est trop gros pour être relu ici. ¦ Acest fișier este prea mare ca să fie citit aici.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Ce lasă deoparte setările tale nu se numără.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Unele lucruri nu ajung niciodată într-un GEDCOM: detaliile sunt în raport.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Acest fișier nu este un arbore GEDCOM.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Programele și site-urile de genealogie citesc GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ Nu este nimeni în acest fișier.
+Regarde les cases cochées avant l’export. ¦ Uită-te la casetele bifate înainte de export.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Fișierul tău este un pachet: arborele și fotografiile împreună.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Multe programe și site-uri vor doar arborele (.ged).
+C’est sans doute la version. ¦ Probabil este versiunea.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Fișierul tău este un GEDCOM 7.0. Unele programe și site-uri citesc doar 5.5.1.
+Ce sont sans doute les accents. ¦ Probabil sunt accentele.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Nu sunt scrise în UTF-8, felul pe care îl citește toată lumea.
+Des lignes sont trop longues. ¦ Unele rânduri sunt prea lungi.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 acceptă cel mult 255 de caractere pe rând.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Fișierul tău conține lucruri pe care acest site nu le cunoaște.
+L’app sait faire un fichier préparé pour lui. ¦ Aplicația poate face un fișier pregătit pentru el.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Poate sunt rânduri pe care celălalt program nu le cunoaște.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Ele păstrează ce nu poate spune GEDCOM (etichete, animale…). Este permis, dar unele programe se opresc la ele.
+L’app n’a rien trouvé d’anormal. ¦ Aplicația nu a găsit nimic anormal.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Citește bine mesajul celuilalt program: adesea spune ce rând îl deranjează.
+Pourquoi mon fichier est refusé ailleurs ¦ De ce este refuzat fișierul meu în altă parte
+fichier déjà fait ¦ fișier deja făcut
+Quel fichier ? ¦ Care fișier?
+Mon dernier export : {nom} ¦ Ultimul meu export: {nom}
+Aucun pour l’instant ¦ Niciunul deocamdată
+Refusé par qui ? ¦ Refuzat de cine?
+Un autre logiciel ou site ¦ Alt program sau site
+complet, du début à la fin ¦ complet, de la început la sfârșit
+7.0 : trop récente pour certains ¦ 7.0: prea nouă pentru unele
+Les accents ¦ Accentele
+bien écrits (UTF-8) ¦ scrise corect (UTF-8)
+pas en UTF-8 ¦ nu sunt în UTF-8
+{n} dans le fichier ¦ {n} în fișier
+Les lignes trop longues ¦ Rândurile prea lungi
+Les lignes propres à un logiciel ¦ Rândurile proprii unui program
+Préparer pour Ancestry… ¦ Pregătește pentru Ancestry…
+Préparer pour Geneanet… ¦ Pregătește pentru Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Refă fișierul fără ele
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Refă fișierul în 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Fișier gata, dar din el lipsesc: {quoi}.
+Voir lesquelles ¦ Vezi care
+Fichier prêt, mais il a l’air incomplet. ¦ Fișier gata, dar pare incomplet.
+Fichier prêt : {quoi}. ¦ Fișier gata: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Alt program îmi refuză fișierul…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Datele proprii LCNDA au fost scoase (fișier cerut fără ele)
+Ce fichier n’est plus là : relance l’export. ¦ Acest fișier nu mai este aici: pornește din nou exportul.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Nu mai este destul loc pe disc: fișierul nu a putut fi scris în întregime.
+La version du fichier ¦ Versiunea fișierului

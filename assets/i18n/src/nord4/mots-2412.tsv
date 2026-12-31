@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ taittotyöpajan (Luettelot → 📐 Sukukirjat tai ”Vie (GEDCOM, PDF…)” → Sukukirja) ¦ az elrendező műhely (Listák → 📐 Családi könyvek, vagy „Exportálás (GEDCOM, PDF…)” → Családi könyv)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Muista tehdä kopio tämän tietokoneen ulkopuolelle (ulkoinen levy, muistitikku, iCloud, Dropbox): Asetukset → Vie (GEDCOM, PDF…). ¦ 🛟 Gondolj egy másolatra ezen a számítógépen kívül (külső lemez, pendrive, iCloud, Dropbox): Beállítások → Exportálás (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Etunimesi (esim. Camille) ¦ A keresztneved (pl. Camille)
+Copier le diagnostic ¦ Kopioi vianmääritys ¦ Diagnózis másolása
+Ce que l’app a vérifié ¦ Mitä sovellus tarkisti ¦ Amit az alkalmazás ellenőrzött
+Ce que tu peux faire ¦ Mitä voit tehdä ¦ Mit tehetsz
+Il n’y a plus assez de place sur ton disque. ¦ Levylläsi ei ole enää tarpeeksi tilaa. ¦ Nincs elég hely a lemezeden.
+Ta base est occupée. ¦ Tietokantasi on varattu. ¦ Az adatbázisod foglalt.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Toinen ohjelma käyttää sitä: synkronointi (OneDrive, Dropbox, iCloud) tai sovelluksen toinen ikkuna. ¦ Egy másik program használja: egy szinkronizálás (OneDrive, Dropbox, iCloud) vagy az alkalmazás másik ablaka.
+Ta base est abîmée. ¦ Tietokantasi on vioittunut. ¦ Az adatbázisod sérült.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Osaa ei voi enää lukea: se on korjattava ensin. ¦ Egy része már nem olvasható: először azt kell kijavítani.
+Ton carnet est protégé par un mot de passe. ¦ Sukututkimuksesi on suojattu salasanalla. ¦ A családfádat jelszó védi.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Kopio ilman salasanaa evätään tarkoituksella: kuka tahansa voisi avata sen. ¦ A jelszó nélküli másolat szándékosan tiltott: bárki megnyithatná.
+L’enregistrement a été coupé. ¦ Tallennus keskeytyi. ¦ A mentés megszakadt.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Tiedosto ei ole täydellinen: älä käytä sitä. Usein muistitikku tai levy on irrotettu liian aikaisin, tai levy on täynnä. ¦ A fájl nem teljes: ne használd. Gyakran egy túl korán kihúzott pendrive vagy lemez, vagy egy tele lemez az oka.
+Le fichier n’est pas complet. ¦ Tiedosto ei ole täydellinen. ¦ A fájl nem teljes.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Se loppuu kesken: älä käytä sitä. ¦ Vége előtt megszakad: ne használd.
+Le fichier est vide. ¦ Tiedosto on tyhjä. ¦ A fájl üres.
+Rien n’a été écrit dedans. ¦ Siihen ei kirjoitettu mitään. ¦ Semmi sem került bele.
+Ce n’est pas un vrai fichier. ¦ Tämä ei ole oikea tiedosto. ¦ Ez nem igazi fájl.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Siinä on virheilmoitus tietojesi sijasta. Sovellus 0.12.0 ja vanhemmat versiot saattoivat tehdä tällaisia. ¦ Az adataid helyett egy hibaüzenet van benne. A 0.12.0-s és a korábbi alkalmazás készíthetett ilyet.
+Le fichier ne s’ouvre pas. ¦ Tiedosto ei avaudu. ¦ A fájl nem nyílik meg.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Sovellus teki sen, mutta ei sitten pystynyt lukemaan sitä uudelleen. ¦ Az alkalmazás elkészítette, de aztán nem tudta visszaolvasni.
+L’ordinateur n’a plus assez de mémoire. ¦ Tietokoneen muisti loppui. ¦ A számítógépnek elfogyott a memóriája.
+Ferme les autres programmes, puis réessaie. ¦ Sulje muut ohjelmat ja yritä uudelleen. ¦ Zárd be a többi programot, majd próbáld újra.
+L’export a pris trop de temps. ¦ Vienti kesti liian kauan. ¦ Az exportálás túl sokáig tartott.
+L’app ne répond plus. ¦ Sovellus ei enää vastaa. ¦ Az alkalmazás nem válaszol.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Sulje se ja avaa se uudelleen, ja tee sitten vienti uudelleen. ¦ Zárd be, nyisd meg újra, majd ismételd meg az exportálást.
+L’image est trop grande. ¦ Kuva on liian suuri. ¦ A kép túl nagy.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Yhtä korttia ei voi kirjoittaa tiedostoon. ¦ Egy adatlap nem írható be a fájlba.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Sovellus teki viennin kokeeksi uudelleen kortti kortilta löytääkseen, mikä se on. ¦ Az alkalmazás próbaképpen adatlaponként megismételte az exportálást, hogy megtalálja, melyik az.
+L’app n’a pas trouvé la raison. ¦ Sovellus ei löytänyt syytä. ¦ Az alkalmazás nem találta meg az okot.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Se ei ole sinun vikasi: kyseessä on luultavasti sovelluksen virhe. ¦ Nem a te hibád: valószínűleg az alkalmazás hibája.
+L’export n’a pas pu se faire ¦ Vientiä ei voitu tehdä ¦ Az exportálás nem sikerült
+pas encore regardé ¦ ei vielä tarkistettu ¦ még nincs megnézve
+{w} × {h} points ¦ {w} × {h} pikseliä ¦ {w} × {h} képpont
+pas complet ¦ ei täydellinen ¦ nem teljes
+occupée ¦ varattu ¦ foglalt
+{free} libres, il en faut {need} ¦ vapaana {free}, tarvitaan {need} ¦ {free} szabad, {need} kell
+{free} libres ¦ vapaana {free} ¦ {free} szabad
+{nom} bloque ¦ {nom} estää viennin ¦ {nom} akadályozza az exportálást
+peut-être d’autres aussi ¦ ehkä muitakin ¦ talán mások is
+les autres passent ¦ muut menevät läpi ¦ a többi átmegy
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Ota tietokannan kopio (.db) ¦ ⤓ Az adatbázis másolatának letöltése (.db)
+↻ Réessayer maintenant ¦ ↻ Yritä uudelleen nyt ¦ ↻ Újra most
+Faire la sauvegarde protégée ¦ Tee suojattu varmuuskopio ¦ Védett biztonsági mentés készítése
+Reprendre la dernière bonne copie ¦ Palaa viimeiseen hyvään kopioon ¦ Vissza az utolsó jó másolathoz
+⤓ Exporter sans les photos ¦ ⤓ Vie ilman valokuvia ¦ ⤓ Exportálás a fotók nélkül
+Choisir un autre disque… ¦ Valitse toinen levy… ¦ Másik lemez választása…
+⤓ Exporter les autres fiches ¦ ⤓ Vie muut kortit ¦ ⤓ A többi adatlap exportálása
+Signaler ce problème ¦ Ilmoita tästä ongelmasta ¦ A probléma jelentése
+Il en faut {need}, il en reste {free}. ¦ Tarvitaan {need}, jäljellä on {free}. ¦ {need} kell, {free} maradt.
+La dernière bonne copie date du {date}. ¦ Viimeisen hyvän kopion päiväys: {date}. ¦ Az utolsó jó másolat dátuma: {date}.
+Au plus : {w} × {h} points. ¦ Enintään: {w} × {h} pikseliä. ¦ Legfeljebb: {w} × {h} képpont.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Valitse pienempi koko tai monisivuinen PDF. ¦ Válassz kisebb méretet vagy több oldalas PDF-et.
+En attendant, la copie de la base contient tout. ¦ Sillä välin tietokannan kopio sisältää kaiken. ¦ Addig is az adatbázis másolatában minden benne van.
+L’app cherche la raison… ¦ Sovellus etsii syytä… ¦ Az alkalmazás keresi az okot…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Se tekee viennin kokeeksi uudelleen osalla korteista. ¦ Próbaképpen megismétli az exportálást az adatlapok egy részével.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Sukututkimuksesi ei ole muuttunut: mitään ei ole kadonnut. ¦ A családfád nem változott: semmi sem veszett el.
+Aucun fichier à moitié fait n’a été gardé. ¦ Puolivalmista tiedostoa ei säilytetty. ¦ Félkész fájl nem maradt meg.
+Nouvel essai… ¦ Uusi yritys… ¦ Új próbálkozás…
+L’app réessaie toute seule dans {n} s. ¦ Sovellus yrittää itse uudelleen {n} s:n kuluttua. ¦ Az alkalmazás {n} mp múlva magától újrapróbálja.
+Fiche sans nom ¦ Kortti ilman nimeä ¦ Név nélküli adatlap
+Il manque {quoi} dans ton fichier ¦ Tiedostostasi puuttuu: {quoi} ¦ A fájlodból hiányzik: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Tiedosto on kunnossa ja avautuu. ¦ A fájl jó és megnyílik.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Näitä valokuvia ei kuitenkaan saatu mukaan: ne eivät ole enää kuvakansiossa tai ne ovat tyhjiä. ¦ De ezeket a fotókat nem lehetett beletenni: már nincsenek a fotók mappájában, vagy üresek.
+Lesquelles ¦ Mitkä ¦ Melyek
+Photo sans titre ¦ Nimetön valokuva ¦ Cím nélküli fotó
+L’image est vide (0 octet). ¦ Kuva on tyhjä (0 tavua). ¦ A kép üres (0 bájt).
+L’image n’est plus dans le dossier des photos. ¦ Kuva ei ole enää kuvakansiossa. ¦ A kép már nincs a fotók mappájában.
+Aucune photo introuvable maintenant. ¦ Nyt yhtään valokuvaa ei puutu. ¦ Most egyetlen fotó sem hiányzik.
+↻ Refaire l’export ¦ ↻ Tee vienti uudelleen ¦ ↻ Exportálás megismétlése
+✓ Garder ce fichier ¦ ✓ Pidä tämä tiedosto ¦ ✓ A fájl megtartása
+Vérifier ce fichier ¦ Tarkista tämä tiedosto ¦ A fájl ellenőrzése
+Le fichier est bon ¦ Tiedosto on kunnossa ¦ A fájl jó
+Le fichier n’est pas bon ¦ Tiedosto ei ole kunnossa ¦ A fájl nem jó
+Il manque quelque chose dans le fichier. ¦ Tiedostosta puuttuu jotain. ¦ Valami hiányzik a fájlból.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Luvut eivät täsmää: katso rivejä, joissa on ✗. ¦ A számok nem egyeznek: nézd meg a ✗ jelű sorokat.
+Tout y est. ¦ Kaikki on mukana. ¦ Minden megvan.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Sovellus avasi tiedoston uudelleen ja laski, mitä siinä on. ¦ Az alkalmazás újra megnyitotta a fájlt, és megszámolta, mi van benne.
+Le fichier est complet. ¦ Tiedosto on täydellinen. ¦ A fájl teljes.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Sovellus avasi sen uudelleen ja luki sen loppuun asti. ¦ Az alkalmazás újra megnyitotta, és a végéig elolvasta.
+Il n’est pas vide. ¦ Se ei ole tyhjä. ¦ Nem üres.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Sovellus ei osaa laskea, mitä tällaisessa tiedostossa on. ¦ Az alkalmazás nem tudja megszámolni, mi van az ilyen fájlban.
+Ce fichier est trop gros pour être relu ici. ¦ Tämä tiedosto on liian suuri luettavaksi täällä. ¦ Ez a fájl túl nagy ahhoz, hogy itt el lehessen olvasni.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Asetustesi pois jättämää ei lasketa. ¦ Amit a beállításaid kihagynak, az nincs beleszámolva.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Jotkin asiat eivät koskaan mene GEDCOM-tiedostoon: tarkemmat tiedot ovat raportissa. ¦ Néhány dolog soha nem kerül be a GEDCOM-ba: a részletek a jelentésben vannak.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Tämä tiedosto ei ole GEDCOM-puu. ¦ Ez a fájl nem GEDCOM-családfa.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Sukututkimusohjelmat ja -sivustot lukevat GEDCOM-tiedostoja (.ged). ¦ A családfakutató programok és oldalak a GEDCOM-ot (.ged) olvassák.
+Il n’y a personne dans ce fichier. ¦ Tässä tiedostossa ei ole ketään. ¦ Ebben a fájlban nincs senki.
+Regarde les cases cochées avant l’export. ¦ Katso ennen vientiä valittuja ruutuja. ¦ Nézd meg az exportálás előtt bejelölt négyzeteket.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Tiedostosi on paketti: puu ja valokuvat yhdessä. ¦ A fájlod egy csomag: a családfa és a fotók együtt.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Monet ohjelmat ja sivustot haluavat pelkän puun (.ged). ¦ Sok program és oldal csak a családfát kéri (.ged).
+C’est sans doute la version. ¦ Syy on luultavasti versio. ¦ Valószínűleg a verzió az oka.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Tiedostosi on GEDCOM 7.0. Jotkin ohjelmat ja sivustot lukevat vain versiota 5.5.1. ¦ A fájlod GEDCOM 7.0. Néhány program és oldal csak az 5.5.1-et olvassa.
+Ce sont sans doute les accents. ¦ Syy on luultavasti tarkkeelliset kirjaimet. ¦ Valószínűleg az ékezetek az oka.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Niitä ei ole kirjoitettu UTF-8-muodossa, jota kaikki lukevat. ¦ Nem UTF-8-ban vannak írva, ahogy mindenki olvassa.
+Des lignes sont trop longues. ¦ Jotkin rivit ovat liian pitkiä. ¦ Néhány sor túl hosszú.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 sallii enintään 255 merkkiä riviä kohti. ¦ A GEDCOM 5.5.1 soronként legfeljebb 255 karaktert enged.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Tiedostossasi on asioita, joita tämä sivusto ei tunne. ¦ A fájlodban olyan dolgok vannak, amelyeket ez az oldal nem ismer.
+L’app sait faire un fichier préparé pour lui. ¦ Sovellus osaa tehdä sitä varten valmistellun tiedoston. ¦ Az alkalmazás tud hozzá előkészített fájlt készíteni.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Ehkä kyse on riveistä, joita toinen ohjelma ei tunne. ¦ Talán olyan sorok ezek, amelyeket a másik program nem ismer.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Ne säilyttävät sen, mitä GEDCOM ei osaa ilmaista (tunnisteet, eläimet…). Se on sallittua, mutta jotkin ohjelmat pysähtyvät niihin. ¦ Azt őrzik meg, amit a GEDCOM nem tud kifejezni (címkék, állatok…). Ez megengedett, de néhány program megakad rajtuk.
+L’app n’a rien trouvé d’anormal. ¦ Sovellus ei löytänyt mitään poikkeavaa. ¦ Az alkalmazás semmi rendelleneset nem talált.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Lue toisen ohjelman viesti tarkasti: siinä kerrotaan usein, mikä rivi häiritsee. ¦ Olvasd el jól a másik program üzenetét: gyakran megmondja, melyik sor zavarja.
+Pourquoi mon fichier est refusé ailleurs ¦ Miksi tiedostoni ei kelpaa muualla ¦ Miért utasítják el máshol a fájlomat
+fichier déjà fait ¦ jo tehty tiedosto ¦ már elkészült fájl
+Quel fichier ? ¦ Mikä tiedosto? ¦ Melyik fájl?
+Mon dernier export : {nom} ¦ Viimeisin vientini: {nom} ¦ Az utolsó exportom: {nom}
+Aucun pour l’instant ¦ Ei vielä mitään ¦ Egyelőre nincs
+Refusé par qui ? ¦ Kuka sen hylkäsi? ¦ Ki utasította el?
+Un autre logiciel ou site ¦ Toinen ohjelma tai sivusto ¦ Másik program vagy oldal
+complet, du début à la fin ¦ täydellinen, alusta loppuun ¦ teljes, elejétől a végéig
+7.0 : trop récente pour certains ¦ 7.0: joillekin liian uusi ¦ 7.0: némelyiknek túl új
+Les accents ¦ Tarkkeelliset kirjaimet ¦ Az ékezetek
+bien écrits (UTF-8) ¦ oikein kirjoitettu (UTF-8) ¦ helyesen írva (UTF-8)
+pas en UTF-8 ¦ ei UTF-8-muodossa ¦ nem UTF-8
+{n} dans le fichier ¦ {n} tiedostossa ¦ {n} a fájlban
+Les lignes trop longues ¦ Liian pitkät rivit ¦ A túl hosszú sorok
+Les lignes propres à un logiciel ¦ Yhden ohjelman omat rivit ¦ Egyetlen program saját sorai
+Préparer pour Ancestry… ¦ Valmistele Ancestrya varten… ¦ Előkészítés az Ancestry számára…
+Préparer pour Geneanet… ¦ Valmistele Geneanetia varten… ¦ Előkészítés a Geneanet számára…
+⤓ Refaire le fichier sans elles ¦ ⤓ Tee tiedosto uudelleen ilman niitä ¦ ⤓ A fájl újrakészítése nélkülük
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Tee tiedosto uudelleen versiona 5.5.1 ¦ ⤓ A fájl újrakészítése 5.5.1-ben
+Fichier prêt, mais il manque {quoi} dedans. ¦ Tiedosto on valmis, mutta siitä puuttuu: {quoi}. ¦ A fájl kész, de hiányzik belőle: {quoi}.
+Voir lesquelles ¦ Näytä mitkä ¦ Melyek hiányoznak
+Fichier prêt, mais il a l’air incomplet. ¦ Tiedosto on valmis, mutta se näyttää vajaalta. ¦ A fájl kész, de hiányosnak tűnik.
+Fichier prêt : {quoi}. ¦ Tiedosto on valmis: {quoi}. ¦ A fájl kész: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Toinen ohjelma ei hyväksy tiedostoani… ¦ Egy másik program elutasítja a fájlomat…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ LCNDA:n omat tiedot poistettu (tiedosto pyydettiin ilman niitä) ¦ Az LCNDA saját adatai eltávolítva (a fájlt ezek nélkül kérted)
+Ce fichier n’est plus là : relance l’export. ¦ Tätä tiedostoa ei ole enää täällä: käynnistä vienti uudelleen. ¦ Ez a fájl már nincs itt: indítsd újra az exportálást.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Levyllä ei ole enää tarpeeksi tilaa: tiedostoa ei voitu kirjoittaa kokonaan. ¦ Nincs elég hely a lemezen: a fájlt nem lehetett teljesen kiírni.
+La version du fichier ¦ Tiedoston versio ¦ A fájl verziója

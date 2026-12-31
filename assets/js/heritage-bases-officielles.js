@@ -70,7 +70,8 @@
     }
     async function loadInfo(force = false) {
         if (DL.online !== undefined && !force) return DL.online;
-        try { const r = await api('bo_dl_info'); DL.online = r.packs || {}; DL.err = r.error || ''; } catch (x) { DL.online = {}; DL.err = x.message; }
+        try { const r = await api('bo_dl_info'); DL.online = r.packs || {}; DL.err = r.error || ''; }
+        catch (x) { if (x.needNet) return {}; DL.online = {}; DL.err = x.message; } // demandé par une fiche, sans clic : rien n'est parti, rien n'est retenu
         for (const k of KINDS) { const id = dlSaved(k); if (id && !DL.run[k] && !DL.paused[k]) { try { const r = await api('bo_dl_resume', {id}); if (r.exists) DL.paused[k] = {id, received: r.received, size: r.size}; else dlForget(k); } catch (_) {} } }
         return DL.online;
     }
@@ -166,7 +167,7 @@
         const pid = Number(host.dataset.boPerson), locked = host.dataset.boLocked === '1';
         let d; try { d = await personData(pid); } catch (_) { host.hidden = true; return; }
         if (!host.isConnected) return;
-        if (Object.values(d.bases || {}).some(b => !b.installed && b.could) && DL.online === undefined) { loadInfo().then(() => { if (host.isConnected) fillPerson(host); }); }
+        // la taille à télécharger vient d'Internet : la fiche ne la demande pas (rien ne part tout seul), la page de réglage, si
         const html = blockHtml(d, locked, host.dataset.boOnly || '');
         host.innerHTML = html; host.hidden = !html;
         const c = cardOf(host); if (c) c.hidden = !html;

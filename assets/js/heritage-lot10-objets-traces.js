@@ -186,7 +186,7 @@
         return data.inst;
     }
     const memo = new Map();
-    const ask = (action, q) => { const k = `${action}|${JSON.stringify(q)}`; if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); };
+    const ask = (action, q, bloc) => { const k = `${action}|${JSON.stringify(q)}`; if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); };
 
     const SRC = {
         palissy: () => `${link('https://pop.culture.gouv.fr/', 'POP — base Palissy')} (${esc(T('Ministère de la Culture, Licence Ouverte Etalab 2.0'))})`,
@@ -283,11 +283,11 @@
             : T('Le nom {n} est écrit sur {c} de {e} ({p}) : un parent ?', {n: `<b>${esc(P.last)}</b>`, c: when, e: esc(h.b.edifice || T('l’église')), p: esc(h.commune)});
         return row('🔔', `${lead} ${srcLink(h.b.url)}`, SRC.palissy(), more(`<ul class="hist-ul l10o-ul">${hits.map(x => bellLi(x.b, false)).join('')}</ul>${hyp(h.n.era === false ? T('Attention : la cloche date d’une autre époque que celle qu’on connaît de sa vie — sans doute un homonyme ou un ancêtre du même nom.') : T('Parrain, marraine, curé, maire… : vérifie le texte, un homonyme est possible.'))}`, hits.length));
     }
-    async function plaquesForPerson(life, places, pid) {
+    async function plaquesForPerson(life, places, pid, host) {
         const P = life.person, hits = [];
         for (const pl of places) {
             if (!pl.id) continue;
-            const res = await ask('l10o_plaques', {id: pl.id, pid});
+            const res = await ask('l10o_plaques', {id: pl.id, pid}, host);
             if (!res?.ok) continue;
             for (const x of res.items || []) { const n = (x.names || []).find(y => y.id === P.id); if (n) hits.push({x, n, place: res.place?.name || pl.name}); }
         }
@@ -297,9 +297,9 @@
             : T('Le nom {n} est sur une plaque à {p} : « {t} ».', {n: `<b>${esc(P.last)}</b>`, p: esc(h.place), t: esc(h.x.name || h.x.insc.slice(0, 80))});
         return row('🪧', `${lead} ${srcLink(h.x.url)}`, SRC.osm(), more(`<ul class="hist-ul l10o-ul">${hits.map(z => plaqueLi({...z.x, names: []})).join('')}</ul>${hyp(T('Un homonyme est possible : vérifie le texte et les dates.'))}`, hits.length));
     }
-    async function herbsForPerson(life, home, pid) {
+    async function herbsForPerson(life, home, pid, host) {
         const span = lifeSpan(life); if (!home?.id || span.from === null) return '';
-        const res = await ask('l10o_herbier', {id: home.id, pid, from: Math.max(1700, span.from), to: Math.min(2025, span.to ?? span.from + 80)});
+        const res = await ask('l10o_herbier', {id: home.id, pid, from: Math.max(1700, span.from), to: Math.min(2025, span.to ?? span.from + 80)}, host);
         const list = herbsInLife(res?.items, span); if (!list.length) return '';
         const f = list[0], age = span.birth !== null ? f.year - span.birth : null;
         const lead = T('Un botaniste est passé à {p} en {y}{a} : {w} y a cueilli {s}.', {p: esc(res.place?.name || home.name), y: String(f.year), a: age !== null && age >= 0 ? T(' ({e} avait {n} ans)', {e: he(life.person), n: String(age)}) : '', w: esc(f.who || T('un botaniste')), s: `<i>${esc(f.sci)}</i>`});
@@ -352,8 +352,8 @@
         const D = want.includes('contes') ? await load('folklore').catch(() => null) : null;
         const jobs = {
             cloches: () => (priv ? '' : bellsForPerson(life, places, id)),
-            plaques: () => (priv ? '' : plaquesForPerson(life, places, id)),
-            herbier: () => (priv ? '' : herbsForPerson(life, places[0], id)),
+            plaques: () => (priv ? '' : plaquesForPerson(life, places, id, host)),
+            herbier: () => (priv ? '' : herbsForPerson(life, places[0], id, host)),
             contes: () => contesForPerson(D, life, places),
             couvents: () => conventsForPerson(life),
             pelerinages: () => pilgrimagesForPerson(life, places),
@@ -389,8 +389,8 @@
         if (!q.id && !q.insee && !q.name && !ll) return '';
         if (kind === 'cloches') return q.id || q.insee ? bellsPlaceHtml(await ask('l10o_cloches', q)) : '';
         if (kind === 'musee') return museeHtml(await ask('l10o_musee', q));
-        if (kind === 'herbier') { const y = opts.years; return herbierPlaceHtml(await ask('l10o_herbier', {...q, from: y?.from ? Math.max(1700, y.from - 20) : 1750, to: y?.to ? Math.min(2025, y.to + 10) : 1950})); }
-        if (kind === 'plaques') return plaquesPlaceHtml(await ask('l10o_plaques', q));
+        if (kind === 'herbier') { const y = opts.years; return herbierPlaceHtml(await ask('l10o_herbier', {...q, from: y?.from ? Math.max(1700, y.from - 20) : 1750, to: y?.to ? Math.min(2025, y.to + 10) : 1950}, opts.bloc)); }
+        if (kind === 'plaques') return plaquesPlaceHtml(await ask('l10o_plaques', q, opts.bloc));
         if (kind === 'contes') return ll ? contesPlaceHtml(await load('folklore').catch(() => null), {...ll, name: place.name}) : '';
         if (kind === 'pelerinages') {
             if (!ll) return ''; const D = await load('pelerinages').catch(() => null); if (!D) return '';
@@ -478,7 +478,7 @@
         const pl = placeOfCtx(ctx.place); if (!pl) { host.innerHTML = emptyLine(T('Choisis un lieu.'), '📍'); return null; }
         // « 🔎 Ce qui le concerne » lance les sources de lieu en fond pour la fiche ouverte : rien en ligne pour une fiche vivante ou confidentielle
         if (ONLINE.includes(kind) && viewing?.priv && host.closest?.('.ts-parking')) { host.innerHTML = ''; return false; }
-        const html = await placePart(kind, pl, {});
+        const html = await placePart(kind, pl, {bloc: host});
         host.innerHTML = html ? `<div class="hist-life l10o-life">${html}</div>` : '';
         return !!html;
     }

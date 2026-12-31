@@ -419,7 +419,7 @@ function cx_inv_receive(PDO $pdo, array $d): array
     $itemId = safe_int($d['item_id'] ?? 0);
     if ($itemId) { $s = $pdo->prepare('SELECT id FROM investigation_items WHERE id=? AND investigation_id=?'); $s->execute([$itemId, $inv]); if (!$s->fetchColumn()) { throw new LcndaBadInput('Piste introuvable dans cette enquête.'); } }
     $folderId = safe_int($d['folder_id'] ?? 0); // 📁 un dossier de l'enquête (pièces / médias) : de CETTE enquête seulement
-    if ($folderId) { $s = $pdo->prepare('SELECT id FROM investigation_media_folders WHERE id=? AND investigation_id=?'); $s->execute([$folderId, $inv]); if (!$s->fetchColumn()) { throw new LcndaBadInput('Dossier introuvable dans cette enquête.'); } }
+    if ($folderId) { $s = $pdo->prepare('SELECT id FROM investigation_media_folders WHERE id=? AND investigation_id=?'); $s->execute([$folderId, $inv]); if (!$s->fetchColumn()) { throw new LcndaBadInput('Dossier introuvable dans cette enquête.'); } $s->closeCursor(); }
     $items = array_values(array_filter(array_slice(is_array($d['items'] ?? null) ? $d['items'] : [], 0, 500), 'is_array'));
     if (!$items) { throw new LcndaBadInput('Rien à ranger.'); }
     $mode = ($d['mode'] ?? '') === 'each' ? 'each' : 'one';

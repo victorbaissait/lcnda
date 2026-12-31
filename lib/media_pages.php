@@ -100,7 +100,7 @@ function media_pages_save(PDO $pdo, array $data): array
         $id = safe_int(is_array($p) ? ($p['media_id'] ?? 0) : $p);
         if ($id <= 0 || isset($seen[$id])) { continue; }
         $exists->execute([$id]);
-        if (!$exists->fetchColumn()) { throw new RuntimeException('Une des pages n’est plus dans les médias : rien n’a été changé.'); }
+        if (!$exists->fetchColumn()) { throw new RuntimeException('Une des pages n’est plus dans les médias : rien n’a été changé.'); } $exists->closeCursor();
         $other = media_page_set_of($pdo, $id);
         if ($other && $other !== $set) {
             throw new LcndaBadInput('Une de ces pages est déjà dans un autre document : retire-la d’abord de celui-ci (une page n’appartient qu’à un seul ensemble).');

@@ -103,7 +103,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     const browser = await chromium.launch();
     const errs = [];
     try {
-        const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
+        const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage(), tailles = []; p.on('request', q => { if (/action=bo_dl_info/.test(q.url())) tailles.push(q.url()); });
         await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 30000});
@@ -131,7 +131,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await openPerson(1);
             await p.waitForSelector('#workspace .bo-person [data-bo-offer="mpf"]', {timeout: 20000});
             assert.ok(await p.$('#workspace .bo-person [data-bo-offer="leonore"]'));
-            await p.waitForFunction(() => /Installer la base Morts pour la France \(\d/.test(document.querySelector('[data-bo-offer="mpf"]').textContent), null, {timeout: 20000});
+            assert.match(await p.textContent('[data-bo-offer="mpf"]'), /Installer la base Morts pour la France\s/); assert.ok(!tailles.length, 'la fiche ne demande pas la taille (elle vient d’Internet)');
+            // la page de réglage, elle, la demande ; ensuite la fiche la montre
+            await settings(); await p.waitForSelector('.bo-set [data-bo-install="mpf"]', {timeout: 20000}); assert.ok(tailles.length); await openPerson(1);
+            await p.waitForFunction(() => /Installer la base Morts pour la France \(\d/.test(document.querySelector('#workspace .bo-person [data-bo-offer="mpf"]')?.textContent), null, {timeout: 20000});
             await p.click('[data-bo-dismiss="leonore"]'); await p.waitForFunction(() => !document.querySelector('#workspace .bo-person [data-bo-offer="leonore"]'), null, {timeout: 10000}).catch(() => {});
             assert.ok(!(await p.$('#workspace .bo-person [data-bo-offer="leonore"]')), 'plus proposée');
             assert.deepStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-bases-officielles'))), {dismiss: {leonore: true}});

@@ -193,7 +193,7 @@ echo json_encode(compact('other', 'vu', 'sent1', 'steal', 'gone', 'sent2', 'back
     await t('6 ✉ côté envoyeur : « Déjà envoyé » avec « lu le … » / « retiré » dans ⇪ Partager (app-paniers.js) ; i18n', () => {
         const js = read('assets/js/app-paniers.js');
         assert.match(js, /post\('pn_share_sent', \{basket_id: b\.id\}\)/);
-        assert.match(js, /T\('lu le \{d\}', \{d: x\.read\}\)/);
+        assert.match(js, /T\('lu le \{d\}', \{d: [^}]*jourIci\(x\.read\)/); // la date se lit dans la langue de l'écran
         // le ?v= de index.php monte à chaque changement du fichier : au moins celui qui a apporté « Déjà envoyé » (6)
         const v = Number((read('index.php').match(/app-paniers\.js\?v=(\d+)"/) || [])[1]); assert.ok(v >= 6, `app-paniers.js?v=${v}`);
     });

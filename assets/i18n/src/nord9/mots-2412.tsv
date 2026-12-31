@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ d'Layout-Atelier (Listen → 📐 Familljebicher, oder „Exportéieren (GEDCOM, PDF…)“ → Familljebuch)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Denk un eng Kopie ausserhalb vun dësem Computer (extern Disk, USB-Stick, iCloud, Dropbox): Astellungen → Exportéieren (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Däi Virnumm (z. B. Camille)
+Copier le diagnostic ¦ Diagnos kopéieren
+Ce que l’app a vérifié ¦ Wat d’App gepréift huet
+Ce que tu peux faire ¦ Wat s du maache kanns
+Il n’y a plus assez de place sur ton disque. ¦ Et ass net méi genuch Plaz op dengem Disk.
+Ta base est occupée. ¦ Deng Datebank ass beschäftegt.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ En anere Programm benotzt se: eng Synchroniséierung (OneDrive, Dropbox, iCloud) oder eng aner Fënster vun der App.
+Ta base est abîmée. ¦ Deng Datebank ass beschiedegt.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ En Deel léisst sech net méi liesen: deen muss als éischt gefléckt ginn.
+Ton carnet est protégé par un mot de passe. ¦ Deng Genealogie ass mat engem Passwuert geschützt.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Eng Kopie ouni Passwuert gëtt extra refuséiert: jidderee kéint se opmaachen.
+L’enregistrement a été coupé. ¦ D’Späichere gouf ënnerbrach.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ De Fichier ass net komplett: benotz en net. Dacks ass et e Stick oder en Disk, deen ze fréi erausgeholl gouf, oder e vollen Disk.
+Le fichier n’est pas complet. ¦ De Fichier ass net komplett.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ En hält virum Schluss op: benotz en net.
+Le fichier est vide. ¦ De Fichier ass eidel.
+Rien n’a été écrit dedans. ¦ Et gouf näischt dra geschriwwen.
+Ce n’est pas un vrai fichier. ¦ Dat ass kee richtege Fichier.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Amplaz vun dengen Donnéeë steet eng Fehlermeldung dran. D’App 0.12.0 an déi virdru konnte sou eppes maachen.
+Le fichier ne s’ouvre pas. ¦ De Fichier geet net op.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ D’App huet e gemaach, konnt en awer duerno net méi liesen.
+L’ordinateur n’a plus assez de mémoire. ¦ De Computer huet net méi genuch Späicher.
+Ferme les autres programmes, puis réessaie. ¦ Maach déi aner Programmer zou a probéier et nach eng Kéier.
+L’export a pris trop de temps. ¦ Den Export huet ze laang gedauert.
+L’app ne répond plus. ¦ D’App äntwert net méi.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Maach se zou an nees op, a maach dann den Export nei.
+L’image est trop grande. ¦ D’Bild ass ze grouss.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Eng Fiche kann net an de Fichier geschriwwe ginn.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ D’App huet den Export fir ze probéieren nei gemaach, Fiche fir Fiche, fir erauszefannen wéi eng.
+L’app n’a pas trouvé la raison. ¦ D’App huet de Grond net fonnt.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Et ass net deng Schold: et ass wahrscheinlech e Feeler vun der App.
+L’export n’a pas pu se faire ¦ Den Export war net méiglech
+pas encore regardé ¦ nach net gekuckt
+{w} × {h} points ¦ {w} × {h} Pixel
+pas complet ¦ net komplett
+occupée ¦ beschäftegt
+{free} libres, il en faut {need} ¦ {free} fräi, {need} néideg
+{free} libres ¦ {free} fräi
+{nom} bloque ¦ {nom} blockéiert den Export
+peut-être d’autres aussi ¦ vläicht nach anerer
+les autres passent ¦ déi aner ginn duerch
+⤓ Prendre la copie de la base (.db) ¦ ⤓ D’Kopie vun der Datebank huelen (.db)
+↻ Réessayer maintenant ¦ ↻ Elo nach eng Kéier probéieren
+Faire la sauvegarde protégée ¦ Déi geschützte Backup maachen
+Reprendre la dernière bonne copie ¦ Zréck op déi lescht gutt Kopie
+⤓ Exporter sans les photos ¦ ⤓ Ouni d’Fotoen exportéieren
+Choisir un autre disque… ¦ En aneren Disk wielen…
+⤓ Exporter les autres fiches ¦ ⤓ Déi aner Fichen exportéieren
+Signaler ce problème ¦ Dëse Problem mellen
+Il en faut {need}, il en reste {free}. ¦ Et brauch een {need}, et bleiwen {free}.
+La dernière bonne copie date du {date}. ¦ Déi lescht gutt Kopie ass vum {date}.
+Au plus : {w} × {h} points. ¦ Héchstens: {w} × {h} Pixel.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Huel eng méi kleng Gréisst oder e PDF op méi Säiten.
+En attendant, la copie de la base contient tout. ¦ An der Tëschenzäit steet alles an der Kopie vun der Datebank.
+L’app cherche la raison… ¦ D’App sicht de Grond…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Si mécht den Export fir ze probéieren nei, mat engem Deel vun de Fichen.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Deng Genealogie huet sech net geännert: näischt ass verluer.
+Aucun fichier à moitié fait n’a été gardé. ¦ Kee hallef fäerdege Fichier gouf gehalen.
+Nouvel essai… ¦ Neie Versuch…
+L’app réessaie toute seule dans {n} s. ¦ D’App probéiert et an {n} s vun eleng nach eng Kéier.
+Fiche sans nom ¦ Fiche ouni Numm
+Il manque {quoi} dans ton fichier ¦ An dengem Fichier feelt: {quoi}
+Le fichier est bon et il s’ouvre. ¦ De Fichier ass gutt a geet op.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Mee dës Fotoe konnten net dragesat ginn: si sinn net méi am Fotosdossier, oder si sinn eidel.
+Lesquelles ¦ Wéi eng
+Photo sans titre ¦ Foto ouni Titel
+L’image est vide (0 octet). ¦ D’Bild ass eidel (0 Byte).
+L’image n’est plus dans le dossier des photos. ¦ D’Bild ass net méi am Fotosdossier.
+Aucune photo introuvable maintenant. ¦ Elo feelt keng Foto.
+↻ Refaire l’export ¦ ↻ Den Export nei maachen
+✓ Garder ce fichier ¦ ✓ Dëse Fichier halen
+Vérifier ce fichier ¦ Dëse Fichier préiwen
+Le fichier est bon ¦ De Fichier ass gutt
+Le fichier n’est pas bon ¦ De Fichier ass net gutt
+Il manque quelque chose dans le fichier. ¦ Et feelt eppes am Fichier.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ D’Zuele sinn net d’selwecht: kuck d’Zeile mat ✗.
+Tout y est. ¦ Alles ass do.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ D’App huet de Fichier nees opgemaach a gezielt, wat dran ass.
+Le fichier est complet. ¦ De Fichier ass komplett.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ D’App huet en nees opgemaach a bis zum Schluss gelies.
+Il n’est pas vide. ¦ En ass net eidel.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ D’App kann net zielen, wat an där Zort Fichier ass.
+Ce fichier est trop gros pour être relu ici. ¦ Dëse Fichier ass ze grouss, fir hei gelies ze ginn.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Wat deng Astellungen ewechloossen, gëtt net gezielt.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Verschidde Saache kommen ni an e GEDCOM: den Detail steet am Rapport.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Dëse Fichier ass kee GEDCOM-Bam.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Genealogieprogrammer a -Säite liesen de GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ An dësem Fichier ass keen.
+Regarde les cases cochées avant l’export. ¦ Kuck d’Këschten, déi virum Export ugekräizt waren.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Däi Fichier ass e Pak: de Bam an d’Fotoen zesummen.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Vill Programmer a Säite wëllen nëmmen de Bam (.ged).
+C’est sans doute la version. ¦ Et läit wahrscheinlech un der Versioun.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Däi Fichier ass e GEDCOM 7.0. Verschidde Programmer a Säite liesen nëmmen 5.5.1.
+Ce sont sans doute les accents. ¦ Et läit wahrscheinlech un den Akzenter.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Si sinn net an UTF-8 geschriwwen, der Aart, déi jidderee liest.
+Des lignes sont trop longues. ¦ Verschidden Zeile sinn ze laang.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 erlaabt héchstens 255 Zeeche pro Zeil.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ An dengem Fichier si Saachen, déi dës Säit net kennt.
+L’app sait faire un fichier préparé pour lui. ¦ D’App kann e Fichier maachen, deen dofir virbereet ass.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Vläicht sinn et Zeilen, déi deen anere Programm net kennt.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Si halen dat, wat de GEDCOM net ka soen (Etiketten, Déieren…). Dat ass erlaabt, mee verschidde Programmer bleiwen drun hänken.
+L’app n’a rien trouvé d’anormal. ¦ D’App huet näischt Anormales fonnt.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Lies de Message vun deem anere Programm gutt: dacks seet en, wéi eng Zeil stéiert.
+Pourquoi mon fichier est refusé ailleurs ¦ Firwat mäi Fichier soss anzwousch refuséiert gëtt
+fichier déjà fait ¦ scho gemaachte Fichier
+Quel fichier ? ¦ Wéi ee Fichier?
+Mon dernier export : {nom} ¦ Mäi leschten Export: {nom}
+Aucun pour l’instant ¦ Fir de Moment keen
+Refusé par qui ? ¦ Vu wiem refuséiert?
+Un autre logiciel ou site ¦ En anere Programm oder eng aner Säit
+complet, du début à la fin ¦ komplett, vum Ufank bis zum Schluss
+7.0 : trop récente pour certains ¦ 7.0: fir verschiddener ze nei
+Les accents ¦ D’Akzenter
+bien écrits (UTF-8) ¦ richteg geschriwwen (UTF-8)
+pas en UTF-8 ¦ net an UTF-8
+{n} dans le fichier ¦ {n} am Fichier
+Les lignes trop longues ¦ Ze laang Zeilen
+Les lignes propres à un logiciel ¦ Zeilen, déi nëmmen ee Programm kennt
+Préparer pour Ancestry… ¦ Fir Ancestry virbereeden…
+Préparer pour Geneanet… ¦ Fir Geneanet virbereeden…
+⤓ Refaire le fichier sans elles ¦ ⤓ De Fichier ouni si nei maachen
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ De Fichier an 5.5.1 nei maachen
+Fichier prêt, mais il manque {quoi} dedans. ¦ Fichier fäerdeg, mee dra feelt: {quoi}.
+Voir lesquelles ¦ Kucken, wéi eng
+Fichier prêt, mais il a l’air incomplet. ¦ Fichier fäerdeg, mee e gesäit net komplett aus.
+Fichier prêt : {quoi}. ¦ Fichier fäerdeg: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ En anere Programm refuséiert mäi Fichier…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ LCNDA-eegen Donnéeën ewechgeholl (Fichier ouni si gefrot)
+Ce fichier n’est plus là : relance l’export. ¦ Dëse Fichier ass net méi do: start den Export nei.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Net méi genuch Plaz um Disk: de Fichier konnt net ganz geschriwwe ginn.
+La version du fichier ¦ D’Versioun vum Fichier

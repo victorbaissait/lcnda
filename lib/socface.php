@@ -329,7 +329,7 @@ function socface_undo(PDO $pdo, array $data): array
 {
     socface_schema($pdo);
     $batch = safe_text($data['batch'] ?? '');
-    $s = $pdo->prepare("SELECT * FROM socface_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch();
+    $s = $pdo->prepare("SELECT * FROM socface_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(); $s->closeCursor();
     if (!$row) { throw new RuntimeException('Cet import est déjà annulé, ou introuvable.'); }
     $ids = json_decode((string) $row['ids'], true) ?: [];
     $own = !$pdo->inTransaction();

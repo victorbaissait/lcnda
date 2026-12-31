@@ -530,7 +530,7 @@ function cplus_keep_undo(PDO $pdo, array $d): array
     cplus_schema($pdo);
     $batch = safe_text($d['batch'] ?? '');
     if (!preg_match('/^cplus-[0-9a-f]{12}$/', $batch)) { throw new LcndaBadInput('Ajout inconnu.'); }
-    $s = $pdo->prepare("SELECT * FROM cplus_keeps WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $r = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT * FROM cplus_keeps WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$r) { throw new RuntimeException(i18n_t('Déjà annulé, ou introuvable.')); }
     require_once __DIR__ . '/media_sert_ailleurs.php'; // servie ailleurs depuis (fiche, portrait, album…) : elle reste
     if ((int) $pdo->query('SELECT COUNT(*) FROM media_links WHERE media_id=' . (int) $r['media_id'])->fetchColumn() > 1 || media_sert_ailleurs($pdo, [(int) $r['media_id']], ['media_links'])) { throw new LcndaBadInput(i18n_t('Cette image est déjà utilisée ailleurs : elle reste dans les Documents.')); }

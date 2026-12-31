@@ -66,11 +66,10 @@
     const F = (label, html, note = '') => `<label class="sw5-f"><span>${esc(i18n(label))}</span>${html}${note ? `<small class="sw5-note">${esc(i18n(note))}</small>` : ''}</label>`;
     const CB = (name, label, on) => `<label class="checkbox-line"><input type="checkbox" name="${name}"${on ? ' checked' : ''}> ${esc(i18n(label))}</label>`;
 
-    async function postRaw(body) {
-        const r = await fetch(new URL('api.php?action=website_v5a', location.href), {method: 'POST', credentials: 'same-origin',
+    function envoiDe(body) { // le site familial se demande par un envoi : il peut contenir le mot de passe du verrou
+        return {method: 'POST',
             headers: {'Accept': 'application/json, application/zip', 'Content-Type': 'application/json', 'X-CSRF-Token': A().state.csrf, ...(typeof root.LCNDA_GENEALOGY === 'string' ? {'X-Genealogy': root.LCNDA_GENEALOGY} : {})},
-            body: JSON.stringify({...body, csrf: A().state.csrf})});
-        return r;
+            body: JSON.stringify({...body, csrf: A().state.csrf})};
     }
     function summaryHtml(s) {
         const v = s?.v5a || {}; const li = [];
@@ -160,13 +159,12 @@
                     if (lock && pw !== f.elements.pw2.value) return UI().fail?.(f.elements.pw2, i18n('⛔ Les deux mots de passe ne sont pas les mêmes.'));
                     if (!await ready()) return; out.textContent = i18n('Je fabrique le site…');
                     try {
-                        const r = await postRaw({id: ed.id, mode: 'zip', ...(lock ? {password: pw} : {}), ...(v.qr ? {qr_rows: qrRows(v.url) || []} : {})});
-                        if (!r.ok || !/zip/.test(r.headers.get('content-type') || '')) { const j = await r.json().catch(() => ({})); throw new Error(j.error || i18n('Le site n’a pas pu être fabriqué.')); }
-                        const blob = await r.blob(), name = (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'site-familial.zip';
-                        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+                        const envoi = envoiDe({id: ed.id, mode: 'zip', ...(lock ? {password: pw} : {}), ...(v.qr ? {qr_rows: qrRows(v.url) || []} : {})});
+                        const d = await ext.exporte('api.php?action=website_v5a', {envoi, cle: ed.id, nom: 'site-familial.zip', dit: x => i18n('Site familial fabriqué : {name}', {name: x.nom})}); // 🔎 relu avant d'être donné, et le diagnostic s'il rate
+                        if (!d) return; const name = d.nom;
                         f.elements.pw.value = ''; f.elements.pw2.value = ''; savePref({lastZip: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)});
-                        out.textContent = i18n('Site prêt : {name}. Décompresse-le et ouvre index.html ; c’est toi qui le mets en ligne, si tu le veux.', {name}); toast(i18n('Site familial fabriqué : {name}', {name}), 'success');
-                    } catch (e) { out.textContent = e.message; toast(e.message, 'error'); } });
+                        out.textContent = i18n('Site prêt : {name}. Décompresse-le et ouvre index.html ; c’est toi qui le mets en ligne, si tu le veux.', {name});
+                    } catch (e) { out.textContent = e.message; if (!e.vu) toast(e.message, 'error'); } });
                 if (P.lastSec) d.querySelector(`.sw5-sec:nth-of-type(${Number(P.lastSec) || 1})`)?.scrollIntoView({block: 'nearest'});
                 d.addEventListener('focusin', e => { const sec = e.target.closest('.sw5-sec'); if (sec) savePref({lastSec: [...d.querySelectorAll('.sw5-sec')].indexOf(sec) + 1}); });
             },

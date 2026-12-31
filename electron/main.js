@@ -334,6 +334,23 @@ function createWindow() {
     if (quitting || !server || details.reason === 'clean-exit' || reloads++ >= 2 || !win || win.isDestroyed()) return;
     win.webContents.reload();
   });
+  // 🔎 Un fichier demandé au serveur et qui rate ne laisse jamais une fenêtre blanche, ni un texte d'erreur, à la place de l'application :
+  // elle revient, et la page refait l'export avec son diagnostic (assets/js/app-export-diagnostic.js)
+  let missed = '';
+  const comeBack = (url) => {
+    if (quitting || !server || !win || win.isDestroyed() || !sameOrigin(url, server.origin)) return;
+    const u = new URL(url);
+    if (!/\/api\.php$/.test(u.pathname)) return;
+    appLog('la fenêtre montrait une réponse du serveur : retour à l’application');
+    missed = u.search || '?';
+    win.loadURL(server.origin + '/index.php').catch(() => {});
+  };
+  win.webContents.on('did-finish-load', () => { // (cette réponse finit aussi de se charger : on attend la vraie page)
+    if (!missed || !win || win.isDestroyed() || /\/api\.php\?/.test(win.webContents.getURL())) return;
+    const search = missed; missed = ''; sendToPage('export-failed:' + search);
+  });
+  win.webContents.on('did-navigate', (_event, url) => comeBack(url));
+  win.webContents.on('did-fail-load', (_event, code, _text, url, isMainFrame) => { if (isMainFrame && code !== -3) comeBack(url); });
   // Si PHP est prêt avant que cette page ait fini de s'afficher, l'application la remplace aussitôt : ce
   // chargement interrompu (code -3, ERR_ABORTED) est normal, on ne le signale pas comme une erreur.
   win.loadFile(path.join(__dirname, 'loading.html')).then(() => setLoadingStatus('Démarrage en cours…')).catch(() => {});
@@ -1164,6 +1181,16 @@ async function boot() {
   webSession.setPermissionCheckHandler(() => false);
   session.defaultSession.on('will-download', (event, item) => {
     item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
+    // 🔎 l'enregistrement s'arrête en route (clé retirée, disque plein) : la page le dit, sinon le fichier incomplet a l'air bon.
+    // Chromium réessaie d'abord tout seul : on attend qu'il ait renoncé, puis ce qui a été écrit est retiré.
+    const name = item.getFilename(); let told = false;
+    const cut = () => {
+      try { if (told || item.getState() !== 'interrupted') return; } catch { return; } // fini entre-temps
+      told = true; appLog('enregistrement coupé en route'); sendToPage('download-cut:' + name);
+      try { item.cancel(); } catch { /* déjà parti */ }
+    };
+    item.on('updated', (_event, state) => { if (state === 'interrupted') setTimeout(cut, 3000); });
+    item.once('done', (_event, state) => { if (state === 'interrupted') cut(); });
   });
   app.on('web-contents-created', (_event, contents) => {
     lockNavigation(contents, server.origin);

@@ -252,7 +252,7 @@ function so3_undo(PDO $pdo, array $data): array
     so3_ready($pdo);
     $batch = so_text($data['batch'] ?? '', 40);
     if (!preg_match('/^so3-[0-9a-f]{12}$/', $batch)) { throw new LcndaBadInput('Import inconnu.'); }
-    $s = $pdo->prepare("SELECT person_id, before_json FROM so_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT person_id, before_json FROM so_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException('Cet import est déjà annulé, ou introuvable.'); }
     $r = so_undo($pdo, ['batch' => $batch]);
     $before = json_decode((string) $row['before_json'], true) ?: [];

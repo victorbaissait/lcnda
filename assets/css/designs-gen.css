@@ -13078,6 +13078,23 @@
 :root[data-lc-density] .ba-set .ba-base{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ba-set .ba-base{padding:calc(10px * var(--lc-sp)) 0}
 :root[data-lc-density] .ba-base-acts{gap:calc(6px * var(--lc-sp))}
+/* export-diagnostic.css */
+:root[data-lc-density] .exd{gap:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .exd{padding:calc(14px * var(--lc-sp)) 0 calc(12px * var(--lc-sp))}
+:root[data-lc-density] .exd .ui-notice{padding:calc(11px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .exd-v li{gap:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .exd-v li{padding:calc(8px * var(--lc-sp)) 0}
+:root[data-lc-density] .exd-ph li{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .exd-ph li{padding:calc(10px * var(--lc-sp)) 0}
+:root .exd-ph i:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .exd-act{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .exd-tab th,:root[data-lc-density] .exd-tab td{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(8px * var(--lc-sp)) 0}
+:root[data-lc-density] .exd-lig{gap:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .exd-lig label{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .exd [data-exd-r]{gap:calc(14px * var(--lc-sp))}
+@media (max-width: 620px){
+  :root[data-lc-density] .exd-tab th,:root[data-lc-density] .exd-tab td{padding-right:calc(6px * var(--lc-sp))}
+}
 /* commune-culture.css */
 :root .cc-work:is([data-lc-r], [data-lc-r] *), :root .cc-dish:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* chateaux-territoires.css */

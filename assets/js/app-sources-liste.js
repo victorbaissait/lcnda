@@ -117,7 +117,7 @@
             !kiosk() && {icon: '✎', label: T('Modifier'), run: () => { view.source = r.id; reload(); }},
             !kiosk() && group.length > 1 && {icon: '⇄', label: T('Fusionner avec ses doublons'), help: T('{n} sources se ressemblent', {n: group.length}), run: () => mergeDialog(group, r.id)},
             {icon: '❝', label: T('Copier la citation'), help: T('Le style classique, à la française'), run: async () => { const d = await get('source', {id: r.id}); copy(d.ee?.first || d.styles?.items?.fr?.note || r.title); }},
-            {icon: '⤓', label: T('Exporter (RIS, BibTeX)'), run: () => { location.href = 'api.php?action=sources_export&format=ris'; }},
+            {icon: '⤓', label: T('Exporter (RIS, BibTeX)'), run: () => { window.LCNDA_EXT.exporteLance('api.php?action=sources_export&format=ris'); }},
             '-',
             !kiosk() && {icon: '🗑', label: T('Supprimer'), danger: true, help: T('« ↶ Annuler » la remet'), run: () => deleteSources([r.id])},
         ], {title: `« ${String(r.title).slice(0, 50)} »`});

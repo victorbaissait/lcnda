@@ -567,7 +567,8 @@ function fc_guest_main(): never
             require_once __DIR__ . '/famille_commente.php';
             if (!$a) {
                 $s = $pdo->prepare('SELECT a.login FROM fc_devices d JOIN fc_accounts a ON a.id=d.account_id AND a.removed_ts=0 WHERE d.device_id=?'); $s->execute([$dev['id']]);
-                fc_json($base + ['login_hint' => (string) ($s->fetchColumn() ?: '')]);
+                $login = (string) ($s->fetchColumn() ?: ''); $s->closeCursor();
+                fc_json($base + ['login_hint' => $login]);
             }
             $start = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
             $home = fc_mode($pdo, $a, $start) === 'full' ? $start : ((int) $a['scope_person'] > 0 && fc_mode($pdo, $a, (int) $a['scope_person']) === 'full' ? (int) $a['scope_person'] : 0);
@@ -1372,6 +1373,7 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
         json_response(['error' => $e->getMessage()], 422);
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
+        if ($action === 'fc_publish_export') { throw $e; } // un fichier à donner : api.php dit la raison (occupée, abîmée, disque plein)
         json_response(['error' => function_exists('readable_error_message') ? readable_error_message($e) : $e->getMessage()], 422);
     }
 }

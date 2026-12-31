@@ -1719,7 +1719,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const writing = !!(options.method && options.method !== 'GET'), lcWrite = writing && action !== 'save_settings';
         if (writing) SUBMIT_GUARD.inflight++;
         if (lcWrite) SUBMIT_GUARD.writes++;
-        const ficheNet = !writing && !options.lcExplicit && window.LCNDA_FICHE_NET?.local(action); // 🔌 la fiche s’ouvre : rien ne part tout seul (app-fiche-lazy.js)
+        const ficheNet = !writing && !options.lcExplicit && window.LCNDA_FICHE_NET?.local(action, options.bloc); // 🔌 la fiche s’ouvre : rien ne part tout seul (app-fiche-lazy.js)
         if (ficheNet) init.headers['X-LCNDA-Local'] = '1';
         let response;
         // réseau coupé, serveur arrêté : un message clair en français (au lieu de « Failed to fetch »)
@@ -1749,8 +1749,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // une autre généalogie a été ouverte dans une autre fenêtre : on le dit une fois, avec « ↻ Recharger »
         if (response.status === 423 && data.open_lock) window.dispatchEvent(new CustomEvent('lcnda:open-lock', {detail: data})); // 🔒 base ouverte sur un autre ordinateur (heritage-sauvegarde.js)
         if (response.status === 409 && data.genealogy_changed && !api.genealogyWarned) { api.genealogyWarned = true; toast(data.error, 'error', {duration: 60000, action: {label: '↻ Recharger', run: () => location.reload()}}); }
-        if (ficheNet && data?._need_net && !data.cached && !data.stale) { const later = window.LCNDA_FICHE_NET.wait(action, () => api(action, params, options)); if (later) return later; } // 🔌 le bloc propose son bouton
-        if (!response.ok || data.error) { if (writing) SUBMIT_GUARD.failSeq++; const e = new Error(data.error || `Erreur ${response.status}`); e.status = response.status; e.lcWrite = lcWrite; e.conflict = response.status === 409 || !!data.conflict; e.stale = !!data.conflict; e.at = data.at || ''; if (!writing) SUBMIT_GUARD.readError = e; throw e; }
+        if (ficheNet && data?._need_net && !data.cached && !data.stale) { const later = window.LCNDA_FICHE_NET.wait(action, () => api(action, params, {...options, lcExplicit: true}), params, options.bloc); if (later) return later; } // 🔌 le bloc propose son bouton
+        if (!response.ok || data.error) { if (writing) SUBMIT_GUARD.failSeq++; const e = new Error(data.error || `Erreur ${response.status}`); e.status = response.status; e.needNet = !!data._need_net; e.lcWrite = lcWrite; e.conflict = response.status === 409 || !!data.conflict; e.stale = !!data.conflict; e.at = data.at || ''; if (!writing) SUBMIT_GUARD.readError = e; throw e; }
         // Après une modification, le nombre de personnes affiché est recompté (création, suppression, fusion,
         // ajout d'un parent… : il n'était calculé qu'à l'ouverture de l'application).
         if (writing) { SUBMIT_GUARD.okSeq++; versionRenommee(data.result || data); }
@@ -7230,6 +7230,7 @@ ${exportPrivacySectionHtml(privacy)}
     <div class="page-actions" style="grid-column:1/-1"><button class="button" type="submit">Télécharger le GEDCOM</button></div>
   </form>
   <p class="muted" style="margin-top:.5rem;font-size:.85em">GEDCOM 5.5.1 est une version ancienne. Préférer GEDCOM 7.0 lorsque le logiciel destinataire le permet.</p>
+  <div class="page-actions"><button class="button secondary" type="button" data-exd-ailleurs>${i18n('Un autre logiciel refuse mon fichier…')}</button></div>
 </section>
 
 ${(window.LCNDA_EXT?.exportPanels||[]).map(fn=>{try{return fn();}catch(error){console.error(error);return '';}}).join('')}
@@ -7295,10 +7296,12 @@ ${backupSectionHtml()}
         window.LCNDA_EXT?.carnetsSecours?.place($('#workspace')); // 🔒 carnets confidentiels : s'ouvriront-ils ailleurs ? (app-carnets-vie.js)
         $('#protected-backup-form')?.addEventListener('submit',event=>{const form=event.currentTarget;
             if(form.elements.password.value!==form.elements.password_confirm.value){event.preventDefault();toast('Les deux mots de passe ne sont pas identiques.','error');return;}
-            form.elements.csrf.value=state.csrf;toast('Préparation de la sauvegarde protégée… (le téléchargement va commencer)');
+            form.elements.csrf.value=state.csrf;
+            if(window.LCNDA_EXT?.exporteLance){event.preventDefault();const body=new FormData(form);body.set('prepare','1');window.LCNDA_EXT.exporteLance(exportUrl('export_full_backup'),{envoi:{method:'POST',body}});}
+            else toast('Préparation de la sauvegarde protégée… (le téléchargement va commencer)');
             setTimeout(()=>{form.elements.password.value='';form.elements.password_confirm.value='';},500);});
         $('#protected-backup-frame')?.addEventListener('load',event=>{try{const text=event.currentTarget.contentDocument?.body?.innerText||'';if(text.trim().startsWith('{')){const data=JSON.parse(text);if(data.error)toast(data.error,'error');}}catch(_){}});
-        $('#export-privacy-form')?.addEventListener('change',event=>{const form=event.currentTarget;saveExportPrivacySettings({enabled:form.elements.enabled.checked,deathCutoffYear:String(form.elements.deathCutoffYear.value||'').trim()});renderExportTools();});$('#gedcom-export-form')?.addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;location.assign(exportUrl('export_gedcom',{gedcom_version:form.elements.gedcom_version.value,include_living:form.elements.include_living.checked?'1':'0',include_media:form.elements.include_media.checked?'1':'0',include_notes:form.elements.include_notes.checked?'1':'0',include_transcriptions:form.elements.include_transcriptions?.checked===false?'0':'1',vendor_raw:form.elements.vendor_raw?.checked===false?'0':'1',include_sources:form.elements.include_sources.checked?'1':'0',share:form.elements.share.checked?'1':'0',rel_skip:form.elements.share.checked&&form.dataset.relSkip==='1'?'1':'0',health:form.elements.include_health?.checked&&!form.querySelector('[data-sante-export]')?.hidden?'1':'0',...(form._critParams?.()||{})}));});$('#gedcom-export-form [name=share]')?.addEventListener('change',event=>{const living=event.currentTarget.form.elements.include_living;living.disabled=event.currentTarget.checked;if(event.currentTarget.checked)living.checked=true;});bindAutoBackupControls();(window.LCNDA_EXT?.afterExport||[]).forEach(fn=>{try{fn();}catch(error){console.error(error);}});}
+        $('#export-privacy-form')?.addEventListener('change',event=>{const form=event.currentTarget;saveExportPrivacySettings({enabled:form.elements.enabled.checked,deathCutoffYear:String(form.elements.deathCutoffYear.value||'').trim()});renderExportTools();});$('#gedcom-export-form')?.addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;const donne=window.LCNDA_EXT?.exporteLance||(u=>location.assign(u));donne(exportUrl('export_gedcom',{gedcom_version:form.elements.gedcom_version.value,include_living:form.elements.include_living.checked?'1':'0',include_media:form.elements.include_media.checked?'1':'0',include_notes:form.elements.include_notes.checked?'1':'0',include_transcriptions:form.elements.include_transcriptions?.checked===false?'0':'1',vendor_raw:form.elements.vendor_raw?.checked===false?'0':'1',...(form.dataset.sansExt?{ext_tags:'0'}:{}),include_sources:form.elements.include_sources.checked?'1':'0',share:form.elements.share.checked?'1':'0',rel_skip:form.elements.share.checked&&form.dataset.relSkip==='1'?'1':'0',health:form.elements.include_health?.checked&&!form.querySelector('[data-sante-export]')?.hidden?'1':'0',...(form._critParams?.()||{})}));});$('#gedcom-export-form [name=share]')?.addEventListener('change',event=>{const living=event.currentTarget.form.elements.include_living;living.disabled=event.currentTarget.checked;if(event.currentTarget.checked)living.checked=true;});bindAutoBackupControls();(window.LCNDA_EXT?.afterExport||[]).forEach(fn=>{try{fn();}catch(error){console.error(error);}});}
     function readAutoBackupForm(){
         const form=$('#auto-backup-form');
         const data=formObject(form);

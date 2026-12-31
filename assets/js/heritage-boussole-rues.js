@@ -305,7 +305,7 @@
     /* ─────────── 🗞️ ce jour-là ─────────── */
     const memo = new Map();
     window.addEventListener('lcnda:data-changed', () => memo.clear()); // une fiche modifiée (date, lieu, lien…) : ses blocs sont redemandés, pas repris de la mémoire
-    function ask(action, q) { const k = action + JSON.stringify(q); if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
+    function ask(action, q, bloc) { const k = action + JSON.stringify(q); if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
     const EV_LEAD = {BIRT: 'Le jour de sa naissance ({d})', CHR: 'Le jour de son baptême ({d})', BAPM: 'Le jour de son baptême ({d})', MARR: 'Le jour de son mariage ({d})', DEAT: 'Le jour de son décès ({d})', BURI: 'Le jour de son inhumation ({d})'};
     const itemText = it => `${it.t}${it.subs?.length ? ` ${it.subs.slice(0, 3).join(' ; ')}` : ''}`.replace(/\s+/g, ' ').trim();
     const cutText = (s, n = 260) => (s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s);
@@ -414,7 +414,7 @@
             let dates = []; try { dates = JSON.parse(jb.dataset.brDates || '[]'); } catch (_) {}
             const parts = []; let off = false;
             for (const [date, tag] of dates) {
-                const d = await ask('br_day', {date});
+                const d = await ask('br_day', {date}, host);
                 if (d?.offline) { off = true; continue; }
                 const h = dayHtml(d, T(EV_LEAD[tag] || 'Le {d}', {d: dayLabel(date)}));
                 if (h) parts.push({h, d});
@@ -603,7 +603,7 @@
     }
     async function showDay(date, host) {
         host.innerHTML = wait(T('On lit Wikipédia…'));
-        const r = await ask('br_day', {date});
+        const r = await ask('br_day', {date}, host);
         if (!host.isConnected) return r;
         if (r?.offline) { host.innerHTML = offline(T('les événements de ce jour-là')); return r; }
         const h = dayHtml(r);

@@ -447,10 +447,10 @@
         return row('🌍', lead, `${link('https://www.geonames.org/', 'GeoNames')} (CC BY 4.0)`, more(`<ul class="hist-ul">${li}</ul><small class="muted hist-hyp">${esc(T('Même nom exact, dans un autre pays. Des émigrants ont parfois donné à leur nouveau village le nom de celui qu’ils avaient quitté.'))}</small>`, r.items.length > 1 ? r.items.length : null));
     }
     const mapCache = new Map();
-    async function mapsHtml(place, {fresh = false} = {}) {
+    async function mapsHtml(place, {fresh = false, bloc} = {}) {
         const q = {place_id: place.id || '', name: placeName(place), lat: place.lat ?? place.latitude ?? '', lon: place.lon ?? place.longitude ?? '', insee: place.insee || '', country: place.country || '', ...(fresh ? {fresh: 1} : {})};
         const k = JSON.stringify(q);
-        if (!mapCache.has(k) || fresh) mapCache.set(k, api('l8a_maps', q).catch(e => ({ok: false, message: e.message})));
+        if (window.LCNDA_FICHE_NET?.encore('l8a_maps', q, bloc) || !mapCache.has(k) || fresh) mapCache.set(k, api('l8a_maps', q, {bloc}).catch(e => ({ok: false, message: e.message})));
         const r = await mapCache.get(k);
         if (!r?.ok) return r?.offline ? row('🗺️', esc(T('Les vieux plans viennent de Wikimedia Commons : il faut Internet.')), '', `<button type="button" class="button small secondary" data-l8a-maps-retry>${esc(T('↻ Réessayer'))}</button>`) : '';
         if (!r.items?.length) return '';
@@ -619,7 +619,7 @@
     }
     async function runPlace(kind, ctx, host) {
         const pl = placeOfCtx(ctx.place); if (!pl) { host.innerHTML = emptyLine(T('Choisis un lieu.'), '📍'); return null; }
-        const html = await placePart(kind, pl);
+        const html = await placePart(kind, pl, {bloc: host});
         host.innerHTML = html ? `<div class="hist-life l8a-life">${html}</div>` : '';
         return !!html;
     }

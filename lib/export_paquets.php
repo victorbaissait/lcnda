@@ -13,24 +13,24 @@ declare(strict_types=1);
 
 const PAQUET_MAX_BYTES = 4 * 1073741824; // 4 Go de médias au plus dans un paquet
 
-/** Les fichiers des médias à mettre dans le paquet : [[nom dans le paquet, chemin], …], taille totale, manquants. */
+/** Les fichiers des médias (id => ligne) à mettre dans le paquet : [[nom dans le paquet, chemin], …], taille totale, nombre d'absents ou vides, leurs id. */
 function paquet_media_files(array $media): array
 {
     $root = realpath(MEDIA_DIR);
-    $files = []; $bytes = 0; $missing = 0; $seen = [];
-    foreach ($media as $m) {
+    $files = []; $bytes = 0; $missing = []; $seen = [];
+    foreach ($media as $id => $m) {
         $fn = trim((string) ($m['filename'] ?? ''));
         if ($fn === '' || preg_match('#^https?://#i', $fn)) { continue; }
         $base = basename(str_replace('\\', '/', $fn));
         if (isset($seen[$base])) { continue; }
         $path = $root ? realpath(MEDIA_DIR . '/' . $base) : false;
-        if (!$root || !$path || !str_starts_with($path, $root . DIRECTORY_SEPARATOR) || !is_file($path) || is_link(MEDIA_DIR . '/' . $base)) { $missing++; continue; }
+        if (!$root || !$path || !str_starts_with($path, $root . DIRECTORY_SEPARATOR) || !is_file($path) || is_link(MEDIA_DIR . '/' . $base) || (int) filesize($path) === 0) { $missing[] = (int) $id; continue; } // absent, ou vide (0 octet)
         $seen[$base] = true;
         $size = (int) filesize($path);
         $files[] = ['media/' . ($m['nom_parti'] ?? $base), $path, $size];
         $bytes += $size;
     }
-    return [$files, $bytes, $missing];
+    return [$files, $bytes, count($missing), $missing];
 }
 
 /** Un en-tête tar (ustar) ; un nom trop long passe par un en-tête GNU « L » (lu aussi par l'import des .gpkg). */
@@ -58,9 +58,29 @@ function paquet_tar_add($gz, string $name, ?string $path, ?string $data = null):
     if ($pad) { gzwrite($gz, str_repeat("\0", $pad)); }
 }
 
+/** Le paquet relu avant d'être donné : combien de personnes dans son fichier principal (vide : il ne s'ouvre pas) */
+function paquet_lu(string $path, string $kind): array
+{
+    if ($kind === 'gedzip') {
+        $z = new ZipArchive(); if ($z->open($path, ZipArchive::RDONLY) !== true) { return []; }
+        $h = $z->getStream('gedcom.ged'); if (!$h) { return []; }
+        $n = 0; $last = '';
+        while (($l = fgets($h)) !== false) { if (str_starts_with($l, '0 @') && str_ends_with(rtrim($l), ' INDI')) { $n++; } $last = $l; }
+        return str_starts_with($last, '0 TRLR') ? ['persons' => $n] : [];
+    }
+    // .gpkg : le premier fichier du tar est « data.gramps », lui-même compressé
+    $gz = @gzopen($path, 'rb'); if (!$gz) { return []; }
+    $head = (string) gzread($gz, 512); $size = (int) octdec(trim(substr($head, 124, 12), " \0")); $xml = '';
+    while (strlen($xml) < $size && !gzeof($gz)) { $part = (string) gzread($gz, min(1048576, $size - strlen($xml))); if ($part === '') { break; } $xml .= $part; }
+    gzclose($gz);
+    $xml = strlen($xml) === $size ? @gzdecode($xml) : false;
+    return is_string($xml) && str_contains(substr($xml, -40), '</database>') ? ['persons' => substr_count($xml, '<person ')] : [];
+}
+
 /** GET action=export_plus&format=gedzip|gpkg (&estimate=1 : seulement la taille, en JSON). */
 function export_paquet(PDO $pdo, string $kind): never
 {
+    require_once __DIR__ . '/export_diag.php'; // 🔎 si ça rate : pourquoi ; &prepare=1 : préparé d'abord, envoyé ensuite
     if (function_exists('memory_at_least')) { memory_at_least(1024); }
     $estimate = ($_GET['estimate'] ?? '') === '1';
     $tmp = []; // fichiers temporaires à retirer
@@ -68,7 +88,7 @@ function export_paquet(PDO $pdo, string $kind): never
     register_shutdown_function($cleanup);
     try {
         if ($kind === 'gedzip') {
-            $gedPath = tempnam(sys_get_temp_dir(), 'lcgz'); $tmp[] = $gedPath;
+            $gedPath = export_tmp('gedcom.ged'); $tmp[] = $gedPath;
             $fh = fopen($gedPath, 'wb');
             // le partage (vivants cachés) est le réglage par défaut de ce paquet, comme le GEDCOM-X
             if (!isset($_GET['share'])) { $_GET['share'] = '1'; }
@@ -90,7 +110,7 @@ function export_paquet(PDO $pdo, string $kind): never
             $media = $cap['media']; $persons = (int) $cap['persons'];
             $mainSize = strlen((string) $xmlGz);
         }
-        [$files, $bytes, $missing] = paquet_media_files($media);
+        [$files, $bytes, $missing, $missingIds] = paquet_media_files($media);
         if ($estimate) {
             json_response(['ok' => true, 'format' => $kind, 'persons' => $persons, 'media' => count($files), 'bytes' => $bytes + $mainSize, 'media_bytes' => $bytes,
                 'missing' => $missing, 'private' => $private, 'too_big' => $bytes > PAQUET_MAX_BYTES]);
@@ -98,7 +118,7 @@ function export_paquet(PDO $pdo, string $kind): never
         $share = echanges_share(true);
         if ($bytes > PAQUET_MAX_BYTES) { json_response(['error' => 'Les médias font plus de 4 Go : le paquet serait trop gros. Fais plutôt une branche (une personne et ses ancêtres), ou une sauvegarde complète.'], 422); }
         $free = @disk_free_space(sys_get_temp_dir());
-        if ($free !== false && $bytes * ($share && $kind === 'gedzip' ? 2 : 1) + $mainSize > $free - 268435456) { json_response(['error' => 'Pas assez de place libre sur l’ordinateur pour fabriquer ce paquet.'], 422); }
+        if ($free !== false && $bytes * ($share && $kind === 'gedzip' ? 2 : 1) + $mainSize > $free - 268435456) { export_no_room('Pas assez de place libre sur l’ordinateur pour fabriquer ce paquet.', (int) ($bytes * ($share && $kind === 'gedzip' ? 2 : 1) + $mainSize + 268435456)); }
         @set_time_limit(0);
         // 🔒 « Pour partager » : une photo part sans ses métadonnées (lieu GPS, appareil, date), dans le bon sens (comme le site, le colis, le livre) ;
         // une vidéo ou un son aussi, quand FFmpeg est installé sur cet ordinateur (comme le site : website_av_clean, rien n'est réencodé)
@@ -111,16 +131,16 @@ function export_paquet(PDO $pdo, string $kind): never
             $b = (string) file_get_contents($path); $c = image_strip_metadata($b);
             return $c === $b ? null : $c;
         };
-        $stamp = date('Ymd-His');
+        $stamp = date_ici('Ymd-His');
         if ($kind === 'gedzip') {
-            $zipPath = tempnam(sys_get_temp_dir(), 'lczip'); $tmp[] = $zipPath;
+            $zipPath = export_tmp('paquet.gdz'); $tmp[] = $zipPath;
             $zip = new ZipArchive();
-            if ($zip->open($zipPath, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Le paquet GedZip n’a pas pu être fabriqué.'); }
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Le paquet GedZip n’a pas pu être fabriqué.'); }
             $zip->addFile($gedPath, 'gedcom.ged');
             foreach ($files as [$name, $path]) {
                 if (($c = $pure($path)) !== null) {
-                    $path = tempnam(sys_get_temp_dir(), 'lcimg'); $tmp[] = $path;
-                    if (file_put_contents($path, $c) !== strlen($c)) { throw new RuntimeException('Pas assez de place libre sur l’ordinateur pour fabriquer ce paquet.'); }
+                    $path = export_tmp('image'); $tmp[] = $path;
+                    if (file_put_contents($path, $c) !== strlen($c)) { throw new LcndaExportPlace('Pas assez de place libre sur l’ordinateur pour fabriquer ce paquet.'); }
                 }
                 $zip->addFile($path, $name);
                 if (preg_match('/\.(jpe?g|png|gif|webp|heic|mp3|m4a|mp4|mov|webm|ogg)$/i', $name)) { $zip->setCompressionName($name, ZipArchive::CM_STORE); } // déjà compressés
@@ -128,7 +148,7 @@ function export_paquet(PDO $pdo, string $kind): never
             if (!$zip->close()) { throw new RuntimeException('Le paquet GedZip n’a pas pu être écrit.'); }
             $out = $zipPath; $filename = 'genealogie-' . $stamp . '.gdz'; $mime = 'application/zip';
         } else {
-            $tarPath = tempnam(sys_get_temp_dir(), 'lcgpkg'); $tmp[] = $tarPath;
+            $tarPath = export_tmp('paquet.gpkg'); $tmp[] = $tarPath;
             $gz = gzopen($tarPath, 'wb6');
             if (!$gz) { throw new RuntimeException('Le paquet Gramps n’a pas pu être fabriqué.'); }
             paquet_tar_add($gz, 'data.gramps', null, (string) $xmlGz);
@@ -137,6 +157,8 @@ function export_paquet(PDO $pdo, string $kind): never
             gzclose($gz);
             $out = $tarPath; $filename = 'genealogie-' . $stamp . '.gpkg'; $mime = 'application/x-gramps-package';
         }
+        clearstatcache();
+        if (export_prepare()) { export_pret($out, $filename, $mime, ['compte' => ['persons' => $persons, 'media' => count($files) + $missing], 'lu' => paquet_lu($out, $kind) + ['media' => count($files)], 'missing' => $missing, 'missing_ids' => array_slice($missingIds, 0, 200), 'private' => $private]); }
         while (ob_get_level() > 0) { ob_end_clean(); }
         header('Content-Type: ' . $mime);
         header('Content-Disposition: attachment; filename="' . $filename . '"');

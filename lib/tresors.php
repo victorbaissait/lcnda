@@ -303,7 +303,7 @@ function tresor_mem_save(PDO $pdo, array $item): array
     tresor_mem_ensure($pdo);
     $kind = (string) ($item['kind'] ?? ''); if (!in_array($kind, TRESOR_MEM_KINDS, true)) { throw new LcndaBadInput('Sorte inconnue.'); }
     $mid = preg_match('/^m(\d+)$/', (string) ($item['id'] ?? ''), $mm) ? (int) $mm[1] : 0;
-    if ($mid) { $k = $pdo->prepare('SELECT kind FROM family_memories WHERE id=?'); $k->execute([$mid]); $old = $k->fetchColumn(); if ($old === false) { throw new LcndaBadInput('Élément introuvable.'); } }
+    if ($mid) { $k = $pdo->prepare('SELECT kind FROM family_memories WHERE id=?'); $k->execute([$mid]); $old = $k->fetchColumn(); $k->closeCursor(); if ($old === false) { throw new LcndaBadInput('Élément introuvable.'); } }
     $d = tresor_clean_data(is_array($item['data'] ?? null) ? $item['data'] : []); if (!is_array($d)) { $d = []; }
     $body = mb_substr(trim((string) ($item['body'] ?? '')), 0, 20000);
     [$content, $origin, $notes] = tresor_mem_text($kind, $body, $d);
@@ -373,7 +373,7 @@ function tresor_trash_keep(PDO $pdo, string $what, array $parts): string
 function tresor_trash_restore(PDO $pdo, string $token): array
 {
     tresor_trash_ensure($pdo);
-    $st = $pdo->prepare('SELECT rows_json FROM tresor_trash WHERE token=?'); $st->execute([$token]); $json = $st->fetchColumn();
+    $st = $pdo->prepare('SELECT rows_json FROM tresor_trash WHERE token=?'); $st->execute([$token]); $json = $st->fetchColumn(); $st->closeCursor();
     if ($json === false) { return ['ok' => true, 'already' => true]; }
     $rows = json_decode((string) $json, true) ?: [];
     $pdo->beginTransaction();
@@ -440,7 +440,7 @@ function tresors_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
         if (!$isWrite && $action === 'tresor_photos') { // 🃏 7 familles : les photos d'une personne (jointes à sa fiche, ou avec son visage encadré)
             $pid = safe_int($_GET['person_id'] ?? 0); if ($pid <= 0) { json_response(['photos' => []]); }
             if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { $hasPriv = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('persons') WHERE name='is_private'")->fetchColumn();
-                $c = $pdo->prepare("SELECT 1 FROM persons WHERE id=? AND COALESCE(living_status,'')<>'living'" . ($hasPriv ? ' AND COALESCE(is_private,0)=0' : '')); $c->execute([$pid]); if (!$c->fetchColumn()) { json_response(['photos' => []]); } }
+                $c = $pdo->prepare("SELECT 1 FROM persons WHERE id=? AND COALESCE(living_status,'')<>'living'" . ($hasPriv ? ' AND COALESCE(is_private,0)=0' : '')); $c->execute([$pid]); if (!$c->fetchColumn()) { json_response(['photos' => []]); } $c->closeCursor(); }
             $out = [];
             $st = $pdo->prepare("SELECT m.id, m.filename, m.thumbnail, m.title FROM media_links l JOIN media m ON m.id=l.media_id WHERE l.entity_type='person' AND l.entity_id=? AND m.media_type='image' ORDER BY l.position, m.id LIMIT 60"); $st->execute([$pid]);
             foreach ($st as $r) { $out[(int) $r['id']] = ['id' => (int) $r['id'], 'filename' => (string) $r['filename'], 'thumbnail' => (string) ($r['thumbnail'] ?: $r['filename']), 'title' => (string) $r['title'], 'face' => null]; }
@@ -460,7 +460,7 @@ function tresors_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
             $op = (string) ($payload['op'] ?? '');
             if ($op === 'save') { json_response(tresor_mem_save($pdo, is_array($payload['item'] ?? null) ? $payload['item'] : [])); }
             if ($op === 'delete') { $mid = preg_match('/^m(\d+)$/', (string) ($payload['id'] ?? ''), $mm) ? (int) $mm[1] : 0; $k = $pdo->prepare('SELECT kind FROM family_memories WHERE id=?'); $k->execute([$mid]);
-                if (!in_array($k->fetchColumn(), TRESOR_MEM_KINDS, true)) { throw new LcndaBadInput('Élément introuvable.'); }
+                if (!in_array($k->fetchColumn(), TRESOR_MEM_KINDS, true)) { throw new LcndaBadInput('Élément introuvable.'); } $k->closeCursor();
                 $undo = tresor_trash_keep($pdo, 'memory', [['family_memories', 'id', $mid], ['family_memory_people', 'memory_id', $mid], ['label_links', "entity_type='family_memory' AND entity_id", $mid], ['family_collection_media', "collection_type='family_memory' AND collection_id", $mid]]);
                 delete_family_memory($pdo, ['id' => $mid]); json_response(['ok' => true, 'undo' => $undo]); }
             if ($op === 'restore') { json_response(tresor_trash_restore($pdo, (string) ($payload['undo'] ?? ''))); }
@@ -472,9 +472,9 @@ function tresors_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
             if ($op === 'link_media') { // un média tout juste enregistré (entretien, veillée) rangé dans les médias de la fiche
                 $mid = (int) ($payload['media_id'] ?? 0); $pid = (int) ($payload['person_id'] ?? 0);
                 $ok = $pdo->prepare('SELECT (SELECT 1 FROM media WHERE id=?) AND (SELECT 1 FROM persons WHERE id=?)'); $ok->execute([$mid, $pid]);
-                if (!$ok->fetchColumn()) { throw new LcndaBadInput('Média ou fiche introuvable.'); }
+                if (!$ok->fetchColumn()) { throw new LcndaBadInput('Média ou fiche introuvable.'); } $ok->closeCursor();
                 $has = $pdo->prepare("SELECT 1 FROM media_links WHERE media_id=? AND entity_type='person' AND entity_id=?"); $has->execute([$mid, $pid]);
-                if (!$has->fetchColumn()) { $pdo->prepare("INSERT INTO media_links(media_id, entity_type, entity_id, position) VALUES(?, 'person', ?, (SELECT COALESCE(MAX(position),0)+1 FROM media_links WHERE entity_type='person' AND entity_id=?))")->execute([$mid, $pid, $pid]); }
+                $linked = $has->fetchColumn(); $has->closeCursor(); if (!$linked) { $pdo->prepare("INSERT INTO media_links(media_id, entity_type, entity_id, position) VALUES(?, 'person', ?, (SELECT COALESCE(MAX(position),0)+1 FROM media_links WHERE entity_type='person' AND entity_id=?))")->execute([$mid, $pid, $pid]); }
                 json_response(['ok' => true]);
             }
             if ($op === 'delete') { tresors_ensure($pdo); $id = (int) ($payload['id'] ?? 0); $undo = tresor_trash_keep($pdo, 'item', [['tresor_items', 'id', $id]]);

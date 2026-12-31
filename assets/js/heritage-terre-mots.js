@@ -42,7 +42,7 @@
     const UI = () => root.LCNDA_UI || {};
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const esc = v => (A().escapeHtml ? A().escapeHtml(String(v ?? '')) : escRaw(v));
-    const get = (a, q) => A().api(a, q);
+    const get = (...a) => A().api(...a);
     const post = (a, b) => A().api(a, {}, {method: 'POST', body: b}).then(r => r.result || r);
     const KEY = 'genealogie-terre-mots';
     const TAB = ['terre_mots', '25k6', '🪨 Terre et mots du village'];
@@ -69,7 +69,7 @@
     const emptyLine = (text, icon = 'ℹ️') => (A().emptyState ? A().emptyState({text, icon, size: 'small'}) : `<p class="muted">${esc(text)}</p>`);
     const memo = new Map();
     window.addEventListener('lcnda:data-changed', () => memo.clear()); // une fiche modifiée (date, lieu, lien…) : ses blocs sont redemandés, pas repris de la mémoire
-    function ask(action, q) { const k = action + JSON.stringify(q); if (!memo.has(k)) memo.set(k, get(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
+    function ask(action, q, bloc) { const k = action + JSON.stringify(q); if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, get(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
     const qs = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(typeof v === 'number' && Number.isNaN(v))));
     const placeQuery = p => qs({place_id: Number(p?.id || p?.place_id) || '', name: p?.name || p?.place_name || '', lat: p?.lat ?? p?.latitude, lon: p?.lon ?? p?.longitude, insee: p?.insee || p?.admin4_code || '', country: p?.country || '', county: p?.county || ''});
     const WD = ['Wikidata', 'CC0 1.0', 'https://www.wikidata.org/'];
@@ -266,7 +266,7 @@
         fillAsteroids(host);
         const hb = host.querySelector('[data-tm-line="homonymes"]');
         if (hb) {
-            const h = await ask('tm_homonymes', {id});
+            const h = await ask('tm_homonymes', {id}, host);
             const html = homonymesHtml(h);
             if (hb.isConnected && html) { hb.innerHTML = html; hb.hidden = false; if (card) card.hidden = false; } else if (hb.isConnected) hb.remove();
         }

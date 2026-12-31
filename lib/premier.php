@@ -190,7 +190,7 @@ function premier_example_build(array $data = []): array
     $pdo = db();
     $get = $pdo->prepare('SELECT value FROM app_settings WHERE key=?');
     $get->execute(['genealogie-premier']);
-    $prev = json_decode((string) ($get->fetchColumn() ?: ''), true);
+    $prev = json_decode((string) ($get->fetchColumn() ?: ''), true); $get->closeCursor();
     $prevUsages = is_array($prev['usages'] ?? null) ? $prev['usages'] : ['genealogie'];
     $already = (int) $pdo->query('SELECT count(*) FROM persons')->fetchColumn() > 0;
     $stats = $already ? ['already' => true] : exemple_build($pdo, MEDIA_DIR);

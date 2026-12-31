@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ uppsetningarvinnustofuna (Listar → 📐 Ættarbækur, eða „Flytja út (GEDCOM, PDF…)“ → Ættarbók)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Mundu eftir afriti utan þessarar tölvu (ytri diskur, USB-lykill, iCloud, Dropbox): Stillingar → Flytja út (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Fornafnið þitt (t.d. Camille)
+Copier le diagnostic ¦ Afrita greininguna
+Ce que l’app a vérifié ¦ Það sem appið athugaði
+Ce que tu peux faire ¦ Það sem þú getur gert
+Il n’y a plus assez de place sur ton disque. ¦ Það er ekki nóg pláss eftir á diskinum þínum.
+Ta base est occupée. ¦ Gagnagrunnurinn þinn er upptekinn.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Annað forrit er að nota hann: samstilling (OneDrive, Dropbox, iCloud) eða annar gluggi appsins.
+Ta base est abîmée. ¦ Gagnagrunnurinn þinn er skemmdur.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Hluta er ekki lengur hægt að lesa: hann þarf að laga fyrst.
+Ton carnet est protégé par un mot de passe. ¦ Ættfræðin þín er varin með lykilorði.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Afriti án lykilorðs er hafnað viljandi: hver sem er gæti opnað það.
+L’enregistrement a été coupé. ¦ Vistunin rofnaði.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Skráin er ekki heil: ekki nota hana. Oft er þetta minnislykill eða diskur sem var tekinn of snemma úr, eða fullur diskur.
+Le fichier n’est pas complet. ¦ Skráin er ekki heil.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Hún endar of snemma: ekki nota hana.
+Le fichier est vide. ¦ Skráin er tóm.
+Rien n’a été écrit dedans. ¦ Ekkert var skrifað í hana.
+Ce n’est pas un vrai fichier. ¦ Þetta er ekki alvöru skrá.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Í henni eru villuskilaboð í stað gagnanna þinna. Appið 0.12.0 og eldri útgáfur gátu búið til slíkar skrár.
+Le fichier ne s’ouvre pas. ¦ Skráin opnast ekki.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Appið bjó hana til en gat svo ekki lesið hana aftur.
+L’ordinateur n’a plus assez de mémoire. ¦ Minni tölvunnar er á þrotum.
+Ferme les autres programmes, puis réessaie. ¦ Lokaðu hinum forritunum og reyndu aftur.
+L’export a pris trop de temps. ¦ Útflutningurinn tók of langan tíma.
+L’app ne répond plus. ¦ Appið svarar ekki lengur.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Lokaðu því og opnaðu það aftur, endurtaktu svo útflutninginn.
+L’image est trop grande. ¦ Myndin er of stór.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Ekki er hægt að skrifa eitt spjald í skrána.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Appið endurtók útflutninginn til prufu, spjald fyrir spjald, til að finna hvaða spjald það er.
+L’app n’a pas trouvé la raison. ¦ Appið fann ekki ástæðuna.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Þetta er ekki þér að kenna: líklega er þetta galli í appinu.
+L’export n’a pas pu se faire ¦ Ekki tókst að flytja út
+pas encore regardé ¦ ekki skoðað enn
+{w} × {h} points ¦ {w} × {h} dílar
+pas complet ¦ ekki heil
+occupée ¦ upptekinn
+{free} libres, il en faut {need} ¦ {free} laus, {need} þarf
+{free} libres ¦ {free} laus
+{nom} bloque ¦ {nom} stöðvar útflutninginn
+peut-être d’autres aussi ¦ kannski önnur líka
+les autres passent ¦ hin fara í gegn
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Taka afrit af gagnagrunninum (.db)
+↻ Réessayer maintenant ¦ ↻ Reyna aftur núna
+Faire la sauvegarde protégée ¦ Gera varða afritið
+Reprendre la dernière bonne copie ¦ Fara aftur í síðasta góða afrit
+⤓ Exporter sans les photos ¦ ⤓ Flytja út án ljósmyndanna
+Choisir un autre disque… ¦ Velja annan disk…
+⤓ Exporter les autres fiches ¦ ⤓ Flytja út hin spjöldin
+Signaler ce problème ¦ Tilkynna þetta vandamál
+Il en faut {need}, il en reste {free}. ¦ Það þarf {need}, eftir eru {free}.
+La dernière bonne copie date du {date}. ¦ Síðasta góða afritið er frá {date}.
+Au plus : {w} × {h} points. ¦ Mest: {w} × {h} dílar.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Veldu minni stærð eða PDF á mörgum síðum.
+En attendant, la copie de la base contient tout. ¦ Á meðan er allt í afritinu af gagnagrunninum.
+L’app cherche la raison… ¦ Appið leitar að ástæðunni…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Það endurtekur útflutninginn til prufu með hluta spjaldanna.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Ættfræðin þín hefur ekki breyst: ekkert er glatað.
+Aucun fichier à moitié fait n’a été gardé. ¦ Engin hálfkláruð skrá var geymd.
+Nouvel essai… ¦ Ný tilraun…
+L’app réessaie toute seule dans {n} s. ¦ Appið reynir aftur af sjálfu sér eftir {n} s.
+Fiche sans nom ¦ Nafnlaust spjald
+Il manque {quoi} dans ton fichier ¦ Í skrána þína vantar: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Skráin er góð og hún opnast.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ En þessar ljósmyndir komust ekki í hana: þær eru ekki lengur í myndamöppunni eða þær eru tómar.
+Lesquelles ¦ Hverjar
+Photo sans titre ¦ Ljósmynd án titils
+L’image est vide (0 octet). ¦ Myndin er tóm (0 bæti).
+L’image n’est plus dans le dossier des photos. ¦ Myndin er ekki lengur í myndamöppunni.
+Aucune photo introuvable maintenant. ¦ Nú vantar enga ljósmynd.
+↻ Refaire l’export ¦ ↻ Endurtaka útflutninginn
+✓ Garder ce fichier ¦ ✓ Halda þessari skrá
+Vérifier ce fichier ¦ Athuga þessa skrá
+Le fichier est bon ¦ Skráin er góð
+Le fichier n’est pas bon ¦ Skráin er ekki góð
+Il manque quelque chose dans le fichier. ¦ Eitthvað vantar í skrána.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Tölurnar eru ekki eins: skoðaðu línurnar sem eru merktar ✗.
+Tout y est. ¦ Allt er til staðar.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Appið opnaði skrána aftur og taldi það sem er í henni.
+Le fichier est complet. ¦ Skráin er heil.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Appið opnaði hana aftur og las hana til enda.
+Il n’est pas vide. ¦ Hún er ekki tóm.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Appið kann ekki að telja það sem er í svona skrá.
+Ce fichier est trop gros pour être relu ici. ¦ Þessi skrá er of stór til að lesa hana hér.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Það sem stillingarnar þínar sleppa er ekki talið.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Sumt fer aldrei í GEDCOM: nánar í skýrslunni.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Þessi skrá er ekki GEDCOM-tré.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Ættfræðiforrit og -vefir lesa GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ Enginn er í þessari skrá.
+Regarde les cases cochées avant l’export. ¦ Skoðaðu reitina sem hakað var við fyrir útflutninginn.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Skráin þín er pakki: tréð og ljósmyndirnar saman.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Mörg forrit og vefir vilja tréð eitt og sér (.ged).
+C’est sans doute la version. ¦ Líklega er það útgáfan.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Skráin þín er GEDCOM 7.0. Sum forrit og vefir lesa aðeins 5.5.1.
+Ce sont sans doute les accents. ¦ Líklega eru það broddstafirnir.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Þeir eru ekki skrifaðir í UTF-8, eins og allir lesa.
+Des lignes sont trop longues. ¦ Sumar línur eru of langar.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 leyfir mest 255 stafi í línu.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Í skránni þinni eru hlutir sem þessi vefur þekkir ekki.
+L’app sait faire un fichier préparé pour lui. ¦ Appið kann að búa til skrá sem er undirbúin fyrir hann.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Kannski eru þetta línur sem hitt forritið þekkir ekki.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Þær geyma það sem GEDCOM getur ekki sagt (merki, dýr…). Það er leyfilegt en sum forrit stoppa á þeim.
+L’app n’a rien trouvé d’anormal. ¦ Appið fann ekkert óeðlilegt.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Lestu skilaboð hins forritsins vel: þar stendur oft hvaða lína er til vandræða.
+Pourquoi mon fichier est refusé ailleurs ¦ Hvers vegna skránni minni er hafnað annars staðar
+fichier déjà fait ¦ skrá sem er þegar til
+Quel fichier ? ¦ Hvaða skrá?
+Mon dernier export : {nom} ¦ Síðasti útflutningurinn minn: {nom}
+Aucun pour l’instant ¦ Engin enn sem komið er
+Refusé par qui ? ¦ Hver hafnaði henni?
+Un autre logiciel ou site ¦ Annað forrit eða annar vefur
+complet, du début à la fin ¦ heil, frá upphafi til enda
+7.0 : trop récente pour certains ¦ 7.0: of ný fyrir suma
+Les accents ¦ Broddstafirnir
+bien écrits (UTF-8) ¦ rétt skrifaðir (UTF-8)
+pas en UTF-8 ¦ ekki í UTF-8
+{n} dans le fichier ¦ {n} í skránni
+Les lignes trop longues ¦ Of langar línur
+Les lignes propres à un logiciel ¦ Línur sem tilheyra einu forriti
+Préparer pour Ancestry… ¦ Undirbúa fyrir Ancestry…
+Préparer pour Geneanet… ¦ Undirbúa fyrir Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Búa skrána til aftur án þeirra
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Búa skrána til aftur í 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Skráin er tilbúin en í hana vantar: {quoi}.
+Voir lesquelles ¦ Sjá hverjar
+Fichier prêt, mais il a l’air incomplet. ¦ Skráin er tilbúin en virðist ekki heil.
+Fichier prêt : {quoi}. ¦ Skráin er tilbúin: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Annað forrit hafnar skránni minni…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Gögn sem tilheyra LCNDA fjarlægð (beðið var um skrána án þeirra)
+Ce fichier n’est plus là : relance l’export. ¦ Þessi skrá er ekki hér lengur: ræstu útflutninginn aftur.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Það er ekki nóg pláss eftir á diskinum: ekki tókst að skrifa alla skrána.
+La version du fichier ¦ Útgáfa skrárinnar

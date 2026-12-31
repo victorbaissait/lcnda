@@ -235,7 +235,7 @@
         const frag = held.get(sec); if (!frag) return;
         held.delete(sec); queue.delete(sec); io?.unobserve(sec);
         const tall = parseFloat(sec.style.minHeight) || 0;
-        sec.appendChild(frag); sec.classList.remove('is-lazy'); sec.style.removeProperty('min-height'); sec.removeAttribute('aria-busy');
+        sec.appendChild(frag); sec.classList.remove('is-lazy'); sec._lcNet = Date.now(); sec.style.removeProperty('min-height'); sec.removeAttribute('aria-busy');
         if (sec._lcTall && tall) { sec._lcTall = 0; keepTall(sec, tall); } // (fiche redessinée : il se remplit d'abord, puis reprend sa hauteur à lui)
         (batch ||= new Set()).add(sec);
         const r = rides.get(sec); if (r) { rides.delete(sec); r.forEach(restore); }
@@ -374,13 +374,13 @@
         [BNF_BLOCK]: ['data.bnf.fr', '🔍 Chercher à la Bibliothèque nationale ↗'],
         cplus_cemeteries: ['OpenStreetMap', '🔍 Chercher les cimetières autour ↗'],
         cplus_newspapers: ['Library of Congress', '🔍 Chercher dans les vieux journaux ↗'],
-        telech_d: ['Library of Congress'], lot10_objets_traces: ['OpenStreetMap, GBIF'], terre_gens: ['Géorisques'],
-        l10v_village: ['POP (ministère de la Culture)'], ta_village: ['Géoplateforme (IGN)'], commune_culture: ['Base Adresse Nationale, Wikimedia Commons'],
+        telech_d: ['Library of Congress'], lot10_objets_traces: ['OpenStreetMap, GBIF'], terre_gens: ['Géorisques, Géoplateforme (IGN)'],
+        l10v_village: ['POP (ministère de la Culture), Géoplateforme (IGN)'], ta_village: ['Géoplateforme (IGN)'], commune_culture: ['Base Adresse Nationale, Wikimedia Commons'],
         terroir: ['Wiktionnaire, Wikimedia Commons'], terre_mots: ['Wikidata'], boussole_rues: ['Wikipédia'], mr_metier: ['Sandre (eaufrance)'],
         l8a_ciel: ['Wikimedia Commons'], terre_quotidien: ['Wikimedia Commons'], l8a_metier: ['Wikidata, Wikimedia Commons'], lot9_sons_enfance: ['GBIF, Wikimedia Commons'],
     };
     const ACTIONS = {adn_livres: BNF_BLOCK, cplus_cemeteries: 'cplus_cemeteries', cplus_newspapers: 'cplus_newspapers', td_loc: 'telech_d',
-        l10o_plaques: 'lot10_objets_traces', l10o_herbier: 'lot10_objets_traces', l10t_risques: 'terre_gens', l10v_pop: 'l10v_village',
+        l10o_plaques: 'lot10_objets_traces', l10o_herbier: 'lot10_objets_traces', l10t_risques: 'terre_gens', l10t_marche: 'terre_gens', l10v_pop: 'l10v_village', l10v_forets: 'l10v_village',
         telech_a_clc: 'ta_village', cc_rues: 'commune_culture', cc_credit: 'commune_culture', tr_nom: 'terroir', tr_credit: 'terroir',
         tm_homonymes: 'terre_mots', br_day: 'boussole_rues', mr_rivers: 'mr_metier', l8a_maps: 'l8a_metier', l9a_gbif: 'lot9_sons_enfance'};
     const A = () => window.LCNDA_APP || {};
@@ -395,10 +395,23 @@
         try { localStorage.setItem(k, JSON.stringify(s)); } catch (_) { /* rien */ }
     }
     const kiosk = () => document.body.classList.contains('is-kiosk') || document.body.classList.contains('ms-on');
-    const sheet = () => document.querySelector('#workspace > .person-page');
-    const section = b => sheet()?.querySelector(`[data-pblock="${b}"]`);
+    // (quand des blocs en attente arrivent, la page ne montre qu'eux aux modules : after(), plus haut. Ici, il faut voir toute la fiche.)
+    const dansPage = Document.prototype.querySelector, dansBloc = Element.prototype.querySelector;
+    const sheet = () => dansPage.call(document, '#workspace > .person-page'), fenetre = () => dansPage.call(document, 'dialog[open]');
+    const section = b => { const s = sheet(); return s ? dansBloc.call(s, `[data-pblock="${b}"]`) : null; };
     let pid = 0, clicked = 0;
     const allowed = new Set(), waiting = new Map(); // bloc cliqué · bloc → les lectures qui attendent le bouton
+    const outils = new Set(), refus = new Set(); // les outils lancés d'un clic, en cours · les lectures refusées faute de clic
+    const cle = (action, params) => action + JSON.stringify(params ?? null);
+    /** Un outil lancé d'un clic (« ▸ plus », « Tout voir », 🧺 Données…) : ce qu'il demande est voulu, jusqu'à sa réponse. host : là où il l'écrit. */
+    async function voulu(run, host) {
+        const o = {host}, fin = () => { clearTimeout(o.t); outils.delete(o); };
+        outils.add(o); o.t = setTimeout(fin, 90000);
+        try { return await run(); } finally { fin(); }
+    }
+    /** Demandé par la fiche elle-même ? el : l'endroit où la réponse sera écrite (true : un bloc de la fiche). Ni une fenêtre, ni un outil lancé d'un clic. */
+    const parking = el => !!el?.closest?.('.ts-parking'); // là où « Ce qui le concerne » lance ses sources
+    const deLaFiche = el => el === true || (!!el && (!el.isConnected || sheet()?.contains(el) || parking(el)) && ![...outils].some(o => o.host?.contains(el))); // plus dans la page : la fiche que l'on vient de quitter
     function follow() {
         const now = Number(A().state?.currentPersonId) || 0;
         if (now === pid) return;
@@ -406,21 +419,38 @@
         const old = [...waiting.values()].flat(); waiting.clear();
         old.forEach(w => w.reject(new Error(T('Rien n’a été demandé sur Internet.'))));
     }
-    /** cette lecture reste-t-elle sur place ? */
-    function local(action) {
+    /** Cette lecture reste-t-elle sur place ? Un bloc de la fiche dit d'où il demande : api(action, params, {bloc: el}). Il attend son bouton,
+     *  même derrière une fenêtre ; ce que demande une fenêtre, ou un outil, on vient de le vouloir. */
+    function local(action, el) {
         follow();
-        if (!sheet() || document.querySelector('dialog[open]')) return false;
+        const delle = deLaFiche(el);
+        if (!sheet()) return delle; // la fiche d'avant est partie, la nouvelle n'est pas encore dessinée
+        if (!delle && (outils.size || fenetre())) return false;
         const b = ACTIONS[action];
         if (b && section(b)) return !(auto(b) || allowed.has(b));
-        return Date.now() - clicked > 1500; // ailleurs sur la fiche : un bouton que l'on vient de toucher vaut demande
+        return delle || Date.now() - clicked > 1500; // ailleurs sur la fiche : un bouton que l'on vient de toucher vaut demande
     }
-    /** il faudrait Internet : la lecture attend le bouton de son bloc (rien à faire si ce bloc n'est pas là) */
-    function wait(action, again) {
-        const b = ACTIONS[action];
-        if (!b || !sheet() || !section(b)) return null;
+    /** Un module redemande ce qu'il garde en mémoire ; vrai : il l'oublie et le refait. On le veut, cette fois : si un bloc de la fiche
+     *  l'attendait, cette lecture-là part, pour les deux. Un bloc le veut et on l'avait refusé à une source : il pourra attendre son bouton.
+     *  Une source essaie toute seule ce qu'un bloc attend : elle aura sa réponse (« il faudrait Internet ») sans attendre le bouton. */
+    function encore(action, params, el) {
+        const k = cle(action, params), b = ACTIONS[action], l = waiting.get(b) || [], mine = l.filter(w => w.k === k);
+        if (local(action, el)) return parking(el) ? mine.length > 0 : refus.delete(k);
+        if (mine.length) {
+            const rest = l.filter(w => w.k !== k); if (rest.length) waiting.set(b, rest); else waiting.delete(b);
+            mine.forEach(w => w.again().then(w.resolve, w.reject)); paint();
+        }
+        return refus.delete(k);
+    }
+    /** ce que la fiche essaie toute seule, source après source, attend un moment calme : ni fenêtre, ni outil, ni bouton que l'on vient de toucher */
+    async function calme() { while (sheet() && (outils.size || fenetre() || Date.now() - clicked < 1600)) await new Promise(r => setTimeout(r, 400)); }
+    /** il faudrait Internet : la lecture attend le bouton de son bloc (rien à faire si ce bloc n'est pas là, ni pour une source essayée toute seule) */
+    function wait(action, again, params, el) {
+        const b = ACTIONS[action], k = cle(action, params);
+        if (!b || !sheet() || !section(b) || parking(el)) { refus.add(k); return null; }
         return new Promise((resolve, reject) => {
             if (!waiting.has(b)) waiting.set(b, []);
-            waiting.get(b).push({resolve, reject, again});
+            waiting.get(b).push({resolve, reject, again, k});
             paint();
         });
     }
@@ -430,19 +460,23 @@
         list.forEach(w => w.again().then(w.resolve, w.reject));
         paint();
     }
-    /** une image d'Internet dans un bloc : son adresse attend le même bouton. Rend l'attribut à écrire. */
+    /** une image d'Internet dans un bloc : son adresse attend le même bouton (dans une fenêtre, elle vient tout de suite : paint). Rend
+     *  l'attribut à écrire. */
     function src(url, b) {
         follow();
-        const later = !!sheet() && !document.querySelector('dialog[open]') && !auto(b) && !allowed.has(b);
+        const later = !!sheet() && !auto(b) && !allowed.has(b);
         if (later) queueMicrotask(() => requestAnimationFrame(paint));
         return `${later ? 'data-net-src' : 'src'}="${esc(url)}"`;
     }
+    const vient = i => { i.src = i.dataset.netSrc; delete i.dataset.netSrc; };
     function paint() {
         const page = sheet(); if (!page) return;
+        document.querySelectorAll('dialog[open] img[data-net-src]').forEach(vient);
         for (const [b, [sites, label]] of Object.entries(BLOCKS)) {
-            const box = page.querySelector(`[data-pblock="${b}"]`); if (!box || box.classList.contains('is-lazy')) continue; // pas encore lu : rien à y ajouter
+            const box = page.querySelector(`[data-pblock="${b}"]`);
+            if (!box || box.classList.contains('is-lazy')) continue; // pas encore lu : rien à y ajouter
             const imgs = box.querySelectorAll('img[data-net-src]');
-            if (allowed.has(b) || auto(b)) imgs.forEach(i => { i.src = i.dataset.netSrc; delete i.dataset.netSrc; });
+            if (allowed.has(b) || auto(b)) imgs.forEach(vient);
             const asked = waiting.has(b), more = !asked && !!box.querySelector('img[data-net-src]');
             const want = kiosk() ? '' : asked ? 'wait' : more ? 'images' : auto(b) ? 'auto' : '';
             let bar = box.querySelector(':scope > .fiche-net');
@@ -476,5 +510,5 @@
         if (frame) return;
         frame = requestAnimationFrame(() => { frame = 0; follow(); paint(); });
     }).observe(document.documentElement, {childList: true, subtree: true});
-    window.LCNDA_FICHE_NET = {local, wait, src, paint, auto, setAuto, BLOCKS, ACTIONS};
+    window.LCNDA_FICHE_NET = {local, wait, encore, voulu, calme, src, paint, auto, setAuto, BLOCKS, ACTIONS};
 })();

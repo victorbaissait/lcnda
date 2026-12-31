@@ -1897,3 +1897,18 @@ classe d’un autre sans le dire dans un commentaire.
 - On dessine avec `P.scene(spec, W, fs)` puis `P.rendu(…)` ; tout ce qui se voit est un morceau nommé (`pc(clé, nom, svg)`), pour que « 🎨 Refaire le dessin » marche partout.
 - Les couleurs passent par la scène (`S.ink`, `S.blue`…) ou `P.fixe(c)` : c’est ce qui permet le thème sombre et le style « plan ».
 - `tests/lib/diagrammes-haut.js` joue les règles communes (rien hors du cadre, étiquettes lisibles, 250 Ko et 150 ms au plus, morceaux nommés) sur chaque sorte.
+
+## 🔎 Le diagnostic d’un export (app-export-diagnostic.js, app-export-fenetre.js, app-export-verif.js, lib/export_diag.php, export-diagnostic.css)
+
+Un export dit toujours s’il a marché : un petit message quand tout va bien, une fenêtre quand il rate. Maquette : `docs/design/diagnostic-d-un-export.html`.
+
+- **Un export part par `ext.exporteLance(adresse, {nom, dit})`** (ou `ext.exporte`, qui rend le résultat). Jamais `location.href = 'api.php?action=export…'` ni un formulaire envoyé tel quel : une erreur remplacerait l’app par une page blanche, ou donnerait un fichier qui contient le message d’erreur. Un lien `<a download>` vers `api.php` est rattrapé tout seul (`data-exd-direct` : le laisser passer).
+- **Quatre fenêtres** (`ext.exportFenetre`) : `rate` (la raison, ce que l’app a vérifié, ce qu’on peut faire), `manque` (les photos introuvables), `verifie` (le fichier rouvert et compté), `ailleurs` (un autre logiciel ou site refuse le fichier ; bouton `[data-exd-ailleurs]`). Une nouvelle raison = une ligne de `RAISONS`.
+- **Rien ne part tout seul, et le texte à copier ne contient ni nom, ni date, ni lieu, ni dossier.** Il reste en français.
+- **On ne dit « Tout y est. » que si on a compté.** Un fichier d’une sorte inconnue n’est jamais déclaré mauvais.
+- **Côté serveur**, un export qui écrit au fur et à mesure s’ajoute à `EXPORTS_GARDES` : il passe par un fichier à part, envoyé seulement s’il est entier. Une erreur rend `{error, why}` (`busy`, `disk`, `corrupt`, `cut`, `memory`, `time`, `refused`, `unknown`), jamais une pièce jointe. Un gros fichier se prépare d’abord (`&prepare=1` → ticket → `export_ticket`). Les fichiers de travail passent par `export_tmp()` : une app quittée au milieu ne laisse rien derrière elle.
+- **Un .zip fabriqué finit par `export_zip_fini($zip, $chemin)`**, jamais par un `$zip->close()` tout seul : disque plein, il partirait vide. Un refus écrit pour la personne passe par `export_refuse($e)` ; une panne de la base remonte jusqu’à `api.php`, qui dit la raison.
+- **Le site web, le site d’une branche, le site familial, « Partager avec la famille », le musée et la copie chez un cousin** passent par le même diagnostic. Leur fenêtre ne propose pas la copie de la base : elle ne les remplace pas (`delArbre()`).
+- **Les textes de la base sont lus réparés pendant un export** (`export_lecture()`) : une lettre mal codée, venue d’un vieux fichier, ne rend plus tout le fichier illisible ailleurs. Les copies de la base, elles, restent exactes.
+- **App de bureau** : si la fenêtre affiche quand même une réponse du serveur, `electron/main.js` remet la page et l’export est refait avec son diagnostic (`export-failed`) ; un enregistrement coupé arrive par `download-cut`.
+- Essai : `tests/test-export-diagnostic.js` (`SEUL=noyau,serveur,bureau,ecran,tailles,langues`).

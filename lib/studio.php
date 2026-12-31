@@ -181,7 +181,7 @@ function retouch_delete_version(PDO $pdo, array $data): never
     $id = safe_int($data['media_id'] ?? 0);
     $vid = safe_int($data['version_id'] ?? 0);
     $s = $pdo->prepare('SELECT filename, is_original FROM media_versions WHERE id=? AND media_id=?'); $s->execute([$vid, $id]);
-    $v = $s->fetch();
+    $v = $s->fetch(); $s->closeCursor();
     if (!$v) { json_response(['error' => 'Version introuvable.'], 404); }
     if ((int) $v['is_original']) { json_response(['error' => 'L’original ne se supprime pas.'], 422); }
     $pdo->beginTransaction();

@@ -376,5 +376,5 @@ function export_gramps(PDO $pdo, ?array &$capture = null): void
     }
     if ($capture !== null) { $capture['xml'] = $xml; $capture['media'] = $d['media']; $capture['persons'] = count($d['persons']); return; }
     $gz = gzencode($xml, 9);
-    echanges_send('genealogie-' . date('Ymd-His') . '.gramps', 'application/x-gramps', (string) $gz, ['X-LCNDA-Count' => (string) count($d['persons'])]);
+    echanges_send('genealogie-' . date_ici('Ymd-His') . '.gramps', 'application/x-gramps', (string) $gz, ['X-LCNDA-Count' => (string) count($d['persons'])]);
 }

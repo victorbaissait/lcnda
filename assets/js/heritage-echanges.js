@@ -30,16 +30,9 @@
     }
     /** Télécharge un export ; une erreur du serveur devient un message (H7), le nombre exporté aussi. */
     async function download(action, params, {noun = 'élément', many = '', feminine = false, skippedText = ''} = {}) {
-        const resp = await fetch(exportUrl(action, params), {credentials: 'same-origin'});
-        if (!resp.ok) { let msg = 'Export impossible.'; try { msg = (await resp.json()).error || msg; } catch (_) {} throw new Error(msg); }
-        const blob = await resp.blob();
-        const cd = resp.headers.get('Content-Disposition') || '';
-        const name = (cd.match(/filename="([^"]+)"/) || [])[1] || 'export';
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        const n = Number(resp.headers.get('X-LCNDA-Count') || 0), skipped = Number(resp.headers.get('X-LCNDA-Skipped') || 0);
-        toast(`⤓ ${name}${n ? ` : ${plural(n, noun, many)}` : ''}${skipped && skippedText ? ` · ${skippedText(skipped)}` : ''}.`);
-        return {name, n, skipped, blob};
+        const dit = d => `⤓ ${d.nom}${d.attendu ? ` : ${plural(d.attendu, noun, many)}` : ''}${d.laisses && skippedText ? ` · ${skippedText(d.laisses)}` : ''}.`;
+        const d = await ext.exporte(exportUrl(action, params), {dit}); // 🔎 relu avant d'être donné, et le diagnostic s'il rate (app-export-diagnostic.js)
+        return d && {name: d.nom, n: d.attendu || 0, skipped: d.laisses, blob: d.blob};
     }
     ext.exportDownload = download; // pour les essais
 
@@ -176,9 +169,7 @@
     async function paquetRun(form, kind) {
         const d = await paquetEstimate(form, kind);
         if (d.too_big) throw new Error('Les médias font plus de 4 Go : choisis une branche, ou fais une sauvegarde complète.');
-        const a = document.createElement('a'); a.href = exportUrl('export_plus', {format: kind, ...shareParams(form)}); a.download = ''; a.rel = 'noopener';
-        document.body.appendChild(a); a.click(); a.remove();
-        toast(`⤓ ${kind === 'gedzip' ? 'GedZip' : 'Paquet Gramps'} : ${plural(d.persons, 'personne')}, ${plural(d.media, 'média')} (≈ ${sizeText(d.bytes)}).`);
+        ext.exporteLance(exportUrl('export_plus', {format: kind, ...shareParams(form)}), {dit: r => `⤓ ${kind === 'gedzip' ? 'GedZip' : 'Paquet Gramps'} : ${plural(d.persons, 'personne')}, ${plural(d.media, 'média')} (${sizeText(r.octets)}).`});
         return d;
     }
 
@@ -214,7 +205,7 @@
                 try {
                     await download('export_plus', {format: 'ics', who, root_id: root || '', living: form.querySelector('[name=living]:checked').value, groups: groups.join(','), alarm: form.elements.alarm.checked ? '1' : '0'},
                         {noun: 'anniversaire', skippedText: n => `${plural(n, 'date laissée', 'dates laissées')} de côté (année seule ou date approchée : un calendrier a besoin du jour précis)`});
-                } catch (e) { toast(e.message, 'error'); return false; }
+                } catch (e) { if (!e.vu) toast(e.message, 'error'); return false; }
             }});
     }
     ext.openIcsExport = openIcsExport;
@@ -224,7 +215,7 @@
         const f = FORMATS[key]; if (!f) return;
         ext.openDialog({eyebrow: 'EXPORTER · ' + f.what.toUpperCase(), title: `${f.icon} ${f.title}`, submitLabel: `⤓ Exporter`, body: f.body(), onOpen: f.onOpen,
             onSubmit: async form => { try { const g = ext.exportGate?.[key]; if (g && await g(form) === false) return false; // 🛡 « à revoir avant publication » (plus-famille.js)
-                const r = await f.run(form); if (r === false) return false; } catch (e) { toast(e.message, 'error'); return false; } }});
+                const r = await f.run(form); if (r === false) return false; } catch (e) { if (!e.vu) toast(e.message, 'error'); return false; } }});
     }
     ext.openExportFormat = openFormat;
 

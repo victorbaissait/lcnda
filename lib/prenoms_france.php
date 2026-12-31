@@ -337,7 +337,7 @@ function name_origin_set(PDO $pdo, array $d): array
     if (!in_array($verdict, ['yes', 'no', 'clear', 'reset'], true)) { throw new LcndaBadInput('Choix inconnu.'); }
     $s = $pdo->prepare("SELECT id FROM persons WHERE id=? AND COALESCE(kind,'')<>'animal'"); $s->execute([$child]);
     if (!$s->fetchColumn()) { throw new LcndaBadInput('Cette fiche n’existe pas.'); }
-    if ($source) { $s->execute([$source]); if (!$s->fetchColumn()) { throw new LcndaBadInput('La personne choisie n’existe pas.'); } }
+    if ($source) { $s->execute([$source]); if (!$s->fetchColumn()) { throw new LcndaBadInput('La personne choisie n’existe pas.'); } $s->closeCursor(); }
     if ($source === $child) { throw new LcndaBadInput('Choisis une autre personne que l’enfant.'); }
     if ($verdict === 'yes' && !$source) { throw new LcndaBadInput('Choisis la personne dont il tient son prénom.'); }
     $before = $pdo->prepare('SELECT source_id, verdict FROM name_origin_choices WHERE child_id=? ORDER BY id'); $before->execute([$child]);

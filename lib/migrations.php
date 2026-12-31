@@ -1168,7 +1168,8 @@ function schema_v1_api_part(PDO $pdo): void
     $pdo->exec("CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
     $legacyEventCollectionsApplied = $pdo->prepare("SELECT 1 FROM app_migrations WHERE name=?");
     $legacyEventCollectionsApplied->execute(['event_media_collections_v1']);
-    if (!$legacyEventCollectionsApplied->fetchColumn()) {
+    $legacyEventCollectionsDone = $legacyEventCollectionsApplied->fetchColumn(); $legacyEventCollectionsApplied->closeCursor();
+    if (!$legacyEventCollectionsDone) {
         $legacyEvents = $pdo->query("SELECT entity_id FROM media_links WHERE entity_type='event' AND collection_key='' GROUP BY entity_id HAVING count(*) > 1")->fetchAll(PDO::FETCH_COLUMN);
         $assignLegacyCollection = $pdo->prepare("UPDATE media_links SET collection_key=?, collection_label=? WHERE entity_type='event' AND entity_id=? AND collection_key=''");
         $tx = migration_tx_begin($pdo);

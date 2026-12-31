@@ -101,7 +101,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     const errs = [];
     const db = sql => JSON.parse(spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `$p = new PDO('sqlite:' . $argv[1]); echo json_encode($p->query($argv[2])->fetchAll(PDO::FETCH_ASSOC));`, path.join(tmp, 'genealogy.sqlite'), sql], {encoding: 'utf8'}).stdout);
     try {
-        const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
+        const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage(), tailles = []; p.on('request', q => { if (/action=ba_dl_info/.test(q.url())) tailles.push(q.url()); });
         await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 30000});
@@ -127,7 +127,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('fiche : l’offre discrète « 📦 Installer les annuaires » ; ✕ retenu (genealogie-brevets-annuaires) et ↶ Annuler ; rien pour qui n’a pas vécu à Paris', async () => {
             await openPerson(1);
             await p.waitForSelector('.ba-person .ba-offer [data-ba-install]', {timeout: 20000});
-            await p.waitForFunction(() => /Installer les annuaires \(\d/.test(document.querySelector('.ba-offer').textContent), null, {timeout: 20000});
+            assert.match(await p.textContent('.ba-person .ba-offer'), /Installer les annuaires/); assert.ok(!tailles.length, 'la fiche ne demande pas la taille (elle vient d’Internet)');
+            // la page de réglage, elle, la demande ; ensuite la fiche la montre
+            await settings(); await p.waitForSelector('.ba-set [data-ba-install]', {timeout: 20000}); assert.ok(tailles.length); await openPerson(1);
+            await p.waitForFunction(() => /Installer les annuaires \(\d/.test(document.querySelector('.ba-person .ba-offer')?.textContent), null, {timeout: 20000});
             await p.click('.ba-offer [data-ba-dismiss]'); await sleep(400);
             assert.ok(!(await p.$('.ba-person .ba-offer')), 'plus proposée');
             assert.deepStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-brevets-annuaires'))), {dismiss: true});

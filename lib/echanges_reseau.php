@@ -283,7 +283,7 @@ function export_obsidian(PDO $pdo): never
     if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { @unlink($tmp); throw new RuntimeException('Création du fichier ZIP impossible.'); }
     $folder = 'Genealogie-LCNDA/';
     foreach ($files as $name => $body) { $zip->addFromString($folder . $name, rtrim($body) . "\n"); }
-    $zip->close();
+    require_once __DIR__ . '/export_diag.php'; export_zip_fini($zip, $tmp); // disque plein : c'est dit, un fichier vide ne part pas
     $body = (string) file_get_contents($tmp); @unlink($tmp);
     echanges_send('obsidian-genealogie-' . date_ici('Ymd') . '.zip', 'application/zip', $body, ['X-LCNDA-Count' => (string) count($pname), 'X-LCNDA-Skipped' => (string) count($plname)]);
 }

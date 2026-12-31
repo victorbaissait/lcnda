@@ -257,7 +257,7 @@ function vd_confirm(PDO $pdo, array $d): array
     if ($v['status'] !== 'new') { throw new LcndaBadInput('Cette piste est déjà décidée.'); }
     $pid = (int) $v['person_id'];
     if (function_exists('person_is_locked') && person_is_locked($pdo, $pid)) { throw new LcndaBadInput('Fiche verrouillée : déverrouille-la d’abord pour ajouter le décès.'); }
-    $s = $pdo->prepare('SELECT * FROM insee_deces WHERE id=?'); $s->execute([(int) $v['insee_id']]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT * FROM insee_deces WHERE id=?'); $s->execute([(int) $v['insee_id']]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new LcndaBadInput('Ligne INSEE introuvable (le fichier a peut-être été retiré).'); }
     $tag = succ_p2_tag_id($pdo, 'DEAT'); if (!$tag) { throw new LcndaBadInput('Type d’événement « Décès » introuvable.'); }
     $D = succ_p2_insee_date((string) $row['date_deces']);

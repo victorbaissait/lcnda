@@ -1375,7 +1375,7 @@ function colis_adopted(PDO $pdo, array $steps, string $since): array
 function colis_undo_log(PDO $pdo, int $logId): array
 {
     colis_schema($pdo);
-    $s = $pdo->prepare("SELECT * FROM colis_log WHERE id=? AND dir='recv'"); $s->execute([$logId]); $r = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT * FROM colis_log WHERE id=? AND dir='recv'"); $s->execute([$logId]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$r) { throw new ColisRefuse('Colis inconnu.'); }
     if ($r['state'] === 'undone') { throw new ColisRefuse('Ce colis a déjà été retiré.'); }
     $u = json_decode((string) $r['undo_json'], true) ?: [];
@@ -1429,7 +1429,7 @@ function colis_reimport(PDO $pdo, array $d): array
     if (!preg_match('/^[a-f0-9]{32}$/', $cid)) { throw new ColisRefuse('Colis inconnu.'); }
     colis_schema($pdo);
     $s = $pdo->prepare("SELECT items_json FROM colis_log WHERE dir='recv' AND colis_id=? ORDER BY id DESC LIMIT 1"); $s->execute([$cid]);
-    $j = json_decode((string) $s->fetchColumn(), true) ?: [];
+    $j = json_decode((string) $s->fetchColumn(), true) ?: []; $s->closeCursor();
     $c = is_array($j['choices'] ?? null) ? $j['choices'] : [];
     if (!glob(colis_dir('colis-recus') . '/' . $cid . '/part-*.zip')) { throw new ColisRefuse('Les parts de ce colis ne sont plus là : rouvre le colis.'); }
     return colis_import($pdo, ['colis_id' => $cid, 'password' => (string) ($d['password'] ?? ''), 'keep' => $c['keep'] ?? [], 'dup' => $c['dup'] ?? 'skip', 'persons' => $c['persons'] ?? []]);

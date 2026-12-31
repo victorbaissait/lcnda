@@ -238,7 +238,7 @@ function bo_add(PDO $pdo, array $d): array
     $r = bo_record_out($x, $kind, $raw);
     $already = bo_added($pdo, $pid)[$r['key']] ?? null;
     if ($already) { throw new RuntimeException(i18n_t('Cette fiche est déjà une source de sa fiche.')); }
-    $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$pid]); $P = $s->fetch(PDO::FETCH_ASSOC) ?: [];
+    $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$pid]); $P = $s->fetch(PDO::FETCH_ASSOC) ?: []; $s->closeCursor();
     $who = trim(mb_strtoupper((string) $r['nom']) . ' ' . $r['prenoms']);
     $born = trim(($r['naiss'] !== '' ? bo_date_fr($r['naiss']) : '') . ($r['lieu'] !== '' ? ' ' . i18n_t('à {l}', ['l' => $r['lieu'] . ($r['dep'] !== '' ? ' (' . $r['dep'] . ')' : '')]) : ''));
     $lines = [i18n_t('Trouvé dans « {base} » le {date}. À VÉRIFIER : est-ce bien {name} ?', ['base' => BO_KINDS[$kind][0], 'date' => date_ici('d/m/Y'), 'name' => trim((string) ($P['first_name'] ?? '') . ' ' . mb_strtoupper((string) ($P['last_name'] ?? '')))])];
@@ -271,7 +271,7 @@ function bo_undo(PDO $pdo, array $d): array
     $pid = safe_int($d['person_id'] ?? 0); $sid = safe_int($d['source_id'] ?? 0); $lid = safe_int($d['link_id'] ?? 0);
     $s = $pdo->prepare("SELECT s.publication FROM sources s JOIN source_links sl ON sl.source_record_id=s.id WHERE s.id=? AND sl.id=? AND sl.entity_type='person' AND sl.entity_id=?");
     $s->execute([$sid, $lid, $pid]);
-    $pub = $s->fetchColumn();
+    $pub = $s->fetchColumn(); $s->closeCursor();
     if ($pub === false || !str_contains((string) $pub, BO_MARK)) { throw new RuntimeException(i18n_t('Cet ajout est déjà annulé, ou introuvable.')); }
     assert_person_unlocked($pdo, $pid);
     $own = !$pdo->inTransaction();

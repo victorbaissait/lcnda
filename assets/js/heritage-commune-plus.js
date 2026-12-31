@@ -66,7 +66,7 @@
     const qs = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(typeof v === 'number' && Number.isNaN(v))));
     const placeQuery = p => qs({place_id: Number(p?.id || p?.place_id) || '', name: p?.name || '', lat: p?.lat ?? p?.latitude, lon: p?.lon ?? p?.longitude, insee: p?.insee || '', qid: p?.qid || '', country: p?.country || '', county: p?.county || ''});
     const memo = new Map(); // même question pendant la session : une seule demande au serveur
-    function ask(action, q) { const k = action + JSON.stringify(q); if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
+    function ask(action, q, bloc) { const k = action + JSON.stringify(q); if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
 
     /* ═════════ 1. 🪦 cimetières ═════════ */
     const KIND = {war: '🎖', churchyard: '⛪', cemetery: '🪦'};
@@ -77,7 +77,7 @@
     }
     async function fillCemeteries(host, place, {map = null} = {}) {
         host.innerHTML = wait(T('On cherche les cimetières autour…'));
-        const r = await ask('cplus_cemeteries', placeQuery(place));
+        const r = await ask('cplus_cemeteries', placeQuery(place), host);
         if (!host.isConnected) return r;
         if (!r.ok) { if (r.offline) host.innerHTML = failHtml(r, T('les cimetières')); else vanish(host); return r; }
         if (!r.items.length) { vanish(host); return r; }
@@ -213,7 +213,7 @@
         const box = host.querySelector('[data-cplus-hits]'); if (!box || !pid || P.private) return;
         box.innerHTML = wait(T('On compte les pages où le nom paraît…'));
         const usState = P.abroad.find(a => a.code === 'us' && a.state)?.state || '';
-        const r = await ask('cplus_newspapers', qs({person_id: pid, state: usState}));
+        const r = await ask('cplus_newspapers', qs({person_id: pid, state: usState}), host);
         if (!box.isConnected) return;
         if (!r.ok) { box.innerHTML = r.offline ? `<p class="cplus-off">📴 ${esc(T('Pas de connexion : le nombre de pages s’affichera quand tu seras connecté. Les liens marchent dès que tu l’es.'))}</p>` : `<p class="muted">${esc(r.message || '')}</p>`; return; }
         if (r.out_of_range) { box.innerHTML = `<p class="muted">${esc(T('Sa vie est hors des années couvertes (1756–1963).'))}</p>`; return; }

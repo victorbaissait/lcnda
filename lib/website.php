@@ -1763,7 +1763,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
         $zip = new ZipArchive();
         if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de préparer le fichier.'); }
         foreach ($b['files'] as $path => $bytes) { $zip->addFromString($path, $bytes); }
-        $zip->close();
+        require_once __DIR__ . '/export_diag.php'; export_zip_fini($zip, $tmp); // disque plein : c'est dit, un fichier vide ne part pas
         $name = website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . date_ici('Y-m-d') . '.zip'; // nom-du-site-AAAA-MM-JJ.zip
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $name . '"');
@@ -1776,6 +1776,6 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
     } catch (LcndaBadInput $e) {
         json_response(['error' => $e->getMessage()], 422);
     } catch (RuntimeException $e) {
-        json_response(['error' => $e->getMessage()], 422);
+        require_once __DIR__ . '/export_diag.php'; export_refuse($e);
     }
 }

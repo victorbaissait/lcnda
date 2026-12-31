@@ -282,12 +282,10 @@
         if (!await ed.ensureSaved()) { out.textContent = i18n('Enregistre d’abord le site.'); return; }
         out.textContent = i18n('Je fabrique le site de la branche…');
         try {
-            const r = await fetch(new URL('api.php?action=website_avance', location.href), {method: 'POST', credentials: 'same-origin', headers: {'Accept': 'application/json, application/zip', 'Content-Type': 'application/json', 'X-CSRF-Token': A().state.csrf, ...(typeof root.LCNDA_GENEALOGY === 'string' ? {'X-Genealogy': root.LCNDA_GENEALOGY} : {})}, body: JSON.stringify({op: 'branch', id: ed.id, branch: b.id, csrf: A().state.csrf})});
-            if (!r.ok || !/zip/.test(r.headers.get('content-type') || '')) { const j = await r.json().catch(() => ({})); throw new Error(j.error || i18n('Le site n’a pas pu être fabriqué.')); }
-            const blob = await r.blob(), name = (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'branche.zip';
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-            out.textContent = i18n('Site de la branche prêt : {name}. Il se publie à sa propre adresse.', {name});
-        } catch (e) { out.textContent = e.message; toast(e.message, 'error'); }
+            const envoi = {method: 'POST', headers: {'Accept': 'application/json, application/zip', 'Content-Type': 'application/json', 'X-CSRF-Token': A().state.csrf, ...(typeof root.LCNDA_GENEALOGY === 'string' ? {'X-Genealogy': root.LCNDA_GENEALOGY} : {})}, body: JSON.stringify({op: 'branch', id: ed.id, branch: b.id, csrf: A().state.csrf})};
+            const d = await ext.exporte('api.php?action=website_avance', {envoi, cle: b.id, nom: 'branche.zip'}); // 🔎 relu avant d'être donné, et le diagnostic s'il rate
+            if (d) out.textContent = i18n('Site de la branche prêt : {name}. Il se publie à sa propre adresse.', {name: d.nom});
+        } catch (e) { out.textContent = e.message; if (!e.vu) toast(e.message, 'error'); }
     }
 
     /* ═════ la fenêtre « ✨ Site avancé » ═════ */

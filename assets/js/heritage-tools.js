@@ -551,7 +551,7 @@
         ext.syncFolderPanel?.(ws.querySelector('[data-sd-panel]')); // 🔄 Deux ordinateurs (heritage-sauvegarde.js)
         ws.querySelector('#h-sync-start')?.addEventListener('submit', async ev => { ev.preventDefault(); try { await api('sync_start', {}, {method: 'POST', body: {author: ev.currentTarget.author.value}}); toast(i18n('Travail à deux commencé. Donne maintenant une copie de ta base à ton cousin.')); rerender(); } catch (error) { toast(error.message, 'error'); } });
         ws.querySelector('#h-sync-author')?.addEventListener('submit', async ev => { ev.preventDefault(); await api('sync_set_author', {}, {method: 'POST', body: {author: ev.currentTarget.author.value}}); toast(i18n('Enregistré.')); });
-        ws.querySelector('[data-h-sync-export]')?.addEventListener('click', () => { location.assign('api.php?action=sync_export'); setTimeout(() => rerender(), 2500); });
+        ws.querySelector('[data-h-sync-export]')?.addEventListener('click', () => { ext.exporteLance('api.php?action=sync_export').then(() => rerender()); });
         ws.querySelector('#h-sync-receive')?.addEventListener('submit', async ev => {
             ev.preventDefault();
             const fd = new FormData(ev.currentTarget); fd.append('csrf', S().csrf);

@@ -170,7 +170,7 @@
     }
     const rowsOf = kind => load(kind).then(D => D || {meta: {}, rows: []});
     const memo = new Map();
-    const ask = (action, q) => { const k = `${action}|${JSON.stringify(q)}`; if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); };
+    const ask = (action, q, bloc) => { const k = `${action}|${JSON.stringify(q)}`; if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); };
     const lifeMemo = new Map();
     const lifeOf = id => { const H = ext.histoireAutour; if (H?.lifeOf) return H.lifeOf(id); if (!lifeMemo.has(id)) lifeMemo.set(id, api('ha_life', {id}).catch(e => { lifeMemo.delete(id); throw e; })); return lifeMemo.get(id); };
 
@@ -261,12 +261,12 @@
         return parts.filter(Boolean).join('');
     }
     const thumbs = items => `<div class="td-thumbs">${items.map(i => `<a class="td-thumb" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" title="${esc(`${i.title} (${i.date}) — ${i.rights}`)}">${i.thumb ? `<img src="${esc(i.thumb)}" alt="${esc(i.title)}" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(i.title)} <small class="muted">(${esc(String(i.date))})</small></span></a>`).join('')}</div>`;
-    async function emigrationForPerson(life, priv) {
+    async function emigrationForPerson(life, priv, host) {
         if (priv) return '';
         const E = emigration(life); if (!E) return '';
         const y = E.year, from = y ? Math.max(1880, y - 5) : 1880, to = y ? Math.min(1925, y + 5) : 1925;
         if (y && y > 1930) return '';
-        const res = await ask('td_loc', {kind: 'ellis', from, to, pid: life.person?.id || 0});
+        const res = await ask('td_loc', {kind: 'ellis', from, to, pid: life.person?.id || 0}, host);
         if (!res?.ok || !res.items?.length) return '';
         const lead = T(life.person?.gender === 'female' ? 'Partie en Amérique ({p}) : ce que voyaient les émigrants à leur arrivée, photos libres de la Bibliothèque du Congrès ({a}–{b}).' : 'Parti en Amérique ({p}) : ce que voyaient les émigrants à leur arrivée, photos libres de la Bibliothèque du Congrès ({a}–{b}).', {p: esc(E.place || E.country), a: String(from), b: String(to)});
         return row('📷', `${lead} ${srcLink(res.search)}`, SRC.loc(), more(`${thumbs(res.items)}${hyp(T('Les images restent sur loc.gov ; seules celles marquées « No known restrictions » (aucune restriction connue) sont montrées. Les listes de passagers d’Ellis Island sont sur le site de la fondation (lien dans « Où chercher »).'))}`, res.items.length));
@@ -281,7 +281,7 @@
         if (!life?.ok || life.person?.kind === 'animal') { host.innerHTML = ''; return 0; }
         const home = homePlaces(life, 1)[0], priv = !!opts.private;
         const jobs = {sepultures: () => gravesHtml(life, id), camps: () => campsForPerson(life), jeux: () => gamesForPerson(life, home), musique: () => musicForPerson(life),
-            almanachs: () => almanacsForPerson(life), emigration: () => emigrationForPerson(life, priv)};
+            almanachs: () => almanacsForPerson(life), emigration: () => emigrationForPerson(life, priv, host)};
         const html = await Promise.all(want.filter(k => jobs[k]).map(k => Promise.resolve().then(jobs[k]).catch(e => { console.error(e); return ''; })));
         if (!host.isConnected && !opts.detached) return 0;
         const out = html.filter(Boolean);

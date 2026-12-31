@@ -246,7 +246,7 @@ function so6_undo(PDO $pdo, array $data): array
     so6_ready($pdo);
     $batch = so_text($data['batch'] ?? '', 40);
     if (!preg_match('/^so6-[0-9a-f]{12}$/', $batch)) { throw new LcndaBadInput('Import inconnu.'); }
-    $s = $pdo->prepare("SELECT person_id, ids FROM so_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT person_id, ids FROM so_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException('Cet import est déjà annulé, ou introuvable.'); }
     $ids = json_decode((string) $row['ids'], true) ?: [];
     $pid = (int) $row['person_id'];

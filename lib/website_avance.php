@@ -663,7 +663,7 @@ function website_avA_dispatch(PDO $pdo, bool $isWrite, array $q): never
             $tmp = tempnam(sys_get_temp_dir(), 'site'); $zip = new ZipArchive();
             if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de préparer le fichier.'); }
             foreach ($b['files'] as $path => $bytes) { $zip->addFromString((string) $path, $bytes); }
-            $zip->close();
+            require_once __DIR__ . '/export_diag.php'; export_zip_fini($zip, $tmp); // disque plein : c'est dit, un fichier vide ne part pas
             header('Content-Type: application/zip');
             header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . website_slug(website_redact($pdo, (string) $br['name'])[0]) . '-' . date_ici('Y-m-d') . '.zip"');
             header('Content-Length: ' . filesize($tmp)); header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
@@ -674,7 +674,7 @@ function website_avA_dispatch(PDO $pdo, bool $isWrite, array $q): never
     } catch (LcndaBadInput $e) {
         json_response(['error' => $e->getMessage()], 422);
     } catch (RuntimeException $e) {
-        json_response(['error' => $e->getMessage()], 422);
+        require_once __DIR__ . '/export_diag.php'; export_refuse($e);
     }
 }
 function website_avA_variant_missing_gd(string $fmt): bool

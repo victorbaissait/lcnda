@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ studio pro sazbu (Seznamy → 📐 Rodinné knihy, nebo „Exportovat (GEDCOM, PDF…)“ → Rodinná kniha) ¦ layoutstudion (Listor → 📐 Familjeböcker, eller ”Exportera (GEDCOM, PDF…)” → Familjebok) ¦ layoutværkstedet (Lister → 📐 Familiebøger, eller »Eksportér (GEDCOM, PDF…)« → Familiebog)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Mysli na kopii mimo tento počítač (externí disk, flash disk, iCloud, Dropbox): Nastavení → Exportovat (GEDCOM, PDF…). ¦ 🛟 Tänk på en kopia utanför den här datorn (extern disk, USB-minne, iCloud, Dropbox): Inställningar → Exportera (GEDCOM, PDF…). ¦ 🛟 Husk en kopi uden for denne computer (ekstern disk, USB-nøgle, iCloud, Dropbox): Indstillinger → Eksportér (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Tvoje křestní jméno (např. Camille) ¦ Ditt förnamn (t.ex. Camille) ¦ Dit fornavn (f.eks. Camille)
+Copier le diagnostic ¦ Kopírovat diagnózu ¦ Kopiera diagnosen ¦ Kopiér diagnosen
+Ce que l’app a vérifié ¦ Co aplikace zkontrolovala ¦ Vad appen har kontrollerat ¦ Hvad appen har kontrolleret
+Ce que tu peux faire ¦ Co můžeš udělat ¦ Vad du kan göra ¦ Hvad du kan gøre
+Il n’y a plus assez de place sur ton disque. ¦ Na disku už není dost místa. ¦ Det finns inte tillräckligt med plats kvar på din disk. ¦ Der er ikke plads nok tilbage på din disk.
+Ta base est occupée. ¦ Tvoje databáze je obsazená. ¦ Din databas är upptagen. ¦ Din database er optaget.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Používá ji jiný program: synchronizace (OneDrive, Dropbox, iCloud) nebo jiné okno aplikace. ¦ Ett annat program använder den: en synkronisering (OneDrive, Dropbox, iCloud) eller ett annat fönster i appen. ¦ Et andet program bruger den: en synkronisering (OneDrive, Dropbox, iCloud) eller et andet vindue i appen.
+Ta base est abîmée. ¦ Tvoje databáze je poškozená. ¦ Din databas är skadad. ¦ Din database er beskadiget.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Část už nejde přečíst: tu je třeba opravit nejdřív. ¦ En del går inte längre att läsa: det är den som måste repareras först. ¦ En del kan ikke læses længere: det er den, der først skal repareres.
+Ton carnet est protégé par un mot de passe. ¦ Tvoje genealogie je chráněná heslem. ¦ Din släktforskning är skyddad med ett lösenord. ¦ Din slægtsforskning er beskyttet med en adgangskode.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Kopie bez hesla se záměrně odmítá: mohl by ji otevřít kdokoli. ¦ En kopia utan lösenord nekas med avsikt: vem som helst skulle kunna öppna den. ¦ En kopi uden adgangskode afvises med vilje: alle ville kunne åbne den.
+L’enregistrement a été coupé. ¦ Ukládání bylo přerušeno. ¦ Sparandet avbröts. ¦ Lagringen blev afbrudt.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Soubor není úplný: nepoužívej ho. Často je to flashka nebo disk vyjmutý příliš brzy, nebo plný disk. ¦ Filen är inte komplett: använd den inte. Ofta är det ett minne eller en disk som togs ut för tidigt, eller en full disk. ¦ Filen er ikke komplet: brug den ikke. Tit er det et USB-stik eller en disk, der blev taget ud for tidligt, eller en fuld disk.
+Le fichier n’est pas complet. ¦ Soubor není úplný. ¦ Filen är inte komplett. ¦ Filen er ikke komplet.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Končí předčasně: nepoužívej ho. ¦ Den tar slut för tidigt: använd den inte. ¦ Den stopper før slutningen: brug den ikke.
+Le fichier est vide. ¦ Soubor je prázdný. ¦ Filen är tom. ¦ Filen er tom.
+Rien n’a été écrit dedans. ¦ Nic se do něj nezapsalo. ¦ Inget har skrivits i den. ¦ Der er ikke skrevet noget i den.
+Ce n’est pas un vrai fichier. ¦ Tohle není opravdový soubor. ¦ Det här är ingen riktig fil. ¦ Det er ikke en rigtig fil.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Místo tvých údajů obsahuje chybové hlášení. Aplikace 0.12.0 a starší takové soubory mohla vytvořit. ¦ Den innehåller ett felmeddelande i stället för dina uppgifter. Appen 0.12.0 och äldre versioner kunde skapa sådana. ¦ Den indeholder en fejlmeddelelse i stedet for dine data. Appen 0.12.0 og ældre versioner kunne lave sådan nogle.
+Le fichier ne s’ouvre pas. ¦ Soubor nejde otevřít. ¦ Filen går inte att öppna. ¦ Filen kan ikke åbnes.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Aplikace ho vytvořila, ale pak ho nedokázala znovu přečíst. ¦ Appen skapade den men kunde sedan inte läsa den igen. ¦ Appen lavede den, men kunne bagefter ikke læse den igen.
+L’ordinateur n’a plus assez de mémoire. ¦ Počítači došla paměť. ¦ Datorn har slut på minne. ¦ Computeren har ikke mere hukommelse.
+Ferme les autres programmes, puis réessaie. ¦ Zavři ostatní programy a zkus to znovu. ¦ Stäng de andra programmen och försök igen. ¦ Luk de andre programmer, og prøv igen.
+L’export a pris trop de temps. ¦ Export trval příliš dlouho. ¦ Exporten tog för lång tid. ¦ Eksporten tog for lang tid.
+L’app ne répond plus. ¦ Aplikace neodpovídá. ¦ Appen svarar inte längre. ¦ Appen svarer ikke længere.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Zavři ji a znovu otevři, pak export zopakuj. ¦ Stäng den och öppna den igen, gör sedan om exporten. ¦ Luk den, og åbn den igen, og lav så eksporten om.
+L’image est trop grande. ¦ Obrázek je příliš velký. ¦ Bilden är för stor. ¦ Billedet er for stort.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Jednu kartu nejde do souboru zapsat. ¦ En post kan inte skrivas i filen. ¦ En post kan ikke skrives i filen.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Aplikace zkusmo zopakovala export kartu po kartě, aby zjistila, která to je. ¦ Appen gjorde om exporten på prov, post för post, för att hitta vilken. ¦ Appen lavede eksporten om på prøve, post for post, for at finde hvilken.
+L’app n’a pas trouvé la raison. ¦ Aplikace důvod nenašla. ¦ Appen hittade inte orsaken. ¦ Appen fandt ikke årsagen.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Není to tvoje vina: nejspíš je to chyba aplikace. ¦ Det är inte ditt fel: det är troligen ett fel i appen. ¦ Det er ikke din skyld: det er nok en fejl i appen.
+L’export n’a pas pu se faire ¦ Export se nepodařil ¦ Exporten kunde inte göras ¦ Eksporten kunne ikke laves
+pas encore regardé ¦ zatím neprohlédnuto ¦ inte kontrollerat än ¦ ikke kontrolleret endnu
+{w} × {h} points ¦ {w} × {h} bodů ¦ {w} × {h} pixlar ¦ {w} × {h} pixels
+pas complet ¦ neúplný ¦ inte komplett ¦ ikke komplet
+occupée ¦ obsazená ¦ upptagen ¦ optaget
+{free} libres, il en faut {need} ¦ volno {free}, potřeba {need} ¦ {free} ledigt, {need} behövs ¦ {free} ledig, {need} nødvendig
+{free} libres ¦ volno {free} ¦ {free} ledigt ¦ {free} ledig
+{nom} bloque ¦ {nom} blokuje export ¦ {nom} blockerar exporten ¦ {nom} blokerer eksporten
+peut-être d’autres aussi ¦ možná i další ¦ kanske andra också ¦ måske også andre
+les autres passent ¦ ostatní projdou ¦ de andra går igenom ¦ de andre går igennem
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Vzít kopii databáze (.db) ¦ ⤓ Ta kopian av databasen (.db) ¦ ⤓ Tag kopien af databasen (.db)
+↻ Réessayer maintenant ¦ ↻ Zkusit znovu hned ¦ ↻ Försök igen nu ¦ ↻ Prøv igen nu
+Faire la sauvegarde protégée ¦ Vytvořit chráněnou zálohu ¦ Gör den skyddade säkerhetskopian ¦ Lav den beskyttede sikkerhedskopi
+Reprendre la dernière bonne copie ¦ Vrátit se k poslední dobré kopii ¦ Gå tillbaka till senaste goda kopian ¦ Gå tilbage til den seneste gode kopi
+⤓ Exporter sans les photos ¦ ⤓ Exportovat bez fotek ¦ ⤓ Exportera utan foton ¦ ⤓ Eksportér uden fotos
+Choisir un autre disque… ¦ Vybrat jiný disk… ¦ Välj en annan disk… ¦ Vælg en anden disk…
+⤓ Exporter les autres fiches ¦ ⤓ Exportovat ostatní karty ¦ ⤓ Exportera de andra posterna ¦ ⤓ Eksportér de andre poster
+Signaler ce problème ¦ Nahlásit tento problém ¦ Rapportera det här problemet ¦ Rapportér dette problem
+Il en faut {need}, il en reste {free}. ¦ Potřeba je {need}, zbývá {free}. ¦ Det behövs {need}, det finns {free} kvar. ¦ Der skal bruges {need}, der er {free} tilbage.
+La dernière bonne copie date du {date}. ¦ Poslední dobrá kopie je z {date}. ¦ Den senaste goda kopian är från {date}. ¦ Den seneste gode kopi er fra {date}.
+Au plus : {w} × {h} points. ¦ Nejvýše: {w} × {h} bodů. ¦ Högst: {w} × {h} pixlar. ¦ Højst: {w} × {h} pixels.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Vyber menší velikost nebo PDF na více stránkách. ¦ Välj en mindre storlek, eller en PDF på flera sidor. ¦ Vælg en mindre størrelse eller en PDF på flere sider.
+En attendant, la copie de la base contient tout. ¦ Zatím kopie databáze obsahuje všechno. ¦ Under tiden innehåller kopian av databasen allt. ¦ Imens indeholder kopien af databasen det hele.
+L’app cherche la raison… ¦ Aplikace hledá důvod… ¦ Appen letar efter orsaken… ¦ Appen leder efter årsagen…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Zkusmo opakuje export s částí karet. ¦ Den gör om exporten på prov med en del av posterna. ¦ Den laver eksporten om på prøve med en del af posterne.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Tvoje genealogie se nezměnila: nic není ztraceno. ¦ Din släktforskning har inte ändrats: inget är förlorat. ¦ Din slægtsforskning har ikke ændret sig: intet er tabt.
+Aucun fichier à moitié fait n’a été gardé. ¦ Žádný napůl hotový soubor nezůstal. ¦ Ingen halvfärdig fil har sparats. ¦ Der er ikke gemt nogen halvfærdig fil.
+Nouvel essai… ¦ Nový pokus… ¦ Nytt försök… ¦ Nyt forsøg…
+L’app réessaie toute seule dans {n} s. ¦ Aplikace to sama zkusí znovu za {n} s. ¦ Appen försöker igen av sig själv om {n} s. ¦ Appen prøver selv igen om {n} s.
+Fiche sans nom ¦ Karta beze jména ¦ Post utan namn ¦ Post uden navn
+Il manque {quoi} dans ton fichier ¦ V tvém souboru chybí: {quoi} ¦ I din fil saknas: {quoi} ¦ I din fil mangler: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Soubor je v pořádku a jde otevřít. ¦ Filen är bra och går att öppna. ¦ Filen er god og kan åbnes.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Tyto fotky se do něj ale nepodařilo vložit: už nejsou ve složce fotek, nebo jsou prázdné. ¦ Men de här fotona kunde inte läggas in: de finns inte längre i fotomappen, eller så är de tomma. ¦ Men disse fotos kunne ikke komme med: de er ikke længere i fotomappen, eller de er tomme.
+Lesquelles ¦ Které ¦ Vilka ¦ Hvilke
+Photo sans titre ¦ Fotka bez názvu ¦ Foto utan titel ¦ Foto uden titel
+L’image est vide (0 octet). ¦ Obrázek je prázdný (0 bajtů). ¦ Bilden är tom (0 byte). ¦ Billedet er tomt (0 byte).
+L’image n’est plus dans le dossier des photos. ¦ Obrázek už není ve složce fotek. ¦ Bilden finns inte längre i fotomappen. ¦ Billedet er ikke længere i fotomappen.
+Aucune photo introuvable maintenant. ¦ Teď nechybí žádná fotka. ¦ Nu saknas inget foto. ¦ Der mangler ingen fotos nu.
+↻ Refaire l’export ¦ ↻ Zopakovat export ¦ ↻ Gör om exporten ¦ ↻ Lav eksporten om
+✓ Garder ce fichier ¦ ✓ Ponechat tento soubor ¦ ✓ Behåll den här filen ¦ ✓ Behold denne fil
+Vérifier ce fichier ¦ Zkontrolovat tento soubor ¦ Kontrollera den här filen ¦ Kontrollér denne fil
+Le fichier est bon ¦ Soubor je v pořádku ¦ Filen är bra ¦ Filen er god
+Le fichier n’est pas bon ¦ Soubor není v pořádku ¦ Filen är inte bra ¦ Filen er ikke god
+Il manque quelque chose dans le fichier. ¦ V souboru něco chybí. ¦ Något saknas i filen. ¦ Der mangler noget i filen.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Čísla se neshodují: podívej se na řádky označené ✗. ¦ Antalen stämmer inte: titta på raderna märkta ✗. ¦ Tallene er ikke ens: se på linjerne mærket ✗.
+Tout y est. ¦ Všechno je tam. ¦ Allt är med. ¦ Det hele er der.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Aplikace soubor znovu otevřela a spočítala, co v něm je. ¦ Appen öppnade filen igen och räknade vad som finns i den. ¦ Appen åbnede filen igen og talte, hvad der er i den.
+Le fichier est complet. ¦ Soubor je úplný. ¦ Filen är komplett. ¦ Filen er komplet.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Aplikace ho znovu otevřela a přečetla až do konce. ¦ Appen öppnade den igen och läste den till slutet. ¦ Appen åbnede den igen og læste den til ende.
+Il n’est pas vide. ¦ Není prázdný. ¦ Den är inte tom. ¦ Den er ikke tom.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Aplikace neumí spočítat, co je v tomto druhu souboru. ¦ Appen kan inte räkna vad som finns i den här sortens fil. ¦ Appen kan ikke tælle, hvad der er i den slags fil.
+Ce fichier est trop gros pour être relu ici. ¦ Tento soubor je příliš velký, aby se tu dal přečíst. ¦ Den här filen är för stor för att läsas här. ¦ Denne fil er for stor til at blive læst her.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Co tvoje nastavení vynechává, se nepočítá. ¦ Det som dina inställningar utelämnar räknas inte. ¦ Det, dine indstillinger udelader, tælles ikke med.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Některé věci se do GEDCOM nikdy nedostanou: podrobnosti jsou ve zprávě. ¦ Vissa saker kommer aldrig med i en GEDCOM: detaljerna står i rapporten. ¦ Nogle ting kommer aldrig med i en GEDCOM: detaljerne står i rapporten.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Tento soubor není strom GEDCOM. ¦ Den här filen är inget GEDCOM-träd. ¦ Denne fil er ikke et GEDCOM-træ.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Genealogické programy a weby čtou GEDCOM (.ged). ¦ Släktforskningsprogram och webbplatser läser GEDCOM (.ged). ¦ Slægtsprogrammer og -websteder læser GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ V tomto souboru nikdo není. ¦ Det finns ingen person i den här filen. ¦ Der er ingen personer i denne fil.
+Regarde les cases cochées avant l’export. ¦ Podívej se na políčka zaškrtnutá před exportem. ¦ Titta på rutorna som var ikryssade före exporten. ¦ Se på de felter, der var afkrydset før eksporten.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Tvůj soubor je balíček: strom a fotky dohromady. ¦ Din fil är ett paket: trädet och fotona tillsammans. ¦ Din fil er en pakke: træet og fotografierne sammen.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Mnoho programů a webů chce jen samotný strom (.ged). ¦ Många program och webbplatser vill ha bara trädet (.ged). ¦ Mange programmer og websteder vil have træet alene (.ged).
+C’est sans doute la version. ¦ Nejspíš je to verzí. ¦ Det beror troligen på versionen. ¦ Det er nok versionen.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Tvůj soubor je GEDCOM 7.0. Některé programy a weby čtou jen 5.5.1. ¦ Din fil är en GEDCOM 7.0. Vissa program och webbplatser läser bara 5.5.1. ¦ Din fil er en GEDCOM 7.0. Nogle programmer og websteder læser kun 5.5.1.
+Ce sont sans doute les accents. ¦ Nejspíš jsou to písmena s diakritikou. ¦ Det beror troligen på accenterna. ¦ Det er nok accenterne.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Nejsou zapsaná v UTF-8, tedy tak, jak to čtou všichni. ¦ De är inte skrivna i UTF-8, det sätt som alla läser. ¦ De er ikke skrevet i UTF-8, den måde alle læser.
+Des lignes sont trop longues. ¦ Některé řádky jsou příliš dlouhé. ¦ Vissa rader är för långa. ¦ Nogle linjer er for lange.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 povoluje nejvýše 255 znaků na řádek. ¦ GEDCOM 5.5.1 tillåter högst 255 tecken per rad. ¦ GEDCOM 5.5.1 tillader højst 255 tegn pr. linje.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Tvůj soubor obsahuje věci, které tento web nezná. ¦ Din fil innehåller saker som den här webbplatsen inte känner till. ¦ Din fil indeholder ting, som dette websted ikke kender.
+L’app sait faire un fichier préparé pour lui. ¦ Aplikace umí vytvořit soubor připravený přímo pro něj. ¦ Appen kan göra en fil som är förberedd för den. ¦ Appen kan lave en fil, der er gjort klar til det.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Možná jsou to řádky, které druhý program nezná. ¦ Det kan vara rader som det andra programmet inte känner till. ¦ Det er måske linjer, som det andet program ikke kender.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Uchovávají to, co GEDCOM neumí vyjádřit (štítky, zvířata…). Je to povolené, ale některé programy se na nich zastaví. ¦ De bevarar det som GEDCOM inte kan uttrycka (etiketter, djur…). Det är tillåtet, men vissa program stannar på dem. ¦ De bevarer det, GEDCOM ikke kan udtrykke (etiketter, dyr…). Det er tilladt, men nogle programmer går i stå på dem.
+L’app n’a rien trouvé d’anormal. ¦ Aplikace nenašla nic neobvyklého. ¦ Appen hittade inget onormalt. ¦ Appen fandt intet unormalt.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Přečti si pozorně hlášení druhého programu: často říká, který řádek mu vadí. ¦ Läs det andra programmets meddelande noga: det säger ofta vilken rad som stör. ¦ Læs det andet programs meddelelse grundigt: den siger tit, hvilken linje der driller.
+Pourquoi mon fichier est refusé ailleurs ¦ Proč je můj soubor jinde odmítnut ¦ Varför min fil nekas på annat håll ¦ Hvorfor min fil afvises andre steder
+fichier déjà fait ¦ už hotový soubor ¦ redan skapad fil ¦ fil, der allerede er lavet
+Quel fichier ? ¦ Který soubor? ¦ Vilken fil? ¦ Hvilken fil?
+Mon dernier export : {nom} ¦ Můj poslední export: {nom} ¦ Min senaste export: {nom} ¦ Min seneste eksport: {nom}
+Aucun pour l’instant ¦ Zatím žádný ¦ Ingen än så länge ¦ Ingen endnu
+Refusé par qui ? ¦ Kdo ho odmítl? ¦ Nekad av vem? ¦ Afvist af hvem?
+Un autre logiciel ou site ¦ Jiný program nebo web ¦ Ett annat program eller en annan webbplats ¦ Et andet program eller websted
+complet, du début à la fin ¦ úplný, od začátku do konce ¦ komplett, från början till slut ¦ komplet, fra start til slut
+7.0 : trop récente pour certains ¦ 7.0: pro některé příliš nová ¦ 7.0: för ny för vissa ¦ 7.0: for ny til nogle
+Les accents ¦ Písmena s diakritikou ¦ Accenterna ¦ Accenterne
+bien écrits (UTF-8) ¦ správně zapsaná (UTF-8) ¦ rätt skrivna (UTF-8) ¦ skrevet rigtigt (UTF-8)
+pas en UTF-8 ¦ nejsou v UTF-8 ¦ inte i UTF-8 ¦ ikke i UTF-8
+{n} dans le fichier ¦ {n} v souboru ¦ {n} i filen ¦ {n} i filen
+Les lignes trop longues ¦ Příliš dlouhé řádky ¦ För långa rader ¦ For lange linjer
+Les lignes propres à un logiciel ¦ Řádky vlastní jednomu programu ¦ Rader som är egna för ett program ¦ Linjer, der er særlige for ét program
+Préparer pour Ancestry… ¦ Připravit pro Ancestry… ¦ Förbered för Ancestry… ¦ Gør klar til Ancestry…
+Préparer pour Geneanet… ¦ Připravit pro Geneanet… ¦ Förbered för Geneanet… ¦ Gør klar til Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Vytvořit soubor znovu bez nich ¦ ⤓ Gör om filen utan dem ¦ ⤓ Lav filen om uden dem
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Vytvořit soubor znovu v 5.5.1 ¦ ⤓ Gör om filen i 5.5.1 ¦ ⤓ Lav filen om i 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Soubor je hotový, ale chybí v něm: {quoi}. ¦ Filen är klar, men i den saknas: {quoi}. ¦ Filen er klar, men i den mangler: {quoi}.
+Voir lesquelles ¦ Zobrazit které ¦ Se vilka ¦ Se hvilke
+Fichier prêt, mais il a l’air incomplet. ¦ Soubor je hotový, ale vypadá neúplně. ¦ Filen är klar, men den verkar ofullständig. ¦ Filen er klar, men den ser ufuldstændig ud.
+Fichier prêt : {quoi}. ¦ Soubor je hotový: {quoi}. ¦ Filen är klar: {quoi}. ¦ Filen er klar: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Jiný program můj soubor odmítá… ¦ Ett annat program nekar min fil… ¦ Et andet program afviser min fil…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Údaje vlastní LCNDA odstraněny (soubor vyžádán bez nich) ¦ LCNDA-egna uppgifter borttagna (filen begärdes utan dem) ¦ LCNDA’s egne data fjernet (filen blev bestilt uden dem)
+Ce fichier n’est plus là : relance l’export. ¦ Tento soubor už tu není: spusť export znovu. ¦ Den här filen finns inte kvar: starta exporten igen. ¦ Denne fil er her ikke længere: start eksporten igen.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Na disku už není dost místa: soubor se nepodařilo zapsat celý. ¦ Det finns inte tillräckligt med plats kvar på disken: filen kunde inte skrivas helt. ¦ Der er ikke plads nok tilbage på disken: filen kunne ikke skrives helt.
+La version du fichier ¦ Verze souboru ¦ Filens version ¦ Filens version

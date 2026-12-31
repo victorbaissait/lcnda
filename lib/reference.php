@@ -516,7 +516,7 @@ function disable_reference_country(PDO $pdo, string $cc): array
             $stmt->execute([$prefix]);
             if ((int) $stmt->fetchColumn() > 0) {
                 throw new RuntimeException('Des battues utilisent des communes de ce pays : retire-les d’abord de ces battues (rien n’a été supprimé).');
-            }
+            } $stmt->closeCursor();
         }
     }
     // Fichier du pays rattaché AVANT la transaction (SQLite refuse ATTACH pendant une transaction)

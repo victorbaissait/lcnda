@@ -71,11 +71,11 @@
     }
     const load = name => (files[name] ||= readGz(`assets/data/l10t-${name}.json.gz?v=1`).catch(e => { delete files[name]; throw e; }));
     const tryLoad = name => load(name).catch(() => null);
-    const api = (a, q) => A().api(a, q);
+    const api = (...a) => A().api(...a);
     const post = (a, b) => A().api(a, {}, {method: 'POST', body: b}).then(r => r?.result || r);
     const memo = new Map();
     W.addEventListener?.('lcnda:data-changed', () => memo.clear()); // une fiche modifiée (date, lieu, lien…) : ses blocs sont redemandés, pas repris de la mémoire
-    function ask(action, q) { const k = action + JSON.stringify(q); if (!memo.has(k)) memo.set(k, api(action, q).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
+    function ask(action, q, bloc) { const k = action + JSON.stringify(q); if (window.LCNDA_FICHE_NET?.encore(action, q, bloc) || !memo.has(k)) memo.set(k, api(action, q, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; })); return memo.get(k); }
 
     /* ═════════════ les calculs (sans écran : aussi pour Node) ═════════════ */
     /** la vie d'une personne (depuis l10t_person) */
@@ -390,7 +390,7 @@
     async function onlineParts(host, P, L, want) {
         const jobs = [];
         if (P.online && (want('mvt') || (want('cavites') && isCarrier(L)))) {
-            for (const p of frCommunes(L)) jobs.push(ask('l10t_risques', {insee: p.insee}).then(r => ({p, r})));
+            for (const p of frCommunes(L)) jobs.push(ask('l10t_risques', {insee: p.insee}, host).then(r => ({p, r})));
             const res = await Promise.all(jobs);
             if (want('mvt')) { for (const {p, r} of res) { const h = mvtHtml(r, {L, place: pname(p)}); if (h) { setLine(host, 'mvt', h); break; } } }
             if (want('cavites') && isCarrier(L)) { const best = res.filter(x => x.r?.ok && x.r.cav?.length).sort((a, b) => b.r.cav_total - a.r.cav_total)[0]; if (best) setLine(host, 'cavites', cavitesHtml(best.r, {L, place: pname(best.p)})); }
@@ -403,7 +403,7 @@
         if (want('marche') && P.online) {
             const S = spouseWalk(L);
             if (S) {
-                const r = await ask('l10t_marche', {lat1: S.me.lat, lon1: S.me.lon, lat2: S.them.lat, lon2: S.them.lon});
+                const r = await ask('l10t_marche', {lat1: S.me.lat, lon1: S.me.lon, lat2: S.them.lat, lon2: S.them.lon}, host);
                 const who = S.spouse.first ? T(S.spouse.gender === 'female' ? 'Sa femme, {f},' : S.spouse.gender === 'male' ? 'Son mari, {f},' : '{f}', {f: S.spouse.first}) : T(S.spouse.gender === 'female' ? 'Sa femme' : 'Son conjoint');
                 const h = marcheHtml(r, {a: pname(S.me), b: pname(S.them), who});
                 if (h) setLine(host, 'marche', h);
@@ -450,12 +450,12 @@
         const r = await ask('l10t_place', q);
         return r?.place ? {...pl, ...r.place, name: pl?.name || r.place.name} : pl;
     }
-    async function placePart(k, pl) {
+    async function placePart(k, pl, bloc) {
         const place = pname(pl);
         if (k === 'avalanches') { const D = await tryLoad('avalanches'); return avalanchesHtml(D, near(D?.rows || [], pl, 15), {place}); }
         if (k === 'risques') {
             if (!pl?.insee) return '';
-            const r = await ask('l10t_risques', {insee: pl.insee});
+            const r = await ask('l10t_risques', {insee: pl.insee}, bloc);
             if (!r?.ok) return r?.offline ? `<p class="muted"><small>${esc(r.message || T('Pas de connexion à Internet : réessaie quand tu seras connecté.'))}</small></p>` : '';
             return [on('mvt') ? mvtHtml(r, {place}) : '', on('cavites') ? cavitesHtml(r, {place}) : ''].join('');
         }
@@ -571,7 +571,7 @@
     }
     async function runPlace(part, ctx, host) {
         const pl = placeOfCtx(ctx?.place); if (!pl) { host.innerHTML = emptyLine(T('Choisis un lieu.'), '📍'); return false; }
-        const html = await placePart(part, await resolvePlace(pl));
+        const html = await placePart(part, await resolvePlace(pl), host);
         host.innerHTML = html || ''; return !!html;
     }
     /** 🚶 entre deux lieux au choix */

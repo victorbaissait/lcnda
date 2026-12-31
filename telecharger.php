@@ -67,7 +67,11 @@ foreach ($iterator as $file) {
 $zip->addEmptyDir('LCNDA/data');
 $zip->addEmptyDir('LCNDA/media');
 $zip->addFromString('LCNDA/INSTALLATION.txt', "LE CARNET NUMÉRIQUE DES ANCÊTRES (LCNDA) — VERSION ALPHA 0.0.1\n\n1. Téléchargez puis décompressez l’archive : vous obtenez le dossier LCNDA.\n2. Installez et lancez un serveur local, tel que MAMP, XAMPP ou WampServer.\n3. Placez le dossier LCNDA dans le dossier web indiqué par cet outil.\n4. Ouvrez dans votre navigateur l’adresse qu’il affiche pour ce dossier. Elle peut par exemple ressembler à http://localhost/LCNDA/ ou http://localhost:8888/LCNDA/. Le nombre 8888 est normal : il dépend simplement de l’outil utilisé.\n5. À la première ouverture, importez un GEDCOM ou créez une première personne.\n\nCette archive ne contient aucune base généalogique ni aucun média personnel.\n");
-$zip->close();
+if (!@$zip->close()) {
+    @unlink($zipPath);
+    http_response_code(500);
+    exit('Impossible de créer l’archive ZIP.');
+}
 
 $downloadName = 'LCNDA-Le-Carnet-numerique-des-ancetres.zip';
 header('Content-Type: application/zip');

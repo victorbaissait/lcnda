@@ -392,7 +392,7 @@ function family_book_csv(array $m): string
 /** Un texte copié d'un PDF ou de Word peut porter des caractères de contrôle invisibles : le XML les interdit, un seul rend le livre illisible. */
 function family_book_xml(string $s): string
 {
-    return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $s) ?? $s;
+    return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub($s, 'UTF-8')) ?? ''; // (un octet mal codé rendait aussi le livre illisible)
 }
 function family_book_epub(array $m, array $o): string
 {
@@ -443,7 +443,7 @@ function family_book_epub(array $m, array $o): string
         . implode('', array_map(static fn($f, $mime) => '<item id="' . pathinfo($f, PATHINFO_FILENAME) . '" href="' . $f . '" media-type="' . $mime . '"/>', array_keys($images), $images));
     $spine = implode('', array_map(static fn($i) => '<itemref idref="c' . $i . '"/>', array_keys($chapters)));
     $zip->addFromString('OEBPS/content.opf', family_book_xml('<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="fr"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">' . $uid . '</dc:identifier><dc:title>' . $x($m['title']) . '</dc:title><dc:language>fr</dc:language><dc:creator>' . $x($m['author'] ?: 'LCNDA') . '</dc:creator><meta property="dcterms:modified">' . gmdate('Y-m-d\TH:i:s\Z') . '</meta></metadata><manifest>' . $manifest . '</manifest><spine>' . $spine . '</spine></package>'));
-    $zip->close();
+    require_once __DIR__ . '/export_diag.php'; export_zip_fini($zip, $tmp); // disque plein : c'est dit, un fichier vide ne part pas
     $data = (string) file_get_contents($tmp); @unlink($tmp);
     return $data;
 }
@@ -476,7 +476,7 @@ function family_book_odt(array $m, array $o): string
         . '<style:style style:name="Heading_20_3" style:display-name="Heading 3" style:family="paragraph" style:parent-style-name="Standard"><style:text-properties fo:font-size="13pt" fo:font-weight="bold"/></style:style>'
         . '</office:styles></office:document-styles>');
     $zip->addFromString('content.xml', '<?xml version="1.0" encoding="UTF-8"?><office:document-content ' . $ns . ' office:version="1.2"><office:body><office:text>' . family_book_xml($body) . '</office:text></office:body></office:document-content>');
-    $zip->close();
+    require_once __DIR__ . '/export_diag.php'; export_zip_fini($zip, $tmp); // disque plein : c'est dit, un fichier vide ne part pas
     $data = (string) file_get_contents($tmp); @unlink($tmp);
     return $data;
 }
@@ -487,7 +487,7 @@ function family_book_send(PDO $pdo, array $q): never
     $o = family_book_options($q);
     $m = family_book_model($pdo, $o, $q);
     $inline = ($q['inline'] ?? '') === '1';
-    $base = 'livre-de-famille-' . date('Ymd-His');
+    $base = 'livre-de-famille-' . date_ici('Ymd-His');
     $send = static function (string $mime, string $ext, string $data) use ($base): never {
         header('Content-Type: ' . $mime);
         header('Content-Disposition: attachment; filename="' . $base . '.' . $ext . '"');

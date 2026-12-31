@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ maketavimo studija (Sąrašai → 📐 Šeimos knygos, arba „Eksportuoti (GEDCOM, PDF…)“ → Šeimos knyga) ¦ izkārtojuma darbnīcu (Saraksti → 📐 Ģimenes grāmatas, vai „Eksportēt (GEDCOM, PDF…)“ → Ģimenes grāmata) ¦ küljendusstuudiot (Loendid → 📐 Pereraamatud või „Ekspordi (GEDCOM, PDF…)“ → Pereraamat)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Nepamiršk kopijos už šio kompiuterio ribų (išorinis diskas, atmintinė, iCloud, Dropbox): Nustatymai → Eksportuoti (GEDCOM, PDF…). ¦ 🛟 Neaizmirsti par kopiju ārpus šī datora (ārējais disks, zibatmiņa, iCloud, Dropbox): Iestatījumi → Eksportēt (GEDCOM, PDF…). ¦ 🛟 Mõtle koopiale väljaspool seda arvutit (väline ketas, mälupulk, iCloud, Dropbox): Seaded → Ekspordi (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Tavo vardas (pvz., Camille) ¦ Tavs vārds (piem., Camille) ¦ Sinu eesnimi (nt Camille)
+Copier le diagnostic ¦ Kopijuoti diagnozę ¦ Kopēt diagnozi ¦ Kopeeri diagnoos
+Ce que l’app a vérifié ¦ Ką patikrino programėlė ¦ Ko lietotne pārbaudīja ¦ Mida rakendus kontrollis
+Ce que tu peux faire ¦ Ką gali padaryti ¦ Ko tu vari darīt ¦ Mida sa saad teha
+Il n’y a plus assez de place sur ton disque. ¦ Diske nebeliko pakankamai vietos. ¦ Tavā diskā vairs nav pietiekami daudz vietas. ¦ Sinu kettal ei ole enam piisavalt ruumi.
+Ta base est occupée. ¦ Tavo bazė užimta. ¦ Tava datubāze ir aizņemta. ¦ Sinu andmebaas on hõivatud.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Ją naudoja kita programa: sinchronizavimas (OneDrive, Dropbox, iCloud) arba kitas programėlės langas. ¦ To lieto cita programma: sinhronizācija (OneDrive, Dropbox, iCloud) vai cits lietotnes logs. ¦ Seda kasutab teine programm: sünkroonimine (OneDrive, Dropbox, iCloud) või rakenduse teine aken.
+Ta base est abîmée. ¦ Tavo bazė sugadinta. ¦ Tava datubāze ir bojāta. ¦ Sinu andmebaas on rikutud.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Dalies nebeįmanoma perskaityti: pirmiausia reikia sutaisyti ją. ¦ Daļu vairs nevar nolasīt: vispirms jāsalabo tieši tā. ¦ Osa ei ole enam loetav: kõigepealt tuleb parandada see.
+Ton carnet est protégé par un mot de passe. ¦ Tavo genealogija apsaugota slaptažodžiu. ¦ Tava ģenealoģija ir aizsargāta ar paroli. ¦ Sinu sugupuu on parooliga kaitstud.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Kopija be slaptažodžio atmetama tyčia: ją galėtų atidaryti bet kas. ¦ Kopija bez paroles tiek noraidīta tīšām: to varētu atvērt jebkurš. ¦ Paroolita koopiat ei lubata meelega: igaüks saaks selle avada.
+L’enregistrement a été coupé. ¦ Įrašymas nutrūko. ¦ Saglabāšana tika pārtraukta. ¦ Salvestamine katkes.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Failas nepilnas: nenaudok jo. Dažnai atmintinė ar diskas ištraukiamas per anksti arba diskas būna pilnas. ¦ Fails nav pilnīgs: nelieto to. Bieži zibatmiņa vai disks ir izņemts par agru, vai disks ir pilns. ¦ Fail ei ole täielik: ära seda kasuta. Sageli on mälupulk või ketas liiga vara eemaldatud või ketas täis.
+Le fichier n’est pas complet. ¦ Failas nepilnas. ¦ Fails nav pilnīgs. ¦ Fail ei ole täielik.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Jis nutrūksta prieš pabaigą: nenaudok jo. ¦ Tas beidzas par agru: nelieto to. ¦ See katkeb enne lõppu: ära seda kasuta.
+Le fichier est vide. ¦ Failas tuščias. ¦ Fails ir tukšs. ¦ Fail on tühi.
+Rien n’a été écrit dedans. ¦ Į jį nieko neįrašyta. ¦ Tajā nekas nav ierakstīts. ¦ Sinna ei kirjutatud midagi.
+Ce n’est pas un vrai fichier. ¦ Tai nėra tikras failas. ¦ Tas nav īsts fails. ¦ See ei ole päris fail.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Vietoj tavo duomenų jame yra klaidos pranešimas. Programėlė 0.12.0 ir senesnės galėjo tokių sukurti. ¦ Tavu datu vietā tajā ir kļūdas paziņojums. Lietotne 0.12.0 un vecākas versijas varēja tādus izveidot. ¦ Sinu andmete asemel on selles veateade. Rakendus 0.12.0 ja vanemad võisid selliseid teha.
+Le fichier ne s’ouvre pas. ¦ Failas neatsidaro. ¦ Failu nevar atvērt. ¦ Fail ei avane.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Programėlė jį sukūrė, bet paskui nepavyko jo perskaityti. ¦ Lietotne to izveidoja, bet pēc tam nespēja to nolasīt. ¦ Rakendus tegi selle, kuid ei suutnud seda pärast uuesti lugeda.
+L’ordinateur n’a plus assez de mémoire. ¦ Kompiuteriui pritrūko atminties. ¦ Datoram vairs nepietiek atmiņas. ¦ Arvuti mälu sai otsa.
+Ferme les autres programmes, puis réessaie. ¦ Uždaryk kitas programas ir bandyk dar kartą. ¦ Aizver pārējās programmas un mēģini vēlreiz. ¦ Sulge teised programmid ja proovi uuesti.
+L’export a pris trop de temps. ¦ Eksportas truko per ilgai. ¦ Eksports ilga pārāk ilgi. ¦ Eksport võttis liiga kaua aega.
+L’app ne répond plus. ¦ Programėlė nebeatsako. ¦ Lietotne vairs neatbild. ¦ Rakendus ei vasta enam.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Uždaryk ją ir vėl atidaryk, tada pakartok eksportą. ¦ Aizver to un atver no jauna, tad atkārto eksportu. ¦ Sulge see ja ava uuesti, seejärel tee eksport uuesti.
+L’image est trop grande. ¦ Vaizdas per didelis. ¦ Attēls ir pārāk liels. ¦ Pilt on liiga suur.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Vienos kortelės neįmanoma įrašyti į failą. ¦ Vienu kartīti nevar ierakstīt failā. ¦ Ühte kaarti ei saa faili kirjutada.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Programėlė bandomuoju būdu pakartojo eksportą kortelė po kortelės, kad rastų kurią. ¦ Lietotne izmēģinājumam atkārtoja eksportu kartīti pa kartītei, lai atrastu, kura tā ir. ¦ Rakendus tegi eksporti prooviks uuesti kaart kaardi haaval, et leida, milline see on.
+L’app n’a pas trouvé la raison. ¦ Programėlė nerado priežasties. ¦ Lietotne neatrada iemeslu. ¦ Rakendus ei leidnud põhjust.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Tai ne tavo kaltė: greičiausiai tai programėlės klaida. ¦ Tā nav tava vaina: visticamāk, tā ir lietotnes kļūda. ¦ See ei ole sinu süü: tõenäoliselt on see rakenduse viga.
+L’export n’a pas pu se faire ¦ Eksportuoti nepavyko ¦ Eksports neizdevās ¦ Eksport ei õnnestunud
+pas encore regardé ¦ dar neperžiūrėta ¦ vēl nav pārbaudīts ¦ veel vaatamata
+{w} × {h} points ¦ {w} × {h} pikselių ¦ {w} × {h} pikseļi ¦ {w} × {h} pikslit
+pas complet ¦ nepilnas ¦ nav pilnīgs ¦ ei ole täielik
+occupée ¦ užimta ¦ aizņemta ¦ hõivatud
+{free} libres, il en faut {need} ¦ laisva {free}, reikia {need} ¦ brīvi {free}, vajag {need} ¦ vaba {free}, vaja {need}
+{free} libres ¦ laisva {free} ¦ brīvi {free} ¦ vaba {free}
+{nom} bloque ¦ {nom} stabdo eksportą ¦ {nom} kavē eksportu ¦ {nom} takistab eksporti
+peut-être d’autres aussi ¦ galbūt ir kitos ¦ varbūt arī citas ¦ võib-olla teisedki
+les autres passent ¦ kitos praeina ¦ pārējās iziet cauri ¦ teised lähevad läbi
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Paimti bazės kopiją (.db) ¦ ⤓ Paņemt datubāzes kopiju (.db) ¦ ⤓ Võta andmebaasi koopia (.db)
+↻ Réessayer maintenant ¦ ↻ Bandyti dar kartą dabar ¦ ↻ Mēģināt vēlreiz tagad ¦ ↻ Proovi kohe uuesti
+Faire la sauvegarde protégée ¦ Sukurti apsaugotą atsarginę kopiją ¦ Izveidot aizsargātu rezerves kopiju ¦ Tee kaitstud varukoopia
+Reprendre la dernière bonne copie ¦ Grįžti prie paskutinės geros kopijos ¦ Atgriezties pie pēdējās labās kopijas ¦ Mine tagasi viimase hea koopia juurde
+⤓ Exporter sans les photos ¦ ⤓ Eksportuoti be nuotraukų ¦ ⤓ Eksportēt bez fotogrāfijām ¦ ⤓ Ekspordi ilma fotodeta
+Choisir un autre disque… ¦ Pasirinkti kitą diską… ¦ Izvēlēties citu disku… ¦ Vali teine ketas…
+⤓ Exporter les autres fiches ¦ ⤓ Eksportuoti kitas korteles ¦ ⤓ Eksportēt pārējās kartītes ¦ ⤓ Ekspordi ülejäänud kaardid
+Signaler ce problème ¦ Pranešti apie šią problemą ¦ Ziņot par šo problēmu ¦ Teata sellest probleemist
+Il en faut {need}, il en reste {free}. ¦ Reikia {need}, liko {free}. ¦ Vajag {need}, palicis {free}. ¦ Vaja on {need}, alles on {free}.
+La dernière bonne copie date du {date}. ¦ Paskutinės geros kopijos data: {date}. ¦ Pēdējās labās kopijas datums: {date}. ¦ Viimase hea koopia kuupäev: {date}.
+Au plus : {w} × {h} points. ¦ Daugiausia: {w} × {h} pikselių. ¦ Augstākais: {w} × {h} pikseļi. ¦ Kõige rohkem: {w} × {h} pikslit.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Pasirink mažesnį dydį arba kelių puslapių PDF. ¦ Izvēlies mazāku izmēru vai PDF vairākās lappusēs. ¦ Vali väiksem suurus või mitmeleheküljeline PDF.
+En attendant, la copie de la base contient tout. ¦ Kol kas bazės kopijoje yra viskas. ¦ Pagaidām datubāzes kopijā ir viss. ¦ Seni on andmebaasi koopias kõik olemas.
+L’app cherche la raison… ¦ Programėlė ieško priežasties… ¦ Lietotne meklē iemeslu… ¦ Rakendus otsib põhjust…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Ji bandomuoju būdu kartoja eksportą su dalimi kortelių. ¦ Tā izmēģinājumam atkārto eksportu ar daļu kartīšu. ¦ See teeb eksporti prooviks uuesti osaga kaartidest.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Tavo genealogija nepasikeitė: niekas neprarasta. ¦ Tava ģenealoģija nav mainījusies: nekas nav zaudēts. ¦ Sinu sugupuu ei muutunud: midagi ei ole kadunud.
+Aucun fichier à moitié fait n’a été gardé. ¦ Neliko jokio pusiau sukurto failo. ¦ Neviens pusgatavs fails nav saglabāts. ¦ Ühtegi poolikut faili alles ei jäetud.
+Nouvel essai… ¦ Naujas bandymas… ¦ Jauns mēģinājums… ¦ Uus katse…
+L’app réessaie toute seule dans {n} s. ¦ Programėlė pati bandys dar kartą po {n} s. ¦ Lietotne pati mēģinās vēlreiz pēc {n} s. ¦ Rakendus proovib ise uuesti {n} s pärast.
+Fiche sans nom ¦ Kortelė be vardo ¦ Kartīte bez vārda ¦ Nimeta kaart
+Il manque {quoi} dans ton fichier ¦ Tavo faile trūksta: {quoi} ¦ Tavā failā trūkst: {quoi} ¦ Sinu failist puudub: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Failas geras ir atsidaro. ¦ Fails ir labs, un to var atvērt. ¦ Fail on korras ja avaneb.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Bet šių nuotraukų nepavyko į jį įdėti: jų nebėra nuotraukų aplanke arba jos tuščios. ¦ Taču šīs fotogrāfijas nevarēja tajā ielikt: to vairs nav fotogrāfiju mapē, vai tās ir tukšas. ¦ Kuid neid fotosid ei saanud sinna panna: neid ei ole enam fotode kaustas või need on tühjad.
+Lesquelles ¦ Kurių ¦ Kuras ¦ Millised
+Photo sans titre ¦ Nuotrauka be pavadinimo ¦ Fotogrāfija bez nosaukuma ¦ Pealkirjata foto
+L’image est vide (0 octet). ¦ Vaizdas tuščias (0 baitų). ¦ Attēls ir tukšs (0 baitu). ¦ Pilt on tühi (0 baiti).
+L’image n’est plus dans le dossier des photos. ¦ Vaizdo nebėra nuotraukų aplanke. ¦ Attēla vairs nav fotogrāfiju mapē. ¦ Pilti ei ole enam fotode kaustas.
+Aucune photo introuvable maintenant. ¦ Dabar netrūksta nė vienos nuotraukos. ¦ Tagad netrūkst nevienas fotogrāfijas. ¦ Nüüd ei puudu ükski foto.
+↻ Refaire l’export ¦ ↻ Pakartoti eksportą ¦ ↻ Atkārtot eksportu ¦ ↻ Tee eksport uuesti
+✓ Garder ce fichier ¦ ✓ Pasilikti šį failą ¦ ✓ Paturēt šo failu ¦ ✓ Jäta see fail alles
+Vérifier ce fichier ¦ Patikrinti šį failą ¦ Pārbaudīt šo failu ¦ Kontrolli seda faili
+Le fichier est bon ¦ Failas geras ¦ Fails ir labs ¦ Fail on korras
+Le fichier n’est pas bon ¦ Failas netinkamas ¦ Fails nav labs ¦ Fail ei ole korras
+Il manque quelque chose dans le fichier. ¦ Faile kažko trūksta. ¦ Failā kaut kā trūkst. ¦ Failist on midagi puudu.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Skaičiai nesutampa: pažiūrėk į eilutes, pažymėtas ✗. ¦ Skaitļi nesakrīt: apskati rindas, kas atzīmētas ar ✗. ¦ Arvud ei lange kokku: vaata ridu, mille juures on ✗.
+Tout y est. ¦ Viskas yra. ¦ Viss ir vietā. ¦ Kõik on olemas.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Programėlė vėl atidarė failą ir suskaičiavo, kas jame yra. ¦ Lietotne atkal atvēra failu un saskaitīja, kas tajā ir. ¦ Rakendus avas faili uuesti ja luges kokku, mis selles on.
+Le fichier est complet. ¦ Failas pilnas. ¦ Fails ir pilnīgs. ¦ Fail on täielik.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Programėlė jį vėl atidarė ir perskaitė iki galo. ¦ Lietotne to atkal atvēra un izlasīja līdz galam. ¦ Rakendus avas selle uuesti ja luges lõpuni.
+Il n’est pas vide. ¦ Jis nėra tuščias. ¦ Tas nav tukšs. ¦ See ei ole tühi.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Programėlė nemoka suskaičiuoti, kas yra tokiame faile. ¦ Lietotne neprot saskaitīt, kas ir šāda veida failā. ¦ Rakendus ei oska kokku lugeda, mis sellises failis on.
+Ce fichier est trop gros pour être relu ici. ¦ Šis failas per didelis, kad būtų perskaitytas čia. ¦ Šis fails ir pārāk liels, lai to šeit nolasītu. ¦ See fail on siin lugemiseks liiga suur.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Tai, ką tavo nustatymai praleidžia, neskaičiuojama. ¦ Tas, ko tavi iestatījumi izlaiž, netiek skaitīts. ¦ Seda, mille sinu seaded välja jätavad, ei loeta.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Kai kurie dalykai niekada nepatenka į GEDCOM: išsamiau ataskaitoje. ¦ Dažas lietas nekad nenonāk GEDCOM failā: sīkāk ziņojumā. ¦ Mõni asi ei lähe kunagi GEDCOM-i: üksikasjad on aruandes.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Šis failas nėra GEDCOM medis. ¦ Šis fails nav GEDCOM koks. ¦ See fail ei ole GEDCOM-i puu.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Genealogijos programos ir svetainės skaito GEDCOM (.ged). ¦ Ģenealoģijas programmas un vietnes lasa GEDCOM (.ged). ¦ Sugupuuprogrammid ja -saidid loevad GEDCOM-i (.ged).
+Il n’y a personne dans ce fichier. ¦ Šiame faile nieko nėra. ¦ Šajā failā neviena nav. ¦ Selles failis ei ole kedagi.
+Regarde les cases cochées avant l’export. ¦ Pažiūrėk į langelius, pažymėtus prieš eksportą. ¦ Apskati pirms eksporta atzīmētās rūtiņas. ¦ Vaata enne eksporti märgitud ruute.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Tavo failas yra paketas: medis ir nuotraukos kartu. ¦ Tavs fails ir pakotne: koks un fotogrāfijas kopā. ¦ Sinu fail on pakett: puu ja fotod koos.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Daug programų ir svetainių nori tik medžio (.ged). ¦ Daudzas programmas un vietnes grib tikai koku (.ged). ¦ Paljud programmid ja saidid tahavad ainult puud (.ged).
+C’est sans doute la version. ¦ Greičiausiai kalta versija. ¦ Visticamāk, vainīga ir versija. ¦ Tõenäoliselt on asi versioonis.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Tavo failas yra GEDCOM 7.0. Kai kurios programos ir svetainės skaito tik 5.5.1. ¦ Tavs fails ir GEDCOM 7.0. Dažas programmas un vietnes lasa tikai 5.5.1. ¦ Sinu fail on GEDCOM 7.0. Mõned programmid ja saidid loevad ainult 5.5.1.
+Ce sont sans doute les accents. ¦ Greičiausiai kalti diakritiniai ženklai. ¦ Visticamāk, vainīgas ir diakritiskās zīmes. ¦ Tõenäoliselt on asi täpitähtedes.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Jie neįrašyti UTF-8 koduote, kurią skaito visi. ¦ Tās nav ierakstītas UTF-8 kodējumā, ko lasa visi. ¦ Need ei ole kirjutatud UTF-8-s, mida kõik loevad.
+Des lignes sont trop longues. ¦ Kai kurios eilutės per ilgos. ¦ Dažas rindas ir pārāk garas. ¦ Mõned read on liiga pikad.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 leidžia daugiausia 255 ženklus eilutėje. ¦ GEDCOM 5.5.1 pieļauj ne vairāk kā 255 zīmes rindā. ¦ GEDCOM 5.5.1 lubab reas kõige rohkem 255 märki.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Tavo faile yra dalykų, kurių ši svetainė nepažįsta. ¦ Tavā failā ir lietas, ko šī vietne nepazīst. ¦ Sinu failis on asju, mida see sait ei tunne.
+L’app sait faire un fichier préparé pour lui. ¦ Programėlė moka sukurti jai paruoštą failą. ¦ Lietotne prot izveidot tai sagatavotu failu. ¦ Rakendus oskab teha selle jaoks ettevalmistatud faili.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Galbūt tai eilutės, kurių kita programa nepažįsta. ¦ Varbūt tās ir rindas, ko otra programma nepazīst. ¦ Võib-olla on need read, mida teine programm ei tunne.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Jose saugoma tai, ko GEDCOM nemoka išreikšti (žymos, gyvūnai…). Tai leidžiama, bet kai kurios programos ties jomis sustoja. ¦ Tajās glabājas tas, ko GEDCOM neprot izteikt (birkas, dzīvnieki…). Tas ir atļauts, bet dažas programmas pie tām apstājas. ¦ Neis hoitakse seda, mida GEDCOM ei oska öelda (sildid, loomad…). See on lubatud, kuid mõned programmid jäävad nende taha kinni.
+L’app n’a rien trouvé d’anormal. ¦ Programėlė nerado nieko neįprasto. ¦ Lietotne neatrada neko neparastu. ¦ Rakendus ei leidnud midagi ebatavalist.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Atidžiai perskaityk kitos programos pranešimą: dažnai jis nurodo, kuri eilutė trukdo. ¦ Rūpīgi izlasi otras programmas paziņojumu: tajā bieži pateikts, kura rinda traucē. ¦ Loe teise programmi teadet hoolega: sageli ütleb see, milline rida teda segab.
+Pourquoi mon fichier est refusé ailleurs ¦ Kodėl mano failas kitur atmetamas ¦ Kāpēc manu failu citur noraida ¦ Miks minu faili mujal vastu ei võeta
+fichier déjà fait ¦ jau sukurtas failas ¦ jau izveidots fails ¦ juba tehtud fail
+Quel fichier ? ¦ Kuris failas? ¦ Kurš fails? ¦ Milline fail?
+Mon dernier export : {nom} ¦ Mano paskutinis eksportas: {nom} ¦ Mans pēdējais eksports: {nom} ¦ Minu viimane eksport: {nom}
+Aucun pour l’instant ¦ Kol kas nėra ¦ Pagaidām nav ¦ Praegu puudub
+Refusé par qui ? ¦ Kas jį atmetė? ¦ Kas to noraidīja? ¦ Kes selle tagasi lükkas?
+Un autre logiciel ou site ¦ Kita programa ar svetainė ¦ Cita programma vai vietne ¦ Teine programm või sait
+complet, du début à la fin ¦ pilnas, nuo pradžios iki galo ¦ pilnīgs, no sākuma līdz beigām ¦ täielik, algusest lõpuni
+7.0 : trop récente pour certains ¦ 7.0: kai kurioms per nauja ¦ 7.0: dažiem pārāk jauna ¦ 7.0: mõne jaoks liiga uus
+Les accents ¦ Diakritiniai ženklai ¦ Diakritiskās zīmes ¦ Täpitähed
+bien écrits (UTF-8) ¦ įrašyti teisingai (UTF-8) ¦ pareizi ierakstītas (UTF-8) ¦ õigesti kirjutatud (UTF-8)
+pas en UTF-8 ¦ ne UTF-8 ¦ nav UTF-8 kodējumā ¦ ei ole UTF-8-s
+{n} dans le fichier ¦ {n} faile ¦ {n} failā ¦ {n} failis
+Les lignes trop longues ¦ Per ilgos eilutės ¦ Pārāk garas rindas ¦ Liiga pikad read
+Les lignes propres à un logiciel ¦ Tik vienai programai būdingos eilutės ¦ Tikai vienai programmai raksturīgas rindas ¦ Ühele programmile omased read
+Préparer pour Ancestry… ¦ Paruošti Ancestry… ¦ Sagatavot Ancestry… ¦ Valmista ette Ancestry jaoks…
+Préparer pour Geneanet… ¦ Paruošti Geneanet… ¦ Sagatavot Geneanet… ¦ Valmista ette Geneaneti jaoks…
+⤓ Refaire le fichier sans elles ¦ ⤓ Sukurti failą iš naujo be jų ¦ ⤓ Izveidot failu no jauna bez tām ¦ ⤓ Tee fail uuesti ilma nendeta
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Sukurti failą iš naujo 5.5.1 versija ¦ ⤓ Izveidot failu no jauna versijā 5.5.1 ¦ ⤓ Tee fail uuesti versioonis 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Failas paruoštas, bet jame trūksta: {quoi}. ¦ Fails ir gatavs, bet tajā trūkst: {quoi}. ¦ Fail on valmis, kuid sellest puudub: {quoi}.
+Voir lesquelles ¦ Žiūrėti kurių ¦ Skatīt, kuras ¦ Vaata, millised
+Fichier prêt, mais il a l’air incomplet. ¦ Failas paruoštas, bet atrodo nepilnas. ¦ Fails ir gatavs, bet izskatās nepilnīgs. ¦ Fail on valmis, kuid tundub poolik.
+Fichier prêt : {quoi}. ¦ Failas paruoštas: {quoi}. ¦ Fails ir gatavs: {quoi}. ¦ Fail on valmis: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Kita programa atmeta mano failą… ¦ Cita programma noraida manu failu… ¦ Teine programm ei võta minu faili vastu…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ LCNDA būdingi duomenys pašalinti (failo prašyta be jų) ¦ LCNDA pašas dati izņemti (fails pieprasīts bez tiem) ¦ LCNDA enda andmed eemaldatud (faili küsiti ilma nendeta)
+Ce fichier n’est plus là : relance l’export. ¦ Šio failo čia nebėra: paleisk eksportą iš naujo. ¦ Šī faila te vairs nav: palaid eksportu no jauna. ¦ Seda faili ei ole enam siin: käivita eksport uuesti.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Diske nebeliko pakankamai vietos: failo nepavyko įrašyti iki galo. ¦ Diskā vairs nav pietiekami daudz vietas: failu nevarēja ierakstīt pilnībā. ¦ Kettal ei ole enam piisavalt ruumi: faili ei saanud täielikult kirjutada.
+La version du fichier ¦ Failo versija ¦ Faila versija ¦ Faili versioon

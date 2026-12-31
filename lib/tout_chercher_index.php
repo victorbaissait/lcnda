@@ -292,7 +292,7 @@ function tc_data_build(PDO $pdo, string $id, float $budget = 2.5): array
     try { $pack = ($def['open'])(); } catch (Throwable $_) { $pack = null; }
     if (!$pack) { return ['id' => $id, 'done' => true, 'n' => 0, 'installed' => false]; }
     $sig = tc_data_sig($id, $pack);
-    $s = $x->prepare('SELECT * FROM src WHERE id=?'); $s->execute([$id]); $st = $s->fetch() ?: null;
+    $s = $x->prepare('SELECT * FROM src WHERE id=?'); $s->execute([$id]); $st = $s->fetch() ?: null; $s->closeCursor();
     if (!$st || $st['sig'] !== $sig) {
         $x->prepare('DELETE FROM d WHERE src=?')->execute([$id]);
         $x->prepare('INSERT OR REPLACE INTO src(id, sig, pos, done, n) VALUES(?, ?, 0, 0, 0)')->execute([$id, $sig]);

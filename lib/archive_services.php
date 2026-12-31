@@ -357,7 +357,7 @@ function restore_archive_service(PDO $pdo, array $data): array
     $id = safe_int($data['id'] ?? 0);
     $s = $pdo->prepare("SELECT before_json FROM change_log WHERE action='delete' AND entity_type='archive_service' AND entity_id=? ORDER BY id DESC LIMIT 1");
     $s->execute([$id]);
-    $row = json_decode((string) $s->fetchColumn(), true);
+    $row = json_decode((string) $s->fetchColumn(), true); $s->closeCursor();
     if (!is_array($row) || (int) ($row['id'] ?? 0) !== $id) { throw new RuntimeException('Cette suppression n’a pas été trouvée dans le journal.'); }
     if (archive_service_row($pdo, $id)) { throw new RuntimeException('Ce service existe déjà.'); }
     $links = is_array($row['_links'] ?? null) ? $row['_links'] : [];

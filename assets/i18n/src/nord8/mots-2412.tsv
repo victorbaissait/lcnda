@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ sayfa düzeni atölyesi (Listeler → 📐 Aile kitapları veya “Dışa aktar (GEDCOM, PDF…)” → Aile kitabı)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Bu bilgisayarın dışında bir kopya tutmayı unutma (harici disk, USB bellek, iCloud, Dropbox): Ayarlar → Dışa aktar (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Adın (örn. Camille)
+Copier le diagnostic ¦ Tanıyı kopyala
+Ce que l’app a vérifié ¦ Uygulamanın denetledikleri
+Ce que tu peux faire ¦ Yapabileceklerin
+Il n’y a plus assez de place sur ton disque. ¦ Diskinde artık yeterli yer yok.
+Ta base est occupée. ¦ Veritabanın meşgul.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Başka bir program onu kullanıyor: bir eşitleme (OneDrive, Dropbox, iCloud) ya da uygulamanın başka bir penceresi.
+Ta base est abîmée. ¦ Veritabanın bozuk.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Bir bölümü artık okunamıyor: önce onu onarmak gerek.
+Ton carnet est protégé par un mot de passe. ¦ Soyağacın bir parolayla korunuyor.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Parolasız kopya bilerek reddediliyor: onu herkes açabilirdi.
+L’enregistrement a été coupé. ¦ Kaydetme yarıda kesildi.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Dosya tam değil: onu kullanma. Çoğu zaman bir bellek ya da disk erken çıkarılmıştır veya disk doludur.
+Le fichier n’est pas complet. ¦ Dosya tam değil.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Sonuna gelmeden kesiliyor: onu kullanma.
+Le fichier est vide. ¦ Dosya boş.
+Rien n’a été écrit dedans. ¦ İçine hiçbir şey yazılmamış.
+Ce n’est pas un vrai fichier. ¦ Bu gerçek bir dosya değil.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ İçinde verilerin yerine bir hata iletisi var. Uygulamanın 0.12.0 ve önceki sürümleri böyle dosyalar üretebiliyordu.
+Le fichier ne s’ouvre pas. ¦ Dosya açılmıyor.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Uygulama onu oluşturdu ama sonra yeniden okuyamadı.
+L’ordinateur n’a plus assez de mémoire. ¦ Bilgisayarın belleği yetmedi.
+Ferme les autres programmes, puis réessaie. ¦ Öteki programları kapat, sonra yeniden dene.
+L’export a pris trop de temps. ¦ Dışa aktarma çok uzun sürdü.
+L’app ne répond plus. ¦ Uygulama artık yanıt vermiyor.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Kapatıp yeniden aç, sonra dışa aktarmayı yinele.
+L’image est trop grande. ¦ Görüntü çok büyük.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Bir kart dosyaya yazılamıyor.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Uygulama hangisi olduğunu bulmak için dışa aktarmayı kart kart deneme olarak yineledi.
+L’app n’a pas trouvé la raison. ¦ Uygulama nedeni bulamadı.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Bu senin hatan değil: büyük olasılıkla uygulamanın bir hatası.
+L’export n’a pas pu se faire ¦ Dışa aktarma yapılamadı
+pas encore regardé ¦ henüz bakılmadı
+{w} × {h} points ¦ {w} × {h} piksel
+pas complet ¦ tam değil
+occupée ¦ meşgul
+{free} libres, il en faut {need} ¦ {free} boş, {need} gerekli
+{free} libres ¦ {free} boş
+{nom} bloque ¦ {nom} dışa aktarmayı engelliyor
+peut-être d’autres aussi ¦ belki başkaları da
+les autres passent ¦ ötekiler geçiyor
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Veritabanının kopyasını al (.db)
+↻ Réessayer maintenant ¦ ↻ Şimdi yeniden dene
+Faire la sauvegarde protégée ¦ Korumalı yedeği oluştur
+Reprendre la dernière bonne copie ¦ Son iyi kopyaya dön
+⤓ Exporter sans les photos ¦ ⤓ Fotoğrafsız dışa aktar
+Choisir un autre disque… ¦ Başka bir disk seç…
+⤓ Exporter les autres fiches ¦ ⤓ Öteki kartları dışa aktar
+Signaler ce problème ¦ Bu sorunu bildir
+Il en faut {need}, il en reste {free}. ¦ {need} gerekli, {free} kaldı.
+La dernière bonne copie date du {date}. ¦ Son iyi kopyanın tarihi: {date}.
+Au plus : {w} × {h} points. ¦ En çok: {w} × {h} piksel.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Daha küçük bir boyut ya da çok sayfalı bir PDF seç.
+En attendant, la copie de la base contient tout. ¦ Bu arada veritabanının kopyasında her şey var.
+L’app cherche la raison… ¦ Uygulama nedenini arıyor…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Kartların bir bölümüyle dışa aktarmayı deneme olarak yineliyor.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Soyağacın değişmedi: hiçbir şey kaybolmadı.
+Aucun fichier à moitié fait n’a été gardé. ¦ Yarım kalmış hiçbir dosya saklanmadı.
+Nouvel essai… ¦ Yeni deneme…
+L’app réessaie toute seule dans {n} s. ¦ Uygulama {n} sn sonra kendiliğinden yeniden deneyecek.
+Fiche sans nom ¦ Adsız kart
+Il manque {quoi} dans ton fichier ¦ Dosyanda eksik olan: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Dosya iyi ve açılıyor.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Ama bu fotoğraflar içine konamadı: artık fotoğraf klasöründe değiller ya da boşlar.
+Lesquelles ¦ Hangileri
+Photo sans titre ¦ Başlıksız fotoğraf
+L’image est vide (0 octet). ¦ Görüntü boş (0 bayt).
+L’image n’est plus dans le dossier des photos. ¦ Görüntü artık fotoğraf klasöründe değil.
+Aucune photo introuvable maintenant. ¦ Şimdi eksik fotoğraf yok.
+↻ Refaire l’export ¦ ↻ Dışa aktarmayı yinele
+✓ Garder ce fichier ¦ ✓ Bu dosyayı sakla
+Vérifier ce fichier ¦ Bu dosyayı denetle
+Le fichier est bon ¦ Dosya iyi
+Le fichier n’est pas bon ¦ Dosya iyi değil
+Il manque quelque chose dans le fichier. ¦ Dosyada bir şey eksik.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Sayılar aynı değil: ✗ işaretli satırlara bak.
+Tout y est. ¦ Her şey yerinde.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Uygulama dosyayı yeniden açtı ve içindekileri saydı.
+Le fichier est complet. ¦ Dosya tam.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Uygulama onu yeniden açtı ve sonuna kadar okudu.
+Il n’est pas vide. ¦ Boş değil.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Uygulama bu tür bir dosyanın içindekileri sayamıyor.
+Ce fichier est trop gros pour être relu ici. ¦ Bu dosya burada okunamayacak kadar büyük.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Ayarlarının dışarıda bıraktıkları sayılmaz.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Bazı şeyler hiçbir zaman GEDCOM’a girmez: ayrıntısı raporda.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Bu dosya bir GEDCOM ağacı değil.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Soyağacı programları ve siteleri GEDCOM (.ged) okur.
+Il n’y a personne dans ce fichier. ¦ Bu dosyada kimse yok.
+Regarde les cases cochées avant l’export. ¦ Dışa aktarmadan önce işaretli kutulara bak.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Dosyan bir paket: ağaç ve fotoğraflar birlikte.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Birçok program ve site yalnızca ağacı ister (.ged).
+C’est sans doute la version. ¦ Büyük olasılıkla sorun sürümde.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Dosyan bir GEDCOM 7.0. Bazı programlar ve siteler yalnızca 5.5.1 okur.
+Ce sont sans doute les accents. ¦ Büyük olasılıkla sorun aksanlı harflerde.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Herkesin okuduğu biçimde, UTF-8 ile yazılmamışlar.
+Des lignes sont trop longues. ¦ Bazı satırlar çok uzun.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 satır başına en çok 255 karakter kabul eder.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Dosyanda bu sitenin tanımadığı şeyler var.
+L’app sait faire un fichier préparé pour lui. ¦ Uygulama o site için hazırlanmış bir dosya yapabilir.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Belki de öteki programın tanımadığı satırlardır.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ GEDCOM’un söyleyemediklerini saklarlar (etiketler, hayvanlar…). Buna izin var ama bazı programlar bunlarda takılıyor.
+L’app n’a rien trouvé d’anormal. ¦ Uygulama olağan dışı bir şey bulmadı.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Öteki programın iletisini iyi oku: çoğu zaman hangi satırın sorun olduğunu söyler.
+Pourquoi mon fichier est refusé ailleurs ¦ Dosyam başka yerde neden reddediliyor
+fichier déjà fait ¦ önceden hazırlanmış dosya
+Quel fichier ? ¦ Hangi dosya?
+Mon dernier export : {nom} ¦ Son dışa aktarmam: {nom}
+Aucun pour l’instant ¦ Şimdilik yok
+Refusé par qui ? ¦ Kim reddetti?
+Un autre logiciel ou site ¦ Başka bir program ya da site
+complet, du début à la fin ¦ baştan sona tam
+7.0 : trop récente pour certains ¦ 7.0: bazıları için çok yeni
+Les accents ¦ Aksanlı harfler
+bien écrits (UTF-8) ¦ doğru yazılmış (UTF-8)
+pas en UTF-8 ¦ UTF-8 değil
+{n} dans le fichier ¦ dosyada {n}
+Les lignes trop longues ¦ Çok uzun satırlar
+Les lignes propres à un logiciel ¦ Tek bir programa özgü satırlar
+Préparer pour Ancestry… ¦ Ancestry için hazırla…
+Préparer pour Geneanet… ¦ Geneanet için hazırla…
+⤓ Refaire le fichier sans elles ¦ ⤓ Dosyayı onlarsız yeniden yap
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Dosyayı 5.5.1 olarak yeniden yap
+Fichier prêt, mais il manque {quoi} dedans. ¦ Dosya hazır, ama içinde eksik olan: {quoi}.
+Voir lesquelles ¦ Hangileri olduğunu gör
+Fichier prêt, mais il a l’air incomplet. ¦ Dosya hazır, ama eksik görünüyor.
+Fichier prêt : {quoi}. ¦ Dosya hazır: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Başka bir program dosyamı reddediyor…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ LCNDA’ya özgü veriler çıkarıldı (dosya onlarsız istendi)
+Ce fichier n’est plus là : relance l’export. ¦ Bu dosya artık burada değil: dışa aktarmayı yeniden başlat.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Diskte artık yeterli yer yok: dosya tamamıyla yazılamadı.
+La version du fichier ¦ Dosyanın sürümü

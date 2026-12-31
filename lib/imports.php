@@ -863,12 +863,14 @@ function import_receipt_ranges(PDO $pdo, array $before): array
  * l'UTF-8 (fichier abîmé, vieux logiciel) est relu, jamais gardé tel quel — la liste où il serait ne pourrait plus s'afficher.
  *   $src->setAttribute(PDO::ATTR_STATEMENT_CLASS, [ImportSourceStatement::class, []]);
  */
-final class ImportSourceStatement extends PDOStatement
+class ImportSourceStatement extends PDOStatement
 {
     protected function __construct() {}
+    /** la règle d'un texte (celle des exports : ExportStatement, lib/export_diag.php) */
+    protected static function text(string $v): string { return mb_check_encoding($v, 'UTF-8') ? $v : (gedcom_utf8_repair($v) ?? mb_convert_encoding($v, 'UTF-8', 'Windows-1252')); }
     private static function clean(mixed $v): mixed
     {
-        if (is_string($v)) { return mb_check_encoding($v, 'UTF-8') ? $v : (gedcom_utf8_repair($v) ?? mb_convert_encoding($v, 'UTF-8', 'Windows-1252')); }
+        if (is_string($v)) { return static::text($v); }
         if (is_array($v)) { foreach ($v as $k => $x) { if (is_string($x) || is_array($x)) { $v[$k] = self::clean($x); } } }
         return $v;
     }

@@ -64,6 +64,7 @@ function gedcom_report_loss_label(string $code): array
         'media_missing_file' => ['lost', i18n_t('Médias dont le fichier manque dans le dossier des médias')],
         'media_target' => ['lost', i18n_t('Médias : Geneanet ne reçoit que les liens en ligne, Ancestry aucun média')],
         'ext_dropped' => ['lost', i18n_t('Données propres à LCNDA retirées (fichier pour Geneanet ou Ancestry, sans balises « _ »)')],
+        'ext_off' => ['choice', i18n_t('Données propres à LCNDA retirées (fichier demandé sans elles)')],
         'relation_note551' => ['info', i18n_t('Relations avec un nom sans fiche : écrites en note (GEDCOM 5.5.1 n’a pas @VOID@)')],
         'date_text' => ['info', i18n_t('Dates écrites en clair, que les autres logiciels ne savent pas lire')],
         'date_phrase7' => ['info', i18n_t('Dates simplifiées pour GEDCOM 7 (le texte exact suit dans PHRASE)')],
@@ -289,6 +290,7 @@ function gedcom_report_classify(array $path, stdClass $node, string $producer): 
         if ($depth === 2) {
             if (in_array($tag, ['TYPE', '_TITL', 'AGNC', 'CAUS', 'NOTE', 'SNOTE', 'OBJE', '_LABEL', 'RESN', '_LCNDA'], true)) { return 'all'; }
             if (in_array($tag, ['DATE', 'PLAC', 'ADDR', 'ASSO', 'SOUR'], true)) { return 'ok'; }
+            if ($tag === '_SHARED' && $rec === 'INDI') { return 'all'; } // 👥🏠 événement partagé, recensement du foyer (evp_gedcom_import)
             return in_array($tag, $meta, true) ? 'info' : 'lost';
         }
         if ($depth === 3) {
@@ -317,6 +319,8 @@ function gedcom_unhandled(array $records, string $content, string $producer): ar
         foreach ($nodes as $node) {
             $my = $idx++;
             $what = gedcom_report_classify($path, $node, $producer);
+            // l'âge d'un recensement du foyer est aussi dans « _SHARED › _LCNDA », que l'import relit
+            if ($what === 'lost' && $node->tag === 'AGE' && count($path) === 2 && array_filter($nodes, static fn($n) => $n->tag === '_SHARED')) { $what = 'all'; }
             // 🔁 gardé entier par l'import (lib/gedcom_brut.php) et rendu à l'export : ni perdu, ni à signaler comme tel
             if (function_exists('gedraw_collect') && !in_array($node->tag, GEDRAW_SKIP, true) && ($what === 'record' && $node->xref || (in_array($what, ['lost', 'info'], true) && count($path) === 1 && in_array($path[0], ['INDI', 'FAM', 'SOUR'], true))
                 || ($what === 'all' && count($path) === 1 && $path[0] === 'INDI' && ($node->tag[0] ?? '') === '_' && gedcom_report_classify($path, $node, '') === 'lost'))) { $what = 'kept'; }
@@ -496,7 +500,7 @@ function gedcom_export_report(PDO $pdo, ?string $keepPath = null): array
         $rows[] = ['kind' => $k, 'label' => gedcom_report_kind_label($k), 'base' => (int) ($base[$k] ?? 0), 'written' => $w, 'file' => $file[$k] ?? 0, 'reread' => $reread[$k] ?? 0, 'ok' => $ok];
     }
     // ce que LCNDA a écrit et que LCNDA ne relit pas : ne devrait jamais arriver (contrôle de l'aller-retour)
-    $unread = array_values(array_filter($report['ignored'] ?? [], static fn($g) => !in_array($g['category'], ['info', 'kept'], true)));
+    $unread = array_values(array_filter($report['ignored'] ?? [], static fn($g) => !in_array($g['category'], ['info', 'kept'], true) && $g['path'] !== 'INDI › CENS › AGE')); // (l'âge d'un recensement : écrit pour les autres logiciels)
     $problems += count($unread) + count($structure);
     return [
         'ok' => true, 'kind' => 'export', 'version' => $version === '7' ? '7.0' : '5.5.1', 'size' => $size,

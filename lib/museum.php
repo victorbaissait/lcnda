@@ -846,7 +846,7 @@ function museum_export(PDO $pdo, int $id, string $format): never
         $zip->addFromString('musee.json', json_encode($pkg, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         $name = "musee-{$slug}.lcnda-musee.zip";
     }
-    $zip->close();
+    require_once __DIR__ . '/export_diag.php'; export_zip_fini($zip, $tmp); // disque plein : c'est dit, un fichier vide ne part pas
     header('Content-Type: application/zip');
     header('Content-Disposition: attachment; filename="' . $name . '"');
     header('Content-Length: ' . filesize($tmp));

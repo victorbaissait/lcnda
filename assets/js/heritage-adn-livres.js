@@ -246,8 +246,8 @@
         own.innerHTML = html;
         const card = own.closest('.card'); if (card) card.hidden = !html;
     }
-    async function lookup(pid, {fresh = false, cachedOnly = false, explicit = false} = {}) {
-        const res = await api('adn_livres', {person_id: pid, op: cachedOnly ? 'cached' : 'lookup', ...(fresh ? {fresh: 1} : {})}, ...(explicit ? [{lcExplicit: true}] : []));
+    async function lookup(pid, {fresh = false, cachedOnly = false, explicit = false, host = true} = {}) { // host : là où la réponse sera écrite (true : le bloc de la fiche)
+        const res = await api('adn_livres', {person_id: pid, op: cachedOnly ? 'cached' : 'lookup', ...(fresh ? {fresh: 1} : {})}, explicit ? {lcExplicit: true} : {bloc: host});
         LIVES.set(pid, res); return res;
     }
     async function fillBooks(pid) {
@@ -437,7 +437,7 @@
             host.innerHTML = `<div class="adnl-anc">${mapHtml({origin: {lat, lon, name: pl.name || ''}, list})}<ol class="adnl-list">${list.map((r, i) => rowLi({...r, mtRaw: [r.y && 'Y ' + r.y, r.mtRaw && 'mt ' + r.mtRaw].filter(Boolean).join(' · ')}, 'mt', i)).join('')}</ol>${sourceLine(D)}</div>`; }});
     ds({id: 'bnf_auteur', icon: '📚', label: 'A-t-il écrit un livre ? (BnF)', group: 'Chercher', needs: ['person'], installed: () => true,
         run: async (ctx, host) => { const pid = pidOf(ctx); if (!pid) return nothing(host, T('Choisis une personne.'));
-            const res = await lookup(pid, {explicit: true});
+            const res = await lookup(pid, {host});
             if (!res.eligible) return nothing(host, T(res.reason === 'living' ? 'On ne cherche jamais une personne peut-être vivante.' : res.reason === 'private' ? 'Fiche confidentielle : rien n’est demandé.' : 'Il faut son prénom, son nom et son année de naissance.'));
             const html = booksHtml(res);
             host.innerHTML = html ? `<div class="adnl-books">${html}</div>` : `${window.LCNDA_APP.empty(T('Aucun auteur de ce nom, né en {y}, à la BnF.', {y: res.person.birth}))}`; }});

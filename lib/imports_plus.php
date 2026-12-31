@@ -510,7 +510,7 @@ function sources_export(PDO $pdo): never
 {
     $format = ($_GET['format'] ?? '') === 'bib' ? 'bib' : 'ris';
     $r = sources_export_text($pdo, $format);
-    echanges_send('sources-' . date('Ymd-His') . '.' . $format, $format === 'ris' ? 'application/x-research-info-systems; charset=utf-8' : 'application/x-bibtex; charset=utf-8', $r['text'], ['X-LCNDA-Count' => (string) $r['count']]);
+    echanges_send('sources-' . date_ici('Ymd-His') . '.' . $format, $format === 'ris' ? 'application/x-research-info-systems; charset=utf-8' : 'application/x-bibtex; charset=utf-8', $r['text'], ['X-LCNDA-Count' => (string) $r['count']]);
 }
 
 /** Texte RIS / BibTeX → lignes de la table sources (lu par les fonctions de l'Atelier de recherche). */

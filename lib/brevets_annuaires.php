@@ -511,7 +511,7 @@ function ba_add(PDO $pdo, array $d): array
     $x = ba_pdo();
     if (!$x) { throw new RuntimeException(i18n_t('Les annuaires ne sont pas installés.')); }
     $s = $x->prepare('SELECT * FROM e WHERE id=?'); $s->execute([safe_int($d['id'] ?? 0)]);
-    $raw = $s->fetch();
+    $raw = $s->fetch(); $s->closeCursor();
     if (!$raw) { throw new RuntimeException(i18n_t('Entrée introuvable dans l’annuaire.')); }
     $r = ba_row_out($x, $raw);
     $prev = ba_marks($pdo, $pid)[$r['key']] ?? null;

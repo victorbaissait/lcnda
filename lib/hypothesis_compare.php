@@ -280,7 +280,7 @@ function hypothesis_compare_restore(PDO $pdo, array $data): array
     $id = safe_int($data['id'] ?? 0);
     $s = $pdo->prepare("SELECT before_json FROM change_log WHERE action='delete' AND entity_type=? AND entity_id=? ORDER BY id DESC LIMIT 1");
     $s->execute(['hypothesis_' . $kind, $id]);
-    $row = json_decode((string) $s->fetchColumn(), true);
+    $row = json_decode((string) $s->fetchColumn(), true); $s->closeCursor();
     if (!is_array($row) || (int) ($row['id'] ?? 0) !== $id) { throw new RuntimeException('Cette suppression n’a pas été trouvée dans le journal.'); }
     $h = hcomp_writable($pdo, (int) $row['hypothesis_id']);
     $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }

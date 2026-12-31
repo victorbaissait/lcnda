@@ -237,7 +237,7 @@ function so7_undo(PDO $pdo, array $data): array
 {
     so_schema($pdo);
     $batch = so7_text($data['batch'] ?? '', 40);
-    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at='' AND kind LIKE 'so7_%'"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at='' AND kind LIKE 'so7_%'"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException('Cet import est déjà annulé, ou introuvable.'); }
     $ids = json_decode((string) $row['ids'], true) ?: []; $before = json_decode((string) $row['before_json'], true) ?: [];
     $pid = (int) $row['person_id'];
@@ -250,7 +250,8 @@ function so7_undo(PDO $pdo, array $data): array
         }
         if (array_key_exists('show_placement_block', $before)) {
             $n = $pdo->prepare('SELECT count(*) FROM child_placements WHERE person_id=?'); $n->execute([$pid]);
-            if (!(int) $n->fetchColumn()) { $pdo->prepare('UPDATE persons SET show_placement_block=? WHERE id=?')->execute([(int) $before['show_placement_block'], $pid]); }
+            $others = (int) $n->fetchColumn(); $n->closeCursor();
+            if (!$others) { $pdo->prepare('UPDATE persons SET show_placement_block=? WHERE id=?')->execute([(int) $before['show_placement_block'], $pid]); }
         }
         $pdo->commit();
     } catch (Throwable $e) { if ($pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }

@@ -74,7 +74,7 @@ function fc_publish_dispatch(PDO $pdo, string $action): never
             . "Il contient une copie de l’arbre SANS aucune personne vivante, ni fiche ou événement confidentiel.\r\n"
             . "Les numéros des fiches sont ceux de cette copie : la correspondance reste sur l’ordinateur qui l’a fabriquée.\r\n"
             . "La version en ligne (petite app PHP sur ton hébergement) n’est pas encore livrée : voir docs/site-familial-en-ligne.md.\r\n");
-        $zip->close();
+        require_once __DIR__ . '/export_diag.php'; export_zip_fini($zip, $tmp); // disque plein : c'est dit, un fichier vide ne part pas
         $pdo->prepare('INSERT INTO fc_publish(token, made_ts, map_json, counts_json) VALUES(?,?,?,?)')
             ->execute([$token, fc_now(), json_encode(array_flip(array_map('intval', $pkg['num'] ?? []))), json_encode($counts)]);
         header('Content-Type: application/zip');
@@ -88,7 +88,7 @@ function fc_publish_dispatch(PDO $pdo, string $action): never
     } catch (LcndaBadInput $e) {
         json_response(['error' => $e->getMessage()], 422);
     } catch (RuntimeException $e) {
-        json_response(['error' => $e->getMessage()], 422);
+        require_once __DIR__ . '/export_diag.php'; export_refuse($e);
     }
 }
 

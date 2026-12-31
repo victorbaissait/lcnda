@@ -215,6 +215,7 @@ try {
         };
         if ($emptyRead !== null) json_response($emptyRead + ['ready' => false]);
     }
+    if (is_string($action) && preg_match('/^(?:export_|(?:sources|gedcom_rapport|museum|website|family_share|fc_publish|vault)_export$|website_(?:avance|v5a)$)/', $action)) { require_once __DIR__ . '/lib/export_diag.php'; } // 🔎 un export : s'il rate, dire pourquoi
     $pdo = db();
     vis_request_begin($pdo, (string) $action, $isWrite, $payload); // 🙈 une image masquée : jamais son nom dans une réponse ; le vrai nom remis dans une écriture (lib/visibilite.php)
     if ($isWrite) { register_shutdown_function(static function () use ($pdo): void { rfr_mark_dirty($pdo); }); } // 🔎 la recherche revérifie ses noms (lib/recherche_fr.php)
@@ -230,14 +231,14 @@ try {
         if (!$isWrite && $action === 'export_full_backup') { glock_backup_password(''); }
     }
     // 📜 Qui a vu quoi : chaque téléchargement ou copie de la généalogie est noté (lib/verrou.php), puis le registre lui-même
-    if (is_string($action) && isset(ACCESS_LOG_EXPORTS[$action]) && !kiosk_state()['on']) {
+    if (is_string($action) && isset(ACCESS_LOG_EXPORTS[$action]) && !kiosk_state()['on'] && !(function_exists('export_pour_de_faux') && export_pour_de_faux($action))) {
         $fmt = is_string($_GET['format'] ?? null) && preg_match('/^[a-z0-9_-]{1,20}$/i', $_GET['format']) ? '|' . $_GET['format'] : '';
         access_log_add($pdo, 'export', 'genealogy', null, '', ACCESS_LOG_EXPORTS[$action] . $fmt);
     }
     if (in_array($action, ['access_log', 'access_log_csv', 'access_log_settings', 'access_note'], true)) {
         access_log_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
-    if ($action === 'bootstrap') { access_log_purge($pdo); } // 📜 les lignes plus vieilles que la durée réglée (une fois par jour)
+    if ($action === 'bootstrap') { access_log_purge($pdo); require_once __DIR__ . '/lib/export_diag.php'; export_pret_purge(); } // 📜 les lignes plus vieilles que la durée réglée (une fois par jour) ; ⤓ les fichiers préparés et jamais repris
     if (str_starts_with((string) $action, 'sd_')) { json_response(sd_dispatch($pdo, (string) $action, is_array($payload) ? $payload : [], $isWrite)); } // 🔄 deux ordinateurs
     // 🔒 événements confidentiels (lib/heritage_tools.php) : jamais dans un export, le partage ou le site ; cachés en consultation
     if (is_string($action) && private_events_hidden_for($action, $isWrite) && !private_events_shadow($pdo)) { // jamais montré faute d'avoir pu le cacher
@@ -796,6 +797,7 @@ try {
 
     // Sauvegarde complète protégée : le mot de passe arrive en POST (jamais dans l'adresse)
     if ($isWrite && $action === 'export_full_backup') {
+        $GLOBALS['LCNDA_EXPORT_PREPARE'] = !empty($payload['prepare']); // préparée d'abord, envoyée ensuite (lib/export_diag.php)
         glock_backup_password(is_string($payload['password'] ?? null) ? $payload['password'] : ''); // 🔐 généalogie protégée : le même mot de passe, obligatoire
         export_full_backup($pdo, (string) ($payload['password'] ?? ''));
     }
@@ -865,6 +867,9 @@ try {
     if (!$isWrite && isset($_GET['succ_cases']) && function_exists('succ_shadow_filter') && (in_array($action, ['people', 'quick_search', 'map'], true) || ($action === 'list' && in_array((string) ($_GET['type'] ?? 'persons'), ['persons', 'events', 'places', 'media', 'sources'], true)))) {
         succ_shadow_filter($pdo, succ_filter_cases());
     }
+    // 🔎 un export écrit au fur et à mesure n'est donné que s'il est entier (lib/export_diag.php)
+    if (!$isWrite && is_string($action) && function_exists('export_garde') && in_array($action, EXPORTS_GARDES, true) && ($_GET['estimate'] ?? '') !== '1') { export_garde($pdo, $action); }
+    if (!$isWrite && $action === 'gedcom_rapport_export') { export_lecture($pdo); }
 
     match ($action) {
         'bootstrap' => bootstrap_data($pdo),
@@ -1124,7 +1129,7 @@ try {
         'topic_sheet' => json_response(topic_sheet_detail($pdo, safe_int($_GET['id'] ?? 0))),
         'media_brief' => json_response(media_brief($pdo, (string) ($_GET['ids'] ?? ''))),
         'board' => json_response(board_detail($pdo, safe_int($_GET['id'] ?? 0))),
-        'board_place_key' => json_response((function () use ($pdo) { $s = $pdo->prepare('SELECT id, name, county, admin4_code FROM places WHERE id=?'); $s->execute([safe_int($_GET['id'] ?? 0)]); $r = $s->fetch(); return ['key' => $r && function_exists('village_key') ? village_key($r) : '']; })()),
+        'board_place_key' => json_response((function () use ($pdo) { $s = $pdo->prepare('SELECT id, name, county, admin4_code FROM places WHERE id=?'); $s->execute([safe_int($_GET['id'] ?? 0)]); $r = $s->fetch(); $s->closeCursor(); return ['key' => $r && function_exists('village_key') ? village_key($r) : '']; })()),
         'board_people' => json_response(['people' => (object) board_people($pdo, explode(',', (string) ($_GET['ids'] ?? '')), ($_GET['events'] ?? '') === '1')]),
         'board_place_search' => json_response(['places' => board_place_search($pdo, safe_text($_GET['q'] ?? ''), (int) ($_GET['limit'] ?? 15))]),
         'board_family_search' => json_response(['families' => board_family_search($pdo, safe_text($_GET['q'] ?? ''))]),
@@ -1314,6 +1319,8 @@ try {
         'changes' => changes_data($pdo),
         'person_history' => person_history_data($pdo),
         'undo_candidate' => json_response(undo_candidate($pdo)),
+        'export_diag' => isset($_GET['fiche']) ? export_diag_fiche($pdo, safe_int($_GET['fiche'])) : export_diag($pdo), // 🔎 ce que l'app a vérifié après un export raté (lib/export_diag.php)
+        'export_ticket' => export_ticket(), // ⤓ un gros fichier déjà préparé
         'export_csv' => export_csv($pdo),
         'export_csv_global' => export_csv_global($pdo),
         'export_gedcom' => export_gedcom($pdo),
@@ -1363,6 +1370,7 @@ try {
         }
     }
     $out = ['error' => readable_error_message($e)];
+    if (function_exists('export_why')) { $out['why'] = export_why($e); } // 🔎 un export : la page dit pourquoi, et quoi faire (lib/export_diag.php)
     // app de bureau, au lancement (electron/php-server.js, prepareDatabase) : la vraie raison (base abîmée, occupée, en lecture
     // seule…), que electron/main.js dit simplement ; le message ci-dessus parle d'un enregistrement, ce n'en est pas un
     if (isset($action) && $action === 'schema_status') { $out['detail'] = $e->getMessage(); }
@@ -6759,7 +6767,7 @@ function insee_deces_import(PDO $pdo): never
     if ($fileHash !== '' && !$force) {
         $dupStmt = $pdo->prepare("SELECT filename, imported_at, inserted_count FROM insee_deces_imports WHERE file_hash = ? ORDER BY id DESC LIMIT 1");
         $dupStmt->execute([$fileHash]);
-        $dup = $dupStmt->fetch();
+        $dup = $dupStmt->fetch(); $dupStmt->closeCursor();
         if ($dup) {
             if ($cleanupPath !== '') @unlink($cleanupPath);
             json_response([
@@ -8059,7 +8067,8 @@ function export_person_allowed(array $row): bool
 {
     // vivants (même probables), fiches confidentielles, décès récents, selon les options de la demande : une seule règle (lib/vivants.php)
     require_once __DIR__ . '/lib/vivants.php';
-    return !isset(vivants_export_hidden(db())[(int) ($row['id'] ?? 0)]);
+    $id = (int) ($row['id'] ?? 0);
+    return !isset(vivants_export_hidden(db())[$id]) && !export_sauf($id); // &sauf= : sans la fiche qui bloque l'export (lib/export_diag.php)
 }
 
 // ─── Export CSV global (toutes tables en un seul fichier multi-sections) ─────
@@ -8103,12 +8112,9 @@ function export_csv_global(PDO $pdo): never
 
 // ─── Export JSON complet ──────────────────────────────────────────────────────
 
-function export_json(PDO $pdo): never
+/** Les six parties de l'export JSON, avec les règles de cette demande (vivants, confidentiels) */
+function export_json_parts(PDO $pdo): array
 {
-    $filename='genealogie-'.date_ici('Ymd-His').'.json';
-    header('Content-Type: application/json; charset=utf-8');
-    header('Content-Disposition: attachment; filename="'.$filename.'"');
-
     $persons=array_values(array_filter($pdo->query(person_select().' ORDER BY p.id')->fetchAll(), 'export_person_allowed'));
     $visiblePersonIds=array_fill_keys(array_map(static fn($p)=>(int)$p['id'],$persons), true);
     $families=$pdo->query('SELECT * FROM families ORDER BY id')->fetchAll();
@@ -8127,11 +8133,19 @@ function export_json(PDO $pdo): never
         foreach($cols as $col){if($col==='place_id'||str_ends_with((string)$col,'_place_id')){$used[]='SELECT "'.str_replace('"','""',$col).'" FROM "'.str_replace('"','""',(string)$table).'"';}}
     }
     $places=$used?$pdo->query('SELECT * FROM places WHERE id IN ('.implode(' UNION ',$used).') ORDER BY id')->fetchAll():[];
+    return ['persons'=>$persons,'families'=>$families,'events'=>$events,'notes'=>$notes,'sources'=>$sources,'places'=>$places];
+}
 
+function export_json(PDO $pdo): never
+{
+    $filename='genealogie-'.date_ici('Ymd-His').'.json';
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="'.$filename.'"');
     require_once __DIR__ . '/lib/noms_caches.php'; // « Mode confidentialité » : export_sans_noms
-    // Écrit morceau par morceau (moins de mémoire qu'un seul json_encode de tout)
-    $flags=JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT;
-    $parts=['meta'=>['exported_at'=>date('c'),'generator'=>'Genealogie','version'=>'1.0'],'persons'=>$persons,'families'=>$families,'events'=>$events,'notes'=>$notes,'sources'=>$sources,'places'=>$places];
+    // Écrit morceau par morceau (moins de mémoire qu'un seul json_encode de tout). Un octet mal codé (vieux fichier importé) devient « � » :
+    // sans cela, toute sa partie (personnes, notes…) sortait vide et le fichier ne se rouvrait pas
+    $flags=JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR;
+    $parts=['meta'=>['exported_at'=>date('c'),'generator'=>'Genealogie','version'=>'1.0']]+export_json_parts($pdo);
     echo "{\n";$first=true;
     foreach($parts as $key=>$value){echo ($first?'':",\n").'    '.json_encode($key).': '.str_replace("\n","\n    ",(string)json_encode(export_sans_noms($pdo,$value),$flags));$first=false;unset($parts[$key]);}
     echo "\n}";
@@ -8145,21 +8159,18 @@ function export_sqlite(PDO $pdo): never
     // Instantané cohérent via VACUUM INTO (même méthode que la sauvegarde) : la taille annoncée est celle du
     // fichier réellement envoyé. Avant, Content-Length était mesuré AVANT le checkpoint du journal WAL, qui
     // agrandit le fichier : le téléchargement était tronqué (base illisible) ou refusé par le navigateur.
-    $tmp = tempnam(sys_get_temp_dir(), 'genealogie-export-');
-    if ($tmp === false) {
-        json_response(['error' => 'Impossible de créer le fichier temporaire d’export.'], 500);
-    }
-    register_shutdown_function(static function () use ($tmp): void {
-        if (is_file($tmp)) {
-            @unlink($tmp);
-        }
-    });
+    try { $tmp = export_tmp('genealogie.db'); }
+    catch (Throwable) { json_response(['error' => 'Impossible de créer le fichier temporaire d’export.', 'why' => 'disk', 'free' => export_free()], 507); }
     try {
         $pdo->exec('VACUUM main INTO ' . $pdo->quote($tmp));
-    } catch (Throwable $e) {
-        json_response(['error' => 'Export impossible : ' . $e->getMessage()], 500);
+    } catch (PDOException $e) {
+        throw $e; // la base ou le disque : dit simplement, avec la raison (fin de ce fichier)
     }
     clearstatcache(true, $tmp);
+    if (export_prepare()) { // préparé d'abord, envoyé ensuite (GET export_ticket)
+        $n = (int) $pdo->query('SELECT count(*) FROM persons')->fetchColumn();
+        export_pret($tmp, 'genealogie-' . date_ici('Ymd-His') . '.db', 'application/octet-stream', ['compte' => ['persons' => $n], 'lu' => export_base_lue($tmp)]);
+    }
     $size = (int) filesize($tmp);
     ignore_user_abort(true);
     while (ob_get_level() > 0) {

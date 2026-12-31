@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1943 questions and answers, by topic (version 0.12.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1946 questions and answers, by topic (version 0.12.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -7771,6 +7771,18 @@ Settings → Merge a tree: their GEDCOM is compared with yours, then you decide 
 ### Where is the GEDCOM export?
 
 Settings → “Export (GEDCOM, PDF…)” → “Download the GEDCOM”. Before that you choose the version (7.0, or 5.5.1 for an older program) and what goes out: notes, media, sources, living people. Quicker: ⌘K (Ctrl K), then type “gedcom”. In the installed app it is also in the “File” menu.
+
+### An export didn’t work: what should I do?
+
+A window opens and gives the reason: no room left on the disk, database busy or damaged, one record that blocks (and which one), saving cut short… It shows what the app checked and what you can do: try again, export the other records, export without the photos, or take the copy of the database (.db). Your genealogy has not changed, and no half-finished file is kept. “📋 Copy the diagnosis” prepares a text without any name, date or place; “🐞 Report” puts it in your message. Nothing is sent by itself.
+
+### How do I know whether the exported file is complete?
+
+When the export is finished, a small message says the file is ready, with the number of records and the size. Click “🔎 Check this file”: the app reopens it, counts what is in it and compares it with your database. For an image or a PDF, it checks that it opens and is not empty. If photos are missing, the message says so: “See which ones” lists them, with the record to open.
+
+### Geneanet, Ancestry or another program refuses my file: why?
+
+Settings → “Export (GEDCOM, PDF…)” → “Another program refuses my file…”. Choose your last export or a file from your computer, and say who refuses it. The app reads the file here, without sending it, and gives the most likely reason: GEDCOM 7.0 instead of 5.5.1, badly written accents, lines that are too long, photos in the package, incomplete file… One button makes the file again the right way.
 
 ### How do I join two trees, or two branches?
 

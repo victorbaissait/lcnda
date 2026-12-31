@@ -110,7 +110,7 @@ function profils_set_many(PDO $pdo, array $d): array
     art_ensure($pdo);
     $pid = safe_int($d['person_id'] ?? 0);
     $e = $pdo->prepare('SELECT 1 FROM persons WHERE id=?'); $e->execute([$pid]);
-    if (!$e->fetchColumn()) { throw new RuntimeException('Fiche introuvable.'); }
+    if (!$e->fetchColumn()) { throw new RuntimeException('Fiche introuvable.'); } $e->closeCursor();
     profils_assert_unlocked($pdo, $pid);
     $on = array_slice(is_array($d['on'] ?? null) ? $d['on'] : [], 0, 80);
     $off = array_slice(is_array($d['off'] ?? null) ? $d['off'] : [], 0, 80);

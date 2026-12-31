@@ -216,7 +216,7 @@
                 // un enregistrement a échoué et aucun n'a réussi (le message l'a déjà dit) : la fenêtre reste ouverte avec ce qui est tapé
                 if (ok && !(w0 && w1.fail !== w0.fail && w1.ok === w0.ok)) dialog.close();
             }
-            catch (error) { if (!window.LCNDA_UI?.showFormError?.(error, form)) toast(error.message, 'error'); } // K1 : sous le champ s'il y en a un
+            catch (error) { if (!error.vu && !window.LCNDA_UI?.showFormError?.(error, form)) toast(error.message, 'error'); } // K1 : sous le champ s'il y en a un (vu : la fenêtre du diagnostic d'un export l'a déjà dit)
             finally { if (button) button.disabled = false; }
         });
         dialog.querySelector('[data-h-delete]')?.addEventListener('click', async () => {
@@ -2006,7 +2006,7 @@
                 include_media: form.elements.include_media.checked ? '1' : '0', include_notes: form.elements.include_notes.checked ? '1' : '0', include_sources: form.elements.include_sources.checked ? '1' : '0', include_living: '1'};
             Object.entries(p).forEach(([k, v]) => v !== '' && url.searchParams.set(k, v));
             if (typeof window.LCNDA_GENEALOGY === 'string') url.searchParams.set('g', window.LCNDA_GENEALOGY); // la généalogie de cette fenêtre (api.php refuse sinon)
-            location.assign(url.toString());
+            (ext.exporteLance || (u => location.assign(u)))(url.toString());
         });
     });
 })();

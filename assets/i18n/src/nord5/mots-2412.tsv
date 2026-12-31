@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ radionicu za prijelom (Popisi → 📐 Obiteljske knjige ili „Izvezi (GEDCOM, PDF…)” → Obiteljska knjiga) ¦ oblikovalnik postavitve (Seznami → 📐 Družinske knjige ali »Izvozi (GEDCOM, PDF…)« → Družinska knjiga)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Misli na kopiju izvan ovog računala (vanjski disk, USB stick, iCloud, Dropbox): Postavke → Izvezi (GEDCOM, PDF…). ¦ 🛟 Pomisli na kopijo zunaj tega računalnika (zunanji disk, ključek USB, iCloud, Dropbox): Nastavitve → Izvozi (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Tvoje ime (npr. Camille) ¦ Tvoje ime (npr. Camille)
+Copier le diagnostic ¦ Kopiraj dijagnozu ¦ Kopiraj diagnozo
+Ce que l’app a vérifié ¦ Što je aplikacija provjerila ¦ Kaj je aplikacija preverila
+Ce que tu peux faire ¦ Što možeš učiniti ¦ Kaj lahko narediš
+Il n’y a plus assez de place sur ton disque. ¦ Na disku više nema dovoljno mjesta. ¦ Na disku ni več dovolj prostora.
+Ta base est occupée. ¦ Tvoja je baza zauzeta. ¦ Tvoja baza je zasedena.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Koristi je drugi program: sinkronizacija (OneDrive, Dropbox, iCloud) ili drugi prozor aplikacije. ¦ Uporablja jo drug program: sinhronizacija (OneDrive, Dropbox, iCloud) ali drugo okno aplikacije.
+Ta base est abîmée. ¦ Tvoja je baza oštećena. ¦ Tvoja baza je poškodovana.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Dio se više ne može pročitati: njega treba prvo popraviti. ¦ Dela ni več mogoče prebrati: tega je treba najprej popraviti.
+Ton carnet est protégé par un mot de passe. ¦ Tvoje je rodoslovlje zaštićeno lozinkom. ¦ Tvoje rodoslovje je zaščiteno z geslom.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Kopija bez lozinke namjerno se odbija: svatko bi je mogao otvoriti. ¦ Kopija brez gesla je namenoma zavrnjena: odprl bi jo lahko kdor koli.
+L’enregistrement a été coupé. ¦ Spremanje je prekinuto. ¦ Shranjevanje je bilo prekinjeno.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Datoteka nije potpuna: nemoj je koristiti. Često je to prerano izvađen stick ili disk, ili pun disk. ¦ Datoteka ni popolna: ne uporabljaj je. Pogosto gre za prezgodaj odstranjen ključek ali disk ali za poln disk.
+Le fichier n’est pas complet. ¦ Datoteka nije potpuna. ¦ Datoteka ni popolna.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Prekida se prije kraja: nemoj je koristiti. ¦ Konča se predčasno: ne uporabljaj je.
+Le fichier est vide. ¦ Datoteka je prazna. ¦ Datoteka je prazna.
+Rien n’a été écrit dedans. ¦ U nju ništa nije zapisano. ¦ Vanjo ni bilo nič zapisano.
+Ce n’est pas un vrai fichier. ¦ Ovo nije prava datoteka. ¦ To ni prava datoteka.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Sadrži poruku o pogrešci umjesto tvojih podataka. Aplikacija 0.12.0 i starije mogle su stvoriti takve. ¦ Namesto tvojih podatkov vsebuje sporočilo o napaki. Aplikacija 0.12.0 in starejše so lahko naredile takšne.
+Le fichier ne s’ouvre pas. ¦ Datoteka se ne otvara. ¦ Datoteka se ne odpre.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Aplikacija ju je stvorila, ali je poslije nije uspjela ponovno pročitati. ¦ Aplikacija jo je naredila, potem pa je ni mogla znova prebrati.
+L’ordinateur n’a plus assez de mémoire. ¦ Računalu je ponestalo memorije. ¦ Računalniku je zmanjkalo pomnilnika.
+Ferme les autres programmes, puis réessaie. ¦ Zatvori ostale programe, pa pokušaj ponovno. ¦ Zapri druge programe in poskusi znova.
+L’export a pris trop de temps. ¦ Izvoz je trajao predugo. ¦ Izvoz je trajal predolgo.
+L’app ne répond plus. ¦ Aplikacija više ne odgovara. ¦ Aplikacija se ne odziva več.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Zatvori je i ponovno otvori, pa ponovi izvoz. ¦ Zapri jo in znova odpri, nato ponovi izvoz.
+L’image est trop grande. ¦ Slika je prevelika. ¦ Slika je prevelika.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Jedan se zapis ne može upisati u datoteku. ¦ Enega zapisa ni mogoče zapisati v datoteko.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Aplikacija je probno ponovila izvoz, zapis po zapis, da otkrije koji. ¦ Aplikacija je za preizkus ponovila izvoz, zapis za zapisom, da bi našla, kateri je.
+L’app n’a pas trouvé la raison. ¦ Aplikacija nije našla razlog. ¦ Aplikacija ni našla razloga.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ To nije tvoja krivnja: vjerojatno je riječ o pogrešci aplikacije. ¦ Ni tvoja krivda: verjetno je napaka v aplikaciji.
+L’export n’a pas pu se faire ¦ Izvoz nije uspio ¦ Izvoz ni uspel
+pas encore regardé ¦ još nije pregledano ¦ še ni pregledano
+{w} × {h} points ¦ {w} × {h} piksela ¦ {w} × {h} pik
+pas complet ¦ nepotpuna ¦ nepopolna
+occupée ¦ zauzeta ¦ zasedena
+{free} libres, il en faut {need} ¦ slobodno {free}, potrebno {need} ¦ prosto {free}, potrebno {need}
+{free} libres ¦ slobodno {free} ¦ prosto {free}
+{nom} bloque ¦ {nom} blokira izvoz ¦ {nom} ovira izvoz
+peut-être d’autres aussi ¦ možda i drugi ¦ morda tudi drugi
+les autres passent ¦ ostali prolaze ¦ drugi gredo skozi
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Uzmi kopiju baze (.db) ¦ ⤓ Vzemi kopijo baze (.db)
+↻ Réessayer maintenant ¦ ↻ Pokušaj ponovno sada ¦ ↻ Poskusi znova zdaj
+Faire la sauvegarde protégée ¦ Napravi zaštićenu sigurnosnu kopiju ¦ Naredi zaščiteno varnostno kopijo
+Reprendre la dernière bonne copie ¦ Vrati se na zadnju dobru kopiju ¦ Vrni se na zadnjo dobro kopijo
+⤓ Exporter sans les photos ¦ ⤓ Izvezi bez fotografija ¦ ⤓ Izvozi brez fotografij
+Choisir un autre disque… ¦ Odaberi drugi disk… ¦ Izberi drug disk…
+⤓ Exporter les autres fiches ¦ ⤓ Izvezi ostale zapise ¦ ⤓ Izvozi druge zapise
+Signaler ce problème ¦ Prijavi ovaj problem ¦ Prijavi to težavo
+Il en faut {need}, il en reste {free}. ¦ Potrebno je {need}, ostalo je {free}. ¦ Potrebno je {need}, ostalo je {free}.
+La dernière bonne copie date du {date}. ¦ Zadnja dobra kopija je od {date}. ¦ Zadnja dobra kopija je z dne {date}.
+Au plus : {w} × {h} points. ¦ Najviše: {w} × {h} piksela. ¦ Največ: {w} × {h} pik.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Odaberi manju veličinu ili PDF na više stranica. ¦ Izberi manjšo velikost ali PDF na več straneh.
+En attendant, la copie de la base contient tout. ¦ U međuvremenu kopija baze sadrži sve. ¦ Medtem kopija baze vsebuje vse.
+L’app cherche la raison… ¦ Aplikacija traži razlog… ¦ Aplikacija išče razlog…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Probno ponavlja izvoz s dijelom zapisa. ¦ Za preizkus ponavlja izvoz z delom zapisov.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Tvoje se rodoslovlje nije promijenilo: ništa nije izgubljeno. ¦ Tvoje rodoslovje se ni spremenilo: nič ni izgubljeno.
+Aucun fichier à moitié fait n’a été gardé. ¦ Nije zadržana nijedna napola gotova datoteka. ¦ Nobena na pol narejena datoteka ni bila shranjena.
+Nouvel essai… ¦ Novi pokušaj… ¦ Nov poskus…
+L’app réessaie toute seule dans {n} s. ¦ Aplikacija će sama pokušati ponovno za {n} s. ¦ Aplikacija bo sama poskusila znova čez {n} s.
+Fiche sans nom ¦ Zapis bez imena ¦ Zapis brez imena
+Il manque {quoi} dans ton fichier ¦ U tvojoj datoteci nedostaje: {quoi} ¦ V tvoji datoteki manjka: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Datoteka je dobra i otvara se. ¦ Datoteka je dobra in se odpre.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Ali ove se fotografije nisu mogle staviti u nju: više nisu u mapi s fotografijama ili su prazne. ¦ Teh fotografij pa ni bilo mogoče dodati: niso več v mapi s fotografijami ali pa so prazne.
+Lesquelles ¦ Koje ¦ Katere
+Photo sans titre ¦ Fotografija bez naslova ¦ Fotografija brez naslova
+L’image est vide (0 octet). ¦ Slika je prazna (0 bajtova). ¦ Slika je prazna (0 bajtov).
+L’image n’est plus dans le dossier des photos. ¦ Slika više nije u mapi s fotografijama. ¦ Slike ni več v mapi s fotografijami.
+Aucune photo introuvable maintenant. ¦ Sada ne nedostaje nijedna fotografija. ¦ Zdaj ne manjka nobena fotografija.
+↻ Refaire l’export ¦ ↻ Ponovi izvoz ¦ ↻ Ponovi izvoz
+✓ Garder ce fichier ¦ ✓ Zadrži ovu datoteku ¦ ✓ Obdrži to datoteko
+Vérifier ce fichier ¦ Provjeri ovu datoteku ¦ Preveri to datoteko
+Le fichier est bon ¦ Datoteka je dobra ¦ Datoteka je dobra
+Le fichier n’est pas bon ¦ Datoteka nije dobra ¦ Datoteka ni dobra
+Il manque quelque chose dans le fichier. ¦ U datoteci nešto nedostaje. ¦ V datoteki nekaj manjka.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Brojevi se ne slažu: pogledaj retke označene s ✗. ¦ Števila se ne ujemajo: poglej vrstice, označene z ✗.
+Tout y est. ¦ Sve je tu. ¦ Vse je tam.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Aplikacija je ponovno otvorila datoteku i izbrojila što je u njoj. ¦ Aplikacija je datoteko znova odprla in preštela, kaj je v njej.
+Le fichier est complet. ¦ Datoteka je potpuna. ¦ Datoteka je popolna.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Aplikacija ju je ponovno otvorila i pročitala do kraja. ¦ Aplikacija jo je znova odprla in prebrala do konca.
+Il n’est pas vide. ¦ Nije prazna. ¦ Ni prazna.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Aplikacija ne zna izbrojiti što je u ovoj vrsti datoteke. ¦ Aplikacija ne zna prešteti, kaj je v takšni datoteki.
+Ce fichier est trop gros pour être relu ici. ¦ Ova je datoteka prevelika da bi se ovdje pročitala. ¦ Ta datoteka je prevelika, da bi jo tukaj prebrali.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Ono što tvoje postavke izostavljaju ne broji se. ¦ Kar tvoje nastavitve izpustijo, se ne šteje.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Neke stvari nikad ne idu u GEDCOM: pojedinosti su u izvješću. ¦ Nekatere stvari nikoli ne gredo v GEDCOM: podrobnosti so v poročilu.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Ova datoteka nije GEDCOM stablo. ¦ Ta datoteka ni drevo GEDCOM.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Rodoslovni programi i stranice čitaju GEDCOM (.ged). ¦ Rodoslovni programi in spletna mesta berejo GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ U ovoj datoteci nema nikoga. ¦ V tej datoteki ni nikogar.
+Regarde les cases cochées avant l’export. ¦ Pogledaj kućice označene prije izvoza. ¦ Poglej polja, označena pred izvozom.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Tvoja je datoteka paket: stablo i fotografije zajedno. ¦ Tvoja datoteka je paket: drevo in fotografije skupaj.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Mnogi programi i stranice žele samo stablo (.ged). ¦ Številni programi in spletna mesta želijo samo drevo (.ged).
+C’est sans doute la version. ¦ Vjerojatno je riječ o verziji. ¦ Verjetno gre za različico.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Tvoja je datoteka GEDCOM 7.0. Neki programi i stranice čitaju samo 5.5.1. ¦ Tvoja datoteka je GEDCOM 7.0. Nekateri programi in spletna mesta berejo samo 5.5.1.
+Ce sont sans doute les accents. ¦ Vjerojatno je riječ o slovima s kvačicama i naglascima. ¦ Verjetno gre za črke z naglasi.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Nisu zapisana u UTF-8, načinu koji svi čitaju. ¦ Niso zapisane v UTF-8, kot berejo vsi.
+Des lignes sont trop longues. ¦ Neki su redci predugi. ¦ Nekatere vrstice so predolge.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 dopušta najviše 255 znakova po retku. ¦ GEDCOM 5.5.1 dovoli največ 255 znakov na vrstico.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Tvoja datoteka sadrži stvari koje ova stranica ne poznaje. ¦ Tvoja datoteka vsebuje stvari, ki jih to spletno mesto ne pozna.
+L’app sait faire un fichier préparé pour lui. ¦ Aplikacija zna napraviti datoteku pripremljenu za nju. ¦ Aplikacija zna narediti datoteko, pripravljeno zanj.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Možda su to redci koje drugi program ne poznaje. ¦ Morda so to vrstice, ki jih drugi program ne pozna.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Čuvaju ono što GEDCOM ne može izraziti (oznake, životinje…). To je dopušteno, ali neki programi na njima stanu. ¦ Hranijo tisto, česar GEDCOM ne zna povedati (oznake, živali…). To je dovoljeno, vendar se nekateri programi ob njih ustavijo.
+L’app n’a rien trouvé d’anormal. ¦ Aplikacija nije našla ništa neobično. ¦ Aplikacija ni našla nič nenavadnega.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Dobro pročitaj poruku drugog programa: često kaže koji mu redak smeta. ¦ Dobro preberi sporočilo drugega programa: pogosto pove, katera vrstica ga moti.
+Pourquoi mon fichier est refusé ailleurs ¦ Zašto se moja datoteka drugdje odbija ¦ Zakaj mojo datoteko drugje zavrnejo
+fichier déjà fait ¦ već napravljena datoteka ¦ že narejena datoteka
+Quel fichier ? ¦ Koja datoteka? ¦ Katera datoteka?
+Mon dernier export : {nom} ¦ Moj zadnji izvoz: {nom} ¦ Moj zadnji izvoz: {nom}
+Aucun pour l’instant ¦ Zasad nijedna ¦ Zaenkrat nobena
+Refusé par qui ? ¦ Tko ju je odbio? ¦ Kdo jo je zavrnil?
+Un autre logiciel ou site ¦ Drugi program ili stranica ¦ Drug program ali spletno mesto
+complet, du début à la fin ¦ potpuna, od početka do kraja ¦ popolna, od začetka do konca
+7.0 : trop récente pour certains ¦ 7.0: za neke prenova ¦ 7.0: za nekatere prenova
+Les accents ¦ Slova s kvačicama i naglascima ¦ Črke z naglasi
+bien écrits (UTF-8) ¦ ispravno zapisana (UTF-8) ¦ pravilno zapisane (UTF-8)
+pas en UTF-8 ¦ nisu u UTF-8 ¦ niso v UTF-8
+{n} dans le fichier ¦ {n} u datoteci ¦ {n} v datoteki
+Les lignes trop longues ¦ Predugi redci ¦ Predolge vrstice
+Les lignes propres à un logiciel ¦ Redci svojstveni jednom programu ¦ Vrstice, lastne enemu programu
+Préparer pour Ancestry… ¦ Pripremi za Ancestry… ¦ Pripravi za Ancestry…
+Préparer pour Geneanet… ¦ Pripremi za Geneanet… ¦ Pripravi za Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Ponovno napravi datoteku bez njih ¦ ⤓ Znova naredi datoteko brez njih
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Ponovno napravi datoteku u 5.5.1 ¦ ⤓ Znova naredi datoteko v 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Datoteka je gotova, ali u njoj nedostaje: {quoi}. ¦ Datoteka je pripravljena, vendar v njej manjka: {quoi}.
+Voir lesquelles ¦ Pogledaj koje ¦ Poglej katere
+Fichier prêt, mais il a l’air incomplet. ¦ Datoteka je gotova, ali izgleda nepotpuno. ¦ Datoteka je pripravljena, vendar je videti nepopolna.
+Fichier prêt : {quoi}. ¦ Datoteka je gotova: {quoi}. ¦ Datoteka je pripravljena: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Drugi program odbija moju datoteku… ¦ Drug program zavrača mojo datoteko…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Podaci svojstveni LCNDA uklonjeni (datoteka zatražena bez njih) ¦ Podatki, lastni LCNDA, odstranjeni (datoteka zahtevana brez njih)
+Ce fichier n’est plus là : relance l’export. ¦ Ove datoteke više nema: ponovno pokreni izvoz. ¦ Te datoteke ni več tukaj: znova zaženi izvoz.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Na disku više nema dovoljno mjesta: datoteka nije mogla biti zapisana u cijelosti. ¦ Na disku ni več dovolj prostora: datoteke ni bilo mogoče zapisati v celoti.
+La version du fichier ¦ Verzija datoteke ¦ Različica datoteke

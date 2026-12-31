@@ -336,8 +336,10 @@ function export_plus(PDO $pdo): never
             'obsidian', 'graphml', 'dot' => (static function () use ($pdo, $format) { require_once __DIR__ . '/echanges_reseau.php'; ('export_' . $format)($pdo); })(), // 🗒 Obsidian, 🕸 réseau (lib/echanges_reseau.php)
             default => json_response(['error' => 'Format d’export inconnu.'], 422),
         };
+    } catch (PDOException $e) { // la base (occupée, abîmée, disque plein) : api.php dit laquelle
+        throw $e;
     } catch (RuntimeException $e) {
-        json_response(['error' => $e->getMessage()], 422);
+        json_response(['error' => $e->getMessage()] + (function_exists('export_why') ? ['why' => export_why($e)] : []), 422);
     }
     exit;
 }
@@ -481,8 +483,8 @@ function export_gedcomx(PDO $pdo): never
         }
     }
     foreach (['relationships', 'sourceDescriptions', 'agents', 'places'] as $k) { if (!$doc[$k]) { unset($doc[$k]); } }
-    $json = json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
-    echanges_send('genealogie-gedcomx-' . date('Ymd-His') . '.json', 'application/x-gedcomx-v1+json; charset=utf-8', $json, ['X-LCNDA-Count' => (string) count($d['persons'])]);
+    $json = json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+    echanges_send('genealogie-gedcomx-' . date_ici('Ymd-His') . '.json', 'application/x-gedcomx-v1+json; charset=utf-8', $json, ['X-LCNDA-Count' => (string) count($d['persons'])]);
 }
 
 // ─── Agenda .ics (RFC 5545) ─────────────────────────────────────────────────────────────────
@@ -741,7 +743,7 @@ function export_places_geo(PDO $pdo, string $format): never
     ksort($byPlace);
     $count = count($byPlace); $skipped = count(array_diff_key($noCoord, $byPlace));
     if (!$count) { throw new RuntimeException($skipped ? 'Aucun lieu n’a de coordonnées (latitude, longitude) : place-les d’abord sur la carte.' : 'Aucun événement avec un lieu à exporter.'); }
-    $stamp = date('Ymd-His');
+    $stamp = date_ici('Ymd-His');
     if ($format === 'geojson') {
         $features = [];
         foreach ($byPlace as $id => $p) {
@@ -752,7 +754,7 @@ function export_places_geo(PDO $pdo, string $format): never
                     'country' => (string) $p['place']['country'], 'events_count' => count($p['events']), 'kinds' => $kinds,
                     'events' => array_map(static fn($ev) => ['kind' => $ev['kind'], 'date' => $ev['date'], 'year' => $ev['year'], 'who' => $ev['who']], $p['events'])]];
         }
-        $body = json_encode(['type' => 'FeatureCollection', 'features' => $features], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+        $body = json_encode(['type' => 'FeatureCollection', 'features' => $features], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
         echanges_send('lieux-' . $stamp . '.geojson', 'application/geo+json; charset=utf-8', $body, ['X-LCNDA-Count' => (string) $count, 'X-LCNDA-Skipped' => (string) $skipped]);
     }
     // KML : un dossier par sorte d'événement, un repère par lieu (avec tous ses événements de cette sorte)

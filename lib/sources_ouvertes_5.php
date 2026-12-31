@@ -283,7 +283,7 @@ function so5_undo(PDO $pdo, array $data): array
 {
     so5_schema($pdo);
     $batch = so5_text($data['batch'] ?? '', 40);
-    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at='' AND kind LIKE 'so5:%'"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at='' AND kind LIKE 'so5:%'"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException('Cet import est déjà annulé, ou introuvable.'); }
     $ids = json_decode((string) $row['ids'], true) ?: []; $before = json_decode((string) $row['before_json'], true) ?: [];
     $pid = (int) $row['person_id'];

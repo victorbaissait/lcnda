@@ -380,7 +380,7 @@ function so2_undo(PDO $pdo, array $data): array
     so2_need_so(); so_schema($pdo);
     $batch = so2_t($data['batch'] ?? '', 40);
     if (!str_starts_with($batch, 'so2-')) { throw new LcndaBadInput('Import inconnu.'); }
-    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT * FROM so_imports WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException('Cet import est déjà annulé, ou introuvable.'); }
     $ids = json_decode((string) $row['ids'], true) ?: []; $before = json_decode((string) $row['before_json'], true) ?: [];
     $pid = (int) $row['person_id'];

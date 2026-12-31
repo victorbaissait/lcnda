@@ -294,7 +294,7 @@ function event_dates_sort_ensure(PDO $pdo): void
     try {
         $mark = 'event_dates_sort_key_1';
         $s = $pdo->prepare('SELECT 1 FROM app_migrations WHERE name=?'); $s->execute([$mark]);
-        if ($s->fetchColumn()) { return; }
+        if ($s->fetchColumn()) { return; } $s->closeCursor();
         if (!function_exists('event_date_point')) { return; }
         $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }
         try {
@@ -321,7 +321,7 @@ function event_dates_missing_digits_once(PDO $pdo): void
     try {
         $mark = 'event_dates_missing_digits_1';
         $s = $pdo->prepare('SELECT 1 FROM app_migrations WHERE name=?'); $s->execute([$mark]);
-        if ($s->fetchColumn()) { return; }
+        if ($s->fetchColumn()) { return; } $s->closeCursor();
         $rows = $pdo->query("SELECT id, date_text, COALESCE(date_converted,'') AS conv, COALESCE(date_calendar,'gregorian') AS cal, year FROM events WHERE year BETWEEN 1 AND 209 AND trim(COALESCE(date_text,''))<>''")->fetchAll(PDO::FETCH_ASSOC);
         if ($rows && !function_exists('event_year_and_converted')) { return; } // (api.php pas chargé) ce sera fait à la prochaine ouverture ; rien à relire : c'est fait
         $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }
@@ -343,6 +343,8 @@ function event_dates_missing_digits_once(PDO $pdo): void
  *  - Une transaction prend le verrou d'écriture TOUT DE SUITE (sauf pendant une lecture GET, qui n'écrit pas) : sans lui, lire puis
  *    écrire pendant qu'une autre demande enregistre échoue aussitôt (« database is locked » : en mode WAL, ce qui a été lu n'est plus
  *    à jour), sans même attendre son tour. Donc rien de long (réseau, IA, programme) dans une transaction : db_wait_unlocked().
+ *    Et aucune lecture ouverte à ce moment-là : fermer la requête dès que la ligne est lue ($s->closeCursor()), sinon SQLite refuse
+ *    tout de suite au lieu d'attendre. tests/test-base-occupee.js relit tout le code.
  *  - Un échec grave (disque plein) fait annuler la transaction par SQLite lui-même : rollBack() ne lève pas alors une seconde
  *    erreur (« no transaction is active ») qui cacherait la vraie et empêcherait la suite du nettoyage.
  *  - Pour un invité ou un export, des vues temporaires du même nom que les tables cachent ce qui est confidentiel (lib/visibilite.php,
@@ -1671,6 +1673,9 @@ function db_error_text(string $raw): string
 
 function json_response(mixed $data, int $status = 200): never
 {
+    if (!empty($GLOBALS['LCNDA_GARDE'])) { export_garde_lache(); } // un export en cours : ce qui était déjà écrit n'est pas donné (lib/export_diag.php)
+    // une erreur n'est jamais un fichier : sans cela, elle s'enregistrait sous le nom de l'export, ou remplaçait l'app par une page blanche
+    if ($status >= 400 && !headers_sent()) { foreach (['Content-Disposition', 'Content-Length'] as $h) { header_remove($h); } }
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
@@ -1706,7 +1711,7 @@ function json_answer_when_php_stops(): void
         http_response_code(500);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store, private');
-        echo json_encode(['error' => function_exists('i18n_t') ? i18n_t($say) : $say], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['error' => function_exists('i18n_t') ? i18n_t($say) : $say, 'why' => $slow ? 'time' : 'memory'], JSON_UNESCAPED_UNICODE);
     });
 }
 
@@ -1797,7 +1802,22 @@ function full_name(array $person, ?array $opts = null): string
     $lastFull = $part ? ($last === '' ? $pre : (preg_match("/['’]$/u", $pre) ? $pre . $last : $pre . ' ' . $last)) : $last;
     $suffix = (string) ($person['suffix'] ?? '');
     $parts = ($o['order'] ?? 'fl') === 'lf' ? [$part ? '' : $pre, $lastFull, $first, $middle, $suffix] : [$part ? '' : $pre, $first, $middle, $lastFull, $suffix];
-    return trim(preg_replace('/\s+/u', ' ', implode(' ', array_filter($parts, static fn($x) => (string) $x !== ''))));
+    $name = implode(' ', array_filter($parts, static fn($x) => (string) $x !== ''));
+    return trim(preg_replace('/\s+/u', ' ', $name) ?? text_lisible($name)); // (un octet mal codé, vieux fichier importé : le nom reste lisible, et rien ne s'arrête)
+}
+
+/**
+ * Un texte que tout autre logiciel saura lire (fichiers exportés) : une lettre mal codée, venue d'un vieux fichier importé, est relue comme à
+ * l'import (Windows-1252 : « é » et non « � ») ; un caractère de contrôle est retiré, un saut de Word devient une espace. Un bon texte reste tel quel.
+ */
+function text_lisible(string $s): string
+{
+    if (!mb_check_encoding($s, 'UTF-8')) {
+        $s = (string) preg_replace_callback('/[\x00-\x7F]++|(?:[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|\xED[\x80-\x9F][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})|([\x80-\xFF])/',
+            static fn(array $m): string => isset($m[1]) ? (string) mb_convert_encoding($m[1], 'UTF-8', 'Windows-1252') : $m[0], $s);
+    }
+    return strpbrk($s, "\x01\x02\x03\x04\x05\x06\x07\x08\x0B\x0C\x0E\x0F\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F\x7F\0") === false ? $s
+        : (string) preg_replace('/[\x00-\x08\x0E-\x1F\x7F]+/', '', strtr($s, "\x0B\x0C", '  '));
 }
 
 /* ═════ ✍️ Pour les écrans et les exports qui écrivaient le nom à leur façon ═════ */

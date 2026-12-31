@@ -111,6 +111,25 @@ function vivants_export_hidden(PDO $pdo): array
 }
 
 /**
+ * Cette fiche est-elle laissée de côté à la demande ? &sauf=12,15 : l'export sans ces fiches (celle qui le bloque, lib/export_diag.php) ;
+ * &seul=1-400 : seulement les fiches de ces numéros (les essais qui cherchent laquelle bloque). null : rien de demandé.
+ */
+function export_sauf(?int $id = null): ?bool
+{
+    static $memo = null, $of = null;
+    $ask = [$_GET['sauf'] ?? '', $_GET['seul'] ?? ''];
+    if ($of !== $ask) {
+        $of = $ask; $memo = null;
+        $ids = is_string($ask[0]) && preg_match('/^\d{1,12}(,\d{1,12}){0,199}$/', $ask[0]) ? array_fill_keys(array_map('intval', explode(',', $ask[0])), true) : [];
+        $only = is_string($ask[1]) && preg_match('/^(\d{1,12})-(\d{1,12})$/', $ask[1], $m) ? [(int) $m[1], (int) $m[2]] : null;
+        if ($ids || $only) { $memo = [$ids, $only]; }
+    }
+    if ($memo === null) { return null; }
+    if ($id === null) { return true; }
+    return isset($memo[0][$id]) || ($memo[1] !== null && ($id < $memo[1][0] || $id > $memo[1][1]));
+}
+
+/**
  * Les personnes vivantes ou confidentielles nommées dans ces textes (titre, sous-titre, texte tapé d'une carte ou d'un diagramme) :
  * prénom et nom, dans les deux sens, sans les accents ni les majuscules (lib/noms_caches.php) ; un nom de famille seul ne compte pas.
  * Rend les noms tels qu'ils sont écrits dans le texte.

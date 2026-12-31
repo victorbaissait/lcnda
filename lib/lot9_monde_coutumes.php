@@ -363,7 +363,7 @@ function l9b_these_undo(PDO $pdo, array $d): array
 {
     l9b_schema($pdo);
     $batch = mb_substr(safe_text($d['batch'] ?? ''), 0, 40);
-    $s = $pdo->prepare("SELECT * FROM l9b_adds WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare("SELECT * FROM l9b_adds WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$row) { throw new RuntimeException(i18n_t('Cet ajout est déjà annulé, ou introuvable.')); }
     $pid = (int) $row['person_id']; $ids = json_decode((string) $row['ids'], true) ?: [];
     assert_person_unlocked($pdo, $pid);

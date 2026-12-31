@@ -19,6 +19,7 @@
  *   - regardeLa : 📚 Regarde là (les inventaires des archives, la lecture d'une cote), demandé par heritage-regarde-la.js quand un écran le montre.
  *   - archivesParlent : 🗃 Les archives qui parlent (le cœur, les lectures, l'écran), demandé par app-archives-parlent.js quand une lecture s'ouvre ou se montre.
  *   - archivesDessin : 📊 le dessin de leurs diagrammes (« 🎨 Refaire le dessin »), demandé par heritage-diagram-tard.js.
+ *   - exportVerif, exportFenetre : 🔎 le diagnostic d'un export (relire et compter un fichier ; la fenêtre), demandés par app-export-diagnostic.js.
  *   - musique : 🎵 Ma musique (lecteur, bibliothèque, listes, radio de la famille), demandés par app-musique.js à la première ouverture.
  *   - inattendues2b : 💡 idées inattendues 2 (lot b), demandées par app-inattendues-2b.js à la première ouverture d'une de ses pages.
  *   - inattendues3 : 💡 idées inattendues 3, demandées par app-inattendues3.js à la première ouverture d'une de ses pages ou cartes.
@@ -149,6 +150,8 @@
         carteCalculs: ['app-carte-geometrie-core.js?v=1', 'app-carte-stats-core.js?v=1', 'app-carte-raster-core.js?v=2', 'app-carte-reseau-core.js?v=1', 'app-carte-expressions-core.js?v=2', 'heritage-carte-calculs-ui.js?v=2', 'heritage-carte-calculs-modele.js?v=2'],
         // 🗞 Carte à dessiner : page de plusieurs cartes, atlas, PDF vectoriel, projets et styles QGIS, codes EPSG (heritage-carte-sorties.js : need())
         carteSorties: ['app-carte-formats-core.js?v=2', 'heritage-carte-styles-qgis.js?v=2', 'heritage-carte-sorties-pdf.js?v=2', 'heritage-carte-sorties-proj.js?v=2', 'heritage-carte-sorties-qgis.js?v=4', 'heritage-carte-sorties-page.js?v=3'],
+        // 🔎 le diagnostic d'un export : relire un fichier et le compter ; la fenêtre (app-export-diagnostic.js)
+        exportVerif: ['app-export-verif.js?v=1'], exportFenetre: ['app-export-fenetre.js?v=1'],
         // ⏱️ le temps au jour près, 🏔️ la carte en 3D ou sur un globe, 📍 la carte de terrain
         carteTemps: ['heritage-carte-temps3d-jour.js?v=1'], carte3d: ['heritage-carte-temps3d-relief.js?v=1'], carteTerrain: ['heritage-carte-calculs-terrain.js?v=1']
     };

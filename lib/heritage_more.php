@@ -481,6 +481,7 @@ function vault_export(PDO $pdo, array $data): never
         $pdo->prepare('INSERT INTO cousin_vault_sent(cousin, size) VALUES(?,?)')->execute([$cousin, (int) filesize($out)]);
     } catch (Throwable $e) {
         @unlink($tmp); @unlink($out);
+        if ($e instanceof PDOException) { throw $e; } // la base (occupée, abîmée, disque plein) : api.php dit laquelle
         json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 400 : 500); // un mauvais mot de passe n'est pas une panne
     }
     header('Content-Type: application/octet-stream');

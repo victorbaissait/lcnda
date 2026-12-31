@@ -176,31 +176,35 @@
         return true;
     }
     const loading = node => !!node.querySelector('.ui-spinner,.loading-block,.skeleton,.ui-skeleton') || /(on cherche|recherche|chargement)[^.]{0,80}…\s*$/i.test(node.textContent.trim());
-    /** o.netMs : le délai d'une source en ligne ; une source en ligne ratée il y a peu (ou pas de réseau) n'est pas relancée, sauf force */
+    /** o.netMs : le délai d'une source en ligne ; une source en ligne ratée il y a peu (ou pas de réseau) n'est pas relancée, sauf force.
+     *  o.seul : le bloc essaie tout seul (seulement ce qui est déjà gardé : app-fiche-lazy.js) ; une source restée sans réponse attend un clic, elle
+     *  n'est pas « ratée ». o.voulu : lancé d'un clic (« ▸ plus », « Tout voir »). */
     function runOne(task, force = false, o = {}) {
         if (!force && CACHE.has(task.key)) return CACHE.get(task.key);
         const net = isOnline(task.d);
-        if (net && !force && !o.retry && (hsFailed(task.key) || netDown())) return Promise.resolve({task, state: 'empty', offline: true}); // pas gardé dans CACHE : réessayé quand le réseau revient
+        if (net && !force && !o.retry && (hsFailed(task.key) || (o.seul && hsFailed('=' + task.key)) || netDown())) return Promise.resolve({task, state: 'empty', offline: true}); // pas gardé dans CACHE : réessayé quand le réseau revient
         const pr = (async () => {
             const d = task.d;
             if (!(await isInstalled(d))) return {task, state: 'missing'};
             const host = document.createElement('div'); host.className = 'ts-res-host'; park().appendChild(host);
-            const work = (async () => { try { return {ret: await d.run(task.ctx, host)}; } catch (e) { return {err: e?.message || String(e)}; } })();
+            const run = () => d.run(task.ctx, host), veut = o.voulu && window.LCNDA_FICHE_NET?.voulu;
+            const work = (async () => { try { return {ret: await (veut ? veut(run, host) : run())}; } catch (e) { return {err: e?.message || String(e)}; } })();
             const first = await timeout(work, net ? (o.netMs || NET_MS_REPORT) : RUN_MS, null);
             if (!first) {
-                if (!net) return settle(task, host, {ret: '__timeout__'}, net); // les données de l'app : ce qui est déjà dans l'hôte compte (comme avant)
+                if (!net) return settle(task, host, {ret: '__timeout__'}, net, o); // les données de l'app : ce qui est déjà dans l'hôte compte (comme avant)
                 // ⏱ en ligne et trop long : on ne l'attend plus (gardé comme raté) ; si la réponse arrive quand même, elle remplace le raté (o.onLate)
-                hsFail(task.key, false); CACHE.delete(task.key); // trop long n'est pas « pas de réseau » : seulement cette source
-                work.then(x => settle(task, host, x, net)).then(r => { if (r.offline || CACHE.has(task.key)) return; CACHE.set(task.key, Promise.resolve(r)); try { o.onLate?.(r); } catch (_) {} }).catch(() => {});
+                hsFail((o.seul ? '=' : '') + task.key, false); CACHE.delete(task.key); // trop long n'est pas « pas de réseau » : seulement cette source
+                work.then(x => settle(task, host, x, net, o)).then(r => { if (r.offline || CACHE.has(task.key)) return; CACHE.set(task.key, Promise.resolve(r)); try { o.onLate?.(r); } catch (_) {} }).catch(() => {});
                 return {task, state: 'empty', offline: true, slow: true};
             }
-            return settle(task, host, first, net);
+            return settle(task, host, first, net, o);
         })();
         CACHE.set(task.key, pr); return pr;
     }
     /** ce que la source a laissé dans son hôte → trouvé / vide / erreur ; en ligne : un raté (réseau) est gardé, une réponse l'efface */
-    async function settle(task, host, {ret, err = ''}, net) {
+    async function settle(task, host, {ret, err = ''}, net, o = {}) {
             for (let i = 0; i < (net ? 5 : 15) && loading(host); i++) await new Promise(r => setTimeout(r, 200));
+            if (net && o.seul && (err || ret === false || loading(host) || OFFLINE_RE.test(host.textContent) || !meaningful(host))) { hsFail('=' + task.key, false); CACHE.delete(task.key); return {task, state: 'empty', offline: true, host}; }
             if (net) { const bad = !!err && /fetch|network|réseau|connexion|internet|timed? ?out|abort/i.test(err) || (!err && host.textContent.length < 400 && OFFLINE_RE.test(host.textContent)) || loading(host);
                 if (bad) { hsFail(task.key); CACHE.delete(task.key); return {task, state: 'empty', offline: true, host}; } else hsOk(task.key); }
             if (err) return {task, state: 'error', error: err, host};
@@ -208,9 +212,9 @@
             return {task, state: 'found', host, ...digest(host)};
     }
     /** les tâches, LIMIT à la fois ; onEach(résultat, fait, total) */
-    async function runAll(tasks, onEach, {force = false, netMs = 0, retry = false, limit = LIMIT, onLate = null} = {}) {
+    async function runAll(tasks, onEach, {force = false, netMs = 0, retry = false, limit = LIMIT, onLate = null, voulu = false, seul = false} = {}) {
         const out = new Array(tasks.length); let i = 0, done = 0;
-        const worker = async () => { while (i < tasks.length) { const k = i++; try { out[k] = await runOne(tasks[k], force, {netMs, retry, onLate}); } catch (e) { out[k] = {task: tasks[k], state: 'error', error: e.message}; } done++; try { onEach?.(out[k], done, tasks.length); } catch (_) {} } };
+        const worker = async () => { while (i < tasks.length) { const k = i++; if (seul) await window.LCNDA_FICHE_NET?.calme?.(); try { out[k] = await runOne(tasks[k], force, {netMs, retry, onLate, voulu, seul}); } catch (e) { out[k] = {task: tasks[k], state: 'error', error: e.message}; } done++; try { onEach?.(out[k], done, tasks.length); } catch (_) {} } };
         await Promise.all(Array.from({length: Math.min(limit, tasks.length)}, worker));
         return out;
     }
@@ -321,13 +325,13 @@
         try { ext.prenomsPays.panel(d.querySelector('[data-ts-pp]')); } catch (e) { toast(e.message, 'error'); }
     }
     /** [{key, icon, label, why, size, off, install}] : ce qui pourrait en dire plus et n'est pas installé */
-    async function missing(life, results = []) {
+    async function missing(life, results = [], {tailles = true} = {}) {
         const out = [], covered = new Set();
         const cat = packCatalog().filter(p => !life || p.applies(life));
         await Promise.all(cat.map(async p => {
             p.covers.forEach(c => covered.add(c));
             try { if (await timeout(p.installed(), 7000, true)) return; } catch (_) { return; }
-            const size = await timeout(p.size(), 7000, 0).catch(() => 0);
+            const size = tailles ? await timeout(p.size(), 7000, 0).catch(() => 0) : 0;
             out.push({key: p.key, icon: p.icon, label: T(p.label), why: life ? p.why(life) : '', size, off: !!p.off?.(), install: p.install});
         }));
         packCatalog().forEach(p => p.covers.forEach(c => covered.add(c)));
@@ -496,7 +500,7 @@
         if (!detail?.person || !host.isConnected) return;
         const life = lifeOf(detail), tasks = plan({person: detail});
         const offline = tasks.filter(t => !isOnline(t.d)), online = tasks.filter(t => isOnline(t.d));
-        let results = [], miss = [], onlineDone = false, onlineStarted = false, done = 0, offN = 0;
+        let results = [], miss = [], onlineDone = false, onlineStarted = false, done = 0, offN = 0, seul = false;
         const draw = () => {
             if (!host.isConnected) return;
             const sug = suggestions(results, life), shown = sug.filter(s => !s.nope && !s.kept), kept = sug.filter(s => s.kept).length;
@@ -507,7 +511,7 @@
                 ${top.length ? `<ul class="ts-sugs">${top.map(s => lineHtml(s, sug.indexOf(s))).join('')}</ul>` : ''}
                 ${rest.length ? `<details class="ts-more"><summary>${esc(T('▸ voir les {n}', {n: String(rest.length)}))}</summary><ul class="ts-sugs">${rest.map(s => lineHtml(s, sug.indexOf(s))).join('')}</ul></details>` : ''}
                 ${!onlineStarted && online.length ? `<p><button type="button" class="link-button" data-ts-online>${esc(T('▸ plus (en ligne : {n} sources)', {n: String(online.length)}))}</button></p>` : ''}
-                ${onlineDone && offN ? `<p class="muted ts-off">📴 ${esc(T('{n} sources en ligne n’ont pas répondu (pas de réseau ?).', {n: String(offN)}))} <button type="button" class="link-button" data-ts-online-again>↻ ${esc(T('Réessayer'))}</button></p>` : ''}
+                ${onlineDone && offN && seul ? `<p><button type="button" class="link-button" data-ts-online-again>${esc(T('▸ plus (en ligne : {n} sources)', {n: String(offN)}))}</button></p>` : onlineDone && offN ? `<p class="muted ts-off">📴 ${esc(T('{n} sources en ligne n’ont pas répondu (pas de réseau ?).', {n: String(offN)}))} <button type="button" class="link-button" data-ts-online-again>↻ ${esc(T('Réessayer'))}</button></p>` : ''}
                 ${missingLine(miss, {compact: true})}`;
             bindLines(host, sug, life, () => draw());
             host.querySelector('[data-ts-online]')?.addEventListener('click', () => goOnline(true));
@@ -516,8 +520,8 @@
         };
         const drawSoon = perFrame(draw); // ⏱ une réponse après l'autre : redessiné au plus une fois par image
         // ⏱ en ligne : 4 s au plus chacune ; retry (« ▸ plus », « ↻ Réessayer ») : même celles qui viennent de rater
-        const goOnline = async (retry = false) => { if (onlineStarted) return; onlineStarted = true; draw(); const late = x => { if (!host.isConnected) return; results = [...results.filter(y => y.task.key !== x.task.key), x]; offN = Math.max(0, offN - 1); drawSoon(); };
-            const r = await runAll(online, x => { done++; results = [...results.filter(y => y.task.key !== x.task.key), x]; drawSoon(); }, {netMs: NET_MS_BLOCK, retry, onLate: late});
+        const goOnline = async (retry = false) => { if (onlineStarted) return; onlineStarted = true; seul = !retry; draw(); const late = x => { if (!host.isConnected) return; results = [...results.filter(y => y.task.key !== x.task.key), x]; offN = Math.max(0, offN - 1); drawSoon(); };
+            const r = await runAll(online, x => { done++; results = [...results.filter(y => y.task.key !== x.task.key), x]; drawSoon(); }, {netMs: NET_MS_BLOCK, retry, onLate: late, voulu: retry, seul: !retry});
             offN = (r || []).filter(x => x?.offline).length; onlineDone = !!r; draw(); };
         draw();
         // ⏱ les calculs lourds (éclipses vues de ses lieux : plusieurs secondes) attendent que le bloc arrive à l'écran ; le reste tout de suite
@@ -528,15 +532,15 @@
         // 🌐 les sources en ligne : seulement quand le bloc est à l'écran (jamais s'il n'est pas vu), un court moment après les données de l'app
         const seenNet = online.length && window.LCNDA_PERF?.whenSeen ? new Promise(ok => window.LCNDA_PERF.whenSeen(host, ok)) : Promise.resolve();
         const startOnline = () => { if (onlineAt) return; onlineAt = true; seenNet.then(() => setTimeout(() => { if (host.isConnected) goOnline(); }, ONLINE_DELAY)); };
-        const moreP = heavy.length ? seenP.then(() => (host.isConnected ? runAll(heavy, x => { done++; results = [...results, x]; drawSoon(); }) : [])) : Promise.resolve([]);
-        const got = await runAll(light, x => { done++; results = [...results, x]; drawSoon(); });
+        const moreP = heavy.length ? seenP.then(() => (host.isConnected ? runAll(heavy, x => { done++; results = [...results, x]; drawSoon(); }, {seul: true}) : [])) : Promise.resolve([]);
+        const got = await runAll(light, x => { done++; results = [...results, x]; drawSoon(); }, {seul: true});
         // les sources en ligne partent 2,5 s après TOUTES les données de l'app, comme avant : si les éclipses attendent l'écran, elles attendent aussi
         const more = await moreP;
         if (!host.isConnected) return;
         // dans l'ordre des tâches, comme avant (les réponses en ligne déjà arrivées restent)
         const byKey = new Map([...got, ...more].filter(Boolean).map(x => [x.task.key, x]));
         results = [...offline.map(t => byKey.get(t.key)).filter(Boolean), ...results.filter(x => !byKey.has(x.task.key))];
-        missing(life, results).then(m => { miss = m; draw(); }).catch(() => {});
+        missing(life, results, {tailles: false}).then(m => { miss = m; draw(); }).catch(() => {}); // rien ne part tout seul
         draw();
         startOnline();
         void onlineDone;
@@ -635,7 +639,7 @@
             const paintSoon = perFrame(paint); // ⏱ 600 réponses (souvent déjà gardées, toutes d'un coup) : redessiné au plus une fois par image, puis à la fin
             // ⏱ deux files : les données de l'app (4 à la fois) et les sources en ligne (2 à la fois, 10 s au plus chacune) — une source lente sur Internet ne retient plus les autres
             let seen = 0; const each = r => { results.push(r); if (r.state === 'found') found++; counter(Math.min(++seen, tasks.length - 1)); paintSoon(); }; // « … ont trouvé » seulement une fois tout dessiné (plus bas)
-            await Promise.all([runAll(tasks.filter(x => !isOnline(x.d)), each, {force}), runAll(tasks.filter(x => isOnline(x.d)), each, {force, limit: 2, netMs: NET_MS_REPORT})]);
+            await Promise.all([runAll(tasks.filter(x => !isOnline(x.d)), each, {force, voulu: true}), runAll(tasks.filter(x => isOnline(x.d)), each, {force, limit: 2, netMs: NET_MS_REPORT, voulu: true})]);
             paint(); counter(tasks.length); host.querySelector('.ts-prog-bar')?.classList.add('is-done');
             if (!tasks.length) host.querySelector('[data-ts-count]').textContent = T('Aucune donnée ne sait parler de ça pour l’instant.');
             if (life) { const hb = hiddenBlocks(life.pid), box = host.querySelector('[data-ts-hidden]');
@@ -782,7 +786,7 @@
         draw();
         const drawSoon = perFrame(draw);
         await runAll(tasks, r => { results.push(r); drawSoon(); });
-        miss = await missing(life, results).catch(() => []); draw();
+        miss = await missing(life, results, {tailles: false}).catch(() => []); draw();
     }
     ext.dashboardConfig[WIDGET] = {
         html: w => { const c = w?.config || {}, mode = c.mode || 'start', P = window.LCNDA_PICKER;

@@ -32,6 +32,7 @@
 .pf-w-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; text-align: left; background: none; border: 0; padding: 4px 2px; cursor: pointer; color: inherit; font: inherit; }
 .pf-w-row:hover b { text-decoration: underline; }
 .pf-gate { grid-column: 1 / -1; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--pf-medium); border-left-width: 4px; background: var(--pf-soft); }
+dialog form > .pf-gate { margin: 4px 20px 20px; } /* dans une fenêtre : aligné sur le texte au-dessus, jamais collé aux bords */
 .pf-gate p { margin: 0 0 8px; } .pf-gate small { display: block; margin-top: 4px; }
 .pf-gate-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 

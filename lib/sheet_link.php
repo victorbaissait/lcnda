@@ -680,7 +680,7 @@ function sheet_push(PDO $pdo, array $data): array
     if ($target === 'census' && ($ctx['year'] < 1700 || $ctx['year'] > 2100)) { throw new LcndaBadInput('Donne l’année du recensement (par exemple 1836).'); }
     if ($ctx['place_id'] && !record_exists($pdo, 'places', $ctx['place_id'])) { $ctx['place_id'] = 0; }
     if ($ctx['digest_id'] && !$ctx['place_id'] && $ctx['place_name'] === '') { // un relevé de dépouillement : sa commune
-        $d = $pdo->prepare('SELECT place_id, city_name FROM archive_digest_entries WHERE id=?'); $d->execute([$ctx['digest_id']]); $e = $d->fetch();
+        $d = $pdo->prepare('SELECT place_id, city_name FROM archive_digest_entries WHERE id=?'); $d->execute([$ctx['digest_id']]); $e = $d->fetch(); $d->closeCursor();
         if ($e) { $ctx['place_id'] = (int) ($e['place_id'] ?? 0); $ctx['place_name'] = $ctx['place_id'] ? '' : (string) $e['city_name']; }
     }
     $rows = sheet_push_rows($data);
@@ -802,7 +802,7 @@ function sheet_push_undo(PDO $pdo, array $data): array
     sheet_link_ready($pdo);
     $token = scalar_text($data['token'] ?? '', 'token');
     if (!preg_match('/^[0-9a-f]{32}$/', $token)) { throw new LcndaBadInput('Jeton d’annulation de mauvaise forme.'); }
-    $s = $pdo->prepare('SELECT * FROM sheet_pushes WHERE token=?'); $s->execute([$token]); $push = $s->fetch();
+    $s = $pdo->prepare('SELECT * FROM sheet_pushes WHERE token=?'); $s->execute([$token]); $push = $s->fetch(); $s->closeCursor();
     if (!$push) { throw new LcndaBadInput('Cet envoi est introuvable.'); }
     if ($push['undone_at']) { throw new LcndaBadInput('Cet envoi a déjà été annulé.'); }
     $j = json_decode((string) $push['journal_json'], true) ?: [];

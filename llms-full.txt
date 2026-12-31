@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1943 questions et réponses, par thème (version 0.12.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1946 questions et réponses, par thème (version 0.12.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -7771,6 +7771,18 @@ Réglages → Fusionner un arbre : son GEDCOM est comparé au tien, puis tu déc
 ### Où est l’export GEDCOM ?
 
 Réglages → « Exporter (GEDCOM, PDF…) » → « Télécharger le GEDCOM ». Avant, tu choisis la version (7.0, ou 5.5.1 pour un logiciel plus ancien) et ce qui part : notes, médias, sources, personnes vivantes. Plus court : ⌘K (Ctrl K), puis tape « gedcom ». Dans l’app installée, il est aussi dans le menu « Fichier ».
+
+### Un export n’a pas marché : que faire ?
+
+Une fenêtre s’ouvre et dit la raison : plus de place sur le disque, base occupée ou abîmée, une fiche qui bloque (et laquelle), enregistrement coupé… Elle montre ce que l’app a vérifié et ce que tu peux faire : réessayer, exporter les autres fiches, exporter sans les photos, ou prendre la copie de la base (.db). Ton carnet n’a pas bougé, et aucun fichier à moitié fait n’est gardé. « 📋 Copier le diagnostic » prépare un texte sans nom, sans date et sans lieu ; « 🐞 Signaler » le met dans ton message. Rien ne part tout seul.
+
+### Comment savoir si le fichier exporté est complet ?
+
+Quand l’export est fini, un petit message dit que le fichier est prêt, avec le nombre de fiches et la taille. Clique sur « 🔎 Vérifier ce fichier » : l’app le rouvre, compte ce qu’il y a dedans et le compare avec ta base. Pour une image ou un PDF, elle regarde s’il s’ouvre et s’il n’est pas vide. S’il manque des photos, le message le dit : « Voir lesquelles » en donne la liste, avec la fiche à ouvrir.
+
+### Geneanet, Ancestry ou un autre logiciel refuse mon fichier : pourquoi ?
+
+Réglages → « Exporter (GEDCOM, PDF…) » → « Un autre logiciel refuse mon fichier… ». Choisis ton dernier export ou un fichier de ton ordinateur, et dis qui le refuse. L’app lit le fichier ici, sans l’envoyer, et donne la raison la plus probable : GEDCOM 7.0 au lieu de 5.5.1, accents mal écrits, lignes trop longues, photos dans le paquet, fichier incomplet… Un bouton refait le fichier comme il faut.
 
 ### Comment réunir deux arbres, ou deux branches ?
 

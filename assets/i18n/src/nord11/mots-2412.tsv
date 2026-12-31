@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ xưởng dàn trang (Danh sách → 📐 Sách gia đình, hoặc “Xuất (GEDCOM, PDF…)” → Sách gia đình) ¦ bengkel tata letak (Daftar → 📐 Buku keluarga, atau “Ekspor (GEDCOM, PDF…)” → Buku keluarga)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Hãy nhớ giữ một bản sao ngoài máy tính này (ổ cứng ngoài, USB, iCloud, Dropbox): Cài đặt → Xuất (GEDCOM, PDF…). ¦ 🛟 Ingat simpan salinan di luar komputer ini (diska eksternal, flashdisk, iCloud, Dropbox): Pengaturan → Ekspor (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Tên của bạn (ví dụ Camille) ¦ Nama depanmu (mis. Camille)
+Copier le diagnostic ¦ Sao chép chẩn đoán ¦ Salin diagnosis
+Ce que l’app a vérifié ¦ Những gì ứng dụng đã kiểm tra ¦ Yang diperiksa aplikasi
+Ce que tu peux faire ¦ Những gì bạn có thể làm ¦ Yang bisa kamu lakukan
+Il n’y a plus assez de place sur ton disque. ¦ Ổ đĩa của bạn không còn đủ chỗ. ¦ Ruang di diskmu tidak cukup lagi.
+Ta base est occupée. ¦ Cơ sở dữ liệu của bạn đang bận. ¦ Basis datamu sedang dipakai.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Một chương trình khác đang dùng nó: đồng bộ hóa (OneDrive, Dropbox, iCloud) hoặc một cửa sổ khác của ứng dụng. ¦ Program lain sedang memakainya: sinkronisasi (OneDrive, Dropbox, iCloud) atau jendela lain dari aplikasi ini.
+Ta base est abîmée. ¦ Cơ sở dữ liệu của bạn bị hỏng. ¦ Basis datamu rusak.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Một phần không còn đọc được: cần sửa phần đó trước. ¦ Sebagian tidak terbaca lagi: bagian itu yang harus diperbaiki dulu.
+Ton carnet est protégé par un mot de passe. ¦ Gia phả của bạn được bảo vệ bằng mật khẩu. ¦ Silsilahmu dilindungi kata sandi.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Bản sao không có mật khẩu bị từ chối có chủ ý: ai cũng có thể mở nó. ¦ Salinan tanpa kata sandi sengaja ditolak: siapa pun bisa membukanya.
+L’enregistrement a été coupé. ¦ Việc lưu đã bị ngắt giữa chừng. ¦ Penyimpanan terputus.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Tệp chưa đầy đủ: đừng dùng nó. Thường là do rút USB hoặc ổ đĩa quá sớm, hoặc ổ đĩa đã đầy. ¦ Berkas tidak lengkap: jangan dipakai. Sering kali flashdisk atau disk dicabut terlalu cepat, atau disknya penuh.
+Le fichier n’est pas complet. ¦ Tệp chưa đầy đủ. ¦ Berkas tidak lengkap.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Nó dừng trước khi kết thúc: đừng dùng nó. ¦ Berkas terhenti sebelum selesai: jangan dipakai.
+Le fichier est vide. ¦ Tệp trống. ¦ Berkas kosong.
+Rien n’a été écrit dedans. ¦ Không có gì được ghi vào đó. ¦ Tidak ada yang tertulis di dalamnya.
+Ce n’est pas un vrai fichier. ¦ Đây không phải là tệp thật. ¦ Ini bukan berkas sungguhan.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Nó chứa một thông báo lỗi thay cho dữ liệu của bạn. Ứng dụng 0.12.0 và các bản cũ hơn có thể đã tạo ra tệp như vậy. ¦ Isinya pesan kesalahan, bukan datamu. Aplikasi 0.12.0 dan yang lebih lama bisa membuat berkas seperti ini.
+Le fichier ne s’ouvre pas. ¦ Tệp không mở được. ¦ Berkas tidak bisa dibuka.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Ứng dụng đã tạo nó nhưng sau đó không đọc lại được. ¦ Aplikasi membuatnya, tetapi kemudian tidak berhasil membacanya kembali.
+L’ordinateur n’a plus assez de mémoire. ¦ Máy tính không còn đủ bộ nhớ. ¦ Memori komputer tidak cukup lagi.
+Ferme les autres programmes, puis réessaie. ¦ Hãy đóng các chương trình khác rồi thử lại. ¦ Tutup program lain, lalu coba lagi.
+L’export a pris trop de temps. ¦ Việc xuất mất quá nhiều thời gian. ¦ Ekspor memakan waktu terlalu lama.
+L’app ne répond plus. ¦ Ứng dụng không còn phản hồi. ¦ Aplikasi tidak merespons lagi.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Hãy đóng rồi mở lại ứng dụng, sau đó xuất lại. ¦ Tutup lalu buka lagi, kemudian ulangi ekspor.
+L’image est trop grande. ¦ Hình ảnh quá lớn. ¦ Gambar terlalu besar.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Một hồ sơ không thể ghi vào tệp. ¦ Satu profil tidak bisa ditulis ke berkas.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Ứng dụng đã xuất thử lại từng hồ sơ để tìm ra hồ sơ đó. ¦ Aplikasi mengulang ekspor sebagai percobaan, profil demi profil, untuk menemukan yang mana.
+L’app n’a pas trouvé la raison. ¦ Ứng dụng không tìm ra lý do. ¦ Aplikasi tidak menemukan penyebabnya.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Không phải lỗi của bạn: có lẽ là lỗi của ứng dụng. ¦ Ini bukan salahmu: mungkin ini cacat pada aplikasi.
+L’export n’a pas pu se faire ¦ Không thể xuất ¦ Ekspor tidak bisa dilakukan
+pas encore regardé ¦ chưa xem ¦ belum dilihat
+{w} × {h} points ¦ {w} × {h} điểm ảnh ¦ {w} × {h} piksel
+pas complet ¦ chưa đầy đủ ¦ tidak lengkap
+occupée ¦ đang bận ¦ sedang dipakai
+{free} libres, il en faut {need} ¦ còn trống {free}, cần {need} ¦ {free} kosong, perlu {need}
+{free} libres ¦ còn trống {free} ¦ {free} kosong
+{nom} bloque ¦ {nom} chặn việc xuất ¦ {nom} menghalangi ekspor
+peut-être d’autres aussi ¦ có thể còn hồ sơ khác nữa ¦ mungkin yang lain juga
+les autres passent ¦ các hồ sơ khác thì được ¦ yang lain berhasil
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Lấy bản sao cơ sở dữ liệu (.db) ¦ ⤓ Ambil salinan basis data (.db)
+↻ Réessayer maintenant ¦ ↻ Thử lại ngay ¦ ↻ Coba lagi sekarang
+Faire la sauvegarde protégée ¦ Tạo bản sao lưu được bảo vệ ¦ Buat cadangan terlindungi
+Reprendre la dernière bonne copie ¦ Quay về bản sao tốt gần nhất ¦ Kembali ke salinan baik terakhir
+⤓ Exporter sans les photos ¦ ⤓ Xuất không kèm ảnh ¦ ⤓ Ekspor tanpa foto
+Choisir un autre disque… ¦ Chọn ổ đĩa khác… ¦ Pilih disk lain…
+⤓ Exporter les autres fiches ¦ ⤓ Xuất các hồ sơ còn lại ¦ ⤓ Ekspor profil lainnya
+Signaler ce problème ¦ Báo cáo vấn đề này ¦ Laporkan masalah ini
+Il en faut {need}, il en reste {free}. ¦ Cần {need}, còn lại {free}. ¦ Perlu {need}, tersisa {free}.
+La dernière bonne copie date du {date}. ¦ Bản sao tốt gần nhất ghi ngày {date}. ¦ Salinan baik terakhir bertanggal {date}.
+Au plus : {w} × {h} points. ¦ Tối đa: {w} × {h} điểm ảnh. ¦ Paling besar: {w} × {h} piksel.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Hãy chọn kích thước nhỏ hơn, hoặc PDF nhiều trang. ¦ Pilih ukuran yang lebih kecil, atau PDF beberapa halaman.
+En attendant, la copie de la base contient tout. ¦ Trong lúc chờ, bản sao cơ sở dữ liệu có đủ mọi thứ. ¦ Sementara ini, salinan basis data berisi semuanya.
+L’app cherche la raison… ¦ Ứng dụng đang tìm lý do… ¦ Aplikasi mencari penyebabnya…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Ứng dụng đang xuất thử lại với một phần hồ sơ. ¦ Aplikasi mengulang ekspor sebagai percobaan dengan sebagian profil.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Gia phả của bạn không thay đổi: không mất gì cả. ¦ Silsilahmu tidak berubah: tidak ada yang hilang.
+Aucun fichier à moitié fait n’a été gardé. ¦ Không giữ lại tệp nào làm dở. ¦ Tidak ada berkas setengah jadi yang disimpan.
+Nouvel essai… ¦ Đang thử lại… ¦ Percobaan baru…
+L’app réessaie toute seule dans {n} s. ¦ Ứng dụng sẽ tự thử lại sau {n} giây. ¦ Aplikasi akan mencoba lagi sendiri dalam {n} dtk.
+Fiche sans nom ¦ Hồ sơ không tên ¦ Profil tanpa nama
+Il manque {quoi} dans ton fichier ¦ Tệp của bạn còn thiếu: {quoi} ¦ Yang kurang di berkasmu: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Tệp tốt và mở được. ¦ Berkasnya baik dan bisa dibuka.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Nhưng những ảnh này không thể đưa vào: chúng không còn trong thư mục ảnh, hoặc chúng trống. ¦ Tetapi foto-foto ini tidak bisa dimasukkan: fotonya tidak ada lagi di folder foto, atau kosong.
+Lesquelles ¦ Ảnh nào ¦ Yang mana
+Photo sans titre ¦ Ảnh không tiêu đề ¦ Foto tanpa judul
+L’image est vide (0 octet). ¦ Hình ảnh trống (0 byte). ¦ Gambar kosong (0 bita).
+L’image n’est plus dans le dossier des photos. ¦ Hình ảnh không còn trong thư mục ảnh. ¦ Gambar tidak ada lagi di folder foto.
+Aucune photo introuvable maintenant. ¦ Hiện không thiếu ảnh nào. ¦ Sekarang tidak ada foto yang kurang.
+↻ Refaire l’export ¦ ↻ Xuất lại ¦ ↻ Ulangi ekspor
+✓ Garder ce fichier ¦ ✓ Giữ tệp này ¦ ✓ Simpan berkas ini
+Vérifier ce fichier ¦ Kiểm tra tệp này ¦ Periksa berkas ini
+Le fichier est bon ¦ Tệp tốt ¦ Berkasnya baik
+Le fichier n’est pas bon ¦ Tệp không tốt ¦ Berkasnya tidak baik
+Il manque quelque chose dans le fichier. ¦ Tệp còn thiếu gì đó. ¦ Ada yang kurang di berkas.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Các con số không khớp: hãy xem những dòng có dấu ✗. ¦ Angkanya tidak sama: lihat baris yang bertanda ✗.
+Tout y est. ¦ Đủ cả. ¦ Semuanya ada.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Ứng dụng đã mở lại tệp và đếm những gì có trong đó. ¦ Aplikasi membuka kembali berkas itu dan menghitung isinya.
+Le fichier est complet. ¦ Tệp đầy đủ. ¦ Berkas lengkap.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Ứng dụng đã mở lại và đọc đến hết. ¦ Aplikasi membukanya kembali dan membacanya sampai akhir.
+Il n’est pas vide. ¦ Tệp không trống. ¦ Berkas tidak kosong.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Ứng dụng không biết đếm những gì có trong loại tệp này. ¦ Aplikasi tidak bisa menghitung isi berkas jenis ini.
+Ce fichier est trop gros pour être relu ici. ¦ Tệp này quá lớn để đọc tại đây. ¦ Berkas ini terlalu besar untuk dibaca di sini.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Những gì cài đặt của bạn bỏ qua thì không được đếm. ¦ Yang tidak disertakan oleh pengaturanmu tidak dihitung.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Một số thứ không bao giờ vào GEDCOM: chi tiết nằm trong báo cáo. ¦ Beberapa hal tidak pernah masuk ke GEDCOM: rinciannya ada di laporan.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Tệp này không phải là cây GEDCOM. ¦ Berkas ini bukan pohon GEDCOM.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Các chương trình và trang web gia phả đọc GEDCOM (.ged). ¦ Program dan situs silsilah membaca GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ Không có ai trong tệp này. ¦ Tidak ada siapa pun di berkas ini.
+Regarde les cases cochées avant l’export. ¦ Hãy xem các ô đã đánh dấu trước khi xuất. ¦ Lihat kotak yang dicentang sebelum ekspor.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Tệp của bạn là một gói: cây và ảnh cùng nhau. ¦ Berkasmu adalah paket: pohon dan foto bersama-sama.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Nhiều chương trình và trang web chỉ cần riêng cây (.ged). ¦ Banyak program dan situs hanya mau pohonnya saja (.ged).
+C’est sans doute la version. ¦ Có lẽ là do phiên bản. ¦ Mungkin karena versinya.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Tệp của bạn là GEDCOM 7.0. Một số chương trình và trang web chỉ đọc 5.5.1. ¦ Berkasmu adalah GEDCOM 7.0. Beberapa program dan situs hanya membaca 5.5.1.
+Ce sont sans doute les accents. ¦ Có lẽ là do các chữ có dấu. ¦ Mungkin karena huruf beraksen.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Chúng không được viết bằng UTF-8, cách mà mọi nơi đều đọc được. ¦ Huruf itu tidak ditulis dalam UTF-8, cara yang dibaca semua orang.
+Des lignes sont trop longues. ¦ Có những dòng quá dài. ¦ Ada baris yang terlalu panjang.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 chấp nhận tối đa 255 ký tự mỗi dòng. ¦ GEDCOM 5.5.1 menerima paling banyak 255 karakter per baris.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Tệp của bạn có những thứ mà trang web này không biết. ¦ Berkasmu berisi hal-hal yang tidak dikenal situs ini.
+L’app sait faire un fichier préparé pour lui. ¦ Ứng dụng có thể tạo một tệp chuẩn bị riêng cho trang đó. ¦ Aplikasi bisa membuat berkas yang disiapkan untuk situs itu.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Có thể là những dòng mà chương trình kia không biết. ¦ Mungkin ini baris yang tidak dikenal program lain itu.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Chúng giữ những gì GEDCOM không diễn đạt được (nhãn, động vật…). Điều đó được phép, nhưng một số chương trình bị dừng ở đó. ¦ Baris itu menyimpan yang tidak bisa dinyatakan GEDCOM (label, hewan…). Ini diperbolehkan, tetapi beberapa program terhenti karenanya.
+L’app n’a rien trouvé d’anormal. ¦ Ứng dụng không thấy gì bất thường. ¦ Aplikasi tidak menemukan hal yang janggal.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Hãy đọc kỹ thông báo của chương trình kia: nó thường cho biết dòng nào gây trở ngại. ¦ Baca baik-baik pesan program lain itu: sering kali disebutkan baris mana yang mengganggu.
+Pourquoi mon fichier est refusé ailleurs ¦ Vì sao tệp của tôi bị từ chối ở nơi khác ¦ Mengapa berkasku ditolak di tempat lain
+fichier déjà fait ¦ tệp đã tạo sẵn ¦ berkas yang sudah dibuat
+Quel fichier ? ¦ Tệp nào? ¦ Berkas yang mana?
+Mon dernier export : {nom} ¦ Lần xuất gần nhất của tôi: {nom} ¦ Ekspor terakhirku: {nom}
+Aucun pour l’instant ¦ Chưa có ¦ Belum ada
+Refusé par qui ? ¦ Bị ai từ chối? ¦ Ditolak oleh siapa?
+Un autre logiciel ou site ¦ Một chương trình hoặc trang web khác ¦ Program atau situs lain
+complet, du début à la fin ¦ đầy đủ, từ đầu đến cuối ¦ lengkap, dari awal sampai akhir
+7.0 : trop récente pour certains ¦ 7.0: quá mới đối với một số nơi ¦ 7.0: terlalu baru bagi sebagian
+Les accents ¦ Các chữ có dấu ¦ Huruf beraksen
+bien écrits (UTF-8) ¦ viết đúng (UTF-8) ¦ ditulis dengan benar (UTF-8)
+pas en UTF-8 ¦ không phải UTF-8 ¦ bukan UTF-8
+{n} dans le fichier ¦ {n} trong tệp ¦ {n} di berkas
+Les lignes trop longues ¦ Các dòng quá dài ¦ Baris yang terlalu panjang
+Les lignes propres à un logiciel ¦ Các dòng riêng của một chương trình ¦ Baris khusus satu program
+Préparer pour Ancestry… ¦ Chuẩn bị cho Ancestry… ¦ Siapkan untuk Ancestry…
+Préparer pour Geneanet… ¦ Chuẩn bị cho Geneanet… ¦ Siapkan untuk Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Tạo lại tệp không có chúng ¦ ⤓ Buat ulang berkas tanpa baris itu
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Tạo lại tệp ở bản 5.5.1 ¦ ⤓ Buat ulang berkas dalam 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Tệp đã sẵn sàng, nhưng còn thiếu: {quoi}. ¦ Berkas siap, tetapi yang kurang di dalamnya: {quoi}.
+Voir lesquelles ¦ Xem ảnh nào ¦ Lihat yang mana
+Fichier prêt, mais il a l’air incomplet. ¦ Tệp đã sẵn sàng, nhưng có vẻ chưa đầy đủ. ¦ Berkas siap, tetapi tampak tidak lengkap.
+Fichier prêt : {quoi}. ¦ Tệp đã sẵn sàng: {quoi}. ¦ Berkas siap: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Một chương trình khác từ chối tệp của tôi… ¦ Program lain menolak berkasku…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Đã bỏ dữ liệu riêng của LCNDA (tệp được yêu cầu không kèm chúng) ¦ Data khusus LCNDA dihapus (berkas diminta tanpa data itu)
+Ce fichier n’est plus là : relance l’export. ¦ Tệp này không còn ở đây: hãy xuất lại. ¦ Berkas ini tidak ada lagi di sini: mulai lagi ekspornya.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Ổ đĩa không còn đủ chỗ: không thể ghi trọn vẹn tệp. ¦ Ruang di disk tidak cukup lagi: berkas tidak bisa ditulis seluruhnya.
+La version du fichier ¦ Phiên bản tệp ¦ Versi berkas

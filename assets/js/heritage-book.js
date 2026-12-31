@@ -145,7 +145,7 @@
             } catch (_) { /* pas bloquant : l'export reste possible */ }
             if (kind === 'print') { // L1 : la fenêtre « Imprimer » commune (aperçu, pages), sans nouvel onglet
                 const UI = window.LCNDA_UI; if (!UI?.openPrintDialog) { A().toast('La fenêtre « Imprimer » n’est pas chargée.', 'error'); return; }
-                let html = ''; try { const r = await fetch(exportUrl('export_family_book', {...p, inline: '1'}), {credentials: 'same-origin'}); if (!r.ok) throw new Error(`erreur ${r.status}`); html = await r.text(); } catch (e) { A().toast(`Le livre n’a pas pu être préparé : ${e.message}`, 'error'); return; }
+                let html = ''; try { const r = await fetch(exportUrl('export_family_book', {...p, inline: '1'}), {credentials: 'same-origin'}); if (!r.ok) throw await ext.exportOutils.erreur(r); html = await r.text(); } catch (e) { if (await ext.exportOutils?.rate({url: new URL(exportUrl('export_family_book', p)), action: 'export_family_book', o: {}}, e)) return; A().toast(`Le livre n’a pas pu être préparé : ${e.message}`, 'error'); return; }
                 const base = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
                 html = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head>/i, `<head><base href="${base.replace(/"/g, '&quot;')}">`).replace(/<\/head>/i, '<style>.actions{display:none!important}</style></head>');
                 UI.openPrintDialog({title: c.title || 'Livre de famille', key: 'livre-famille', photos: true, margin: 12, ...(String(c.paper || '').toUpperCase() === 'A5' ? {paper: 'A5'} : {}), html}); return; }

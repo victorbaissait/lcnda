@@ -149,11 +149,11 @@
             e.preventDefault(); if (kiosk()) return;
             const site = f.dataset.aelSend, btn = f.querySelector('[type=submit]'); btn.disabled = true;
             try {
-                await download(site, {living: f.querySelector('[name=living]:checked')?.value, notes: f.elements.notes.checked, sources: f.elements.sources.checked});
+                if (!await download(site, {living: f.querySelector('[name=living]:checked')?.value, notes: f.elements.notes.checked, sources: f.elements.sources.checked})) { btn.disabled = false; return; }
                 const r = await post('enligne_sent', {site});
                 A().undoToast?.(T('Fichier préparé. Envoi noté le {d} : la prochaine liste « ce qui a changé » partira de là.', {d: new Date().toLocaleDateString('fr-FR')}), {undo: async () => { await post('enligne_sent_undo', {site, prev: r.prev}); await draw(); }});
                 await draw();
-            } catch (err) { A().toast?.(err.message, 'error'); btn.disabled = false; }
+            } catch (err) { if (!err.vu) A().toast?.(err.message, 'error'); btn.disabled = false; }
         }
         if (f.matches?.('[data-ael-receive]')) {
             e.preventDefault(); if (kiosk()) return;

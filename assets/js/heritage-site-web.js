@@ -1908,16 +1908,12 @@
         }
         async download(format, filename = '') {
             const url = new URL('api.php', location.href); url.searchParams.set('action', 'website_export'); url.searchParams.set('id', String(this.id)); url.searchParams.set('format', format); if (format === 'html') url.searchParams.set('page', this.page().slug);
-            const r = await fetch(url, {credentials: 'same-origin'});
-            const type = r.headers.get('content-type') || '';
-            if (!r.ok || !(format === 'zip' ? /zip/ : /html/).test(type)) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Le site n’a pas pu être fabriqué.'); }
-            const name = filename || (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || (format === 'zip' ? 'site.zip' : 'page.html');
-            const blob = await r.blob(), a = document.createElement('a');
-            a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-            const kept = Number(r.headers.get('x-lcnda-av-kept')) || 0; // 🎬 🎧 vidéos ou sons partis avec leurs infos cachées (FFmpeg absent ou en échec)
-            if (kept) toast(`⚠️ ${i18n(r.headers.get('x-lcnda-av-ffmpeg') === '1' ? AV_FAILED_NOTE : AV_KEPT_NOTE)}`, 'warning', {...(ffHelpOk() ? {action: {label: i18n('Comment installer FFmpeg'), run: () => ffHelp()}} : {})});
-            toast(format === 'zip' ? i18n('Site prêt : {name}. Décompresse-le et ouvre index.html (ou pose le dossier dans MAMP, WAMP, chez ton hébergeur) : le mode d’emploi est dans LISEZ-MOI.html.', {name}) : i18n('Page prête : {name} (tout est dedans, à ouvrir d’un double-clic).', {name}), 'success');
+            const dit = ({nom: name, entetes: h}) => { // 🎬 🎧 vidéos ou sons partis avec leurs infos cachées (FFmpeg absent ou en échec) : dit aussi, juste après
+                if (Number(h?.get('x-lcnda-av-kept'))) setTimeout(() => toast(`⚠️ ${i18n(h.get('x-lcnda-av-ffmpeg') === '1' ? AV_FAILED_NOTE : AV_KEPT_NOTE)}`, 'warning', {...(ffHelpOk() ? {action: {label: i18n('Comment installer FFmpeg'), run: () => ffHelp()}} : {})}));
+                return format === 'zip' ? i18n('Site prêt : {name}. Décompresse-le et ouvre index.html (ou pose le dossier dans MAMP, WAMP, chez ton hébergeur) : le mode d’emploi est dans LISEZ-MOI.html.', {name}) : i18n('Page prête : {name} (tout est dedans, à ouvrir d’un double-clic).', {name});
+            };
+            // 🔎 relu avant d'être donné, et le diagnostic s'il rate (app-export-diagnostic.js) : sa fenêtre remplace celle-ci
+            try { await ext.exporte(url.href, {nomme: filename, nom: format === 'zip' ? 'site.zip' : 'page.html', dit}); } catch (e) { if (!e.vu) throw e; }
         }
         async exportDialog() {
             if (!await this.ensureSaved()) return;

@@ -67,12 +67,75 @@ const t = async (name, fn) => { if (only && !name.startsWith(only)) return; try 
             await page.evaluate(() => localStorage.removeItem('genealogie-adn-livres'));
         });
         await t('10. une réponse déjà gardée s’affiche sans rien demander', async () => {
+            await page.waitForSelector('#workspace [data-pblock="cplus_cemeteries"] [data-fiche-net-go]', {state: 'attached', timeout: 15000}); // la première demande de ce bloc a eu sa réponse
             B.php(`require 'lib/bootstrap.php'; require 'lib/commune_plus.php';
               $s=db()->query("SELECT latitude a, longitude o FROM places WHERE name='Brive-la-Gaillarde'")->fetch(PDO::FETCH_ASSOC);
               cplus_cache_put('cemeteries:'.round((float)$s['a'],4).','.round((float)$s['o'],4).',5000', ['ok'=>true,'radius'=>5000,'items'=>[['name'=>'Cimetière gardé','kind'=>'cemetery','km'=>1.2,'lat'=>45.1,'lon'=>1.5,'osm'=>'way/1','url'=>'https://www.openstreetmap.org/way/1','route'=>'https://www.openstreetmap.org/']],'place'=>['lat'=>45.1,'lon'=>1.5],'source'=>['label'=>'OSM','url'=>'https://www.openstreetmap.org/','licence'=>'ODbL']]);`);
-            out.length = 0; await B.go('#personnes/' + I.henri); await R.sleep(800); await B.go('#personnes/' + I.jean);
+            out.length = 0; await B.go('#personnes/' + I.henri); await page.waitForFunction(id => Number(window.LCNDA_APP.state.currentPerson?.person?.id) === id && document.querySelector('#workspace > .person-page [data-pblock]'), I.henri); await R.sleep(800); await B.go('#personnes/' + I.jean);
             await page.waitForFunction(() => /Cimetière gardé/.test(document.querySelector('#workspace [data-pblock="cplus_cemeteries"]')?.textContent || ''), null, {timeout: 15000});
             assert.ok(!out.some(u => /overpass/.test(u)));
+        });
+
+        await t('10. la fiche refaite derrière une fenêtre encore ouverte (après « Enregistrer ») ne demande rien ; la fenêtre, elle, peut demander', async () => {
+            const bnf = '#workspace [data-pblock="adn_livres"] [data-fiche-net-go]';
+            await B.go('#personnes/' + I.henri); await R.sleep(800); await B.go('#personnes/' + I.jean); await page.waitForSelector(bnf, {state: 'attached', timeout: 15000});
+            await page.evaluate(() => { window.LCNDA_EXT.openDialog({title: 'Essai', body: '<p>Une saisie</p><button type="button" class="button" data-essai>Enregistrer</button>'}); });
+            await page.click('dialog[open] [data-essai]'); await R.sleep(300);
+            out.length = 0; await page.evaluate(id => window.LCNDA_APP.selectPerson(id), I.jean); await R.sleep(5000);
+            assert.ok(await page.evaluate(() => !!document.querySelector('dialog[open] [data-essai]')), 'la fenêtre est restée ouverte');
+            assert.deepStrictEqual([...new Set(out)], [], 'rien n’est parti');
+            await page.waitForSelector(bnf, {state: 'attached', timeout: 15000});
+            await page.click('dialog[open] [data-essai]'); // une recherche lancée dans la fenêtre : la même demande part aussitôt
+            await page.evaluate(id => window.LCNDA_APP.api('adn_livres', {person_id: id, op: 'lookup'}).catch(() => {}), I.jean); await R.sleep(1500);
+            assert.ok(out.some(u => /data\.bnf\.fr/.test(u)), 'la fenêtre cherche : ' + out);
+            await page.keyboard.press('Escape');
+        });
+        await t('10. un bouton touché sur la fiche, puis des blocs qui arrivent en défilant : rien ne part non plus', async () => {
+            await page.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = false; }); // comme en vrai : les blocs loin de l'écran attendent
+            await B.go('#personnes/' + I.jean); await R.sleep(800); out.length = 0; await B.go('#personnes/' + I.henri); // (pour Henri, rien n'est encore gardé)
+            await page.waitForFunction(id => Number(window.LCNDA_APP.state.currentPerson?.person?.id) === id && document.querySelectorAll('#workspace > .person-page [data-pblock]').length > 20, I.henri);
+            await page.evaluate(() => { const b = Object.assign(document.createElement('button'), {type: 'button', id: 'essai-touche', textContent: 'Ici'}); document.querySelector('#workspace > .person-page').prepend(b); });
+            for (let i = 1; i <= 8; i++) {
+                await page.evaluate(x => { document.getElementById('essai-touche').click(); const w = document.querySelector('.workspace'); w.scrollTop = w.scrollHeight * x; }, i / 8);
+                await R.sleep(700);
+            }
+            await R.sleep(1500); await page.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
+            assert.ok(!out.length, 'parti tout seul : ' + [...new Set(out)]);
+        });
+        await t('10. une fenêtre ouverte aussitôt la fiche ouverte : les blocs n’en profitent pas ; un outil lancé dans la fenêtre cherche, même si un bloc attend la même chose', async () => {
+            const tailles = [], voit = q => { if (/action=[a-z_]+_dl_info/.test(q.url())) tailles.push(q.url()); }; page.on('request', voit);
+            await B.go('#personnes/' + I.henri); await R.sleep(1500); out.length = 0;
+            await page.evaluate(id => {
+                window.LCNDA_APP.selectPerson(id);
+                const t = setInterval(() => {
+                    if (!document.querySelector('#workspace > .person-page [data-pblock]') || document.querySelector('dialog[open]')) return;
+                    clearInterval(t); window.LCNDA_EXT.openDialog({title: 'Essai', body: '<p>Une saisie</p><button type="button" class="button" data-essai>Ici</button><div data-hote></div>'});
+                }, 5);
+            }, I.jean);
+            // la fiche que l'on vient de quitter : ses blocs (leur place n'est plus dans la page) ne demandent plus rien
+            assert.deepStrictEqual(await page.evaluate(() => ['l10v_pop', 'mr_rivers', 'cc_rues'].map(a => window.LCNDA_FICHE_NET.local(a, document.createElement('div')))), [true, true, true], 'la fiche d’avant');
+            await page.waitForSelector('dialog[open] [data-essai]', {timeout: 20000}); await page.click('dialog[open] [data-essai]');
+            await page.waitForSelector('#workspace [data-pblock="commune_culture"] [data-fiche-net-go]', {state: 'attached', timeout: 30000}); await R.sleep(5000);
+            assert.ok(!out.length, 'parti tout seul : ' + [...new Set(out)]);
+            assert.deepStrictEqual(tailles, [], 'la fiche ne demande pas la taille des bases à télécharger'); page.off('request', voit);
+            const fini = await page.evaluate(id => {
+                const d = window.LCNDA_EXT.dataSources.find(x => x.id === 'cc_rues'), h = document.querySelector('dialog[open] [data-hote]'); // 🧺 Données → « Des rues à son nom »
+                return Promise.race([Promise.resolve(d.run({person: {id}}, h)).then(() => h.textContent.trim()), new Promise(r => setTimeout(() => r(''), 25000))]);
+            }, I.jean);
+            assert.ok(out.some(u => /api-adresse\.data\.gouv\.fr/.test(u)), 'l’outil cherche : ' + out);
+            assert.ok(fini.length > 5, 'l’outil répond, il n’attend pas le bouton du bloc');
+            assert.ok(!out.some(u => /overpass|bnf|wikipedia|georisques/.test(u)), 'les autres blocs attendent toujours : ' + out);
+            await page.keyboard.press('Escape');
+        });
+        await t('10. « Ce qui le concerne » n’essaie tout seul que ce qui est déjà gardé, et propose « ▸ plus (en ligne…) » ; le clic cherche vraiment', async () => {
+            await B.go('#personnes/' + I.henri); await R.sleep(800); out.length = 0; await B.go('#personnes/' + I.jean);
+            const bloc = '#workspace [data-pblock="tout_sur"]', plus = `${bloc} [data-ts-online-again]`;
+            await page.waitForSelector(bloc + ' .ts-head', {state: 'attached', timeout: 30000}); await page.evaluate(s => document.querySelector(s).scrollIntoView({block: 'center'}), bloc);
+            await page.waitForSelector(plus, {state: 'attached', timeout: 120000});
+            assert.ok(!out.length, 'parti tout seul : ' + [...new Set(out)]);
+            assert.match(await page.textContent(plus), /▸ plus \(en ligne : \d+ sources\)/); // pas « n’ont pas répondu (pas de réseau ?) » : personne ne les a demandées
+            await page.click(plus); await R.sleep(6000);
+            assert.ok(new Set(out).size >= 3, 'le clic cherche : ' + [...new Set(out)]);
         });
 
         /* ═════ 11. album confidentiel ═════ */

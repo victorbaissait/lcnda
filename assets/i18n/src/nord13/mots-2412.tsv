@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ το εργαστήριο σελιδοποίησης (Λίστες → 📐 Οικογενειακά βιβλία, ή «Εξαγωγή (GEDCOM, PDF…)» → Οικογενειακό βιβλίο) ¦ макетиране на книги (Списъци → 📐 Семейни книги или „Експортирай (GEDCOM, PDF…)“ → Семейна книга)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Σκέψου ένα αντίγραφο εκτός αυτού του υπολογιστή (εξωτερικός δίσκος, στικάκι, iCloud, Dropbox): Ρυθμίσεις → Εξαγωγή (GEDCOM, PDF…). ¦ 🛟 Помисли за копие извън този компютър (външен диск, флашка, iCloud, Dropbox): Настройки → Експортирай (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Το μικρό σου όνομα (π.χ. Camille) ¦ Твоето име (напр. Camille)
+Copier le diagnostic ¦ Αντιγραφή της διάγνωσης ¦ Копирай диагнозата
+Ce que l’app a vérifié ¦ Τι έλεγξε η εφαρμογή ¦ Какво провери приложението
+Ce que tu peux faire ¦ Τι μπορείς να κάνεις ¦ Какво можеш да направиш
+Il n’y a plus assez de place sur ton disque. ¦ Δεν υπάρχει πια αρκετός χώρος στον δίσκο σου. ¦ На диска ти вече няма достатъчно място.
+Ta base est occupée. ¦ Η βάση σου είναι απασχολημένη. ¦ Базата ти е заета.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Τη χρησιμοποιεί άλλο πρόγραμμα: ένας συγχρονισμός (OneDrive, Dropbox, iCloud) ή άλλο παράθυρο της εφαρμογής. ¦ Използва я друга програма: синхронизация (OneDrive, Dropbox, iCloud) или друг прозорец на приложението.
+Ta base est abîmée. ¦ Η βάση σου είναι κατεστραμμένη. ¦ Базата ти е повредена.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Ένα μέρος δεν διαβάζεται πια: αυτό πρέπει να επισκευαστεί πρώτα. ¦ Част от нея вече не се чете: тя трябва да се поправи първо.
+Ton carnet est protégé par un mot de passe. ¦ Η γενεαλογία σου προστατεύεται με κωδικό. ¦ Родословието ти е защитено с парола.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Ένα αντίγραφο χωρίς κωδικό απορρίπτεται επίτηδες: θα μπορούσε να το ανοίξει ο καθένας. ¦ Копие без парола се отказва нарочно: всеки би могъл да го отвори.
+L’enregistrement a été coupé. ¦ Η αποθήκευση διακόπηκε. ¦ Записването беше прекъснато.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Το αρχείο δεν είναι πλήρες: μην το χρησιμοποιήσεις. Συχνά φταίει ένα στικάκι ή δίσκος που βγήκε πολύ νωρίς ή ένας γεμάτος δίσκος. ¦ Файлът не е пълен: не го използвай. Често това е флашка или диск, извадени твърде рано, или пълен диск.
+Le fichier n’est pas complet. ¦ Το αρχείο δεν είναι πλήρες. ¦ Файлът не е пълен.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Σταματά πριν από το τέλος: μην το χρησιμοποιήσεις. ¦ Спира преди края: не го използвай.
+Le fichier est vide. ¦ Το αρχείο είναι κενό. ¦ Файлът е празен.
+Rien n’a été écrit dedans. ¦ Δεν γράφτηκε τίποτα μέσα. ¦ В него не е записано нищо.
+Ce n’est pas un vrai fichier. ¦ Αυτό δεν είναι πραγματικό αρχείο. ¦ Това не е истински файл.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Περιέχει ένα μήνυμα σφάλματος αντί για τα δεδομένα σου. Η εφαρμογή 0.12.0 και οι παλαιότερες μπορούσαν να φτιάξουν τέτοια. ¦ Вместо твоите данни в него има съобщение за грешка. Приложението 0.12.0 и по-старите можеха да създадат такива.
+Le fichier ne s’ouvre pas. ¦ Το αρχείο δεν ανοίγει. ¦ Файлът не се отваря.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Η εφαρμογή το έφτιαξε, αλλά μετά δεν μπόρεσε να το ξαναδιαβάσει. ¦ Приложението го създаде, но после не успя да го прочете отново.
+L’ordinateur n’a plus assez de mémoire. ¦ Ο υπολογιστής δεν έχει πια αρκετή μνήμη. ¦ Паметта на компютъра не стига.
+Ferme les autres programmes, puis réessaie. ¦ Κλείσε τα άλλα προγράμματα και δοκίμασε ξανά. ¦ Затвори другите програми и опитай пак.
+L’export a pris trop de temps. ¦ Η εξαγωγή κράτησε πάρα πολύ. ¦ Експортът отне твърде много време.
+L’app ne répond plus. ¦ Η εφαρμογή δεν απαντά πια. ¦ Приложението вече не отговаря.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Κλείσε την και άνοιξέ την ξανά, μετά επανάλαβε την εξαγωγή. ¦ Затвори го и го отвори отново, после повтори експорта.
+L’image est trop grande. ¦ Η εικόνα είναι πολύ μεγάλη. ¦ Изображението е твърде голямо.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Μία καρτέλα δεν μπορεί να γραφτεί στο αρχείο. ¦ Един картон не може да се запише във файла.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Η εφαρμογή επανέλαβε την εξαγωγή δοκιμαστικά, καρτέλα προς καρτέλα, για να βρει ποια είναι. ¦ Приложението повтори експорта пробно, картон по картон, за да открие кой е.
+L’app n’a pas trouvé la raison. ¦ Η εφαρμογή δεν βρήκε την αιτία. ¦ Приложението не намери причината.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Δεν φταις εσύ: μάλλον είναι σφάλμα της εφαρμογής. ¦ Вината не е твоя: вероятно е грешка в приложението.
+L’export n’a pas pu se faire ¦ Η εξαγωγή δεν έγινε ¦ Експортът не можа да се направи
+pas encore regardé ¦ δεν ελέγχθηκε ακόμη ¦ още непрегледано
+{w} × {h} points ¦ {w} × {h} εικονοστοιχεία ¦ {w} × {h} пиксела
+pas complet ¦ ελλιπές ¦ непълен
+occupée ¦ απασχολημένη ¦ заета
+{free} libres, il en faut {need} ¦ {free} ελεύθερα, χρειάζονται {need} ¦ {free} свободни, нужни са {need}
+{free} libres ¦ {free} ελεύθερα ¦ {free} свободни
+{nom} bloque ¦ {nom} μπλοκάρει την εξαγωγή ¦ {nom} блокира експорта
+peut-être d’autres aussi ¦ ίσως και άλλες ¦ може би и други
+les autres passent ¦ οι άλλες περνούν ¦ останалите минават
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Λήψη του αντιγράφου της βάσης (.db) ¦ ⤓ Вземи копието на базата (.db)
+↻ Réessayer maintenant ¦ ↻ Δοκίμασε ξανά τώρα ¦ ↻ Опитай пак сега
+Faire la sauvegarde protégée ¦ Δημιουργία προστατευμένου αντιγράφου ¦ Направи защитеното копие
+Reprendre la dernière bonne copie ¦ Επιστροφή στο τελευταίο καλό αντίγραφο ¦ Върни се към последното добро копие
+⤓ Exporter sans les photos ¦ ⤓ Εξαγωγή χωρίς τις φωτογραφίες ¦ ⤓ Експортирай без снимките
+Choisir un autre disque… ¦ Επιλογή άλλου δίσκου… ¦ Избери друг диск…
+⤓ Exporter les autres fiches ¦ ⤓ Εξαγωγή των άλλων καρτελών ¦ ⤓ Експортирай останалите картони
+Signaler ce problème ¦ Αναφορά αυτού του προβλήματος ¦ Съобщи за този проблем
+Il en faut {need}, il en reste {free}. ¦ Χρειάζονται {need}, απομένουν {free}. ¦ Нужни са {need}, остават {free}.
+La dernière bonne copie date du {date}. ¦ Το τελευταίο καλό αντίγραφο είναι από {date}. ¦ Последното добро копие е от {date}.
+Au plus : {w} × {h} points. ¦ Το πολύ: {w} × {h} εικονοστοιχεία. ¦ Най-много: {w} × {h} пиксела.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Διάλεξε μικρότερο μέγεθος ή ένα PDF σε πολλές σελίδες. ¦ Избери по-малък размер или PDF на няколко страници.
+En attendant, la copie de la base contient tout. ¦ Στο μεταξύ, το αντίγραφο της βάσης τα περιέχει όλα. ¦ Междувременно копието на базата съдържа всичко.
+L’app cherche la raison… ¦ Η εφαρμογή ψάχνει την αιτία… ¦ Приложението търси причината…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Επαναλαμβάνει την εξαγωγή δοκιμαστικά με ένα μέρος των καρτελών. ¦ То повтаря експорта пробно с част от картоните.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Η γενεαλογία σου δεν άλλαξε: τίποτα δεν χάθηκε. ¦ Родословието ти не се е променило: нищо не е загубено.
+Aucun fichier à moitié fait n’a été gardé. ¦ Δεν κρατήθηκε κανένα μισοτελειωμένο αρχείο. ¦ Не е запазен нито един недовършен файл.
+Nouvel essai… ¦ Νέα προσπάθεια… ¦ Нов опит…
+L’app réessaie toute seule dans {n} s. ¦ Η εφαρμογή θα δοκιμάσει ξανά μόνη της σε {n} δ. ¦ Приложението ще опита само отново след {n} с.
+Fiche sans nom ¦ Καρτέλα χωρίς όνομα ¦ Картон без име
+Il manque {quoi} dans ton fichier ¦ Από το αρχείο σου λείπουν: {quoi} ¦ Във файла ти липсват: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Το αρχείο είναι καλό και ανοίγει. ¦ Файлът е добър и се отваря.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Αλλά αυτές οι φωτογραφίες δεν μπόρεσαν να μπουν μέσα: δεν είναι πια στον φάκελο φωτογραφιών ή είναι κενές. ¦ Но тези снимки не можаха да се сложат в него: вече не са в папката със снимки или са празни.
+Lesquelles ¦ Ποιες ¦ Кои
+Photo sans titre ¦ Φωτογραφία χωρίς τίτλο ¦ Снимка без заглавие
+L’image est vide (0 octet). ¦ Η εικόνα είναι κενή (0 byte). ¦ Изображението е празно (0 байта).
+L’image n’est plus dans le dossier des photos. ¦ Η εικόνα δεν είναι πια στον φάκελο φωτογραφιών. ¦ Изображението вече не е в папката със снимки.
+Aucune photo introuvable maintenant. ¦ Τώρα δεν λείπει καμία φωτογραφία. ¦ Сега не липсва нито една снимка.
+↻ Refaire l’export ¦ ↻ Επανάληψη της εξαγωγής ¦ ↻ Повтори експорта
+✓ Garder ce fichier ¦ ✓ Κράτησε αυτό το αρχείο ¦ ✓ Запази този файл
+Vérifier ce fichier ¦ Έλεγχος αυτού του αρχείου ¦ Провери този файл
+Le fichier est bon ¦ Το αρχείο είναι καλό ¦ Файлът е добър
+Le fichier n’est pas bon ¦ Το αρχείο δεν είναι καλό ¦ Файлът не е добър
+Il manque quelque chose dans le fichier. ¦ Κάτι λείπει από το αρχείο. ¦ Нещо липсва във файла.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Οι αριθμοί δεν είναι ίδιοι: δες τις γραμμές με το σημάδι ✗. ¦ Числата не са еднакви: виж редовете, отбелязани с ✗.
+Tout y est. ¦ Όλα είναι εκεί. ¦ Всичко е там.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Η εφαρμογή ξανάνοιξε το αρχείο και μέτρησε τι έχει μέσα. ¦ Приложението отвори файла отново и преброи какво има в него.
+Le fichier est complet. ¦ Το αρχείο είναι πλήρες. ¦ Файлът е пълен.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Η εφαρμογή το ξανάνοιξε και το διάβασε ως το τέλος. ¦ Приложението го отвори отново и го прочете докрай.
+Il n’est pas vide. ¦ Δεν είναι κενό. ¦ Не е празен.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Η εφαρμογή δεν ξέρει να μετρά τι έχει μέσα αυτό το είδος αρχείου. ¦ Приложението не умее да брои какво има в такъв вид файл.
+Ce fichier est trop gros pour être relu ici. ¦ Αυτό το αρχείο είναι πολύ μεγάλο για να διαβαστεί εδώ. ¦ Този файл е твърде голям, за да се прочете тук.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Ό,τι αφήνουν έξω οι ρυθμίσεις σου δεν μετριέται. ¦ Това, което настройките ти изключват, не се брои.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Κάποια πράγματα δεν μπαίνουν ποτέ σε GEDCOM: οι λεπτομέρειες είναι στην αναφορά. ¦ Някои неща никога не влизат в GEDCOM: подробностите са в отчета.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Αυτό το αρχείο δεν είναι δέντρο GEDCOM. ¦ Този файл не е дърво GEDCOM.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Τα προγράμματα και οι ιστότοποι γενεαλογίας διαβάζουν GEDCOM (.ged). ¦ Програмите и сайтовете за родословия четат GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ Δεν υπάρχει κανείς σε αυτό το αρχείο. ¦ В този файл няма никого.
+Regarde les cases cochées avant l’export. ¦ Δες τα κουτάκια που ήταν τσεκαρισμένα πριν από την εξαγωγή. ¦ Виж отметките, поставени преди експорта.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Το αρχείο σου είναι πακέτο: το δέντρο και οι φωτογραφίες μαζί. ¦ Файлът ти е пакет: дървото и снимките заедно.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Πολλά προγράμματα και ιστότοποι θέλουν μόνο το δέντρο (.ged). ¦ Много програми и сайтове искат само дървото (.ged).
+C’est sans doute la version. ¦ Μάλλον φταίει η έκδοση. ¦ Вероятно е заради версията.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Το αρχείο σου είναι GEDCOM 7.0. Κάποια προγράμματα και ιστότοποι διαβάζουν μόνο το 5.5.1. ¦ Файлът ти е GEDCOM 7.0. Някои програми и сайтове четат само 5.5.1.
+Ce sont sans doute les accents. ¦ Μάλλον φταίνε οι τόνοι. ¦ Вероятно е заради буквите със знаци.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Δεν είναι γραμμένοι σε UTF-8, τον τρόπο που διαβάζουν όλοι. ¦ Те не са записани в UTF-8, начина, който всички четат.
+Des lignes sont trop longues. ¦ Κάποιες γραμμές είναι πολύ μεγάλες. ¦ Някои редове са твърде дълги.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ Το GEDCOM 5.5.1 δέχεται το πολύ 255 χαρακτήρες ανά γραμμή. ¦ GEDCOM 5.5.1 приема най-много 255 знака на ред.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Το αρχείο σου περιέχει πράγματα που αυτός ο ιστότοπος δεν γνωρίζει. ¦ Във файла ти има неща, които този сайт не познава.
+L’app sait faire un fichier préparé pour lui. ¦ Η εφαρμογή ξέρει να φτιάχνει ένα αρχείο έτοιμο γι’ αυτόν. ¦ Приложението може да направи файл, подготвен за него.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Ίσως είναι γραμμές που το άλλο πρόγραμμα δεν γνωρίζει. ¦ Може би са редове, които другата програма не познава.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Κρατούν ό,τι δεν μπορεί να πει το GEDCOM (ετικέτες, ζώα…). Επιτρέπεται, αλλά κάποια προγράμματα σταματούν εκεί. ¦ Те пазят това, което GEDCOM не може да изрази (етикети, животни…). Това е разрешено, но някои програми спират на тях.
+L’app n’a rien trouvé d’anormal. ¦ Η εφαρμογή δεν βρήκε τίποτα ασυνήθιστο. ¦ Приложението не намери нищо необичайно.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Διάβασε καλά το μήνυμα του άλλου προγράμματος: συχνά λέει ποια γραμμή το ενοχλεί. ¦ Прочети внимателно съобщението на другата програма: често казва кой ред ѝ пречи.
+Pourquoi mon fichier est refusé ailleurs ¦ Γιατί το αρχείο μου απορρίπτεται αλλού ¦ Защо файлът ми се отказва другаде
+fichier déjà fait ¦ αρχείο που έχει ήδη φτιαχτεί ¦ вече готов файл
+Quel fichier ? ¦ Ποιο αρχείο; ¦ Кой файл?
+Mon dernier export : {nom} ¦ Η τελευταία μου εξαγωγή: {nom} ¦ Последният ми експорт: {nom}
+Aucun pour l’instant ¦ Κανένα προς το παρόν ¦ Засега няма
+Refusé par qui ? ¦ Ποιος το απέρριψε; ¦ Кой го отказа?
+Un autre logiciel ou site ¦ Άλλο πρόγραμμα ή ιστότοπος ¦ Друга програма или сайт
+complet, du début à la fin ¦ πλήρες, από την αρχή ως το τέλος ¦ пълен, от началото до края
+7.0 : trop récente pour certains ¦ 7.0: πολύ πρόσφατη για κάποια ¦ 7.0: твърде нова за някои
+Les accents ¦ Οι τόνοι ¦ Буквите със знаци
+bien écrits (UTF-8) ¦ σωστά γραμμένοι (UTF-8) ¦ записани правилно (UTF-8)
+pas en UTF-8 ¦ όχι σε UTF-8 ¦ не са в UTF-8
+{n} dans le fichier ¦ {n} στο αρχείο ¦ {n} във файла
+Les lignes trop longues ¦ Οι πολύ μεγάλες γραμμές ¦ Твърде дългите редове
+Les lignes propres à un logiciel ¦ Οι γραμμές ενός μόνο προγράμματος ¦ Редовете, присъщи само на една програма
+Préparer pour Ancestry… ¦ Προετοιμασία για το Ancestry… ¦ Подготви за Ancestry…
+Préparer pour Geneanet… ¦ Προετοιμασία για το Geneanet… ¦ Подготви за Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Νέο αρχείο χωρίς αυτές ¦ ⤓ Направи файла отново без тях
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Νέο αρχείο σε 5.5.1 ¦ ⤓ Направи файла отново в 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Το αρχείο είναι έτοιμο, αλλά από μέσα λείπουν: {quoi}. ¦ Файлът е готов, но в него липсват: {quoi}.
+Voir lesquelles ¦ Δες ποιες ¦ Виж кои
+Fichier prêt, mais il a l’air incomplet. ¦ Το αρχείο είναι έτοιμο, αλλά φαίνεται ελλιπές. ¦ Файлът е готов, но изглежда непълен.
+Fichier prêt : {quoi}. ¦ Το αρχείο είναι έτοιμο: {quoi}. ¦ Файлът е готов: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Άλλο πρόγραμμα απορρίπτει το αρχείο μου… ¦ Друга програма отказва файла ми…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Τα δεδομένα που αφορούν μόνο το LCNDA αφαιρέθηκαν (το αρχείο ζητήθηκε χωρίς αυτά) ¦ Собствените данни на LCNDA са премахнати (файлът е поискан без тях)
+Ce fichier n’est plus là : relance l’export. ¦ Αυτό το αρχείο δεν είναι πια εδώ: ξεκίνησε ξανά την εξαγωγή. ¦ Този файл вече го няма тук: пусни експорта отново.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Δεν υπάρχει πια αρκετός χώρος στον δίσκο: το αρχείο δεν γράφτηκε ολόκληρο. ¦ На диска вече няма достатъчно място: файлът не можа да се запише изцяло.
+La version du fichier ¦ Η έκδοση του αρχείου ¦ Версията на файла

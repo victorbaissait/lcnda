@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ punishten e vendosjes së faqeve (Lista → 📐 Libra familjare, ose «Eksporto (GEDCOM, PDF…)» → Libër familjar) ¦ l-istudju tat-tqassim tal-paġna (Listi → 📐 Kotba tal-familja, jew “Esporta (GEDCOM, PDF…)” → Ktieb tal-familja)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Mos harro një kopje jashtë këtij kompjuteri (disk i jashtëm, USB, iCloud, Dropbox): Cilësimet → Eksporto (GEDCOM, PDF…). ¦ 🛟 Ftakar żomm kopja barra dan il-kompjuter (disk estern, USB, iCloud, Dropbox): Issettjar → Esporta (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Emri yt (p.sh. Camille) ¦ L-ewwel isem tiegħek (eż. Camille)
+Copier le diagnostic ¦ Kopjo diagnozën ¦ Ikkopja d-dijanjosi
+Ce que l’app a vérifié ¦ Çfarë kontrolloi aplikacioni ¦ X’iċċekkjat l-app
+Ce que tu peux faire ¦ Çfarë mund të bësh ¦ X’tista’ tagħmel
+Il n’y a plus assez de place sur ton disque. ¦ Nuk ka më vend të mjaftueshëm në diskun tënd. ¦ M’għadx hemm biżżejjed spazju fuq id-disk tiegħek.
+Ta base est occupée. ¦ Baza jote është e zënë. ¦ Id-database tiegħek qiegħda tintuża.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Një program tjetër po e përdor: një sinkronizim (OneDrive, Dropbox, iCloud) ose një dritare tjetër e aplikacionit. ¦ Programm ieħor qed jużaha: sinkronizzazzjoni (OneDrive, Dropbox, iCloud) jew tieqa oħra tal-app.
+Ta base est abîmée. ¦ Baza jote është e dëmtuar. ¦ Id-database tiegħek hija mħassra.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Një pjesë nuk lexohet më: ajo duhet riparuar e para. ¦ Parti minnha ma tistax tinqara aktar: dik trid tissewwa l-ewwel.
+Ton carnet est protégé par un mot de passe. ¦ Gjenealogjia jote mbrohet me fjalëkalim. ¦ Il-ġenealoġija tiegħek hija protetta b’password.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Një kopje pa fjalëkalim refuzohet me qëllim: kushdo mund ta hapte. ¦ Kopja mingħajr password tiġi rrifjutata apposta: kulħadd ikun jista’ jiftaħha.
+L’enregistrement a été coupé. ¦ Ruajtja u ndërpre. ¦ Is-salvataġġ inqata’.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Skedari nuk është i plotë: mos e përdor. Shpesh është një çelës USB ose një disk i hequr shumë shpejt, ose një disk i mbushur. ¦ Il-fajl mhux komplut: tużahx. Spiss tkun chiavetta jew disk li tneħħew kmieni wisq, jew disk mimli.
+Le fichier n’est pas complet. ¦ Skedari nuk është i plotë. ¦ Il-fajl mhux komplut.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Ndalet para fundit: mos e përdor. ¦ Jieqaf qabel it-tmiem: tużahx.
+Le fichier est vide. ¦ Skedari është bosh. ¦ Il-fajl huwa vojt.
+Rien n’a été écrit dedans. ¦ Nuk u shkrua asgjë brenda. ¦ Ma nkiteb xejn ġo fih.
+Ce n’est pas un vrai fichier. ¦ Ky nuk është skedar i vërtetë. ¦ Dan mhux fajl veru.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Në vend të të dhënave të tua ka një mesazh gabimi. Aplikacioni 0.12.0 dhe ata më të vjetër mund të krijonin të tillë. ¦ Fih messaġġ ta’ żball minflok id-data tiegħek. L-app 0.12.0 u dawk ta’ qabel setgħu jagħmlu fajls bħal dawn.
+Le fichier ne s’ouvre pas. ¦ Skedari nuk hapet. ¦ Il-fajl ma jinfetaħx.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Aplikacioni e krijoi, por pastaj nuk arriti ta lexonte përsëri. ¦ L-app għamlitu, imma mbagħad ma rnexxilhiex terġa’ taqrah.
+L’ordinateur n’a plus assez de mémoire. ¦ Kompjuterit i mbaroi kujtesa. ¦ Il-kompjuter m’għandux biżżejjed memorja.
+Ferme les autres programmes, puis réessaie. ¦ Mbyll programet e tjera, pastaj provo përsëri. ¦ Agħlaq il-programmi l-oħra, imbagħad erġa’ pprova.
+L’export a pris trop de temps. ¦ Eksporti zgjati shumë. ¦ L-esportazzjoni damet wisq.
+L’app ne répond plus. ¦ Aplikacioni nuk përgjigjet më. ¦ L-app m’għadhiex twieġeb.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Mbylle dhe hape përsëri, pastaj ribëje eksportin. ¦ Agħlaqha u erġa’ iftaħha, imbagħad erġa’ agħmel l-esportazzjoni.
+L’image est trop grande. ¦ Pamja është shumë e madhe. ¦ L-istampa kbira wisq.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Një kartelë nuk mund të shkruhet në skedar. ¦ Skeda waħda ma tistax tinkiteb fil-fajl.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Aplikacioni e përsëriti eksportin për provë, kartelë për kartelë, për të gjetur cila është. ¦ L-app reġgħet għamlet l-esportazzjoni bi prova, skeda skeda, biex issib liema hi.
+L’app n’a pas trouvé la raison. ¦ Aplikacioni nuk e gjeti arsyen. ¦ L-app ma sabitx ir-raġuni.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Nuk është faji yt: ka të ngjarë të jetë një defekt i aplikacionit. ¦ Mhux tort tiegħek: x’aktarx huwa difett tal-app.
+L’export n’a pas pu se faire ¦ Eksporti nuk u bë dot ¦ L-esportazzjoni ma setgħetx issir
+pas encore regardé ¦ ende pa u parë ¦ għadu ma tħariesx
+{w} × {h} points ¦ {w} × {h} piksel ¦ {w} × {h} pixels
+pas complet ¦ jo i plotë ¦ mhux komplut
+occupée ¦ e zënë ¦ qed tintuża
+{free} libres, il en faut {need} ¦ {free} të lira, duhen {need} ¦ {free} liberi, hemm bżonn {need}
+{free} libres ¦ {free} të lira ¦ {free} liberi
+{nom} bloque ¦ {nom} bllokon eksportin ¦ {nom} qed timblokka l-esportazzjoni
+peut-être d’autres aussi ¦ ndoshta edhe të tjera ¦ forsi oħrajn ukoll
+les autres passent ¦ të tjerat kalojnë ¦ l-oħrajn jgħaddu
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Merr kopjen e bazës (.db) ¦ ⤓ Ħu l-kopja tad-database (.db)
+↻ Réessayer maintenant ¦ ↻ Provo përsëri tani ¦ ↻ Erġa’ pprova issa
+Faire la sauvegarde protégée ¦ Bëj kopjen rezervë të mbrojtur ¦ Agħmel il-backup protett
+Reprendre la dernière bonne copie ¦ Kthehu te kopja e fundit e mirë ¦ Erġa’ lura għall-aħħar kopja tajba
+⤓ Exporter sans les photos ¦ ⤓ Eksporto pa fotografitë ¦ ⤓ Esporta mingħajr ir-ritratti
+Choisir un autre disque… ¦ Zgjidh një disk tjetër… ¦ Agħżel disk ieħor…
+⤓ Exporter les autres fiches ¦ ⤓ Eksporto kartelat e tjera ¦ ⤓ Esporta l-iskedi l-oħra
+Signaler ce problème ¦ Raporto këtë problem ¦ Irrapporta din il-problema
+Il en faut {need}, il en reste {free}. ¦ Duhen {need}, mbeten {free}. ¦ Hemm bżonn {need}, fadal {free}.
+La dernière bonne copie date du {date}. ¦ Kopja e fundit e mirë është e datës {date}. ¦ L-aħħar kopja tajba hija ta’ {date}.
+Au plus : {w} × {h} points. ¦ Më së shumti: {w} × {h} piksel. ¦ L-aktar: {w} × {h} pixels.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Zgjidh një madhësi më të vogël, ose një PDF me disa faqe. ¦ Agħżel daqs iżgħar, jew PDF fuq bosta paġni.
+En attendant, la copie de la base contient tout. ¦ Ndërkohë, kopja e bazës i ka të gjitha. ¦ Sadanittant, il-kopja tad-database fiha kollox.
+L’app cherche la raison… ¦ Aplikacioni po kërkon arsyen… ¦ L-app qed tfittex ir-raġuni…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Po e përsërit eksportin për provë me një pjesë të kartelave. ¦ Qed terġa’ tagħmel l-esportazzjoni bi prova b’parti mill-iskedi.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Gjenealogjia jote nuk ka ndryshuar: asgjë nuk ka humbur. ¦ Il-ġenealoġija tiegħek ma nbidlitx: ma ntilef xejn.
+Aucun fichier à moitié fait n’a été gardé. ¦ Nuk u ruajt asnjë skedar i bërë përgjysmë. ¦ Ma nżamm ebda fajl nofsu lest.
+Nouvel essai… ¦ Provë e re… ¦ Prova ġdida…
+L’app réessaie toute seule dans {n} s. ¦ Aplikacioni do të provojë vetë përsëri pas {n} s. ¦ L-app terġa’ tipprova waħedha wara {n} s.
+Fiche sans nom ¦ Kartelë pa emër ¦ Skeda bla isem
+Il manque {quoi} dans ton fichier ¦ Në skedarin tënd mungon: {quoi} ¦ Fil-fajl tiegħek jonqos: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Skedari është i mirë dhe hapet. ¦ Il-fajl huwa tajjeb u jinfetaħ.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Por këto fotografi nuk mundën të futeshin: nuk janë më në dosjen e fotografive, ose janë bosh. ¦ Imma dawn ir-ritratti ma setgħux jiddaħħlu fih: m’għadhomx fil-folder tar-ritratti, jew huma vojta.
+Lesquelles ¦ Cilat ¦ Liema
+Photo sans titre ¦ Fotografi pa titull ¦ Ritratt bla titlu
+L’image est vide (0 octet). ¦ Pamja është bosh (0 bajt). ¦ L-istampa hija vojta (0 bytes).
+L’image n’est plus dans le dossier des photos. ¦ Pamja nuk është më në dosjen e fotografive. ¦ L-istampa m’għadhiex fil-folder tar-ritratti.
+Aucune photo introuvable maintenant. ¦ Tani nuk mungon asnjë fotografi. ¦ Issa ma jonqos ebda ritratt.
+↻ Refaire l’export ¦ ↻ Ribëj eksportin ¦ ↻ Erġa’ agħmel l-esportazzjoni
+✓ Garder ce fichier ¦ ✓ Mbaje këtë skedar ¦ ✓ Żomm dan il-fajl
+Vérifier ce fichier ¦ Kontrollo këtë skedar ¦ Iċċekkja dan il-fajl
+Le fichier est bon ¦ Skedari është i mirë ¦ Il-fajl huwa tajjeb
+Le fichier n’est pas bon ¦ Skedari nuk është i mirë ¦ Il-fajl mhux tajjeb
+Il manque quelque chose dans le fichier. ¦ Diçka mungon në skedar. ¦ Jonqos xi ħaġa mill-fajl.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Numrat nuk janë njësoj: shiko rreshtat e shënuar me ✗. ¦ In-numri mhumiex l-istess: ħares lejn il-linji mmarkati ✗.
+Tout y est. ¦ Gjithçka është aty. ¦ Kollox hemm.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Aplikacioni e rihapi skedarin dhe numëroi çfarë ka brenda. ¦ L-app reġgħet fetħet il-fajl u għaddet x’hemm fih.
+Le fichier est complet. ¦ Skedari është i plotë. ¦ Il-fajl huwa komplut.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Aplikacioni e rihapi dhe e lexoi deri në fund. ¦ L-app reġgħet fetħitu u qratu sal-aħħar.
+Il n’est pas vide. ¦ Nuk është bosh. ¦ Mhux vojt.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Aplikacioni nuk di të numërojë çfarë ka në këtë lloj skedari. ¦ L-app ma tafx tgħodd x’hemm f’dan it-tip ta’ fajl.
+Ce fichier est trop gros pour être relu ici. ¦ Ky skedar është shumë i madh për t’u lexuar këtu. ¦ Dan il-fajl kbir wisq biex jinqara hawn.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ Ajo që cilësimet e tua lënë jashtë nuk numërohet. ¦ Dak li s-settings tiegħek iħallu barra mhux magħdud.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Disa gjëra nuk hyjnë kurrë në një GEDCOM: hollësitë janë në raport. ¦ Xi affarijiet qatt ma jidħlu f’GEDCOM: id-dettalji jinsabu fir-rapport.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Ky skedar nuk është pemë GEDCOM. ¦ Dan il-fajl mhux siġra GEDCOM.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Programet dhe faqet e gjenealogjisë lexojnë GEDCOM (.ged). ¦ Il-programmi u s-siti tal-ġenealoġija jaqraw il-GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ Nuk ka askënd në këtë skedar. ¦ M’hemm ħadd f’dan il-fajl.
+Regarde les cases cochées avant l’export. ¦ Shiko kutitë e shënuara para eksportit. ¦ Ħares lejn il-kaxxi mmarkati qabel l-esportazzjoni.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Skedari yt është një paketë: pema dhe fotografitë bashkë. ¦ Il-fajl tiegħek huwa pakkett: is-siġra u r-ritratti flimkien.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Shumë programe dhe faqe duan vetëm pemën (.ged). ¦ Ħafna programmi u siti jridu s-siġra waħedha (.ged).
+C’est sans doute la version. ¦ Ka të ngjarë të jetë versioni. ¦ X’aktarx hija l-verżjoni.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Skedari yt është një GEDCOM 7.0. Disa programe dhe faqe lexojnë vetëm 5.5.1. ¦ Il-fajl tiegħek huwa GEDCOM 7.0. Xi programmi u siti jaqraw biss 5.5.1.
+Ce sont sans doute les accents. ¦ Ka të ngjarë të jenë shkronjat me shenja. ¦ X’aktarx huma l-aċċenti.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Nuk janë shkruar në UTF-8, mënyra që lexojnë të gjithë. ¦ Mhumiex miktuba f’UTF-8, il-mod li jaqra kulħadd.
+Des lignes sont trop longues. ¦ Disa rreshta janë shumë të gjatë. ¦ Xi linji huma twal wisq.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 pranon më së shumti 255 shenja për rresht. ¦ Il-GEDCOM 5.5.1 jaċċetta l-aktar 255 karattru f’linja.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ Skedari yt ka gjëra që kjo faqe nuk i njeh. ¦ Il-fajl tiegħek fih affarijiet li dan is-sit ma jafx.
+L’app sait faire un fichier préparé pour lui. ¦ Aplikacioni di të bëjë një skedar të përgatitur për të. ¦ L-app taf tagħmel fajl imħejji għalih.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Ndoshta janë rreshta që programi tjetër nuk i njeh. ¦ Forsi huma linji li l-programm l-ieħor ma jafx.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Ato ruajnë atë që GEDCOM nuk di ta thotë (etiketa, kafshë…). Kjo lejohet, por disa programe ndalen aty. ¦ Iżommu dak li l-GEDCOM ma jafx jgħid (tikketti, annimali…). Dan hu permess, imma xi programmi jieqfu fuqhom.
+L’app n’a rien trouvé d’anormal. ¦ Aplikacioni nuk gjeti asgjë të pazakontë. ¦ L-app ma sabet xejn mhux normali.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Lexo mirë mesazhin e programit tjetër: shpesh thotë cili rresht e pengon. ¦ Aqra sew il-messaġġ tal-programm l-ieħor: spiss jgħid liema linja qed tfixklu.
+Pourquoi mon fichier est refusé ailleurs ¦ Pse skedari im refuzohet gjetkë ¦ Għaliex il-fajl tiegħi jiġi rrifjutat x’imkien ieħor
+fichier déjà fait ¦ skedar i bërë tashmë ¦ fajl diġà magħmul
+Quel fichier ? ¦ Cili skedar? ¦ Liema fajl?
+Mon dernier export : {nom} ¦ Eksporti im i fundit: {nom} ¦ L-aħħar esportazzjoni tiegħi: {nom}
+Aucun pour l’instant ¦ Asnjë tani për tani ¦ L-ebda wieħed għalissa
+Refusé par qui ? ¦ Refuzuar nga kush? ¦ Irrifjutat minn min?
+Un autre logiciel ou site ¦ Një program ose faqe tjetër ¦ Programm jew sit ieħor
+complet, du début à la fin ¦ i plotë, nga fillimi në fund ¦ komplut, mill-bidu sal-aħħar
+7.0 : trop récente pour certains ¦ 7.0: shumë i ri për disa ¦ 7.0: riċenti wisq għal xi wħud
+Les accents ¦ Shkronjat me shenja ¦ L-aċċenti
+bien écrits (UTF-8) ¦ të shkruara mirë (UTF-8) ¦ miktuba sew (UTF-8)
+pas en UTF-8 ¦ jo në UTF-8 ¦ mhux f’UTF-8
+{n} dans le fichier ¦ {n} në skedar ¦ {n} fil-fajl
+Les lignes trop longues ¦ Rreshtat shumë të gjatë ¦ Il-linji twal wisq
+Les lignes propres à un logiciel ¦ Rreshtat e një programi të vetëm ¦ Il-linji ta’ programm wieħed biss
+Préparer pour Ancestry… ¦ Përgatit për Ancestry… ¦ Ħejji għal Ancestry…
+Préparer pour Geneanet… ¦ Përgatit për Geneanet… ¦ Ħejji għal Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Ribëj skedarin pa to ¦ ⤓ Erġa’ agħmel il-fajl mingħajrhom
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Ribëj skedarin në 5.5.1 ¦ ⤓ Erġa’ agħmel il-fajl f’5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Skedari gati, por brenda mungon: {quoi}. ¦ Il-fajl lest, imma fih jonqos: {quoi}.
+Voir lesquelles ¦ Shiko cilat ¦ Ara liema
+Fichier prêt, mais il a l’air incomplet. ¦ Skedari gati, por duket jo i plotë. ¦ Il-fajl lest, imma jidher mhux komplut.
+Fichier prêt : {quoi}. ¦ Skedari gati: {quoi}. ¦ Il-fajl lest: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Një program tjetër e refuzon skedarin tim… ¦ Programm ieħor jirrifjuta l-fajl tiegħi…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Të dhënat vetjake të LCNDA u hoqën (skedar i kërkuar pa to) ¦ Id-data tal-LCNDA biss tneħħiet (fajl mitlub mingħajrha)
+Ce fichier n’est plus là : relance l’export. ¦ Ky skedar nuk është më këtu: nise përsëri eksportin. ¦ Dan il-fajl m’għadux hawn: erġa’ ibda l-esportazzjoni.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ Nuk ka më vend të mjaftueshëm në disk: skedari nuk u shkrua dot i gjithi. ¦ M’għadx hemm biżżejjed spazju fuq id-disk: il-fajl ma setax jinkiteb kollu.
+La version du fichier ¦ Versioni i skedarit ¦ Il-verżjoni tal-fajl

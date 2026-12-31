@@ -121,18 +121,16 @@ function backup_files_beside(string $folder, array &$written, ?array $only = nul
 function export_full_backup(PDO $pdo, string $password = ''): never
 {
     @set_time_limit(0);
+    require_once __DIR__ . '/export_diag.php'; // 🔎 si elle rate : pourquoi ; &prepare=1 : préparée d'abord, envoyée ensuite
     if ($password !== '' && mb_strlen($password) < 8) { json_response(['error' => 'Le mot de passe doit faire au moins 8 caractères.'], 422); }
     if ($password !== '' && !defined('ZipArchive::EM_AES_256')) { json_response(['error' => 'Le chiffrement des sauvegardes n’est pas disponible sur cet ordinateur.'], 500); }
     $tmpDir = sys_get_temp_dir() . '/lcnda-sauvegarde-' . bin2hex(random_bytes(6));
     if (!mkdir($tmpDir, 0700, true) && !is_dir($tmpDir)) {
-        json_response(['error' => 'Impossible de créer le dossier temporaire de la sauvegarde.'], 500);
+        json_response(['error' => 'Impossible de créer le dossier temporaire de la sauvegarde.', 'why' => 'disk', 'free' => export_free()], 507);
     }
     $dbCopy = $tmpDir . '/genealogie.db';
     $zipPath = $tmpDir . '/sauvegarde.zip';
-    register_shutdown_function(static function () use ($tmpDir, $dbCopy, $zipPath): void {
-        foreach ([$dbCopy, $zipPath] as $f) { if (is_file($f)) { @unlink($f); } }
-        @rmdir($tmpDir);
-    });
+    register_shutdown_function(static fn() => export_dir_drop($tmpDir));
     $media = backup_media_files();
     $side = backup_side_files($pdo);
     // 📦 polices importées, réglages proposés, registre des factures (lib/sauvegarde_communs.php) : le registre nomme des clients de toutes
@@ -142,14 +140,15 @@ function export_full_backup(PDO $pdo, string $password = ''): never
     register_shutdown_function(static fn() => comm_tmp_drop($commDir));
     $register = $password !== '' || !function_exists('sa_any_locked') || !sa_any_locked();
     try { comm_write($commDir, $register); }
-    catch (Throwable $e) { json_response(['error' => 'Sauvegarde complète impossible : ' . $e->getMessage()], 500); }
+    catch (PDOException $e) { throw $e; } // la base ou le disque : dit simplement, avec la raison (fin d'api.php)
+    catch (Throwable $e) { json_response(['error' => 'Sauvegarde complète impossible : ' . $e->getMessage(), 'why' => export_why($e)], 500); }
     $comm = comm_list($commDir);
     $mediaBytes = 0;
     foreach (array_merge(array_values($media), array_values($side), array_values($comm)) as $absolute) { $mediaBytes += (int) @filesize($absolute); }
     $dbBytes = (int) @filesize(DB_PATH);
     $free = @disk_free_space($tmpDir);
     if ($free !== false && $free < ($mediaBytes + 2 * $dbBytes) * 1.1) {
-        json_response(['error' => i18n_t('Pas assez d’espace disque pour préparer la sauvegarde complète (il faut environ {n} Mo libres).', ['n' => round(($mediaBytes + 2 * $dbBytes) / 1048576)])], 507);
+        export_no_room(i18n_t('Pas assez d’espace disque pour préparer la sauvegarde complète (il faut environ {n} Mo libres).', ['n' => round(($mediaBytes + 2 * $dbBytes) / 1048576)]), (int) (($mediaBytes + 2 * $dbBytes) * 1.1));
     }
     try {
         $pdo->exec('VACUUM main INTO ' . $pdo->quote($dbCopy));
@@ -176,13 +175,16 @@ function export_full_backup(PDO $pdo, string $password = ''): never
             . ($password !== '' ? "\nCette sauvegarde est PROTÉGÉE PAR UN MOT DE PASSE (chiffrement AES-256) : LCNDA le demandera à l'ouverture.\n"
                 . "Hors de LCNDA, l'utilitaire d'archives de macOS ne sait pas l'ouvrir : utiliser Keka (Mac) ou 7-Zip (Windows, Linux).\n"
                 . "Sans le mot de passe, personne ne peut lire son contenu, pas même toi : garde-le en lieu sûr.\n" : ''));
-        $zip->addFile($dbCopy, 'genealogie.db');
+        $zip->addFile($dbCopy, 'genealogie.db'); $zip->setCompressionName('genealogie.db', ZipArchive::CM_DEFLATE, 6); // (sans réglage : quatre fois plus long, pour la même taille)
         foreach ($media as $relative => $absolute) {
             $zip->addFile($absolute, 'media/' . $relative);
             // Les photos et vidéos sont déjà compressées : les stocker telles quelles est bien plus rapide.
             $zip->setCompressionName('media/' . $relative, ZipArchive::CM_STORE);
         }
-        foreach ($side as $relative => $absolute) { $zip->addFile($absolute, 'annexes/' . $relative); }
+        foreach ($side as $relative => $absolute) {
+            $zip->addFile($absolute, 'annexes/' . $relative);
+            if (preg_match('/\.(jpe?g|png|gif|webp|heic|mp3|m4a|mp4|mov|webm|ogg)$/i', $relative)) { $zip->setCompressionName('annexes/' . $relative, ZipArchive::CM_STORE); }
+        }
         foreach ($comm as $relative => $absolute) { $zip->addFile($absolute, 'communs/' . $relative); }
         if ($password !== '') {
             for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -192,15 +194,27 @@ function export_full_backup(PDO $pdo, string $password = ''): never
             }
         }
         if (!$zip->close()) { throw new RuntimeException('Écriture de l’archive impossible.'); }
+    } catch (PDOException $e) {
+        throw $e;
     } catch (Throwable $e) {
-        json_response(['error' => 'Sauvegarde complète impossible : ' . $e->getMessage()], 500);
+        $why = export_why($e);
+        json_response(['error' => 'Sauvegarde complète impossible : ' . $e->getMessage(), 'why' => $why !== 'refused' ? $why : (export_free() < 50 * 1048576 ? 'disk' : 'unknown')], 500);
     }
     clearstatcache(true, $zipPath);
+    $zipName = 'LCNDA-sauvegarde-complete-' . ($password !== '' ? 'protegee-' : '') . date_ici('Ymd-His') . '.zip';
+    if (export_prepare()) { // relue avant d'être donnée : la copie de la base s'ouvre, les photos y sont
+        [$found, $missing] = export_photos($pdo, 0);
+        $z = new ZipArchive(); $in = 0; $whole = $z->open($zipPath, ZipArchive::RDONLY) === true && (int) ($z->statName('genealogie.db')['size'] ?? -1) === (int) filesize($dbCopy);
+        if ($whole) { for ($i = 0; $i < $z->numFiles; $i++) { if (str_starts_with((string) $z->getNameIndex($i), 'media/')) { $in++; } } $z->close(); }
+        if (!$whole || $in !== count($media)) { json_response(['error' => 'Sauvegarde complète impossible : ' . 'Écriture de l’archive impossible.', 'why' => 'unknown'], 500); }
+        export_pret($zipPath, $zipName, 'application/zip', ['compte' => ['persons' => $counts['persons'], 'events' => $counts['events'], 'media' => $found + $missing],
+            'lu' => export_base_lue($dbCopy) + ['media' => $found], 'missing' => $missing]);
+    }
     $size = (int) filesize($zipPath);
     ignore_user_abort(true);
     while (ob_get_level() > 0) { ob_end_clean(); }
     header('Content-Type: application/zip');
-    header('Content-Disposition: attachment; filename="LCNDA-sauvegarde-complete-' . ($password !== '' ? 'protegee-' : '') . date_ici('Ymd-His') . '.zip"');
+    header('Content-Disposition: attachment; filename="' . $zipName . '"');
     header('Content-Length: ' . $size);
     header('Cache-Control: no-store');
     readfile($zipPath);
@@ -230,7 +244,7 @@ function backup_protected_db_zip(string $dbPath, string $dest, string $password)
         $zip->addFromString(BACKUP_MARKER, json_encode(['application' => 'LCNDA — Carnet numérique des ancêtres', 'created_at' => date(DATE_ATOM), 'schema_version' => $version, 'protected' => true, 'media_files' => 0], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $zip->addFromString('LISEZ-MOI.txt', "Copie protégée d'une généalogie du Carnet numérique des ancêtres (LCNDA), sans les photos.\n\n"
             . "Elle est chiffrée (AES-256) avec le mot de passe de cette généalogie. Pour la rouvrir : écran de démarrage de LCNDA, « Importer un fichier ».\n");
-        $zip->addFile($copy, 'genealogie.db');
+        $zip->addFile($copy, 'genealogie.db'); $zip->setCompressionName('genealogie.db', ZipArchive::CM_DEFLATE, 6);
         for ($i = 0; $i < $zip->numFiles; $i++) {
             if ((string) $zip->getNameIndex($i) === 'LISEZ-MOI.txt') { continue; }
             if (!$zip->setEncryptionIndex($i, ZipArchive::EM_AES_256, $password)) { throw new RuntimeException('Chiffrement impossible.'); }

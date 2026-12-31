@@ -168,9 +168,9 @@
 
     /* ─────────── le serveur (réponses gardées) ─────────── */
     const memo = new Map();
-    function ask(action, params) {
+    function ask(action, params, bloc) {
         const k = action + JSON.stringify(params);
-        if (!memo.has(k)) memo.set(k, A().api(action, params).catch(e => { memo.delete(k); return {ok: false, message: e.message}; }));
+        if (window.LCNDA_FICHE_NET?.encore(action, params, bloc) || !memo.has(k)) memo.set(k, A().api(action, params, {bloc}).catch(e => { memo.delete(k); return {ok: false, message: e.message}; }));
         return memo.get(k);
     }
     const placeQ = (pl, pid) => {
@@ -334,8 +334,8 @@
         const q = placeQ(home, id), ll = home.ll;
         // une fiche confidentielle ou vivante : le serveur répond « private » et rien n'est montré
         const [Tb, Ph, Fo, Vu, Ma] = await Promise.all([
-            want('tableaux') ? ask('l10v_pop', {...q, kind: 'tableaux'}) : null, want('photos') ? ask('l10v_pop', {...q, kind: 'photos'}) : null,
-            want('forets') && forestFits(life) ? ask('l10v_forets', {lat: ll.lat, lon: ll.lon, pid: id}) : null,
+            want('tableaux') ? ask('l10v_pop', {...q, kind: 'tableaux'}, host) : null, want('photos') ? ask('l10v_pop', {...q, kind: 'photos'}, host) : null,
+            want('forets') && forestFits(life) ? ask('l10v_forets', {lat: ll.lat, lon: ll.lon, pid: id}, host) : null,
             ask('l10v_vue', {lat: ll.lat, lon: ll.lon, pid: id, cached_only: 1}), want('maisons') ? ask('l10v_maisons', {lat: ll.lat, lon: ll.lon, pid: id, cached_only: 1}) : null]);
         // (l10v_vue en « cached_only » ne part jamais sur Internet : il sert aussi à savoir si la fiche est confidentielle, avant d'afficher des tuiles)
         if ([Tb, Ph, Fo, Vu, Ma].some(r => r?.private) || !Vu?.ok) { host.innerHTML = ''; return 0; }
@@ -367,11 +367,11 @@
         const ll = llOf(place), q = placeQ(place, opts.pid);
         if (kind === 'voisins') return voisinsHtml(place);
         if (!isFrance(place)) return '';
-        if (kind === 'tableaux' || kind === 'photos') { const R = await ask('l10v_pop', {...q, kind}); return kind === 'tableaux' ? tableauxHtml(R) : photosHtml(R); }
+        if (kind === 'tableaux' || kind === 'photos') { const R = await ask('l10v_pop', {...q, kind}, opts.bloc); return kind === 'tableaux' ? tableauxHtml(R) : photosHtml(R); }
         if (!ll || !inFrance(ll)) return '';
         if (kind === 'avion') return avionHtml(ll, place.name || '');
         if (kind === 'lidar') return lidarHtml(ll);
-        if (kind === 'forets') return foretsHtml(await ask('l10v_forets', {lat: ll.lat, lon: ll.lon}), ll);
+        if (kind === 'forets') return foretsHtml(await ask('l10v_forets', {lat: ll.lat, lon: ll.lon}, opts.bloc), ll);
         if (kind === 'vue') return vueHtml(await ask('l10v_vue', {lat: ll.lat, lon: ll.lon, ...(opts.cachedOnly ? {cached_only: 1} : {})}));
         if (kind === 'maisons') return maisonsHtml(await ask('l10v_maisons', {lat: ll.lat, lon: ll.lon, ...(opts.cachedOnly ? {cached_only: 1} : {})}));
         return '';
@@ -516,7 +516,7 @@
     const personOfCtx = ctx => Number(ctx.person?.id || ctx.person?.person?.id || ctx.person) || 0;
     async function runPlace(kind, ctx, host) {
         const pl = placeOfCtx(ctx.place); if (!pl) { host.innerHTML = emptyLine(T('Choisis un lieu.'), '📍'); return null; }
-        const html = await placePart(kind, pl, {});
+        const html = await placePart(kind, pl, {bloc: host});
         host.innerHTML = html ? `<div class="hist-life l10v-life">${html}</div>` : '';
         host.querySelectorAll('[data-l10v-tiles]:not([data-done])').forEach(b => { b.dataset.done = '1'; paintTiles(b); });
         return !!html;

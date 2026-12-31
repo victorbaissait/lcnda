@@ -47,7 +47,7 @@ function wikidata_apply(PDO $pdo, array $d): array
     assert_person_unlocked($pdo, $id);
     $items = is_array($d['items'] ?? null) ? array_slice($d['items'], 0, 30) : [];
     if (!$items) { throw new LcndaBadInput('Coche au moins une chose à ajouter.'); }
-    $p = $pdo->prepare('SELECT gender, occupation, wikidata_id, living_status FROM persons WHERE id=?'); $p->execute([$id]); $before = $p->fetch(PDO::FETCH_ASSOC) ?: [];
+    $p = $pdo->prepare('SELECT gender, occupation, wikidata_id, living_status FROM persons WHERE id=?'); $p->execute([$id]); $before = $p->fetch(PDO::FETCH_ASSOC) ?: []; $p->closeCursor();
     $placesBefore = (int) $pdo->query('SELECT COALESCE(MAX(id),0) FROM places')->fetchColumn();
     $done = ['events' => [], 'notes' => [], 'person' => $before, 'places_from' => $placesBefore];
     $added = [];

@@ -142,15 +142,10 @@
                         url.searchParams.set('review', rv.token);
                     }
                     if (st.comments) url.searchParams.set('comments', (await A().api('fc_write', {}, {method: 'POST', body: {op: 'fcm_copy_new', title: st.title || defaultTitle()}})).token); // 💬 lib/famille_commente.php
-                    const r = await fetch(url, {credentials: 'same-origin'});
-                    if (!r.ok || !/zip/.test(r.headers.get('content-type') || '')) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'La copie n’a pas pu être fabriquée.'); }
-                    const name = (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'arbre-famille.zip';
-                    const blob = await r.blob(), a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-                    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-                    A().toast(st.review ? t('Copie à relire prête : {name}. Le cousin te renverra ses remarques (un fichier .json) : Questions aux proches → « ⤒ Importer les réponses ».', {name}) : `Copie prête : ${name}. Envoie ce fichier à la famille ; il s’ouvre avec index.html.`, 'success');
-                    return true;
-                } catch (e) { out.innerHTML = keep; A().toast(e.message, 'error'); return false; }
+                    const dit = ({nom: name}) => (st.review ? t('Copie à relire prête : {name}. Le cousin te renverra ses remarques (un fichier .json) : Questions aux proches → « ⤒ Importer les réponses ».', {name}) : `Copie prête : ${name}. Envoie ce fichier à la famille ; il s’ouvre avec index.html.`);
+                    const fait = await ext.exporte(url.href, {nom: 'arbre-famille.zip', dit}); // 🔎 relu avant d'être donné, et le diagnostic s'il rate (app-export-diagnostic.js)
+                    if (!fait) out.innerHTML = keep; return !!fait;
+                } catch (e) { out.innerHTML = keep; if (!e.vu) A().toast(e.message, 'error'); return false; }
             }});
         return dlg;
     }

@@ -902,3 +902,133 @@ Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », pr
 l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ мастерская вёрстки (Списки → 📐 Семейные книги, или «Экспорт (GEDCOM, PDF…)» → Семейная книга) ¦ студію верстки (Списки → 📐 Сімейні книги або «Експорт (GEDCOM, PDF…)» → Сімейна книга)
 🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Не забудь о копии вне этого компьютера (внешний диск, флешка, iCloud, Dropbox): Настройки → Экспорт (GEDCOM, PDF…). ¦ 🛟 Не забудь про копію поза цим комп’ютером (зовнішній диск, флешка, iCloud, Dropbox): Налаштування → Експорт (GEDCOM, PDF…).
 Ton prénom (ex. Camille) ¦ Твоё имя (напр. Camille) ¦ Твоє ім’я (напр. Camille)
+Copier le diagnostic ¦ Скопировать диагностику ¦ Скопіювати діагностику
+Ce que l’app a vérifié ¦ Что проверило приложение ¦ Що перевірив застосунок
+Ce que tu peux faire ¦ Что можно сделать ¦ Що можна зробити
+Il n’y a plus assez de place sur ton disque. ¦ На диске больше не хватает места. ¦ На диску більше не вистачає місця.
+Ta base est occupée. ¦ Твоя база занята. ¦ Твоя база зайнята.
+Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app. ¦ Её использует другая программа: синхронизация (OneDrive, Dropbox, iCloud) или другое окно приложения. ¦ Її використовує інша програма: синхронізація (OneDrive, Dropbox, iCloud) або інше вікно застосунку.
+Ta base est abîmée. ¦ Твоя база повреждена. ¦ Твоя база пошкоджена.
+Une partie ne se lit plus : c’est elle qu’il faut réparer d’abord. ¦ Часть больше не читается: её и нужно исправить в первую очередь. ¦ Частина більше не читається: саме її треба виправити насамперед.
+Ton carnet est protégé par un mot de passe. ¦ Твоя родословная защищена паролем. ¦ Твій родовід захищено паролем.
+Une copie sans mot de passe est refusée exprès : elle s’ouvrirait chez n’importe qui. ¦ Копия без пароля запрещена намеренно: её мог бы открыть кто угодно. ¦ Копія без пароля заборонена навмисно: її міг би відкрити будь-хто.
+L’enregistrement a été coupé. ¦ Сохранение прервалось. ¦ Збереження перервалося.
+Le fichier n’est pas complet : ne t’en sers pas. C’est souvent une clé ou un disque retiré trop tôt, ou un disque plein. ¦ Файл неполный: не пользуйся им. Часто это флешка или диск, вынутые слишком рано, или переполненный диск. ¦ Файл неповний: не користуйся ним. Часто це флешка чи диск, вийняті зарано, або переповнений диск.
+Le fichier n’est pas complet. ¦ Файл неполный. ¦ Файл неповний.
+Il s’arrête avant la fin : ne t’en sers pas. ¦ Он обрывается раньше конца: не пользуйся им. ¦ Він обривається раніше кінця: не користуйся ним.
+Le fichier est vide. ¦ Файл пустой. ¦ Файл порожній.
+Rien n’a été écrit dedans. ¦ В него ничего не записано. ¦ У нього нічого не записано.
+Ce n’est pas un vrai fichier. ¦ Это не настоящий файл. ¦ Це не справжній файл.
+Il contient un message d’erreur à la place de tes données. L’app 0.12.0 et celles d’avant pouvaient en faire. ¦ Вместо твоих данных в нём сообщение об ошибке. Приложение 0.12.0 и более ранние могли создавать такие файлы. ¦ Замість твоїх даних у ньому повідомлення про помилку. Застосунок 0.12.0 і давніші могли створювати такі файли.
+Le fichier ne s’ouvre pas. ¦ Файл не открывается. ¦ Файл не відкривається.
+L’app l’a fabriqué, puis n’a pas réussi à le relire. ¦ Приложение создало его, но потом не смогло прочитать. ¦ Застосунок створив його, але потім не зміг прочитати.
+L’ordinateur n’a plus assez de mémoire. ¦ Компьютеру не хватило памяти. ¦ Комп’ютеру забракло пам’яті.
+Ferme les autres programmes, puis réessaie. ¦ Закрой другие программы и попробуй ещё раз. ¦ Закрий інші програми і спробуй ще раз.
+L’export a pris trop de temps. ¦ Экспорт занял слишком много времени. ¦ Експорт тривав надто довго.
+L’app ne répond plus. ¦ Приложение не отвечает. ¦ Застосунок не відповідає.
+Ferme-la et ouvre-la de nouveau, puis refais l’export. ¦ Закрой его и открой снова, затем повтори экспорт. ¦ Закрий його й відкрий знову, а потім повтори експорт.
+L’image est trop grande. ¦ Изображение слишком большое. ¦ Зображення завелике.
+Une fiche ne peut pas être écrite dans le fichier. ¦ Одну карточку не удаётся записать в файл. ¦ Одну картку не вдається записати у файл.
+L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle. ¦ Приложение для пробы повторило экспорт карточка за карточкой, чтобы найти, какая мешает. ¦ Застосунок для проби повторив експорт картка за карткою, щоб знайти, яка заважає.
+L’app n’a pas trouvé la raison. ¦ Приложение не нашло причину. ¦ Застосунок не знайшов причини.
+Ce n’est pas ta faute : c’est sans doute un défaut de l’app. ¦ Это не твоя вина: скорее всего, это ошибка приложения. ¦ Це не твоя провина: найімовірніше, це помилка застосунку.
+L’export n’a pas pu se faire ¦ Экспорт не удался ¦ Експорт не вдався
+pas encore regardé ¦ ещё не проверено ¦ ще не перевірено
+{w} × {h} points ¦ {w} × {h} пикселей ¦ {w} × {h} пікселів
+pas complet ¦ неполный ¦ неповний
+occupée ¦ занята ¦ зайнята
+{free} libres, il en faut {need} ¦ свободно {free}, нужно {need} ¦ вільно {free}, потрібно {need}
+{free} libres ¦ свободно {free} ¦ вільно {free}
+{nom} bloque ¦ {nom} мешает экспорту ¦ {nom} заважає експорту
+peut-être d’autres aussi ¦ возможно, и другие ¦ можливо, й інші
+les autres passent ¦ остальные проходят ¦ решта проходить
+⤓ Prendre la copie de la base (.db) ¦ ⤓ Взять копию базы (.db) ¦ ⤓ Взяти копію бази (.db)
+↻ Réessayer maintenant ¦ ↻ Повторить сейчас ¦ ↻ Повторити зараз
+Faire la sauvegarde protégée ¦ Сделать защищённую копию ¦ Зробити захищену копію
+Reprendre la dernière bonne copie ¦ Вернуться к последней хорошей копии ¦ Повернутися до останньої доброї копії
+⤓ Exporter sans les photos ¦ ⤓ Экспортировать без фотографий ¦ ⤓ Експортувати без фотографій
+Choisir un autre disque… ¦ Выбрать другой диск… ¦ Вибрати інший диск…
+⤓ Exporter les autres fiches ¦ ⤓ Экспортировать остальные карточки ¦ ⤓ Експортувати решту карток
+Signaler ce problème ¦ Сообщить об этой проблеме ¦ Повідомити про цю проблему
+Il en faut {need}, il en reste {free}. ¦ Нужно {need}, осталось {free}. ¦ Потрібно {need}, лишилося {free}.
+La dernière bonne copie date du {date}. ¦ Последняя хорошая копия от {date}. ¦ Остання добра копія від {date}.
+Au plus : {w} × {h} points. ¦ Не больше: {w} × {h} пикселей. ¦ Щонайбільше: {w} × {h} пікселів.
+Prends une taille plus petite, ou un PDF en plusieurs pages. ¦ Выбери размер поменьше или PDF на нескольких страницах. ¦ Вибери менший розмір або PDF на кількох сторінках.
+En attendant, la copie de la base contient tout. ¦ Пока что в копии базы есть всё. ¦ Поки що в копії бази є все.
+L’app cherche la raison… ¦ Приложение ищет причину… ¦ Застосунок шукає причину…
+Elle refait l’export pour de faux, avec une partie des fiches. ¦ Оно для пробы повторяет экспорт с частью карточек. ¦ Він для проби повторює експорт із частиною карток.
+Ton carnet n’a pas bougé : rien n’est perdu. ¦ Твоя родословная не изменилась: ничего не потеряно. ¦ Твій родовід не змінився: нічого не втрачено.
+Aucun fichier à moitié fait n’a été gardé. ¦ Недоделанный файл не сохранён. ¦ Недороблений файл не збережено.
+Nouvel essai… ¦ Новая попытка… ¦ Нова спроба…
+L’app réessaie toute seule dans {n} s. ¦ Приложение само повторит через {n} с. ¦ Застосунок сам повторить через {n} с.
+Fiche sans nom ¦ Карточка без имени ¦ Картка без імені
+Il manque {quoi} dans ton fichier ¦ В твоём файле не хватает: {quoi} ¦ У твоєму файлі бракує: {quoi}
+Le fichier est bon et il s’ouvre. ¦ Файл хороший и открывается. ¦ Файл добрий і відкривається.
+Mais ces photos n’ont pas pu être mises dedans : elles ne sont plus dans le dossier des photos, ou elles sont vides. ¦ Но эти фотографии не удалось в него положить: их больше нет в папке с фотографиями или они пустые. ¦ Але ці фотографії не вдалося в нього покласти: їх більше немає в папці з фотографіями або вони порожні.
+Lesquelles ¦ Какие ¦ Які
+Photo sans titre ¦ Фотография без названия ¦ Фотографія без назви
+L’image est vide (0 octet). ¦ Изображение пустое (0 байт). ¦ Зображення порожнє (0 байтів).
+L’image n’est plus dans le dossier des photos. ¦ Изображения больше нет в папке с фотографиями. ¦ Зображення більше немає в папці з фотографіями.
+Aucune photo introuvable maintenant. ¦ Сейчас все фотографии на месте. ¦ Зараз усі фотографії на місці.
+↻ Refaire l’export ¦ ↻ Повторить экспорт ¦ ↻ Повторити експорт
+✓ Garder ce fichier ¦ ✓ Оставить этот файл ¦ ✓ Залишити цей файл
+Vérifier ce fichier ¦ Проверить этот файл ¦ Перевірити цей файл
+Le fichier est bon ¦ Файл хороший ¦ Файл добрий
+Le fichier n’est pas bon ¦ С файлом что-то не так ¦ З файлом щось не так
+Il manque quelque chose dans le fichier. ¦ В файле чего-то не хватает. ¦ У файлі чогось бракує.
+Les nombres ne sont pas les mêmes : regarde les lignes marquées ✗. ¦ Числа не совпадают: посмотри строки с пометкой ✗. ¦ Числа не збігаються: подивися на рядки з позначкою ✗.
+Tout y est. ¦ Всё на месте. ¦ Усе на місці.
+L’app a rouvert le fichier et compté ce qu’il y a dedans. ¦ Приложение снова открыло файл и посчитало, что в нём есть. ¦ Застосунок знову відкрив файл і порахував, що в ньому є.
+Le fichier est complet. ¦ Файл полный. ¦ Файл повний.
+L’app l’a rouvert et lu jusqu’à la fin. ¦ Приложение снова открыло его и прочитало до конца. ¦ Застосунок знову відкрив його і прочитав до кінця.
+Il n’est pas vide. ¦ Он не пустой. ¦ Він не порожній.
+L’app ne sait pas compter ce qu’il y a dans cette sorte de fichier. ¦ Приложение не умеет считать, что есть в файлах такого вида. ¦ Застосунок не вміє рахувати, що є у файлах такого виду.
+Ce fichier est trop gros pour être relu ici. ¦ Этот файл слишком большой, чтобы прочитать его здесь. ¦ Цей файл завеликий, щоб прочитати його тут.
+Ce que tes réglages laissent de côté n’est pas compté. ¦ То, что твои настройки не включают, не считается. ¦ Те, чого твої налаштування не включають, не рахується.
+Certaines choses ne vont jamais dans un GEDCOM : le détail est dans le rapport. ¦ Некоторые вещи никогда не попадают в GEDCOM: подробности в отчёте. ¦ Деякі речі ніколи не потрапляють до GEDCOM: подробиці у звіті.
+Ce fichier n’est pas un arbre GEDCOM. ¦ Этот файл не древо GEDCOM. ¦ Цей файл не дерево GEDCOM.
+Les logiciels et les sites de généalogie lisent le GEDCOM (.ged). ¦ Генеалогические программы и сайты читают GEDCOM (.ged). ¦ Генеалогічні програми та сайти читають GEDCOM (.ged).
+Il n’y a personne dans ce fichier. ¦ В этом файле никого нет. ¦ У цьому файлі нікого немає.
+Regarde les cases cochées avant l’export. ¦ Посмотри, какие галочки стояли перед экспортом. ¦ Подивися, які позначки стояли перед експортом.
+Ton fichier est un paquet : l’arbre et les photos ensemble. ¦ Твой файл — пакет: древо и фотографии вместе. ¦ Твій файл — пакет: дерево і фотографії разом.
+Beaucoup de logiciels et de sites veulent l’arbre tout seul (.ged). ¦ Многим программам и сайтам нужно только древо (.ged). ¦ Багатьом програмам і сайтам потрібне лише дерево (.ged).
+C’est sans doute la version. ¦ Скорее всего, дело в версии. ¦ Найімовірніше, річ у версії.
+Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1. ¦ Твой файл — GEDCOM 7.0. Некоторые программы и сайты читают только 5.5.1. ¦ Твій файл — GEDCOM 7.0. Деякі програми та сайти читають лише 5.5.1.
+Ce sont sans doute les accents. ¦ Скорее всего, дело в буквах со знаками. ¦ Найімовірніше, річ у літерах зі знаками.
+Ils ne sont pas écrits en UTF-8, la façon que tout le monde lit. ¦ Они записаны не в UTF-8, а это способ, который читают все. ¦ Вони записані не в UTF-8, а це спосіб, який читають усі.
+Des lignes sont trop longues. ¦ Некоторые строки слишком длинные. ¦ Деякі рядки задовгі.
+Le GEDCOM 5.5.1 en accepte 255 signes au plus. ¦ GEDCOM 5.5.1 допускает не больше 255 знаков в строке. ¦ GEDCOM 5.5.1 допускає щонайбільше 255 знаків у рядку.
+Ton fichier contient des choses que ce site ne connaît pas. ¦ В твоём файле есть то, чего этот сайт не знает. ¦ У твоєму файлі є те, чого цей сайт не знає.
+L’app sait faire un fichier préparé pour lui. ¦ Приложение умеет сделать файл, подготовленный для него. ¦ Застосунок уміє зробити файл, підготовлений для нього.
+Ce sont peut-être des lignes que l’autre logiciel ne connaît pas. ¦ Возможно, это строки, которых другая программа не знает. ¦ Можливо, це рядки, яких інша програма не знає.
+Elles gardent ce que le GEDCOM ne sait pas dire (étiquettes, animaux…). C’est permis, mais certains logiciels s’arrêtent dessus. ¦ Они хранят то, что GEDCOM не умеет выразить (метки, животные…). Это разрешено, но некоторые программы на них останавливаются. ¦ Вони зберігають те, чого GEDCOM не вміє висловити (мітки, тварини…). Це дозволено, але деякі програми на них зупиняються.
+L’app n’a rien trouvé d’anormal. ¦ Приложение не нашло ничего необычного. ¦ Застосунок не знайшов нічого незвичайного.
+Lis bien le message de l’autre logiciel : il dit souvent quelle ligne le gêne. ¦ Внимательно прочитай сообщение другой программы: часто там сказано, какая строка мешает. ¦ Уважно прочитай повідомлення іншої програми: часто там сказано, який рядок заважає.
+Pourquoi mon fichier est refusé ailleurs ¦ Почему мой файл не принимают в другом месте ¦ Чому мій файл не приймають деінде
+fichier déjà fait ¦ уже готовый файл ¦ уже готовий файл
+Quel fichier ? ¦ Какой файл? ¦ Який файл?
+Mon dernier export : {nom} ¦ Мой последний экспорт: {nom} ¦ Мій останній експорт: {nom}
+Aucun pour l’instant ¦ Пока нет ¦ Поки немає
+Refusé par qui ? ¦ Кто его не принял? ¦ Хто його не прийняв?
+Un autre logiciel ou site ¦ Другая программа или сайт ¦ Інша програма або сайт
+complet, du début à la fin ¦ полный, от начала до конца ¦ повний, від початку до кінця
+7.0 : trop récente pour certains ¦ 7.0: для некоторых слишком новая ¦ 7.0: для декого занадто нова
+Les accents ¦ Буквы со знаками ¦ Літери зі знаками
+bien écrits (UTF-8) ¦ записаны правильно (UTF-8) ¦ записані правильно (UTF-8)
+pas en UTF-8 ¦ не в UTF-8 ¦ не в UTF-8
+{n} dans le fichier ¦ в файле: {n} ¦ у файлі: {n}
+Les lignes trop longues ¦ Слишком длинные строки ¦ Задовгі рядки
+Les lignes propres à un logiciel ¦ Строки, понятные только одной программе ¦ Рядки, зрозумілі лише одній програмі
+Préparer pour Ancestry… ¦ Подготовить для Ancestry… ¦ Підготувати для Ancestry…
+Préparer pour Geneanet… ¦ Подготовить для Geneanet… ¦ Підготувати для Geneanet…
+⤓ Refaire le fichier sans elles ¦ ⤓ Сделать файл заново без них ¦ ⤓ Зробити файл заново без них
+⤓ Refaire le fichier en 5.5.1 ¦ ⤓ Сделать файл заново в 5.5.1 ¦ ⤓ Зробити файл заново в 5.5.1
+Fichier prêt, mais il manque {quoi} dedans. ¦ Файл готов, но в нём не хватает: {quoi}. ¦ Файл готовий, але в ньому бракує: {quoi}.
+Voir lesquelles ¦ Показать какие ¦ Показати які
+Fichier prêt, mais il a l’air incomplet. ¦ Файл готов, но похож на неполный. ¦ Файл готовий, але здається неповним.
+Fichier prêt : {quoi}. ¦ Файл готов: {quoi}. ¦ Файл готовий: {quoi}.
+Un autre logiciel refuse mon fichier… ¦ Другая программа не принимает мой файл… ¦ Інша програма не приймає мій файл…
+Données propres à LCNDA retirées (fichier demandé sans elles) ¦ Собственные данные LCNDA убраны (файл запрошен без них) ¦ Власні дані LCNDA прибрано (файл замовлено без них)
+Ce fichier n’est plus là : relance l’export. ¦ Этого файла здесь больше нет: запусти экспорт снова. ¦ Цього файлу тут більше немає: запусти експорт знову.
+Plus assez de place sur le disque : le fichier n’a pas pu être écrit en entier. ¦ На диске больше не хватает места: файл не удалось записать целиком. ¦ На диску більше не вистачає місця: файл не вдалося записати повністю.
+La version du fichier ¦ Версия файла ¦ Версія файлу

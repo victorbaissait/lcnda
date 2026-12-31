@@ -72,7 +72,8 @@
     }
     async function loadInfo(force = false) {
         if (DL.online !== undefined && !force) return DL.online;
-        try { const r = await api('ba_dl_info'); DL.online = r.packs?.annuaires || null; DL.err = r.error || ''; } catch (x) { DL.online = null; DL.err = x.message; }
+        try { const r = await api('ba_dl_info'); DL.online = r.packs?.annuaires || null; DL.err = r.error || ''; }
+        catch (x) { if (x.needNet) return null; DL.online = null; DL.err = x.message; } // demandé par une fiche, sans clic : rien n'est parti, rien n'est retenu
         const id = lsStr(DL_KEY);
         if (id && !DL.run && !DL.paused) { try { const r = await api('ba_dl_resume', {id}); if (r.exists) DL.paused = {id, received: r.received, size: r.size}; else lsSet(DL_KEY, ''); } catch (_) {} }
         return DL.online;
@@ -172,7 +173,7 @@
         let d; try { d = await personData(pid); } catch (_) { host.hidden = true; const c0 = cardOf(host); if (c0) c0.hidden = true; return; }
         const free = host.dataset.baOnly === '1'; // l'hôte de « 🔎 Ce qui le concerne » : rempli même hors de la page
         if (!host.isConnected && !free) return;
-        if (!d.installed && d.could && DL.online === undefined && !free) loadInfo().then(() => { if (host.isConnected) fillPerson(host); });
+        // la taille à télécharger vient d'Internet : la fiche ne la demande pas (rien ne part tout seul), la page de réglage, si
         const html = blockHtml(d, locked, {showNo: host.dataset.baShowNo === '1', only: host.dataset.baOnly === '1', noOffer: host.dataset.baNoOffer === '1'});
         host.innerHTML = html; host.hidden = !html;
         const c = cardOf(host); if (c) c.hidden = !html;

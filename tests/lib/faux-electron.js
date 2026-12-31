@@ -5,7 +5,8 @@
  *   quitter → « before-quit » (retenu ?) → chaque fenêtre se ferme : une page « modifiée » la retient, sans un mot, sauf si le
  *   programme répond à « will-prevent-unload » → « window-all-closed », ou « will-quit » et fin du programme.
  *   node tests/lib/faux-electron.js <dossier de l'app>          CARNET_USER_DATA_DIR = un dossier temporaire
- * Ordres, une ligne JSON chacun sur l'entrée : {modifiee: true} {reponse: n} {motDeLaFin: true} {quitter: true} {lien: url} ;
+ * Ordres, une ligne JSON chacun sur l'entrée : {modifiee: true} {reponse: n} {motDeLaFin: true} {quitter: true} {lien: url}
+ *   {va: url} {rate: url} (la fenêtre affiche cette adresse, ou n'y arrive pas) {telecharge: nom, etats: […], fin: 'completed'…} ;
  * ce qui se passe, une ligne « @@{…} » chacun sur la sortie. FAUX_SAUVEGARDE_MS : la sauvegarde de fermeture dure au moins cela ;
  * FAUX_PREPARATION_MS : la mise à jour de la base au lancement dure au moins cela (comme si le carnet existait déjà).
  */
@@ -28,7 +29,7 @@ class WebContents extends EventEmitter {
     setWindowOpenHandler() {}
     async executeJavaScript() { return null; }
     async loadURL(u) { this.url = u; }
-    send() {}
+    send(canal, mot) { if (canal === 'lcnda:command') say({ commande: mot }); }
     reload() {}
 }
 class BrowserWindow extends EventEmitter {
@@ -37,7 +38,7 @@ class BrowserWindow extends EventEmitter {
     static getFocusedWindow() { return [...windows][0] || null; }
     static fromWebContents(c) { return c.w; }
     async loadFile(f) { this.webContents.url = 'file://' + f; }
-    async loadURL(u) { this.webContents.url = u; say({ page: u }); }
+    async loadURL(u) { this.webContents.url = u; say({ page: u }); setTimeout(() => this.webContents.emit('did-finish-load'), 20); }
     isDestroyed() { return this.gone; }
     isVisible() { return !this.gone; }
     isMinimized() { return false; }
@@ -111,6 +112,17 @@ process.stdin.on('data', (d) => {
         if ('reponse' in m) page.answer = m.reponse;
         if ('motDeLaFin' in m) page.lastWord = m.motDeLaFin;
         if (m.lien) { const e = event(); [...windows][0].webContents.emit('will-navigate', e, m.lien); say({ lien: m.lien, retenu: e.defaultPrevented }); }
+        if (m.va || m.rate) {
+            const c = [...windows][0].webContents; c.url = m.va || m.rate;
+            if (m.va) c.emit('did-navigate', {}, m.va); else c.emit('did-fail-load', {}, -6, 'ERR', m.rate, true);
+            c.emit('did-finish-load'); // la page affichée finit aussi de se charger, avant celle qui la remplace
+        }
+        if (m.telecharge) {
+            const it = Object.assign(new EventEmitter(), { state: 'progressing', getFilename: () => m.telecharge, getState() { return this.state; }, setSaveDialogOptions() {}, cancel() { this.state = 'cancelled'; say({ retire: m.telecharge }); this.emit('done', {}, 'cancelled'); } });
+            session.defaultSession.emit('will-download', event(), it);
+            for (const s of m.etats) { it.state = s; it.emit('updated', {}, s); }
+            if (m.fin) { it.state = m.fin; it.emit('done', {}, m.fin); }
+        }
         if (m.quitter) app.quit();
     }
 });
