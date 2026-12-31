@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diagnostic d’un export</title>
+<meta name="claude:search" content="Maquette d’une fonction d’application de généalogie : quand un export rate, qu’il manque des photos dedans ou qu’un autre logiciel refuse le fichier, une fenêtre dit pourquoi, montre ce qui a été vérifié et propose quoi faire. Exemples inventés, onglets à cliquer, trois choix à cocher et à copier.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--ink:#080808;--page:#fbfbfb;--card:#fff;--bleu:#0066cc;--surbleu:#fff;--gris:#5c5c5c;--trait:#d6d6d6;--ombre:rgba(5,93,255,.34);--ombre2:#dce7ff;--rouge:#c2182b;--fr:#fff0f1;--ambre:#8a5a00;--ba:#e1a500;--fa:#fff8e1;--vert:#157a3a;--bv:#1aa34a;--fv:#ecfaf0;--toast:#14532d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#e8e8e8;--page:#161616;--card:#212121;--bleu:#4d9fff;--surbleu:#111;--gris:#b3b3b3;--trait:#4a4a4a;--ombre:rgba(77,159,255,.42);--ombre2:rgba(77,159,255,.25);--rouge:#ff8a94;--fr:#33191c;--ambre:#f0c04a;--ba:#d9a400;--fa:#2d2611;--vert:#6fd394;--bv:#3fb56a;--fv:#152a1c;--toast:#14532d}}
+:root[data-theme=dark]{color-scheme:dark;--ink:#e8e8e8;--page:#161616;--card:#212121;--bleu:#4d9fff;--surbleu:#111;--gris:#b3b3b3;--trait:#4a4a4a;--ombre:rgba(77,159,255,.42);--ombre2:rgba(77,159,255,.25);--rouge:#ff8a94;--fr:#33191c;--ambre:#f0c04a;--ba:#d9a400;--fa:#2d2611;--vert:#6fd394;--bv:#3fb56a;--fv:#152a1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip;padding-block:28px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+main{max-width:1080px;margin:0 auto}
+h1{font-size:clamp(27px,4.4vw,42px);line-height:1.1;margin:0 0 12px;max-width:20em;text-wrap:balance}
+h2{font-size:23px;line-height:1.2;margin:52px 0 10px}h3{font-size:16px;margin:0 0 4px}h4{font-size:15px;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:70ch}.petit{font-size:14px;color:var(--gris)}[hidden]{display:none!important}
+button,select,textarea{font:inherit;color:inherit}
+.b{display:inline-block;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;line-height:1.25;padding:10px 14px;min-height:44px;box-shadow:4px 4px 0 var(--ombre2);cursor:pointer;text-align:center}
+.b.p{background:var(--bleu);color:var(--surbleu)}.b:hover{box-shadow:4px 4px 0 var(--ombre)}:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.trois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:20px;margin:18px 0}
+.k{border:2px solid var(--ink);background:var(--card);box-shadow:6px 6px 0 var(--ombre);display:flex;flex-direction:column}
+.k>div:last-child{padding:14px 16px 16px}.k p{margin:0;font-size:15px}
+.des{border-bottom:2px solid var(--ink);height:132px;background:var(--ombre2);display:grid;place-items:center;padding:14px;overflow:hidden}
+.fen{width:100%;max-width:232px;height:100%;border:2px solid var(--ink);background:#fff;display:grid;grid-template-rows:20px 1fr;color:#080808}.fen i{border-bottom:2px solid var(--ink);background:var(--card);display:flex;gap:4px;align-items:center;padding-left:6px}.fen i::before,.fen i::after{content:"";width:8px;height:8px;border:2px solid var(--ink)}
+.fic{width:100%;max-width:252px;border:2px solid var(--ink);background:var(--card);font:12px/1.55 ui-monospace,Consolas,monospace;padding:8px 10px;overflow-wrap:anywhere}.fic b{color:var(--rouge)}
+.ong{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 18px}.ong .b[aria-pressed=true],.ex .b[aria-pressed=true]{background:var(--ink);color:var(--page)}
+.ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.ex .b{min-height:38px;padding:7px 11px;box-shadow:none}.ex span{font-size:14px;color:var(--gris)}
+.scene{border:2px solid var(--ink);background:var(--ombre2);padding:clamp(14px,3vw,30px)}
+.clic{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;margin:0 auto 18px;max-width:760px}.clic .f{border:2px solid var(--ink);background:var(--bleu);color:var(--surbleu);font-weight:700;padding:8px 12px}
+.dlg{max-width:760px;margin:0 auto;border:2px solid var(--ink);background:var(--card);box-shadow:8px 8px 0 var(--ombre)}
+.dlg>header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:16px 18px;border-bottom:2px solid var(--ink)}.dlg header small{display:block;color:var(--bleu);font-size:13px;font-weight:700}.dlg header strong{font-size:22px;line-height:1.2}
+.x{border:2px solid var(--ink);width:36px;height:36px;display:grid;place-items:center;flex:none;font-weight:700;box-shadow:3px 3px 0 var(--ombre2)}
+.dlg .c{padding:16px 18px 20px}.dlg>footer{display:flex;flex-wrap:wrap;gap:12px;padding:14px 18px 18px;border-top:2px solid var(--ink)}.dlg footer .d{margin-left:auto}
+.n{border:2px solid var(--rouge);background:var(--fr);padding:11px 14px}.n b{display:block;font-size:17px}.n.a{border-color:var(--ba);background:var(--fa)}.n.o{border-color:var(--bv);background:var(--fv)}
+.calme{margin:12px 0 0;font-size:15px}
+.v{list-style:none;margin:0;padding:0;border-top:1px solid var(--trait)}.v li{display:grid;grid-template-columns:1.7em minmax(0,13em) minmax(0,1fr);gap:2px 6px;padding:8px 0;border-bottom:1px solid var(--trait);font-size:15px}.v li>b:first-child{color:var(--vert)}.v li.ko>*,.v li.ko>b:first-child{color:var(--rouge);font-weight:700}.v .so{color:var(--gris)}.v li.so>b:first-child{color:inherit}
+.ph{list-style:none;margin:0;padding:0;border-top:1px solid var(--trait)}.ph li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--trait);font-size:15px}.ph i{width:52px;height:44px;border:2px dashed var(--gris);display:grid;place-items:center;font-style:normal;color:var(--gris)}.ph small{display:block;font-size:14px;color:var(--gris)}
+.toast{max-width:760px;margin:0 auto 18px;border:2px solid var(--ink);background:var(--toast);color:#fff;box-shadow:6px 6px 0 var(--ombre);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 14px;font-weight:700;font-size:15px}.toast.a{background:#fff3c4;color:#080808}.toast .b{background:#fff;color:#080808;border-color:#080808;box-shadow:none}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--trait)}thead th{border-bottom:2px solid var(--ink);font-size:14px}td.nb{text-align:right;white-space:nowrap}
+.pu{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.pu span{border:2px solid var(--ink);background:var(--card);padding:5px 10px;font-size:14px;font-weight:700}
+.li{padding-left:1.2em;margin:0 0 14px;max-width:72ch}.li li{margin-bottom:6px}
+pre{border:2px solid var(--ink);background:var(--card);padding:12px 14px;font:13px/1.6 ui-monospace,Consolas,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:680px}
+fieldset{border:2px solid var(--ink);background:var(--card);padding:12px 16px 14px;margin:0 0 18px}legend{font-weight:700;padding:0 8px;margin-left:-8px}
+.r{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:8px 0;cursor:pointer}.r input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--bleu)}.r small{display:block;font-size:14px;color:var(--gris)}
+textarea{display:block;width:100%;max-width:680px;min-height:148px;margin-top:14px;border:2px solid var(--ink);background:var(--card);padding:10px;font-size:16px}
+select{border:2px solid var(--ink);background:var(--card);min-height:44px;padding:8px 10px;font-size:16px;font-weight:700;max-width:100%}
+.lig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px;margin-bottom:16px}.lig label{font-weight:700;font-size:14px;display:grid;gap:5px}
+@media(max-width:620px){.v li{grid-template-columns:1.7em minmax(0,1fr)}.v li>span:last-child{grid-column:2}.ph li{grid-template-columns:52px minmax(0,1fr)}.ph .b{grid-column:2;justify-self:start}.dlg footer .d{margin-left:0}.dlg header strong{font-size:20px}
+.st thead{display:none}.st tr{display:block;padding:12px 0;border-bottom:1px solid var(--trait)}.st td{display:block;border:0;padding:0 0 4px}.st td:first-child{font-weight:700}.st td:last-child::before{content:"→ "}}
+</style></head><body><main>
+
+<h1>Quand un export se passe mal, l’app te dit pourquoi</h1>
+<p>Maquette à valider : rien n’est encore dans l’app. La famille et les chiffres des exemples sont inventés. Les onglets et les choix se cliquent.</p>
+
+<h2>Aujourd’hui, elle ne dit rien</h2>
+<p>J’ai abîmé exprès une base inventée, puis j’ai lancé les exports dans l’app de bureau. Voilà ce que tu verrais.</p>
+<div class="trois">
+ <div class="k"><div class="des"><div class="fen"><i></i><span></span></div></div><div><h3>GEDCOM</h3><p>La fenêtre devient toute blanche. Il faut fermer l’app et la rouvrir.</p></div></div>
+ <div class="k"><div class="des"><div class="fic">id,prenom,nom,naissance<br><b>{"error":"L’enregistrement a échoué…"}</b></div></div><div><h3>Tableurs (CSV)</h3><p>Tu reçois un fichier qui a l’air normal. Dedans, un message d’erreur à la place de ta famille.</p></div></div>
+ <div class="k"><div class="des"><span class="b p" style="cursor:default">Télécharger la sauvegarde complète</span></div><div><h3>JSON, sauvegarde complète, rapport</h3><p>Rien : ni fichier, ni message. L’app connaît pourtant parfois la raison, comme un disque plein. Elle ne te la montre pas.</p></div></div>
+</div>
+<p class="petit">C’est rare : il faut un disque plein, une base abîmée ou occupée. La copie de la base (.db), elle, est sortie quand même.</p>
+
+<h2>Demain, la même fenêtre pour tous les exports</h2>
+<div class="ong" id="ong" role="group" aria-label="Situation"></div>
+<div class="ex" id="ex" role="group" aria-label="Exemple"></div>
+<div class="scene" id="scene" aria-live="polite"></div>
+
+<h2>Ce qu’elle sait reconnaître</h2>
+<table class="st"><thead><tr><th>Ce qui ne va pas</th><th>Ce qu’elle te dit</th><th>Ce qu’elle propose</th></tr></thead><tbody id="tab"></tbody></table>
+
+<h2>Partout où l’app te donne un fichier</h2>
+<div class="pu" id="pu"></div>
+<p>Pour les données, l’app rouvre le fichier et compte ce qu’il y a dedans. Pour une image ou un PDF, elle vérifie qu’il s’ouvre et qu’il n’est pas vide.</p>
+
+<h2>Ce qui reste comme avant</h2>
+<ul class="li"><li>Rien ne part tout seul. C’est toi qui copies le diagnostic ou qui cliques sur « 🐞 Signaler ».</li><li>Le texte à copier ne contient aucun nom, aucune date, aucun lieu, aucun nom de dossier. Les noms restent sur ton écran.</li><li>Un export qui marche ne t’arrête pas : pas de fenêtre, juste un petit message.</li></ul>
+<pre>LCNDA · app de bureau · Windows
+Export : sauvegarde complète (.zip)
+Résultat : arrêté, plus assez de place sur le disque
+Place : 240 Mo libres, 1 900 Mo nécessaires
+Base : en bon état · 17 fiches · 4 photos</pre>
+
+<h2>À toi de choisir</h2>
+<p>Mon conseil est déjà coché.</p>
+<form id="ch"></form>
+<div class="act"><button class="b p" type="button" id="cop">📋 Copier mes choix</button></div>
+<textarea id="txt" readonly aria-label="Mes choix, à coller dans la discussion"></textarea>
+</main>
+<script>{
+const $=i=>document.getElementById(i),ok=(q,r)=>`<li><b>✓</b><span>${q}</span><span>${r}</span></li>`,ko=(q,r)=>`<li class="ko"><b>✗</b><span>${q}</span><span>${r}</span></li>`,so=(q,r)=>`<li class="so"><b>–</b><span>${q}</span><span>${r}</span></li>`;
+const b=(t,p)=>`<button class="b${p?' p':''}" type="button">${t}</button>`;
+const clic=(t,f)=>`<div class="clic">${f||'Tu cliques sur'} <span class="f">${t}</span></div>`;
+const dlg=(o,t,c,f)=>`<div class="dlg" role="group" aria-label="${t}"><header><div><small>Exporter · ${o}</small><strong>🔎 ${t}</strong></div><span class="x" aria-hidden="true">×</span></header><div class="c">${c}</div>${f===0?'':`<footer>${f||b('📋 Copier le diagnostic')+b('🐞 Signaler')}<button class="b d" type="button">Fermer</button></footer>`}</div>`;
+const rate=(clicT,o,n,s,v,a,h)=>clic(clicT)+dlg(o,'L’export n’a pas pu se faire',`<div class="n"><b>${n}</b>${s}</div><p class="calme">Ton carnet n’a pas bougé : rien n’est perdu. Aucun fichier à moitié fait n’a été gardé.</p><h4>Ce que l’app a vérifié</h4><ul class="v">${v}</ul><h4>Ce que tu peux faire</h4>${h?`<p class="calme" style="margin:0">${h}</p>`:''}<div class="act">${a}</div>`);
+const EX=[
+ ['Disque plein',()=>rate('Télécharger la sauvegarde complète','sauvegarde complète (.zip)','Il n’y a plus assez de place sur ton disque.','Il en faut 1 900 Mo, il en reste 240.',ok('La base','en bon état')+ko('La place sur le disque','240 Mo libres, il en faut 1 900')+ok('Les photos','4 trouvées sur 4')+ok('Les fiches','17 lues sur 17'),b('↻ Réessayer',1)+b('⤓ Exporter sans les photos (3 Mo)')+b('Choisir un autre disque…'))],
+ ['Une fiche bloque',()=>rate('Télécharger le GEDCOM','GEDCOM 7.0','Une fiche ne peut pas être écrite dans le fichier.','L’app a refait l’export pour de faux, fiche par fiche, pour trouver laquelle.',ok('La base','en bon état')+ok('La place sur le disque','12 Go libres')+ok('Les photos','4 trouvées sur 4')+ko('Les fiches','Léon LACOMBE bloque, les 16 autres passent'),b('Ouvrir la fiche de Léon LACOMBE',1)+b('⤓ Exporter les 16 autres')+b('↻ Réessayer'))],
+ ['Base occupée',()=>rate('Télécharger le CSV global','tableur (.csv)','Ta base est occupée.','Un autre programme s’en sert : une synchronisation (OneDrive, Dropbox, iCloud) ou une autre fenêtre de l’app.',ko('La base','occupée')+so('La place sur le disque','pas encore regardée')+so('Les photos','pas encore regardées')+so('Les fiches','pas encore regardées'),b('↻ Réessayer maintenant',1),'L’app réessaie toute seule dans 10 secondes.')],
+ ['Raison inconnue',()=>rate('Télécharger le JSON','données (.json)','L’app n’a pas trouvé la raison.','Ce n’est pas ta faute : c’est sans doute un défaut de l’app.',ok('La base','en bon état')+ok('La place sur le disque','12 Go libres')+ok('Les photos','4 trouvées sur 4')+ok('Les fiches','17 lues sur 17'),b('🐞 Signaler ce problème',1)+b('↻ Réessayer')+b('⤓ Prendre la copie de la base (.db)'),'En attendant, la copie de la base contient tout.')]];
+const manque=()=>clic('⤓ Arbre avec les photos')+`<div class="toast a"><span>⚠ Fichier prêt, mais il manque 2 photos dedans.</span><button class="b" type="button">Voir lesquelles</button></div>`+dlg('arbre avec les photos (.gdz)','Il manque 2 photos dans ton fichier',`<div class="n a"><b>Le fichier est bon et il s’ouvre.</b>2 photos sur 4 n’ont pas pu être mises dedans.</div><h4>Lesquelles</h4><ul class="ph"><li><i aria-hidden="true">?</i><span><b>Mariage de Jeanne MAZAUD</b><small>L’image n’est plus dans le dossier des photos.</small></span>${b('Ouvrir la fiche')}</li><li><i aria-hidden="true">?</i><span><b>Portrait de Léon LACOMBE</b><small>L’image est vide (0 octet).</small></span>${b('Ouvrir la fiche')}</li></ul><div class="act" style="margin-top:18px">${b('↻ Refaire l’export',1)}${b('✓ Garder ce fichier')}</div>`);
+const bon=()=>clic('Télécharger le CSV global')+`<div class="toast"><span>✓ Fichier prêt : 17 fiches, 384 Ko.</span><button class="b" type="button">🔎 Vérifier ce fichier</button></div>`+dlg('tableur (.csv)','Le fichier est bon',`<div class="n o"><b>Tout y est.</b>L’app a rouvert le fichier et compté ce qu’il y a dedans.</div><table style="margin-top:12px"><thead><tr><th>Sorte</th><th style="text-align:right">Dans LCNDA</th><th style="text-align:right">Dans le fichier</th><th><span aria-hidden="true">✓</span></th></tr></thead><tbody>${[['Personnes',17],['Événements',37],['Photos',4]].map(r=>`<tr><td>${r[0]}</td><td class="nb">${r[1]}</td><td class="nb">${r[1]}</td><td>✓</td></tr>`).join('')}</tbody></table><p class="petit" style="margin:12px 0 0">Ce compte rendu existe déjà pour le GEDCOM (« 🔎 Vérifier avant d’exporter »). Il servirait aussi pour les autres.</p>`,b('⤓ Télécharger le rapport (.txt)'));
+const ailleurs=()=>clic('Un autre logiciel refuse mon fichier…','Dans Exporter, un bouton de plus :')+dlg('fichier déjà fait','Pourquoi mon fichier est refusé ailleurs',`<div class="lig"><label for="q1">Quel fichier ?<select id="q1"><option>Mon dernier export : arbre.ged</option><option>Choisir un fichier…</option></select></label><label for="q2">Refusé par qui ?<select id="q2"><option>Geneanet</option><option>Ancestry</option><option>Un autre logiciel ou site</option></select></label></div><div class="n a"><b>C’est sans doute la version.</b>Ton fichier est un GEDCOM 7.0. Certains logiciels et sites ne lisent que le 5.5.1.</div><h4>Ce que l’app a vérifié</h4><ul class="v">${ok('Le fichier','complet, du début à la fin')+ko('La version','7.0 : trop récente pour certains')+ok('Les accents','bien écrits (UTF-8)')+ok('Les personnes','17 dans le fichier')}</ul><h4>Ce que tu peux faire</h4><div class="act">${b('⤓ Refaire le fichier en 5.5.1',1)}${b('🌐 Préparer pour Geneanet…')}</div>`);
+const O=[['✗ Il a raté'],['⚠ Il manque quelque chose',manque],['✓ Tout est bon',bon],['↗ Ailleurs, il est refusé',ailleurs]];let o=0,e=0;
+const fr=r=>{const w=document.createTreeWalker(r,4);for(let t;t=w.nextNode();){if(/SCRIPT|STYLE|PRE/.test(t.parentNode.nodeName))continue;t.data=t.data.replace(/ ([:;!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/([🔎🐞📋🌐⤓↻✓✗⚠→]) /gu,'$1\u00a0').replace(/(\d) (\d{3})\b/g,'$1\u00a0$2').replace(/(\d) (Mo|Go|Ko|fiches|photos|octet)/g,'$1\u00a0$2')}};
+const dess=()=>{$('ong').innerHTML=O.map((x,i)=>`<button class="b" type="button" data-o="${i}" aria-pressed="${i===o}">${x[0]}</button>`).join('');$('ex').hidden=o!==0;$('ex').innerHTML='<span>Exemple :</span>'+EX.map((x,i)=>`<button class="b" type="button" data-e="${i}" aria-pressed="${i===e}">${x[0]}</button>`).join('');$('scene').innerHTML=o?O[o][1]():EX[e][1]();fr(document.body)};
+document.addEventListener('click',v=>{const a=v.target.closest('[data-o]'),c=v.target.closest('[data-e]');if(a){o=+a.dataset.o;dess();document.querySelector(`[data-o="${o}"]`).focus()}if(c){e=+c.dataset.e;dess();document.querySelector(`[data-e="${e}"]`).focus()}});
+$('tab').innerHTML=[['Plus assez de place','Combien il en reste, combien il en faut','Sans les photos, ou sur un autre disque'],['Base occupée','Un autre programme s’en sert','Elle réessaie toute seule'],['Base abîmée','Ce qui ne se lit plus','Reprendre la dernière bonne copie'],['Une fiche bloque','Laquelle','Ouvrir la fiche, ou exporter les autres'],['Des photos introuvables','Lesquelles, et chez qui','Ouvrir la fiche, refaire l’export'],['Carnet protégé par un mot de passe','La copie sans mot de passe est refusée exprès','La sauvegarde protégée'],['Image ou PDF trop grand','La taille la plus grande possible','Plus petit, ou en plusieurs pages'],['Enregistrement coupé (clé retirée…)','Le fichier n’est pas complet','Réessayer, ou choisir un autre endroit'],['Rien trouvé','C’est sans doute un défaut de l’app','Signaler, et prendre la copie de la base']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('pu').innerHTML='GEDCOM|Arbre avec les photos|CSV et Excel|JSON|Sauvegarde complète|Copie de la base|Rapport de recherche|Livre de famille|Sources|Agenda|Contacts|Cartes|Images|PDF|Word|Site|Musée'.split('|').map(x=>`<span>${x}</span>`).join('');
+const C=[['Quand l’export est bon',['Un petit message, avec « 🔎 Vérifier ce fichier »','✓ rapide · ✗ c’est toi qui cliques'],['L’app vérifie toute seule chaque fichier','✓ rien à faire · ✗ plus long pour une grosse sauvegarde'],['Ne rien dire','✓ le plus discret · ✗ pas de vérification proposée']],['« Un autre logiciel refuse mon fichier »',['Oui, l’ajouter','✓ utile pour envoyer ton arbre ailleurs · ✗ un bouton de plus dans Exporter'],['Non merci','✓ rien de plus · ✗ tu cherches la raison toi-même']],['Une liste de tes derniers exports',['Non, pas pour l’instant','✓ plus simple · ✗ tu ne revois pas les anciens résultats'],['Oui : la date, la sorte et le résultat, sans aucun nom','✓ tu retrouves ce qui a raté · ✗ une liste de plus']]];
+$('ch').innerHTML=C.map((c,i)=>`<fieldset><legend>${i+1}. ${c[0]}</legend>${c.slice(1).map((x,j)=>`<label class="r" for="c${i}${j}"><input type="radio" id="c${i}${j}" name="c${i}" value="${j}"${j?'':' checked'}><span>${x[0]}<small>${x[1]}</small></span></label>`).join('')}</fieldset>`).join('');
+const lire=()=>{$('txt').value='Mes choix pour le diagnostic des exports :\n'+C.map((c,i)=>`${i+1}. ${c[0]} : ${c[1+ +document.querySelector(`[name=c${i}]:checked`).value][0]}`).join('\n')};
+$('ch').addEventListener('change',lire);$('cop').addEventListener('click',async()=>{lire();let f=false;try{await navigator.clipboard.writeText($('txt').value);f=true}catch(_){$('txt').focus();$('txt').select()}$('cop').textContent=f?'✓ Copié : colle-le dans la discussion':'Texte sélectionné : copie-le'});
+dess();lire();
+}</script></body></html>
