@@ -48,6 +48,13 @@ function received_files_left_out(): never
     json_response(['error' => i18n_t('Trop de fichiers d’un coup : {n} au plus à la fois. Rien n’a été ajouté : recommence en plusieurs fois.', ['n' => (string) ini_get('max_file_uploads')])], 422);
 }
 
+/** Un PDF précédé d'autre chose (l'en-tête d'un mail, des lignes vides) : tous les lecteurs l'ouvrent, alors que PHP le prend pour du texte. */
+function received_file_pdf(string $path): bool
+{
+    $debut = (string) @file_get_contents($path, false, null, 0, 1029);
+    return str_contains($debut, '%PDF-') && !preg_match('~<\s*(?:!doctype|html|head|script|svg|\?)~i', $debut);
+}
+
 /**
  * Un fichier qui s'arrête avant sa fin (copie d'une clé USB ou téléchargement coupé en route) ? Seulement les formats qui disent
  * où ils finissent, et seulement ses en-têtes : rien n'est décodé. Dans le doute, la réponse est non.

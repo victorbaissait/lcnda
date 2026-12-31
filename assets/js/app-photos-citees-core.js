@@ -6,6 +6,8 @@
  *   page     une image montrée par une page web, avec sa légende
  *   index    une page d'index : au moins 20 nombres seuls, presque tous des numéros de photos (« MAZAUD Jean · n° 12 · 3245-46 »)
  *   nombre   un nombre seul qui est aussi le numéro d'une photo : toujours « à vérifier »
+ * « 3 E 214, image 88 », « bobine 4512, images 9 à 45 » : l'image d'un registre lu sur un site d'archives. Elle reste avec son acte : ce n'est pas
+ * une de tes photos, et elle ne « manque » pas (archives) ; sauf si tu dis que tes photos sont numérotées comme ça (vues).
  * Rien n'est inventé. Une seule passe, des Map ; rien ne part sur Internet. */
 (function (root, make) {
     if (typeof module === 'object' && module.exports) module.exports = make(require('./app-registre-entier-core.js'));
@@ -27,6 +29,13 @@
     const NOMBRE = /(?<![\p{L}\d_])\d{3,6}(?![\p{L}\d_])/gu;
     const COL = /^((n|no|nos|num|numero|numeros) (de |d )?)?(photos?|photographies?|images?|vues?|fichiers?|cliches?)\b/;
     const fold = s => R.fold(s).replace(/[^a-z0-9]+/g, ' ').trim();
+    /* une image d'archives : « image », « vue » (jamais « photo »), après une cote, une bobine ou un registre — dans la phrase, la case ou la ligne */
+    const VUE = /^(?:images?|vues?)/i, FACE = /^\s*(?:dr?\.|g\.|droite|gauche|recto|verso)(?![\p{L}])/iu;
+    const DEPOT = /(?<![\p{L}])(?:bobines?|microfilms?|films?|rouleaux?|registres?|reg\.|cotes?|liasses?|archives|minutes|paroissiaux|matricules?)(?![\p{L}])/iu, SIGLE = /(?<![\p{L}\d])(?:AD|AN|AM|AC|ANOM|SHD|GR|BMS|NMD)(?![\p{L}\d])/u;
+    const COTEE = /(?<![\p{L}\d/])(?:\d{1,4}\s?\p{Lu}{1,3}\s?(?:\p{Lu}\s?)?\/?\s?\d{1,5}|\p{Lu}{1,3}\s?\d{3,6}|\d{2,4}\/\d{2,5}|(?:E[- ]?d[ée]p[ôo]t)\s?\d*)(?![\p{L}])/u, LONGUE = /(?<!\d)\d{6,}(?!\d)/;
+    const depot = s => DEPOT.test(s) || SIGLE.test(s) || COTEE.test(s);
+    /** la phrase, jusqu'à la place i (les points de « im. », « dr. », « reg. » ne la finissent pas) */
+    const phraseAvant = (t, i) => { const s = t.slice(Math.max(0, i - 260), i); let a = 0; for (const m of s.matchAll(/[.!?…;](?:\s?»)?\s+(?=[\p{Lu}«\d])/gu)) if (!/(?<![\p{L}])(?:im|dr|g|reg|p|f|fol|vol|t|n|art|st|ste|env)\.\s*$/iu.test(s.slice(0, m.index + 1))) a = m.index + m[0].length; return s.slice(a); };
     const annee = n => n >= 1000 && n <= 2100;
     const unite = b => b.page || Math.floor(((b.n || 1) - 1) / 45) + 1;
     const at = (re, t, i) => { re.lastIndex = i; return re.exec(t); };
@@ -80,10 +89,10 @@
     /* ═════════ une passe sur le document ═════════ */
     /** → {sur: [citations écrites], seuls: [nombres seuls]} ; chaque citation {key, b, c, i, j, u, how} */
     function lire(model, has) {
-        const sur = [], seuls = []; let col = null;
+        const sur = [], seuls = []; let col = null, cotes = null;
         for (const b of model?.blocks || []) {
             const u = unite(b), tr = b.t === 'tr';
-            let cols = null;
+            let cols = null; const tete = tr ? b.head || [] : [], ligne = tr ? (cotes?.h === b.head ? cotes : cotes = {h: b.head, k: tete.map((h, k) => (depot(h) || LONGUE.test(h) ? k : -1)).filter(k => k >= 0)}).k : []; // les colonnes « Cote », « Bobine », « Registre » du tableau
             if (tr) {
                 const head = b.head || [], ici = head.map((h, k) => (COL.test(fold(h)) ? k : -1)).filter(k => k >= 0);
                 if (ici.length) cols = ici;
@@ -94,15 +103,16 @@
             const ou = cols?.map(k => (b.cells[k]?.text.trim() ? k : [k - 1, k + 1].find(v => /^\s*\d{3,6}(?:\s*(?:[,;/&+–—-]|et|à)\s*\d{1,6})*\s*$/.test(b.cells[v]?.text || '') && !annee(Number(b.cells[v].text))) ?? k));
             for (let c = tr ? 0 : -1; c < (tr ? b.cells.length : 0); c++) {
                 const t = tr ? b.cells[c].text : b.text; if (!t || !/\d/.test(t)) continue;
-                const pris = [], vu = new Set(), put = how => (key, i, j) => { const k = key + '|' + i; if (key && !vu.has(k)) { vu.add(k); sur.push({key, b: b.i, c, i, j, u, how}); pris.push([i, j]); } };
+                const pris = [], vu = new Set(), put = (how, vue) => (key, i, j) => { const k = key + '|' + i; if (key && !vu.has(k)) { vu.add(k); sur.push({key, b: b.i, c, i, j, u, how, ...(vue ? {vue: 1, arch: vue(i, j)} : {})}); pris.push([i, j]); } };
+                const voisine = () => tr && b.cells.some((z, k) => k !== c && (ligne.includes(k) && /\d/.test(z.text) || COTEE.test(z.text) && !/^\s*\d{1,2}\s/.test(z.text))); let vois = null; // une autre case de la ligne donne la cote
                 let m;
                 if (ou?.includes(c)) { // la case d'une colonne « Photo » : seulement si elle ressemble à une liste de photos
                     const reste = t.replace(NOM, '').replace(/photos?|images?|vues?|fichiers?|clich[ée]s?|n[°º]s?|et|puis|à|au/giu, '').replace(/[\d\s,;/&+().?✓*–—→-]/g, '');
-                    if (reste.length <= 6 && !/(?<![\p{L}])p\.\s*\d/iu.test(t)) { const re = /[\d\p{L}]/gu; for (let i = 0; i < t.length;) { re.lastIndex = i; const d = re.exec(t); if (!d) break; const f = liste(t, d.index, has, put('colonne')); i = f > d.index ? f : d.index + (/^[\p{L}\d_]+/u.exec(t.slice(d.index))?.[0].length || 1); } }
+                    if (reste.length <= 6 && !/(?<![\p{L}])p\.\s*\d/iu.test(t)) { const re = /[\d\p{L}]/gu; for (let i = 0; i < t.length;) { re.lastIndex = i; const d = re.exec(t); if (!d) break; const h = tete[c] || '', f = liste(t, d.index, has, put('colonne', VUE.test(fold(h).replace(/^(?:n|no|nos|num|numeros?) (?:de |d )?/, '')) ? () => (depot(h) || LONGUE.test(h) || ligne.length > 0 || (vois ??= voisine()) ? 1 : 0) : null)); i = f > d.index ? f : d.index + (/^[\p{L}\d_]+/u.exec(t.slice(d.index))?.[0].length || 1); } }
                 }
                 NOM.lastIndex = 0;
                 MOT.lastIndex = 0;
-                while ((m = MOT.exec(t))) { const from = MOT.lastIndex; liste(t, from, has, put('mot')); MOT.lastIndex = from; }
+                while ((m = MOT.exec(t))) { const from = MOT.lastIndex; const av = VUE.test(m[0]) ? phraseAvant(t, m.index) : null; liste(t, from, has, put('mot', av === null ? null : (i, j) => (depot(av) || FACE.test(t.slice(j, j + 9)) || (vois ??= voisine()) ? 1 : 0))); MOT.lastIndex = from; }
                 NOM.lastIndex = 0;
                 while ((m = NOM.exec(t))) { if (!pris.some(([i, j]) => m.index < j && m.index + m[0].length > i)) put('nom')(R.photoKey(m[0]), m.index, m.index + m[0].length); }
                 NOMBRE.lastIndex = 0;
@@ -116,12 +126,15 @@
                 }
             }
         }
+        const V = sur.filter(x => x.vue), oui = V.filter(x => x.arch).length; if (V.length > 5 && oui >= V.length * .8) for (const x of V) x.arch = 1; // un document qui dit « image » pour les archives, et « photo » pour les siennes
         return {sur, seuls};
     }
     const memo = new WeakMap(); // le même document et les mêmes photos : une seule lecture
-    function tout(model, ix) {
-        const z = memo.get(model); if (z && z.ix === ix) return z.r;
-        const has = k => ix.m.has(k), {sur, seuls} = lire(model, has);
+    function tout(model, ix, vues = false) {
+        const z = memo.get(model); if (z && z.ix === ix && z.vues === vues) return z.r;
+        const has = k => ix.m.has(k), lu = lire(model, has), {seuls} = lu;
+        // une image d'archives n'est pas une de tes photos ; un numéro long que tu as pourtant : gardé, à vérifier
+        const arch = vues ? [] : lu.sur.filter(x => x.arch && !(x.key.length > 3 && has(x.key))), retirees = new Set(arch), sur = arch.length ? lu.sur.filter(x => !retirees.has(x)) : lu.sur;
         // un nombre seul : seulement si le document cite déjà 5 photos pour de sûr, ou si les nombres du même genre sont surtout des photos
         const cinq = new Set(sur.filter(x => has(x.key)).map(x => x.key)).size >= 5, genre = new Map();
         for (const x of seuls) { const g = genre.get(x.len) || genre.set(x.len, new Map()).get(x.len); g.set(x.key, has(x.key)); }
@@ -132,20 +145,22 @@
         const index = x => { const p = pages.get(de(x)); return p[0] >= 20 && p[1] >= p[0] * .95; };
         // « image 315 » d'un autre registre : elle ne manque pas, elle n'est pas de ces photos (leurs numéros n'ont pas cette longueur)
         const longs = new Set(sur.filter(x => has(x.key)).map(x => x.key.length));
-        const r = {sur: cinq ? sur.filter(x => has(x.key) || longs.has(x.key.length) || x.how === 'nom') : sur, seuls: seuls.filter(x => has(x.key) && oui(x.len)).map(x => (index(x) ? {...x, how: 'index'} : x))};
-        memo.set(model, {ix, r}); return r;
+        const r = {sur: cinq ? sur.filter(x => has(x.key) || longs.has(x.key.length) || x.how === 'nom') : sur, seuls: seuls.filter(x => has(x.key) && oui(x.len)).map(x => (index(x) ? {...x, how: 'index'} : x)), arch};
+        memo.set(model, {ix, vues, r}); return r;
     }
     /** les citations reliées à une photo : [{id, key, b, c, i, j, u, how, sure}] */
-    function cites(model, ix) {
-        const r = tout(model, ix), out = [];
-        for (const x of [...r.sur, ...r.seuls]) { const l = ix.m.get(x.key); if (l) for (const id of l) out.push({id, key: x.key, b: x.b, c: x.c, i: x.i, j: x.j, u: x.u, how: x.how, sure: x.how !== 'nombre' && l.length === 1}); }
+    function cites(model, ix, vues = false) {
+        const r = tout(model, ix, vues), out = [];
+        for (const x of [...r.sur, ...r.seuls]) { const l = ix.m.get(x.key); if (l) for (const id of l) out.push({id, key: x.key, b: x.b, c: x.c, i: x.i, j: x.j, u: x.u, how: x.how, sure: x.how !== 'nombre' && !(x.arch && !vues) && l.length === 1}); }
         return out.sort((a, b) => a.b - b.b || a.c - b.c || a.i - b.i);
     }
     const parNum = (a, b) => String(a).localeCompare(String(b), 'fr', {numeric: true});
     /** les numéros cités pour de sûr qui n'ont pas de photo */
-    const missing = (model, ix) => [...new Set(sans(model, ix).map(x => x.key))].sort(parNum);
+    const missing = (model, ix, vues = false) => [...new Set(sans(model, ix, vues).map(x => x.key))].sort(parNum);
     /** les mêmes, avec leurs places : [{key, b, c, i, j, u, how}] */
-    const sans = (model, ix) => tout(model, ix).sur.filter(x => !ix.m.has(x.key));
+    const sans = (model, ix, vues = false) => tout(model, ix, vues).sur.filter(x => !ix.m.has(x.key));
+    /** les images d'archives citées, laissées avec leur acte : [{key, b, c, i, j, u, how}] */
+    const archives = (model, ix) => tout(model, ix, false).arch;
     /** toutes les clés que le document pourrait citer : pour demander à l'app les photos qui leur répondent */
     const candidats = model => { const r = lire(model, () => true); return new Set([...r.sur, ...r.seuls].map(x => x.key)); };
 
@@ -177,5 +192,5 @@
         return {cites: out, missing: sans};
     }
 
-    return {index, cites, missing, sans, candidats, images, pageCites, cles, parNum};
+    return {index, cites, missing, sans, archives, candidats, images, pageCites, cles, parNum};
 });

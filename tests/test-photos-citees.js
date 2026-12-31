@@ -42,6 +42,14 @@ async function moteur() {
     await t('moteur : « image 315 » d’un autre registre n’est pas « manquante » quand toutes les photos ont quatre chiffres', async () => {
         const ix = photos([3201, 3202, 3203, 3204, 3205]); assert.deepStrictEqual(P.missing(doc('Photos 3201 à 3206.\n\nVoir aussi l’image 315 du registre voisin.'), ix), ['3206']); assert.deepStrictEqual(P.missing(doc('Voir l’image 315.'), ix), ['315']);
     });
+    await t('moteur : une image d’archives (après une cote, une bobine, un registre) reste avec son acte : ni citée, ni « manquante » ; sauf si tu le dis', async () => {
+        const vides = photos([]), sur4 = photos([3213, 3214, 3215, 88]);
+        for (const s of ['AD, 3 E 214, image 188, acte 5.', 'Mariage, bobine 4512, vues 109 à 145.', 'Registre des décès de Montval, image 188.', 'Son baptême (2 E 91/22, images 171 et 177), lu en entier.', 'Le bail est à l’image 188 dr.']) { assert.deepStrictEqual(P.missing(doc(s), vides), [], s); assert.ok(P.archives(doc(s), vides).length > 0, s); }
+        for (const [s, l] of [['Voir la photo 3213 du registre 3 E 214.', ['3213']], ['AD, 3 E 214, photos 3213 et 3214.', ['3213', '3214']], ['Le registre est abîmé. Voir l’image 3213.', ['3213']]]) assert.deepStrictEqual(P.missing(doc(s), vides), l, s);
+        const m = doc('Photos 3213 et 3214.\n\nAD, 3 E 214, image 88.\n\nAD, 3 E 215, image 3215.'), c = P.cites(m, sur4); assert.deepStrictEqual(c.map(x => [x.key, x.sure]), [['3213', true], ['3214', true], ['3215', false]], 'un numéro long que tu as : gardé, à vérifier'); assert.deepStrictEqual(P.cites(m, sur4, true).map(x => [x.key, x.sure]), [['3213', true], ['3214', true], ['88', true], ['3215', true]]); assert.deepStrictEqual(P.cites(m, sur4).map(x => x.key), ['3213', '3214', '3215'], 'le réglage ne reste pas en mémoire');
+        const T = doc('| Bobine | Ce qu’elle contient | Images utiles |\n|---|---|---|\n| 4512 | Les baptêmes de Montval | 163 à 179 |\n| 4513 | Les mariages | 212 |'); assert.deepStrictEqual(P.missing(T, vides), []); assert.strictEqual(P.archives(T, vides).length, 18);
+        const L = doc('| Nom | Photo | Image, 004512678 |\n|---|---|---|\n| Jean Durand | 3213 | 301 |\n| Paul Lacombe | 3214 | 302 |'); assert.deepStrictEqual(P.missing(L, vides), ['3213', '3214']); assert.deepStrictEqual(P.archives(L, vides).map(x => x.key), ['301', '302']);
+    });
     await t('moteur : la colonne « Photo » d’un tableau ; un titre « Registre — IMG_… » ; deux photos pour un numéro', async () => {
         const m = doc('| Nom | Photo |\n|---|---|\n| Jean MAZAUD | 3250, 3251 |\n| Rose DURAND | 3252 |'), ix = photos(['Registre 1793 — IMG_3250', 'IMG_3252', 'IMG_3252.jpg']), c = P.cites(m, ix);
         assert.deepStrictEqual(c.map(x => [x.key, x.how, x.sure]), [['3250', 'colonne', true], ['3252', 'colonne', false], ['3252', 'colonne', false]]); assert.deepStrictEqual(P.missing(m, ix), ['3251']);
@@ -106,7 +114,7 @@ async function serveur() {
 /* ═════ 3 · l'écran ═════ */
 const PAGE = `<!doctype html><meta charset="utf-8"><title>Antoine Mazaud, tisserand</title><h1>Antoine Mazaud, tisserand</h1><h2>Chronologie</h2>
 <table><tr><th>Date</th><th>Événement</th><th>Photo</th></tr><tr><td>3 avril 1821</td><td>Il achète une maison rue du Four, à Tulle</td><td>3213</td></tr><tr><td>17 juin 1824</td><td>Naissance de Rose, leur fille</td><td>3214, 3299</td></tr></table>
-<figure><img src="photos/IMG_3213.png" alt=""><figcaption>La maison de la rue du Four</figcaption></figure><figure><img src="photos/IMG_3215.png"><figcaption>Le four banal de Tulle</figcaption></figure>`;
+<figure><img src="photos/IMG_3213.png" alt=""><figcaption>La maison de la rue du Four</figcaption></figure><figure><img src="photos/IMG_3215.png"><figcaption>Le four banal de Tulle</figcaption></figure><p>L’acte de vente : AD, 3 E 214, vue 188.</p>`;
 
 async function ecran(w, dark) {
     const B = await R.start({base: 'famille', w, h: w < 500 ? 844 : 900, dark}), p = B.page, I = B.ids, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-pct-')), n = q => Number(B.sql(q)[0][0]);
@@ -125,6 +133,10 @@ async function ecran(w, dark) {
             await p.setInputFiles('.dlu [data-z="in"]', f); await p.waitForSelector('.pct-bilan', {timeout: 40000}); await calme();
             const s = await p.textContent('.pct-bilan'); assert.ok(/cite 4 photos/.test(s) && /3213/.test(s) && /3299/.test(s), s); assert.strictEqual(n('SELECT count(*) FROM media WHERE media_type=\'image\' AND title LIKE \'IMG_32%\''), 0); await large('étape 1'); await photo('cadre-vide');
         });
+        await T('une image d’archives n’est pas une de ses photos ; le contraire se dit une fois', async () => {
+            const L = '.pct-vues'; assert.ok(/1 image citée après une cote/.test(await p.textContent(L)), await p.textContent(L)); await p.check(L + ' input'); await p.waitForFunction(() => /cite 5 photos/.test(document.querySelector('.pct-bilan')?.textContent || '')); assert.ok(/188/.test(await p.textContent('.pct-bilan'))); await calme(); await photo('cadre-vues'); await large('avec les images d’archives');
+            await p.uncheck(L + ' input'); await p.waitForFunction(() => /cite 4 photos/.test(document.querySelector('.pct-bilan')?.textContent || '')); await calme();
+        });
         await T('les photos données : seules celles dont il parle sont rangées, et ↶ les retire', async () => {
             await net(); await p.setInputFiles('.pct-cadre [data-pct-in="f"]', imgs); await p.waitForSelector('.toast.undo'); await p.waitForFunction(() => document.querySelectorAll('.pct-grille img').length === 3);
             assert.strictEqual(n("SELECT count(*) FROM media WHERE title LIKE 'IMG_32%'"), 3, 'pas la 3216'); assert.strictEqual(n('SELECT count(*) FROM photo_cites WHERE media_id IS NOT NULL') >= 3, true);
@@ -136,7 +148,7 @@ async function ecran(w, dark) {
             await net(); await p.click('.dlu [data-pas="2"]'); await calme();
             await J(() => { const X = window.LCNDA_EXT.documentLu, x = X.D.all.find(x => /achète une maison/.test(x.titre + x.F.map(f => f.phrase || '').join(' ')) || x.ou.some(a => /achète/.test(X.D.model.blocks[a.b].text))); if (!x) throw new Error('pas de proposition : ' + X.D.all.map(x => x.titre).join(' | ')); X.allerA(x); });
             await p.waitForSelector('.pct-c .pct-img'); assert.ok(/3213/.test(await p.textContent('.pct-mini')));
-            const moi = p.locator('.dlu [data-f="moi"]'); if (await moi.count()) { await moi.first().click(); await p.waitForSelector('.pct-c [data-pct-joint]'); }
+            const moi = p.locator('.dlu [name="dlu-qui"][value="moi"], .dlu [data-f="moi"]'); if (await moi.count()) { await moi.first().click(); await p.waitForSelector('.pct-c [data-pct-joint]'); }
             assert.ok(await p.isChecked('.pct-c [data-pct-joint]')); await large('étape 2'); await J(() => document.querySelector('.pct-c').scrollIntoView({block: 'center'})); await photo('carte');
             await p.click('.dlu [data-f="pris"]'); const qui = p.locator('dialog[open] button', {hasText: 'C’est cette fiche'}); if (await qui.waitFor({timeout: 4000}).then(() => true, () => false)) await qui.click(); // le document dit un nom : on confirme que c’est bien sa fiche
             await p.waitForFunction(() => !document.querySelector('dialog[open]')); await calme();

@@ -9026,9 +9026,11 @@ html[data-theme="dark"].lc-frame .avb-tablewrap, html[data-theme="dark"] .avb-ta
 :root.lc-frame .dlu-st.go, :root .dlu-st.go:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
 :root.lc-frame .dlu-st.ask, :root .dlu-st.ask:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
 :root.lc-frame .dlu-cit, :root .dlu-cit:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+:root.lc-frame .dlu-souci, :root .dlu-souci:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-al, :root .dlu-al:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--blue)}
 :root.lc-frame .dlu-up, :root .dlu-up:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-up fieldset, :root .dlu-up fieldset:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .dlu-qui, :root .dlu-qui:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--blue)}
 :root.lc-frame .dlu-ou, :root .dlu-ou:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
 :root.lc-frame .dlu-li, :root .dlu-li:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .dlu-li > div, :root .dlu-li > div:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}

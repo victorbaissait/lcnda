@@ -27,7 +27,9 @@ try {
     if($collectionType&&!$collectionId)throw new RuntimeException('Objet ou souvenir manquant');
     // 🖼 l'image de l'acte d'une citation (lib/saisie_acte.php) : un fichier envoyé depuis la fenêtre de source, relié à la source
     $sourceId=(!$personId&&!$battueItemId&&!$archiveDigestId&&!$collectionType)?safe_int($_POST['source_id']??0):0;
-    if(!$personId&&!$battueItemId&&!$archiveDigestId&&!$collectionType&&!$sourceId)throw new RuntimeException('Personne, annotation de battue ou dépouillement manquant');
+    // 📄 un document donné à lire (« Ranger ce qu'on a trouvé ») : gardé dès qu'il est déposé, sans fiche ; il s'accroche à sa source quand il est lu (lib/document_lu.php)
+    $documentLu=!empty($_POST['document_lu'])&&!$personId&&!$battueItemId&&!$archiveDigestId&&!$collectionType&&!$sourceId;
+    if(!$personId&&!$battueItemId&&!$archiveDigestId&&!$collectionType&&!$sourceId&&!$documentLu)throw new RuntimeException('Personne, annotation de battue ou dépouillement manquant');
     if(empty($_FILES['files']))throw new RuntimeException('Aucun fichier reçu');
     $files=$_FILES['files'];$count=is_array($files['name'])?count($files['name']):1;$allowed=[
         'image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif','application/pdf'=>'pdf',
@@ -96,7 +98,7 @@ try {
             // 📊 un tableur (.xlsx, .ods, .csv) : son vrai contenu contrôlé (lib/tableurs.php : macros, liens externes, OLE, bombe ZIP, CSV binaire refusés) ; .xls, .xlsm… refusés
             $tableExt=tableur_check((string)$tmp,(string)$name,(int)$size,$pdo);
             if($tableExt!==null){$mime=TABLEUR_MIME[$tableExt];$mediaType='table';}else{
-            $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);$ext=strtolower(pathinfo((string)$name,PATHINFO_EXTENSION));if(!isset($allowed[$mime])&&in_array($ext,['aif','aiff','aifc'],true))$mime=$ext==='aifc'?'audio/x-aifc':'audio/x-aiff';if(!isset($allowed[$mime]))throw new RuntimeException("Format non accepté : {$name}");
+            $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);$ext=strtolower(pathinfo((string)$name,PATHINFO_EXTENSION));if(!isset($allowed[$mime])&&in_array($ext,['aif','aiff','aifc'],true))$mime=$ext==='aifc'?'audio/x-aifc':'audio/x-aiff';if($ext==='pdf'&&($mime==='text/plain'||$mime==='application/octet-stream'||str_starts_with((string)$mime,'message/'))&&received_file_pdf((string)$tmp))$mime='application/pdf';if(!isset($allowed[$mime]))throw new RuntimeException("Format non accepté : {$name}");
             $mediaType=$mime==='application/pdf'?'pdf':(str_starts_with($mime,'audio/')?'audio':(str_starts_with($mime,'video/')?'video':'image'));}
             if($mediaType==='video'&&($_POST['audio_only']??'')==='1')$mediaType='audio'; // un mémo vocal enregistré (WebM sans image)
             if($isPostcard&&$mediaType!=='image')throw new RuntimeException('Une carte postale recto/verso doit contenir uniquement deux images.');
@@ -116,7 +118,7 @@ try {
                 $pdo->prepare('INSERT INTO family_collection_media(collection_type,collection_id,media_id,position,role) VALUES(?,?,?,?,?)')->execute([$collectionType,$collectionId,$mediaId,$i,$collectionRole]);
             }elseif($archiveDigestId){
                 $pdo->prepare('INSERT INTO archive_digest_media(archive_digest_id,media_id,page_number) VALUES(?,?,?)')->execute([$archiveDigestId,$mediaId,$archiveDigestPageNumber]);
-            }else{
+            }elseif(!$documentLu){
                 $entityType=$sourceId?'source':($battueItemId?'battue_item':($entityTypeOverride&&in_array($entityTypeOverride,$allowedOverrides,true)?'person':($censusId?'census':($eventId?'event':'person'))));$entityId=$sourceId?:($battueItemId?:($entityTypeOverride==='military'?$personId:($censusId?:($eventId?:$personId))));$pdo->prepare('INSERT INTO media_links(media_id,entity_type,entity_id,position) VALUES(?,?,?,?)')->execute([$mediaId,$entityType,$entityId,microtime(true)]);
             }
             if($sourceId)log_change($pdo,'media',$mediaId,'upload','Image de l’acte envoyée pour la source « '.$sourceTitle.' »',null,['source_id'=>$sourceId]);
@@ -127,6 +129,7 @@ try {
         else if($battueItemId)log_change($pdo,'battue_item',$battueItemId,'upload',count($created).' média(s) ajouté(s)');
         else if($sourceId)log_change($pdo,'source',$sourceId,'upload',count($created).' média(s) ajouté(s)');
         else if($archiveDigestId)log_change($pdo,'archive_digest',$archiveDigestId,'upload',count($created).' média(s) ajouté(s)');
+        else if($documentLu)foreach($created as $id)log_change($pdo,'media',$id,'upload','Document à lire gardé dans l’app');
         else log_change($pdo,'person',$personId,'upload',count($created).' média(s) ajouté(s)');
         $pdo->commit();json_response(['ok'=>true,'media'=>$created]+(!empty($bigNotices)?['notice'=>implode("\n",array_map(fn($n,$m)=>"{$n} : {$m}",array_keys($bigNotices),$bigNotices))]:[]));
     }catch(Throwable $e){foreach($movedFiles??[] as $f)@unlink($f);try{if($pdo->inTransaction())$pdo->rollBack();}catch(Throwable){}throw $e;} // envoi refusé : les fichiers déjà copiés repartent (disque plein : rollBack() lève aussi, SQLite a déjà tout annulé)

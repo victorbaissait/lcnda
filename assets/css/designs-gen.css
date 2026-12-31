@@ -17515,6 +17515,11 @@
 :root[data-lc-density] .dlu-tag,:root[data-lc-density] .dlu-deg,:root[data-lc-density] .dlu-st{padding:1px calc(8px * var(--lc-sp))}
 :root .dlu-cit:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dlu-cit{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .dlu-souci:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .dlu-souci{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .dlu-souci{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dlu-souci > div{gap:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .dlu-souci .dlu-row{gap:calc(8px * var(--lc-sp))}
 :root .dlu-al:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dlu-al{padding:calc(9px * var(--lc-sp)) calc(11px * var(--lc-sp))}
 :root[data-lc-density] .dlu-al{gap:calc(8px * var(--lc-sp))}
@@ -17526,6 +17531,14 @@
 :root[data-lc-density] .dlu-ch > label{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .dlu .dlu-lx{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dlu .dlu-lx .button.small{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .dlu-qui:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .dlu-qui{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .dlu-qui{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .dlu-qui legend{padding:0 calc(6px * var(--lc-sp))}
+:root[data-lc-density] .dlu-qui label{gap:calc(9px * var(--lc-sp))}
+:root[data-lc-density] .dlu-met{gap:calc(9px * var(--lc-sp))}
+:root[data-lc-density] .dlu-met{padding:calc(3px * var(--lc-sp)) 0}
+:root[data-lc-density] .dlu-met > input{margin-top:calc(11px * var(--lc-sp))}
 :root[data-lc-density] .dlu-ou{padding-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dlu-ou > .dlu-lb{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dlu-cible{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}

@@ -117,9 +117,11 @@
     }
     /* un livre numérisé : chaque page du PDF devient une photo, dessinée seulement quand on la regarde */
     async function pages(f) {
-        const L = (await ext.loadPdfLibs?.())?.pdfjs || window.pdfjsLib; if (!L) throw new Error(T('le lecteur de PDF n’est pas prêt, réessaie'));
-        const doc = await L.getDocument({data: new Uint8Array(await f.arrayBuffer()), verbosity: 0, isEvalSupported: false, enableXfa: false}).promise, out = [];
-        for (let n = 1; n <= doc.numPages; n++) out.push({name: `${f.name.replace(/\.pdf$/i, '')}/p ${n}.jpg`, size: 1, blob: async () => { const p = await doc.getPage(n), a = p.getViewport({scale: 1}), v = p.getViewport({scale: Math.min(4, 2200 / Math.max(a.width, a.height))}), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await p.render({canvasContext: x, viewport: v}).promise; p.cleanup?.(); return new Promise(r => c.toBlob(r, 'image/jpeg', .9)); }});
+        const LP = window.LCNDA_LIRE_PDF, d = await LP.ouvrir(f, {motDePasse: LP.demander(f.name)}), out = [];
+        for (let n = 1; n <= d.n; n++) out.push({name: `${f.name.replace(/\.pdf$/i, '')}/p ${n}.jpg`, size: 1, blob: async () => {
+            const doc = d.doc; try { const p = await LP.borne(doc.getPage(n), LP.LIM.dessin), a = p.getViewport({scale: 1}), v = p.getViewport({scale: Math.min(4, 2200 / Math.max(a.width, a.height))}), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await LP.borne(p.render({canvasContext: x, viewport: v}).promise, LP.LIM.dessin); p.cleanup?.(); return await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); }
+            catch (e) { if (e?.name === 'TropLong' && d.doc === doc) await d.rouvrir(); console.warn('LCNDA, page', n, ':', e?.name, e?.message); throw new Error(T('la page {n} de ce PDF ne peut pas être dessinée', {n})); }
+        }});
         return out;
     }
     const TAB = /\.(xlsx|xlsm|ods|csv|tsv|txt)$/i;
@@ -137,10 +139,13 @@
     /** les photos données s'ajoutent à celles d'avant ; le tableau qui a le plus de noms est gardé ; les zones, celles qui en ont le plus */
     async function take(files, {photos = null} = {}) {
         if (X.occupe) return;
-        const say = t => { const e = $('lu'); if (e) e.textContent = t; }, all = [], refus = []; let R = X.R; say(T('Je lis tes fichiers…'));
+        const say = t => { const e = $('lu'); if (e) e.textContent = t; }, all = [], refus = [], pourquoi = new Set(); let R = X.R; say(T('Je lis tes fichiers…'));
         if (R.src !== 'mine') { X.R = R = vide(); }
         try {
-            for (const f of files) { if (/\.zip$/i.test(f.name)) all.push(...await zip(f)); else if (/\.pdf$/i.test(f.name)) all.push(...await pages(f)); else all.push({name: f.chemin || f.webkitRelativePath || f.name, size: f.size, blob: async () => f}); }
+            for (const f of files) { // un fichier qui ne s'ouvre pas n'empêche pas de prendre les autres
+                try { if (/\.zip$/i.test(f.name)) all.push(...await zip(f)); else if (/\.pdf$/i.test(f.name)) all.push(...await pages(f)); else all.push({name: f.chemin || f.webkitRelativePath || f.name, size: f.size, blob: async () => f}); }
+                catch (e) { const m = window.LCNDA_LIRE_PDF.dire(e), suite = /^\p{Ll}/u.test(m); refus.push(suite ? `${f.name} (${m})` : f.name); if (m && !suite) pourquoi.add(m); }
+            }
             // redonnée, une photo remplace celle d'avant ; deux photos aux noms pareils gardent chacune le leur
             const L = new Map([...R.img.values(), ...all.filter(f => M.IMG.test(f.name)), ...(photos || [])].map(f => [f.media ? '#' + f.media : f.chemin || f.name, f])), img = M.distinctes([...L.values()]);
             let bon = null, pos = null; const taken = new Set();
@@ -154,7 +159,7 @@
             const old = R, more = {img, rec: old.rec, qui: old.qui, recu: pos, table: bon ? {name: bon.name, blob: bon.blob} : null};
             R = make('mine', bon?.list || [], [...img.keys()], pos, bon?.name || '', more); if (bon?.garde) { R.titre = old.titre; R.cote = old.cote; } else if (bon) R.titre = old.rec?.titre || propre(bon.name); if (old.rec) { R.titre = old.rec.titre; R.cote = old.rec.cote; } if (X.attente?.R === old) X.attente.R = R; // un envoi arrêté : ce qu'on ajoute le complète, il n'en commence pas un second
             if (bon?.garde) memes(old); accorde();
-            const rate = refus.length ? ' ' + T('Je n’arrive pas à lire : {liste}.', {liste: refus.join(', ')}) : '';
+            const rate = refus.length ? ' ' + T('Je n’arrive pas à lire : {liste}.', {liste: refus.join(', ')}) + [...pourquoi].map(m => ' ' + m).join('') : '';
             draw(); say((bon ? T('C’est lu. Rien n’est parti sur Internet, et rien n’est encore écrit dans l’app.') : img.size ? T('{photos}. Il me manque le tableau : ajoute le fichier Excel, LibreOffice ou CSV.', {photos: pl(img.size, 'photo trouvée', 'photos trouvées')}) : T('Je n’ai trouvé ni tableau ni photo dans ce que tu as donné.')) + rate);
         } catch (e) { say(T('Je n’arrive pas à lire : {err}', {err: e?.message || e})); }
     }

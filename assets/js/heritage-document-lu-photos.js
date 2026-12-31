@@ -67,11 +67,11 @@
         S.ready = true; rafraichir(S);
     }
     function calculer(S) {
-        const ix = P().index(S.list), c = P().cites(S.model, ix), w = P().pageCites(S.imgs, ix, S.model), deja = new Set(c.map(x => x.id + '|' + x.b));
+        const vues = !!X.O.vues, ix = P().index(S.list), c = P().cites(S.model, ix, vues), w = P().pageCites(S.imgs, ix, S.model), deja = new Set(c.map(x => x.id + '|' + x.b));
         S.cites = [...c, ...w.cites.filter(x => !deja.has(x.id + '|' + x.b))];
         S.photos = new Map(S.cites.map(x => [x.id, ix.by.get(x.id)]));
         S.parBloc = new Map(); for (const x of S.cites) (S.parBloc.get(x.b) || S.parBloc.set(x.b, []).get(x.b)).push(x);
-        S.ecrits = P().sans(S.model, ix); S.imagesSans = w.missing;
+        S.ecrits = P().sans(S.model, ix, vues); S.imagesSans = w.missing; S.arch = vues ? 0 : new Set(P().archives(S.model, ix).map(x => x.key)).size;
         decisions(S);
     }
     /** ce que tu as dit (oui, non), et les numéros qui n'ont pas de photo */
@@ -121,6 +121,7 @@
                 const t = e.target;
                 if (t.dataset.pctIn) { const l = [...t.files]; t.value = ''; return donner(S, l); }
                 if (t.dataset.pct === 'toutes') S.toutes = t.checked;
+                if (t.dataset.pct === 'vues') { X.setO({vues: t.checked}); S.max = 60; S.ready = false; dessine(S); recharger(S); }
                 if (t.dataset.pct === 'source') { S.source = t.value; S.max = 60; S.ready = false; dessine(S); recharger(S); }
             });
         }
@@ -158,6 +159,7 @@
         const choix = [...S.sources.map(s => [s.from, `${s.title} (${pl(s.n, 'photo', 'photos')})`]), ['app', T('toutes mes photos')]];
         el.innerHTML = `<p class="pct-bilan">${esc(phrases(S, F))}</p>
 <div class="pct-row"><label class="pct-src">${esc(T('Chercher dans'))} <select data-pct="source">${choix.map(([v, t]) => `<option value="${esc(v)}"${v === (S.source === 'auto' ? S.pris : S.source) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+${ro || !S.arch && !X.O.vues ? '' : `<label class="dlu-ck pct-vues"><input type="checkbox" data-pct="vues"${X.O.vues ? ' checked' : ''}> <span>${esc(T('Mes photos sont numérotées comme sur le site des archives'))}<small>${esc(X.O.vues ? T('Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos.') : T(S.arch > 1 ? '{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos.' : '{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo.', {n: nb(S.arch)}))}</small></span></label>`}
 ${ro ? '' : E ? `<div class="pct-barre"><div class="dlu-av" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${E.pct}"><i style="width:${E.pct}%"></i></div><span>${esc(E.texte)}</span> ${bt('stop', esc(T('Arrêter')), E.stop ? ' disabled' : '')}</div>`
             : `<div class="pct-row">${bt('fichiers', '⤒ ' + esc(T('Donner les photos')))}${bt('dossier', '⤒ ' + esc(T('Donner un dossier')))}<label class="dlu-ck"><input type="checkbox" data-pct="toutes"${S.toutes ? ' checked' : ''}> ${esc(T('Prendre aussi celles dont il ne parle pas'))}</label></div>`}
 ${F.length || M2.length ? `<div class="pct-row pct-filtres">${[['tout', 'Toutes', F.length + M2.length], ['doute', 'À vérifier', doute.length], ['manque', 'Manquantes', M2.length]].map(([k, t, n]) => bt('filtre', `${esc(T(t))} (${nb(n)})`, ` data-v="${k}" aria-pressed="${S.filtre === k}"`)).join('')}</div>
@@ -202,7 +204,7 @@ ${F.length || M2.length ? `<div class="pct-row pct-filtres">${[['tout', 'Toutes'
             let todo = [...R().distinctes(l.filter(f => !/(^|\/)\./.test(f.name))).values()];
             if (!S.toutes) { // seulement celles dont il parle
                 const ix = P().index([...S.list, ...todo.map((f, i) => ({id: 'f' + i, name: base(f.name)}))]);
-                const oui = new Set([...P().cites(S.model, ix), ...P().pageCites(S.imgs, ix, S.model).cites].map(x => x.id));
+                const oui = new Set([...P().cites(S.model, ix, !!X.O.vues), ...P().pageCites(S.imgs, ix, S.model).cites].map(x => x.id));
                 todo = todo.filter((f, i) => oui.has('f' + i));
             }
             if (!todo.length) { toast(l.length ? T('Il ne parle d’aucune de ces photos.') : T('Aucune photo dans ce que tu as donné.')); return; }

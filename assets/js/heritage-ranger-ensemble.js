@@ -44,9 +44,8 @@
     }
     /** un PDF : son nombre de pages, et quelques pages lues (douze au plus, réparties) pour savoir s'il a du texte et s'il cite tes photos */
     async function voirPdf(f, cles) {
-        const L = (await ext.loadPdfLibs?.())?.pdfjs || window.pdfjsLib; if (!L) return {pages: 0, mots: -1, cite: new Set()};
-        const d = await L.getDocument({data: new Uint8Array(await f.arrayBuffer()), verbosity: 0, isEvalSupported: false, enableXfa: false}).promise, n = d.numPages, cite = new Set(); let mots = 0;
-        try { for (let i = 0, seen = new Set(); i < Math.min(12, n); i++) { const p = Math.min(n, 1 + Math.floor(i * n / Math.min(12, n))); if (seen.has(p)) continue; seen.add(p); const t = (await (await d.getPage(p)).getTextContent()).items.map(x => x.str + (x.hasEOL ? '\n' : '')).join(' '); mots += t.split(/\s+/).filter(Boolean).length; citees(t, cles).forEach(k => cite.add(k)); } } finally { d.destroy?.(); }
+        const LP = window.LCNDA_LIRE_PDF, d = await LP.ouvrir(f), n = d.n, cite = new Set(); let mots = 0; // une page abîmée ou trop longue est passée : les autres suffisent
+        try { for (let i = 0, seen = new Set(); i < Math.min(12, n); i++) { const p = Math.min(n, 1 + Math.floor(i * n / Math.min(12, n))); if (seen.has(p)) continue; seen.add(p); try { const t = (await LP.borne(d.doc.getPage(p).then(g => g.getTextContent()), LP.LIM.ensuite)).items.map(x => (x.str || '') + (x.hasEOL ? '\n' : '')).join(' '); mots += t.split(/\s+/).filter(Boolean).length; citees(t, cles).forEach(k => cite.add(k)); } catch (e) { if (e?.name === 'TropLong') await d.rouvrir(); } } } finally { d.fermer(); }
         return {pages: n, mots, cite};
     }
     /** une page web : ses mots, les photos données qu'elle montre, et les fichiers de données qu'elle lit (jamais exécutés) */
@@ -65,7 +64,7 @@
         let i = 0; const L = of(TXT).filter(x => !/(^|\/)(license|licence|readme|ofl|copying)(\.\w+)?$/i.test(x.name) && !/licen[cs]e|ofl/i.test(court(x.name)));
         for (const x of L) {
             dit(T('Je regarde « {nom} »…', {nom: court(x.name)}), ++i / L.length); const e = {x, name: court(x.name), pdf: /\.pdf$/i.test(x.name), web: /\.html?$/i.test(x.name), pages: 0, mots: -1, cite: new Set(), data: []};
-            try { const f = await x.file(); Object.assign(e, e.pdf ? await voirPdf(f, cles) : e.web ? voirPage(await f.text(), cles, noms) : /\.(txt|md)$/i.test(x.name) ? (t => ({mots: t.split(/\s+/).filter(Boolean).length, cite: citees(t, cles), brut: t.length < 400000 ? t : ''}))(await f.text()) : {}); } catch (err) { e.rate = err?.message || String(err); }
+            try { const f = await x.file(); Object.assign(e, e.pdf ? await voirPdf(f, cles) : e.web ? voirPage(await f.text(), cles, noms) : /\.(txt|md)$/i.test(x.name) ? (t => ({mots: t.split(/\s+/).filter(Boolean).length, cite: citees(t, cles), brut: t.length < 400000 ? t : ''}))(await f.text()) : {}); } catch (err) { e.rate = window.LCNDA_LIRE_PDF.dire(err); e.cle = /^(MotDePasse|PasswordException)$/.test(err?.name || ''); }
             textes.push(e); pris.add(x);
         }
         return {photos, tables, data, textes, autres: out.filter(x => !pris.has(x)), bad};
@@ -83,7 +82,7 @@
     const detail = s => {
         const t = P.t, n = t.photos.size;
         if (s.k === 'recueil') return [n ? pl(n, 'photo', 'photos') : C?.recueil ? T('les photos du recueil « {title} »', {title: C.title}) : '', t.tables.length ? T(t.tables.length > 1 ? 'les tableaux {l}' : 'le tableau {l}', {l: t.tables.slice(0, 3).map(x => `« ${court(x.name)} »`).join(', ')}) : '', s.avec.length ? T('la page web « {nom} » et ses données', {nom: s.avec[0].name}) : t.data.length ? pl(t.data.length, 'fichier de données', 'fichiers de données') : '', s.scan.length ? T('un livre en images : « {nom} »', {nom: s.scan[0].name}) : ''].filter(Boolean).join(' · ');
-        const e = s.e, c = [...e.cite]; return [e.pages ? pl(e.pages, 'page', 'pages') : '', e.mots > 0 && !e.pdf ? pl(e.mots, 'mot', 'mots') : '', e.rate ? T('je n’arrive pas à le lire : {err}', {err: e.rate}) : '', c.length ? T('parle de tes photos ({l}…)', {l: c.slice(0, 4).join(', ')}) : aPhotos() && !e.pdf ? T('ne cite aucune de tes photos') : ''].filter(Boolean).join(' · ');
+        const e = s.e, c = [...e.cite]; return [e.pages ? pl(e.pages, 'page', 'pages') : '', e.mots > 0 && !e.pdf ? pl(e.mots, 'mot', 'mots') : '', e.cle ? T('protégé par un mot de passe : il te sera demandé') : e.rate || '', c.length ? T('parle de tes photos ({l}…)', {l: c.slice(0, 4).join(', ')}) : aPhotos() && !e.pdf ? T('ne cite aucune de tes photos') : ''].filter(Boolean).join(' · ');
     };
     const aPhotos = () => !!(P?.t.photos.size || C?.recueil), avec = s => s.e.cite.size > 0 || (s.e.pdf && aPhotos());
     const titre = s => (s.k === 'recueil' ? T(C?.recueil ? 'Les noms du tableau, sur les photos du recueil' : 'Les photos et le tableau : un recueil') : T('Lire « {nom} »', {nom: s.e.name}));
@@ -96,14 +95,14 @@
         const seules = t && t.photos.size && !S.some(s => s.k === 'recueil') ? UI().notice('info', T(S.length ? 'Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres.' : 'Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle.', {n: pl(t.photos.size, 'photo', 'photos')})) : '';
         const pour = !C ? '' : `<p class="rgx-pour"><span>${C.recueil ? '📚 ' + esc(T('Avec les photos du recueil « {title} »', {title: C.title})) + (C.n ? ` <small>${esc(pl(C.n, 'photo déjà là', 'photos déjà là'))}</small>` : '') : C.inv ? '🔍 ' + esc(T('Tout ira dans l’enquête « {title} »', {title: C.title})) : '👤 ' + esc(T('Pour la fiche de {name}', {name: C.name}))}</span><button type="button" class="button small secondary" data-ens="libre" title="${esc(T('Ranger sans partir de là'))}">✕ ${esc(T('Retirer'))}</button></p>`;
         root.innerHTML = pour + (t ? `<section class="rgx-tri"><h2>${esc(S.length ? T(S.length > 1 ? 'Voici l’ordre à suivre' : 'Voici quoi faire') : T('Je n’ai rien trouvé à lire'))}</h2>${seules}${S.length ? `<ol class="rgx-etapes">${S.map(step).join('')}</ol>` : ''}
-            ${t.photos.size && !S.length ? `<div class="rgx-row"><button type="button" class="button" data-ens="docs">📄 ${esc(T('Ouvrir Documents'))}</button></div>` : ''}${t.bad.length ? UI().notice('warning', T('Je n’arrive pas à ouvrir : {l}.', {l: t.bad.join(', ')})) : ''}${t.autres.length ? `<p class="muted">${esc(T('Je ne m’en sers pas : {l}.', {l: t.autres.slice(0, 6).map(x => court(x.name)).join(', ') + (t.autres.length > 6 ? '…' : '')}))}</p>` : ''}</section>` : '')
+            ${t.photos.size && !S.length ? `<div class="rgx-row"><button type="button" class="button" data-ens="docs">📄 ${esc(T('Ouvrir Documents'))}</button></div>` : ''}${t.bad.length ? UI().notice('warn', T('Je n’arrive pas à ouvrir : {l}.', {l: t.bad.join(', ')})) : ''}${t.autres.length ? `<p class="muted">${esc(T('Je ne m’en sers pas : {l}.', {l: t.autres.slice(0, 6).map(x => court(x.name)).join(', ') + (t.autres.length > 6 ? '…' : '')}))}</p>` : ''}</section>` : '')
             + depot + (P ? '' : `<ol class="rgx-comment"><li>${esc(T('Tu donnes tout : tes photos, le PDF, la page web, le tableau.'))}</li><li>${esc(T('L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent.'))}</li><li>${esc(T('Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase.'))}</li></ol>`);
     }
     async function donner(files, {ajout = true} = {}) {
         files = [...files]; if (!files.length) return; const me = ++tour, all = ajout && P ? [...P.files, ...files.filter(f => !P.files.includes(f))] : files, dit = (m, part) => { const e = root?.querySelector('[data-ens-lu]'); if (e) e.innerHTML = UI().spinner ? UI().spinner(m, {inline: true}) : esc(m); if (part) e?.setAttribute('data-part', String(Math.round(part * 100))); };
         dit(T('Je lis tes fichiers…')); await new Promise(r => setTimeout(r, 20));
         try { const t = await trier(all, dit); if (me !== tour) return; const old = P; P = {files: all, t, steps: etapes(t)}; for (const s of P.steps) { const o = old?.steps.find(z => z.k === s.k && (s.k === 'recueil' || z.e.name === s.e.name)); if (o) Object.assign(s, {fait: o.fait, id: o.id}); } dessine(); root?.querySelector('[data-ens-go]')?.focus({preventScroll: true}); root?.scrollIntoView?.({block: 'start'}); }
-        catch (e) { if (me === tour) dessine(esc(T('Je n’arrive pas à lire : {err}', {err: e?.message || String(e)}))); }
+        catch (e) { if (me === tour) dessine(esc(T('Je n’arrive pas à lire : {err}', {err: window.LCNDA_LIRE_PDF?.dire(e) || e?.message || String(e)}))); }
     }
     /** ouvrir une étape dans sa partie ; un texte emporte les photos : celles du recueil déjà fait, sinon celles que tu viens de donner */
     async function ouvre(i) {
@@ -111,7 +110,7 @@
         const qui = C ? {person: C.person || 0, name: C.name || '', investigation: C.inv || 0, title: C.inv ? C.title : ''} : {};
         if (s.k === 'recueil') return R.open('registre', s.id ? {registre: s.id} : {fichiers: s.src, ...(C?.recueil ? {recueil: C.recueil} : {})}); if (s.id) return R.open('document', {doc: s.id});
         const r = P.steps.find(z => z.k === 'recueil' && z.id), ph = [...new Set([...P.t.photos.values()].map(p => p.x.src))];
-        try { R.open('document', {...qui, file: await s.e.x.file(), ...(C?.recueil ? {photos: {from: 'recueil:' + C.recueil}} : r ? {photos: {from: 'registre:' + r.id}} : ph.length ? {photos: {files: ph}} : {})}); } catch (e) { A().toast?.(T('Je n’arrive pas à lire : {err}', {err: e?.message || String(e)}), 'error'); }
+        try { R.open('document', {...qui, file: await s.e.x.file(), ...(C?.recueil ? {photos: {from: 'recueil:' + C.recueil}} : r ? {photos: {from: 'registre:' + r.id}} : ph.length ? {photos: {files: ph}} : {})}); } catch (e) { A().toast?.(T('Je n’arrive pas à lire : {err}', {err: window.LCNDA_LIRE_PDF?.dire(e) || e?.message || String(e)}), 'error'); }
     }
     /** une partie dit qu'elle a gardé quelque chose : l'étape ouverte est faite */
     function fait(part, id) { const s = P?.now; if (!s || s.part !== part || !(Number(id) > 0)) return; s.fait = true; s.id = Number(id); document.querySelectorAll('[data-rgx-plan]').forEach(b => barre(b, part)); }
