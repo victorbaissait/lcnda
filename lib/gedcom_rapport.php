@@ -456,6 +456,8 @@ function gedcom_export_report(PDO $pdo, ?string $keepPath = null): array
         $lost = $sink['lost'] ?? [];
         $size = (int) filesize($tmp);
         $raw = (string) file_get_contents($tmp);
+        // la fin manque (disque plein) : comparer annoncerait des écarts qui n'existent pas
+        if (!str_ends_with(rtrim($raw), '0 TRLR')) { throw new RuntimeException(i18n_t('Il n’y a plus assez de place sur ton disque.')); }
         // structure du fichier : UTF-8, lignes (255 caractères au plus en 5.5.1), niveaux qui ne sautent pas
         $structure = gedcom_report_structure($raw, $version);
         // 🐘 relu pour de faux seulement jusqu'à 150 Mo (au-delà, l'essai demanderait plusieurs Go de mémoire)

@@ -84,8 +84,8 @@ ${lost}
         box.className = 'gr-report'; box.hidden = true; box.setAttribute('aria-live', 'polite');
         form.insertAdjacentElement('afterend', box);
         btn.addEventListener('click', () => runExportReport(form, box, false));
-        // après le téléchargement : le rapport de ce qui vient d'être exporté
-        form.addEventListener('submit', () => setTimeout(() => runExportReport(form, box, true), 300));
+        // après le téléchargement : le rapport de ce qui vient d'être exporté. L'export a raté : rien à rapporter, sa fenêtre dit pourquoi
+        form.addEventListener('submit', () => setTimeout(async () => { if (form._fait?.then && !(await form._fait)) box.hidden = true; else runExportReport(form, box, true); }, 300));
     });
 
     // ─── rapport d'import ───

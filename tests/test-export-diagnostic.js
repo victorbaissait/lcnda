@@ -161,6 +161,15 @@ async function cote() {
             try { for (const r of await Promise.all([O.go('export_csv_global'), O.go('export_diag', '&quoi=export_csv_global')])) { assert.equal(r.st, 503); assert.equal(r.j.why, 'busy'); assert.equal(r.cd, ''); } } finally { c.stdin.write('\n'); await new Promise(r => (c.exitCode !== null ? r() : c.on('exit', r))); }
             assert.equal((await O.go('export_csv_global')).st, 200);
         });
+        await t('serveur : « 🔎 Rapport de l’export » d’un fichier coupé (disque plein) → la raison, pas de faux écarts', async () => {
+            // un faux disque où seuls les premiers octets s'écrivent
+            const disque = `class Court { public $context; static $b = ''; private $p = 0; function stream_open($a, $m) { if ($m[0] === 'w') { self::$b = ''; } return true; }
+              function stream_write($d) { if (strlen(self::$b) < PLACE) { self::$b .= $d; } return strlen($d); } function stream_read($n) { $r = substr(self::$b, $this->p, $n); $this->p += strlen($r); return $r; }
+              function stream_eof() { return $this->p >= strlen(self::$b); } function stream_stat() { return ['size' => strlen(self::$b)]; } function url_stat($a, $f) { return ['size' => strlen(self::$b)]; } function stream_close() {} function stream_flush() { return true; } }
+              stream_wrapper_register('court', 'Court'); $_GET['gedcom_version'] = '7'; try { gedcom_export_report($pdo, 'court://f'); echo '"un rapport"'; } catch (Throwable $e) { echo json_encode($e->getMessage()); }`;
+            assert.equal(JSON.parse(O.B.php(`require_once 'lib/bootstrap.php'; $pdo = db(); require_once 'tests/api_functions.php'; require_once 'lib/gedcom.php'; ${disque.replace('PLACE', 2000)}`).trim().split('\n').pop()), 'Il n’y a plus assez de place sur ton disque.');
+            const {j} = await O.go('gedcom_rapport_export', '&gedcom_version=7'); assert.ok(j.rows.length > 5 && j.rows.every(x => x.ok), JSON.stringify(j).slice(0, 300)); // un fichier entier : comme avant
+        });
         await t('serveur : base abîmée → « abîmée », partout, jamais un faux fichier', async () => {
             O.php("$pdo->exec('PRAGMA wal_checkpoint(TRUNCATE)');"); const n = fs.statSync(O.base).size, h = fs.openSync(O.base, 'r+'); for (let o = 4096 * 30; o < n; o += 4096 * 7) fs.writeSync(h, Buffer.alloc(4096, 0x5a), 0, 4096, o); fs.closeSync(h);
             for (const [a, q] of [['export_csv_global', ''], ['export_json', ''], ['export_gedcom', ''], ['export_full_backup', '&prepare=1'], ['export_sqlite', ''], ['export_diag', '&quoi=export_gedcom']]) { const r = await O.go(a, q); const why = r.j?.why || r.j?.base?.why; assert.equal(why, 'corrupt', `${a} : ${r.t.slice(0, 160)}`); assert.equal(r.cd, ''); }
@@ -248,6 +257,11 @@ async function ecran() {
             await p.route(/action=export_json/, r => r.fulfill(erreur('unknown', {error: 'Jeanne MAZAUD, née le 3 mars 1843 à Montval : /Users/jeanne/lcnda-test/data/genealogy.sqlite'}))); let parti = 0; p.on('request', r => { if (r.method() === 'POST' && /report|signal/.test(r.url())) parti++; });
             await p.click('a[href*="export_json"]'); await E.fenetre(/sans doute un défaut/); await p.click('[data-exd-signale]'); const s = await p.waitForSelector('dialog.rp-dialog [name=what]').then(e => e.inputValue());
             assert.match(s, /Données \(\.json\)/); assert.match(s, /raison inconnue/); for (const m of [/MAZAUD/i, /Jeanne/i, /1843/, /Montval/i, /Users/, /sqlite/]) assert.doesNotMatch(s, m); assert.equal(parti, 0); await E.ferme(); await p.unroute(/action=export_json/);
+        });
+        await etape(E, 'écran : un GEDCOM raté n’a pas de « Rapport de l’export » ; le suivant, réussi, en a un', async () => {
+            const rapport = () => p.evaluate(() => { const b = document.querySelector('.gr-report'); return !!b && !b.hidden; }), clic = () => p.click('#gedcom-export-form button[type=submit]');
+            await p.route(/action=export_gedcom/, r => r.fulfill(erreur('unknown'))); await clic(); await E.fenetre(/n’a pas pu se faire/); await dors(1200); assert.equal(await rapport(), false); await E.ferme(); await p.unroute(/action=export_gedcom/);
+            await clic(); await p.waitForSelector('.gr-report:not([hidden]) table', {timeout: 20000}); await E.ferme();
         });
         await etape(E, 'écran : base occupée → l’app réessaie toute seule, donne le fichier et ferme la fenêtre', async () => {
             let n = 0; await p.route(/action=export_csv_global/, r => (n++ < 1 ? r.fulfill(erreur('busy')) : r.continue())); const f = E.fichiers.length; await p.click('a[href*="export_csv_global"]'); await E.fenetre(/réessaie toute seule dans/); await E.propre('occupée');

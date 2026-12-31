@@ -5,7 +5,7 @@ declare(strict_types=1);
  * (à inclure après lib/bootstrap.php). Chaque « function » de premier niveau va jusqu'à la ligne « } ».
  */
 foreach (['gedcom', 'heredis', 'backup'] as $lib) { require_once APP_ROOT . '/lib/' . $lib . '.php'; }
-$src = file_get_contents(APP_ROOT . '/api.php');
+$src = str_replace('__DIR__', 'APP_ROOT', file_get_contents(APP_ROOT . '/api.php')); // (évalué ici, « __DIR__ » serait le dossier des essais)
 preg_match_all('/^const [A-Z0-9_]+\s*=.*?;\s*$/ms', $src, $consts);
 foreach ($consts[0] as $c) { if (preg_match('/^const ([A-Z0-9_]+)/', $c, $m) && !defined($m[1])) { eval($c); } }
 $at = 0;
