@@ -211,6 +211,20 @@ const server = http.createServer((req, res) => {
     assert.match(main, /app\.getPath\('downloads'\)/);
     const wf = fs.readFileSync(path.join(appRoot, '.github/workflows/build.yml'), 'utf8');
     assert.match(wf, /SHA256SUMS\.txt/);
+    // publier à la main crée l'étiquette, et l'étiquette relance la fabrication : une version déjà en ligne n'est jamais refaite
+    for (const j of ['prepare', 'systemes', 'php']) assert.match(wf, new RegExp(`\\n  ${j}:\\n(?:    name: .*\\n)?    needs: garde\\n    if: (?:\\$\\{\\{ )?needs\\.garde\\.outputs\\.faire == 'oui' && `), `« ${j} » attend la garde`);
+    if (process.platform !== 'win32') {
+      const garde = wf.split('\n  garde:\n')[1].split('\n  # Version (étiquette v*)')[0].split('        run: |\n')[1].replace(/^ {10}/gm, '');
+      const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-garde-')), sortie = path.join(d, 'sortie');
+      fs.writeFileSync(path.join(d, 'gh'), '#!/bin/sh\ncase "$2" in */releases/tags/v0.0.1) echo false;; */releases/tags/v0.0.2) echo true;; *) echo \'{"message":"Not Found"}\'; exit 1;; esac\n', { mode: 0o755 });
+      const fait = (T, ESSAI) => { fs.writeFileSync(sortie, ''); require('child_process').execFileSync('bash', ['-e', '-c', garde], { env: { PATH: d + ':' + process.env.PATH, R: 'essai/essai', T, ESSAI, FOIS: '1', GITHUB_OUTPUT: sortie }, stdio: 'pipe' }); return fs.readFileSync(sortie, 'utf8').trim(); };
+      assert.equal(fait('v0.0.1', 'false'), 'faire=non', 'déjà publiée : rien n’est refait');
+      assert.equal(fait('v0.0.1', 'true'), 'faire=oui', 'réessayer les fichiers reste possible');
+      assert.equal(fait('v0.0.2', 'false'), 'faire=oui', 'encore un brouillon');
+      assert.equal(fait('v0.0.3', 'false'), 'faire=oui', 'pas encore là');
+      assert.equal(fait('', 'false'), 'faire=oui', 'sans numéro de version');
+      fs.rmSync(d, { recursive: true, force: true });
+    }
     assert.equal(pkg.build.mac.artifactName, 'LCNDA-${version}-mac-${arch}.${ext}');
     assert.equal(pkg.build.win.artifactName, 'LCNDA-${version}-windows-${arch}.${ext}');
     assert.equal(pkg.build.linux.artifactName, 'LCNDA-${version}-linux-${arch}.${ext}');

@@ -41,11 +41,42 @@ permissions:
   contents: read
 
 jobs:
+  # Publier un brouillon à la main crée son étiquette, et l'étiquette relance ce fichier : une version déjà publiée n'est
+  # jamais refaite (ses fichiers ont été essayés, leurs empreintes sont données). Rien d'autre ne démarre alors.
+  garde:
+    name: Pas déjà publiée
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      faire: ${{ steps.garde.outputs.faire }}
+    steps:
+      - name: Regarder si cette version est déjà en ligne
+        id: garde
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          T: ${{ inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
+          ESSAI: ${{ inputs.systeme == 'essai' }}
+          FOIS: ${{ github.event_name == 'push' && '4' || '1' }}
+        run: |
+          faire=oui
+          if [ -n "$T" ] && [ "$ESSAI" != true ]; then
+            # une étiquette qui vient d'être créée par la publication : la version peut mettre quelques secondes à paraître
+            for i in $(seq "$FOIS"); do
+              [ "$i" = 1 ] || sleep 10
+              # (cette adresse ne connaît que les versions publiées : un brouillon répond « introuvable »)
+              if [ "$(gh api "repos/$R/releases/tags/$T" --jq .draft 2>/dev/null || true)" = false ]; then faire=non; break; fi
+            done
+          fi
+          if [ "$faire" = non ]; then echo "::notice::La version $T est déjà publiée : rien n'est refait."; fi
+          echo "faire=$faire" >> "$GITHUB_OUTPUT"
+
   # Version (étiquette v*) : un seul job crée le brouillon, puis chaque machine y envoie directement ses installateurs
   # (une Release n'occupe pas l'espace de stockage des « Artifacts », limité et déjà saturé une fois).
   prepare:
     name: Brouillon de version
-    if: inputs.systeme != 'essai' && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v'))
+    needs: garde
+    if: needs.garde.outputs.faire == 'oui' && inputs.systeme != 'essai' && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 60  # jamais plus d'une heure (un blocage a duré 6 h le 2026-10-08)
     permissions:
@@ -76,7 +107,8 @@ jobs:
   # Les machines à démarrer : les trois, ou celle du système demandé
   systemes:
     name: Systèmes demandés
-    if: inputs.systeme != 'essai'
+    needs: garde
+    if: needs.garde.outputs.faire == 'oui' && inputs.systeme != 'essai'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -112,7 +144,8 @@ jobs:
 
   # Le PHP de macOS et de Linux, avec le chiffrement (gardé en réserve tant que sa recette ne change pas)
   php:
-    if: ${{ inputs.systeme != 'essai' && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v') || inputs.systeme != 'windows') }}
+    needs: garde
+    if: ${{ needs.garde.outputs.faire == 'oui' && inputs.systeme != 'essai' && (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v') || inputs.systeme != 'windows') }}
     uses: ./.github/workflows/php-embarque.yml
 
   build:
