@@ -499,7 +499,7 @@ function gedcom_export_report(PDO $pdo, ?string $keepPath = null): array
         $ok = $w === ($file[$k] ?? 0) && ($file[$k] ?? 0) === ($reread[$k] ?? 0);
         // les lieux : deux lieux de LCNDA écrits pareil n'en font qu'un dans le fichier ; ce n'est pas une perte
         if (!$ok) { $problems++; }
-        $rows[] = ['kind' => $k, 'label' => gedcom_report_kind_label($k), 'base' => (int) ($base[$k] ?? 0), 'written' => $w, 'file' => $file[$k] ?? 0, 'reread' => $reread[$k] ?? 0, 'ok' => $ok];
+        $rows[] = ['kind' => $k, 'label' => gedcom_report_kind_label($k), 'base' => (int) ($base[$k] ?? 0) + (int) ($sink['ailleurs'][$k] ?? 0), 'written' => $w, 'file' => $file[$k] ?? 0, 'reread' => $reread[$k] ?? 0, 'ok' => $ok];
     }
     // ce que LCNDA a écrit et que LCNDA ne relit pas : ne devrait jamais arriver (contrôle de l'aller-retour)
     $unread = array_values(array_filter($report['ignored'] ?? [], static fn($g) => !in_array($g['category'], ['info', 'kept'], true) && $g['path'] !== 'INDI › CENS › AGE')); // (l'âge d'un recensement : écrit pour les autres logiciels)

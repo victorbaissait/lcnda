@@ -161,6 +161,10 @@ async function cote() {
             try { for (const r of await Promise.all([O.go('export_csv_global'), O.go('export_diag', '&quoi=export_csv_global')])) { assert.equal(r.st, 503); assert.equal(r.j.why, 'busy'); assert.equal(r.cd, ''); } } finally { c.stdin.write('\n'); await new Promise(r => (c.exitCode !== null ? r() : c.on('exit', r))); }
             assert.equal((await O.go('export_csv_global')).st, 200);
         });
+        await t('serveur : « 🔎 Rapport de l’export » : « Dans LCNDA » compte aussi le foyer d’un recensement et un événement partagé', async () => {
+            O.php("require_once 'tests/api_functions.php'; require_once 'lib/evenements_partages.php'; evp_ensure($pdo); $e = $pdo->query(\"SELECT id, person_id FROM events WHERE scope='person' LIMIT 1\")->fetch(); $p = (int) $pdo->query('SELECT id FROM persons WHERE id<>' . (int) $e['person_id'] . ' LIMIT 1')->fetchColumn(); $pdo->prepare('INSERT INTO event_participants(event_id,person_id,role,position) VALUES(?,?,?,0)')->execute([(int) $e['id'], $p, 'witness']); echo 'ok';");
+            for (const v of ['5.5.1', '7']) { const {j} = await O.go('gedcom_rapport_export', `&gedcom_version=${v}`); assert.deepEqual(j.rows.filter(x => x.base !== x.written).map(x => `${x.kind} ${x.base} ${x.written}`), []); assert.equal(j.problems, 0); }
+        });
         await t('serveur : « 🔎 Rapport de l’export » d’un fichier coupé (disque plein) → la raison, pas de faux écarts', async () => {
             // un faux disque où seuls les premiers octets s'écrivent
             const disque = `class Court { public $context; static $b = ''; private $p = 0; function stream_open($a, $m) { if ($m[0] === 'w') { self::$b = ''; } return true; }

@@ -493,6 +493,8 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     // avec quelques exemples) ; rendus dans $sink quand il est donné
     $tally = ['persons' => 0, 'persons_masked' => 0, 'families' => 0, 'children' => 0, 'events' => 0, 'notes' => 0, 'citations' => 0,
         'sources' => 0, 'repositories' => 0, 'media' => 0, 'name_variants' => 0, 'associations' => 0, 'places' => 0, 'lcnda_ext' => 0];
+    // « ailleurs » : ce qui part comme événement, note… sans être rangé là dans LCNDA (événement partagé, foyer d'un recensement, santé, relation)
+    $ailleurs = []; $censVu = [];
     $lost = [];
     $lose = static function (string $code, int $n = 1, string $example = '') use (&$lost): void {
         if ($n <= 0) { return; }
@@ -1026,6 +1028,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             $writeEvent($e, 'person');
             if (isset($sharedMark[(int) $e['id']])) { $line(2, '_SHARED', 'E' . (int) $e['id']); $line(3, '_LCNDA', '{"role":"principal"}', true); }
         }
+        $avant = $tally;
         // 👥 les événements partagés où cette fiche est participante : la même description, les mêmes sources (même SOUR)
         if (!empty($sharedOf[$pid])) {
             $roleOf = []; foreach ($sharedOf[$pid] as [$seid, $srole, $slabel]) { $roleOf[$seid] = [$srole, $slabel]; }
@@ -1059,7 +1062,9 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             if (($cm['head_name'] ?? '') !== '') { $cnote[] = 'Chef de ménage : ' . $cm['head_name']; }
             if (trim((string) ($cm['occupation'] ?? '')) !== '') { $cnote[] = 'Profession : ' . trim((string) $cm['occupation']); }
             if ($cnote) { $text(2, 'NOTE', implode("\n", $cnote)); $tally['notes']++; }
+            $c0 = $tally['citations'];
             $writeCitations(2, 'census:' . (int) $cm['census_id']);
+            if (!isset($censVu[(int) $cm['census_id']])) { $censVu[(int) $cm['census_id']] = true; $avant['citations'] += $tally['citations'] - $c0; } // (la citation du foyer est déjà comptée une fois)
             $line(2, '_SHARED', 'C' . (int) $cm['census_id']);
             $cj = array_filter(array_intersect_key($cm, array_flip(['year', 'date_text', 'status', 'is_special', 'age_text', 'birth_place', 'occupation', 'employer', 'nationality', 'household_position', 'personal_status', 'role', 'is_primary'])), static fn($v) => $v !== null && $v !== '' && $v !== 0 && $v !== '0');
             if ($includeNotes && trim((string) ($cm['notes'] ?? '')) !== '') { $cj['notes'] = (string) $cm['notes']; }
@@ -1074,6 +1079,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             if (trim((string) $h['date_text']) !== '') { $writeDate(2, 'DATE', gedcom_date_out((string) $h['date_text'], 'gregorian', $version)); }
             if (trim((string) $h['note']) !== '' || $h['to_check']) { $text(2, 'NOTE', trim(($h['to_check'] ? '(à vérifier) ' : '') . (string) $h['note'])); $tally['notes']++; }
         }
+        if ($tally !== $avant) { foreach ($tally as $k => $n) { $ailleurs[$k] = ($ailleurs[$k] ?? 0) + $n - ($avant[$k] ?? 0); } }
         foreach ($famcByChild[$pid] ?? [] as $famId => $c) {
             $line(1, 'FAMC', '@F' . $famId . '@');
             $r1 = (string) ($c['relation_to_partner1'] ?? 'biological'); $r2 = (string) ($c['relation_to_partner2'] ?? 'biological');
@@ -1086,7 +1092,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             $relNote = rs_gedcom_note($rl, trim((string) ($rl['place_name'] ?? '')));
             if ($rl['other_id'] === null) {
                 // GEDCOM 5.5.1 n'a pas d'ASSO vers « personne » (@VOID@) : la relation devient une note de la fiche
-                if ($version !== '7') { $lose('relation_note551', 1, trim((string) $rl['other_name'])); if ($includeNotes) { $text(1, 'NOTE', 'Réseau — ' . $relLabel . ' : ' . trim((string) $rl['other_name']) . ($relNote !== '' ? "\n" . $relNote : '')); $tally['notes']++; } continue; }
+                if ($version !== '7') { $lose('relation_note551', 1, trim((string) $rl['other_name'])); if ($includeNotes) { $text(1, 'NOTE', 'Réseau — ' . $relLabel . ' : ' . trim((string) $rl['other_name']) . ($relNote !== '' ? "\n" . $relNote : '')); $tally['notes']++; $ailleurs['notes'] = ($ailleurs['notes'] ?? 0) + 1; } continue; }
                 $line(1, 'ASSO', '@VOID@'); $line(2, 'PHRASE', trim((string) $rl['other_name']));
             } else { $line(1, 'ASSO', '@I' . (int) $rl['other_id'] . '@'); }
             $tally['associations']++;
@@ -1205,7 +1211,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     $line(0, 'TRLR');
     if ($sink !== null) {
         $sink['media'] = $geneanet ? [] : $media; $sink['media_private'] = count($skippedPrivate ?? []); $sink['persons'] = count($persons);
-        $sink['tally'] = $tally; $sink['lost'] = $lost; $sink['version'] = $version; $sink['geneanet'] = $geneanet; $sink['ancestry'] = $ancestry; $sink['share'] = $share;
+        $sink['tally'] = $tally; $sink['ailleurs'] = $ailleurs; $sink['lost'] = $lost; $sink['version'] = $version; $sink['geneanet'] = $geneanet; $sink['ancestry'] = $ancestry; $sink['share'] = $share;
         return;
     }
     fclose($out);
