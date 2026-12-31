@@ -8307,7 +8307,7 @@ function family_book_life_label(string $status, string $gender = 'unknown'): str
 
 function export_family_book(PDO $pdo): never
 {
-    // Parties, ordre, allure et format choisis dans Export propre (lib/family_book.php)
+    // Parties, ordre, allure et format choisis dans Exporter (GEDCOM, PDF…) (lib/family_book.php)
     family_book_send($pdo, $_GET);
 }
 

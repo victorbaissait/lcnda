@@ -47,7 +47,8 @@
         const w = document.getElementById('workspace'); if (!w) return;
         const want = go || {part: last(), opts: {}}; go = null; const p = partOf(want.part);
         const head = UI().pageHeader ? UI().pageHeader({title: '📚 ' + T('Ranger ce qu’on a trouvé'), help: esc(T(p[4]))}) : `<h1>📚 ${esc(T('Ranger ce qu’on a trouvé'))}</h1><p>${esc(T(p[4]))}</p>`;
-        w.innerHTML = `<section class="page rgx-page" data-rgx-part="${p[0]}">${head}<div class="rgx-tabs" role="tablist" aria-label="${esc(T('Ce que tu as'))}">${PARTS.map(x => `<button type="button" role="tab" class="button${x[0] === p[0] ? '' : ' secondary'}" data-rgx-go="${x[0]}" aria-selected="${x[0] === p[0]}">${x[1]} ${esc(T(x[2]))}</button>`).join('')}</div><div class="rgx-plan" data-rgx-plan role="group" aria-label="${esc(T('Les étapes'))}" hidden></div><div class="rgx-body" data-rgx-body>${UI().spinner ? UI().spinner(T('Ouverture…')) : ''}</div></section>`;
+        /* data-i18n-off : tout ce qui vient de l’app est déjà traduit ici (T) ; ce que dit le document (un prénom « Rose », un nom « Berger ») reste écrit comme il est */
+        w.innerHTML = `<section class="page rgx-page" data-rgx-part="${p[0]}">${head}<div class="rgx-tabs" role="tablist" aria-label="${esc(T('Ce que tu as'))}">${PARTS.map(x => `<button type="button" role="tab" class="button${x[0] === p[0] ? '' : ' secondary'}" data-rgx-go="${x[0]}" aria-selected="${x[0] === p[0]}">${x[1]} ${esc(T(x[2]))}</button>`).join('')}</div><div class="rgx-plan" data-rgx-plan role="group" aria-label="${esc(T('Les étapes'))}" hidden></div><div class="rgx-body" data-rgx-body data-i18n-off>${UI().spinner ? UI().spinner(T('Ouverture…')) : ''}</div></section>`;
         ext.rangerEnsemble?.barre?.(w.querySelector('[data-rgx-plan]'), p[0]);
         const stale = () => token !== undefined && token !== A().state?.workspaceToken;
         const ok = await ensure(p[0]); if (stale()) return;

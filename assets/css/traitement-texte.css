@@ -51,7 +51,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .wp-nav-item.is-active { border-left-color: var(--wp-blue); font-weight: 700; }
 .wp-nav-item small { color: var(--wp-muted); float: right; }
 .wp-nav-item mark { background: var(--wp-find); color: #111; }
-.wp-scroll { position: relative; overflow: auto; background: var(--wp-desk); min-width: 0; min-height: 0; outline: 0; }
+.wp-scroll { position: relative; overflow: auto; scrollbar-gutter: stable; /* la page se met à la largeur : la place de la barre ne doit pas aller et venir */ background: var(--wp-desk); min-width: 0; min-height: 0; outline: 0; }
 .wp-sizer { position: relative; margin: 0 auto; }
 .wp-zoom { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 24px 0 40px; }
 .wp-panel { width: 290px; border-left: 1px solid var(--wp-line); overflow: auto; background: var(--wp-bg); }

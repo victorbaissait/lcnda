@@ -13,7 +13,7 @@
 .vd-filters { margin: 4px 0 10px; }
 @media (max-width: 640px) { .vd-acts { justify-content: flex-start; } }
 .vd-w-list, .ael-w-list { margin: .2rem 0; padding-left: 1.1rem; }
-.ael-table td, .ael-table th { vertical-align: top; }
+.ael-table td, .ael-table th { vertical-align: top; padding-inline: 8px; }
 .ael-tabs { margin: .6rem 0; }
 .ael-site h4 { margin: .9rem 0 .3rem; }
 .ael-steps { margin: .3rem 0 .6rem; padding-left: 1.3rem; }

@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Notiță nelegată de nimeni în fi�
 À propos de son nom ¦ Despre nume
 À propos de son numéro ¦ Despre număr
 Personne racine ¦ Persoana rădăcină
+Achat, vente, bail ¦ Cumpărare, vânzare, arendă
+École, apprentissage ¦ Școală, ucenicie
+Distinction ¦ Distincție
+Construction, incendie ¦ Construcție, incendiu
+Déjà lu, à relire ¦ Deja citit, de recitit
+À ne pas confondre ¦ A nu se confunda
+Ménages recensés ¦ Gospodării din recensăminte
+Noms à essayer ¦ Nume de încercat
+Autres tableaux ¦ Alte tabele
+complété ¦ completat
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Acest fișier este gol pe dinăuntru: descărcarea nu s-a terminat. Descarcă-l din nou.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Acest fișier poartă numele unui PDF, dar este o pagină web: site-ul a trimis probabil altceva decât documentul. Descarcă-l din nou.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Acest fișier poartă numele unui PDF, dar este o imagine. Fă mai întâi transcrierea, apoi revino cu textul.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Acest fișier poartă numele unui PDF, dar este un document Word sau LibreOffice ori un folder comprimat. Redă-i numele adevărat.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Acest PDF este protejat cu parolă. Fără ea, aplicația nu poate citi ce scrie în el.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Acest PDF are nevoie de prea mult timp ca să se deschidă. Salvează-l din nou din cititorul tău de PDF, apoi dă-l încă o dată.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Nu reușesc să deschid acest fișier. Dacă este în cloud (iCloud, Drive…), deschide-l o dată pe calculatorul tău, apoi dă-l din nou.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Acest fișier este prea mare ca să fie citit aici dintr-o dată. Împarte-l în mai multe bucăți.
+UN DOCUMENT ¦ DOCUMENT
+Ce PDF demande un mot de passe ¦ Acest PDF cere o parolă
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Parola deschide fișierul aici, acum. Aplicația nu o păstrează: ți-o va cere din nou data viitoare.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ Pagina {n} se blochează. Îi mai dau puțin timp, apoi trec mai departe…
+Une note sur sa fiche ¦ O notă pe fișa sa
+Un repère d’histoire ¦ Un reper istoric
+Dans ta famille ¦ În familia ta
+Recensements, un ménage ¦ Recensăminte, o gospodărie
+Une liste de noms à essayer ¦ O listă de nume de încercat
+Le tableau, tel quel ¦ Tabelul, așa cum este
+Qui est qui ¦ Cine este cine
+Fouiller dans le document ¦ Caută în document
+En grand ¦ Vedere mărită
+Montrer ou cacher les chapitres ¦ Arată sau ascunde capitolele
+Chapitre ¦ Capitol
+Suite : qui est qui ¦ Mai departe: cine este cine
+lu ailleurs dans le document : {p}. À vérifier. ¦ citit în altă parte din document: {p}. De verificat.
+Raccourci clavier : {k} ¦ Scurtătură de tastatură: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Răspunsul adaugă ceva: citește-l înainte de a-l clasa.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Acest răspuns nu este nici „găsit”, nici „nimic”: tu hotărăști.
+Même date, autre lieu sur sa fiche : ¦ Aceeași dată, dar pe fișa sa scrie alt loc:
+Que faire de ce tableau ? ¦ Ce facem cu acest tabel?
+Garder comme c’était ¦ Păstrează cum era
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Clasează reperele istorice ({n}) pe axa cronologică a investigației
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Această pagină nu poate fi afișată aici: iată textul ei.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Această pagină nu poate fi afișată aici, iar textul ei nu a putut fi citit.
+Repères d’histoire ¦ Repere istorice
+Tableaux gardés ¦ Tabele păstrate
+Tous ces mots, dans la même phrase ou la même ligne ¦ Toate aceste cuvinte, în aceeași frază sau pe același rând
+Tous ces mots, dans le même paragraphe ¦ Toate aceste cuvinte, în același paragraf
+les 80 premiers ¦ primele 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Aceste cuvinte nu sunt niciodată împreună în document. Unul câte unul:
+Aucun de ces mots n’est dans le document. ¦ Niciunul dintre aceste cuvinte nu este în document.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ În „Verifică”: ⏎ adaugă, → sare peste, ← revine, Z anulează.
+« Tout sur… » : cases cochées au départ ¦ „Totul despre…”: căsuțe bifate la început
+Ce que ton document donne pour sûr ¦ Ce dă documentul tău ca sigur
+Ce qui est sûr, et ce qui est « probable » ¦ Ce este sigur și ce este „probabil”
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ „Stabilit” sau fără nicio rezervă. O ipoteză nu este niciodată bifată dinainte.
+Une phrase datée qui ne nomme personne ¦ O frază cu dată care nu numește pe nimeni
+Un repère d’histoire, dans l’enquête ¦ Un reper istoric, în investigație
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Un reper merge pe axa cronologică a investigației, nu pe o fișă.
+Toi, les auteurs, les rois et les reines ¦ Tu, autorii, regii și reginele
+Mis à part, avec un bouton pour les revoir ¦ Puși deoparte, cu un buton ca să îi revezi
+Proposés comme les autres ¦ Propuși ca și ceilalți
+Tu les retrouves dans « Qui est qui ». ¦ Îi regăsești în „Cine este cine”.
+Non, nouvelle fiche ¦ Nu, fișă nouă
+Autre réponse ¦ Alt răspuns
+En fait, c’est {n} ¦ De fapt, este {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Păstrează locul de pe fișa mea și notează „{d}” ca detaliu
+À ne pas confondre : {n} ¦ A nu se confunda: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Un reper istoric merge pe axa cronologică a unei investigații: alege mai întâi investigația.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Numele de încercat merg într-o investigație: alege-o mai întâi.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Un tabel păstrat așa cum este merge într-o investigație: alege-o mai întâi.
+Qui y est nommé ¦ Cine este numit aici
+Frère ou sœur de {n} ¦ Frate sau soră cu {n}
+LES GENS CITÉS ¦ PERSOANELE CITATE
+Le début : par où commencer ¦ Începutul: de unde să pornești
+Voir l’enquête ¦ Vezi investigația
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Mai multe persoane din acest document poartă acest nume: spune care dintre ele.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Această frază nu îi dă numele. Titlul de deasupra spune „{t}”.
+Personne de ta famille n’est nommé dans cette phrase. ¦ Nimeni din familia ta nu este numit în această frază.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Această frază nu spune clar despre cine este vorba.
+Personne de ma famille ¦ Nimeni din familia mea
+dans l’enquête, comme document ¦ în investigație, ca document
+dans la frise de l’enquête, sur aucune fiche ¦ pe axa cronologică a investigației, pe nicio fișă
+sur sa fiche ¦ pe fișa sa
+De qui parle-t-elle ? ¦ Despre cine vorbește?
+sur une autre fiche ¦ pe altă fișă
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Același răspuns pentru celelalte rânduri din acest tabel: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Același răspuns pentru celelalte fraze din această parte: {n}
+À ne pas confondre. ¦ A nu se confunda.
+Le document dit que « {a} » n’est pas {b}. ¦ Documentul spune că „{a}” nu este {b}.
+Le document signale un homonyme : « {a} ». ¦ Documentul semnalează un omonim: „{a}”.
+C’est écrit ici : {p}. ¦ Scrie aici: {p}.
+{t} : à cocher un par un ¦ {t}: de bifat unul câte unul
+{t}, ligne {n} ¦ {t}, rândul {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ deja pe fișa sa: se adaugă doar sursa
+Ranger comme repère ¦ Clasează ca reper
+Ajouter ce qui est coché ¦ Adaugă ce este bifat
+C’est juste, chez {n} ¦ Este corect, pe fișa lui {n}
+Qui y est nommé : ¦ Cine este numit aici:
+On en parle aussi : ¦ Se vorbește și despre:
+Même réponse gardée pour les autres lignes : {n} ¦ Același răspuns păstrat pentru celelalte rânduri: {n}
+Rangés dans la frise de l’enquête : {n} ¦ Clasate pe axa cronologică a investigației: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ „{n}”: spune dacă este o fișă pe care o ai deja.
+Dis d’abord de qui parle cette phrase. ¦ Spune mai întâi despre cine vorbește această frază.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Doar ce este nou sau completat de la versiunea {v} încoace.
+nouveau, version {v} ¦ nou, versiunea {v}
+complété, version {v} ¦ completat, versiunea {v}
+Ensuite : {t} ¦ Urmează: {t}
+Revenir à ce qui reste à voir ¦ Revino la ce a mai rămas de văzut
+« {t} » : tout est vu. ¦ „{t}”: totul este văzut.
+Cette liste est vue. ¦ Această listă este văzută.
+Passées, encore à voir : {n}. ¦ Sărite, încă de văzut: {n}.
+Chapitre suivant : {t} ¦ Capitolul următor: {t}
+Revoir celles que tu as passées ¦ Revezi ce ai sărit
+L’essentiel : {n} à vérifier ¦ Esențialul: {n} de verificat
+les faits, la chronologie et les actes ¦ faptele, cronologia și actele
+les chapitres les plus riches ¦ cele mai bogate capitole
+Les annexes : {n} à vérifier ¦ Anexele: {n} de verificat
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ mai ales liste, de deschis dintr-o dată în „Un registru întreg”
+Tout le document : {n} à vérifier ¦ Tot documentul: {n} de verificat
+dans son ordre ¦ în ordinea lui
+L’essentiel d’abord ¦ Mai întâi esențialul
+Les annexes ¦ Anexele
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Numărul din dreapta arată ce a mai rămas de văzut în fiecare capitol.
+Tu peux aussi ouvrir un chapitre directement. ¦ Poți deschide și direct un capitol.
+Comment l’app lit ce document ¦ Cum citește aplicația acest document
+Lire les titres ¦ Citirea titlurilor
+Dans le sommaire du PDF ¦ Din cuprinsul PDF-ului
+À la taille des lettres ¦ După mărimea literelor
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Cuprinsul este mai sigur. Dacă lipsește, aplicația se uită la mărimea literelor.
+Pages en deux colonnes ¦ Pagini pe două coloane
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Lângă pagină, „▥” schimbă asta doar pentru pagina respectivă.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Doar ce este nou sau completat de la versiunea {v} încoace
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Merge direct la ce este nou; restul așteaptă, nimic nu se pierde.
+Ordre de la liste ¦ Ordinea listei
+Comme dans le document ¦ Ca în document
+Sorte par sorte ¦ Pe categorii
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ În ordinea documentului, pagina rămâne aceeași de la un rând la altul.
+Chapitres à laisser de côté ¦ Capitole de lăsat deoparte
+Je relis le document… ¦ Recitesc documentul…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Această pagină este citită pe {n} coloane. Fă clic ca să schimbi.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Această pagină este citită dintr-o bucată. Fă clic ca să schimbi.
+Une seule colonne ¦ O singură coloană
+Quatre colonnes ¦ Patru coloane
+Page relue : {n} ¦ Pagină recitită: {n}
+Enfant de {n} ¦ Copilul lui {n}
+Père ou mère de {n} ¦ Tatăl sau mama lui {n}
+Époux ou épouse de {n} ¦ Soțul sau soția lui {n}
+Son lien ¦ Legătura de familie
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Găsită pe fișa lui {n}, cu același prenume: verifică dacă este chiar această persoană.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Nu este scris în acest loc din document: este numele familiei sale, de verificat.
+Pas écrit à cet endroit du document. ¦ Nu este scris în acest loc din document.
+Est-ce l’une de ces fiches ? ¦ Este una dintre aceste fișe?
+Juste noter son nom ¦ Doar notează-i numele
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Numele de familie nu este scris aici: verifică-l.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Numele de familie nu este scris aici: adaugă-l dacă îl știi.
+Ce que le document en dit ¦ Ce spune documentul despre această persoană
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ Cele cu 📝 merg în nota din dosarul său, restul pe fișa sa.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Fișa sa există deja: uită-te la card, apoi adaugă.
+Qui y vit : dis qui a déjà sa fiche ¦ Cine locuiește acolo: spune cine are deja fișă
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Alege fișa pentru cel puțin o persoană: gospodăria se clasează pe ea.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ O fișă poartă deja acest nume: alege-o dacă este aceeași persoană.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Spune mai întâi cine, din această gospodărie, are deja fișă.
+Les noms à garder ¦ Numele de păstrat
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Ele formează un tabel în investigație: acolo le bifezi pe cele deja încercate.
+Coche au moins un nom. ¦ Bifează cel puțin un nume.
+Cette case est déjà cochée dans le document. ¦ Această căsuță este deja bifată în document.
+Réunir les passages de la même cote ¦ Reunește pasajele cu aceeași cotă
+La même cote, ailleurs dans le document : ¦ Aceeași cotă, în altă parte din document:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Un singur rând pentru toate: merg împreună.
+Séparées : chaque passage a sa carte. ¦ Separate: fiecare pasaj are cardul său.
+Réunies : une seule carte pour cette cote. ¦ Reunite: un singur card pentru această cotă.
+Tout mettre dans une enquête ({n}) ¦ Pune totul într-o investigație ({n})
+Dans l’enquête ({n}) ¦ În investigație ({n})
+dans l’ordre du document ¦ în ordinea documentului
+{n} faites sur {t} ¦ {n} din {t} făcute
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Fiecare rând ajunge acolo cu pagina lui. ↶ ia totul înapoi.
+Dans l’enquête : {n} ¦ În investigație: {n}
+{n} sous ses titres ¦ {n} sub titlurile sale
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Documentul spune câte rânduri are fiecare: {n} din {t} se potrivesc exact. Uită-te la celelalte.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Documentul spune câte rânduri are fiecare: {n} din {t} se potrivesc exact.
+annoncé : {n} ¦ anunțat: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Păstrează tabelele ({n}) așa cum sunt, în investigație
+Tableaux gardés dans l’enquête : {n} ¦ Tabele păstrate în investigație: {n}
+Aussi écrit dans ce document ¦ Scris și așa în acest document
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Păstrat pe fișa sa, cu celelalte feluri de a-i scrie numele.
+Où va {n} ¦ Unde merge {n}
+Dossier « {n} » ¦ Dosarul „{n}”
+Une fiche qui existe déjà… ¦ O fișă care există deja…
+Ne pas garder ¦ Nu păstra
+Détacher ce nom ¦ Desprinde acest nume
+Remettre ce nom ¦ Pune la loc acest nume
+C’est aussi lui ou elle : réunir ¦ Este aceeași persoană: reunește
+Époux ou épouse ¦ Soț sau soție
+Sa fiche porte le même nom. ¦ Fișa sa poartă același nume.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Fișa sa, cu același prenume: verifică dacă este chiar această persoană.
+Pas encore dans ta base. ¦ Încă nu este în baza ta de date.
+Ton document écrit : « {t} » ¦ Documentul tău scrie: „{t}”
+Écrit dans ton document : ¦ Scris în documentul tău:
+Ton document en parle au même endroit : « {t} » ¦ Documentul tău vorbește despre această persoană în același loc: „{t}”
+Ton document ne dit pas si c’est la même personne. ¦ Documentul tău nu spune dacă este aceeași persoană.
+Tu as dit que c’est {n}. ¦ Ai spus că este {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Documentul tău spune că este altcineva.
+Attention, un homonyme : « {t} » ¦ Atenție, un omonim: „{t}”
+Ce n’est pas {n} ¦ Nu este {n}
+C’est la même personne ¦ Este aceeași persoană
+Je ne sais pas encore ¦ Încă nu știu
+La même personne ¦ Aceeași persoană
+Deux personnes différentes ¦ Două persoane diferite
+l’auteur du document ¦ autorul documentului
+roi ou reine ¦ rege sau regină
+auteur d’un livre ¦ autorul unei cărți
+mis à part par toi ¦ deoparte, așa ai ales
+Aucun nom. ¦ Niciun nume.
+des auteurs ¦ autori
+des rois et des reines ¦ regi și regine
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Fă mai întâi legătura dintre {n} și fișa sa: aplicația îi va găsi singură familia.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Spune o dată cine este cine: aplicația ține minte pentru tot documentul. Un nume cu contur punctat seamănă cu persoana: fă clic pe el dacă este chiar ea.
+La famille de {n} ¦ Familia lui {n}
+reliée à tes fiches ¦ legată de fișele tale
+Une seule personne, plusieurs façons d’écrire son nom ¦ O singură persoană, mai multe feluri de a-i scrie numele
+c’est ton document qui le dit ¦ o spune documentul tău
+Se ressemblent : à toi de dire ¦ Se aseamănă: tu hotărăști
+l’app ne les réunit pas seule ¦ aplicația nu le reunește singură
+jamais proposé sur la fiche de {n} ¦ niciodată propus pe fișa lui {n}
+Mis à part : {n} ¦ Puse deoparte: {n}
+Le remettre avec les autres ¦ Pune la loc cu celelalte
+Le mettre à part ¦ Pune deoparte
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Numele acestea nu îți sunt propuse. Un clic pune unul la loc cu celelalte.
+Les autres personnes citées : {n} ¦ Celelalte persoane citate: {n}
+C’est bon, je vérifie ¦ E în regulă, verific
+Passer cette étape ¦ Sari peste această etapă
+Tu peux revenir changer un nom à tout moment. ¦ Poți reveni oricând ca să schimbi un nume.
+QUI EST QUI ¦ CINE ESTE CINE
+Réunir « {n} » avec un autre nom ¦ Reunește „{n}” cu alt nume
+Choisis le nom, dans ce document, qui est la même personne. ¦ Alege numele care, în acest document, este aceeași persoană.
+Réunis : {a} et {b} ¦ Reunite: {a} și {b}
+Tout sur {n} ¦ Totul despre {n}
+Réunir avec un autre nom… ¦ Reunește cu alt nume…
+L’appeler « {n} » ¦ Folosește numele „{n}”
+Voir dans le document ¦ Vezi în document
+Plusieurs façons d’écrire leur nom ¦ Mai multe feluri de a le scrie numele
+Les autres personnes citées ¦ Celelalte persoane citate
+Tout sur quelqu’un… ¦ Totul despre cineva…
+Pareil : la source ¦ La fel: adaugă sursa
+Complète : le détail ¦ Completează: detaliul
+Même date, autre lieu ¦ Aceeași dată, alt loc
+Complète : {l} ¦ Completează: {l}
+Hypothèse de l’enquête ¦ Ipoteză a investigației
+Question de l’enquête ¦ Întrebare a investigației
+Ajoute {n} ¦ Adaugă {n}
+Sans celles de l’homonyme ¦ Fără cele ale omonimului
+Façons d’écrire son nom ¦ Feluri de a-i scrie numele
+{n}, de « {a} » à « {b} » ¦ {n}, de la „{a}” la „{b}”
+Dis d’abord où va cette personne ¦ Spune mai întâi unde merge această persoană
+Note de son dossier ¦ Nota din dosarul său
+Ouvrir sa carte ¦ Deschide-i cardul
+Dans ton document ¦ În documentul tău
+Page et preuve ¦ Pagină și dovadă
+Ce que l’app ferait ¦ Ce ar face aplicația
+À lire avant d’ajouter ¦ De citit înainte de a adăuga
+Déjà ajouté ¦ Deja adăugat
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Fă mai întâi legătura dintre {n} și fișa sa: vei vedea ce scrie deja pe ea.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Fă clic pe o pagină ca să citești fraza. Bifează ce păstrezi și adaugă totul dintr-o dată.
+Ses enfants ({n}) ¦ Copiii săi ({n})
+Tout cocher ou décocher ¦ Bifează sau debifează tot
+Rien à ajouter ici. ¦ Nimic de adăugat aici.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Deja la fel pe fișa sa, ascunse: {n}.
+Je lis sa fiche… ¦ Îi citesc fișa…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Adaugă rândurile bifate: {n}
+✓ Ajouter la ligne cochée ¦ ✓ Adaugă rândul bifat
+Rien n’est coché ¦ Nimic nu este bifat
+Vérifier le reste, passage par passage ¦ Verifică restul, pasaj cu pasaj
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ În {n}, documentul tău nu spune despre cine vorbește: le regăsești în „Verifică”.
+Cases cochées au départ ¦ Căsuțe bifate la început
+Ce qui est déjà pareil ¦ Ce este deja la fel
+Montré, en gris ¦ Afișat, în gri
+Par sujet, dans l’ordre d’une vie ¦ Pe subiecte, în ordinea unei vieți
+Dans l’ordre des pages ¦ În ordinea paginilor
+{n} lignes ajoutées, avec leur page. ¦ Rânduri adăugate: {n}, fiecare cu pagina lui.
+Une ligne ajoutée, avec sa page. ¦ Un rând adăugat, cu pagina lui.
+Revenir au tableau « Tout sur… » ¦ Revino la tabelul „Totul despre…”
+À revoir : le document a changé ¦ De revăzut: documentul s-a schimbat
+dans des passages étiquetés ¦ în pasaje etichetate
+dans le reste des chapitres ¦ în restul capitolelor
+dans les annexes ¦ în anexe
+Personnes nouvelles ¦ Persoane noi
+Depuis la version {v} : ¦ De la versiunea {v} încoace:
+Depuis la version d’avant : ¦ De la versiunea anterioară încoace:
+Dans la version {v} : ¦ În versiunea {v}:
+Dans la version d’avant : ¦ În versiunea anterioară:
+Version {v} ¦ Versiunea {v}
+Ancienne version ¦ Versiune veche
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Le luaseși deja, iar documentul s-a schimbat. Nimic nu se schimbă fără tine: actualizează sau păstrează ce aveai.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Documentul tău scrie el însuși „nou” sau „completat” lângă aceste titluri: {l}. Asta arată aplicația mai întâi.
+Ce que la version d’avant ne disait pas. ¦ Ce nu spunea versiunea anterioară.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Tot nou, dar fără etichetă: de citit apoi, capitol cu capitol.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Nou, în anexe. O listă lungă se deschide dintr-o dată în „Un registru întreg”.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Versiunea anterioară nu le cita. Le regăsești și în „Cine este cine”.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Aplicația arată înainte și după. Ea potrivește două rânduri după cotă, dată și cuvinte.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Ai luat deja {n}: nimic nu se schimbă fără tine.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Nu mai este în document. Ce luaseși din el rămâne în aplicație, cu mențiunea „nu mai este în versiunea {v}”.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Nu mai este în document. Ce luaseși din el rămâne în aplicație, iar acest lucru este menționat.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Acest fișier nu seamănă cu „{t}”: aproape nimic nu este la fel. Verifică dacă este într-adevăr o versiune nouă a acestui document.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Acest fișier este versiunea {a}, mai veche decât versiunea {b}, pe care o urmărești deja.
+ce que tu avais déjà pris ne bouge pas ¦ ce ai luat deja nu se schimbă
+Rien n’a changé dans ce que l’app te propose. ¦ Nimic nu s-a schimbat în ce îți propune aplicația.
+n’ont pas changé ¦ nu s-au schimbat
+{n} à voir en premier ¦ {n} de văzut mai întâi
+Voir ce qui est nouveau ¦ Vezi ce este nou
+Tout ce qui change ¦ Tot ce se schimbă
+Je compare les deux versions… ¦ Compar cele două versiuni…
+Gardé comme c’était : {t} ¦ Păstrat cum era: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Fotografiile mele sunt numerotate ca pe site-ul arhivelor
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Imaginile citate după o cotă, o bobină sau un registru sunt numărate ca fotografii ale tale.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ Imaginile citate după o cotă, o bobină sau un registru ({n}) rămân cu actul lor: nu sunt fotografiile tale.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} imagine citată după o cotă, o bobină sau un registru rămâne cu actul ei: nu este fotografia ta.
+Ce PDF ne contient aucune page. ¦ Acest PDF nu conține nicio pagină.
+Le fichier n’a pas pu être gardé : {e} ¦ Fișierul nu a putut fi păstrat: {e}
+Le fichier est gardé dans Documents. ¦ Fișierul este păstrat în Documente.
+Ne pas le garder ¦ Nu-l păstra
+Le fichier n’est plus dans l’app. ¦ Fișierul nu mai este în aplicație.
+Je garde le fichier… ¦ Păstrez fișierul…
+Ce document n’a pas pu être lu ¦ Acest document nu a putut fi citit
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Niciuna dintre paginile sale nu a putut fi citită: probabil este deteriorat.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ {n}: doar imagini sau pagini goale. Fă mai întâi transcrierea, apoi revino cu textul.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Singura sa pagină este o imagine sau o pagină goală. Fă mai întâi transcrierea, apoi revino cu textul.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Citirea a fost oprită. Fișierul este păstrat în Documente.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: citită ca text simplu. Aplicația nu i-a înțeles așezarea în pagină, coloanele pot fi amestecate.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: deteriorată în fișier, textul ei nu a putut fi citit.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: prea lungă de citit, aplicația a trecut mai departe.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: fișierul nu spune ce litere sunt desenate, așa că textul ei nu are sens. Fă transcrierea.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: un pasaj nu a putut fi sortat. Rămâne lizibil în pagină, dar nimic nu este propus din el.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: sortarea s-a oprit aici, lipsesc propuneri. Tot textul rămâne lizibil: caută un cuvânt sau selectează un pasaj ca să îl iei chiar tu.
+Ce PDF est un ancien formulaire ¦ Acest PDF este un formular vechi
+Des pages ont résisté : les autres sont lues normalement ¦ Unele pagini s-au blocat: celelalte sunt citite normal
+Une page a résisté : les autres sont lues normalement ¦ O pagină s-a blocat: celelalte sunt citite normal
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Răspunsurile sale se văd doar în Adobe Reader. Deschide-l acolo, tipărește-l ca PDF, apoi dă această copie.
+De qui parle surtout ce document ? ¦ Despre cine vorbește mai ales acest document?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} fără text, goale sau făcute din imagini: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} fără text, goală sau făcută dintr-o imagine: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ La acest PDF sunt atașate fișiere pe care aplicația nu le citește: {l}
+fichiers de données ¦ fișiere de date
+protégé par un mot de passe : il te sera demandé ¦ protejat cu parolă: aplicația ți-o va cere
+photos déjà là ¦ fotografii deja aici
+la page {n} de ce PDF ne peut pas être dessinée ¦ pagina {n} a acestui PDF nu poate fi afișată
+N’est plus dans la version {v} du document. ¦ Nu mai este în versiunea {v} a documentului.
+N’est plus dans la nouvelle version du document. ¦ Nu mai este în noua versiune a documentului.
+Source ajoutée : ¦ Sursă adăugată:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Această investigație are deja prea multe casete: scoate una sau alege altă investigație.
+Cette frise est pleine : choisis une autre enquête. ¦ Această axă cronologică este plină: alege altă investigație.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Acest reper nu a putut fi păstrat pe axa cronologică.
+Écris ce qui se passe. ¦ Scrie ce se întâmplă.
+Quand l’envoyer : {x} ¦ Când se trimite: {x}
+Ce ménage est vide. ¦ Această gospodărie este goală.
+Recensement de {an} ¦ Recensământul din {an}
+Nom à essayer ¦ Nume de încercat
+Pourquoi, où ¦ De ce, unde
+Ce tableau est plein : choisis une autre enquête. ¦ Acest tabel este plin: alege altă investigație.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Aceste nume nu au putut fi păstrate în investigație.
+Ce tableau est vide. ¦ Acest tabel este gol.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Acest tabel are prea multe coloane pentru o investigație (cel mult 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Acest tabel nu a putut fi păstrat în investigație.
+=façon de l’écrire ¦ fel de a-l scrie|feluri de a-l scrie|de feluri de a-l scrie
+=autre phrase ¦ altă frază|alte fraze|de alte fraze
+=chose à faire ¦ lucru de făcut|lucruri de făcut|de lucruri de făcut
+=ligne changée ¦ rând schimbat|rânduri schimbate|de rânduri schimbate
+=ligne retirée ¦ rând eliminat|rânduri eliminate|de rânduri eliminate
+=profession ¦ profesie|profesii|de profesii
+=info ¦ informație|informații|de informații
+=info prise ¦ informație luată|informații luate|de informații luate
+=info déjà prise ¦ informație deja luată|informații deja luate|de informații deja luate
+=info gardée ¦ informație păstrată|informații păstrate|de informații păstrate
+=personne rangée ¦ persoană pusă în dosar|persoane puse în dosar|de persoane puse în dosar
+=phrase retrouvée ¦ frază găsită|fraze găsite|de fraze găsite
+=phrase ¦ frază|fraze|de fraze
+=partie ¦ parte|părți|de părți
+=recherche demandée ¦ căutare cerută|căutări cerute|de căutări cerute
+=chapitre ¦ capitol|capitole|de capitole
+Exporter (GEDCOM, PDF…) ¦ Exportă (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Nicio copie în afara acestui calculator deocamdată: Setări → Exportă (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Aici: Setări → Exportă (GEDCOM, PDF…) → „Copie completă”, protejată cu o parolă; copiază .zip-ul pe cheie.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ atelierul de machetare (Liste → 📐 Cărți de familie, sau „Exportă (GEDCOM, PDF…)” → Carte de familie)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Gândește-te la o copie în afara acestui calculator (disc extern, stick, iCloud, Dropbox): Setări → Exportă (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Prenumele tău (ex. Camille)

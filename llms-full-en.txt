@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1939 questions and answers, by topic (version 0.12.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1943 questions and answers, by topic (version 0.12.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2096,7 +2096,7 @@ Lists → Archives and sources → “🏛 Archive services” → “＋ New se
 
 ### How do I get a ready-made citation of a source, in Evidence Explained or Chicago style or for a forum?
 
-On the record, next to each source (and each source of an event), “❝”: the same source written in four styles — classic French, Evidence Explained, Chicago, Geneanet / forum —, as a note and as a bibliography entry, each with “📋 Copy”. “⭐ My style” puts it first everywhere. “❝” at the top of the “Sources & citations” block gives all the record’s citations in one style: “📋 Copy all”, “⤓ Export as text”, “🖨 Print”. In a page layout, Text → “📚 Cite a source” has a “Style” menu (the note and the bibliography are written in that style); the research report (Settings → Clean export) ends with the bibliography in your style.
+On the record, next to each source (and each source of an event), “❝”: the same source written in four styles — classic French, Evidence Explained, Chicago, Geneanet / forum —, as a note and as a bibliography entry, each with “📋 Copy”. “⭐ My style” puts it first everywhere. “❝” at the top of the “Sources & citations” block gives all the record’s citations in one style: “📋 Copy all”, “⤓ Export as text”, “🖨 Print”. In a page layout, Text → “📚 Cite a source” has a “Style” menu (the note and the bibliography are written in that style); the research report (Settings → Export) ends with the bibliography in your style.
 
 ### How do I compare two hypotheses (“born in Naves or in Tulle?”) and update the record?
 
@@ -4774,7 +4774,15 @@ It is wherever you come back with a find: Documents, Sources, Collections, Recor
 
 ### A book, a journal, a cousin’s work, a report: how do I get out of it what it says?
 
-Where to click: Lists › 📚 File what we found › 📄 A document. Drop the file (PDF, Word, LibreOffice, web page or text), or take A document already in the app. You also get there from an open document (📄 Read this document), the ⋯ menu of a record and the ⋯ menu of an investigation. The app reads the document on your computer, without Internet and without AI. It only suggests what is written there: dates, records cited, people cited, leads, letters… For each item, the page opens and the sentence is highlighted. You click on ✓ That’s right, I add it, ? I doubt it or That’s not it. Nothing enters the app without your click.
+Where to click: Lists › 📚 File what we found › 📄 A document. Drop the file (PDF, Word, LibreOffice, web page or text), or take A document already in the app. You also get there from an open document (📄 Read this document), the ⋯ menu of a record and the ⋯ menu of an investigation. The app reads the document on your computer, without Internet and without AI. It only suggests what is written there: dates, records cited, people cited, leads, letters… For each item, the page opens and the sentence is highlighted. You click on ✓ That’s right, I add it, ? I doubt it or ✕ No. Nothing enters the app without your click.
+
+### A document spells the same name ten different ways: how do I find my way around?
+
+At the Who is who step, right after opening, you say once who is who: the app remembers it for the whole document. By itself, it only joins the spellings that the document itself gives for the same person. When two names look alike, it shows them to you, and you decide. A namesake pointed out by the document is never suggested on your ancestor’s record. You also choose where each person goes: a record you already have, a new record, a folder, or just their name. The app sets aside authors, kings and yourself, with a button to see them again. In a hurry? Click Skip this step: you can come back to it.
+
+### How can I see at once everything a document says about a person?
+
+At the Check step, click 👤 All about…, at the top of the chapters. A table puts side by side what their record already says and what the document says: the same, new, more complete, or different. What the document gives as certain is ticked in advance; a hypothesis never is. When the two contradict each other, you choose. Click a page to read the sentence. ✓ Add the ticked rows adds everything at once, each item with its page, and ↶ Undo takes everything back. The same table exists for their children and for each person mentioned.
 
 ### How do I find the page of the document an item comes from?
 
@@ -4782,11 +4790,11 @@ Each filed item keeps its source: the title, the author, the year, the page and 
 
 ### What happens to a document I started reading?
 
-It stays in Documents I’ve read, with everything you did: close the app, come back in a month, click Resume. At step 3. Overview, you see what is in the app, what can still be filed, what needs looking for (to do, requested, found, nothing found) and what you set aside. A map shows the pages where something remains, and a box searches for a word in the whole document. ✕ Remove removes an item from the app as if you had never added it. It goes back to the list to check. If you have changed it yourself since then (a text, a date, a photo added), it stays, and the app tells you.
+It stays in Documents I’ve read, with everything you did: close the app, come back in a month, click Resume. At step Tracking, you see what is in the app, what can still be filed, what needs looking for (to do, requested, found, nothing found) and what you set aside. A map shows the pages where something remains. ✕ Remove removes an item from the app as if you had never added it. It goes back to the list to check. If you have changed it yourself since then (a text, a date, a photo added), it stays, and the app tells you.
 
 ### The document talks about people who are not from my family: where do they go?
 
-A witness, a neighbour or a fellow soldier becomes a record outside the family tree, filed in a 📁 people folder: it does not go into the tree. At step 2. Check, choose the list People mentioned: you can tick several and file them all at once. If a name already has a record, the app shows it to you and asks whether it is the same person. You can also keep just their name, without a record.
+A witness, a neighbour or a fellow soldier becomes a record outside the family tree, filed in a 📁 people folder: it does not go into the tree. At step Check, choose the list People mentioned: you can tick several and file them all at once. If a name already has a record, the app shows it to you and asks whether it is the same person. You can also keep just their name, without a record.
 
 ### My record says something other than the document: what happens?
 
@@ -4796,13 +4804,21 @@ Nothing is replaced without you. The app writes Their record says something else
 
 A book of several hundred pages opens in a few seconds. At step 1. The document, write the family names to look for (the app can use those in your database): each passage where they are written comes out with its page. Also say which page of the file is page 1 of the book: the source will have the right number. A PDF made only of images has no text to read: go through the Transcription workshop first. And if the document contains a long list of names, it opens in 📚 A whole register, one line per name.
 
+### A long document to check: how can I go faster?
+
+Start with Who is who, then 👤 All about…: the essentials are done in a few minutes. Then go chapter by chapter: the number on the right is what is left to see. ⛶ Full view gives the whole screen to the page and the card. With the keyboard: ⏎ adds, → skips, ← goes back, Z undoes. The search takes several words at once: “Mazaud 1843” shows the sentences that have both.
+
+### My PDF is damaged, protected, or a page gets stuck: what happens?
+
+A protected PDF: the app asks you for its password, and does not keep it. A page that gets stuck is skipped after about twenty seconds: the app says which one, and reads all the others. A file named like a PDF that is not one (a web page, a picture, an interrupted download): it tells you what it really is, and what to do. Even if the document cannot be read, the file is kept in Documents, unless you choose not to keep it.
+
 ### Something I can see in the document is missing.
 
-Select the passage with the mouse or your finger, then click ＋ Take this passage: it goes into your list with its page, and you say where it goes. You can also search a word in the document (Or I dig through the document), then ＋ Make it an item.
+Select the passage with the mouse or your finger, then click ＋ Take this passage: it goes into your list with its page, and you say where it goes. You can also search for one or more words in the document, at the top of the Check step, then click ＋ Make it an item.
 
 ### I received a more recent version of the same document.
 
-At step 3. Overview, under A more recent version of the document, click ⤒ Give the new version. The app only shows what changes: new items, those that are no longer there, those that have moved. What you have already taken is never changed without your agreement, and you can go back to the previous version.
+At the Tracking step, under A more recent version of the document, click ⤒ Give the new version. The app compares the two and shows what is new (first the passages that the document itself labels “new”), the new people, what changes, with before and after, and what is no longer there. Then click Follow this version. What you had already taken does not move. If the document has changed at that point, you choose Update or Keep it as it was. If the passage has disappeared, the item stays, and its source says so. You can always Go back to the previous version.
 
 ### Someone has transcribed all the names of a register in a table: how do I make it into a collection?
 
@@ -6584,7 +6600,7 @@ Connect your mailbox: Settings → 🔌 Services with my key → ✉️ SMTP (ou
 
 ### How do I make a backup?
 
-Settings → “🗓 Automatic backup”: “💾 Back up now” (or ⌘⇧B) makes one straight away, and the page sets up the copies made automatically. The full backup with all the media in a single file, password-protected if you like, is in Settings → Clean export. Your confidential notebooks, the position of your secret spots and “Preparing for afterwards” are in it too, but locked: to open them on another computer, choose a recovery password on this same page and print the sheet.
+Settings → “🗓 Automatic backup”: “💾 Back up now” (or ⌘⇧B) makes one straight away, and the page sets up the copies made automatically. The full backup with all the media in a single file, password-protected if you like, is in Settings → Export (GEDCOM, PDF…). Your confidential notebooks, the position of your secret spots and “Preparing for afterwards” are in it too, but locked: to open them on another computer, choose a recovery password on this same page and print the sheet.
 
 ### How do I set up automatic backup (every day, on a USB stick, in iCloud or Dropbox)?
 
@@ -6596,7 +6612,7 @@ Settings → “🗓 Automatic backup” → “The copies”: each copy shows i
 
 ### Are my invoices, my fonts and my settings in the backup?
 
-Yes. The register of quotes and invoices, the imported fonts and the settings offered to other devices go into the .zip file (Settings → Clean export), the 🗓 Automatic backup, the copy to another computer and the shared folder. When they come back, only what is missing is added: nothing more recent is replaced. Two different invoices with the same number? The one here is kept, the other register is stored apart and the app tells you.
+Yes. The register of quotes and invoices, the imported fonts and the settings offered to other devices go into the .zip file (Settings → Export), the 🗓 Automatic backup, the copy to another computer and the shared folder. When they come back, only what is missing is added: nothing more recent is replaced. Two different invoices with the same number? The one here is kept, the other register is stored apart and the app tells you.
 
 ### What is not in any backup?
 
@@ -6620,7 +6636,7 @@ Forgotten: the printed sheet opens everything, and if the old computer still wor
 
 ### How do I pass on my genealogy to the person who will carry on my research?
 
-Settings → “🕊 Pass on my genealogy” (also from Settings → Clean export and the 🗓 Automatic backup page). An assistant in 4 steps: 1. who will carry on your research (name, relationship, how to reach them: kept in your genealogy, never sent); 2. what the package contains — the tree in GEDCOM 7 with the photos (GedZip), the full backup, the family book in PDF/A (layout studio), the inventory of family heirlooms, a LISEZ-MOI.html page explaining simply how to open everything in 20 years, and a letter to print; each button makes one file, to keep in a single folder; 3. ideas for a deposit (family, genealogy society, departmental archives): advice only; 4. “✓ I have stored the package” and, if you like, a reminder in a year (↶ Undo). “🔒 Without the living” is ticked at the start: the GEDCOM hides them, and the full backup (which always contains them) is then unticked. Nothing is automatic, nothing goes on the Internet.
+Settings → “🕊 Pass on my genealogy” (also from Settings → Export and the 🗓 Automatic backup page). An assistant in 4 steps: 1. who will carry on your research (name, relationship, how to reach them: kept in your genealogy, never sent); 2. what the package contains — the tree in GEDCOM 7 with the photos (GedZip), the full backup, the family book in PDF/A (layout studio), the inventory of family heirlooms, a LISEZ-MOI.html page explaining simply how to open everything in 20 years, and a letter to print; each button makes one file, to keep in a single folder; 3. ideas for a deposit (family, genealogy society, departmental archives): advice only; 4. “✓ I have stored the package” and, if you like, a reminder in a year (↶ Undo). “🔒 Without the living” is ticked at the start: the GEDCOM hides them, and the full backup (which always contains them) is then unticked. Nothing is automatic, nothing goes on the Internet.
 
 ### Can I carry the app and my genealogy on a USB stick, without installing anything?
 
@@ -7686,11 +7702,11 @@ On a person’s record, the 📝 button at the top opens a story already filled 
 
 ### How do I organise the family book?
 
-Settings → Clean export → Family book: tick the parts (cover, preface, figures, tree, records, chronology, places, index, closing words, linked ancestor charts) and put them in order; the same for what each record shows. The descendant numbering can be chosen (d’Aboville, Henry, Meurgey de Tupigny, Pélissier, Register). Choose the style, font and page size, then the format: PDF (via printing), HTML, Word, OpenDocument, ePub (e-reader), Markdown, text or CSV.
+Settings → Export (GEDCOM, PDF…) → Family book: tick the parts (cover, preface, figures, tree, records, chronology, places, index, closing words, linked ancestor charts) and put them in order; the same for what each record shows. The descendant numbering can be chosen (d’Aboville, Henry, Meurgey de Tupigny, Pélissier, Register). Choose the style, font and page size, then the format: PDF (via printing), HTML, Word, OpenDocument, ePub (e-reader), Markdown, text or CSV.
 
 ### How do I number descendants other than with d’Aboville (Henry, Meurgey de Tupigny, Pélissier, Register)?
 
-Lists → “d’Aboville”: under the root, “🔢 Numbering” offers d’Aboville (1.2.3), Henry (123; the 10th child is written X, the 11th A…), modified Henry (1(10)), Meurgey de Tupigny (III-4: the generation in Roman numerals, then a sequence number), Pélissier (letters: a capital for a boy, lower case for a girl) and Register / NGSQ (a running number, the birth rank in Roman numerals, “+” if they have descendants). A sentence explains each one; the d’Aboville number stays written next to it. The family book has the same choice: Settings → Clean export → Family book → “Descendant numbering”.
+Lists → “d’Aboville”: under the root, “🔢 Numbering” offers d’Aboville (1.2.3), Henry (123; the 10th child is written X, the 11th A…), modified Henry (1(10)), Meurgey de Tupigny (III-4: the generation in Roman numerals, then a sequence number), Pélissier (letters: a capital for a boy, lower case for a girl) and Register / NGSQ (a running number, the birth rank in Roman numerals, “+” if they have descendants). A sentence explains each one; the d’Aboville number stays written next to it. The family book has the same choice: Settings → Export (GEDCOM, PDF…) → Family book → “Descendant numbering”.
 
 ### How do I print my whole ancestry in linked charts (“continued on chart 7”)?
 
@@ -7698,7 +7714,7 @@ Lists → “📑 Linked ancestor charts”: choose the starting person and 4 or
 
 ### What is the layout workshop (InDesign style)?
 
-Settings → Clean export → Family book → “Open the layout workshop”. It is a small InDesign for making the book of your genealogy: single pages or facing pages, masters (folio, running head), layers, text frames (computer font, size, leading, tracking, capitals, alignments, indents, drop cap, columns), shapes (rectangle, ellipse, polygon, star, line, pen), image frames, swatches and gradients, strokes, effects (opacity, blend, drop shadow, feather, rounded corners), text wrap, Pathfinder, align and distribute, links. You save, pick it up later, export.
+Settings → Export (GEDCOM, PDF…) → Family book → “Open the layout workshop”. It is a small InDesign for making the book of your genealogy: single pages or facing pages, masters (folio, running head), layers, text frames (computer font, size, leading, tracking, capitals, alignments, indents, drop cap, columns), shapes (rectangle, ellipse, polygon, star, line, pen), image frames, swatches and gradients, strokes, effects (opacity, blend, drop shadow, feather, rounded corners), text wrap, Pathfinder, align and distribute, links. You save, pick it up later, export.
 
 ### Where do I find the books made in the layout workshop?
 
@@ -7754,7 +7770,7 @@ Settings → Merge a tree: their GEDCOM is compared with yours, then you decide 
 
 ### Where is the GEDCOM export?
 
-Settings → “Clean export” → “Download the GEDCOM”. Before that you choose the version (7.0, or 5.5.1 for an older program) and what goes out: notes, media, sources, living people. Quicker: ⌘K (Ctrl K), then type “gedcom”. In the installed app it is also in the “File” menu.
+Settings → “Export (GEDCOM, PDF…)” → “Download the GEDCOM”. Before that you choose the version (7.0, or 5.5.1 for an older program) and what goes out: notes, media, sources, living people. Quicker: ⌘K (Ctrl K), then type “gedcom”. In the installed app it is also in the “File” menu.
 
 ### How do I join two trees, or two branches?
 
@@ -7766,8 +7782,8 @@ These codes come from the other program, which writes its notes like a web page.
 
 ### How do I make a family book as a PDF?
 
-Settings → Clean export → Family book: the whole database, or the ancestors and/or descendants of a person over the number of generations you want, with the tree generation by generation, the biographies, the photos and the chronology. “Open for printing” then “Print / save as PDF”.
+Settings → Export (GEDCOM, PDF…) → Family book: the whole database, or the ancestors and/or descendants of a person over the number of generations you want, with the tree generation by generation, the biographies, the photos and the chronology. “Open for printing” then “Print / save as PDF”.
 
 ### How do I export only one branch?
 
-Settings → Clean export: choose the starting person and the ancestors or descendants to export.
+Settings → Export (GEDCOM, PDF…): choose the starting person and the ancestors or descendants to export.

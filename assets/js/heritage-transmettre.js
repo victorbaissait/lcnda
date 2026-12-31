@@ -2,13 +2,13 @@
  * « Garder et transmettre » ; serveur : lib/transmettre.php).
  * - Réglages → « 🕊 Transmettre ma généalogie » : un assistant pas à pas qui RASSEMBLE ce qui existe déjà : 1. qui reprendra mes
  *   recherches (texte libre, gardé dans la base, jamais envoyé) ; 2. ce que contient le paquet : GedZip (GEDCOM 7 + médias, export
- *   de heritage-echanges.js), sauvegarde complète (Export propre), livre de famille en PDF/A (atelier de mise en page,
+ *   de heritage-echanges.js), sauvegarde complète (Exporter (GEDCOM, PDF…)), livre de famille en PDF/A (atelier de mise en page,
  *   ext.layoutPdfA), inventaire des objets de famille (Trésors, « à qui il ira »), une page LISEZ-MOI.html et une lettre à
  *   imprimer (fabriquées ici) ; 3. l'idée d'un dépôt (conseils seulement) ; 4. « ✓ J'ai rangé le paquet » et un rappel dans un an
  *   (les Rappels de l'app). « 🔒 Sans les vivants » est coché au départ. Rien d'automatique, rien sur Internet.
  * - « 💾 Préparer une clé USB » (ext.openPortableGuide) : les étapes du mode portable de l'app de bureau (electron/main.js,
  *   portableDataDir : portable.txt ou un dossier LCNDA-donnees à côté du programme), et ses précautions.
- * - Liens : Réglages → Sauvegarde automatique (« Autres protections »), Réglages → Export propre (un cadre).
+ * - Liens : Réglages → Sauvegarde automatique (« Autres protections »), Réglages → Exporter (GEDCOM, PDF…) (un cadre).
  */
 (() => {
     'use strict';
@@ -223,7 +223,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
         const steps = [
             T('Copie sur la clé le programme de l’app, dans la version de l’ordinateur où tu la brancheras (Windows : le fichier « …-windows-x64-portable.exe », un seul fichier sans installation ; Mac ou Linux).'),
             T('À côté du programme, sur la clé, pose le fichier « portable.txt » (bouton ci-dessous) ou crée un dossier vide « LCNDA-donnees ».'),
-            T('Ici : Réglages → Export propre → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé.'),
+            T('Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé.'),
             T('Lance l’app depuis la clé, puis écran de démarrage → « Importer un fichier » → ce .zip. Tes données restent alors sur la clé.'),
             T('Avant de débrancher la clé : quitte l’app, puis éjecte la clé proprement.'),
         ];
@@ -237,7 +237,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
             ${notice('warn', T('Une clé se perd : protège ta sauvegarde par un mot de passe, ou ta généalogie (🔐 Mot de passe de cette généalogie).'))}
             ${notice('warn', T('N’ouvre pas la même généalogie sur deux ordinateurs en même temps : l’app le voit (« Généalogie ouverte ailleurs ») et te prévient. Pour travailler à deux endroits : « 🔄 Deux ordinateurs ».'))}
             <details class="tm-adv"><summary>⚙️ ${esc(T('Réglages avancés ▸'))}</summary><p class="ui-hint">${esc(T('Mac : une app lancée depuis une clé peut être bloquée la première fois ; clic droit sur l’app → « Ouvrir ». Windows : la version « portable » (un seul .exe) se met directement sur la clé.'))}</p></details>
-            <div class="page-actions"><button type="button" class="button" data-tm-usb="txt">⤓ portable.txt</button><button type="button" class="button secondary" data-tm-usb="export">↗ ${esc(T('Export propre'))}</button><button type="button" class="button secondary" data-tm-usb="sync">🔄 ${esc(T('Deux ordinateurs'))}</button></div></div>`;
+            <div class="page-actions"><button type="button" class="button" data-tm-usb="txt">⤓ portable.txt</button><button type="button" class="button secondary" data-tm-usb="export">↗ ${esc(T('Exporter (GEDCOM, PDF…)'))}</button><button type="button" class="button secondary" data-tm-usb="sync">🔄 ${esc(T('Deux ordinateurs'))}</button></div></div>`;
         const onOpen = dl => dl.addEventListener('click', e => {
             const b = e.target.closest('[data-tm-usb]'); if (!b) return;
             if (b.dataset.tmUsb === 'txt') { saveFile('portable.txt', T('Ce fichier, posé à côté du programme de l’app « Carnet numérique des ancêtres », la fait tourner en mode portable : toutes les données vont dans le dossier « LCNDA-donnees », à côté de lui.') + '\n', 'text/plain'); return; }
@@ -246,7 +246,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
         if (ext.openDialog) ext.openDialog({eyebrow: T('SUR UNE CLÉ USB'), title: `💾 ${T('Préparer une clé USB')}`, body, submitLabel: 'Fermer', onOpen, onSubmit: () => true});
     };
 
-    /* les chemins vers la page : Sauvegarde automatique (« Autres protections ») et Export propre */
+    /* les chemins vers la page : Sauvegarde automatique (« Autres protections ») et Exporter (GEDCOM, PDF…) */
     ext.exportPanels.push(() => kiosk() ? '' : `<section class="maintenance-panel tm-export"><h3>🕊 ${esc(T('Transmettre ma généalogie'))}</h3>
         <p>${esc(T('Un assistant pas à pas : qui reprendra tes recherches, un paquet qui durera (GEDCOM, photos, livre en PDF/A, LISEZ-MOI), une lettre, l’idée d’un dépôt.'))}</p>
         <div class="page-actions"><button type="button" class="button secondary" data-tm-open>🕊 ${esc(T('Ouvrir l’assistant'))}</button><button type="button" class="button secondary" data-tm-usb-open>💾 ${esc(T('Préparer une clé USB'))}</button></div></section>`);

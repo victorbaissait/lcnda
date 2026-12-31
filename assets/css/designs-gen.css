@@ -12195,6 +12195,7 @@
 :root[data-lc-density] .vd-acts{gap:calc(9px * var(--lc-sp))}
 :root[data-lc-density] .vd-doubt{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .vd-note{gap:calc(9px * var(--lc-sp))}
+:root[data-lc-density] .ael-table td,:root[data-lc-density] .ael-table th{padding-inline:calc(8px * var(--lc-sp))}
 /* pistes-branches-celebres.css */
 :root .pst-job:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pst-float{gap:calc(2px * var(--lc-sp))}
@@ -13120,6 +13121,9 @@
 :root[data-lc-density] .ld-saved{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ld-saved-it button{padding:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ld-saved-x{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp)) !important}
+@media (min-width: 761px) and (max-width: 1240px){
+  :root[data-lc-density] .ld-table-wrap .data-table :is(th, td){padding-inline:calc(8px * var(--lc-sp))}
+}
 :root[data-lc-density] .ld-table .ld-links a{padding:0 calc(3px * var(--lc-sp))}
 :root[data-lc-density] .ld-more-host{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ld-install{gap:calc(10px * var(--lc-sp))}
@@ -17263,6 +17267,7 @@
 :root .tm-depot:has(input:checked):is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .tm-usb-steps{padding-left:calc(20px * var(--lc-sp))}
 :root[data-lc-density] .tm-usb-steps{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .tm-usb .page-actions{margin-top:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .jp-row{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .jp-f{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .jp-quick{gap:calc(6px * var(--lc-sp))}

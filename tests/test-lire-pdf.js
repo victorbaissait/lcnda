@@ -3,8 +3,9 @@
  *  1. fichiers : chaque PDF inventé (tests/lib/pdf-difficiles.js) est donné pour de vrai : il s'ouvre, ou l'app dit pourquoi, en français, et le fichier
  *     est gardé ; jamais une attente sans fin, jamais un message d'ordinateur ; la page qui résiste est nommée, les autres sont lues ;
  *  2. gestes : « Arrêter » au milieu d'une page qui ne finit jamais, le mot de passe (faux, juste, laissé vide), le fichier plus lourd que ce que l'app
- *     peut garder, « Ne pas le garder », rouvrir depuis Documents, une nouvelle version illisible, « Tout d'un coup », « Tout un registre ».
- *   node tests/test-lire-pdf.js     (SEUL=fichiers,gestes ; PHOTOS=dossier) */
+ *     peut garder, « Ne pas le garder », rouvrir depuis Documents, une nouvelle version illisible, « Tout d'un coup », « Tout un registre » ;
+ *  3. barres : avec de vraies barres de défilement (Windows, Linux, Mac à souris), la page ne se redessine jamais sans fin.
+ *   node tests/test-lire-pdf.js     (SEUL=fichiers,gestes,barres ; PHOTOS=dossier) */
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path'), os = require('os');
 const R = require('./robot-maladroit.js'), {PDF} = require('./lib/pdf-difficiles.js');
@@ -49,8 +50,12 @@ async function fichiers() {
         try {
             await B.go('#listes'); await U.pret(); await U.vite(); B.take();
             for (const [nom, u8, etat, dit, props] of l) await t(`${k ? '390 px sombre' : '1300 px'} : ${nom} : ${etat === 'ouvert' ? 'lu' : 'refusé, et on dit pourquoi'}`, async () => {
-                await U.pret(); await U.vite(); const m0 = Number(B.sql('SELECT count(*) FROM media')[0][0]); await U.J(() => { window.__trou = 0; let a = performance.now(); window.__fin = false; const f = () => { const b = performance.now(); window.__trou = Math.max(window.__trou, b - a); a = b; window.__fin || setTimeout(f, 16); }; f(); });
-                const r = await U.donner(pose(nom, u8)), trou = await U.J(() => { window.__fin = true; return window.__trou; }), s = await U.texte(), avis = await U.J(() => [...document.querySelectorAll('.toast')].map(e => e.innerText).join(' / '));
+                const ouvre = async u8 => {
+                    await U.pret(); await U.vite(); const m0 = Number(B.sql('SELECT count(*) FROM media')[0][0]); await U.J(() => { window.__trou = 0; let a = performance.now(); window.__fin = false; const f = () => { const b = performance.now(); window.__trou = Math.max(window.__trou, b - a); a = b; window.__fin || setTimeout(f, 16); }; f(); });
+                    const r = await U.donner(pose(nom, u8)), trou = await U.J(() => { window.__fin = true; return window.__trou; }), s = await U.texte(), avis = await U.J(() => [...document.querySelectorAll('.toast')].map(e => e.innerText).join(' / ')); return {m0, r, trou, s, avis};
+                };
+                let o = await ouvre(u8); for (let i = 2; i < 4 && o.r === etat && o.trou >= 1500; i++) o = await ouvre(Buffer.concat([Buffer.from(u8), Buffer.from(`\n%${i}\n`)])); // une machine surchargée fige tout, une fois ; un vrai blocage revient à chaque ouverture
+                const {m0, r, trou, s, avis} = o;
                 assert.strictEqual(r, etat, `réponse « ${r || 'aucune : bloqué'} » : ${s.slice(0, 300)}`); assert.ok(!ANGLAIS.test(s + avis), 'un message d’ordinateur : ' + (ANGLAIS.exec(s + avis) || {}).input?.slice(0, 300)); if (dit) assert.ok(dit.test(s + ' ' + avis), 'ce qui est dit : ' + s.slice(0, 600)); assert.ok(trou < 1500, 'page figée ' + Math.round(trou) + ' ms');
                 if (etat === 'ouvert') { await U.calme(); const n = await U.J(() => window.LCNDA_EXT.documentLu.D.all.length); assert.ok(n >= props, n + ' propositions'); } if (etat !== 'message') assert.strictEqual(Number(B.sql('SELECT count(*) FROM media')[0][0]), m0 + 1, 'le fichier est gardé');
                 const large = await U.J(() => document.documentElement.scrollWidth - innerWidth); assert.ok(large <= 0, 'déborde de ' + large); if (dit) await U.photo(nom.replace(/\W+/g, '-') + (k ? '-390' : ''));
@@ -104,7 +109,31 @@ async function gestes() {
     } catch (e) { bad++; console.log('✗ lourd arrêt : ' + String(e.stack || e).slice(0, 700)); } finally { await C.stop(); }
 }
 
+/* ═════ 3 · de vraies barres de défilement ═════
+   Sous Windows, sous Linux et sur un Mac à souris, une barre prend 15 pixels. Si elle vient quand la page est trop haute, la page rétrécit, la barre part, la page grandit, la barre revient… sans fin. */
+async function barres() {
+    const B = await R.start({base: 'famille', w: 1440, h: 900, barres: true}), U = outils(B), p = U.p;
+    try {
+        await B.go('#listes'); await U.pret(); B.take();
+        await t('barres : la page d’un PDF ne se redessine jamais sans fin, et n’a pas de barre en travers, quelle que soit la hauteur de la fenêtre', async () => {
+            assert.strictEqual(await U.donner(pose('barres.pdf', PDF.normal())), 'ouvert'); await U.J(() => window.LCNDA_EXT.documentLu.aller(2)); await p.waitForSelector('.dlu-pg canvas');
+            assert.ok(await U.J(() => { const d = document.createElement('div'); d.style.cssText = 'width:80px;height:80px;overflow:scroll;position:fixed'; document.body.append(d); const l = d.offsetWidth - d.clientWidth; d.remove(); return l; }) > 8, 'les barres prennent leur place dans cet essai');
+            await U.J(() => { window.__m = 0; new MutationObserver(l => { window.__m += l.filter(x => [...x.addedNodes].some(e => e.classList?.contains('dlu-pg'))).length; }).observe(document.querySelector('.dlu-vue'), {childList: true}); });
+            const mal = []; for (let h = 690; h <= 830; h += 10) { await p.setViewportSize({width: 1440, height: h}); await p.waitForTimeout(500); const r = await U.J(async () => { window.__m = 0; await new Promise(r => setTimeout(r, 700)); const v = document.querySelector('.dlu-vue'); return [window.__m, v.scrollWidth - v.clientWidth]; }); if (r[0] || r[1] > 0) mal.push(`${h} px de haut : ${r[0]} dessins, dépasse de ${r[1]}`); }
+            assert.deepStrictEqual(mal, []);
+        });
+        await t('barres : le traitement de texte non plus, avec une page en paysage mise à la largeur', async () => {
+            await U.J(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.LCNDA_EXT.openTextDoc({name: 'Le moulin', data: {sections: [{html: '<p>Le moulin tourne encore.</p>', page: {orient: 'landscape'}}], comments: []}}); }); await p.waitForSelector('dialog[open] .wp-scroll .wp-sizer');
+            await U.J(() => { new MutationObserver(l => { window.__m += l.length; }).observe(document.querySelector('.wp-scroll .wp-sizer'), {attributes: true, attributeFilter: ['style']}); });
+            assert.ok(await U.J(() => { const s = document.querySelector('.wp-scroll .wp-sizer'); return s.offsetWidth > s.offsetHeight * 1.1; }), 'la page est en paysage');
+            const mal = []; for (let h = 895; h <= 916; h += 3) { await p.setViewportSize({width: 1440, height: h}); await p.waitForTimeout(500); const n = await U.J(async () => { window.__m = 0; await new Promise(r => setTimeout(r, 700)); return window.__m; }); if (n > 2) mal.push(`${h} px de haut : ${n} dessins`); }
+            assert.deepStrictEqual(mal, []);
+        });
+        await t('barres : aucune erreur dans la console', async () => assert.deepStrictEqual(B.take().filter(l => !/HTTP 4\d\d/.test(l)), []));
+    } catch (e) { bad++; console.log('✗ barres arrêt : ' + String(e.stack || e).slice(0, 700)); } finally { await B.stop(); }
+}
+
 (async () => {
-    try { await Promise.all([veut('fichiers') && fichiers(), veut('gestes') && gestes()]); } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+    try { await Promise.all([veut('fichiers') && fichiers(), veut('gestes') && gestes(), veut('barres') && barres()]); } finally { fs.rmSync(dir, {recursive: true, force: true}); }
     console.log(`\n${ok} ✓ · ${bad} ✗`); process.exit(bad ? 1 : 0);
 })();

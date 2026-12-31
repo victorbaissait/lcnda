@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Athugasemd sem tengist engum í skr�
 À propos de son nom ¦ Um nafnið
 À propos de son numéro ¦ Um númerið
 Personne racine ¦ Rótarpersóna
+Achat, vente, bail ¦ Kaup, sala, leiga
+École, apprentissage ¦ Skóli, iðnnám
+Distinction ¦ Viðurkenning
+Construction, incendie ¦ Bygging, eldsvoði
+Déjà lu, à relire ¦ Þegar lesið, þarf að lesa aftur
+À ne pas confondre ¦ Ekki rugla saman
+Ménages recensés ¦ Heimili í manntali
+Noms à essayer ¦ Nöfn til að prófa
+Autres tableaux ¦ Aðrar töflur
+complété ¦ bætt við
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Þessi skrá er tóm að innan: niðurhalið kláraðist ekki. Sæktu hana aftur.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Þessi skrá heitir eins og PDF, en er vefsíða: vefurinn sendi líklega eitthvað annað en skjalið. Sæktu hana aftur.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Þessi skrá heitir eins og PDF, en er mynd. Farðu fyrst í uppskrift og komdu svo aftur með textann.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Þessi skrá heitir eins og PDF, en er Word- eða LibreOffice-skrá eða þjöppuð mappa. Gefðu henni aftur sitt rétta nafn.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Þetta PDF-skjal er varið með lykilorði. Án þess getur forritið ekki lesið það sem í því stendur.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Þetta PDF-skjal er of lengi að opnast. Vistaðu það aftur úr PDF-lesaranum þínum og settu það svo inn aftur.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Ég get ekki opnað þessa skrá. Ef hún er í skýi (iCloud, Drive…), opnaðu hana einu sinni í tölvunni þinni og settu hana svo inn aftur.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Þessi skrá er of stór til að lesa hana í einu lagi hér. Skiptu henni í nokkra hluta.
+UN DOCUMENT ¦ SKJAL
+Ce PDF demande un mot de passe ¦ Þetta PDF-skjal biður um lykilorð
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Lykilorðið opnar skrána hér og nú. Forritið geymir það ekki og spyr þig aftur um það næst.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ Síða {n} streitist á móti. Ég gef henni aðeins meiri tíma og held svo áfram…
+Une note sur sa fiche ¦ Minnispunktur á spjaldinu
+Un repère d’histoire ¦ Sögulegur áfangi
+Dans ta famille ¦ Í fjölskyldunni þinni
+Recensements, un ménage ¦ Manntöl, eitt heimili
+Une liste de noms à essayer ¦ Listi yfir nöfn til að prófa
+Le tableau, tel quel ¦ Taflan, eins og hún er
+Qui est qui ¦ Hver er hver
+Fouiller dans le document ¦ Leita í skjalinu
+En grand ¦ Í fullri stærð
+Montrer ou cacher les chapitres ¦ Sýna eða fela kaflana
+Chapitre ¦ Kafli
+Suite : qui est qui ¦ Næst: hver er hver
+lu ailleurs dans le document : {p}. À vérifier. ¦ lesið annars staðar í skjalinu: {p}. Þarf að athuga.
+Raccourci clavier : {k} ¦ Flýtilykill: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Svarið bætir einhverju við: lestu það áður en þú raðar.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Þetta svar er hvorki „fannst“ né „ekkert“: þú ræður.
+Même date, autre lieu sur sa fiche : ¦ Sama dagsetning, annar staður á spjaldinu:
+Que faire de ce tableau ? ¦ Hvað á að gera við þessa töflu?
+Garder comme c’était ¦ Halda því eins og það var
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Raða sögulegum áföngum á tímalínu athugunarinnar: {n}
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Ekki er hægt að teikna þessa síðu hér: hér er texti hennar.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Ekki er hægt að teikna þessa síðu hér og ekki tókst að lesa texta hennar.
+Repères d’histoire ¦ Sögulegir áfangar
+Tableaux gardés ¦ Geymdar töflur
+Tous ces mots, dans la même phrase ou la même ligne ¦ Öll þessi orð, í sömu setningu eða sömu línu
+Tous ces mots, dans le même paragraphe ¦ Öll þessi orð, í sömu málsgrein
+les 80 premiers ¦ fyrstu 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Þessi orð eru hvergi saman í skjalinu. Eitt í einu:
+Aucun de ces mots n’est dans le document. ¦ Ekkert þessara orða er í skjalinu.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ Í „Athuga“: ⏎ bætir við, → sleppir, ← fer til baka, Z afturkallar.
+« Tout sur… » : cases cochées au départ ¦ „Allt um…“: reitir sem hakað er við í upphafi
+Ce que ton document donne pour sûr ¦ Það sem skjalið þitt segir öruggt
+Ce qui est sûr, et ce qui est « probable » ¦ Það sem er öruggt, og það sem er „líklegt“
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ „Staðfest“, eða án nokkurs fyrirvara. Aldrei er hakað við tilgátu fyrir fram.
+Une phrase datée qui ne nomme personne ¦ Dagsett setning sem nefnir engan
+Un repère d’histoire, dans l’enquête ¦ Sögulegur áfangi, í athuguninni
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Áfangi fer á tímalínu athugunarinnar, ekki á neitt spjald.
+Toi, les auteurs, les rois et les reines ¦ Þú, höfundarnir, konungarnir og drottningarnar
+Mis à part, avec un bouton pour les revoir ¦ Sett til hliðar, með hnappi til að sjá þau aftur
+Proposés comme les autres ¦ Í tillögum eins og aðrir
+Tu les retrouves dans « Qui est qui ». ¦ Þú finnur þau í „Hver er hver“.
+Non, nouvelle fiche ¦ Nei, nýtt spjald
+Autre réponse ¦ Annað svar
+En fait, c’est {n} ¦ Í raun er þetta {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Halda staðnum á spjaldinu mínu og skrá „{d}“ sem nánari upplýsingar
+À ne pas confondre : {n} ¦ Ekki rugla saman: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Sögulegur áfangi fer á tímalínu athugunar: veldu athugunina fyrst.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Nöfn til að prófa fara í athugun: veldu athugunina fyrst.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Tafla sem er geymd eins og hún er fer í athugun: veldu athugunina fyrst.
+Qui y est nommé ¦ Hver eru nefnd þar
+Frère ou sœur de {n} ¦ Systkini {n}
+LES GENS CITÉS ¦ NEFNDIR EINSTAKLINGAR
+Le début : par où commencer ¦ Upphafið: hvar á að byrja
+Voir l’enquête ¦ Skoða athugunina
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Nokkrir einstaklingar í þessu skjali bera þetta nafn: segðu hver þeirra það er.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Þessi setning nefnir ekki viðkomandi. Fyrirsögnin fyrir ofan segir „{t}“.
+Personne de ta famille n’est nommé dans cette phrase. ¦ Enginn úr fjölskyldu þinni er nefndur í þessari setningu.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Þessi setning segir ekki skýrt um hvern er að ræða.
+Personne de ma famille ¦ Enginn úr minni fjölskyldu
+dans l’enquête, comme document ¦ í athugunina, sem skjal
+dans la frise de l’enquête, sur aucune fiche ¦ á tímalínu athugunarinnar, ekki á neitt spjald
+sur sa fiche ¦ á spjaldið
+De qui parle-t-elle ? ¦ Um hvern er hún?
+sur une autre fiche ¦ á annað spjald
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Sama svar fyrir aðrar línur þessarar töflu: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Sama svar fyrir aðrar setningar þessa hluta: {n}
+À ne pas confondre. ¦ Ekki rugla saman.
+Le document dit que « {a} » n’est pas {b}. ¦ Skjalið segir að „{a}“ sé ekki {b}.
+Le document signale un homonyme : « {a} ». ¦ Skjalið bendir á nafna: „{a}“.
+C’est écrit ici : {p}. ¦ Það stendur hér: {p}.
+{t} : à cocher un par un ¦ {t}: haka þarf við eitt í einu
+{t}, ligne {n} ¦ {t}, lína {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ þegar á spjaldinu: aðeins heimildinni er bætt við
+Ranger comme repère ¦ Skrá sem áfanga
+Ajouter ce qui est coché ¦ Bæta við því sem hakað er við
+C’est juste, chez {n} ¦ Rétt, á spjaldi {n}
+Qui y est nommé : ¦ Þar eru nefnd:
+On en parle aussi : ¦ Einnig nefnd:
+Même réponse gardée pour les autres lignes : {n} ¦ Sama svar geymt fyrir aðrar línur: {n}
+Rangés dans la frise de l’enquête : {n} ¦ Sett á tímalínu athugunarinnar: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ „{n}“: segðu hvort þú átt nú þegar spjald um viðkomandi.
+Dis d’abord de qui parle cette phrase. ¦ Segðu fyrst um hvern þessi setning er.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Aðeins það sem er nýtt eða bætt hefur verið við frá því í útgáfu {v}.
+nouveau, version {v} ¦ nýtt, útgáfa {v}
+complété, version {v} ¦ bætt við, útgáfa {v}
+Ensuite : {t} ¦ Næst: {t}
+Revenir à ce qui reste à voir ¦ Fara aftur í það sem á eftir að skoða
+« {t} » : tout est vu. ¦ „{t}“: allt hefur verið skoðað.
+Cette liste est vue. ¦ Búið er að skoða þennan lista.
+Passées, encore à voir : {n}. ¦ Sleppt, á eftir að skoða: {n}.
+Chapitre suivant : {t} ¦ Næsti kafli: {t}
+Revoir celles que tu as passées ¦ Skoða aftur það sem þú slepptir
+L’essentiel : {n} à vérifier ¦ Aðalatriðin: {n} sem á eftir að athuga
+les faits, la chronologie et les actes ¦ staðreyndirnar, tímaröðin og skjölin
+les chapitres les plus riches ¦ efnismestu kaflarnir
+Les annexes : {n} à vérifier ¦ Viðaukarnir: {n} sem á eftir að athuga
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ aðallega listar, sem eru opnaðir í heilu lagi í „Heil skrá“
+Tout le document : {n} à vérifier ¦ Allt skjalið: {n} sem á eftir að athuga
+dans son ordre ¦ í sinni eigin röð
+L’essentiel d’abord ¦ Aðalatriðin fyrst
+Les annexes ¦ Viðaukarnir
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Talan til hægri sýnir hvað á eftir að skoða í hverjum kafla.
+Tu peux aussi ouvrir un chapitre directement. ¦ Þú getur líka opnað kafla beint.
+Comment l’app lit ce document ¦ Hvernig forritið les þetta skjal
+Lire les titres ¦ Lesa fyrirsagnirnar
+Dans le sommaire du PDF ¦ Úr efnisyfirliti PDF-skjalsins
+À la taille des lettres ¦ Af stærð stafanna
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Efnisyfirlitið er öruggara. Ef það vantar skoðar forritið stærð stafanna.
+Pages en deux colonnes ¦ Síður í tveimur dálkum
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Við hlið síðunnar breytir „▥“ þessu aðeins fyrir þá síðu.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Aðeins það sem er nýtt eða bætt hefur verið við frá því í útgáfu {v}
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Fer beint í það nýja; hitt bíður, ekkert glatast.
+Ordre de la liste ¦ Röð listans
+Comme dans le document ¦ Eins og í skjalinu
+Sorte par sorte ¦ Tegund fyrir tegund
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ Í röð skjalsins helst síðan sú sama frá einni línu til annarrar.
+Chapitres à laisser de côté ¦ Kaflar sem á að leggja til hliðar
+Je relis le document… ¦ Ég les skjalið aftur…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Þessi síða er lesin í dálkum: {n}. Smelltu til að breyta.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Þessi síða er lesin í heilu lagi. Smelltu til að breyta.
+Une seule colonne ¦ Aðeins einn dálkur
+Quatre colonnes ¦ Fjórir dálkar
+Page relue : {n} ¦ Síða lesin aftur: {n}
+Enfant de {n} ¦ Barn {n}
+Père ou mère de {n} ¦ Faðir eða móðir {n}
+Époux ou épouse de {n} ¦ Maki {n}
+Son lien ¦ Tengsl við fjölskylduna
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Fannst á spjaldi {n}, með sama fornafni: athugaðu hvort þetta er örugglega rétta manneskjan.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Ekki skrifað á þessum stað í skjalinu: þetta er nafn fjölskyldunnar, þarf að athuga.
+Pas écrit à cet endroit du document. ¦ Ekki skrifað á þessum stað í skjalinu.
+Est-ce l’une de ces fiches ? ¦ Er þetta eitt af þessum spjöldum?
+Juste noter son nom ¦ Skrá aðeins nafnið
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Ættarnafnið er ekki skrifað hér: athugaðu það.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Ættarnafnið er ekki skrifað hér: bættu því við ef þú veist það.
+Ce que le document en dit ¦ Það sem skjalið segir um viðkomandi
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ Það sem er merkt 📝 fer í minnispunkta möppunnar, hitt á spjaldið.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Spjaldið er þegar til: líttu á tillöguna og bættu svo við.
+Qui y vit : dis qui a déjà sa fiche ¦ Þau sem búa þar: segðu hver eiga þegar spjald
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Veldu spjald að minnsta kosti eins einstaklings: heimilið er skráð á það.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Spjald með þessu nafni er þegar til: veldu það ef þetta er sama manneskjan.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Segðu fyrst hver á þessu heimili eiga þegar spjald.
+Les noms à garder ¦ Nöfn til að geyma
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Þau mynda töflu í athuguninni: þar hakar þú við þau sem þú hefur prófað.
+Coche au moins un nom. ¦ Hakaðu við að minnsta kosti eitt nafn.
+Cette case est déjà cochée dans le document. ¦ Þegar er hakað við þennan reit í skjalinu.
+Réunir les passages de la même cote ¦ Sameina textakafla með sama safnmarki
+La même cote, ailleurs dans le document : ¦ Sama safnmark, annars staðar í skjalinu:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Ein lína fyrir þá alla: þeir fara saman.
+Séparées : chaque passage a sa carte. ¦ Aðskilin: hver textakafli fær sína tillögu.
+Réunies : une seule carte pour cette cote. ¦ Sameinuð: ein tillaga fyrir þetta safnmark.
+Tout mettre dans une enquête ({n}) ¦ Setja allt í athugun ({n})
+Dans l’enquête ({n}) ¦ Í athugunina ({n})
+dans l’ordre du document ¦ í röð skjalsins
+{n} faites sur {t} ¦ Lokið: {n} af {t}
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Hver lína fer þangað með síðunni sinni. ↶ tekur allt til baka.
+Dans l’enquête : {n} ¦ Í athuguninni: {n}
+{n} sous ses titres ¦ {n} undir fyrirsögnum sínum
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Skjalið gefur upp línufjöldann: {n} af {t} stemma nákvæmlega. Skoðaðu hitt.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Skjalið gefur upp línufjöldann: {n} af {t} stemma nákvæmlega.
+annoncé : {n} ¦ uppgefið: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Geyma töflurnar eins og þær eru í athuguninni: {n}
+Tableaux gardés dans l’enquête : {n} ¦ Töflur geymdar í athuguninni: {n}
+Aussi écrit dans ce document ¦ Einnig ritað svona í þessu skjali
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Geymt á spjaldinu, með öðrum ritháttum nafnsins.
+Où va {n} ¦ Hvert {n} fer
+Dossier « {n} » ¦ Mappa „{n}“
+Une fiche qui existe déjà… ¦ Spjald sem er þegar til…
+Ne pas garder ¦ Ekki geyma
+Détacher ce nom ¦ Losa þetta nafn frá
+Remettre ce nom ¦ Setja þetta nafn aftur inn
+C’est aussi lui ou elle : réunir ¦ Sama manneskjan: sameina
+Époux ou épouse ¦ Maki
+Sa fiche porte le même nom. ¦ Spjaldið ber sama nafn.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Spjaldið, með sama fornafni: athugaðu hvort þetta er örugglega rétta manneskjan.
+Pas encore dans ta base. ¦ Ekki enn í gagnagrunninum þínum.
+Ton document écrit : « {t} » ¦ Í skjalinu þínu stendur: „{t}“
+Écrit dans ton document : ¦ Skrifað í skjalið þitt:
+Ton document en parle au même endroit : « {t} » ¦ Skjalið þitt nefnir viðkomandi á sama stað: „{t}“
+Ton document ne dit pas si c’est la même personne. ¦ Skjalið þitt segir ekki hvort þetta er sama manneskjan.
+Tu as dit que c’est {n}. ¦ Þú sagðir að þetta væri {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Skjalið þitt segir að þetta sé einhver annar.
+Attention, un homonyme : « {t} » ¦ Varúð, nafni: „{t}“
+Ce n’est pas {n} ¦ Þetta er ekki {n}
+C’est la même personne ¦ Þetta er sama manneskjan
+Je ne sais pas encore ¦ Ég veit það ekki enn
+La même personne ¦ Sama manneskjan
+Deux personnes différentes ¦ Tvær ólíkar manneskjur
+l’auteur du document ¦ höfundur skjalsins
+roi ou reine ¦ konungur eða drottning
+auteur d’un livre ¦ höfundur bókar
+mis à part par toi ¦ sett til hliðar af þér
+Aucun nom. ¦ Ekkert nafn.
+des auteurs ¦ höfundar
+des rois et des reines ¦ konungar og drottningar
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Tengdu fyrst {n} við rétt spjald: forritið finnur fjölskylduna sjálft.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Segðu einu sinni hver er hver: forritið man það fyrir allt skjalið. Nafn með punktalínu líkist einstaklingnum: smelltu á það ef þetta er örugglega rétta manneskjan.
+La famille de {n} ¦ Fjölskylda {n}
+reliée à tes fiches ¦ tengd við spjöldin þín
+Une seule personne, plusieurs façons d’écrire son nom ¦ Ein manneskja, nokkrir rithættir nafns
+c’est ton document qui le dit ¦ það er skjalið þitt sem segir það
+Se ressemblent : à toi de dire ¦ Nöfnin eru lík: þú ræður
+l’app ne les réunit pas seule ¦ forritið sameinar þau ekki sjálft
+jamais proposé sur la fiche de {n} ¦ aldrei lagt til á spjaldi {n}
+Mis à part : {n} ¦ Sett til hliðar: {n}
+Le remettre avec les autres ¦ Setja aftur með hinum
+Le mettre à part ¦ Setja til hliðar
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Þau koma ekki fram í tillögunum. Einn smellur setur viðkomandi aftur með hinum.
+Les autres personnes citées : {n} ¦ Aðrir nefndir einstaklingar: {n}
+C’est bon, je vérifie ¦ Gott, ég fer að athuga
+Passer cette étape ¦ Sleppa þessu skrefi
+Tu peux revenir changer un nom à tout moment. ¦ Þú getur komið aftur og breytt nafni hvenær sem er.
+QUI EST QUI ¦ HVER ER HVER
+Réunir « {n} » avec un autre nom ¦ Sameina „{n}“ við annað nafn
+Choisis le nom, dans ce document, qui est la même personne. ¦ Veldu nafnið í þessu skjali sem á við sömu manneskju.
+Réunis : {a} et {b} ¦ Sameinuð: {a} og {b}
+Tout sur {n} ¦ Allt um {n}
+Réunir avec un autre nom… ¦ Sameina við annað nafn…
+L’appeler « {n} » ¦ Kalla viðkomandi „{n}“
+Voir dans le document ¦ Skoða í skjalinu
+Plusieurs façons d’écrire leur nom ¦ Nokkrir rithættir nafna þeirra
+Les autres personnes citées ¦ Aðrir nefndir einstaklingar
+Tout sur quelqu’un… ¦ Allt um einhvern…
+Pareil : la source ¦ Eins: bætir heimildinni við
+Complète : le détail ¦ Fyllir út: nánari upplýsingar
+Même date, autre lieu ¦ Sama dagsetning, annar staður
+Complète : {l} ¦ Fyllir út: {l}
+Hypothèse de l’enquête ¦ Tilgáta athugunarinnar
+Question de l’enquête ¦ Spurning athugunarinnar
+Ajoute {n} ¦ Bætir við: {n}
+Sans celles de l’homonyme ¦ Án þeirra sem tilheyra nafnanum
+Façons d’écrire son nom ¦ Rithættir nafnsins
+{n}, de « {a} » à « {b} » ¦ {n}, frá „{a}“ til „{b}“
+Dis d’abord où va cette personne ¦ Segðu fyrst hvert þessi einstaklingur fer
+Note de son dossier ¦ Minnispunktur í möppunni
+Ouvrir sa carte ¦ Opna tillöguna
+Dans ton document ¦ Í skjalinu þínu
+Page et preuve ¦ Síða og sönnun
+Ce que l’app ferait ¦ Það sem forritið myndi gera
+À lire avant d’ajouter ¦ Lesa áður en bætt er við
+Déjà ajouté ¦ Þegar bætt við
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Tengdu fyrst {n} við rétt spjald: þá sérðu hvað stendur þar nú þegar.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Smelltu á síðu til að lesa setninguna. Hakaðu við það sem þú vilt halda og bættu öllu við í einu.
+Ses enfants ({n}) ¦ Börnin ({n})
+Tout cocher ou décocher ¦ Haka við allt eða taka hak af öllu
+Rien à ajouter ici. ¦ Engu þarf að bæta við hér.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Þegar eins á spjaldinu, falið: {n}.
+Je lis sa fiche… ¦ Ég les spjaldið…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Bæta við línum sem hakað er við: {n}
+✓ Ajouter la ligne cochée ¦ ✓ Bæta við línunni sem hakað er við
+Rien n’est coché ¦ Ekki er hakað við neitt
+Vérifier le reste, passage par passage ¦ Athuga afganginn, einn textakafla í einu
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ {n}: skjalið þitt segir ekki um hvern er rætt. Þú finnur þær í „Athuga“.
+Cases cochées au départ ¦ Reitir sem hakað er við í upphafi
+Ce qui est déjà pareil ¦ Það sem er þegar eins
+Montré, en gris ¦ Sýnt í gráu
+Par sujet, dans l’ordre d’une vie ¦ Eftir efni, í tímaröð ævinnar
+Dans l’ordre des pages ¦ Í röð eftir síðum
+{n} lignes ajoutées, avec leur page. ¦ Línum bætt við með síðunum sínum: {n}.
+Une ligne ajoutée, avec sa page. ¦ Einni línu bætt við, með síðunni sinni.
+Revenir au tableau « Tout sur… » ¦ Aftur í töfluna „Allt um…“
+À revoir : le document a changé ¦ Skoða aftur: skjalið hefur breyst
+dans des passages étiquetés ¦ í merktum textaköflum
+dans le reste des chapitres ¦ í öðrum hlutum kaflanna
+dans les annexes ¦ í viðaukunum
+Personnes nouvelles ¦ Nýir einstaklingar
+Depuis la version {v} : ¦ Frá því í útgáfu {v}:
+Depuis la version d’avant : ¦ Frá því í fyrri útgáfu:
+Dans la version {v} : ¦ Í útgáfu {v}:
+Dans la version d’avant : ¦ Í fyrri útgáfu:
+Version {v} ¦ Útgáfa {v}
+Ancienne version ¦ Gömul útgáfa
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Þú hafðir tekið þetta og skjalið hefur breyst. Ekkert hreyfist án þín: uppfærðu eða haltu því sem þú áttir.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Skjalið þitt skrifar sjálft „nýtt“ eða „bætt við“ við hliðina á þessum fyrirsögnum: {l}. Það er það sem forritið sýnir fyrst.
+Ce que la version d’avant ne disait pas. ¦ Það sem fyrri útgáfa sagði ekki.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Líka nýtt, en án merkingar: lestu það næst, kafla fyrir kafla.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Nýtt, í viðaukunum. Langur listi opnast í heilu lagi í „Heil skrá“.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Fyrri útgáfa nefndi þau ekki. Þú finnur þau líka í „Hver er hver“.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Forritið sýnir fyrir og eftir. Það parar tvær línur eftir safnmarki, dagsetningu og orðum.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Þú hefur þegar tekið úr þessu: {n}. Ekkert hreyfist án þín.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Þetta er ekki lengur í skjalinu. Það sem þú hafðir tekið úr því er áfram í forritinu, með athugasemdinni „er ekki lengur í útgáfu {v}“.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Þetta er ekki lengur í skjalinu. Það sem þú hafðir tekið úr því er áfram í forritinu og það er tekið fram.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Þessi skrá líkist ekki „{t}“: næstum ekkert í henni er eins. Athugaðu hvort þetta er örugglega ný útgáfa af þessu skjali.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Þessi skrá er útgáfa {a}, eldri en útgáfa {b} sem þú fylgir nú þegar.
+ce que tu avais déjà pris ne bouge pas ¦ það sem þú hafðir þegar tekið hreyfist ekki
+Rien n’a changé dans ce que l’app te propose. ¦ Ekkert hefur breyst í því sem forritið leggur til.
+n’ont pas changé ¦ hafa ekki breyst
+{n} à voir en premier ¦ {n} til að skoða fyrst
+Voir ce qui est nouveau ¦ Skoða það sem er nýtt
+Tout ce qui change ¦ Allt sem breytist
+Je compare les deux versions… ¦ Ég ber útgáfurnar tvær saman…
+Gardé comme c’était : {t} ¦ Haldið eins og það var: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Ljósmyndirnar mínar eru númeraðar eins og á vef skjalasafnsins
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Myndir sem nefndar eru á eftir safnmarki, filmu eða skrá eru taldar sem ljósmyndirnar þínar.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ Myndir sem nefndar eru á eftir safnmarki, filmu eða skrá fylgja áfram sínu skjali ({n}): þetta eru ekki ljósmyndirnar þínar.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} mynd sem nefnd er á eftir safnmarki, filmu eða skrá fylgir áfram sínu skjali: þetta er ekki ljósmyndin þín.
+Ce PDF ne contient aucune page. ¦ Þetta PDF-skjal inniheldur enga síðu.
+Le fichier n’a pas pu être gardé : {e} ¦ Ekki tókst að geyma skrána: {e}
+Le fichier est gardé dans Documents. ¦ Skráin er geymd í Skjöl.
+Ne pas le garder ¦ Ekki geyma hana
+Le fichier n’est plus dans l’app. ¦ Skráin er ekki lengur í forritinu.
+Je garde le fichier… ¦ Ég geymi skrána…
+Ce document n’a pas pu être lu ¦ Ekki tókst að lesa þetta skjal
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Ekki tókst að lesa neina síðu þess: það er líklega skemmt.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ {n}, allt myndir eða auðar síður. Farðu fyrst í uppskrift og komdu svo aftur með textann.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Síðan er mynd eða auð síða. Farðu fyrst í uppskrift og komdu svo aftur með textann.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Lestur stöðvaður. Skráin er geymd í Skjöl.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: lesið sem venjulegur texti. Forritið skildi ekki uppsetninguna, dálkar gætu hafa blandast saman.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: skemmd í skránni, ekki tókst að lesa textann.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: of lengi að lesast, forritið hélt áfram.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: skráin segir ekki hvaða stafir eru teiknaðir, textinn er merkingarlaus. Farðu í uppskrift.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: ekki tókst að flokka einn textakafla. Hann er enn læsilegur á síðunni, en engin tillaga er gerð úr honum.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: flokkunin stöðvaðist hér og tillögur vantar. Allur textinn er enn læsilegur: leitaðu að orði, eða veldu textakafla og taktu hann handvirkt.
+Ce PDF est un ancien formulaire ¦ Þetta PDF-skjal er gamalt eyðublað
+Des pages ont résisté : les autres sont lues normalement ¦ Sumar síður streittust á móti: hinar eru lesnar eðlilega
+Une page a résisté : les autres sont lues normalement ¦ Ein síða streittist á móti: hinar eru lesnar eðlilega
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Svörin í því sjást aðeins í Adobe Reader. Opnaðu það þar, prentaðu það í PDF og settu svo það afrit inn.
+De qui parle surtout ce document ? ¦ Um hvern er þetta skjal aðallega?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} án texta, auðar eða gerðar úr myndum: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} án texta, auð eða gerð úr mynd: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ Skrár fylgja þessu PDF-skjali, forritið les þær ekki: {l}
+fichiers de données ¦ gagnaskrár
+protégé par un mot de passe : il te sera demandé ¦ varið með lykilorði: spurt verður um það
+photos déjà là ¦ ljósmyndir þegar hér
+la page {n} de ce PDF ne peut pas être dessinée ¦ ekki er hægt að teikna síðu {n} í þessu PDF-skjali
+N’est plus dans la version {v} du document. ¦ Er ekki lengur í útgáfu {v} af skjalinu.
+N’est plus dans la nouvelle version du document. ¦ Er ekki lengur í nýju útgáfunni af skjalinu.
+Source ajoutée : ¦ Heimild bætt við:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Þessi athugun hefur þegar of marga ramma: fjarlægðu einn eða veldu aðra athugun.
+Cette frise est pleine : choisis une autre enquête. ¦ Þessi tímalína er full: veldu aðra athugun.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Ekki tókst að geyma þennan áfanga á tímalínunni.
+Écris ce qui se passe. ¦ Skrifaðu hvað gerist.
+Quand l’envoyer : {x} ¦ Hvenær á að senda það: {x}
+Ce ménage est vide. ¦ Þetta heimili er tómt.
+Recensement de {an} ¦ Manntal {an}
+Nom à essayer ¦ Nafn til að prófa
+Pourquoi, où ¦ Hvers vegna, hvar
+Ce tableau est plein : choisis une autre enquête. ¦ Þessi tafla er full: veldu aðra athugun.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Ekki tókst að geyma þessi nöfn í athuguninni.
+Ce tableau est vide. ¦ Þessi tafla er tóm.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Þessi tafla hefur of marga dálka fyrir athugun (30 í mesta lagi).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Ekki tókst að geyma þessa töflu í athuguninni.
+=façon de l’écrire ¦ ritháttur|rithættir
+=autre phrase ¦ önnur setning|aðrar setningar
+=chose à faire ¦ verkefni|verkefni
+=ligne changée ¦ breytt lína|breyttar línur
+=ligne retirée ¦ fjarlægð lína|fjarlægðar línur
+=profession ¦ starf|störf
+=info ¦ upplýsing|upplýsingar
+=info prise ¦ tekin upplýsing|teknar upplýsingar
+=info déjà prise ¦ þegar tekin upplýsing|þegar teknar upplýsingar
+=info gardée ¦ geymd upplýsing|geymdar upplýsingar
+=personne rangée ¦ flokkaður einstaklingur|flokkaðir einstaklingar
+=phrase retrouvée ¦ fundin setning|fundnar setningar
+=phrase ¦ setning|setningar
+=partie ¦ hluti|hlutar
+=recherche demandée ¦ umbeðin leit|umbeðnar leitir
+=chapitre ¦ kafli|kaflar
+Exporter (GEDCOM, PDF…) ¦ Flytja út (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Ekkert afrit utan þessarar tölvu enn: Stillingar → Flytja út (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Hér: Stillingar → Flytja út (GEDCOM, PDF…) → „Heildarafrit“, varið með lykilorði; afritaðu .zip-skrána á lykilinn.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ uppsetningarvinnustofuna (Listar → 📐 Ættarbækur, eða „Flytja út (GEDCOM, PDF…)“ → Ættarbók)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Mundu eftir afriti utan þessarar tölvu (ytri diskur, USB-lykill, iCloud, Dropbox): Stillingar → Flytja út (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Fornafnið þitt (t.d. Camille)

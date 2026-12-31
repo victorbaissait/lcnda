@@ -1,6 +1,6 @@
 /**
  * 🖊 Relecture d'une branche par un cousin (écran 11 de docs/design/successoral-et-plus.html ; serveur : lib/plus_famille.php).
- *  - Réglages → Export propre → « 📤 Partager avec la famille… » : case « 🖊 Demander une relecture » (heritage-partage.js) ;
+ *  - Réglages → Exporter (GEDCOM, PDF…) → « 📤 Partager avec la famille… » : case « 🖊 Demander une relecture » (heritage-partage.js) ;
  *    la copie (lecture seule) montre alors « ✓ D'accord / ✗ Je pense que c'est faux » et un commentaire sur chaque fait, et le
  *    bouton « ⤓ Renvoyer mes remarques » (family-share-viewer.js) ;
  *  - raccourci : fiche → ⋯ → « 🖊 Faire relire cette branche… » (la même fenêtre, branche déjà choisie) ;

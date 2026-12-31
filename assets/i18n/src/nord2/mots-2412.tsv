@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Poznámka nepripojená k nikomu v s�
 À propos de son nom ¦ O mene ¦ Om navnet
 À propos de son numéro ¦ O čísle ¦ Om nummeret
 Personne racine ¦ Koreňová osoba ¦ Rotperson
+Achat, vente, bail ¦ Kúpa, predaj, prenájom ¦ Kjøp, salg, leie
+École, apprentissage ¦ Škola, vyučenie ¦ Skole, læretid
+Distinction ¦ Vyznamenanie ¦ Utmerkelse
+Construction, incendie ¦ Stavba, požiar ¦ Bygging, brann
+Déjà lu, à relire ¦ Už prečítané, prečítať znova ¦ Allerede lest, skal leses på nytt
+À ne pas confondre ¦ Nezamieňať ¦ Må ikke forveksles
+Ménages recensés ¦ Domácnosti zo sčítania ľudu ¦ Husstander i folketellinger
+Noms à essayer ¦ Mená na vyskúšanie ¦ Navn å prøve
+Autres tableaux ¦ Ďalšie tabuľky ¦ Andre tabeller
+complété ¦ doplnené ¦ supplert
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Tento súbor je vnútri prázdny: sťahovanie sa nedokončilo. Stiahni ho znova. ¦ Denne filen er tom inni: nedlastingen ble ikke fullført. Last den ned på nytt.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Tento súbor sa volá ako PDF, ale je to webová stránka: web zrejme poslal niečo iné než dokument. Stiahni ho znova. ¦ Filnavnet sier PDF, men det er en nettside: nettstedet har nok sendt noe annet enn dokumentet. Last ned filen på nytt.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Tento súbor sa volá ako PDF, ale je to obrázok. Použi prepis a potom sa vráť s textom. ¦ Filnavnet sier PDF, men det er et bilde. Kjør det gjennom transkripsjonen, og kom så tilbake med teksten.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Tento súbor sa volá ako PDF, ale je to súbor Word, LibreOffice alebo komprimovaný priečinok. Vráť mu jeho správny názov. ¦ Filnavnet sier PDF, men det er en Word-fil, en LibreOffice-fil eller en komprimert mappe. Bytt tilbake til filens riktige navn.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Toto PDF je chránené heslom. Bez hesla aplikácia nevie prečítať, čo v ňom je. ¦ Denne PDF-en er beskyttet med et passord. Uten det kan ikke appen lese hva som står i filen.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Toto PDF sa otvára príliš dlho. Ulož ho znova vo svojej čítačke PDF a potom ho sem daj ešte raz. ¦ Det tar for lang tid å åpne denne PDF-en. Lagre den på nytt fra PDF-leseren din, og legg den så inn igjen.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Nedarí sa mi otvoriť tento súbor. Ak je v cloude (iCloud, Drive…), otvor ho raz na svojom počítači a potom ho sem daj znova. ¦ Jeg får ikke åpnet denne filen. Hvis den ligger i skyen (iCloud, Drive…), åpner du den én gang på datamaskinen din og legger den så inn igjen.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Tento súbor je príliš veľký na to, aby sa tu dal prečítať naraz. Rozdeľ ho na niekoľko častí. ¦ Denne filen er for stor til å leses på én gang her. Del den opp i flere deler.
+UN DOCUMENT ¦ DOKUMENT ¦ ET DOKUMENT
+Ce PDF demande un mot de passe ¦ Toto PDF vyžaduje heslo ¦ Denne PDF-en krever et passord
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Heslo otvorí súbor tu a teraz. Aplikácia si heslo neukladá: nabudúce sa naň opýta znova. ¦ Passordet åpner filen her og nå. Appen lagrer det ikke: neste gang blir du spurt igjen.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ Stránka {n} vzdoruje. Dám jej ešte trochu času a potom pôjdem ďalej… ¦ Side {n} stritter imot. Jeg gir den litt mer tid, så går jeg videre…
+Une note sur sa fiche ¦ Poznámka na karte osoby ¦ Et notat på oppføringen
+Un repère d’histoire ¦ Historický míľnik ¦ En historisk milepæl
+Dans ta famille ¦ V tvojej rodine ¦ I familien din
+Recensements, un ménage ¦ Sčítania ľudu, jedna domácnosť ¦ Folketellinger, én husstand
+Une liste de noms à essayer ¦ Zoznam mien na vyskúšanie ¦ En liste med navn å prøve
+Le tableau, tel quel ¦ Tabuľka tak, ako je ¦ Tabellen, som den er
+Qui est qui ¦ Kto je kto ¦ Hvem er hvem
+Fouiller dans le document ¦ Prehľadať dokument ¦ Søk i dokumentet
+En grand ¦ Veľké zobrazenie ¦ Stor visning
+Montrer ou cacher les chapitres ¦ Zobraziť alebo skryť kapitoly ¦ Vis eller skjul kapitlene
+Chapitre ¦ Kapitola ¦ Kapittel
+Suite : qui est qui ¦ Ďalej: kto je kto ¦ Neste: hvem er hvem
+lu ailleurs dans le document : {p}. À vérifier. ¦ prečítané inde v dokumente: {p}. Treba overiť. ¦ lest et annet sted i dokumentet: {p}. Må sjekkes.
+Raccourci clavier : {k} ¦ Klávesová skratka: {k} ¦ Hurtigtast: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Odpoveď niečo pridáva: skôr než ju zaradíš, prečítaj si ju. ¦ Svaret tilføyer noe: les det før du legger det på plass.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Táto odpoveď nie je ani „nájdené“, ani „nič“: rozhodni ty. ¦ Dette svaret er verken «funnet» eller «ingenting»: det er opp til deg.
+Même date, autre lieu sur sa fiche : ¦ Rovnaký dátum, iné miesto na karte osoby: ¦ Samme dato, men oppføringen har et annet sted:
+Que faire de ce tableau ? ¦ Čo s touto tabuľkou? ¦ Hva skal gjøres med denne tabellen?
+Garder comme c’était ¦ Nechať, ako to bolo ¦ Behold det som det var
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Zaradiť historické míľniky ({n}) na časovú os pátrania ¦ Legg de {n} historiske milepælene på tidslinjen i undersøkelsen
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Táto stránka sa tu nedá vykresliť: tu je jej text. ¦ Denne siden kan ikke vises her: du får teksten i stedet.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Táto stránka sa tu nedá vykresliť a jej text sa nepodarilo prečítať. ¦ Denne siden kan ikke vises her, og teksten kunne ikke leses.
+Repères d’histoire ¦ Historické míľniky ¦ Historiske milepæler
+Tableaux gardés ¦ Uložené tabuľky ¦ Lagrede tabeller
+Tous ces mots, dans la même phrase ou la même ligne ¦ Všetky tieto slová v tej istej vete alebo v tom istom riadku ¦ Alle disse ordene i samme setning eller samme linje
+Tous ces mots, dans le même paragraphe ¦ Všetky tieto slová v tom istom odseku ¦ Alle disse ordene i samme avsnitt
+les 80 premiers ¦ prvých 80 ¦ de 80 første
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Tieto slová nie sú v dokumente nikdy spolu. Jedno po druhom: ¦ Disse ordene står aldri sammen i dokumentet. Hvert for seg:
+Aucun de ces mots n’est dans le document. ¦ Žiadne z týchto slov v dokumente nie je. ¦ Ingen av disse ordene står i dokumentet.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ V „Overiť“: ⏎ pridá, → preskočí, ← ide späť, Z zruší. ¦ I «Sjekk»: ⏎ legger til, → hopper over, ← går tilbake, Z angrer.
+« Tout sur… » : cases cochées au départ ¦ „Všetko o…“: políčka zaškrtnuté na začiatku ¦ «Alt om…»: bokser som er krysset av fra starten
+Ce que ton document donne pour sûr ¦ Čo tvoj dokument uvádza ako isté ¦ Det dokumentet ditt oppgir som sikkert
+Ce qui est sûr, et ce qui est « probable » ¦ Čo je isté a čo je „pravdepodobné“ ¦ Det som er sikkert, og det som er «sannsynlig»
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ „Preukázané“ alebo bez akejkoľvek výhrady. Hypotéza nie je nikdy zaškrtnutá vopred. ¦ «Fastslått», eller helt uten forbehold. En hypotese er aldri krysset av på forhånd.
+Une phrase datée qui ne nomme personne ¦ Veta s dátumom, ktorá nikoho nemenuje ¦ En datert setning som ikke nevner noen
+Un repère d’histoire, dans l’enquête ¦ Historický míľnik, v pátraní ¦ En historisk milepæl i undersøkelsen
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Míľnik ide na časovú os pátrania, na žiadnu kartu. ¦ En milepæl legges på tidslinjen i undersøkelsen, ikke på noen oppføring.
+Toi, les auteurs, les rois et les reines ¦ Ty, autori, králi a kráľovné ¦ Deg selv, forfattere, konger og dronninger
+Mis à part, avec un bouton pour les revoir ¦ Bokom, s tlačidlom, ktorým ich znova zobrazíš ¦ Lagt til side, med en knapp for å se dem igjen
+Proposés comme les autres ¦ Navrhovaní ako ostatní ¦ Foreslått som de andre
+Tu les retrouves dans « Qui est qui ». ¦ Nájdeš ich v „Kto je kto“. ¦ Du finner dem i «Hvem er hvem».
+Non, nouvelle fiche ¦ Nie, nová karta ¦ Nei, ny oppføring
+Autre réponse ¦ Iná odpoveď ¦ Et annet svar
+En fait, c’est {n} ¦ V skutočnosti je to {n} ¦ Det er faktisk {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Nechať miesto z mojej karty a „{d}“ zapísať ako podrobnosť ¦ Behold stedet fra oppføringen min, og noter «{d}» som detalj
+À ne pas confondre : {n} ¦ Nezamieňať: {n} ¦ Må ikke forveksles: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Historický míľnik ide na časovú os pátrania: najprv nejaké vyber. ¦ En historisk milepæl legges på tidslinjen i en undersøkelse: velg undersøkelsen først.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Mená na vyskúšanie idú do pátrania: najprv nejaké vyber. ¦ Navn å prøve legges i en undersøkelse: velg undersøkelsen først.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Tabuľka uložená tak, ako je, ide do pátrania: najprv nejaké vyber. ¦ En tabell som lagres uendret, legges i en undersøkelse: velg undersøkelsen først.
+Qui y est nommé ¦ Kto sa tu spomína ¦ Hvem som nevnes her
+Frère ou sœur de {n} ¦ Brat alebo sestra osoby {n} ¦ Bror eller søster til {n}
+LES GENS CITÉS ¦ SPOMENUTÉ OSOBY ¦ NEVNTE PERSONER
+Le début : par où commencer ¦ Začiatok: kde začať ¦ Begynnelsen: hvor du skal starte
+Voir l’enquête ¦ Zobraziť pátranie ¦ Se undersøkelsen
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Toto meno má v dokumente viac osôb: povedz, o ktorú ide. ¦ Flere personer i dette dokumentet har dette navnet: si hvem det er.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Táto veta túto osobu nemenuje. Nadpis nad ňou hovorí „{t}“. ¦ Denne setningen nevner ikke personen ved navn. Overskriften ovenfor sier «{t}».
+Personne de ta famille n’est nommé dans cette phrase. ¦ V tejto vete sa nespomína nikto z tvojej rodiny. ¦ Ingen i familien din er nevnt i denne setningen.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Táto veta nehovorí jasne, o koho ide. ¦ Denne setningen sier ikke tydelig hvem den handler om.
+Personne de ma famille ¦ Nikto z mojej rodiny ¦ Ingen i familien min
+dans l’enquête, comme document ¦ v pátraní, ako dokument ¦ i undersøkelsen, som dokument
+dans la frise de l’enquête, sur aucune fiche ¦ na časovej osi pátrania, na žiadnej karte ¦ på tidslinjen i undersøkelsen, ikke på noen oppføring
+sur sa fiche ¦ na karte osoby ¦ på oppføringen
+De qui parle-t-elle ? ¦ O kom je táto veta? ¦ Hvem handler den om?
+sur une autre fiche ¦ na inej karte ¦ på en annen oppføring
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Rovnaká odpoveď pre ostatné riadky tejto tabuľky: {n} ¦ Samme svar for de andre linjene i denne tabellen: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Rovnaká odpoveď pre ostatné vety tejto časti: {n} ¦ Samme svar for de andre setningene i denne delen: {n}
+À ne pas confondre. ¦ Nezamieňať. ¦ Må ikke forveksles.
+Le document dit que « {a} » n’est pas {b}. ¦ Dokument hovorí, že „{a}“ nie je {b}. ¦ Dokumentet sier at «{a}» ikke er {b}.
+Le document signale un homonyme : « {a} ». ¦ Dokument upozorňuje na zhodu mien: „{a}“. ¦ Dokumentet gjør oppmerksom på en navnebror: «{a}».
+C’est écrit ici : {p}. ¦ Je to napísané tu: {p}. ¦ Det står her: {p}.
+{t} : à cocher un par un ¦ {t}: zaškrtávať po jednom ¦ {t}: må krysses av enkeltvis
+{t}, ligne {n} ¦ {t}, riadok {n} ¦ {t}, linje {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ už na karte osoby: pridá sa len zdroj ¦ allerede på oppføringen: bare kilden legges til
+Ranger comme repère ¦ Zaradiť ako míľnik ¦ Lagre som milepæl
+Ajouter ce qui est coché ¦ Pridať, čo je zaškrtnuté ¦ Legg til det som er krysset av
+C’est juste, chez {n} ¦ Správne, karta: {n} ¦ Det stemmer, legg til hos {n}
+Qui y est nommé : ¦ Kto sa tu spomína: ¦ Hvem som nevnes her:
+On en parle aussi : ¦ Spomínajú sa aj: ¦ Også omtalt:
+Même réponse gardée pour les autres lignes : {n} ¦ Rovnaká odpoveď použitá aj pre ostatné riadky: {n} ¦ Samme svar lagret for de andre linjene: {n}
+Rangés dans la frise de l’enquête : {n} ¦ Zaradené na časovú os pátrania: {n} ¦ Lagt på tidslinjen i undersøkelsen: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ „{n}“: povedz, či je to karta, ktorú už máš. ¦ «{n}»: si om det er en oppføring du allerede har.
+Dis d’abord de qui parle cette phrase. ¦ Najprv povedz, o kom je táto veta. ¦ Si først hvem denne setningen handler om.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Len to, čo je nové alebo doplnené od verzie {v}. ¦ Bare det som er nytt eller supplert siden versjon {v}.
+nouveau, version {v} ¦ nové, verzia {v} ¦ nytt, versjon {v}
+complété, version {v} ¦ doplnené, verzia {v} ¦ supplert, versjon {v}
+Ensuite : {t} ¦ Ďalej: {t} ¦ Deretter: {t}
+Revenir à ce qui reste à voir ¦ Vrátiť sa k tomu, čo ešte treba prejsť ¦ Gå tilbake til det du har igjen å se
+« {t} » : tout est vu. ¦ „{t}“: všetko prezreté. ¦ «{t}»: du har sett alt.
+Cette liste est vue. ¦ Tento zoznam je prezretý. ¦ Du har sett hele listen.
+Passées, encore à voir : {n}. ¦ Preskočené, ešte na prezretie: {n}. ¦ Hoppet over, igjen å se: {n}.
+Chapitre suivant : {t} ¦ Ďalšia kapitola: {t} ¦ Neste kapittel: {t}
+Revoir celles que tu as passées ¦ Vrátiť sa k preskočeným ¦ Gå tilbake til dem du hoppet over
+L’essentiel : {n} à vérifier ¦ To podstatné: {n} na overenie ¦ Det viktigste: {n} å sjekke
+les faits, la chronologie et les actes ¦ fakty, chronológia a záznamy ¦ fakta, kronologi og arkivdokumenter
+les chapitres les plus riches ¦ najbohatšie kapitoly ¦ de mest innholdsrike kapitlene
+Les annexes : {n} à vérifier ¦ Prílohy: {n} na overenie ¦ Vedleggene: {n} å sjekke
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ najmä zoznamy, ktoré sa otvoria vcelku v „Celom registri“ ¦ mest lister, som åpnes samlet i «Et helt register»
+Tout le document : {n} à vérifier ¦ Celý dokument: {n} na overenie ¦ Hele dokumentet: {n} å sjekke
+dans son ordre ¦ v jeho vlastnom poradí ¦ i dokumentets egen rekkefølge
+L’essentiel d’abord ¦ Najprv to podstatné ¦ Det viktigste først
+Les annexes ¦ Prílohy ¦ Vedleggene
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Číslo vpravo hovorí, koľko toho v každej kapitole zostáva prejsť. ¦ Tallet til høyre viser hva du har igjen å se i hvert kapittel.
+Tu peux aussi ouvrir un chapitre directement. ¦ Kapitolu môžeš otvoriť aj priamo. ¦ Du kan også åpne et kapittel direkte.
+Comment l’app lit ce document ¦ Ako aplikácia číta tento dokument ¦ Slik leser appen dette dokumentet
+Lire les titres ¦ Čítať nadpisy ¦ Les overskriftene
+Dans le sommaire du PDF ¦ Podľa osnovy PDF ¦ Fra innholdsfortegnelsen i PDF-en
+À la taille des lettres ¦ Podľa veľkosti písma ¦ Ut fra størrelsen på bokstavene
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Osnova je spoľahlivejšia. Ak chýba, aplikácia sa riadi veľkosťou písma. ¦ Innholdsfortegnelsen er sikrere. Hvis den mangler, ser appen på størrelsen på bokstavene.
+Pages en deux colonnes ¦ Stránky v dvoch stĺpcoch ¦ Sider i to spalter
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Vedľa stránky to „▥“ zmení len pre túto stránku. ¦ «▥» ved sidebildet endrer det bare for den siden.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Len to, čo je nové alebo doplnené od verzie {v} ¦ Bare det som er nytt eller supplert siden versjon {v}
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Ide rovno k tomu, čo je nové; zvyšok počká, nič sa nestratí. ¦ Går rett til det nye; resten venter, ingenting går tapt.
+Ordre de la liste ¦ Poradie zoznamu ¦ Rekkefølgen i listen
+Comme dans le document ¦ Ako v dokumente ¦ Som i dokumentet
+Sorte par sorte ¦ Podľa druhu ¦ Type for type
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ V poradí dokumentu zostáva stránka rovnaká od riadka k riadku. ¦ I dokumentets rekkefølge forblir siden den samme fra linje til linje.
+Chapitres à laisser de côté ¦ Kapitoly, ktoré vynechať ¦ Kapitler som skal legges til side
+Je relis le document… ¦ Znova čítam dokument… ¦ Jeg leser dokumentet på nytt…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Počet stĺpcov na tejto stránke: {n}. Kliknutím ho zmeníš. ¦ Denne siden leses i {n} spalter. Klikk for å endre.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Táto stránka sa číta ako jeden blok. Kliknutím to zmeníš. ¦ Denne siden leses som én blokk. Klikk for å endre.
+Une seule colonne ¦ Jeden stĺpec ¦ Én enkelt spalte
+Quatre colonnes ¦ Štyri stĺpce ¦ Fire spalter
+Page relue : {n} ¦ Stránka prečítaná znova: {n} ¦ Side lest på nytt: {n}
+Enfant de {n} ¦ Dieťa osoby {n} ¦ Barn av {n}
+Père ou mère de {n} ¦ Otec alebo matka osoby {n} ¦ Far eller mor til {n}
+Époux ou épouse de {n} ¦ Manžel alebo manželka osoby {n} ¦ Ektefelle til {n}
+Son lien ¦ Vzťah ¦ Familierelasjon
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Nájdené na karte osoby {n}, rovnaké krstné meno: over, či je to naozaj táto osoba. ¦ Funnet på oppføringen til {n}, med samme fornavn: sjekk at det virkelig er rett person.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Na tomto mieste dokumentu to napísané nie je: je to priezvisko rodiny, over ho. ¦ Står ikke på dette stedet i dokumentet: det er hentet fra familien og må sjekkes.
+Pas écrit à cet endroit du document. ¦ Na tomto mieste dokumentu to napísané nie je. ¦ Står ikke på dette stedet i dokumentet.
+Est-ce l’une de ces fiches ? ¦ Je to niektorá z týchto kariet? ¦ Er det en av disse oppføringene?
+Juste noter son nom ¦ Len poznačiť meno ¦ Bare noter navnet
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Priezvisko tu nie je napísané: over ho. ¦ Etternavnet står ikke her: sjekk det.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Priezvisko tu nie je napísané: doplň ho, ak ho poznáš. ¦ Etternavnet står ikke her: legg det til hvis du kjenner det.
+Ce que le document en dit ¦ Čo o tejto osobe hovorí dokument ¦ Hva dokumentet sier om personen
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ 📝 idú do poznámky v priečinku osoby, zvyšok na jej kartu. ¦ Det med 📝 legges i notatet i personens mappe, resten på oppføringen.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Táto osoba už kartu má: pozri si ju a potom pridaj. ¦ Oppføringen finnes allerede: se på kortet, og legg så til.
+Qui y vit : dis qui a déjà sa fiche ¦ Kto tam žije: povedz, kto už má svoju kartu ¦ Beboerne: si hvem som allerede har en oppføring
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Vyber kartu aspoň jednej osoby: domácnosť sa zaradí k nej. ¦ Velg oppføringen til minst én person: husstanden legges inn på den.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Karta s týmto menom už existuje: vyber ju, ak ide o tú istú osobu. ¦ Det finnes allerede en oppføring med dette navnet: velg den hvis det er samme person.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Najprv povedz, kto z tejto domácnosti už má kartu. ¦ Si først hvem i denne husstanden som allerede har en oppføring.
+Les noms à garder ¦ Mená na uloženie ¦ Navn å beholde
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Vytvoria v pátraní tabuľku: zaškrtávaš v nej tie, ktoré už máš vyskúšané. ¦ De blir til en tabell i undersøkelsen: der krysser du av dem du har prøvd.
+Coche au moins un nom. ¦ Zaškrtni aspoň jedno meno. ¦ Kryss av minst ett navn.
+Cette case est déjà cochée dans le document. ¦ Toto políčko je už zaškrtnuté v dokumente. ¦ Denne boksen er allerede krysset av i dokumentet.
+Réunir les passages de la même cote ¦ Spojiť úryvky s rovnakou signatúrou ¦ Samle avsnittene med samme signatur
+La même cote, ailleurs dans le document : ¦ Rovnaká signatúra inde v dokumente: ¦ Samme signatur andre steder i dokumentet:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Jeden riadok pre všetky: idú tam spolu. ¦ Én linje for dem alle: de følges ad.
+Séparées : chaque passage a sa carte. ¦ Oddelene: každý úryvok má svoju kartičku. ¦ Hver for seg: hvert avsnitt har sitt eget kort.
+Réunies : une seule carte pour cette cote. ¦ Spolu: jedna kartička pre túto signatúru. ¦ Samlet: ett kort for denne signaturen.
+Tout mettre dans une enquête ({n}) ¦ Dať všetko do pátrania ({n}) ¦ Legg alt i en undersøkelse ({n})
+Dans l’enquête ({n}) ¦ V pátraní ({n}) ¦ I undersøkelsen ({n})
+dans l’ordre du document ¦ v poradí dokumentu ¦ i dokumentets rekkefølge
+{n} faites sur {t} ¦ {n} z {t} hotovo ¦ {n} av {t} gjort
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Každý riadok tam ide aj so svojou stránkou. ↶ vráti všetko späť. ¦ Hver linje legges inn med sin side. ↶ angrer alt.
+Dans l’enquête : {n} ¦ V pátraní: {n} ¦ I undersøkelsen: {n}
+{n} sous ses titres ¦ {n} pod svojimi nadpismi ¦ {n} under overskriftene
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Dokument uvádza, koľko majú riadkov: presne sedí {n} z {t}. Pozri sa na ostatné. ¦ Dokumentet oppgir hvor mange linjer de har: {n} av {t} stemmer nøyaktig. Se på de andre.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Dokument uvádza, koľko majú riadkov: presne sedí {n} z {t}. ¦ Dokumentet oppgir hvor mange linjer de har: {n} av {t} stemmer nøyaktig.
+annoncé : {n} ¦ podľa dokumentu: {n} ¦ oppgitt: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Uložiť tabuľky ({n}) do pátrania tak, ako sú ¦ Lagre de {n} tabellene uendret i undersøkelsen
+Tableaux gardés dans l’enquête : {n} ¦ Tabuľky uložené v pátraní: {n} ¦ Tabeller lagret i undersøkelsen: {n}
+Aussi écrit dans ce document ¦ V tomto dokumente napísané aj ako ¦ Andre skrivemåter i dette dokumentet
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Uložené na karte osoby spolu s ďalšími podobami mena. ¦ Lagret på oppføringen, sammen med de andre skrivemåtene av navnet.
+Où va {n} ¦ Kam patrí {n} ¦ Hvor {n} skal plasseres
+Dossier « {n} » ¦ Priečinok „{n}“ ¦ Mappen «{n}»
+Une fiche qui existe déjà… ¦ Karta, ktorá už existuje… ¦ En oppføring som allerede finnes…
+Ne pas garder ¦ Neukladať ¦ Ikke behold
+Détacher ce nom ¦ Oddeliť toto meno ¦ Koble fra dette navnet
+Remettre ce nom ¦ Vrátiť toto meno ¦ Koble til dette navnet igjen
+C’est aussi lui ou elle : réunir ¦ Je to tá istá osoba: spojiť ¦ Det er samme person: slå sammen
+Époux ou épouse ¦ Manžel alebo manželka ¦ Ektefelle
+Sa fiche porte le même nom. ¦ Na karte je rovnaké meno. ¦ Oppføringen har samme navn.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Karta s rovnakým krstným menom: over, či je to naozaj táto osoba. ¦ En oppføring med samme fornavn: sjekk at det virkelig er rett person.
+Pas encore dans ta base. ¦ Zatiaľ nie je v tvojej databáze. ¦ Ikke i databasen din ennå.
+Ton document écrit : « {t} » ¦ Tvoj dokument píše: „{t}“ ¦ I dokumentet ditt står det: «{t}»
+Écrit dans ton document : ¦ V tvojom dokumente je napísané: ¦ Står i dokumentet ditt:
+Ton document en parle au même endroit : « {t} » ¦ Tvoj dokument o tejto osobe hovorí na tom istom mieste: „{t}“ ¦ Nevnes på samme sted i dokumentet ditt: «{t}»
+Ton document ne dit pas si c’est la même personne. ¦ Tvoj dokument nehovorí, či je to tá istá osoba. ¦ Dokumentet ditt sier ikke om det er samme person.
+Tu as dit que c’est {n}. ¦ Podľa teba je to {n}. ¦ Du har sagt at det er {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Podľa tvojho dokumentu je to niekto iný. ¦ Dokumentet ditt sier at det er en annen.
+Attention, un homonyme : « {t} » ¦ Pozor, zhoda mien: „{t}“ ¦ Pass på, en navnebror: «{t}»
+Ce n’est pas {n} ¦ Nie je to {n} ¦ Det er ikke {n}
+C’est la même personne ¦ Je to tá istá osoba ¦ Det er samme person
+Je ne sais pas encore ¦ Ešte neviem ¦ Jeg vet ikke ennå
+La même personne ¦ Tá istá osoba ¦ Samme person
+Deux personnes différentes ¦ Dve rôzne osoby ¦ To forskjellige personer
+l’auteur du document ¦ autor dokumentu ¦ forfatteren av dokumentet
+roi ou reine ¦ kráľ alebo kráľovná ¦ konge eller dronning
+auteur d’un livre ¦ autor knihy ¦ forfatter av en bok
+mis à part par toi ¦ bokom na tvoje želanie ¦ lagt til side av deg
+Aucun nom. ¦ Žiadne meno. ¦ Ingen navn.
+des auteurs ¦ autori ¦ forfattere
+des rois et des reines ¦ králi a kráľovné ¦ konger og dronninger
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Najprv prepoj osobu {n} s jej kartou: aplikácia si jej rodinu nájde sama. ¦ Knytt først {n} til en oppføring: da finner appen familien på egen hånd.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Povedz raz, kto je kto: aplikácia si to zapamätá pre celý dokument. Meno v bodkovanom rámčeku sa na túto osobu podobá: klikni naň, ak je to naozaj ona. ¦ Si én gang hvem som er hvem: appen husker det for hele dokumentet. Et navn med prikket kant ligner på personens navn: klikk på det hvis det virkelig er samme person.
+La famille de {n} ¦ Rodina: {n} ¦ Familien til {n}
+reliée à tes fiches ¦ prepojená s tvojimi kartami ¦ knyttet til oppføringene dine
+Une seule personne, plusieurs façons d’écrire son nom ¦ Jedna osoba, viac podôb mena ¦ Én person, flere måter å skrive navnet på
+c’est ton document qui le dit ¦ hovorí to tvoj dokument ¦ det sier dokumentet ditt
+Se ressemblent : à toi de dire ¦ Podobajú sa: rozhodni ty ¦ Ligner på hverandre: det er opp til deg
+l’app ne les réunit pas seule ¦ aplikácia ich sama nespojí ¦ appen slår dem ikke sammen på egen hånd
+jamais proposé sur la fiche de {n} ¦ nikdy sa nenavrhuje na karte osoby {n} ¦ foreslås aldri på oppføringen til {n}
+Mis à part : {n} ¦ Bokom: {n} ¦ Lagt til side: {n}
+Le remettre avec les autres ¦ Vrátiť medzi ostatných ¦ Legg tilbake blant de andre
+Le mettre à part ¦ Dať bokom ¦ Legg til side
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Nie sú ti navrhovaní. Jedným kliknutím niekoho vrátiš medzi ostatných. ¦ De blir ikke foreslått for deg. Ett klikk legger en av dem tilbake blant de andre.
+Les autres personnes citées : {n} ¦ Ostatné spomenuté osoby: {n} ¦ De andre nevnte personene: {n}
+C’est bon, je vérifie ¦ V poriadku, idem overovať ¦ Fint, da sjekker jeg
+Passer cette étape ¦ Preskočiť tento krok ¦ Hopp over dette trinnet
+Tu peux revenir changer un nom à tout moment. ¦ Kedykoľvek sa môžeš vrátiť a meno zmeniť. ¦ Du kan når som helst komme tilbake og endre et navn.
+QUI EST QUI ¦ KTO JE KTO ¦ HVEM ER HVEM
+Réunir « {n} » avec un autre nom ¦ Spojiť „{n}“ s iným menom ¦ Slå sammen «{n}» med et annet navn
+Choisis le nom, dans ce document, qui est la même personne. ¦ Vyber v tomto dokumente meno, ktoré patrí tej istej osobe. ¦ Velg det navnet i dette dokumentet som er samme person.
+Réunis : {a} et {b} ¦ Spojené: {a} a {b} ¦ Slått sammen: {a} og {b}
+Tout sur {n} ¦ Všetko o: {n} ¦ Alt om {n}
+Réunir avec un autre nom… ¦ Spojiť s iným menom… ¦ Slå sammen med et annet navn…
+L’appeler « {n} » ¦ Pomenovať „{n}“ ¦ Kall personen «{n}»
+Voir dans le document ¦ Zobraziť v dokumente ¦ Se i dokumentet
+Plusieurs façons d’écrire leur nom ¦ Meno zapísané viacerými spôsobmi ¦ Flere måter å skrive navnet deres på
+Les autres personnes citées ¦ Ostatné spomenuté osoby ¦ De andre nevnte personene
+Tout sur quelqu’un… ¦ Všetko o jednej osobe… ¦ Alt om en person…
+Pareil : la source ¦ Rovnaké: len zdroj ¦ Det samme: legger til kilden
+Complète : le détail ¦ Doplní: podrobnosť ¦ Supplerer: detaljen
+Même date, autre lieu ¦ Rovnaký dátum, iné miesto ¦ Samme dato, annet sted
+Complète : {l} ¦ Doplní: {l} ¦ Supplerer: {l}
+Hypothèse de l’enquête ¦ Hypotéza pátrania ¦ Hypotese i undersøkelsen
+Question de l’enquête ¦ Otázka pátrania ¦ Spørsmål i undersøkelsen
+Ajoute {n} ¦ Pridá: {n} ¦ Legger til {n}
+Sans celles de l’homonyme ¦ Bez údajov menovca ¦ Uten dem som hører til navnebroren
+Façons d’écrire son nom ¦ Rôzne podoby mena ¦ Skrivemåter av navnet
+{n}, de « {a} » à « {b} » ¦ {n}, od „{a}“ po „{b}“ ¦ {n}, fra «{a}» til «{b}»
+Dis d’abord où va cette personne ¦ Najprv povedz, kam táto osoba patrí ¦ Si først hvor denne personen skal plasseres
+Note de son dossier ¦ Poznámka v priečinku osoby ¦ Notat i personens mappe
+Ouvrir sa carte ¦ Otvoriť kartičku osoby ¦ Åpne personens kort
+Dans ton document ¦ V tvojom dokumente ¦ I dokumentet ditt
+Page et preuve ¦ Stránka a dôkaz ¦ Side og bevis
+Ce que l’app ferait ¦ Čo by aplikácia urobila ¦ Hva appen ville gjøre
+À lire avant d’ajouter ¦ Prečítať pred pridaním ¦ Les før du legger til
+Déjà ajouté ¦ Už pridané ¦ Allerede lagt til
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Najprv prepoj osobu {n} s jej kartou: uvidíš, čo na nej už je. ¦ Knytt først {n} til en oppføring: da ser du hva som allerede står der.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Klikni na stránku a prečítaj si vetu. Zaškrtni, čo si necháš, a pridaj všetko naraz. ¦ Klikk på en side for å lese setningen. Kryss av det du vil beholde, og legg til alt på én gang.
+Ses enfants ({n}) ¦ Deti tejto osoby ({n}) ¦ Personens barn ({n})
+Tout cocher ou décocher ¦ Zaškrtnúť alebo odškrtnúť všetko ¦ Sett eller fjern alle kryss
+Rien à ajouter ici. ¦ Tu nie je čo pridať. ¦ Ingenting å legge til her.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Už rovnaké na karte osoby, skryté: {n}. ¦ Allerede likt på oppføringen, skjult: {n}.
+Je lis sa fiche… ¦ Čítam kartu osoby… ¦ Jeg leser oppføringen…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Pridať zaškrtnuté riadky: {n} ¦ ✓ Legg til de {n} avkryssede linjene
+✓ Ajouter la ligne cochée ¦ ✓ Pridať zaškrtnutý riadok ¦ ✓ Legg til den avkryssede linjen
+Rien n’est coché ¦ Nič nie je zaškrtnuté ¦ Ingenting er krysset av
+Vérifier le reste, passage par passage ¦ Overiť zvyšok, úryvok po úryvku ¦ Sjekk resten, avsnitt for avsnitt
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ Tvoj dokument nehovorí, o koho ide ({n}): nájdeš ich v „Overiť“. ¦ I {n} sier ikke dokumentet ditt hvem det handler om: du finner dem i «Sjekk».
+Cases cochées au départ ¦ Políčka zaškrtnuté na začiatku ¦ Bokser som er krysset av fra starten
+Ce qui est déjà pareil ¦ Čo je už rovnaké ¦ Det som allerede er likt
+Montré, en gris ¦ Zobrazené sivou ¦ Vises i grått
+Par sujet, dans l’ordre d’une vie ¦ Podľa tém, v poradí života ¦ Etter emne, i livets rekkefølge
+Dans l’ordre des pages ¦ V poradí stránok ¦ I siderekkefølge
+{n} lignes ajoutées, avec leur page. ¦ Pridané riadky: {n}, každý so svojou stránkou. ¦ {n} linjer lagt til, hver med sin side.
+Une ligne ajoutée, avec sa page. ¦ Pridaný jeden riadok aj so svojou stránkou. ¦ Én linje lagt til, med sin side.
+Revenir au tableau « Tout sur… » ¦ Späť na tabuľku „Všetko o…“ ¦ Gå tilbake til tabellen «Alt om…»
+À revoir : le document a changé ¦ Prejsť znova: dokument sa zmenil ¦ Må ses på nytt: dokumentet er endret
+dans des passages étiquetés ¦ v označených úryvkoch ¦ i merkede avsnitt
+dans le reste des chapitres ¦ vo zvyšku kapitol ¦ i resten av kapitlene
+dans les annexes ¦ v prílohách ¦ i vedleggene
+Personnes nouvelles ¦ Nové osoby ¦ Nye personer
+Depuis la version {v} : ¦ Od verzie {v}: ¦ Siden versjon {v}:
+Depuis la version d’avant : ¦ Od predchádzajúcej verzie: ¦ Siden forrige versjon:
+Dans la version {v} : ¦ Vo verzii {v}: ¦ I versjon {v}:
+Dans la version d’avant : ¦ V predchádzajúcej verzii: ¦ I forrige versjon:
+Version {v} ¦ Verzia {v} ¦ Versjon {v}
+Ancienne version ¦ Stará verzia ¦ Gammel versjon
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Už ich máš prevzaté a dokument sa zmenil. Bez teba sa nič nezmení: aktualizuj, alebo si nechaj to, čo máš. ¦ Du hadde tatt dem med, og dokumentet er endret. Ingenting skjer uten deg: oppdater, eller behold det du hadde.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Tvoj dokument sám píše „nové“ alebo „doplnené“ vedľa týchto nadpisov: {l}. Práve to aplikácia ukazuje ako prvé. ¦ Dokumentet ditt skriver selv «nytt» eller «supplert» ved disse overskriftene: {l}. Det er det appen viser først.
+Ce que la version d’avant ne disait pas. ¦ Čo predchádzajúca verzia nehovorila. ¦ Det den forrige versjonen ikke sa.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Tiež nové, ale bez označenia: na prečítanie potom, kapitolu po kapitole. ¦ Også nytt, men uten merke: les det etterpå, kapittel for kapittel.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Nové, v prílohách. Dlhý zoznam sa otvorí vcelku v „Celom registri“. ¦ Nytt, i vedleggene. En lang liste åpnes samlet i «Et helt register».
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Predchádzajúca verzia ich nespomínala. Nájdeš ich aj v „Kto je kto“. ¦ Den forrige versjonen nevnte dem ikke. Du finner dem også i «Hvem er hvem».
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Aplikácia ukazuje stav predtým a potom. Dva riadky k sebe priradí podľa signatúry, dátumu a slov. ¦ Appen viser før og etter. Den kobler sammen to linjer ut fra signaturen, datoen og ordene.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Už prevzaté: {n}. Bez teba sa nič nezmení. ¦ Du har allerede tatt med {n}: ingenting skjer uten deg.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ V dokumente to už nie je. Čo je z neho prevzaté, zostáva v aplikácii s poznámkou „už nie je vo verzii {v}“. ¦ Det er ikke lenger i dokumentet. Det du hadde tatt med derfra, blir værende i appen, med merknaden «ikke lenger i versjon {v}».
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ V dokumente to už nie je. Čo je z neho prevzaté, zostáva v aplikácii a je to tam uvedené. ¦ Det er ikke lenger i dokumentet. Det du hadde tatt med derfra, blir værende i appen, og appen sier fra om det.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Tento súbor sa nepodobá na „{t}“: takmer nič v ňom nie je rovnaké. Over, či je to naozaj nová verzia tohto dokumentu. ¦ Denne filen ligner ikke på «{t}»: nesten ingenting er likt. Sjekk at det virkelig er en ny versjon av dette dokumentet.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Tento súbor je verzia {a}, staršia než verzia {b}, ktorú už sleduješ. ¦ Denne filen er versjon {a}, altså eldre enn versjon {b}, som du allerede følger.
+ce que tu avais déjà pris ne bouge pas ¦ čo už je prevzaté, zostáva bez zmeny ¦ det du allerede hadde tatt med, røres ikke
+Rien n’a changé dans ce que l’app te propose. ¦ V tom, čo ti aplikácia navrhuje, sa nič nezmenilo. ¦ Ingenting er endret i det appen foreslår deg.
+n’ont pas changé ¦ bez zmeny ¦ har ikke endret seg
+{n} à voir en premier ¦ {n} na prezretie ako prvé ¦ {n} å se først
+Voir ce qui est nouveau ¦ Zobraziť, čo je nové ¦ Se hva som er nytt
+Tout ce qui change ¦ Všetko, čo sa mení ¦ Alt som endres
+Je compare les deux versions… ¦ Porovnávam obe verzie… ¦ Jeg sammenligner de to versjonene…
+Gardé comme c’était : {t} ¦ Ponechané, ako bolo: {t} ¦ Beholdt som det var: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Moje fotky sú číslované ako na webe archívu ¦ Fotoene mine er nummerert som på arkivets nettsted
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Snímky uvedené za signatúrou, mikrofilmom alebo registrom sa počítajú ako tvoje fotky. ¦ Bilder som nevnes etter en signatur, en filmrull eller et register, telles som fotoene dine.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ Snímky uvedené za signatúrou, mikrofilmom alebo registrom ({n}) zostávajú pri svojom zázname: nie sú to tvoje fotky. ¦ {n} bilder som nevnes etter en signatur, en filmrull eller et register, forblir knyttet til arkivdokumentet sitt: det er ikke fotoene dine.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} snímka uvedená za signatúrou, mikrofilmom alebo registrom zostáva pri svojom zázname: nie je to tvoja fotka. ¦ {n} bilde som nevnes etter en signatur, en filmrull eller et register, forblir knyttet til arkivdokumentet sitt: det er ikke fotoet ditt.
+Ce PDF ne contient aucune page. ¦ Toto PDF neobsahuje žiadnu stránku. ¦ Denne PDF-en inneholder ingen sider.
+Le fichier n’a pas pu être gardé : {e} ¦ Súbor sa nepodarilo uložiť: {e} ¦ Filen kunne ikke lagres: {e}
+Le fichier est gardé dans Documents. ¦ Súbor je uložený v sekcii Dokumenty. ¦ Filen er lagret i Dokumenter.
+Ne pas le garder ¦ Neukladať ho ¦ Ikke lagre den
+Le fichier n’est plus dans l’app. ¦ Súbor už v aplikácii nie je. ¦ Filen er ikke lenger i appen.
+Je garde le fichier… ¦ Ukladám súbor… ¦ Jeg lagrer filen…
+Ce document n’a pas pu être lu ¦ Tento dokument sa nepodarilo prečítať ¦ Dette dokumentet kunne ikke leses
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Nepodarilo sa prečítať ani jednu jeho stránku: je zrejme poškodený. ¦ Ingen av sidene kunne leses: dokumentet er sannsynligvis skadet.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ Celý obsah ({n}) tvoria obrázky alebo prázdne stránky. Použi prepis a potom sa vráť s textom. ¦ Dokumentets {n} er bilder eller blanke sider. Kjør dem gjennom transkripsjonen, og kom så tilbake med teksten.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Jeho jediná stránka je obrázok alebo prázdny list. Použi prepis a potom sa vráť s textom. ¦ Dokumentets eneste side er et bilde eller en blank side. Kjør den gjennom transkripsjonen, og kom så tilbake med teksten.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Čítanie zastavené. Súbor je uložený v sekcii Dokumenty. ¦ Lesingen er stoppet. Filen er lagret i Dokumenter.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: prečítaná ako obyčajný text. Aplikácia neporozumela jej rozloženiu, stĺpce v nej môžu byť pomiešané. ¦ {p}: lest som ren tekst. Appen forsto ikke oppsettet på siden, så spalter kan være blandet sammen.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: v súbore poškodená, jej text sa nepodarilo prečítať. ¦ {p}: skadet i filen, teksten kunne ikke leses.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: čítanie trvalo príliš dlho, aplikácia šla ďalej. ¦ {p}: tok for lang tid å lese, appen gikk videre.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: súbor nehovorí, aké písmená sú nakreslené, jej text nedáva zmysel. Použi prepis. ¦ {p}: filen sier ikke hvilke bokstaver som er tegnet, så teksten gir ingen mening. Kjør siden gjennom transkripsjonen.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: jeden úryvok sa nepodarilo roztriediť. Na stránke sa dá naďalej prečítať, ale nič sa z neho nenavrhuje. ¦ {p}: et avsnitt kunne ikke sorteres. Det kan fortsatt leses på siden, men gir ingen forslag.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: triedenie sa tu zastavilo, niektoré návrhy chýbajú. Celý text sa dá naďalej prečítať: vyhľadaj slovo, alebo označ úryvok a prevezmi ho ručne. ¦ {p}: sorteringen stoppet her, så det mangler forslag. Hele teksten kan fortsatt leses: søk etter et ord, eller merk et avsnitt for selv å ta det med.
+Ce PDF est un ancien formulaire ¦ Toto PDF je starý formulár ¦ Denne PDF-en er et gammelt skjema
+Des pages ont résisté : les autres sont lues normalement ¦ Niektoré stránky vzdorovali: ostatné sa čítajú normálne ¦ Noen sider strittet imot: de andre er lest som vanlig
+Une page a résisté : les autres sont lues normalement ¦ Jedna stránka vzdorovala: ostatné sa čítajú normálne ¦ En side strittet imot: de andre er lest som vanlig
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Jeho odpovede vidno len v Adobe Reader. Otvor ho tam, vytlač ho do PDF a potom sem daj túto kópiu. ¦ Svarene vises bare i Adobe Reader. Åpne den der, skriv den ut til PDF, og legg så inn den kopien her.
+De qui parle surtout ce document ? ¦ O kom je hlavne tento dokument? ¦ Hvem handler dette dokumentet mest om?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} bez textu (prázdne alebo len s obrázkami): {l} ¦ {n} uten tekst, blanke eller bare med bilder: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} bez textu (prázdna alebo len s obrázkom): {l} ¦ {n} uten tekst, blank eller bare med et bilde: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ K tomuto PDF sú pripojené súbory, aplikácia ich nečíta: {l} ¦ Denne PDF-en har vedlagte filer som appen ikke leser: {l}
+fichiers de données ¦ dátové súbory ¦ datafiler
+protégé par un mot de passe : il te sera demandé ¦ chránené heslom: aplikácia sa ťa naň opýta ¦ beskyttet med et passord: appen ber deg om det
+photos déjà là ¦ fotky už tu sú ¦ fotoer som allerede er her
+la page {n} de ce PDF ne peut pas être dessinée ¦ stránka {n} tohto PDF sa nedá vykresliť ¦ side {n} i denne PDF-en kan ikke vises
+N’est plus dans la version {v} du document. ¦ Vo verzii {v} dokumentu už nie je. ¦ Ikke lenger i versjon {v} av dokumentet.
+N’est plus dans la nouvelle version du document. ¦ V novej verzii dokumentu už nie je. ¦ Ikke lenger i den nye versjonen av dokumentet.
+Source ajoutée : ¦ Pridaný zdroj: ¦ Kilde lagt til:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Toto pátranie už má priveľa blokov: jeden odober, alebo vyber iné pátranie. ¦ Denne undersøkelsen har allerede for mange blokker: fjern en, eller velg en annen undersøkelse.
+Cette frise est pleine : choisis une autre enquête. ¦ Táto časová os je plná: vyber iné pátranie. ¦ Denne tidslinjen er full: velg en annen undersøkelse.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Tento míľnik sa nepodarilo uložiť na časovú os. ¦ Denne milepælen kunne ikke lagres på tidslinjen.
+Écris ce qui se passe. ¦ Napíš, čo sa deje. ¦ Skriv hva som skjer.
+Quand l’envoyer : {x} ¦ Kedy to odoslať: {x} ¦ Skal sendes: {x}
+Ce ménage est vide. ¦ Táto domácnosť je prázdna. ¦ Denne husstanden er tom.
+Recensement de {an} ¦ Sčítanie ľudu {an} ¦ Folketelling {an}
+Nom à essayer ¦ Meno na vyskúšanie ¦ Navn å prøve
+Pourquoi, où ¦ Prečo, kde ¦ Hvorfor, hvor
+Ce tableau est plein : choisis une autre enquête. ¦ Táto tabuľka je plná: vyber iné pátranie. ¦ Denne tabellen er full: velg en annen undersøkelse.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Tieto mená sa nepodarilo uložiť do pátrania. ¦ Disse navnene kunne ikke lagres i undersøkelsen.
+Ce tableau est vide. ¦ Táto tabuľka je prázdna. ¦ Denne tabellen er tom.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Táto tabuľka má na pátranie priveľa stĺpcov (najviac 30). ¦ Denne tabellen har for mange kolonner for en undersøkelse (høyst 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Túto tabuľku sa nepodarilo uložiť do pátrania. ¦ Denne tabellen kunne ikke lagres i undersøkelsen.
+=façon de l’écrire ¦ podoba mena|podoby mena|podôb mena ¦ skrivemåte|skrivemåter
+=autre phrase ¦ ďalšia veta|ďalšie vety|ďalších viet ¦ annen setning|andre setninger
+=chose à faire ¦ úloha|úlohy|úloh ¦ ting å gjøre|ting å gjøre
+=ligne changée ¦ zmenený riadok|zmenené riadky|zmenených riadkov ¦ linje endret|linjer endret
+=ligne retirée ¦ odobraný riadok|odobrané riadky|odobraných riadkov ¦ linje fjernet|linjer fjernet
+=profession ¦ povolanie|povolania|povolaní ¦ yrke|yrker
+=info ¦ informácia|informácie|informácií ¦ opplysning|opplysninger
+=info prise ¦ prevzatá informácia|prevzaté informácie|prevzatých informácií ¦ opplysning tatt med|opplysninger tatt med
+=info déjà prise ¦ už prevzatá informácia|už prevzaté informácie|už prevzatých informácií ¦ opplysning allerede tatt med|opplysninger allerede tatt med
+=info gardée ¦ ponechaná informácia|ponechané informácie|ponechaných informácií ¦ opplysning beholdt|opplysninger beholdt
+=personne rangée ¦ zaradená osoba|zaradené osoby|zaradených osôb ¦ person lagt i mappe|personer lagt i mappe
+=phrase retrouvée ¦ nájdená veta|nájdené vety|nájdených viet ¦ setning funnet|setninger funnet
+=phrase ¦ veta|vety|viet ¦ setning|setninger
+=partie ¦ časť|časti|častí ¦ del|deler
+=recherche demandée ¦ vyžiadané hľadanie|vyžiadané hľadania|vyžiadaných hľadaní ¦ ønsket søk|ønskede søk
+=chapitre ¦ kapitola|kapitoly|kapitol ¦ kapittel|kapitler
+Exporter (GEDCOM, PDF…) ¦ Exportovať (GEDCOM, PDF…) ¦ Eksporter (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Zatiaľ žiadna kópia mimo tohto počítača: Nastavenia → Exportovať (GEDCOM, PDF…). ¦ Ingen kopi utenfor denne datamaskinen ennå: Innstillinger → Eksporter (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Tu: Nastavenia → Exportovať (GEDCOM, PDF…) → „Úplná záloha“, chránená heslom; skopíruj .zip na kľúč. ¦ Her: Innstillinger → Eksporter (GEDCOM, PDF…) → «Full sikkerhetskopi», beskyttet med passord; kopier .zip-filen til minnepennen.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ dielňa rozloženia (Zoznamy → 📐 Rodinné knihy, alebo „Exportovať (GEDCOM, PDF…)“ → Rodinná kniha) ¦ oppsettsverkstedet (Lister → 📐 Familiebøker, eller «Eksporter (GEDCOM, PDF…)» → Familiebok)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Mysli na kópiu mimo tohto počítača (externý disk, USB kľúč, iCloud, Dropbox): Nastavenia → Exportovať (GEDCOM, PDF…). ¦ 🛟 Husk en kopi utenfor denne datamaskinen (ekstern disk, minnepinne, iCloud, Dropbox): Innstillinger → Eksporter (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Tvoje krstné meno (napr. Camille) ¦ Fornavnet ditt (f.eks. Camille)

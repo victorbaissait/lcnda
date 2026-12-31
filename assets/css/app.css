@@ -1412,7 +1412,7 @@ img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(
 .archive-room-shell[data-editing="1"] .archive-room-object,.archive-room-shell[data-editing="1"] .archive-room-worldmap{outline:3px dashed #000;outline-offset:3px;cursor:grab}
 @media(max-width:900px){.archive-room-scene{width:88vw;height:70vh}.archive-room-space{--room-depth:220px}.archive-room-top strong{display:none}.archive-room-shelves{width:30%;font-size:11px}.archive-room-worldmap,.archive-room-dashboard{left:42%;width:150px}.archive-room-investigation{right:7%;width:132px}}
 
-.calendar-tools-grid{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:22px;align-items:start}
+.calendar-tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(20rem,50% - 11px)),1fr));gap:22px;align-items:start}
 .calendar-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
 .calendar-result-card{border:var(--line);background:#fff;padding:12px 14px;box-shadow:var(--shadow)}
 .calendar-result-card strong{display:block;margin-bottom:4px}

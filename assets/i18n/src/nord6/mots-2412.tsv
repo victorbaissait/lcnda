@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Pastaba, faile su niekuo nesusieta �
 À propos de son nom ¦ Apie vardą ir pavardę ¦ Par vārdu ¦ Nime kohta
 À propos de son numéro ¦ Apie numerį ¦ Par numuru ¦ Numbri kohta
 Personne racine ¦ Šakninis asmuo ¦ Saknes persona ¦ Juurisik
+Achat, vente, bail ¦ Pirkimas, pardavimas, nuoma ¦ Pirkšana, pārdošana, noma ¦ Ost, müük, rent
+École, apprentissage ¦ Mokykla, amato mokymasis ¦ Skola, amata mācības ¦ Kool, ametiõpe
+Distinction ¦ Apdovanojimas ¦ Apbalvojums ¦ Autasu
+Construction, incendie ¦ Statyba, gaisras ¦ Būvniecība, ugunsgrēks ¦ Ehitus, tulekahju
+Déjà lu, à relire ¦ Jau perskaityta, skaityti dar kartą ¦ Jau lasīts, jāpārlasa ¦ Juba loetud, vaja uuesti lugeda
+À ne pas confondre ¦ Nepainioti ¦ Nesajaukt ¦ Mitte segi ajada
+Ménages recensés ¦ Surašyti namų ūkiai ¦ Mājsaimniecības tautas skaitīšanā ¦ Leibkonnad rahvaloenduses
+Noms à essayer ¦ Išbandytini vardai ¦ Izmēģināmie personvārdi ¦ Nimed, mida proovida
+Autres tableaux ¦ Kitos lentelės ¦ Citas tabulas ¦ Muud tabelid
+complété ¦ papildyta ¦ papildināts ¦ täiendatud
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Šis failas viduje tuščias: atsisiuntimas nebuvo baigtas. Atsisiųsk jį iš naujo. ¦ Šis fails iekšpusē ir tukšs: lejupielāde netika pabeigta. Lejupielādē to vēlreiz. ¦ See fail on seest tühi: allalaadimine jäi pooleli. Laadi see uuesti alla.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Šis failas pavadintas kaip PDF, bet tai tinklalapis: svetainė tikriausiai atsiuntė ne dokumentą, o ką kita. Atsisiųsk jį iš naujo. ¦ Šim failam ir PDF nosaukums, bet tā ir tīmekļa lapa: vietne droši vien atsūtīja kaut ko citu, nevis dokumentu. Lejupielādē to vēlreiz. ¦ Selle faili nimi on nagu PDF-il, aga tegelikult on see veebileht: sait saatis ilmselt midagi muud kui dokumendi. Laadi see uuesti alla.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Šis failas pavadintas kaip PDF, bet tai paveikslėlis. Eik į transkripciją, paskui grįžk su tekstu. ¦ Šim failam ir PDF nosaukums, bet tas ir attēls. Dodies uz pārrakstīšanas darbnīcu, tad atgriezies ar tekstu. ¦ Selle faili nimi on nagu PDF-il, aga tegelikult on see pilt. Tee enne transkriptsioon ja tule siis tekstiga tagasi.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Šis failas pavadintas kaip PDF, bet tai Word ar LibreOffice failas arba suglaudintas aplankas. Grąžink jam tikrąjį pavadinimą. ¦ Šim failam ir PDF nosaukums, bet tas ir Word vai LibreOffice fails vai saspiesta mape. Atdod tam īsto nosaukumu. ¦ Selle faili nimi on nagu PDF-il, aga tegelikult on see Word- või LibreOffice-fail või tihendatud kaust. Anna sellele õige nimi tagasi.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Šis PDF apsaugotas slaptažodžiu. Be slaptažodžio programėlė negali perskaityti, kas jame parašyta. ¦ Šis PDF ir aizsargāts ar paroli. Bez paroles lietotne nevar izlasīt, kas tajā rakstīts. ¦ See PDF on parooliga kaitstud. Ilma paroolita ei saa rakendus lugeda, mis seal kirjas on.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Šis PDF atsidaro per ilgai. Išsaugok jį iš naujo savo PDF skaitymo programoje, tada pateik dar kartą. ¦ Šis PDF atveras pārāk ilgi. Saglabā to no jauna savā PDF lasītājā, tad iedod vēlreiz. ¦ Selle PDF-i avamine võtab liiga kaua aega. Salvesta see oma PDF-lugejas uuesti ja anna see siis uuesti.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Nepavyksta atidaryti šio failo. Jei jis debesyje (iCloud, Drive…), kartą atidaryk jį savo kompiuteryje, tada pateik dar kartą. ¦ Šo failu neizdodas atvērt. Ja tas ir mākonī (iCloud, Drive…), atver to vienreiz savā datorā, tad iedod vēlreiz. ¦ Ma ei saa seda faili avada. Kui see on pilves (iCloud, Drive…), ava see korra oma arvutis ja anna siis uuesti.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Šis failas per didelis, kad jį čia būtų galima perskaityti iš karto. Padalyk jį į kelias dalis. ¦ Šis fails ir pārāk liels, lai to šeit izlasītu vienā reizē. Sadali to vairākās daļās. ¦ See fail on liiga suur, et seda siin korraga läbi lugeda. Jaga see mitmeks osaks.
+UN DOCUMENT ¦ DOKUMENTAS ¦ DOKUMENTS ¦ DOKUMENT
+Ce PDF demande un mot de passe ¦ Šiam PDF reikia slaptažodžio ¦ Šim PDF vajadzīga parole ¦ See PDF küsib parooli
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Slaptažodis tik atidaro failą čia ir dabar. Programėlė jo neišsaugo: kitą kartą vėl paprašys. ¦ Parole tikai atver failu šeit un tagad. Lietotne to neglabā: nākamreiz paroli prasīs vēlreiz. ¦ Parool ainult avab faili siin ja praegu. Rakendus ei jäta seda meelde: järgmisel korral küsitakse seda uuesti.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ {n} puslapis nepasiduoda. Palauksiu dar truputį, tada eisiu toliau… ¦ {n}. lappuse nepadodas. Pagaidīšu vēl mazliet, tad iešu tālāk… ¦ Lehekülg {n} tõrgub. Annan sellele veel veidi aega, siis lähen edasi…
+Une note sur sa fiche ¦ Pastaba asmens kortelėje ¦ Piezīme personas kartītē ¦ Märkus tema kaardil
+Un repère d’histoire ¦ Svarbus istorinis įvykis ¦ Vēstures pagrieziena punkts ¦ Ajaloo verstapost
+Dans ta famille ¦ Tavo giminėje ¦ Tavā dzimtā ¦ Sinu suguvõsas
+Recensements, un ménage ¦ Surašymai, vienas namų ūkis ¦ Tautas skaitīšanas, viena mājsaimniecība ¦ Rahvaloendused, üks leibkond
+Une liste de noms à essayer ¦ Išbandytinų vardų sąrašas ¦ Izmēģināmo personvārdu saraksts ¦ Loend nimedest, mida proovida
+Le tableau, tel quel ¦ Lentelė tokia, kokia yra ¦ Tabula tāda, kāda tā ir ¦ Tabel nii, nagu see on
+Qui est qui ¦ Kas yra kas ¦ Kas ir kas ¦ Kes on kes
+Fouiller dans le document ¦ Ieškoti dokumente ¦ Meklēt dokumentā ¦ Otsi dokumendist
+En grand ¦ Per visą ekraną ¦ Pa visu ekrānu ¦ Täisekraan
+Montrer ou cacher les chapitres ¦ Rodyti arba slėpti skyrius ¦ Rādīt vai paslēpt nodaļas ¦ Näita või peida peatükid
+Chapitre ¦ Skyrius ¦ Nodaļa ¦ Peatükk
+Suite : qui est qui ¦ Toliau: kas yra kas ¦ Tālāk: kas ir kas ¦ Edasi: kes on kes
+lu ailleurs dans le document : {p}. À vérifier. ¦ perskaityta kitoje dokumento vietoje: {p}. Reikia patikrinti. ¦ izlasīts citur dokumentā: {p}. Jāpārbauda. ¦ loetud mujalt dokumendist: {p}. Vaja kontrollida.
+Raccourci clavier : {k} ¦ Spartusis klavišas: {k} ¦ Īsinājumtaustiņš: {k} ¦ Kiirklahv: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Atsakyme yra dar kai kas: perskaityk jį, tik tada įrašyk. ¦ Atbildē ir vēl kaut kas: izlasi to, pirms ievieto. ¦ Vastuses on veel midagi: loe see enne paigutamist läbi.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Šis atsakymas – nei „rasta“, nei „nieko“: spręsti tau. ¦ Šī atbilde nav ne „atrasts“, ne „nekas“: lēmums tavā ziņā. ¦ See vastus pole ei „leitud“ ega „mitte midagi“: otsusta ise.
+Même date, autre lieu sur sa fiche : ¦ Ta pati data, bet asmens kortelėje kita vieta: ¦ Tas pats datums, bet kartītē cita vieta: ¦ Sama kuupäev, aga tema kaardil teine koht:
+Que faire de ce tableau ? ¦ Ką daryti su šia lentele? ¦ Ko darīt ar šo tabulu? ¦ Mida selle tabeliga teha?
+Garder comme c’était ¦ Palikti, kaip buvo ¦ Atstāt, kā bija ¦ Jäta nii, nagu oli
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Įdėti svarbius istorinius įvykius ({n}) į tyrimo laiko juostą ¦ Ievietot vēstures pagrieziena punktus ({n}) izpētes laika līnijā ¦ Paiguta ajaloo verstapostid ({n}) uurimuse ajateljele
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Šio puslapio vaizdo čia parodyti nepavyksta: štai jo tekstas. ¦ Šo lappusi šeit nevar attēlot: lūk, tās teksts. ¦ Seda lehekülge ei saa siin kuvada: siin on selle tekst.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Šio puslapio vaizdo čia parodyti nepavyksta, o jo teksto nepavyko perskaityti. ¦ Šo lappusi šeit nevar attēlot, un tās tekstu neizdevās izlasīt. ¦ Seda lehekülge ei saa siin kuvada ja selle teksti ei õnnestunud lugeda.
+Repères d’histoire ¦ Svarbūs istoriniai įvykiai ¦ Vēstures pagrieziena punkti ¦ Ajaloo verstapostid
+Tableaux gardés ¦ Išsaugotos lentelės ¦ Saglabātās tabulas ¦ Salvestatud tabelid
+Tous ces mots, dans la même phrase ou la même ligne ¦ Visi šie žodžiai tame pačiame sakinyje arba toje pačioje eilutėje ¦ Visi šie vārdi vienā teikumā vai vienā rindā ¦ Kõik need sõnad samas lauses või samas reas
+Tous ces mots, dans le même paragraphe ¦ Visi šie žodžiai toje pačioje pastraipoje ¦ Visi šie vārdi vienā rindkopā ¦ Kõik need sõnad samas lõigus
+les 80 premiers ¦ pirmieji 80 ¦ pirmie 80 ¦ esimesed 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Dokumente šie žodžiai niekur nepasitaiko kartu. Po vieną: ¦ Šie vārdi dokumentā nekur nav kopā. Pa vienam: ¦ Need sõnad ei esine dokumendis kusagil koos. Ükshaaval:
+Aucun de ces mots n’est dans le document. ¦ Nė vieno iš šių žodžių dokumente nėra. ¦ Neviena no šiem vārdiem dokumentā nav. ¦ Ühtegi neist sõnadest dokumendis pole.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ Ekrane „Patikrinti“: ⏎ prideda, → praleidžia, ← grįžta, Z atšaukia. ¦ Sadaļā „Pārbaudīt“: ⏎ pievieno, → izlaiž, ← atgriežas, Z atceļ. ¦ Vaates „Kontrolli“: ⏎ lisab, → jätab vahele, ← läheb tagasi, Z tühistab.
+« Tout sur… » : cases cochées au départ ¦ „Viskas apie…“: iš anksto pažymėti langeliai ¦ „Viss par…“: iepriekš atzīmētās rūtiņas ¦ „Kõik isiku kohta…“: algul märgitud ruudud
+Ce que ton document donne pour sûr ¦ Tai, ką tavo dokumentas pateikia kaip tikra ¦ Tas, ko tavs dokuments norāda kā drošu ¦ Mida sinu dokument peab kindlaks
+Ce qui est sûr, et ce qui est « probable » ¦ Kas tikra ir kas „tikėtina“ ¦ Kas ir drošs un kas ir „ticams“ ¦ Mis on kindel ja mis on „tõenäoline“
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ „Nustatyta“ arba be jokių išlygų. Hipotezė niekada nepažymima iš anksto. ¦ „Pierādīts“ vai bez jebkādām atrunām. Hipotēze nekad netiek atzīmēta iepriekš. ¦ „Tõendatud“ või ilma igasuguse kahtluseta. Hüpoteesi ei märgita kunagi ette.
+Une phrase datée qui ne nomme personne ¦ Sakinys su data, kuriame niekas neįvardytas ¦ Teikums ar datumu, kurā neviens nav nosaukts ¦ Kuupäevaga lause, milles kedagi ei nimetata
+Un repère d’histoire, dans l’enquête ¦ Svarbus istorinis įvykis tyrime ¦ Vēstures pagrieziena punkts izpētē ¦ Ajaloo verstapost uurimuses
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Svarbus įvykis dedamas tik į tyrimo laiko juostą, ne į kortelę. ¦ Pagrieziena punktu ievieto izpētes laika līnijā, nevis kartītē. ¦ Verstapost läheb uurimuse ajateljele, mitte ühelegi kaardile.
+Toi, les auteurs, les rois et les reines ¦ Tu, autoriai, karaliai ir karalienės ¦ Tu, autori, karaļi un karalienes ¦ Sina, autorid, kuningad ja kuningannad
+Mis à part, avec un bouton pour les revoir ¦ Atidėti į šalį, su mygtuku jiems vėl parodyti ¦ Nolikti malā, ar pogu tos var atkal parādīt ¦ Kõrvale pandud, nupuga saab neid uuesti näha
+Proposés comme les autres ¦ Siūlomi kaip ir kiti ¦ Tiek ieteikti tāpat kā citi ¦ Pakutakse nagu teisi
+Tu les retrouves dans « Qui est qui ». ¦ Juos rasi ekrane „Kas yra kas“. ¦ Tos atradīsi sadaļā „Kas ir kas“. ¦ Leiad nad vaatest „Kes on kes“.
+Non, nouvelle fiche ¦ Ne, nauja kortelė ¦ Nē, jauna kartīte ¦ Ei, uus kaart
+Autre réponse ¦ Kitas atsakymas ¦ Cita atbilde ¦ Muu vastus
+En fait, c’est {n} ¦ Iš tikrųjų tai {n} ¦ Patiesībā šī persona ir {n} ¦ Tegelikult on see {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Palikti mano kortelėje esančią vietą, o „{d}“ įrašyti kaip detalę ¦ Paturēt vietu no manas kartītes un pierakstīt „{d}“ kā detaļu ¦ Jäta minu kaardil olev koht alles ja märgi „{d}“ üksikasjana
+À ne pas confondre : {n} ¦ Nepainioti: {n} ¦ Nesajaukt: {n} ¦ Mitte segi ajada: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Svarbus istorinis įvykis dedamas į tyrimo laiko juostą: pirmiausia pasirink tyrimą. ¦ Vēstures pagrieziena punktu ievieto izpētes laika līnijā: vispirms izvēlies izpēti. ¦ Ajaloo verstapost läheb uurimuse ajateljele: vali enne uurimus.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Išbandytini vardai dedami į tyrimą: pirmiausia jį pasirink. ¦ Izmēģināmos personvārdus ievieto izpētē: vispirms izvēlies izpēti. ¦ Nimed, mida proovida, lähevad uurimusse: vali enne uurimus.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Lentelė, paliekama tokia, kokia yra, dedama į tyrimą: pirmiausia jį pasirink. ¦ Tabulu, kas paturēta tāda, kāda tā ir, ievieto izpētē: vispirms izvēlies izpēti. ¦ Tabel läheb muutmata kujul uurimusse: vali enne uurimus.
+Qui y est nommé ¦ Kas čia įvardytas ¦ Kas šeit minēts ¦ Keda siin nimetatakse
+Frère ou sœur de {n} ¦ {n} brolis arba sesuo ¦ {n} brālis vai māsa ¦ Isiku {n} vend või õde
+LES GENS CITÉS ¦ MINIMI ŽMONĖS ¦ MINĒTIE CILVĒKI ¦ MAINITUD ISIKUD
+Le début : par où commencer ¦ Pradžia: nuo ko pradėti ¦ Sākums: ar ko sākt ¦ Algus: kust alustada
+Voir l’enquête ¦ Peržiūrėti tyrimą ¦ Skatīt izpēti ¦ Vaata uurimust
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Šiame dokumente tokį vardą turi keli asmenys: pasakyk, kuris iš jų. ¦ Šajā dokumentā šāds vārds ir vairākām personām: pasaki, kura tā ir. ¦ Selles dokumendis on mitu selle nimega isikut: ütle, kes neist see on.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Šiame sakinyje asmuo neįvardytas. Virš jo esančioje antraštėje parašyta „{t}“. ¦ Šajā teikumā persona nav nosaukta. Virsrakstā virs tā rakstīts „{t}“. ¦ Selles lauses teda ei nimetata. Ülal olevas pealkirjas on kirjas „{t}“.
+Personne de ta famille n’est nommé dans cette phrase. ¦ Šiame sakinyje niekas iš tavo giminės neįvardytas. ¦ Šajā teikumā nav nosaukts neviens no tavas dzimtas. ¦ Selles lauses ei nimetata kedagi sinu suguvõsast.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Iš šio sakinio neaišku, apie ką kalbama. ¦ No šī teikuma nav skaidrs, par ko ir runa. ¦ Sellest lausest ei selgu, kellest on jutt.
+Personne de ma famille ¦ Niekas iš mano giminės ¦ Neviens no manas dzimtas ¦ Ei keegi minu suguvõsast
+dans l’enquête, comme document ¦ tyrime, kaip dokumentas ¦ izpētē, kā dokuments ¦ uurimuses, dokumendina
+dans la frise de l’enquête, sur aucune fiche ¦ tyrimo laiko juostoje, ne kortelėje ¦ izpētes laika līnijā, nevis kartītē ¦ uurimuse ajateljel, mitte ühelgi kaardil
+sur sa fiche ¦ asmens kortelėje ¦ personas kartītē ¦ tema kaardil
+De qui parle-t-elle ? ¦ Apie ką jame kalbama? ¦ Par ko tajā ir runa? ¦ Kellest selles räägitakse?
+sur une autre fiche ¦ kitoje kortelėje ¦ citā kartītē ¦ teisel kaardil
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Tas pats atsakymas kitoms šios lentelės eilutėms: {n} ¦ Tā pati atbilde pārējām šīs tabulas rindām: {n} ¦ Sama vastus selle tabeli teistele ridadele: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Tas pats atsakymas kitiems šios dalies sakiniams: {n} ¦ Tā pati atbilde pārējiem šīs daļas teikumiem: {n} ¦ Sama vastus selle osa teistele lausetele: {n}
+À ne pas confondre. ¦ Nepainioti. ¦ Nesajaukt. ¦ Mitte segi ajada.
+Le document dit que « {a} » n’est pas {b}. ¦ Dokumente sakoma, kad „{a}“ nėra {b}. ¦ Dokumentā teikts, ka „{a}“ nav {b}. ¦ Dokument ütleb, et „{a}“ ei ole {b}.
+Le document signale un homonyme : « {a} ». ¦ Dokumente nurodytas bendrapavardis: „{a}“. ¦ Dokuments norāda uz vārdabrāli: „{a}“. ¦ Dokument osutab nimekaimule: „{a}“.
+C’est écrit ici : {p}. ¦ Parašyta čia: {p}. ¦ Rakstīts šeit: {p}. ¦ See on kirjas siin: {p}.
+{t} : à cocher un par un ¦ {t}: žymėti po vieną ¦ {t}: jāatzīmē pa vienam ¦ {t}: märgi ükshaaval
+{t}, ligne {n} ¦ {t}, {n} eilutė ¦ {t}, {n}. rinda ¦ {t}, rida {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ jau yra asmens kortelėje: pridedamas tik šaltinis ¦ jau ir kartītē: tiek pievienots tikai avots ¦ juba tema kaardil: lisatakse ainult allikas
+Ranger comme repère ¦ Įdėti kaip svarbų įvykį ¦ Ievietot kā pagrieziena punktu ¦ Paiguta verstapostina
+Ajouter ce qui est coché ¦ Pridėti, kas pažymėta ¦ Pievienot atzīmēto ¦ Lisa märgitu
+C’est juste, chez {n} ¦ Teisingai, {n} kortelėje ¦ Pareizi, {n} kartītē ¦ Õige, isiku {n} kaardile
+Qui y est nommé : ¦ Kas čia įvardytas: ¦ Kas šeit minēts: ¦ Keda siin nimetatakse:
+On en parle aussi : ¦ Taip pat minima: ¦ Pieminēts arī: ¦ Mainitakse ka:
+Même réponse gardée pour les autres lignes : {n} ¦ Tas pats atsakymas paliktas kitoms eilutėms: {n} ¦ Tā pati atbilde paturēta pārējām rindām: {n} ¦ Sama vastus salvestati ka teistele ridadele: {n}
+Rangés dans la frise de l’enquête : {n} ¦ Įdėta į tyrimo laiko juostą: {n} ¦ Ievietoti izpētes laika līnijā: {n} ¦ Paigutatud uurimuse ajateljele: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ „{n}“: pasakyk, ar tokią kortelę jau turi. ¦ „{n}“: pasaki, vai šāda kartīte tev jau ir. ¦ „{n}“: ütle, kas see kaart on sul juba olemas.
+Dis d’abord de qui parle cette phrase. ¦ Pirmiausia pasakyk, apie kurį asmenį šis sakinys. ¦ Vispirms pasaki, par kuru personu ir šis teikums. ¦ Ütle enne, kellest see lause räägib.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Tik tai, kas nauja ar papildyta nuo {v} versijos. ¦ Tikai tas, kas ir jauns vai papildināts kopš versijas {v}. ¦ Ainult see, mis on uus või täiendatud alates versioonist {v}.
+nouveau, version {v} ¦ nauja, {v} versija ¦ jauns, versija {v} ¦ uus, versioon {v}
+complété, version {v} ¦ papildyta, {v} versija ¦ papildināts, versija {v} ¦ täiendatud, versioon {v}
+Ensuite : {t} ¦ Toliau: {t} ¦ Pēc tam: {t} ¦ Järgmisena: {t}
+Revenir à ce qui reste à voir ¦ Grįžti prie to, ką dar liko peržiūrėti ¦ Atgriezties pie tā, kas vēl jāapskata ¦ Tagasi selle juurde, mis on veel vaatamata
+« {t} » : tout est vu. ¦ „{t}“: viskas peržiūrėta. ¦ „{t}“: viss ir apskatīts. ¦ „{t}“: kõik on vaadatud.
+Cette liste est vue. ¦ Šis sąrašas peržiūrėtas. ¦ Šis saraksts ir apskatīts. ¦ See loend on vaadatud.
+Passées, encore à voir : {n}. ¦ Praleista, dar reikia peržiūrėti: {n}. ¦ Izlaists, vēl jāapskata: {n}. ¦ Vahele jäetud, veel vaatamata: {n}.
+Chapitre suivant : {t} ¦ Kitas skyrius: {t} ¦ Nākamā nodaļa: {t} ¦ Järgmine peatükk: {t}
+Revoir celles que tu as passées ¦ Dar kartą peržiūrėti tai, ką praleidai ¦ Vēlreiz apskatīt izlaisto ¦ Vaata uuesti seda, mille vahele jätsid
+L’essentiel : {n} à vérifier ¦ Svarbiausia: patikrinti reikia {n} ¦ Svarīgākais: jāpārbauda {n} ¦ Kõige olulisem: kontrollida on {n}
+les faits, la chronologie et les actes ¦ faktai, chronologija ir aktai ¦ fakti, hronoloģija un akti ¦ faktid, kronoloogia ja aktid
+les chapitres les plus riches ¦ turiningiausi skyriai ¦ saturīgākās nodaļas ¦ kõige sisukamad peatükid
+Les annexes : {n} à vérifier ¦ Priedai: patikrinti reikia {n} ¦ Pielikumi: jāpārbauda {n} ¦ Lisad: kontrollida on {n}
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ daugiausia sąrašai, atidaromi ištisai ekrane „Visas registras“ ¦ galvenokārt saraksti, kas atverami kā viens veselums sadaļā „Viss reģistrs“ ¦ peamiselt loendid, mille saab tervikuna avada vaates „Terve register“
+Tout le document : {n} à vérifier ¦ Visas dokumentas: patikrinti reikia {n} ¦ Viss dokuments: jāpārbauda {n} ¦ Kogu dokument: kontrollida on {n}
+dans son ordre ¦ iš eilės ¦ pēc kārtas ¦ algusest lõpuni
+L’essentiel d’abord ¦ Pirmiausia tai, kas svarbiausia ¦ Vispirms svarīgākais ¦ Kõigepealt kõige olulisem
+Les annexes ¦ Priedai ¦ Pielikumi ¦ Lisad
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Skaičius dešinėje rodo, kiek kiekviename skyriuje dar liko peržiūrėti. ¦ Skaitlis labajā pusē rāda, cik katrā nodaļā vēl jāapskata. ¦ Paremal olev arv näitab, kui palju on igas peatükis veel vaadata.
+Tu peux aussi ouvrir un chapitre directement. ¦ Taip pat gali iškart atidaryti norimą skyrių. ¦ Vari arī uzreiz atvērt jebkuru nodaļu. ¦ Võid peatüki ka otse avada.
+Comment l’app lit ce document ¦ Kaip programėlė skaito šį dokumentą ¦ Kā lietotne lasa šo dokumentu ¦ Kuidas rakendus seda dokumenti loeb
+Lire les titres ¦ Atpažinti antraštes ¦ Noteikt virsrakstus ¦ Tuvasta pealkirjad
+Dans le sommaire du PDF ¦ Pagal PDF turinį ¦ Pēc PDF satura rādītāja ¦ PDF-i sisukorra järgi
+À la taille des lettres ¦ Pagal raidžių dydį ¦ Pēc burtu lieluma ¦ Tähtede suuruse järgi
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Turinys patikimesnis. Jei jo nėra, programėlė žiūri į raidžių dydį. ¦ Satura rādītājs ir drošāks. Ja tā nav, lietotne skatās uz burtu lielumu. ¦ Sisukord on kindlam. Kui seda pole, vaatab rakendus tähtede suurust.
+Pages en deux colonnes ¦ Puslapiai dviem stulpeliais ¦ Lappuses divās slejās ¦ Leheküljed kahes veerus
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Šalia puslapio esantis „▥“ tai pakeičia tik šiam puslapiui. ¦ „▥“ blakus lappusei to maina tikai šajā lappusē. ¦ Lehekülje kõrval olev „▥“ muudab seda ainult selle lehekülje jaoks.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Tik tai, kas nauja ar papildyta nuo {v} versijos ¦ Tikai tas, kas ir jauns vai papildināts kopš versijas {v} ¦ Ainult see, mis on uus või täiendatud alates versioonist {v}
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Iškart rodo, kas nauja; visa kita palauks, niekas neprapuola. ¦ Uzreiz parāda jauno; pārējais pagaidīs, nekas nepazūd. ¦ Läheb otse uue juurde; ülejäänu ootab, midagi ei lähe kaotsi.
+Ordre de la liste ¦ Sąrašo tvarka ¦ Saraksta secība ¦ Loendi järjekord
+Comme dans le document ¦ Kaip dokumente ¦ Kā dokumentā ¦ Nagu dokumendis
+Sorte par sorte ¦ Pagal rūšis ¦ Pa veidiem ¦ Liikide kaupa
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ Einant dokumento tvarka, nuo eilutės prie eilutės puslapis nesikeičia. ¦ Dokumenta secībā lappuse no rindas uz rindu paliek tā pati. ¦ Dokumendi järjekorras jääb lehekülg realt reale samaks.
+Chapitres à laisser de côté ¦ Skyriai, kuriuos praleisti ¦ Nodaļas, ko atstāt malā ¦ Peatükid, mis kõrvale jätta
+Je relis le document… ¦ Skaitau dokumentą iš naujo… ¦ Pārlasu dokumentu… ¦ Loen dokumenti uuesti…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Šis puslapis skaitomas stulpeliais ({n}). Spustelėk, jei nori pakeisti. ¦ Šī lappuse tiek lasīta slejās ({n}). Noklikšķini, lai mainītu. ¦ Seda lehekülge loetakse veergudena ({n}). Muutmiseks klõpsa.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Šis puslapis skaitomas ištisai. Spustelėk, jei nori pakeisti. ¦ Šī lappuse tiek lasīta vienlaidus. Noklikšķini, lai mainītu. ¦ Seda lehekülge loetakse ühe plokina. Muutmiseks klõpsa.
+Une seule colonne ¦ Vienas stulpelis ¦ Viena sleja ¦ Üks veerg
+Quatre colonnes ¦ Keturi stulpeliai ¦ Četras slejas ¦ Neli veergu
+Page relue : {n} ¦ Iš naujo perskaitytas puslapis: {n} ¦ Pārlasīta lappuse: {n} ¦ Uuesti loetud lehekülg: {n}
+Enfant de {n} ¦ {n} vaikas ¦ {n} bērns ¦ Isiku {n} laps
+Père ou mère de {n} ¦ {n} tėvas arba motina ¦ {n} tēvs vai māte ¦ Isiku {n} isa või ema
+Époux ou épouse de {n} ¦ {n} vyras arba žmona ¦ {n} vīrs vai sieva ¦ Isiku {n} abikaasa
+Son lien ¦ Giminystės ryšys ¦ Radniecība ¦ Sugulusside
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Rasta {n} kortelėje, vardas toks pat: patikrink, ar tai tikrai tas asmuo. ¦ Atrasta {n} kartītē, vārds ir tāds pats: pārbaudi, vai tā tiešām ir šī persona. ¦ Leitud isiku {n} kaardilt, eesnimi on sama: kontrolli, kas see on tõesti tema.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Šioje dokumento vietoje neparašyta: paimta iš šeimos duomenų, reikia patikrinti. ¦ Šajā dokumenta vietā nav rakstīts: ņemts no ģimenes datiem, jāpārbauda. ¦ Dokumendi selles kohas pole kirjas: võetud perekonna andmetest, vaja kontrollida.
+Pas écrit à cet endroit du document. ¦ Šioje dokumento vietoje neparašyta. ¦ Šajā dokumenta vietā nav rakstīts. ¦ Dokumendi selles kohas pole kirjas.
+Est-ce l’une de ces fiches ? ¦ Ar tai viena iš šių kortelių? ¦ Vai tā ir viena no šīm kartītēm? ¦ Kas see on üks neist kaartidest?
+Juste noter son nom ¦ Tik užrašyti vardą ¦ Tikai pierakstīt vārdu ¦ Pane ainult nimi kirja
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Pavardė čia neparašyta: patikrink ją. ¦ Uzvārds šeit nav rakstīts: pārbaudi to. ¦ Perekonnanime siin kirjas pole: kontrolli seda.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Pavardė čia neparašyta: jei ją žinai, pridėk. ¦ Uzvārds šeit nav rakstīts: pievieno to, ja zini. ¦ Perekonnanime siin kirjas pole: lisa see, kui tead.
+Ce que le document en dit ¦ Ką apie šį asmenį sako dokumentas ¦ Ko par šo personu saka dokuments ¦ Mida dokument tema kohta ütleb
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ 📝 dedama į asmens aplanko pastabą, visa kita – į kortelę. ¦ 📝 nonāk personas mapes piezīmē, pārējais – kartītē. ¦ 📝 läheb tema kausta märkusse, ülejäänu tema kaardile.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Šio asmens kortelė jau yra: peržiūrėk pasiūlymą, tada pridėk. ¦ Šīs personas kartīte jau ir: apskati ieteikumu, tad pievieno. ¦ Tema kaart on juba olemas: vaata ettepanekut ja lisa siis.
+Qui y vit : dis qui a déjà sa fiche ¦ Kas čia gyvena: pasakyk, kas jau turi kortelę ¦ Kas tur dzīvo: pasaki, kam jau ir kartīte ¦ Kes seal elab: ütle, kellel on juba kaart
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Pasirink bent vieno asmens kortelę: namų ūkis bus įdėtas į ją. ¦ Izvēlies vismaz vienas personas kartīti: mājsaimniecību ievietos tajā. ¦ Vali vähemalt ühe isiku kaart: leibkond paigutatakse sellele.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Kortelė tokiu vardu jau yra: pasirink ją, jei tai tas pats asmuo. ¦ Kartīte ar šādu vārdu jau ir: izvēlies to, ja tā ir tā pati persona. ¦ Selle nimega kaart on juba olemas: vali see, kui see on sama isik.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Pirmiausia pasakyk, kas iš šio namų ūkio jau turi kortelę. ¦ Vispirms pasaki, kam no šīs mājsaimniecības jau ir kartīte. ¦ Ütle enne, kellel selles leibkonnas on juba kaart.
+Les noms à garder ¦ Vardai, kuriuos išsaugoti ¦ Personvārdi, ko paturēt ¦ Nimed, mis alles jätta
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Iš jų tyrime sudaroma lentelė: joje pažymėsi tuos, kuriuos jau išbandei. ¦ No tiem izpētē veidojas tabula: tajā atzīmēsi tos, kurus jau izmēģināji. ¦ Neist saab uurimuses tabel: seal märgid ära need, mida oled juba proovinud.
+Coche au moins un nom. ¦ Pažymėk bent vieną vardą. ¦ Atzīmē vismaz vienu personvārdu. ¦ Märgi vähemalt üks nimi.
+Cette case est déjà cochée dans le document. ¦ Šis langelis dokumente jau pažymėtas. ¦ Šī rūtiņa dokumentā jau ir atzīmēta. ¦ See ruut on dokumendis juba märgitud.
+Réunir les passages de la même cote ¦ Sujungti fragmentus su tuo pačiu šifru ¦ Apvienot fragmentus ar vienu un to pašu šifru ¦ Ühenda sama viitega lõigud
+La même cote, ailleurs dans le document : ¦ Tas pats šifras kitose dokumento vietose: ¦ Tas pats šifrs citur dokumentā: ¦ Sama viide mujal dokumendis:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Viena eilutė visiems: jie įdedami kartu. ¦ Viena rinda visiem: tie tiek ievietoti kopā. ¦ Kõigi jaoks üks rida: need lähevad koos.
+Séparées : chaque passage a sa carte. ¦ Atskirai: kiekvienam fragmentui – atskiras pasiūlymas. ¦ Atsevišķi: katram fragmentam savs ieteikums. ¦ Eraldi: iga lõigu kohta oma ettepanek.
+Réunies : une seule carte pour cette cote. ¦ Kartu: šiam šifrui – vienas pasiūlymas. ¦ Kopā: šim šifram viens ieteikums. ¦ Koos: selle viite kohta üks ettepanek.
+Tout mettre dans une enquête ({n}) ¦ Viską įdėti į tyrimą ({n}) ¦ Visu ievietot izpētē ({n}) ¦ Pane kõik uurimusse ({n})
+Dans l’enquête ({n}) ¦ Tyrime ({n}) ¦ Izpētē ({n}) ¦ Uurimuses ({n})
+dans l’ordre du document ¦ dokumento tvarka ¦ dokumenta secībā ¦ dokumendi järjekorras
+{n} faites sur {t} ¦ Atlikta {n} iš {t} ¦ Paveikts {n} no {t} ¦ Tehtud {n}/{t}
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Kiekviena eilutė įdedama su savo puslapiu. ↶ viską grąžina atgal. ¦ Katra rinda tiek ievietota ar savu lappusi. ↶ visu paņem atpakaļ. ¦ Iga rida läheb sinna koos oma leheküljega. ↶ võtab kõik tagasi.
+Dans l’enquête : {n} ¦ Įdėta į tyrimą: {n} ¦ Ievietots izpētē: {n} ¦ Uurimuses: {n}
+{n} sous ses titres ¦ {n} po antraštėmis ¦ {n} zem virsrakstiem ¦ {n} pealkirjade all
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Dokumente nurodyta, kiek kur yra eilučių: tiksliai sutampa {n} iš {t}. Peržiūrėk, kas nesutampa. ¦ Dokumentā norādīts, cik kur ir rindu: precīzi sakrīt {n} no {t}. Apskati to, kas nesakrīt. ¦ Dokument ütleb, mitu rida neis on: täpselt klapib {n}/{t}. Vaata ülejäänud üle.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Dokumente nurodyta, kiek kur yra eilučių: tiksliai sutampa {n} iš {t}. ¦ Dokumentā norādīts, cik kur ir rindu: precīzi sakrīt {n} no {t}. ¦ Dokument ütleb, mitu rida neis on: täpselt klapib {n}/{t}.
+annoncé : {n} ¦ nurodyta: {n} ¦ norādīts: {n} ¦ dokumendi järgi: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Išsaugoti lenteles ({n}) tyrime tokias, kokios yra ¦ Saglabāt tabulas ({n}) izpētē tādas, kādas tās ir ¦ Salvesta tabelid ({n}) muutmata kujul uurimusse
+Tableaux gardés dans l’enquête : {n} ¦ Tyrime išsaugotos lentelės: {n} ¦ Izpētē saglabātās tabulas: {n} ¦ Uurimusse salvestatud tabelid: {n}
+Aussi écrit dans ce document ¦ Šiame dokumente rašoma ir taip ¦ Šajā dokumentā rakstīts arī šādi ¦ Selles dokumendis kirjutatud ka nii
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Išsaugota asmens kortelėje su kitais vardo rašymo variantais. ¦ Saglabāts kartītē kopā ar citiem vārda rakstības variantiem. ¦ Salvestatud tema kaardile koos teiste nimekujudega.
+Où va {n} ¦ Kur įrašyti: {n} ¦ Kur ievietot: {n} ¦ Kuhu läheb {n}
+Dossier « {n} » ¦ Aplankas „{n}“ ¦ Mape „{n}“ ¦ Kaust „{n}“
+Une fiche qui existe déjà… ¦ Jau esama kortelė… ¦ Jau esoša kartīte… ¦ Juba olemasolev kaart…
+Ne pas garder ¦ Neišsaugoti ¦ Nesaglabāt ¦ Ära salvesta
+Détacher ce nom ¦ Atskirti šį vardą ¦ Atdalīt šo vārdu ¦ Eralda see nimi
+Remettre ce nom ¦ Grąžinti šį vardą ¦ Atgriezt šo vārdu ¦ Pane see nimi tagasi
+C’est aussi lui ou elle : réunir ¦ Tai tas pats asmuo: sujungti ¦ Tā ir tā pati persona: apvienot ¦ See on sama isik: ühenda
+Époux ou épouse ¦ Vyras arba žmona ¦ Vīrs vai sieva ¦ Abikaasa
+Sa fiche porte le même nom. ¦ Kortelėje toks pat vardas ir pavardė. ¦ Kartītē ir tāds pats vārds un uzvārds. ¦ Tema kaardil on sama nimi.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Kortelėje toks pat vardas: patikrink, ar tai tikrai tas asmuo. ¦ Kartītē ir tāds pats vārds: pārbaudi, vai tā tiešām ir šī persona. ¦ Tema kaardil on sama eesnimi: kontrolli, kas see on tõesti tema.
+Pas encore dans ta base. ¦ Dar nėra tavo duomenų bazėje. ¦ Vēl nav tavā datubāzē. ¦ Pole veel sinu andmebaasis.
+Ton document écrit : « {t} » ¦ Tavo dokumente parašyta: „{t}“ ¦ Tavā dokumentā rakstīts: „{t}“ ¦ Sinu dokumendis on kirjas: „{t}“
+Écrit dans ton document : ¦ Parašyta tavo dokumente: ¦ Rakstīts tavā dokumentā: ¦ Sinu dokumendis on kirjas:
+Ton document en parle au même endroit : « {t} » ¦ Tavo dokumente jie minimi toje pačioje vietoje: „{t}“ ¦ Tavs dokuments tos min tajā pašā vietā: „{t}“ ¦ Sinu dokument räägib neist samas kohas: „{t}“
+Ton document ne dit pas si c’est la même personne. ¦ Tavo dokumente nepasakyta, ar tai tas pats asmuo. ¦ Tavā dokumentā nav teikts, vai tā ir tā pati persona. ¦ Sinu dokument ei ütle, kas see on sama isik.
+Tu as dit que c’est {n}. ¦ Pasakei, kad tai {n}. ¦ Tu teici, ka šī persona ir {n}. ¦ Sina ütlesid, et see on {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Tavo dokumente sakoma, kad tai kitas asmuo. ¦ Tavā dokumentā teikts, ka tā ir cita persona. ¦ Sinu dokument ütleb, et see on keegi teine.
+Attention, un homonyme : « {t} » ¦ Dėmesio, bendrapavardis: „{t}“ ¦ Uzmanību, vārdabrālis: „{t}“ ¦ Ettevaatust, nimekaim: „{t}“
+Ce n’est pas {n} ¦ Tai ne {n} ¦ Šī persona nav {n} ¦ See ei ole {n}
+C’est la même personne ¦ Tai tas pats asmuo ¦ Tā ir tā pati persona ¦ See on sama isik
+Je ne sais pas encore ¦ Dar nežinau ¦ Vēl nezinu ¦ Ma ei tea veel
+La même personne ¦ Tas pats asmuo ¦ Tā pati persona ¦ Sama isik
+Deux personnes différentes ¦ Du skirtingi asmenys ¦ Divas dažādas personas ¦ Kaks eri isikut
+l’auteur du document ¦ dokumento autorius ¦ dokumenta autors ¦ dokumendi autor
+roi ou reine ¦ karalius arba karalienė ¦ karalis vai karaliene ¦ kuningas või kuninganna
+auteur d’un livre ¦ knygos autorius ¦ grāmatas autors ¦ raamatu autor
+mis à part par toi ¦ tavo atidėta į šalį ¦ tu noliki malā ¦ panid ise kõrvale
+Aucun nom. ¦ Vardų nėra. ¦ Nav neviena personvārda. ¦ Nimesid pole.
+des auteurs ¦ autoriai ¦ autori ¦ autorid
+des rois et des reines ¦ karaliai ir karalienės ¦ karaļi un karalienes ¦ kuningad ja kuningannad
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Pirmiausia susiek asmenį {n} su kortele: šeimą programėlė suras pati. ¦ Vispirms sasaisti personu {n} ar kartīti: ģimeni lietotne atradīs pati. ¦ Seo enne isik {n} tema kaardiga: perekonna leiab rakendus ise.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Vieną kartą pasakyk, kas yra kas: programėlė tai prisimins visame dokumente. Punktyru apvestas vardas panašus į šį asmenį: spustelėk jį, jei tai tikrai tas asmuo. ¦ Vienreiz pasaki, kas ir kas: lietotne to atceras visā dokumentā. Ar punktētu līniju apvilkts vārds ir līdzīgs šai personai: noklikšķini uz tā, ja tā tiešām ir šī persona. ¦ Ütle üks kord, kes on kes: rakendus jätab selle kogu dokumendi jaoks meelde. Punktiirjoonega ümbritsetud nimi sarnaneb selle isikuga: klõpsa sellel, kui see on tõesti tema.
+La famille de {n} ¦ {n} šeima ¦ {n} ģimene ¦ Isiku {n} perekond
+reliée à tes fiches ¦ susieta su tavo kortelėmis ¦ sasaistīta ar tavām kartītēm ¦ seotud sinu kaartidega
+Une seule personne, plusieurs façons d’écrire son nom ¦ Vienas asmuo, keli vardo rašymo variantai ¦ Viena persona, vairāki vārda rakstības varianti ¦ Üks isik, mitu nimekuju
+c’est ton document qui le dit ¦ taip sako tavo dokumentas ¦ tā saka tavs dokuments ¦ nii ütleb sinu dokument
+Se ressemblent : à toi de dire ¦ Panašūs: spręsti tau ¦ Līdzīgi: lēmums tavā ziņā ¦ Sarnased: otsusta ise
+l’app ne les réunit pas seule ¦ programėlė pati jų nesujungia ¦ lietotne pati tos neapvieno ¦ rakendus ise neid ei ühenda
+jamais proposé sur la fiche de {n} ¦ niekada nesiūloma {n} kortelėje ¦ nekad netiek ieteikts {n} kartītē ¦ isiku {n} kaardil ei pakuta seda kunagi
+Mis à part : {n} ¦ Atidėta į šalį: {n} ¦ Nolikti malā: {n} ¦ Kõrvale pandud: {n}
+Le remettre avec les autres ¦ Grąžinti prie kitų ¦ Atgriezt pie pārējiem ¦ Pane teiste juurde tagasi
+Le mettre à part ¦ Atidėti į šalį ¦ Nolikt malā ¦ Pane kõrvale
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Jie tau nesiūlomi. Vienu spustelėjimu gali bet kurį grąžinti prie kitų. ¦ Tie tev netiek ieteikti. Ar vienu klikšķi jebkuru var atgriezt pie pārējiem. ¦ Neid sulle ei pakuta. Ühe klõpsuga saad igaühe teiste juurde tagasi panna.
+Les autres personnes citées : {n} ¦ Kiti minimi žmonės: {n} ¦ Citi minētie cilvēki: {n} ¦ Teised mainitud isikud: {n}
+C’est bon, je vérifie ¦ Gerai, pradedu tikrinti ¦ Viss labi, sāku pārbaudīt ¦ Korras, hakkan kontrollima
+Passer cette étape ¦ Praleisti šį žingsnį ¦ Izlaist šo soli ¦ Jäta see samm vahele
+Tu peux revenir changer un nom à tout moment. ¦ Bet kada gali grįžti ir pakeisti vardą. ¦ Jebkurā brīdī vari atgriezties un nomainīt vārdu. ¦ Võid igal ajal tagasi tulla ja nime muuta.
+QUI EST QUI ¦ KAS YRA KAS ¦ KAS IR KAS ¦ KES ON KES
+Réunir « {n} » avec un autre nom ¦ Sujungti „{n}“ su kitu vardu ¦ Apvienot „{n}“ ar citu vārdu ¦ Ühenda „{n}“ teise nimega
+Choisis le nom, dans ce document, qui est la même personne. ¦ Pasirink kitą šio dokumento vardą, kuriuo vadinamas tas pats asmuo. ¦ Izvēlies šajā dokumentā citu vārdu, kas apzīmē to pašu personu. ¦ Vali sellest dokumendist teine nimi, mis tähistab sama isikut.
+Réunis : {a} et {b} ¦ Sujungta: {a} ir {b} ¦ Apvienoti: {a} un {b} ¦ Ühendatud: {a} ja {b}
+Tout sur {n} ¦ Viskas apie {n} ¦ Viss par {n} ¦ Kõik isiku kohta: {n}
+Réunir avec un autre nom… ¦ Sujungti su kitu vardu… ¦ Apvienot ar citu vārdu… ¦ Ühenda teise nimega…
+L’appeler « {n} » ¦ Vadinti „{n}“ ¦ Saukt par „{n}“ ¦ Kasuta nime „{n}“
+Voir dans le document ¦ Rodyti dokumente ¦ Skatīt dokumentā ¦ Vaata dokumendis
+Plusieurs façons d’écrire leur nom ¦ Keli vardo rašymo variantai ¦ Vairāki vārda rakstības varianti ¦ Mitme nimekujuga isikud
+Les autres personnes citées ¦ Kiti minimi žmonės ¦ Citi minētie cilvēki ¦ Teised mainitud isikud
+Tout sur quelqu’un… ¦ Viskas apie asmenį… ¦ Viss par kādu personu… ¦ Kõik isiku kohta…
+Pareil : la source ¦ Tas pats: tik šaltinis ¦ Tas pats: tikai avots ¦ Sama: ainult allikas
+Complète : le détail ¦ Papildo: detalė ¦ Papildina: detaļa ¦ Täiendab: üksikasi
+Même date, autre lieu ¦ Ta pati data, kita vieta ¦ Tas pats datums, cita vieta ¦ Sama kuupäev, teine koht
+Complète : {l} ¦ Papildo: {l} ¦ Papildina: {l} ¦ Täiendab: {l}
+Hypothèse de l’enquête ¦ Tyrimo hipotezė ¦ Izpētes hipotēze ¦ Uurimuse hüpotees
+Question de l’enquête ¦ Tyrimo klausimas ¦ Izpētes jautājums ¦ Uurimuse küsimus
+Ajoute {n} ¦ Prideda: {n} ¦ Pievieno: {n} ¦ Lisab: {n}
+Sans celles de l’homonyme ¦ Be bendrapavardžio variantų ¦ Bez vārdabrāļa variantiem ¦ Ilma nimekaimu omadeta
+Façons d’écrire son nom ¦ Vardo rašymo variantai ¦ Vārda rakstības varianti ¦ Tema nimekujud
+{n}, de « {a} » à « {b} » ¦ {n}, nuo „{a}“ iki „{b}“ ¦ {n}, no „{a}“ līdz „{b}“ ¦ {n}, alates „{a}“ kuni „{b}“
+Dis d’abord où va cette personne ¦ Pirmiausia pasakyk, kur įrašyti šį asmenį ¦ Vispirms pasaki, kur ievietot šo personu ¦ Ütle enne, kuhu see isik läheb
+Note de son dossier ¦ Asmens aplanko pastaba ¦ Piezīme personas mapē ¦ Tema kausta märkus
+Ouvrir sa carte ¦ Rodyti šį asmenį ¦ Rādīt šo personu ¦ Näita seda isikut
+Dans ton document ¦ Tavo dokumente ¦ Tavā dokumentā ¦ Sinu dokumendis
+Page et preuve ¦ Puslapis ir įrodymas ¦ Lappuse un pierādījums ¦ Lehekülg ja tõend
+Ce que l’app ferait ¦ Ką darytų programėlė ¦ Ko darītu lietotne ¦ Mida rakendus teeks
+À lire avant d’ajouter ¦ Perskaityti prieš pridedant ¦ Jāizlasa pirms pievienošanas ¦ Loe enne lisamist läbi
+Déjà ajouté ¦ Jau pridėta ¦ Jau pievienots ¦ Juba lisatud
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Pirmiausia susiek asmenį {n} su kortele: pamatysi, kas joje jau parašyta. ¦ Vispirms sasaisti personu {n} ar kartīti: redzēsi, kas tajā jau rakstīts. ¦ Seo enne isik {n} tema kaardiga: siis näed, mis seal juba kirjas on.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Spustelėk puslapį, kad perskaitytum sakinį. Pažymėk, ką pasilieki, ir pridėk viską iš karto. ¦ Noklikšķini uz lappuses, lai izlasītu teikumu. Atzīmē, ko paturi, un pievieno visu uzreiz. ¦ Klõpsa leheküljel, et lauset lugeda. Märgi, mida alles jätad, ja lisa kõik korraga.
+Ses enfants ({n}) ¦ Vaikai ({n}) ¦ Bērni ({n}) ¦ Tema lapsed ({n})
+Tout cocher ou décocher ¦ Pažymėti viską arba nieko ¦ Atzīmēt visu vai neko ¦ Märgi kõik või mitte midagi
+Rien à ajouter ici. ¦ Čia nėra ko pridėti. ¦ Šeit nav ko pievienot. ¦ Siin pole midagi lisada.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Kortelėje jau yra tas pats, paslėpta: {n}. ¦ Kartītē jau ir tas pats, paslēpts: {n}. ¦ Tema kaardil on juba sama, peidetud: {n}.
+Je lis sa fiche… ¦ Skaitau asmens kortelę… ¦ Lasu personas kartīti… ¦ Loen tema kaarti…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Pridėti pažymėtas eilutes: {n} ¦ ✓ Pievienot atzīmētās rindas: {n} ¦ ✓ Lisa märgitud read: {n}
+✓ Ajouter la ligne cochée ¦ ✓ Pridėti pažymėtą eilutę ¦ ✓ Pievienot atzīmēto rindu ¦ ✓ Lisa märgitud rida
+Rien n’est coché ¦ Niekas nepažymėta ¦ Nekas nav atzīmēts ¦ Midagi pole märgitud
+Vérifier le reste, passage par passage ¦ Patikrinti visa kita, fragmentą po fragmento ¦ Pārbaudīt pārējo, fragmentu pa fragmentam ¦ Kontrolli ülejäänut, lõik lõigu järel
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ {n}: tavo dokumente nepasakyta, apie ką kalbama. Juos rasi ekrane „Patikrinti“. ¦ {n}: tavā dokumentā nav teikts, par ko ir runa. Tos atradīsi sadaļā „Pārbaudīt“. ¦ {n}: sinu dokument ei ütle, kellest on jutt. Leiad need vaatest „Kontrolli“.
+Cases cochées au départ ¦ Iš anksto pažymėti langeliai ¦ Iepriekš atzīmētās rūtiņas ¦ Algul märgitud ruudud
+Ce qui est déjà pareil ¦ Kas jau sutampa ¦ Kas jau sakrīt ¦ Mis on juba sama
+Montré, en gris ¦ Rodoma pilkai ¦ Rādīts pelēkā krāsā ¦ Näidatakse hallina
+Par sujet, dans l’ordre d’une vie ¦ Pagal temą, gyvenimo eigos tvarka ¦ Pēc temata, dzīves gājuma secībā ¦ Teemade kaupa, elukäigu järjekorras
+Dans l’ordre des pages ¦ Puslapių tvarka ¦ Lappušu secībā ¦ Lehekülgede järjekorras
+{n} lignes ajoutées, avec leur page. ¦ Pridėta eilučių su jų puslapiais: {n}. ¦ Pievienotas rindas kopā ar lappusi: {n}. ¦ Lisatud read koos leheküljega: {n}.
+Une ligne ajoutée, avec sa page. ¦ Pridėta viena eilutė su jos puslapiu. ¦ Pievienota viena rinda kopā ar lappusi. ¦ Lisatud üks rida koos leheküljega.
+Revenir au tableau « Tout sur… » ¦ Grįžti į lentelę „Viskas apie…“ ¦ Atgriezties pie tabulas „Viss par…“ ¦ Tagasi tabelisse „Kõik isiku kohta…“
+À revoir : le document a changé ¦ Peržiūrėti dar kartą: dokumentas pasikeitė ¦ Jāpārskata: dokuments ir mainījies ¦ Vaja üle vaadata: dokument on muutunud
+dans des passages étiquetés ¦ fragmentuose su žyma ¦ fragmentos ar birku ¦ sildiga lõikudes
+dans le reste des chapitres ¦ likusiuose skyriuose ¦ pārējās nodaļās ¦ ülejäänud peatükkides
+dans les annexes ¦ prieduose ¦ pielikumos ¦ lisades
+Personnes nouvelles ¦ Nauji žmonės ¦ Jauni cilvēki ¦ Uued isikud
+Depuis la version {v} : ¦ Nuo {v} versijos: ¦ Kopš versijas {v}: ¦ Alates versioonist {v}:
+Depuis la version d’avant : ¦ Nuo ankstesnės versijos: ¦ Kopš iepriekšējās versijas: ¦ Alates eelmisest versioonist:
+Dans la version {v} : ¦ {v} versijoje: ¦ Versijā {v}: ¦ Versioonis {v}:
+Dans la version d’avant : ¦ Ankstesnėje versijoje: ¦ Iepriekšējā versijā: ¦ Eelmises versioonis:
+Version {v} ¦ {v} versija ¦ Versija {v} ¦ Versioon {v}
+Ancienne version ¦ Sena versija ¦ Vecā versija ¦ Vana versioon
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Tai jau paėmei, bet dokumentas pasikeitė. Be tavęs niekas nesikeičia: atnaujink arba palik tai, ką turėjai. ¦ Tu to jau paņēmi, bet dokuments ir mainījies. Bez tevis nekas nemainās: atjaunini vai paturi to, kas tev bija. ¦ Sa olid selle juba võtnud, aga dokument on muutunud. Ilma sinuta ei muutu midagi: uuenda või jäta alles see, mis sul oli.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Pačiame tavo dokumente prie šių antraščių parašyta „nauja“ arba „papildyta“: {l}. Tai programėlė ir rodo pirmiausia. ¦ Tavs dokuments pats pie šiem virsrakstiem raksta „jauns“ vai „papildināts“: {l}. To lietotne rāda vispirms. ¦ Sinu dokument ise kirjutab nende pealkirjade juurde „uus“ või „täiendatud“: {l}. Just seda näitab rakendus kõigepealt.
+Ce que la version d’avant ne disait pas. ¦ Tai, ko ankstesnėje versijoje nebuvo. ¦ Tas, kā iepriekšējā versijā nebija. ¦ See, mida eelmises versioonis polnud.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Taip pat nauja, bet be žymos: skaityk po to, skyrių po skyriaus. ¦ Arī jauns, bet bez birkas: lasi pēc tam, nodaļu pa nodaļai. ¦ Samuti uus, aga ilma sildita: loe pärast, peatükk peatüki järel.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Nauja, prieduose. Ilgas sąrašas atidaromas ištisai ekrane „Visas registras“. ¦ Jauns, pielikumos. Garš saraksts atveras kā viens veselums sadaļā „Viss reģistrs“. ¦ Uus, lisades. Pikk loend avaneb tervikuna vaates „Terve register“.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Ankstesnėje versijoje jie neminimi. Juos taip pat rasi ekrane „Kas yra kas“. ¦ Iepriekšējā versijā tie nebija minēti. Tos atradīsi arī sadaļā „Kas ir kas“. ¦ Eelmine versioon neid ei maininud. Leiad nad ka vaatest „Kes on kes“.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Programėlė parodo, kaip buvo ir kaip yra dabar. Dvi eilutes ji sugretina pagal šifrą, datą ir žodžius. ¦ Lietotne parāda, kā bija un kā ir tagad. Divas rindas tā saliek pārī pēc šifra, datuma un vārdiem. ¦ Rakendus näitab, mis oli enne ja mis on nüüd. Kaks rida viib see kokku viite, kuupäeva ja sõnade järgi.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Jau paimta: {n}. Be tavęs niekas nesikeičia. ¦ Jau paņemts: {n}. Bez tevis nekas nemainās. ¦ Juba võetud: {n}. Ilma sinuta ei muutu midagi.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Dokumente to nebėra. Tai, ką iš ten jau paėmei, lieka programėlėje su prierašu „{v} versijoje to nebėra“. ¦ Dokumentā tā vairs nav. Tas, ko no turienes jau paņēmi, paliek lietotnē ar norādi „versijā {v} tā vairs nav“. ¦ Seda pole enam dokumendis. Mis sa sealt võtsid, jääb rakendusse märkega „versioonis {v} seda enam pole“.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Dokumente to nebėra. Tai, ką iš ten jau paėmei, lieka programėlėje, ir tai nurodyta. ¦ Dokumentā tā vairs nav. Tas, ko no turienes jau paņēmi, paliek lietotnē, un tas ir norādīts. ¦ Seda pole enam dokumendis. Mis sa sealt võtsid, jääb rakendusse ja see on ära märgitud.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Šis failas nepanašus į „{t}“: beveik niekas nesutampa. Patikrink, ar tai tikrai nauja šio dokumento versija. ¦ Šis fails nelīdzinās „{t}“: gandrīz nekas nesakrīt. Pārbaudi, vai tā tiešām ir jauna šī dokumenta versija. ¦ See fail ei sarnane dokumendiga „{t}“: peaaegu miski pole sama. Kontrolli, kas see on tõesti selle dokumendi uus versioon.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Šis failas – {a} versija, senesnė už {b} versiją, kurią jau seki. ¦ Šis fails ir versija {a}, vecāka par versiju {b}, kurai tu jau seko. ¦ See fail on versioon {a}, vanem kui versioon {b}, mida sa juba jälgid.
+ce que tu avais déjà pris ne bouge pas ¦ tai, ką jau paėmei, nesikeičia ¦ tas, ko jau paņēmi, nemainās ¦ see, mille oled juba võtnud, ei muutu
+Rien n’a changé dans ce que l’app te propose. ¦ Programėlės pasiūlymuose niekas nepasikeitė. ¦ Lietotnes ieteikumos nekas nav mainījies. ¦ Rakenduse ettepanekutes pole midagi muutunud.
+n’ont pas changé ¦ nepasikeitė ¦ bez izmaiņām ¦ ei ole muutunud
+{n} à voir en premier ¦ Pirmiausia peržiūrėti: {n} ¦ Vispirms jāapskata: {n} ¦ Vaata kõigepealt: {n}
+Voir ce qui est nouveau ¦ Žiūrėti, kas nauja ¦ Skatīt, kas ir jauns ¦ Vaata, mis on uut
+Tout ce qui change ¦ Viskas, kas pasikeičia ¦ Viss, kas mainās ¦ Kõik, mis muutub
+Je compare les deux versions… ¦ Lyginu abi versijas… ¦ Salīdzinu abas versijas… ¦ Võrdlen kahte versiooni…
+Gardé comme c’était : {t} ¦ Palikta, kaip buvo: {t} ¦ Atstāts, kā bija: {t} ¦ Jäeti nii, nagu oli: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Mano nuotraukos sunumeruotos taip, kaip archyvo svetainėje ¦ Manas fotogrāfijas ir numurētas tāpat kā arhīva vietnē ¦ Minu fotod on nummerdatud nagu arhiivi veebilehel
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Vaizdai, paminėti po šifro, mikrofilmo ritės ar registro, laikomi tavo nuotraukomis. ¦ Attēli, kas minēti pēc šifra, mikrofilmas ruļļa vai reģistra, tiek skaitīti kā tavas fotogrāfijas. ¦ Pilte, mida mainitakse viite, mikrofilmirulli või registri järel, loetakse sinu fotodeks.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ Vaizdai, paminėti po šifro, mikrofilmo ritės ar registro ({n}), lieka prie savo akto: tai ne tavo nuotraukos. ¦ Attēli, kas minēti pēc šifra, mikrofilmas ruļļa vai reģistra ({n}), paliek pie sava akta: tās nav tavas fotogrāfijas. ¦ Pildid, mida mainitakse viite, mikrofilmirulli või registri järel ({n}), jäävad oma akti juurde: need pole sinu fotod.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} vaizdas, paminėtas po šifro, mikrofilmo ritės ar registro, lieka prie savo akto: tai ne tavo nuotrauka. ¦ {n} attēls, kas minēts pēc šifra, mikrofilmas ruļļa vai reģistra, paliek pie sava akta: tā nav tava fotogrāfija. ¦ {n} pilt, mida mainitakse viite, mikrofilmirulli või registri järel, jääb oma akti juurde: see pole sinu foto.
+Ce PDF ne contient aucune page. ¦ Šiame PDF nėra nė vieno puslapio. ¦ Šajā PDF nav nevienas lappuses. ¦ Selles PDF-is pole ühtegi lehekülge.
+Le fichier n’a pas pu être gardé : {e} ¦ Failo nepavyko išsaugoti: {e} ¦ Failu neizdevās saglabāt: {e} ¦ Faili ei õnnestunud salvestada: {e}
+Le fichier est gardé dans Documents. ¦ Failas išsaugotas Dokumentuose. ¦ Fails ir saglabāts sadaļā Dokumenti. ¦ Fail on salvestatud jaotisse Dokumendid.
+Ne pas le garder ¦ Failo neišsaugoti ¦ Nesaglabāt failu ¦ Ära seda faili salvesta
+Le fichier n’est plus dans l’app. ¦ Failo programėlėje nebėra. ¦ Faila lietotnē vairs nav. ¦ Faili pole enam rakenduses.
+Je garde le fichier… ¦ Išsaugau failą… ¦ Saglabāju failu… ¦ Salvestan faili…
+Ce document n’a pas pu être lu ¦ Šio dokumento nepavyko perskaityti ¦ Šo dokumentu neizdevās izlasīt ¦ Seda dokumenti ei õnnestunud lugeda
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Nepavyko perskaityti nė vieno jo puslapio: tikriausiai jis sugadintas. ¦ Neizdevās izlasīt nevienu tā lappusi: tas droši vien ir bojāts. ¦ Ühtegi selle lehekülge ei õnnestunud lugeda: tõenäoliselt on fail rikutud.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ Visas dokumentas ({n}) – vien paveikslėliai arba tušti puslapiai. Eik į transkripciją, paskui grįžk su tekstu. ¦ Visā dokumentā ({n}) ir tikai attēli vai tukšas lappuses. Dodies uz pārrakstīšanas darbnīcu, tad atgriezies ar tekstu. ¦ Kogu dokument ({n}) koosneb piltidest või tühjadest lehekülgedest. Tee enne transkriptsioon ja tule siis tekstiga tagasi.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Vienintelis jo puslapis – paveikslėlis arba tuščias lapas. Eik į transkripciją, paskui grįžk su tekstu. ¦ Tā vienīgā lappuse ir attēls vai tukša lapa. Dodies uz pārrakstīšanas darbnīcu, tad atgriezies ar tekstu. ¦ Selle ainus lehekülg on pilt või tühi leht. Tee enne transkriptsioon ja tule siis tekstiga tagasi.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Skaitymas sustabdytas. Failas išsaugotas Dokumentuose. ¦ Lasīšana apturēta. Fails ir saglabāts sadaļā Dokumenti. ¦ Lugemine peatatud. Fail on salvestatud jaotisse Dokumendid.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: perskaityta kaip paprastas tekstas. Programėlė nesuprato puslapio išdėstymo, stulpeliai gali būti susimaišę. ¦ {p}: izlasīts kā vienkāršs teksts. Lietotne nesaprata lappuses izkārtojumu, slejas var būt sajaukušās. ¦ {p}: loetud lihttekstina. Rakendus ei saanud lehekülje kujundusest aru, veerud võivad olla segamini.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: faile sugadinta, teksto nepavyko perskaityti. ¦ {p}: failā bojāts, tekstu neizdevās izlasīt. ¦ {p}: failis rikutud, teksti ei õnnestunud lugeda.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: skaityti truko per ilgai, programėlė perėjo prie kito puslapio. ¦ {p}: lasīšana prasīja pārāk daudz laika, lietotne devās tālāk. ¦ {p}: lugemine võttis liiga kaua aega, rakendus läks edasi.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: faile nenurodyta, kokios raidės nupieštos, todėl tekstas be prasmės. Eik į transkripciją. ¦ {p}: failā nav norādīts, kuri burti ir uzzīmēti, tāpēc tekstam nav jēgas. Dodies uz pārrakstīšanas darbnīcu. ¦ {p}: fail ei ütle, mis tähed on joonistatud, seega pole tekstil mõtet. Tee transkriptsioon.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: vieno fragmento nepavyko surūšiuoti. Puslapyje jį galima perskaityti, bet iš jo nieko nesiūloma. ¦ {p}: vienu fragmentu neizdevās sašķirot. Lappusē to var izlasīt, bet nekas no tā netiek ieteikts. ¦ {p}: üht lõiku ei õnnestunud sortida. Leheküljel on see loetav, aga sellest ei pakuta midagi.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: rūšiavimas čia sustojo, trūksta pasiūlymų. Visą tekstą vis tiek galima skaityti: ieškok žodžio arba pažymėk fragmentą ir pasiimk jį savarankiškai. ¦ {p}: šķirošana šeit apstājās, trūkst ieteikumu. Visu tekstu joprojām var lasīt: meklē vārdu vai iezīmē fragmentu un paņem to saviem spēkiem. ¦ {p}: sortimine peatus siin, osa ettepanekuid on puudu. Kogu tekst on endiselt loetav: otsi sõna või vali lõik ja võta see ise.
+Ce PDF est un ancien formulaire ¦ Šis PDF – senojo tipo forma ¦ Šis PDF ir vecāka parauga veidlapa ¦ See PDF on vana tüüpi vorm
+Des pages ont résisté : les autres sont lues normalement ¦ Kai kurie puslapiai nepasidavė: kiti skaitomi kaip įprasta ¦ Dažas lappuses nepadevās: pārējās tiek lasītas kā parasti ¦ Mõned leheküljed tõrkusid: ülejäänud loetakse tavapäraselt
+Une page a résisté : les autres sont lues normalement ¦ Vienas puslapis nepasidavė: kiti skaitomi kaip įprasta ¦ Viena lappuse nepadevās: pārējās tiek lasītas kā parasti ¦ Üks lehekülg tõrkus: ülejäänud loetakse tavapäraselt
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Jo atsakymai matomi tik Adobe Reader programoje. Atidaryk jį ten, išspausdink į PDF, tada pateik šią kopiją. ¦ Atbildes tajā redzamas tikai programmā Adobe Reader. Atver to tur, izdrukā PDF formātā, tad iedod šo kopiju. ¦ Selle vastused on näha ainult programmis Adobe Reader. Ava see seal, prindi PDF-iks ja anna siis see koopia.
+De qui parle surtout ce document ? ¦ Apie kurį asmenį šiame dokumente daugiausia kalbama? ¦ Par kuru personu šajā dokumentā galvenokārt ir runa? ¦ Kellest selles dokumendis peamiselt räägitakse?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} be teksto, tuščia arba vien paveikslėliai: {l} ¦ {n} bez teksta, tukšas vai tikai ar attēliem: {l} ¦ {n} ilma tekstita, tühjad või ainult pildid: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} be teksto, tuščias arba vien paveikslėlis: {l} ¦ {n} bez teksta, tukša vai tikai ar attēlu: {l} ¦ {n} ilma tekstita, tühi või ainult pilt: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ Prie šio PDF pridėta failų, programėlė jų neskaito: {l} ¦ Šim PDF ir pievienoti faili, lietotne tos nelasa: {l} ¦ Sellele PDF-ile on lisatud faile, rakendus neid ei loe: {l}
+fichiers de données ¦ duomenų failai ¦ datu faili ¦ andmefailid
+protégé par un mot de passe : il te sera demandé ¦ apsaugota slaptažodžiu: jo tavęs paprašys ¦ aizsargāts ar paroli: tev to prasīs ¦ parooliga kaitstud: seda küsitakse sinult
+photos déjà là ¦ nuotraukos jau čia ¦ fotogrāfijas jau ir šeit ¦ fotod on juba siin
+la page {n} de ce PDF ne peut pas être dessinée ¦ šio PDF {n} puslapio vaizdo parodyti nepavyksta ¦ šī PDF {n}. lappusi nevar attēlot ¦ selle PDF-i lehekülge {n} ei saa kuvada
+N’est plus dans la version {v} du document. ¦ {v} dokumento versijoje to nebėra. ¦ Dokumenta versijā {v} tā vairs nav. ¦ Dokumendi versioonis {v} seda enam pole.
+N’est plus dans la nouvelle version du document. ¦ Naujoje dokumento versijoje to nebėra. ¦ Dokumenta jaunajā versijā tā vairs nav. ¦ Dokumendi uues versioonis seda enam pole.
+Source ajoutée : ¦ Pridėtas šaltinis: ¦ Pievienots avots: ¦ Allikas lisatud:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Šiame tyrime jau per daug blokų: pašalink vieną arba pasirink kitą tyrimą. ¦ Šajā izpētē jau ir pārāk daudz bloku: noņem kādu vai izvēlies citu izpēti. ¦ Selles uurimuses on juba liiga palju plokke: eemalda üks või vali teine uurimus.
+Cette frise est pleine : choisis une autre enquête. ¦ Ši laiko juosta pilna: pasirink kitą tyrimą. ¦ Šī laika līnija ir pilna: izvēlies citu izpēti. ¦ See ajatelg on täis: vali teine uurimus.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Šio svarbaus įvykio nepavyko išsaugoti laiko juostoje. ¦ Šo pagrieziena punktu neizdevās saglabāt laika līnijā. ¦ Seda verstaposti ei õnnestunud ajateljele salvestada.
+Écris ce qui se passe. ¦ Parašyk, kas vyksta. ¦ Uzraksti, kas notiek. ¦ Kirjuta, mis toimub.
+Quand l’envoyer : {x} ¦ Kada išsiųsti: {x} ¦ Kad nosūtīt: {x} ¦ Millal saata: {x}
+Ce ménage est vide. ¦ Šis namų ūkis tuščias. ¦ Šī mājsaimniecība ir tukša. ¦ See leibkond on tühi.
+Recensement de {an} ¦ {an} m. surašymas ¦ {an}. gada tautas skaitīšana ¦ {an}. aasta rahvaloendus
+Nom à essayer ¦ Išbandytinas vardas ¦ Izmēģināmais personvārds ¦ Nimi, mida proovida
+Pourquoi, où ¦ Kodėl, kur ¦ Kāpēc, kur ¦ Miks, kus
+Ce tableau est plein : choisis une autre enquête. ¦ Ši lentelė pilna: pasirink kitą tyrimą. ¦ Šī tabula ir pilna: izvēlies citu izpēti. ¦ See tabel on täis: vali teine uurimus.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Šių vardų nepavyko išsaugoti tyrime. ¦ Šos personvārdus neizdevās saglabāt izpētē. ¦ Neid nimesid ei õnnestunud uurimusse salvestada.
+Ce tableau est vide. ¦ Ši lentelė tuščia. ¦ Šī tabula ir tukša. ¦ See tabel on tühi.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Šioje lentelėje tyrimui per daug stulpelių (daugiausia 30). ¦ Šajā tabulā ir pārāk daudz kolonnu izpētei (ne vairāk kā 30). ¦ Selles tabelis on uurimuse jaoks liiga palju veerge (kõige rohkem 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Šios lentelės nepavyko išsaugoti tyrime. ¦ Šo tabulu neizdevās saglabāt izpētē. ¦ Seda tabelit ei õnnestunud uurimusse salvestada.
+=façon de l’écrire ¦ rašymo variantas|rašymo variantai|rašymo variantų ¦ rakstības variantu|rakstības variants|rakstības varianti ¦ nimekuju|nimekuju
+=autre phrase ¦ kitas sakinys|kiti sakiniai|kitų sakinių ¦ citu teikumu|cits teikums|citi teikumi ¦ muu lause|muud lauset
+=chose à faire ¦ užduotis|užduotys|užduočių ¦ darāmu darbu|darāms darbs|darāmi darbi ¦ ülesanne|ülesannet
+=ligne changée ¦ pakeista eilutė|pakeistos eilutės|pakeistų eilučių ¦ mainītas rindas|mainīta rinda|mainītas rindas ¦ muudetud rida|muudetud rida
+=ligne retirée ¦ pašalinta eilutė|pašalintos eilutės|pašalintų eilučių ¦ noņemtas rindas|noņemta rinda|noņemtas rindas ¦ eemaldatud rida|eemaldatud rida
+=profession ¦ profesija|profesijos|profesijų ¦ profesijas|profesija|profesijas ¦ amet|ametit
+=info ¦ įrašas|įrašai|įrašų ¦ ierakstu|ieraksts|ieraksti ¦ infokild|infokildu
+=info prise ¦ paimtas įrašas|paimti įrašai|paimtų įrašų ¦ paņemtu ierakstu|paņemts ieraksts|paņemti ieraksti ¦ võetud infokild|võetud infokildu
+=info déjà prise ¦ jau paimtas įrašas|jau paimti įrašai|jau paimtų įrašų ¦ jau paņemtu ierakstu|jau paņemts ieraksts|jau paņemti ieraksti ¦ juba võetud infokild|juba võetud infokildu
+=info gardée ¦ išsaugotas įrašas|išsaugoti įrašai|išsaugotų įrašų ¦ saglabātu ierakstu|saglabāts ieraksts|saglabāti ieraksti ¦ salvestatud infokild|salvestatud infokildu
+=personne rangée ¦ į aplanką įdėtas asmuo|į aplanką įdėti asmenys|į aplanką įdėtų asmenų ¦ mapē ievietotas personas|mapē ievietota persona|mapē ievietotas personas ¦ kausta pandud isik|kausta pandud isikut
+=phrase retrouvée ¦ rastas sakinys|rasti sakiniai|rastų sakinių ¦ atrastu teikumu|atrasts teikums|atrasti teikumi ¦ leitud lause|leitud lauset
+=phrase ¦ sakinys|sakiniai|sakinių ¦ teikumu|teikums|teikumi ¦ lause|lauset
+=partie ¦ dalis|dalys|dalių ¦ daļas|daļa|daļas ¦ osa|osa
+=recherche demandée ¦ prašoma paieška|prašomos paieškos|prašomų paieškų ¦ pieprasītu meklējumu|pieprasīts meklējums|pieprasīti meklējumi ¦ soovitud otsing|soovitud otsingut
+=chapitre ¦ skyrius|skyriai|skyrių ¦ nodaļas|nodaļa|nodaļas ¦ peatükk|peatükki
+Exporter (GEDCOM, PDF…) ¦ Eksportuoti (GEDCOM, PDF…) ¦ Eksportēt (GEDCOM, PDF…) ¦ Ekspordi (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Kol kas kopijų už šio kompiuterio ribų nėra: Nustatymai → Eksportuoti (GEDCOM, PDF…). ¦ Pagaidām nav kopiju ārpus šī datora: Iestatījumi → Eksportēt (GEDCOM, PDF…). ¦ Väljaspool seda arvutit pole veel ühtegi koopiat: Seaded → Ekspordi (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Čia: Nustatymai → Eksportuoti (GEDCOM, PDF…) → „Visa atsarginė kopija“, apsaugota slaptažodžiu; nukopijuok .zip failą į raktą. ¦ Šeit: Iestatījumi → Eksportēt (GEDCOM, PDF…) → „Pilna rezerves kopija“, aizsargāta ar paroli; nokopē .zip uz atslēgas. ¦ Siin: Seaded → Ekspordi (GEDCOM, PDF…) → „Täielik varukoopia“, parooliga kaitstud; kopeeri .zip USB-pulgale.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ maketavimo studija (Sąrašai → 📐 Šeimos knygos, arba „Eksportuoti (GEDCOM, PDF…)“ → Šeimos knyga) ¦ izkārtojuma darbnīcu (Saraksti → 📐 Ģimenes grāmatas, vai „Eksportēt (GEDCOM, PDF…)“ → Ģimenes grāmata) ¦ küljendusstuudiot (Loendid → 📐 Pereraamatud või „Ekspordi (GEDCOM, PDF…)“ → Pereraamat)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Nepamiršk kopijos už šio kompiuterio ribų (išorinis diskas, atmintinė, iCloud, Dropbox): Nustatymai → Eksportuoti (GEDCOM, PDF…). ¦ 🛟 Neaizmirsti par kopiju ārpus šī datora (ārējais disks, zibatmiņa, iCloud, Dropbox): Iestatījumi → Eksportēt (GEDCOM, PDF…). ¦ 🛟 Mõtle koopiale väljaspool seda arvutit (väline ketas, mälupulk, iCloud, Dropbox): Seaded → Ekspordi (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Tavo vardas (pvz., Camille) ¦ Tavs vārds (piem., Camille) ¦ Sinu eesnimi (nt Camille)

@@ -3981,7 +3981,7 @@ dialog.modal.kn-dlg[open]{display:flex;flex-direction:column}
 .kn-ddl.kn-lays>button{display:grid;justify-items:center;gap:3px;padding:5px;white-space:normal;text-align:center;font-size:11px}
 .kn-layth{display:block;position:relative;overflow:hidden;border:1px solid var(--kn-line);border-radius:4px;background:#fff}
 .kn-layth>span{display:block;position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-.kn-nlist{list-style:none;margin:0;padding:8px 8px 40px;overflow:auto;flex:1;display:grid;gap:6px;align-content:start;outline:none}
+.kn-nlist{list-style:none;margin:0;padding:8px 8px 40px;overflow:auto;scrollbar-gutter:stable;flex:1;display:grid;gap:6px;align-content:start;outline:none}
 .kn-ni{display:grid;grid-template-columns:18px auto;align-items:start;gap:4px;cursor:pointer;padding:3px;border-radius:7px;position:relative}
 .kn-ni.is-folded{display:none}
 .kn-nnum{font-size:11px;color:var(--kn-mute);text-align:right;padding-top:2px}

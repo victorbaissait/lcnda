@@ -1965,12 +1965,12 @@
         let last = '';
         try { last = localStorage.getItem(key) || ''; } catch (_) {}
         if (last === day) return;
-        if (s.warn === 'old') toast(s.days === null ? '🛟 Aucune copie hors de cet ordinateur pour l’instant (Réglages → Export propre).' : `🛟 ${i18n('Ta dernière copie hors de cet ordinateur date de {what}.', {what: plural(s.days, 'jour', 'jours')})}`);
+        if (s.warn === 'old') toast(s.days === null ? '🛟 Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…).' : `🛟 ${i18n('Ta dernière copie hors de cet ordinateur date de {what}.', {what: plural(s.days, 'jour', 'jours')})}`);
         else if (window.LCNDA_EXT?.premierLancement?.isExample()) return; // la famille d'exemple n'a rien à sauver
         else if (s.warn === 'none' && !last) { // toute première ouverture : on laisse découvrir l'app ; le rappel viendra à partir du lendemain
             try { localStorage.setItem(key, new Date(Date.parse(day) - 6 * 86400000).toISOString().slice(0, 10)); } catch (_) {}
             return;
-        } else if (s.warn === 'none' && Date.now() - new Date(last).getTime() > 7 * 86400000) toast('🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Export propre.');
+        } else if (s.warn === 'none' && Date.now() - new Date(last).getTime() > 7 * 86400000) toast('🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…).');
         else return;
         try { localStorage.setItem(key, day); } catch (_) {}
         checkSavedSearches();

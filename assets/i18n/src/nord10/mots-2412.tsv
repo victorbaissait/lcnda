@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Shënim i palidhur me askënd në sk
 À propos de son nom ¦ Për emrin ¦ Dwar l-isem
 À propos de son numéro ¦ Për numrin ¦ Dwar in-numru
 Personne racine ¦ Personi rrënjë ¦ Persuna tal-għerq
+Achat, vente, bail ¦ Blerje, shitje, qira ¦ Xiri, bejgħ, kiri
+École, apprentissage ¦ Shkollë, mësim zanati ¦ Skola, apprendistat
+Distinction ¦ Çmim, dekoratë ¦ Unur
+Construction, incendie ¦ Ndërtim, zjarr ¦ Kostruzzjoni, inċendju
+Déjà lu, à relire ¦ Lexuar tashmë, për t’u rilexuar ¦ Diġà moqri, biex terġa’ taqrah
+À ne pas confondre ¦ Të mos ngatërrohet ¦ Mhux l-istess persuna
+Ménages recensés ¦ Familjet në regjistrimin e popullsisë ¦ Unitajiet domestiċi fiċ-ċensiment
+Noms à essayer ¦ Emra për të provuar ¦ Ismijiet x’tipprova
+Autres tableaux ¦ Tabela të tjera ¦ Tabelli oħra
+complété ¦ i plotësuar ¦ ikkompletat
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Ky skedar është bosh përbrenda: shkarkimi nuk përfundoi. Shkarkoje përsëri. ¦ Dan il-fajl huwa vojt minn ġewwa: it-tniżżil ma spiċċax. Erġa’ niżżlu.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Ky skedar ka emrin e një PDF-je, por është një faqe interneti: me gjasë sajti ka dërguar diçka tjetër në vend të dokumentit. Shkarkoje përsëri. ¦ Dan il-fajl għandu isem ta’ PDF, iżda huwa paġna web: is-sit x’aktarx bagħat xi ħaġa oħra minflok id-dokument. Erġa’ niżżlu.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Ky skedar ka emrin e një PDF-je, por është një imazh. Kaloje së pari përmes transkriptimit, pastaj kthehu me tekstin. ¦ Dan il-fajl għandu isem ta’ PDF, iżda huwa stampa. Għaddih mit-traskrizzjoni, imbagħad erġa’ lura bit-test.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Ky skedar ka emrin e një PDF-je, por është një skedar Word ose LibreOffice, ose një dosje e ngjeshur. Ktheji emrin e vërtetë. ¦ Dan il-fajl għandu isem ta’ PDF, iżda huwa fajl ta’ Word, ta’ LibreOffice jew folder ikkompressat. Erġa’ agħtih l-isem veru tiegħu.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Ky skedar PDF është i mbrojtur me fjalëkalim. Pa të, aplikacioni nuk mund të lexojë çfarë thotë. ¦ Dan il-PDF huwa protett b’password. Mingħajrha, l-app ma tistax taqra x’fih.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Ky skedar PDF kërkon shumë kohë për t’u hapur. Ruaje përsëri nga lexuesi yt i PDF-ve, pastaj jepe sërish. ¦ Dan il-PDF qed idum wisq biex jinfetaħ. Erġa’ ssejvjah mill-qarrej tal-PDF tiegħek, imbagħad erġa’ agħtihuli.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Nuk arrij ta hap këtë skedar. Nëse është në cloud (iCloud, Drive…), hape një herë në kompjuterin tënd, pastaj jepe sërish. ¦ Ma nistax niftaħ dan il-fajl. Jekk jinsab fil-cloud (iCloud, Drive…), iftħu darba fuq il-kompjuter tiegħek, imbagħad erġa’ agħtihuli.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Ky skedar është tepër i madh për t’u lexuar këtu me një herë. Ndaje në disa pjesë. ¦ Dan il-fajl huwa kbir wisq biex jinqara f’daqqa hawnhekk. Aqsmu f’diversi biċċiet.
+UN DOCUMENT ¦ NJË DOKUMENT ¦ DOKUMENT
+Ce PDF demande un mot de passe ¦ Ky skedar PDF kërkon fjalëkalim ¦ Dan il-PDF jitlob password
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Fjalëkalimi e hap skedarin këtu, tani. Aplikacioni nuk e ruan: herën tjetër do të ta kërkojë përsëri. ¦ Il-password isservi biex tiftaħ il-fajl hawnhekk, issa. L-app ma żżommhiex: id-darba li jmiss terġa’ titolbok għaliha.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ Faqja {n} po reziston. Po i jap edhe pak kohë, pastaj vazhdoj më tej… ¦ Il-paġna {n} għadha ma nqratx. Se nagħtiha ftit ħin ieħor, imbagħad ngħaddi ’l quddiem…
+Une note sur sa fiche ¦ Një shënim te kartela e tij/saj ¦ Nota fuq l-iskeda tal-persuna
+Un repère d’histoire ¦ Një pikë kyçe historike ¦ Tragward storiku
+Dans ta famille ¦ Në familjen tënde ¦ Fil-familja tiegħek
+Recensements, un ménage ¦ Regjistrime të popullsisë, një familje ¦ Ċensimenti, unità domestika waħda
+Une liste de noms à essayer ¦ Një listë emrash për të provuar ¦ Lista ta’ ismijiet x’tipprova
+Le tableau, tel quel ¦ Tabela, ashtu siç është ¦ It-tabella, kif inhi
+Qui est qui ¦ Kush është kush ¦ Min hu min
+Fouiller dans le document ¦ Kërko në dokument ¦ Fittex fid-dokument
+En grand ¦ Ekran i plotë ¦ Skrin sħiħ
+Montrer ou cacher les chapitres ¦ Shfaq ose fshih kapitujt ¦ Uri jew aħbi l-kapitoli
+Chapitre ¦ Kapitulli ¦ Kapitolu
+Suite : qui est qui ¦ Më tej: kush është kush ¦ Li jmiss: min hu min
+lu ailleurs dans le document : {p}. À vérifier. ¦ lexuar diku tjetër në dokument: {p}. Për t’u kontrolluar. ¦ moqri x’imkien ieħor fid-dokument: {p}. Iċċekkjah.
+Raccourci clavier : {k} ¦ Shkurtore tastiere: {k} ¦ Shortcut tat-tastiera: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Përgjigjja shton diçka: lexoje para se ta vendosësh. ¦ Ir-risposta żżid xi ħaġa: aqraha qabel ma tirranġa.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Kjo përgjigje nuk është as «u gjet», as «asgjë»: vendos ti. ¦ Din ir-risposta la hi “instab” u lanqas “xejn”: iddeċiedi int.
+Même date, autre lieu sur sa fiche : ¦ E njëjta datë, vend tjetër te kartela e tij/saj: ¦ L-istess data, post ieħor fuq l-iskeda tal-persuna:
+Que faire de ce tableau ? ¦ Çfarë të bëhet me këtë tabelë? ¦ X’tixtieq tagħmel b’din it-tabella?
+Garder comme c’était ¦ Mbaje siç ishte ¦ Żomm kif kien
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Vendosi {n} pikat kyçe historike në vijën kohore të hetimit ¦ Irranġa t-tragwardi storiċi ({n}) fil-linja taż-żmien tal-investigazzjoni
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Kjo faqe nuk mund të shfaqet këtu: ja teksti i saj. ¦ Din il-paġna ma tistax tintwera hawnhekk: dan huwa t-test tagħha.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Kjo faqe nuk mund të shfaqet këtu dhe teksti i saj nuk u lexua dot. ¦ Din il-paġna ma tistax tintwera hawnhekk, u t-test tagħha ma setax jinqara.
+Repères d’histoire ¦ Pika kyçe historike ¦ Tragwardi storiċi
+Tableaux gardés ¦ Tabela të ruajtura ¦ Tabelli miżmuma
+Tous ces mots, dans la même phrase ou la même ligne ¦ Të gjitha këto fjalë, në të njëjtën fjali ose në të njëjtin rresht ¦ Dan il-kliem kollu, fl-istess sentenza jew fl-istess ringiela
+Tous ces mots, dans le même paragraphe ¦ Të gjitha këto fjalë, në të njëjtin paragraf ¦ Dan il-kliem kollu, fl-istess paragrafu
+les 80 premiers ¦ 80 të parat ¦ l-ewwel 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Këto fjalë nuk janë kurrë bashkë në dokument. Një nga një: ¦ Dan il-kliem qatt ma jidher flimkien fid-dokument. Kelma kelma:
+Aucun de ces mots n’est dans le document. ¦ Asnjë nga këto fjalë nuk është në dokument. ¦ L-ebda kelma minn dawn ma tinsab fid-dokument.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ Te «Kontrollo»: ⏎ shton, → kalon, ← kthehet, Z anulon. ¦ F’“Iċċekkja”: ⏎ iżżid, → taqbeż, ← tmur lura, Z tikkanċella.
+« Tout sur… » : cases cochées au départ ¦ «Gjithçka për…»: kutizat e shënuara që në fillim ¦ “Kollox dwar…”: kaxxi mmarkati fil-bidu
+Ce que ton document donne pour sûr ¦ Ajo që dokumenti yt e jep për të sigurt ¦ Dak li d-dokument tiegħek jagħti bħala ċert
+Ce qui est sûr, et ce qui est « probable » ¦ Ajo që është e sigurt dhe ajo që është «e mundshme» ¦ Dak li hu ċert, u dak li hu “probabbli”
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ «I vërtetuar» ose pa asnjë rezervë. Një hipotezë nuk shënohet kurrë që më parë. ¦ “Stabbilit”, jew mingħajr ebda riżerva. Ipoteżi qatt ma tiġi mmarkata minn qabel.
+Une phrase datée qui ne nomme personne ¦ Një fjali me datë që nuk përmend askënd ¦ Sentenza bid-data li ma ssemmi lil ħadd
+Un repère d’histoire, dans l’enquête ¦ Një pikë kyçe historike, në hetim ¦ Tragward storiku, fl-investigazzjoni
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Një pikë kyçe shkon në vijën kohore të hetimit, në asnjë kartelë. ¦ Tragward imur fil-linja taż-żmien tal-investigazzjoni, mhux fuq skeda.
+Toi, les auteurs, les rois et les reines ¦ Ti, autorët, mbretërit dhe mbretëreshat ¦ Int, l-awturi, ir-rejiet u r-reġini
+Mis à part, avec un bouton pour les revoir ¦ Të veçuar, me një buton për t’i parë sërish ¦ Imwarrba, b’buttuna biex terġa’ tarahom
+Proposés comme les autres ¦ Të propozuar si të tjerët ¦ Proposti bħall-oħrajn
+Tu les retrouves dans « Qui est qui ». ¦ I gjen te «Kush është kush». ¦ Issibhom f’“Min hu min”.
+Non, nouvelle fiche ¦ Jo, kartelë e re ¦ Le, skeda ġdida
+Autre réponse ¦ Përgjigje tjetër ¦ Risposta oħra
+En fait, c’est {n} ¦ Në fakt, është {n} ¦ Fil-fatt, il-persuna hija {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Mbaj vendin e kartelës sime dhe shto «{d}» si hollësi ¦ Żomm il-post li hemm fuq l-iskeda tiegħi, u ikteb “{d}” bħala dettall
+À ne pas confondre : {n} ¦ Të mos ngatërrohet: {n} ¦ Mhux l-istess persuna: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Një pikë kyçe historike shkon në vijën kohore të një hetimi: zgjidh së pari hetimin. ¦ Tragward storiku jmur fil-linja taż-żmien ta’ investigazzjoni: agħżel l-investigazzjoni l-ewwel.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Emrat për të provuar shkojnë në një hetim: zgjidh së pari hetimin. ¦ L-ismijiet x’tipprova jmorru f’investigazzjoni: agħżel l-investigazzjoni l-ewwel.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Një tabelë e ruajtur ashtu siç është shkon në një hetim: zgjidh së pari hetimin. ¦ Tabella miżmuma kif inhi tmur f’investigazzjoni: agħżel l-investigazzjoni l-ewwel.
+Qui y est nommé ¦ Kush përmendet aty ¦ Min jissemma hawn
+Frère ou sœur de {n} ¦ Vëllai ose motra e {n} ¦ Ħu jew oħt {n}
+LES GENS CITÉS ¦ NJERËZIT E PËRMENDUR ¦ IL-PERSUNI MSEMMIJA
+Le début : par où commencer ¦ Fillimi: nga t’ia nisësh ¦ Il-bidu: minn fejn tibda
+Voir l’enquête ¦ Shiko hetimin ¦ Ara l-investigazzjoni
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Disa persona në këtë dokument kanë këtë emër: thuaj cili është. ¦ F’dan id-dokument hemm diversi persuni b’dan l-isem: għid liema waħda hi.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Kjo fjali nuk e thotë emrin e personit. Titulli sipër thotë «{t}». ¦ Din is-sentenza ma ssemmix lill-persuna. It-titlu ta’ fuqha jgħid “{t}”.
+Personne de ta famille n’est nommé dans cette phrase. ¦ Askush nga familja jote nuk përmendet në këtë fjali. ¦ F’din is-sentenza ma jissemma ħadd mill-familja tiegħek.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Kjo fjali nuk thotë qartë për kë bëhet fjalë. ¦ Din is-sentenza ma tgħidx ċar dwar min hi.
+Personne de ma famille ¦ Askush nga familja ime ¦ Ħadd mill-familja tiegħi
+dans l’enquête, comme document ¦ në hetim, si dokument ¦ fl-investigazzjoni, bħala dokument
+dans la frise de l’enquête, sur aucune fiche ¦ në vijën kohore të hetimit, në asnjë kartelë ¦ fil-linja taż-żmien tal-investigazzjoni, mhux fuq skeda
+sur sa fiche ¦ te kartela e tij/saj ¦ fuq l-iskeda tal-persuna
+De qui parle-t-elle ? ¦ Për kë flet? ¦ Dwar min hi din is-sentenza?
+sur une autre fiche ¦ te një kartelë tjetër ¦ fuq skeda oħra
+Même réponse pour les autres lignes de ce tableau : {n} ¦ E njëjta përgjigje për rreshtat e tjerë të kësaj tabele: {n} ¦ L-istess risposta għar-ringieli l-oħra ta’ din it-tabella: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ E njëjta përgjigje për fjalitë e tjera të kësaj pjese: {n} ¦ L-istess risposta għas-sentenzi l-oħra ta’ din il-parti: {n}
+À ne pas confondre. ¦ Të mos ngatërrohet. ¦ Mhux l-istess persuna.
+Le document dit que « {a} » n’est pas {b}. ¦ Dokumenti thotë se «{a}» nuk është {b}. ¦ Id-dokument jgħid li “{a}” mhux {b}.
+Le document signale un homonyme : « {a} ». ¦ Dokumenti vë në dukje një emërnjëjtë: «{a}». ¦ Id-dokument jindika omonimu: “{a}”.
+C’est écrit ici : {p}. ¦ Është shkruar këtu: {p}. ¦ Miktub hawn: {p}.
+{t} : à cocher un par un ¦ {t}: për t’u shënuar një nga një ¦ {t}: immarka wieħed wieħed
+{t}, ligne {n} ¦ {t}, rreshti {n} ¦ {t}, ringiela {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ tashmë te kartela e tij/saj: shtohet vetëm burimi ¦ diġà fuq l-iskeda tal-persuna: jiżdied biss is-sors
+Ranger comme repère ¦ Vendose si pikë kyçe ¦ Irranġa bħala tragward
+Ajouter ce qui est coché ¦ Shto ato që janë shënuar ¦ Żid dak li hu mmarkat
+C’est juste, chez {n} ¦ E saktë, te kartela e {n} ¦ Tajjeb, fuq l-iskeda ta’ {n}
+Qui y est nommé : ¦ Kush përmendet aty: ¦ Min jissemma hawn:
+On en parle aussi : ¦ Flitet edhe për: ¦ Jissemmew ukoll:
+Même réponse gardée pour les autres lignes : {n} ¦ E njëjta përgjigje u ruajt për rreshtat e tjerë: {n} ¦ L-istess risposta miżmuma għar-ringieli l-oħra: {n}
+Rangés dans la frise de l’enquête : {n} ¦ U vendosën në vijën kohore të hetimit: {n} ¦ Irranġati fil-linja taż-żmien tal-investigazzjoni: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ «{n}»: thuaj nëse e ke tashmë kartelën e këtij personi. ¦ “{n}”: għid jekk hijiex skeda li diġà għandek.
+Dis d’abord de qui parle cette phrase. ¦ Thuaj së pari për kë flet kjo fjali. ¦ L-ewwel għid dwar min hi din is-sentenza.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Vetëm çfarë është e re ose e plotësuar që nga versioni {v}. ¦ Dak biss li hu ġdid jew ikkompletat mill-verżjoni {v} ’l hawn.
+nouveau, version {v} ¦ i ri, versioni {v} ¦ ġdid, verżjoni {v}
+complété, version {v} ¦ i plotësuar, versioni {v} ¦ ikkompletat, verżjoni {v}
+Ensuite : {t} ¦ Pastaj: {t} ¦ Wara: {t}
+Revenir à ce qui reste à voir ¦ Kthehu te ato që mbeten për t’u parë ¦ Mur lura għal dak li fadal x’tara
+« {t} » : tout est vu. ¦ «{t}»: gjithçka u pa. ¦ “{t}”: rajt kollox.
+Cette liste est vue. ¦ Kjo listë u pa. ¦ Din il-lista rajtha kollha.
+Passées, encore à voir : {n}. ¦ Të kaluara, ende për t’u parë: {n}. ¦ Qbiżthom, għad trid tarahom: {n}.
+Chapitre suivant : {t} ¦ Kapitulli pasues: {t} ¦ Il-kapitolu li jmiss: {t}
+Revoir celles que tu as passées ¦ Shiko sërish ato që kalove ¦ Erġa’ ara dawk li qbiżt
+L’essentiel : {n} à vérifier ¦ Kryesorja: {n} për t’u kontrolluar ¦ L-essenzjal: {n} x’tiċċekkja
+les faits, la chronologie et les actes ¦ faktet, kronologjia dhe aktet ¦ il-fatti, il-kronoloġija u l-atti
+les chapitres les plus riches ¦ kapitujt më të pasur ¦ il-kapitoli bl-aktar informazzjoni
+Les annexes : {n} à vérifier ¦ Shtojcat: {n} për t’u kontrolluar ¦ L-annessi: {n} x’tiċċekkja
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ kryesisht lista, që hapen me një herë te «Një regjistër i tërë» ¦ fil-biċċa l-kbira listi, x’tiftaħ f’daqqa f’“Reġistru sħiħ”
+Tout le document : {n} à vérifier ¦ I gjithë dokumenti: {n} për t’u kontrolluar ¦ Id-dokument kollu: {n} x’tiċċekkja
+dans son ordre ¦ sipas radhës së vet ¦ fl-ordni tiegħu stess
+L’essentiel d’abord ¦ Së pari kryesorja ¦ L-essenzjal l-ewwel
+Les annexes ¦ Shtojcat ¦ L-annessi
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Numri djathtas tregon sa mbeten për t’u parë në çdo kapitull. ¦ In-numru fuq il-lemin juri kemm fadal x’tara f’kull kapitolu.
+Tu peux aussi ouvrir un chapitre directement. ¦ Mund ta hapësh një kapitull edhe drejtpërdrejt. ¦ Tista’ wkoll tiftaħ kapitolu direttament.
+Comment l’app lit ce document ¦ Si e lexon aplikacioni këtë dokument ¦ Kif l-app taqra dan id-dokument
+Lire les titres ¦ Lexo titujt ¦ Kif jinqraw it-titli
+Dans le sommaire du PDF ¦ Nga tabela e përmbajtjes së PDF-së ¦ Mill-werrej tal-PDF
+À la taille des lettres ¦ Nga madhësia e shkronjave ¦ Mid-daqs tal-ittri
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Tabela e përmbajtjes është më e besueshme. Nëse mungon, aplikacioni shikon madhësinë e shkronjave. ¦ Il-werrej huwa aktar affidabbli. Jekk ma jkunx hemm, l-app tħares lejn id-daqs tal-ittri.
+Pages en deux colonnes ¦ Faqe me dy kolona ¦ Paġni f’żewġ kolonni
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Pranë faqes, «▥» e ndryshon vetëm për këtë faqe. ¦ Ħdejn il-paġna, “▥” tibdel dan għal din il-paġna biss.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Vetëm çfarë është e re ose e plotësuar që nga versioni {v} ¦ Dak biss li hu ġdid jew ikkompletat mill-verżjoni {v} ’l hawn
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Shkon drejt te e reja; pjesa tjetër pret, asgjë nuk humbet. ¦ Tmur dritt għal dak li hu ġdid; il-bqija jistenna, xejn ma jintilef.
+Ordre de la liste ¦ Renditja e listës ¦ L-ordni tal-lista
+Comme dans le document ¦ Si në dokument ¦ Bħal fid-dokument
+Sorte par sorte ¦ Sipas llojit ¦ Skont it-tip
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ Sipas radhës së dokumentit, faqja mbetet e njëjtë nga një rresht te tjetri. ¦ Fl-ordni tad-dokument, il-paġna tibqa’ l-istess minn ringiela għal oħra.
+Chapitres à laisser de côté ¦ Kapituj për t’u lënë mënjanë ¦ Kapitoli li trid twarrab
+Je relis le document… ¦ Po e rilexoj dokumentin… ¦ Qed nerġa’ naqra d-dokument…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Kjo faqe lexohet me {n} kolona. Kliko për ta ndryshuar. ¦ Din il-paġna tinqara f’{n} kolonni. Ikklikkja biex tibdel.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Kjo faqe lexohet si një bllok i vetëm. Kliko për ta ndryshuar. ¦ Din il-paġna tinqara bħala blokk wieħed. Ikklikkja biex tibdel.
+Une seule colonne ¦ Një kolonë e vetme ¦ Kolonna waħda
+Quatre colonnes ¦ Katër kolona ¦ Erba’ kolonni
+Page relue : {n} ¦ Faqe e rilexuar: {n} ¦ Paġna moqrija mill-ġdid: {n}
+Enfant de {n} ¦ Fëmija i {n} ¦ Iben jew bint {n}
+Père ou mère de {n} ¦ Babai ose nëna e {n} ¦ Missier jew omm {n}
+Époux ou épouse de {n} ¦ Bashkëshorti ose bashkëshortja e {n} ¦ Żewġ jew mart {n}
+Son lien ¦ Lidhja familjare ¦ Ir-rabta mal-familja
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ U gjet te kartela e {n}, me të njëjtin emër: kontrollo nëse është vërtet ky person. ¦ Misjuba fuq l-iskeda ta’ {n}, bl-istess isem: iċċekkja li tassew hija din il-persuna.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Nuk është shkruar në këtë vend të dokumentit: është mbiemri i familjes, për t’u kontrolluar. ¦ Mhux miktub f’dan il-punt tad-dokument: huwa dak tal-familja, iċċekkjah.
+Pas écrit à cet endroit du document. ¦ Nuk është shkruar në këtë vend të dokumentit. ¦ Mhux miktub f’dan il-punt tad-dokument.
+Est-ce l’une de ces fiches ? ¦ A është një nga këto kartela? ¦ Hija waħda minn dawn l-iskedi?
+Juste noter son nom ¦ Vetëm shkruaj emrin ¦ Ikteb l-isem biss
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Mbiemri nuk është shkruar këtu: kontrolloje. ¦ Il-kunjom mhux miktub hawn: iċċekkjah.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Mbiemri nuk është shkruar këtu: shtoje nëse e di. ¦ Il-kunjom mhux miktub hawn: żidu jekk tafu.
+Ce que le document en dit ¦ Çfarë thotë dokumenti për këtë person ¦ X’jgħid id-dokument dwar din il-persuna
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ Ato me 📝 shkojnë te shënimi i dosjes, pjesa tjetër te kartela. ¦ Dawk b’📝 imorru fin-nota tal-folder tal-persuna, il-bqija fuq l-iskeda tagħha.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Kartela ekziston tashmë: shiko propozimin, pastaj shto. ¦ L-iskeda tal-persuna diġà teżisti: ħares lejn il-karta, imbagħad żid.
+Qui y vit : dis qui a déjà sa fiche ¦ Kush jeton aty: thuaj kush e ka tashmë kartelën ¦ Min joqgħod hemm: għid min diġà għandu skeda
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Zgjidh kartelën e të paktën një personi: familja vendoset te ajo. ¦ Agħżel l-iskeda ta’ mill-inqas persuna waħda: l-unità domestika titqiegħed fuqha.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Një kartelë e ka tashmë këtë emër: zgjidhe nëse është i njëjti person. ¦ Diġà hemm skeda b’dan l-isem: agħżilha jekk hija l-istess persuna.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Thuaj së pari kush, në këtë familje, e ka tashmë kartelën. ¦ L-ewwel għid min, f’din l-unità domestika, diġà għandu skeda.
+Les noms à garder ¦ Emrat për t’u mbajtur ¦ L-ismijiet li trid iżżomm
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Ata formojnë një tabelë në hetim: aty shënon ata që ke provuar. ¦ Jiffurmaw tabella fl-investigazzjoni: hemm timmarka dawk li tkun ipprovajt.
+Coche au moins un nom. ¦ Shëno të paktën një emër. ¦ Immarka mill-inqas isem wieħed.
+Cette case est déjà cochée dans le document. ¦ Kjo kutizë është shënuar tashmë në dokument. ¦ Din il-kaxxa diġà hija mmarkata fid-dokument.
+Réunir les passages de la même cote ¦ Bashko pasazhet me të njëjtën shenjë arkivore ¦ Għaqqad il-passaġġi bl-istess referenza
+La même cote, ailleurs dans le document : ¦ E njëjta shenjë arkivore, diku tjetër në dokument: ¦ L-istess referenza, x’imkien ieħor fid-dokument:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Një rresht i vetëm për të gjitha: shkojnë bashkë. ¦ Ringiela waħda għalihom kollha: imorru flimkien.
+Séparées : chaque passage a sa carte. ¦ Të ndara: çdo pasazh ka propozimin e vet. ¦ Mifruda: kull passaġġ għandu l-karta tiegħu.
+Réunies : une seule carte pour cette cote. ¦ Të bashkuara: një propozim i vetëm për këtë shenjë arkivore. ¦ Magħquda: karta waħda għal din ir-referenza.
+Tout mettre dans une enquête ({n}) ¦ Vendosi të gjitha në një hetim ({n}) ¦ Poġġi kollox f’investigazzjoni ({n})
+Dans l’enquête ({n}) ¦ Në hetim ({n}) ¦ Fl-investigazzjoni ({n})
+dans l’ordre du document ¦ sipas radhës së dokumentit ¦ fl-ordni tad-dokument
+{n} faites sur {t} ¦ Të kryera: {n} nga {t} ¦ {n} lesti minn {t}
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Çdo rresht shkon aty me faqen e vet. ↶ i kthen të gjitha mbrapsht. ¦ Kull ringiela tmur hemm bil-paġna tagħha. ↶ treġġa’ lura kollox.
+Dans l’enquête : {n} ¦ Në hetim: {n} ¦ Fl-investigazzjoni: {n}
+{n} sous ses titres ¦ {n} nën titujt e vet ¦ {n} taħt it-titli tagħha
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Dokumenti thotë sa rreshta ka secila. Të sakta: {n} nga {t}. Shiko të tjerat. ¦ Id-dokument jgħid kemm għandhom ringieli: {n} minn {t} jaqblu eżatt. Ara l-oħrajn.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Dokumenti thotë sa rreshta ka secila. Të sakta: {n} nga {t}. ¦ Id-dokument jgħid kemm għandhom ringieli: {n} minn {t} jaqblu eżatt.
+annoncé : {n} ¦ sipas dokumentit: {n} ¦ skont id-dokument: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Mbaji në hetim {n} tabelat ashtu siç janë ¦ Żomm it-tabelli ({n}) kif inhuma fl-investigazzjoni
+Tableaux gardés dans l’enquête : {n} ¦ Tabela të ruajtura në hetim: {n} ¦ Tabelli miżmuma fl-investigazzjoni: {n}
+Aussi écrit dans ce document ¦ Shkruhet edhe kështu në këtë dokument ¦ Miktub ukoll f’dan id-dokument
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Ruhet te kartela, bashkë me mënyrat e tjera të shkrimit të emrit. ¦ Miżmum fuq l-iskeda tal-persuna, mal-modi l-oħra kif jinkiteb isimha.
+Où va {n} ¦ Ku shkon {n} ¦ Fejn tpoġġi lil {n}
+Dossier « {n} » ¦ Dosja «{n}» ¦ Folder “{n}”
+Une fiche qui existe déjà… ¦ Një kartelë që ekziston tashmë… ¦ Skeda li diġà teżisti…
+Ne pas garder ¦ Mos e mbaj ¦ Iżżommx
+Détacher ce nom ¦ Shkëpute këtë emër ¦ Ifred dan l-isem
+Remettre ce nom ¦ Rivendose këtë emër ¦ Erġa’ poġġi dan l-isem
+C’est aussi lui ou elle : réunir ¦ Edhe ky është i njëjti person: bashkoji ¦ Hija l-istess persuna: għaqqadhom
+Époux ou épouse ¦ Bashkëshort ose bashkëshorte ¦ Żewġha jew martu
+Sa fiche porte le même nom. ¦ Kartela ka të njëjtin emër e mbiemër. ¦ L-iskeda tal-persuna għandha l-istess isem u kunjom.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Kartela ka të njëjtin emër: kontrollo nëse është vërtet ky person. ¦ L-iskeda tal-persuna, bl-istess isem biss: iċċekkja li tassew hija din il-persuna.
+Pas encore dans ta base. ¦ Nuk është ende në bazën tënde. ¦ Għadha mhix fid-database tiegħek.
+Ton document écrit : « {t} » ¦ Dokumenti yt shkruan: «{t}» ¦ Fid-dokument tiegħek hemm miktub: “{t}”
+Écrit dans ton document : ¦ E shkruar në dokumentin tënd: ¦ Miktub fid-dokument tiegħek:
+Ton document en parle au même endroit : « {t} » ¦ Dokumenti yt i përmend në të njëjtin vend: «{t}» ¦ Id-dokument tiegħek isemmihom fl-istess post: “{t}”
+Ton document ne dit pas si c’est la même personne. ¦ Dokumenti yt nuk thotë nëse është i njëjti person. ¦ Id-dokument tiegħek ma jgħidx jekk hijiex l-istess persuna.
+Tu as dit que c’est {n}. ¦ Ke thënë se është {n}. ¦ Għidt li l-persuna hija {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Dokumenti yt thotë se është dikush tjetër. ¦ Id-dokument tiegħek jgħid li hija persuna oħra.
+Attention, un homonyme : « {t} » ¦ Kujdes, një emërnjëjtë: «{t}» ¦ Attenzjoni, omonimu: “{t}”
+Ce n’est pas {n} ¦ Nuk është {n} ¦ Mhux {n}
+C’est la même personne ¦ Është i njëjti person ¦ Hija l-istess persuna
+Je ne sais pas encore ¦ Nuk e di ende ¦ Għadni ma nafx
+La même personne ¦ I njëjti person ¦ L-istess persuna
+Deux personnes différentes ¦ Dy persona të ndryshëm ¦ Żewġ persuni differenti
+l’auteur du document ¦ autori i dokumentit ¦ l-awtur tad-dokument
+roi ou reine ¦ mbret ose mbretëreshë ¦ re jew reġina
+auteur d’un livre ¦ autor i një libri ¦ awtur ta’ ktieb
+mis à part par toi ¦ veçuar nga ti ¦ imwarrba minnek
+Aucun nom. ¦ Asnjë emër. ¦ L-ebda isem.
+des auteurs ¦ autorë ¦ awturi
+des rois et des reines ¦ mbretër dhe mbretëresha ¦ rejiet u reġini
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Lidhe së pari {n} me kartelën e tij/saj: aplikacioni do ta gjejë vetë familjen. ¦ L-ewwel orbot lil {n} mal-iskeda tal-persuna: imbagħad l-app waħidha ssib il-familja.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Thuaj një herë kush është kush: aplikacioni e mban mend për gjithë dokumentin. Një emër me kornizë të ndërprerë i ngjan personit: klikoje nëse është vërtet ky person. ¦ Għid darba min hu min: l-app tiftakru għad-dokument kollu. Isem bit-tikek madwaru jixbah lil dak tal-persuna: ikklikkja fuqu jekk tassew hija hi.
+La famille de {n} ¦ Familja e {n} ¦ Il-familja ta’ {n}
+reliée à tes fiches ¦ e lidhur me kartelat e tua ¦ marbuta mal-iskedi tiegħek
+Une seule personne, plusieurs façons d’écrire son nom ¦ Një person i vetëm, disa mënyra për t’ia shkruar emrin ¦ Persuna waħda, diversi modi kif jinkiteb isimha
+c’est ton document qui le dit ¦ e thotë dokumenti yt ¦ hekk jgħid id-dokument tiegħek
+Se ressemblent : à toi de dire ¦ Ngjajnë me njëri-tjetrin: vendos ti ¦ Jixxiebhu: iddeċiedi int
+l’app ne les réunit pas seule ¦ aplikacioni nuk i bashkon vetë ¦ l-app ma tgħaqqadhomx waħidha
+jamais proposé sur la fiche de {n} ¦ nuk propozohet kurrë te kartela e {n} ¦ qatt ma jiġi propost fuq l-iskeda ta’ {n}
+Mis à part : {n} ¦ Të veçuar: {n} ¦ Imwarrba: {n}
+Le remettre avec les autres ¦ Ktheje te të tjerët ¦ Erġa’ poġġi mal-oħrajn
+Le mettre à part ¦ Veçoje ¦ Warrab
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Ata nuk të propozohen. Me një klikim e kthen njërin te të tjerët. ¦ Dawn ma jiġux proposti lilek. Ikklikkja darba biex terġa’ tpoġġi lil xi ħadd mal-oħrajn.
+Les autres personnes citées : {n} ¦ Njerëzit e tjerë të përmendur: {n} ¦ Il-persuni l-oħra msemmija: {n}
+C’est bon, je vérifie ¦ Në rregull, po kontrolloj ¦ Kollox sew, niċċekkja
+Passer cette étape ¦ Kaloje këtë hap ¦ Aqbeż dan il-pass
+Tu peux revenir changer un nom à tout moment. ¦ Mund të kthehesh në çdo kohë për të ndryshuar një emër. ¦ Tista’ terġa’ lura biex tibdel isem meta trid.
+QUI EST QUI ¦ KUSH ËSHTË KUSH ¦ MIN HU MIN
+Réunir « {n} » avec un autre nom ¦ Bashko «{n}» me një emër tjetër ¦ Għaqqad “{n}” ma’ isem ieħor
+Choisis le nom, dans ce document, qui est la même personne. ¦ Zgjidh, në këtë dokument, emrin që është i njëjti person. ¦ Agħżel l-isem, f’dan id-dokument, li hu tal-istess persuna.
+Réunis : {a} et {b} ¦ U bashkuan: {a} dhe {b} ¦ Magħquda: {a} u {b}
+Tout sur {n} ¦ Gjithçka për {n} ¦ Kollox dwar {n}
+Réunir avec un autre nom… ¦ Bashko me një emër tjetër… ¦ Għaqqad ma’ isem ieħor…
+L’appeler « {n} » ¦ Quaje «{n}» ¦ Uża l-isem “{n}”
+Voir dans le document ¦ Shiko në dokument ¦ Ara fid-dokument
+Plusieurs façons d’écrire leur nom ¦ Emri i tyre shkruhet në disa mënyra ¦ Isimhom jinkiteb b’diversi modi
+Les autres personnes citées ¦ Njerëzit e tjerë të përmendur ¦ Il-persuni l-oħra msemmija
+Tout sur quelqu’un… ¦ Gjithçka për dikë… ¦ Kollox dwar xi ħadd…
+Pareil : la source ¦ Njësoj: shton burimin ¦ L-istess: jiżdied is-sors
+Complète : le détail ¦ Plotëson: hollësinë ¦ Jikkompleta: id-dettall
+Même date, autre lieu ¦ E njëjta datë, vend tjetër ¦ L-istess data, post ieħor
+Complète : {l} ¦ Plotëson: {l} ¦ Jikkompleta: {l}
+Hypothèse de l’enquête ¦ Hipotezë e hetimit ¦ Ipoteżi tal-investigazzjoni
+Question de l’enquête ¦ Pyetje e hetimit ¦ Mistoqsija tal-investigazzjoni
+Ajoute {n} ¦ Shton {n} ¦ Iżid {n}
+Sans celles de l’homonyme ¦ Pa ato të emërnjëjtit ¦ Mingħajr dawk tal-omonimu
+Façons d’écrire son nom ¦ Mënyra për t’ia shkruar emrin ¦ Modi kif jinkiteb l-isem
+{n}, de « {a} » à « {b} » ¦ {n}, nga «{a}» te «{b}» ¦ {n}, minn “{a}” sa “{b}”
+Dis d’abord où va cette personne ¦ Thuaj së pari ku shkon ky person ¦ L-ewwel għid fejn tmur din il-persuna
+Note de son dossier ¦ Shënimi i dosjes ¦ Nota fil-folder tal-persuna
+Ouvrir sa carte ¦ Hap propozimin ¦ Iftaħ il-karta tal-persuna
+Dans ton document ¦ Në dokumentin tënd ¦ Fid-dokument tiegħek
+Page et preuve ¦ Faqja dhe prova ¦ Paġna u prova
+Ce que l’app ferait ¦ Çfarë do të bënte aplikacioni ¦ X’tagħmel l-app
+À lire avant d’ajouter ¦ Për t’u lexuar para se ta shtosh ¦ Aqra qabel ma żżid
+Déjà ajouté ¦ Shtuar tashmë ¦ Diġà miżjud
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Lidhe së pari {n} me kartelën e tij/saj: do të shohësh çfarë thotë ajo tashmë. ¦ L-ewwel orbot lil {n} mal-iskeda tal-persuna: imbagħad tara x’fiha diġà.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Kliko mbi një faqe për të lexuar fjalinë. Shëno ato që mban dhe shtoji të gjitha me një herë. ¦ Ikklikkja fuq paġna biex taqra s-sentenza. Immarka dak li trid iżżomm, u żid kollox f’daqqa.
+Ses enfants ({n}) ¦ Fëmijët e tij/saj ({n}) ¦ L-ulied ({n})
+Tout cocher ou décocher ¦ Shëno të gjitha ose hiqu shenjën ¦ Immarka kollox jew xejn
+Rien à ajouter ici. ¦ Asgjë për të shtuar këtu. ¦ M’hemm xejn x’iżżid hawn.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Tashmë njësoj te kartela, të fshehura: {n}. ¦ Diġà l-istess fuq l-iskeda tal-persuna, moħbija: {n}.
+Je lis sa fiche… ¦ Po lexoj kartelën… ¦ Qed naqra l-iskeda tal-persuna…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Shto {n} rreshtat e shënuar ¦ ✓ Żid ir-ringieli mmarkati: {n}
+✓ Ajouter la ligne cochée ¦ ✓ Shto rreshtin e shënuar ¦ ✓ Żid ir-ringiela mmarkata
+Rien n’est coché ¦ Asgjë nuk është shënuar ¦ M’hemm xejn immarkat
+Vérifier le reste, passage par passage ¦ Kontrollo pjesën tjetër, pasazh pas pasazhi ¦ Iċċekkja l-bqija, passaġġ b’passaġġ
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ Në {n}, dokumenti yt nuk thotë për kë flet: i gjen te «Kontrollo». ¦ F’{n}, id-dokument tiegħek ma jgħidx dwar min qed jitkellem: issibhom f’“Iċċekkja”.
+Cases cochées au départ ¦ Kutizat e shënuara që në fillim ¦ Kaxxi mmarkati fil-bidu
+Ce qui est déjà pareil ¦ Ato që janë tashmë njësoj ¦ Dak li diġà hu l-istess
+Montré, en gris ¦ Shfaqen, me ngjyrë gri ¦ Muri, bil-griż
+Par sujet, dans l’ordre d’une vie ¦ Sipas temës, në rrjedhën e një jete ¦ Skont is-suġġett, fl-ordni tal-ħajja
+Dans l’ordre des pages ¦ Sipas radhës së faqeve ¦ Skont l-ordni tal-paġni
+{n} lignes ajoutées, avec leur page. ¦ U shtuan {n} rreshta, me faqen e tyre. ¦ Ringieli miżjuda, bil-paġna tagħhom: {n}.
+Une ligne ajoutée, avec sa page. ¦ U shtua një rresht, me faqen e vet. ¦ Żdiedet ringiela waħda, bil-paġna tagħha.
+Revenir au tableau « Tout sur… » ¦ Kthehu te tabela «Gjithçka për…» ¦ Mur lura għat-tabella “Kollox dwar…”
+À revoir : le document a changé ¦ Për t’u rishikuar: dokumenti ka ndryshuar ¦ Erġa’ ara: id-dokument inbidel
+dans des passages étiquetés ¦ në pasazhe me etiketë ¦ f’passaġġi bit-tikketta
+dans le reste des chapitres ¦ në pjesën tjetër të kapitujve ¦ fil-bqija tal-kapitoli
+dans les annexes ¦ në shtojca ¦ fl-annessi
+Personnes nouvelles ¦ Persona të rinj ¦ Persuni ġodda
+Depuis la version {v} : ¦ Që nga versioni {v}: ¦ Mill-verżjoni {v} ’l hawn:
+Depuis la version d’avant : ¦ Që nga versioni i mëparshëm: ¦ Mill-verżjoni ta’ qabel ’l hawn:
+Dans la version {v} : ¦ Në versionin {v}: ¦ Fil-verżjoni {v}:
+Dans la version d’avant : ¦ Në versionin e mëparshëm: ¦ Fil-verżjoni ta’ qabel:
+Version {v} ¦ Versioni {v} ¦ Verżjoni {v}
+Ancienne version ¦ Version i vjetër ¦ Verżjoni antika
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ I kishe marrë dhe dokumenti ka ndryshuar. Asgjë nuk ndryshon pa ty: përditëso, ose mbaj atë që kishe. ¦ Kont ħadthom, u d-dokument inbidel. Xejn ma jiċċaqlaq mingħajrek: aġġorna, jew żomm dak li kellek.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Vetë dokumenti yt shkruan «i ri» ose «i plotësuar» pranë këtyre titujve: {l}. Këto i tregon aplikacioni në fillim. ¦ Id-dokument tiegħek innifsu jikteb “ġdid” jew “ikkompletat” ħdejn dawn it-titli: {l}. Dan hu dak li l-app turi l-ewwel.
+Ce que la version d’avant ne disait pas. ¦ Çfarë nuk thoshte versioni i mëparshëm. ¦ Dak li l-verżjoni ta’ qabel ma kinitx tgħid.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ E re edhe kjo, por pa etiketë: për t’u lexuar më pas, kapitull pas kapitulli. ¦ Ġdid ukoll, iżda mingħajr tikketta: aqrah wara, kapitolu b’kapitolu.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ E re, në shtojca. Një listë e gjatë hapet me një herë te «Një regjistër i tërë». ¦ Ġdid, fl-annessi. Lista twila tinfetaħ f’daqqa f’“Reġistru sħiħ”.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Versioni i mëparshëm nuk i përmendte. I gjen edhe te «Kush është kush». ¦ Il-verżjoni ta’ qabel ma kinitx issemmihom. Issibhom ukoll f’“Min hu min”.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Aplikacioni tregon para dhe pas. Dy rreshta i përputh sipas shenjës arkivore, datës dhe fjalëve të tyre. ¦ L-app turi l-qabel u l-wara. Tqabbel żewġ ringieli skont ir-referenza, id-data u l-kliem tagħhom.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Ke marrë tashmë {n}: asgjë nuk ndryshon pa ty. ¦ Diġà ħadt {n}: xejn ma jiċċaqlaq mingħajrek.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Nuk është më në dokument. Ajo që kishe marrë prej tij mbetet në aplikacion, me shënimin «nuk është më në versionin {v}». ¦ M’għadux fid-dokument. Dak li kont ħadt minnu jibqa’ fl-app, bin-nota “m’għadux fil-verżjoni {v}”.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Nuk është më në dokument. Ajo që kishe marrë prej tij mbetet në aplikacion, dhe kjo tregohet. ¦ M’għadux fid-dokument. Dak li kont ħadt minnu jibqa’ fl-app, u dan jingħad ċar.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Ky skedar nuk i ngjan «{t}»: pothuajse asgjë nuk është njësoj. Kontrollo nëse është vërtet një version i ri i këtij dokumenti. ¦ Dan il-fajl ma jixbahx lil “{t}”: kważi xejn mhu l-istess. Iċċekkja li tassew hija verżjoni ġdida ta’ dan id-dokument.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Ky skedar është versioni {a}, më i vjetër se versioni {b} që ndjek tashmë. ¦ Dan il-fajl huwa l-verżjoni {a}, eqdem mill-verżjoni {b} li diġà qed issegwi.
+ce que tu avais déjà pris ne bouge pas ¦ ajo që kishe marrë tashmë nuk ndryshon ¦ dak li kont diġà ħadt ma jiċċaqlaqx
+Rien n’a changé dans ce que l’app te propose. ¦ Asgjë nuk ka ndryshuar në ato që të propozon aplikacioni. ¦ Xejn ma nbidel f’dak li l-app tipproponilek.
+n’ont pas changé ¦ nuk kanë ndryshuar ¦ ma nbidlux
+{n} à voir en premier ¦ {n} për t’u parë në fillim ¦ {n} x’tara l-ewwel
+Voir ce qui est nouveau ¦ Shiko çfarë është e re ¦ Ara dak li hu ġdid
+Tout ce qui change ¦ Gjithçka që ndryshon ¦ Dak kollu li jinbidel
+Je compare les deux versions… ¦ Po i krahasoj dy versionet… ¦ Qed inqabbel iż-żewġ verżjonijiet…
+Gardé comme c’était : {t} ¦ U mbajt siç ishte: {t} ¦ Miżmum kif kien: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Fotografitë e mia janë numërtuar si në sajtin e arkivit ¦ Ir-ritratti tiegħi huma nnumerati bħal fuq is-sit tal-arkivji
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Imazhet e përmendura pas një shenje arkivore, një bobine ose një regjistri numërohen si fotografitë e tua. ¦ L-istampi msemmija wara referenza, bobina tal-mikrofilm jew reġistru jingħaddu bħala ritratti tiegħek.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ {n} imazhe të përmendura pas një shenje arkivore, një bobine ose një regjistri mbeten me aktin e tyre: nuk janë fotografitë e tua. ¦ Stampi msemmija wara referenza, bobina tal-mikrofilm jew reġistru li jibqgħu mal-att tagħhom: {n}. Mhumiex ritratti tiegħek.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} imazh i përmendur pas një shenje arkivore, një bobine ose një regjistri mbetet me aktin e vet: nuk është fotografia jote. ¦ {n} stampa msemmija wara referenza, bobina tal-mikrofilm jew reġistru tibqa’ mal-att tagħha: mhix ritratt tiegħek.
+Ce PDF ne contient aucune page. ¦ Ky skedar PDF nuk ka asnjë faqe. ¦ Dan il-PDF ma fih l-ebda paġna.
+Le fichier n’a pas pu être gardé : {e} ¦ Skedari nuk u ruajt dot: {e} ¦ Il-fajl ma setax jinżamm: {e}
+Le fichier est gardé dans Documents. ¦ Skedari ruhet te Dokumente. ¦ Il-fajl hu miżmum f’Dokumenti.
+Ne pas le garder ¦ Mos e mbaj ¦ Iżżommux
+Le fichier n’est plus dans l’app. ¦ Skedari nuk është më në aplikacion. ¦ Il-fajl m’għadux fl-app.
+Je garde le fichier… ¦ Po e ruaj skedarin… ¦ Qed inżomm il-fajl…
+Ce document n’a pas pu être lu ¦ Ky dokument nuk u lexua dot ¦ Dan id-dokument ma setax jinqara
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Asnjë nga faqet e tij nuk u lexua dot: me gjasë është i dëmtuar. ¦ L-ebda waħda mill-paġni tiegħu ma setgħet tinqara: x’aktarx li għandu l-ħsara.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ Ka {n}, por janë imazhe ose faqe bosh. Kaloje së pari përmes transkriptimit, pastaj kthehu me tekstin. ¦ Fih {n}: kollha huma stampi, jew paġni vojta. Għaddihom mit-traskrizzjoni, imbagħad erġa’ lura bit-test.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Faqja e tij është një imazh ose një faqe bosh. Kaloje së pari përmes transkriptimit, pastaj kthehu me tekstin. ¦ Il-paġna tiegħu hija stampa, jew paġna vojta. Għaddiha mit-traskrizzjoni, imbagħad erġa’ lura bit-test.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Leximi u ndal. Skedari ruhet te Dokumente. ¦ Il-qari twaqqaf. Il-fajl hu miżmum f’Dokumenti.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: lexuar si tekst i thjeshtë. Aplikacioni nuk e kuptoi faqosjen e saj, kolonat mund të jenë përzier. ¦ {p}: moqrija bħala test sempliċi. L-app ma fehmitx it-tqassim tagħha, jista’ jkun li fiha kolonni mħallta.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: e dëmtuar në skedar, teksti i saj nuk u lexua dot. ¦ {p}: bil-ħsara fil-fajl, it-test tagħha ma setax jinqara.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: kërkonte tepër kohë për t’u lexuar, aplikacioni vazhdoi më tej. ¦ {p}: kienet qed iddum wisq biex tinqara, l-app għaddiet ’il quddiem.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: skedari nuk thotë cilat shkronja janë vizatuar, teksti i saj nuk ka kuptim. Kaloje përmes transkriptimit. ¦ {p}: il-fajl ma jgħidx liema ittri huma mpinġija, u t-test tagħha ma jagħmilx sens. Għaddiha mit-traskrizzjoni.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: një pasazh nuk u klasifikua dot. Mbetet i lexueshëm në faqe, por asgjë nuk propozohet prej tij. ¦ {p}: passaġġ wieħed ma setax jiġi kklassifikat. Għadu jista’ jinqara fil-paġna, iżda xejn minnu ma jiġi propost.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: klasifikimi u ndal këtu, mungojnë propozime. I gjithë teksti mbetet i lexueshëm: kërko një fjalë, ose përzgjidh një pasazh për ta marrë vetë. ¦ {p}: il-klassifikazzjoni waqfet hawn, jonqsu xi proposti. It-test kollu għadu jista’ jinqara: fittex kelma, jew agħżel passaġġ biex teħdu int stess.
+Ce PDF est un ancien formulaire ¦ Ky skedar PDF është një formular i vjetër ¦ Dan il-PDF huwa formola ta’ tip antik
+Des pages ont résisté : les autres sont lues normalement ¦ Disa faqe rezistuan: të tjerat lexohen normalisht ¦ Xi paġni ma setgħux jinqraw: l-oħrajn jinqraw normalment
+Une page a résisté : les autres sont lues normalement ¦ Një faqe rezistoi: të tjerat lexohen normalisht ¦ Paġna waħda ma setgħetx tinqara: l-oħrajn jinqraw normalment
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Përgjigjet e tij duken vetëm në Adobe Reader. Hape atje, printoje si PDF, pastaj jep atë kopje. ¦ Ir-risposti tiegħu jidhru biss f’Adobe Reader. Iftħu hemm, ipprintjah bħala PDF, imbagħad agħtini dik il-kopja.
+De qui parle surtout ce document ? ¦ Për kë flet kryesisht ky dokument? ¦ Dwar min l-aktar jitkellem dan id-dokument?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} pa tekst, bosh ose me imazhe: {l} ¦ {n} mingħajr test, vojta jew magħmula minn stampi: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} pa tekst, bosh ose me një imazh: {l} ¦ {n} mingħajr test, vojta jew magħmula minn stampa: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ Këtij skedari PDF i janë bashkëngjitur skedarë, aplikacioni nuk i lexon: {l} ¦ Hemm fajls mehmuża ma’ dan il-PDF, l-app ma taqrahomx: {l}
+fichiers de données ¦ skedarë të dhënash ¦ fajls tad-dejta
+protégé par un mot de passe : il te sera demandé ¦ i mbrojtur me fjalëkalim: do të të kërkohet ¦ protett b’password: l-app titolbok għaliha
+photos déjà là ¦ fotografi që janë tashmë këtu ¦ ritratti diġà hemm
+la page {n} de ce PDF ne peut pas être dessinée ¦ faqja {n} e këtij skedari PDF nuk mund të shfaqet ¦ il-paġna {n} ta’ dan il-PDF ma tistax tintwera
+N’est plus dans la version {v} du document. ¦ Nuk është më në versionin {v} të dokumentit. ¦ M’għadux fil-verżjoni {v} tad-dokument.
+N’est plus dans la nouvelle version du document. ¦ Nuk është më në versionin e ri të dokumentit. ¦ M’għadux fil-verżjoni l-ġdida tad-dokument.
+Source ajoutée : ¦ Burim i shtuar: ¦ Sors miżjud:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Ky hetim ka tashmë tepër blloqe: hiq njërin, ose zgjidh një hetim tjetër. ¦ Din l-investigazzjoni diġà għandha wisq blokok: neħħi wieħed, jew agħżel investigazzjoni oħra.
+Cette frise est pleine : choisis une autre enquête. ¦ Kjo vijë kohore është plot: zgjidh një hetim tjetër. ¦ Din il-linja taż-żmien hija mimlija: agħżel investigazzjoni oħra.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Kjo pikë kyçe nuk u ruajt dot në vijën kohore. ¦ Dan it-tragward ma setax jinżamm fil-linja taż-żmien.
+Écris ce qui se passe. ¦ Shkruaj çfarë ndodh. ¦ Ikteb x’jiġri.
+Quand l’envoyer : {x} ¦ Kur ta dërgosh: {x} ¦ Meta tibagħtu: {x}
+Ce ménage est vide. ¦ Kjo familje është bosh. ¦ Din l-unità domestika hija vojta.
+Recensement de {an} ¦ Regjistrimi i popullsisë i vitit {an} ¦ Ċensiment tal-{an}
+Nom à essayer ¦ Emër për të provuar ¦ Isem x’tipprova
+Pourquoi, où ¦ Pse, ku ¦ Għaliex, fejn
+Ce tableau est plein : choisis une autre enquête. ¦ Kjo tabelë është plot: zgjidh një hetim tjetër. ¦ Din it-tabella hija mimlija: agħżel investigazzjoni oħra.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Këta emra nuk u ruajtën dot në hetim. ¦ Dawn l-ismijiet ma setgħux jinżammu fl-investigazzjoni.
+Ce tableau est vide. ¦ Kjo tabelë është bosh. ¦ Din it-tabella hija vojta.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Kjo tabelë ka tepër kolona për një hetim (jo më shumë se 30). ¦ Din it-tabella għandha wisq kolonni għal investigazzjoni (l-aktar 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Kjo tabelë nuk u ruajt dot në hetim. ¦ Din it-tabella ma setgħetx tinżamm fl-investigazzjoni.
+=façon de l’écrire ¦ mënyrë shkrimi|mënyra shkrimi ¦ mod kif jinkiteb|modi kif jinkiteb|modi kif jinkiteb|mod kif jinkiteb|mod kif jinkiteb
+=autre phrase ¦ fjali tjetër|fjali të tjera ¦ sentenza oħra|sentenzi oħra|sentenzi oħra|sentenza oħra|sentenza oħra
+=chose à faire ¦ gjë për të bërë|gjëra për të bërë ¦ ħaġa x’tagħmel|affarijiet x’tagħmel|affarijiet x’tagħmel|ħaġa x’tagħmel|ħaġa x’tagħmel
+=ligne changée ¦ rresht i ndryshuar|rreshta të ndryshuar ¦ ringiela mibdula|ringieli mibdula|ringieli mibdula|ringiela mibdula|ringiela mibdula
+=ligne retirée ¦ rresht i hequr|rreshta të hequr ¦ ringiela mneħħija|ringieli mneħħija|ringieli mneħħija|ringiela mneħħija|ringiela mneħħija
+=profession ¦ profesion|profesione ¦ mestier|mestieri|mestieri|mestier|mestier
+=info ¦ informacion|informacione ¦ informazzjoni|informazzjonijiet|informazzjonijiet|informazzjoni|informazzjoni
+=info prise ¦ informacion i marrë|informacione të marra ¦ informazzjoni meħuda|informazzjonijiet meħuda|informazzjonijiet meħuda|informazzjoni meħuda|informazzjoni meħuda
+=info déjà prise ¦ informacion i marrë tashmë|informacione të marra tashmë ¦ informazzjoni diġà meħuda|informazzjonijiet diġà meħuda|informazzjonijiet diġà meħuda|informazzjoni diġà meħuda|informazzjoni diġà meħuda
+=info gardée ¦ informacion i ruajtur|informacione të ruajtura ¦ informazzjoni miżmuma|informazzjonijiet miżmuma|informazzjonijiet miżmuma|informazzjoni miżmuma|informazzjoni miżmuma
+=personne rangée ¦ person i vendosur në dosje|persona të vendosur në dosje ¦ persuna mqiegħda f’folder|persuni mqiegħda f’folder|persuni mqiegħda f’folder|persuna mqiegħda f’folder|persuna mqiegħda f’folder
+=phrase retrouvée ¦ fjali e gjetur|fjali të gjetura ¦ sentenza misjuba|sentenzi misjuba|sentenzi misjuba|sentenza misjuba|sentenza misjuba
+=phrase ¦ fjali|fjali ¦ sentenza|sentenzi|sentenzi|sentenza|sentenza
+=partie ¦ pjesë|pjesë ¦ parti|partijiet|partijiet|parti|parti
+=recherche demandée ¦ hulumtim i kërkuar|hulumtime të kërkuara ¦ tfittxija mitluba|tfittxijiet mitluba|tfittxijiet mitluba|tfittxija mitluba|tfittxija mitluba
+=chapitre ¦ kapitull|kapituj ¦ kapitolu|kapitoli|kapitoli|kapitolu|kapitolu
+Exporter (GEDCOM, PDF…) ¦ Eksporto (GEDCOM, PDF…) ¦ Esporta (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Ende asnjë kopje jashtë këtij kompjuteri: Cilësimet → Eksporto (GEDCOM, PDF…). ¦ Għad m’hemm ebda kopja barra dan il-kompjuter: Issettjar → Esporta (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Këtu: Cilësimet → Eksporto (GEDCOM, PDF…) → «Kopje e plotë», e mbrojtur me fjalëkalim; kopjo .zip-in në çelës. ¦ Hawn: Issettjar → Esporta (GEDCOM, PDF…) → “Backup sħiħ”, protett b’password; ikkopja z-.zip fuq iċ-ċavetta.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ punishten e vendosjes së faqeve (Lista → 📐 Libra familjare, ose «Eksporto (GEDCOM, PDF…)» → Libër familjar) ¦ l-istudju tat-tqassim tal-paġna (Listi → 📐 Kotba tal-familja, jew “Esporta (GEDCOM, PDF…)” → Ktieb tal-familja)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Mos harro një kopje jashtë këtij kompjuteri (disk i jashtëm, USB, iCloud, Dropbox): Cilësimet → Eksporto (GEDCOM, PDF…). ¦ 🛟 Ftakar żomm kopja barra dan il-kompjuter (disk estern, USB, iCloud, Dropbox): Issettjar → Esporta (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Emri yt (p.sh. Camille) ¦ L-ewwel isem tiegħek (eż. Camille)

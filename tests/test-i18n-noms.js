@@ -4,7 +4,7 @@
  * Le filet (app-i18n.js) traduit les textes français restés dans la page ; un nom de famille affiché seul est parfois aussi un mot (« Berger » → « Shepherd »).
  * L'app lit les noms dans les données qui arrivent du serveur (`apprendre`) : ceux-là, le filet les laisse.
  * 1. Node : appris, il reste ; pas appris, il se traduit ; un métier, un titre, une étiquette ne sont pas des noms ; en français rien ne change.
- * 2. Navigateur : liste des noms ouverte en premier, page d'un nom, fiche, arbre, graphiques des noms et des prénoms. Base inventée.
+ * 2. Navigateur : liste des noms ouverte en premier, page d'un nom, fiche, arbre, graphiques des noms et des prénoms, 📄 un document lu. Base inventée.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -68,6 +68,15 @@ const dict = code => JSON.parse(fs.readFileSync(path.join(root, 'assets/i18n', c
         await t('l’arbre', async () => { await B.go('#graphiques'); await p.waitForSelector('.td-name'); await B.quiet(700); await juste('.td-name', 'Berger'); });
         await t('les graphiques des noms et des prénoms', async () => {
             for (const [k, m] of [['surnames', 'Berger'], ['firstnames', 'Noël']]) { await p.evaluate(k => { const s = LCNDA_APP.state; s.graphMode = 'stats'; s.graphStatsType = k; LCNDA_APP.setModule('graphiques'); }, k); await p.waitForFunction(m => (document.querySelector('#workspace, main')?.innerText || '').includes(m), m); await B.quiet(500); await juste('#workspace, main', m); }
+        });
+        await t('📄 un document lu : ses phrases et ses noms restent écrits comme ils sont, les étiquettes de l’app se traduisent', async () => {
+            const html = `<h1>Rose Berger, dentellière</h1><p>Version 1, 3 mai 2024.</p><h2>L’essentiel</h2><p>Rose Berger arrive à Montval vers 1805.</p><h2>Ce qu’on sait</h2><table><tr><th>Fait</th><th>Ce qu’on sait</th><th>Degré</th></tr><tr><td>Naissance</td><td>4 février 1781, Mérillon</td><td>Établi</td></tr><tr><td>Métier</td><td>dentellière</td><td>Probable</td></tr><tr><td>Décès</td><td>après 1840</td><td>Établi</td></tr></table>`;
+            await p.evaluate(() => window.LCNDA_EXT.rangerTrouve.open('document')); await p.waitForSelector('.dlu [data-z="in"]', {state: 'attached'});
+            await p.setInputFiles('.dlu [data-z="in"]', {name: 'rose.html', mimeType: 'text/html', buffer: Buffer.from('<!DOCTYPE html><meta charset="utf-8"><title>Rose</title>' + html)}); await p.waitForSelector('.dlu .dlu-et', {timeout: 60000});
+            await p.evaluate(() => window.LCNDA_EXT.documentLu.aller(2)); await p.waitForFunction(() => /vers 1805/.test(document.querySelector('.dlu')?.innerText || '')); await B.quiet(500);
+            const page = await p.evaluate(() => document.querySelector('.dlu').innerText); assert.match(page, /Rose Berger arrive à Montval vers 1805/); assert.match(page, /Établi/); assert.match(page, /Dates and events/i, 'les mots de l’app sont en anglais'); assert.doesNotMatch(page, /Shepherd|\bPink\b|about 1805|Workbench/);
+            await p.evaluate(() => window.LCNDA_EXT.documentLu.toutSur('lui')); await p.waitForSelector('.dlu [data-tn]'); await B.quiet(300);
+            const tout = await p.evaluate(() => [...document.querySelectorAll('.dlu [data-z="d6"] tr')].map(r => r.innerText.replace(/\s+/g, ' ')).join(' ¦ ')); assert.match(tout, /Birth .*4 février 1781/); assert.match(tout, /Occupation .*dentellière/); assert.match(tout, /Death .*après 1840/);
         });
         await B.stop();
     }

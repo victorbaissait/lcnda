@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * 📐 Atelier de mise en page (Export propre → Livre de famille → « Mise en page ») : des documents faits de pages,
+ * 📐 Atelier de mise en page (Exporter (GEDCOM, PDF…) → Livre de famille → « Mise en page ») : des documents faits de pages,
  * gabarits, calques, blocs de texte, formes, cadres d'images… (façon InDesign). Le document entier est un JSON rangé
  * dans layout_documents (structure n°43) ; is_design = 1 pour un « design » (modèle de départ réutilisable).
  * Le contenu (texte riche, images) est nettoyé dans le navigateur avant d'être montré ; ici on vérifie la forme,
@@ -107,7 +107,7 @@ function delete_layout_doc(PDO $pdo, array $data): array
     return ['ok' => true, 'undo' => $undo];
 }
 
-/** Les données du livre de famille (mêmes réglages qu'Export propre), pour remplir un document de mise en page */
+/** Les données du livre de famille (mêmes réglages qu'Exporter (GEDCOM, PDF…)), pour remplir un document de mise en page */
 function layout_family_data(PDO $pdo, array $q): array
 {
     $o = family_book_options($q + ['parts' => 'bio,family,events,photos,notes']);

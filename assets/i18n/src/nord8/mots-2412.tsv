@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Dosyada kimseye bağlı olmayan not
 À propos de son nom ¦ Adı hakkında
 À propos de son numéro ¦ Numarası hakkında
 Personne racine ¦ Kök kişi
+Achat, vente, bail ¦ Alım, satım, kira
+École, apprentissage ¦ Okul, çıraklık
+Distinction ¦ Ödül, madalya
+Construction, incendie ¦ İnşaat, yangın
+Déjà lu, à relire ¦ Zaten okundu, yeniden okunacak
+À ne pas confondre ¦ Karıştırılmamalı
+Ménages recensés ¦ Nüfus sayımındaki haneler
+Noms à essayer ¦ Denenecek adlar
+Autres tableaux ¦ Diğer tablolar
+complété ¦ ekleme yapıldı
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Bu dosyanın içi boş: indirme tamamlanmamış. Yeniden indir.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Adına bakılırsa bu dosya bir PDF, ama aslında bir web sayfası: site büyük olasılıkla belge yerine başka bir şey göndermiş. Yeniden indir.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Adına bakılırsa bu dosya bir PDF, ama aslında bir görüntü. Önce transkripsiyondan geçir, sonra metinle geri gel.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Adına bakılırsa bu dosya bir PDF, ama aslında bir Word ya da LibreOffice dosyası veya sıkıştırılmış bir klasör. Ona gerçek adını geri ver.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Bu PDF parolayla korunuyor. Parola olmadan uygulama belgede ne yazdığını okuyamaz.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Bu PDF’nin açılması çok uzun sürüyor. PDF okuyucunla yeniden kaydet, sonra tekrar ver.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Bu dosyayı açamıyorum. Buluttaysa (iCloud, Drive…), onu bilgisayarında bir kez aç, sonra tekrar ver.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Bu dosya, burada tek seferde okunamayacak kadar büyük. Onu birkaç parçaya böl.
+UN DOCUMENT ¦ BİR BELGE
+Ce PDF demande un mot de passe ¦ Bu PDF parola istiyor
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Parola, dosyayı burada ve şimdi açmak içindir. Uygulama onu saklamaz: bir dahaki sefere yeniden sorar.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ {n}. sayfa zorluk çıkarıyor. Ona biraz daha zaman veriyorum, sonra devam edeceğim…
+Une note sur sa fiche ¦ Kartında bir not
+Un repère d’histoire ¦ Tarihsel bir kilometre taşı
+Dans ta famille ¦ Ailende
+Recensements, un ménage ¦ Nüfus sayımları, bir hane
+Une liste de noms à essayer ¦ Denenecek adların listesi
+Le tableau, tel quel ¦ Tablo, olduğu gibi
+Qui est qui ¦ Kim kimdir
+Fouiller dans le document ¦ Belgede ara
+En grand ¦ Tam ekran
+Montrer ou cacher les chapitres ¦ Bölümleri göster ya da gizle
+Chapitre ¦ Bölüm
+Suite : qui est qui ¦ Sonraki: kim kimdir
+lu ailleurs dans le document : {p}. À vérifier. ¦ belgenin başka bir yerinde okundu: {p}. Kontrol edilmeli.
+Raccourci clavier : {k} ¦ Klavye kısayolu: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Yanıt bir şey ekliyor: yerine koymadan önce oku.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Bu yanıt ne “bulundu” ne de “hiçbir şey”: karar senin.
+Même date, autre lieu sur sa fiche : ¦ Aynı tarih, kartında başka bir yer var:
+Que faire de ce tableau ? ¦ Bu tabloyla ne yapılsın?
+Garder comme c’était ¦ Eskisi gibi bırak
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ {n} tarihsel kilometre taşını incelemenin zaman çizelgesine yerleştir
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Bu sayfa burada gösterilemiyor: işte metni.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Bu sayfa burada gösterilemiyor, metni de okunamadı.
+Repères d’histoire ¦ Tarihsel kilometre taşları
+Tableaux gardés ¦ Saklanan tablolar
+Tous ces mots, dans la même phrase ou la même ligne ¦ Bu kelimelerin hepsi, aynı cümlede ya da aynı satırda
+Tous ces mots, dans le même paragraphe ¦ Bu kelimelerin hepsi, aynı paragrafta
+les 80 premiers ¦ ilk 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Bu kelimeler belgenin hiçbir yerinde bir arada geçmiyor. Tek tek:
+Aucun de ces mots n’est dans le document. ¦ Bu kelimelerin hiçbiri belgede geçmiyor.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ “Kontrol et” ekranında: ⏎ ekler, → atlar, ← geri döner, Z geri alır.
+« Tout sur… » : cases cochées au départ ¦ “… hakkında her şey”: başta işaretli kutular
+Ce que ton document donne pour sûr ¦ Belgenin kesin saydıkları
+Ce qui est sûr, et ce qui est « probable » ¦ Kesin olanlar ve “olası” olanlar
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ “Kanıtlanmış” olanlar ya da hiçbir çekince taşımayanlar. Bir varsayım asla önceden işaretlenmez.
+Une phrase datée qui ne nomme personne ¦ Kimsenin adını anmayan, tarihli bir cümle
+Un repère d’histoire, dans l’enquête ¦ Tarihsel bir kilometre taşı, incelemede
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Bir kilometre taşı incelemenin zaman çizelgesine gider, hiçbir karta eklenmez.
+Toi, les auteurs, les rois et les reines ¦ Sen, yazarlar, krallar ve kraliçeler
+Mis à part, avec un bouton pour les revoir ¦ Ayrı tutulur, bir düğmeyle yeniden görülür
+Proposés comme les autres ¦ Diğerleri gibi önerilir
+Tu les retrouves dans « Qui est qui ». ¦ Onları “Kim kimdir” ekranında bulursun.
+Non, nouvelle fiche ¦ Hayır, yeni kart
+Autre réponse ¦ Başka bir yanıt
+En fait, c’est {n} ¦ Aslında bu {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Kartımdaki yeri koru, “{d}” bilgisini ayrıntı olarak not et
+À ne pas confondre : {n} ¦ Karıştırılmamalı: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Tarihsel bir kilometre taşı, bir incelemenin zaman çizelgesine gider: önce incelemeyi seç.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Denenecek adlar bir incelemeye gider: önce incelemeyi seç.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Olduğu gibi saklanan bir tablo bir incelemeye gider: önce incelemeyi seç.
+Qui y est nommé ¦ Burada adı geçenler
+Frère ou sœur de {n} ¦ {n} adlı kişinin kardeşi
+LES GENS CITÉS ¦ ANILAN KİŞİLER
+Le début : par où commencer ¦ Başlangıç: nereden başlamalı
+Voir l’enquête ¦ İncelemeyi gör
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Bu belgede birkaç kişi bu adı taşıyor: hangisi olduğunu söyle.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Bu cümlede kişinin adı geçmiyor. Üstteki başlıkta “{t}” yazıyor.
+Personne de ta famille n’est nommé dans cette phrase. ¦ Bu cümlede ailenden kimsenin adı geçmiyor.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Bu cümle kimden söz edildiğini açıkça söylemiyor.
+Personne de ma famille ¦ Ailemden kimse değil
+dans l’enquête, comme document ¦ incelemede, belge olarak
+dans la frise de l’enquête, sur aucune fiche ¦ incelemenin zaman çizelgesinde, hiçbir kartta değil
+sur sa fiche ¦ kendi kartında
+De qui parle-t-elle ? ¦ Kimden söz ediyor?
+sur une autre fiche ¦ başka bir kartta
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Bu tablonun diğer satırları için de aynı yanıt: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Bu kısmın diğer cümleleri için de aynı yanıt: {n}
+À ne pas confondre. ¦ Karıştırılmamalı.
+Le document dit que « {a} » n’est pas {b}. ¦ Belgeye göre “{a}”, {b} değil.
+Le document signale un homonyme : « {a} ». ¦ Belge bir adaş olduğunu belirtiyor: “{a}”.
+C’est écrit ici : {p}. ¦ Burada yazıyor: {p}.
+{t} : à cocher un par un ¦ {t}: tek tek işaretlenecek
+{t}, ligne {n} ¦ {t}, satır {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ zaten kartında var: yalnızca kaynak eklenir
+Ranger comme repère ¦ Kilometre taşı olarak yerleştir
+Ajouter ce qui est coché ¦ İşaretlileri ekle
+C’est juste, chez {n} ¦ Doğru, {n} kartına ekliyorum
+Qui y est nommé : ¦ Burada adı geçenler:
+On en parle aussi : ¦ Şunlardan da söz ediliyor:
+Même réponse gardée pour les autres lignes : {n} ¦ Diğer satırlar için de aynı yanıt saklandı: {n}
+Rangés dans la frise de l’enquête : {n} ¦ İncelemenin zaman çizelgesine yerleştirildi: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ “{n}”: bu kişinin kartı sende zaten var mı, söyle.
+Dis d’abord de qui parle cette phrase. ¦ Önce bu cümlenin kimden söz ettiğini söyle.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Yalnızca {v} sürümünden beri yeni olan ya da ekleme yapılan yerler.
+nouveau, version {v} ¦ yeni, sürüm {v}
+complété, version {v} ¦ ekleme yapıldı, sürüm {v}
+Ensuite : {t} ¦ Sırada: {t}
+Revenir à ce qui reste à voir ¦ Geriye kalanlara dön
+« {t} » : tout est vu. ¦ “{t}”: her şey görüldü.
+Cette liste est vue. ¦ Bu liste görüldü.
+Passées, encore à voir : {n}. ¦ Atlandı, hâlâ görülmeyi bekliyor: {n}.
+Chapitre suivant : {t} ¦ Sonraki bölüm: {t}
+Revoir celles que tu as passées ¦ Atladıklarını yeniden gör
+L’essentiel : {n} à vérifier ¦ Önemli olanlar, kontrol edilecek: {n}
+les faits, la chronologie et les actes ¦ olgular, kronoloji ve arşiv belgeleri
+les chapitres les plus riches ¦ en zengin bölümler
+Les annexes : {n} à vérifier ¦ Ekler, kontrol edilecek: {n}
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ çoğunlukla listeler, “Tüm bir sicil” içinde tek seferde açılır
+Tout le document : {n} à vérifier ¦ Tüm belge, kontrol edilecek: {n}
+dans son ordre ¦ kendi sırasıyla
+L’essentiel d’abord ¦ Önce önemli olanlar
+Les annexes ¦ Ekler
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Sağdaki sayı, her bölümde görülmeyi bekleyenleri gösterir.
+Tu peux aussi ouvrir un chapitre directement. ¦ Bir bölümü doğrudan da açabilirsin.
+Comment l’app lit ce document ¦ Uygulama bu belgeyi nasıl okuyor
+Lire les titres ¦ Başlıkları oku
+Dans le sommaire du PDF ¦ PDF’nin içindekiler listesinden
+À la taille des lettres ¦ Harflerin boyutundan
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ İçindekiler listesi daha güvenilir. Eğer yoksa, uygulama harflerin boyutuna bakar.
+Pages en deux colonnes ¦ İki sütunlu sayfalar
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Sayfanın yanındaki “▥” bunu yalnızca o sayfa için değiştirir.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Yalnızca {v} sürümünden beri yeni olan ya da ekleme yapılan yerler
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Doğrudan yeni olana gider; gerisi bekler, hiçbir şey kaybolmaz.
+Ordre de la liste ¦ Listenin sırası
+Comme dans le document ¦ Belgedeki gibi
+Sorte par sorte ¦ Türlerine göre
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ Belgenin kendi sırasında, bir satırdan ötekine geçerken sayfa aynı kalır.
+Chapitres à laisser de côté ¦ Bir kenara bırakılacak bölümler
+Je relis le document… ¦ Belgeyi yeniden okuyorum…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Bu sayfa {n} sütun hâlinde okunuyor. Değiştirmek için tıkla.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Bu sayfa tek parça hâlinde okunuyor. Değiştirmek için tıkla.
+Une seule colonne ¦ Tek sütun
+Quatre colonnes ¦ Dört sütun
+Page relue : {n} ¦ Yeniden okunan sayfa: {n}
+Enfant de {n} ¦ {n} adlı kişinin çocuğu
+Père ou mère de {n} ¦ {n} adlı kişinin babası ya da annesi
+Époux ou épouse de {n} ¦ {n} adlı kişinin eşi
+Son lien ¦ Akrabalık bağı
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ {n} kartında, aynı ön adla bulundu: gerçekten bu kişi mi, kontrol et.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Belgenin bu yerinde yazmıyor: bu, ailesinin soyadı, kontrol edilmeli.
+Pas écrit à cet endroit du document. ¦ Belgenin bu yerinde yazmıyor.
+Est-ce l’une de ces fiches ? ¦ Bu kartlardan biri mi?
+Juste noter son nom ¦ Yalnızca adını not et
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Soyadı burada yazmıyor: kontrol et.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Soyadı burada yazmıyor: biliyorsan ekle.
+Ce que le document en dit ¦ Belgenin bu kişi hakkında söyledikleri
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ 📝 olanlar klasörünün notuna, gerisi kartına gider.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Kartı zaten var: öneriye bak, sonra ekle.
+Qui y vit : dis qui a déjà sa fiche ¦ Orada yaşayanlar: kimin kartı zaten var, söyle
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ En az bir kişinin kartını seç: hane o karta yerleştirilir.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Bu adı taşıyan bir kart zaten var: aynı kişiyse onu seç.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Önce bu hanede kimin zaten kartı olduğunu söyle.
+Les noms à garder ¦ Saklanacak adlar
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ İncelemede bir tablo oluştururlar: denediklerini orada işaretlersin.
+Coche au moins un nom. ¦ En az bir ad işaretle.
+Cette case est déjà cochée dans le document. ¦ Bu kutu belgede zaten işaretli.
+Réunir les passages de la même cote ¦ Aynı arşiv numarasını taşıyan pasajları birleştir
+La même cote, ailleurs dans le document : ¦ Aynı arşiv numarası, belgenin başka yerlerinde:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Hepsi için tek satır: birlikte giderler.
+Séparées : chaque passage a sa carte. ¦ Ayrı: her pasajın kendi önerisi olur.
+Réunies : une seule carte pour cette cote. ¦ Birleşik: bu arşiv numarası için tek bir öneri.
+Tout mettre dans une enquête ({n}) ¦ Hepsini bir incelemeye koy ({n})
+Dans l’enquête ({n}) ¦ İncelemede ({n})
+dans l’ordre du document ¦ belgenin sırasıyla
+{n} faites sur {t} ¦ Yapılan: {n} / {t}
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Her satır oraya sayfasıyla birlikte gider. ↶ hepsini geri alır.
+Dans l’enquête : {n} ¦ İncelemede: {n}
+{n} sous ses titres ¦ {n}, kendi başlıkları altında
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Belge her birinin kaç satır olduğunu söylüyor. Tam tutan: {n} / {t}. Diğerlerine bak.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Belge her birinin kaç satır olduğunu söylüyor. Tam tutan: {n} / {t}.
+annoncé : {n} ¦ belgeye göre: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ {n} tabloyu olduğu gibi incelemede sakla
+Tableaux gardés dans l’enquête : {n} ¦ İncelemede saklanan tablolar: {n}
+Aussi écrit dans ce document ¦ Bu belgede şöyle de yazılıyor
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Adının diğer yazılışlarıyla birlikte kartında saklanır.
+Où va {n} ¦ {n} nereye gidecek
+Dossier « {n} » ¦ “{n}” klasörü
+Une fiche qui existe déjà… ¦ Zaten var olan bir kart…
+Ne pas garder ¦ Bunu saklama
+Détacher ce nom ¦ Bu adı ayır
+Remettre ce nom ¦ Bu adı geri koy
+C’est aussi lui ou elle : réunir ¦ Bu da aynı kişi: birleştir
+Époux ou épouse ¦ Eş
+Sa fiche porte le même nom. ¦ Kartı aynı adı taşıyor.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Kartı aynı ön adı taşıyor: gerçekten bu kişi mi, kontrol et.
+Pas encore dans ta base. ¦ Henüz veri tabanında yok.
+Ton document écrit : « {t} » ¦ Belgende şöyle yazıyor: “{t}”
+Écrit dans ton document : ¦ Belgende yazan:
+Ton document en parle au même endroit : « {t} » ¦ Belgen onlardan aynı yerde söz ediyor: “{t}”
+Ton document ne dit pas si c’est la même personne. ¦ Belgen aynı kişi olup olmadığını söylemiyor.
+Tu as dit que c’est {n}. ¦ Bunun {n} olduğunu söyledin.
+Ton document dit que c’est quelqu’un d’autre. ¦ Belgen bunun başka biri olduğunu söylüyor.
+Attention, un homonyme : « {t} » ¦ Dikkat, bir adaş: “{t}”
+Ce n’est pas {n} ¦ Bu {n} değil
+C’est la même personne ¦ Bu aynı kişi
+Je ne sais pas encore ¦ Henüz bilmiyorum
+La même personne ¦ Aynı kişi
+Deux personnes différentes ¦ İki farklı kişi
+l’auteur du document ¦ belgenin yazarı
+roi ou reine ¦ kral ya da kraliçe
+auteur d’un livre ¦ bir kitabın yazarı
+mis à part par toi ¦ sen ayrı tuttun
+Aucun nom. ¦ Hiç ad yok.
+des auteurs ¦ yazarlar
+des rois et des reines ¦ krallar ve kraliçeler
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Önce {n} adlı kişiyi kartına bağla: uygulama onun ailesini kendiliğinden bulur.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Kimin kim olduğunu bir kez söyle: uygulama bunu tüm belge için hatırlar. Noktalı çerçeveli bir ad, o kişiye benziyor demektir: gerçekten o kişiyse tıkla.
+La famille de {n} ¦ {n} adlı kişinin ailesi
+reliée à tes fiches ¦ kartlarına bağlı
+Une seule personne, plusieurs façons d’écrire son nom ¦ Tek bir kişi, adının birkaç yazılışı
+c’est ton document qui le dit ¦ bunu belgen söylüyor
+Se ressemblent : à toi de dire ¦ Birbirine benziyorlar: karar senin
+l’app ne les réunit pas seule ¦ uygulama onları kendiliğinden birleştirmez
+jamais proposé sur la fiche de {n} ¦ {n} kartında asla önerilmez
+Mis à part : {n} ¦ Ayrı tutulanlar: {n}
+Le remettre avec les autres ¦ Diğerlerinin yanına geri koy
+Le mettre à part ¦ Ayrı tut
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Bunlar sana önerilmez. Tek tıkla birini diğerlerinin yanına geri koyarsın.
+Les autres personnes citées : {n} ¦ Anılan diğer kişiler: {n}
+C’est bon, je vérifie ¦ Tamam, kontrol ediyorum
+Passer cette étape ¦ Bu adımı atla
+Tu peux revenir changer un nom à tout moment. ¦ İstediğin an geri dönüp bir adı değiştirebilirsin.
+QUI EST QUI ¦ KİM KİMDİR
+Réunir « {n} » avec un autre nom ¦ “{n}” adını başka bir adla birleştir
+Choisis le nom, dans ce document, qui est la même personne. ¦ Bu belgede aynı kişiye ait olan adı seç.
+Réunis : {a} et {b} ¦ Birleştirildi: {a} ve {b}
+Tout sur {n} ¦ {n} hakkında her şey
+Réunir avec un autre nom… ¦ Başka bir adla birleştir…
+L’appeler « {n} » ¦ “{n}” diye adlandır
+Voir dans le document ¦ Belgede gör
+Plusieurs façons d’écrire leur nom ¦ Adları birkaç şekilde yazılanlar
+Les autres personnes citées ¦ Anılan diğer kişiler
+Tout sur quelqu’un… ¦ Biri hakkında her şey…
+Pareil : la source ¦ Aynı: kaynağı ekler
+Complète : le détail ¦ Tamamlar: ayrıntı
+Même date, autre lieu ¦ Aynı tarih, başka yer
+Complète : {l} ¦ Tamamlar: {l}
+Hypothèse de l’enquête ¦ İncelemenin varsayımı
+Question de l’enquête ¦ İncelemenin sorusu
+Ajoute {n} ¦ {n} ekler
+Sans celles de l’homonyme ¦ Adaşınkiler hariç
+Façons d’écrire son nom ¦ Adının yazılışları
+{n}, de « {a} » à « {b} » ¦ {n}, “{a}” ile “{b}” arasında
+Dis d’abord où va cette personne ¦ Önce bu kişinin nereye gideceğini söyle
+Note de son dossier ¦ Klasöründeki not
+Ouvrir sa carte ¦ Öneriyi aç
+Dans ton document ¦ Belgende
+Page et preuve ¦ Sayfa ve kanıt
+Ce que l’app ferait ¦ Uygulamanın yapacağı
+À lire avant d’ajouter ¦ Eklemeden önce okunacak
+Déjà ajouté ¦ Zaten eklendi
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Önce {n} adlı kişiyi kartına bağla: kartında zaten ne yazdığını görürsün.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Cümleyi okumak için bir sayfaya tıkla. Saklayacaklarını işaretle ve hepsini tek seferde ekle.
+Ses enfants ({n}) ¦ Çocukları ({n})
+Tout cocher ou décocher ¦ Hepsini işaretle ya da işaretlerini kaldır
+Rien à ajouter ici. ¦ Burada eklenecek bir şey yok.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Kartında zaten aynısı var, gizlendi: {n}.
+Je lis sa fiche… ¦ Kartını okuyorum…
+✓ Ajouter les {n} lignes cochées ¦ ✓ İşaretli {n} satırı ekle
+✓ Ajouter la ligne cochée ¦ ✓ İşaretli satırı ekle
+Rien n’est coché ¦ Hiçbir şey işaretli değil
+Vérifier le reste, passage par passage ¦ Gerisini pasaj pasaj kontrol et
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ {n}: belgen bunlarda kimden söz ettiğini söylemiyor, onları “Kontrol et” ekranında bulursun.
+Cases cochées au départ ¦ Başta işaretli kutular
+Ce qui est déjà pareil ¦ Zaten aynı olanlar
+Montré, en gris ¦ Gri renkte gösterilir
+Par sujet, dans l’ordre d’une vie ¦ Konuya göre, yaşamın akış sırasıyla
+Dans l’ordre des pages ¦ Sayfa sırasına göre
+{n} lignes ajoutées, avec leur page. ¦ {n} satır sayfalarıyla birlikte eklendi.
+Une ligne ajoutée, avec sa page. ¦ Bir satır sayfasıyla birlikte eklendi.
+Revenir au tableau « Tout sur… » ¦ “… hakkında her şey” tablosuna dön
+À revoir : le document a changé ¦ Yeniden bakılacak: belge değişti
+dans des passages étiquetés ¦ etiketli pasajlarda
+dans le reste des chapitres ¦ bölümlerin geri kalanında
+dans les annexes ¦ eklerde
+Personnes nouvelles ¦ Yeni kişiler
+Depuis la version {v} : ¦ {v} sürümünden beri:
+Depuis la version d’avant : ¦ Önceki sürümden beri:
+Dans la version {v} : ¦ {v} sürümünde:
+Dans la version d’avant : ¦ Önceki sürümde:
+Version {v} ¦ Sürüm {v}
+Ancienne version ¦ Eski sürüm
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Bunları almıştın ve belge değişti. Sen istemeden hiçbir şey değişmez: güncelle ya da elindekini tut.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Belgen bu başlıkların yanına kendisi “yeni” ya da “ekleme yapıldı” yazıyor: {l}. Uygulama önce bunları gösterir.
+Ce que la version d’avant ne disait pas. ¦ Önceki sürümün söylemedikleri.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Bunlar da yeni ama etiketsiz: daha sonra, bölüm bölüm okunacak.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Yeni, eklerde. Uzun bir liste “Tüm bir sicil” içinde tek seferde açılır.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Önceki sürüm onlardan söz etmiyordu. Onları “Kim kimdir” ekranında da bulursun.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Uygulama öncesini ve sonrasını gösterir. İki satırı arşiv numarasına, tarihine ve kelimelerine bakarak eşleştirir.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Zaten aldıkların: {n}. Sen istemeden hiçbir şey değişmez.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Bu artık belgede yok. Buradan aldıkların uygulamada kalır, “artık {v} sürümünde yok” notuyla.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Bu artık belgede yok. Buradan aldıkların uygulamada kalır ve bu belirtilir.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Bu dosya “{t}” belgesine benzemiyor: neredeyse hiçbir şey aynı değil. Gerçekten bu belgenin yeni bir sürümü mü, kontrol et.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Bu dosya {a} sürümü: zaten takip ettiğin {b} sürümünden daha eski.
+ce que tu avais déjà pris ne bouge pas ¦ daha önce aldıkların olduğu gibi kalır
+Rien n’a changé dans ce que l’app te propose. ¦ Uygulamanın sana önerdiklerinde hiçbir şey değişmedi.
+n’ont pas changé ¦ değişmedi
+{n} à voir en premier ¦ Önce bakılacak: {n}
+Voir ce qui est nouveau ¦ Yeni olanı gör
+Tout ce qui change ¦ Değişen her şey
+Je compare les deux versions… ¦ İki sürümü karşılaştırıyorum…
+Gardé comme c’était : {t} ¦ Eskisi gibi bırakıldı: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Fotoğraflarım arşiv sitesindeki gibi numaralandırılmış
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Bir arşiv numarasından, mikrofilm makarasından ya da sicilden sonra anılan görüntüler senin fotoğrafların sayılır.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ Bir arşiv numarasından, mikrofilm makarasından ya da sicilden sonra anılan {n} görüntü kendi arşiv belgesiyle kalır: bunlar senin fotoğrafların değil.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ Bir arşiv numarasından, mikrofilm makarasından ya da sicilden sonra anılan {n} görüntü kendi arşiv belgesiyle kalır: bu senin fotoğrafın değil.
+Ce PDF ne contient aucune page. ¦ Bu PDF’de hiç sayfa yok.
+Le fichier n’a pas pu être gardé : {e} ¦ Dosya saklanamadı: {e}
+Le fichier est gardé dans Documents. ¦ Dosya, Belgeler bölümünde saklanıyor.
+Ne pas le garder ¦ Dosyayı saklama
+Le fichier n’est plus dans l’app. ¦ Dosya artık uygulamada yok.
+Je garde le fichier… ¦ Dosyayı saklıyorum…
+Ce document n’a pas pu être lu ¦ Bu belge okunamadı
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Hiçbir sayfası okunamadı: belge büyük olasılıkla hasarlı.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ Bu belgedeki {n} ya görüntü ya da boş. Önce transkripsiyondan geçir, sonra metinle geri gel.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Tek sayfası ya görüntü ya da boş. Önce transkripsiyondan geçir, sonra metinle geri gel.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Okuma durduruldu. Dosya, Belgeler bölümünde saklanıyor.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: düz metin olarak okundu. Uygulama sayfa düzenini anlamadı, sütunlar birbirine karışmış olabilir.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: dosyada hasarlı, metni okunamadı.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: okunması çok uzun sürdü, uygulama sonrakine geçti.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: dosya hangi harflerin çizildiğini söylemiyor, metni anlamsız. Transkripsiyondan geçir.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: bir pasaj ayıklanamadı. Sayfada hâlâ okunabiliyor ama ondan hiçbir şey önerilmiyor.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: ayıklama burada durdu, eksik öneriler var. Metnin tamamı hâlâ okunabiliyor: bir kelime ara ya da bir pasaj seçip kendin al.
+Ce PDF est un ancien formulaire ¦ Bu PDF eski tip bir form
+Des pages ont résisté : les autres sont lues normalement ¦ Bazı sayfalar zorluk çıkardı: diğerleri normal okundu
+Une page a résisté : les autres sont lues normalement ¦ Bir sayfa zorluk çıkardı: diğerleri normal okundu
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Yanıtları yalnızca Adobe Reader’da görünür. Onu orada aç, PDF olarak yazdır, sonra o kopyayı ver.
+De qui parle surtout ce document ? ¦ Bu belge en çok kimden söz ediyor?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} metinsiz, boş ya da görüntülerden oluşuyor: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} metinsiz, boş ya da bir görüntüden oluşuyor: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ Bu PDF’ye dosyalar eklenmiş, uygulama onları okumaz: {l}
+fichiers de données ¦ veri dosyaları
+protégé par un mot de passe : il te sera demandé ¦ parolayla korunuyor: senden istenecek
+photos déjà là ¦ zaten burada olan fotoğraflar
+la page {n} de ce PDF ne peut pas être dessinée ¦ bu PDF’nin {n}. sayfası gösterilemiyor
+N’est plus dans la version {v} du document. ¦ Belgenin {v} sürümünde artık yok.
+N’est plus dans la nouvelle version du document. ¦ Belgenin yeni sürümünde artık yok.
+Source ajoutée : ¦ Eklenen kaynak:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Bu incelemede zaten çok fazla blok var: birini kaldır ya da başka bir inceleme seç.
+Cette frise est pleine : choisis une autre enquête. ¦ Bu zaman çizelgesi dolu: başka bir inceleme seç.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Bu kilometre taşı zaman çizelgesinde saklanamadı.
+Écris ce qui se passe. ¦ Ne olduğunu yaz.
+Quand l’envoyer : {x} ¦ Ne zaman gönderilecek: {x}
+Ce ménage est vide. ¦ Bu hane boş.
+Recensement de {an} ¦ {an} nüfus sayımı
+Nom à essayer ¦ Denenecek ad
+Pourquoi, où ¦ Neden, nerede
+Ce tableau est plein : choisis une autre enquête. ¦ Bu tablo dolu: başka bir inceleme seç.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Bu adlar incelemede saklanamadı.
+Ce tableau est vide. ¦ Bu tablo boş.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Bu tablonun bir inceleme için çok fazla sütunu var (en fazla 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Bu tablo incelemede saklanamadı.
+=façon de l’écrire ¦ yazılış|yazılış
+=autre phrase ¦ başka cümle|başka cümle
+=chose à faire ¦ yapılacak iş|yapılacak iş
+=ligne changée ¦ değişen satır|değişen satır
+=ligne retirée ¦ çıkarılan satır|çıkarılan satır
+=profession ¦ meslek|meslek
+=info ¦ bilgi|bilgi
+=info prise ¦ alınan bilgi|alınan bilgi
+=info déjà prise ¦ zaten alınan bilgi|zaten alınan bilgi
+=info gardée ¦ saklanan bilgi|saklanan bilgi
+=personne rangée ¦ yerleştirilen kişi|yerleştirilen kişi
+=phrase retrouvée ¦ bulunan cümle|bulunan cümle
+=phrase ¦ cümle|cümle
+=partie ¦ kısım|kısım
+=recherche demandée ¦ istenen araştırma|istenen araştırma
+=chapitre ¦ bölüm|bölüm
+Exporter (GEDCOM, PDF…) ¦ Dışa aktar (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Şimdilik bu bilgisayarın dışında kopya yok: Ayarlar → Dışa aktar (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Burada: Ayarlar → Dışa aktar (GEDCOM, PDF…) → “Tam yedek”, bir parolayla korunmuş; .zip dosyasını belleğe kopyala.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ sayfa düzeni atölyesi (Listeler → 📐 Aile kitapları veya “Dışa aktar (GEDCOM, PDF…)” → Aile kitabı)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Bu bilgisayarın dışında bir kopya tutmayı unutma (harici disk, USB bellek, iCloud, Dropbox): Ayarlar → Dışa aktar (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Adın (örn. Camille)

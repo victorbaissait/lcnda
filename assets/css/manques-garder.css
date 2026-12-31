@@ -29,6 +29,7 @@ html[data-theme="dark"] .tm-minus { color: #f0a0a0; }
 .tm-adv > summary { cursor: pointer; font-weight: 800; }
 .tm-usb-steps { margin: 8px 0; padding-left: 20px; display: grid; gap: 6px; }
 .tm-usb .ui-notice { margin: 8px 0; }
+.tm-usb .page-actions { margin-top: 14px; } /* les boutons ne touchent pas « Réglages avancés » */
 
 /* ── 🗓 entre deux dates (Journal des modifications) ── */
 .jp-box .jp-open > summary { cursor: pointer; list-style: none; }

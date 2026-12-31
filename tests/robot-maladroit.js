@@ -122,7 +122,7 @@ echo json_encode(['ids' => $I]);`;
 
 /* ═════ l'app dans un navigateur, avec les relevés ═════ */
 async function start(o = {}) {
-    const {base: kind = 'famille', w = 1440, h = 900, dark = false, lang = '', workers = 4, menus = true, settings = {}, seed: extraSeed = '', browserArgs = [], context = {}} = o;
+    const {base: kind = 'famille', w = 1440, h = 900, dark = false, lang = '', workers = 4, menus = true, settings = {}, seed: extraSeed = '', browserArgs = [], context = {}, barres = false} = o; // barres : de vraies barres de défilement, qui prennent leur place (Windows, Linux, Mac à souris) ; sans ça, le navigateur d'essai les cache
     const pw = playwright(); const phpPath = findPhp([devBundledPhp()]);
     if (!phpPath) throw new Error('PHP absent');
     if (!pw && o.browser !== false) throw new Error('Playwright absent');
@@ -154,7 +154,7 @@ async function start(o = {}) {
         integrity: () => { const r = php(String.raw`$p = new PDO('sqlite:'.getenv('GENEALOGY_DATA_DIR').'/genealogy.sqlite'); $p->exec('PRAGMA busy_timeout=20000'); echo json_encode([$p->query('PRAGMA integrity_check')->fetchColumn(), $p->query('PRAGMA foreign_key_check')->fetchAll(PDO::FETCH_NUM)]);`); return JSON.parse(r.slice(r.indexOf('['))); }};
     if (o.browser === false) { B.stop = async () => { cut(); fs.rmSync(tmp, {recursive: true, force: true}); }; return B; }
 
-    const browser = await pw.chromium.launch({args: browserArgs});
+    const browser = await pw.chromium.launch({args: browserArgs, ...(barres ? {ignoreDefaultArgs: ['--hide-scrollbars']} : {})});
     const ctx = await browser.newContext({viewport: {width: w, height: h}, acceptDownloads: true, ...context});
     await ctx.route(u => !u.href.startsWith(url) && /^(https?|wss?):/.test(u.protocol + '//'), r => r.abort());
     await ctx.addInitScript(cfg => {

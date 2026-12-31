@@ -41,7 +41,7 @@
     };
     X.LAB = () => ({...M().LAB, libre: ['✂️', 'Pris à la main']});
     X.KINDS = [['livre', 'Un livre ou une revue'], ['gens', 'Quelqu’un'], ['asso', 'Une association'], ['ia', 'Une IA'], ['moi', 'Moi'], ['', 'Je ne sais pas']];
-    const PQ = {livre: 'Auteur', gens: 'Son nom', asso: 'Laquelle', ia: 'Laquelle'};
+    const PQ = {livre: 'Auteur', gens: 'Nom de la personne', asso: 'Laquelle', ia: 'Laquelle'};
 
     /* ═════════ lire un fichier ═════════ */
     let crcT = null;

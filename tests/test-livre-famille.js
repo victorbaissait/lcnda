@@ -61,7 +61,7 @@ const SEED = `require_once APP_ROOT . '/lib/exemple.php'; if ((int) $pdo->query(
             const d = await p.evaluate(i => LCNDA_APP.api('layout_family_data', {scope: 'ancestors', root_id: String(i), generations: '1', order: 'book', photo_count: '0', event_count: '5', sections: 'people', parts: 'bio'}), leon); const bio = d.persons[0].bio;
             assert.match(bio, /au recensement de 1926/); assert.doesNotMatch(bio, /aux recensements/);
         });
-        await t('Export propre : « Décédé » pour un homme, « Décédée » pour une femme, et chaque partie sur une nouvelle page', async () => {
+        await t('Livre de famille : « Décédé » pour un homme, « Décédée » pour une femme, et chaque partie sur une nouvelle page', async () => {
             const r = await p.evaluate(async i => { const h = await (await fetch('api.php?' + new URLSearchParams({action: 'export_family_book', scope: 'ancestors', root_id: i, generations: '2', sections: 'tree,people,chronology', parts: 'bio', format: 'html'}))).text();
                 const f = document.createElement('iframe'); f.style.cssText = 'position:absolute;left:-9999px;width:900px;height:900px'; document.body.append(f); f.contentDocument.write(h); f.contentDocument.close(); const D = f.contentDocument;
                 const o = {fiches: [...D.querySelectorAll('article.sheet')].map(a => `${a.querySelector('h2').textContent} : ${a.querySelector('.chips span').textContent}`), sauts: [...D.querySelectorAll('.sheet')].map(e => f.contentWindow.getComputedStyle(e).breakBefore)}; f.remove(); return o; }, String(jean));

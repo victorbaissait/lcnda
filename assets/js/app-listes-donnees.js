@@ -307,7 +307,7 @@
     const urlFields = d => (d.fields || []).filter(f => f.type === 'url');
 
     /** la feuille de style (ajoutée une fois, si index.php ne l'a pas déjà) */
-    const ensureCss = () => { if (document.querySelector('link[href*="listes-donnees.css"]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/listes-donnees.css?v=2'; document.head.appendChild(l); };
+    const ensureCss = () => { if (document.querySelector('link[href*="listes-donnees.css"]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/listes-donnees.css?v=3'; document.head.appendChild(l); };
     async function renderList(d, token) {
         const app = A(), host = ws(); if (!host) return; ensureCss();
         cur.base = d; cur.st = stateOf(d.id, d); cur.d = viewDef(d, cur.st); cur.token = token; cur.parent = null;

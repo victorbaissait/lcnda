@@ -98,7 +98,7 @@ ${multi ? `<p class="dlu-lb">${esc(T('Chapitres à laisser de côté'))}</p><div
         } catch (e) { toast(e.message, 'error'); } finally { if (moi === relu) X.root?.classList.remove('is-busy'); }
     };
     /** « ▥ 2 » : comment l'app lit cette page, et de quoi le changer */
-    X.boutonCols = () => { const b = $('cols'); if (!b) return; b.hidden = !D.pages || !!D.demo || RO(); if (b.hidden) return; const n = D.model.cols?.get(D.page) || 1, t = T(n > 1 ? 'Cette page est lue en {n} colonnes. Changer' : 'Cette page est lue d’un bloc. Changer', {n}); b.textContent = `▥ ${n}`; b.title = t; b.setAttribute('aria-label', t); };
+    X.boutonCols = () => { const b = $('cols'); if (!b) return; b.hidden = !D.pages || !!D.demo || RO(); if (b.hidden) return; const n = D.model.cols?.get(D.page) || 1, t = T(n > 1 ? 'Cette page est lue en {n} colonnes. Clique pour changer.' : 'Cette page est lue d’un bloc. Clique pour changer.', {n}); b.textContent = `▥ ${n}`; b.title = t; b.setAttribute('aria-label', t); };
     const NC = ['Automatique', 'Une seule colonne', 'Deux colonnes', 'Trois colonnes', 'Quatre colonnes'];
     F2.cols = b => {
         const p = D.page, c = choix('cols') || {}, v = +c[p] || 0, met = n => { const o = {...c}; if (n) o[p] = n; else delete o[p]; X.choisir('cols', o); X.relirePages().then(ok => { if (ok) X.dire0(T('Page relue : {n}', {n: T(NC[n])}), () => { X.choisir('cols', c); X.relirePages(); }); }); };

@@ -97,14 +97,14 @@
         // 📁 Dossiers de personnes : la page d'un dossier, le choix d'un dossier, l'ajout de gens cités (heritage-dossiers-personnes.js : page())
         dossiersPersonnes: ['heritage-dossiers-personnes-page.js?v=3'],
         // 📚 Ranger ce qu'on a trouvé : ses trois parties, chacune à sa première ouverture (app-ranger-trouve.js : ensure())
-        documentLu: ['app-lire-pdf.js?v=1', 'app-document-lu-core.js?v=9', 'app-document-lu-qui.js?v=1', 'app-document-lu-version.js?v=1', 'app-document-lu-mise.js?v=1', 'app-document-lu-sens.js?v=3', 'app-document-lu-tableaux.js?v=2', 'app-registre-entier-core.js?v=5', 'app-photos-citees-core.js?v=2', 'heritage-document-lu.js?v=9', 'heritage-document-lu-b.js?v=10', 'heritage-document-lu-c.js?v=12', 'heritage-document-lu-d.js?v=2', 'heritage-document-lu-e.js?v=2', 'heritage-document-lu-f.js?v=2', 'heritage-document-lu-g.js?v=1', 'heritage-document-lu-h.js?v=1', 'heritage-document-lu-i.js?v=1', 'heritage-document-lu-photos.js?v=2'],
+        documentLu: ['app-lire-pdf.js?v=1', 'app-document-lu-core.js?v=9', 'app-document-lu-qui.js?v=1', 'app-document-lu-version.js?v=1', 'app-document-lu-mise.js?v=1', 'app-document-lu-sens.js?v=3', 'app-document-lu-tableaux.js?v=2', 'app-registre-entier-core.js?v=5', 'app-photos-citees-core.js?v=2', 'heritage-document-lu.js?v=10', 'heritage-document-lu-b.js?v=11', 'heritage-document-lu-c.js?v=13', 'heritage-document-lu-d.js?v=2', 'heritage-document-lu-e.js?v=3', 'heritage-document-lu-f.js?v=3', 'heritage-document-lu-g.js?v=2', 'heritage-document-lu-h.js?v=2', 'heritage-document-lu-i.js?v=1', 'heritage-document-lu-photos.js?v=2'],
         documentLuExemple: ['app-document-lu-exemple.js?v=2'],
         rangerEnsemble: ['app-lire-pdf.js?v=1', 'app-registre-entier-core.js?v=5', 'heritage-ranger-ensemble.js?v=2'],
-        registreEntier: ['app-lire-pdf.js?v=1', 'app-registre-entier-core.js?v=5', 'heritage-registre-entier.js?v=9', 'heritage-registre-entier-b.js?v=8'],
+        registreEntier: ['app-lire-pdf.js?v=1', 'app-registre-entier-core.js?v=5', 'heritage-registre-entier.js?v=10', 'heritage-registre-entier-b.js?v=8'],
         registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
         // 📚 les noms d'un registre dans la page d'un recueil et d'un dépouillement (heritage-recueils.js, heritage-depouillements.js)
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
-        trouvailles: ['app-trouvailles-core.js?v=8', 'heritage-trouvailles.js?v=6', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
+        trouvailles: ['app-trouvailles-core.js?v=8', 'heritage-trouvailles.js?v=7', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
         carnetsSecours: ['heritage-carnets-secours.js?v=2'],
         regardeLa: ['app-inventaires-core.js?v=3', 'app-cotes-core.js?v=2', 'heritage-regarde-la-ui.js?v=9', 'heritage-regarde-la-b.js?v=7'],

@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1939 questions et réponses, par thème (version 0.12.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1943 questions et réponses, par thème (version 0.12.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2096,7 +2096,7 @@ Listes → Archives et sources → « 🏛 Services d’archives » → « ＋ N
 
 ### Comment avoir la citation d’une source toute prête, en style Evidence Explained, Chicago ou pour un forum ?
 
-Sur la fiche, à côté de chaque source (et de chaque source d’un événement), « ❝ » : la même source écrite en quatre styles — classique à la française, Evidence Explained, Chicago, Généanet / forum —, en note et en bibliographie, chacune avec « 📋 Copier ». « ⭐ Mon style » le met en premier partout. « ❝ » en tête du bloc « Sources & citations » donne toutes les citations de la fiche dans un style : « 📋 Copier tout », « ⤓ Exporter en texte », « 🖨 Imprimer ». Dans une mise en page, Texte → « 📚 Citer une source » a un menu « Style » (la note et la bibliographie s’écrivent dans ce style) ; le rapport de recherche (Réglages → Export propre) finit par la bibliographie dans ton style.
+Sur la fiche, à côté de chaque source (et de chaque source d’un événement), « ❝ » : la même source écrite en quatre styles — classique à la française, Evidence Explained, Chicago, Généanet / forum —, en note et en bibliographie, chacune avec « 📋 Copier ». « ⭐ Mon style » le met en premier partout. « ❝ » en tête du bloc « Sources & citations » donne toutes les citations de la fiche dans un style : « 📋 Copier tout », « ⤓ Exporter en texte », « 🖨 Imprimer ». Dans une mise en page, Texte → « 📚 Citer une source » a un menu « Style » (la note et la bibliographie s’écrivent dans ce style) ; le rapport de recherche (Réglages → Exporter) finit par la bibliographie dans ton style.
 
 ### Comment comparer deux hypothèses (« né à Naves ou à Tulle ? ») et mettre la fiche à jour ?
 
@@ -4774,7 +4774,15 @@ Il est là où tu reviens avec une trouvaille : Documents, Sources, Recueils, D�
 
 ### Un livre, une revue, le travail d’un cousin, un rapport : comment en tirer ce qu’il dit ?
 
-Où cliquer : Listes › 📚 Ranger ce qu’on a trouvé › 📄 Un document. Dépose le fichier (PDF, Word, LibreOffice, page web ou texte), ou prends Un document déjà dans l’app. Tu y arrives aussi depuis un document ouvert (📄 Lire ce document), le menu ⋯ d’une fiche et le menu ⋯ d’une enquête. L’app lit le document sur ton ordinateur, sans Internet et sans IA. Elle propose seulement ce qui y est écrit : dates, actes cités, gens cités, pistes, lettres… Pour chaque info, la page s’ouvre et la phrase est surlignée. Tu cliques sur ✓ C’est juste, je l’ajoute, ? Je doute ou Ce n’est pas ça. Rien n’entre dans l’app sans ton clic.
+Où cliquer : Listes › 📚 Ranger ce qu’on a trouvé › 📄 Un document. Dépose le fichier (PDF, Word, LibreOffice, page web ou texte), ou prends Un document déjà dans l’app. Tu y arrives aussi depuis un document ouvert (📄 Lire ce document), le menu ⋯ d’une fiche et le menu ⋯ d’une enquête. L’app lit le document sur ton ordinateur, sans Internet et sans IA. Elle propose seulement ce qui y est écrit : dates, actes cités, gens cités, pistes, lettres… Pour chaque info, la page s’ouvre et la phrase est surlignée. Tu cliques sur ✓ C’est juste, je l’ajoute, ? Je doute ou ✕ Non. Rien n’entre dans l’app sans ton clic.
+
+### Un document écrit le même nom de dix façons : comment m’y retrouver ?
+
+À l’étape Qui est qui, juste après l’ouverture, tu dis une fois qui est qui : l’app s’en souvient pour tout le document. Elle réunit seule les écritures que le document donne lui-même pour une même personne. Quand deux noms se ressemblent, elle te les montre, et c’est toi qui décides. Un homonyme signalé par le document n’est jamais proposé sur la fiche de ton ancêtre. Tu choisis aussi où va chaque personne : une fiche que tu as déjà, une nouvelle fiche, un dossier, ou juste son nom. L’app met à part les auteurs, les rois et toi-même, avec un bouton pour les revoir. Pressé ? Clique sur Passer cette étape : tu pourras y revenir.
+
+### Comment voir d’un coup tout ce qu’un document dit d’une personne ?
+
+À l’étape Vérifier, clique sur 👤 Tout sur…, en haut des chapitres. Un tableau met côte à côte ce que dit déjà sa fiche et ce que dit le document : pareil, nouveau, plus complet, ou différent. Ce que le document donne pour sûr est coché d’avance ; une hypothèse ne l’est jamais. Quand les deux se contredisent, c’est toi qui choisis. Clique sur une page pour lire la phrase. ✓ Ajouter les lignes cochées ajoute tout d’un coup, chaque info avec sa page, et ↶ Annuler reprend tout. Le même tableau existe pour ses enfants et pour chaque personne citée.
 
 ### Comment retrouver la page du document d’où vient une info ?
 
@@ -4782,11 +4790,11 @@ Chaque info rangée garde sa source : le titre, l’auteur, l’année, la page 
 
 ### Que devient un document que j’ai commencé à lire ?
 
-Il reste dans Mes documents lus, avec tout ce que tu as fait : ferme l’app, reviens dans un mois, clique sur Reprendre. À l’étape 3. Le suivi, tu vois ce qui est dans l’app, ce qui peut encore être mis, ce qu’il faut chercher (à faire, demandé, trouvé, rien trouvé) et ce que tu as laissé de côté. Une carte montre les pages où il reste quelque chose, et une case cherche un mot dans tout le document. ✕ Retirer enlève une info de l’app comme si tu ne l’avais jamais mise. Elle retourne dans la liste à vérifier. Si tu l’as changée toi-même depuis (un texte, une date, une photo ajoutée), elle reste, et l’app te le dit.
+Il reste dans Mes documents lus, avec tout ce que tu as fait : ferme l’app, reviens dans un mois, clique sur Reprendre. À l’étape Le suivi, tu vois ce qui est dans l’app, ce qui peut encore être mis, ce qu’il faut chercher (à faire, demandé, trouvé, rien trouvé) et ce que tu as laissé de côté. Une carte montre les pages où il reste quelque chose. ✕ Retirer enlève une info de l’app comme si tu ne l’avais jamais mise. Elle retourne dans la liste à vérifier. Si tu l’as changée toi-même depuis (un texte, une date, une photo ajoutée), elle reste, et l’app te le dit.
 
 ### Le document parle de gens qui ne sont pas de ma famille : où vont-ils ?
 
-Un témoin, un voisin, un compagnon de régiment devient une fiche hors généalogie, rangée dans un 📁 dossier de personnes : il n’entre pas dans l’arbre. À l’étape 2. Vérifier, choisis la liste Les gens cités : tu peux en cocher plusieurs et les ranger d’un coup. Si un nom a déjà une fiche, l’app te la montre et te demande si c’est la même personne. Tu peux aussi garder juste son nom, sans fiche.
+Un témoin, un voisin, un compagnon de régiment devient une fiche hors généalogie, rangée dans un 📁 dossier de personnes : il n’entre pas dans l’arbre. À l’étape Vérifier, choisis la liste Les gens cités : tu peux en cocher plusieurs et les ranger d’un coup. Si un nom a déjà une fiche, l’app te la montre et te demande si c’est la même personne. Tu peux aussi garder juste son nom, sans fiche.
 
 ### Ma fiche dit autre chose que le document : que se passe-t-il ?
 
@@ -4796,13 +4804,21 @@ Rien n’est remplacé sans toi. L’app écrit Sa fiche dit autre chose, montre
 
 Un livre de plusieurs centaines de pages s’ouvre en quelques secondes. À l’étape 1. Le document, écris les noms de famille à chercher (l’app peut mettre ceux de ta base) : chaque passage où ils sont écrits sort avec sa page. Dis aussi quelle page du fichier est la page 1 du livre : la source aura le bon numéro. Un PDF fait seulement d’images n’a pas de texte à lire : passe d’abord par l’Atelier de transcription. Et si le document contient une longue liste de noms, elle s’ouvre dans 📚 Tout un registre, une ligne par nom.
 
+### Un long document à vérifier : comment aller plus vite ?
+
+Commence par Qui est qui, puis 👤 Tout sur… : l’essentiel est fait en quelques minutes. Ensuite, avance chapitre par chapitre : le nombre à droite est ce qui reste à voir. ⛶ En grand donne tout l’écran à la page et à la carte. Au clavier : ⏎ ajoute, → passe, ← revient, Z annule. La recherche prend plusieurs mots à la fois : « Mazaud 1843 » montre les phrases qui ont les deux.
+
+### Mon PDF est abîmé, protégé, ou une page bloque : que se passe-t-il ?
+
+Un PDF protégé : l’app te demande son mot de passe, et ne le garde pas. Une page qui bloque est passée au bout d’une vingtaine de secondes : l’app dit laquelle, et lit toutes les autres. Un fichier qui porte le nom d’un PDF sans en être un (une page web, une image, un téléchargement coupé) : elle te dit ce que c’est vraiment, et quoi faire. Même si le document ne peut pas être lu, le fichier est gardé dans Documents, sauf si tu choisis de ne pas le garder.
+
 ### Il manque une info que je vois dans le document.
 
-Sélectionne le passage avec la souris ou le doigt, puis clique sur ＋ Prendre ce passage : il entre dans ta liste avec sa page, et tu dis où il va. Tu peux aussi chercher un mot dans le document (Ou je fouille dans le document), puis ＋ En faire une info.
+Sélectionne le passage avec la souris ou le doigt, puis clique sur ＋ Prendre ce passage : il entre dans ta liste avec sa page, et tu dis où il va. Tu peux aussi chercher un ou plusieurs mots dans le document, en haut de l’étape Vérifier, puis cliquer sur ＋ En faire une info.
 
 ### J’ai reçu une version plus récente du même document.
 
-À l’étape 3. Le suivi, sous Une version plus récente du document, clique sur ⤒ Donner la nouvelle version. L’app montre seulement ce qui change : les infos nouvelles, celles qui n’y sont plus, celles qui ont bougé. Ce que tu as déjà pris n’est jamais modifié sans ton accord, et tu peux revenir à la version d’avant.
+À l’étape Le suivi, sous Une version plus récente du document, clique sur ⤒ Donner la nouvelle version. L’app compare les deux et montre ce qui est nouveau (d’abord les passages que le document étiquette lui-même « nouveau »), les personnes nouvelles, ce qui change, avec l’avant et l’après, et ce qui n’y est plus. Clique ensuite sur Suivre cette version. Ce que tu avais déjà pris ne bouge pas. Si le document a changé à cet endroit, tu choisis Mettre à jour ou Garder comme c’était. Si le passage a disparu, l’info reste, et sa source le dit. Tu peux toujours Revenir à la version d’avant.
 
 ### Quelqu’un a relevé tous les noms d’un registre dans un tableau : comment en faire un recueil ?
 
@@ -6584,7 +6600,7 @@ Branche ta boîte mail : Réglages → 🔌 Services avec ma clé → ✉️ SMT
 
 ### Comment faire une sauvegarde ?
 
-Réglages → « 🗓 Sauvegarde automatique » : « 💾 Sauvegarder maintenant » (ou ⌘⇧B) en fait une tout de suite, et la page règle les copies faites toutes seules. La sauvegarde complète avec tous les médias dans un seul fichier, protégée par un mot de passe si tu veux, est dans Réglages → Export propre. Tes carnets confidentiels, la position de tes coins secrets et « Préparer l’après » y sont aussi, mais fermés : pour les ouvrir sur un autre ordinateur, choisis un mot de passe de secours sur cette même page et imprime la feuille.
+Réglages → « 🗓 Sauvegarde automatique » : « 💾 Sauvegarder maintenant » (ou ⌘⇧B) en fait une tout de suite, et la page règle les copies faites toutes seules. La sauvegarde complète avec tous les médias dans un seul fichier, protégée par un mot de passe si tu veux, est dans Réglages → Exporter (GEDCOM, PDF…). Tes carnets confidentiels, la position de tes coins secrets et « Préparer l’après » y sont aussi, mais fermés : pour les ouvrir sur un autre ordinateur, choisis un mot de passe de secours sur cette même page et imprime la feuille.
 
 ### Comment régler la sauvegarde automatique (chaque jour, sur une clé USB, dans iCloud ou Dropbox) ?
 
@@ -6596,7 +6612,7 @@ Réglages → « 🗓 Sauvegarde automatique » → « Les copies » : chaque co
 
 ### Les factures, mes polices et mes réglages sont-ils dans la sauvegarde ?
 
-Oui. Le registre des devis et factures, les polices importées et les réglages proposés aux autres appareils suivent le fichier .zip (Réglages → Export propre), la 🗓 Sauvegarde automatique, la copie vers un autre ordinateur et le dossier partagé. Au retour, on ajoute ce qui manque : rien de plus récent n’est remplacé. Deux factures différentes avec le même numéro ? Celle d’ici est gardée, l’autre registre est rangé à part et l’app te le dit.
+Oui. Le registre des devis et factures, les polices importées et les réglages proposés aux autres appareils suivent le fichier .zip (Réglages → Exporter), la 🗓 Sauvegarde automatique, la copie vers un autre ordinateur et le dossier partagé. Au retour, on ajoute ce qui manque : rien de plus récent n’est remplacé. Deux factures différentes avec le même numéro ? Celle d’ici est gardée, l’autre registre est rangé à part et l’app te le dit.
 
 ### Qu’est-ce qui n’est dans aucune sauvegarde ?
 
@@ -6620,7 +6636,7 @@ Oublié : la feuille imprimée ouvre tout, et si l’ancien ordinateur marche en
 
 ### Comment transmettre ma généalogie à la personne qui reprendra mes recherches ?
 
-Réglages → « 🕊 Transmettre ma généalogie » (aussi depuis Réglages → Export propre et la page 🗓 Sauvegarde automatique). Un assistant en 4 étapes : 1. qui reprendra tes recherches (nom, lien, comment la joindre : gardé dans ta généalogie, jamais envoyé) ; 2. ce que contient le paquet — l’arbre en GEDCOM 7 avec les photos (GedZip), la sauvegarde complète, le livre de famille en PDF/A (atelier de mise en page), l’inventaire des objets de famille, une page LISEZ-MOI.html qui explique simplement comment tout ouvrir dans 20 ans, et une lettre à imprimer ; chaque bouton fabrique un fichier, à ranger dans un même dossier ; 3. l’idée d’un dépôt (famille, cercle généalogique, archives départementales) : des conseils seulement ; 4. « ✓ J’ai rangé le paquet » et, si tu veux, un rappel dans un an (↶ Annuler). « 🔒 Sans les vivants » est coché au départ : le GEDCOM les cache, et la sauvegarde complète (qui les contient toujours) est alors décochée. Rien n’est automatique, rien ne part sur Internet.
+Réglages → « 🕊 Transmettre ma généalogie » (aussi depuis Réglages → Exporter et la page 🗓 Sauvegarde automatique). Un assistant en 4 étapes : 1. qui reprendra tes recherches (nom, lien, comment la joindre : gardé dans ta généalogie, jamais envoyé) ; 2. ce que contient le paquet — l’arbre en GEDCOM 7 avec les photos (GedZip), la sauvegarde complète, le livre de famille en PDF/A (atelier de mise en page), l’inventaire des objets de famille, une page LISEZ-MOI.html qui explique simplement comment tout ouvrir dans 20 ans, et une lettre à imprimer ; chaque bouton fabrique un fichier, à ranger dans un même dossier ; 3. l’idée d’un dépôt (famille, cercle généalogique, archives départementales) : des conseils seulement ; 4. « ✓ J’ai rangé le paquet » et, si tu veux, un rappel dans un an (↶ Annuler). « 🔒 Sans les vivants » est coché au départ : le GEDCOM les cache, et la sauvegarde complète (qui les contient toujours) est alors décochée. Rien n’est automatique, rien ne part sur Internet.
 
 ### Peut-on emporter l’app et sa généalogie sur une clé USB, sans rien installer ?
 
@@ -7686,11 +7702,11 @@ Sur la fiche d’une personne, le bouton 📝 en haut ouvre un récit déjà rem
 
 ### Comment organiser le livre de famille ?
 
-Réglages → Export propre → Livre de famille : coche les parties (couverture, préface, chiffres, arbre, fiches, chronologie, lieux, index, mot de la fin, tableaux d’ascendance chaînés) et range-les ; idem pour ce que montre chaque fiche. La numérotation des descendants se choisit (d’Aboville, Henry, Meurgey de Tupigny, Pélissier, Register). Choisis le style, la police, le format de page, puis le format : PDF (par l’impression), HTML, Word, OpenDocument, ePub (liseuse), Markdown, texte ou CSV.
+Réglages → Exporter (GEDCOM, PDF…) → Livre de famille : coche les parties (couverture, préface, chiffres, arbre, fiches, chronologie, lieux, index, mot de la fin, tableaux d’ascendance chaînés) et range-les ; idem pour ce que montre chaque fiche. La numérotation des descendants se choisit (d’Aboville, Henry, Meurgey de Tupigny, Pélissier, Register). Choisis le style, la police, le format de page, puis le format : PDF (par l’impression), HTML, Word, OpenDocument, ePub (liseuse), Markdown, texte ou CSV.
 
 ### Comment numéroter les descendants autrement qu’avec d’Aboville (Henry, Meurgey de Tupigny, Pélissier, Register) ?
 
-Listes → « d’Aboville » : sous la racine, « 🔢 Numérotation » propose d’Aboville (1.2.3), Henry (123 ; le 10e enfant s’écrit X, le 11e A…), Henry modernisée (1(10)), Meurgey de Tupigny (III-4 : la génération en chiffres romains, puis un numéro d’ordre), Pélissier (des lettres : majuscule pour un garçon, minuscule pour une fille) et Register / NGSQ (un numéro qui se suit, le rang dans la fratrie en chiffres romains, « + » s’il a des descendants). Une phrase explique chacune ; le numéro d’Aboville reste écrit à côté. Le livre de famille a le même choix : Réglages → Export propre → Livre de famille → « Numérotation des descendants ».
+Listes → « d’Aboville » : sous la racine, « 🔢 Numérotation » propose d’Aboville (1.2.3), Henry (123 ; le 10e enfant s’écrit X, le 11e A…), Henry modernisée (1(10)), Meurgey de Tupigny (III-4 : la génération en chiffres romains, puis un numéro d’ordre), Pélissier (des lettres : majuscule pour un garçon, minuscule pour une fille) et Register / NGSQ (un numéro qui se suit, le rang dans la fratrie en chiffres romains, « + » s’il a des descendants). Une phrase explique chacune ; le numéro d’Aboville reste écrit à côté. Le livre de famille a le même choix : Réglages → Exporter (GEDCOM, PDF…) → Livre de famille → « Numérotation des descendants ».
 
 ### Comment imprimer toute mon ascendance en tableaux reliés (« suite au tableau 7 ») ?
 
@@ -7698,7 +7714,7 @@ Listes → « 📑 Tableaux d’ascendance chaînés » : choisis la personne de
 
 ### Qu’est-ce que l’atelier de mise en page (façon InDesign) ?
 
-Réglages → Export propre → Livre de famille → « Ouvrir l’atelier de mise en page ». C’est un petit InDesign pour faire le livre de ta généalogie : pages simples ou en vis-à-vis, gabarits (folio, titre courant), calques, blocs de texte (police de l’ordinateur, corps, interlignage, approche, capitales, alignements, retraits, lettrine, colonnes), formes (rectangle, ellipse, polygone, étoile, ligne, plume), cadres d’images, nuancier et dégradés, contours, effets (opacité, fusion, ombre portée, contour progressif, angles arrondis), habillage du texte, Pathfinder, alignement et répartition, liens. On enregistre, on reprend plus tard, on exporte.
+Réglages → Exporter (GEDCOM, PDF…) → Livre de famille → « Ouvrir l’atelier de mise en page ». C’est un petit InDesign pour faire le livre de ta généalogie : pages simples ou en vis-à-vis, gabarits (folio, titre courant), calques, blocs de texte (police de l’ordinateur, corps, interlignage, approche, capitales, alignements, retraits, lettrine, colonnes), formes (rectangle, ellipse, polygone, étoile, ligne, plume), cadres d’images, nuancier et dégradés, contours, effets (opacité, fusion, ombre portée, contour progressif, angles arrondis), habillage du texte, Pathfinder, alignement et répartition, liens. On enregistre, on reprend plus tard, on exporte.
 
 ### Où retrouver les livres faits dans l’atelier de mise en page ?
 
@@ -7754,7 +7770,7 @@ Réglages → Fusionner un arbre : son GEDCOM est comparé au tien, puis tu déc
 
 ### Où est l’export GEDCOM ?
 
-Réglages → « Export propre » → « Télécharger le GEDCOM ». Avant, tu choisis la version (7.0, ou 5.5.1 pour un logiciel plus ancien) et ce qui part : notes, médias, sources, personnes vivantes. Plus court : ⌘K (Ctrl K), puis tape « gedcom ». Dans l’app installée, il est aussi dans le menu « Fichier ».
+Réglages → « Exporter (GEDCOM, PDF…) » → « Télécharger le GEDCOM ». Avant, tu choisis la version (7.0, ou 5.5.1 pour un logiciel plus ancien) et ce qui part : notes, médias, sources, personnes vivantes. Plus court : ⌘K (Ctrl K), puis tape « gedcom ». Dans l’app installée, il est aussi dans le menu « Fichier ».
 
 ### Comment réunir deux arbres, ou deux branches ?
 
@@ -7766,8 +7782,8 @@ Ces codes viennent de l’autre logiciel, qui écrit ses notes comme une page we
 
 ### Comment faire un livre de famille en PDF ?
 
-Réglages → Export propre → Livre de famille : toute la base, ou les ancêtres et/ou les descendants d’une personne sur le nombre de générations voulu, avec l’arbre génération par génération, les biographies, les photos et la chronologie. « Ouvrir pour imprimer » puis « Imprimer / enregistrer en PDF ».
+Réglages → Exporter (GEDCOM, PDF…) → Livre de famille : toute la base, ou les ancêtres et/ou les descendants d’une personne sur le nombre de générations voulu, avec l’arbre génération par génération, les biographies, les photos et la chronologie. « Ouvrir pour imprimer » puis « Imprimer / enregistrer en PDF ».
 
 ### Comment exporter seulement une branche ?
 
-Réglages → Export propre : choisis la personne de départ et les ascendants ou descendants à exporter.
+Réglages → Exporter (GEDCOM, PDF…) : choisis la personne de départ et les ascendants ou descendants à exporter.

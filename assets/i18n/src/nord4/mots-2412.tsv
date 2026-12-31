@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Muistiinpano, jota ei ole liitetty t
 À propos de son nom ¦ Nimestä ¦ A nevéről
 À propos de son numéro ¦ Numerosta ¦ A számáról
 Personne racine ¦ Juurihenkilö ¦ Gyökérszemély
+Achat, vente, bail ¦ Osto, myynti, vuokrasopimus ¦ Vétel, eladás, bérlet
+École, apprentissage ¦ Koulu, oppisopimus ¦ Iskola, inaskodás
+Distinction ¦ Kunnianosoitus ¦ Kitüntetés
+Construction, incendie ¦ Rakentaminen, tulipalo ¦ Építkezés, tűzeset
+Déjà lu, à relire ¦ Jo luettu, luettava uudelleen ¦ Már elolvasva, újraolvasandó
+À ne pas confondre ¦ Älä sekoita ¦ Nem összetévesztendő
+Ménages recensés ¦ Väestönlaskennan kotitaloudet ¦ Háztartások a népszámlálásban
+Noms à essayer ¦ Kokeiltavat nimet ¦ Kipróbálandó nevek
+Autres tableaux ¦ Muut taulukot ¦ Egyéb táblázatok
+complété ¦ täydennetty ¦ kiegészítve
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Tämä tiedosto on sisältä tyhjä: lataus jäi kesken. Lataa se uudelleen. ¦ Ez a fájl belül üres: a letöltés nem fejeződött be. Töltsd le újra.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Tämä tiedosto on nimetty PDF:ksi, mutta se on verkkosivu: sivusto lähetti luultavasti jotain muuta kuin asiakirjan. Lataa se uudelleen. ¦ Ez a fájl PDF-nek van elnevezve, de valójában weboldal: a webhely valószínűleg valami mást küldött a dokumentum helyett. Töltsd le újra.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Tämä tiedosto on nimetty PDF:ksi, mutta se on kuva. Tee ensin litterointi ja palaa sitten tekstin kanssa. ¦ Ez a fájl PDF-nek van elnevezve, de valójában kép. Készíts róla átiratot, aztán gyere vissza a szöveggel.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Tämä tiedosto on nimetty PDF:ksi, mutta se on Word- tai LibreOffice-tiedosto tai pakattu kansio. Anna sille takaisin sen oikea nimi. ¦ Ez a fájl PDF-nek van elnevezve, de valójában Word- vagy LibreOffice-fájl, vagy tömörített mappa. Add vissza neki az igazi nevét.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Tämä PDF on suojattu salasanalla. Ilman sitä sovellus ei voi lukea, mitä siinä sanotaan. ¦ Ez a PDF jelszóval védett. A jelszó nélkül az alkalmazás nem tudja elolvasni, mi van benne.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Tämän PDF:n avaaminen kestää liian kauan. Tallenna se uudelleen PDF-lukijastasi ja anna se sitten uudestaan. ¦ Ez a PDF túl lassan nyílik meg. Mentsd el újra a PDF-olvasódból, aztán add meg ismét.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ En saa tätä tiedostoa auki. Jos se on pilvessä (iCloud, Drive…), avaa se kerran tietokoneellasi ja anna se sitten uudestaan. ¦ Nem tudom megnyitni ezt a fájlt. Ha felhőben van (iCloud, Drive…), nyisd meg egyszer a számítógépeden, aztán add meg újra.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Tämä tiedosto on liian suuri luettavaksi täällä yhdellä kertaa. Jaa se useaan osaan. ¦ Ez a fájl túl nagy ahhoz, hogy itt egyszerre el lehessen olvasni. Vágd több részre.
+UN DOCUMENT ¦ ASIAKIRJA ¦ EGY DOKUMENTUM
+Ce PDF demande un mot de passe ¦ Tämä PDF vaatii salasanan ¦ Ez a PDF jelszót kér
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Salasana avaa tiedoston tässä ja nyt. Sovellus ei säilytä sitä vaan kysyy sitä ensi kerralla uudelleen. ¦ A jelszó itt és most nyitja meg a fájlt. Az alkalmazás nem őrzi meg: legközelebb újra kérni fogja.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ Sivu {n} panee vastaan. Annan sille vielä hetken aikaa ja siirryn sitten eteenpäin… ¦ A(z) {n}. oldal ellenáll. Adok neki még egy kis időt, aztán továbblépek…
+Une note sur sa fiche ¦ Muistiinpano hänen kortillaan ¦ Jegyzet az adatlapján
+Un repère d’histoire ¦ Historian virstanpylväs ¦ Történelmi mérföldkő
+Dans ta famille ¦ Suvussasi ¦ A családodban
+Recensements, un ménage ¦ Väestönlaskennat, yksi kotitalous ¦ Népszámlálások, egy háztartás
+Une liste de noms à essayer ¦ Luettelo kokeiltavista nimistä ¦ Kipróbálandó nevek listája
+Le tableau, tel quel ¦ Taulukko sellaisenaan ¦ A táblázat, ahogy van
+Qui est qui ¦ Kuka kukin on ¦ Ki kicsoda
+Fouiller dans le document ¦ Etsi asiakirjasta ¦ Keresés a dokumentumban
+En grand ¦ Koko näyttö ¦ Teljes nézet
+Montrer ou cacher les chapitres ¦ Näytä tai piilota luvut ¦ Fejezetek megjelenítése vagy elrejtése
+Chapitre ¦ Luku ¦ Fejezet
+Suite : qui est qui ¦ Seuraavaksi: kuka kukin on ¦ Tovább: ki kicsoda
+lu ailleurs dans le document : {p}. À vérifier. ¦ luettu muualta asiakirjasta: {p}. Tarkistettava. ¦ a dokumentum más helyén olvasva: {p}. Ellenőrizendő.
+Raccourci clavier : {k} ¦ Pikanäppäin: {k} ¦ Billentyűparancs: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Vastaus lisää jotain: lue se ennen kuin lajittelet. ¦ A válasz hozzátesz valamit: olvasd el, mielőtt elrendezed.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Tämä vastaus ei ole ”löytyi” eikä ”ei mitään”: sinä päätät. ¦ Ez a válasz se nem „megvan”, se nem „semmi”: te döntesz.
+Même date, autre lieu sur sa fiche : ¦ Sama päivämäärä, eri paikka hänen kortillaan: ¦ Ugyanaz a dátum, más hely az adatlapján:
+Que faire de ce tableau ? ¦ Mitä tälle taulukolle tehdään? ¦ Mi legyen ezzel a táblázattal?
+Garder comme c’était ¦ Säilytä ennallaan ¦ Maradjon, ahogy volt
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Sijoita {n} historian virstanpylvästä selvityksen aikajanalle ¦ {n} történelmi mérföldkő elhelyezése a nyomozás idővonalán
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Tätä sivua ei voi piirtää näytölle: tässä on sen teksti. ¦ Ezt az oldalt itt nem lehet megrajzolni: íme a szövege.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Tätä sivua ei voi piirtää näytölle, eikä sen tekstiä voitu lukea. ¦ Ezt az oldalt itt nem lehet megrajzolni, és a szövegét sem sikerült elolvasni.
+Repères d’histoire ¦ Historian virstanpylväät ¦ Történelmi mérföldkövek
+Tableaux gardés ¦ Säilytetyt taulukot ¦ Megőrzött táblázatok
+Tous ces mots, dans la même phrase ou la même ligne ¦ Kaikki nämä sanat samassa lauseessa tai samalla rivillä ¦ Mindezek a szavak ugyanabban a mondatban vagy ugyanabban a sorban
+Tous ces mots, dans le même paragraphe ¦ Kaikki nämä sanat samassa kappaleessa ¦ Mindezek a szavak ugyanabban a bekezdésben
+les 80 premiers ¦ 80 ensimmäistä ¦ az első 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Nämä sanat eivät esiinny asiakirjassa koskaan yhdessä. Yksi kerrallaan: ¦ Ezek a szavak sehol sincsenek együtt a dokumentumban. Egyenként:
+Aucun de ces mots n’est dans le document. ¦ Mitään näistä sanoista ei ole asiakirjassa. ¦ Egyik szó sincs a dokumentumban.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ Kohdassa ”Tarkista”: ⏎ lisää, → ohittaa, ← palaa, Z kumoaa. ¦ Az „Ellenőrzés” lépésben: ⏎ hozzáadás, → kihagyás, ← vissza, Z visszavonás.
+« Tout sur… » : cases cochées au départ ¦ ”Kaikki henkilöstä…”: alussa rastitetut ruudut ¦ „Minden róla…”: kezdetben bejelölt négyzetek
+Ce que ton document donne pour sûr ¦ Se, minkä asiakirjasi esittää varmana ¦ Amit a dokumentumod biztosnak mond
+Ce qui est sûr, et ce qui est « probable » ¦ Varma tieto ja ”todennäköinen” tieto ¦ Ami biztos, és ami „valószínű”
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ ”Vahvistettu” tai ilman mitään varausta. Hypoteesia ei koskaan rastiteta valmiiksi. ¦ „Bizonyított”, vagy minden fenntartás nélküli. Feltevés soha nincs előre bejelölve.
+Une phrase datée qui ne nomme personne ¦ Päivätty lause, jossa ei mainita ketään ¦ Dátumot tartalmazó mondat, amely senkit sem nevez meg
+Un repère d’histoire, dans l’enquête ¦ Historian virstanpylväs selvityksessä ¦ Történelmi mérföldkő a nyomozásban
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Virstanpylväs menee selvityksen aikajanalle, ei kenenkään kortille. ¦ A mérföldkő a nyomozás idővonalára kerül, adatlapra nem.
+Toi, les auteurs, les rois et les reines ¦ Sinä, kirjoittajat, kuninkaat ja kuningattaret ¦ Te, a szerzők, a királyok és a királynők
+Mis à part, avec un bouton pour les revoir ¦ Siirretään sivuun; painikkeella näet heidät taas ¦ Félretéve, egy gombbal újra megnézheted őket
+Proposés comme les autres ¦ Ehdotetaan kuten muitakin ¦ A többiekhez hasonlóan javasolva
+Tu les retrouves dans « Qui est qui ». ¦ Löydät heidät kohdasta ”Kuka kukin on”. ¦ Megtalálod őket a „Ki kicsoda” lépésben.
+Non, nouvelle fiche ¦ Ei, uusi kortti ¦ Nem, új adatlap
+Autre réponse ¦ Muu vastaus ¦ Más válasz
+En fait, c’est {n} ¦ Itse asiassa hän on {n} ¦ Valójában ő az: {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Säilytä korttini paikka ja merkitse ”{d}” lisätiedoksi ¦ Az adatlapomon lévő hely megtartása, és „{d}” feljegyzése részletként
+À ne pas confondre : {n} ¦ Älä sekoita: {n} ¦ Nem összetévesztendő: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Historian virstanpylväs menee selvityksen aikajanalle: valitse ensin selvitys. ¦ A történelmi mérföldkő egy nyomozás idővonalára kerül: előbb válaszd ki a nyomozást.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Kokeiltavat nimet menevät selvitykseen: valitse ensin selvitys. ¦ A kipróbálandó nevek egy nyomozásba kerülnek: előbb válaszd ki a nyomozást.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Sellaisenaan säilytetty taulukko menee selvitykseen: valitse ensin selvitys. ¦ A változatlanul megőrzött táblázat egy nyomozásba kerül: előbb válaszd ki a nyomozást.
+Qui y est nommé ¦ Siinä mainitut ¦ Akiket megnevez
+Frère ou sœur de {n} ¦ Henkilön {n} sisarus ¦ {n} testvére
+LES GENS CITÉS ¦ MAINITUT IHMISET ¦ EMLÍTETT SZEMÉLYEK
+Le début : par où commencer ¦ Alku: mistä aloittaa ¦ A kezdet: hol érdemes elkezdeni
+Voir l’enquête ¦ Näytä selvitys ¦ Nyomozás megtekintése
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Tässä asiakirjassa on monta tämännimistä henkilöä: kerro, kuka heistä on kyseessä. ¦ Ebben a dokumentumban több embernek is ez a neve: mondd meg, melyikükről van szó.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Tässä lauseessa ei mainita häntä nimeltä. Yllä olevassa otsikossa lukee ”{t}”. ¦ Ez a mondat nem nevezi meg. A fölötte lévő címben ez áll: „{t}”.
+Personne de ta famille n’est nommé dans cette phrase. ¦ Tässä lauseessa ei mainita ketään suvustasi. ¦ Ez a mondat senkit sem nevez meg a családodból.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Tämä lause ei kerro selvästi, kenestä on kyse. ¦ Ez a mondat nem mondja meg egyértelműen, kiről van szó.
+Personne de ma famille ¦ Ei kukaan suvustani ¦ Senki a családomból
+dans l’enquête, comme document ¦ selvitykseen, asiakirjana ¦ a nyomozásba, dokumentumként
+dans la frise de l’enquête, sur aucune fiche ¦ selvityksen aikajanalle, ei kenenkään kortille ¦ a nyomozás idővonalára, egyik adatlapra sem
+sur sa fiche ¦ hänen kortilleen ¦ az adatlapjára
+De qui parle-t-elle ? ¦ Kenestä siinä puhutaan? ¦ Kiről szól?
+sur une autre fiche ¦ toiselle kortille ¦ egy másik adatlapra
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Sama vastaus tämän taulukon muille riveille: {n} ¦ Ugyanez a válasz a táblázat többi sorára: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Sama vastaus tämän osan muille lauseille: {n} ¦ Ugyanez a válasz e rész többi mondatára: {n}
+À ne pas confondre. ¦ Älä sekoita keskenään. ¦ Nem összetévesztendő.
+Le document dit que « {a} » n’est pas {b}. ¦ Asiakirjassa sanotaan, että ”{a}” ei ole {b}. ¦ A dokumentum szerint „{a}” nem ugyanaz a személy, mint {b}.
+Le document signale un homonyme : « {a} ». ¦ Asiakirja huomauttaa kaimasta: ”{a}”. ¦ A dokumentum névrokont jelez: „{a}”.
+C’est écrit ici : {p}. ¦ Se lukee tässä: {p}. ¦ Itt van leírva: {p}.
+{t} : à cocher un par un ¦ {t}: rastita yksi kerrallaan ¦ {t}: egyenként jelöld be
+{t}, ligne {n} ¦ {t}, rivi {n} ¦ {t}, {n}. sor
+déjà sur sa fiche : seule la source est ajoutée ¦ jo hänen kortillaan: vain lähde lisätään ¦ már az adatlapján van: csak a forrás kerül hozzá
+Ranger comme repère ¦ Sijoita virstanpylvääksi ¦ Elhelyezés mérföldkőként
+Ajouter ce qui est coché ¦ Lisää rastitetut ¦ A bejelöltek hozzáadása
+C’est juste, chez {n} ¦ Oikein, henkilölle {n} ¦ Igaz, {n} adatlapján
+Qui y est nommé : ¦ Siinä mainitut: ¦ Akiket megnevez:
+On en parle aussi : ¦ Mainitaan myös: ¦ Említi még:
+Même réponse gardée pour les autres lignes : {n} ¦ Sama vastaus säilytetty muille riveille: {n} ¦ Ugyanez a válasz megőrizve a többi sorra: {n}
+Rangés dans la frise de l’enquête : {n} ¦ Sijoitettu selvityksen aikajanalle: {n} ¦ A nyomozás idővonalán elhelyezve: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ ”{n}”: kerro, onko sinulla hänestä jo kortti. ¦ „{n}”: mondd meg, van-e már róla adatlapod.
+Dis d’abord de qui parle cette phrase. ¦ Kerro ensin, kenestä tässä lauseessa puhutaan. ¦ Előbb mondd meg, kiről szól ez a mondat.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Vain se, mikä on uutta tai täydennettyä version {v} jälkeen. ¦ Csak az, ami új vagy kiegészült e verzió óta: {v}.
+nouveau, version {v} ¦ uusi, versio {v} ¦ új, verzió: {v}
+complété, version {v} ¦ täydennetty, versio {v} ¦ kiegészítve, verzió: {v}
+Ensuite : {t} ¦ Seuraavaksi: {t} ¦ Ezután: {t}
+Revenir à ce qui reste à voir ¦ Palaa siihen, mitä on vielä katsomatta ¦ Vissza ahhoz, amit még meg kell nézni
+« {t} » : tout est vu. ¦ ”{t}”: kaikki on katsottu. ¦ „{t}”: mindent megnéztél.
+Cette liste est vue. ¦ Tämä luettelo on katsottu. ¦ Ezt a listát végignézted.
+Passées, encore à voir : {n}. ¦ Ohitettu, vielä katsottavana: {n}. ¦ Kihagyva, még megnézendő: {n}.
+Chapitre suivant : {t} ¦ Seuraava luku: {t} ¦ Következő fejezet: {t}
+Revoir celles que tu as passées ¦ Katso uudelleen ohittamasi ¦ A kihagyottak újbóli megtekintése
+L’essentiel : {n} à vérifier ¦ Olennainen: {n} tarkistettavana ¦ A lényeg: {n} ellenőrizendő
+les faits, la chronologie et les actes ¦ tosiasiat, kronologia ja asiakirjat ¦ a tények, az időrend és a bejegyzések
+les chapitres les plus riches ¦ sisältörikkaimmat luvut ¦ a legtartalmasabb fejezetek
+Les annexes : {n} à vérifier ¦ Liitteet: {n} tarkistettavana ¦ A függelékek: {n} ellenőrizendő
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ enimmäkseen luetteloita, jotka avataan kerralla kohdassa ”Koko rekisteri” ¦ főleg listák, amelyeket egyben nyithatsz meg az „Egy egész anyakönyv” részben
+Tout le document : {n} à vérifier ¦ Koko asiakirja: {n} tarkistettavana ¦ Az egész dokumentum: {n} ellenőrizendő
+dans son ordre ¦ omassa järjestyksessään ¦ a saját sorrendjében
+L’essentiel d’abord ¦ Olennainen ensin ¦ Először a lényeg
+Les annexes ¦ Liitteet ¦ A függelékek
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Oikealla oleva numero kertoo, paljonko kussakin luvussa on vielä katsottavaa. ¦ A jobb oldali szám azt mutatja, mennyi megnéznivaló maradt az egyes fejezetekben.
+Tu peux aussi ouvrir un chapitre directement. ¦ Voit myös avata luvun suoraan. ¦ Egy fejezetet közvetlenül is megnyithatsz.
+Comment l’app lit ce document ¦ Miten sovellus lukee tämän asiakirjan ¦ Hogyan olvassa az alkalmazás ezt a dokumentumot
+Lire les titres ¦ Otsikoiden lukeminen ¦ A címek olvasása
+Dans le sommaire du PDF ¦ PDF:n sisällysluettelosta ¦ A PDF tartalomjegyzékéből
+À la taille des lettres ¦ Kirjainten koosta ¦ A betűk méretéből
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Sisällysluettelo on varmempi. Jos sitä ei ole, sovellus katsoo kirjainten kokoa. ¦ A tartalomjegyzék biztosabb. Ha nincs, az alkalmazás a betűk méretét nézi.
+Pages en deux colonnes ¦ Kaksipalstaiset sivut ¦ Kéthasábos oldalak
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Sivun vieressä ”▥” vaihtaa sen vain tälle sivulle. ¦ Az oldal mellett a „▥” csak ezen az oldalon változtatja meg.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Vain se, mikä on uutta tai täydennettyä version {v} jälkeen ¦ Csak az, ami új vagy kiegészült e verzió óta: {v}
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Vie suoraan uuteen; muu odottaa, mitään ei katoa. ¦ Egyenesen az újdonságokra ugrik; a többi vár, semmi sem vész el.
+Ordre de la liste ¦ Luettelon järjestys ¦ A lista sorrendje
+Comme dans le document ¦ Kuten asiakirjassa ¦ Ahogy a dokumentumban van
+Sorte par sorte ¦ Lajeittain ¦ Fajtánként
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ Asiakirjan järjestyksessä sivu pysyy samana riviltä toiselle. ¦ A dokumentum sorrendjében az oldal sorról sorra ugyanaz marad.
+Chapitres à laisser de côté ¦ Sivuun jätettävät luvut ¦ Félreteendő fejezetek
+Je relis le document… ¦ Luen asiakirjaa uudelleen… ¦ Újraolvasom a dokumentumot…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Tämän sivun palstat: {n}. Vaihda napsauttamalla. ¦ Ez az oldal {n} hasábban van beolvasva. Kattints rá a módosításhoz.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Tämä sivu luetaan yhtenä kokonaisuutena. Vaihda napsauttamalla. ¦ Ez az oldal egy tömbként van beolvasva. Kattints rá a módosításhoz.
+Une seule colonne ¦ Vain yksi palsta ¦ Egyetlen hasáb
+Quatre colonnes ¦ Neljä palstaa ¦ Négy hasáb
+Page relue : {n} ¦ Uudelleen luettu sivu: {n} ¦ Újraolvasott oldal: {n}
+Enfant de {n} ¦ Henkilön {n} lapsi ¦ {n} gyermeke
+Père ou mère de {n} ¦ Henkilön {n} isä tai äiti ¦ {n} apja vagy anyja
+Époux ou épouse de {n} ¦ Henkilön {n} puoliso ¦ {n} házastársa
+Son lien ¦ Sukulaisuussuhde ¦ Rokoni kapcsolata
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Löytyi henkilön {n} kortilta, sama etunimi: tarkista, että kyse on todella tästä henkilöstä. ¦ {n} adatlapján találtam, ugyanazzal a keresztnévvel: ellenőrizd, hogy valóban ő az.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Tätä ei lue tässä kohdassa asiakirjaa: se on hänen perheensä nimi, tarkistettava. ¦ A dokumentum e helyén nincs leírva: ez a családja neve, ellenőrizendő.
+Pas écrit à cet endroit du document. ¦ Tätä ei lue tässä kohdassa asiakirjaa. ¦ A dokumentum e helyén nincs leírva.
+Est-ce l’une de ces fiches ? ¦ Onko kyseessä jokin näistä korteista? ¦ Ezek közül valamelyik adatlap az övé?
+Juste noter son nom ¦ Merkitse vain hänen nimensä ¦ Csak a nevének feljegyzése
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Sukunimeä ei lue tässä: tarkista se. ¦ Itt nincs leírva a családnév: ellenőrizd.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Sukunimeä ei lue tässä: lisää se, jos tiedät sen. ¦ Itt nincs leírva a családnév: add hozzá, ha tudod.
+Ce que le document en dit ¦ Mitä asiakirja hänestä kertoo ¦ Amit a dokumentum mond róla
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ Merkinnällä 📝 varustetut menevät hänen kansionsa muistiinpanoon, muut hänen kortilleen. ¦ A 📝 jelűek a dossziéja jegyzetébe kerülnek, a többi az adatlapjára.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Hänen korttinsa on jo olemassa: katso ehdotus ja lisää sitten. ¦ Már van adatlapja: nézd meg a kártyát, aztán add hozzá.
+Qui y vit : dis qui a déjà sa fiche ¦ Keitä siellä asuu: kerro, kenellä on jo kortti ¦ Akik ott élnek: mondd meg, kinek van már adatlapja
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Valitse ainakin yhden henkilön kortti: kotitalous sijoitetaan sille. ¦ Válaszd ki legalább egy személy adatlapját: a háztartás oda kerül.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Samanniminen kortti on jo olemassa: valitse se, jos kyseessä on sama henkilö. ¦ Már van ilyen nevű adatlap: válaszd azt, ha ugyanarról a személyről van szó.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Kerro ensin, kenellä tässä kotitaloudessa on jo kortti. ¦ Előbb mondd meg, kinek van már adatlapja ebben a háztartásban.
+Les noms à garder ¦ Säilytettävät nimet ¦ A megőrzendő nevek
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Niistä tulee selvitykseen taulukko: rastitat siinä ne, joita olet kokeillut. ¦ Táblázatot alkotnak a nyomozásban: ott bejelölöd azokat, amelyeket már kipróbáltál.
+Coche au moins un nom. ¦ Rastita vähintään yksi nimi. ¦ Jelölj be legalább egy nevet.
+Cette case est déjà cochée dans le document. ¦ Tämä ruutu on rastitettu jo asiakirjassa. ¦ Ez a négyzet már a dokumentumban be van jelölve.
+Réunir les passages de la même cote ¦ Yhdistä kohdat, joilla on sama signum ¦ Az azonos jelzetű részletek összevonása
+La même cote, ailleurs dans le document : ¦ Sama signum muualla asiakirjassa: ¦ Ugyanez a jelzet máshol a dokumentumban:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Yksi rivi kaikille: ne kulkevat yhdessä. ¦ Egyetlen sor mindegyiknek: együtt mennek.
+Séparées : chaque passage a sa carte. ¦ Erikseen: jokainen kohta on oma ehdotuksensa. ¦ Külön: minden részletnek saját kártyája van.
+Réunies : une seule carte pour cette cote. ¦ Yhdessä: yksi ehdotus tälle signumille. ¦ Összevonva: egyetlen kártya ehhez a jelzethez.
+Tout mettre dans une enquête ({n}) ¦ Laita kaikki selvitykseen ({n}) ¦ Mindent egy nyomozásba ({n})
+Dans l’enquête ({n}) ¦ Selvitykseen ({n}) ¦ A nyomozásba ({n})
+dans l’ordre du document ¦ asiakirjan järjestyksessä ¦ a dokumentum sorrendjében
+{n} faites sur {t} ¦ Tehty: {n}/{t} ¦ Kész: {n} / {t}
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Jokainen rivi menee sinne sivuineen. ↶ peruu kaiken. ¦ Minden sor az oldalával együtt kerül oda. ↶ mindent visszavon.
+Dans l’enquête : {n} ¦ Selvityksessä: {n} ¦ A nyomozásban: {n}
+{n} sous ses titres ¦ {n} otsikoidensa alla ¦ {n} a saját címei alatt
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Asiakirja kertoo niiden rivimäärät: {n}/{t} täsmää tarkalleen. Katso muut. ¦ A dokumentum megmondja, hány soruk van: {t} közül {n} pontosan egyezik. Nézd meg a többit.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Asiakirja kertoo niiden rivimäärät: {n}/{t} täsmää tarkalleen. ¦ A dokumentum megmondja, hány soruk van: {t} közül {n} pontosan egyezik.
+annoncé : {n} ¦ ilmoitettu: {n} ¦ a dokumentum szerint: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Säilytä {n} taulukkoa sellaisinaan selvityksessä ¦ {n} táblázat megőrzése változatlanul a nyomozásban
+Tableaux gardés dans l’enquête : {n} ¦ Selvityksessä säilytetyt taulukot: {n} ¦ A nyomozásban megőrzött táblázatok: {n}
+Aussi écrit dans ce document ¦ Muut kirjoitusasut tässä asiakirjassa ¦ Így is szerepel ebben a dokumentumban
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Säilytetään hänen kortillaan nimen muiden kirjoitusasujen kanssa. ¦ Az adatlapján marad, a neve többi írásmódjával együtt.
+Où va {n} ¦ Minne {n} menee ¦ Hová kerül {n}
+Dossier « {n} » ¦ Kansio ”{n}” ¦ Dosszié: „{n}”
+Une fiche qui existe déjà… ¦ Olemassa oleva kortti… ¦ Egy már meglévő adatlap…
+Ne pas garder ¦ Älä säilytä ¦ Nem tartom meg
+Détacher ce nom ¦ Irrota tämä nimi ¦ Név leválasztása
+Remettre ce nom ¦ Palauta tämä nimi ¦ Név visszatétele
+C’est aussi lui ou elle : réunir ¦ Sama henkilö: yhdistä ¦ Ugyanaz a személy: összevonás
+Époux ou épouse ¦ Puoliso ¦ Házastárs
+Sa fiche porte le même nom. ¦ Hänen kortillaan on sama nimi. ¦ Az adatlapján ugyanez a név áll.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Hänen korttinsa, sama etunimi: tarkista, että kyse on todella tästä henkilöstä. ¦ Az adatlapja, ugyanazzal a keresztnévvel: ellenőrizd, hogy valóban ő az.
+Pas encore dans ta base. ¦ Ei vielä tietokannassasi. ¦ Még nincs az adatbázisodban.
+Ton document écrit : « {t} » ¦ Asiakirjassasi lukee: ”{t}” ¦ A dokumentumodban ez áll: „{t}”
+Écrit dans ton document : ¦ Kirjoitettu asiakirjaasi: ¦ A dokumentumodban ez áll:
+Ton document en parle au même endroit : « {t} » ¦ Asiakirjasi mainitsee hänet samassa kohdassa: ”{t}” ¦ A dokumentumod ugyanott említi: „{t}”
+Ton document ne dit pas si c’est la même personne. ¦ Asiakirjasi ei kerro, onko kyseessä sama henkilö. ¦ A dokumentumod nem mondja meg, hogy ugyanarról a személyről van-e szó.
+Tu as dit que c’est {n}. ¦ Sanoit, että hän on {n}. ¦ Azt mondtad, hogy ő az: {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Asiakirjasi mukaan hän on joku muu. ¦ A dokumentumod szerint valaki másról van szó.
+Attention, un homonyme : « {t} » ¦ Huomio, kaima: ”{t}” ¦ Vigyázat, névrokon: „{t}”
+Ce n’est pas {n} ¦ Hän ei ole {n} ¦ Ez nem {n}
+C’est la même personne ¦ Kyseessä on sama henkilö ¦ Ez ugyanaz a személy
+Je ne sais pas encore ¦ En tiedä vielä ¦ Még nem tudom
+La même personne ¦ Sama henkilö ¦ Ugyanaz a személy
+Deux personnes différentes ¦ Kaksi eri henkilöä ¦ Két különböző személy
+l’auteur du document ¦ asiakirjan kirjoittaja ¦ a dokumentum szerzője
+roi ou reine ¦ kuningas tai kuningatar ¦ király vagy királynő
+auteur d’un livre ¦ kirjan kirjoittaja ¦ egy könyv szerzője
+mis à part par toi ¦ sivuun siirtämäsi ¦ általad félretéve
+Aucun nom. ¦ Ei nimiä. ¦ Nincs név.
+des auteurs ¦ kirjoittajia ¦ szerzők
+des rois et des reines ¦ kuninkaita ja kuningattaria ¦ királyok és királynők
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Linkitä ensin {n} omaan korttiinsa: sovellus löytää perheen itsestään. ¦ Előbb kapcsold {n} nevét az adatlapjához: az alkalmazás magától megtalálja a családját.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Kerro kerran, kuka kukin on: sovellus muistaa sen koko asiakirjan ajan. Pisteviivalla merkitty nimi muistuttaa henkilöä: napsauta sitä, jos se on todella hän. ¦ Mondd meg egyszer, ki kicsoda: az alkalmazás az egész dokumentumra megjegyzi. A pontozott keretű név hasonlít a személyre: kattints rá, ha valóban ő az.
+La famille de {n} ¦ Henkilön {n} perhe ¦ {n} családja
+reliée à tes fiches ¦ linkitetty kortteihisi ¦ az adatlapjaidhoz kapcsolva
+Une seule personne, plusieurs façons d’écrire son nom ¦ Yksi henkilö, monta tapaa kirjoittaa nimi ¦ Egyetlen személy, többféleképpen írt névvel
+c’est ton document qui le dit ¦ niin asiakirjasi sanoo ¦ a dokumentumod mondja így
+Se ressemblent : à toi de dire ¦ Muistuttavat toisiaan: sinä päätät ¦ Hasonlítanak: te döntöd el
+l’app ne les réunit pas seule ¦ sovellus ei yhdistä niitä itse ¦ az alkalmazás magától nem vonja össze őket
+jamais proposé sur la fiche de {n} ¦ ei koskaan ehdoteta henkilön {n} kortille ¦ soha nem jelenik meg javaslatként {n} adatlapján
+Mis à part : {n} ¦ Siirretty sivuun: {n} ¦ Félretéve: {n}
+Le remettre avec les autres ¦ Palauta muiden joukkoon ¦ Visszatétel a többiek közé
+Le mettre à part ¦ Siirrä sivuun ¦ Félretétel
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Heitä ei ehdoteta sinulle. Yksi napsautus palauttaa henkilön muiden joukkoon. ¦ Nem kapsz róluk javaslatot. Egy kattintással bárkit visszatehetsz a többiek közé.
+Les autres personnes citées : {n} ¦ Muut mainitut ihmiset: {n} ¦ A többi említett személy: {n}
+C’est bon, je vérifie ¦ Kunnossa, siirryn tarkistamaan ¦ Rendben, ellenőrzöm
+Passer cette étape ¦ Ohita tämä vaihe ¦ Lépés kihagyása
+Tu peux revenir changer un nom à tout moment. ¦ Voit palata muuttamaan nimeä milloin tahansa. ¦ Bármikor visszajöhetsz módosítani egy nevet.
+QUI EST QUI ¦ KUKA KUKIN ON ¦ KI KICSODA
+Réunir « {n} » avec un autre nom ¦ Yhdistä ”{n}” toiseen nimeen ¦ „{n}” összevonása egy másik névvel
+Choisis le nom, dans ce document, qui est la même personne. ¦ Valitse tästä asiakirjasta nimi, joka on sama henkilö. ¦ Válaszd ki ebben a dokumentumban azt a nevet, amely ugyanazt a személyt jelöli.
+Réunis : {a} et {b} ¦ Yhdistetty: {a} ja {b} ¦ Összevonva: {a} és {b}
+Tout sur {n} ¦ Kaikki henkilöstä {n} ¦ Minden róla: {n}
+Réunir avec un autre nom… ¦ Yhdistä toiseen nimeen… ¦ Összevonás egy másik névvel…
+L’appeler « {n} » ¦ Käytä nimeä ”{n}” ¦ Legyen a neve „{n}”
+Voir dans le document ¦ Näytä asiakirjassa ¦ Megtekintés a dokumentumban
+Plusieurs façons d’écrire leur nom ¦ Monta tapaa kirjoittaa heidän nimensä ¦ A nevük többféleképpen van írva
+Les autres personnes citées ¦ Muut mainitut ihmiset ¦ A többi említett személy
+Tout sur quelqu’un… ¦ Kaikki yhdestä henkilöstä… ¦ Minden valakiről…
+Pareil : la source ¦ Sama: lisää lähteen ¦ Ugyanaz: forrás hozzáadása
+Complète : le détail ¦ Täydentää: lisätieto ¦ Kiegészíti: részlet
+Même date, autre lieu ¦ Sama päivämäärä, eri paikka ¦ Ugyanaz a dátum, más hely
+Complète : {l} ¦ Täydentää: {l} ¦ Kiegészíti: {l}
+Hypothèse de l’enquête ¦ Selvityksen hypoteesi ¦ A nyomozás feltevése
+Question de l’enquête ¦ Selvityksen kysymys ¦ A nyomozás kérdése
+Ajoute {n} ¦ Lisää {n} ¦ Hozzáad: {n}
+Sans celles de l’homonyme ¦ Ilman kaiman omia ¦ A névrokonéi nélkül
+Façons d’écrire son nom ¦ Nimen kirjoitusasut ¦ A neve írásmódjai
+{n}, de « {a} » à « {b} » ¦ {n}, ensimmäinen ”{a}”, viimeinen ”{b}” ¦ {n}, „{a}” – „{b}”
+Dis d’abord où va cette personne ¦ Kerro ensin, minne tämä henkilö menee ¦ Előbb mondd meg, hová kerül ez a személy
+Note de son dossier ¦ Muistiinpano hänen kansiossaan ¦ Jegyzet a dossziéjában
+Ouvrir sa carte ¦ Avaa ehdotus ¦ A kártyája megnyitása
+Dans ton document ¦ Asiakirjassasi ¦ A dokumentumodban
+Page et preuve ¦ Sivu ja todiste ¦ Oldal és bizonyíték
+Ce que l’app ferait ¦ Mitä sovellus tekisi ¦ Amit az alkalmazás tenne
+À lire avant d’ajouter ¦ Luettava ennen lisäämistä ¦ Hozzáadás előtt elolvasandó
+Déjà ajouté ¦ Jo lisätty ¦ Már hozzáadva
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Linkitä ensin {n} omaan korttiinsa: näet, mitä siinä jo lukee. ¦ Előbb kapcsold {n} nevét az adatlapjához: látni fogod, mi áll már rajta.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Napsauta sivua, niin voit lukea lauseen. Rastita, mitä säilytät, ja lisää kaikki kerralla. ¦ Kattints egy oldalra, hogy elolvasd a mondatot. Jelöld be, amit megtartasz, és add hozzá az egészet egyszerre.
+Ses enfants ({n}) ¦ Hänen lapsensa ({n}) ¦ A gyermekei ({n})
+Tout cocher ou décocher ¦ Rastita kaikki tai poista rastit ¦ Összes bejelölése vagy a jelölések törlése
+Rien à ajouter ici. ¦ Tässä ei ole mitään lisättävää. ¦ Itt nincs mit hozzáadni.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Jo samoin hänen kortillaan, piilotettu: {n}. ¦ Már ugyanígy szerepel az adatlapján, elrejtve: {n}.
+Je lis sa fiche… ¦ Luen hänen korttiaan… ¦ Olvasom az adatlapját…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Lisää {n} rastitettua riviä ¦ ✓ {n} bejelölt sor hozzáadása
+✓ Ajouter la ligne cochée ¦ ✓ Lisää rastitettu rivi ¦ ✓ A bejelölt sor hozzáadása
+Rien n’est coché ¦ Mitään ei ole rastitettu ¦ Semmi sincs bejelölve
+Vérifier le reste, passage par passage ¦ Tarkista loput kohta kohdalta ¦ A többi ellenőrzése, részletről részletre
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ {n}: asiakirjasi ei kerro, kenestä on puhe. Löydät ne kohdasta ”Tarkista”. ¦ {n}: a dokumentumod nem mondja meg, kiről szól. Az „Ellenőrzés” lépésben megtalálod őket.
+Cases cochées au départ ¦ Alussa rastitetut ruudut ¦ Kezdetben bejelölt négyzetek
+Ce qui est déjà pareil ¦ Jo samanlaiset tiedot ¦ Ami már ugyanolyan
+Montré, en gris ¦ Näytetään harmaana ¦ Szürkén megjelenítve
+Par sujet, dans l’ordre d’une vie ¦ Aiheittain, elämän järjestyksessä ¦ Téma szerint, egy élet sorrendjében
+Dans l’ordre des pages ¦ Sivujen järjestyksessä ¦ Az oldalak sorrendjében
+{n} lignes ajoutées, avec leur page. ¦ Lisätty {n} riviä sivuineen. ¦ {n} sor hozzáadva, az oldalával együtt.
+Une ligne ajoutée, avec sa page. ¦ Yksi rivi lisätty sivuineen. ¦ Egy sor hozzáadva, az oldalával együtt.
+Revenir au tableau « Tout sur… » ¦ Takaisin taulukkoon ”Kaikki henkilöstä…” ¦ Vissza a „Minden róla…” táblázathoz
+À revoir : le document a changé ¦ Tarkista uudelleen: asiakirja on muuttunut ¦ Újra átnézendő: a dokumentum megváltozott
+dans des passages étiquetés ¦ merkityissä kohdissa ¦ címkézett részletekben
+dans le reste des chapitres ¦ muualla luvuissa ¦ a fejezetek többi részében
+dans les annexes ¦ liitteissä ¦ a függelékekben
+Personnes nouvelles ¦ Uudet ihmiset ¦ Új személyek
+Depuis la version {v} : ¦ Version {v} jälkeen: ¦ E verzió óta ({v}):
+Depuis la version d’avant : ¦ Edellisen version jälkeen: ¦ Az előző verzió óta:
+Dans la version {v} : ¦ Versiossa {v}: ¦ Ebben a verzióban ({v}):
+Dans la version d’avant : ¦ Edellisessä versiossa: ¦ Az előző verzióban:
+Version {v} ¦ Versio {v} ¦ Verzió: {v}
+Ancienne version ¦ Vanha versio ¦ Régi verzió
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Olit ottanut ne, ja asiakirja on muuttunut. Mikään ei muutu ilman sinua: päivitä tai säilytä se, mitä sinulla oli. ¦ Ezeket átvetted, és a dokumentum megváltozott. Nélküled semmi sem változik: frissíts, vagy tartsd meg, ami volt.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Asiakirjassasi itsessään lukee ”uusi” tai ”täydennetty” näiden otsikoiden vieressä: {l}. Sen sovellus näyttää ensimmäisenä. ¦ A dokumentumod maga írja az „új” vagy „kiegészítve” szót e címek mellé: {l}. Az alkalmazás ezt mutatja meg először.
+Ce que la version d’avant ne disait pas. ¦ Mitä edellinen versio ei kertonut. ¦ Amit az előző verzió nem mondott.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Myös uutta, mutta ilman merkintää: lue se seuraavaksi, luku luvulta. ¦ Ez is új, de címke nélkül: ezt olvasd utána, fejezetről fejezetre.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Uutta liitteissä. Pitkä luettelo avautuu kerralla kohdassa ”Koko rekisteri”. ¦ Új, a függelékekben. A hosszú lista egyben nyílik meg az „Egy egész anyakönyv” részben.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Edellinen versio ei maininnut heitä. Löydät heidät myös kohdasta ”Kuka kukin on”. ¦ Az előző verzió nem említette őket. A „Ki kicsoda” lépésben is megtalálod őket.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Sovellus näyttää, mitä oli ennen ja mitä on nyt. Se yhdistää kaksi riviä signumin, päivämäärän ja sanojen perusteella. ¦ Az alkalmazás megmutatja a korábbi és az új állapotot. Két sort a jelzetük, a dátumuk és a szavaik alapján párosít.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Olet ottanut näitä jo: {n}. Mikään ei muutu ilman sinua. ¦ Ebből már átvettél ennyit: {n}. Nélküled semmi sem változik.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Sitä ei ole enää asiakirjassa. Siitä ottamasi jää sovellukseen maininnalla ”ei ole enää versiossa {v}”. ¦ Már nincs benne a dokumentumban. Amit átvettél belőle, az alkalmazásban marad, ezzel a megjegyzéssel: „már nincs benne ebben a verzióban: {v}”.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Sitä ei ole enää asiakirjassa. Siitä ottamasi jää sovellukseen, ja asia mainitaan. ¦ Már nincs benne a dokumentumban. Amit átvettél belőle, az alkalmazásban marad, és ez fel van tüntetve.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Tämä tiedosto ei muistuta asiakirjaa ”{t}”: juuri mikään siinä ei ole samaa. Tarkista, että se on todella tämän asiakirjan uusi versio. ¦ Ez a fájl nem hasonlít erre: „{t}”. Szinte semmi sem egyezik benne. Ellenőrizd, hogy valóban ennek a dokumentumnak az új verziója-e.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Tämä tiedosto on versio {a}, vanhempi kuin versio {b}, jota jo seuraat. ¦ Ennek a fájlnak a verziója {a}, vagyis régebbi annál, amelyet már követsz ({b}).
+ce que tu avais déjà pris ne bouge pas ¦ se, minkä olit jo ottanut, ei muutu ¦ amit már átvettél, nem változik
+Rien n’a changé dans ce que l’app te propose. ¦ Mikään sovelluksen ehdotuksissa ei ole muuttunut. ¦ Semmi sem változott abban, amit az alkalmazás javasol.
+n’ont pas changé ¦ ei ole muuttunut ¦ nem változott
+{n} à voir en premier ¦ Ensin katsottavana: {n} ¦ Először megnézendő: {n}
+Voir ce qui est nouveau ¦ Katso, mikä on uutta ¦ Az újdonságok megtekintése
+Tout ce qui change ¦ Kaikki, mikä muuttuu ¦ Minden, ami változik
+Je compare les deux versions… ¦ Vertaan kahta versiota… ¦ Összehasonlítom a két verziót…
+Gardé comme c’était : {t} ¦ Säilytetty ennallaan: {t} ¦ Változatlanul hagyva: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Valokuvani on numeroitu samoin kuin arkiston verkkosivustolla ¦ A fényképeim úgy vannak számozva, mint a levéltár honlapján
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Signumin, rullan tai rekisterin jälkeen mainitut kuvat lasketaan sinun valokuviksesi. ¦ A jelzet, tekercs vagy anyakönyv után említett képek a te fényképeidnek számítanak.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ {n} signumin, rullan tai rekisterin jälkeen mainittua kuvaa jää asiakirjansa yhteyteen: ne eivät ole sinun valokuviasi. ¦ {n} kép, amelyet jelzet, tekercs vagy anyakönyv után említenek, a bejegyzésénél marad: ezek nem a te fényképeid.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} signumin, rullan tai rekisterin jälkeen mainittu kuva jää asiakirjansa yhteyteen: se ei ole sinun valokuvasi. ¦ {n} kép, amelyet jelzet, tekercs vagy anyakönyv után említenek, a bejegyzésénél marad: ez nem a te fényképed.
+Ce PDF ne contient aucune page. ¦ Tässä PDF:ssä ei ole yhtään sivua. ¦ Ez a PDF egyetlen oldalt sem tartalmaz.
+Le fichier n’a pas pu être gardé : {e} ¦ Tiedostoa ei voitu säilyttää: {e} ¦ A fájlt nem sikerült megőrizni: {e}
+Le fichier est gardé dans Documents. ¦ Tiedosto säilytetään kohdassa Asiakirjat. ¦ A fájl megmarad a Dokumentumok között.
+Ne pas le garder ¦ Älä säilytä sitä ¦ Nem tartom meg
+Le fichier n’est plus dans l’app. ¦ Tiedostoa ei ole enää sovelluksessa. ¦ A fájl már nincs az alkalmazásban.
+Je garde le fichier… ¦ Tallennan tiedostoa… ¦ Elmentem a fájlt…
+Ce document n’a pas pu être lu ¦ Tätä asiakirjaa ei voitu lukea ¦ Ezt a dokumentumot nem sikerült elolvasni
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Mitään sen sivuista ei voitu lukea: se on luultavasti vioittunut. ¦ Egyetlen oldalát sem sikerült elolvasni: valószínűleg sérült.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ Siinä on {n}, ja ne ovat kuvia tai tyhjiä sivuja. Tee ensin litterointi ja palaa sitten tekstin kanssa. ¦ {n} van benne, mind kép vagy üres oldal. Készíts róluk átiratot, aztán gyere vissza a szöveggel.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Sen sivu on kuva tai tyhjä sivu. Tee ensin litterointi ja palaa sitten tekstin kanssa. ¦ Az oldala kép vagy üres oldal. Készíts róla átiratot, aztán gyere vissza a szöveggel.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Lukeminen pysäytetty. Tiedosto säilytetään kohdassa Asiakirjat. ¦ Az olvasás leállítva. A fájl megmarad a Dokumentumok között.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: luettu pelkkänä tekstinä. Sovellus ei ymmärtänyt sen taittoa, joten palstat voivat olla siinä sekaisin. ¦ {p}: egyszerű szövegként olvasva. Az alkalmazás nem értette az elrendezését, a hasábok összekeveredhettek benne.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: vioittunut tiedostossa, sen tekstiä ei voitu lukea. ¦ {p}: sérült a fájlban, a szövegét nem sikerült elolvasni.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: lukeminen kesti liian kauan, sovellus siirtyi eteenpäin. ¦ {p}: túl sokáig tartott elolvasni, az alkalmazás továbblépett.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: tiedosto ei kerro, mitä kirjaimia siihen on piirretty, joten tekstissä ei ole järkeä. Tee litterointi. ¦ {p}: a fájl nem mondja meg, milyen betűk vannak rajta, a szövegének nincs értelme. Készíts róla átiratot.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: yhtä kohtaa ei voitu lajitella. Sen voi yhä lukea sivulta, mutta siitä ei ehdoteta mitään. ¦ {p}: egy részletet nem sikerült besorolni. Az oldalon továbbra is olvasható, de nem készült belőle javaslat.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: lajittelu pysähtyi tähän, ja ehdotuksia puuttuu. Kaikki teksti on yhä luettavissa: etsi sanaa tai valitse kohta ja ota se itse. ¦ {p}: a besorolás itt megállt, hiányoznak javaslatok. A teljes szöveg továbbra is olvasható: keress rá egy szóra, vagy jelölj ki egy részletet, és vedd át te magad.
+Ce PDF est un ancien formulaire ¦ Tämä PDF on vanha lomake ¦ Ez a PDF egy régi űrlap
+Des pages ont résisté : les autres sont lues normalement ¦ Jotkin sivut panivat vastaan: muut luetaan normaalisti ¦ Néhány oldal ellenállt: a többit rendesen elolvastam
+Une page a résisté : les autres sont lues normalement ¦ Yksi sivu pani vastaan: muut luetaan normaalisti ¦ Egy oldal ellenállt: a többit rendesen elolvastam
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Sen vastaukset näkyvät vain Adobe Readerissa. Avaa se siellä, tulosta se PDF:ksi ja anna sitten se kopio. ¦ A válaszai csak az Adobe Readerben látszanak. Nyisd meg ott, nyomtasd ki PDF-be, aztán azt a másolatot add meg.
+De qui parle surtout ce document ? ¦ Kenestä tämä asiakirja kertoo eniten? ¦ Kiről szól leginkább ez a dokumentum?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} ilman tekstiä, tyhjiä tai kuvista tehtyjä: {l} ¦ {n} szöveg nélkül, üresek vagy képekből állnak: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} ilman tekstiä, tyhjä tai kuvasta tehty: {l} ¦ {n} szöveg nélkül, üres vagy egy képből áll: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ Tähän PDF:ään on liitetty tiedostoja, sovellus ei lue niitä: {l} ¦ Ehhez a PDF-hez fájlok vannak csatolva, az alkalmazás nem olvassa el őket: {l}
+fichiers de données ¦ datatiedostoja ¦ adatfájlok
+protégé par un mot de passe : il te sera demandé ¦ suojattu salasanalla: sitä kysytään sinulta ¦ jelszóval védett: az alkalmazás kérni fogja tőled
+photos déjà là ¦ valokuvat ovat jo täällä ¦ már itt lévő fényképek
+la page {n} de ce PDF ne peut pas être dessinée ¦ tämän PDF:n sivua {n} ei voi piirtää näytölle ¦ ennek a PDF-nek a(z) {n}. oldalát nem lehet megrajzolni
+N’est plus dans la version {v} du document. ¦ Ei ole enää asiakirjan versiossa {v}. ¦ A dokumentum e verziójában már nincs benne: {v}.
+N’est plus dans la nouvelle version du document. ¦ Ei ole enää asiakirjan uudessa versiossa. ¦ A dokumentum új verziójában már nincs benne.
+Source ajoutée : ¦ Lähde lisätty: ¦ Forrás hozzáadva:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Tässä selvityksessä on jo liikaa lohkoja: poista yksi tai valitse toinen selvitys. ¦ Ebben a nyomozásban már túl sok blokk van: távolíts el egyet, vagy válassz másik nyomozást.
+Cette frise est pleine : choisis une autre enquête. ¦ Tämä aikajana on täynnä: valitse toinen selvitys. ¦ Ez az idővonal megtelt: válassz másik nyomozást.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Tätä virstanpylvästä ei voitu säilyttää aikajanalla. ¦ Ezt a mérföldkövet nem sikerült megőrizni az idővonalon.
+Écris ce qui se passe. ¦ Kirjoita, mitä tapahtuu. ¦ Írd le, mi történik.
+Quand l’envoyer : {x} ¦ Milloin lähetetään: {x} ¦ Mikor kell elküldeni: {x}
+Ce ménage est vide. ¦ Tämä kotitalous on tyhjä. ¦ Ez a háztartás üres.
+Recensement de {an} ¦ Vuoden {an} väestönlaskenta ¦ {an}. évi népszámlálás
+Nom à essayer ¦ Kokeiltava nimi ¦ Kipróbálandó név
+Pourquoi, où ¦ Miksi, missä ¦ Miért, hol
+Ce tableau est plein : choisis une autre enquête. ¦ Tämä taulukko on täynnä: valitse toinen selvitys. ¦ Ez a táblázat megtelt: válassz másik nyomozást.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Näitä nimiä ei voitu säilyttää selvityksessä. ¦ Ezeket a neveket nem sikerült megőrizni a nyomozásban.
+Ce tableau est vide. ¦ Tämä taulukko on tyhjä. ¦ Ez a táblázat üres.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Tässä taulukossa on liikaa sarakkeita selvitykseen (enintään 30). ¦ Ennek a táblázatnak túl sok oszlopa van egy nyomozáshoz (legfeljebb 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Tätä taulukkoa ei voitu säilyttää selvityksessä. ¦ Ezt a táblázatot nem sikerült megőrizni a nyomozásban.
+=façon de l’écrire ¦ kirjoitusasu|kirjoitusasua ¦ írásmód|írásmód
+=autre phrase ¦ muu lause|muuta lausetta ¦ másik mondat|másik mondat
+=chose à faire ¦ tehtävä|tehtävää ¦ teendő|teendő
+=ligne changée ¦ muuttunut rivi|muuttunutta riviä ¦ megváltozott sor|megváltozott sor
+=ligne retirée ¦ poistettu rivi|poistettua riviä ¦ eltávolított sor|eltávolított sor
+=profession ¦ ammatti|ammattia ¦ foglalkozás|foglalkozás
+=info ¦ tieto|tietoa ¦ információ|információ
+=info prise ¦ otettu tieto|otettua tietoa ¦ átvett információ|átvett információ
+=info déjà prise ¦ jo otettu tieto|jo otettua tietoa ¦ már átvett információ|már átvett információ
+=info gardée ¦ säilytetty tieto|säilytettyä tietoa ¦ megőrzött információ|megőrzött információ
+=personne rangée ¦ kansioon sijoitettu henkilö|kansioon sijoitettua henkilöä ¦ elhelyezett személy|elhelyezett személy
+=phrase retrouvée ¦ löydetty lause|löydettyä lausetta ¦ megtalált mondat|megtalált mondat
+=phrase ¦ lause|lausetta ¦ mondat|mondat
+=partie ¦ osa|osaa ¦ rész|rész
+=recherche demandée ¦ pyydetty haku|pyydettyä hakua ¦ kért keresés|kért keresés
+=chapitre ¦ luku|lukua ¦ fejezet|fejezet
+Exporter (GEDCOM, PDF…) ¦ Vie (GEDCOM, PDF…) ¦ Exportálás (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Ei vielä kopioita tämän tietokoneen ulkopuolella: Asetukset → Vie (GEDCOM, PDF…). ¦ Még nincs másolat ezen a számítógépen kívül: Beállítások → Exportálás (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Täällä: Asetukset → Vie (GEDCOM, PDF…) → ”Täysi varmuuskopio”, salasanalla suojattu; kopioi .zip-tiedosto muistille. ¦ Itt: Beállítások → Exportálás (GEDCOM, PDF…) → „Teljes biztonsági mentés”, jelszóval védve; másold a .zip-et a pendrájvra.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ taittotyöpajan (Luettelot → 📐 Sukukirjat tai ”Vie (GEDCOM, PDF…)” → Sukukirja) ¦ az elrendező műhely (Listák → 📐 Családi könyvek, vagy „Exportálás (GEDCOM, PDF…)” → Családi könyv)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Muista tehdä kopio tämän tietokoneen ulkopuolelle (ulkoinen levy, muistitikku, iCloud, Dropbox): Asetukset → Vie (GEDCOM, PDF…). ¦ 🛟 Gondolj egy másolatra ezen a számítógépen kívül (külső lemez, pendrive, iCloud, Dropbox): Beállítások → Exportálás (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Etunimesi (esim. Camille) ¦ A keresztneved (pl. Camille)

@@ -1,5 +1,5 @@
 /**
- * 📐 Atelier de mise en page (Réglages → Export propre → Livre de famille → « 📐 Mise en page ») : un petit InDesign
+ * 📐 Atelier de mise en page (Réglages → Exporter (GEDCOM, PDF…) → Livre de famille → « 📐 Mise en page ») : un petit InDesign
  * pour faire le livre de sa généalogie. Des documents faits de pages (simples ou en vis-à-vis), de gabarits (folios,
  * en-têtes), de calques ; des blocs de texte (caractère, paragraphe, styles, colonnes, habillage), des formes
  * (rectangle, ellipse, polygone, étoile, ligne, plume), des cadres d'images, un nuancier et des dégradés, des contours,
@@ -3079,6 +3079,6 @@ ${chFiles.map((c, k) => `<item id="ch${k + 1}" href="${c.file}" media-type="appl
             } catch (err) { toast(err.message, 'error'); }
         };
     };
-    // le bouton dans Export propre → Livre de famille
+    // le bouton dans Exporter (GEDCOM, PDF…) → Livre de famille
     document.addEventListener('click', e => { if (e.target.closest('[data-open-layout-studio]')) { e.preventDefault(); openLibrary(); } });
 })();

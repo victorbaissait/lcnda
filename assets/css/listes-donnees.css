@@ -24,6 +24,7 @@
 .ld-saved-go:hover, .ld-saved-x:hover { background: var(--blue-soft, rgba(5, 93, 255, .08)); }
 .ld-saved-x { padding: 2px 8px !important; border-left: 1px solid var(--blue-bright, #055dff) !important; }
 .ld-table-wrap { overflow-x: auto; max-width: 100%; }
+@media (min-width: 761px) and (max-width: 1240px) { .ld-table-wrap .data-table :is(th, td) { padding-inline: 8px; } }
 .ld-table td { max-width: 320px; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
 .ld-jour { white-space: nowrap; } /* « 20 sept. 2002 » : une date sur une ligne */
 .ld-table .ld-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }

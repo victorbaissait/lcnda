@@ -207,7 +207,7 @@
 .h-ecr-zoom{display:inline-flex;align-items:center;gap:6px}
 .h-ecr-srcbar .h-ecr-thumb{width:46px;height:46px;object-fit:cover;border:1px solid var(--line,#999);cursor:pointer;background:#fff}
 .h-ecr-srcbar .h-ecr-thumb.is-active{border:2px solid var(--ink,#111);box-shadow:2px 2px 0 var(--blue,#2f6fed)}
-.h-ecr-view{position:relative;overflow:auto;max-height:62vh;border:1px solid var(--line,#999);background:var(--paper,#f4f1ea);min-height:160px}
+.h-ecr-view{position:relative;overflow:auto;scrollbar-gutter:stable;max-height:62vh;border:1px solid var(--line,#999);background:var(--paper,#f4f1ea);min-height:160px}
 .h-ecr-view .h-ecr-in{position:relative;display:inline-block;transform-origin:0 0;cursor:crosshair;touch-action:none}
 .h-ecr-view img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .h-ecr-box{position:absolute;border:2px solid #2f6fed;background:rgba(47,111,237,.12);pointer-events:none}

@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Notiz, déi am Fichier mat kengem ve
 À propos de son nom ¦ Iwwer den Numm
 À propos de son numéro ¦ Iwwer d’Nummer
 Personne racine ¦ Wuerzelpersoun
+Achat, vente, bail ¦ Kaf, Verkaf, Pacht
+École, apprentissage ¦ Schoul, Léier
+Distinction ¦ Auszeechnung
+Construction, incendie ¦ Bau, Brand
+Déjà lu, à relire ¦ Scho gelies, nach eng Kéier liesen
+À ne pas confondre ¦ Net verwiesselen
+Ménages recensés ¦ Stéit an de Vollekszielungen
+Noms à essayer ¦ Nimm fir ze probéieren
+Autres tableaux ¦ Aner Tabellen
+complété ¦ ergänzt
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Dëse Fichier ass eidel: d'Eroflueden ass net bis un d'Enn gaangen. Lued en nach eng Kéier erof.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Dëse Fichier huet den Numm vun engem PDF, mee et ass eng Websäit: de Site huet wahrscheinlech eppes anescht geschéckt wéi d'Dokument. Lued d'Dokument nach eng Kéier erof.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Dëse Fichier huet den Numm vun engem PDF, mee et ass e Bild. Benotz fir d'éischt d'Transkriptioun a komm da mam Text zréck.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Dëse Fichier huet den Numm vun engem PDF, mee et ass e Word- oder LibreOffice-Fichier oder e kompriméierten Dossier. Gëff em säi richtegen Numm erëm.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Dëse PDF ass mat engem Passwuert geschützt. Ouni dat Passwuert kann d'App net liesen, wat dra steet.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Dëse PDF brauch ze laang, fir opzegoen. Späicher en an dengem PDF-Programm nei of a gëff en der App dann nach eng Kéier.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Ech kréien dëse Fichier net op. Wann en an enger Cloud läit (iCloud, Drive…), maach en eng Kéier op dengem Computer op a gëff en der App dann nach eng Kéier.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Dëse Fichier ass ze grouss, fir hei op eemol gelies ze ginn. Deel en an e puer Stécker op.
+UN DOCUMENT ¦ EN DOKUMENT
+Ce PDF demande un mot de passe ¦ Dëse PDF verlaangt e Passwuert
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ D'Passwuert mécht de Fichier hei an elo op. D'App behält et net: déi nächst Kéier freet se dech nees dono.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ D'Säit {n} wiert sech. Ech loossen hir nach e bëssen Zäit, da maachen ech weider…
+Une note sur sa fiche ¦ Eng Notiz op der Fiche
+Un repère d’histoire ¦ En historesche Meilesteen
+Dans ta famille ¦ An denger Famill
+Recensements, un ménage ¦ Vollekszielungen, e Stot
+Une liste de noms à essayer ¦ Eng Lëscht mat Nimm fir ze probéieren
+Le tableau, tel quel ¦ D'Tabell, sou wéi se ass
+Qui est qui ¦ Wien ass wien
+Fouiller dans le document ¦ Am Dokument sichen
+En grand ¦ Grouss Usiicht
+Montrer ou cacher les chapitres ¦ D'Kapitele weisen oder verstoppen
+Chapitre ¦ Kapitel
+Suite : qui est qui ¦ Weider: wien ass wien
+lu ailleurs dans le document : {p}. À vérifier. ¦ soss anzwousch am Dokument gelies: {p}. Nach ze kontrolléieren.
+Raccourci clavier : {k} ¦ Tast um Clavier: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ D'Äntwert setzt eppes derbäi: lies se virum Sortéieren.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Dës Äntwert ass weder „fonnt“ nach „näischt“: dat decidéiers du.
+Même date, autre lieu sur sa fiche : ¦ Selwechten Datum, aneren Uert op der Fiche:
+Que faire de ce tableau ? ¦ Wat soll mat dëser Tabell geschéien?
+Garder comme c’était ¦ Behalen, wéi et war
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Déi {n} historesch Meilesteng an d'Zäitlinn vun der Ënnersichung androen
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Dës Säit kann hei net gewise ginn: hei ass hiren Text.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Dës Säit kann hei net gewise ginn, an hiren Text konnt net gelies ginn.
+Repères d’histoire ¦ Historesch Meilesteng
+Tableaux gardés ¦ Behalen Tabellen
+Tous ces mots, dans la même phrase ou la même ligne ¦ All dës Wierder, am selwechte Saz oder an därselwechter Zeil
+Tous ces mots, dans le même paragraphe ¦ All dës Wierder, am selwechten Abschnitt
+les 80 premiers ¦ déi éischt 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Dës Wierder stinn ni zesummen am Dokument. Eent nom aneren:
+Aucun de ces mots n’est dans le document. ¦ Keent vun dëse Wierder steet am Dokument.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ Bei „Kontrolléieren“: ⏎ setzt derbäi, → iwwerspréngt, ← geet zréck, Z mécht réckgängeg.
+« Tout sur… » : cases cochées au départ ¦ „Alles iwwer…“: Këschtercher, déi vun Ufank un ugekräizt sinn
+Ce que ton document donne pour sûr ¦ Wat däin Dokument als sécher ugëtt
+Ce qui est sûr, et ce qui est « probable » ¦ Wat sécher ass, a wat „wahrscheinlech“ ass
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ „Festgestallt“, oder ganz ouni Virbehalt. Eng Hypothes ass ni am Viraus ugekräizt.
+Une phrase datée qui ne nomme personne ¦ E Saz mat Datum, an deem kee genannt gëtt
+Un repère d’histoire, dans l’enquête ¦ En historesche Meilesteen, an der Ënnersichung
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ E Meilesteen kënnt an d'Zäitlinn vun der Ënnersichung, op keng Fiche.
+Toi, les auteurs, les rois et les reines ¦ Du, d'Auteuren, d'Kinneken an d'Kinniginnen
+Mis à part, avec un bouton pour les revoir ¦ Op d'Säit geluecht, mat engem Knäppchen, fir se erëm ze gesinn
+Proposés comme les autres ¦ Proposéiert wéi déi aner
+Tu les retrouves dans « Qui est qui ». ¦ Du fënns se ënner „Wien ass wien“ erëm.
+Non, nouvelle fiche ¦ Neen, nei Fiche
+Autre réponse ¦ Aner Äntwert
+En fait, c’est {n} ¦ Eigentlech ass et {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Den Uert op der Fiche behalen an „{d}“ als Detail notéieren
+À ne pas confondre : {n} ¦ Net verwiesselen: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ En historesche Meilesteen kënnt an d'Zäitlinn vun enger Ënnersichung: wiel fir d'éischt d'Ënnersichung.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Nimm fir ze probéiere kommen an eng Ënnersichung: wiel fir d'éischt d'Ënnersichung.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Eng Tabell, déi bleift, wéi se ass, kënnt an eng Ënnersichung: wiel fir d'éischt d'Ënnersichung.
+Qui y est nommé ¦ Wien dra genannt gëtt
+Frère ou sœur de {n} ¦ Brudder oder Schwëster vun {n}
+LES GENS CITÉS ¦ D'LEIT, DÉI GENANNT GINN
+Le début : par où commencer ¦ Den Ufank: wou s de ufänks
+Voir l’enquête ¦ D'Ënnersichung kucken
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ E puer Persounen an dësem Dokument hunn dësen Numm: so, wéi eng et ass.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Dëse Saz nennt déi Persoun net. Den Titel driwwer seet „{t}“.
+Personne de ta famille n’est nommé dans cette phrase. ¦ An dësem Saz gëtt keen aus denger Famill genannt.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Dëse Saz seet net kloer, ëm wien et geet.
+Personne de ma famille ¦ Keen aus menger Famill
+dans l’enquête, comme document ¦ an der Ënnersichung, als Dokument
+dans la frise de l’enquête, sur aucune fiche ¦ an der Zäitlinn vun der Ënnersichung, op kenger Fiche
+sur sa fiche ¦ op der Fiche
+De qui parle-t-elle ? ¦ Ëm wie geet et?
+sur une autre fiche ¦ op enger anerer Fiche
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Selwecht Äntwert fir déi aner Zeile vun dëser Tabell: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Selwecht Äntwert fir déi aner Sätz vun dësem Deel: {n}
+À ne pas confondre. ¦ Net verwiesselen.
+Le document dit que « {a} » n’est pas {b}. ¦ D'Dokument seet, datt „{a}“ net {b} ass.
+Le document signale un homonyme : « {a} ». ¦ D'Dokument weist op en Nummébrudder hin: „{a}“.
+C’est écrit ici : {p}. ¦ Et steet hei: {p}.
+{t} : à cocher un par un ¦ {t}: een nom aneren ukräizen
+{t}, ligne {n} ¦ {t}, Zeil {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ schonn op der Fiche: just d'Quell gëtt derbäigesat
+Ranger comme repère ¦ Als Meilesteen androen
+Ajouter ce qui est coché ¦ Derbäisetzen, wat ugekräizt ass
+C’est juste, chez {n} ¦ Richteg, bei {n}
+Qui y est nommé : ¦ Wien dra genannt gëtt:
+On en parle aussi : ¦ Och erwäänt:
+Même réponse gardée pour les autres lignes : {n} ¦ Selwecht Äntwert fir déi aner Zeile behalen: {n}
+Rangés dans la frise de l’enquête : {n} ¦ An d'Zäitlinn vun der Ënnersichung agedroen: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ „{n}“: so, ob s de dofir schonn eng Fiche hues.
+Dis d’abord de qui parle cette phrase. ¦ So fir d'éischt, ëm wien et an dësem Saz geet.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Just dat, wat zanter der Versioun {v} nei oder ergänzt ass.
+nouveau, version {v} ¦ nei, Versioun {v}
+complété, version {v} ¦ ergänzt, Versioun {v}
+Ensuite : {t} ¦ Duerno: {t}
+Revenir à ce qui reste à voir ¦ Zréck bei dat, wat nach ze kucken ass
+« {t} » : tout est vu. ¦ „{t}“: alles ass duerchgekuckt.
+Cette liste est vue. ¦ Dës Lëscht ass duerchgekuckt.
+Passées, encore à voir : {n}. ¦ Iwwersprongen, nach ze kucken: {n}.
+Chapitre suivant : {t} ¦ Nächst Kapitel: {t}
+Revoir celles que tu as passées ¦ Nach eng Kéier kucken, wat s de iwwersprongen hues
+L’essentiel : {n} à vérifier ¦ Dat Wichtegst: {n} ze kontrolléieren
+les faits, la chronologie et les actes ¦ d'Fakten, d'Chronologie an d'Akten
+les chapitres les plus riches ¦ déi räichst Kapitelen
+Les annexes : {n} à vérifier ¦ D'Annexen: {n} ze kontrolléieren
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ virun allem Lëschten, déi s de an engem Stéck an „Ee ganzt Register“ opmaache kanns
+Tout le document : {n} à vérifier ¦ Dat ganzt Dokument: {n} ze kontrolléieren
+dans son ordre ¦ a senger Reiefolleg
+L’essentiel d’abord ¦ Dat Wichtegst fir d'éischt
+Les annexes ¦ D'Annexen
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ D'Zuel riets weist, wat an all Kapitel nach ze kucken ass.
+Tu peux aussi ouvrir un chapitre directement. ¦ Du kanns e Kapitel och direkt opmaachen.
+Comment l’app lit ce document ¦ Wéi d'App dëst Dokument liest
+Lire les titres ¦ D'Titele liesen
+Dans le sommaire du PDF ¦ Aus dem Inhaltsverzeechnes vum PDF
+À la taille des lettres ¦ No der Gréisst vun de Buschtawen
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ D'Inhaltsverzeechnes ass méi sécher. Wann et feelt, kuckt d'App op d'Gréisst vun de Buschtawen.
+Pages en deux colonnes ¦ Säiten an zwou Kolonnen
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Niewent der Säit ännert „▥“ dat just fir dës Säit.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Just dat, wat zanter der Versioun {v} nei oder ergänzt ass
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Geet direkt bei dat, wat nei ass; de Rescht waart, et geet näischt verluer.
+Ordre de la liste ¦ Reiefolleg vun der Lëscht
+Comme dans le document ¦ Wéi am Dokument
+Sorte par sorte ¦ Zort fir Zort
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ An der Reiefolleg vum Dokument bleift d'Säit vun enger Zeil op déi aner déiselwecht.
+Chapitres à laisser de côté ¦ Kapitelen, déi ewechgelooss ginn
+Je relis le document… ¦ Ech liesen d'Dokument nach eng Kéier…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Dës Säit gëtt an {n} Kolonne gelies. Klick, fir dat z'änneren.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Dës Säit gëtt als ee Block gelies. Klick, fir dat z'änneren.
+Une seule colonne ¦ Eng eenzeg Kolonn
+Quatre colonnes ¦ Véier Kolonnen
+Page relue : {n} ¦ Säit nei gelies: {n}
+Enfant de {n} ¦ Kand vun {n}
+Père ou mère de {n} ¦ Papp oder Mamm vun {n}
+Époux ou épouse de {n} ¦ Mann oder Fra vun {n}
+Son lien ¦ Bezéiung zur Famill
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Op der Fiche vun {n} fonnt, mam selwechte Virnumm: kontrolléier, ob et wierklech déi Persoun ass.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Steet net op dëser Plaz am Dokument: vun der Famill iwwerholl, nach ze kontrolléieren.
+Pas écrit à cet endroit du document. ¦ Steet net op dëser Plaz am Dokument.
+Est-ce l’une de ces fiches ? ¦ Ass et eng vun dëse Fichen?
+Juste noter son nom ¦ Just den Numm notéieren
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ De Familljennumm steet hei net: kontrolléier en.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ De Familljennumm steet hei net: setz en derbäi, wann s de e kenns.
+Ce que le document en dit ¦ Wat d'Dokument dozou seet
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ Déi 📝 kommen an d'Notiz vum Dossier, de Rescht op d'Fiche.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ D'Fiche gëtt et schonn: kuck d'Kaart un a setz dann derbäi.
+Qui y vit : dis qui a déjà sa fiche ¦ Wien do wunnt: so, wie schonn eng Fiche huet
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Wiel d'Fiche vun op d'mannst enger Persoun: de Stot gëtt do agedroen.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Et gëtt schonn eng Fiche mat dësem Numm: wiel se, wann et déiselwecht Persoun ass.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ So fir d'éischt, wien an dësem Stot schonn eng Fiche huet.
+Les noms à garder ¦ D'Nimm, déi s de behäls
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Si ginn zu enger Tabell an der Ënnersichung: do kräizt du déi un, déi s de probéiert hues.
+Coche au moins un nom. ¦ Kräiz op d'mannst een Numm un.
+Cette case est déjà cochée dans le document. ¦ Dëst Këschtchen ass am Dokument schonn ugekräizt.
+Réunir les passages de la même cote ¦ D'Passage mat därselwechter Cote zesummeleeën
+La même cote, ailleurs dans le document : ¦ Déiselwecht Cote, soss anzwousch am Dokument:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Eng eenzeg Zeil fir all: si ginn zesumme geholl.
+Séparées : chaque passage a sa carte. ¦ Getrennt: all Passage huet seng eege Kaart.
+Réunies : une seule carte pour cette cote. ¦ Zesummegeluecht: eng eenzeg Kaart fir dës Cote.
+Tout mettre dans une enquête ({n}) ¦ Alles an eng Ënnersichung setzen ({n})
+Dans l’enquête ({n}) ¦ An der Ënnersichung ({n})
+dans l’ordre du document ¦ an der Reiefolleg vum Dokument
+{n} faites sur {t} ¦ {n} vun {t} fäerdeg
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ All Zeil kënnt mat hirer Säit dohin. ↶ mécht alles réckgängeg.
+Dans l’enquête : {n} ¦ An der Ënnersichung: {n}
+{n} sous ses titres ¦ {n} ënner den Titelen
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ D'Dokument seet, wéi vill Zeile se hunn: bei {n} vun {t} stëmmt dat genee. Kuck dir déi aner un.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ D'Dokument seet, wéi vill Zeile se hunn: bei {n} vun {t} stëmmt dat genee.
+annoncé : {n} ¦ uginn: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Déi {n} Tabellen an der Ënnersichung behalen, sou wéi se sinn
+Tableaux gardés dans l’enquête : {n} ¦ Tabellen an der Ënnersichung behalen: {n}
+Aussi écrit dans ce document ¦ An dësem Dokument och sou geschriwwen
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Op der Fiche behalen, mat deenen anere Schreifweise vum Numm.
+Où va {n} ¦ Wuer {n} kënnt
+Dossier « {n} » ¦ Dossier „{n}“
+Une fiche qui existe déjà… ¦ Eng Fiche, déi et scho gëtt…
+Ne pas garder ¦ Net behalen
+Détacher ce nom ¦ Dësen Numm lassmaachen
+Remettre ce nom ¦ Dësen Numm erëm derbäisetzen
+C’est aussi lui ou elle : réunir ¦ Och déiselwecht Persoun: zesummeleeën
+Époux ou épouse ¦ Mann oder Fra
+Sa fiche porte le même nom. ¦ D'Fiche huet deeselwechten Numm.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Eng Fiche mam selwechte Virnumm: kontrolléier, ob et wierklech déi Persoun ass.
+Pas encore dans ta base. ¦ Nach net an denger Datebank.
+Ton document écrit : « {t} » ¦ An dengem Dokument steet: „{t}“
+Écrit dans ton document : ¦ Steet an dengem Dokument:
+Ton document en parle au même endroit : « {t} » ¦ Däin Dokument nennt se op därselwechter Plaz: „{t}“
+Ton document ne dit pas si c’est la même personne. ¦ Däin Dokument seet net, ob et déiselwecht Persoun ass.
+Tu as dit que c’est {n}. ¦ Du hues gesot, datt et {n} ass.
+Ton document dit que c’est quelqu’un d’autre. ¦ Däin Dokument seet, datt et een aneren ass.
+Attention, un homonyme : « {t} » ¦ Opgepasst, en Nummébrudder: „{t}“
+Ce n’est pas {n} ¦ Dat ass net {n}
+C’est la même personne ¦ Dat ass déiselwecht Persoun
+Je ne sais pas encore ¦ Ech weess et nach net
+La même personne ¦ Déiselwecht Persoun
+Deux personnes différentes ¦ Zwou verschidde Persounen
+l’auteur du document ¦ huet d'Dokument geschriwwen
+roi ou reine ¦ Kinnek oder Kinnigin
+auteur d’un livre ¦ huet e Buch geschriwwen
+mis à part par toi ¦ vun dir op d'Säit geluecht
+Aucun nom. ¦ Keen Numm.
+des auteurs ¦ Auteuren
+des rois et des reines ¦ Kinneken a Kinniginnen
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Verbann fir d'éischt {n} mat der richteger Fiche: d'App fënnt d'Famill da vum selwen.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ So eemol, wie wien ass: d'App verhält sech dat fir dat ganzt Dokument. En Numm mat Pënktercher ronderëm gläicht der Persoun: klick drop, wann et wierklech déi Persoun ass.
+La famille de {n} ¦ D'Famill vun {n}
+reliée à tes fiches ¦ mat denge Fiche verbonnen
+Une seule personne, plusieurs façons d’écrire son nom ¦ Eng Persoun, verschidde Schreifweise vum Numm
+c’est ton document qui le dit ¦ dat seet däin Dokument
+Se ressemblent : à toi de dire ¦ Gläiche sech: du decidéiers
+l’app ne les réunit pas seule ¦ d'App leet se net vum selwen zesummen
+jamais proposé sur la fiche de {n} ¦ ni op der Fiche vun {n} proposéiert
+Mis à part : {n} ¦ Op d'Säit geluecht: {n}
+Le remettre avec les autres ¦ Erëm bei déi aner setzen
+Le mettre à part ¦ Op d'Säit leeën
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Si ginn dir net proposéiert. Mat engem Klick setz du een erëm bei déi aner.
+Les autres personnes citées : {n} ¦ Déi aner Leit, déi genannt ginn: {n}
+C’est bon, je vérifie ¦ An der Rei, ech kontrolléieren elo
+Passer cette étape ¦ Dëse Schrëtt iwwersprangen
+Tu peux revenir changer un nom à tout moment. ¦ Du kanns jidderzäit zréckkommen an en Numm änneren.
+QUI EST QUI ¦ WIEN ASS WIEN
+Réunir « {n} » avec un autre nom ¦ „{n}“ mat engem aneren Numm zesummeleeën
+Choisis le nom, dans ce document, qui est la même personne. ¦ Wiel den Numm an dësem Dokument, deen zu därselwechter Persoun gehéiert.
+Réunis : {a} et {b} ¦ Zesummegeluecht: {a} an {b}
+Tout sur {n} ¦ Alles iwwer {n}
+Réunir avec un autre nom… ¦ Mat engem aneren Numm zesummeleeën…
+L’appeler « {n} » ¦ Den Numm „{n}“ benotzen
+Voir dans le document ¦ Am Dokument kucken
+Plusieurs façons d’écrire leur nom ¦ Verschidde Schreifweise vun hirem Numm
+Les autres personnes citées ¦ Déi aner Leit, déi genannt ginn
+Tout sur quelqu’un… ¦ Alles iwwer eng Persoun…
+Pareil : la source ¦ Datselwecht: just d'Quell
+Complète : le détail ¦ Ergänzt: den Detail
+Même date, autre lieu ¦ Selwechten Datum, aneren Uert
+Complète : {l} ¦ Ergänzt: {l}
+Hypothèse de l’enquête ¦ Hypothes vun der Ënnersichung
+Question de l’enquête ¦ Fro vun der Ënnersichung
+Ajoute {n} ¦ Setzt {n} derbäi
+Sans celles de l’homonyme ¦ Ouni déi vum Nummébrudder
+Façons d’écrire son nom ¦ Schreifweise vum Numm
+{n}, de « {a} » à « {b} » ¦ {n}, vun „{a}“ bis „{b}“
+Dis d’abord où va cette personne ¦ So fir d'éischt, wuer dës Persoun kënnt
+Note de son dossier ¦ Notiz am Dossier
+Ouvrir sa carte ¦ Kaart opmaachen
+Dans ton document ¦ An dengem Dokument
+Page et preuve ¦ Säit a Beweis
+Ce que l’app ferait ¦ Wat d'App géif maachen
+À lire avant d’ajouter ¦ Virum Derbäisetze liesen
+Déjà ajouté ¦ Schonn derbäigesat
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Verbann fir d'éischt {n} mat der richteger Fiche: da gesäis du, wat schonn dropsteet.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Klick op eng Säit, fir de Saz ze liesen. Kräiz un, wat s de behäls, a setz alles op eemol derbäi.
+Ses enfants ({n}) ¦ D'Kanner ({n})
+Tout cocher ou décocher ¦ Alles ukräizen oder d'Kräizer ewechhuelen
+Rien à ajouter ici. ¦ Hei ass näischt derbäizesetzen.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Steet schonn esou op der Fiche, verstoppt: {n}.
+Je lis sa fiche… ¦ Ech liesen d'Fiche…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Déi {n} ugekräizt Zeilen derbäisetzen
+✓ Ajouter la ligne cochée ¦ ✓ Déi ugekräizt Zeil derbäisetzen
+Rien n’est coché ¦ Näischt ass ugekräizt
+Vérifier le reste, passage par passage ¦ De Rescht kontrolléieren, Passage fir Passage
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ {n}: däin Dokument seet do net, ëm wien et geet. Dat fënns du ënner „Kontrolléieren“ erëm.
+Cases cochées au départ ¦ Këschtercher, déi vun Ufank un ugekräizt sinn
+Ce qui est déjà pareil ¦ Wat schonn d'selwecht ass
+Montré, en gris ¦ Gewisen, a Gro
+Par sujet, dans l’ordre d’une vie ¦ No Sujet, an der Reiefolleg vun engem Liewen
+Dans l’ordre des pages ¦ An der Reiefolleg vun de Säiten
+{n} lignes ajoutées, avec leur page. ¦ {n} Zeilen derbäigesat, mat hirer Säit.
+Une ligne ajoutée, avec sa page. ¦ Eng Zeil derbäigesat, mat hirer Säit.
+Revenir au tableau « Tout sur… » ¦ Zréck op d'Tabell „Alles iwwer…“
+À revoir : le document a changé ¦ Nach eng Kéier kucken: d'Dokument huet sech geännert
+dans des passages étiquetés ¦ a markéierte Passagen
+dans le reste des chapitres ¦ am Rescht vun de Kapitelen
+dans les annexes ¦ an den Annexen
+Personnes nouvelles ¦ Nei Persounen
+Depuis la version {v} : ¦ Zanter der Versioun {v}:
+Depuis la version d’avant : ¦ Zanter der vireger Versioun:
+Dans la version {v} : ¦ An der Versioun {v}:
+Dans la version d’avant : ¦ An der vireger Versioun:
+Version {v} ¦ Versioun {v}
+Ancienne version ¦ Al Versioun
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Du has se geholl, an d'Dokument huet sech geännert. Ouni dech ännert sech näischt: aktualiséier se, oder behal, wat s de has.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Däin Dokument schreift selwer „nei“ oder „ergänzt“ niewent dës Titelen: {l}. Dat weist d'App fir d'éischt.
+Ce que la version d’avant ne disait pas. ¦ Wat an der vireger Versioun net stoung.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Och nei, mee ouni Markéierung: duerno ze liesen, Kapitel fir Kapitel.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Nei, an den Annexen. Eng laang Lëscht geet an engem Stéck an „Ee ganzt Register“ op.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Déi vireg Versioun huet se net genannt. Du fënns se och ënner „Wien ass wien“ erëm.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ D'App weist, wéi et virdru war a wéi et elo ass. Si bréngt zwou Zeilen iwwer hir Cote, hiren Datum an hir Wierder zesummen.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Dovunner hues du schonn {n} geholl: ouni dech ännert sech näischt.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Dat steet net méi am Dokument. Wat s de dovunner geholl has, bleift an der App, mat der Mentioun „net méi an der Versioun {v}“.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Dat steet net méi am Dokument. Wat s de dovunner geholl has, bleift an der App, an dat steet derbäi.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Dëse Fichier gläicht „{t}“ net: bal näischt dran ass d'selwecht. Kontrolléier, ob et wierklech eng nei Versioun vun dësem Dokument ass.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Dëse Fichier ass d'Versioun {a}, méi al wéi d'Versioun {b}, déi s de scho verfollegs.
+ce que tu avais déjà pris ne bouge pas ¦ wat s de scho geholl has, bleift, wéi et ass
+Rien n’a changé dans ce que l’app te propose. ¦ Un deem, wat d'App dir proposéiert, huet sech näischt geännert.
+n’ont pas changé ¦ onverännert
+{n} à voir en premier ¦ Fir d'éischt kucken: {n}
+Voir ce qui est nouveau ¦ Kucken, wat nei ass
+Tout ce qui change ¦ Alles, wat sech ännert
+Je compare les deux versions… ¦ Ech vergläichen déi zwou Versiounen…
+Gardé comme c’était : {t} ¦ Behalen, wéi et war: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Meng Fotoe sinn nummeréiert wéi um Site vum Archiv
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Biller, déi no enger Cote, engem Mikrofilm oder engem Register genannt ginn, zielen als deng Fotoen.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ {n} Biller, déi no enger Cote, engem Mikrofilm oder engem Register genannt ginn, bleiwe bei hirem Akt: et sinn net deng Fotoen.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} Bild, dat no enger Cote, engem Mikrofilm oder engem Register genannt gëtt, bleift bei sengem Akt: et ass net deng Foto.
+Ce PDF ne contient aucune page. ¦ Dëse PDF huet keng Säiten.
+Le fichier n’a pas pu être gardé : {e} ¦ De Fichier konnt net gespäichert ginn: {e}
+Le fichier est gardé dans Documents. ¦ De Fichier ass an Dokumenter gespäichert.
+Ne pas le garder ¦ Net behalen
+Le fichier n’est plus dans l’app. ¦ De Fichier ass net méi an der App.
+Je garde le fichier… ¦ Ech späicheren de Fichier…
+Ce document n’a pas pu être lu ¦ Dëst Dokument konnt net gelies ginn
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Keng vu senge Säite konnt gelies ginn: et ass wahrscheinlech beschiedegt.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ Déi {n} si Biller oder eidel Säiten. Benotz fir d'éischt d'Transkriptioun a komm da mam Text zréck.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ D'Säit ass e Bild oder eng eidel Säit. Benotz fir d'éischt d'Transkriptioun a komm da mam Text zréck.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ D'Liesen ass gestoppt. De Fichier ass an Dokumenter gespäichert.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: als einfachen Text gelies. D'App huet de Layout net verstanen, d'Kolonne kënnen duerchernee sinn.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: am Fichier beschiedegt, den Text konnt net gelies ginn.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: d'Liesen huet ze laang gedauert, d'App huet weidergemaach.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: de Fichier seet net, wéi eng Buschtawe gezeechent sinn, den Text ergëtt kee Sënn. Benotz d'Transkriptioun.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: ee Passage konnt net sortéiert ginn. Op der Säit kann een en nach liesen, mee et gëtt näischt draus proposéiert.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: d'Sortéieren huet hei opgehalen, et feele Proposen. De ganzen Text bleift liesbar: sich e Wuert, oder wiel e Passage aus, fir e selwer ze huelen.
+Ce PDF est un ancien formulaire ¦ Dëse PDF ass en ale Formulaire
+Des pages ont résisté : les autres sont lues normalement ¦ E puer Säiten hu sech gewiert: déi aner ginn normal gelies
+Une page a résisté : les autres sont lues normalement ¦ Eng Säit huet sech gewiert: déi aner ginn normal gelies
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ D'Äntwerte gesäit een nëmmen am Adobe Reader. Maach en do op, dréck en als PDF aus a gëff der App dann dës Kopie.
+De qui parle surtout ce document ? ¦ Ëm wie geet et virun allem an dësem Dokument?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} ouni Text, eidel oder nëmme mat Biller: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} ouni Text, eidel oder nëmme mat engem Bild: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ Un dësem PDF hänke Fichieren, déi d'App net liest: {l}
+fichiers de données ¦ Datefichieren
+protégé par un mot de passe : il te sera demandé ¦ mat engem Passwuert geschützt: du gëss dono gefrot
+photos déjà là ¦ Fotoe schonn do
+la page {n} de ce PDF ne peut pas être dessinée ¦ d'Säit {n} vun dësem PDF kann net gewise ginn
+N’est plus dans la version {v} du document. ¦ Net méi an der Versioun {v} vum Dokument.
+N’est plus dans la nouvelle version du document. ¦ Net méi an der neier Versioun vum Dokument.
+Source ajoutée : ¦ Quell derbäigesat:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Dës Ënnersichung huet schonn ze vill Bléck: huel een eraus, oder wiel eng aner Ënnersichung.
+Cette frise est pleine : choisis une autre enquête. ¦ Dës Zäitlinn ass voll: wiel eng aner Ënnersichung.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Dëse Meilesteen konnt net an der Zäitlinn gespäichert ginn.
+Écris ce qui se passe. ¦ Schreif, wat geschitt.
+Quand l’envoyer : {x} ¦ Wéini schécken: {x}
+Ce ménage est vide. ¦ Dëse Stot ass eidel.
+Recensement de {an} ¦ Vollekszielung vun {an}
+Nom à essayer ¦ Numm fir ze probéieren
+Pourquoi, où ¦ Firwat, wou
+Ce tableau est plein : choisis une autre enquête. ¦ Dës Tabell ass voll: wiel eng aner Ënnersichung.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Dës Nimm konnten net an der Ënnersichung gespäichert ginn.
+Ce tableau est vide. ¦ Dës Tabell ass eidel.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Dës Tabell huet ze vill Kolonne fir eng Ënnersichung (héchstens 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Dës Tabell konnt net an der Ënnersichung gespäichert ginn.
+=façon de l’écrire ¦ Schreifweis|Schreifweisen
+=autre phrase ¦ anere Saz|aner Sätz
+=chose à faire ¦ Saach ze maachen|Saachen ze maachen
+=ligne changée ¦ Zeil geännert|Zeile geännert
+=ligne retirée ¦ Zeil ewechgeholl|Zeilen ewechgeholl
+=profession ¦ Beruff|Beruffer
+=info ¦ Info|Infoen
+=info prise ¦ Info geholl|Infoe geholl
+=info déjà prise ¦ Info scho geholl|Infoe scho geholl
+=info gardée ¦ Info behalen|Infoe behalen
+=personne rangée ¦ Persoun sortéiert|Persoune sortéiert
+=phrase retrouvée ¦ Saz erëmfonnt|Sätz erëmfonnt
+=phrase ¦ Saz|Sätz
+=partie ¦ Deel|Deeler
+=recherche demandée ¦ ugefrot Recherche|ugefrot Recherchen
+=chapitre ¦ Kapitel|Kapitelen
+Exporter (GEDCOM, PDF…) ¦ Exportéieren (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Nach keng Kopie ausserhalb vun dësem Computer: Astellungen → Exportéieren (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Hei: Astellungen → Exportéieren (GEDCOM, PDF…) → „Komplett Sécherung“, mat engem Passwuert geschützt; kopiér den .zip op de Stick.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ d'Layout-Atelier (Listen → 📐 Familljebicher, oder „Exportéieren (GEDCOM, PDF…)“ → Familljebuch)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Denk un eng Kopie ausserhalb vun dësem Computer (extern Disk, USB-Stick, iCloud, Dropbox): Astellungen → Exportéieren (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Däi Virnumm (z. B. Camille)

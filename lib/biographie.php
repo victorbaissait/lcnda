@@ -5,7 +5,7 @@ require_once __DIR__ . '/date_ici.php'; // « aujourd'hui » à l'heure de l'ord
 /**
  * 📖 Biographie écrite par l'app (bloc « 📖 Biographie » de la fiche, assets/js/heritage-biographie.js).
  *
- * Un seul générateur de phrases pour toute l'app : la fiche, le livre de famille (Export propre), la mise en page
+ * Un seul générateur de phrases pour toute l'app : la fiche, le livre de famille (Exporter (GEDCOM, PDF…)), la mise en page
  * (champ {biographie}, gabarit « Biographie d'un ancêtre »), une Fiche (📒) ou une présentation (✨ Récit d'une vie)
  * passent tous par bio_generate() (automatic_biography() dans api.php l'appelle). Il reprend les règles du mode simple
  * (lib/mode_simple.php, app-mode-simple.js) : accords au féminin et au masculin, dates « le 3 mai 1832 », « en mai 1925 »,

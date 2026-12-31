@@ -4,7 +4,7 @@
  * ses raisons en clair. Entrées :
  *  - fiche : bloc « 🛡 Fiabilité » sous « Sources » (masquable et déplaçable dans Réglages → Fiches personnes et animaux) ;
  *  - Listes → Personnes : colonne « 🛡 Fiabilité » (⚙️ Colonnes, triable) et filtre « À revoir avant publication » (app-listes.js) ;
- *  - Réglages → Export propre : contrôle « à revoir avant publication » avant le GEDCOM « Pour partager » et « 🌐 Pour Geneanet » ;
+ *  - Réglages → Exporter (GEDCOM, PDF…) : contrôle « à revoir avant publication » avant le GEDCOM « Pour partager » et « 🌐 Pour Geneanet » ;
  *  - tableau de bord : widget « 🛡 Fiches les moins fiables » (nombre de lignes réglable, 5 au départ) ;
  *  - Réglages → ⚙️ Seuils du contrôle : le seuil « à revoir » (50 au départ).
  * Aussi les aides communes des autres fichiers plus-famille-*.js (window.LCNDA_EXT.plusFamille).

@@ -7,6 +7,7 @@
     'use strict';
     const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (text, vars) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(text, vars) : String(text ?? '')); // 🌐 app-i18n.js
+    const dire = s => window.LCNDA_I18N?.translateText?.(s) ?? s; // une phrase composée (« Couleur : … »), même dans une zone que la traduction automatique ne touche pas
     const UI = window.LCNDA_UI = window.LCNDA_UI || {};
     const A = () => window.LCNDA_APP || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -161,8 +162,8 @@
         inp.classList.add('ui-search-input');
         inp.parentNode?.insertBefore(w, inp);
         const ico = h('span', 'ui-search-ico', '🔍'); ico.setAttribute('aria-hidden', 'true');
-        const clear = h('button', 'ui-search-clear', '×'); clear.type = 'button'; clear.title = 'Vider la case (Échap)'; clear.setAttribute('aria-label', 'Vider la case'); clear.tabIndex = -1;
-        const kbd = h('kbd', 'ui-search-kbd', '/'); kbd.title = 'Touche « / » : aller dans la case de recherche';
+        const clear = h('button', 'ui-search-clear', '×'); clear.type = 'button'; clear.title = i18n('Vider la case (Échap)'); clear.setAttribute('aria-label', i18n('Vider la case')); clear.tabIndex = -1;
+        const kbd = h('kbd', 'ui-search-kbd', '/'); kbd.title = i18n('Touche « / » : aller dans la case de recherche');
         w.append(ico, inp, clear, kbd);
         const sync = () => w.classList.toggle('has-value', !!rawGet(inp));
         const empty = () => { if (!rawGet(inp)) return false; rawSet(inp, ''); sync(); fire(inp, 'input'); fire(inp, 'change'); inp.dispatchEvent(new Event('search', {bubbles: true})); return true; };
@@ -299,7 +300,7 @@
             const v = m.get(), c = hex6(v) || '', name = c ? colorName(c) : (m.allowNone ? 'Aucune' : '');
             const a = c.length === 9 ? Math.round(parseInt(c.slice(7), 16) / 2.55) : 100;
             btn.innerHTML = `${swatch(c)}${w.classList.contains('is-compact') ? '' : `<span class="ui-color-txt">${name ? `<b>${esc(name)}</b> ` : ''}${c ? `<small>${esc(c.slice(0, 7).toUpperCase())}${a < 100 ? ` · ${a} %` : ''}</small>` : ''}</span>`}<span class="ui-caret" aria-hidden="true">▾</span>`;
-            btn.title = `Couleur : ${name || ''} ${c ? c.toUpperCase() : ''}`.trim(); btn.setAttribute('aria-label', btn.title);
+            btn.title = dire(['Couleur :', name, c ? c.toUpperCase() : ''].filter(Boolean).join(' ')); btn.setAttribute('aria-label', btn.title);
             btn.disabled = !!m.disabled?.();
         };
         btn.addEventListener('click', () => openColorBox(btn, m, paint));
@@ -619,7 +620,7 @@
         new MutationObserver(() => { field.disabled = r.disabled; }).observe(r, {attributes: true, attributeFilter: ['disabled']}); field.disabled = r.disabled;
         show();
     }
-    const numBox = label => { const b = h('span', 'ui-num', `<input type="text" class="ui-num-input" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${esc(label || 'Valeur')}"><span class="ui-num-unit"></span>`); return b; };
+    const numBox = label => { const b = h('span', 'ui-num', `<input type="text" class="ui-num-input" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${esc(label || i18n('Valeur'))}"><span class="ui-num-unit"></span>`); return b; };
     function enhanceRange(r) {
         if (r.dataset.uiDone) return true;
         if (isOff(r)) { r.dataset.uiDone = 'off'; return true; }

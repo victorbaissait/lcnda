@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Ghi chú không gắn với ai trong
 À propos de son nom ¦ Về tên ¦ Tentang namanya
 À propos de son numéro ¦ Về số hiệu ¦ Tentang nomornya
 Personne racine ¦ Người gốc ¦ Orang akar
+Achat, vente, bail ¦ Mua, bán, thuê ¦ Pembelian, penjualan, sewa
+École, apprentissage ¦ Trường học, học nghề ¦ Sekolah, magang
+Distinction ¦ Khen thưởng ¦ Penghargaan
+Construction, incendie ¦ Xây dựng, hỏa hoạn ¦ Pembangunan, kebakaran
+Déjà lu, à relire ¦ Đã đọc, cần đọc lại ¦ Sudah dibaca, perlu dibaca lagi
+À ne pas confondre ¦ Tránh nhầm lẫn ¦ Jangan sampai tertukar
+Ménages recensés ¦ Hộ gia đình trong điều tra dân số ¦ Rumah tangga dalam sensus
+Noms à essayer ¦ Tên cần thử ¦ Nama untuk dicoba
+Autres tableaux ¦ Các bảng khác ¦ Tabel lain
+complété ¦ đã bổ sung ¦ dilengkapi
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Tệp này rỗng bên trong: việc tải xuống chưa hoàn tất. Hãy tải lại. ¦ Isi file ini kosong: unduhannya tidak selesai. Unduh lagi.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Tệp này mang tên PDF, nhưng thực ra là một trang web: có lẽ trang đó đã gửi về thứ khác thay vì tài liệu. Hãy tải lại. ¦ File ini bernama PDF, tetapi sebenarnya halaman web: situsnya mungkin mengirim sesuatu selain dokumennya. Unduh lagi.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Tệp này mang tên PDF, nhưng thực ra là một hình ảnh. Hãy chép văn bản trước, rồi quay lại với bản chép. ¦ File ini bernama PDF, tetapi sebenarnya gambar. Lakukan transkripsi dulu, lalu kembali dengan teksnya.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Tệp này mang tên PDF, nhưng thực ra là tệp Word, LibreOffice hoặc một thư mục nén. Hãy trả lại tên thật cho tệp. ¦ File ini bernama PDF, tetapi sebenarnya file Word, LibreOffice, atau folder terkompresi. Kembalikan nama aslinya.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ PDF này được bảo vệ bằng mật khẩu. Không có mật khẩu, ứng dụng không đọc được nội dung. ¦ PDF ini dilindungi kata sandi. Tanpa kata sandi itu, aplikasi tidak bisa membaca isinya.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ PDF này mở quá lâu. Hãy lưu lại từ trình đọc PDF của bạn, rồi đưa lại tệp. ¦ PDF ini terlalu lama dibuka. Simpan ulang dari pembaca PDF-mu, lalu berikan lagi.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Tôi không mở được tệp này. Nếu tệp nằm trên đám mây (iCloud, Drive…), hãy mở một lần trên máy tính của bạn, rồi đưa lại tệp. ¦ Saya tidak bisa membuka file ini. Jika file ini ada di cloud (iCloud, Drive…), buka sekali di komputermu, lalu berikan lagi.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Tệp này quá lớn để đọc một lần ở đây. Hãy chia thành nhiều phần. ¦ File ini terlalu besar untuk dibaca sekaligus di sini. Bagi menjadi beberapa potongan.
+UN DOCUMENT ¦ MỘT TÀI LIỆU ¦ SEBUAH DOKUMEN
+Ce PDF demande un mot de passe ¦ PDF này yêu cầu mật khẩu ¦ PDF ini meminta kata sandi
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Mật khẩu chỉ dùng để mở tệp ở đây, lúc này. Ứng dụng không lưu mật khẩu: lần sau sẽ hỏi lại bạn. ¦ Kata sandi hanya dipakai untuk membuka file di sini, sekarang. Aplikasi tidak menyimpannya: lain kali kata sandinya akan diminta lagi.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ Trang {n} chưa đọc được. Tôi cho thêm chút thời gian, rồi sẽ chuyển sang phần tiếp theo… ¦ Halaman {n} belum terbaca. Saya beri sedikit waktu lagi, lalu saya lanjutkan ke berikutnya…
+Une note sur sa fiche ¦ Một ghi chú trên hồ sơ của họ ¦ Catatan pada profilnya
+Un repère d’histoire ¦ Một cột mốc lịch sử ¦ Tonggak sejarah
+Dans ta famille ¦ Trong gia đình bạn ¦ Di keluargamu
+Recensements, un ménage ¦ Điều tra dân số, một hộ gia đình ¦ Sensus, satu rumah tangga
+Une liste de noms à essayer ¦ Một danh sách tên cần thử ¦ Daftar nama untuk dicoba
+Le tableau, tel quel ¦ Bảng, y nguyên như trong tài liệu ¦ Tabel apa adanya
+Qui est qui ¦ Ai là ai ¦ Siapa orangnya
+Fouiller dans le document ¦ Tìm trong tài liệu ¦ Cari di dokumen
+En grand ¦ Toàn màn hình ¦ Layar penuh
+Montrer ou cacher les chapitres ¦ Hiện hoặc ẩn các chương ¦ Tampilkan atau sembunyikan bab
+Chapitre ¦ Chương ¦ Bab
+Suite : qui est qui ¦ Tiếp theo: ai là ai ¦ Berikutnya: siapa orangnya
+lu ailleurs dans le document : {p}. À vérifier. ¦ đọc thấy ở chỗ khác trong tài liệu: {p}. Cần kiểm tra. ¦ terbaca di tempat lain dalam dokumen: {p}. Perlu diperiksa.
+Raccourci clavier : {k} ¦ Phím tắt: {k} ¦ Pintasan keyboard: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Câu trả lời có thêm điều gì đó: hãy đọc trước khi xếp. ¦ Jawabannya menambahkan sesuatu: baca dulu sebelum menyimpannya.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Câu trả lời này không phải “tìm thấy”, cũng không phải “không có gì”: tùy bạn quyết định. ¦ Jawaban ini bukan “ditemukan”, bukan pula “tidak ada”: kamu yang menentukan.
+Même date, autre lieu sur sa fiche : ¦ Cùng ngày, nơi khác trên hồ sơ của họ: ¦ Tanggal sama, tempat berbeda pada profilnya:
+Que faire de ce tableau ? ¦ Làm gì với bảng này? ¦ Tabel ini mau diapakan?
+Garder comme c’était ¦ Giữ như cũ ¦ Biarkan seperti semula
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Xếp {n} cột mốc lịch sử vào dòng thời gian của cuộc tìm hiểu ¦ Simpan {n} tonggak sejarah di garis waktu penelusuran
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Trang này không hiển thị được ở đây: đây là văn bản của trang. ¦ Halaman ini tidak bisa ditampilkan di sini: berikut teksnya.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Trang này không hiển thị được ở đây, và văn bản của trang cũng không đọc được. ¦ Halaman ini tidak bisa ditampilkan di sini, dan teksnya tidak bisa dibaca.
+Repères d’histoire ¦ Cột mốc lịch sử ¦ Tonggak sejarah
+Tableaux gardés ¦ Các bảng đã giữ ¦ Tabel yang disimpan
+Tous ces mots, dans la même phrase ou la même ligne ¦ Tất cả các từ này, trong cùng một câu hoặc cùng một dòng ¦ Semua kata ini, dalam kalimat yang sama atau baris yang sama
+Tous ces mots, dans le même paragraphe ¦ Tất cả các từ này, trong cùng một đoạn văn ¦ Semua kata ini, dalam paragraf yang sama
+les 80 premiers ¦ 80 mục đầu tiên ¦ 80 yang pertama
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Các từ này không bao giờ đi cùng nhau trong tài liệu. Từng từ một: ¦ Kata-kata ini tidak pernah muncul bersama di dokumen. Satu per satu:
+Aucun de ces mots n’est dans le document. ¦ Không từ nào trong số này có trong tài liệu. ¦ Tidak satu pun dari kata-kata ini ada di dokumen.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ Trong “Kiểm tra”: ⏎ thêm, → bỏ qua, ← quay lại, Z hủy. ¦ Di “Periksa”: ⏎ menambahkan, → melewati, ← kembali, Z membatalkan.
+« Tout sur… » : cases cochées au départ ¦ “Tất cả về…”: các ô được đánh dấu sẵn ¦ “Semua tentang…”: kotak yang dicentang di awal
+Ce que ton document donne pour sûr ¦ Những gì tài liệu của bạn cho là chắc chắn ¦ Yang dinyatakan pasti oleh dokumenmu
+Ce qui est sûr, et ce qui est « probable » ¦ Những gì chắc chắn, và những gì “có thể” ¦ Yang pasti, dan yang “mungkin”
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ “Đã xác lập”, hoặc không có bất kỳ dè dặt nào. Giả thuyết không bao giờ được đánh dấu sẵn. ¦ “Terbukti”, atau tanpa keraguan sama sekali. Hipotesis tidak pernah dicentang di awal.
+Une phrase datée qui ne nomme personne ¦ Một câu có ngày tháng mà không nêu tên ai ¦ Kalimat bertanggal yang tidak menyebut siapa pun
+Un repère d’histoire, dans l’enquête ¦ Một cột mốc lịch sử, trong cuộc tìm hiểu ¦ Tonggak sejarah, di penelusuran
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Cột mốc được đưa vào dòng thời gian của cuộc tìm hiểu, không vào hồ sơ nào. ¦ Tonggak masuk ke garis waktu penelusuran, tidak ke profil mana pun.
+Toi, les auteurs, les rois et les reines ¦ Bạn, các tác giả, vua và hoàng hậu ¦ Kamu, para penulis, para raja dan ratu
+Mis à part, avec un bouton pour les revoir ¦ Để riêng, kèm một nút để xem lại ¦ Disisihkan, dengan tombol untuk melihatnya lagi
+Proposés comme les autres ¦ Được đề xuất như những người khác ¦ Diusulkan seperti yang lain
+Tu les retrouves dans « Qui est qui ». ¦ Bạn sẽ thấy họ trong “Ai là ai”. ¦ Kamu bisa menemukan mereka di “Siapa orangnya”.
+Non, nouvelle fiche ¦ Không, hồ sơ mới ¦ Tidak, profil baru
+Autre réponse ¦ Câu trả lời khác ¦ Jawaban lain
+En fait, c’est {n} ¦ Thực ra, đó là {n} ¦ Sebenarnya, ini {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Giữ địa điểm trên hồ sơ của tôi, và ghi “{d}” vào phần chi tiết ¦ Pertahankan tempat di profil saya, dan catat “{d}” sebagai detail
+À ne pas confondre : {n} ¦ Tránh nhầm lẫn: {n} ¦ Jangan sampai tertukar: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Cột mốc lịch sử được đưa vào dòng thời gian của một cuộc tìm hiểu: hãy chọn cuộc tìm hiểu trước. ¦ Tonggak sejarah masuk ke garis waktu sebuah penelusuran: pilih dulu penelusurannya.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Tên cần thử được đưa vào một cuộc tìm hiểu: hãy chọn cuộc tìm hiểu trước. ¦ Nama untuk dicoba masuk ke sebuah penelusuran: pilih dulu penelusurannya.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Bảng giữ nguyên được đưa vào một cuộc tìm hiểu: hãy chọn cuộc tìm hiểu trước. ¦ Tabel yang disimpan apa adanya masuk ke sebuah penelusuran: pilih dulu penelusurannya.
+Qui y est nommé ¦ Ai được nêu tên ở đây ¦ Siapa yang disebut di sini
+Frère ou sœur de {n} ¦ Anh chị em của {n} ¦ Kakak atau adik dari {n}
+LES GENS CITÉS ¦ NHỮNG NGƯỜI ĐƯỢC NHẮC ĐẾN ¦ ORANG YANG DISEBUT
+Le début : par où commencer ¦ Phần đầu: bắt đầu từ đâu ¦ Bagian awal: mulai dari mana
+Voir l’enquête ¦ Xem cuộc tìm hiểu ¦ Lihat penelusuran
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Trong tài liệu này có nhiều người mang tên này: hãy cho biết là người nào. ¦ Di dokumen ini ada beberapa orang dengan nama ini: tentukan yang mana.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Câu này không nêu tên người đó. Tiêu đề phía trên ghi “{t}”. ¦ Kalimat ini tidak menyebut namanya. Judul di atasnya berbunyi “{t}”.
+Personne de ta famille n’est nommé dans cette phrase. ¦ Không ai trong gia đình bạn được nêu tên trong câu này. ¦ Tidak ada anggota keluargamu yang disebut dalam kalimat ini.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Câu này không nói rõ là về ai. ¦ Kalimat ini tidak menyebutkan dengan jelas siapa yang dimaksud.
+Personne de ma famille ¦ Không ai trong gia đình tôi ¦ Bukan anggota keluarga saya
+dans l’enquête, comme document ¦ trong cuộc tìm hiểu, dưới dạng tài liệu ¦ di penelusuran, sebagai dokumen
+dans la frise de l’enquête, sur aucune fiche ¦ trong dòng thời gian của cuộc tìm hiểu, không trên hồ sơ nào ¦ di garis waktu penelusuran, tidak di profil mana pun
+sur sa fiche ¦ trên hồ sơ của họ ¦ pada profilnya
+De qui parle-t-elle ? ¦ Câu này nói về ai? ¦ Kalimat ini tentang siapa?
+sur une autre fiche ¦ trên một hồ sơ khác ¦ pada profil lain
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Cùng câu trả lời cho các dòng khác của bảng này: {n} ¦ Jawaban yang sama untuk baris lain di tabel ini: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Cùng câu trả lời cho các câu khác của phần này: {n} ¦ Jawaban yang sama untuk kalimat lain di bagian ini: {n}
+À ne pas confondre. ¦ Tránh nhầm lẫn. ¦ Jangan sampai tertukar.
+Le document dit que « {a} » n’est pas {b}. ¦ Tài liệu nói rằng “{a}” không phải là {b}. ¦ Dokumen ini mengatakan bahwa “{a}” bukan {b}.
+Le document signale un homonyme : « {a} ». ¦ Tài liệu chỉ ra một người trùng tên: “{a}”. ¦ Dokumen ini menyebutkan orang lain yang senama: “{a}”.
+C’est écrit ici : {p}. ¦ Được viết ở đây: {p}. ¦ Tertulis di sini: {p}.
+{t} : à cocher un par un ¦ {t}: đánh dấu từng mục một ¦ {t}: centang satu per satu
+{t}, ligne {n} ¦ {t}, dòng {n} ¦ {t}, baris {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ đã có trên hồ sơ của họ: chỉ thêm nguồn ¦ sudah ada pada profilnya: hanya sumbernya yang ditambahkan
+Ranger comme repère ¦ Xếp thành cột mốc ¦ Simpan sebagai tonggak
+Ajouter ce qui est coché ¦ Thêm những gì đã đánh dấu ¦ Tambahkan yang dicentang
+C’est juste, chez {n} ¦ Đúng, trên hồ sơ của {n} ¦ Benar, pada profil {n}
+Qui y est nommé : ¦ Ai được nêu tên ở đây: ¦ Siapa yang disebut di sini:
+On en parle aussi : ¦ Cũng được nhắc đến: ¦ Juga disebut:
+Même réponse gardée pour les autres lignes : {n} ¦ Đã giữ cùng câu trả lời cho các dòng khác: {n} ¦ Jawaban yang sama disimpan untuk baris lain: {n}
+Rangés dans la frise de l’enquête : {n} ¦ Đã xếp vào dòng thời gian của cuộc tìm hiểu: {n} ¦ Disimpan di garis waktu penelusuran: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ “{n}”: hãy cho biết đó có phải là hồ sơ bạn đã có không. ¦ “{n}”: tentukan apakah ini profil yang sudah kamu punya.
+Dis d’abord de qui parle cette phrase. ¦ Trước tiên, hãy cho biết câu này nói về ai. ¦ Tentukan dulu kalimat ini tentang siapa.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Chỉ những gì mới hoặc đã bổ sung kể từ phiên bản {v}. ¦ Hanya yang baru atau dilengkapi sejak versi {v}.
+nouveau, version {v} ¦ mới, phiên bản {v} ¦ baru, versi {v}
+complété, version {v} ¦ đã bổ sung, phiên bản {v} ¦ dilengkapi, versi {v}
+Ensuite : {t} ¦ Tiếp theo: {t} ¦ Berikutnya: {t}
+Revenir à ce qui reste à voir ¦ Quay lại những gì còn phải xem ¦ Kembali ke yang masih harus dilihat
+« {t} » : tout est vu. ¦ “{t}”: đã xem hết. ¦ “{t}”: semuanya sudah dilihat.
+Cette liste est vue. ¦ Đã xem xong danh sách này. ¦ Daftar ini sudah dilihat semua.
+Passées, encore à voir : {n}. ¦ Đã bỏ qua, còn phải xem: {n}. ¦ Dilewati, masih harus dilihat: {n}.
+Chapitre suivant : {t} ¦ Chương tiếp theo: {t} ¦ Bab berikutnya: {t}
+Revoir celles que tu as passées ¦ Xem lại những mục bạn đã bỏ qua ¦ Lihat lagi yang kamu lewati
+L’essentiel : {n} à vérifier ¦ Phần chính: {n} cần kiểm tra ¦ Yang terpenting: {n} perlu diperiksa
+les faits, la chronologie et les actes ¦ các sự kiện, niên biểu và giấy tờ ¦ fakta, kronologi, dan akta
+les chapitres les plus riches ¦ các chương phong phú nhất ¦ bab-bab yang paling kaya isinya
+Les annexes : {n} à vérifier ¦ Phụ lục: {n} cần kiểm tra ¦ Lampiran: {n} perlu diperiksa
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ chủ yếu là danh sách, nên mở cả khối trong “Cả một sổ” ¦ kebanyakan berupa daftar, dibuka sekaligus di “Satu register utuh”
+Tout le document : {n} à vérifier ¦ Toàn bộ tài liệu: {n} cần kiểm tra ¦ Seluruh dokumen: {n} perlu diperiksa
+dans son ordre ¦ theo đúng thứ tự của nó ¦ sesuai urutannya
+L’essentiel d’abord ¦ Phần chính trước ¦ Yang terpenting dulu
+Les annexes ¦ Phụ lục ¦ Lampiran
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Con số bên phải là số mục còn phải xem trong mỗi chương. ¦ Angka di kanan menunjukkan yang masih harus dilihat di setiap bab.
+Tu peux aussi ouvrir un chapitre directement. ¦ Bạn cũng có thể mở thẳng một chương. ¦ Kamu juga bisa langsung membuka sebuah bab.
+Comment l’app lit ce document ¦ Cách ứng dụng đọc tài liệu này ¦ Cara aplikasi membaca dokumen ini
+Lire les titres ¦ Cách đọc tiêu đề ¦ Cara membaca judul
+Dans le sommaire du PDF ¦ Theo mục lục của PDF ¦ Dari daftar isi PDF
+À la taille des lettres ¦ Theo kích thước chữ ¦ Dari ukuran huruf
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Mục lục đáng tin hơn. Nếu không có mục lục, ứng dụng dựa vào kích thước chữ. ¦ Daftar isi lebih bisa diandalkan. Jika tidak ada, aplikasi melihat ukuran hurufnya.
+Pages en deux colonnes ¦ Trang có hai cột ¦ Halaman dua kolom
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ Bên cạnh trang, “▥” chỉ thay đổi điều này cho riêng trang đó. ¦ Di samping halaman, “▥” mengubahnya untuk halaman itu saja.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Chỉ những gì mới hoặc đã bổ sung kể từ phiên bản {v} ¦ Hanya yang baru atau dilengkapi sejak versi {v}
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Đi thẳng đến phần mới; phần còn lại vẫn chờ đó, không mất gì cả. ¦ Langsung ke yang baru; sisanya menunggu, tidak ada yang hilang.
+Ordre de la liste ¦ Thứ tự của danh sách ¦ Urutan daftar
+Comme dans le document ¦ Như trong tài liệu ¦ Seperti di dokumen
+Sorte par sorte ¦ Theo từng loại ¦ Jenis demi jenis
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ Theo thứ tự của tài liệu, trang vẫn giữ nguyên từ dòng này sang dòng khác. ¦ Dengan urutan dokumen, halamannya tetap sama dari satu baris ke baris berikutnya.
+Chapitres à laisser de côté ¦ Các chương để sang một bên ¦ Bab yang disisihkan
+Je relis le document… ¦ Tôi đang đọc lại tài liệu… ¦ Saya sedang membaca ulang dokumen…
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Trang này được đọc theo {n} cột. Nhấp để thay đổi. ¦ Halaman ini dibaca dalam {n} kolom. Klik untuk mengubah.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Trang này được đọc liền một khối. Nhấp để thay đổi. ¦ Halaman ini dibaca sebagai satu blok. Klik untuk mengubah.
+Une seule colonne ¦ Chỉ một cột ¦ Satu kolom saja
+Quatre colonnes ¦ Bốn cột ¦ Empat kolom
+Page relue : {n} ¦ Đã đọc lại trang: {n} ¦ Halaman dibaca ulang: {n}
+Enfant de {n} ¦ Con của {n} ¦ Anak dari {n}
+Père ou mère de {n} ¦ Cha hoặc mẹ của {n} ¦ Ayah atau ibu dari {n}
+Époux ou épouse de {n} ¦ Vợ hoặc chồng của {n} ¦ Suami atau istri dari {n}
+Son lien ¦ Quan hệ với gia đình ¦ Hubungan keluarga
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Tìm thấy trên hồ sơ của {n}, trùng phần tên: hãy kiểm tra xem có đúng là người này không. ¦ Ditemukan pada profil {n}, dengan nama depan yang sama: pastikan memang orang ini.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Không được viết ở chỗ này trong tài liệu: đây là họ của gia đình người này, cần kiểm tra. ¦ Tidak tertulis di bagian dokumen ini: diambil dari keluarganya, perlu diperiksa.
+Pas écrit à cet endroit du document. ¦ Không được viết ở chỗ này trong tài liệu. ¦ Tidak tertulis di bagian dokumen ini.
+Est-ce l’une de ces fiches ? ¦ Có phải là một trong những hồ sơ này không? ¦ Apakah salah satu dari profil ini?
+Juste noter son nom ¦ Chỉ ghi lại tên ¦ Catat namanya saja
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Họ của người này không được viết ở đây: hãy kiểm tra. ¦ Nama keluarganya tidak tertulis di sini: periksa dulu.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Họ của người này không được viết ở đây: hãy thêm vào nếu bạn biết. ¦ Nama keluarganya tidak tertulis di sini: tambahkan jika kamu tahu.
+Ce que le document en dit ¦ Tài liệu nói gì về người này ¦ Yang dikatakan dokumen tentang orang ini
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ Các 📝 được đưa vào ghi chú trong thư mục của họ, phần còn lại vào hồ sơ của họ. ¦ Yang bertanda 📝 masuk ke catatan di foldernya, sisanya ke profilnya.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Người này đã có hồ sơ: hãy xem thẻ, rồi thêm. ¦ Profilnya sudah ada: lihat kartunya, lalu tambahkan.
+Qui y vit : dis qui a déjà sa fiche ¦ Ai sống ở đó: hãy cho biết ai đã có hồ sơ ¦ Siapa yang tinggal di sana: tentukan siapa yang sudah punya profil
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Hãy chọn hồ sơ của ít nhất một người: hộ gia đình sẽ được xếp vào hồ sơ đó. ¦ Pilih profil setidaknya satu orang: rumah tangga ini disimpan di sana.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Đã có một hồ sơ mang tên này: hãy chọn nếu là cùng một người. ¦ Sudah ada profil dengan nama ini: pilih jika orangnya sama.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Trước tiên, hãy cho biết ai trong hộ gia đình này đã có hồ sơ. ¦ Tentukan dulu siapa di rumah tangga ini yang sudah punya profil.
+Les noms à garder ¦ Những tên cần giữ ¦ Nama yang akan disimpan
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Các tên này tạo thành một bảng trong cuộc tìm hiểu: ở đó bạn đánh dấu những tên đã thử. ¦ Nama-nama ini menjadi tabel di penelusuran: di sana kamu mencentang yang sudah kamu coba.
+Coche au moins un nom. ¦ Hãy đánh dấu ít nhất một tên. ¦ Centang setidaknya satu nama.
+Cette case est déjà cochée dans le document. ¦ Ô này đã được đánh dấu trong tài liệu. ¦ Kotak ini sudah dicentang di dokumen.
+Réunir les passages de la même cote ¦ Gộp các đoạn có cùng ký hiệu lưu trữ ¦ Gabungkan bagian dengan kode arsip yang sama
+La même cote, ailleurs dans le document : ¦ Cùng ký hiệu lưu trữ, ở chỗ khác trong tài liệu: ¦ Kode arsip yang sama, di tempat lain dalam dokumen:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Một dòng duy nhất cho tất cả: chúng đi cùng nhau. ¦ Satu baris untuk semuanya: semua masuk bersama-sama.
+Séparées : chaque passage a sa carte. ¦ Tách riêng: mỗi đoạn có thẻ riêng. ¦ Dipisahkan: setiap bagian punya kartu sendiri.
+Réunies : une seule carte pour cette cote. ¦ Gộp lại: một thẻ duy nhất cho ký hiệu lưu trữ này. ¦ Digabungkan: satu kartu saja untuk kode arsip ini.
+Tout mettre dans une enquête ({n}) ¦ Đưa tất cả vào một cuộc tìm hiểu ({n}) ¦ Masukkan semua ke sebuah penelusuran ({n})
+Dans l’enquête ({n}) ¦ Trong cuộc tìm hiểu ({n}) ¦ Di penelusuran ({n})
+dans l’ordre du document ¦ theo thứ tự của tài liệu ¦ sesuai urutan dokumen
+{n} faites sur {t} ¦ {n} đã xong trên tổng số {t} ¦ {n} selesai dari {t}
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Mỗi dòng được đưa vào đó kèm theo trang. ↶ rút lại tất cả. ¦ Setiap baris masuk ke sana beserta halamannya. ↶ menarik kembali semuanya.
+Dans l’enquête : {n} ¦ Trong cuộc tìm hiểu: {n} ¦ Di penelusuran: {n}
+{n} sous ses titres ¦ {n} dưới các tiêu đề của bảng ¦ {n} di bawah judulnya
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Tài liệu có ghi số dòng của chúng: {n} trên {t} khớp chính xác. Hãy xem những cái còn lại. ¦ Dokumen menyebutkan jumlah barisnya: {n} dari {t} cocok persis. Lihat yang lain.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Tài liệu có ghi số dòng của chúng: {n} trên {t} khớp chính xác. ¦ Dokumen menyebutkan jumlah barisnya: {n} dari {t} cocok persis.
+annoncé : {n} ¦ theo tài liệu: {n} ¦ menurut dokumen: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Giữ nguyên {n} bảng trong cuộc tìm hiểu ¦ Simpan {n} tabel apa adanya di penelusuran
+Tableaux gardés dans l’enquête : {n} ¦ Các bảng đã giữ trong cuộc tìm hiểu: {n} ¦ Tabel yang disimpan di penelusuran: {n}
+Aussi écrit dans ce document ¦ Cách viết khác trong tài liệu này ¦ Ejaan lain di dokumen ini
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Được giữ trên hồ sơ của họ, cùng các cách viết tên khác. ¦ Disimpan pada profilnya, bersama ejaan namanya yang lain.
+Où va {n} ¦ Đặt {n} vào đâu ¦ Di mana {n} diletakkan
+Dossier « {n} » ¦ Thư mục “{n}” ¦ Folder “{n}”
+Une fiche qui existe déjà… ¦ Một hồ sơ đã có… ¦ Profil yang sudah ada…
+Ne pas garder ¦ Không giữ ¦ Jangan disimpan
+Détacher ce nom ¦ Tách tên này ra ¦ Lepaskan nama ini
+Remettre ce nom ¦ Đưa tên này trở lại ¦ Kembalikan nama ini
+C’est aussi lui ou elle : réunir ¦ Cũng là người này: gộp lại ¦ Ini orang yang sama: gabungkan
+Époux ou épouse ¦ Vợ hoặc chồng ¦ Suami atau istri
+Sa fiche porte le même nom. ¦ Hồ sơ của người này mang cùng họ tên. ¦ Profilnya memakai nama yang sama.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Hồ sơ của người này, trùng phần tên: hãy kiểm tra xem có đúng là người đó không. ¦ Profilnya, dengan nama depan yang sama: pastikan memang orang ini.
+Pas encore dans ta base. ¦ Chưa có trong cơ sở dữ liệu của bạn. ¦ Belum ada di basis datamu.
+Ton document écrit : « {t} » ¦ Tài liệu của bạn viết: “{t}” ¦ Dokumenmu menulis: “{t}”
+Écrit dans ton document : ¦ Được viết trong tài liệu của bạn: ¦ Tertulis di dokumenmu:
+Ton document en parle au même endroit : « {t} » ¦ Tài liệu của bạn nhắc đến họ ở cùng một chỗ: “{t}” ¦ Dokumenmu menyebutnya di tempat yang sama: “{t}”
+Ton document ne dit pas si c’est la même personne. ¦ Tài liệu của bạn không nói đó có phải là cùng một người hay không. ¦ Dokumenmu tidak menyebutkan apakah ini orang yang sama.
+Tu as dit que c’est {n}. ¦ Bạn đã nói đó là {n}. ¦ Kamu bilang ini {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Tài liệu của bạn nói đó là người khác. ¦ Dokumenmu mengatakan ini orang lain.
+Attention, un homonyme : « {t} » ¦ Cẩn thận, trùng tên: “{t}” ¦ Hati-hati, ada yang senama: “{t}”
+Ce n’est pas {n} ¦ Đó không phải là {n} ¦ Ini bukan {n}
+C’est la même personne ¦ Đó là cùng một người ¦ Ini orang yang sama
+Je ne sais pas encore ¦ Tôi chưa biết ¦ Saya belum tahu
+La même personne ¦ Cùng một người ¦ Orang yang sama
+Deux personnes différentes ¦ Hai người khác nhau ¦ Dua orang yang berbeda
+l’auteur du document ¦ tác giả của tài liệu ¦ penulis dokumen ini
+roi ou reine ¦ vua hoặc hoàng hậu ¦ raja atau ratu
+auteur d’un livre ¦ tác giả của một cuốn sách ¦ penulis buku
+mis à part par toi ¦ do bạn để riêng ¦ kamu sisihkan
+Aucun nom. ¦ Không có tên nào. ¦ Tidak ada nama.
+des auteurs ¦ các tác giả ¦ para penulis
+des rois et des reines ¦ vua và hoàng hậu ¦ para raja dan ratu
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Trước tiên, hãy liên kết {n} với hồ sơ của họ: ứng dụng sẽ tự tìm ra gia đình họ. ¦ Hubungkan dulu {n} dengan profilnya: aplikasi akan otomatis menemukan keluarganya.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Hãy cho biết một lần ai là ai: ứng dụng ghi nhớ cho cả tài liệu. Tên có viền chấm trông giống người này: hãy nhấp vào nếu đúng là cùng một người. ¦ Cukup sekali tentukan siapa orangnya: aplikasi mengingatnya untuk seluruh dokumen. Nama berbingkai titik-titik mirip dengan orang itu: klik jika memang dia orangnya.
+La famille de {n} ¦ Gia đình của {n} ¦ Keluarga {n}
+reliée à tes fiches ¦ đã liên kết với các hồ sơ của bạn ¦ terhubung dengan profil-profilmu
+Une seule personne, plusieurs façons d’écrire son nom ¦ Một người, nhiều cách viết tên ¦ Satu orang, beberapa ejaan nama
+c’est ton document qui le dit ¦ chính tài liệu của bạn nói vậy ¦ dokumenmu sendiri yang mengatakannya
+Se ressemblent : à toi de dire ¦ Trông giống nhau: tùy bạn quyết định ¦ Mirip: kamu yang menentukan
+l’app ne les réunit pas seule ¦ ứng dụng không tự gộp ¦ aplikasi tidak menggabungkannya sendiri
+jamais proposé sur la fiche de {n} ¦ không bao giờ được đề xuất trên hồ sơ của {n} ¦ tidak pernah diusulkan pada profil {n}
+Mis à part : {n} ¦ Để riêng: {n} ¦ Disisihkan: {n}
+Le remettre avec les autres ¦ Đưa trở lại với những người khác ¦ Kembalikan bersama yang lain
+Le mettre à part ¦ Để riêng ¦ Sisihkan
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Những người này không được đề xuất cho bạn. Chỉ cần một cú nhấp để đưa ai đó trở lại với những người khác. ¦ Mereka tidak diusulkan kepadamu. Sekali klik, seseorang kembali bersama yang lain.
+Les autres personnes citées : {n} ¦ Những người khác được nhắc đến: {n} ¦ Orang lain yang disebut: {n}
+C’est bon, je vérifie ¦ Ổn rồi, tôi kiểm tra ¦ Oke, saya periksa
+Passer cette étape ¦ Bỏ qua bước này ¦ Lewati langkah ini
+Tu peux revenir changer un nom à tout moment. ¦ Bạn có thể quay lại để đổi một tên bất cứ lúc nào. ¦ Kamu bisa kembali dan mengubah nama kapan saja.
+QUI EST QUI ¦ AI LÀ AI ¦ SIAPA ORANGNYA
+Réunir « {n} » avec un autre nom ¦ Gộp “{n}” với một tên khác ¦ Gabungkan “{n}” dengan nama lain
+Choisis le nom, dans ce document, qui est la même personne. ¦ Hãy chọn tên khác trong tài liệu này cũng là của người đó. ¦ Pilih nama di dokumen ini yang merupakan orang yang sama.
+Réunis : {a} et {b} ¦ Đã gộp: {a} và {b} ¦ Digabungkan: {a} dan {b}
+Tout sur {n} ¦ Tất cả về {n} ¦ Semua tentang {n}
+Réunir avec un autre nom… ¦ Gộp với một tên khác… ¦ Gabungkan dengan nama lain…
+L’appeler « {n} » ¦ Gọi là “{n}” ¦ Gunakan nama “{n}”
+Voir dans le document ¦ Xem trong tài liệu ¦ Lihat di dokumen
+Plusieurs façons d’écrire leur nom ¦ Nhiều cách viết tên của họ ¦ Beberapa ejaan nama mereka
+Les autres personnes citées ¦ Những người khác được nhắc đến ¦ Orang lain yang disebut
+Tout sur quelqu’un… ¦ Tất cả về một người… ¦ Semua tentang seseorang…
+Pareil : la source ¦ Giống nhau: chỉ thêm nguồn ¦ Sama: sumber ditambahkan
+Complète : le détail ¦ Bổ sung: chi tiết ¦ Melengkapi: detail
+Même date, autre lieu ¦ Cùng ngày, nơi khác ¦ Tanggal sama, tempat berbeda
+Complète : {l} ¦ Bổ sung: {l} ¦ Melengkapi: {l}
+Hypothèse de l’enquête ¦ Giả thuyết của cuộc tìm hiểu ¦ Hipotesis penelusuran
+Question de l’enquête ¦ Câu hỏi của cuộc tìm hiểu ¦ Pertanyaan penelusuran
+Ajoute {n} ¦ Thêm {n} ¦ Menambahkan {n}
+Sans celles de l’homonyme ¦ Không tính của người trùng tên ¦ Tanpa milik orang yang senama
+Façons d’écrire son nom ¦ Các cách viết tên ¦ Ejaan namanya
+{n}, de « {a} » à « {b} » ¦ {n}, từ “{a}” đến “{b}” ¦ {n}, dari “{a}” sampai “{b}”
+Dis d’abord où va cette personne ¦ Trước tiên, hãy cho biết đặt người này vào đâu ¦ Tentukan dulu di mana orang ini diletakkan
+Note de son dossier ¦ Ghi chú trong thư mục của họ ¦ Catatan di foldernya
+Ouvrir sa carte ¦ Mở thẻ của họ ¦ Buka kartunya
+Dans ton document ¦ Trong tài liệu của bạn ¦ Di dokumenmu
+Page et preuve ¦ Trang và bằng chứng ¦ Halaman dan bukti
+Ce que l’app ferait ¦ Ứng dụng sẽ làm gì ¦ Yang akan dilakukan aplikasi
+À lire avant d’ajouter ¦ Đọc trước khi thêm ¦ Baca dulu sebelum menambahkan
+Déjà ajouté ¦ Đã thêm ¦ Sudah ditambahkan
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Trước tiên, hãy liên kết {n} với hồ sơ của họ: bạn sẽ thấy hồ sơ đã ghi những gì. ¦ Hubungkan dulu {n} dengan profilnya: kamu akan melihat apa yang sudah tertulis di sana.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Nhấp vào một trang để đọc câu. Đánh dấu những gì bạn giữ, rồi thêm tất cả cùng lúc. ¦ Klik halaman untuk membaca kalimatnya. Centang yang ingin kamu simpan, lalu tambahkan semuanya sekaligus.
+Ses enfants ({n}) ¦ Các con ({n}) ¦ Anak-anaknya ({n})
+Tout cocher ou décocher ¦ Đánh dấu hoặc bỏ đánh dấu tất cả ¦ Centang atau hapus centang semua
+Rien à ajouter ici. ¦ Không có gì để thêm ở đây. ¦ Tidak ada yang perlu ditambahkan di sini.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Đã giống trên hồ sơ của họ, được ẩn đi: {n}. ¦ Sudah sama pada profilnya, disembunyikan: {n}.
+Je lis sa fiche… ¦ Tôi đang đọc hồ sơ của họ… ¦ Saya sedang membaca profilnya…
+✓ Ajouter les {n} lignes cochées ¦ ✓ Thêm {n} dòng đã đánh dấu ¦ ✓ Tambahkan {n} baris yang dicentang
+✓ Ajouter la ligne cochée ¦ ✓ Thêm dòng đã đánh dấu ¦ ✓ Tambahkan baris yang dicentang
+Rien n’est coché ¦ Chưa có gì được đánh dấu ¦ Tidak ada yang dicentang
+Vérifier le reste, passage par passage ¦ Kiểm tra phần còn lại, từng đoạn một ¦ Periksa sisanya, bagian demi bagian
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ Trong {n}, tài liệu của bạn không nói là về ai: bạn sẽ thấy chúng trong “Kiểm tra”. ¦ Dalam {n}, dokumenmu tidak menyebutkan siapa yang dimaksud: kamu bisa menemukannya di “Periksa”.
+Cases cochées au départ ¦ Các ô được đánh dấu sẵn ¦ Kotak yang dicentang di awal
+Ce qui est déjà pareil ¦ Những gì đã giống nhau ¦ Yang sudah sama
+Montré, en gris ¦ Hiển thị, màu xám ¦ Ditampilkan, warna abu-abu
+Par sujet, dans l’ordre d’une vie ¦ Theo chủ đề, theo trình tự một đời người ¦ Per topik, mengikuti urutan hidup seseorang
+Dans l’ordre des pages ¦ Theo thứ tự trang ¦ Sesuai urutan halaman
+{n} lignes ajoutées, avec leur page. ¦ Đã thêm {n} dòng, kèm theo trang. ¦ {n} baris ditambahkan, beserta halamannya.
+Une ligne ajoutée, avec sa page. ¦ Đã thêm một dòng, kèm theo trang. ¦ Satu baris ditambahkan, beserta halamannya.
+Revenir au tableau « Tout sur… » ¦ Quay lại bảng “Tất cả về…” ¦ Kembali ke tabel “Semua tentang…”
+À revoir : le document a changé ¦ Cần xem lại: tài liệu đã thay đổi ¦ Perlu dilihat lagi: dokumennya berubah
+dans des passages étiquetés ¦ trong các đoạn có nhãn ¦ di bagian yang berlabel
+dans le reste des chapitres ¦ trong phần còn lại của các chương ¦ di bagian lain dari bab
+dans les annexes ¦ trong phụ lục ¦ di lampiran
+Personnes nouvelles ¦ Những người mới ¦ Orang baru
+Depuis la version {v} : ¦ Kể từ phiên bản {v}: ¦ Sejak versi {v}:
+Depuis la version d’avant : ¦ Kể từ phiên bản trước: ¦ Sejak versi sebelumnya:
+Dans la version {v} : ¦ Trong phiên bản {v}: ¦ Di versi {v}:
+Dans la version d’avant : ¦ Trong phiên bản trước: ¦ Di versi sebelumnya:
+Version {v} ¦ Phiên bản {v} ¦ Versi {v}
+Ancienne version ¦ Phiên bản cũ ¦ Versi lama
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ Bạn đã lấy những thông tin này, và tài liệu đã thay đổi. Ứng dụng không sửa gì khi bạn chưa đồng ý: hãy cập nhật, hoặc giữ những gì bạn đã có. ¦ Kamu sudah mengambilnya, dan dokumennya berubah. Aplikasi tidak mengubah apa pun tanpa persetujuanmu: perbarui, atau simpan yang sudah kamu punya.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Chính tài liệu của bạn ghi “mới” hoặc “đã bổ sung” bên cạnh các tiêu đề này: {l}. Đó là những gì ứng dụng cho xem trước tiên. ¦ Dokumenmu sendiri menulis “baru” atau “dilengkapi” di samping judul-judul ini: {l}. Itulah yang ditampilkan aplikasi lebih dulu.
+Ce que la version d’avant ne disait pas. ¦ Những gì phiên bản trước không nói. ¦ Yang tidak dikatakan versi sebelumnya.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ Cũng mới, nhưng không có nhãn: đọc tiếp sau đó, từng chương một. ¦ Baru juga, tetapi tanpa label: dibaca setelah itu, bab demi bab.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Mới, trong phụ lục. Một danh sách dài được mở cả khối trong “Cả một sổ”. ¦ Baru, di lampiran. Daftar panjang dibuka sekaligus di “Satu register utuh”.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Phiên bản trước không nhắc đến họ. Bạn cũng sẽ thấy họ trong “Ai là ai”. ¦ Versi sebelumnya tidak menyebut mereka. Kamu juga bisa menemukan mereka di “Siapa orangnya”.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Ứng dụng cho thấy trước và sau. Hai dòng được ghép với nhau theo ký hiệu lưu trữ, ngày và từ ngữ của chúng. ¦ Aplikasi menampilkan sebelum dan sesudahnya. Dua baris dicocokkan lewat kode arsip, tanggal, dan kata-katanya.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Bạn đã lấy {n} trong số đó: ứng dụng không sửa gì khi bạn chưa đồng ý. ¦ Kamu sudah mengambil {n}: aplikasi tidak mengubah apa pun tanpa persetujuanmu.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Không còn trong tài liệu. Những gì bạn đã lấy từ đó vẫn ở trong ứng dụng, kèm ghi chú “không còn trong phiên bản {v}”. ¦ Ini sudah tidak ada di dokumen. Yang sudah kamu ambil tetap ada di aplikasi, dengan keterangan “sudah tidak ada di versi {v}”.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Không còn trong tài liệu. Những gì bạn đã lấy từ đó vẫn ở trong ứng dụng, và điều đó được ghi rõ. ¦ Ini sudah tidak ada di dokumen. Yang sudah kamu ambil tetap ada di aplikasi, dan hal itu dicatat.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Tệp này không giống “{t}”: hầu như không có gì trùng nhau. Hãy kiểm tra xem đây có đúng là phiên bản mới của tài liệu này không. ¦ File ini tidak mirip dengan “{t}”: hampir tidak ada yang sama. Pastikan ini memang versi baru dari dokumen ini.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Tệp này là phiên bản {a}, cũ hơn phiên bản {b} mà bạn đang theo dõi. ¦ File ini versi {a}, lebih lama daripada versi {b} yang sudah kamu ikuti.
+ce que tu avais déjà pris ne bouge pas ¦ những gì bạn đã lấy vẫn giữ nguyên ¦ yang sudah kamu ambil tetap seperti semula
+Rien n’a changé dans ce que l’app te propose. ¦ Không có gì thay đổi trong những gì ứng dụng đề xuất cho bạn. ¦ Tidak ada yang berubah pada usulan aplikasi untukmu.
+n’ont pas changé ¦ không thay đổi ¦ tidak berubah
+{n} à voir en premier ¦ {n} cần xem trước tiên ¦ {n} perlu dilihat lebih dulu
+Voir ce qui est nouveau ¦ Xem có gì mới ¦ Lihat yang baru
+Tout ce qui change ¦ Tất cả những gì thay đổi ¦ Semua yang berubah
+Je compare les deux versions… ¦ Tôi đang so sánh hai phiên bản… ¦ Saya sedang membandingkan kedua versi…
+Gardé comme c’était : {t} ¦ Đã giữ như cũ: {t} ¦ Dibiarkan seperti semula: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Ảnh của tôi được đánh số như trên trang web của kho lưu trữ ¦ Foto saya diberi nomor seperti di situs arsip
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Các hình ảnh được nhắc đến sau một ký hiệu lưu trữ, một cuộn vi phim hoặc một cuốn sổ được tính là ảnh của bạn. ¦ Gambar yang disebut setelah kode arsip, gulungan mikrofilm, atau register dihitung sebagai fotomu.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ {n} hình ảnh được nhắc đến sau một ký hiệu lưu trữ, một cuộn vi phim hoặc một cuốn sổ vẫn đi cùng giấy tờ của chúng: đó không phải là ảnh của bạn. ¦ {n} gambar yang disebut setelah kode arsip, gulungan mikrofilm, atau register tetap bersama aktanya: itu bukan fotomu.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} hình ảnh được nhắc đến sau một ký hiệu lưu trữ, một cuộn vi phim hoặc một cuốn sổ vẫn đi cùng giấy tờ của nó: đó không phải là ảnh của bạn. ¦ {n} gambar yang disebut setelah kode arsip, gulungan mikrofilm, atau register tetap bersama aktanya: itu bukan fotomu.
+Ce PDF ne contient aucune page. ¦ PDF này không có trang nào. ¦ PDF ini tidak punya halaman sama sekali.
+Le fichier n’a pas pu être gardé : {e} ¦ Không lưu được tệp: {e} ¦ File tidak bisa disimpan: {e}
+Le fichier est gardé dans Documents. ¦ Tệp được lưu trong Tài liệu. ¦ File disimpan di Dokumen.
+Ne pas le garder ¦ Không lưu tệp ¦ Jangan simpan
+Le fichier n’est plus dans l’app. ¦ Tệp không còn trong ứng dụng. ¦ File sudah tidak ada di aplikasi.
+Je garde le fichier… ¦ Tôi đang lưu tệp… ¦ Saya sedang menyimpan file…
+Ce document n’a pas pu être lu ¦ Không đọc được tài liệu này ¦ Dokumen ini tidak bisa dibaca
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Không đọc được trang nào của tài liệu: có lẽ tệp đã bị hỏng. ¦ Tidak satu pun halamannya bisa dibaca: filenya mungkin rusak.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ Cả {n} đều là hình ảnh, hoặc trang trắng. Hãy chép văn bản trước, rồi quay lại với bản chép. ¦ Isinya {n}, semuanya gambar atau halaman kosong. Lakukan transkripsi dulu, lalu kembali dengan teksnya.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Trang của tài liệu là một hình ảnh, hoặc trang trắng. Hãy chép văn bản trước, rồi quay lại với bản chép. ¦ Halamannya berupa gambar, atau halaman kosong. Lakukan transkripsi dulu, lalu kembali dengan teksnya.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Đã dừng đọc. Tệp được lưu trong Tài liệu. ¦ Pembacaan dihentikan. File disimpan di Dokumen.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: được đọc như văn bản đơn giản. Ứng dụng không hiểu bố cục của trang, các cột có thể bị lẫn vào nhau. ¦ {p}: dibaca sebagai teks biasa. Aplikasi tidak memahami tata letaknya, kolom-kolomnya mungkin tercampur.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: bị hỏng trong tệp, không đọc được văn bản. ¦ {p}: rusak di dalam file, teksnya tidak bisa dibaca.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: đọc quá lâu, ứng dụng đã chuyển sang phần tiếp theo. ¦ {p}: terlalu lama dibaca, aplikasi lanjut ke berikutnya.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: tệp không cho biết các chữ được vẽ là chữ gì, nên văn bản của trang vô nghĩa. Hãy chép văn bản trang này. ¦ {p}: file tidak menyebutkan huruf apa saja yang digambar, teksnya tidak bermakna. Lakukan transkripsi.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: có một đoạn không phân loại được. Đoạn đó vẫn đọc được trong trang, nhưng không có đề xuất nào từ đó. ¦ {p}: satu bagian tidak bisa dipilah. Bagian itu tetap bisa dibaca di halaman, tetapi tidak ada usulan darinya.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: việc phân loại dừng ở đây, còn thiếu một số đề xuất. Toàn bộ văn bản vẫn đọc được: hãy tìm một từ, hoặc chọn một đoạn để tự lấy. ¦ {p}: pemilahan berhenti di sini, sebagian usulan tidak muncul. Seluruh teks tetap bisa dibaca: cari sebuah kata, atau pilih satu bagian untuk kamu ambil sendiri.
+Ce PDF est un ancien formulaire ¦ PDF này là một biểu mẫu kiểu cũ ¦ PDF ini formulir model lama
+Des pages ont résisté : les autres sont lues normalement ¦ Một số trang không đọc được: các trang khác vẫn được đọc bình thường ¦ Beberapa halaman tidak terbaca: yang lain dibaca seperti biasa
+Une page a résisté : les autres sont lues normalement ¦ Một trang không đọc được: các trang khác vẫn được đọc bình thường ¦ Satu halaman tidak terbaca: yang lain dibaca seperti biasa
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Các câu trả lời chỉ hiện trong Adobe Reader. Hãy mở tệp ở đó, in ra PDF, rồi đưa bản sao này. ¦ Jawabannya hanya terlihat di Adobe Reader. Buka di sana, cetak ke PDF, lalu berikan salinan itu.
+De qui parle surtout ce document ? ¦ Tài liệu này chủ yếu nói về ai? ¦ Dokumen ini terutama tentang siapa?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} không có văn bản, trắng hoặc toàn hình ảnh: {l} ¦ {n} tanpa teks, kosong atau berupa gambar: {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} không có văn bản, trắng hoặc chỉ có hình ảnh: {l} ¦ {n} tanpa teks, kosong atau berupa gambar: {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ PDF này có các tệp đính kèm, ứng dụng không đọc chúng: {l} ¦ Ada file yang dilampirkan pada PDF ini, aplikasi tidak membacanya: {l}
+fichiers de données ¦ tệp dữ liệu ¦ file data
+protégé par un mot de passe : il te sera demandé ¦ được bảo vệ bằng mật khẩu: ứng dụng sẽ hỏi bạn mật khẩu ¦ dilindungi kata sandi: kamu akan diminta memasukkannya
+photos déjà là ¦ ảnh đã có sẵn ¦ foto yang sudah ada
+la page {n} de ce PDF ne peut pas être dessinée ¦ không hiển thị được trang {n} của PDF này ¦ halaman {n} dari PDF ini tidak bisa ditampilkan
+N’est plus dans la version {v} du document. ¦ Không còn trong phiên bản {v} của tài liệu. ¦ Sudah tidak ada di versi {v} dokumen ini.
+N’est plus dans la nouvelle version du document. ¦ Không còn trong phiên bản mới của tài liệu. ¦ Sudah tidak ada di versi baru dokumen ini.
+Source ajoutée : ¦ Nguồn đã thêm: ¦ Sumber ditambahkan:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Cuộc tìm hiểu này đã có quá nhiều khung: hãy bỏ bớt một khung, hoặc chọn cuộc tìm hiểu khác. ¦ Penelusuran ini sudah punya terlalu banyak blok: hapus satu, atau pilih penelusuran lain.
+Cette frise est pleine : choisis une autre enquête. ¦ Dòng thời gian này đã đầy: hãy chọn cuộc tìm hiểu khác. ¦ Garis waktu ini penuh: pilih penelusuran lain.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Không giữ được cột mốc này trong dòng thời gian. ¦ Tonggak ini tidak bisa disimpan di garis waktu.
+Écris ce qui se passe. ¦ Hãy viết chuyện gì xảy ra. ¦ Tulis apa yang terjadi.
+Quand l’envoyer : {x} ¦ Khi nào gửi: {x} ¦ Kapan mengirimnya: {x}
+Ce ménage est vide. ¦ Hộ gia đình này trống. ¦ Rumah tangga ini kosong.
+Recensement de {an} ¦ Điều tra dân số năm {an} ¦ Sensus tahun {an}
+Nom à essayer ¦ Tên cần thử ¦ Nama untuk dicoba
+Pourquoi, où ¦ Vì sao, ở đâu ¦ Mengapa, di mana
+Ce tableau est plein : choisis une autre enquête. ¦ Bảng này đã đầy: hãy chọn cuộc tìm hiểu khác. ¦ Tabel ini penuh: pilih penelusuran lain.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Không giữ được các tên này trong cuộc tìm hiểu. ¦ Nama-nama ini tidak bisa disimpan di penelusuran.
+Ce tableau est vide. ¦ Bảng này trống. ¦ Tabel ini kosong.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Bảng này có quá nhiều cột cho một cuộc tìm hiểu (tối đa 30). ¦ Tabel ini punya terlalu banyak kolom untuk sebuah penelusuran (paling banyak 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Không giữ được bảng này trong cuộc tìm hiểu. ¦ Tabel ini tidak bisa disimpan di penelusuran.
+=façon de l’écrire ¦ cách viết ¦ ejaan
+=autre phrase ¦ câu khác ¦ kalimat lain
+=chose à faire ¦ việc cần làm ¦ hal yang perlu dilakukan
+=ligne changée ¦ dòng đã thay đổi ¦ baris berubah
+=ligne retirée ¦ dòng đã bỏ ¦ baris dihapus
+=profession ¦ nghề ¦ pekerjaan
+=info ¦ thông tin ¦ informasi
+=info prise ¦ thông tin đã lấy ¦ informasi diambil
+=info déjà prise ¦ thông tin đã lấy từ trước ¦ informasi sudah diambil
+=info gardée ¦ thông tin đã giữ ¦ informasi disimpan
+=personne rangée ¦ người đã xếp vào thư mục ¦ orang dimasukkan ke folder
+=phrase retrouvée ¦ câu đã tìm thấy ¦ kalimat ditemukan
+=phrase ¦ câu ¦ kalimat
+=partie ¦ phần ¦ bagian
+=recherche demandée ¦ yêu cầu tra cứu ¦ pencarian diminta
+=chapitre ¦ chương ¦ bab
+Exporter (GEDCOM, PDF…) ¦ Xuất (GEDCOM, PDF…) ¦ Ekspor (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Chưa có bản sao nào ngoài máy tính này: Cài đặt → Xuất (GEDCOM, PDF…). ¦ Belum ada salinan di luar komputer ini: Pengaturan → Ekspor (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Tại đây: Cài đặt → Xuất (GEDCOM, PDF…) → “Sao lưu đầy đủ”, được bảo vệ bằng mật khẩu; chép tệp .zip vào USB. ¦ Di sini: Pengaturan → Ekspor (GEDCOM, PDF…) → “Cadangan lengkap”, dilindungi kata sandi; salin .zip ke flashdisk.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ xưởng dàn trang (Danh sách → 📐 Sách gia đình, hoặc “Xuất (GEDCOM, PDF…)” → Sách gia đình) ¦ bengkel tata letak (Daftar → 📐 Buku keluarga, atau “Ekspor (GEDCOM, PDF…)” → Buku keluarga)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Hãy nhớ giữ một bản sao ngoài máy tính này (ổ cứng ngoài, USB, iCloud, Dropbox): Cài đặt → Xuất (GEDCOM, PDF…). ¦ 🛟 Ingat simpan salinan di luar komputer ini (diska eksternal, flashdisk, iCloud, Dropbox): Pengaturan → Ekspor (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Tên của bạn (ví dụ Camille) ¦ Nama depanmu (mis. Camille)

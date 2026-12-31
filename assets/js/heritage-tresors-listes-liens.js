@@ -72,8 +72,8 @@
     const moved = (k, v) => { if (kiosk()) return; const o = getJ(ICI); o.moved = {...(o.moved || {}), [k]: v}; setJ(ICI, o); };
 
     const CSS = `.h-tl-band{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);color:inherit;box-shadow:var(--shadow-small,3px 3px 0 #2a7de1);padding:4px 8px;margin:0 0 12px;border-radius:0;font-size:14px}
-.h-tl-band .h-tl-in{flex:1 1 auto;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-.h-tl-band button.h-tl-a{font:inherit;font-weight:700;background:none;border:0;padding:2px 0;color:var(--blue,#2a7de1);cursor:pointer;text-decoration:underline;white-space:nowrap}
+.h-tl-band .h-tl-in{flex:1 1 auto;min-width:0;line-height:1.6;overflow-wrap:anywhere}
+.h-tl-band button.h-tl-a{font:inherit;font-weight:700;background:none;border:0;padding:2px 0;color:var(--blue,#2a7de1);cursor:pointer;text-decoration:underline;text-align:left}
 .h-tl-band .h-tl-sep{opacity:.6;margin:0 6px}
 .h-tl-band .h-tl-fold{font:inherit;font-weight:800;border:2px solid var(--ink,#111);background:transparent;color:inherit;min-width:32px;min-height:28px;cursor:pointer;border-radius:0;flex:0 0 auto}
 .h-tl-band .h-tl-move{flex:0 0 auto;white-space:nowrap}
@@ -85,8 +85,7 @@
 .h-tl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:0 0 10px}
 .h-tl-two>div{border:2px solid var(--ink,#111);padding:8px;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .h-tl-two h4{margin:0 0 6px;white-space:normal}
-.h-tl-picks{display:flex;flex-wrap:wrap;gap:8px}
-@media (max-width:700px){.h-tl-band .h-tl-in{white-space:normal;overflow:visible;overflow-wrap:anywhere}.h-tl-band button.h-tl-a{white-space:normal;text-align:left}}`;
+.h-tl-picks{display:flex;flex-wrap:wrap;gap:8px}`;
     const css = () => { if (document.getElementById('h-tl-css')) return; const st = document.createElement('style'); st.id = 'h-tl-css'; st.textContent = CSS; document.head.appendChild(st); };
 
     /* ═════════ ouvrir une liste (les Données par leur moteur) ═════════ */

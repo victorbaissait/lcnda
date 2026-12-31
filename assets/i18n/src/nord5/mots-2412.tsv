@@ -517,3 +517,388 @@ Note reliée à personne dans le fichier ¦ Bilješka koja u datoteci nije povez
 À propos de son nom ¦ O imenu ¦ O imenu
 À propos de son numéro ¦ O broju ¦ O številki
 Personne racine ¦ Korijenska osoba ¦ Korenska oseba
+Achat, vente, bail ¦ Kupnja, prodaja, zakup ¦ Nakup, prodaja, zakup
+École, apprentissage ¦ Škola, naukovanje ¦ Šola, vajeništvo
+Distinction ¦ Odlikovanje ¦ Odlikovanje
+Construction, incendie ¦ Gradnja, požar ¦ Gradnja, požar
+Déjà lu, à relire ¦ Već pročitano, za ponovno čitanje ¦ Že prebrano, za ponovno branje
+À ne pas confondre ¦ Ne brkati ¦ Ne zamenjuj
+Ménages recensés ¦ Popisana kućanstva ¦ Popisana gospodinjstva
+Noms à essayer ¦ Imena koja treba isprobati ¦ Imena za preizkus
+Autres tableaux ¦ Ostale tablice ¦ Druge tabele
+complété ¦ dopunjeno ¦ dopolnjeno
+Ce fichier est vide à l’intérieur : le téléchargement n’est pas allé au bout. Télécharge-le de nouveau. ¦ Ova je datoteka iznutra prazna: preuzimanje nije dovršeno. Preuzmi je ponovno. ¦ Ta datoteka je znotraj prazna: prenos se ni končal. Prenesi jo znova.
+Ce fichier porte le nom d’un PDF, mais c’est une page web : le site a sans doute répondu autre chose que le document. Télécharge-le de nouveau. ¦ Ova datoteka ima naziv PDF-a, ali je zapravo web-stranica: umjesto dokumenta vjerojatno je stiglo nešto drugo. Preuzmi je ponovno. ¦ Ta datoteka ima ime PDF-ja, v resnici pa je spletna stran: namesto dokumenta je verjetno prišlo nekaj drugega. Prenesi jo znova.
+Ce fichier porte le nom d’un PDF, mais c’est une image. Passe par la transcription, puis reviens avec le texte. ¦ Ova datoteka ima naziv PDF-a, ali je zapravo slika. Najprije napravi prijepis, pa se vrati s tekstom. ¦ Ta datoteka ima ime PDF-ja, v resnici pa je slika. Najprej naredi prepis, nato se vrni z besedilom.
+Ce fichier porte le nom d’un PDF, mais c’est un Word, un LibreOffice ou un dossier compressé. Redonne-lui son vrai nom. ¦ Ova datoteka ima naziv PDF-a, ali je zapravo Word ili LibreOffice dokument, ili komprimirana mapa. Vrati joj pravi naziv. ¦ Ta datoteka ima ime PDF-ja, v resnici pa je dokument Word ali LibreOffice ali stisnjena mapa. Vrni ji pravo ime.
+Ce PDF est protégé par un mot de passe. Sans lui, l’app ne peut pas lire ce qu’il dit. ¦ Ovaj je PDF zaštićen lozinkom. Bez nje aplikacija ne može pročitati što u njemu piše. ¦ Ta PDF je zaščiten z geslom. Brez njega aplikacija ne more prebrati, kaj piše v njem.
+Ce PDF met trop de temps à s’ouvrir. Enregistre-le de nouveau depuis ton lecteur de PDF, puis redonne-le. ¦ Ovaj se PDF predugo otvara. Ponovno ga spremi iz svojeg čitača PDF-a, pa ga daj još jednom. ¦ Ta PDF se odpira predolgo. Znova ga shrani iz svojega bralnika PDF, nato ga daj še enkrat.
+Je n’arrive pas à ouvrir ce fichier. S’il est dans un nuage (iCloud, Drive…), ouvre-le une fois sur ton ordinateur, puis redonne-le. ¦ Ne mogu otvoriti ovu datoteku. Ako je u oblaku (iCloud, Drive…), otvori je jednom na svojem računalu, pa je daj još jednom. ¦ Te datoteke ne morem odpreti. Če je v oblaku (iCloud, Drive …), jo enkrat odpri na svojem računalniku, nato jo daj še enkrat.
+Ce fichier est trop gros pour être lu d’un seul coup ici. Coupe-le en plusieurs morceaux. ¦ Ova je datoteka prevelika da bi se ovdje pročitala odjednom. Razdijeli je na nekoliko dijelova. ¦ Ta datoteka je prevelika, da bi se tukaj prebrala naenkrat. Razdeli jo na več delov.
+UN DOCUMENT ¦ DOKUMENT ¦ DOKUMENT
+Ce PDF demande un mot de passe ¦ Ovaj PDF traži lozinku ¦ Ta PDF zahteva geslo
+Il ouvre le fichier ici, maintenant. L’app ne le garde pas : elle te le redemandera la prochaine fois. ¦ Lozinka otvara datoteku ovdje i sada. Aplikacija ne pamti lozinku: sljedeći put opet će te pitati za nju. ¦ Geslo odpre datoteko tukaj in zdaj. Aplikacija si ga ne zapomni: naslednjič te bo znova vprašala zanj.
+La page {n} résiste. Je lui laisse encore un peu de temps, puis je passe à la suite… ¦ Stranica {n} zapinje. Dajem joj još malo vremena, pa idem dalje… ¦ Stran {n} se zatika. Dam ji še malo časa, potem grem naprej …
+Une note sur sa fiche ¦ Bilješka na zapisu ¦ Opomba na zapisu
+Un repère d’histoire ¦ Povijesna prekretnica ¦ Zgodovinski mejnik
+Dans ta famille ¦ U tvojoj obitelji ¦ V tvoji družini
+Recensements, un ménage ¦ Popisi stanovništva, jedno kućanstvo ¦ Popisi prebivalstva, eno gospodinjstvo
+Une liste de noms à essayer ¦ Popis imena koja treba isprobati ¦ Seznam imen za preizkus
+Le tableau, tel quel ¦ Tablica, takva kakva jest ¦ Tabela, takšna, kot je
+Qui est qui ¦ Tko je tko ¦ Kdo je kdo
+Fouiller dans le document ¦ Pretraži dokument ¦ Išči po dokumentu
+En grand ¦ Veliki prikaz ¦ Velik prikaz
+Montrer ou cacher les chapitres ¦ Prikaži ili sakrij poglavlja ¦ Pokaži ali skrij poglavja
+Chapitre ¦ Poglavlje ¦ Poglavje
+Suite : qui est qui ¦ Dalje: tko je tko ¦ Naprej: kdo je kdo
+lu ailleurs dans le document : {p}. À vérifier. ¦ pročitano drugdje u dokumentu: {p}. Treba provjeriti. ¦ prebrano drugje v dokumentu: {p}. Treba je preveriti.
+Raccourci clavier : {k} ¦ Tipkovnički prečac: {k} ¦ Bližnjica na tipkovnici: {k}
+La réponse ajoute quelque chose : lis-la avant de ranger. ¦ Odgovor nešto dodaje: pročitaj ga prije spremanja. ¦ Odgovor prinaša nekaj novega: preberi ga, preden ga razvrstiš.
+Cette réponse n’est ni « trouvé » ni « rien » : à toi de voir. ¦ Ovaj odgovor nije ni „pronađeno” ni „ništa”: ti odluči. ¦ Ta odgovor ni ne »najdeno« ne »nič«: odločitev je tvoja.
+Même date, autre lieu sur sa fiche : ¦ Isti datum, a na zapisu piše drugo mjesto: ¦ Isti datum, na zapisu pa piše drug kraj:
+Que faire de ce tableau ? ¦ Što učiniti s ovom tablicom? ¦ Kaj narediti s to tabelo?
+Garder comme c’était ¦ Zadrži kako je bilo ¦ Ohrani, kot je bilo
+Ranger les {n} repères d’histoire dans la frise de l’enquête ¦ Spremi povijesne prekretnice ({n}) na vremensku crtu istrage ¦ Uvrsti zgodovinske mejnike ({n}) na časovnico preiskave
+Cette page ne peut pas être dessinée ici : voici son texte. ¦ Ova se stranica ovdje ne može prikazati: evo njezina teksta. ¦ Te strani tukaj ni mogoče prikazati: tu je njeno besedilo.
+Cette page ne peut pas être dessinée ici, et son texte n’a pas pu être lu. ¦ Ova se stranica ovdje ne može prikazati, a njezin se tekst nije mogao pročitati. ¦ Te strani tukaj ni mogoče prikazati, njenega besedila pa ni bilo mogoče prebrati.
+Repères d’histoire ¦ Povijesne prekretnice ¦ Zgodovinski mejniki
+Tableaux gardés ¦ Sačuvane tablice ¦ Shranjene tabele
+Tous ces mots, dans la même phrase ou la même ligne ¦ Sve te riječi, u istoj rečenici ili istom retku ¦ Vse te besede, v istem stavku ali v isti vrstici
+Tous ces mots, dans le même paragraphe ¦ Sve te riječi, u istom odlomku ¦ Vse te besede, v istem odstavku
+les 80 premiers ¦ prvih 80 ¦ prvih 80
+Ces mots ne sont jamais ensemble dans le document. Un par un : ¦ Te riječi u dokumentu nikad nisu zajedno. Jedna po jedna: ¦ Te besede v dokumentu niso nikoli skupaj. Ena po ena:
+Aucun de ces mots n’est dans le document. ¦ Nijedne od tih riječi nema u dokumentu. ¦ Nobene od teh besed ni v dokumentu.
+Dans « Vérifier » : ⏎ ajoute, → passe, ← revient, Z annule. ¦ U „Provjeri”: ⏎ dodaje, → preskače, ← vraća natrag, Z poništava. ¦ V »Preveri«: ⏎ doda, → preskoči, ← gre nazaj, Z prekliče.
+« Tout sur… » : cases cochées au départ ¦ „Sve o…”: polja označena u početku ¦ »Vse o …«: polja, označena na začetku
+Ce que ton document donne pour sûr ¦ Ono što tvoj dokument navodi kao sigurno ¦ Kar tvoj dokument navaja kot zanesljivo
+Ce qui est sûr, et ce qui est « probable » ¦ Ono što je sigurno i ono što je „vjerojatno” ¦ Kar je zanesljivo in kar je »verjetno«
+« Établi », ou sans aucune réserve. Une hypothèse n’est jamais cochée d’avance. ¦ „Utvrđeno”, ili bez ikakve zadrške. Hipoteza nikad nije označena unaprijed. ¦ »Ugotovljeno« ali brez vsakega pridržka. Hipoteza ni nikoli označena vnaprej.
+Une phrase datée qui ne nomme personne ¦ Rečenica s datumom koja nikoga ne imenuje ¦ Stavek z datumom, ki ne imenuje nikogar
+Un repère d’histoire, dans l’enquête ¦ Povijesna prekretnica, u istrazi ¦ Zgodovinski mejnik, v preiskavi
+Un repère va dans la frise de l’enquête, sur aucune fiche. ¦ Prekretnica ide na vremensku crtu istrage, a ne na zapis. ¦ Mejnik gre na časovnico preiskave, ne na zapis.
+Toi, les auteurs, les rois et les reines ¦ Ti, autori, kraljevi i kraljice ¦ Ti, avtorji, kralji in kraljice
+Mis à part, avec un bouton pour les revoir ¦ Izdvojeni, s gumbom za ponovni prikaz ¦ Izločeni, z gumbom za ponovni ogled
+Proposés comme les autres ¦ Predloženi kao i ostali ¦ Predlagani tako kot drugi
+Tu les retrouves dans « Qui est qui ». ¦ Naći ćeš ih u „Tko je tko”. ¦ Najdeš jih v »Kdo je kdo«.
+Non, nouvelle fiche ¦ Ne, novi zapis ¦ Ne, nov zapis
+Autre réponse ¦ Drugi odgovor ¦ Drug odgovor
+En fait, c’est {n} ¦ Zapravo, to je {n} ¦ V resnici je to {n}
+Garder le lieu de ma fiche, et noter « {d} » en détail ¦ Zadrži mjesto s mojeg zapisa, a „{d}” zabilježi kao pojedinost ¦ Ohrani kraj z mojega zapisa in zabeleži »{d}« kot podrobnost
+À ne pas confondre : {n} ¦ Ne brkati: {n} ¦ Ne zamenjuj: {n}
+Un repère d’histoire va dans la frise d’une enquête : choisis-la d’abord. ¦ Povijesna prekretnica ide na vremensku crtu neke istrage: najprije odaberi istragu. ¦ Zgodovinski mejnik gre na časovnico preiskave: najprej izberi preiskavo.
+Les noms à essayer vont dans une enquête : choisis-la d’abord. ¦ Imena koja treba isprobati idu u istragu: najprije je odaberi. ¦ Imena za preizkus gredo v preiskavo: najprej jo izberi.
+Un tableau gardé tel quel va dans une enquête : choisis-la d’abord. ¦ Tablica sačuvana takva kakva jest ide u istragu: najprije odaberi istragu. ¦ Tabela, shranjena takšna, kot je, gre v preiskavo: najprej izberi preiskavo.
+Qui y est nommé ¦ Tko je ovdje imenovan ¦ Kdo je tu imenovan
+Frère ou sœur de {n} ¦ Brat ili sestra osobe {n} ¦ Brat ali sestra osebe {n}
+LES GENS CITÉS ¦ SPOMENUTE OSOBE ¦ OMENJENI LJUDJE
+Le début : par où commencer ¦ Početak: odakle krenuti ¦ Začetek: kje začeti
+Voir l’enquête ¦ Pogledaj istragu ¦ Poglej preiskavo
+Plusieurs personnes de ce document portent ce nom : dis laquelle. ¦ Više osoba u ovom dokumentu nosi to ime: reci koja je prava. ¦ Več oseb v tem dokumentu nosi to ime: povej, katera je prava.
+Cette phrase ne le nomme pas. Le titre au-dessus dit « {t} ». ¦ Ova rečenica ne navodi ime te osobe. U naslovu iznad piše „{t}”. ¦ Ta stavek ne navaja imena te osebe. V naslovu nad njim piše »{t}«.
+Personne de ta famille n’est nommé dans cette phrase. ¦ U ovoj rečenici nije imenovan nitko iz tvoje obitelji. ¦ V tem stavku ni imenovan nihče iz tvoje družine.
+Cette phrase ne dit pas clairement de qui il s’agit. ¦ Iz ove rečenice nije jasno o kome je riječ. ¦ Iz tega stavka ni jasno, za koga gre.
+Personne de ma famille ¦ Nitko iz moje obitelji ¦ Nihče iz moje družine
+dans l’enquête, comme document ¦ u istrazi, kao dokument ¦ v preiskavi, kot dokument
+dans la frise de l’enquête, sur aucune fiche ¦ na vremenskoj crti istrage, ni na jednom zapisu ¦ na časovnici preiskave, na nobenem zapisu
+sur sa fiche ¦ na zapisu ¦ na zapisu te osebe
+De qui parle-t-elle ? ¦ O kome govori? ¦ O kom govori?
+sur une autre fiche ¦ na drugom zapisu ¦ na drugem zapisu
+Même réponse pour les autres lignes de ce tableau : {n} ¦ Isti odgovor za ostale retke ove tablice: {n} ¦ Isti odgovor za druge vrstice te tabele: {n}
+Même réponse pour les autres phrases de cette partie : {n} ¦ Isti odgovor za ostale rečenice ovog dijela: {n} ¦ Isti odgovor za druge stavke tega dela: {n}
+À ne pas confondre. ¦ Ne brkati. ¦ Ne zamenjuj.
+Le document dit que « {a} » n’est pas {b}. ¦ Dokument kaže da „{a}” nije {b}. ¦ Dokument pravi, da »{a}« ni {b}.
+Le document signale un homonyme : « {a} ». ¦ Dokument upozorava na istoimenika: „{a}”. ¦ Dokument opozarja na soimenjaka: »{a}«.
+C’est écrit ici : {p}. ¦ Piše ovdje: {p}. ¦ Zapisano je tukaj: {p}.
+{t} : à cocher un par un ¦ {t}: označi jedno po jedno ¦ {t}: označi posamično
+{t}, ligne {n} ¦ {t}, redak {n} ¦ {t}, vrstica {n}
+déjà sur sa fiche : seule la source est ajoutée ¦ već na zapisu: dodaje se samo izvor ¦ že na zapisu: doda se samo vir
+Ranger comme repère ¦ Spremi kao prekretnicu ¦ Shrani kot mejnik
+Ajouter ce qui est coché ¦ Dodaj označeno ¦ Dodaj označeno
+C’est juste, chez {n} ¦ Točno je, na zapis osobe {n} ¦ Prav, na zapis osebe {n}
+Qui y est nommé : ¦ Tko je ovdje imenovan: ¦ Kdo je tu imenovan:
+On en parle aussi : ¦ Spominju se i: ¦ Omenjeni so tudi:
+Même réponse gardée pour les autres lignes : {n} ¦ Isti odgovor zadržan za ostale retke: {n} ¦ Isti odgovor ohranjen za druge vrstice: {n}
+Rangés dans la frise de l’enquête : {n} ¦ Spremljeno na vremensku crtu istrage: {n} ¦ Uvrščeno na časovnico preiskave: {n}
+« {n} » : dis si c’est une fiche que tu as déjà. ¦ „{n}”: reci je li to zapis koji već imaš. ¦ »{n}«: povej, ali je to zapis, ki ga že imaš.
+Dis d’abord de qui parle cette phrase. ¦ Najprije reci o kome govori ova rečenica. ¦ Najprej povej, o kom govori ta stavek.
+Seulement ce qui est nouveau ou complété depuis la version {v}. ¦ Samo ono što je novo ili dopunjeno od verzije {v}. ¦ Samo to, kar je novo ali dopolnjeno od različice {v}.
+nouveau, version {v} ¦ novo, verzija {v} ¦ novo, različica {v}
+complété, version {v} ¦ dopunjeno, verzija {v} ¦ dopolnjeno, različica {v}
+Ensuite : {t} ¦ Zatim: {t} ¦ Nato: {t}
+Revenir à ce qui reste à voir ¦ Vrati se na ono što još treba pogledati ¦ Nazaj na to, kar je še treba pogledati
+« {t} » : tout est vu. ¦ „{t}”: sve je pregledano. ¦ »{t}«: vse je pregledano.
+Cette liste est vue. ¦ Ovaj je popis pregledan. ¦ Ta seznam je pregledan.
+Passées, encore à voir : {n}. ¦ Preskočeno, još treba pogledati: {n}. ¦ Preskočeno, še nepregledano: {n}.
+Chapitre suivant : {t} ¦ Sljedeće poglavlje: {t} ¦ Naslednje poglavje: {t}
+Revoir celles que tu as passées ¦ Ponovno pogledaj preskočeno ¦ Znova poglej preskočeno
+L’essentiel : {n} à vérifier ¦ Najvažnije: {n} za provjeru ¦ Najpomembnejše: {n} za preverjanje
+les faits, la chronologie et les actes ¦ činjenice, kronologija i akti ¦ dejstva, kronologija in matični vpisi
+les chapitres les plus riches ¦ najbogatija poglavlja ¦ najbogatejša poglavja
+Les annexes : {n} à vérifier ¦ Prilozi: {n} za provjeru ¦ Priloge: {n} za preverjanje
+surtout des listes, à ouvrir d’un bloc dans « Tout un registre » ¦ uglavnom popisi, otvaraju se odjednom u „Cijeli registar” ¦ predvsem seznami, ki se odprejo naenkrat v »Ves register«
+Tout le document : {n} à vérifier ¦ Cijeli dokument: {n} za provjeru ¦ Ves dokument: {n} za preverjanje
+dans son ordre ¦ njegovim redoslijedom ¦ v njegovem vrstnem redu
+L’essentiel d’abord ¦ Najprije najvažnije ¦ Najprej najpomembnejše
+Les annexes ¦ Prilozi ¦ Priloge
+Le nombre à droite est ce qui reste à voir dans chaque chapitre. ¦ Broj desno pokazuje koliko u svakom poglavlju još treba pogledati. ¦ Številka na desni pove, koliko je v vsakem poglavju še treba pogledati.
+Tu peux aussi ouvrir un chapitre directement. ¦ Poglavlje možeš otvoriti i izravno. ¦ Poglavje lahko odpreš tudi neposredno.
+Comment l’app lit ce document ¦ Kako aplikacija čita ovaj dokument ¦ Kako aplikacija bere ta dokument
+Lire les titres ¦ Čitanje naslova ¦ Branje naslovov
+Dans le sommaire du PDF ¦ Iz tablice sadržaja PDF-a ¦ Iz kazala PDF-ja
+À la taille des lettres ¦ Po veličini slova ¦ Po velikosti črk
+Le sommaire est plus sûr. S’il manque, l’app regarde la taille des lettres. ¦ Tablica sadržaja je pouzdanija. Ako je nema, aplikacija gleda veličinu slova. ¦ Kazalo je zanesljivejše. Če ga ni, aplikacija gleda velikost črk.
+Pages en deux colonnes ¦ Stranice u dva stupca ¦ Strani v dveh stolpcih
+À côté de la page, « ▥ » le change pour cette page seulement. ¦ S „▥” pokraj stranice to mijenjaš samo za tu stranicu. ¦ Z »▥« ob strani to spremeniš samo za to stran.
+Seulement ce qui est nouveau ou complété depuis la version {v} ¦ Samo ono što je novo ili dopunjeno od verzije {v} ¦ Samo to, kar je novo ali dopolnjeno od različice {v}
+Va droit au nouveau ; le reste attend, rien n’est perdu. ¦ Ide ravno na novo; ostalo čeka, ništa nije izgubljeno. ¦ Gre naravnost k novemu; ostalo počaka, nič se ne izgubi.
+Ordre de la liste ¦ Redoslijed popisa ¦ Vrstni red seznama
+Comme dans le document ¦ Kao u dokumentu ¦ Kot v dokumentu
+Sorte par sorte ¦ Po vrstama ¦ Po vrstah
+Dans l’ordre du document, la page reste la même d’une ligne à l’autre. ¦ Kad je redoslijed kao u dokumentu, stranica ostaje ista iz retka u redak. ¦ V vrstnem redu dokumenta stran ostane ista od vrstice do vrstice.
+Chapitres à laisser de côté ¦ Poglavlja koja treba ostaviti po strani ¦ Poglavja, ki jih izpustiš
+Je relis le document… ¦ Ponovno čitam dokument… ¦ Znova berem dokument …
+Cette page est lue en {n} colonnes. Clique pour changer. ¦ Broj stupaca u kojima se čita ova stranica: {n}. Klikni za promjenu. ¦ Ta stran se bere v {n} stolpcih. Klikni za spremembo.
+Cette page est lue d’un bloc. Clique pour changer. ¦ Ova se stranica čita kao jedna cjelina. Klikni za promjenu. ¦ Ta stran se bere kot ena celota. Klikni za spremembo.
+Une seule colonne ¦ Samo jedan stupac ¦ En sam stolpec
+Quatre colonnes ¦ Četiri stupca ¦ Štirje stolpci
+Page relue : {n} ¦ Ponovno pročitana stranica: {n} ¦ Znova prebrana stran: {n}
+Enfant de {n} ¦ Dijete osobe {n} ¦ Otrok osebe {n}
+Père ou mère de {n} ¦ Otac ili majka osobe {n} ¦ Oče ali mati osebe {n}
+Époux ou épouse de {n} ¦ Suprug ili supruga osobe {n} ¦ Mož ali žena osebe {n}
+Son lien ¦ Obiteljska veza ¦ Družinska vez
+Trouvée sur la fiche de {n}, au même prénom : vérifie que c’est bien elle. ¦ Pronađeno na zapisu osobe {n}, s istim imenom: provjeri je li to doista ta osoba. ¦ Najdeno na zapisu osebe {n}, z istim imenom: preveri, ali je to res ta oseba.
+Pas écrit à cet endroit du document : c’est celui de sa famille, à vérifier. ¦ Ne piše na tom mjestu u dokumentu: to je prezime obitelji, treba ga provjeriti. ¦ Ni zapisano na tem mestu v dokumentu: to je priimek družine, treba ga je preveriti.
+Pas écrit à cet endroit du document. ¦ Ne piše na tom mjestu u dokumentu. ¦ Ni zapisano na tem mestu v dokumentu.
+Est-ce l’une de ces fiches ? ¦ Je li to jedan od ovih zapisa? ¦ Je to eden od teh zapisov?
+Juste noter son nom ¦ Samo zabilježi ime ¦ Samo zabeleži ime
+Le nom de famille n’est pas écrit ici : vérifie-le. ¦ Prezime ovdje ne piše: provjeri ga. ¦ Priimek tukaj ni zapisan: preveri ga.
+Le nom de famille n’est pas écrit ici : ajoute-le si tu le connais. ¦ Prezime ovdje ne piše: dodaj ga ako ga znaš. ¦ Priimek tukaj ni zapisan: dodaj ga, če ga poznaš.
+Ce que le document en dit ¦ Što dokument kaže o toj osobi ¦ Kaj dokument pravi o tej osebi
+Les 📝 vont dans la note de son dossier, le reste sur sa fiche. ¦ Ono s 📝 ide u bilješku u mapi te osobe, a ostalo na njezin zapis. ¦ Kar ima 📝, gre v opombo v mapi te osebe, ostalo pa na njen zapis.
+Sa fiche existe déjà : regarde la carte, puis ajoute. ¦ Zapis te osobe već postoji: pogledaj karticu, pa dodaj. ¦ Zapis te osebe že obstaja: poglej kartico, nato dodaj.
+Qui y vit : dis qui a déjà sa fiche ¦ Tko ondje živi: reci tko već ima svoj zapis ¦ Kdo tam živi: povej, kdo že ima svoj zapis
+Choisis la fiche d’au moins une personne : le ménage se range sur elle. ¦ Odaberi zapis barem jedne osobe: kućanstvo se sprema na njega. ¦ Izberi zapis vsaj ene osebe: gospodinjstvo se shrani nanj.
+Une fiche porte déjà ce nom : choisis-la si c’est la même personne. ¦ Već postoji zapis s tim imenom: odaberi ga ako je to ista osoba. ¦ Zapis s tem imenom že obstaja: izberi ga, če je to ista oseba.
+Dis d’abord qui, dans ce ménage, a déjà sa fiche. ¦ Najprije reci tko u tom kućanstvu već ima svoj zapis. ¦ Najprej povej, kdo v tem gospodinjstvu že ima svoj zapis.
+Les noms à garder ¦ Imena koja treba sačuvati ¦ Imena, ki jih ohraniš
+Ils forment un tableau dans l’enquête : tu y coches ceux que tu as essayés. ¦ Čine tablicu u istrazi: ondje označavaš ona koja su već isprobana. ¦ V preiskavi tvorijo tabelo: tam označiš tista, ki so že preizkušena.
+Coche au moins un nom. ¦ Označi barem jedno ime. ¦ Označi vsaj eno ime.
+Cette case est déjà cochée dans le document. ¦ Ovo je polje već označeno u dokumentu. ¦ To polje je v dokumentu že označeno.
+Réunir les passages de la même cote ¦ Spoji odlomke s istom signaturom ¦ Združi odlomke z isto signaturo
+La même cote, ailleurs dans le document : ¦ Ista signatura, drugdje u dokumentu: ¦ Ista signatura, drugje v dokumentu:
+Une seule ligne pour toutes : elles partent ensemble. ¦ Samo jedan redak za sve: idu zajedno. ¦ Ena sama vrstica za vse: gredo skupaj.
+Séparées : chaque passage a sa carte. ¦ Razdvojene: svaki odlomak ima svoju karticu. ¦ Ločene: vsak odlomek ima svojo kartico.
+Réunies : une seule carte pour cette cote. ¦ Spojene: samo jedna kartica za tu signaturu. ¦ Združene: ena sama kartica za to signaturo.
+Tout mettre dans une enquête ({n}) ¦ Stavi sve u istragu ({n}) ¦ Daj vse v preiskavo ({n})
+Dans l’enquête ({n}) ¦ U istrazi ({n}) ¦ V preiskavi ({n})
+dans l’ordre du document ¦ redoslijedom iz dokumenta ¦ v vrstnem redu dokumenta
+{n} faites sur {t} ¦ {n} od {t} riješeno ¦ {n} od {t} opravljeno
+Chaque ligne y va avec sa page. ↶ reprend tout. ¦ Svaki redak ide onamo sa svojom stranicom. ↶ sve vraća natrag. ¦ Vsaka vrstica gre tja s svojo stranjo. ↶ vse vrne nazaj.
+Dans l’enquête : {n} ¦ U istrazi: {n} ¦ V preiskavi: {n}
+{n} sous ses titres ¦ {n} pod naslovima ¦ {n} pod naslovi
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. Regarde les autres. ¦ Dokument navodi koliko koji popis ima redaka: točno se podudara {n} od {t}. Pogledaj ostale. ¦ Dokument navaja, koliko vrstic ima vsak seznam: natančno se jih ujema {n} od {t}. Poglej ostale.
+Le document annonce combien elles ont de lignes : {n} sur {t} tombent juste. ¦ Dokument navodi koliko koji popis ima redaka: točno se podudara {n} od {t}. ¦ Dokument navaja, koliko vrstic ima vsak seznam: natančno se jih ujema {n} od {t}.
+annoncé : {n} ¦ navedeno: {n} ¦ navedeno: {n}
+Garder les {n} tableaux tels quels dans l’enquête ¦ Sačuvaj tablice ({n}) takve kakve jesu u istrazi ¦ Shrani tabele ({n}) takšne, kot so, v preiskavo
+Tableaux gardés dans l’enquête : {n} ¦ Tablice sačuvane u istrazi: {n} ¦ Tabele, shranjene v preiskavi: {n}
+Aussi écrit dans ce document ¦ U ovom dokumentu zapisano i kao ¦ V tem dokumentu zapisano tudi kot
+Gardé sur sa fiche, avec ses autres façons d’écrire son nom. ¦ Sačuvano na zapisu, uz ostale načine pisanja imena. ¦ Shranjeno na zapisu, skupaj z drugimi načini pisanja imena.
+Où va {n} ¦ Kamo ide {n} ¦ Kam gre {n}
+Dossier « {n} » ¦ Mapa „{n}” ¦ Mapa »{n}«
+Une fiche qui existe déjà… ¦ Zapis koji već postoji… ¦ Zapis, ki že obstaja …
+Ne pas garder ¦ Ne zadržavaj ¦ Ne ohrani
+Détacher ce nom ¦ Odvoji ovo ime ¦ Loči to ime
+Remettre ce nom ¦ Vrati ovo ime ¦ Vrni to ime
+C’est aussi lui ou elle : réunir ¦ I to je ista osoba: spoji ¦ Tudi to je ista oseba: združi
+Époux ou épouse ¦ Suprug ili supruga ¦ Mož ali žena
+Sa fiche porte le même nom. ¦ Zapis nosi isto ime. ¦ Zapis nosi isto ime.
+Sa fiche, au même prénom : vérifie que c’est bien elle. ¦ Zapis s istim imenom: provjeri je li to doista ta osoba. ¦ Zapis z istim imenom: preveri, ali je to res ta oseba.
+Pas encore dans ta base. ¦ Još nije u tvojoj bazi. ¦ Še ni v tvoji bazi.
+Ton document écrit : « {t} » ¦ U tvojem dokumentu piše: „{t}” ¦ V tvojem dokumentu piše: »{t}«
+Écrit dans ton document : ¦ Piše u tvojem dokumentu: ¦ Zapisano v tvojem dokumentu:
+Ton document en parle au même endroit : « {t} » ¦ Tvoj dokument tu osobu spominje na istom mjestu: „{t}” ¦ Tvoj dokument to osebo omenja na istem mestu: »{t}«
+Ton document ne dit pas si c’est la même personne. ¦ Tvoj dokument ne kaže je li to ista osoba. ¦ Tvoj dokument ne pove, ali je to ista oseba.
+Tu as dit que c’est {n}. ¦ Prema tvojem odgovoru to je {n}. ¦ Po tvojem odgovoru je to {n}.
+Ton document dit que c’est quelqu’un d’autre. ¦ Tvoj dokument kaže da je to netko drugi. ¦ Tvoj dokument pravi, da je to nekdo drug.
+Attention, un homonyme : « {t} » ¦ Pazi, istoimenik: „{t}” ¦ Pozor, soimenjak: »{t}«
+Ce n’est pas {n} ¦ To nije {n} ¦ To ni {n}
+C’est la même personne ¦ To je ista osoba ¦ To je ista oseba
+Je ne sais pas encore ¦ Još ne znam ¦ Še ne vem
+La même personne ¦ Ista osoba ¦ Ista oseba
+Deux personnes différentes ¦ Dvije različite osobe ¦ Dve različni osebi
+l’auteur du document ¦ autor dokumenta ¦ avtor dokumenta
+roi ou reine ¦ kralj ili kraljica ¦ kralj ali kraljica
+auteur d’un livre ¦ autor knjige ¦ avtor knjige
+mis à part par toi ¦ izdvojeno tvojom odlukom ¦ izločeno po tvoji izbiri
+Aucun nom. ¦ Nema imena. ¦ Ni imen.
+des auteurs ¦ autori ¦ avtorji
+des rois et des reines ¦ kraljevi i kraljice ¦ kralji in kraljice
+Relie d’abord {n} à sa fiche : l’app retrouvera sa famille toute seule. ¦ Najprije poveži osobu {n} s njezinim zapisom: aplikacija će sama pronaći njezinu obitelj. ¦ Najprej poveži osebo {n} z njenim zapisom: aplikacija bo sama našla njeno družino.
+Dis une fois qui est qui : l’app s’en souvient pour tout le document. Un nom en pointillé ressemble à la personne : clique-le si c’est bien elle. ¦ Jednom reci tko je tko: aplikacija to pamti za cijeli dokument. Ime u točkastom okviru nalik je toj osobi: klikni ga ako je to doista ona. ¦ Enkrat povej, kdo je kdo: aplikacija si to zapomni za ves dokument. Ime s pikčasto obrobo je podobno tej osebi: klikni ga, če je to res ona.
+La famille de {n} ¦ Obitelj osobe {n} ¦ Družina osebe {n}
+reliée à tes fiches ¦ povezana s tvojim zapisima ¦ povezana s tvojimi zapisi
+Une seule personne, plusieurs façons d’écrire son nom ¦ Jedna osoba, više načina pisanja imena ¦ Ena sama oseba, več načinov pisanja imena
+c’est ton document qui le dit ¦ tako kaže tvoj dokument ¦ tako pravi tvoj dokument
+Se ressemblent : à toi de dire ¦ Slična imena: ti odluči ¦ Podobna imena: odločitev je tvoja
+l’app ne les réunit pas seule ¦ aplikacija ih ne spaja sama ¦ aplikacija jih ne združi sama
+jamais proposé sur la fiche de {n} ¦ nikad se ne predlaže na zapisu osobe {n} ¦ nikoli predlagano na zapisu osebe {n}
+Mis à part : {n} ¦ Izdvojeno: {n} ¦ Izločeno: {n}
+Le remettre avec les autres ¦ Vrati među ostale ¦ Vrni med druge
+Le mettre à part ¦ Izdvoji ¦ Izloči
+Ils ne te sont pas proposés. Un clic en remet un avec les autres. ¦ Oni ti se ne predlažu. Jedan klik vraća ime među ostale. ¦ Aplikacija ti teh ne predlaga. En klik vrne ime med druge.
+Les autres personnes citées : {n} ¦ Ostale spomenute osobe: {n} ¦ Drugi omenjeni ljudje: {n}
+C’est bon, je vérifie ¦ U redu, provjeravam ¦ V redu, preverjam
+Passer cette étape ¦ Preskoči ovaj korak ¦ Preskoči ta korak
+Tu peux revenir changer un nom à tout moment. ¦ U svakom se trenutku možeš vratiti i promijeniti ime. ¦ Kadar koli se lahko vrneš in spremeniš ime.
+QUI EST QUI ¦ TKO JE TKO ¦ KDO JE KDO
+Réunir « {n} » avec un autre nom ¦ Spoji „{n}” s drugim imenom ¦ Združi »{n}« z drugim imenom
+Choisis le nom, dans ce document, qui est la même personne. ¦ Odaberi ime iz ovog dokumenta koje označava istu osobu. ¦ V tem dokumentu izberi ime, ki označuje isto osebo.
+Réunis : {a} et {b} ¦ Spojeno: {a} i {b} ¦ Združeno: {a} in {b}
+Tout sur {n} ¦ Sve o osobi {n} ¦ Vse o osebi {n}
+Réunir avec un autre nom… ¦ Spoji s drugim imenom… ¦ Združi z drugim imenom …
+L’appeler « {n} » ¦ Koristi ime „{n}” ¦ Uporabi ime »{n}«
+Voir dans le document ¦ Pogledaj u dokumentu ¦ Poglej v dokumentu
+Plusieurs façons d’écrire leur nom ¦ Više načina pisanja imena ¦ Več načinov pisanja imena
+Les autres personnes citées ¦ Ostale spomenute osobe ¦ Drugi omenjeni ljudje
+Tout sur quelqu’un… ¦ Sve o nekome… ¦ Vse o nekom …
+Pareil : la source ¦ Isto: dodaje izvor ¦ Enako: doda vir
+Complète : le détail ¦ Dopunjuje: pojedinost ¦ Dopolni: podrobnost
+Même date, autre lieu ¦ Isti datum, drugo mjesto ¦ Isti datum, drug kraj
+Complète : {l} ¦ Dopunjuje: {l} ¦ Dopolni: {l}
+Hypothèse de l’enquête ¦ Hipoteza istrage ¦ Hipoteza preiskave
+Question de l’enquête ¦ Pitanje istrage ¦ Vprašanje preiskave
+Ajoute {n} ¦ Dodaje: {n} ¦ Doda: {n}
+Sans celles de l’homonyme ¦ Bez onoga što pripada istoimeniku ¦ Brez tega, kar pripada soimenjaku
+Façons d’écrire son nom ¦ Načini pisanja imena ¦ Načini pisanja imena
+{n}, de « {a} » à « {b} » ¦ {n}, od „{a}” do „{b}” ¦ {n}, od »{a}« do »{b}«
+Dis d’abord où va cette personne ¦ Najprije reci kamo ide ova osoba ¦ Najprej povej, kam gre ta oseba
+Note de son dossier ¦ Bilješka u mapi ¦ Opomba v mapi
+Ouvrir sa carte ¦ Otvori karticu ¦ Odpri kartico
+Dans ton document ¦ U tvojem dokumentu ¦ V tvojem dokumentu
+Page et preuve ¦ Stranica i dokaz ¦ Stran in dokaz
+Ce que l’app ferait ¦ Što bi aplikacija učinila ¦ Kaj bi naredila aplikacija
+À lire avant d’ajouter ¦ Pročitaj prije dodavanja ¦ Preberi pred dodajanjem
+Déjà ajouté ¦ Već dodano ¦ Že dodano
+Relie d’abord {n} à sa fiche : tu verras ce qu’elle dit déjà. ¦ Najprije poveži osobu {n} s njezinim zapisom: vidjet ćeš što na njemu već piše. ¦ Najprej poveži osebo {n} z njenim zapisom: nato vidiš, kaj na njem že piše.
+Clique une page pour lire la phrase. Coche ce que tu gardes, et ajoute tout d’un coup. ¦ Klikni stranicu da pročitaš rečenicu. Označi što zadržavaš i dodaj sve odjednom. ¦ Klikni stran, da prebereš stavek. Označi, kar ohraniš, in dodaj vse naenkrat.
+Ses enfants ({n}) ¦ Djeca ({n}) ¦ Otroci ({n})
+Tout cocher ou décocher ¦ Označi ili odznači sve ¦ Označi ali odznači vse
+Rien à ajouter ici. ¦ Ovdje se nema što dodati. ¦ Tukaj ni česa dodati.
+Déjà pareil sur sa fiche, caché : {n}. ¦ Već isto na zapisu, skriveno: {n}. ¦ Že enako na zapisu, skrito: {n}.
+Je lis sa fiche… ¦ Čitam zapis… ¦ Berem zapis …
+✓ Ajouter les {n} lignes cochées ¦ ✓ Dodaj označene retke: {n} ¦ ✓ Dodaj označene vrstice: {n}
+✓ Ajouter la ligne cochée ¦ ✓ Dodaj označeni redak ¦ ✓ Dodaj označeno vrstico
+Rien n’est coché ¦ Ništa nije označeno ¦ Nič ni označeno
+Vérifier le reste, passage par passage ¦ Provjeri ostalo, odlomak po odlomak ¦ Preveri ostalo, odlomek za odlomkom
+Dans {n}, ton document ne dit pas de qui il parle : tu les retrouves dans « Vérifier ». ¦ {n}: tvoj dokument ne kaže o kome je riječ. Naći ćeš ih u „Provjeri”. ¦ {n}: tvoj dokument ne pove, za koga gre. Najdeš jih v »Preveri«.
+Cases cochées au départ ¦ Polja označena u početku ¦ Polja, označena na začetku
+Ce qui est déjà pareil ¦ Ono što je već isto ¦ Kar je že enako
+Montré, en gris ¦ Prikazano, sivom bojom ¦ Prikazano, v sivi barvi
+Par sujet, dans l’ordre d’une vie ¦ Po temama, redoslijedom života ¦ Po temah, v vrstnem redu življenja
+Dans l’ordre des pages ¦ Redoslijedom stranica ¦ V vrstnem redu strani
+{n} lignes ajoutées, avec leur page. ¦ Dodano redaka: {n}, svaki sa svojom stranicom. ¦ Dodane vrstice: {n}, vsaka s svojo stranjo.
+Une ligne ajoutée, avec sa page. ¦ Dodan jedan redak, sa svojom stranicom. ¦ Dodana ena vrstica, s svojo stranjo.
+Revenir au tableau « Tout sur… » ¦ Natrag na tablicu „Sve o…” ¦ Nazaj na tabelo »Vse o …«
+À revoir : le document a changé ¦ Ponovno pogledaj: dokument se promijenio ¦ Znova poglej: dokument se je spremenil
+dans des passages étiquetés ¦ u odlomcima s oznakom ¦ v odlomkih z oznako
+dans le reste des chapitres ¦ u ostalim poglavljima ¦ v ostalih poglavjih
+dans les annexes ¦ u prilozima ¦ v prilogah
+Personnes nouvelles ¦ Nove osobe ¦ Nove osebe
+Depuis la version {v} : ¦ Od verzije {v}: ¦ Od različice {v}:
+Depuis la version d’avant : ¦ Od prethodne verzije: ¦ Od prejšnje različice:
+Dans la version {v} : ¦ U verziji {v}: ¦ V različici {v}:
+Dans la version d’avant : ¦ U prethodnoj verziji: ¦ V prejšnji različici:
+Version {v} ¦ Verzija {v} ¦ Različica {v}
+Ancienne version ¦ Stara verzija ¦ Stara različica
+Tu les avais pris, et le document a changé. Rien ne bouge sans toi : mets à jour, ou garde ce que tu avais. ¦ To je već uzeto, a dokument se promijenio. Ništa se ne mijenja bez tebe: ažuriraj ili zadrži ono što imaš. ¦ To je že vzeto, dokument pa se je spremenil. Brez tebe se nič ne spremeni: posodobi ali ohrani, kar imaš.
+Ton document écrit lui-même « nouveau » ou « complété » à côté de ces titres : {l}. C’est ce que l’app montre en premier. ¦ Tvoj dokument sam piše „novo” ili „dopunjeno” uz ove naslove: {l}. To aplikacija prikazuje najprije. ¦ Tvoj dokument sam piše »novo« ali »dopolnjeno« ob teh naslovih: {l}. To aplikacija pokaže najprej.
+Ce que la version d’avant ne disait pas. ¦ Ono čega u prethodnoj verziji nije bilo. ¦ Česar v prejšnji različici še ni bilo.
+Nouveau aussi, mais sans étiquette : à lire ensuite, chapitre par chapitre. ¦ I to je novo, ali bez oznake: čitaj poslije, poglavlje po poglavlje. ¦ Tudi to je novo, a brez oznake: preberi pozneje, poglavje za poglavjem.
+Nouveau, dans les annexes. Une longue liste s’ouvre d’un bloc dans « Tout un registre ». ¦ Novo, u prilozima. Dugačak popis otvara se odjednom u „Cijeli registar”. ¦ Novo, v prilogah. Dolg seznam se odpre naenkrat v »Ves register«.
+La version d’avant ne les citait pas. Tu les retrouves aussi dans « Qui est qui ». ¦ Prethodna ih verzija nije spominjala. Naći ćeš ih i u „Tko je tko”. ¦ Prejšnja različica jih ni omenjala. Najdeš jih tudi v »Kdo je kdo«.
+L’app montre l’avant et l’après. Elle rapproche deux lignes par leur cote, leur date et leurs mots. ¦ Aplikacija prikazuje prije i poslije. Dva retka povezuje po signaturi, datumu i riječima. ¦ Aplikacija pokaže prej in potem. Dve vrstici poveže po signaturi, datumu in besedah.
+Tu en as déjà pris {n} : rien ne bouge sans toi. ¦ Već uzeto: {n}. Ništa se ne mijenja bez tebe. ¦ Že vzeto: {n}. Brez tebe se nič ne spremeni.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, avec la mention « n’est plus dans la version {v} ». ¦ Toga više nema u dokumentu. Ono što je već uzeto ostaje u aplikaciji, s napomenom „više nije u verziji {v}”. ¦ Tega ni več v dokumentu. Kar je bilo že vzeto, ostane v aplikaciji z opombo »ni več v različici {v}«.
+Ce n’est plus dans le document. Ce que tu en avais pris reste dans l’app, et c’est dit. ¦ Toga više nema u dokumentu. Ono što je već uzeto ostaje u aplikaciji, i to je naznačeno. ¦ Tega ni več v dokumentu. Kar je bilo že vzeto, ostane v aplikaciji in to je tudi navedeno.
+Ce fichier ne ressemble pas à « {t} » : presque rien n’y est pareil. Vérifie que c’est bien une nouvelle version de ce document. ¦ Ova datoteka ne nalikuje na „{t}”: u njoj gotovo ništa nije isto. Provjeri je li to doista nova verzija ovog dokumenta. ¦ Ta datoteka ni videti kot »{t}«: skoraj nič v njej ni enako. Preveri, ali je to res nova različica tega dokumenta.
+Ce fichier est la version {a}, plus ancienne que la version {b} que tu suis déjà. ¦ Ova je datoteka verzija {a}, starija od verzije {b} koju već pratiš. ¦ Ta datoteka je različica {a}, starejša od različice {b}, ki jo že spremljaš.
+ce que tu avais déjà pris ne bouge pas ¦ ono što je već uzeto ne mijenja se ¦ kar je že vzeto, se ne spremeni
+Rien n’a changé dans ce que l’app te propose. ¦ Ništa se nije promijenilo u onome što ti aplikacija predlaže. ¦ V tem, kar ti predlaga aplikacija, se ni nič spremenilo.
+n’ont pas changé ¦ bez promjene ¦ brez sprememb
+{n} à voir en premier ¦ Najprije pogledaj: {n} ¦ Najprej poglej: {n}
+Voir ce qui est nouveau ¦ Pogledaj što je novo ¦ Poglej, kaj je novo
+Tout ce qui change ¦ Sve što se mijenja ¦ Vse, kar se spremeni
+Je compare les deux versions… ¦ Uspoređujem dvije verzije… ¦ Primerjam obe različici …
+Gardé comme c’était : {t} ¦ Zadržano kako je bilo: {t} ¦ Ohranjeno, kot je bilo: {t}
+Mes photos sont numérotées comme sur le site des archives ¦ Moje su fotografije numerirane kao na web-stranici arhiva ¦ Moje fotografije so oštevilčene kot na spletni strani arhiva
+Les images citées après une cote, une bobine ou un registre sont comptées comme tes photos. ¦ Slike navedene nakon signature, role mikrofilma ili registra broje se kao tvoje fotografije. ¦ Slike, navedene po signaturi, kolutu mikrofilma ali registru, se štejejo za tvoje fotografije.
+{n} images citées après une cote, une bobine ou un registre restent avec leur acte : ce ne sont pas tes photos. ¦ Slike navedene nakon signature, role mikrofilma ili registra ({n}) ostaju uz svoj akt: to nisu tvoje fotografije. ¦ Slike, navedene po signaturi, kolutu mikrofilma ali registru ({n}), ostanejo pri svojem matičnem vpisu: to niso tvoje fotografije.
+{n} image citée après une cote, une bobine ou un registre reste avec son acte : ce n’est pas ta photo. ¦ {n} slika navedena nakon signature, role mikrofilma ili registra ostaje uz svoj akt: to nije tvoja fotografija. ¦ {n} slika, navedena po signaturi, kolutu mikrofilma ali registru, ostane pri svojem matičnem vpisu: to ni tvoja fotografija.
+Ce PDF ne contient aucune page. ¦ Ovaj PDF nema nijednu stranicu. ¦ Ta PDF ne vsebuje nobene strani.
+Le fichier n’a pas pu être gardé : {e} ¦ Datoteka se nije mogla spremiti: {e} ¦ Datoteke ni bilo mogoče shraniti: {e}
+Le fichier est gardé dans Documents. ¦ Datoteka je spremljena u odjeljak Dokumenti. ¦ Datoteka je shranjena v razdelku Dokumenti.
+Ne pas le garder ¦ Nemoj je spremiti ¦ Ne shrani je
+Le fichier n’est plus dans l’app. ¦ Datoteke više nema u aplikaciji. ¦ Datoteke ni več v aplikaciji.
+Je garde le fichier… ¦ Spremam datoteku… ¦ Shranjujem datoteko …
+Ce document n’a pas pu être lu ¦ Ovaj se dokument nije mogao pročitati ¦ Tega dokumenta ni bilo mogoče prebrati
+Aucune de ses pages n’a pu être lue : il est sans doute abîmé. ¦ Nijedna se njegova stranica nije mogla pročitati: vjerojatno je oštećen. ¦ Nobene njegove strani ni bilo mogoče prebrati: verjetno je poškodovan.
+Ses {n} sont des images, ou des pages blanches. Passe par la transcription, puis reviens avec le texte. ¦ {n}: same slike ili prazne stranice. Najprije napravi prijepis, pa se vrati s tekstom. ¦ {n}: same slike ali prazne strani. Najprej naredi prepis, nato se vrni z besedilom.
+Sa page est une image, ou une page blanche. Passe par la transcription, puis reviens avec le texte. ¦ Njegova je jedina stranica slika ili je prazna. Najprije napravi prijepis, pa se vrati s tekstom. ¦ Njegova edina stran je slika ali pa je prazna. Najprej naredi prepis, nato se vrni z besedilom.
+Lecture arrêtée. Le fichier est gardé dans Documents. ¦ Čitanje je zaustavljeno. Datoteka je spremljena u odjeljak Dokumenti. ¦ Branje je ustavljeno. Datoteka je shranjena v razdelku Dokumenti.
+{p} : lu comme un texte simple. L’app n’a pas compris sa mise en page, des colonnes peuvent y être mélangées. ¦ {p}: pročitano kao običan tekst. Aplikacija nije razumjela raspored na stranici, stupci mogu biti izmiješani. ¦ {p}: prebrano kot navadno besedilo. Aplikacija ni razumela postavitve strani, stolpci so lahko pomešani.
+{p} : abîmé dans le fichier, son texte n’a pas pu être lu. ¦ {p}: oštećeno u datoteci, tekst se nije mogao pročitati. ¦ {p}: poškodovano v datoteki, besedila ni bilo mogoče prebrati.
+{p} : trop long à lire, l’app est passée à la suite. ¦ {p}: čitanje je trajalo predugo, aplikacija je nastavila dalje. ¦ {p}: branje je trajalo predolgo, aplikacija je šla naprej.
+{p} : le fichier ne dit pas quelles lettres sont dessinées, son texte n’a pas de sens. Passe par la transcription. ¦ {p}: datoteka ne kaže koja su slova nacrtana, pa tekst nema smisla. Napravi prijepis. ¦ {p}: datoteka ne pove, katere črke so narisane, zato besedilo nima smisla. Naredi prepis.
+{p} : un passage n’a pas pu être trié. Il reste lisible dans la page, mais rien n’en est proposé. ¦ {p}: jedan se odlomak nije mogao razvrstati. I dalje je čitljiv na stranici, ali iz njega se ništa ne predlaže. ¦ {p}: enega odlomka ni bilo mogoče razvrstiti. Na strani ga še vedno lahko prebereš, vendar se iz njega nič ne predlaga.
+{p} : le tri s’est arrêté ici, il manque des propositions. Tout le texte reste lisible : cherche un mot, ou sélectionne un passage pour le prendre toi-même. ¦ {p}: razvrstavanje je ovdje stalo, neki prijedlozi nedostaju. Sav je tekst i dalje čitljiv: potraži riječ ili odaberi odlomak i uzmi ga ručno. ¦ {p}: razvrščanje se je tukaj ustavilo, nekaj predlogov manjka. Vse besedilo je še vedno berljivo: poišči besedo ali izberi odlomek in ga vzemi ročno.
+Ce PDF est un ancien formulaire ¦ Ovaj je PDF stari obrazac ¦ Ta PDF je star obrazec
+Des pages ont résisté : les autres sont lues normalement ¦ Neke su stranice zapele: ostale se čitaju normalno ¦ Nekaj strani se je zataknilo: druge so prebrane normalno
+Une page a résisté : les autres sont lues normalement ¦ Jedna je stranica zapela: ostale se čitaju normalno ¦ Ena stran se je zataknila: druge so prebrane normalno
+Ses réponses ne se voient que dans Adobe Reader. Ouvre-le là, imprime-le en PDF, puis donne cette copie. ¦ Njegovi se odgovori vide samo u programu Adobe Reader. Otvori ga ondje, ispiši ga u PDF, pa daj tu kopiju. ¦ Njegovi odgovori so vidni samo v programu Adobe Reader. Odpri ga tam, natisni ga v PDF, nato daj to kopijo.
+De qui parle surtout ce document ? ¦ O kome najviše govori ovaj dokument? ¦ O kom največ govori ta dokument?
+{n} sans texte, blanches ou faites d’images : {l} ¦ {n} bez teksta (prazne stranice ili slike): {l} ¦ {n} brez besedila (prazne strani ali slike): {l}
+{n} sans texte, blanche ou faite d’une image : {l} ¦ {n} bez teksta (prazna stranica ili slika): {l} ¦ {n} brez besedila (prazna stran ali slika): {l}
+Des fichiers sont joints à ce PDF, l’app ne les lit pas : {l} ¦ Uz ovaj su PDF priložene datoteke koje aplikacija ne čita: {l} ¦ Temu PDF-ju so priložene datoteke, ki jih aplikacija ne bere: {l}
+fichiers de données ¦ podatkovne datoteke ¦ podatkovne datoteke
+protégé par un mot de passe : il te sera demandé ¦ zaštićeno lozinkom: aplikacija će te pitati za nju ¦ zaščiteno z geslom: aplikacija te bo vprašala zanj
+photos déjà là ¦ fotografije koje su već ovdje ¦ fotografije, ki so že tu
+la page {n} de ce PDF ne peut pas être dessinée ¦ stranica {n} ovog PDF-a ne može se prikazati ¦ strani {n} tega PDF-ja ni mogoče prikazati
+N’est plus dans la version {v} du document. ¦ Više nije u verziji {v} dokumenta. ¦ Ni več v različici {v} dokumenta.
+N’est plus dans la nouvelle version du document. ¦ Više nije u novoj verziji dokumenta. ¦ Ni več v novi različici dokumenta.
+Source ajoutée : ¦ Dodan izvor: ¦ Dodan vir:
+Cette enquête a déjà trop de cadres : retire-en un, ou choisis une autre enquête. ¦ Ova istraga već ima previše okvira: ukloni jedan ili odaberi drugu istragu. ¦ Ta preiskava ima že preveč okvirov: odstrani enega ali izberi drugo preiskavo.
+Cette frise est pleine : choisis une autre enquête. ¦ Ova je vremenska crta puna: odaberi drugu istragu. ¦ Ta časovnica je polna: izberi drugo preiskavo.
+Ce repère n’a pas pu être gardé dans la frise. ¦ Ova se prekretnica nije mogla sačuvati na vremenskoj crti. ¦ Tega mejnika ni bilo mogoče shraniti na časovnico.
+Écris ce qui se passe. ¦ Napiši što se događa. ¦ Napiši, kaj se dogaja.
+Quand l’envoyer : {x} ¦ Kada poslati: {x} ¦ Kdaj poslati: {x}
+Ce ménage est vide. ¦ Ovo je kućanstvo prazno. ¦ To gospodinjstvo je prazno.
+Recensement de {an} ¦ Popis stanovništva iz {an}. godine ¦ Popis prebivalstva iz leta {an}
+Nom à essayer ¦ Ime koje treba isprobati ¦ Ime za preizkus
+Pourquoi, où ¦ Zašto, gdje ¦ Zakaj, kje
+Ce tableau est plein : choisis une autre enquête. ¦ Ova je tablica puna: odaberi drugu istragu. ¦ Ta tabela je polna: izberi drugo preiskavo.
+Ces noms n’ont pas pu être gardés dans l’enquête. ¦ Ta se imena nisu mogla sačuvati u istrazi. ¦ Teh imen ni bilo mogoče shraniti v preiskavo.
+Ce tableau est vide. ¦ Ova je tablica prazna. ¦ Ta tabela je prazna.
+Ce tableau a trop de colonnes pour une enquête (30 au plus). ¦ Ova tablica ima previše stupaca za istragu (najviše 30). ¦ Ta tabela ima preveč stolpcev za preiskavo (največ 30).
+Ce tableau n’a pas pu être gardé dans l’enquête. ¦ Ova se tablica nije mogla sačuvati u istrazi. ¦ Te tabele ni bilo mogoče shraniti v preiskavo.
+=façon de l’écrire ¦ način pisanja|načina pisanja|načina pisanja ¦ način pisanja|načina pisanja|načini pisanja|načinov pisanja
+=autre phrase ¦ druga rečenica|druge rečenice|drugih rečenica ¦ drug stavek|druga stavka|drugi stavki|drugih stavkov
+=chose à faire ¦ zadatak|zadatka|zadataka ¦ opravilo|opravili|opravila|opravil
+=ligne changée ¦ promijenjen redak|promijenjena retka|promijenjenih redaka ¦ spremenjena vrstica|spremenjeni vrstici|spremenjene vrstice|spremenjenih vrstic
+=ligne retirée ¦ uklonjen redak|uklonjena retka|uklonjenih redaka ¦ odstranjena vrstica|odstranjeni vrstici|odstranjene vrstice|odstranjenih vrstic
+=profession ¦ zanimanje|zanimanja|zanimanja ¦ poklic|poklica|poklici|poklicev
+=info ¦ stavka|stavke|stavki ¦ podatek|podatka|podatki|podatkov
+=info prise ¦ uzeta stavka|uzete stavke|uzetih stavki ¦ vzet podatek|vzeta podatka|vzeti podatki|vzetih podatkov
+=info déjà prise ¦ već uzeta stavka|već uzete stavke|već uzetih stavki ¦ že vzet podatek|že vzeta podatka|že vzeti podatki|že vzetih podatkov
+=info gardée ¦ sačuvana stavka|sačuvane stavke|sačuvanih stavki ¦ shranjen podatek|shranjena podatka|shranjeni podatki|shranjenih podatkov
+=personne rangée ¦ osoba stavljena u mapu|osobe stavljene u mapu|osoba stavljenih u mapu ¦ razvrščena oseba|razvrščeni osebi|razvrščene osebe|razvrščenih oseb
+=phrase retrouvée ¦ pronađena rečenica|pronađene rečenice|pronađenih rečenica ¦ najden stavek|najdena stavka|najdeni stavki|najdenih stavkov
+=phrase ¦ rečenica|rečenice|rečenica ¦ stavek|stavka|stavki|stavkov
+=partie ¦ dio|dijela|dijelova ¦ del|dela|deli|delov
+=recherche demandée ¦ zatražena pretraga|zatražene pretrage|zatraženih pretraga ¦ zahtevano iskanje|zahtevani iskanji|zahtevana iskanja|zahtevanih iskanj
+=chapitre ¦ poglavlje|poglavlja|poglavlja ¦ poglavje|poglavji|poglavja|poglavij
+Exporter (GEDCOM, PDF…) ¦ Izvezi (GEDCOM, PDF…) ¦ Izvozi (GEDCOM, PDF…)
+Aucune copie hors de cet ordinateur pour l’instant : Réglages → Exporter (GEDCOM, PDF…). ¦ Zasad nema kopije izvan ovog računala: Postavke → Izvezi (GEDCOM, PDF…). ¦ Zaenkrat ni kopije zunaj tega računalnika: Nastavitve → Izvozi (GEDCOM, PDF…).
+Ici : Réglages → Exporter (GEDCOM, PDF…) → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé. ¦ Ovdje: Postavke → Izvezi (GEDCOM, PDF…) → „Potpuna sigurnosna kopija”, zaštićena lozinkom; kopiraj .zip na USB. ¦ Tu: Nastavitve → Izvozi (GEDCOM, PDF…) → »Popolna varnostna kopija«, zaščiteno z geslom; kopiraj .zip na ključ.
+l’atelier de mise en page (Listes → 📐 Livres de famille, ou « Exporter (GEDCOM, PDF…) » → Livre de famille) ¦ radionicu za prijelom (Popisi → 📐 Obiteljske knjige ili „Izvezi (GEDCOM, PDF…)” → Obiteljska knjiga) ¦ oblikovalnik postavitve (Seznami → 📐 Družinske knjige ali »Izvozi (GEDCOM, PDF…)« → Družinska knjiga)
+🛟 Pense à une copie hors de cet ordinateur (disque externe, clé, iCloud, Dropbox) : Réglages → Exporter (GEDCOM, PDF…). ¦ 🛟 Misli na kopiju izvan ovog računala (vanjski disk, USB stick, iCloud, Dropbox): Postavke → Izvezi (GEDCOM, PDF…). ¦ 🛟 Pomisli na kopijo zunaj tega računalnika (zunanji disk, ključek USB, iCloud, Dropbox): Nastavitve → Izvozi (GEDCOM, PDF…).
+Ton prénom (ex. Camille) ¦ Tvoje ime (npr. Camille) ¦ Tvoje ime (npr. Camille)

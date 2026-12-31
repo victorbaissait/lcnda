@@ -295,7 +295,7 @@
 
     /* ═════════ « Ce que ça donne » ═════════ */
     const ink = h => { const n = parseInt(h.slice(1), 16), f = v => ((v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) > .3 ? '#111' : '#fff'; };
-    function markEl(el, who, text = '') { el.className = 'trv-mk'; el.style.setProperty('--trv-mk', S.mkc); el.style.setProperty('--trv-mki', ink(S.mkc)); el.textContent = text || X.markText(S, who); return el; }
+    function markEl(el, who, text = '') { el.className = 'trv-mk'; el.style.setProperty('--trv-mk', S.mkc); el.style.setProperty('--trv-mki', ink(S.mkc)); const m = text || X.markText(S, who); el.textContent = window.LCNDA_I18N?.translateText?.(m) ?? m; return el; }
     function paintSheet() {
         const o = $('[data-trv-sheet]'); if (!o) return; const on = checkedRows().map(([t]) => t), mk = S.mkv && V.who !== 'moi' ? '<span data-mk></span>' : '', to = t => X.destOf(t, S), file = t => ['fiche', 'deux'].includes(to(t)), key = d => { const x = X.dateOf(d); return x ? x.y * 10000 + (x.m || 0) * 100 + (x.d || 0) : 99999999; };
         const other = t => sideOf(t)?.role === 'autre' && t.gens?.how !== 'main', R = (V.known?.events || []).map(e => ({d: e.date, t: [e.label, e.with ? T('avec {nom}', {nom: e.with}) : '', e.place].filter(Boolean).join(', '), o: key(e.date), id: e.id}));
