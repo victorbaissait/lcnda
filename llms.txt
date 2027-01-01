@@ -6,8 +6,8 @@
 
 ## L'essentiel
 
-- [Présentation et téléchargement](carnet-numerique-des-ancetres.php) : version 0.12.0 du 27/12/2026, macOS, Windows, Linux
-- [Nouveautés de chaque version](carnet-numerique-des-ancetres.php#v0-12-0) : une fiche par version (date, en bref, le détail)
+- [Présentation et téléchargement](carnet-numerique-des-ancetres.php) : version 0.12.1 du 01/01/2027, macOS, Windows, Linux
+- [Nouveautés de chaque version](carnet-numerique-des-ancetres.php#v0-12-1) : une fiche par version (date, en bref, le détail)
 - [FAQ complète, en texte](llms-full.txt) : 1946 questions et réponses, par thème
 
 ## English

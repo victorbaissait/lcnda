@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1946 questions et réponses, par thème (version 0.12.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1946 questions et réponses, par thème (version 0.12.1). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -7342,7 +7342,7 @@ Ouvre le dépouillement (Listes → Dépouillements) : en haut, « ⤓ Nimègue 
 
 ### Les données propres à un autre logiciel reviennent-elles quand j’exporte en GEDCOM ?
 
-Oui. À l’import, ce que l’app ne lit pas directement sous une fiche, une famille ou une source (une balise « _XXX » de Family Historian, RootsMagic, Hérédis…, avec tout ce qu’elle contient) et les enregistrements inconnus (« 0 @X1@ _PLAC ») sont gardés entiers ; le rapport d’import les marque « 🔁 Gardé tel quel ». À l’export GEDCOM (5.5.1 ou 7), la case « Rendre les données propres aux autres logiciels », cochée, les réécrit telles quelles (en GEDCOM 7, leurs balises sont déclarées dans l’en-tête) ; la note « Données propres à … » de la même fiche n’est alors pas écrite en double. Les règles d’export ne changent pas : rien pour une personne vivante ou une fiche confidentielle, et un renvoi vers une fiche absente du fichier est retiré. Pas pour Geneanet ni Ancestry. Ce qui est plus profond (sous un événement ou un nom) reste signalé dans le rapport d’import, sans être gardé.
+Oui. À l’import, ce que l’app ne lit pas directement sous une fiche, une famille ou une source (une balise « _XXX » de Family Historian, RootsMagic, Hérédis…, avec tout ce qu’elle contient) et les enregistrements inconnus (« 0 @X1@ _PLAC ») sont gardés entiers ; le rapport d’import les marque « 🔁 Gardé tel quel ». À l’export GEDCOM (5.5.1 ou 7), la case « Rendre les données propres aux autres logiciels », cochée, les réécrit telles quelles (en GEDCOM 7, leurs balises sont déclarées dans l’en-tête) ; la note « Données propres à … » de la même fiche n’est alors pas écrite en double. Coche « Pour partager » pour cacher les vivants et les fiches confidentielles. Un renvoi vers une fiche absente du fichier est retiré. Pas pour Geneanet ni Ancestry. Ce qui est plus profond (sous un événement ou un nom) reste signalé dans le rapport d’import, sans être gardé.
 
 ### Pourquoi l’export me dit que des fiches sont « à revoir avant publication » ?
 

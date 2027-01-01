@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1946 questions and answers, by topic (version 0.12.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1946 questions and answers, by topic (version 0.12.1). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -514,7 +514,7 @@ Export a GEDCOM from that software or site, then Settings → Import → “⤒ 
 
 ### How do I export my tree WITH the photos (GedZip, Gramps package)?
 
-Settings → Export → “⤓ To other software and sites” → “📦 GedZip with photos” (GEDCOM 7 + media folder in a .gdz) or “🌳 Gramps bundle with photos” (.gpkg). The window first gives the size and the number of files. With “For sharing”, living people and confidential records are hidden, and a photo showing one of these people is not put in the package. Both packages can be reopened here with “⤒ Import a tree”.
+Settings → Export → “⤓ To other software and sites” → “📦 GedZip with photos” (GEDCOM 7 + media folder in a .gdz) or “🌳 Gramps bundle with photos” (.gpkg). The window first gives the size and the number of files. With “To share”, living people and confidential records are hidden, and a photo showing one of these people is not put in the package. Both packages can be reopened here with “⤒ Import a tree”.
 
 ### What is a record’s Wikidata identifier for?
 
@@ -526,7 +526,7 @@ Settings → Export → “⤓ To other software and sites” → “🌐 For Ge
 
 ### How do I move my tree into Gramps, or send it as GEDCOM-X (FamilySearch)?
 
-Settings → Export → “⤓ To other software and sites”: “🌳 To Gramps” makes a .gramps file (in Gramps: Family Trees → Import) with places arranged by country, region, department, commune; “🔗 GEDCOM-X” makes FamilySearch’s JSON. Tick “For sharing” to hide living people and confidential records. The photos are not in these files, only their names.
+Settings → Export → “⤓ To other software and sites”: “🌳 To Gramps” makes a .gramps file (in Gramps: Family Trees → Import) with places arranged by country, region, department, commune; “🔗 GEDCOM-X” makes FamilySearch’s JSON. Tick “To share” to hide living people and confidential records. The photos are not in these files, only their names.
 
 ### How do I put the family’s birthdays and name days in my calendar?
 
@@ -7342,11 +7342,11 @@ Open the transcription project (Lists → Transcriptions): at the top, “⤓ Ni
 
 ### Does data specific to another program come back when I export to GEDCOM?
 
-Yes. On import, what the app does not read directly under a person, a family or a source (a “_XXX” tag from Family Historian, RootsMagic, Hérédis…, with everything inside it) and unknown records (“0 @X1@ _PLAC”) are kept whole; the import report marks them “🔁 Kept as is”. On GEDCOM export (5.5.1 or 7), the “Give back data specific to other programs” box, ticked, writes them out unchanged (in GEDCOM 7 their tags are declared in the header); the “Data specific to …” note of the same record is then not written twice. Export rules do not change: nothing for a living person or a confidential record, and a pointer to a record that is not in the file is removed. Not for Geneanet or Ancestry. Anything deeper (under an event or a name) is still listed in the import report, without being kept.
+Yes. On import, what the app does not read directly under a person, a family or a source (a “_XXX” tag from Family Historian, RootsMagic, Hérédis…, with everything inside it) and unknown records (“0 @X1@ _PLAC”) are kept whole; the import report marks them “🔁 Kept as is”. On GEDCOM export (5.5.1 or 7), the “Give back data specific to other programs” box, ticked, writes them out unchanged (in GEDCOM 7 their tags are declared in the header); the “Data specific to …” note of the same record is then not written twice. Tick “To share” to hide living people and confidential records. A pointer to a record that is not in the file is removed. Not for Geneanet or Ancestry. Anything deeper (under an event or a name) is still listed in the import report, without being kept.
 
 ### Why does the export say some records are “to review before publishing”?
 
-Before the GEDCOM “For sharing” and “🌐 For Geneanet”, the app counts the records whose 🛡 Reliability score is below the threshold (without living people or confidential records). “See them” shows them in Lists → People, “Leave them out” removes them from the file, “Export anyway” keeps everything.
+Before the GEDCOM “To share” and “🌐 For Geneanet”, the app counts the records whose 🛡 Reliability score is below the threshold (without living people or confidential records). “See them” shows them in Lists → People, “Leave them out” removes them from the file, “Export anyway” keeps everything.
 
 ### How do I use the spreadsheet?
 
