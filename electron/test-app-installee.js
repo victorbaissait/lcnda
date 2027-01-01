@@ -171,6 +171,8 @@ async function sauvegarde(p) {
     const b = await api(p, 'backup_sqlite', {dir: ''}), nom = (JSON.stringify(b).match(/genealogie-backup-[\w.-]+\.db/) || [])[0], f = nom && fichiers(U).find(x => path.basename(x) === nom);
     ok(!!f && fs.statSync(f).size > 1e6, `une copie de sécurité${f ? ` : ${nom}, ${Math.round(fs.statSync(f).size / 1048576)} Mo` : ' : ' + JSON.stringify(b).slice(0, 200)}`); return nom;
 }
+/** la version de la base de données (« schéma ») ouverte par l'app */
+const schema = async p => Number((await api(p, 'schema_status')).version) || 0;
 /** chez quelqu'un qui a déjà une ancienne version */
 async function avantMaj() {
     const o = await ouvre(), p = o.p;
@@ -180,7 +182,7 @@ async function avantMaj() {
         await p.dans(() => { localStorage.setItem('genealogie-design', JSON.stringify({...window.LCNDA_APP.readDesignSettings(), preset: 'dark'})); window.LCNDA_APP.applyDesign(); }); await dors(4000);
         const copie = await sauvegarde(p);
         const e = await empreinte(p); ok(Object.keys(e).length === 40, `${Object.keys(e).length} personnes relues`); await p.image('ancienne-version');
-        fs.writeFileSync(path.join(U, 'avant.json'), JSON.stringify({e, copie, sombre: await p.dans(() => document.documentElement.dataset.theme)}));
+        fs.writeFileSync(path.join(U, 'avant.json'), JSON.stringify({e, copie, sombre: await p.dans(() => document.documentElement.dataset.theme), base: await schema(p)}));
     } catch (e) { ok(false, 'ancienne version : ' + e.message); await p.image('echec').catch(() => {}); console.log('  son journal :\n' + carnetDeBord(20)); }
     await ferme(o);
 }
@@ -191,7 +193,10 @@ async function apresMaj() {
         await p.attends('la base', 300000, pret); await dors(3000); await p.image('apres-mise-a-jour'); await plusTard(p);
         let d = ecarts(v.e, await empreinte(p)); ok(!d.length, `mise à jour, ouverte en ${o.secondes} s : les ${Object.keys(v.e).length} personnes, leurs dates, liens, photos et notes sont les mêmes${d.length ? ' ; changé : ' + d.slice(0, 3).join(' || ') : ''}`);
         const s = await p.dans(() => document.documentElement.dataset.theme); ok(s === v.sombre && s === 'dark', `le thème choisi est gardé (${s})`);
-        const c = fichiers(U).filter(f => /genealogie-backup-.*-migration-v\d+-v\d+\.db$/.test(f)); ok(c.length > 0, `une copie de l'ancienne base a été faite avant de la mettre à jour (${c.map(f => path.basename(f)).join(', ') || 'aucune'})`);
+        // la copie d'avant une mise à jour de la base : exigée si la base a changé de version, absente sinon (deux versions de l'app peuvent lire la même base)
+        const c = fichiers(U).filter(f => /genealogie-backup-.*-migration-v\d+-v\d+\.db$/.test(f)).map(f => path.basename(f)), neuve = await schema(p); ok(v.base > 0 && neuve >= v.base, `la base est lue : version ${v.base} avant, ${neuve} après`);
+        if (neuve === v.base) ok(!c.length, `la base n'a pas changé de version : rien à mettre à jour, donc aucune copie (${c.join(', ') || 'aucune'})`);
+        else ok(c.length > 0, `une copie de l'ancienne base a été faite avant de la mettre à jour (${c.join(', ') || 'aucune'})`);
         await fiche(p); await onglets(o); await carnet(p);
         const b = await api(p, 'autobackup_restore', {name: v.copie}); ok(!b.ERREUR, `la copie faite par l'ancienne version se remet${b.ERREUR ? ' : ' + b.ERREUR : ''}`);
         await p.envoie('Page.reload'); await dors(2500); await p.attends('la base remise', 300000, pret); await dors(2500); d = ecarts(v.e, await empreinte(p)); ok(!d.length, `et tout y est encore${d.length ? ' ; changé : ' + d.slice(0, 3).join(' || ') : ''}`);

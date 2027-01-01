@@ -243,7 +243,7 @@
                     <p class="presentation-os-req">macOS 13 Ventura or later</p>
                     <div class="presentation-os-group">
                         <a class="button" href="download/LCNDA-0.12.1-mac-arm64.dmg"><span>Mac Apple Silicon<small>M1, M2, M3, M4… · 853 MB</small></span><span aria-hidden="true">↓</span></a>
-                        <a class="button secondary" href="download/LCNDA-0.12.1-mac-x64.dmg"><span>Mac Intel<small>2017 models and later · 859 MB</small></span><span aria-hidden="true">↓</span></a>
+                        <a class="button secondary" href="download/LCNDA-0.12.1-mac-x64.dmg"><span>Mac Intel<small>2017 models and later · 860 MB</small></span><span aria-hidden="true">↓</span></a>
                     </div>
                     <p class="presentation-os-help">Which Mac do you have? Apple menu → About This Mac → “Chip” (Apple Silicon) or “Processor” (Intel). Open the .dmg file and drag LCNDA into Applications.</p>
                 </article>
@@ -252,8 +252,8 @@
                     <h3>Windows</h3>
                     <p class="presentation-os-req">Windows 10 / 11 (64-bit) — Intel or AMD PCs, and Windows 11 on ARM processors</p>
                     <div class="presentation-os-group">
-                        <a class="button" href="download/LCNDA-0.12.1-windows-x64.exe"><span>Windows 10 / 11<small>64-bit · 814 MB</small></span><span aria-hidden="true">↓</span></a>
-                        <a class="button secondary" href="download/LCNDA-0.12.1-windows-x64-portable.exe"><span>Portable version<small>No installation, on a USB stick · 814 MB</small></span><span aria-hidden="true">↓</span></a>
+                        <a class="button" href="download/LCNDA-0.12.1-windows-x64.exe"><span>Windows 10 / 11<small>64-bit · 815 MB</small></span><span aria-hidden="true">↓</span></a>
+                        <a class="button secondary" href="download/LCNDA-0.12.1-windows-x64-portable.exe"><span>Portable version<small>No installation, on a USB stick · 815 MB</small></span><span aria-hidden="true">↓</span></a>
                     </div>
                     <p class="presentation-os-help">Run the file and follow the installer. The required Microsoft Visual C++ component is installed automatically if it is missing or too old. Portable version: put it on the USB stick with an empty file named <code>portable.txt</code> next to it; all your data then stays on the stick.</p>
                 </article>
@@ -264,13 +264,13 @@
                     <div class="presentation-os-groups">
                         <div class="presentation-os-group">
                             <strong>Intel or AMD PC</strong>
-                            <a class="button" href="download/LCNDA-0.12.1-linux-x86_64.AppImage"><span>AppImage<small>All distributions · 832 MB</small></span><span aria-hidden="true">↓</span></a>
-                            <a class="button secondary" href="download/LCNDA-0.12.1-linux-amd64.deb"><span>.deb package<small>Ubuntu, Debian, Mint · 785 MB</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button" href="download/LCNDA-0.12.1-linux-x86_64.AppImage"><span>AppImage<small>All distributions · 833 MB</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button secondary" href="download/LCNDA-0.12.1-linux-amd64.deb"><span>.deb package<small>Ubuntu, Debian, Mint · 786 MB</small></span><span aria-hidden="true">↓</span></a>
                         </div>
                         <div class="presentation-os-group">
                             <strong>ARM processor (Raspberry Pi…)</strong>
-                            <a class="button" href="download/LCNDA-0.12.1-linux-arm64.AppImage"><span>ARM AppImage<small>All distributions · 833 MB</small></span><span aria-hidden="true">↓</span></a>
-                            <a class="button secondary" href="download/LCNDA-0.12.1-linux-arm64.deb"><span>ARM .deb package<small>Raspberry Pi OS, Ubuntu, Debian · 780 MB</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button" href="download/LCNDA-0.12.1-linux-arm64.AppImage"><span>ARM AppImage<small>All distributions · 834 MB</small></span><span aria-hidden="true">↓</span></a>
+                            <a class="button secondary" href="download/LCNDA-0.12.1-linux-arm64.deb"><span>ARM .deb package<small>Raspberry Pi OS, Ubuntu, Debian · 781 MB</small></span><span aria-hidden="true">↓</span></a>
                         </div>
                     </div>
                     <p class="presentation-os-help">Use the .deb on Ubuntu or Debian (<code>sudo apt install ./LCNDA-0.12.1-linux-amd64.deb</code>), otherwise the AppImage: make it executable (right-click → Properties → Allow executing as program), then double-click it.</p>
@@ -284,8 +284,8 @@
                     <p class="presentation-os-help">The complete code of version 0.12.1, including the municipalities of the 226 countries used by search sweeps (hence its size). The worldwide gazetteer of places is not included because it is too large: it builds itself on first launch (or with <code>npm run fetch:geo</code>).</p>
                 </div>
                 <div class="presentation-os-group">
-                    <a class="button" href="download/lcnda-0.12.1.zip"><span>.zip archive<small>Windows, macOS · 702 MB</small></span><span aria-hidden="true">↓</span></a>
-                    <a class="button secondary" href="download/lcnda-0.12.1.tar.gz"><span>.tar.gz archive<small>Linux, macOS · 692 MB</small></span><span aria-hidden="true">↓</span></a>
+                    <a class="button" href="download/lcnda-0.12.1.zip"><span>.zip archive<small>Windows, macOS · 704 MB</small></span><span aria-hidden="true">↓</span></a>
+                    <a class="button secondary" href="download/lcnda-0.12.1.tar.gz"><span>.tar.gz archive<small>Linux, macOS · 693 MB</small></span><span aria-hidden="true">↓</span></a>
                 </div>
             </article>
 
