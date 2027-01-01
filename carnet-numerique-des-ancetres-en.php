@@ -284,7 +284,7 @@
                     <p class="presentation-os-help">The complete code of version 0.12.1, including the municipalities of the 226 countries used by search sweeps (hence its size). The worldwide gazetteer of places is not included because it is too large: it builds itself on first launch (or with <code>npm run fetch:geo</code>).</p>
                 </div>
                 <div class="presentation-os-group">
-                    <a class="button" href="download/lcnda-0.12.1.zip"><span>.zip archive<small>Windows, macOS · 704 MB</small></span><span aria-hidden="true">↓</span></a>
+                    <a class="button" href="download/lcnda-0.12.1.zip"><span>.zip archive<small>Windows, macOS · 703 MB</small></span><span aria-hidden="true">↓</span></a>
                     <a class="button secondary" href="download/lcnda-0.12.1.tar.gz"><span>.tar.gz archive<small>Linux, macOS · 693 MB</small></span><span aria-hidden="true">↓</span></a>
                 </div>
             </article>
