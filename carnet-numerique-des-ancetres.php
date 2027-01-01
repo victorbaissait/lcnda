@@ -286,8 +286,8 @@
                     <p class="presentation-os-help">Le code complet de la version 0.12.1, avec les communes des 226 pays des battues (d'où sa taille). Le répertoire mondial des lieux n'y est pas inclus, car il est trop volumineux : il se fabrique tout seul au premier lancement (ou avec <code>npm run fetch:geo</code>).</p>
                 </div>
                 <div class="presentation-os-group">
-                    <a class="button" href="download/lcnda-0.12.1.zip"><span>Archive .zip<small>Windows, macOS · 703 Mo</small></span><span aria-hidden="true">↓</span></a>
-                    <a class="button secondary" href="download/lcnda-0.12.1.tar.gz"><span>Archive .tar.gz<small>Linux, macOS · 693 Mo</small></span><span aria-hidden="true">↓</span></a>
+                    <a class="button" href="https://github.com/victorbaissait/lcnda/archive/refs/tags/v0.12.1.zip"><span>Archive .zip<small>Windows, macOS · 703 Mo</small></span><span aria-hidden="true">↓</span></a>
+                    <a class="button secondary" href="https://github.com/victorbaissait/lcnda/archive/refs/tags/v0.12.1.tar.gz"><span>Archive .tar.gz<small>Linux, macOS · 693 Mo</small></span><span aria-hidden="true">↓</span></a>
                 </div>
             </article>
 
